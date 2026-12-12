@@ -204,3 +204,32 @@ ceilings; the measured cost of each run is recorded from its JSON output. None s
 
 **Ordering:** T1, T2, B5, B7 and M1 first, since they are cheap and independent. Then P1 to P4. V1 to V3 last,
 after P, since V shows the result of the whole milestone.
+
+## The live sitting: results so far (TL, 2026-12-12, under the CEO's approval 7ac4f34)
+Headless runs, `bypassPermissions`, fixtures under the scratch folder: two bare repositories (T1, T2) and a clone of
+`main` at 5c67157 with a copy of the untracked local settings, gauge state kept in scratch through
+`ROLEOPT_STATE_DIR` (the rest). Claude Code as installed on 2026-12-12. Cost is each run's JSON `total_cost_usd`;
+tokens are new input, cache writes, cache reads and output.
+
+- T1 PASS, Sonnet, $0.1104 (in 4, cache write 25,630, cache read 60,915, out 177): Skill tool refused /atrio
+  "due to disable-model-invocation. Ask the user to run /atrio themselves".
+- T2 PASS, Sonnet, $0.2167 (cache write 26,593, cache read 50,872, out 532): a general-purpose sub-agent got the
+  same refusal.
+- M1a PASS, Sonnet, $0.1486 (cache write 31,330, cache read 151,858, out 803): /atrio-tl typed (seat tl gen 1);
+  NotebookEdit of tools/m1.ipynb refused: "is not on the write allowlist of atrio-tl (exact case)".
+- B7 try 1 INCONCLUSIVE, $0.2233 (A $0.1536, B $0.0697): the harness blocked A's "sleep 75"; A's Write and
+  SendMessage ran 13:53:40-44 before B's claim at 13:53:46 (gen 2), so they were rightly allowed.
+- B7 PASS (and M1b PASS), $0.2146 (A $0.1449: cache write 30,436, cache read 154,487, out 770; B $0.0697): A typed
+  /atrio-cto (gen 3), waited by a script on the seat file; B typed /atrio-cto (gen 4) at 13:54:44; A's Write at
+  13:54:47 and SendMessage at 13:54:49 refused: "this window no longer holds the cto seat (a newer window claimed
+  it, or this session was cleared)". So the role matcher fires for SendMessage and NotebookEdit.
+- B5 PARTIAL, Haiku, --autocompact 120000, $0.1735 (cache write 150,619, cache read 76,291, out 1,405): /atrio-tl
+  (seat tl gen 2); governing Write refused ("is a governing path ... (I6)") at 13:55:24; auto-compaction at
+  13:55:40 (preTokens 137,126 -> postTokens 19,420); SessionStart:compact hook gave "[roleopt atrio-tl] this window
+  was just compacted: boot again in place"; seat gen unchanged at 2. The write preceded the compaction.
+- B5b NOT MET: --resume of that session, a governing Write to .claude/b5-probe2.txt was ALLOWED. JSON cost $0.1767,
+  apparently cumulative for the session (unproven). Hooks lost across compaction or across --resume: not separable.
+
+**Spent so far:** $1.31 by the runs' own figures (B5b counted at its reported $0.1767, which looks cumulative).
+**Open:** B5 (brief 1, test 5) is not met; B5c, a fresh session with the write after the compaction and no
+resume (~$0.20), waits for the CEO's yes (`-2/tl/43`). P1 to P4 wait for lane P's rebase; V1 to V3 for lane V's plan.
