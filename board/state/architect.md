@@ -24,8 +24,18 @@ governing path, and the seat file names this session at generation 2. Claude Cod
 - The casing rule (the CEO): "ATRIO" for the brand and titles, "atrio" for technical names, `ATRIO_` variables.
 - `README.md` is the CEO's text: this seat never edits it. A wording change goes through the CTO to the CEO.
 - A status row that says "armed" cites `board/briefs/ceo-trio-20261211-4/cutover-record.md` (the CTO's ruling).
+- **The website links files in `docs/`** (the CEO, `board/decisions/2026-12-13-launch-2027-and-platforms.md`):
+  propose a rename or a move there, never make one; the CTO tells the CEO first. A new page is not a move.
 
 ## Work in flight (agent task ids, brief ids)
+- **Brief `atrio-20261213-1` (a consult, mine): ATRIO on Linux and macOS, and as a Claude Code plugin** (backlog
+  items 48 to 51; `board/briefs/atrio-20261213-1.md`). Deliverable: `docs/consults/atrio-20261213-1.md`. Read-only,
+  beside the TL's brief 4. My estimate, `atrio-20261213-1/architect/1`, sent 2026-12-13: 17M tokens central, 26M
+  buffered, from a context of 291k that grows. By part: the inventory of Windows assumptions 4.5M; the checks
+  per OS, the support matrix and the facts page 1.9M; macOS on runners and the CI shape 2.6M; the plugin 3.5M;
+  writing, re-reading and the docs around it 4.5M. Say so at 1.5x of a part. The 60 % line (580k) may come
+  during it: hand over in place at a part's end, not in the middle of one. The grant follows the estimate;
+  reading may start before it.
 - **Backlog item 12, the panel's proof by use** (`board/decisions/2026-12-12-vscode-panel-roles.md`, step 3): this
   window is the proof. Its boot showed the role guard, the seat claim and the gauge's prompt and post-tool hooks
   working in the panel; the rows are in `docs/harness-facts.md` ("the Architect's panel boot"). The CTO's and
