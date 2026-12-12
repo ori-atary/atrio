@@ -21,6 +21,8 @@ docs/seat-files.md.
 
     <python> roleopt_gauge.py status [<first 8 of the session id>]   (the role's shell; exit 1 = unhealthy)
 
+    <python> roleopt_gauge.py seats [<first 8 of the session id>]   (the role's shell: this window's seat and every seat file)
+
 Capacity: the denominator of the percentage is the context window of the window's seat, read from the
 installation profile (docs/gauge-failures.md). When the profile gives no value, the project's own
 `usable_tokens` and `compacts_at` apply, as before.
@@ -40,6 +42,7 @@ import contextlib
 import datetime
 import json
 import os
+import re
 import sys
 import time
 from typing import Any, cast
@@ -51,7 +54,8 @@ USAGE_KEYS = ('input_tokens', 'cache_read_input_tokens', 'cache_creation_input_t
 EVENT = {'prompt': 'UserPromptSubmit', 'post-tool': 'PostToolUse', 'session-start': 'SessionStart'}
 TAILS = (256 * 1024, 4 * 1024 * 1024)  # most readings sit near the end: keep the sync hook fast
 STALE_LOCK_S = 30.0
-SEATS = ('cto', 'architect', 'tl')
+SEAT_NAME = re.compile(r'(cto|architect|tl|tl-[a-z][a-z0-9]{0,15})')
+REPLACED_MAX = 16
 CLAIM_WAIT_S = 2.0  # bounded wait for a seat lock; the hook's own timeout is far longer
 REPLACE_TRIES = 20
 PROFILE_HEADING = 'Values the tools read'
@@ -262,10 +266,55 @@ class Lock:
                 os.remove(self.path)
 
 
+def seat_name_ok(name: str) -> bool:
+    """The one test of a seat's name: cto, architect, tl, or tl-<name> (a lower-case letter, then up to
+    15 lower-case letters or digits). Every other check of a seat name goes through here."""
+    return SEAT_NAME.fullmatch(name) is not None
+
+
+def seat_kind(name: str) -> str | None:
+    """The kind of a seat (cto, architect or tl): the part before the first '-'. None for a bad name."""
+    return name.split('-', 1)[0] if seat_name_ok(name) else None
+
+
 def seat_of(key: str) -> str | None:
-    """The seat a role key holds: the part after its last '-', when that is one of SEATS."""
-    seat = key.rsplit('-', 1)[-1] if '-' in key else ''
-    return seat if seat in SEATS else None
+    """The kind of seat a role key holds: the part after its last '-', when that is a seat's name."""
+    kind = key.rsplit('-', 1)[-1] if '-' in key else ''
+    return kind if seat_name_ok(kind) else None
+
+
+def seats_dir(root: str) -> str:
+    return os.path.join(root, '.claude', 'atrio', 'seats')
+
+
+def seat_files(d: str) -> list[str]:
+    """The seat names that have a file in the folder: <seat>.json for a good seat name, nothing else."""
+    try:
+        names = os.listdir(d)
+    except OSError:
+        return []
+    return sorted(n[:-5] for n in names if n.endswith('.json') and seat_name_ok(n[:-5]))
+
+
+def seat_holder(path: str) -> str | None:
+    """The session that holds a seat file, read without its lock; None when the file cannot be read."""
+    sid = read_json(path).get('session_id')
+    return sid if isinstance(sid, str) and sid else None
+
+
+def seats_held(root: str, sid: str) -> list[str]:
+    """The seats whose file names `sid` as holder. A file that cannot be read is skipped."""
+    d = seats_dir(root)
+    return [s for s in seat_files(d) if seat_holder(os.path.join(d, f'{s}.json')) == sid]
+
+
+def next_replaced(old: str, prev: Any, sid: str) -> list[str]:
+    """The list after `sid` replaces `old`: old first, newest first, no duplicates, never `sid`, cut."""
+    out: list[str] = [old]
+    for x in prev if isinstance(prev, list) else []:
+        if isinstance(x, str) and x and x != sid and x not in out:
+            out.append(x)
+    return out[:REPLACED_MAX]
 
 
 class SeatLock:
@@ -322,7 +371,8 @@ def _replace_seat(tmp: str, path: str) -> None:
 
 def claim_seat(root: str, key: str, seat: str, sid: str) -> None:
     """Make `sid` the holder of `seat`: same session writes nothing, a new one raises the generation."""
-    d = os.path.join(root, '.claude', 'atrio', 'seats')
+    assert seat_name_ok(seat), seat
+    d = seats_dir(root)
     os.makedirs(d, exist_ok=True)
     with contextlib.suppress(FileExistsError):
         with open(os.path.join(d, '.gitignore'), 'x', encoding='utf-8') as f:
@@ -337,6 +387,7 @@ def claim_seat(root: str, key: str, seat: str, sid: str) -> None:
             return
         rec = {'role': seat, 'skill': key, 'session_id': sid,
                'generation': gen + 1 if valid else 1,
+               'replaced': next_replaced(cur['session_id'], cur.get('replaced'), sid) if valid else [],
                'claimed_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
         tmp = f'{path}.{os.getpid()}.tmp'
         try:
@@ -349,23 +400,47 @@ def claim_seat(root: str, key: str, seat: str, sid: str) -> None:
             raise
 
 
-def claim(hook: Json) -> str | None:
-    """On a typed seat role command, claim the seat. Returns a context line only when it fails."""
+def claim(hook: Json) -> tuple[str | None, str | None]:
+    """On a typed seat role command, claim the seat.
+
+    Returns (a context line only when it fails or refuses, the seat this window holds when it knows).
+    """
     words = str(hook.get('prompt') or '').split()
     if not words or not words[0].startswith('/'):
-        return None
+        return None, None
     key = words[0][1:]
     try:
         roles: Any = project_config(hook).get('roles')
-        seat = seat_of(key) if isinstance(roles, dict) and isinstance(cast(Json, roles).get(key), dict) else None
-        if seat is None:
-            return None
+        spec: Any = cast(Json, roles).get(key) if isinstance(roles, dict) else None
+        kind = seat_of(key) if isinstance(spec, dict) else None
+        if kind is None:
+            return None, None
         root = os.environ.get('CLAUDE_PROJECT_DIR') or str(hook.get('cwd') or '')
-        claim_seat(root, key, seat, str(hook.get('session_id')))
+        sid = str(hook.get('session_id'))
+        held = seats_held(root, sid)
+        seat = kind
+        if kind == 'tl' and cast(Json, spec).get('named') is True:
+            if len(words) > 2:
+                return (f'[roleopt {key}] /{key} takes one name, not {len(words) - 1} words: no seat was '
+                        f'claimed. Type /{key} <name> again.'), None
+            if len(words) == 2:
+                seat = f'tl-{words[1]}'
+                if not seat_name_ok(seat):
+                    return (f'[roleopt {key}] "{words[1][:40]}" is not a seat name (a lower-case letter, then '
+                            f'up to 15 lower-case letters or digits): no seat was claimed. '
+                            f'Type /{key} <name> again.'), None
+            else:
+                named = [h for h in held if h.startswith('tl-')]
+                if named:
+                    return None, named[0]  # a bare command in a named window is that seat: no new claim
+        if held and seat not in held:
+            return (f'[roleopt {key}] this window already holds the {held[0]} seat: no seat was claimed. '
+                    'One window holds one seat; type the command in a new window.'), held[0]
+        claim_seat(root, key, seat, sid)
+        return None, seat
     except Exception as e:
         return (f'[roleopt {key}] the {seat_of(key)} seat claim failed ({type(e).__name__}: {e}). '
-                f'Type /{key} again.')
-    return None
+                f'Type /{key} again.'), None
 
 
 def fault_line(role: str, why: str, going_on: str) -> str:
@@ -431,13 +506,13 @@ def run(mode: str, hook: Json) -> str | None:
     sid = str(hook.get('session_id') or '')
     if not sid or hook.get('agent_id'):
         return None
-    note = claim(hook) if mode == 'prompt' else None  # before, and apart from, the state lock
+    note, seat = claim(hook) if mode == 'prompt' else (None, None)  # before, and apart from, the state lock
     with Lock(state_path(sid) + '.lock') as held:
-        text = _run(mode, hook, sid) if held else None  # held elsewhere: skip one reading
+        text = _run(mode, hook, sid, seat) if held else None  # held elsewhere: skip one reading
     return '\n'.join(t for t in (text, note) if t) or None
 
 
-def _run(mode: str, hook: Json, sid: str) -> str | None:
+def _run(mode: str, hook: Json, sid: str, seat: str | None = None) -> str | None:
     cfg = project_config(hook)
     roles: Any = cfg.get('roles')
     if not isinstance(roles, dict):
@@ -445,6 +520,8 @@ def _run(mode: str, hook: Json, sid: str) -> str | None:
     roles = cast(Json, roles)
     path = state_path(sid)
     st = read_json(path)
+    if seat:
+        st['seat'] = seat
     words = str(hook.get('prompt') or '').split() if mode == 'prompt' else []
     if words and words[0].startswith('/') and isinstance(roles.get(words[0][1:]), dict):
         st['role'] = words[0][1:]
@@ -469,9 +546,22 @@ def _run(mode: str, hook: Json, sid: str) -> str | None:
                 'running, and only what was done or decided after the hand-over.')
 
     if mode == 'session-start':
-        if hook.get('source') != 'compact':
+        source = hook.get('source')
+        if source not in ('compact', 'resume'):
             return None
-        text = (f'{head} this window was just compacted: boot again in place now. Invoke the '
+        root = os.environ.get('CLAUDE_PROJECT_DIR') or str(hook.get('cwd') or '')
+        held = seats_held(root, sid) if root else []
+        mine = held[0] if held else ''
+        last = str(st.get('seat') or '')
+        if not mine and last and seat_holder(os.path.join(seats_dir(root), f'{last}.json')) is None:
+            mine = last  # its file cannot be read: the state's note is all there is
+        seat_s = f' It holds the {mine} seat.' if mine else ''
+        if source == 'resume':  # no compaction: the state of the hand-over is left as it is
+            write_json(path, st)
+            return (f'{head} this window was just resumed.{seat_s} Boot again in place now if the '
+                    f'guard asks for it: invoke the {role} skill and follow its boot as an in-place '
+                    're-boot; this window and its running agents are its own.')
+        text = (f'{head} this window was just compacted: boot again in place now.{seat_s} Invoke the '
                 f'{role} skill and follow its boot as an in-place re-boot; this window and its '
                 'running agents are its own.')
         text += (' The newest hand-over is the record, the summary only a pointer.'
@@ -542,8 +632,8 @@ def handed_off(args: list[str]) -> int:
     return 0
 
 
-def status(args: list[str]) -> int:
-    """One line about this session's gauge; exit 1 when it is unhealthy (or has nothing to show)."""
+def shell_session(args: list[str]) -> str:
+    """The session id of the role's shell: its environment, else a state file found by its first 8."""
     sid = os.environ.get('CLAUDE_CODE_SESSION_ID') or ''
     given = next((a for a in args if not a.startswith('--')), '')
     if not sid and given:
@@ -551,6 +641,38 @@ def status(args: list[str]) -> int:
         hits = sorted(n for n in (os.listdir(d) if os.path.isdir(d) else []) if n.startswith(given)
                       and n.endswith('.json') and len(n) > len(given) + 5)
         sid = hits[0][:-5] if hits else ''
+    return sid
+
+
+def seats_cmd(args: list[str]) -> int:
+    """This session's seat, and each seat file's holder, generation and time. Exit 1 without a session id."""
+    sid = shell_session(args)
+    root = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+    d = seats_dir(root)
+    names = seat_files(d)
+    held = seats_held(root, sid) if sid else []
+    if not sid:
+        print("roleopt seats: no session id (run it from the role window's own shell)")
+    else:
+        print(f'roleopt seats: session {sid[:8]} ' + (f'holds the {", ".join(held)} seat' if held
+                                                     else 'holds no seat'))
+    for s in names:
+        path = os.path.join(d, f'{s}.json')
+        who = seat_holder(path)
+        if who is None:
+            print(f'  {s}: unreadable ({s}.json)')
+            continue
+        rec = read_json(path)
+        print(f'  {s}: holder {who[:8]} generation {rec.get("generation", "?")} '
+              f'claimed {rec.get("claimed_at", "?")}')
+    if not names:
+        print('  no seat files')
+    return 0 if sid else 1
+
+
+def status(args: list[str]) -> int:
+    """One line about this session's gauge; exit 1 when it is unhealthy (or has nothing to show)."""
+    sid = shell_session(args)
     if not sid:
         print('roleopt status: UNHEALTHY no session id (run it from the role window\'s own shell)')
         return 1
@@ -604,6 +726,8 @@ def _main(mode: str, argv: list[str]) -> int:
         return handed_off(argv[2:])
     if mode == 'status':
         return status(argv[2:])
+    if mode == 'seats':
+        return seats_cmd(argv[2:])
     if mode not in EVENT and mode != 'pre-compact':
         return 0
     try:
