@@ -266,13 +266,13 @@ class Lock:
                 os.remove(self.path)
 
 
-def seat_name_ok(name: str) -> bool:
+def seat_name_ok(name: Any) -> bool:
     """The one test of a seat's name: cto, architect, tl, or tl-<name> (a lower-case letter, then up to
     15 lower-case letters or digits). Every other check of a seat name goes through here."""
-    return SEAT_NAME.fullmatch(name) is not None
+    return isinstance(name, str) and SEAT_NAME.fullmatch(name) is not None
 
 
-def seat_kind(name: str) -> str | None:
+def seat_kind(name: Any) -> str | None:
     """The kind of a seat (cto, architect or tl): the part before the first '-'. None for a bad name."""
     return name.split('-', 1)[0] if seat_name_ok(name) else None
 

@@ -12,30 +12,45 @@ import pytest
 
 from test_roleopt_seats import KEYS, P, load
 
-# The table of seat names, in one place so that it is easy to replace by lane A's table: the guard and the
-# gauge must agree on it. Derived from the contract (docs/consults/atrio-20261212-4-tl-2.md, section 1), not from
-# the code: cto, architect, tl, or tl-<name>, the name a lower-case letter then up to 15 lower-case letters or digits.
-GOOD = ['cto', 'architect', 'tl', 'tl-a', 'tl-backend', 'tl-a1', 'tl-' + 'a' * 16, 'tl-tl', 'tl-cto']
-BAD = ['', 'TL', 'Tl', 'tl-', 'tl-1', 'tl-A', 'tl-a_b', 'tl-a-b', 'tl--a', 'tl-' + 'a' * 17, 'tl-a b', 'tl-é',
-       'cto-x', 'architect-x', 'tl-a\n', 'tl.json', '../tl', 'tl/a', 'x', 'tl ', ' tl', 'tl-a.json', 'lock', '.gitignore']
+# Lane A's table of seat names, copied verbatim from tools/test_atrio_guard.py (branch
+# issue/atrio-20261212-4-guard-entry, head c0b6d9d4), so that the guard and the gauge hold the same table.
+# The seat-name table: (name, its kind, or None when it is not a seat). Lane B's gauge holds the same rule and cannot
+# import from tools/, so its tests hold this same table, copied verbatim. A seat is `cto`, `architect`, `tl` or
+# `tl-<name>`, the name a lower-case ASCII letter then up to 15 lower-case ASCII letters or digits; the kind is the
+# part before the first '-'.
+SEAT_NAME_TABLE = [
+    ("cto", "cto"), ("architect", "architect"), ("tl", "tl"),
+    ("tl-a", "tl"), ("tl-backend", "tl"), ("tl-a1", "tl"), ("tl-x9y8", "tl"),
+    ("tl-abcdefghijklmnop", "tl"),            # a name of 16 characters, the longest
+    ("tl-abcdefghijklmnopq", None),           # 17
+    ("", None), ("TL", None), ("Tl", None), ("CTO", None), ("tl-Backend", None), ("tl-BACKEND", None),
+    ("tl-", None), ("tl-1", None), ("tl-1a", None), ("tl-_a", None), ("tl--a", None),
+    ("tl-back-end", None), ("tl-back_end", None), ("tl-back end", None), ("tl-back.end", None),
+    ("cto-x", None), ("architect-x", None), ("lead", None), ("tlx", None), ("-tl", None), ("x-tl", None),
+    ("atrio-tl", None), ("tl.json", None), (" tl", None), ("tl ", None), ("tl\n", None), ("tl-a\n", None),
+    ("tl-é", None), ("tl-ı", None), ("tl-ａ", None), ("tl-١", None), ("tl-á", None),
+    ("tl-*", None), ("tl-?", None), ("tl-[a]", None), ("tl-{seat}", None), ("tl-a/b", None), ("tl-a\\b", None),
+    ("tl-..", None), ("..", None), (".", None),
+]
+
+# Cases of this lane's own that the table lacks: names that are not seats, or not names at all.
+EXTRA = [('tl-a.json', None), ('lock', None), ('.gitignore', None), ('../tl', None), ('tl/a', None),
+         ('x', None), ('tl-' + 'a' * 16, 'tl'), ('tl-tl', 'tl'), ('tl-cto', 'tl')]
 
 NAMED = {**KEYS, 'demo-tl': {'named': True}}
 
 
-@pytest.mark.parametrize('name', GOOD)
-def test_good_seat_names(name: str) -> None:
-    assert load().seat_name_ok(name)
-
-
-@pytest.mark.parametrize('name', BAD)
-def test_bad_seat_names(name: str) -> None:
-    assert not load().seat_name_ok(name)
-
-
-def test_the_kind_is_the_part_before_the_first_dash() -> None:
+@pytest.mark.parametrize('name, kind', SEAT_NAME_TABLE + EXTRA)
+def test_seat_names_and_kinds(name: str, kind: str | None) -> None:
     g = load()
-    assert [g.seat_kind(n) for n in ('tl', 'tl-backend', 'cto', 'architect')] == ['tl', 'tl', 'cto', 'architect']
-    assert g.seat_kind('tl-A') is None and g.seat_kind('') is None
+    assert g.seat_name_ok(name) == (kind is not None)
+    assert g.seat_kind(name) == kind
+
+
+@pytest.mark.parametrize('value', [None, 5, ['tl'], b'tl'])
+def test_a_name_that_is_not_text_is_no_seat(value: Any) -> None:
+    assert not load().seat_name_ok(value)
+    assert load().seat_kind(value) is None
 
 
 def test_the_claim_refuses_a_bad_name_itself(tmp_path: Path) -> None:
