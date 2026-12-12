@@ -4,7 +4,8 @@ Written only by the CTO, rewritten in place (STANDARD §8; the M1 audit's item 7
 ends, not only at the 60 % line); history is in git. This file is public: name a file outside the repository by a
 placeholder, never a machine path, and never another project's internals.
 
-Last event covered: 2026-12-12, about 23:30 local. A new CTO window (seat generation 2), opened after the CEO's
+Last event covered: 2026-12-12, 23:52 local. The CEO accepted the revision's decisions and the guard build (23:25)
+and the direction on releases and measurement (about 23:42); briefs -3 and -1 accepted; brief 4 sent. A new CTO window (seat generation 2), opened after the CEO's
 `/atrio` window closed; its boot: the guard refused a `.claude/` write naming the governing path. State rebuilt from
 the window's record (`.claude/atrio_record_2026-12-12.md`, 2d41b55) and git.
 
@@ -19,28 +20,27 @@ the window's record (`.claude/atrio_record_2026-12-12.md`, 2d41b55) and git.
   all". Recorded in the window's own record (2d41b55); applied in 0b0cd69 and 10ca86e. Item 15 in part (item 37).
 
 ## Work in flight (brief ids)
-- **`atrio-20261212-3`** (name map): PASS-WITH-MINORS at 3f80a346. The TL merges it first (`seat/tl/2`, acked).
-- **`atrio-20261212-1`** (record rule): PASS-WITH-MINORS at 3481050f; the CEO's go is bound to that head. Merged after
-  `-3`. On each merge report: accept on the board.
-- **`atrio-20261212-2`** (consult): the revision's design is in (`docs/consults/atrio-20261212-2.md`, 6f817fe; about
-  5.5M of 21M tokens). Waiting for the CEO: its three section 8 decisions (the TL seat as one skill plus a typed name;
-  no re-test when the base moved only on the board; the canon beside the standard, CEO-gated, read at boot), and
-  whether to build 5.4's settings-hook role guard now (item 33; a governing patch in an `/atrio` window, lock-out drill
-  first), which makes B5c optional. Carry into the revision: the record's §9 sentence (a governing window writes its own
-  record) and its §8 sentence (the CTO's own failed guard test goes to the CEO).
-- **`ceo-trio-20261211-2`** (adoption readiness): lane T accepted (c1b098e). P and V through the sitting, then R.
-- **`ceo-trio-20261211-1`** (guards): accepted (1dfde78), item 33 its named escape. B5c waits for the CEO's yes.
-- **Item 12:** the Architect's window is the panel's first role window; it owes rows for a message arriving, an idle
-  notice and its first compaction point. My `seat/cto/2` to it asked for its idle notice, as that test.
-- **CEO pages:** the status page https://claude.ai/artifact/Dk3FGkdxECWzAWR3qLGw4S (last 07:20; refresh owed); the
+- **`atrio-20261212-4`** (the role guard in the settings file, high-assurance): brief sent as `/cto/1` at 23:53. Next: the
+  TL's token estimate by part; I bring the CEO the grant in one line; then A and B; C in the CEO's `/atrio` window.
+- **`atrio-20261212-3` and `-1`: accepted** 23:52 (merged ca41d9c and 90c4042; the TL's report, lane files a669e76).
+- **`atrio-20261212-2`** (consult): design accepted by the CEO (`...-revision-decisions-and-guard.md`). Next briefs: the
+  standard's text with the canons; the merge tool's part D with items 22 and 36. Carry into the revision: the record's §9
+  and §8 sentences, and the tokens rule (`...-tokens-in-every-project.md`) into §10 and §3 CTO.
+- **The CEO's direction on evolution** (`...-evolution-releases-and-measurement.md`): items 39 to 42. Item 40 may be
+  time-bound: ask the Architect to confirm the harness's transcript retention from the docs.
+- **`ceo-trio-20261211-2`** (adoption readiness): lane T accepted. P and V through the sitting, then R.
+- **Item 12:** the Architect's panel window: rows 1 and 2 seen; this CTO window is the panel's second role window.
+- **CEO pages:** the status page https://claude.ai/artifact/Dk3FGkdxECWzAWR3qLGw4S (refreshed 23:30, tokens only); the
   review pack https://claude.ai/artifact/V9HditXqmfneL7sr2g1KuQ.
 
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
-- `seat/cto/2` to the Architect (sent about 23:25, idle notice asked).
+- `atrio-20261212-4/cto/1` to the TL (23:53).
 
 ## Message ids handled since the last hand-over
+- `seat/cto/2` acked by the Architect (`seat/architect/2`); `seat/cto/3` sent (a fact, no ack). `-3/tl/1` (hold) acked; the TL's
+  all-clear and report handled.
 - `seat/cto/2` to the TL: acked with `seat/tl/2` (merge -3, then -1; the prunable worktree re-check).
 - Brief 1: CTO to `/11` (next `/12`). Brief 2: CTO to `/cto/13` (next `/14`). `atrio-20261212-1`: `/cto/1` acked.
   `atrio-20261212-2`: `/cto/1`, `/2` acked. `atrio-20261212-3`: `/cto/1` acked.
@@ -53,6 +53,8 @@ the window's record (`.claude/atrio_record_2026-12-12.md`, 2d41b55) and git.
   `measure_session.py <key folder> <session id>`, `measure_tokens.py <key folder> <session id> [filter]`.
 
 ## Honest misses
+- 2026-12-12, 23:22: the status page showed dollar figures after the CEO's tokens directive of 14:45, and its
+  refresh time (23:40) was written without reading the clock. Corrected at 23:30. Check every CEO line for "$".
 - 2026-12-12: ruling times written from memory, up to 34 minutes off; corrected forward. Read the clock first.
 - 2026-12-12: my option C ruling did not say "keep every existing hook"; the review caught it.
 - 2026-12-12: a brief-1 message sent with a placeholder id; corrected to `/cto/10`.
@@ -79,9 +81,10 @@ the window's record (`.claude/atrio_record_2026-12-12.md`, 2d41b55) and git.
 - This window is 650k. Hand over by about 390k tokens.
 
 ## Checklist
-- [ ] Accept `-3` and `-1` on the TL's merge reports.
-- [ ] Put to the CEO: the revision's three decisions, the settings-hook role guard now (or B5c), with recommendations.
-- [ ] Refresh the CEO's status page.
+- [ ] Brief 4 (the guard): send, take the TL's token estimate, bring the CEO the grant in one line.
+- [ ] Tell the CEO when to open the `/atrio` window (after parts A and B merge and C is reviewed); write its
+  instructions as a file: apply C after the drill, the token rule into the installation profile, its record.
+- [ ] Next briefs: the standard's text (with the canons), and the merge tool's part D with items 22 and 36.
 - [ ] Item 12: the Architect's three panel rows; then the recipe to the private profile.
 - [ ] Brief 2: P and V through the sitting, then R; then its acceptance and the publication recommendation.
 - [ ] Audit item 6 (backlog item 34): brief it when its rank comes.

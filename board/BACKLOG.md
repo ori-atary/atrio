@@ -5,15 +5,15 @@ and economy. P3: polish. Sizes are S, M or L; estimates in a brief are in tokens
 (`board/decisions/2026-12-12-tokens-and-org-shape.md`).
 
 **In flight:**
+- `atrio-20261212-4`, the role guard in the settings file (item 33; the CEO's go, `board/decisions/2026-12-12-revision-decisions-and-guard.md`):
+  the TL's token estimate first; then parts A and B; part C in an `/atrio` window the CEO opens.
 - `ceo-trio-20261211-2`, public adoption readiness: lane T accepted; lanes P and V through the approved live sitting;
   lane R after them.
-- `atrio-20261212-3`, the name map treats `/atrio`'s audits and records as history: PASS-WITH-MINORS at 3f80a346,
-  merge first.
-- `atrio-20261212-1`, the `/atrio` window's record rule: PASS-WITH-MINORS at 3481050f, merge after `-3`.
 - `atrio-20261212-2`, the Architect's design of the next standard revision (items 13, 19, 30, 31, 32, the token
   wording, the window-record sentence, and item 33's outcome).
 
-**Accepted:** `ceo-trio-20261211-4`, the ATRIO rename (2026-12-12); `ceo-trio-20261211-1`, the guards, items 1, 1b, 2
+**Accepted:** `atrio-20261212-3`, the name map (merged ca41d9c, accepted 2026-12-12); `atrio-20261212-1`, the `/atrio`
+window's record rule (merged 90c4042, accepted 2026-12-12); `ceo-trio-20261211-4`, the ATRIO rename (2026-12-12); `ceo-trio-20261211-1`, the guards, items 1, 1b, 2
 and 3 (2026-12-12, with item 33 as its named escape).
 
 **Done:** item 4 (`docs/harness-facts.md`, kept by the Architect); item 9 (`docs/adopting.md`); item 10
@@ -23,13 +23,17 @@ the merge tool's guard probe).
 **Milestones** (`board/decisions/2026-12-11-roadmap-and-vision.md`):
 - M1, proven at home: the guards accepted and the CEO's `/atrio` audit run here (2026-12-12, `.claude/atrio_audit_2026-12-12.md`).
   The audit's items 12 to 15 are applied (10ca86e; item 15 in part, the rest is item 37). Open to its bar: item 33.
-- M2: the first adopting project, through `/atrio` mode A (items 24, 5 and 11).
+- M2: the first adopting project, through `/atrio` mode A (items 24, 5, 11, 39 and 40). Accepted when the CEO adopts it
+  from the public README alone; every point where the CEO needs a role is a defect fixed before M3
+  (`board/decisions/2026-12-12-evolution-releases-and-measurement.md`).
 - M3: the second adopting project, the same way (item 11).
 
 | # | P | Item | Size |
 |---|---|---|---|
 | 33 | P0 | **A role guard may be off after a compaction or a resume** (the TL's live run B5b, `-2/tl/43`, 2026-12-12, in a fixture): a governing write was allowed in a resumed, compacted TL session. The role guard lives in the role skill's frontmatter hooks, so it is lost either at the compaction or at `--resume`; the run cannot tell which. The sub-agent guard (settings file) is not affected. Today's cover is policy: the re-boot line makes the window re-invoke its skill first. Settle the cause with run B5c (awaiting the CEO's yes), then decide whether the role guard must also live where a compaction or resume cannot drop it. Brief 1's named escape. | S |
 | 24 | P0 | **The guard and the merge tool delivered to an adopting project** (the Architect's A12; the CEO's road, `board/decisions/2026-12-12-guard-delivery-road.md`): a tracked copy per project, armed by `/atrio` in the CEO's window and recorded against its upstream commit; the installer or a plugin only delivers the files. Its brief carries `/atrio`'s pre-hook check, parked at c6bf79fa, built as option B of consult `ceo-trio-20261211-2-29` (hooks must equal the canonical text; the gate an exit code), the README's wording on guards for a new project (the CEO's text: a wording for approval), and item 28. Gates M2. | M |
+| 40 | P1 | **The before-baseline in the projects to adopt** (the CEO's decision, `...-evolution-releases-and-measurement.md`): lead time, tokens per accepted deliverable, estimate accuracy, rework after merge, review rounds, the CEO's operational interventions, read from git and transcripts before adoption; results in the private installation folder only. Time-bound if the harness deletes old transcripts: the Architect confirms the retention rule first. Uses item 29's reading. | S |
+| 39 | P1 | **Releases** (the same decision): numbered releases with a plain-words note of what changes for an adopter; adopters run a release, never this repository's `main`; this machine's skills link moves to a release before M2; an upgrade is an `/atrio` audit. Gates M2. | M |
 | 22 | P1 | **Each merge needs `main` quiet for the suite's 14 minutes** while three roles push board commits; one merge run was lost to that on 2026-12-12 (exit 3, `-2/tl/37`), and several TLs (item 30) would make it worse. Speed the suite up (the Architect's A11: the merge tool's own tests take about 7 of the minutes; measure first, then share one prepared repository per test module), and weigh keeping board commits off the merge's base, or letting the tool re-merge when only `board/` moved. | S |
 | 29 | P1 | **Token measurement and token estimates** (the CEO's directive). A small standard-library tool reads each session's and sub-agent's usage fields (new input, cache writes, cache reads, output, by model, each message once) and reports per brief and lane; the CEO's page shows tokens. The CTO's interim scripts are in the private installation folder. Absorbs the measuring parts of items 7 and 23. | S |
 | 30 | P1 | **Several TL windows** (the CEO's direction): one CTO and one Architect always, one TL per independent brief, each with its own seat, state file, lanes, sub-agents and message ids. In design: `atrio-20261212-2`. | M |
@@ -50,6 +54,8 @@ the merge tool's guard probe).
 | 36 | P2 | **A possibly flaky merge-tool test** (`board/briefs/atrio-20261212-3/lanes.md`, finding 2): `test_an_instruction_file_with_a_checkout_attribute_is_refused` (the UTF-16BE fixture) failed once in a worker's full run, then passed. A recurrence refuses a merge and costs a 14-minute rerun (item 22). Next time it fails, keep the output and reproduce it alone; fix it in item 22's lane. | S |
 | 37 | P2 | **One home for the governing-path list** (the M1 audit's item 15, the half left undone; `.claude/atrio_record_2026-12-12.md`, "Left undone"): the CTO skill, the TL skill and the reviewer keep a copy because `test_governing_wording_is_not_the_old_one_alone` in `tools/test_atrio_governing.py` requires it. Change the test (code, a TL lane), then remove the copies in an `/atrio` window on the CEO's go. | S |
 | 28 | P2 | **`/atrio` skill follow-ups after lane T** (`board/briefs/ceo-trio-20261211-2/lanes.md`, "Lane T: reviewed head"): a held-back rename can still be applied through config keys, a skill's `name:` or the `-oldtonew` skills (fails closed); the Nice items; and the two wordings of the window-record review (`board/briefs/atrio-20261212-1/lanes.md`: the record's commit road, and "where a CTO window is running; no ack is awaited"). Folded into item 24's brief. | S |
+| 41 | P2 | **The wheel's three signals** (the same decision): intent coverage, real decisions, and the CEO's three questions at each milestone; records and the CEO's word shown side by side. With item 7. | S |
+| 42 | P2 | **The ATRIO bench** (the same decision): an Architect consult after the guard work: what benchmarks exist now, then generic tasks run with plain Claude Code and with ATRIO, scored on correctness, tokens, escaped defects and decisions surfaced to the human. Token estimate first. | M |
 | 7 | P2 | **The metrics tool** (STANDARD §10): lead time, review rounds, cost per accepted deliverable, the CEO's operational interventions per week, read from git and transcripts. Its token reading comes from item 29. | M |
 | 14 | P2 | **Forecasts and retrospectives from the board's estimates** (`board/decisions/2026-12-11-board-kit-shape.md`). Brief it once enough closed tasks carry both numbers. | M |
 | 15 | P2 | **The push guard: two narrow forms** (a branch named under `heads/`, and `git -c ...` before `push`), named limits under the CEO's guard bar. A few lines and a test. | S |
