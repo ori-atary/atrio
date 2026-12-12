@@ -21,8 +21,10 @@ a context gauge, guards and a merge tool. The licence is Apache-2.0 (`LICENSE`).
 
 ## Prerequisites
 
-- **Claude Code** 2.1.340 or later, with a model that has a 1,000,000-token context window for each of the three
-  role windows.
+- **Claude Code** 2.1.340 or later, with a model whose context window is at least 400,000 tokens for each of the
+  three role windows; the reference runs use 1,000,000. The roles warn at 55 %, hand over at 60 % and compact at
+  65 % of the window; a role's own start takes about 100,000 tokens, measured
+  (`docs/consults/atrio-20261213-2.md`, section 3).
 - **Git.** On Windows, Git for Windows: the hooks run in its Git Bash.
 - **Python 3.13 or later.** The tools use the standard library only and are tested on Python 3.14. Many systems
   ship an older Python; the installer checks and stops with a plain message if yours is too old.
@@ -105,4 +107,4 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-13, with the evidence as it stood at commit `1511dd4`. Kept by the Architect of this repository.
+2026-12-13, with the evidence as it stood at commit `b507ae4`. Kept by the Architect of this repository.
