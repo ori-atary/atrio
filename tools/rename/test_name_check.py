@@ -150,6 +150,27 @@ def test_check_repo_on_a_fixture(tmp_path):
     assert any(b.startswith(".claude/trio.json") for b in lib.check_repo(r, NM))
 
 
+def test_atrio_window_records_are_history(tmp_path):
+    quoted = "the old name trio_guard, quoted\n"
+    r = make(tmp_path, {
+        ".claude/atrio.json": "{}\n",  # governing patch landed: .claude is checked
+        ".claude/atrio_audit_2026-12-12.md": quoted,
+        ".claude/atrio_record_2026-12-12.md": quoted,
+        ".claude/skills/role/SKILL.md": quoted,
+        ".claude/atrio_audit_x.txt": quoted,
+        ".claude/atrio_audit_x/sub.md": quoted,
+        ".claude/atrio_record_x/sub.md": quoted,
+        ".claude/notes_atrio_audit_x.md": quoted,
+    })
+    bad = [b for b in lib.check_repo(r, NM) if not b.startswith("map: ")]
+    joined = "\n".join(bad)
+    assert ".claude/atrio_audit_2026-12-12.md" not in joined
+    assert ".claude/atrio_record_2026-12-12.md" not in joined
+    for live in (".claude/skills/role/SKILL.md", ".claude/atrio_audit_x.txt", ".claude/atrio_audit_x/sub.md",
+                 ".claude/atrio_record_x/sub.md", ".claude/notes_atrio_audit_x.md"):
+        assert any(b.startswith(live + ":") for b in bad), live
+
+
 def test_dormant_while_old_names_live(tmp_path):
     r = make(tmp_path, {"skills/trio/SKILL.md": "trio\n"})
     assert not lib.name_check_is_live(lib.tracked_files(r), NM)
