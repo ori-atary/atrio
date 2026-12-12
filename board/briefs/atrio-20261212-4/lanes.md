@@ -152,3 +152,21 @@ The lane plan above stands, with these changes, and each goes into the worker br
     full-suite run with A and B merged locally.
 - Lane A's fold is in progress (Should 1, 3, 4, Nice 5 and the governing test). Lane B's delta review at 15cd9042 is
   in progress; Should 2 of lane A's review (the claim's shortcut on a malformed `replaced`) goes to B after it.
+
+## The SessionStart matcher probe (the TL's live runs, 2026-12-13 about 01:35, under `-4/cto/6`)
+- **Why:** lane S's review FAIL at 51056002 (Must fix 1). No record showed that a SessionStart matcher takes the list
+  form `compact|resume`.
+- **Setup:** Claude Code 2.1.346, headless, Haiku, each run capped at $0.10. A bare scratch fixture (placeholder
+  `<scratch>/atrio-sit/matcher-probe/`) whose project settings hold two SessionStart hooks that append their input
+  to a file. One has matcher `compact|resume`, the other `*` as a control. Run 1 was a fresh session, run 2 a
+  `--resume` of it, run 3 a `--resume` with the prompt `/compact`.
+- **What fired:** the control saw `startup`, `resume`, `resume`, all with the same session id. The `compact|resume`
+  hook saw `resume`, `resume` and not `startup`. So SessionStart reads the matcher as a list of exact sources, and a
+  headless `--resume` keeps the session id.
+- **Not seen:** a compaction through the list form. Headless `/compact` did not compact (no `compact_boundary` in the
+  transcript). `compact` alone fires (harness-facts row 48), and live test 1 shows it through the list form after the
+  merges.
+- **Use:** $0.0061 + $0.0114 + $0.0127 = $0.030 by the runs' JSON.
+- **Lane S's fold** (`-4/cto/6` adds SKILL.md:56): keep `compact|resume`, citing this probe; line 56 says "compacted
+  or resumed"; Nice 4 (a `session-start` sample with `"source": "resume"`). Then a fresh delta review. S merges after
+  B, and the CEO's go binds to S's final head.
