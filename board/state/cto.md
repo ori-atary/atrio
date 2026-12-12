@@ -41,7 +41,10 @@ Last event covered: 2026-12-12, 16:46 local. The CEO's M1 `/atrio` audit is done
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261212-2/cto/1` to the Architect (consult brief, 16:45): awaiting ack and the estimate.
+- None. `atrio-20261212-2/cto/1` acked with the estimate; `/cto/2` granted 21M, ceiling 31M (f280905).
+  `atrio-20261212-3/cto/1` (17:06, the name-check history fix; main fails the name check since 75d3934, so every
+  merge is refused until it lands) acked; then the TL re-runs `atrio-20261212-1` on its go at 3481050f.
+- Brief 1 accepted 16:50 (1dfde78, cost corrected at a141f41). Backlog tidied (107c17a).
 
 ## Message ids handled since the last hand-over
 - Brief 4: CTO `/1` to `/49`; TL to `/tl/57`; Architect to `/architect/11`. Closed.
