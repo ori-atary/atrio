@@ -24,14 +24,16 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | Does the standard say what the README says? | `standard-vs-readme.md` |
 | What has the Architect found wrong, and what happened to it? | `architect-findings.md` |
 | What would the standard's next revision change, and why? | `consults/atrio-20261212-2.md` |
-| What is needed for Linux and macOS, and for a plugin? What is supported where today? | `consults/atrio-20261213-1.md`; its matrix becomes a public facts page once the CEO agrees its path |
+| What may be said in public about ATRIO, and what is supported where today? | `facts.md` |
+| What is needed for Linux and macOS, and for a plugin? | `consults/atrio-20261213-1.md` |
 | Why was it designed this way? | `consults/`, below |
 
 ## Active pages
 
 | Page | Holds |
 |---|---|
-| `adopting.md` | install, the status of every part, the test count, platforms, the repository's layout |
+| `facts.md` | the public facts the website quotes: what ATRIO is, version, prerequisites, install, the platform table, limitations. Its headings are fixed; each change is one commit, pointed to the CTO |
+| `adopting.md` | install, the status of every part, the test count, the detail behind the platform table, the repository's layout |
 | `atrio-guard.md` | the guards: each rule and its strength, the named limits, the lock-out roads, the live-test record |
 | `merge-tool.md` | the merge tool: its conditions, every refusal, the record formats, what its real runs showed |
 | `path-classes.md` | how a path gets its class, and the named limits |

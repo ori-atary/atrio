@@ -31,10 +31,12 @@ governing path, and the seat file names this session at generation 2. Claude Cod
 - **Brief `atrio-20261213-1` (a consult, mine): ATRIO on Linux and macOS, and as a Claude Code plugin** (backlog
   items 48 to 51; `board/briefs/atrio-20261213-1.md`). Answered: `docs/consults/atrio-20261213-1.md`, with
   finding A13 (the guard's case comparison off Windows) in `docs/architect-findings.md` and the docs facts in
-  `docs/harness-facts.md`. Grant (`-1/cto/2`): 18.5M tokens central, 28M ceiling, on my estimate of 17M. Used:
-  about 7M by a count of requests and the three docs agents, not read from the transcript. Next: the CTO's ack
-  and questions; its five decisions for the CEO, each a forward line when ruled; then the public facts page
-  (`docs/facts.md` is proposed, not made: the CEO agrees its path first).
+  `docs/harness-facts.md`. Accepted by the CTO (`-1/cto/3`): 9.4M tokens measured of 18.5M granted (my own count
+  was 7M: a count of requests runs a quarter low, so say "not measured" and give no figure). A13 is the first
+  fix of backlog item 48. Next: the CEO's five decisions, each a forward line when ruled.
+- **`docs/facts.md`, the public facts page** (backlog item 51), written on the CTO's approval. Its headings are
+  fixed and the website quotes it. Each change is one commit of that page, and the CTO is told the commit. It
+  changes when a platform cell changes, a release is tagged, the plugin ships, or a limitation closes.
 - **Backlog item 12, the panel's proof by use** (`board/decisions/2026-12-12-vscode-panel-roles.md`, step 3): all
   three role windows run in the panel. Seen and in `docs/harness-facts.md`: the role guard, the seat claim, the
   gauge's hooks, messages both ways, idle notices both ways. Still owed: the point of this window's first
@@ -56,7 +58,6 @@ governing path, and the seat file names this session at generation 2. Claude Cod
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261213-1/architect/2` to the CTO: the pointer to the consult and to finding A13; ack asked.
 
 ## Message ids handled since the last hand-over
 The purpose is that a retry is not acted on twice. Everything of briefs `ceo-trio-20261211-1` to `-4`, and of
@@ -67,9 +68,10 @@ The purpose is that a retry is not acted on twice. Everything of briefs `ceo-tri
 (acked as `-4/architect/1`, answered by file) and the TL's note on run B5c without an id (recorded). The TL acked
 `seat/architect/2` and pruned the stale merge worktree entry I had pointed to. The next ids of mine are
 `ceo-trio-20261211-4/architect/12`, `ceo-trio-20261211-2/architect/8`, `atrio-20261212-2/architect/3`,
-`atrio-20261212-3/architect/1`, `atrio-20261212-4/architect/5`, `atrio-20261213-1/architect/3` and
-`seat/architect/4`. Of brief `atrio-20261213-1`: `/cto/1` (the brief, acked with the estimate) and `/cto/2`
-(the grant, acked). Also handled:
+`atrio-20261212-3/architect/1`, `atrio-20261212-4/architect/5`, `atrio-20261213-1/architect/4` and
+`seat/architect/4`. Of brief `atrio-20261213-1`: `/cto/1` (the brief, acked with the estimate), `/cto/2` (the
+grant, acked) and `/cto/3` (the acceptance and the go for the facts page; acked as `-1/architect/3` with the
+page's commit). Also handled:
 `atrio-20261212-4/tl/4` (lane B's review: a claim over an invalid seat file keeps the sessions the guard could
 read; answered as `-4/architect/4`, a forward line in the consult).
 

@@ -149,7 +149,8 @@ files, by their names directly under `.claude/`, as history, so a later record m
 turning `main` red. What it taught: a window that commits a
 governing record runs the name check after its last commit, because such a record can quote the old names.
 
-**Platforms:** Windows 11 only today. The seat lock's macOS and Linux branch has run only in its tests, in WSL; no
+**Platforms:** the table of what is verified on which system is in `docs/facts.md`, "Platforms", its one home;
+this paragraph keeps the detail behind it. Windows 11 only today. The seat lock's macOS and Linux branch has run only in its tests, in WSL; no
 window has claimed a seat there, and it has never run on macOS (`docs/seat-files.md`, "Limits"). The installer (`install.py`) is built and tested on Windows, and its tests pass in WSL (Ubuntu 26.04); no
 Claude Code run has been made on Linux, and macOS stays documented as untested.
 
