@@ -1,0 +1,67 @@
+# Lanes of brief atrio-20261212-4 (TL)
+
+Written by the TL. The brief is the record of scope; this file records the lane plan, the estimate, the lanes' state
+and their findings.
+
+## Challenge (STANDARD §4 step 2)
+It serves the outcome directly: item 33 is a guard that a compaction or a resume can drop (B5b), and only a hook read
+from the settings file is outside the skill's life. It must exist now: it is P0, and the CEO approved the design.
+It is the root problem: the skill hook cannot be made to survive a resume, so moving the judgement to the
+settings file is the cure, not a patch on the symptom. Right modules: the guard (`tools/atrio_guard.py`) already holds
+the role and sub-agent rules and the seat check; the gauge already writes the seat files. Both are extended, nothing
+new is added beside them. Simpler road weighed: launching roles with `--agent` (backlog item 6), which the consult
+rejects in 5.4 (a resume is not documented to keep it). The cost of a wrong choice: a lock-out of every main window
+in the project, the CEO's included. Hence the class, the named refusal, the probe's cases and the drill before part C
+is applied.
+
+## Lanes (plan; the Architect's advice asked in `atrio-20261212-4/tl/2`)
+
+| Lane | Branch | What | Model | Order |
+|---|---|---|---|---|
+| A | `issue/atrio-20261212-4-guard-entry` | part A: the settings entry in `tools/atrio_guard.py` (sub-agent rules when `agent_type`; else the seat that names the session as holder; else refuse a replaced holder; else pass), the seat lookup in `tools/atrio_paths.py` if it belongs there, the named refusal for an unreadable seat file; brief item 5, the merge tool's guard probe gains its two cases (`tools/merge.py`); tests | Opus (§1: high-assurance, and a defect locks out the project) | parallel with B |
+| B | `issue/atrio-20261212-4-gauge-seats` | part B: one seat per session, the replaced list in the seat file, the seat in the re-boot line, a line on `resume`, a `seats` command; tests | Sonnet | parallel with A |
+| C | none: a file | part C: the governing patch, prepared, not applied | Sonnet | after A and B are reviewed |
+
+- **The contract between A and B** is the seat file. B writes it, A reads it. It is fixed in the worker briefs, from
+  the Architect's advice, before either lane starts. A must also read today's files, which have no replaced list.
+- **Named TL seats** (brief item 3) ride in A and B only if the Architect confirms they are the same code and the
+  lanes stay one size. Otherwise each lane leaves the seam: a seat name is a string checked by one function, not the
+  fixed set of three.
+- **Part C's road.** The worker writes the patch outside the repository, from a scratch clone of `main` with A and B
+  merged: `.claude/settings.json`'s entry, the config keys, and the role skills' boot words on a failed guard test and
+  on a resume. A fresh reviewer reads it at its sha256. The TL commits the reviewed bytes, unchanged, as
+  `board/briefs/atrio-20261212-4/part-c.patch`, and records the hash here. The guard refuses a worker any
+  `.claude/` write, even in its worktree, so the patch cannot be a branch as at the cut-over.
+- **Live runs, the TL's own,** in scratch fixtures outside the project, each capped with `--max-budget-usd`, each
+  announced to the CTO: B5c now (approved in `-2/tl/43` and the CEO's decision 1); live tests 1 and 2 of consult §7
+  against a fixture with part C applied, after A and B merge; 3 to 5 only if named seats are built.
+
+## The estimate, in tokens (all four usage fields, sub-agents included)
+
+**Measured basis**, read from this machine's transcripts (each message id once):
+- Builds of high-assurance lanes of this size, by part: lane G (the gauge) 3.6M, lane I 3.0M, lane C (the merge
+  tool) 8.0M; folds 1.4M to 7.3M.
+- Reviews: 1M to 4.8M each, about 2M typical.
+- Rounds to a pass for guard-class lanes: 2 (G), 4 (T), 5 (C), 7 (A1).
+- The TL window: about 250k tokens a request yesterday, 99 % of them cache reads. Its own requests are the largest
+  single part.
+
+| Part | Central | Buffered (x1.5) | How |
+|---|---|---|---|
+| A: guard entry and probe cases | 22M | 33M | build 8M; 3 reviews x 2.5M; 2 folds x 3M |
+| B: gauge | 10M | 15M | build 4M; 2 reviews x 2M; 1 fold 2M |
+| Named TL seats, if built in A and B | 7M | 10.5M | +3M A, +2M B, +2M in their reviews |
+| C: the patch | 5.5M | 8M | draft 2M; review 1.5M; one fold and its review 2M |
+| Live runs | 1.2M | 2M | B5c 0.3M, test 1 (compaction and resume) 0.6M, test 2 0.3M; +0.9M for tests 3 to 5 with named seats |
+| The TL's window | 30M | 45M | about 150 requests x 200k |
+| **Total, without named seats** | **69M** | **103M** | |
+| **Total, with named seats** | **77M** | **115M** | |
+
+- Not counted: the Architect's advice, in the Architect's window (about 3M at its measured 157k a request).
+- The live runs' caps stay in dollars, because the harness caps only `-p` runs and only in dollars: about $0.20 a
+  run, under $1 for B5c with tests 1 and 2.
+- Alarm: a part that passes its buffered figure is raised to the CTO at once.
+
+## State
+- 2026-12-12 23:58: brief acked (`-4/cto/1`); planning only, no worker started, waiting for the grant and the
+  Architect's advice.
