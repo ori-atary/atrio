@@ -11,7 +11,8 @@ no long step. At hand_off_at it is told to run /<oldtonew> in place, which ends 
 `handed-off` command. The window was launched as `claude --autocompact 650000`, so Claude Code
 compacts it soon after (measured: 15k-20k tokens below the given window). PreCompact then asks
 for a pointer-only summary, and SessionStart(compact) tells it to boot again as /<role> from its
-newest hand-over. Windows that are not a role hear nothing.
+newest hand-over. SessionStart(resume) gives a resumed window the same order, since a resume drops the
+role skill's hooks; the line names the seat the window holds. Windows that are not a role hear nothing.
 
     <python> roleopt_gauge.py prompt | post-tool | pre-compact | session-start   (hook; stdin JSON)
 A typed seat role command (key ending in -cto, -architect or -tl) also claims the seat file; see
