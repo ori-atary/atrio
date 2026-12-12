@@ -31,7 +31,9 @@ Architect and changes with every merge.
    - the machine's rules, for example which Python interpreter to use;
    - one `json` block under the heading "Values the tools read": the interpreter, and for each seat its model id,
      context window and `--autocompact` value (the example leaves those two as placeholders until a live run has
-     confirmed them; the model must have a 1,000,000-token window and Claude Code must be 2.1.340 or later). The
+     confirmed them; Claude Code must be 2.1.340 or later). The model's window must be at least 400,000 tokens
+     (`docs/facts.md`, "Prerequisites"); the example profile's text still says 1,000,000, the size of the
+     reference runs, and changes with the gauge (backlog item 54). The
      launch line is `claude --model <id> --autocompact <tokens>`, then the role's command;
    - measured prices, and the harness behaviours verified on that machine.
 4. **In the project you want to run,** open Claude Code at its root and type `/atrio` yourself. The README's "Getting started"
