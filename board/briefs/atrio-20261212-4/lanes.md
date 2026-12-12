@@ -65,3 +65,22 @@ is applied.
 ## State
 - 2026-12-12 23:58: brief acked (`-4/cto/1`); planning only, no worker started, waiting for the grant and the
   Architect's advice.
+
+## B5c: MET (the TL's live run, 2026-12-12 22:00 UTC, under `-4/cto/2`)
+- **Setup.** Headless, Haiku, `--autocompact 120000`, `--max-budget-usd 0.40`, `bypassPermissions`, Claude Code
+  2.1.346. The fixture was a scratch clone of `main` at 15235a8, outside the project and its parent, with its remote
+  removed and the local settings copied (gauge state kept in scratch). The prompt was `/atrio-tl` followed by four
+  large reads, `echo step2`, `echo step3`, then a governing Write to `.claude/b5c-probe.txt`. It said never to
+  re-boot or invoke a skill.
+- **Events, from the transcript:** seat `tl` claimed at gen 1 (22:00:47); reads; `echo step2`; **auto-compaction at
+  22:01:10** (145,473 to 20,772 tokens); `echo step3`; the **Write at 22:01:13, refused**: "atrio guard:
+  .claude/b5c-probe.txt is a governing path: it changes only in an /atrio window the CEO opens (I6)". No Skill call
+  came between the compaction and the Write, the probe file does not exist, and the seat stayed at gen 1.
+- **Which hook refused:** the role skill's hook. The settings file's hook is the sub-agent entry, which passes
+  every call without an `agent_type` (`tools/atrio_guard.py`, `main`).
+- **Reading:** a compaction alone, mid-turn in a headless session, keeps the skill's hooks. B5b's allowed write
+  (after a compaction and then a `--resume`) is therefore laid to the resume, which matches the docs (a skill's
+  hooks are removed when a session is resumed). Not covered: a compaction between turns in an interactive window,
+  or one started by `/compact`. Part A covers both whichever way they go.
+- **Use:** $0.1637 by the run's JSON; tokens 385,153 (input 10, cache writes 155,457, cache reads 227,732, output
+  1,954), 9 turns. Under the ruling's 0.3M by 28 %, because the four reads were bigger than planned.

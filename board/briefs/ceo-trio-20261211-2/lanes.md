@@ -233,3 +233,5 @@ tokens are new input, cache writes, cache reads and output.
 **Spent so far:** $1.31 by the runs' own figures (B5b counted at its reported $0.1767, which looks cumulative).
 **Open:** B5 (brief 1, test 5) is not met; B5c, a fresh session with the write after the compaction and no
 resume (~$0.20), waits for the CEO's yes (`-2/tl/43`). P1 to P4 wait for lane P's rebase; V1 to V3 for lane V's plan.
+- **2026-12-12, forward:** B5c ran under brief `atrio-20261212-4` and is MET. A compaction alone kept the skill's
+  guard, which lays B5b to the `--resume`. The record is in `board/briefs/atrio-20261212-4/lanes.md`.
