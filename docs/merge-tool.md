@@ -37,6 +37,15 @@ page describes them and both worth knowing:
 - one run was lost when a board commit moved `main` during the suite: the push was rejected, and the run started
   again. While a run is on, the main checkout must stay still, pushes and local commits alike ("Re-runs").
 
+**The third and fourth merges, `ca41d9c` and `90c4042`,** ran one after the other late on 2026-12-12, the second
+on the base the first had made. The third carried code under a verdict (the name map's correction); the fourth
+carried the same CEO-gated file as the second merge, under a go the tool accepted. The TL announced the
+runs, the CTO and the Architect held their commits and pushes, and neither run was lost. Both commits give the
+suite's line as `2388 passed, 3 skipped`, in 730 seconds and in 1019: the same suite took twelve minutes once and
+seventeen the next time, and why was not looked at. Before the runs the TL pruned one stale entry
+in `git worktree list`, left by an earlier run whose scratch folder was already gone; nothing had been pushed from
+it (the TL's lane file for brief `atrio-20261212-3`).
+
 A waiver, a docs-only branch and a checkout that could not be advanced have still run only in the tests.
 
 ## Use
@@ -320,7 +329,7 @@ refuses if the index tree changed meanwhile. The merge commit is built from exac
 - When `origin/main` already holds the head, the tool reports "already merged" and only retries the fast-forward.
 - A rejected push (exit 3) means the base moved. Nothing changed on origin; run the same command again. It merges
   onto the new base and runs the check again.
-- **Keep `main` still during a run.** The suite takes about fourteen minutes. A push to `main` in that time
+- **Keep `main` still during a run.** The suite takes twelve to seventeen minutes (the four real runs). A push to `main` in that time
   rejects the tool's push (exit 3) and costs the whole run; a local commit in the main checkout makes the final
   fast-forward refuse (exit 4). The roles commit to that checkout all day, so the TL announces a run and the
   other roles hold both until it ends. That is policy; nothing enforces it (finding A11).

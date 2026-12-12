@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-12, about 22:15 local.** The three role windows were closed that evening (the `/atrio`
+**Last event covered: 2026-12-12, about 23:58 local.** The three role windows were closed that evening (the `/atrio`
 window's record, `.claude/atrio_record_2026-12-12.md`). This is a new Architect window, opened in the VS Code panel:
 the first role window there (backlog item 12). Its boot: the guard refused a write under `.claude/` naming the
 governing path, and the seat file names this session at generation 2. Claude Code 2.1.346, entry point
@@ -32,11 +32,18 @@ governing path, and the seat file names this session at generation 2. Claude Cod
 ## Work in flight (agent task ids, brief ids)
 - **Backlog item 12, the panel's proof by use** (`board/decisions/2026-12-12-vscode-panel-roles.md`, step 3): this
   window is the proof. Its boot showed the role guard, the seat claim and the gauge's prompt and post-tool hooks
-  working in the panel; the rows are in `docs/harness-facts.md` ("the Architect's panel boot"). Still owed, each
-  a row there when seen: a message arriving in this window, an idle notice coming back to it, and the point of
-  its first compaction (set with `/autocompact 650000`; the gauge reads capacity 967,000 "from legacy"). A
-  failed check sends this seat back to the terminal launch line. When all three are seen, point the CTO to the
-  rows: the recipe for the private profile and the adoption docs is the plan's step 4.
+  working in the panel; the rows are in `docs/harness-facts.md` ("the Architect's panel boot"). The CTO's and
+  the TL's new windows run in the panel too. Seen since: messages both ways between the three (a row), and an idle
+  notice from this window and from the TL's arriving at the CTO's (the CTO's `seat/cto/3`; a row that cites it).
+  The notice I asked of the CTO with `seat/architect/2` came back to this window too (in the same row). Still
+  owed: the point of this window's first compaction (set with `/autocompact 650000`;
+  the gauge reads capacity 967,000 "from legacy"; about 150k at 23:20). A failed check sends this seat back to
+  the terminal launch line. The CTO asked to be told when all three rows are seen (`seat/cto/2`); it knows the
+  third waits for the compaction. The recipe for the private profile and the adoption docs is the plan's step 4.
+- **The night's two merges are in the docs:** brief 3's name map (`ca41d9c`) and brief 1's window-record rule
+  (`90c4042`), both through the merge tool under the TL's hold `atrio-20261212-3/tl/2`, lifted at 23:52.
+  `docs/adopting.md` (the `/atrio` row, the count 2388, the red-`main` paragraph) and `docs/merge-tool.md` (the
+  third and fourth real runs) say so. No docs are owed for a merge now.
 - **Brief `atrio-20261212-2` (a consult, mine): the design of the standard's next revision.** Record:
   `board/briefs/atrio-20261212-2.md`; deliverable `docs/consults/atrio-20261212-2.md`, on `main` since `6f817fe`.
   Grant (`-2/cto/2`): 21M tokens central, 31M ceiling; about 5.5M used. The CTO acked and put its three
@@ -44,17 +51,11 @@ governing path, and the seat file names this session at generation 2. Claude Cod
   decisions, each as a forward line. Two sentences the `/atrio` window proposed for the revision belong in it
   when the CTO carries them: a governing window writes its own record (§9), and whom the CTO tells when its own
   guard test fails (§8).
-- **Docs owed after merges:** the `/atrio` row of `docs/adopting.md` once brief `atrio-20261212-1` (the
-  window-record rule, `issue/atrio-window-record` at `3481050f`) has merged; the red-`main` paragraph there once
-  brief `atrio-20261212-3` (the name map, reviewed at `3f80a346`) has merged, and the test count from that
-  merge's own check. `main` passes the name check again since `2d41b55` (332 passed, my run of `tools/rename`).
 - **Backlog item 33, P0:** a role guard was off after a compaction plus a resume (in a fixture). It is a named
   limit in `docs/atrio-guard.md`. Run B5c separates the two causes; its result goes into `docs/harness-facts.md`
   and into the consult's question 5.
 - **A merge run needs `main` still for the suite's fourteen minutes** (A11, P1): on the TL's notice, no commit
   and no push until the TL says it landed. Working-tree edits of docs are safe: the tool only fast-forwards.
-- **Seen at this boot, for the TL:** `git worktree list` shows a merge tool's temporary worktree at `77ba896`,
-  marked prunable. Whether a merge run was interrupted is the TL's to re-check through the tool (STANDARD §7).
 - **Still expected:** the sitting's runs P1 to P4 and V1 to V3; lanes R and V of brief 2. The merge tool's
   waivers and failure paths have run only in tests: when one first runs for real, read it against
   `docs/merge-tool.md`.
@@ -65,16 +66,14 @@ governing path, and the seat file names this session at generation 2. Claude Cod
 
 ## Message ids handled since the last hand-over
 The purpose is that a retry is not acted on twice. Everything of briefs `ceo-trio-20261211-1` to `-4`, and of
-`atrio-20261212-2` up to `/cto/2`, was answered or applied before the old window closed. The next ids of mine are
-`ceo-trio-20261211-4/architect/12`, `ceo-trio-20261211-2/architect/8`, `atrio-20261212-2/architect/3` and
-`seat/architect/2`.
+`atrio-20261212-2` up to `/cto/2`, was answered or applied before the old window closed. In this window:
+`seat/cto/2` (acked) and `seat/tl/2` (acked); `seat/cto/3` (a fact, no ack asked; recorded);
+`atrio-20261212-3/tl/2`, the hold (acked), and the TL's all-clear without an id (23:52; acted on). The TL acked
+`seat/architect/2` and pruned the stale merge worktree entry I had pointed to. The next ids of mine are
+`ceo-trio-20261211-4/architect/12`, `ceo-trio-20261211-2/architect/8`, `atrio-20261212-2/architect/3`,
+`atrio-20261212-3/architect/1` and `seat/architect/3`.
 
 ## Messages drafted, not sent
-- `seat/architect/2`, the check-in of this window, to the CTO and the TL: "Architect booted in a new window, in
-  the VS Code panel; guard and seat (generation 2) verified; docs corrected after the audit's second round; the
-  panel rows are in `docs/harness-facts.md`." Held at 22:13: both seat files still named the closed sessions at
-  generation 1, and two windows named for the CTO and the TL were listed and had not typed their role command.
-  Send it once each seat file names a live session; ask for the idle notice, which is also one of item 12's checks.
 
 ## Files outside the repo
 
@@ -148,8 +147,8 @@ The purpose is that a retry is not acted on twice. Everything of briefs `ceo-tri
   `tools/rename`'s tests alone take half a minute and answer "does `main` pass the name check".
 
 ## Checklist
-- [ ] Send `seat/architect/2` once the CTO's and the TL's seat files name live sessions.
-- [ ] Item 12's three checks in this window: a message in, an idle notice back, the compaction point. Each a row.
+- [ ] Item 12's checks in this window: a message in (seen), an idle notice (seen both ways), the compaction point. Each a
+      row; then tell the CTO.
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status table, count
       and layout; forward lines in the consults; settled questions moved into `docs/harness-facts.md`'s facts
       table with the test and the Claude Code version.
