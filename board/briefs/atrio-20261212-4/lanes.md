@@ -190,3 +190,11 @@ The lane plan above stands, with these changes, and each goes into the worker br
   shell's folder where the cause is the sample's `"cwd"` (round 4's Nice 1); the steps are correct.
 - **Part C** review 1 FAIL on `APPLY.md`'s order; the patch itself is sound (`part-c-review-1.md`). Round 2 is being
   built to the order of the CTO's `atrio-window.md`.
+- 2026-12-13: **lane A** PASS-WITH-MINORS at 3d59155b (round 2). Merged at this head, on that verdict, because the
+  live tests and part C wait on it. Its minors go to **lane A2** (fast, a follow-up branch from `main` after the
+  merge): Should 1 (a nested-file depth no stack takes), Nice 3 (`_check_root` for a truthy non-text `agent_type`),
+  Nice 4 (two negative rows) and Nice 5. A2 merges before part C is applied. **Finding for the CTO to rank:** Should 2,
+  a backlog line to remove the `subagent` form from `tools/test_atrio_governing.py`'s accepted lines in the first code
+  lane after part C is live.
+- **Lane B** PASS-WITH-MINORS at 36f2557a (round 3). Its round 4 fold is running: `RecursionError` in `read_json`,
+  and the mend test using the real guard when present.
