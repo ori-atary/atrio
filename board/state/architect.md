@@ -16,13 +16,9 @@ governing path, and the seat file names this session at generation 2. Claude Cod
   the guard or the merge tool into an adopting project) is backlog item 24, P0, built after the revision.
 - The CEO's order after M1 (`board/decisions/2026-12-12-order-after-m1.md`): the audit (done), one revision of
   the standard that this seat designs first, then item 24 before the first adopting project.
-- Consult answers, each a record in `docs/consults/` that gains dated forward lines and is never rewritten:
-  `ceo-trio-20261211-1-3`, `-1-6`, `-1-20` (the path design), `-2-2` (the gauge), `-2-24` (persistence, lane P),
-  `-2-25` (lane T: `/atrio`'s setup report and authority; adopted by the TL), `-2-29` (the check as an allowlist), `-3-2` (the board contract), `-4-1`
-  (the rename's design) and `-4-n4` (my plan for lane N4). The CEO's rulings
-  on invisible text and on who may start a Claude session are now forward lines in `-1-20` and `-1-3`.
-- `docs/standard-vs-readme.md`: compared a fifth time on 2026-12-12; the live README closes gaps 1 and 2, so no
-  gap is open.
+- Consult answers are records in `docs/consults/`: each gains dated forward lines and is never rewritten. The
+  list, with what became of each, is in `docs/INDEX.md`.
+- `docs/standard-vs-readme.md`: compared a fifth time on 2026-12-12; no gap is open.
 - Supported platforms: Windows 11, and Linux in WSL. The guard review bar
   (`board/decisions/2026-12-11-guard-review-bar.md`): a bypass that needs a crafted input is a named limit.
 - The casing rule (the CEO): "ATRIO" for the brand and titles, "atrio" for technical names, `ATRIO_` variables.
@@ -70,6 +66,9 @@ governing path, and the seat file names this session at generation 2. Claude Cod
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
+- `atrio-20261212-4/architect/2` to the TL (00:35): the pointer to the consult answer; ack asked.
+- `atrio-20261212-4/architect/3` to the CTO (00:35): the scope question on the resume line's matcher and the
+  smaller part C; ack asked.
 
 ## Message ids handled since the last hand-over
 The purpose is that a retry is not acted on twice. Everything of briefs `ceo-trio-20261211-1` to `-4`, and of
@@ -80,7 +79,7 @@ The purpose is that a retry is not acted on twice. Everything of briefs `ceo-tri
 (acked as `-4/architect/1`, answered by file) and the TL's note on run B5c without an id (recorded). The TL acked
 `seat/architect/2` and pruned the stale merge worktree entry I had pointed to. The next ids of mine are
 `ceo-trio-20261211-4/architect/12`, `ceo-trio-20261211-2/architect/8`, `atrio-20261212-2/architect/3`,
-`atrio-20261212-3/architect/1`, `atrio-20261212-4/architect/3` and `seat/architect/4`.
+`atrio-20261212-3/architect/1`, `atrio-20261212-4/architect/4` and `seat/architect/4`.
 
 ## Messages drafted, not sent
 
@@ -134,19 +133,14 @@ The purpose is that a retry is not acted on twice. Everything of briefs `ceo-tri
 - Fencing: before advice a lane will build on, check that `.claude/atrio/seats/architect.json` names this session
   (`CLAUDE_CODE_SESSION_ID` in the shell).
 - A small check of the guard, the path module or the merge tool is run with the interpreter from the
-  installation profile and `-I`: feed the guard a hook input on standard input, or import the module and call the
-  function. Its result goes into the page or the advice, labelled "tested".
-- Never give that interpreter `-` as its program, with or without a here-document: from a tool shell it can fall
-  into its interactive loop and write without end (the installation profile's rule). Write the script to the
-  scratch folder and pass its path, or use `-c`. Every pytest run sets the profile's plugin variable and takes
-  its input from the null device.
+  installation profile, `-I` and `-c`, input from the null device; its result goes into the page or the advice,
+  labelled "tested". Never give that interpreter `-` as its program (the profile's rule). Every pytest run sets
+  the profile's plugin variable.
 - After a compaction, before the role command: one harmless call that an armed guard refuses, such as a shell
   `echo` of the lowercase program name, shows whether the role guard survived (backlog item 33). A refused
   write would do too, but an allowed one would leave a file on a governing path.
-- A window compacted while idle runs nothing until a prompt arrives; a peer's message counts. So the one-line
-  check-in after a re-boot also wakes the CTO and the TL if they sit compacted.
-- An idle compaction comes with no hand-over. So this file is brought up to date whenever a piece of work ends
-  and a wait begins, not only at the 60 % line.
+- A window compacted while idle runs nothing until a prompt or a peer's message arrives, and it comes with no
+  hand-over. So this file is brought up to date whenever a piece of work ends and a wait begins.
 - A guard probe must be a call that is valid in itself, such as a Write of a new file: a tool checks its own
   input before any hook is seen to act, so a call the tool rejects shows nothing about the guard.
 - `git pull --rebase` refuses while another role has uncommitted work in the shared checkout. Never stash
