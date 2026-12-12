@@ -7,7 +7,9 @@ and economy. P3: polish. Sizes are S, M or L; estimates in a brief are in tokens
 **In flight:**
 - `ceo-trio-20261211-2`, public adoption readiness: lane T accepted; lanes P and V through the approved live sitting;
   lane R after them.
-- `atrio-20261212-1`, the `/atrio` window's record rule: in review, then the merge tool.
+- `atrio-20261212-3`, the name map treats `/atrio`'s audits and records as history: PASS-WITH-MINORS at 3f80a346,
+  merge first.
+- `atrio-20261212-1`, the `/atrio` window's record rule: PASS-WITH-MINORS at 3481050f, merge after `-3`.
 - `atrio-20261212-2`, the Architect's design of the next standard revision (items 13, 19, 30, 31, 32, the token
   wording, the window-record sentence, and item 33's outcome).
 
@@ -20,7 +22,7 @@ the merge tool's guard probe).
 
 **Milestones** (`board/decisions/2026-12-11-roadmap-and-vision.md`):
 - M1, proven at home: the guards accepted and the CEO's `/atrio` audit run here (2026-12-12, `.claude/atrio_audit_2026-12-12.md`).
-  Open to its bar: item 33, and the audit's items 12 to 15 awaiting the CEO's word.
+  The audit's items 12 to 15 are applied (10ca86e; item 15 in part, the rest is item 37). Open to its bar: item 33.
 - M2: the first adopting project, through `/atrio` mode A (items 24, 5 and 11).
 - M3: the second adopting project, the same way (item 11).
 
@@ -45,12 +47,15 @@ the merge tool's guard probe).
 | 34 | P2 | **The CEO's page as a board file, and a cap check** (the M1 audit's item 6; STANDARD §13 rules 6 and 7): the page's text kept in the board (about 60 lines) beside the private status page, and a small check of the caps (state files, the page) at each role's boot. A TL brief. | M |
 | 26 | P2 | **The merge tool's checks miss three forms** (N2b-tail round 2, `board/reviews/issue-ceo-trio-20261211-4-merge-checks-tail-94ad60cf.md`): probe the role entry with every tool; probe a hook script without a `role` or `subagent` word; and refuse a go record's quoted `paths:` items by name instead of "needs the CEO's go" (`-2/tl/35`). | S |
 | 35 | P2 | **The gauge's follow-ups from lane B** (the TL's review of `ceo-trio-20261211-1` at 44780a2b, `board/reviews/issue-ceo-trio-20261211-1-seats-44780a2b.md`, waiting since 2026-12-11): a failed seat claim's line lost when the prompt run also raises; docstring usage lines; one `project_root(hook)` helper; tests for "a sub-agent never claims" and "a failed claim beside a hand-over line"; `skills/compaction-roleopt/SKILL.md` (CEO-gated) runs the seat tests and names the seats folder. | S |
-| 28 | P2 | **`/atrio` skill follow-ups after lane T** (`board/briefs/ceo-trio-20261211-2/lanes.md`, "Lane T: reviewed head"): a held-back rename can still be applied through config keys, a skill's `name:` or the `-oldtonew` skills (fails closed); the Nice items. Folded into item 24's brief. | S |
+| 36 | P2 | **A possibly flaky merge-tool test** (`board/briefs/atrio-20261212-3/lanes.md`, finding 2): `test_an_instruction_file_with_a_checkout_attribute_is_refused` (the UTF-16BE fixture) failed once in a worker's full run, then passed. A recurrence refuses a merge and costs a 14-minute rerun (item 22). Next time it fails, keep the output and reproduce it alone; fix it in item 22's lane. | S |
+| 37 | P2 | **One home for the governing-path list** (the M1 audit's item 15, the half left undone; `.claude/atrio_record_2026-12-12.md`, "Left undone"): the CTO skill, the TL skill and the reviewer keep a copy because `test_governing_wording_is_not_the_old_one_alone` in `tools/test_atrio_governing.py` requires it. Change the test (code, a TL lane), then remove the copies in an `/atrio` window on the CEO's go. | S |
+| 28 | P2 | **`/atrio` skill follow-ups after lane T** (`board/briefs/ceo-trio-20261211-2/lanes.md`, "Lane T: reviewed head"): a held-back rename can still be applied through config keys, a skill's `name:` or the `-oldtonew` skills (fails closed); the Nice items; and the two wordings of the window-record review (`board/briefs/atrio-20261212-1/lanes.md`: the record's commit road, and "where a CTO window is running; no ack is awaited"). Folded into item 24's brief. | S |
 | 7 | P2 | **The metrics tool** (STANDARD §10): lead time, review rounds, cost per accepted deliverable, the CEO's operational interventions per week, read from git and transcripts. Its token reading comes from item 29. | M |
 | 14 | P2 | **Forecasts and retrospectives from the board's estimates** (`board/decisions/2026-12-11-board-kit-shape.md`). Brief it once enough closed tasks carry both numbers. | M |
 | 15 | P2 | **The push guard: two narrow forms** (a branch named under `heads/`, and `git -c ...` before `push`), named limits under the CEO's guard bar. A few lines and a test. | S |
 | 8 | P2 | **The spend gate:** a hook that refuses new Agent spawns once a lane's grant (in tokens) is used, after item 29 proves the reading. | S |
 | 27 | P3 | **The cut-over's Nice-to-haves, in one fast lane** (`board/briefs/ceo-trio-20261211-4/lanes.md`, "Post-cut-over items" and the 2026-12-12 N5 entry). | S |
+| 38 | P3 | **The name map's new test does not pin its `$` anchor** (`board/briefs/atrio-20261212-3/lanes.md`, finding 1, the review's Nice 1): add `.claude/atrio_audit_x.md.bak` as a live case. Fold it into item 27's fast lane. | S |
 | 21 | P3 | **The installer's hint in the rare both-folders case, and one docstring** (the TL's finding from lane N1-tail). Fold it into the next installer lane. | S |
 
 Folded into `atrio-20261212-2`, the standard revision's design: item 13 (message ids per sender) and item 19 (`<p>`
@@ -58,4 +63,6 @@ recorded in the config).
 
 ## Findings awaiting the CTO's rank
 
-None. Every finding pointed to by 2026-12-12, 16:55 is ranked above.
+None. Every finding pointed to by 2026-12-12, 23:30 is ranked above. The record's proposed section 8 sentence (whom
+the CTO tells when its own guard test fails) and its section 9 sentence (a governing window writes its own record)
+go to the revision, `atrio-20261212-2`.
