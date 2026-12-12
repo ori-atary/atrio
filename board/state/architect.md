@@ -103,8 +103,11 @@ read; answered as `-4/architect/4`, a forward line in the consult).
 - 2026-12-13: my seat-file contract said a claim over an invalid file starts with no replaced sessions. The
   guard and the gauge call different files invalid, so that dropped a holder the guard still honoured. Lane B's
   reviewer caught it; corrected forward in the consult.
+- 2026-12-13: I sent the TL a pointer that said "pushed" in the same step as the commit, and the commit had
+  failed on another role's git lock. It was pushed a minute later (`2870703`); nothing was built on it meanwhile.
 
 ## Lessons
+- A pointer goes out after the push is seen on the remote, never in the same step as the commit.
 - A contract between a writer and a reader is checked from each side's own test of "valid", not from one.
 - An algorithm over commits must say what shape of history it accepts. "The last commit that touches X" means
   nothing once a merge commit is in the range; say "one line of commits, or refuse".
