@@ -28,6 +28,15 @@ governing path, and the seat file names this session at generation 2. Claude Cod
   propose a rename or a move there, never make one; the CTO tells the CEO first. A new page is not a move.
 
 ## Work in flight (agent task ids, brief ids)
+- **Brief `atrio-20261213-2` (a consult, mine): the context line in percent, for any model's window** (backlog
+  item 54; the CEO's decision `board/decisions/2026-12-13-ci-standard-copy-credential-and-percent.md`, point 4).
+  Answered: `docs/consults/atrio-20261213-2.md`. The harness takes tokens only, so `/atrio` turns the percent
+  into a per-model value once; the gauge anchors on the compaction point, read from the settings and checked
+  against each compaction; the floor is a window of about 400,000 tokens (a boot must end under a quarter of
+  its window). Grant (`-2/cto/2`): 12M tokens central, 17.5M ceiling; my use is not measured. Open: the CTO's
+  ack; one live run by the TL (the percent variable, section 1.3); the prerequisite line of `docs/facts.md`,
+  which I change on the CTO's word, as one commit. The measuring scripts are in this session's scratch folder
+  (`boot_cost.py`, `reboot_cost.py`): they print numbers only, and are not kept.
 - **Brief `atrio-20261213-1` (a consult, mine): ATRIO on Linux and macOS, and as a Claude Code plugin** (backlog
   items 48 to 51; `board/briefs/atrio-20261213-1.md`). Answered: `docs/consults/atrio-20261213-1.md`, with
   finding A13 (the guard's case comparison off Windows) in `docs/architect-findings.md` and the docs facts in
@@ -58,6 +67,7 @@ governing path, and the seat file names this session at generation 2. Claude Cod
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
+- `atrio-20261213-2/architect/2` to the CTO: the pointer to the percent consult; ack asked.
 
 ## Message ids handled since the last hand-over
 The purpose is that a retry is not acted on twice. Everything of briefs `ceo-trio-20261211-1` to `-4`, and of
@@ -68,8 +78,9 @@ The purpose is that a retry is not acted on twice. Everything of briefs `ceo-tri
 (acked as `-4/architect/1`, answered by file) and the TL's note on run B5c without an id (recorded). The TL acked
 `seat/architect/2` and pruned the stale merge worktree entry I had pointed to. The next ids of mine are
 `ceo-trio-20261211-4/architect/12`, `ceo-trio-20261211-2/architect/8`, `atrio-20261212-2/architect/3`,
-`atrio-20261212-3/architect/1`, `atrio-20261212-4/architect/5`, `atrio-20261213-1/architect/4` and
-`seat/architect/4`. Of brief `atrio-20261213-1`: `/cto/1` (the brief, acked with the estimate), `/cto/2` (the
+`atrio-20261212-3/architect/1`, `atrio-20261212-4/architect/5`, `atrio-20261213-1/architect/4`,
+`atrio-20261213-2/architect/3` and `seat/architect/4`. Of brief `atrio-20261213-2`: `/cto/1` (acked with the
+estimate) and `/cto/2` (the grant, acked). Of brief `atrio-20261213-1`: `/cto/1` (the brief, acked with the estimate), `/cto/2` (the
 grant, acked) and `/cto/3` (the acceptance and the go for the facts page; acked as `-1/architect/3` with the
 page's commit). Also handled:
 `atrio-20261212-4/tl/4` (lane B's review: a claim over an invalid seat file keeps the sessions the guard could
