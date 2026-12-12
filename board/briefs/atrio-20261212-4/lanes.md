@@ -173,3 +173,15 @@ The lane plan above stands, with these changes, and each goes into the worker br
 - **Lane S's fold** (`-4/cto/6` adds SKILL.md:56): keep `compact|resume`, citing this probe; line 56 says "compacted
   or resumed"; Nice 4 (a `session-start` sample with `"source": "resume"`). Then a fresh delta review. S merges after
   B, and the CEO's go binds to S's final head.
+- 2026-12-13 about 01:45, **part C drafted** in the scratch folder (placeholder `<scratch>/atrio-c-20261213/`):
+  `part-c.patch` (sha256 `4a1627fd...e766`), `APPLY.md` (`e02800be...6e20`), and `part-c-drill.sh` (`2120ddda...d659`),
+  the offline lock-out drill, which `APPLY.md` runs. The base is 878dd78; it was built on lane A at 3d59155b and lane
+  B at 15cd9042, put onto the base by cherry-pick. `git apply --check --index` passes, the reverse apply restores a
+  clean tree, and the full suite with the patch applied gives `2654 passed, 3 skipped`. No test pins today's text.
+  In review now, on Opus, a model other than the worker's.
+  - **The worker's slip:** it once passed `-` to the interpreter, against the machine rule. It stopped the process
+    itself. Checked after: no such process remains and no large output was left. Every brief already carries the
+    rule; the slip is noted here so the next brief can repeat it more plainly.
+- **Lane A** folded at 3d59155b: Should 1, 3, 4, Nice 5, and the governing test that accepts the `session` line.
+  Full suite `2538 passed, 3 skipped`. A delta review is running on Fable.
+- **Lane S** folded at 5efa3d06. A delta review is running.
