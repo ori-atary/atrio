@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-12, about 23:58 local.** The three role windows were closed that evening (the `/atrio`
+**Last event covered: 2026-12-13, about 00:30 local.** The three role windows were closed that evening (the `/atrio`
 window's record, `.claude/atrio_record_2026-12-12.md`). This is a new Architect window, opened in the VS Code panel:
 the first role window there (backlog item 12). Its boot: the guard refused a write under `.claude/` naming the
 governing path, and the seat file names this session at generation 2. Claude Code 2.1.346, entry point
@@ -44,16 +44,23 @@ governing path, and the seat file names this session at generation 2. Claude Cod
   (`90c4042`), both through the merge tool under the TL's hold `atrio-20261212-3/tl/2`, lifted at 23:52.
   `docs/adopting.md` (the `/atrio` row, the count 2388, the red-`main` paragraph) and `docs/merge-tool.md` (the
   third and fourth real runs) say so. No docs are owed for a merge now.
-- **Brief `atrio-20261212-2` (a consult, mine): the design of the standard's next revision.** Record:
-  `board/briefs/atrio-20261212-2.md`; deliverable `docs/consults/atrio-20261212-2.md`, on `main` since `6f817fe`.
-  Grant (`-2/cto/2`): 21M tokens central, 31M ceiling; about 5.5M used. The CTO acked and put its three
-  decisions to the CEO. Next: any questions (one round is in the grant), run B5c's result and the CEO's
-  decisions, each as a forward line. Two sentences the `/atrio` window proposed for the revision belong in it
-  when the CTO carries them: a governing window writes its own record (§9), and whom the CTO tells when its own
-  guard test fails (§8).
-- **Backlog item 33, P0:** a role guard was off after a compaction plus a resume (in a fixture). It is a named
-  limit in `docs/atrio-guard.md`. Run B5c separates the two causes; its result goes into `docs/harness-facts.md`
-  and into the consult's question 5.
+- **Brief `atrio-20261212-4` (the TL's, high-assurance): the role guard in the settings file.** My consult
+  answer to `-4/tl/2` is `docs/consults/atrio-20261212-4-tl-2.md`: named seats in lanes A and B (B behind a
+  switch), the seat file's contract (the guard reads `session_id` and `replaced` only), the lookup in the guard,
+  and five conditions on the split. Estimate given: 6M tokens central, 9M buffered. Open after it: the TL's ack
+  and any questions; the CTO's answer on scope (the gauge's SessionStart matcher is prescribed in a CEO-gated
+  skill and set in the untracked local settings). When lanes A and B merge: `docs/seat-files.md`,
+  `docs/atrio-guard.md` and `docs/merge-tool.md` (the probe) go untrue; read each against the merged code.
+- **Brief `atrio-20261212-2` (a consult, mine): the design of the standard's next revision.** Deliverable
+  `docs/consults/atrio-20261212-2.md`. The CEO accepted its three decisions
+  (`board/decisions/2026-12-12-revision-decisions-and-guard.md`); B5c's result, the decisions and a correction to
+  its section 7 are forward lines there. Grant (`-2/cto/2`): 21M tokens central; about 5.5M used when answered.
+  The CTO carries two sentences the `/atrio` window proposed into the revision (§9 and §8). Next: the revision's
+  own briefs, when the CTO writes them.
+- **Backlog item 33, P0:** a role guard is off after a resume. Run B5c showed a compaction alone keeps it (in
+  `docs/harness-facts.md` and `docs/atrio-guard.md`). It closes when brief `atrio-20261212-4`'s patch is live.
+- **Backlog item 40, the measurement baseline:** answered for the CTO (`seat/cto/4`): transcripts are deleted
+  after `cleanupPeriodDays`, 30 by default (a row in `docs/harness-facts.md`); this machine has raised it.
 - **A merge run needs `main` still for the suite's fourteen minutes** (A11, P1): on the TL's notice, no commit
   and no push until the TL says it landed. Working-tree edits of docs are safe: the tool only fast-forwards.
 - **Still expected:** the sitting's runs P1 to P4 and V1 to V3; lanes R and V of brief 2. The merge tool's
@@ -68,10 +75,12 @@ governing path, and the seat file names this session at generation 2. Claude Cod
 The purpose is that a retry is not acted on twice. Everything of briefs `ceo-trio-20261211-1` to `-4`, and of
 `atrio-20261212-2` up to `/cto/2`, was answered or applied before the old window closed. In this window:
 `seat/cto/2` (acked) and `seat/tl/2` (acked); `seat/cto/3` (a fact, no ack asked; recorded);
-`atrio-20261212-3/tl/2`, the hold (acked), and the TL's all-clear without an id (23:52; acted on). The TL acked
+`atrio-20261212-3/tl/2`, the hold (acked), and the TL's all-clear without an id (23:52; acted on);
+`seat/cto/4` (answered as `seat/architect/3`) and `seat/cto/5` (a fact, no ack asked); `atrio-20261212-4/tl/2`
+(acked as `-4/architect/1`, answered by file) and the TL's note on run B5c without an id (recorded). The TL acked
 `seat/architect/2` and pruned the stale merge worktree entry I had pointed to. The next ids of mine are
 `ceo-trio-20261211-4/architect/12`, `ceo-trio-20261211-2/architect/8`, `atrio-20261212-2/architect/3`,
-`atrio-20261212-3/architect/1` and `seat/architect/3`.
+`atrio-20261212-3/architect/1`, `atrio-20261212-4/architect/3` and `seat/architect/4`.
 
 ## Messages drafted, not sent
 
@@ -152,8 +161,7 @@ The purpose is that a retry is not acted on twice. Everything of briefs `ceo-tri
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status table, count
       and layout; forward lines in the consults; settled questions moved into `docs/harness-facts.md`'s facts
       table with the test and the Claude Code version.
-- [ ] Consult `atrio-20261212-2`: the CTO's questions (one round is in the grant), run B5c's result as a forward
-      line, and the CEO's three decisions as forward lines when they come.
+- [ ] Consult `atrio-20261212-4-tl-2`: the TL's questions; a forward line for each thing built differently.
 - [ ] The live-test rows of `docs/harness-facts.md` verified on 2.1.340 to 2.1.345 re-run on the installed
       version: raise with the CTO when a lane's live tests can carry it.
 - [ ] The next health audit (STANDARD §3): none has run since the cut-over. The first one reads the main flows on

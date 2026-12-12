@@ -78,13 +78,18 @@ config refuses; there is no default config.
   A session started one folder up runs no project hook at all. The grant of governing authority is the CEO's act
   and is policy; what is mechanical is the refusal of roles and sub-agents
   (`docs/consults/ceo-trio-20261211-2-25.md`, section 4).
-- **A resumed role session is unguarded, and a compacted one may be.** In a fixture on 2026-12-12 a role session
-  was compacted and then continued with `--resume`; its Write under `.claude/`, refused before, was allowed
-  (backlog item 33; "At the live sitting" below). The Claude Code docs say a skill's hooks are removed when a
-  session is exited or resumed, so the resume alone explains it. The run cannot say whether a compaction alone
-  drops them too; a further run is planned. The seat file is no second line here, because the seat is checked by
-  the same hook. What covers it today is policy: after a compaction or a resume, the window's first act is its
-  role command, then the boot's test write. The sub-agent guard is a settings hook and is not affected.
+- **A resumed role session is unguarded; a compacted one keeps its guard, as far as one run shows.** In a fixture
+  on 2026-12-12 a role session was compacted and then continued with `--resume`; its Write under `.claude/`,
+  refused before, was allowed (backlog item 33; "At the live sitting" below). The Claude Code docs say a skill's
+  hooks are removed when a session is exited or resumed. A further run that night separated the two causes: after
+  a compaction alone, with no resume and the skill not invoked again, the same kind of write was still refused by
+  the skill's hook (run B5c, `board/briefs/atrio-20261212-4/lanes.md`). So the loss is laid to the resume. That
+  run was headless and its compaction came in the middle of a turn; a compaction between turns in an interactive
+  window, and one started by `/compact`, are not covered. The seat file is no second line here, because the seat
+  is checked by the same hook. What covers a resume today is policy: after a compaction or a resume, the window's
+  first act is its role command, then the boot's test write. The sub-agent guard is a settings hook and is not
+  affected. The cure in work is a role guard run from the settings file (brief `atrio-20261212-4`); it is not
+  built yet.
 - **A probe must be a valid call.** A tool checks its own input before any hook runs: an Edit off a role's allowlist
   whose text to replace was absent came back with the tool's own error and no refusal (seen on 2026-12-12). A call
   that is not refused has therefore shown something only if it was valid in itself. The boot's test, a Write of a
@@ -397,6 +402,10 @@ results so far".
 - **The re-arm after a compaction was not shown, and one run went against it** (runs B5 and B5b). A role
   session's governing write was refused; the session was then compacted, and its seat file kept its generation.
   After a `--resume` of that session the same kind of write was allowed. See "Named limits".
+- **A compaction alone kept the guard** (run B5c, the same night, on 2.1.346, headless on Haiku, in a clone of
+  `main` at `15235a8`). The session typed the TL command, was compacted in the middle of its turn (145,473 to
+  20,772 tokens), invoked no skill afterwards, and its Write under `.claude/` three seconds later was refused with
+  the governing-path reason. The settings file's hook passes a main window's calls, so the skill's hook refused.
 
-Still not covered: the role guard after a compaction with no resume (the sitting's next run), the guard's hook in a
+Still not covered: the role guard after a compaction between turns or one started by `/compact`, the guard's hook in a
 window that was open before the patch, and Linux.
