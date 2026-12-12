@@ -36,7 +36,8 @@ main checkout; `<p>` is its folder name in lower case.
        - `PostToolUse`, matcher `*`, mode `post-tool`. It must be synchronous, never `"async"`, or a line read
          before a compaction lands after it.
        - `PreCompact`, mode `pre-compact`;
-       - `SessionStart`, matcher `compact`, mode `session-start`.
+       - `SessionStart`, matcher `compact|resume`, mode `session-start`. It fires on a compaction and on a resume; a
+         resume drops the role skill's own hooks, so the gauge's line on it tells the window to boot again.
      - **Each entry** has `"shell": "bash"`, `"timeout": 15`, and this command:
        ```
        p="<PY>"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; "$p" -I "<absolute path of roleopt_gauge.py>" <mode> || exit 1
