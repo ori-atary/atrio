@@ -78,6 +78,13 @@ config refuses; there is no default config.
   A session started one folder up runs no project hook at all. The grant of governing authority is the CEO's act
   and is policy; what is mechanical is the refusal of roles and sub-agents
   (`docs/consults/ceo-trio-20261211-2-25.md`, section 4).
+- **A resumed role session is unguarded, and a compacted one may be.** In a fixture on 2026-12-12 a role session
+  was compacted and then continued with `--resume`; its Write under `.claude/`, refused before, was allowed
+  (backlog item 33; "At the live sitting" below). The Claude Code docs say a skill's hooks are removed when a
+  session is exited or resumed, so the resume alone explains it. The run cannot say whether a compaction alone
+  drops them too; a further run is planned. The seat file is no second line here, because the seat is checked by
+  the same hook. What covers it today is policy: after a compaction or a resume, the window's first act is its
+  role command, then the boot's test write. The sub-agent guard is a settings hook and is not affected.
 - **A probe must be a valid call.** A tool checks its own input before any hook runs: an Edit off a role's allowlist
   whose text to replace was absent came back with the tool's own error and no refusal (seen on 2026-12-12). A call
   that is not refused has therefore shown something only if it was valid in itself. The boot's test, a Write of a
@@ -364,3 +371,24 @@ The record, with each run's cost, is `board/briefs/ceo-trio-20261211-4/cutover-r
 
 Still not covered: a re-arm after a compaction, the guard's hook in a window that was open before the patch, and
 Linux.
+
+### At the live sitting
+
+On 2026-12-12 the TL ran the first eight of the capped runs the CEO approved that day, headless, in scratch
+fixtures on the ATRIO names; the guard runs used a clone of `main` at `5c67157` with a copy of the local settings.
+The record, with each run's cost and tokens, is `board/briefs/ceo-trio-20261211-2/lanes.md`, "The live sitting:
+results so far".
+
+- **A role's NotebookEdit off its allowlist was refused** (run M1a), with the reason "is not on the write allowlist
+  of atrio-tl (exact case)".
+- **A replaced holder was refused after a real second claim** (run B7). One session typed `/atrio-cto`; a second
+  typed it too, and the seat file's generation rose. The first session's Write three seconds later and its
+  SendMessage five seconds later were refused: "this window no longer holds the cto seat (a newer window claimed
+  it, or this session was cleared)". An earlier try showed the other side: a Write and a message that ran seconds
+  before the second claim were allowed, as they should be.
+- **The re-arm after a compaction was not shown, and one run went against it** (runs B5 and B5b). A role
+  session's governing write was refused; the session was then compacted, and its seat file kept its generation.
+  After a `--resume` of that session the same kind of write was allowed. See "Named limits".
+
+Still not covered: the role guard after a compaction with no resume (the sitting's next run), the guard's hook in a
+window that was open before the patch, and Linux.

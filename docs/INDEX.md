@@ -23,6 +23,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | How does a machine or a project move from the old names? | `migrating-to-atrio.md` |
 | Does the standard say what the README says? | `standard-vs-readme.md` |
 | What has the Architect found wrong, and what happened to it? | `architect-findings.md` |
+| What would the standard's next revision change, and why? | `consults/atrio-20261212-2.md` |
 | Why was it designed this way? | `consults/`, below |
 
 ## Active pages
@@ -54,7 +55,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | A9 | an armed guard can lock the whole project | done: the "Locked out" page and the merge tool's guard probe |
 | A10 | role names are tied to one machine's folder name | backlog item 19, for the standard's next revision |
 | A11 | every merge runs the whole suite, and needs `main` still while it does | backlog item 22, P1 |
-| A12 | nothing carries the guard or the merge tool into another project | backlog item 24, P0; three roads, the CEO's decision |
+| A12 | nothing carries the guard or the merge tool into another project | backlog item 24, P0; the CEO chose the road: a tracked copy per project, armed by `/atrio` |
 
 **Consults,** in `consults/`, named by the message that asked:
 
@@ -70,6 +71,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `ceo-trio-20261211-3-2` | an independent view of the board contract | the contract is STANDARD §13 |
 | `ceo-trio-20261211-4-1` | the design of the rename to ATRIO | adopted whole; the cut-over ran on 2026-12-12 |
 | `ceo-trio-20261211-4-n4` | the plan for the docs through the rename | done |
+| `atrio-20261212-2` | the design of the standard's next revision: several TL windows, the knowledge home, a canon per role, estimates in tokens, where the role guard lives | with the CTO; three decisions for the CEO; nothing built |
 
 ## What is not here
 

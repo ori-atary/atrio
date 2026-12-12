@@ -256,3 +256,8 @@ script locks every window of that project at once (A9), at the moment of setup. 
   docs); the marketplace page on pinning a plugin to a commit, which was not read; whether a typed `/atrio` still
   works as a short name once the skill is `plugin:skill`; and where a governing-class copy should sit so that
   nothing the project ships includes it.
+- **2026-12-12, the CEO's decision** (`board/decisions/2026-12-12-guard-delivery-road.md`): the recommendation
+  above. A tracked copy in each project is the home, armed by `/atrio` in a window the CEO opens there and recorded
+  against the upstream commit; the installer, and later a plugin, only carries the files; the check before arming
+  is the allowlist of `docs/consults/ceo-trio-20261211-2-29.md`. It is backlog item 24, built after the
+  standard's next revision and before the first adopting project. The four points to settle go into its brief.

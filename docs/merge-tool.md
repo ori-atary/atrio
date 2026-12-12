@@ -10,8 +10,8 @@ below (one constant, `REQUIRED_PATTERNS` in `tools/merge.py`). The governing pat
 ATRIO (`393f487`, `board/briefs/ceo-trio-20261211-4/cutover-record.md`) added them to `.claude/atrio.json`,
 and the tool's own gate
 finds none missing on `main` (checked on 2026-12-12 by calling its functions on the config). The last merge before
-that, the rename, went by the interim road that `.claude/atrio/PROFILE.md` still describes for a config without the
-patterns.
+that, the rename, went by an interim hand-merge road, which the project profile described until 2026-12-12
+(`0b0cd69`). The profile now names this tool as the only merge road.
 
 - governing: `**/.claude/**`, `**/.mcp.json`, `**/.worktreeinclude`, `**/.gitattributes`;
 - CEO-gated: `**/CLAUDE.md`, `**/CLAUDE.local.md`, `**/AGENTS.md`.

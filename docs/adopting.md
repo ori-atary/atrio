@@ -122,7 +122,7 @@ Nothing here is called built before it is merged and its tests pass.
 |---|---|
 | The standard, v2.3 (`skills/atrio/STANDARD.md`) | Published. v2.2 added the board contract, §13, on 2026-12-11. v2.3, in force since 2026-12-12, is the rename to ATRIO; no rule changed. |
 | The board contract in practice (STANDARD §13) | Partly adopted here, not yet by `/atrio`. Since the guards are armed, only the CTO's window can write the backlog (`write_allowlist` in `.claude/atrio.json`). This repository's board has no page for the CEO and no cap check yet. |
-| `/atrio`: set up or audit a project's trio | Published. Since 2026-12-12 (`e9bb4ee`) it is the CEO's own command: it is set so that the model does not start it (the flag is not yet tested live on the installed Claude Code), its sub-agents read and draft while the window writes, it writes no guard hook and touches no existing one, and it ends with a report in four parts: installed and verified, installed but unverified, unavailable, policy only. Its audit of an older trio has not been run in an adopting project yet. |
+| `/atrio`: set up or audit a project's trio | Published. Since 2026-12-12 (`e9bb4ee`) it is the CEO's own command: it is set so that the model does not start it (tested live on 2026-12-12: the model's attempt to start it and a sub-agent's were both refused, `docs/harness-facts.md`), its sub-agents read and draft while the window writes, it writes no guard hook and touches no existing one, and it ends with a report in four parts: installed and verified, installed but unverified, unavailable, policy only. Its audit ran once, in this repository, on 2026-12-12 (`.claude/atrio_audit_2026-12-12.md`); it has not been run in an adopting project yet. |
 | `/compaction-roleopt` and the context gauge | Built and tested. The hand-over cycle ran end to end on 2026-12-10. Since 2026-12-11 the gauge reads each seat's capacity from the installation profile, says once in the window when it fails, and has a `status` command. See `docs/gauge-failures.md`. The cycle's end-to-end check on the current Claude Code version is in progress. |
 | Seat files, written by the gauge | Built and tested; merged on 2026-12-11. In use in this repository since 2026-12-12: each role window's command wrote its seat file at generation 1, and the armed role guard checks each write, shell command, spawn and message against it. See `docs/seat-files.md`. |
 | The path-class module (`tools/atrio_paths.py`) | Built and tested; merged on 2026-12-11. It decides whether a path is governing, CEO-gated, code or docs, for the guards and the merge tool. See `docs/path-classes.md`. |
@@ -139,6 +139,12 @@ CI. The count on `main` changes with every merge; the Architect records it after
 the 3 are file names Windows refuses). The run took thirteen minutes and forty-seven seconds there. The merge tool's tests alone take about seven minutes: each builds its own
 small repository.
 
+**`main` is red since `75d3934` (2026-12-12).** The name check fails on two lines of the M1 audit's record under
+`.claude/`, which quote the old names: the name map exempts such records only under their old file names. Seen
+in the Architect's run of `tools/rename`'s tests on `main` at `107c17a`: 1 failed, those two lines. The TL reports
+that the merge tool refused the next merge and nothing landed; a correction to the name map is with the CTO. Until
+it lands, the required check cannot pass and no code merges.
+
 **Platforms:** Windows 11 only today. The seat lock's macOS and Linux branch has run only in its tests, in WSL; no
 window has claimed a seat there, and it has never run on macOS (`docs/seat-files.md`, "Limits"). The installer (`install.py`) is built and tested on Windows, and its tests pass in WSL (Ubuntu 26.04); no
 Claude Code run has been made on Linux, and macOS stays documented as untested.
@@ -151,10 +157,16 @@ far each invariant has been seen to hold differs:
 - **Seen live in a clone or a fixture, headless:** a worker's Write and shell redirect into `.claude/` refused, and
   its `git merge` and its push to `main`; a reviewer's write inside the repository and its commit refused; a role's write to code and to another role's state
   file refused; a replaced holder's write and Agent spawn refused (`docs/atrio-guard.md`, "Live test record" and
-  "At the cut-over"). The fixture runs were on the names of before the rename.
-- **Resting on unit tests only:** a replaced holder's message refused; the role guard for `NotebookEdit` and
-  `MultiEdit`; every rule that reads a shell command's text beyond those above. Whether the role skill's hook
-  fires at all for the tool names the docs do not list is an open question (`docs/harness-facts.md`).
+  "At the cut-over"). Those fixture runs were on the names of before the rename. On 2026-12-12, on the ATRIO
+  names: a role's NotebookEdit off its allowlist refused, and a replaced holder's write and message refused
+  seconds after a second session typed the same role command (the same page, "At the live sitting").
+- **Resting on unit tests only:** the role guard for `MultiEdit`, which the installed Claude Code does not offer
+  as a tool; every rule that reads a shell command's text beyond those above.
+- **Seen to fail, in a fixture:** after a compaction followed by a resume of the session, a role session's write
+  to a governing path was allowed: its role guard was no longer active (backlog item 33;
+  `docs/atrio-guard.md`, "Named limits"). A resumed role session is unguarded until its role command is typed
+  again. Whether a compaction alone does the same is not known yet; a further run is planned. Until then the
+  cover is policy: after a compaction a role window's first act is its role command and the boot's test write.
 - **Not judged by any guard:** a main window in which no role hook is active. That is where governing changes are
   made, and the guards cannot tell the CEO's `/atrio` window from another such window
   (`docs/atrio-guard.md`, "Named limits").

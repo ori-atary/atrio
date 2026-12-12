@@ -3,18 +3,17 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-12, about 15:15 local.** This window booted as `/atrio-architect` at cut-over step 13:
-the seat file names it at generation 1, and the guard refused a write under `.claude/` with a reason naming the
-governing path. The post-cut-over docs pass is done; what remains is under "Work in flight". Claude Code 2.1.346.
+**Last event covered: 2026-12-12, about 16:55 local.** This window was compacted with no hand-over that afternoon
+and booted again in place on the role skill as the M1 audit changed it (`0b0cd69`): the guard refused a write under
+`.claude/` naming the governing path, and the seat file names this session at generation 1. Claude Code 2.1.346.
 
 ## Decisions and where each is recorded
 - The standard is frozen (the CEO): a defect found in it goes to the CTO as a finding with a recommendation. It
   is v2.3 (the rename, no rule changed); §13, the board contract, binds this seat.
-- Findings, all in `docs/architect-findings.md`: A1 to A7 ruled by the CTO and folded into the backlog and
-  `docs/adopting.md`; A8 (idle compaction) is backlog item 16; A9 (an armed guard can lock the project) is item
-  18, now done on both recommendations; A10 (role names tied to a folder name) is item 19; A11 (the suite's
-  length, which every merge now pays: 745 s at `393f487`) is ranked (`aebdc29`); A12 (nothing carries the guard
-  or the merge tool into an adopting project; it gates M2) is with the CTO for ranking.
+- Findings, all in `docs/architect-findings.md`; where each stands is in `docs/INDEX.md`. A12 (nothing carries
+  the guard or the merge tool into an adopting project) is backlog item 24, P0, built after the revision.
+- The CEO's order after M1 (`board/decisions/2026-12-12-order-after-m1.md`): the audit (done), one revision of
+  the standard that this seat designs first, then item 24 before the first adopting project.
 - Consult answers, each a record in `docs/consults/` that gains dated forward lines and is never rewritten:
   `ceo-trio-20261211-1-3`, `-1-6`, `-1-20` (the path design), `-2-2` (the gauge), `-2-24` (persistence, lane P),
   `-2-25` (lane T: `/atrio`'s setup report and authority; adopted by the TL), `-2-29` (the check as an allowlist), `-3-2` (the board contract), `-4-1`
@@ -26,34 +25,30 @@ governing path. The post-cut-over docs pass is done; what remains is under "Work
   (`board/decisions/2026-12-11-guard-review-bar.md`): a bypass that needs a crafted input is a named limit.
 - The casing rule (the CEO): "ATRIO" for the brand and titles, "atrio" for technical names, `ATRIO_` variables.
 - `README.md` is the CEO's text: this seat never edits it. A wording change goes through the CTO to the CEO.
-- The docs freeze is lifted for `docs/**` (the CTO's ruling `ceo-trio-20261211-4/cto/46`, in the brief's last
-  section). One exception: `docs/atrio-cutover-runbook.md` is the TL's to land; I do not write that path before.
-  A status row that says "armed" cites `board/briefs/ceo-trio-20261211-4/cutover-record.md`.
+- A status row that says "armed" cites `board/briefs/ceo-trio-20261211-4/cutover-record.md` (the CTO's ruling).
 
 ## Work in flight (agent task ids, brief ids)
-- **The post-cut-over docs pass is done and pushed** (`db32447` to `bbdec94`); the commits say what changed.
-  A12's three roads are written; the road is the CEO's decision through the CTO (backlog item 24), and four
-  points to settle before building are at the end of A12.
-- **Lane T landed as option C** (`e9bb4ee`): `skills/atrio/SKILL.md` only, typed by the CEO, no guard hook
-  written, a report in four parts. Read against consults `-2-25` and `-2-29`: it matches, and the pages are
-  current. The check as an allowlist (`-2-29`) is the design for item 24's brief; its code is parked on the
-  branch `issue/ceo-trio-20261211-2-atrio-skill`.
-- **A merge run needs `main` still for the suite's fourteen minutes** (A11, now P1): on the TL's notice, hold
-  pushes and local commits until the TL says the run has ended.
-- **On the CEO's sitting list (the TL's):** the fixture test that settles the matcher question in
-  `docs/harness-facts.md`. When its result comes: move the row to the facts table, and change the "unit tests
-  only" bullet in `docs/adopting.md`.
-- **The VS Code panel** (backlog item 12): its docs rows are in `docs/harness-facts.md`, not tested. The live rows
-  come when the first panel window boots; the CTO sends the results.
-- **Two designs are coming to this seat as consults** (the CEO's directions of 2026-12-12, backlog items 30 and
-  31): several TL windows, and the Architect's knowledge home. Both end in a standard revision the CEO approves.
-  The CTO sends the ask once the CEO has answered on their order (asked on 2026-12-12); it will be in tokens.
-  `docs/INDEX.md` is a first step inside this seat, not the design.
-- **Still expected from other lanes:** lane P's live results (persistence), for `docs/harness-facts.md`; lanes R
-  and V of brief 2 (V carries the full rehearsal in WSL). After each
-  merge: read the lane's doc against the merged code, keep `docs/adopting.md` true, add forward lines to the
-  consults it touches. The merge tool's waivers, the CEO's go and its failure paths have run only in tests:
-  when one first runs for real, read its output against `docs/merge-tool.md`.
+- **Brief `atrio-20261212-2` (a consult, mine): design the next revision of the standard.** Record:
+  `board/briefs/atrio-20261212-2.md`. Five questions: several TL windows (backlog item 30), the knowledge home
+  (31), a canon per role and a private library (32), estimates in tokens, and the folds (items 13 and 19, the
+  window-record sentence, item 33's outcome). Deliverable: `docs/consults/atrio-20261212-2.md`, ending with the
+  standard's proposed text by section and the code each part needs. Grant (`-2/cto/2`): 21M tokens central, 31M
+  ceiling, by part as in my `-2/architect/1`; say so at 1.5x of a part. Item 33's part waits for run B5c.
+  Written (658 lines) and re-read against what was read; if it is not yet committed, commit it with the docs
+  below, then point the CTO to it as `atrio-20261212-2/architect/2`. About 6M tokens used of the grant so far.
+- **Docs after the M1 audit and the live sitting** (`.claude/atrio_record_2026-12-12.md`, "What each role does
+  next"; brief 2's lane file, "The live sitting: results so far"): `docs/merge-tool.md`, `docs/harness-facts.md`,
+  `docs/adopting.md` and `docs/atrio-guard.md` are edited. If `git status` still shows them modified, they wait
+  for the end of a merge run: commit by path and push. Still owed: the `/atrio` row of `docs/adopting.md` once
+  brief `atrio-20261212-1` (the window-record rule) has merged.
+- **Backlog item 33, P0:** a role guard was off after a compaction plus a resume (in a fixture). It is a named
+  limit in `docs/atrio-guard.md`. Run B5c separates the two causes; its result goes into `docs/harness-facts.md`
+  and into the consult's question 5.
+- **A merge run needs `main` still for the suite's fourteen minutes** (A11, P1): on the TL's notice, no commit
+  and no push until the TL says it landed. Working-tree edits of docs are safe: the tool only fast-forwards.
+- **Still expected:** the sitting's runs P1 to P4 and V1 to V3; lanes R and V of brief 2; the first role window
+  in the VS Code panel (backlog item 12), for the panel rows of `docs/harness-facts.md`. The merge tool's waivers
+  and failure paths have run only in tests: when one first runs for real, read it against `docs/merge-tool.md`.
 
 ## Messages received, not yet handled
 
@@ -67,7 +62,10 @@ The purpose is that a retry is not acted on twice. Each of these is answered or 
 - From the TL: `seat/tl/1`; `ceo-trio-20261211-2/tl/25` and `/tl/29` (the two lane T consults, answered by file);
   `/tl/27` (docs lines that may overstate). Without ids: the runbook's landing, the hold, lane T's landing.
 - Mine, all acked: `seat/architect/1`; `ceo-trio-20261211-4/architect/11`; `ceo-trio-20261211-2/architect/1`
-  to `/7`. The next ids are `-4/architect/12` and `-2/architect/8`.
+  to `/7`; `atrio-20261212-2/architect/1` (the estimate; answered by the grant). The next ids are
+  `-4/architect/12`, `ceo-trio-20261211-2/architect/8` and `atrio-20261212-2/architect/2`.
+- Of 2026-12-12 afternoon: `atrio-20261212-2/cto/1` (the consult brief, acked) and `/cto/2` (the grant). Without
+  ids: the CTO's hold and its lifting around the M1 audit, and the TL's notices of merge runs.
 - Everything of briefs `ceo-trio-20261211-1` to `-4` up to `-4/cto/45` was closed before the hand-over of
   2026-12-12.
 
@@ -105,7 +103,8 @@ The purpose is that a retry is not acted on twice. Each of these is answered or 
 - `docs/INDEX.md` is the map of my docs: read it at boot, add a line in the commit that adds a page, a finding or
   a consult, and keep the "stands" columns current. The CTO and the TL are pointed to it.
 - Estimates are stated in tokens, a central and a buffered figure (the CEO's directive of 2026-12-12,
-  `board/decisions/2026-12-12-tokens-and-org-shape.md`).
+  `board/decisions/2026-12-12-tokens-and-org-shape.md`), all four usage fields counted. Measured in this window
+  up to the compaction: 136 requests, 40.6M tokens, about 300k a request, 97 % of it cache reads.
 - STANDARD §13:
   - a finding of mine goes into `docs/architect-findings.md`, with a pointer to the CTO. I do not write
     `board/BACKLOG.md`;
@@ -120,9 +119,16 @@ The purpose is that a retry is not acted on twice. Each of these is answered or 
     make the file's line endings uniform afterwards.
 - Fencing: before advice a lane will build on, check that `.claude/atrio/seats/architect.json` names this session
   (`CLAUDE_CODE_SESSION_ID` in the shell).
-- A small check of the guard, the path module or the merge tool is run inline, with the interpreter from the
+- A small check of the guard, the path module or the merge tool is run with the interpreter from the
   installation profile and `-I`: feed the guard a hook input on standard input, or import the module and call the
-  function. No file is written. Its result goes into the page or the advice, labelled "tested".
+  function. Its result goes into the page or the advice, labelled "tested".
+- Never give that interpreter `-` as its program, with or without a here-document: from a tool shell it can fall
+  into its interactive loop and write without end (the installation profile's rule, seen three times on
+  2026-12-12). Write the script to the scratch folder and pass its path, or use `-c`. An edit that must keep a
+  file's line endings is such a script: read bytes, replace, write bytes.
+- After a compaction, before the role command: one harmless call that an armed guard refuses, such as a shell
+  `echo` of the lowercase program name, shows whether the role guard survived (backlog item 33). A refused
+  write would do too, but an allowed one would leave a file on a governing path.
 - A window compacted while idle runs nothing until a prompt arrives; a peer's message counts. So the one-line
   check-in after a re-boot also wakes the CTO and the TL if they sit compacted.
 - An idle compaction comes with no hand-over. So this file is brought up to date whenever a piece of work ends
@@ -138,6 +144,8 @@ The purpose is that a retry is not acted on twice. Each of these is answered or 
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status table, count
       and layout; forward lines in the consults; settled questions moved into `docs/harness-facts.md`'s facts
       table with the test and the Claude Code version.
+- [ ] Consult `atrio-20261212-2`: the pointer to the CTO; then the CTO's questions (one round is in the grant),
+      run B5c's result as a forward line, and the CEO's three decisions as forward lines when they come.
 - [ ] The live-test rows of `docs/harness-facts.md` verified on 2.1.340 to 2.1.345 re-run on the installed
       version: raise with the CTO when a lane's live tests can carry it.
 - [ ] The next health audit (STANDARD §3): none has run since the cut-over. The first one reads the main flows on
