@@ -384,12 +384,15 @@ def claim_seat(root: str, key: str, seat: str, sid: str) -> None:
         gen = cur.get('generation')
         valid = isinstance(cur.get('session_id'), str) and isinstance(gen, int) \
             and not isinstance(gen, bool) and gen >= 1
-        if valid and cur['session_id'] == sid:
+        rep: Any = cur.get('replaced', [])
+        sound = isinstance(rep, list) and all(isinstance(x, str) for x in cast(list[Any], rep))
+        if valid and cur['session_id'] == sid and sound:
             return
+        mended = valid and cur['session_id'] == sid  # the holder's own file, with a malformed `replaced`
         rec = {'role': seat, 'skill': key, 'session_id': sid,
-               'generation': gen + 1 if valid else 1,
+               'generation': (gen if mended else gen + 1) if valid else 1,
                # an invalid file still names its holder and its old list: only the generation restarts
-               'replaced': next_replaced(cur.get('session_id'), cur.get('replaced'), sid),
+               'replaced': next_replaced(cur.get('session_id'), rep, sid),
                'claimed_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
         tmp = f'{path}.{os.getpid()}.tmp'
         try:
@@ -402,22 +405,22 @@ def claim_seat(root: str, key: str, seat: str, sid: str) -> None:
             raise
 
 
-def claim(hook: Json) -> tuple[str | None, str | None]:
+def claim(hook: Json) -> tuple[str | None, str | None, bool]:
     """On a typed seat role command, claim the seat.
 
-    Returns (a context line only when it fails or refuses, the seat this window holds when it knows). A refusal
-    returns the seat the window already holds, so that the caller can tell the command did not take effect.
+    Returns (a context line only when it fails or refuses, the seat this window holds when it knows, whether the
+    command was refused). A refusal returns the seat the window already holds, if any; a failure is not a refusal.
     """
     words = str(hook.get('prompt') or '').split()
     if not words or not words[0].startswith('/'):
-        return None, None
+        return None, None, False
     key = words[0][1:]
     try:
         roles: Any = project_config(hook).get('roles')
         spec: Any = cast(Json, roles).get(key) if isinstance(roles, dict) else None
         kind = seat_of(key) if isinstance(spec, dict) else None
         if kind is None:
-            return None, None
+            return None, None, False
         root = os.environ.get('CLAUDE_PROJECT_DIR') or str(hook.get('cwd') or '')
         sid = str(hook.get('session_id'))
         held = seats_held(root, sid)
@@ -425,25 +428,25 @@ def claim(hook: Json) -> tuple[str | None, str | None]:
         if kind == 'tl' and cast(Json, spec).get('named') is True:
             if len(words) > 2:
                 return (f'[roleopt {key}] /{key} takes one name, not {len(words) - 1} words: no seat was '
-                        f'claimed. Type /{key} <name> again.'), (held[0] if held else None)
+                        f'claimed. Type /{key} <name> again.'), (held[0] if held else None), True
             if len(words) == 2:
                 seat = f'tl-{words[1]}'
                 if not seat_name_ok(seat):
                     return (f'[roleopt {key}] "{words[1][:40]}" is not a seat name (a lower-case letter, then '
                             f'up to 15 lower-case letters or digits): no seat was claimed. '
-                            f'Type /{key} <name> again.'), (held[0] if held else None)
+                            f'Type /{key} <name> again.'), (held[0] if held else None), True
             else:
                 named = [h for h in held if h.startswith('tl-')]
                 if named:
-                    return None, named[0]  # a bare command in a named window is that seat: no new claim
+                    return None, named[0], False  # a bare command in a named window is that seat: no new claim
         if held and seat not in held:
             return (f'[roleopt {key}] this window already holds the {held[0]} seat: no seat was claimed. '
-                    'One window holds one seat; type the command in a new window.'), held[0]
+                    'One window holds one seat; type the command in a new window.'), held[0], True
         claim_seat(root, key, seat, sid)
-        return None, seat
+        return None, seat, False
     except Exception as e:
         return (f'[roleopt {key}] the {seat_of(key)} seat claim failed ({type(e).__name__}: {e}). '
-                f'Type /{key} again.'), None
+                f'Type /{key} again.'), None, False
 
 
 def fault_line(role: str, why: str, going_on: str) -> str:
@@ -509,13 +512,13 @@ def run(mode: str, hook: Json) -> str | None:
     sid = str(hook.get('session_id') or '')
     if not sid or hook.get('agent_id'):
         return None
-    note, seat = claim(hook) if mode == 'prompt' else (None, None)  # before, and apart from, the state lock
+    note, seat, refused = claim(hook) if mode == 'prompt' else (None, None, False)  # before, and apart from, the state lock
     with Lock(state_path(sid) + '.lock') as held:
-        text = _run(mode, hook, sid, seat) if held else None  # held elsewhere: skip one reading
+        text = _run(mode, hook, sid, seat, refused) if held else None  # held elsewhere: skip one reading
     return '\n'.join(t for t in (text, note) if t) or None
 
 
-def _run(mode: str, hook: Json, sid: str, seat: str | None = None) -> str | None:
+def _run(mode: str, hook: Json, sid: str, seat: str | None = None, refused: bool = False) -> str | None:
     cfg = project_config(hook)
     roles: Any = cfg.get('roles')
     if not isinstance(roles, dict):
@@ -528,8 +531,8 @@ def _run(mode: str, hook: Json, sid: str, seat: str | None = None) -> str | None
     words = str(hook.get('prompt') or '').split() if mode == 'prompt' else []
     if words and words[0].startswith('/') and isinstance(roles.get(words[0][1:]), dict):
         typed = words[0][1:]
-        refused = bool(seat) and seat_kind(str(seat)) != seat_of(typed)  # the window holds another kind of seat
-        if not refused:
+        other = bool(seat) and seat_kind(str(seat)) != seat_of(typed)  # the window holds another kind of seat
+        if not (refused or other):  # a refused command takes no role
             st['role'] = typed
         write_json(path, st)
     role = str(st.get('role') or '')

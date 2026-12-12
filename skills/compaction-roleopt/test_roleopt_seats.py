@@ -418,3 +418,61 @@ def test_an_invalid_file_with_a_string_holder_keeps_that_holder_in_replaced(p: P
     p.call('new', '/demo-tl')
     s = p.seat()
     assert (s['generation'], s['session_id'], s['replaced']) == (1, 'new', ['old', 'b', 'c'])
+
+
+def guard_reads_sound(record: Any) -> bool:
+    """Lane A's read rule, copied from its seat reader (tools/atrio_guard.py, branch
+    issue/atrio-20261212-4-guard-entry): a holder that is a non-empty string, and a `replaced` that is absent or a
+    list of strings."""
+    if not isinstance(record, dict):
+        return False
+    if not isinstance(record.get('session_id'), str) or not record['session_id']:
+        return False
+    replaced = record.get('replaced', [])
+    return isinstance(replaced, list) and all(isinstance(r, str) for r in replaced)
+
+
+@pytest.mark.parametrize('bad', ['junk', 5, None, {'a': 1}, ['b', 3, 'c'], [['x']], True])
+def test_the_holders_reclaim_mends_a_malformed_replaced(p: P, bad: Any) -> None:
+    p.seats.mkdir(parents=True)
+    (p.seats / 'tl.json').write_text(json.dumps(
+        {'session_id': 's1', 'generation': 4, 'role': 'tl', 'skill': 'demo-tl', 'replaced': bad}), 'utf-8')
+    assert not guard_reads_sound(p.seat())
+    assert p.call('s1', '/demo-tl') == (0, '')
+    s = p.seat()
+    assert guard_reads_sound(s)
+    assert (s['session_id'], s['generation']) == ('s1', 4)  # the same holder, the same generation
+    assert s['replaced'] == (['b', 'c'] if bad == ['b', 3, 'c'] else [])
+    before = (p.seats / 'tl.json').read_bytes()
+    p.call('s1', '/demo-tl')
+    assert (p.seats / 'tl.json').read_bytes() == before  # now sound again: the shortcut returns
+
+
+def test_a_file_without_replaced_is_sound_and_stays_untouched(p: P) -> None:
+    p.seats.mkdir(parents=True)
+    f = p.seats / 'tl.json'
+    f.write_text(json.dumps({'session_id': 's1', 'generation': 2}), 'utf-8')
+    before = f.read_bytes()
+    p.call('s1', '/demo-tl')
+    assert f.read_bytes() == before
+
+
+def test_a_refused_claim_with_no_seat_takes_no_role_and_no_hand_over_line(tmp_path: Path) -> None:
+    q = P(tmp_path, {**KEYS, 'demo-tl': {'named': True, 'hand_off_at': 60}})
+    code, out = q.call('s1', '/demo-tl Bad')
+    assert 'no seat was claimed' in out
+    p_state = Path(q.env['ROLEOPT_STATE_DIR']) / 's1.json'
+    assert 'role' not in json.loads(p_state.read_text('utf-8')) if p_state.exists() else True
+    code, out = q.call('s1', '/demo-tl two words')
+    assert 'no seat was claimed' in out
+    assert not p_state.exists() or json.loads(p_state.read_text('utf-8')).get('role') is None
+
+
+def test_a_failed_claim_is_not_a_refusal(p: P) -> None:
+    fd = hold(p.seats / 'tl.lock')
+    try:
+        code, out = p.call('s1', '/demo-tl')
+    finally:
+        os.close(fd)
+    assert 'claim failed' in out
+    assert state_of(p, 's1')['role'] == 'demo-tl'  # a failure still takes the role: the gauge keeps watching
