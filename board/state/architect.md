@@ -35,41 +35,20 @@ governing path, and the seat file names this session at generation 2. Claude Cod
   about 7M by a count of requests and the three docs agents, not read from the transcript. Next: the CTO's ack
   and questions; its five decisions for the CEO, each a forward line when ruled; then the public facts page
   (`docs/facts.md` is proposed, not made: the CEO agrees its path first).
-- **Backlog item 12, the panel's proof by use** (`board/decisions/2026-12-12-vscode-panel-roles.md`, step 3): this
-  window is the proof. Its boot showed the role guard, the seat claim and the gauge's prompt and post-tool hooks
-  working in the panel; the rows are in `docs/harness-facts.md` ("the Architect's panel boot"). The CTO's and
-  the TL's new windows run in the panel too. Seen since: messages both ways between the three (a row), and an idle
-  notice from this window and from the TL's arriving at the CTO's (the CTO's `seat/cto/3`; a row that cites it).
-  The notice I asked of the CTO with `seat/architect/2` came back to this window too (in the same row). Still
-  owed: the point of this window's first compaction (set with `/autocompact 650000`;
-  the gauge reads capacity 967,000 "from legacy"; about 150k at 23:20). A failed check sends this seat back to
-  the terminal launch line. The CTO asked to be told when all three rows are seen (`seat/cto/2`); it knows the
-  third waits for the compaction. The recipe for the private profile and the adoption docs is the plan's step 4.
-- **The night's two merges are in the docs:** brief 3's name map (`ca41d9c`) and brief 1's window-record rule
-  (`90c4042`), both through the merge tool under the TL's hold `atrio-20261212-3/tl/2`, lifted at 23:52.
-  `docs/adopting.md` (the `/atrio` row, the count 2388, the red-`main` paragraph) and `docs/merge-tool.md` (the
-  third and fourth real runs) say so. No docs are owed for a merge now.
-- **Brief `atrio-20261212-4` (the TL's, high-assurance): the role guard in the settings file.** My consult
-  answer to `-4/tl/2` is `docs/consults/atrio-20261212-4-tl-2.md`: named seats in lanes A and B (B behind a
-  switch), the seat file's contract (the guard reads `session_id` and `replaced` only), the lookup in the guard,
-  and five conditions on the split. Estimate given: 6M tokens central, 9M buffered. The TL acked
-  (`-4/architect/2`) and takes all five conditions into the lane plan and the worker briefs; workers start on
-  the CTO's grant. The CTO ruled on scope as I recommended (`-4/cto/3`, acking `-4/architect/3`): the resume
-  line's code in lane B, the local matcher in part C's list for the `/atrio` window, the skill's line as its own
-  small CEO-gated lane, and part C without config keys. Nothing is open on it. When lanes A and B merge: `docs/seat-files.md`,
-  `docs/atrio-guard.md` and `docs/merge-tool.md` (the probe) go untrue; read each against the merged code.
-- **Brief `atrio-20261212-2` (a consult, mine): the design of the standard's next revision.** Deliverable
-  `docs/consults/atrio-20261212-2.md`. The CEO accepted its three decisions
-  (`board/decisions/2026-12-12-revision-decisions-and-guard.md`); B5c's result, the decisions and a correction to
-  its section 7 are forward lines there. Grant (`-2/cto/2`): 21M tokens central; about 5.5M used when answered.
-  The CTO carries two sentences the `/atrio` window proposed into the revision (§9 and §8). Next: the revision's
-  own briefs, when the CTO writes them.
-- **Backlog item 33, P0:** a role guard is off after a resume. Run B5c showed a compaction alone keeps it (in
-  `docs/harness-facts.md` and `docs/atrio-guard.md`). It closes when brief `atrio-20261212-4`'s patch is live.
-- **Backlog item 40, the measurement baseline:** answered for the CTO (`seat/cto/4`): transcripts are deleted
-  after `cleanupPeriodDays`, 30 by default (a row in `docs/harness-facts.md`); this machine has raised it.
-- **A merge run needs `main` still for the suite's fourteen minutes** (A11, P1): on the TL's notice, no commit
-  and no push until the TL says it landed. Working-tree edits of docs are safe: the tool only fast-forwards.
+- **Backlog item 12, the panel's proof by use** (`board/decisions/2026-12-12-vscode-panel-roles.md`, step 3): all
+  three role windows run in the panel. Seen and in `docs/harness-facts.md`: the role guard, the seat claim, the
+  gauge's hooks, messages both ways, idle notices both ways. Still owed: the point of this window's first
+  compaction (set with `/autocompact 650000`; the gauge reads capacity 967,000 "from legacy"). Then tell the
+  CTO (`seat/cto/2` asked); the recipe for the profile and the adoption docs is the plan's step 4.
+- **Brief `atrio-20261212-4` (the TL's, high-assurance): the role guard in the settings file.** My answer to
+  `-4/tl/2` is `docs/consults/atrio-20261212-4-tl-2.md`, adopted whole by the TL, with the CTO's scope ruling
+  `-4/cto/3` and one correction from lane B's review as forward lines. Lanes A and B are in work. When they
+  merge: `docs/seat-files.md`, `docs/atrio-guard.md` and `docs/merge-tool.md` (the probe) go untrue; read each
+  against the merged code. Backlog item 33 closes when the brief's patch is live.
+- **Brief `atrio-20261212-2` (a consult, mine): the standard's next revision.** `docs/consults/atrio-20261212-2.md`;
+  the CEO accepted its three decisions. Next: the revision's own briefs, when the CTO writes them.
+- **A merge run needs `main` still while the suite runs** (A11, P1): on the TL's notice, no commit and no push
+  until the TL says it landed. Working-tree edits of docs are safe: the tool only fast-forwards.
 - **Still expected:** the sitting's runs P1 to P4 and V1 to V3; lanes R and V of brief 2. The merge tool's
   waivers and failure paths have run only in tests: when one first runs for real, read it against
   `docs/merge-tool.md`.
@@ -107,7 +86,12 @@ read; answered as `-4/architect/4`, a forward line in the consult).
   "the first read of every page" when I had read the active pages and only parts of the records. Both were caught
   on my own re-read before the commit. A sentence is checked against what was actually read before it is saved.
 
+- 2026-12-13: my seat-file contract said a claim over an invalid file starts with no replaced sessions. The
+  guard and the gauge call different files invalid, so that dropped a holder the guard still honoured. Lane B's
+  reviewer caught it; corrected forward in the consult.
+
 ## Lessons
+- A contract between a writer and a reader is checked from each side's own test of "valid", not from one.
 - An algorithm over commits must say what shape of history it accepts. "The last commit that touches X" means
   nothing once a merge commit is in the range; say "one line of commits, or refuse".
 - Before calling a path rule safe, ask what a merge writes on disk, not what the name says: the file system's
