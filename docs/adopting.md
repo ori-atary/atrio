@@ -124,7 +124,7 @@ Nothing here is called built before it is merged and its tests pass.
 | The board contract in practice (STANDARD §13) | Partly adopted here, not yet by `/atrio`. Since the guards are armed, only the CTO's window can write the backlog (`write_allowlist` in `.claude/atrio.json`). This repository's board has no page for the CEO and no cap check yet. |
 | `/atrio`: set up or audit a project's trio | Published. Since 2026-12-12 (`e9bb4ee`) it is the CEO's own command: it is set so that the model does not start it (tested live on 2026-12-12: the model's attempt to start it and a sub-agent's were both refused, `docs/harness-facts.md`), its sub-agents read and draft while the window writes, it writes no guard hook and touches no existing one, and it ends with a report in four parts: installed and verified, installed but unverified, unavailable, policy only. Its audit ran once, in this repository, on 2026-12-12 (`.claude/atrio_audit_2026-12-12.md`); it has not been run in an adopting project yet. |
 | `/compaction-roleopt` and the context gauge | Built and tested. The hand-over cycle ran end to end on 2026-12-10. Since 2026-12-11 the gauge reads each seat's capacity from the installation profile, says once in the window when it fails, and has a `status` command. See `docs/gauge-failures.md`. The cycle's end-to-end check on the current Claude Code version is in progress. |
-| Seat files, written by the gauge | Built and tested; merged on 2026-12-11. In use in this repository since 2026-12-12: each role window's command wrote its seat file at generation 1, and the armed role guard checks each write, shell command, spawn and message against it. See `docs/seat-files.md`. |
+| Seat files, written by the gauge | Built and tested; merged on 2026-12-11. In use in this repository since 2026-12-12: each role window's command wrote its seat file at generation 1, and the armed role guard checks each write, shell command, spawn and message against it. A seat first changed hands between real windows that evening: a new Architect window's command raised its seat to generation 2. See `docs/seat-files.md`. |
 | The path-class module (`tools/atrio_paths.py`) | Built and tested; merged on 2026-12-11. It decides whether a path is governing, CEO-gated, code or docs, for the guards and the merge tool. See `docs/path-classes.md`. |
 | The role guard and the sub-agent guard (`tools/atrio_guard.py`) | Built and tested; merged on 2026-12-11, with a live-test record from a fixture project. **Armed in this repository since 2026-12-12** (`393f487`), by the governing patch applied in the CEO's `/atrio` window at the cut-over to ATRIO. The evidence is `board/briefs/ceo-trio-20261211-4/cutover-record.md`: a worker's governing write refused, a broken guard blocking every call and repaired from one folder up, and a headless boot of each role refused its test write. Each of the three role windows then tested its own refusal at its boot. What has been seen live and what rests on tests alone is under "Enforcement, said plainly" below. See `docs/atrio-guard.md`. |
 | The guards and the merge tool in another project | **Not available.** Nothing carries the scripts into a project other than this one: the hook names a script in the project's own tree, and the installer links only the two skills. Until that is decided and built (finding A12 in `docs/architect-findings.md`; backlog item 24), a project set up by `/atrio` gets the roles and the gauge, and every limit on its roles is policy. `/atrio` writes no guard hook, there or anywhere, and its report lists the guards, the merge tool and seat fencing as "unavailable": a hook whose script is missing would refuse every call. |
@@ -139,12 +139,15 @@ CI. The count on `main` changes with every merge; the Architect records it after
 the 3 are file names Windows refuses). The run took thirteen minutes and forty-seven seconds there. The merge tool's tests alone take about seven minutes: each builds its own
 small repository.
 
-**`main` is red since `75d3934` (2026-12-12).** The name check fails on two lines of the M1 audit's record under
-`.claude/`, which quote the old names: the name map exempts such records only under their old file names. Seen
-in the Architect's run of `tools/rename`'s tests on `main` at `107c17a`: 1 failed, those two lines. The TL reports
-that the merge tool refused the next merge and nothing landed; a correction to the name map is with the CTO. Until
-it lands, the required check cannot pass and no code merges. What it taught: a window that commits a governing
-record runs the name check after its last commit, because such a record can quote the old names.
+**`main` was red from `75d3934` to `2d41b55` (2026-12-12, 16:44 to 21:27 local).** The name check failed on two
+lines of the M1 audit's record under `.claude/`, which quoted the old names: the name map exempts such records only
+under their old file names. While it lasted the merge tool refused the next merge and nothing landed. The `/atrio`
+window reworded the two lines in its closing commits, and the name check passes at `2d41b55`: `tools/rename`'s
+tests, 332 passed, in the Architect's run on `main` that evening. The Architect has not run the full suite on that
+head; the window's own record gives 2387 passed and 3 skipped with its fixes in place. The correction to the name
+map (brief `atrio-20261212-3`, reviewed at `3f80a346`) has not merged yet. It no longer gates a merge, and it is
+still worth landing, since a later record can quote an old name again. What it taught: a window that commits a
+governing record runs the name check after its last commit, because such a record can quote the old names.
 
 **Platforms:** Windows 11 only today. The seat lock's macOS and Linux branch has run only in its tests, in WSL; no
 window has claimed a seat there, and it has never run on macOS (`docs/seat-files.md`, "Limits"). The installer (`install.py`) is built and tested on Windows, and its tests pass in WSL (Ubuntu 26.04); no

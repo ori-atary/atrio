@@ -369,6 +369,12 @@ The record, with each run's cost, is `board/briefs/ceo-trio-20261211-4/cutover-r
   it changes only in an /atrio window the CEO opens (I6)", with its seat file naming its session at generation 1.
   The CTO's and the TL's boots report the same check as passed (the CTO's in its state commit `86af115`).
 
+- **A new window in the VS Code panel,** that evening, on 2.1.346: the three role windows had been closed, and a
+  new Architect window typed its role command in the panel. Its Write under `.claude/` was refused with the same
+  reason, and its seat file named the new session at generation 2. This is the first role boot seen in the panel
+  and the first seat to change hands between real windows; the old holder was closed, so its refusal was not seen
+  (`docs/harness-facts.md` has the panel rows).
+
 Still not covered: a re-arm after a compaction, the guard's hook in a window that was open before the patch, and
 Linux.
 
