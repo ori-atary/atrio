@@ -108,3 +108,15 @@ The lane plan above stands, with these changes, and each goes into the worker br
 - **The estimate is unchanged.** The plan that is built is the one priced "with named seats" (77M central, 115M
   buffered). B moves from small to medium, inside the 7M allowed for named seats. C is smaller, which leaves room
   for that.
+
+## Lane S: the gauge skill's resume line (`-4/cto/3`, 2b8eb0d)
+- **What:** the one line in `skills/compaction-roleopt/SKILL.md` that prescribes the SessionStart matcher, widened
+  from `compact` to `compact` and `resume`. Branch `issue/atrio-20261212-4-skill-resume`. CEO-gated: it merges only
+  on the CEO's go bound to its head.
+- **Challenge:** it serves the outcome, because B's resume line is silent until the prescribed matcher sees a resume.
+  It is the right file, because that skill is what `/atrio` and adopters install from. Nothing simpler exists. Class:
+  fast inside a high-assurance brief (one line of text, no code), with a short fresh review.
+- **Order:** after B is reviewed, so that the line matches what B's code expects. The local settings file's own
+  matcher joins part C's list for the `/atrio` window.
+- **Estimate:** 1.5M central, 2.3M buffered (a short worker and a short review, as for brief `atrio-20261212-1`),
+  inside the margin that part C's smaller size leaves.
