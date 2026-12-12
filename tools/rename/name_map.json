@@ -28,6 +28,14 @@
     {
       "glob": "docs/atrio-cutover-runbook.md",
       "reason": "the record of the cut-over as planned and run: it names the old generation on purpose"
+    },
+    {
+      "regex": "^\\.claude/atrio_audit_[^/]+\\.md$",
+      "reason": "the /atrio window's audit records (a regex, not a glob: a glob would also match a subfolder)"
+    },
+    {
+      "regex": "^\\.claude/atrio_record_[^/]+\\.md$",
+      "reason": "the /atrio window's own records (a regex, not a glob: a glob would also match a subfolder)"
     }
   ],
   "pending_governing": {
