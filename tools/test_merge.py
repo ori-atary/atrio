@@ -1226,7 +1226,7 @@ def test_the_reviewers_mutation_is_refused(fx):
 
 
 def test_a_role_entry_that_breaks_after_the_seat_check_is_refused(fx):
-    marker = '    _check_seat(role, hook.get("session_id"), root)\n'
+    marker = '    seat = check(role)\n'
     assert marker in GUARD_TEXT
     head = _guard_branch(fx, "g10", "tools/atrio_guard.py", GUARD_TEXT.replace(marker, marker + "    1 / 0\n"))
     refused(fx.run("issue/g10", head), fx, fx.origin_main(), "as expected", "role-window Write")
