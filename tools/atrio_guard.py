@@ -164,7 +164,7 @@ def _read_seat(path):
         except PermissionError:  # a claim's replace is in progress: wait and read again
             if attempt + 1 < SEAT_READ_TRIES:
                 time.sleep(0.05)
-        except (OSError, ValueError):
+        except (OSError, ValueError, RecursionError):  # RecursionError: a file of deeply nested brackets
             return None, "unreadable"
     else:
         return None, "locked"
@@ -1171,7 +1171,9 @@ def main(argv, stdin_text, env, out, err):
         root = env.get("CLAUDE_PROJECT_DIR")
         if not root:
             raise Refuse("CLAUDE_PROJECT_DIR is not set, so the guard cannot find the main checkout")
-        if argv[0] == "session" and not hook.get("agent_type"):
+        agent = hook.get("agent_type")
+        if argv[0] == "session" and not (isinstance(agent, str) and agent):
+            # no sub-agent name (a value that is not text included): placed by the lookup, so it gets one rule set
             session_decide(hook, root)  # it checks the root once the lookup places the window
             return 0
         _check_root(root)

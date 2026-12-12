@@ -1562,7 +1562,20 @@ UNREADABLE_SEATS = [
     ('{"session_id": "x", "replaced": [1]}', "replaced that is not a list of strings"),
     ('{"session_id": "x", "replaced": ["s1", null]}', "replaced that is not a list of strings"),
     ('{"session_id": "x", "replaced": {"s1": 1}}', "replaced that is not a list of strings"),
+    pytest.param("[" * 20000 + "]" * 20000, "is not JSON", id="nested-past-the-recursion-limit"),
 ]
+
+
+def test_a_deeply_nested_seat_file_is_unreadable_for_the_role_entry_too(root):
+    # json.load raises RecursionError on it, which is not a ValueError: uncaught, every window's call would crash
+    seat_file(root, "tl")
+    raw_seat(root, "cto", "[" * 20000 + "]" * 20000)
+    tg.role_decide("atrio-tl", call("Write", file_path=p(root, "board/state/tl.md")), str(root))
+    assert "the cto seat file is unreadable" in refused(tg.role_decide, "atrio-cto",
+                                                         call("Write", file_path=p(root, "docs/a.md")), str(root))
+    code, out, err = run(["session"], call("Write", session="ceo", file_path=p(root, "docs/a.md")),
+                         {"CLAUDE_PROJECT_DIR": str(root)})
+    assert code == 0 and err == "" and "seats/cto.json is not JSON" in deny_reason(out)
 
 
 @pytest.mark.parametrize("content,why", UNREADABLE_SEATS)
@@ -1610,10 +1623,12 @@ def test_a_broken_seat_file_comes_before_replaced(root):
     assert "seats/cto.json" in refused(sess, call("Write", file_path=p(root, "docs/a.md")), root)
 
 
-def test_step_4_a_replaced_holder_is_refused_as_the_skills_hook_refuses_a_non_holder(root):
+def test_step_4_a_replaced_holder_is_refused_as_the_skills_hook_refuses_a_non_holder(root, tmp_path):
     seat_file(root, "tl", session="new", replaced=["old", "older"])
     for session in ("old", "older"):
         for hook in (call("Write", session=session, file_path=p(root, "docs/a.md")),
+                     # outside the repository too: the seat check comes before the outside-the-repository return
+                     call("Write", session=session, file_path=str(tmp_path / "outside" / "m.md")),
                      call("Edit", session=session, file_path=p(root, "board/state/tl.md")),
                      call("Agent", session=session, subagent_type=W), call("SendMessage", session=session, to="x"),
                      call("Bash", session=session, command="git merge x"),
@@ -1625,6 +1640,19 @@ def test_step_4_a_replaced_holder_is_refused_as_the_skills_hook_refuses_a_non_ho
         sess(call("Read", session=session, file_path=p(root, "tools/x.py")), root)
         assert "governing" in refused(sess, call("Bash", session=session, command="echo x > .claude/atrio.json"),
                                       root)
+
+
+def test_step_4_in_two_replaced_lists_the_strictest_seat_is_taken(root, scratch):
+    # A session replaced in the cto and the tl seat is judged as the replaced CTO, whose rule on claude is the
+    # strictest: even the TL's one allowed form (capped, in a scratch fixture) is refused.
+    seat_file(root, "cto", session="c-new", replaced=["old"])
+    seat_file(root, "tl", session="t-new", replaced=["old"])
+    reason = refused(sess, call("Write", session="old", file_path=p(root, "docs/a.md")), root)
+    assert "no longer holds the cto seat" in reason and "(/atrio-cto)" in reason
+    capped = call("Bash", session="old", command="claude -p hi --max-budget-usd 1", cwd=scratch)
+    tg.role_decide("atrio-tl", call("Bash", session="t-new", command="claude -p hi --max-budget-usd 1", cwd=scratch),
+                   str(root))  # the form itself is the TL's allowed one
+    assert "may not name claude" in refused(sess, capped, root)
 
 
 def test_step_4_a_replaced_named_holder_is_told_its_own_command(root):
@@ -1804,6 +1832,20 @@ def test_session_gives_a_sub_agent_exactly_the_subagent_entrys_answer(root, inde
     sub, ses = run(["subagent"], hook, env), run(["session"], hook, env)
     assert sub[0] == ses[0] and sub[2] == ses[2]
     assert sub[1].replace("(subagent)", "(session)") == ses[1]
+
+
+@pytest.mark.parametrize("agent", [5, ["atrio-worker"], {"x": 1}, True, ""])
+def test_session_places_a_call_whose_agent_type_is_not_a_name(root, agent):
+    # neither rule set would apply on the sub-agent road (subagent_decide passes a type that is not text), so such a
+    # call goes through the lookup and gets the rules of the seat its session holds
+    seat_file(root, "cto")
+    env = {"CLAUDE_PROJECT_DIR": str(root)}
+    hook = call("Write", file_path=p(root, "tools/x.py"))
+    hook["agent_type"] = agent
+    code, out, _ = run(["session"], hook, env)
+    assert code == 0 and deny_reason(out).startswith("atrio guard: (session) tools/x.py is not on the write allowlist")
+    hook["session_id"] = "plain"
+    assert run(["session"], hook, env) == (0, "", "")
 
 
 def test_session_end_to_end_allow_deny_and_crash(root):
