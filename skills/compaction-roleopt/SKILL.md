@@ -53,7 +53,7 @@ main checkout; `<p>` is its folder name in lower case.
 Each role skill gets:
 - **a launch line:** the role's line from LOCAL.md (`--model` and `--autocompact`), then `/<p>-<role>`;
 - **an in-place re-boot in its boot:**
-  - the gauge says this window was compacted, so run the boot again;
+  - the gauge says this window was compacted or resumed, so run the boot again;
   - this window and its running sub-agents are its own;
   - the state file and reality win over the summary;
   - check in with one line to each other role.
@@ -70,6 +70,7 @@ Change only these parts. Keep everything else in the skill as it is.
 2. Feed each hook one sample JSON on stdin and check its effect:
    - `prompt` with `"prompt": "/<p>-tl"` records the role in the gauge's state;
    - `pre-compact` without a hand-over prints nothing;
+   - `session-start` with `"source": "resume"`, for a window that holds a role, prints a line that says to boot again;
    - `"<PY>" -I "<gauge>" status` from a role window's shell prints one line and exits 0 when healthy.
 3. Tell the CEO, in plain words, the three launch commands, the 60 % line, and that the cycle runs by itself.
 
