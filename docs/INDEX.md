@@ -24,6 +24,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | Does the standard say what the README says? | `standard-vs-readme.md` |
 | What has the Architect found wrong, and what happened to it? | `architect-findings.md` |
 | What would the standard's next revision change, and why? | `consults/atrio-20261212-2.md` |
+| What is needed for Linux and macOS, and for a plugin? What is supported where today? | `consults/atrio-20261213-1.md`; its matrix becomes a public facts page once the CEO agrees its path |
 | Why was it designed this way? | `consults/`, below |
 
 ## Active pages
@@ -56,6 +57,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | A10 | role names are tied to one machine's folder name | backlog item 19, for the standard's next revision |
 | A11 | every merge runs the whole suite, and needs `main` still while it does | backlog item 22, P1 |
 | A12 | nothing carries the guard or the merge tool into another project | backlog item 24, P0; the CEO chose the road: a tracked copy per project, armed by `/atrio` |
+| A13 | off Windows the guard decides "inside the repository" with a comparison that minds case, which a macOS volume does not | new on 2026-12-13, read not run; pointed to the CTO for ranking with backlog item 48 |
 
 **Consults,** in `consults/`, named by the message that asked:
 
@@ -72,6 +74,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `ceo-trio-20261211-4-1` | the design of the rename to ATRIO | adopted whole; the cut-over ran on 2026-12-12 |
 | `ceo-trio-20261211-4-n4` | the plan for the docs through the rename | done |
 | `atrio-20261212-2` | the design of the standard's next revision: several TL windows, the knowledge home, a canon per role, estimates in tokens, where the role guard lives | the CEO accepted its three decisions on 2026-12-12; the role guard's settings entry is in work as brief `atrio-20261212-4`; the rest waits for the revision's own briefs |
+| `atrio-20261213-1` | ATRIO on Linux and macOS (the Windows assumptions, live checks per system, the support matrix, the CI's shape) and as a Claude Code plugin | answered for the CTO; five decisions for the CEO; nothing built |
 | `atrio-20261212-4-tl-2` | for the settings-file role guard: are named TL seats the same code, what is the seat file's contract, and is the lane split sound? | answered before building; nothing built yet |
 
 ## What is not here

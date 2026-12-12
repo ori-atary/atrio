@@ -261,3 +261,30 @@ script locks every window of that project at once (A9), at the moment of setup. 
   against the upstream commit; the installer, and later a plugin, only carries the files; the check before arming
   is the allowlist of `docs/consults/ceo-trio-20261211-2-29.md`. It is backlog item 24, built after the
   standard's next revision and before the first adopting project. The four points to settle go into its brief.
+
+## A13 (2026-12-13): off Windows, the guard decides "inside the repository" with a comparison that minds case
+
+Found by reading, for the cross-platform consult (`docs/consults/atrio-20261213-1.md`, section 1.1). Not run: no
+macOS machine is at hand, so the first two paragraphs are a reading of the code and the third says what would
+confirm it.
+
+`tools/atrio_paths.py`, `to_repo_relative`: the path of a tool call and the main checkout's root are each resolved
+with `os.path.realpath`, passed through `os.path.normcase`, and compared as text. `normcase` folds case on Windows
+and does nothing elsewhere. So on a volume that ignores case, a path that spells one of the root's own folders in
+another case (`/users/me/Proj/.claude/x` for a checkout at `/Users/me/proj`) names the same file and fails the
+comparison. The function then returns "outside the repository", and for a role or a worker a path outside the
+repository is not the guard's business: the write passes. `atrio_guard.is_scratch` uses the same comparison.
+Inside the repository the classes are safe: they fold ASCII case, so `.CLAUDE/x` is governing on every system.
+
+Where it bites. macOS, whose default volume ignores case. A WSL checkout under `/mnt/`, which is a Windows volume
+seen from Linux. Not Windows, and not an ordinary Linux volume. It needs a path typed in the wrong case, which a
+model does produce; under the guard review bar (`board/decisions/2026-12-11-guard-review-bar.md`) a crafted input
+would be a named limit, but this one is a plain slip away, on a system we mean to support.
+
+What would confirm or clear it: one test on the macOS runner that asks `to_repo_relative` about a governing file
+through a wrongly cased root. If `realpath` there returns the case as stored on disk, the comparison already holds
+and this finding closes with that test kept. If it returns the case as typed, the fix is to decide by the file
+system and not by text (compare what the two paths resolve to), with the same test.
+
+**Recommended:** fix and test it in the first lane of backlog item 48, before any claim of macOS support, and say
+in the public facts that a WSL checkout lives in the Linux file system.
