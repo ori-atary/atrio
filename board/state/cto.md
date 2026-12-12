@@ -140,6 +140,13 @@ folder still holds one file recreated at 04:09 (a Git app's config), harmless; s
   hold main during the audit). The Architect holds main too; **after the audit:** lift both holds, send the
   Architect the consult ask on items 30 to 32 (tokens, central and buffered). The role windows stay open during the
   audit; if it changes their skills, each role re-types its command after. Next: `-2/cto/14`.
+- **15:53: the CEO's M1 `/atrio` window is open** (Fable). Main is held: this edit stays uncommitted until the audit
+  ends. Lane T's T1 and T2 PASSed live (`-2/tl/39`): accept lane T on the board after the audit. B5, B7 and M1 were
+  announced (`/tl/40`), with the SendMessage target limited to the fixture. M1 PASS (`/tl/41`), B7 PASS with M1b
+  (`/tl/42`: brief 1 test 7 met). B5 partial, B5b: the governing write was ALLOWED after compaction plus resume
+  (`/tl/43`): backlog item 33, P0 (uncommitted until the audit ends). B5c (~$0.20, not on the approved list) asked of
+  the CEO. B5 ran at or over its $0.30 cap (the JSON cost looks cumulative across `--resume`: a harness fact for the
+  Architect).
 - **Lane T's go (done; kept for the procedure):** the CEO's words, then `board/decisions/2026-12-12-go-atrio-skill-lane-t.md`
   with `branch: issue/ceo-trio-20261211-2-atrio-skill-c`, `head: bcd59de3f56f493e926341bd7bb80637a7c697fa`,
   paths `[skills/atrio/SKILL.md]`; then tell the TL to merge through `tools/merge.py`. Merge it before the M1 `/atrio`
