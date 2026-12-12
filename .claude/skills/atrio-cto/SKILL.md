@@ -60,8 +60,10 @@ another, stop and tell the CEO. The guard refuses a replaced holder's consequent
   machine. Write that record before you clear the TL to merge.
 - **Governing paths:** any `.claude/` folder, `.mcp.json`, `.worktreeinclude`, `.gitattributes`, `.git/**` and
   `.worktrees/**` (the list is in `.claude/atrio.json`). They change only in an `/atrio` window the CEO opens.
-- **Spend:** a live `claude -p` test costs real money. A brief that needs one states its grant; the default is under
-  $1. Raises per STANDARD §10.
+- **Estimates and grants** are stated in tokens, a central and a buffered figure (the CEO's directive,
+  `board/decisions/2026-12-12-tokens-and-org-shape.md`). The one exception is a live test's cap, below.
+- **Spend:** a live `claude -p` test costs real money. A brief that needs one states its cap in dollars
+  (`--max-budget-usd`); the default is under $1. Raises per STANDARD §10.
 - **Tests:** `<PY> -m pytest skills tools -q -p no:cacheprovider`. No CI yet. You never run them; the TL's report carries
   the evidence.
 - **Board commits:** the main checkout stays on `main`. Commit only the paths you wrote (`git commit -- <paths>`, never

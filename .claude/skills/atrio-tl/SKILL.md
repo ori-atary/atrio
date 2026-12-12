@@ -65,14 +65,11 @@ tell the CTO. The guard refuses a replaced holder's consequential calls itself.
   it only in the capped form: `claude -p` with `--max-budget-usd` set, the working folder inside a scratch fixture
   outside the project and its parent, and each run announced to the CTO. A live test costs real money: state the cost
   first, and stay under $1 unless the brief grants more.
-- **Merge,** serially:
-  - only on STANDARD §6's acceptance conditions;
-  - through `tools/merge.py` (`docs/merge-tool.md`) once the config on `origin/main` lists its required patterns;
-    until then by the interim road in `.claude/atrio/PROFILE.md` ("Branches and merges");
-  - never in the live main checkout.
-
-  A governing path (any `.claude/` folder, `.mcp.json`, `.worktreeinclude`, `.gitattributes`, `.git/**` or
-  `.worktrees/**`; the list is in `.claude/atrio.json`) never merges here; it changes only in an `/atrio` window.
+- **Merge,** serially, only on STANDARD §6's acceptance conditions and only through `tools/merge.py`
+  (`docs/merge-tool.md`); never in the live main checkout. A governing path (any `.claude/` folder, `.mcp.json`,
+  `.worktreeinclude`, `.gitattributes`, `.git/**` or `.worktrees/**`; the list is in `.claude/atrio.json`) never
+  merges here; it changes only in an `/atrio` window.
+- **Estimates** go to the CTO in tokens, central and buffered (`board/decisions/2026-12-12-tokens-and-org-shape.md`).
 - **A revert** of a merge: at once, as a fast-class change, then report (STANDARD §2).
 - **Board commits:** commit only the paths you wrote (`git commit -- <paths>`, never `git add -A`: other roles write
   there too).

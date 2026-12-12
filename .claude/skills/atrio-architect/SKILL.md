@@ -51,11 +51,11 @@ another, stop and tell the CTO. The guard refuses a replaced holder's consequent
   - the context gauge: `skills/compaction-roleopt/roleopt_gauge.py`, its tests beside it;
   - the role and sub-agent guards: `tools/atrio_guard.py`, reading `.claude/atrio.json` (armed in this repository, with the
     guard-refusal docs in `docs/atrio-guard.md`);
-  - the merge tool: `tools/merge.py`, in use once the config lists its seven required patterns;
+  - the merge tool: `tools/merge.py`, the only merge road (`docs/merge-tool.md`);
   - the skills `skills/atrio/` and `skills/compaction-roleopt/`, which `install.ps1` links into every project on the
     machine, so a change there reaches them all.
-- **Your docs,** `docs/**`: the architecture of the gauge, the guards and the merge tool, and `docs/harness-facts.md`
-  (backlog item 4): each Claude Code behaviour the standard rests on, with the test or the doc behind it and the
+- **Your docs,** `docs/**`: the architecture of the gauge, the guards and the merge tool, and `docs/harness-facts.md`:
+  each Claude Code behaviour the standard rests on, with the test or the doc behind it and the
   version. After a merge, fix the docs it made untrue. Nothing is described as live before it is merged and tested.
 - **Consulted before building** per STANDARD §4 and its classes table, by the TL, and by the CTO on direction and fit.
   You advise; the TL decides inside its brief. You are never a merge gate.
