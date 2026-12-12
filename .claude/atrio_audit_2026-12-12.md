@@ -24,14 +24,14 @@ are not built yet. Milestone M1 still waits for live tests that are already on t
 
 ## Names and seats
 
-1. **The private installation profile still carries the old name and one old fact.** Its opening line says "the CEO
-   trio standard"; it names the interpreter variable of before the rename and says every hook command uses the full
+1. **The private installation profile still carries the old name and one old fact.** Its opening line names the
+   standard by its old name; it names the interpreter variable of before the rename and says every hook command uses the full
    path, while the tracked guard hooks read `ATRIO_PY` from the local settings' `env` block
    (`.claude/settings.json:9`, `.claude/skills/atrio-*/SKILL.md:12`). The standard: the profile holds the machine's
    rules (three layers, top of the standard). Fix: this window corrects the profile's wording, with a backup. Size S.
    Risk if skipped: a fresh role reads a rule that does not match the hooks; nothing breaks.
 - Note: the seat files are in order. Each of the three names one session at generation 1, they are ignored by git
-  twice over, and the role skills are the standard names. The old brief ids (`ceo-trio-<date>-<n>`) are kept as
+  twice over, and the role skills are the standard names. The brief ids issued under the old name are kept as
   history, as the adoption points require; new briefs use `atrio-<date>-<n>`.
 
 ## Authority and guards
@@ -160,5 +160,10 @@ this audit had missed. None is applied without the CEO's word.
 ## What this window applied on the CEO's go
 
 Items 1, 2, 3, 4, 5 and 10, each by this window ("go on all, i accept all decisions"), and a fresh reviewer read the
-result. Items 6 to 9 go to the CTO as findings: they are the roles' own files, or code for a brief. Items 12 to 15
-wait for the CEO's word.
+result. Items 6 to 9 go to the CTO as findings: they are the roles' own files, or code for a brief.
+
+Items 12 to 15, on the CEO's second go ("go on all"), with a second fresh review (PASS-WITH-MINORS, no Must-fix,
+folded). Item 15 is applied in part: the worker's drifted copy and the profile's copy became pointers to the config.
+The CTO skill, the TL skill and the reviewer's file keep their copy of the governing-path list, because a test
+requires it there (`tools/test_atrio_governing.py`, `test_governing_wording_is_not_the_old_one_alone`). Giving the
+list one home means changing that test, which is code: a finding for the CTO to rank.
