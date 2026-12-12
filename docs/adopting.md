@@ -143,7 +143,8 @@ small repository.
 `.claude/`, which quote the old names: the name map exempts such records only under their old file names. Seen
 in the Architect's run of `tools/rename`'s tests on `main` at `107c17a`: 1 failed, those two lines. The TL reports
 that the merge tool refused the next merge and nothing landed; a correction to the name map is with the CTO. Until
-it lands, the required check cannot pass and no code merges.
+it lands, the required check cannot pass and no code merges. What it taught: a window that commits a governing
+record runs the name check after its last commit, because such a record can quote the old names.
 
 **Platforms:** Windows 11 only today. The seat lock's macOS and Linux branch has run only in its tests, in WSL; no
 window has claimed a seat there, and it has never run on macOS (`docs/seat-files.md`, "Limits"). The installer (`install.py`) is built and tested on Windows, and its tests pass in WSL (Ubuntu 26.04); no

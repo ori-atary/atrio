@@ -34,13 +34,11 @@ and booted again in place on the role skill as the M1 audit changed it (`0b0cd69
   window-record sentence, item 33's outcome). Deliverable: `docs/consults/atrio-20261212-2.md`, ending with the
   standard's proposed text by section and the code each part needs. Grant (`-2/cto/2`): 21M tokens central, 31M
   ceiling, by part as in my `-2/architect/1`; say so at 1.5x of a part. Item 33's part waits for run B5c.
-  Written (658 lines) and re-read against what was read; if it is not yet committed, commit it with the docs
-  below, then point the CTO to it as `atrio-20261212-2/architect/2`. About 6M tokens used of the grant so far.
-- **Docs after the M1 audit and the live sitting** (`.claude/atrio_record_2026-12-12.md`, "What each role does
-  next"; brief 2's lane file, "The live sitting: results so far"): `docs/merge-tool.md`, `docs/harness-facts.md`,
-  `docs/adopting.md` and `docs/atrio-guard.md` are edited. If `git status` still shows them modified, they wait
-  for the end of a merge run: commit by path and push. Still owed: the `/atrio` row of `docs/adopting.md` once
-  brief `atrio-20261212-1` (the window-record rule) has merged.
+  Written, re-read and on `main` (`6f817fe`); the CTO is pointed to it. About 5.5M tokens used against 21M.
+  Next: the CTO's questions, run B5c's result and the CEO's three decisions, each as a forward line in it.
+- **Docs after the M1 audit and the live sitting** are in the same commit. Still owed: the `/atrio` row of
+  `docs/adopting.md` once brief `atrio-20261212-1` (the window-record rule) has merged, and the line on a red
+  `main` in that page once brief `atrio-20261212-3` (the name map) has made the suite green again.
 - **Backlog item 33, P0:** a role guard was off after a compaction plus a resume (in a fixture). It is a named
   limit in `docs/atrio-guard.md`. Run B5c separates the two causes; its result goes into `docs/harness-facts.md`
   and into the consult's question 5.
@@ -53,6 +51,7 @@ and booted again in place on the role skill as the M1 audit changed it (`0b0cd69
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
+- `atrio-20261212-2/architect/2` to the CTO, 2026-12-12 about 17:10: the pointer to the consult. No ack yet.
 
 ## Message ids handled since the last hand-over
 The purpose is that a retry is not acted on twice. Each of these is answered or applied, and acked where it asked:
@@ -63,7 +62,7 @@ The purpose is that a retry is not acted on twice. Each of these is answered or 
   `/tl/27` (docs lines that may overstate). Without ids: the runbook's landing, the hold, lane T's landing.
 - Mine, all acked: `seat/architect/1`; `ceo-trio-20261211-4/architect/11`; `ceo-trio-20261211-2/architect/1`
   to `/7`; `atrio-20261212-2/architect/1` (the estimate; answered by the grant). The next ids are
-  `-4/architect/12`, `ceo-trio-20261211-2/architect/8` and `atrio-20261212-2/architect/2`.
+  `-4/architect/12`, `ceo-trio-20261211-2/architect/8` and `atrio-20261212-2/architect/3`.
 - Of 2026-12-12 afternoon: `atrio-20261212-2/cto/1` (the consult brief, acked) and `/cto/2` (the grant). Without
   ids: the CTO's hold and its lifting around the M1 audit, and the TL's notices of merge runs.
 - Everything of briefs `ceo-trio-20261211-1` to `-4` up to `-4/cto/45` was closed before the hand-over of
@@ -105,6 +104,8 @@ The purpose is that a retry is not acted on twice. Each of these is answered or 
 - Estimates are stated in tokens, a central and a buffered figure (the CEO's directive of 2026-12-12,
   `board/decisions/2026-12-12-tokens-and-org-shape.md`), all four usage fields counted. Measured in this window
   up to the compaction: 136 requests, 40.6M tokens, about 300k a request, 97 % of it cache reads.
+  After a compaction the context is a third of that: the consult was estimated at 21M and took about 5.5M.
+  Build an estimate from the context the window has now, not from its average so far.
 - STANDARD §13:
   - a finding of mine goes into `docs/architect-findings.md`, with a pointer to the CTO. I do not write
     `board/BACKLOG.md`;
