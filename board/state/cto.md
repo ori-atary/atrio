@@ -65,6 +65,8 @@ direction on releases and measurement (23:42), the grant for brief 4 (00:12) and
   `measure_session.py <key folder> <session id>`, `measure_tokens.py <key folder> <session id> [filter]`.
 
 ## Honest misses
+- 2026-12-13, 01:00 to 01:17: three times tonight a record's time was typed from memory (00:00, 01:10, 01:25), each
+  corrected forward. Rule now: a time in a record comes from `date` inside the same command, never typed.
 - 2026-12-12, 23:22: the status page showed dollar figures after the CEO's tokens directive of 14:45, and its
   refresh time (23:40) was written without reading the clock. Corrected at 23:30. Check every CEO line for "$".
 - 2026-12-12: ruling times written from memory, up to 34 minutes off; corrected forward. Read the clock first.

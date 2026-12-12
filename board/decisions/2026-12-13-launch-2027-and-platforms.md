@@ -56,7 +56,7 @@ go ahead".
 **Backlog:** the launch milestone and items 48 (P1), 49 (P2, absorbing item 20), 39 (P3), 43 (P4), 50 (CI), 51 (the
 facts page).
 
-**Forward line, 2026-12-13 01:25, the CTO:** point 2 said the guard's allowance for the TL's `claude plugin validate`
+**Forward line, 2026-12-13 01:17, the CTO:** point 2 said the guard's allowance for the TL's `claude plugin validate`
 is "a governing change for the coming `/atrio` window". It is not: the rule lives in the guard's code
 (`tools/atrio_guard.py`, `refuse_claude_starts`), so the allowance is a code lane with its own review in the plugin's
 brief (item 49). The decision stands; only its road changes.
