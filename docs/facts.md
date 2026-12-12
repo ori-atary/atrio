@@ -1,0 +1,108 @@
+# ATRIO: the facts
+
+The short, exact facts about ATRIO for anyone who describes it elsewhere. Every statement here is backed by a page
+in this repository, named beside it. If this page and another disagree, this page is wrong and should be fixed.
+
+The headings of this page are fixed: other sites link to them. Each change to this page is one commit.
+
+## What ATRIO is
+
+> Agents write the code. You keep the decisions. ATRIO gives Claude Code a persistent CTO, Architect and Team Lead,
+> so you lead an engineering org instead of babysitting sessions.
+
+ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that run it on Claude Code: two skills,
+a context gauge, guards and a merge tool. The licence is Apache-2.0 (`LICENSE`).
+
+## Version
+
+- **The standard:** v2.3, in force since 2026-12-12.
+- **Releases:** none tagged yet. The installed version is the `main` branch of this repository.
+- **Claude Code:** the reference runs were on versions 2.1.340 to 2.1.346.
+
+## Prerequisites
+
+- **Claude Code** 2.1.340 or later, with a model that has a 1,000,000-token context window for each of the three
+  role windows.
+- **Git.** On Windows, Git for Windows: the hooks run in its Git Bash.
+- **Python 3.13 or later.** The tools use the standard library only and are tested on Python 3.14. Many systems
+  ship an older Python; the installer checks and stops with a plain message if yours is too old.
+- **A Git repository** you want to run ATRIO in.
+
+pytest is needed only to run ATRIO's own tests.
+
+## Install
+
+1. Clone this repository and leave that checkout on `main`:
+
+   ```text
+   git clone https://github.com/ori-atary/atrio.git
+   cd atrio
+   ```
+
+2. Run the installer with the Python you want the tools to use:
+
+   ```text
+   <python> install.py
+   ```
+
+   On Windows, `.\install.ps1 -Python <python>` does the same. The installer checks first, prints its plan, then
+   acts; a failed check changes nothing. `--dry-run` shows the plan only. `--uninstall` removes its links.
+3. Complete the private installation profile the installer created, `atrio/LOCAL.md` in your Claude Code config
+   folder.
+4. In your project, open Claude Code and type `/atrio`.
+
+What the installer changes: it links two skills into your personal Claude Code skills folder and creates the
+profile if you have none. Nothing else. The detail is in `docs/adopting.md`, "Install".
+
+A plugin install is planned and not available yet.
+
+## Platforms
+
+One of three words in each cell. **Verified:** seen working in a live session on that system. **Tests only:** its
+tests passed there, and nothing live. **Untested:** neither.
+
+| | Windows 11 | Linux in WSL 2 | Linux | macOS |
+|---|---|---|---|---|
+| The installer | verified | verified | untested | untested |
+| The test suite | passes (2388 tests) | an early suite only (55 tests) | never run | never run |
+| Role guard and sub-agent guard | verified | untested | untested | untested |
+| Seat files and their lock | verified | tests only | untested | untested |
+| The context gauge and the hand-over in place | verified | untested | untested | untested |
+| The merge tool | verified | untested | untested | untested |
+| Messages between role windows | verified | untested | untested | untested |
+| `/atrio` | verified | untested | untested | untested |
+| Role windows in the VS Code panel | verified, one check open | untested | untested | untested |
+
+- **Windows 11** means Windows 11 with Git for Windows. It is the only system ATRIO is used on today.
+- **Linux in WSL 2:** the installer was run on Ubuntu 26.04 on 2026-12-11, with the suite as it was that day. No
+  role session has run there.
+- **Linux and macOS:** nothing has run there yet.
+- **The guards and the merge tool run only in this repository today** (see "Limitations"); their row says where
+  they have been seen to work, not that a new project gets them.
+
+Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md`, `docs/seat-files.md`,
+`docs/merge-tool.md`, `docs/harness-facts.md`. The plan for the other systems is
+`docs/consults/atrio-20261213-1.md`.
+
+## Limitations
+
+- **The guards are not a security boundary.** They stop drift and accidents, not a determined agent. A shell
+  command can do anything the operating system's user can (`skills/atrio/STANDARD.md`, section 2;
+  `docs/atrio-guard.md`, "Named limits").
+- **A new project does not get the guards or the merge tool yet.** A project set up by `/atrio` gets the roles and
+  the context gauge. Every limit on its roles is then a rule the roles follow, not a mechanism
+  (`docs/adopting.md`, "Status").
+- **A resumed role session is unguarded** until its role command is typed again. A fix is being built
+  (`docs/atrio-guard.md`, "Named limits").
+- **There is no spend ceiling.** Claude Code has none for interactive sessions; ATRIO measures spend and does not
+  cap it (`skills/atrio/STANDARD.md`, sections 2 and 10).
+- **One checkout, one operating system.** A project's local settings name one machine's interpreter, so the same
+  checkout is not opened from Windows and from WSL (`docs/consults/atrio-20261213-1.md`, section 1.1).
+- **The three role windows run in the same permission mode,** or messages between them wait for approval
+  (`docs/adopting.md`, "One rule for the windows").
+- **No continuous integration yet.** The tests run on the reference machine at each merge (`docs/merge-tool.md`).
+- **The spend gate and measurement tools are not built** (`docs/adopting.md`, "Status").
+
+## As of
+
+2026-12-13, with the evidence as it stood at commit `1511dd4`. Kept by the Architect of this repository.
