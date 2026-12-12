@@ -1,0 +1,48 @@
+# Instructions for the CEO's `/atrio` window: switch the settings-file role guard on (brief atrio-20261212-4)
+
+Written by the CTO for the window the CEO opens in this repository. The CEO types `/atrio`, then pastes the one line
+the CTO gives, which names this file. This window reads this file and acts on it; the CEO approves inside the window.
+
+**Status of this file:** DRAFT until the CTO marks it READY below, with the patch's commit and hash. Do not act on a
+DRAFT.
+
+- **READY:** not yet. Patch: `board/briefs/atrio-20261212-4/part-c.patch`, sha256 recorded in
+  `board/briefs/atrio-20261212-4/lanes.md`; lanes A and B merged at `<filled when ready>`.
+
+## What the CEO decided, and why this window exists
+- `board/decisions/2026-12-12-revision-decisions-and-guard.md`, decision 1: the role guard moves into the project's
+  settings file, so neither a compaction nor a `--resume` can drop it (backlog item 33; run B5c showed the resume
+  drops the skill's guard). The code is merged by the TL; switching it on changes governing files, which only a
+  window the CEO opens may do.
+- `board/decisions/2026-12-13-ci-standard-copy-credential-and-percent.md`, decision 1: `.github/**` becomes CEO-gated.
+- `board/decisions/2026-12-13-tokens-in-every-project.md` and `-launch-2027-and-platforms.md`: facts for the private
+  installation profile.
+
+## The steps, in order
+1. **Read** this file, the patch, and its review in `board/reviews/`. Check the patch's sha256 against the one in the
+   lane file; stop if it differs.
+2. **The lock-out drill first,** as at the cut-over (`docs/atrio-cutover-runbook.md`, its drill; the road back is
+   `docs/atrio-guard.md`, "Locked out"): show in a fixture outside this project that the patched settings refuse a role
+   window's governing write after a `--resume`, let a session that holds no seat through, and give the named refusal
+   (not a crash) for an unreadable seat file. If any of the three fails, stop and tell the CTO.
+3. **Back up** every file the window will change.
+4. **Apply the patch** (`git apply --check`, then apply): `.claude/settings.json`'s settings-hook entry and the role
+   skills' boot words, as reviewed. No other edit to those files.
+5. **The local settings file** (`.claude/settings.local.json`, untracked): the gauge's SessionStart hook matches
+   `resume` as well as `compact` (ruling `-4/cto/3`). Nothing else in it changes.
+6. **The config** (`.claude/atrio.json`): add `.github/**` to the CEO-gated list.
+7. **The private installation profile** (outside the repository; never copied into it):
+   - the owner facts: every estimate, grant and report to the CEO in tokens, central and buffered, never in dollars;
+   - the machine facts: transcript retention is raised to 1000 days in the user settings, and the before-baseline of
+     an adopting project depends on it;
+   - the VS Code panel recipe, if the Architect has reported item 12's three rows seen (ask the CTO).
+8. **Check:** stage the window's own files and run the suite (`PROFILE.md`, "Tests") on this tree; the guard's
+   test write from a role window must still be refused with the governing path named.
+9. **Write the window's record** (`.claude/atrio_record_<date>.md`, per `skills/atrio/SKILL.md`), commit it, and tell
+   the CTO window its path in one line.
+
+## Not in this window
+- The guard's allowance for the TL's `claude plugin validate`: it is guard code, built and reviewed in the plugin's
+  brief (backlog item 49).
+- The `resume` line in `skills/compaction-roleopt/SKILL.md`: lane S, merged on the CEO's go at its head.
+- Anything else. A new idea goes to the CTO as a finding.
