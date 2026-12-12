@@ -1427,3 +1427,450 @@ def test_the_reviewer_may_name_claude_in_prose_but_not_commit(root, scratch):
 
 def test_a_capitalised_start_passes_the_scanner_a_named_limit(root, scratch):
     tg.subagent_decide(call("Bash", agent=W, command="Claude -p hi", cwd=scratch), str(root))
+
+
+# -- the session entry and named seats (brief atrio-20261212-4, lane A; consult atrio-20261212-4-tl-2) -----------------
+
+# The seat-name table: (name, its kind, or None when it is not a seat). Lane B's gauge holds the same rule and cannot
+# import from tools/, so its tests hold this same table, copied verbatim. A seat is `cto`, `architect`, `tl` or
+# `tl-<name>`, the name a lower-case ASCII letter then up to 15 lower-case ASCII letters or digits; the kind is the
+# part before the first '-'.
+SEAT_NAME_TABLE = [
+    ("cto", "cto"), ("architect", "architect"), ("tl", "tl"),
+    ("tl-a", "tl"), ("tl-backend", "tl"), ("tl-a1", "tl"), ("tl-x9y8", "tl"),
+    ("tl-abcdefghijklmnop", "tl"),            # a name of 16 characters, the longest
+    ("tl-abcdefghijklmnopq", None),           # 17
+    ("", None), ("TL", None), ("Tl", None), ("CTO", None), ("tl-Backend", None), ("tl-BACKEND", None),
+    ("tl-", None), ("tl-1", None), ("tl-1a", None), ("tl-_a", None), ("tl--a", None),
+    ("tl-back-end", None), ("tl-back_end", None), ("tl-back end", None), ("tl-back.end", None),
+    ("cto-x", None), ("architect-x", None), ("lead", None), ("tlx", None), ("-tl", None), ("x-tl", None),
+    ("atrio-tl", None), ("tl.json", None), (" tl", None), ("tl ", None), ("tl\n", None), ("tl-a\n", None),
+    ("tl-é", None), ("tl-ı", None), ("tl-ａ", None), ("tl-١", None), ("tl-á", None),
+    ("tl-*", None), ("tl-?", None), ("tl-[a]", None), ("tl-{seat}", None), ("tl-a/b", None), ("tl-a\\b", None),
+    ("tl-..", None), ("..", None), (".", None),
+]
+
+
+@pytest.mark.parametrize("name,kind", SEAT_NAME_TABLE)
+def test_the_seat_name_table(name, kind):
+    assert tg.seat_kind(name) == kind
+
+
+@pytest.mark.parametrize("value", [None, 5, ["tl"], b"tl"])
+def test_a_seat_name_that_is_not_text_is_no_seat(value):
+    assert tg.seat_kind(value) is None
+
+
+def seat_file(root, name, session="s1", **fields):
+    """A seat file as the gauge writes it, or with only the fields given (`full=False`)."""
+    full = fields.pop("full", True)
+    rec = {"role": name, "skill": "atrio-" + name.split("-")[0], "session_id": session, "generation": 1,
+           "claimed_at": "2026-12-13T09:30:00Z"} if full else {"session_id": session}
+    rec.update(fields)
+    (root / ".claude" / "atrio" / "seats" / (name + ".json")).write_text(json.dumps(rec), encoding="utf-8")
+
+
+def raw_seat(root, name, content):
+    path = root / ".claude" / "atrio" / "seats" / (name + ".json")
+    if isinstance(content, bytes):
+        path.write_bytes(content)
+    else:
+        path.write_text(content, encoding="utf-8")
+
+
+def sess(hook, root):
+    return tg.session_decide(hook, str(root))
+
+
+# -- the lookup, step by step
+
+def test_step_1_no_seat_folder_or_no_seat_file_passes(root):
+    (root / ".claude" / "atrio" / "seats").rmdir()
+    sess(call("Write", file_path=p(root, ".claude/atrio.json")), root)  # no folder: not a role window
+    (root / ".claude" / "atrio" / "seats").mkdir()
+    sess(call("Write", file_path=p(root, "tools/x.py")), root)  # an empty folder
+
+
+def test_lock_temp_and_other_names_in_the_seat_folder_are_not_seat_files(root):
+    seats = root / ".claude" / "atrio" / "seats"
+    for name in (".gitignore", "tl.lock", "tl.json.4242.tmp", "notes.json", "TL.json", "tl-.json", "tl-x-y.json",
+                 "cto-x.json", "tl-Backend.json", "seat.json", "tl.JSON", "tl-[a].json"):
+        (seats / name).write_text("{not json", encoding="utf-8")
+    sess(call("Write", file_path=p(root, "tools/x.py")), root)  # none is read: no broken-file refusal
+    (seats / "tl-[a].json").write_text(json.dumps({"session_id": "s1"}), encoding="utf-8")
+    sess(call("Write", file_path=p(root, "tools/x.py")), root)  # nor placed by a file that is not a seat
+
+
+def test_step_2_the_holder_gets_its_seats_rules(root):
+    seat_file(root, "tl")
+    sess(call("Write", file_path=p(root, "board/state/tl.md")), root)
+    assert "allowlist of atrio-tl" in refused(sess, call("Write", file_path=p(root, "tools/x.py")), root)
+    assert "governing" in refused(sess, call("Write", file_path=p(root, ".claude/atrio.json")), root)
+    sess(call("Agent", subagent_type=W), root)
+    seat_file(root, "cto", session="c1")
+    assert "read-only" in refused(sess, call("Agent", session="c1", subagent_type=W), root)
+    sess(call("Agent", session="c1", subagent_type="Explore"), root)
+
+
+def test_step_2_a_seat_file_holding_only_session_id_is_enough(root):
+    # the merge tool's probe on main writes exactly this; the guard must not ask for generation, role, skill or time
+    seat_file(root, "architect", session="a1", full=False)
+    sess(call("Write", session="a1", file_path=p(root, "board/state/architect.md")), root)
+    tg.role_decide("atrio-architect", call("Write", session="a1", file_path=p(root, "board/state/architect.md")),
+                   str(root))
+    sess(call("Write", session="other", file_path=p(root, "tools/x.py")), root)  # replaced absent: nobody replaced
+
+
+def test_step_2_the_holder_in_two_seat_files_is_refused_naming_both(root):
+    seat_file(root, "cto")
+    seat_file(root, "tl")
+    reason = refused(sess, call("Write", file_path=p(root, "docs/a.md")), root)
+    assert ".claude/atrio/seats/cto.json" in reason and ".claude/atrio/seats/tl.json" in reason
+    sess(call("Write", session="s2", file_path=p(root, "tools/x.py")), root)  # only that session is affected
+    seat_file(root, "tl-backend", session="s3")
+    seat_file(root, "tl-front", session="s3")
+    reason = refused(sess, call("Bash", session="s3", command="git merge x"), root)
+    assert "tl-backend.json" in reason and "tl-front.json" in reason
+
+
+def test_holder_comes_before_replaced(root):
+    # a window whose old seat was taken may hold another seat: it works under the seat it holds
+    seat_file(root, "tl", session="new", replaced=["s1"])
+    seat_file(root, "cto", session="s1")
+    sess(call("Write", file_path=p(root, "board/state/cto.md")), root)
+    assert "allowlist of atrio-cto" in refused(sess, call("Write", file_path=p(root, "board/state/tl.md")), root)
+
+
+def test_holder_comes_before_a_broken_seat_file(root):
+    # a TL in the middle of a merge keeps working when another seat's file breaks
+    seat_file(root, "tl")
+    raw_seat(root, "cto", "{not json")
+    sess(call("Write", file_path=p(root, "board/state/tl.md")), root)
+    sess(call("Bash", command="git push origin issue/x"), root)
+    assert "allowlist" in refused(sess, call("Write", file_path=p(root, "tools/x.py")), root)
+
+
+# Every form of a seat file the guard cannot read, with the words its refusal gives.
+UNREADABLE_SEATS = [
+    ("", "is not JSON"), ("{not json", "is not JSON"), (b"\xff\xfe{", "is not JSON"),
+    ("[]", "not a JSON object"), ("null", "not a JSON object"), ('"s1"', "not a JSON object"), ("5", "not a JSON object"),
+    ("{}", "no session_id string"), ('{"session_id": ""}', "no session_id string"),
+    ('{"session_id": 5}', "no session_id string"), ('{"session_id": null}', "no session_id string"),
+    ('{"session_id": ["s1"]}', "no session_id string"),
+    ('{"session_id": "x", "replaced": "s1"}', "replaced that is not a list of strings"),
+    ('{"session_id": "x", "replaced": null}', "replaced that is not a list of strings"),
+    ('{"session_id": "x", "replaced": [1]}', "replaced that is not a list of strings"),
+    ('{"session_id": "x", "replaced": ["s1", null]}', "replaced that is not a list of strings"),
+    ('{"session_id": "x", "replaced": {"s1": 1}}', "replaced that is not a list of strings"),
+]
+
+
+@pytest.mark.parametrize("content,why", UNREADABLE_SEATS)
+def test_step_3_an_unreadable_seat_file_is_a_named_refusal(root, content, why):
+    raw_seat(root, "tl", content)
+    reason = refused(sess, call("Write", file_path=p(root, "docs/a.md")), root)
+    assert ".claude/atrio/seats/tl.json" in reason and why in reason
+    assert "type /atrio-tl there" in reason and "needs no tool" in reason and "another window" in reason
+
+
+def test_step_3_a_folder_named_as_a_seat_file_is_unreadable_not_locked(root):
+    (root / ".claude" / "atrio" / "seats" / "cto.json").mkdir()
+    reason = refused(sess, call("Write", file_path=p(root, "docs/a.md")), root)
+    assert "cto.json is not JSON or cannot be read" in reason
+
+
+def test_step_3_names_every_broken_file_and_a_named_seats_command(root):
+    raw_seat(root, "cto", "[]")
+    raw_seat(root, "tl-backend", "{")
+    reason = refused(sess, call("Bash", command="git merge x"), root)
+    assert "seats/cto.json is not a JSON object" in reason and "type /atrio-cto there" in reason
+    assert "seats/tl-backend.json is not JSON" in reason and "type /atrio-tl backend there" in reason
+
+
+def test_step_3_a_broken_config_still_gives_the_named_refusal(root):
+    raw_seat(root, "tl", "{")
+    (root / ".claude" / "atrio.json").write_text("{", encoding="utf-8")
+    reason = refused(sess, call("Write", file_path=p(root, "docs/a.md")), root)
+    assert ".claude/atrio/seats/tl.json" in reason and "type its role command" in reason
+
+
+def test_step_3_a_locked_seat_file_is_read_again_then_refused_by_name(root, monkeypatch):
+    seat_file(root, "cto", session="c1")
+    calls = _lock_seat_reads(monkeypatch, 2)
+    sess(call("Write", file_path=p(root, "tools/x.py")), root)  # read on the third try: not this session's seat
+    assert len(calls) == 2
+    _lock_seat_reads(monkeypatch, 99)
+    reason = refused(sess, call("Write", file_path=p(root, "tools/x.py")), root)
+    assert "seats/cto.json stayed locked" in reason
+
+
+def test_a_broken_seat_file_comes_before_replaced(root):
+    seat_file(root, "tl", session="new", replaced=["s1"])
+    raw_seat(root, "cto", "{")
+    assert "seats/cto.json" in refused(sess, call("Write", file_path=p(root, "docs/a.md")), root)
+
+
+def test_step_4_a_replaced_holder_is_refused_as_the_skills_hook_refuses_a_non_holder(root):
+    seat_file(root, "tl", session="new", replaced=["old", "older"])
+    for session in ("old", "older"):
+        for hook in (call("Write", session=session, file_path=p(root, "docs/a.md")),
+                     call("Edit", session=session, file_path=p(root, "board/state/tl.md")),
+                     call("Agent", session=session, subagent_type=W), call("SendMessage", session=session, to="x"),
+                     call("Bash", session=session, command="git merge x"),
+                     call("PowerShell", session=session, command="git push origin main")):
+            reason = refused(sess, hook, root)
+            assert reason == refused(tg.role_decide, "atrio-tl", hook, str(root))  # the same code, the same words
+            assert "no longer holds the tl seat" in reason and "(/atrio-tl)" in reason
+        sess(call("Bash", session=session, command="git status"), root)  # a plain command, as today
+        sess(call("Read", session=session, file_path=p(root, "tools/x.py")), root)
+        assert "governing" in refused(sess, call("Bash", session=session, command="echo x > .claude/atrio.json"),
+                                      root)
+
+
+def test_step_4_a_replaced_named_holder_is_told_its_own_command(root):
+    seat_file(root, "tl-backend", session="new", replaced=["old"])
+    reason = refused(sess, call("Write", session="old", file_path=p(root, "docs/a.md")), root)
+    assert "no longer holds the tl-backend seat" in reason and "(/atrio-tl backend)" in reason
+
+
+@pytest.mark.parametrize("replaced", [[], ["someone-else"]])
+def test_step_5_a_session_in_no_list_passes(root, replaced):
+    seat_file(root, "tl", session="new", replaced=replaced)
+    sess(call("Write", session="ceo", file_path=p(root, ".claude/atrio.json")), root)
+    sess(call("Agent", session="ceo", subagent_type="general-purpose"), root)
+
+
+@pytest.mark.parametrize("sid", [None, "", 5, ["s1"]])
+def test_a_call_without_a_session_id_holds_no_seat(root, sid):
+    seat_file(root, "tl", session="s1", replaced=[""])
+    hook = call("Write", file_path=p(root, "tools/x.py"))
+    hook["session_id"] = sid
+    sess(hook, root)
+
+
+def test_only_calls_the_guard_judges_read_the_seat_files(root, monkeypatch):
+    raw_seat(root, "tl", "{")
+
+    def no_reads(_root):
+        raise AssertionError("seat files read for a call the guard does not judge")
+    monkeypatch.setattr(tg, "read_seats", no_reads)
+    for tool in ("Read", "Grep", "Glob", "WebFetch", "TodoWrite", None):
+        sess(call(tool, file_path=p(root, "tools/x.py")), root)
+
+
+# -- named seats, {seat}, and the allowlist by seat kind
+
+def named_config(root, tl_patterns=("board/briefs/**", "board/state/{seat}.md", "docs/**")):
+    cfg = json.loads(json.dumps(CONFIG))
+    cfg["write_allowlist"]["atrio-tl"] = list(tl_patterns)
+    put_config(root, cfg)
+    return cfg
+
+
+def test_seat_in_a_pattern_is_the_calling_seats_name(root):
+    named_config(root)
+    seat_file(root, "tl-backend", session="b")
+    seat_file(root, "tl", session="t")
+    sess(call("Write", session="b", file_path=p(root, "board/state/tl-backend.md")), root)
+    assert "allowlist" in refused(sess, call("Write", session="b", file_path=p(root, "board/state/tl.md")), root)
+    sess(call("Write", session="t", file_path=p(root, "board/state/tl.md")), root)
+    assert "allowlist" in refused(sess, call("Write", session="t", file_path=p(root, "board/state/tl-backend.md")),
+                                  root)
+    # the skill's entry: the hook cannot see the typed name, so it asks for a seat of its kind
+    tg.role_decide("atrio-tl", call("Write", session="b", file_path=p(root, "board/state/tl-backend.md")), str(root))
+    assert "allowlist" in refused(tg.role_decide, "atrio-tl",
+                                  call("Write", session="b", file_path=p(root, "board/state/tl.md")), str(root))
+
+
+def test_an_unreplaced_seat_pattern_matches_only_its_own_text():
+    assert tg.tp.match_any("board/state/{seat}.md", ["board/state/{seat}.md"], exact=True)
+    for rel in ("board/state/tl.md", "board/state/s.md", "board/state/e.md", "board/state/x.md"):
+        assert not tg.tp.match_any(rel, ["board/state/{seat}.md"], exact=True)
+    tg.tp.check_patterns("write_allowlist.atrio-tl", ["board/state/{seat}.md"])
+
+
+@pytest.mark.parametrize("name", [n for n, kind in SEAT_NAME_TABLE if kind])
+def test_a_seat_name_cannot_widen_a_pattern(name):
+    assert not set(name) & set("*?[]{}!\\/")
+    pattern = "board/state/{seat}.md".replace(tg.SEAT_IN_PATTERN, name)
+    others = ["board/state/%s.md" % n for n, kind in SEAT_NAME_TABLE if kind and n != name]
+    assert tg.tp.match_any("board/state/%s.md" % name, [pattern], exact=True)
+    assert not any(tg.tp.match_any(o, [pattern], exact=True) for o in others + ["board/state/x.md"])
+
+
+def test_the_allowlist_key_is_the_one_whose_last_part_is_the_seat_kind(root):
+    cfg = json.loads(json.dumps(CONFIG))
+    assert tg._allowlist_key(cfg, "tl") == "atrio-tl" and tg._allowlist_key(cfg, "cto") == "atrio-cto"
+    cfg["write_allowlist"]["atrio-tl-oldtonew"] = ["docs/**"]  # its last part is not a kind
+    assert tg._allowlist_key(cfg, "tl") == "atrio-tl"
+    cfg["write_allowlist"]["other-tl"] = ["tools/**"]
+    reason = refused(tg._allowlist_key, cfg, "tl")
+    assert "atrio-tl" in reason and "other-tl" in reason
+    del cfg["write_allowlist"]["atrio-cto"]
+    assert "no key" in refused(tg._allowlist_key, cfg, "cto")
+    assert "no key" in refused(tg._allowlist_key, {"write_allowlist": None}, "cto")
+
+
+def test_two_allowlist_keys_for_a_kind_refuse_that_holder_only(root):
+    cfg = json.loads(json.dumps(CONFIG))
+    cfg["write_allowlist"]["other-tl"] = ["tools/**"]
+    put_config(root, cfg)
+    seat_file(root, "tl-backend", session="b")
+    seat_file(root, "cto", session="c")
+    assert "two keys" in refused(sess, call("Write", session="b", file_path=p(root, "tools/x.py")), root)
+    assert "two keys" in refused(sess, call("Agent", session="b", subagent_type=W), root)
+    sess(call("Write", session="c", file_path=p(root, "board/state/cto.md")), root)
+    sess(call("Write", session="plain", file_path=p(root, "tools/x.py")), root)
+
+
+def test_a_named_tl_seat_has_the_tl_kinds_rules(root):
+    named_config(root)
+    seat_file(root, "tl-backend", session="b")
+    sess(call("Agent", session="b", subagent_type=W), root)  # a TL may spawn a worker
+    assert "allowlist of atrio-tl" in refused(sess, call("Write", session="b", file_path=p(root, "tools/x.py")), root)
+
+
+def test_the_role_entry_refuses_a_session_holding_two_seats_of_its_kind(root):
+    seat_file(root, "tl", session="s1")
+    seat_file(root, "tl-x", session="s1")
+    reason = refused(tg.role_decide, "atrio-tl", call("Write", file_path=p(root, "docs/a.md")), str(root))
+    assert "tl.json" in reason and "tl-x.json" in reason
+
+
+# -- role and subagent answer today's calls as today (consult section 3, condition 3)
+
+def test_the_role_entry_still_passes_a_session_that_holds_two_seats_of_two_kinds(root):
+    # today's gauge lets one window claim the cto and the tl seat; each skill's hook lets it through today
+    seat_file(root, "cto")
+    seat_file(root, "tl")
+    tg.role_decide("atrio-cto", call("Write", file_path=p(root, "board/state/cto.md")), str(root))
+    tg.role_decide("atrio-tl", call("Write", file_path=p(root, "board/state/tl.md")), str(root))
+
+
+def test_the_role_entry_ignores_another_kinds_broken_seat_file(root):
+    seat_file(root, "tl")
+    raw_seat(root, "cto", "{")
+    tg.role_decide("atrio-tl", call("Write", file_path=p(root, "board/state/tl.md")), str(root))
+    seat_file(root, "tl", session="new")
+    assert "no longer holds the tl seat" in refused(tg.role_decide, "atrio-tl",
+                                                    call("Write", file_path=p(root, "docs/a.md")), str(root))
+
+
+@pytest.mark.parametrize("content,why", [("{", "unreadable"), ("[]", "invalid"), ('{"session_id": ""}', "invalid")])
+def test_the_role_entry_keeps_todays_reasons(root, content, why):
+    raw_seat(root, "tl", content)
+    reason = refused(tg.role_decide, "atrio-tl", call("Write", file_path=p(root, "docs/a.md")), str(root))
+    assert reason == "the tl seat file is %s: type your role command (/atrio-tl) in this window to take the seat" % why
+    (root / ".claude" / "atrio" / "seats" / "tl.json").unlink()
+    assert refused(tg.role_decide, "atrio-tl", call("Write", file_path=p(root, "docs/a.md")), str(root)) == (
+        "no seat file for tl: type your role command (/atrio-tl) in this window to take the seat")
+
+
+# -- the entry point
+
+def deny_reason(out):
+    return json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"]
+
+
+def test_each_entrys_refusal_names_its_entry(root):
+    seat_file(root, "cto")
+    env = {"CLAUDE_PROJECT_DIR": str(root)}
+    governing = call("Write", file_path=p(root, ".claude/x.txt"))
+    _, out, _ = run(["role", "atrio-cto"], governing, env)
+    assert deny_reason(out).startswith("atrio guard: (role atrio-cto) .claude/x.txt is a governing path")
+    _, out, _ = run(["session"], governing, env)
+    assert deny_reason(out).startswith("atrio guard: (session) .claude/x.txt is a governing path")
+    _, out, _ = run(["subagent"], call("Write", agent=W, file_path=p(root, ".claude/x.txt")), env)
+    assert deny_reason(out).startswith("atrio guard: (subagent) atrio-worker may not write")
+    _, out, _ = run(["session"], call("Write", agent=W, file_path=p(root, ".claude/x.txt")), env)
+    assert deny_reason(out).startswith("atrio guard: (session) atrio-worker may not write")
+
+
+SUBAGENT_CALLS = [
+    call("Write", agent=W, file_path="{root}/.claude/atrio.json"), call("Write", agent=W, file_path="{root}/tools/a.py"),
+    call("Write", agent=R, file_path="{root}/docs/a.md"), call("Write", agent="general-purpose", file_path="{root}/CLAUDE.md"),
+    call("Bash", agent=W, command="git push origin main"), call("Bash", agent=W, command="git push origin issue/x"),
+    call("Bash", agent=R, command="git commit -m x"), call("Bash", agent=W, command="claude -p hi"),
+    call("Agent", agent=W, subagent_type="x"), call("Read", agent=W, file_path="{root}/x"),
+    call("Write", agent=W, file_path="docs/a.md"),
+]
+
+
+@pytest.mark.parametrize("index", range(len(SUBAGENT_CALLS)))
+def test_session_gives_a_sub_agent_exactly_the_subagent_entrys_answer(root, index):
+    seat_file(root, "tl")  # the sub-agent's parent holds a seat: a sub-agent is still judged as a sub-agent
+    hook = json.loads(json.dumps(SUBAGENT_CALLS[index]).replace("{root}", str(root).replace("\\", "/")))
+    env = {"CLAUDE_PROJECT_DIR": str(root)}
+    sub, ses = run(["subagent"], hook, env), run(["session"], hook, env)
+    assert sub[0] == ses[0] and sub[2] == ses[2]
+    assert sub[1].replace("(subagent)", "(session)") == ses[1]
+
+
+def test_session_end_to_end_allow_deny_and_crash(root):
+    env = {"CLAUDE_PROJECT_DIR": str(root)}
+    assert run(["session"], call("Write", file_path=p(root, "tools/a.py")), env) == (0, "", "")
+    raw_seat(root, "tl", "{")
+    code, out, err = run(["session"], call("Write", file_path=p(root, "tools/a.py")), env)
+    assert code == 0 and err == "" and "seats/tl.json" in deny_reason(out)
+    for argv, hook in ((["session"], "not json"), (["session"], "[]"), (["session", "x"], call("Write"))):
+        code, out, err = run(argv, hook, env)
+        assert code == 2 and out == "" and "failed closed" in err, (argv, hook)
+
+
+def test_session_needs_the_project_dir_and_a_checkout_only_to_judge_a_placed_window(root, tmp_path):
+    hook = call("Write", file_path=p(root, "tools/a.py"))
+    code, out, _ = run(["session"], hook, {})
+    assert code == 0 and "CLAUDE_PROJECT_DIR" in deny_reason(out)
+    worktree = tmp_path / "wt"  # a window opened in a folder that is not a main checkout, with no seats there
+    worktree.mkdir()
+    (worktree / ".git").write_text("gitdir: x\n", encoding="utf-8")
+    assert run(["session"], hook, {"CLAUDE_PROJECT_DIR": str(worktree)}) == (0, "", "")
+    (worktree / ".claude" / "atrio" / "seats").mkdir(parents=True)
+    (worktree / ".claude" / "atrio" / "seats" / "tl.json").write_text(json.dumps({"session_id": "s1"}),
+                                                                       encoding="utf-8")
+    code, out, _ = run(["session"], hook, {"CLAUDE_PROJECT_DIR": str(worktree)})
+    assert code == 0 and "not the main checkout" in deny_reason(out)
+
+
+def test_session_run_as_a_script_under_isolated_mode(root):
+    seat_file(root, "cto")
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(root)}
+    cmd = [sys.executable, "-I", str(TOOLS / "atrio_guard.py"), "session"]
+
+    def go(hook):
+        return subprocess.run(cmd, input=json.dumps(hook), capture_output=True, text=True, env=env, timeout=60)
+    ok = go(call("Write", file_path=p(root, "board/state/cto.md")))
+    assert ok.returncode == 0 and ok.stdout == "" and ok.stderr == ""
+    deny = go(call("Write", file_path=p(root, "tools/a.py")))
+    assert deny.returncode == 0 and "atrio guard: (session)" in deny.stdout, deny.stderr
+
+
+# -- derived from the contract, not from the code (consult atrio-20261212-4-tl-2, sections 1.2 and 2)
+
+def test_contract_a_broken_seat_file_stops_the_ceos_plain_window_and_the_way_back_needs_no_tool(root):
+    # The consult: one broken file stops the windows the guard cannot place, the CEO's included, with a reason that
+    # names the file; the way back is the claim the role command makes, which rewrites the file and is no tool call.
+    seat_file(root, "architect", session="arch")
+    raw_seat(root, "tl", '{"session_id": "tl-window", "replaced": "not a list"}')
+    for hook in (call("Write", session="ceo", file_path=p(root, "README.md")),
+                 call("Bash", session="ceo", command="git status"), call("SendMessage", session="ceo", to="x"),
+                 call("Write", session="tl-window", file_path=p(root, "board/state/tl.md"))):
+        assert ".claude/atrio/seats/tl.json" in refused(sess, hook, root)
+    sess(call("Write", session="arch", file_path=p(root, "board/state/architect.md")), root)  # a placed window works
+    seat_file(root, "tl", session="tl-window", replaced=["old"])  # the claim, as the gauge writes it
+    sess(call("Write", session="ceo", file_path=p(root, "README.md")), root)
+    sess(call("Write", session="tl-window", file_path=p(root, "board/state/tl.md")), root)
+    assert "no longer holds" in refused(sess, call("Write", session="old", file_path=p(root, "docs/a.md")), root)
+
+
+def test_contract_a_replaced_holder_is_refused_by_the_session_entry_alone(root):
+    # Live test 2 of consult atrio-20261212-2 section 7, in miniature: after a resume the skill's hook is gone, and
+    # the settings entry alone must refuse the replaced holder's writes, spawns, messages, merges and pushes (I8).
+    seat_file(root, "cto", session="new", replaced=["old"])
+    env = {"CLAUDE_PROJECT_DIR": str(root)}
+    for hook in (call("Write", session="old", file_path=p(root, "board/BACKLOG.md")),
+                 call("Agent", session="old", subagent_type="Explore"), call("SendMessage", session="old", to="tl"),
+                 call("Bash", session="old", command="git merge issue/x"),
+                 call("Bash", session="old", command="git push origin main")):
+        code, out, _ = run(["session"], hook, env)
+        assert code == 0 and "no longer holds the cto seat" in deny_reason(out), hook
