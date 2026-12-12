@@ -69,7 +69,7 @@ def read_json(path: str) -> Json:
     try:
         with open(path, 'rb') as f:
             o: Any = json.loads(f.read().decode('utf-8'))
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):  # RecursionError: a file of deeply nested brackets
         return {}
     return cast(Json, o) if isinstance(o, dict) else {}
 

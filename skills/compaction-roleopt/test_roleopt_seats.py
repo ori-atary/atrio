@@ -100,8 +100,11 @@ def test_new_session_raises_generation(p: P) -> None:
     assert p.seat('cto')['generation'] == 1  # seats are independent
 
 
+DEEP = b'[' * 20000 + b']' * 20000
+
+
 @pytest.mark.parametrize('junk', [b'', b'{not json', b'[1]', b'{"session_id": 3, "generation": "x"}',
-                                  b'{"session_id": "a", "generation": 0}'])
+                                  b'{"session_id": "a", "generation": 0}', pytest.param(DEEP, id='deeply-nested')])
 def test_corrupt_file_repaired(p: P, junk: bytes) -> None:
     p.seats.mkdir(parents=True)
     (p.seats / 'tl.json').write_bytes(junk)
@@ -420,10 +423,35 @@ def test_an_invalid_file_with_a_string_holder_keeps_that_holder_in_replaced(p: P
     assert (s['generation'], s['session_id'], s['replaced']) == (1, 'new', ['old', 'b', 'c'])
 
 
-def guard_reads_sound(record: Any) -> bool:
-    """Lane A's read rule, copied from its seat reader (tools/atrio_guard.py, branch
-    issue/atrio-20261212-4-guard-entry): a holder that is a non-empty string, and a `replaced` that is absent or a
-    list of strings."""
+def real_guard_reader() -> Any:
+    """The guard's own seat reader, when tools/atrio_guard.py in this checkout has one; else None."""
+    tools = HERE.parents[1] / 'tools'
+    if not (tools / 'atrio_guard.py').is_file():
+        return None
+    sys.path.insert(0, str(tools))
+    try:
+        spec = importlib.util.spec_from_file_location('atrio_guard_under_test', tools / 'atrio_guard.py')
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return getattr(mod, '_read_seat', None)
+    except Exception:
+        return None
+    finally:
+        sys.path.remove(str(tools))
+
+
+def guard_reads_sound(path: Path) -> bool:
+    """Whether the guard reads this seat file as sound: its real reader when this checkout has one, else a copy of
+    its rule (tools/atrio_guard.py, branch issue/atrio-20261212-4-guard-entry): a holder that is a non-empty
+    string, and a `replaced` that is absent or a list of strings."""
+    reader = real_guard_reader()
+    if reader is not None:
+        return bool(reader(str(path))[1] is None)
+    try:
+        record = json.loads(path.read_text('utf-8'))
+    except (OSError, ValueError):
+        return False
     if not isinstance(record, dict):
         return False
     if not isinstance(record.get('session_id'), str) or not record['session_id']:
@@ -437,10 +465,10 @@ def test_the_holders_reclaim_mends_a_malformed_replaced(p: P, bad: Any) -> None:
     p.seats.mkdir(parents=True)
     (p.seats / 'tl.json').write_text(json.dumps(
         {'session_id': 's1', 'generation': 4, 'role': 'tl', 'skill': 'demo-tl', 'replaced': bad}), 'utf-8')
-    assert not guard_reads_sound(p.seat())
+    assert not guard_reads_sound(p.seats / 'tl.json')
     assert p.call('s1', '/demo-tl') == (0, '')
     s = p.seat()
-    assert guard_reads_sound(s)
+    assert guard_reads_sound(p.seats / 'tl.json')
     assert (s['session_id'], s['generation']) == ('s1', 4)  # the same holder, the same generation
     assert s['replaced'] == (['b', 'c'] if bad == ['b', 3, 'c'] else [])
     before = (p.seats / 'tl.json').read_bytes()
@@ -476,3 +504,15 @@ def test_a_failed_claim_is_not_a_refusal(p: P) -> None:
         os.close(fd)
     assert 'claim failed' in out
     assert state_of(p, 's1')['role'] == 'demo-tl'  # a failure still takes the role: the gauge keeps watching
+
+
+def test_a_deeply_nested_seat_file_blocks_nothing(p: P) -> None:
+    p.seats.mkdir(parents=True)
+    (p.seats / 'cto.json').write_bytes(DEEP)
+    assert p.call('s1', '/demo-architect') == (0, '')
+    assert p.seat('architect')['session_id'] == 's1'
+    assert p.call('s1', '/demo-cto')[1].count('already holds the architect seat') == 1  # refused, no crash
+    code, out = seats_cmd(p, sid='s1')
+    assert code == 0 and 'Traceback' not in out and 'cto: unreadable (cto.json)' in out
+    assert p.call('s2', '/demo-cto') == (0, '')  # the way back from the broken file
+    assert p.seat('cto')['session_id'] == 's2'
