@@ -45,6 +45,11 @@ Last event covered: 2026-12-12, 16:46 local. The CEO's M1 `/atrio` audit is done
   `atrio-20261212-3/cto/1` (17:06, the name-check history fix; main fails the name check since 75d3934, so every
   merge is refused until it lands) acked; then the TL re-runs `atrio-20261212-1` on its go at 3481050f.
 - Brief 1 accepted 16:50 (1dfde78, cost corrected at a141f41). Backlog tidied (107c17a).
+- **The revision's design is in** (`docs/consults/atrio-20261212-2.md`, 6f817fe; about 5.5M of 21M tokens). Put to
+  the CEO: its three section 8 decisions (TL seat as one skill plus a typed name; no re-test when the base moved only
+  on the board; the canon beside the standard, CEO-gated, read at boot), and building 5.4's settings-hook role guard
+  for today's three seats now (item 33; a governing patch in an `/atrio` window, lock-out drill first), which makes
+  B5c optional. Still open with the CEO: audit items 12 to 15.
 
 ## Message ids handled since the last hand-over
 - Brief 4: CTO `/1` to `/49`; TL to `/tl/57`; Architect to `/architect/11`. Closed.
