@@ -67,19 +67,20 @@ Change only these parts. Keep everything else in the skill as it is.
 ## 4. Verify, then report
 1. Run the gauge's tests: `"<PY>" -m pytest <this folder>/test_roleopt_gauge.py -q -p no:cacheprovider`. For a
    project's own gauge, run its own suite instead.
-2. Feed each hook one sample JSON on stdin and check its effect. Feed them in a scratch folder that holds only a copy of
-   `.claude/roleopt.json`, with `ROLEOPT_STATE_DIR` set to a scratch folder: a `prompt` sample fed in the project
-   claims the project's real seat file and locks the live role out.
+2. Feed each hook one sample JSON on stdin and check its effect. Set each sample's `"cwd"` to a scratch folder that holds
+   only a copy of `.claude/roleopt.json`, leave `CLAUDE_PROJECT_DIR` unset and set `ROLEOPT_STATE_DIR` to a scratch
+   folder: a `prompt` sample fed in the project claims the project's real seat file and locks the live role out.
    - `prompt` with `"prompt": "/<p>-tl"` records the role in the gauge's state;
    - `pre-compact` without a hand-over prints nothing;
    - `session-start` with `"source": "resume"`, for a window that holds a role, prints a line that says to boot again;
-   - `"<PY>" -I "<gauge>" status` from a role window's shell prints one line and exits 0 when healthy.
+   - `"<PY>" -I "<gauge>" status`, run without those settings from a role window's own shell, prints one line and exits 0
+     when healthy.
 3. Tell the CEO, in plain words, the three launch commands, the 60 % line, and that the cycle runs by itself.
 
 The cycle's facts, measured on 2026-12-10 with Claude Code 2.1.340:
 - PreCompact's plain stdout becomes the summary's instructions;
 - SessionStart(compact) fires after an automatic compaction, and the session continues on its own;
-- compaction fires 15k to 20k tokens below `--autocompact`.
+- compaction fires 15k to 20k tokens below `--autocompact`;
 - SessionStart with matcher `compact|resume` fires on a resume and not on a fresh start (2.1.346, 2026-12-13).
 
 Measure again before relying on them with a later Claude Code version.
