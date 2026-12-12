@@ -234,7 +234,7 @@ def test_a_broken_file_restarts_the_list(p: P, junk: bytes) -> None:
     p.seats.mkdir(parents=True)
     (p.seats / 'tl.json').write_bytes(junk)
     p.call('s1', '/demo-tl')
-    assert (p.seat()['generation'], p.seat()['replaced']) == (1, [])
+    assert (p.seat()['generation'], p.seat()['replaced']) == (1, ['q', 'z'] if b'"q"' in junk else [])
 
 
 def test_the_file_keeps_sorted_keys_and_the_contract_fields(p: P) -> None:
@@ -318,6 +318,7 @@ def test_the_resume_line(p: P) -> None:
     p.call('s1', '/demo-tl')
     code, out = p.call('s1', '', mode='session-start', source='resume')
     assert code == 0 and 'resumed' in out and 'holds the tl seat' in out and 'demo-tl skill' in out
+    assert 'boot again in place now' in out and 'if the' not in out
     assert 'compacted' not in out
     assert p.call('s1', '', mode='session-start', source='startup') == (0, '')
     assert p.call('nobody', '', mode='session-start', source='resume') == (0, '')  # no role: silent
@@ -367,3 +368,53 @@ def test_seats_command_with_a_broken_file_and_no_seat(p: P) -> None:
 def test_seats_command_without_a_session_or_folder(p: P) -> None:
     code, out = seats_cmd(p, sid=None)
     assert code == 1 and 'no session id' in out and 'no seat files' in out
+
+
+def test_a_refused_claim_keeps_the_role_and_its_skill(p: P) -> None:
+    p.call('s1', '/demo-cto')
+    code, out = p.call('s1', '/demo-tl')
+    assert 'already holds the cto seat' in out
+    st = state_of(p, 's1')
+    assert (st['role'], st['seat']) == ('demo-cto', 'cto')
+    _, line = p.call('s1', '', mode='session-start', source='compact')
+    assert 'holds the cto seat' in line and 'demo-cto skill' in line and 'demo-tl' not in line
+
+
+def test_the_seat_is_not_taken_back_by_a_later_refusal(p: P) -> None:
+    p.call('s1', '/demo-cto')
+    p.call('s1', '/demo-architect')
+    p.call('s1', '/demo-tl')
+    assert state_of(p, 's1')['role'] == 'demo-cto'
+    assert not (p.seats / 'tl.json').exists() and not (p.seats / 'architect.json').exists()
+
+
+def test_a_missing_seat_file_is_not_named_from_the_state(p: P) -> None:
+    p.call('s1', '/demo-tl')
+    (p.seats / 'tl.json').unlink()
+    _, line = p.call('s1', '', mode='session-start', source='compact')
+    assert 'compacted' in line and 'seat.' not in line
+    (p.seats / 'tl.json').write_bytes(b'{not json')  # unreadable, not missing: the state's note is used
+    _, line = p.call('s1', '', mode='session-start', source='compact')
+    assert 'holds the tl seat' in line
+
+
+def test_seats_command_from_a_subfolder_walks_up(p: P) -> None:
+    p.call('s1abcdefgh', '/demo-tl')
+    sub = p.root / '.worktrees' / 'x'
+    sub.mkdir(parents=True)
+    env = {k: v for k, v in p.env.items() if k != 'CLAUDE_PROJECT_DIR'}
+    env['CLAUDE_CODE_SESSION_ID'] = 's1abcdefgh'
+    r = subprocess.run([sys.executable, SCRIPT, 'seats'], capture_output=True, env=env, timeout=60, check=False,
+                       stdin=subprocess.DEVNULL, cwd=str(sub))
+    out = r.stdout.decode('utf-8')
+    assert r.returncode == 0 and 'holds the tl seat' in out
+    assert 'folder read' in out and str(p.seats) in out.replace('/', os.sep)
+
+
+def test_an_invalid_file_with_a_string_holder_keeps_that_holder_in_replaced(p: P) -> None:
+    p.seats.mkdir(parents=True)
+    bad = {'session_id': 'old', 'generation': 'x', 'replaced': ['b', 'old', 'new', 5, 'c']}
+    (p.seats / 'tl.json').write_text(json.dumps(bad), 'utf-8')
+    p.call('new', '/demo-tl')
+    s = p.seat()
+    assert (s['generation'], s['session_id'], s['replaced']) == (1, 'new', ['old', 'b', 'c'])

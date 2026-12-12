@@ -308,9 +308,10 @@ def seats_held(root: str, sid: str) -> list[str]:
     return [s for s in seat_files(d) if seat_holder(os.path.join(d, f'{s}.json')) == sid]
 
 
-def next_replaced(old: str, prev: Any, sid: str) -> list[str]:
-    """The list after `sid` replaces `old`: old first, newest first, no duplicates, never `sid`, cut."""
-    out: list[str] = [old]
+def next_replaced(old: Any, prev: Any, sid: str) -> list[str]:
+    """The list after `sid` replaces `old`: old first (when it is a non-empty string other than `sid`),
+    newest first, no duplicates, never `sid`, cut."""
+    out: list[str] = [old] if isinstance(old, str) and old and old != sid else []
     for x in prev if isinstance(prev, list) else []:
         if isinstance(x, str) and x and x != sid and x not in out:
             out.append(x)
@@ -387,7 +388,8 @@ def claim_seat(root: str, key: str, seat: str, sid: str) -> None:
             return
         rec = {'role': seat, 'skill': key, 'session_id': sid,
                'generation': gen + 1 if valid else 1,
-               'replaced': next_replaced(cur['session_id'], cur.get('replaced'), sid) if valid else [],
+               # an invalid file still names its holder and its old list: only the generation restarts
+               'replaced': next_replaced(cur.get('session_id'), cur.get('replaced'), sid),
                'claimed_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
         tmp = f'{path}.{os.getpid()}.tmp'
         try:
@@ -403,7 +405,8 @@ def claim_seat(root: str, key: str, seat: str, sid: str) -> None:
 def claim(hook: Json) -> tuple[str | None, str | None]:
     """On a typed seat role command, claim the seat.
 
-    Returns (a context line only when it fails or refuses, the seat this window holds when it knows).
+    Returns (a context line only when it fails or refuses, the seat this window holds when it knows). A refusal
+    returns the seat the window already holds, so that the caller can tell the command did not take effect.
     """
     words = str(hook.get('prompt') or '').split()
     if not words or not words[0].startswith('/'):
@@ -422,13 +425,13 @@ def claim(hook: Json) -> tuple[str | None, str | None]:
         if kind == 'tl' and cast(Json, spec).get('named') is True:
             if len(words) > 2:
                 return (f'[roleopt {key}] /{key} takes one name, not {len(words) - 1} words: no seat was '
-                        f'claimed. Type /{key} <name> again.'), None
+                        f'claimed. Type /{key} <name> again.'), (held[0] if held else None)
             if len(words) == 2:
                 seat = f'tl-{words[1]}'
                 if not seat_name_ok(seat):
                     return (f'[roleopt {key}] "{words[1][:40]}" is not a seat name (a lower-case letter, then '
                             f'up to 15 lower-case letters or digits): no seat was claimed. '
-                            f'Type /{key} <name> again.'), None
+                            f'Type /{key} <name> again.'), (held[0] if held else None)
             else:
                 named = [h for h in held if h.startswith('tl-')]
                 if named:
@@ -524,7 +527,10 @@ def _run(mode: str, hook: Json, sid: str, seat: str | None = None) -> str | None
         st['seat'] = seat
     words = str(hook.get('prompt') or '').split() if mode == 'prompt' else []
     if words and words[0].startswith('/') and isinstance(roles.get(words[0][1:]), dict):
-        st['role'] = words[0][1:]
+        typed = words[0][1:]
+        refused = bool(seat) and seat_kind(str(seat)) != seat_of(typed)  # the window holds another kind of seat
+        if not refused:
+            st['role'] = typed
         write_json(path, st)
     role = str(st.get('role') or '')
     spec: Any = roles.get(role)
@@ -553,14 +559,15 @@ def _run(mode: str, hook: Json, sid: str, seat: str | None = None) -> str | None
         held = seats_held(root, sid) if root else []
         mine = held[0] if held else ''
         last = str(st.get('seat') or '')
-        if not mine and last and seat_holder(os.path.join(seats_dir(root), f'{last}.json')) is None:
+        lastfile = os.path.join(seats_dir(root), f'{last}.json')
+        if not mine and last and os.path.isfile(lastfile) and seat_holder(lastfile) is None:
             mine = last  # its file cannot be read: the state's note is all there is
         seat_s = f' It holds the {mine} seat.' if mine else ''
         if source == 'resume':  # no compaction: the state of the hand-over is left as it is
             write_json(path, st)
-            return (f'{head} this window was just resumed.{seat_s} Boot again in place now if the '
-                    f'guard asks for it: invoke the {role} skill and follow its boot as an in-place '
-                    're-boot; this window and its running agents are its own.')
+            return (f'{head} this window was just resumed: boot again in place now, since a resume drops '
+                    f'the skill\'s hooks.{seat_s} Invoke the {role} skill and follow its boot as an '
+                    'in-place re-boot; this window and its running agents are its own.')
         text = (f'{head} this window was just compacted: boot again in place now.{seat_s} Invoke the '
                 f'{role} skill and follow its boot as an in-place re-boot; this window and its '
                 'running agents are its own.')
@@ -644,13 +651,31 @@ def shell_session(args: list[str]) -> str:
     return sid
 
 
+def find_seats_root() -> str:
+    """The project folder whose seat folder this shell means: CLAUDE_PROJECT_DIR when it has one, else the
+    first folder from here upward that has one (a role's shell sits in a worktree or a subfolder). Else here."""
+    start = os.getcwd()
+    env = os.environ.get('CLAUDE_PROJECT_DIR')
+    for cand in ([env] if env else []) + [start]:
+        cur = os.path.abspath(cand)
+        while True:
+            if os.path.isdir(seats_dir(cur)):
+                return cur
+            up = os.path.dirname(cur)
+            if up == cur:
+                break
+            cur = up
+    return os.path.abspath(env or start)
+
+
 def seats_cmd(args: list[str]) -> int:
     """This session's seat, and each seat file's holder, generation and time. Exit 1 without a session id."""
     sid = shell_session(args)
-    root = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+    root = find_seats_root()
     d = seats_dir(root)
     names = seat_files(d)
     held = seats_held(root, sid) if sid else []
+    print(f'roleopt seats: folder read {d}')
     if not sid:
         print("roleopt seats: no session id (run it from the role window's own shell)")
     else:

@@ -152,3 +152,21 @@ def test_the_seats_command_lists_a_named_seat(p: P) -> None:
     out = r.stdout.decode('utf-8')
     assert 'holds the tl-backend seat' in out and 'tl-backend: holder s1abcdef' in out
     assert os.path.isdir(p.seats)
+
+
+@pytest.mark.parametrize('prompt', ['/demo-tl Bad', '/demo-tl two words', '/demo-tl backend'])
+def test_a_refused_named_claim_keeps_the_role_of_a_cto_window(tmp_path: Path, prompt: str) -> None:
+    q = P(tmp_path, {**NAMED, 'demo-cto': {}})
+    q.call('s1', '/demo-cto')
+    code, out = q.call('s1', prompt)
+    assert 'no seat was claimed' in out
+    st = json.loads((Path(q.env['ROLEOPT_STATE_DIR']) / 's1.json').read_text('utf-8'))
+    assert (st['role'], st['seat']) == ('demo-cto', 'cto')
+    _, line = q.call('s1', '', mode='session-start', source='compact')
+    assert 'demo-cto skill' in line and 'demo-tl' not in line
+    assert [f.name for f in q.seats.glob('*.json')] == ['cto.json']
+
+
+def test_a_bad_name_in_a_window_with_no_seat_claims_nothing(p: P) -> None:
+    assert 'is not a seat name' in p.call('s1', '/demo-tl Bad')[1]
+    assert list(p.seats.glob('*.json')) == [] if p.seats.exists() else True
