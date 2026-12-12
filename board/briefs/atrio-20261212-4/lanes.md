@@ -84,3 +84,27 @@ is applied.
   or one started by `/compact`. Part A covers both whichever way they go.
 - **Use:** $0.1637 by the run's JSON; tokens 385,153 (input 10, cache writes 155,457, cache reads 227,732, output
   1,954), 9 turns. Under the ruling's 0.3M by 28 %, because the four reads were bigger than planned.
+
+## The Architect's advice, taken (`-4/architect/2`, `docs/consults/atrio-20261212-4-tl-2.md`, 614c965)
+The lane plan above stands, with these changes, and each goes into the worker briefs as written in the consult:
+- **Named TL seats are built.** In A they cost almost nothing (the lookup by session id does not depend on seat
+  names, `{seat}` in allowlist patterns, kind by prefix). In B they sit behind a `named` switch in `roleopt.json`
+  that stays off. The config's key renames and the `project` key are left out. If B's review passes two rounds on
+  the named part alone, B is cut back to the seam (consult §1).
+- **The contract** is consult §2. The guard reads only `session_id` and `replaced`. `replaced` is newest first, at
+  most 16. The lookup lives in the guard, beside `_check_seat`. Both lanes' tests share one table of good and bad
+  seat names.
+- **Lane A's merge conditions** (consult §3, items 1 to 3): it passes the probe of the merge tool on `main`, whose
+  seat file holds only `session_id`. `guard_entries` learns the new entry's name, and A adds the two probe cases,
+  tested against a fixture settings file. `role` and `subagent` keep answering as today. Each entry's refusal names
+  its entry.
+- **Part C is smaller:** the settings file's hook entry and the role skills' boot words, with no config keys. The
+  patch file records its base commit and hash, and is checked with `git apply --check` in a clone with the main
+  checkout's line-ending settings.
+- **Scope question for the CTO** (the Architect raises it; consult §3 item 5): B's line on `resume` needs the
+  gauge's SessionStart matcher widened. That matcher lives in the untracked local settings and is prescribed at
+  `skills/compaction-roleopt/SKILL.md:39`, a CEO-gated file. Until the CTO rules, B builds the line and its tests,
+  and the line stays silent live.
+- **The estimate is unchanged.** The plan that is built is the one priced "with named seats" (77M central, 115M
+  buffered). B moves from small to medium, inside the 7M allowed for named seats. C is smaller, which leaves room
+  for that.
