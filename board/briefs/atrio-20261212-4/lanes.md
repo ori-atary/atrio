@@ -166,7 +166,10 @@ The lane plan above stands, with these changes, and each goes into the worker br
 - **Not seen:** a compaction through the list form. Headless `/compact` did not compact (no `compact_boundary` in the
   transcript). `compact` alone fires (harness-facts row 48), and live test 1 shows it through the list form after the
   merges.
-- **Use:** $0.0061 + $0.0114 + $0.0127 = $0.030 by the runs' JSON.
+- **Use, in tokens** (the JSON usage fields: input, cache writes, cache reads, output): run 1 52,258 (2 / 28,476
+  / 23,776 / 4); run 2 52,318 (2 / 25,127 / 27,186 / 3); run 3 105,422 (4 / 451 / 104,643 / 324). Total 209,998
+  tokens. The dollar caps were the harness flag only. B5c above: 385,153 tokens. Live runs so far: 595,151 tokens,
+  against the part's 1.2M central.
 - **Lane S's fold** (`-4/cto/6` adds SKILL.md:56): keep `compact|resume`, citing this probe; line 56 says "compacted
   or resumed"; Nice 4 (a `session-start` sample with `"source": "resume"`). Then a fresh delta review. S merges after
   B, and the CEO's go binds to S's final head.
