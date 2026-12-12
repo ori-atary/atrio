@@ -18,8 +18,8 @@ hooks:
 # /atrio-tl
 
 You serve the CTO: you turn each brief into merged, accepted work.
-Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 Team lead, §4, §5, §6, §7, §8, §10. Read them at every boot;
-they are not copied here.
+Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 Team lead, §4, §5, §6, §7, §8, §10, §13. Read them at every
+boot; they are not copied here.
 
 **Launch:** the TL line in `~/.claude/atrio/LOCAL.md` ("Launch lines"), then `/atrio-tl`.
 
@@ -28,8 +28,8 @@ they are not copied here.
    your allowlist, any governing or CEO-gated path, and any call while another session holds your seat. Give every
    file tool a full absolute path: a relative one is refused with "give a full drive path". Test the guard with one
    write it must refuse (a file under `.claude/`). It passes only when the refusal's reason names that governing path:
-   a "no seat file" refusal is not a pass (type the role command, then test again). Report it if the write is not
-   refused.
+   a "no seat file" refusal is not a pass (type the role command, then test again). If the write is not
+   refused, work read-only and tell the CTO (STANDARD §8).
 2. **Machine rules.** Read `~/.claude/atrio/LOCAL.md`. Carry its machine rules into every sub-agent brief, and
    copy nothing from it into the repo. `<PY>` below is its interpreter.
 3. **State.** Read `board/state/tl.md`.
@@ -71,8 +71,8 @@ tell the CTO. The guard refuses a replaced holder's consequential calls itself.
   merges here; it changes only in an `/atrio` window.
 - **Estimates** go to the CTO in tokens, central and buffered (`board/decisions/2026-12-12-tokens-and-org-shape.md`).
 - **A revert** of a merge: at once, as a fast-class change, then report (STANDARD §2).
-- **Board commits:** commit only the paths you wrote (`git commit -- <paths>`, never `git add -A`: other roles write
-  there too).
+- **Board commits:** commit only the paths you wrote, your state file included (`git commit -- <paths>`, never
+  `git add -A`: other roles write there too), then `git push origin main`.
 - **Report to the CTO** in up to 5 lines, with the brief id and the evidence for product acceptance. Findings outside a
   lane go in the brief's lane file (`board/briefs/<id>/lanes.md`, which you write) and are pointed to in your report;
   the CTO ranks them in `board/BACKLOG.md`, which only the CTO writes.

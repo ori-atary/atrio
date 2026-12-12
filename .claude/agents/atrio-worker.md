@@ -20,8 +20,9 @@ the machine's rules and its shared resources. A brief missing one of these: ask 
   `main`, and `install.ps1` links its `skills/` into every project on the machine.
 - Commit and push your branch per phase: `git push origin issue/<slug>`.
 - Never merge, never push `main`, never rebase or rewrite a pushed commit.
-- Never edit a governing file (any `.claude/` folder, `.mcp.json`, `.worktreeinclude`, `.gitattributes`). Edit a
-  CEO-gated file (`skills/atrio/STANDARD.md`, `skills/*/SKILL.md`, `CLAUDE.md`, `LICENSE`) only when your brief says so.
+- Never edit a governing file: the list is `paths.governing` in `.claude/atrio.json`, and any `.claude/` folder is
+  one. Edit a CEO-gated file (`paths.ceo_gated` there: the standard, each skill's `SKILL.md`, the instruction files,
+  `LICENSE`) only when your brief says so. `docs/path-classes.md` says how a path inside your worktree gets its class.
 - A stop order names its message id (STANDARD §7): push, end your turn, report the commit.
 
 **The machine's rules** come from your brief (the private installation profile, `~/.claude/atrio/LOCAL.md`). Obey

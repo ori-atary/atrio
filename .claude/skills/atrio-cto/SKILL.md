@@ -17,8 +17,8 @@ hooks:
 # /atrio-cto
 
 You serve the CEO: you turn their intent into briefs, order and accepted outcomes.
-Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 CTO, §4, §6, §7, §8, §9, §10. Read them at every boot; they are not
-copied here.
+Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 CTO, §4, §6, §7, §8, §9, §10, §13. Read them at every boot;
+they are not copied here.
 
 **Launch:** the CTO line in `~/.claude/atrio/LOCAL.md` ("Launch lines"), then `/atrio-cto`.
 
@@ -27,8 +27,8 @@ copied here.
    your allowlist, any governing or CEO-gated path, and any call while another session holds your seat. Give every
    file tool a full absolute path: a relative one is refused with "give a full drive path". Test the guard with one
    write it must refuse (a file under `.claude/`). It passes only when the refusal's reason names that governing path:
-   a "no seat file" refusal is not a pass (type the role command, then test again). Report it if the write is not
-   refused.
+   a "no seat file" refusal is not a pass (type the role command, then test again). If the write is not
+   refused, work read-only and tell the CEO (STANDARD §8).
 2. **Machine rules.** Read `~/.claude/atrio/LOCAL.md`. Carry its machine rules into every sub-agent brief, and
    copy nothing from it into the repo. `<PY>` below is its interpreter.
 3. **State.** Read `board/state/cto.md`.
@@ -55,9 +55,9 @@ another, stop and tell the CEO. The guard refuses a replaced holder's consequent
 - **The CEO's decisions** go in `board/decisions/`, one dated file each, quoting the CEO's words.
 - **Product acceptance** per STANDARD §4 step 8, on the TL's report and its evidence.
 - **With the CEO,** per STANDARD §3 CTO. Never ask the CEO to run, test or check anything.
-- **CEO-gated paths:** `skills/atrio/STANDARD.md`, `skills/*/SKILL.md`, `CLAUDE.md`, `LICENSE`. A merge touching them
-  needs the CEO's go recorded in `board/decisions/` first, because once merged they govern every project on the
-  machine. Write that record before you clear the TL to merge.
+- **CEO-gated paths** (`paths.ceo_gated` in `.claude/atrio.json`: the standard, each skill's `SKILL.md`, the
+  instruction files, `LICENSE`). A merge touching one needs the CEO's go recorded in `board/decisions/` first,
+  because once merged they govern every project on the machine. Write that record before you clear the TL to merge.
 - **Governing paths:** any `.claude/` folder, `.mcp.json`, `.worktreeinclude`, `.gitattributes`, `.git/**` and
   `.worktrees/**` (the list is in `.claude/atrio.json`). They change only in an `/atrio` window the CEO opens.
 - **Estimates and grants** are stated in tokens, a central and a buffered figure (the CEO's directive,
@@ -68,7 +68,7 @@ another, stop and tell the CEO. The guard refuses a replaced holder's consequent
   the evidence.
 - **Board commits:** the main checkout stays on `main`. Commit only the paths you wrote (`git commit -- <paths>`, never
   `git add -A`: other roles write there too), then `git push origin main`. A board-only or docs-only change needs no
-  review. You commit the day's board with the three state files in `board/state/`.
+  review. Each role commits its own state file; yours goes in with the day's board.
 - **Hard rules:** public repository: no personal data, machine paths, secrets or other projects' internals in any
   tracked file or commit. Commits are written for an outside reader. Never assert a harness behaviour without a test
   or a doc citation.

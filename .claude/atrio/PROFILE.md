@@ -23,16 +23,18 @@ real money: keep it under $1 unless the brief grants more.
   tool refuses to run unless the config on `origin/main` lists its seven required patterns (they are in
   `.claude/atrio.json`, since `393f487`).
 
-**Paths:**
-- code: `skills/**/*.py`, `install.ps1`, `tools/**`.
-- docs: `README.md`, `NOTICE`, `docs/**`, `board/**`.
-- CEO-gated: `skills/atrio/STANDARD.md`, `skills/*/SKILL.md`, `CLAUDE.md`, `LICENSE`, and `**/CLAUDE.md`,
-  `**/CLAUDE.local.md`, `**/AGENTS.md` at any depth. Workers may edit them on a branch under a brief; the merge needs
-  the CEO's go recorded in `board/decisions/`, because once merged they govern every project on the machine.
-- governing: `**/.claude/**`, `**/.mcp.json`, `**/.worktreeinclude`, `**/.gitattributes`, `.git/**`, `.worktrees/**`.
-  Changed only in an `/atrio` window the CEO opens.
-- main only: `board/**`. The roles write it directly on `main`, never through a branch; the merge tool refuses a branch
-  that touches it.
+**Paths.** The lists are in `.claude/atrio.json` (`paths` and `main_only`), their one home; `docs/path-classes.md`
+says how a path gets its class. What each class means here:
+- code: the tools, the gauge and the installer. A path in no list counts as code.
+- docs: the README, the notice, `docs/` and `board/`.
+- CEO-gated: the standard, each skill's `SKILL.md`, the instruction files at any depth and the licence. Workers may
+  edit them on a branch under a brief; the merge needs the CEO's go recorded in `board/decisions/`, because once
+  merged they govern every project on the machine.
+- governing: any `.claude/` folder, the `.git` and `.worktrees` folders, and the files that configure a session or a
+  checkout. Changed only in an
+  `/atrio` window the CEO opens.
+- main only: the board. The roles write it directly on `main`, never through a branch; the merge tool refuses a
+  branch that touches it.
 
 **Board:**
 - `board/BACKLOG.md`: the one backlog, written by the CTO alone.
