@@ -1,64 +1,60 @@
 # TL state
 
-Written only by the TL, rewritten in place (STANDARD §8, and now whenever it drifts: audit item 7); history is in git.
+Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-12, about 17:10 local. The TL window (seat generation 1 since cut-over step 13) re-invoked
-`/atrio-tl` in place after the M1 audit changed its skill text (0b0cd69); the guard refused a `.claude/` write naming
-the governing path. Brief `atrio-20261212-1` is next: one review, then the merge.
+Last event covered: 2026-12-12, about 23:55 local. The TL booted in a new window (seat generation 2) after the CEO's
+`/atrio` window closed; the guard refused a `.claude/` write naming the governing path. Both waiting merges landed:
+`atrio-20261212-3` at `ca41d9c`, then `atrio-20261212-1` at `90c4042`, each with the suite green.
 
 ## Decisions and where each is recorded
 - Every brief's lane plan, rulings and lane state: `board/briefs/<id>/lanes.md`. Reviews:
   `board/reviews/<branch with / as ->-<head8>.md`.
 - **Estimates and grants are in tokens,** central and buffered (`board/decisions/2026-12-12-tokens-and-org-shape.md`);
   measured use is read from the transcripts' usage fields, never estimated.
-- Brief 4: accepted and closed by the CTO (ee8e41c). Brief 1: held open (`-1/cto/11`, d477a27) for test 5 (the guard
-  re-armed after an in-place compaction) and test 7 (a real typed second claim; met live as B7, below).
-- Brief 2: lane T landed (e9bb4ee, the CEO's go e18bf3d); the check and the `merge.py` refactor stay parked at
+- Brief `ceo-trio-20261211-1` (the guards): accepted by the CTO (1dfde78). Brief 4: accepted and closed (ee8e41c).
+- Brief 2: lane T landed (e9bb4ee) and accepted (c1b098e); the check and the `merge.py` refactor stay parked at
   c6bf79fa for backlog item 24 (option B, consult `-2-29`). Lane T's leftovers are backlog item 28.
+- Brief `atrio-20261212-3` (name map): merged `ca41d9c`. Brief `atrio-20261212-1` (the `/atrio` record rule): merged
+  `90c4042`. Both wait for the CTO's product acceptance; their Nice findings are in their lane files, ranked by the
+  CTO (3c6a058).
 - The live sitting: the CEO approved 12 runs, $12.80 in caps (7ac4f34); V1 to V3 may run in a later sitting.
-- Brief `atrio-20261212-1` (fast, the CEO's go bound to 3481050f): land the `/atrio` window's record rule.
 
 ## Work in flight (agent task ids, brief ids)
-- **`atrio-20261212-1`:** `issue/atrio-window-record` at 3481050f, one commit, `skills/atrio/SKILL.md` (+14), worktree
-  `.worktrees/atrio-window-record` made by the `/atrio` window. Next: one fresh reviewer, the record, then
-  `tools/merge.py` with the other roles holding pushes and commits; report the merge commit.
-- **The live sitting** (brief 2's lanes.md, "The live sitting"): T1, T2, M1a, B7 (and M1b) PASS; B5 not met (the
-  governing write after compaction and `--resume` was allowed). B5c (~$0.20) waits for the CEO's yes (`-2/tl/43`).
-  P1 to P4 wait for lane P's rebase; V1 to V3 for lane V's plan. Fixtures under the scratch folder (placeholder:
-  `<scratch>/atrio-sit/`).
+- No sub-agents running. No branch waiting for a merge.
+- **The live sitting** (brief 2's lanes.md, "The live sitting"): T1, T2, M1a, B7 (and M1b) PASS; B5 not met. B5c
+  (~$0.20) waits for the CEO's yes (`-2/tl/43`). P1 to P4 wait for lane P's rebase; V1 to V3 for lane V's plan.
 - **Lane P** (brief 2): parked at 5210f91; needs a rebase onto `main` and its live harness made ready.
 - **Lane V** (brief 2): no plan yet.
 
 ## Messages received, not yet handled
-- `atrio-20261212-1/cto/1` acked; its work is in flight above.
+- None.
 
 ## Messages sent, not yet acknowledged
 - `-2/tl/43` (B5 not met; B5c recommended): waits for the CEO.
 
 ## Message ids handled since the last hand-over
-- Brief 4: `-4/cto/46`, `/49` acked; `-4/tl/55` to `/57` sent.
-- Brief 1: `-1/cto/10`, `/11` acked; `-1/tl/1` sent.
-- Brief 2: `-2/cto/5`, `/6`, `/8` to `/13` acked; `-2/architect/1`, `/4`, `/6` acked; `-2/tl/25` to `/43` sent.
-- `atrio-20261212-1/cto/1` acked. Seats: `seat/tl/1` sent; `seat/architect/1` acked.
+- Seats: `seat/cto/2`, `seat/architect/2` acked; `seat/tl/2` sent.
+- `atrio-20261212-3/tl/1` (hold, to the CTO) and `/tl/2` (hold, to the Architect): both acked; all-clear sent.
 
 ## Messages drafted, not sent
 
 ## Files outside the repo
 - The installation profile (private): machine rules carried into every sub-agent brief.
-- The sitting's fixtures and a results note, under the scratch folder; the results are copied into brief 2's
-  lanes.md (59f3a75), so nothing a fresh session needs lives only there.
+- The sitting's fixtures and a results note, under the scratch folder (placeholder `<scratch>/atrio-sit/`); the
+  results are copied into brief 2's lanes.md (59f3a75).
 
 ## Honest misses
 - 2026-12-12: I told the CTO the runbook branch's tests passed on a trial merge, having run only its own test file.
   A trial merge runs the full suite, or the claim names what ran.
-- 2026-12-12: my spend figure ($469) counted this window's calls by hand; the CTO's measure was $484.
 - 2026-12-12: lane T option C's worker brief said "the hook-arming steps go" without "keep every hook a project
   already has"; the skill then stripped armed role hooks. A removal in a brief names what must stay.
 - 2026-12-12: my hold request told the other roles they could commit locally during a merge run; a local commit
   makes the tool's last step fail (exit 4). The Architect caught it.
 - 2026-12-12: B7's first try asked a headless session to `sleep`; the harness blocks a bare sleep, so the run tested
   nothing. A wait in a live test waits on a condition (a script on the seat file).
+- 2026-12-12: the previous TL window's state file was not rewritten after the reviews of briefs -1 and -3, so this
+  window rebuilt them from git. Rewrite the state file after each recorded verdict, not only at hand-over.
 
 ## Lessons
 - The main checkout is shared. Sync with `git fetch -q origin && git rebase -q --autostash origin/main`, then push
@@ -72,11 +68,14 @@ the governing path. Brief `atrio-20261212-1` is next: one review, then the merge
 - A resumed worker keeps its context and is cheaper than a fresh one for a fold; a fresh one is cheaper once the
   context is large.
 - In a live test, check the order of events in the transcript's timestamps before calling a result.
+- A merge-tool scratch worktree left "prunable" after a lost run: confirm `origin/main` holds no merge from it, then
+  `git worktree prune` (the tool never prunes other entries itself).
 
 ## Local procedures
 - **Merge road:** `tools/merge.py <branch> <full head> --brief <id> --repo <main checkout>`, in the background (the
-  suite takes about 14 minutes). Push the verdict record first: the tool reads `origin/main`. Before it, ask the CTO
-  and the Architect to hold pushes and commits on main until it lands (a push gives exit 3, a local commit exit 4).
+  suite takes 12 to 17 minutes). Push the verdict record first: the tool reads `origin/main`. Before it, ask the CTO
+  and the Architect to hold pushes and commits on main, wait for both acks, and check `main` equals `origin/main`
+  (a push gives exit 3, a local commit exit 4). The TL's own board edits wait in the working tree until the run ends.
   A go record's `paths` must be bare: quoted items never match.
 - **Live runs:** workers and reviewers never start claude. The TL runs each capped `claude -p` itself, in a scratch
   fixture outside the project and its parent, each announced to the CTO, within the CEO's approval. Gauge state in a
@@ -91,8 +90,8 @@ the governing path. Brief `atrio-20261212-1` is next: one review, then the merge
 - `board/**` is main-only: branches never touch it; roles write it on main, committing only their own paths.
 
 ## Checklist
-- [ ] `atrio-20261212-1`: reviewer → record → hold → `tools/merge.py` → report the merge commit.
-- [ ] B5c on the CEO's yes; then brief 1's test 5 is settled.
+- [ ] The CTO's product acceptance of `atrio-20261212-1` and `-3`; their worktrees and branches may then go.
+- [ ] B5c on the CEO's yes.
 - [ ] Lane P rebase and readiness, and lane V's plan, when the CTO orders them (P1 to P4, V1 to V3).
 - [ ] At this window's first in-place re-boot after a compaction: record the guard's refusal and the unchanged
-  generation in brief 1's lanes.md (`-1/cto/11`). A re-invocation without a compaction does not count.
+  generation (2) in brief `ceo-trio-20261211-1`'s lanes.md. A re-invocation without a compaction does not count.

@@ -12,3 +12,6 @@ Written by the TL. The brief is the record of scope; this file records the lane'
      stay local. Wording: "commit it by the road section 2 step 7 gives for tracked files".
   2. `skills/atrio/SKILL.md:165`: "Where a CTO window is listed" says not where, and no ack is awaited. Wording:
      "where a CTO window is running; no ack is awaited; the commit is the fallback".
+- **Merged** 2026-12-12 through `tools/merge.py` at `90c4042` (head 3481050f, PASS-WITH-MINORS, the CEO's go
+  `board/decisions/2026-12-12-go-atrio-window-record.md`): required check `2388 passed, 3 skipped in 1018.57s`; the
+  main checkout advanced. Run after brief `atrio-20261212-3` merged (`ca41d9c`), on the base it made.

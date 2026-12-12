@@ -14,3 +14,7 @@
      (the UTF-16BE `working-tree-encoding` case for `CLAUDE.md`) failed once with git unable to encode the fixture
      file, then passed on a re-run of its group (4 passed). The suite ran green many times today. If it recurs in a
      merge run it refuses that merge.
+- **Merged** 2026-12-12 through `tools/merge.py` at `ca41d9c` (head 3f80a346, PASS-WITH-MINORS): required check
+  `2388 passed, 3 skipped in 730.52s`; the main checkout advanced. The flaky-test finding (2 above) did not recur.
+  A stale merge-tool worktree entry at 77ba896 (an earlier run's scratch folder, already gone; nothing pushed from
+  it) was pruned before the run.
