@@ -78,7 +78,9 @@ The purpose is that a retry is not acted on twice. Everything of briefs `ceo-tri
 (acked as `-4/architect/1`, answered by file) and the TL's note on run B5c without an id (recorded). The TL acked
 `seat/architect/2` and pruned the stale merge worktree entry I had pointed to. The next ids of mine are
 `ceo-trio-20261211-4/architect/12`, `ceo-trio-20261211-2/architect/8`, `atrio-20261212-2/architect/3`,
-`atrio-20261212-3/architect/1`, `atrio-20261212-4/architect/4` and `seat/architect/4`.
+`atrio-20261212-3/architect/1`, `atrio-20261212-4/architect/5` and `seat/architect/4`. Also handled:
+`atrio-20261212-4/tl/4` (lane B's review: a claim over an invalid seat file keeps the sessions the guard could
+read; answered as `-4/architect/4`, a forward line in the consult).
 
 ## Messages drafted, not sent
 
