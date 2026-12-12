@@ -127,3 +127,14 @@ The lane plan above stands, with these changes, and each goes into the worker br
     is named `session` (`atrio_guard.py session`), the TL's choice (consult §3, "Not checked").
   - **Lane B** in flight: `issue/atrio-20261212-4-gauge-seats`, worker on Sonnet (agent `a1fd02e1`).
   - Lanes S and C wait for B's review and for A and B's review respectively.
+- 2026-12-13: **lane B** review 1 at 42f57a89 FAIL (one Must-fix, `board/reviews/issue-atrio-20261212-4-gauge-seats-42f57a89.md`).
+  The fold is at f9335383, with the Architect's contract correction `-4/architect/4` (an invalid file's string holder
+  goes into `replaced`). Lane A's seat-name table is being copied in next, then a fresh review.
+- 2026-12-13: **lane A** built at c0b6d9d4: two commits, `tools/` only, full suite `2529 passed, 3 skipped`, 13 of
+  13 mutations caught by its tests. The review runs on Fable, a model other than the worker's (STANDARD §1).
+  - **TL ruling on the refusal prefix:** refusals read `atrio guard: (session) ...` and `atrio guard: (role <skill>)
+    ...`, the worker's form, not `atrio guard (session): ...` as the worker brief said. `skills/atrio/SKILL.md:140`
+    and `:146` (CEO-gated) count a refusal as live only when it begins `atrio guard:`, so this form keeps those
+    lines true and still names the entry.
+  - **Kept:** the worker added a third probe case beyond the brief's two (the seated holder through `session`); a
+    mutation shows it catches a crash on the holder path.
