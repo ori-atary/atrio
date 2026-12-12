@@ -21,16 +21,21 @@ DRAFT.
 ## The steps, in order
 1. **Read** this file, the patch, and its review in `board/reviews/`. Check the patch's sha256 against the one in the
    lane file; stop if it differs.
-2. **The lock-out drill first,** as at the cut-over (`docs/atrio-cutover-runbook.md`, its drill; the road back is
-   `docs/atrio-guard.md`, "Locked out"): show in a fixture outside this project that the patched settings refuse a role
-   window's governing write after a `--resume`, let a session that holds no seat through, and give the named refusal
-   (not a crash) for an unreadable seat file. If any of the three fails, stop and tell the CTO.
+2. **The lock-out drill first, before anything is applied** (a settings edit takes effect in running sessions):
+   follow the patch's own `APPLY.md` (`board/briefs/atrio-20261212-4/`), whose drill steps follow this order; the road
+   back is `docs/atrio-guard.md`, "Locked out". In a fixture outside this project, with no live seat claimed: a
+   session that holds no seat is let through, and an unreadable seat file gives the named refusal, not a crash. The
+   proof that a role window's governing write is refused after a `--resume` needs a live session: it is the TL's live
+   test 1 against a patched fixture, run before this file is marked READY; read its record in
+   `board/briefs/atrio-20261212-4/lanes.md` and stop if it is not PASS. If any check fails, stop and tell the CTO.
 3. **Back up** every file the window will change.
-4. **Apply the patch** (`git apply --check`, then apply): `.claude/settings.json`'s settings-hook entry and the role
-   skills' boot words, as reviewed. No other edit to those files.
+4. **Apply the patch** (`git apply --check`, then apply, as `APPLY.md` says): `.claude/settings.json`'s
+   settings-hook entry and the role skills' boot words, as reviewed. No other edit to those files. `APPLY.md`'s file
+   check compares the patch's own commit only.
 5. **The local settings file** (`.claude/settings.local.json`, untracked): the gauge's SessionStart hook matches
    `resume` as well as `compact` (ruling `-4/cto/3`). Nothing else in it changes.
-6. **The config** (`.claude/atrio.json`): add `.github/**` to the CEO-gated list.
+6. **The config** (`.claude/atrio.json`), as its own commit after the patch's: add `.github/**` to the CEO-gated
+   list. It is outside the patch, so `APPLY.md`'s file check does not cover it; run the path tests after it.
 7. **The private installation profile** (outside the repository; never copied into it):
    - the owner facts: every estimate, grant and report to the CEO in tokens, central and buffered, never in dollars;
    - the machine facts: transcript retention is raised to 1000 days in the user settings, and the before-baseline of
