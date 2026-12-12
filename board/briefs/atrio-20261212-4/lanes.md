@@ -138,3 +138,17 @@ The lane plan above stands, with these changes, and each goes into the worker br
     lines true and still names the entry.
   - **Kept:** the worker added a third probe case beyond the brief's two (the seated holder through `session`); a
     mutation shows it catches a crash on the holder path.
+- 2026-12-13 01:20, on `-4/cto/5` (the CEO asks for speed with soundness): **lane S and part C's draft start now,
+  in parallel with A's and B's reviews.** TL's call: sound, because S depends only on the matcher's name and C only
+  on fixed interfaces (the entry `session`, the `seats` command, the refusal prefix). Both are re-checked against
+  the merged heads at the end: `git apply --check` of C's patch on the final `main`, its suite run there, and a
+  fresh delta review if anything moved. Every review bar is unchanged.
+  - **Found while judging it:** `tools/test_atrio_governing.py:158-163` pins the settings hook to `subagent`. Part C
+    applied as is would turn the required suite red and refuse every merge. The fix is in lane A's fold: the test
+    accepts today's line or the `session` line, nothing else.
+  - **Lane S:** `issue/atrio-20261212-4-skill-resume` from 335df94, worker on Sonnet (agent `a13d4af6`).
+  - **Part C:** drafted in the scratch folder (placeholder `<scratch>/atrio-c-20261213/`) by a Sonnet worker (agent
+    `abbd6f1c`). It holds the patch, an `APPLY.md` with the base, the hash, the steps and the lock-out drill, and a
+    full-suite run with A and B merged locally.
+- Lane A's fold is in progress (Should 1, 3, 4, Nice 5 and the governing test). Lane B's delta review at 15cd9042 is
+  in progress; Should 2 of lane A's review (the claim's shortcut on a malformed `replaced`) goes to B after it.
