@@ -35,7 +35,8 @@ and booted again in place on the role skill as the M1 audit changed it (`0b0cd69
   standard's proposed text by section and the code each part needs. Grant (`-2/cto/2`): 21M tokens central, 31M
   ceiling, by part as in my `-2/architect/1`; say so at 1.5x of a part. Item 33's part waits for run B5c.
   Written, re-read and on `main` (`6f817fe`); the CTO is pointed to it. About 5.5M tokens used against 21M.
-  Next: the CTO's questions, run B5c's result and the CEO's three decisions, each as a forward line in it.
+  The CTO acked with no questions yet and takes the three decisions to the CEO. Next: any questions, run
+  B5c's result and the CEO's decisions, each as a forward line; one round of questions is still in the grant.
 - **Docs after the M1 audit and the live sitting** are in the same commit. Still owed: the `/atrio` row of
   `docs/adopting.md` once brief `atrio-20261212-1` (the window-record rule) has merged, and the line on a red
   `main` in that page once brief `atrio-20261212-3` (the name map) has made the suite green again.
@@ -51,7 +52,6 @@ and booted again in place on the role skill as the M1 audit changed it (`0b0cd69
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261212-2/architect/2` to the CTO, 2026-12-12 about 17:10: the pointer to the consult. No ack yet.
 
 ## Message ids handled since the last hand-over
 The purpose is that a retry is not acted on twice. Each of these is answered or applied, and acked where it asked:
@@ -61,7 +61,7 @@ The purpose is that a retry is not acted on twice. Each of these is answered or 
 - From the TL: `seat/tl/1`; `ceo-trio-20261211-2/tl/25` and `/tl/29` (the two lane T consults, answered by file);
   `/tl/27` (docs lines that may overstate). Without ids: the runbook's landing, the hold, lane T's landing.
 - Mine, all acked: `seat/architect/1`; `ceo-trio-20261211-4/architect/11`; `ceo-trio-20261211-2/architect/1`
-  to `/7`; `atrio-20261212-2/architect/1` (the estimate; answered by the grant). The next ids are
+  to `/7`; `atrio-20261212-2/architect/1` (the estimate) and `/2` (the consult's pointer). The next ids are
   `-4/architect/12`, `ceo-trio-20261211-2/architect/8` and `atrio-20261212-2/architect/3`.
 - Of 2026-12-12 afternoon: `atrio-20261212-2/cto/1` (the consult brief, acked) and `/cto/2` (the grant). Without
   ids: the CTO's hold and its lifting around the M1 audit, and the TL's notices of merge runs.

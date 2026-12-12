@@ -71,7 +71,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `ceo-trio-20261211-3-2` | an independent view of the board contract | the contract is STANDARD §13 |
 | `ceo-trio-20261211-4-1` | the design of the rename to ATRIO | adopted whole; the cut-over ran on 2026-12-12 |
 | `ceo-trio-20261211-4-n4` | the plan for the docs through the rename | done |
-| `atrio-20261212-2` | the design of the standard's next revision: several TL windows, the knowledge home, a canon per role, estimates in tokens, where the role guard lives | with the CTO; three decisions for the CEO; nothing built |
+| `atrio-20261212-2` | the design of the standard's next revision: several TL windows, the knowledge home, a canon per role, estimates in tokens, where the role guard lives | acked by the CTO; three decisions are with the CEO; nothing built |
 
 ## What is not here
 
