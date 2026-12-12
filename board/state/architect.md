@@ -43,8 +43,9 @@ governing path, and the seat file names this session at generation 2. Claude Cod
 - **Brief `atrio-20261212-4` (the TL's, high-assurance): the role guard in the settings file.** My consult
   answer to `-4/tl/2` is `docs/consults/atrio-20261212-4-tl-2.md`: named seats in lanes A and B (B behind a
   switch), the seat file's contract (the guard reads `session_id` and `replaced` only), the lookup in the guard,
-  and five conditions on the split. Estimate given: 6M tokens central, 9M buffered. Open after it: the TL's ack
-  and any questions; the CTO's answer on scope (the gauge's SessionStart matcher is prescribed in a CEO-gated
+  and five conditions on the split. Estimate given: 6M tokens central, 9M buffered. The TL acked
+  (`-4/architect/2`) and takes all five conditions into the lane plan and the worker briefs; workers start on
+  the CTO's grant. Open: the CTO's answer on scope (the gauge's SessionStart matcher is prescribed in a CEO-gated
   skill and set in the untracked local settings). When lanes A and B merge: `docs/seat-files.md`,
   `docs/atrio-guard.md` and `docs/merge-tool.md` (the probe) go untrue; read each against the merged code.
 - **Brief `atrio-20261212-2` (a consult, mine): the design of the standard's next revision.** Deliverable
@@ -66,7 +67,6 @@ governing path, and the seat file names this session at generation 2. Claude Cod
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261212-4/architect/2` to the TL (00:35): the pointer to the consult answer; ack asked.
 - `atrio-20261212-4/architect/3` to the CTO (00:35): the scope question on the resume line's matcher and the
   smaller part C; ack asked.
 
