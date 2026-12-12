@@ -120,3 +120,10 @@ The lane plan above stands, with these changes, and each goes into the worker br
   matcher joins part C's list for the `/atrio` window.
 - **Estimate:** 1.5M central, 2.3M buffered (a short worker and a short review, as for brief `atrio-20261212-1`),
   inside the margin that part C's smaller size leaves.
+
+## State
+- 2026-12-13 00:20: grant `-4/cto/4` (bfee618). Both worktrees made from `main` at bfee618.
+  - **Lane A** in flight: `issue/atrio-20261212-4-guard-entry`, worker on Opus (agent `a5ce5c29`). The new entry
+    is named `session` (`atrio_guard.py session`), the TL's choice (consult §3, "Not checked").
+  - **Lane B** in flight: `issue/atrio-20261212-4-gauge-seats`, worker on Sonnet (agent `a1fd02e1`).
+  - Lanes S and C wait for B's review and for A and B's review respectively.
