@@ -25,3 +25,7 @@ own rough forecast.
   installation's own (tokens on this machine).
 
 **Backlog:** item 61.
+
+**Forward line, 2026-12-14 01:38, the CTO:** the CEO's go to publish his page-builder skill in this repository under
+its licence: "yes publish it that way, without exposing mayassist or taffine." Brief `atrio-20261214-3`, ruling
+`/cto/2`, carries the condition.
