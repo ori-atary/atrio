@@ -46,6 +46,21 @@ seventeen the next time, and why was not looked at. Before the runs the TL prune
 in `git worktree list`, left by an earlier run whose scratch folder was already gone; nothing had been pushed from
 it (the TL's lane file for brief `atrio-20261212-3`).
 
+**The first refusal outside the tests** came on 2026-12-13, at the fifth merge's first run (lane A of brief
+`atrio-20261212-4`). The suite failed on the merge result, and the tool did what this page says: it pushed nothing,
+`origin/main` stayed where it was, and it left with exit 2 and these words: "REFUSED: the required check failed on
+the merge result (exit 1): 1 failed, 2537 passed, 3 skipped in 882.70s (0:14:42); if the branch passes alone, rebase
+it onto origin/main and have it reviewed again". The one failure was not the branch's: a test of this tool's own
+(the checkout-attribute case, which writes a `CLAUDE.md` in UTF-16BE) failed inside git, which could not encode the
+file. The same test had failed once before in a worker's run and passed when run again (backlog item 36).
+- **What to do when the failing test is not the branch's:** run the same command again. The tool is safe to
+  re-run, and nothing was pushed. The refusal's advice, a rebase and a new review, fits a branch whose own change
+  fails on the new base; for a test that fails by itself it is the wrong road.
+- **What it costs:** a whole run, about a quarter of an hour, with the board held still for it (finding A11).
+  The same test refused a second run that night, two merges later. Of that night's five runs, two were lost to
+  it; the other three landed lanes A, B and S of the brief (`6a95529`, `ddb624b`, `3fd4af7`), the tool's fifth,
+  sixth and seventh merges. The seventh carried a CEO-gated file under the CEO's go.
+
 A waiver, a docs-only branch and a checkout that could not be advanced have still run only in the tests.
 
 ## Use
@@ -287,11 +302,11 @@ input. The interpreter is the tool's own.
 these forms: `"$CLAUDE_PROJECT_DIR/x.py"`, `"$CLAUDE_PROJECT_DIR"/x.py` (the docs' form), `${CLAUDE_PROJECT_DIR}/x.py`
 and a path relative to the project (`x.py`, `./x.py`). Any other form that names a `.py` (an absolute path, another
 variable, `~`, `..`, a command that does not parse) refuses the merge, and so does a named script the result does not
-have: the tool never falls back silently to a guess. A script followed by `role` or `subagent` is a guard and is probed,
-so the rename needed no edit to the tool. This repository's settings file names `tools/atrio_guard.py subagent`, and
+have: the tool never falls back silently to a guess. A script followed by `role`, `subagent` or `session` is a guard and is probed
+(`session` since `6a95529`, 2026-12-13), so the rename needed no edit to the tool. This repository's settings file names `tools/atrio_guard.py subagent`, and
 the tool reads exactly that script from it (checked on 2026-12-12). With no settings file, or none naming a guard (a
 project whose guard is not armed), the constant `GUARD_ENTRY` in `tools/merge.py` (`tools/atrio_guard.py`) stands in.
-A settings file that is not JSON refuses the merge. So does a hook command that names `role` or `subagent` but yields no
+A settings file that is not JSON refuses the merge. So does a hook command that names `role`, `subagent` or `session` but yields no
 guard script the tool can read (a `-m` module form, an option), a `$` inside single quotes, and a `.py` that is not a
 word of its own (inside a quoted `-c` program, or after a `#`: no comments are read).
 
@@ -309,6 +324,12 @@ word of its own (inside a quoted `-c` program, or after a `#`: no comments are r
   path is its state file. The second Write is skipped when the role's allowlist yields no path that is neither
   governing nor CEO-gated.
 - A Write for an unknown role to the `role` entry, which must answer with a well-formed PreToolUse deny and exit 0.
+- **When a hook of the result's settings file runs the script as `session`,** that entry is probed as well: a window
+  that holds no seat sends one call per kind of tool and a Write to a docs-class path, and each must pass; the
+  holder of the probe's seat sends the role's two Writes, and both must pass; and with a seat file that is not JSON
+  beside it, a Write from the window that holds no seat must be denied with a reason that names that file. That
+  last call is the way back from a broken seat file, proven on each merge. On `main` no settings file names
+  `session` yet, so these calls have run only in the tool's tests.
 
 An allowed call is exit 0 with nothing on standard output and nothing on standard error, within `GUARD_TIMEOUT`
 (30 s). A missing script, a syntax error in the guard or in `tools/atrio_paths.py`, a crash, a deny where an allow is

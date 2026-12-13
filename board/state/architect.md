@@ -28,6 +28,14 @@ governing path, and the seat file names this session at generation 2. Claude Cod
   propose a rename or a move there, never make one; the CTO tells the CEO first. A new page is not a move.
 
 ## Work in flight (agent task ids, brief ids)
+- **Lanes A, B and S of brief `atrio-20261212-4` landed on 2026-12-13** (`6a95529`, `ddb624b`, `3fd4af7`; the
+  hold `-4/tl/11` is lifted). Their docs are in: `docs/atrio-guard.md` (the `session` entry, merged and not
+  armed; the lock-out road by a broken seat file), `docs/seat-files.md` (the reader, the lookup, the claim's new
+  rules), `docs/merge-tool.md` (the probe; the first real refusal; a flaky test that cost two runs),
+  `docs/adopting.md` and the count in `docs/facts.md` (2666). **Part C, the governing patch, is parked** after
+  three failed reviews of its apply procedure, so the entry stays unarmed. My answer to the TL's challenge on it
+  (`-4/tl/17`, as `-4/architect/6`) is a forward line in the consult. Still owed: read `docs/gauge-failures.md`
+  against lane B's gauge (what its lines say now), and the docs again when part C is applied.
 - **Brief `atrio-20261213-2` (a consult, mine): the context line in percent, for any model's window** (backlog
   item 54; the CEO's decision `board/decisions/2026-12-13-ci-standard-copy-credential-and-percent.md`, point 4).
   Answered: `docs/consults/atrio-20261213-2.md`. The harness takes tokens only, so `/atrio` turns the percent

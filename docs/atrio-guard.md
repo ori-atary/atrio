@@ -9,13 +9,14 @@ The design record is `docs/consults/ceo-trio-20261211-1-3.md` section 5.
 Guards stop drift and accidents, not a determined agent, and are never a security boundary. The bar a review judges
 them against is `board/decisions/2026-12-11-guard-review-bar.md`.
 
-## The two entry points
+## The entry points
 
 The hook command, in a role skill's frontmatter or in `.claude/settings.json`:
 
 ```
 "$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio_guard.py" role atrio-tl || exit 2
 "$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio_guard.py" subagent || exit 2
+"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio_guard.py" session || exit 2
 ```
 
 with `"shell": "bash"` and `"onFailure": "block"`. `ATRIO_PY` is the interpreter's full path, set in the `env` block of
@@ -24,6 +25,20 @@ untracked settings; no tracked file holds it.
 - **`role <skill>`** runs in a role's main window. The skill is a key of `write_allowlist`.
 - **`subagent`** runs for every call and acts only when the hook input carries `agent_type`; a call without it passes
   before anything else is read.
+- **`session`** is the entry for the settings file, in place of `subagent`. **It is merged (`6a95529`,
+  2026-12-13) and not armed:** this repository's settings file still names `subagent`, and it changes only by the
+  governing patch of brief `atrio-20261212-4`, in a window the CEO opens. What the entry does, on every call:
+  - a call with an `agent_type` gets the sub-agent rules, exactly as `subagent` gives them;
+  - any other call of a kind the guard judges (a file tool, a command, a spawn, a message) is placed by the seat
+    lookup (`docs/seat-files.md`, "How the guard reads them"). The window that holds a seat gets that seat's role
+    rules. A window a newer one replaced is refused as a non-holder. A window no seat file names passes;
+  - a call of any other kind (a Read, a search) passes without the seat files being read.
+
+  It exists because a skill's hooks end when a session is resumed (backlog item 33): a hook read from the settings
+  file does not depend on the skill. The role skill's own hook stays as a second line.
+
+**Every refusal names the entry that made it:** `atrio guard: (session) ...`, `atrio guard: (role atrio-tl) ...`,
+`atrio guard: (subagent) ...`. With two hooks on one call, that says which one answered.
 
 A refusal prints a PreToolUse `deny` decision on stdout and exits 0. A crash or bad input prints to stderr and exits
 2, which blocks the call. The main checkout is `$CLAUDE_PROJECT_DIR`, never the session's cwd; it must hold a `.git`
@@ -88,8 +103,8 @@ config refuses; there is no default config.
   window, and one started by `/compact`, are not covered. The seat file is no second line here, because the seat
   is checked by the same hook. What covers a resume today is policy: after a compaction or a resume, the window's
   first act is its role command, then the boot's test write. The sub-agent guard is a settings hook and is not
-  affected. The cure in work is a role guard run from the settings file (brief `atrio-20261212-4`); it is not
-  built yet.
+  affected. The cure is the guard's `session` entry, run from the settings file ("The entry points"). Its code
+  is merged (`6a95529`); it is not armed, so this limit stands until the governing patch is applied.
 - **A probe must be a valid call.** A tool checks its own input before any hook runs: an Edit off a role's allowlist
   whose text to replace was absent came back with the tool's own error and no refusal (seen on 2026-12-12). A call
   that is not refused has therefore shown something only if it was valid in itself. The boot's test, a Write of a
@@ -318,6 +333,22 @@ session one folder up repaired it with no hook running. The record is
 script starts and answers (`docs/merge-tool.md`, "The guard must start"; backlog item 18). It is built and
 unit-tested, and the tool's first merge passed it (`4fd5198`, 2026-12-12). It covers a change that arrives by a merge. A change made
 directly in the main checkout, or a missing interpreter variable, is not covered by it.
+
+**A second road in, once the `session` entry is armed: a seat file that cannot be read.** That entry reads the seat
+files on every judged call of every window, the CEO's included. It is not armed yet; this is what it will do, as the
+code and its tests have it.
+- **Who is refused.** A window that holds a sound seat keeps working under that seat's rules. Every other window
+  is refused its writes, commands, spawns and messages: the broken seat's own window, and every window that
+  holds no seat. Reads still work.
+- **What the refusal says.** It names the file, says why it cannot be read (not JSON, not an object, no holder, a
+  replaced list that is not a list of strings, or locked), and names the role command of that seat.
+- **The way back needs no tool.** In the window that holds that seat, type its role command: the claim is made
+  by the prompt hook, which no refusal stops, and it rewrites the file. Typed in another window, the command would
+  take the seat there, so the refusal says where to type it.
+- **A session named as holder in two seat files** is refused, with both files named. Only that session is
+  affected.
+- The merge tool's probe covers this entry too (`docs/merge-tool.md`, "Which calls"): a window that holds no seat
+  must pass, and a seat file that is not JSON must give the named refusal and not a crash.
 
 ## Live test record
 

@@ -13,6 +13,30 @@ names the session that holds the seat. The design record is `docs/consults/ceo-t
 
 `skill` is the role key from `roleopt.json`. `claimed_at` is when this holder took the seat.
 
+## How the guard reads them
+
+Since `6a95529` (2026-12-13) the guard has one reader for seat files, used by both of its entries that need
+a seat (`docs/atrio-guard.md`, "The entry points"). The contract's record is
+`docs/consults/atrio-20261212-4-tl-2.md`, section 2.
+
+- **Which files.** `<seat>.json` in the seats folder, where `<seat>` is `cto`, `architect`, `tl`, or `tl-<name>`
+  with the name a lower-case letter and up to 15 more lower-case letters or digits. Every other name there (a lock
+  file, a temp file, `.gitignore`) is ignored. The gauge writes no `tl-<name>` file today.
+- **Which fields.** Two: `session_id`, the holder, and `replaced`, a list of session ids the holder replaced, where
+  a missing list means none. The gauge does not write `replaced` yet; that is the other half of the same brief.
+- **A file it cannot read** is one that is not JSON, not an object, without a `session_id` string, or with a
+  `replaced` that is not a list of strings. A file held open by a claim is read again, five times.
+- **The lookup, in this order,** for the settings file's `session` entry:
+  1. no seat file at all: the window holds no seat, and its call passes;
+  2. the session is the holder in one readable file: that seat's rules apply. In two files: refused, both named;
+  3. otherwise, if any seat file cannot be read: refused, with the file, the reason and the way back named;
+  4. otherwise, if the session is in a `replaced` list: refused as a window that no longer holds the seat;
+  5. otherwise the call passes: not a role window.
+- **The skill's entry** (`role <skill>`) asks the same reader whether the session holds a seat of the role's kind,
+  and refuses with the reasons it always gave: no seat file, unreadable, invalid, locked, no longer the holder.
+
+The `session` entry is not armed in any project yet, so steps 2 to 5 have run only in tests.
+
 ## When the gauge writes it
 
 In `prompt` mode, when the first word of the typed prompt is exactly `/<role key>` of the project's `roleopt.json`
@@ -22,6 +46,32 @@ and the part of the key after its last `-` is `cto`, `architect` or `tl`. Exampl
 - Same session again: nothing is written; the file stays byte for byte.
 - A different session: the generation goes up by one.
 - A missing or unreadable file (or one without a valid `session_id` and `generation`): replaced, generation 1.
+
+**Since `ddb624b` (2026-12-13)** the claim also does this:
+- **It keeps the sessions it replaced.** The file gains `replaced`: session ids, newest first, no duplicates, never
+  the holder, at most 16. A new holder puts the old one at the front and leaves the list if it was in it.
+- **It never forgets a session the guard could read.** Over a file that is invalid to the gauge but still names
+  a holder, the old holder and the old list's string items are carried into `replaced`; only the generation
+  starts again at 1.
+- **The holder's own command repairs its file** when `replaced` is malformed: the holder and the generation stay,
+  the string items stay, and `claimed_at` is then the time of the repair, not of the claim. This is the way back
+  the guard's refusal names.
+- **One window holds one seat.** A session that is the holder in another seat file claims nothing and is told
+  which seat it holds. A seat file that cannot be read is skipped in that check, so a broken file never blocks
+  the claim that repairs another.
+- **Named TL seats exist in the code and are switched off.** With `"named": true` on the TL's entry in
+  `roleopt.json`, `/<p>-tl <name>` claims the seat `tl-<name>`; a bad name, or more than one word, claims nothing
+  and says why; a bare TL command in a window that holds a named seat is that seat. No project's config sets the
+  key, and it is a governing file, so the switch is the standard's revision.
+
+`<python> roleopt_gauge.py seats`, from a role's own shell, prints the seat this session holds and each seat
+file's holder, generation and time.
+
+The gauge's line after a compaction now names the seat the window holds, and the gauge has the same line for a
+resumed session. That line is heard only where the SessionStart hook's matcher admits a resume. The skill
+prescribes `compact|resume` since `3fd4af7` (2026-12-13, `skills/compaction-roleopt/SKILL.md`); a project set up
+before that keeps `compact` in its untracked local settings until a window the CEO opens changes it. This
+repository's own still says `compact`.
 
 `/clear` gives a window a new session id, so its next role command raises the generation. Seat files are per
 checkout. A role command typed anywhere (a headless run too) takes the seat there.
