@@ -198,3 +198,11 @@ The lane plan above stands, with these changes, and each goes into the worker br
   lane after part C is live.
 - **Lane B** PASS-WITH-MINORS at 36f2557a (round 3). Its round 4 fold is running: `RecursionError` in `read_json`,
   and the mend test using the real guard when present.
+- 2026-12-13 about 02:35: **lane B** PASS-WITH-MINORS at 64a68b7f (round 4). It merges after lane A. Its Nice 1 and 2 join
+  lane A's minors in the follow-up lane, now **A2/B2** (fast, from `main` after A, B and S merge). **Finding for the
+  CTO to rank:** its Nice 3, `roleopt_gauge.py:138` and `:226` catch only `ValueError`.
+- Lane A's first merge run was refused (exit 2, nothing pushed): the known flaky UTF-16BE test of backlog item 36
+  (`git add -A -f: fatal: failed to encode 'CLAUDE.md' from UTF-16BE to UTF-8`), with `1 failed, 2537 passed`. The
+  full output is kept in the sitting's scratch folder. One re-run is under way, on the CTO's word.
+- **Lane A merged** at `6a95529` (head 3d59155b, PASS-WITH-MINORS) on the re-run: required check `2538 passed, 3
+  skipped in 872.09s`, the main checkout advanced. The flaky test did not recur.
