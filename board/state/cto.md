@@ -78,6 +78,8 @@ the flake's fix (brief -3) and lane A2/B2 to merge, then READY. The CEO set the 
 - 2026-12-11: review bar for the one-time rename script set at security level (about $63 for little value).
 
 ## Lessons
+- Measure a brief's use at each merge, the TL window included; never only at acceptance (brief 4 ran 2.1x unseen).
+- Price a long brief's TL window at its real late context (about 400k a request), not 200k.
 - Close the class, not the form: allowlists and raw matches over growing deny-lists.
 - Estimate by parts, review rounds included, in tokens with a buffered figure; raise before the cap, not at it.
 - A FAIL on record is re-run with a corrected brief, never argued into a PASS; set the stop rule before the round.
