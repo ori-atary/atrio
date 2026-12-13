@@ -69,6 +69,8 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
   `-c` over the main transcript and its sub-agent files, filtered by timestamp (UTC), each message id once.
 
 ## Honest misses
+- 2026-12-14: the CEO's roadmap forecast was in working days, from the calendar time between briefs (nights and
+  waits included); the CEO caught it. Git shows hours: brief 4 nine hours to its last merge, lane G 22 minutes.
 - 2026-12-14: I granted brief `-4` on an estimate that left out the 22M its planning had already cost; I did not
   measure before bringing the grant.
 - 2026-12-13: brief 4 ran about 172M tokens against a 124M ceiling, unseen until acceptance: I measured only at the end.
@@ -83,6 +85,8 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 ## Lessons
 - Measure a brief's use at each merge, the TL window included; never only at acceptance.
 - Before bringing a grant, measure what the brief has already spent; an estimate counts it.
+- Forecast duration in hours of running work, read from git (brief to last merge); tokens and the CEO's weekly limit
+  set the pace, not the clock. One TL seat today: parallel work is one TL with several lanes (several TLs is item 30).
 - Price a long brief's TL window at its real late context (about 400k a request), not 200k; prefer fresh windows for
   planning (the TL handed over before estimating brief `-4`).
 - Close the class, not the form: allowlists and raw matches over growing deny-lists; fewer recovery roads.
