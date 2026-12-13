@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$ATRIO_PY\" -I \"$CLAUDE_PROJECT_DIR/tools/atrio_guard.py\" subagent || exit 2",
+            "command": "\"$ATRIO_PY\" -I \"$CLAUDE_PROJECT_DIR/tools/atrio_guard.py\" session || exit 2",
             "shell": "bash",
             "onFailure": "block"
           }

@@ -24,12 +24,18 @@ Read them at every boot; they are not copied here.
 **Launch:** the Architect line in `~/.claude/atrio/LOCAL.md` ("Launch lines"), then `/atrio-architect`.
 
 ## Boot
-1. **Guard.** The role guard is armed (`tools/atrio_guard.py`, reading `.claude/atrio.json`): it refuses a write off
-   your allowlist, any governing or CEO-gated path, and any call while another session holds your seat. Give every
-   file tool a full absolute path: a relative one is refused with "give a full drive path". Test the guard with one
-   write it must refuse (a file under `.claude/`). It passes only when the refusal's reason names that governing path:
-   a "no seat file" refusal is not a pass (type the role command, then test again). If the write is not
-   refused, work read-only and tell the CTO (STANDARD §8).
+1. **Guard.** The role guard is armed twice (`tools/atrio_guard.py`, reading `.claude/atrio.json`). Both hooks judge
+   the same kinds of call: file writes, spawns, messages, merges and pushes. A Read or a plain command passes in both.
+   They differ in when. This skill's own hook, `role`, holds you to your seat's rules (a write off your allowlist, any
+   governing or CEO-gated path) and refuses those calls while no seat file names you or another session holds your
+   seat; it runs only while this skill is loaded, which the docs say a resume ends. The project's settings run
+   `session` on every call: it finds your seat by your session id, holds you to the same rules, refuses a session that
+   a newer window replaced, and still holds after a resume. Give every file tool a full absolute path: a relative one
+   is refused with "give a full drive path". Test the guard with one write it must refuse (a file under `.claude/`).
+   It passes only when a refusal's reason, which begins `atrio guard: (session)` or `atrio guard: (role ...)`, names
+   that governing path. A "no seat file" refusal is not a pass (type the role command, then test again). Nor is a
+   refusal that says a seat file cannot be read: it names the file and the way back, which is that seat's holder
+   typing its role command. If the write is not refused at all, work read-only and tell the CTO (STANDARD §8).
 2. **Machine rules.** Read `~/.claude/atrio/LOCAL.md`. Carry its machine rules into every sub-agent brief, and
    copy nothing from it into the repo. `<PY>` below is its interpreter.
 3. **State.** Read `board/state/architect.md`.
@@ -37,10 +43,12 @@ Read them at every boot; they are not copied here.
    Reality wins over the state file.
 5. **Seat.** `.claude/atrio/seats/architect.json` names your session (`$CLAUDE_CODE_SESSION_ID` in Bash). The gauge's
    prompt hook writes it when your role command is submitted, so typing `/atrio-architect` is the claim. With no seat
-   file the guard refuses every call: type the role command again, and say so in your check-in.
+   file the `role` hook refuses your writes, spawns, messages, merges and pushes: type the role command again, and say
+   so in your check-in. The `session` hook finds your seat by the same file.
 6. **Check in** with one line to the CTO and the TL.
 
-**In-place re-boot.** When the gauge says this window was compacted, run the boot again. This window and its running
+**In-place re-boot.** When the gauge says this window was compacted or resumed, run the boot again (the docs say
+a resume drops a skill's own hooks, so invoke this skill again). This window and its running
 sub-agents are your own. The state file and reality win over the summary. Check in with one line to each other role.
 
 **Fencing.** Before advice that a lane will build on, check that your seat file names your session. If it names
