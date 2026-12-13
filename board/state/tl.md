@@ -3,10 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-13, about 04:55 local. Seat generation 2. Brief `atrio-20261212-4`: all code merged (A
-6a95529, B ddb624b, S 3fd4af7, A2/B2 93e2413). Part C is committed at 1313c31, reviewed, with live tests 1 and 2
-PASS; the CTO marks `atrio-window.md` READY next. Brief `atrio-20261213-3` (the flake) is merged at 1591403 and
-reported. No hold is in force.
+Last event covered: 2026-12-13, about 05:30 local. Seat generation 2. Brief `atrio-20261212-4` accepted and
+item 33 closed; part C applied at 11704aa. Brief `atrio-20261213-3` accepted. No work in flight; no hold.
 
 ## Decisions and where each is recorded
 - Lane plans, rulings, lane state: `board/briefs/<id>/lanes.md`. Branch reviews: `board/reviews/<branch>-<head8>.md`.
@@ -20,7 +18,7 @@ reported. No hold is in force.
 - Refusal prefix: `atrio guard: (session) ...` / `atrio guard: (role <skill>) ...`.
 
 ## Work in flight (agent task ids, brief ids)
-- None running. Worktrees of merged lanes remain under `.worktrees/` (`atrio-window-record`, `atrio-20261212-3-name-map`,
+- None running. No worktree of a merged lane remains.
   `-4-guard-entry`, `-4-gauge-seats`, `-4-skill-resume`, `-4-minors`, `-3-flake`): remove them after the CTO's
   acceptance of briefs 4 and -3.
 - Brief 2's lane P (parked at 5210f91) and lane V (no plan): wait for the CTO.
@@ -45,6 +43,10 @@ reported. No hold is in force.
 - Part C's working folder (placeholder `<scratch>/atrio-c-20261213/`): superseded by the committed files.
 
 ## Honest misses
+- 2026-12-13: brief `atrio-20261212-4` used about 172M tokens against an 83M grant and a 124M ceiling (the CTO's
+  measure). My window was 89M against my 30M estimate, and part C about 34M against 8M. I never measured during the
+  work, so the 1.5x alarm (STANDARD §10) never sounded. From now on, I raise any part, my window included, that
+  passes 1.5x of its estimate, measured with the token script at each merge, and the CTO measures at each merge too.
 - 2026-12-13: my state file went stale for hours of brief 4; it is now rewritten after each merge.
 - 2026-12-13: I read lane S's go record from the working tree, not `origin/main`; the CTO caught it before the run.
 - 2026-12-13: part C took four reviews. A procedure's worker brief needs, per step, "can this step ever fail, and is
@@ -65,6 +67,9 @@ reported. No hold is in force.
   `git checkout -- <paths>` so the working copy exists.
 
 ## Local procedures
+- **Spend:** at each merge, and before each new round of a lane, measure my window's transcript and the lane's
+  sub-agents (each message id once, all four usage fields). Raise to the CTO at once when any part passes 1.5x its
+  estimate. A review round beyond the estimate's count is a re-estimate, not a silent cost.
 - **Merge road:** `tools/merge.py <branch> <full head> --brief <id> --repo <main checkout>`, in the background (13 to
   15 min). Verdict and any go record checked on `origin/main` first. Hold from the CTO and the Architect, both acks,
   `main` equal to `origin/main`. My board edits wait until the run ends. Give the CTO a push slot between runs. A
@@ -75,8 +80,8 @@ reported. No hold is in force.
 - After two failed rounds: options to the CTO, challenged with the Architect.
 
 ## Checklist
-- [ ] The CTO's READY on `atrio-window.md`, then the CEO's `/atrio` window. Answer the window's hold request (no merges
-  while the patch is staged, its step 3).
-- [ ] The CTO's acceptance of briefs 4 and -3; then remove the merged lanes' worktrees and branches.
+- [x] Brief 4 accepted and item 33 closed (the CTO, in the brief). Brief -3 accepted. Part C applied at 11704aa.
+  The merged lanes' worktrees and local branches are removed. Their `origin` branches are kept.
+- [ ] Next brief: estimate it in tokens by part, my window included, and measure it at each merge.
 - [ ] At this window's first in-place re-boot after a compaction: record the guard's refusal and the unchanged
   generation (2) in brief `ceo-trio-20261211-1`'s lanes.md.
