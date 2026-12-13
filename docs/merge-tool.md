@@ -57,9 +57,12 @@ file. The same test had failed once before in a worker's run and passed when run
   re-run, and nothing was pushed. The refusal's advice, a rebase and a new review, fits a branch whose own change
   fails on the new base; for a test that fails by itself it is the wrong road.
 - **What it costs:** a whole run, about a quarter of an hour, with the board held still for it (finding A11).
-  The same test refused a second run that night, two merges later. Of that night's five runs, two were lost to
-  it; the other three landed lanes A, B and S of the brief (`6a95529`, `ddb624b`, `3fd4af7`), the tool's fifth,
-  sixth and seventh merges. The seventh carried a CEO-gated file under the CEO's go.
+  The same test refused three more runs that night. Of that night's seven runs, four were lost to it, about an
+  hour of held board; the other three landed lanes A, B and S of the brief (`6a95529`, `ddb624b`, `3fd4af7`), the
+  tool's fifth, sixth and seventh merges. The seventh carried a CEO-gated file under the CEO's go. The last lane
+  of the night was refused twice in a row and waits for the test's fix (brief `atrio-20261213-3`), which merges
+  first. The cause as the fix's worker reads it, with its review still open: the test's fixture re-reads a small
+  UTF-8 `CLAUDE.md` under a UTF-16BE attribute when git's check of the file's time is too coarse to see a change.
 
 A waiver, a docs-only branch and a checkout that could not be advanced have still run only in the tests.
 
