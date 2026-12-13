@@ -6,8 +6,14 @@ the CTO gives, which names this file. This window reads this file and acts on it
 **Status of this file:** DRAFT until the CTO marks it READY below, with the patch's commit and hash. Do not act on a
 DRAFT.
 
-- **READY:** not yet. Patch: `board/briefs/atrio-20261212-4/part-c.patch`, sha256 recorded in
-  `board/briefs/atrio-20261212-4/lanes.md`; lanes A and B merged at `<filled when ready>`.
+- **READY:** not yet (waits for lanes A2/B2 and brief `atrio-20261213-3` to merge).
+- **The three files,** committed at `1313c31` in this folder. Extract each only with
+  `git cat-file blob 1313c31:board/briefs/atrio-20261212-4/<file>` (a checked-out copy has CRLF line endings), and
+  check its sha256 (the CTO checked all three on 2026-12-13):
+  - `part-c.patch` `26f458db1131a85e2b77ff054997781357e92a212e9eb4c130f05b9fd21e596f`
+  - `APPLY.md` `66713f523e731a99cea899c82f30ab8e665650799f02d393954890735528c300`
+  - `part-c-drill.sh` `97893934c6ddfecc5a8ce5b4b89a7310d6c0140170faec7d7bf9ae1847c6218a`
+- **On `main`:** lanes A (6a95529), B (ddb624b) and S (3fd4af7).
 
 ## What the CEO decided, and why this window exists
 - `board/decisions/2026-12-12-revision-decisions-and-guard.md`, decision 1: the role guard moves into the project's
@@ -19,8 +25,8 @@ DRAFT.
   installation profile.
 
 ## The steps, in order
-1. **Read** this file, the patch, and its review in `board/reviews/`. Check the patch's sha256 against the one in the
-   lane file; stop if it differs.
+1. **Read** this file, the three files above (extracted as said), and part C's four reviews in this folder. Check
+   each file's sha256 against the list above; stop if any differs.
 2. **The lock-out drill first, before anything is applied** (a settings edit takes effect in running sessions):
    follow the patch's own `APPLY.md` (`board/briefs/atrio-20261212-4/`), whose drill steps follow this order; the road
    back is `docs/atrio-guard.md`, "Locked out". In a fixture outside this project, with no live seat claimed: a
