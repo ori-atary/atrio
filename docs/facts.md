@@ -94,8 +94,6 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 - **A new project does not get the guards or the merge tool yet.** A project set up by `/atrio` gets the roles and
   the context gauge. Every limit on its roles is then a rule the roles follow, not a mechanism
   (`docs/adopting.md`, "Status").
-- **A resumed role session is unguarded** until its role command is typed again. A fix is being built
-  (`docs/atrio-guard.md`, "Named limits").
 - **There is no spend ceiling.** Claude Code has none for interactive sessions; ATRIO measures spend and does not
   cap it (`skills/atrio/STANDARD.md`, sections 2 and 10).
 - **One checkout, one operating system.** A project's local settings name one machine's interpreter, so the same
@@ -107,4 +105,4 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-13, with the evidence as it stood at commit `93e2413`. Kept by the Architect of this repository.
+2026-12-13, with the evidence as it stood at commit `11704aa`. Kept by the Architect of this repository.
