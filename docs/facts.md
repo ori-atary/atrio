@@ -66,7 +66,7 @@ tests passed there, and nothing live. **Untested:** neither.
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
 | The installer | verified | verified | untested | untested |
-| The test suite | passes (2666 tests) | an early suite only (55 tests) | never run | never run |
+| The test suite | passes (2675 tests) | an early suite only (55 tests) | never run | never run |
 | Role guard and sub-agent guard | verified | untested | untested | untested |
 | Seat files and their lock | verified | tests only | untested | untested |
 | The context gauge and the hand-over in place | verified | untested | untested | untested |
@@ -107,4 +107,4 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-13, with the evidence as it stood at commit `3fd4af7`. Kept by the Architect of this repository.
+2026-12-13, with the evidence as it stood at commit `93e2413`. Kept by the Architect of this repository.
