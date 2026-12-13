@@ -155,14 +155,39 @@ def test_a_the_entry_point_denies_and_does_not_crash(tg, root):
     assert code == 0 and '"permissionDecision": "deny"' in out.getvalue()
 
 
-def test_a_settings_arm_the_subagent_guard_on_every_call():
-    groups = settings()["hooks"]["PreToolUse"]
+GUARD_HOOK = '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio_guard.py" %s || exit 2'
+# The settings hook runs one of these two lines. The `subagent` form goes once part C of brief atrio-20261212-4 is
+# live, which turns it into the `session` form (the session entry gives a sub-agent the same rules).
+SETTINGS_GUARD_LINES = (GUARD_HOOK % "subagent", GUARD_HOOK % "session")
+
+
+def _assert_settings_arm_the_guard(data):
+    groups = data["hooks"]["PreToolUse"]
     assert [g["matcher"] for g in groups] == ["*"]
     entries = groups[0]["hooks"]
-    assert [e["command"] for e in entries] == [
-        '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio_guard.py" subagent || exit 2']
+    assert len(entries) == 1 and entries[0]["command"] in SETTINGS_GUARD_LINES
     for entry in entries:
         assert entry["type"] == "command" and entry["shell"] == "bash" and entry["onFailure"] == "block"
+
+
+def _settings_with(*commands):
+    return {"hooks": {"PreToolUse": [{"matcher": "*", "hooks": [
+        {"type": "command", "command": c, "shell": "bash", "onFailure": "block"} for c in commands]}]}}
+
+
+def test_a_settings_arm_the_subagent_guard_on_every_call():
+    _assert_settings_arm_the_guard(settings())
+
+
+def test_a_the_settings_check_takes_the_session_line_and_nothing_else():
+    _assert_settings_arm_the_guard(_settings_with(GUARD_HOOK % "session"))  # the line part C writes
+    _assert_settings_arm_the_guard(_settings_with(GUARD_HOOK % "subagent"))
+    for commands in ([GUARD_HOOK % "role atrio-tl"], [GUARD_HOOK % "sessions"], [GUARD_HOOK % "session x"],
+                     [(GUARD_HOOK % "session").replace(" || exit 2", "")],
+                     [(GUARD_HOOK % "session").replace("tools/atrio_guard.py", "tools/other.py")],
+                     [GUARD_HOOK % "session", GUARD_HOOK % "subagent"], []):
+        with pytest.raises(AssertionError):
+            _assert_settings_arm_the_guard(_settings_with(*commands))
 
 
 def _frontmatter(skill):

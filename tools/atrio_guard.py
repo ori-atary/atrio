@@ -10,10 +10,20 @@ Entry points (the hook command: `"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio
                  the seat file's).
   subagent       a sub-agent, keyed on the hook input's `agent_type`, read against `sub_agents` in the config.
                  A call with no `agent_type` (the main window) is not its business and passes.
+  session        every call of every window, from the project's settings file, so it holds whatever happens to a
+                 skill's hooks (a compaction, a resume). A call with an `agent_type` gets the sub-agent rules, as
+                 `subagent` gives them. Any other call of a kind the guard judges is placed by the seat lookup
+                 (consult atrio-20261212-4-tl-2, section 2): the seat file that names the session as holder gives
+                 that seat's rules, which are the role rules; a session in a seat file's `replaced` list is refused
+                 as a non-holder (I8); a seat file that cannot be read gives a refusal that names it and the way
+                 back; a session no seat file names passes.
+  A refusal names its entry: "atrio guard: (session) ...", "atrio guard: (role atrio-tl) ...".
 
 Behaviour
   - The hook input is JSON on stdin. The main checkout is `$CLAUDE_PROJECT_DIR`, never the session's cwd; the
     config is `<main checkout>/.claude/atrio.json`; the seat files are `<main checkout>/.claude/atrio/seats/`.
+  - A seat file is `<seat>.json` with `<seat>` a seat name (seat_kind); any other name in that folder is ignored.
+    The guard reads two fields of it: `session_id` (the holder) and `replaced` (absent means empty).
   - A refusal prints a PreToolUse `deny` decision on stdout and exits 0. Anything unexpected (a crash, bad input)
     prints to stderr and exits 2, which blocks the call too: the guard fails closed.
   - Config missing, invalid or lacking what the rule needs: refuse. Never a default config.
@@ -44,7 +54,12 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import atrio_paths as tp  # noqa: E402
 
-SEATS = ("cto", "architect", "tl")
+SEATS = ("cto", "architect", "tl")  # the seat kinds
+# A seat name: a kind, or `tl-<name>` with the name a lower-case ASCII letter then up to 15 lower-case ASCII letters
+# or digits. No character of it is special in a pattern, so `{seat}` replaced by it cannot widen a grant.
+_SEAT_NAME = re.compile(r"(?:cto|architect|tl|tl-[a-z][a-z0-9]{0,15})")
+SEAT_IN_PATTERN = "{seat}"  # in a write_allowlist pattern, the calling seat's name
+ENTRIES = ("role", "subagent", "session")
 SPAWN_LIMITED = ("cto", "architect")  # roles whose Agent spawns are limited to readonly_agent_types
 RECORD_PATHS = ("board/reviews/**", "board/decisions/**")  # a worker's default no-write folders (STANDARD section 6)
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
@@ -119,33 +134,183 @@ def seat_of(role):
     return seat if seat in SEATS else None
 
 
-def _check_seat(role, session_id, root):
-    seat = seat_of(role)
-    if seat is None:
-        raise Refuse("role %r holds no seat (cto, architect or tl); the guard refuses" % role)
-    path = os.path.join(root, ".claude", "atrio", "seats", seat + ".json")
-    type_it = "type your role command (/%s) in this window to take the seat" % role
-    record = None
+def seat_kind(name):
+    """The kind of a seat name, the part before its first '-' ('cto', 'architect' or 'tl'), or None when `name` is
+    not a seat: `cto`, `architect`, `tl` or `tl-<name>` (_SEAT_NAME). Rules hang on the kind, never on the name."""
+    if not isinstance(name, str) or not _SEAT_NAME.fullmatch(name):
+        return None
+    return name.split("-", 1)[0]
+
+
+# Why a seat file cannot be read, as the refusals say it.
+UNREADABLE = {"unreadable": "is not JSON or cannot be read", "locked": "stayed locked by a claim in progress",
+              "not an object": "is not a JSON object", "no holder": "holds no session_id string",
+              "bad replaced": "holds a replaced that is not a list of strings"}
+
+
+def _read_seat(path):
+    """(the record, None), or (None, why: a key of UNREADABLE, or "missing"). A file a claim's replace holds open
+    is read again, SEAT_READ_TRIES times. Only `session_id` and `replaced` are read: the merge tool's guard probe
+    writes a seat file that holds `session_id` alone."""
+    if os.path.isdir(path):  # Windows opens a folder with PermissionError, which would read as "locked"
+        return None, "unreadable"
     for attempt in range(SEAT_READ_TRIES):
         try:
             with open(path, encoding="utf-8") as handle:
                 record = json.load(handle)
             break
         except FileNotFoundError:
-            raise Refuse("no seat file for %s: %s" % (seat, type_it)) from None
+            return None, "missing"
         except PermissionError:  # a claim's replace is in progress: wait and read again
             if attempt + 1 < SEAT_READ_TRIES:
                 time.sleep(0.05)
-        except (OSError, ValueError):
-            raise Refuse("the %s seat file is unreadable: %s" % (seat, type_it)) from None
-    if record is None:
-        raise Refuse("the %s seat file stayed locked: try again, or %s" % (seat, type_it))
-    holder = record.get("session_id") if isinstance(record, dict) else None
+        except (OSError, ValueError, RecursionError):  # RecursionError: a file of deeply nested brackets
+            return None, "unreadable"
+    else:
+        return None, "locked"
+    if not isinstance(record, dict):
+        return None, "not an object"
+    holder = record.get("session_id")
     if not isinstance(holder, str) or not holder:
-        raise Refuse("the %s seat file is invalid: %s" % (seat, type_it))
-    if not isinstance(session_id, str) or session_id != holder:
-        raise Refuse("this window no longer holds the %s seat (a newer window claimed it, or this session was "
-                     "cleared): %s" % (seat, type_it))
+        return None, "no holder"
+    replaced = record.get("replaced", [])
+    if not isinstance(replaced, list) or not all(isinstance(r, str) for r in replaced):
+        return None, "bad replaced"
+    return record, None
+
+
+def read_seats(root):
+    """Every seat file in the main checkout, by name: [(seat name, record or None, why it cannot be read or None)].
+    A name that is not `<seat>.json` (a lock file, a temp file, .gitignore) is not a seat file and is not read."""
+    folder = os.path.join(root, ".claude", "atrio", "seats")
+    try:
+        names = sorted(os.listdir(folder))
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+    except OSError as exc:
+        raise Refuse("the guard cannot list the seat folder .claude/atrio/seats (%s), so it cannot tell which seat "
+                     "this window holds" % exc) from None
+    seats = []
+    for entry in names:
+        name = entry[:-len(".json")] if entry.endswith(".json") else None
+        if seat_kind(name) is None:
+            continue
+        record, problem = _read_seat(os.path.join(folder, entry))
+        if problem != "missing":  # gone since the listing (removed by hand): no seat
+            seats.append((name, record, problem))
+    return seats
+
+
+def _held(seats, session_id):
+    """The seats whose readable file names `session_id` as holder. A call with no session id holds none."""
+    if not isinstance(session_id, str) or not session_id:
+        return []
+    return [name for name, record, _ in seats if record is not None and record["session_id"] == session_id]
+
+
+def _refuse_two_holders(held):
+    if len(held) > 1:
+        raise Refuse("this session is the holder in %d seat files (%s), and a window holds one seat, so the guard "
+                     "cannot tell whose rules apply: in the window that should hold one of those seats, type its "
+                     "role command to take it there" % (len(held), ", ".join(_seat_file(n) for n in held)))
+
+
+def _seat_file(name):
+    return ".claude/atrio/seats/%s.json" % name
+
+
+def _role_command(role, name):
+    """The command that claims seat `name` for the role key `role`: `/atrio-tl`, or `/atrio-tl backend`."""
+    return "/%s%s" % (role, " " + name.split("-", 1)[1] if "-" in name else "")
+
+
+def seat_lookup(session_id, root):
+    """The seat lookup (consult atrio-20261212-4-tl-2, section 2, "The lookup"), in its order. Returns ("holder",
+    seat name), ("replaced", seat name) or (None, None) when no seat file names this session; raises Refuse when the
+    session is the holder in two seat files, and when it is the holder in none and a seat file cannot be read.
+
+    Holder comes before replaced (a window whose old seat was taken may hold another seat) and before a broken file
+    (a window proven to hold a sound seat keeps working under that seat's rules)."""
+    seats = read_seats(root)
+    if not seats:
+        return None, None  # 1: no seats
+    held = _held(seats, session_id)
+    _refuse_two_holders(held)
+    if held:
+        return "holder", held[0]  # 2
+    broken = [(name, problem) for name, _, problem in seats if problem]
+    if broken:  # 3
+        raise Refuse(_broken_reason(broken, root))
+    replaced = [name for name, record, _ in seats if session_id in record.get("replaced", [])] \
+        if isinstance(session_id, str) and session_id else []
+    if replaced:  # 4: in two lists, take a seat that is not a TL's, whose rules on starting claude are the strictest
+        return "replaced", min(replaced, key=lambda n: seat_kind(n) == "tl")
+    return None, None  # 5
+
+
+def _broken_reason(broken, root):
+    """The named refusal for unreadable seat files: each file, why, and the way back, which needs no tool."""
+    try:
+        config = _config(root)
+    except Refuse:
+        config = None
+    parts = []
+    for name, problem in broken:
+        try:
+            how = "type %s there" % _role_command(_allowlist_key(config, seat_kind(name)), name) if config else None
+        except Refuse:
+            how = None
+        parts.append("%s %s (the %s seat%s)" % (_seat_file(name), UNREADABLE[problem], name,
+                                                 ": " + how if how else ""))
+    return ("a seat file cannot be read, so the guard cannot tell which seat this window holds and refuses the call: "
+            "%s. The way back needs no tool: in the window that holds that seat, type its role command, which "
+            "rewrites the file; typed in another window, it would take the seat there" % "; ".join(parts))
+
+
+def _allowlist_key(config, kind):
+    """The one write_allowlist key whose last part is the seat kind `kind` (`atrio-tl` for `tl` and `tl-backend`).
+    None or two such keys: refuse that holder."""
+    table = config.get("write_allowlist")
+    keys = sorted(k for k in table if seat_of(k) == kind) if isinstance(table, dict) else []
+    if len(keys) != 1:
+        raise Refuse("atrio.json's write_allowlist has %s for the %s seat kind (a key ending in -%s), so the guard "
+                     "cannot tell that seat's rules and refuses" % (
+                         "two keys, %s," % " and ".join(keys) if keys else "no key", kind, kind))
+    return keys[0]
+
+
+def _check_seat(role, session_id, root):
+    """I8 for the skill's entry: the name of the seat of this role's kind that the session holds. A skill's hook
+    cannot see a typed seat name, so it asks the lookup whether this session holds a seat of its kind. Otherwise
+    it refuses with today's reasons, read from the kind's own seat file."""
+    kind = seat_of(role)
+    if kind is None:
+        raise Refuse("role %r holds no seat (cto, architect or tl); the guard refuses" % role)
+    seats = read_seats(root)
+    # only seats of its kind: today's gauge lets one session hold the cto and the tl seat, and each skill's hook
+    # lets it through today; the session entry is the one that refuses two holders
+    held = [name for name in _held(seats, session_id) if seat_kind(name) == kind]
+    _refuse_two_holders(held)
+    if held:
+        return held[0]
+    type_it = "type your role command (/%s) in this window to take the seat" % role
+    own = [(record, problem) for name, record, problem in seats if name == kind]
+    if not own:
+        raise Refuse("no seat file for %s: %s" % (kind, type_it))
+    problem = own[0][1]
+    if problem == "locked":
+        raise Refuse("the %s seat file stayed locked: try again, or %s" % (kind, type_it))
+    if problem == "unreadable":
+        raise Refuse("the %s seat file is unreadable: %s" % (kind, type_it))
+    if problem:
+        raise Refuse("the %s seat file is invalid: %s" % (kind, type_it))
+    _refuse_not_holder(kind, role)
+
+
+def _refuse_not_holder(name, role):
+    raise Refuse("this window no longer holds the %s seat (a newer window claimed it, or this session was "
+                 "cleared): type your role command (%s) in this window to take the seat"
+                 % (name, _role_command(role, name)))
 
 
 # -- commands (a drift guard) --------------------------------------------------------------------------------
@@ -828,6 +993,14 @@ def _tool_kind(tool):
 
 def role_decide(role, hook, root):
     """Raise Refuse unless the main window of `role` may make this call."""
+    _role_rules(hook, root, seat_of(role), lambda config: role,
+                lambda key: _check_seat(role, hook.get("session_id"), root))
+
+
+def _role_rules(hook, root, seatkind, key_of, check):
+    """The rules of a role's main window (I1, I2, I6, I8), for both entries that give them. `seatkind` is the
+    role's seat kind, or None; `key_of(config)` gives the role's key of write_allowlist; `check(key)` is the seat
+    check (I8): it returns the name of the seat the window holds, or raises Refuse."""
     tool_input = hook.get("tool_input")
     kind = _tool_kind(hook.get("tool_name"))
     if kind is None:
@@ -837,14 +1010,15 @@ def role_decide(role, hook, root):
     if kind == "command":
         command = _command(tool_input)
         refuse_shell_writes(command, hook, root, SHELL_CLASSES)
-        refuse_claude_starts(command, hook, root, seat_of(role) or "unknown")
+        refuse_claude_starts(command, hook, root, seatkind or "unknown")
         flags = _command_flags(command)
         if not (flags["merge"] or flags["pushes"]):
             return  # a plain command: nothing for a role guard to read
     config = _config(root)
+    role = key_of(config)
     if kind == "file":
         allow = _patterns(config, "write_allowlist", role)
-    _check_seat(role, hook.get("session_id"), root)
+    seat = check(role)
     if kind == "file":
         rel = _rel(tool_input, root)
         if rel is None:
@@ -854,11 +1028,13 @@ def role_decide(role, hook, root):
             raise Refuse("%s is a governing path: it changes only in an /atrio window the CEO opens (I6)" % rel)
         if cls == "ceo_gated":
             raise Refuse("%s is a CEO-gated path: it changes only on a branch with the CEO's recorded go (I6)" % rel)
+        # after the pattern check: a seat name holds no pattern character, so it cannot widen a grant
+        allow = [pattern.replace(SEAT_IN_PATTERN, seat) for pattern in allow]
         if not tp.match_any(rel, allow, exact=True):
             raise Refuse("%s is not on the write allowlist of %s (exact case); code goes through a worker (I1, I2)"
                          % (rel, role))
     elif kind == "agent":
-        if seat_of(role) in SPAWN_LIMITED:
+        if seatkind in SPAWN_LIMITED:
             allowed = config.get("readonly_agent_types")
             try:
                 tp.check_patterns("readonly_agent_types", allowed)
@@ -948,18 +1124,45 @@ def subagent_decide(hook, root):
                          % (agent, ", ".join(sorted(flags["git"] & set(REVIEWER_GIT_REFUSED)))))
 
 
+# -- the session guard (the settings file's entry) -------------------------------------------------------------------
+
+def session_decide(hook, root):
+    """Raise Refuse unless a window's call with no agent_type may be made: placed by the seat lookup, then judged by
+    that seat's role rules. Only a call of a kind the guard judges (_tool_kind) reads the seat files."""
+    if _tool_kind(hook.get("tool_name")) is None:
+        return
+    found, name = seat_lookup(hook.get("session_id"), root)
+    if found is None:
+        return  # no seat file names this session: not a role window
+    _check_root(root)  # only a window it places: one opened in a worktree folder has no seats there, and passes
+    kind = seat_kind(name)
+    if found == "holder":
+        check = lambda key: name  # noqa: E731
+    else:  # a replaced holder: the decision the skill's hook gives a non-holder, through the same code (I8)
+        check = lambda key: _refuse_not_holder(name, key)  # noqa: E731
+    _role_rules(hook, root, kind, lambda config: _allowlist_key(config, kind), check)
+
+
 # -- entry ---------------------------------------------------------------------------------------------------------
 
-def _deny(reason):
+def _deny(reason, entry):
     return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-                                              "permissionDecisionReason": "atrio guard: " + reason}})
+                                              "permissionDecisionReason": "atrio guard: (%s) %s" % (entry, reason)}})
+
+
+def _check_root(root):
+    try:
+        tp.to_repo_relative(root, root)  # the root must be a main checkout (a .git directory)
+    except tp.PathError as exc:
+        raise Refuse("CLAUDE_PROJECT_DIR %r is not the main checkout (%s)" % (root, exc)) from None
 
 
 def main(argv, stdin_text, env, out, err):
     """Run one hook call; return the exit code. 0 allows or denies (a deny decision printed); 2 blocks."""
     try:
-        if len(argv) < 1 or argv[0] not in ("role", "subagent") or (argv[0] == "role") != (len(argv) == 2):
-            raise ValueError("usage: atrio_guard.py role <skill> | atrio_guard.py subagent")
+        if len(argv) < 1 or argv[0] not in ENTRIES or (argv[0] == "role") != (len(argv) == 2):
+            raise ValueError("usage: atrio_guard.py role <skill> | atrio_guard.py subagent | atrio_guard.py session")
+        entry = " ".join(argv)
         hook = json.loads(stdin_text)
         if not isinstance(hook, dict):
             raise ValueError("hook input is not a JSON object")
@@ -968,16 +1171,18 @@ def main(argv, stdin_text, env, out, err):
         root = env.get("CLAUDE_PROJECT_DIR")
         if not root:
             raise Refuse("CLAUDE_PROJECT_DIR is not set, so the guard cannot find the main checkout")
-        try:
-            tp.to_repo_relative(root, root)  # the root must be a main checkout (a .git directory)
-        except tp.PathError as exc:
-            raise Refuse("CLAUDE_PROJECT_DIR %r is not the main checkout (%s)" % (root, exc)) from None
+        agent = hook.get("agent_type")
+        if argv[0] == "session" and not (isinstance(agent, str) and agent):
+            # no sub-agent name (a value that is not text included): placed by the lookup, so it gets one rule set
+            session_decide(hook, root)  # it checks the root once the lookup places the window
+            return 0
+        _check_root(root)
         if argv[0] == "role":
             role_decide(argv[1], hook, root)
         else:
-            subagent_decide(hook, root)
+            subagent_decide(hook, root)  # `session` with an agent_type: the sub-agent rules, as `subagent`
     except Refuse as refusal:
-        out.write(_deny(str(refusal)) + "\n")
+        out.write(_deny(str(refusal), entry) + "\n")
         return 0
     except Exception as exc:  # a crash must block, not pass
         err.write("atrio guard failed closed: %s: %s\n" % (type(exc).__name__, exc))

@@ -1226,7 +1226,7 @@ def test_the_reviewers_mutation_is_refused(fx):
 
 
 def test_a_role_entry_that_breaks_after_the_seat_check_is_refused(fx):
-    marker = '    _check_seat(role, hook.get("session_id"), root)\n'
+    marker = '    seat = check(role)\n'
     assert marker in GUARD_TEXT
     head = _guard_branch(fx, "g10", "tools/atrio_guard.py", GUARD_TEXT.replace(marker, marker + "    1 / 0\n"))
     refused(fx.run("issue/g10", head), fx, fx.origin_main(), "as expected", "role-window Write")
@@ -1353,6 +1353,101 @@ def test_a_hook_command_that_names_role_or_subagent_but_yields_no_guard_refuses(
 
 def test_the_doc_ends_with_a_newline():
     assert (TOOLS.parent / "docs" / "merge-tool.md").read_bytes().endswith(b"\n")
+
+
+# ------------------------------------------------- the guard probe and the session entry (brief atrio-20261212-4, lane A)
+
+SESSION_COMMAND = '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/%s" session || exit 2'
+
+
+def session_settings(script, also_subagent=False):
+    """A fixture settings file whose hook names the guard's `session` entry, as part C will; nothing on main names it
+    yet."""
+    hooks = [{"matcher": "*", "hooks": [{"type": "command", "shell": "bash", "onFailure": "block",
+                                         "command": SESSION_COMMAND % script}]}]
+    if also_subagent:
+        hooks.append({"matcher": "*", "hooks": [{"type": "command", "shell": "bash", "onFailure": "block",
+                                                 "command": SESSION_COMMAND.replace("session", "subagent") % script}]})
+    return json.dumps({"hooks": {"PreToolUse": hooks}})
+
+
+def test_guard_entries_and_session_guards_read_the_session_word(tmp_path):
+    project = project_with_hook(tmp_path, SESSION_COMMAND % "tools/x_guard.py")
+    assert mt.guard_entries(project) == ["tools/x_guard.py"]
+    assert mt.session_guards(project) == ["tools/x_guard.py"]
+
+
+def test_no_session_guard_unless_a_hook_names_the_entry(tmp_path):
+    assert mt.session_guards(str(tmp_path)) == []  # no settings file
+    project = project_with_hook(tmp_path, '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/x_guard.py" subagent || exit 2')
+    assert mt.session_guards(project) == [] and mt.guard_entries(project) == ["tools/x_guard.py"]
+
+
+@pytest.mark.parametrize("command", ['"$ATRIO_PY" -m tools.x_guard session', '"$ATRIO_PY" --entry x session'])
+def test_a_hook_command_that_names_session_but_yields_no_guard_refuses(tmp_path, command):
+    with pytest.raises(mt.Refusal):
+        mt.guard_entries(project_with_hook(tmp_path, command))
+
+
+@pytest.mark.parametrize("also_subagent", [False, True])
+def test_the_probe_passes_the_real_guard_named_as_the_session_entry(fx, also_subagent):
+    fx.records({".claude/settings.json": session_settings(mt.GUARD_ENTRY, also_subagent)})
+    head = reviewed(fx, "s1", {"docs/b.md": "b\n"})
+    proc = fx.run("issue/s1", head)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+SESSION_LOOKUP = '    found, name = seat_lookup(hook.get("session_id"), root)\n'
+BROKEN_RAISE = "        raise Refuse(_broken_reason(broken, root))\n"
+PLACED = "    _check_root(root)  # only a window it places"
+
+
+@pytest.mark.parametrize("old,new,needle", [
+    # the entry crashes for every call it judges: armed, it locks every window in the project
+    (SESSION_LOOKUP, "    1 / 0\n" + SESSION_LOOKUP, "main-window Bash call to the session entry"),
+    # it crashes only for a seat's holder: every role window would be locked
+    (PLACED, "    1 / 0\n" + PLACED, "role-window Write call to the session entry"),
+    # it lets a broken seat file through, so the named refusal and its way back are gone
+    (BROKEN_RAISE, "        return None, None\n", "with a broken seat file"),
+    # it crashes on a broken seat file instead of naming it
+    (BROKEN_RAISE, "        raise RuntimeError('boom')\n", "with a broken seat file"),
+    # it refuses with a reason that does not name the file
+    (BROKEN_RAISE, "        raise Refuse('a seat file is broken')\n", "with a broken seat file"),
+])
+def test_a_session_entry_broken_in_the_probes_cases_is_refused(fx, old, new, needle):
+    assert old in GUARD_TEXT
+    fx.records({".claude/settings.json": session_settings(mt.GUARD_ENTRY)})
+    head = _guard_branch(fx, "s2", "tools/atrio_guard.py", GUARD_TEXT.replace(old, new, 1))
+    refused(fx.run("issue/s2", head), fx, fx.origin_main(), "as expected", needle)
+
+
+def test_the_session_cases_run_only_when_the_settings_name_the_entry(fx):
+    # On main nothing names the entry until part C: a guard whose session entry is broken still merges there, so a
+    # project whose guard predates the entry is never refused for lacking it.
+    head = _guard_branch(fx, "s3", "tools/atrio_guard.py",
+                         GUARD_TEXT.replace(SESSION_LOOKUP, "    1 / 0\n" + SESSION_LOOKUP, 1))
+    proc = fx.run("issue/s3", head)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_the_broken_seat_file_of_the_probe_is_removed_after_its_call(tmp_path):
+    repo = tmp_path / "r"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    for path in ("tools/atrio_guard.py", "tools/atrio_paths.py"):
+        Fixture.put(repo, path, (TOOLS / path.split("/")[1]).read_text(encoding="utf-8"))
+    Fixture.put(repo, ".claude/atrio.json", json.dumps(REAL_CONFIG))
+    Fixture.put(repo, ".claude/settings.json", session_settings(mt.GUARD_ENTRY))
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "x")
+    scratch = mt.Scratch(str(repo))
+    try:
+        scratch.add("HEAD")
+        mt.check_guard_starts(scratch, REAL_CONFIG)
+        seats = Path(scratch.root) / "guard-probe" / ".claude" / "atrio" / "seats"
+        assert sorted(os.listdir(seats)) == [mt._role_with_a_seat(REAL_CONFIG)[1] + ".json"]
+    finally:
+        scratch.close()
 
 
 # --------------------------------------------------------------------- the renamed tree, built from the working tree
