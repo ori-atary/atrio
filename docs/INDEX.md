@@ -79,6 +79,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `atrio-20261213-1` | ATRIO on Linux and macOS (the Windows assumptions, live checks per system, the support matrix, the CI's shape) and as a Claude Code plugin | accepted by the CTO; the CEO ruled its decisions on 2026-12-13; the facts page is written; nothing built |
 | `atrio-20261213-2` | the context line in percent for any model's window: how the harness takes the compaction point, how the gauge learns it, the smallest window a role can live in | answered for the CTO; one live run decides the set-up's shape; nothing built |
 | `atrio-20261212-4-tl-2` | for the settings-file role guard: are named TL seats the same code, what is the seat file's contract, and is the lane split sound? | answered before building; nothing built yet |
+| `atrio-20261213-4-tl-2` | for faster merges: which lock a merge run takes on Windows and how a dead run frees it, whether "only board commits since the tested base" is enough to skip the suite, which checks read the board, how to cut the suite's time, and the lane order | answered before building on 2026-12-13; nothing built yet |
 
 ## What is not here
 
