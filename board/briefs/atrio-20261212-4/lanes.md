@@ -265,3 +265,9 @@ The lane plan above stands, with these changes, and each goes into the worker br
 - **State of brief 4:** lanes A, B, S and A2/B2 are merged. Part C is committed at 1313c31 and reviewed (round 4
   PASS-WITH-MINORS, its text folded, read by the Architect). B5c, the matcher probe and live tests 1 and 2 pass. What
   is left is the CTO's READY and the CEO's `/atrio` window.
+- 2026-12-13: **part C applied** by the CEO's `/atrio` window. The apply commit is 11704aa (the four files), then
+  d6963c3 (`.github/**` CEO-gated) and 009dd4a (the window's record, `.claude/atrio_record_2026-12-13.md`). The
+  window's suite gave `2675 passed, 3 skipped`. Checked by the TL afterwards: the index holds exactly the reviewed
+  patch's result (`git apply --check -R --cached` with the bytes of 1313c31, sha256 26f458db...), and the four files
+  are unchanged since 11704aa. The TL window's two guard tests during the window are in
+  `tl-guard-tests-after-part-c.md`: both refused with `(session)`. Merges resumed on `atrio-window/7`.
