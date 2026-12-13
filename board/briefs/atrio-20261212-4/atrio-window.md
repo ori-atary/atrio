@@ -28,7 +28,10 @@ DRAFT.
    proof that a role window's governing write is refused after a `--resume` needs a live session: it is the TL's live
    test 1 against a patched fixture, run before this file is marked READY; read its record in
    `board/briefs/atrio-20261212-4/lanes.md` and stop if it is not PASS. If any check fails, stop and tell the CTO.
-3. **Back up** every file the window will change.
+3. **Back up** every file the window will change. **Before step 4, tell the TL window to hold every merge run and
+   wait for its "held":** no merge may run while the patch is staged or applied but not yet committed (the review of
+   round 4, Should 3). Tell it again when step 8 has passed, so merges resume. Lanes A2/B2 and brief
+   `atrio-20261213-3` have merged before this window opens, so the guard the drill judged is the one that runs.
 4. **Apply the patch** (`git apply --check`, then apply, as `APPLY.md` says): `.claude/settings.json`'s
    settings-hook entry and the role skills' boot words, as reviewed. No other edit to those files. `APPLY.md`'s file
    check compares the patch's own commit only.
