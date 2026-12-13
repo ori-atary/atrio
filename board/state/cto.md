@@ -29,8 +29,11 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 
 ## Work in flight (brief ids)
 - **`atrio-20261213-4`** (faster merges: run lock, board-only re-merge with the CEO's condition, faster suite item 22,
-  item 56; high-assurance): sent `/cto/1` (7ae5959), acked. The TL handed over in place to plan from a fresh context.
-  Next: its estimate by part (its window priced at real context) in the lane file; bring the CEO the grant in one line.
+  item 56; high-assurance): granted 78M central, 118M ceiling (`/cto/2`, a4be1e5); ruling `/cto/3` (d82c892). Lane G
+  merged 0630c5f; lane M building on Opus; lane T after M, likely stopping at its measure (the time is in the tests'
+  calls). **Measured 2026-12-14 00:33:** about 44M (TL window 34.2M, sub-agents 9.8M), 22M of it planning before the
+  estimate at about 490k a request. Projection about 95M: over the central figure, inside the ceiling. The TL's window
+  passes its 45M alarm before the end: its raise comes to me; the CEO is told.
 - **Accepted tonight:** `atrio-20261212-4` (guard; measured about 172M against 83M granted, 124M ceiling: a slip, cause
   and correction in its acceptance, cc906c0); `atrio-20261213-3` (the flake, 4.4M in sub-agents); consults
   `atrio-20261213-1` (9.4M of 18.5M) and `atrio-20261213-2` (6.4M of 12M).
@@ -66,6 +69,8 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
   `-c` over the main transcript and its sub-agent files, filtered by timestamp (UTC), each message id once.
 
 ## Honest misses
+- 2026-12-14: I granted brief `-4` on an estimate that left out the 22M its planning had already cost; I did not
+  measure before bringing the grant.
 - 2026-12-13: brief 4 ran about 172M tokens against a 124M ceiling, unseen until acceptance: I measured only at the end.
 - 2026-12-13, 00:00 to 08:48: record and page times typed from memory five times, each corrected forward. Rule: a time
   comes from `date` (or the server's stamp) in the same step, never typed.
@@ -77,6 +82,7 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 
 ## Lessons
 - Measure a brief's use at each merge, the TL window included; never only at acceptance.
+- Before bringing a grant, measure what the brief has already spent; an estimate counts it.
 - Price a long brief's TL window at its real late context (about 400k a request), not 200k; prefer fresh windows for
   planning (the TL handed over before estimating brief `-4`).
 - Close the class, not the form: allowlists and raw matches over growing deny-lists; fewer recovery roads.
