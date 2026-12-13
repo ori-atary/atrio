@@ -4,10 +4,9 @@ Written only by the CTO, rewritten in place (STANDARD §8; the M1 audit's item 7
 ends, not only at the 60 % line); history is in git. This file is public: name a file outside the repository by a
 placeholder, never a machine path, and never another project's internals.
 
-Last event covered: 2026-12-13, 00:27 local. Since the boot (23:19, seat generation 2, a new window in the VS Code
-panel): briefs -3 and -1 accepted; the CEO accepted the revision's decisions, the guard build and B5c (23:25), the
-direction on releases and measurement (23:42), the grant for brief 4 (00:12) and the direction for ATRIO in a company
-(00:25). Brief 4's workers are building.
+Last event covered: 2026-12-13 04:11 local. Brief 4's code is on main (A 6a95529, B ddb624b, S 3fd4af7 on the CEO's go);
+part C's files are final at 1313c31 (hashes checked); live tests 1 and 2 PASS; the window's instructions wait only for
+the flake's fix (brief -3) and lane A2/B2 to merge, then READY. The CEO set the 2027 launch direction overnight.
 
 ## Decisions and where each is recorded (`board/decisions/`)
 - Earlier ones stand: v2.1 publish, roadmap and vision, vision gaps, public adoption, the guard review bar, the board
@@ -21,38 +20,39 @@ direction on releases and measurement (23:42), the grant for brief 4 (00:12) and
   releases, the README-only adoption test and measurement (`...-evolution-releases-and-measurement.md`); brief 4's
   grant, 83M central and 124M ceiling (`2026-12-13-grant-atrio-20261212-4.md`); ATRIO in a company, a Lead trio
   after M3 (`2026-12-13-atrio-in-a-company.md`).
+- **2026-12-13, overnight, the CEO:** the 2027 launch, the two workstreams and P1 to P4 (`...-launch-2027-and-platforms.md`);
+  CI, a per-project standard copy, a runner credential, the context line in percent
+  (`...-ci-standard-copy-credential-and-percent.md`); the go on lane S (`...-go-compaction-roleopt-resume.md`); part
+  C's fourth round (`...-part-c-round-4.md`).
 - **The M1 audit, in the CEO's `/atrio` window:** "go on all, i accept all decisions" and, on items 12 to 15, "go on
   all". Recorded in the window's own record (2d41b55); applied in 0b0cd69 and 10ca86e. Item 15 in part (item 37).
 
 ## Work in flight (brief ids)
-- **`atrio-20261212-4`** (the settings-file role guard, high-assurance; 83M granted, 124M ceiling): lanes A (Opus) and
-  B (Sonnet) building since 00:20; lane S (the gauge skill's resume line, CEO-gated: the CEO's go at its head) after
-  B's review; part C prepared as a reviewed patch file for the CEO's `/atrio` window. B5c met (37e97c9): a compaction
-  alone keeps the skill's guard; `--resume` drops it. Rulings `/cto/2` to `/4` in the brief.
-- **The `/atrio` window** (the CEO asked to be told when it is ready): after A and B merge and C is reviewed. Its
-  instruction file lists: the lock-out drill; part C; the local settings' SessionStart matcher to also match
-  `resume`; the tokens rule and the transcript-retention fact into the installation profile; its own record.
-- **`atrio-20261212-2`** (consult): design accepted. Next briefs: the standard's text with the canons; the merge tool's
-  part D with items 22 and 36. Carry into the revision: the record's §9 and §8 sentences; the tokens rule into §10 and
-  §3 CTO.
-- **Direction to carry:** items 39 to 47 (releases, baseline, the wheel's signals, the bench with three arms, the
-  capability map, the evidence block, ATRIO in a company, an on-ramp, the outside first impression).
-- **`ceo-trio-20261211-2`** (adoption readiness): lane T accepted. P and V through the sitting, then R.
-- **Item 12:** the panel: rows 1 and 2 seen; this CTO window is the panel's second role window; row 3 at a compaction.
-- **CEO pages:** status https://claude.ai/artifact/Dk3FGkdxECWzAWR3qLGw4S (refreshed 23:30; refresh at brief 4's
-  merges); the outside review's analysis https://claude.ai/artifact/9k3NSoZATeA2ZFSxSZ2pNo; the review pack
-  https://claude.ai/artifact/V9HditXqmfneL7sr2g1KuQ.
+- **`atrio-20261212-4`** (83M granted, 124M ceiling): A, B, S merged; A2/B2 PASS-WITH-MINORS at e2dac4d7, waits for -3;
+  part C final at 1313c31 (patch 26f458db..., APPLY.md 66713f52..., drill 97893934..., checked); live tests 1 and 2
+  PASS (1.46M tokens). Rulings to `/cto/13` in the brief. Item 33 closes on live test 1b plus the window's record.
+- **`atrio-20261213-3`** (the flake, fast, 3M): fix at adb242ac, its review running; merges first, then A2/B2.
+- **The `/atrio` window:** `board/briefs/atrio-20261212-4/atrio-window.md` is DRAFT; mark READY when -3 and A2/B2
+  have landed, then give the CEO the one line to paste (`/atrio`, then: "Follow board/briefs/atrio-20261212-4/atrio-window.md").
+- **Consults accepted:** `atrio-20261213-1` (platforms and plugin; 9.4M of 18.5M) and `atrio-20261213-2` (percent; 6.4M of
+  12M). Next TL briefs, after brief 4: the merge tool's part D with item 22; P1 (item 48, A13 first, CI item 50); P2
+  (item 49, with the validate allowance as a guard-code lane); item 54 (the gauge's window).
+- **Directions to carry:** items 39 to 56; the Duet boundary (requests only through the CEO; tell the CEO before any
+  move in `docs/`); `docs/facts.md` is the public source (latest aa35d4b, 79d6448).
+- **CEO pages:** status https://claude.ai/artifact/Dk3FGkdxECWzAWR3qLGw4S (01:17); the review analysis
+  https://claude.ai/artifact/9k3NSoZATeA2ZFSxSZ2pNo.
 
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
-- None. `seat/cto/5` to the Architect was a fact (no ack asked).
+- None open.
 
 ## Message ids handled since the last hand-over
 - `seat/cto/2` acked by the Architect (`seat/architect/2`); `seat/cto/3` sent (a fact, no ack). `-3/tl/1` (hold) acked; the TL's
   all-clear and report handled.
 - `seat/cto/2` to the TL: acked with `seat/tl/2` (merge -3, then -1; the prunable worktree re-check).
-- `atrio-20261212-4`: CTO `/1` to `/4` acked (next `/5`); TL `/tl/1` (estimate), `/tl/3` (B5c) handled; Architect
+- `atrio-20261212-4`: CTO `/1` to `/13` acked (next `/14`); TL to `/tl/32` handled. `atrio-20261213-1`: CTO `/1` to `/3`.
+  `atrio-20261213-2`: CTO `/1` to `/3`. `atrio-20261213-3`: CTO `/1`. Earlier for brief 4: CTO `/1` to `/4`; TL `/tl/1` (estimate), `/tl/3` (B5c) handled; Architect
   `/architect/3` answered. Seats: `seat/cto/2` to `/5` sent (next `/6`); `seat/architect/2`, `/3` handled.
 - Brief 1: CTO to `/11` (next `/12`). Brief 2: CTO to `/cto/13` (next `/14`). `atrio-20261212-1`: `/cto/1` acked.
   `atrio-20261212-2`: `/cto/1`, `/2` acked. `atrio-20261212-3`: `/cto/1` acked.
@@ -95,10 +95,9 @@ direction on releases and measurement (23:42), the grant for brief 4 (00:12) and
 - This window is 650k. Hand over by about 390k tokens.
 
 ## Checklist
-- [ ] Brief 4: follow A, B, S, C; the CEO's go for lane S at its head; write the `/atrio` window's instruction file and
-  tell the CEO when it is ready; accept on the TL's report and live test 1 against the patch.
-- [ ] Refresh the CEO's status page at brief 4's merges (tokens only).
-- [ ] Next briefs: the standard's text (with the canons), and the merge tool's part D with items 22 and 36.
-- [ ] Brief 2: P and V through the sitting, then R; then its acceptance and the publication recommendation.
-- [ ] Audit item 6 (backlog item 34): brief it when its rank comes.
+- [ ] Mark the window READY when -3 and A2/B2 land; give the CEO the line; after the window, accept brief 4 (item 33).
+- [ ] Accept brief -3 on the TL's report.
+- [ ] Next briefs: part D with item 22; P1 (item 48); P2 (item 49); item 54. Status note to the CEO at each milestone.
+- [ ] Refresh the CEO's status page when the window is ready.
+- [ ] Brief 2: P and V (V's Linux half now in item 48), then R.
 - [ ] The private item's discovery.
