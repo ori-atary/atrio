@@ -100,7 +100,7 @@ def test_new_session_raises_generation(p: P) -> None:
     assert p.seat('cto')['generation'] == 1  # seats are independent
 
 
-DEEP = b'[' * 20000 + b']' * 20000
+DEEP = b'[' * 1_000_000 + b']' * 1_000_000  # deeper than any thread's stack lets json parse
 
 
 @pytest.mark.parametrize('junk', [b'', b'{not json', b'[1]', b'{"session_id": 3, "generation": "x"}',
