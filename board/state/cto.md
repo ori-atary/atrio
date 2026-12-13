@@ -34,6 +34,10 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
   calls). **Measured 2026-12-14 00:33:** about 44M (TL window 34.2M, sub-agents 9.8M), 22M of it planning before the
   estimate at about 490k a request. Projection about 95M: over the central figure, inside the ceiling. The TL's window
   passes its 45M alarm before the end: its raise comes to me; the CEO is told.
+- **Briefs `atrio-20261214-1`, `-2`, `-3`** (items 24, 39, 61a; 530f21e; the CEO's option A,
+  `2026-12-14-plan-before-wednesday.md`): sent `/cto/1` each. The TL prices them after brief `-4`; I bring the CEO the
+  three grants together; one TL runs three lanes from Wednesday (the weekly limit resets). Brief `-3` waits for the CEO's
+  yes to publishing his page-builder skill under Apache-2.0.
 - **Accepted tonight:** `atrio-20261212-4` (guard; measured about 172M against 83M granted, 124M ceiling: a slip, cause
   and correction in its acceptance, cc906c0); `atrio-20261213-3` (the flake, 4.4M in sub-agents); consults
   `atrio-20261213-1` (9.4M of 18.5M) and `atrio-20261213-2` (6.4M of 12M).
@@ -51,7 +55,7 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
-- `seat/cto/8` to the TL and the Architect (the check-in; no ack needed). The TL is asked for the path of brief `-4`'s estimate.
+- `atrio-20261214-1/cto/1`, `-2/cto/1`, `-3/cto/1` to the TL: ack awaited.
 
 ## Message ids handled since the last hand-over
 - `atrio-20261212-4`: CTO `/1` to `/13` (next `/14`); TL to `/tl/34`; Architect to `/architect/12`; the window's
