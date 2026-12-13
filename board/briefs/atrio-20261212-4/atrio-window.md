@@ -3,10 +3,10 @@
 Written by the CTO for the window the CEO opens in this repository. The CEO types `/atrio`, then pastes the one line
 the CTO gives, which names this file. This window reads this file and acts on it; the CEO approves inside the window.
 
-**Status of this file:** DRAFT until the CTO marks it READY below, with the patch's commit and hash. Do not act on a
-DRAFT.
+**Status of this file:** READY (2026-12-13 04:52, the CTO).
 
-- **READY:** not yet (waits for lanes A2/B2 and brief `atrio-20261213-3` to merge).
+- **READY:** 2026-12-13 04:52. On `main`: lanes A2/B2 (93e2413) and brief `atrio-20261213-3` (1591403) have merged; live tests 1
+  and 2 PASS against the patch's bytes (`lanes.md`).
 - **The three files,** committed at `1313c31` in this folder. Extract each only with
   `git cat-file blob 1313c31:board/briefs/atrio-20261212-4/<file>` (a checked-out copy has CRLF line endings), and
   check its sha256 (the CTO checked all three on 2026-12-13):
