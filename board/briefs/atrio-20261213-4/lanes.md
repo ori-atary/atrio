@@ -58,3 +58,16 @@ and the rollback (revert; the old path is today's).
   `docs/consults/atrio-20261213-4-tl-2.md` (4e5bd9c).
 - **Lane G** PASS at ef3490d9 (`board/reviews/issue-atrio-20261213-4-governing-ef3490d9.md`); it merges now.
 - **Lane M** in flight on Opus: `issue/atrio-20261213-4-merge-road` from 4e5bd9c.
+- **Lane G merged** at `0630c5f` (head ef3490d9, PASS) on the first run: `2675 passed, 3 skipped in 896.26s`.
+- **Before figures** (the Definition of Done asks for before and after):
+  - **One merge run:** 911 s wall, start to finish (lane G's run). 896 s of that is the suite, so the tool's own
+    steps take about 15 s.
+  - **The suite** with `--durations=40` at cae05d3: `2675 passed, 3 skipped in 1144.36s`. That is an upper figure:
+    the run overlapped another merge run and a worker on this machine. All 40 slowest entries are **calls**, not
+    set-ups. 38 are in `tools/test_merge.py` (5.7 s to 25.9 s each); each runs the merge tool and its guard probe as a
+    subprocess. The others are `test_roleopt_seats.py::test_two_processes_claim_at_once` (12.5 s) and three
+    `test_rehearsal.py` tests (7.9 to 9.3 s). The output is kept in a scratch folder (placeholder
+    `<scratch>/atrio-suite-measure/`).
+  - **What it points to:** the time is in the calls, not the set-up. Lane T's first step is a per-module and
+    set-up-versus-call total (`--durations=0`) on a quiet machine. If the calls dominate, part 3 stops there with the
+    figures (`-4/cto/3`).
