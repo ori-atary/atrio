@@ -71,3 +71,16 @@ and the rollback (revert; the old path is today's).
   - **What it points to:** the time is in the calls, not the set-up. Lane T's first step is a per-module and
     set-up-versus-call total (`--durations=0`) on a quiet machine. If the calls dominate, part 3 stops there with the
     figures (`-4/cto/3`).
+- **Lane M built**, head `eda11e02` (two commits on 4e5bd9c).
+  - **What it does:** a run lock with a new exit code 5 (busy). A board-only base move is merged again after every
+    check before the suite runs on the new base. That includes the records, the docs-class rule for each changed
+    path, an exact comparison of the two results, and the new `real_checkout` marked tests (27 tests, about 5 s,
+    registered in `pytest.ini`). Any other move ends in exit 3, with at most 3 rebuilds.
+  - **The worker's full suite:** `2711 passed, 3 skipped in 985.84s`.
+  - **Build spend:** 14.0M against 10M central (1.4x). A Fable review is in flight; it injects each kind of base
+    move and kills a run that holds the lock.
+  - **Untrue after the merge (the Architect's):** `docs/merge-tool.md` has no exit 5, describes the re-run and
+    "nothing enforces one run" (A11) as before, still names the merge commit's old content, and says nothing of the
+    marker. The worker's list is in its report; the TL passes it on at the merge.
+  - **Live runs left for the TL:** two runs started together; a board commit and a code commit pushed during a run;
+    a run killed mid-suite, then run again. The POSIX `fcntl` branch is not run on this machine.
