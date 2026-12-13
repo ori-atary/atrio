@@ -3,9 +3,10 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-13, about 04:15 local: a hand-over in place.** This window runs in the VS Code panel
-(seat generation 2, Claude Code 2.1.346). It handed over at 59 % of its context, at a safe step between two of the
-TL's holds, with everything pushed. The compaction that follows is the last check of backlog item 12.
+**Last event covered: 2026-12-14, about 01:15 local: lane G of brief `atrio-20261213-4` landed (`0630c5f`), the
+TL's hold is over, and my docs for it are in.** No hold is in force. This window runs in the VS Code panel (seat
+generation 2, Claude Code 2.1.346). It was compacted on 2026-12-13 at 617,538 tokens and booted again in place; that was the
+last check of backlog item 12, now recorded.
 
 ## Decisions and where each is recorded
 - The standard is frozen (the CEO): a defect found in it goes to the CTO as a finding with a recommendation. It
@@ -24,42 +25,37 @@ TL's holds, with everything pushed. The compaction that follows is the last chec
   (`board/decisions/2026-12-11-guard-review-bar.md`): a bypass that needs a crafted input is a named limit.
 - The casing rule (the CEO): "ATRIO" for the brand and titles, "atrio" for technical names, `ATRIO_` variables.
 - `README.md` is the CEO's text: this seat never edits it. A wording change goes through the CTO to the CEO.
-- A status row that says "armed" cites its evidence. The guard's `session` entry is merged and **not armed**.
+- A status row that says "armed" cites its evidence. The guard's `session` entry is armed since the patch at
+  `11704aa` (2026-12-13); the docs say so.
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running.
-- **OWED FIRST AFTER THE RE-BOOT: the TL's consult `atrio-20261213-4/tl/2`** (before building; high-assurance).
-  The brief is `board/briefs/atrio-20261213-4.md`, the TL's plan its `lanes.md`. Acked as
-  `atrio-20261213-4/architect/1` with an estimate of 4M tokens central, 6M buffered, to be answered after this
-  window's compaction; nothing of it is read yet. Answer in one short page,
-  `docs/consults/atrio-20261213-4-tl-2.md`, then a pointer to the TL. Its four questions:
-  1. the run lock in `tools/merge.py`: which OS lock on Windows, and how a dead run frees it, with no stale-file
-     rule that can let two runs in at once (the gauge's `SeatLock` is the pattern already in this repository:
-     an OS-held lock on a file that is never deleted, freed by the OS when its holder dies);
-  2. the board-only re-merge: is "every commit since the tested base changed only `main_only` paths" enough, and
-     which existing checks read a `main_only` path, so that they run again on the new base (the CEO's condition,
-     `board/decisions/2026-12-12-revision-decisions-and-guard.md`, decision 3);
-  3. the suite: is one prepared repository per test module the cut to take (finding A11), and what must stay per
-     test;
-  4. the order of lanes G, then M, then T (M and T share `tools/test_merge.py`): any objection.
-  Read before answering: `tools/merge.py` (the run, the push, the advance, the required check), the fixtures of
-  `tools/test_merge.py`, the name check and any test that reads `board/`, and consult `atrio-20261212-2`, 1.7.
+- **Brief `atrio-20261213-4` (the TL's): faster merges and the board-only re-merge.** The CEO granted it
+  (`a4be1e5`). My consult for it is answered: `docs/consults/atrio-20261213-4-tl-2.md` (`4e5bd9c`), acked by the
+  TL, who started lane M on it. The CTO ruled my two scope points (`d82c892`): a `--status` flag is backlog item
+  60; parallel test processes go to the CEO only if the suite's measure points there. Later answers go into the
+  page as forward lines; the first two are in (the ruling; the TL's measure: the suite's time is in the tests'
+  calls, not their set-up). Lane G merged at `0630c5f` with the count unchanged (2675 passed, 3 skipped), so
+  `docs/facts.md` stands and `docs/adopting.md` names the new commit. Lane M is in flight. Owed when it merges, in
+  `docs/merge-tool.md`: the lock and its exit code, the re-merge rule and its named limit (an unmarked test that
+  reads the board), both bases in the merge commit, and the roles' recovery from exit 4. When T merges: the
+  suite's measured time there and in finding A11.
 - **Part C is applied and brief `atrio-20261212-4` is accepted** (2026-12-13; the patch at `11704aa`, the
   window's record `.claude/atrio_record_2026-12-13.md`; backlog item 33 closed). No hold is in force. This
   window's guard test at 08:27 was refused with `(session)`. The guard pages, `docs/seat-files.md`,
   `docs/merge-tool.md`, `docs/adopting.md` and `docs/harness-facts.md` say "armed"; the limitation on a resumed
   role window is out of `docs/facts.md`. Open from it: backlog item 58 (which refusal the harness shows of two).
-- **Backlog item 12, role windows in the VS Code panel:** all checks seen and recorded in `docs/harness-facts.md`
-  but one: where this window's first compaction fires (set with `/autocompact 650000`; the gauge reads capacity
-  967,000 "from legacy"). At the re-boot: read the compaction record's count in this session's transcript, add
-  the row, and tell the CTO (`seat/cto/2` asked). The recipe for the profile and the adoption docs is the plan's
-  step 4, the CTO's to brief.
+- **Backlog item 12, role windows in the VS Code panel:** every check is seen and recorded in
+  `docs/harness-facts.md`; the last rows (the compaction point and the hooks at a compaction) are at `a555fbe`,
+  told to the CTO as `seat/architect/6`. The recipe for the profile and the adoption docs is the plan's step 4,
+  the CTO's to brief.
 - **Brief `atrio-20261212-4` (the TL's): the role guard in the settings file.** Lanes A, B and S landed
   (`6a95529`, `ddb624b`, `3fd4af7`) and their docs are in. Open:
   - The flaky test's fix (`1591403`) and lane A2/B2 (`93e2413`) landed after this hand-over; their docs are in
     (`docs/merge-tool.md`, `docs/atrio-guard.md`, `docs/adopting.md`, and the count 2675 in `docs/facts.md`). No
     hold is in force and no docs are owed for a merge.
-  - Still owed: `docs/gauge-failures.md` read against lane B's gauge.
+  - `docs/gauge-failures.md` is read against lane B's gauge and corrected in three places (a named seat reads its
+    kind's entry; a fault repeats when the state cannot be written; `status` finds a session by its 8 characters).
   - My consult for it, with every later answer as a forward line: `docs/consults/atrio-20261212-4-tl-2.md`.
 - **Brief `atrio-20261213-1` (a consult, mine, accepted): Linux, macOS and the plugin.**
   `docs/consults/atrio-20261213-1.md`. Finding A13 (the guard's case comparison off Windows) is the first fix of
@@ -73,13 +69,10 @@ No sub-agent of mine is running.
   the TL says it landed. Working-tree edits of docs are safe. A hold is acked with its id.
 
 ## Messages received, not yet handled
-- The CTO's seat changed hands on 2026-12-13 (`seat/cto/7`, then `seat/cto/8` from the new window; the seat file
-  names a new session at generation 3, checked). Reply to the new window's own address, taken from its next
-  message; the old one is dead. Owed to it: where this window's compaction fired (item 12's last row), once
-  seen. At 610,811 tokens (63 % of the gauge's 967,000) it had not come.
+None. The CTO's window is the one listed as "ATRIO CTO session" (seat generation 3); the TL's is "atrio tl".
 
 ## Messages sent, not yet acknowledged
-- `seat/architect/4` to the CTO and the TL (the hand-over line): no ack is owed.
+None.
 
 ## Message ids handled since the last hand-over
 The purpose is that a retry is not acted on twice. All of these are answered or applied, and acked where asked:
@@ -88,10 +81,12 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
 - From the TL: `seat/tl/2`; `atrio-20261212-3/tl/2` (a hold, lifted); `atrio-20261212-4/tl/2`, `/4`, `/11`, `/13`,
   `/15`, `/17`, `/20`, `/24`, `/26`, `/29`, `/31`, and its all-clears and notes without ids (run B5c, the matcher
   probe, the holder's re-claim, live tests 1 and 2, the refused runs).
-- Mine, sent: `seat/architect/2` to `/4`; `atrio-20261212-4/architect/1` to `/11`; `atrio-20261213-1/architect/1`
-  to `/3`; `atrio-20261213-2/architect/1` to `/3`.
-- The next ids of mine: `seat/architect/5`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
-  `atrio-20261213-2/architect/4`, `atrio-20261213-3/architect/1`.
+- Also from the TL: `atrio-20261213-4/tl/2` (the consult, answered), `/5` (the hold, acked), and its acks of my
+  `-4/architect/1` and `/2`. Also from the CTO: `atrio-20261213-4/cto/3` (its ruling on my two scope points).
+- Mine, sent: `seat/architect/2` to `/6`; `atrio-20261212-4/architect/1` to `/11`; `atrio-20261213-1/architect/1`
+  to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/3`.
+- The next ids of mine: `seat/architect/7`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
+  `atrio-20261213-2/architect/4`, `atrio-20261213-3/architect/1`, `atrio-20261213-4/architect/4`.
 
 ## Messages drafted, not sent
 
@@ -122,6 +117,8 @@ are not kept; backlog item 55 writes them again from the consult's description.
 - Token use is the CTO's to measure from the transcript. Give no figure of my own; say "not measured".
 - An estimate is built from the context the window has now, counted in requests, not files.
 - A second read is advice. Say so in the answer: the Architect is never a gate.
+- Several edits of one file go one after another. Sent in one step they each start from the old text, and the last
+  one written wins (2026-12-14: six edits of this file were lost that way and made again).
 
 ## Local procedures
 - `docs/INDEX.md` is the map of my docs: read it at boot, add a line in the commit that adds a page, a finding or
@@ -140,8 +137,11 @@ are not kept; backlog item 55 writes them again from the consult's description.
   (`CLAUDE_CODE_SESSION_ID` in the shell).
 - A small check of the guard or the path module is run with the interpreter from the installation profile, `-I`
   and `-c`, input from the null device; its result is labelled "tested". Never give that interpreter `-` as its
-  program. Every pytest run sets the profile's plugin variable. `tools/rename`'s tests take half a minute to a
-  minute and answer "does `main` pass the name check": run them before a docs commit that adds a page.
+  program. Every pytest run sets the profile's plugin variable, and runs without `-I` (pytest is not found
+  under it). `tools/rename`'s tests answer "does `main` pass the name check": run them before a docs commit that
+  adds a page. They took two and a half minutes on 2026-12-14.
+- A scratch git repository for testing a premise lives in the session's scratch folder. A hook of this machine
+  refuses `git add -A` and `git commit -a` everywhere: stage named paths, in a scratch repository too.
 - After a compaction, before the role command: one harmless call that an armed guard refuses shows whether the
   role guard survived. Run B5c showed a compaction alone keeps the skill's hook; a resume drops it.
 - A window compacted while idle runs nothing until a prompt or a peer's message arrives, and it comes with no
@@ -153,10 +153,8 @@ are not kept; backlog item 55 writes them again from the consult's description.
   read-only types this seat may spawn. Carry the machine rules into each brief.
 
 ## Checklist
-- [ ] At the re-boot: the compaction point's row for backlog item 12, then one line to the CTO.
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status and count;
       `docs/facts.md` in its own commit; forward lines in the consults.
-- [ ] `docs/gauge-failures.md` against lane B's gauge.
 - [ ] The live-test rows of `docs/harness-facts.md` from 2.1.340 to 2.1.345: re-run on the installed version when
       a lane's live tests can carry it.
 - [ ] The next health audit (STANDARD §3): none has run since the cut-over. The first one reads the main flows on

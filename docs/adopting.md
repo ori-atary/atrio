@@ -137,8 +137,8 @@ Nothing here is called built before it is merged and its tests pass.
 
 **Tests:** run `<python> -m pytest skills tools`; `tools/` holds the tools' and the installer's tests. There is no
 CI. The count on `main` changes with every merge; the Architect records it after each: 2675 passed and 3 skipped at
-`93e2413`, on the reference machine, on 2026-12-13 (the merge tool's own required check, in that commit's message;
-the 3 are file names Windows refuses). That run took fourteen minutes there. One test that failed now and then
+`0630c5f`, on the reference machine, on 2026-12-14 (the merge tool's own required check, in that commit's message;
+the 3 are file names Windows refuses). That run took fifteen minutes there. One test that failed now and then
 by itself cost four merge runs that night and was fixed at its cause (`docs/merge-tool.md`, "The first refusal
 outside the tests"). The merge tool's tests alone take about seven minutes: each builds its own
 small repository.

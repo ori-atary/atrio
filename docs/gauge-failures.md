@@ -25,7 +25,8 @@ The profile is `atrio/LOCAL.md` under the Claude Code config folder: `CLAUDE_CON
 {"seats": {"tl": {"context_window": 1000000, "autocompact": 650000}}}
 ```
 
-The seat is the part of the role key after its last `-` (`cto`, `architect`, `tl`; `docs/seat-files.md`).
+The seat is the part of the role key after its last `-` (`cto`, `architect`, `tl`; `docs/seat-files.md`). A named
+TL seat such as `tl-backend` reads the `tl` entry: the block is keyed by the kind of seat, not by the seat's name.
 
 - `context_window`: a positive integer. A missing key, or a placeholder string such as
   `<tokens, set after a live run>` (starts with `<`, ends with `>`), means not set: the project's own numbers apply,
@@ -56,9 +57,12 @@ line it writes says that.
 
 1. **A fault the gauge catches: one line in the window.** The line says context monitoring failed, why, that work
    continues, and that this is the gauge and not an authority guard. It comes once per fault per session (the state
-   remembers it; a fault that clears and returns is said again). It never comes in `pre-compact` mode, whose stdout
-   becomes the summary's instructions: there the fault goes to the state only. A window that is not a role hears
-   nothing. Input that is not JSON stays silent.
+   remembers it; a fault that clears and returns is said again). When the state itself cannot be written (its
+   folder cannot be made, or its lock is busy), nothing can remember the fault, so the line comes at each hook run.
+   It never comes in `pre-compact` mode, whose stdout becomes the summary's instructions: there the fault goes to
+   the state only. A window that is not a role hears nothing. Input that is not JSON stays silent.
+   - **A failed seat claim is not on this channel.** Its line comes each time the role command is typed, it is not
+     kept in the state, and `status` does not show it. The seat files are an authority matter: `docs/seat-files.md`.
 2. **A gauge that cannot run: the harness's notice.** The hook command ends in `|| exit 1`, and a missing interpreter
    exits 1 with a line on stderr. A hook that fails with a code other than 2 does not block; the harness shows the
    user its hook-failed notice (Claude Code docs, hooks reference, "Exit code output"; `docs/harness-facts.md`). The
@@ -70,10 +74,11 @@ line it writes says that.
    <python> roleopt_gauge.py status [<first 8 of the session id>]
    ```
 
-   It reads `CLAUDE_CODE_SESSION_ID`, prints one line and exits 1 when unhealthy: the hook modes that have run and
+   It reads `CLAUDE_CODE_SESSION_ID`; where that variable is not set, it finds the session by the 8 characters
+   given. It prints one line and exits 1 when unhealthy: the session and its role, the hook modes that have run and
    when, the last reading and its age, the capacity and its source (`profile` or `legacy`), the last fault. It is
-   unhealthy when no hook has run for the session, when no prompt hook has run (the hooks are not installed), or when
-   a fault is unresolved. It reads the per-session state in `roleopt-state` under the config folder
+   unhealthy when it finds no session, when no hook has run for the session, when no prompt hook has run (the hooks
+   are not installed), or when a fault is unresolved. It reads the per-session state in `roleopt-state` under the config folder
    (`ROLEOPT_STATE_DIR` when set, else `CLAUDE_CONFIG_DIR`, else `~/.claude`), not a file in the repository.
 
 Projects keep their old hook command (`2>/dev/null || true`) until `/compaction-roleopt` runs there again; it still
