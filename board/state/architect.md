@@ -84,9 +84,9 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
 - Also from the TL: `atrio-20261213-4/tl/2` (the consult, answered), `/5` (the hold, acked), and its acks of my
   `-4/architect/1` and `/2`. Also from the CTO: `atrio-20261213-4/cto/3` (its ruling on my two scope points).
 - Mine, sent: `seat/architect/2` to `/6`; `atrio-20261212-4/architect/1` to `/11`; `atrio-20261213-1/architect/1`
-  to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/3`.
+  to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/4`.
 - The next ids of mine: `seat/architect/7`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
-  `atrio-20261213-2/architect/4`, `atrio-20261213-3/architect/1`, `atrio-20261213-4/architect/4`.
+  `atrio-20261213-2/architect/4`, `atrio-20261213-3/architect/1`, `atrio-20261213-4/architect/5`.
 
 ## Messages drafted, not sent
 
