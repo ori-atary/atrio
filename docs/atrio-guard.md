@@ -438,5 +438,13 @@ results so far".
   20,772 tokens), invoked no skill afterwards, and its Write under `.claude/` three seconds later was refused with
   the governing-path reason. The settings file's hook passes a main window's calls, so the skill's hook refused.
 
+- **The `session` entry, switched on in a fixture** (live tests 1 and 2 of brief `atrio-20261212-4`, 2026-12-13,
+  on 2.1.346, headless on Haiku, in a scratch clone of `main` with the prepared governing patch applied; the
+  record is that brief's lane file). After a compaction a governing Write was refused, with the skill hook's
+  reason showing. After a `--resume` of the same session it was refused by `(session)` alone: the resume had
+  dropped the skill's hook and the settings entry held, which is the case backlog item 33 is about. A holder that
+  a newer session had replaced was refused by `(session)` after its own resume, on a path its role may write. None
+  of this is armed in this repository yet.
+
 Still not covered: the role guard after a compaction between turns or one started by `/compact`, the guard's hook in a
 window that was open before the patch, and Linux.
