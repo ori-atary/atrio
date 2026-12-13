@@ -3,8 +3,10 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-13, about 05:30 local. Seat generation 2. Brief `atrio-20261212-4` accepted and
-item 33 closed; part C applied at 11704aa. Brief `atrio-20261213-3` accepted. No work in flight; no hold.
+Last event covered: 2026-12-13, about 05:40 local. Seat generation 2. Brief `atrio-20261212-4` accepted and
+item 33 closed; part C applied at 11704aa. Brief `atrio-20261213-3` accepted. **New brief `atrio-20261213-4`** (7ae5959;
+`-4/cto/1` of the 13th, acked): faster merges that survive a board-only move. Planning only, estimate first. Handed
+over in place at 59 % to plan it from a fresh context.
 
 ## Decisions and where each is recorded
 - Lane plans, rulings, lane state: `board/briefs/<id>/lanes.md`. Branch reviews: `board/reviews/<branch>-<head8>.md`.
@@ -19,18 +21,24 @@ item 33 closed; part C applied at 11704aa. Brief `atrio-20261213-3` accepted. No
 
 ## Work in flight (agent task ids, brief ids)
 - None running. No worktree of a merged lane remains.
+- **Brief `atrio-20261213-4`** (high-assurance; `board/briefs/atrio-20261213-4.md`, 7ae5959): the merge tool's run lock,
+  the board-only re-merge with the CEO's condition, a faster suite (backlog item 22, measure first), and item 56. **First
+  step:** read the brief and consult `atrio-20261212-2` §1.7 and §7 part D; ask the Architect before building; put the
+  estimate in tokens by part in its lanes.md, **my window priced at its real context** (about 115k after a compaction,
+  growing; measure). No worker before the CEO's grant.
 - Brief 2's lane P (parked at 5210f91) and lane V (no plan): wait for the CTO.
 
 ## Messages received, not yet handled
 - None.
 
 ## Messages sent, not yet acknowledged
-- `-4/tl/33` and `-3/tl/3` (reports; the CTO's acceptance pending).
+- None.
 
 ## Message ids handled since the last hand-over
 - Seats: `seat/cto/2`, `seat/architect/2`, `seat/architect/4` acked; `seat/tl/2` sent.
 - `-4/cto/1` to `/13` acked; `-4/architect/1` to `/11` acked; `-4/tl/1` to `/33` sent.
-- `-3/cto/1` acked; `-3/tl/1` to `/3` sent.
+- `-3/cto/1` acked; `-3/tl/1` to `/3` sent. Both briefs accepted.
+- Brief `atrio-20261213-4`: `/cto/1` acked. The `/atrio` window: `atrio-window/1`, `/3`, `/6`, `/7` answered.
 
 ## Messages drafted, not sent
 
@@ -80,6 +88,7 @@ item 33 closed; part C applied at 11704aa. Brief `atrio-20261213-3` accepted. No
 ## Checklist
 - [x] Brief 4 accepted and item 33 closed (the CTO, in the brief). Brief -3 accepted. Part C applied at 11704aa.
   The merged lanes' worktrees and local branches are removed. Their `origin` branches are kept.
-- [ ] Next brief: estimate it in tokens by part, my window included, and measure it at each merge.
+- [ ] Brief `atrio-20261213-4`: estimate by part, my window included, in its lanes.md; then the Architect's advice;
+  no worker before the grant; measure at each merge.
 - [ ] At this window's first in-place re-boot after a compaction: record the guard's refusal and the unchanged
   generation (2) in brief `ceo-trio-20261211-1`'s lanes.md.
