@@ -45,7 +45,9 @@ DRAFT.
      an adopting project depends on it;
    - the VS Code panel recipe, if the Architect has reported item 12's three rows seen (ask the CTO).
 8. **Check:** stage the window's own files and run the suite (`PROFILE.md`, "Tests") on this tree; the guard's
-   test write from a role window must still be refused with the governing path named.
+   test write from a role window must still be refused with the governing path named. The record says which entry
+   answered (most likely the skill's, `(role ...)`, since it answers first in a live window) and never claims the
+   settings entry was seen answering live here: that proof is live test 1b in `lanes.md`, against this patch.
 9. **Write the window's record** (`.claude/atrio_record_<date>.md`, per `skills/atrio/SKILL.md`), commit it, and tell
    the CTO window its path in one line.
 
