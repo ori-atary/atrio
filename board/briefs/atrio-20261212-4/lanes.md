@@ -254,3 +254,8 @@ The lane plan above stands, with these changes, and each goes into the worker br
   - 2, X resumed: 114,901
   - **These runs: 868,871. Live runs of this brief so far: 1,464,022**, against 1.2M central and 2.1M with the named
     seats' share. Over the central figure, inside the buffered one.
+- 2026-12-13: **part C's files committed byte for byte** at 1313c31 (`part-c.patch` 26f458db, `APPLY.md` 66713f52,
+  `part-c-drill.sh` 97893934). Round 4 was PASS-WITH-MINORS (`part-c-review-4.md`). Its Should-fixes were folded on
+  `-4/cto/11`, the Architect read the result (`-4/architect/11`), and one phrase was added on that read.
+- **Lane A2/B2** PASS-WITH-MINORS at e2dac4d7; it merges now. **Finding for the CTO to rank:** its Nice 1, the seat test
+  still falls back silently when the guard loses `_read_seat`.
