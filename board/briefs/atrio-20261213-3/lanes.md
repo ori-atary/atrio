@@ -8,3 +8,9 @@
 - **Branch:** `issue/atrio-20261213-3-flake` from `main`, worker on Sonnet. It touches `tools/test_merge.py` only, a
   file no other open lane touches.
 - **Evidence given to the worker:** the two refused runs' outputs, kept in the sitting's scratch folder.
+- **Built** at adb242ac. The cause is the fixture's worker clone re-reading a 7-byte UTF-8 `CLAUDE.md` under main's
+  UTF-16BE attribute on a racy index stat. The fix is `info/attributes` in that clone. The worker's runs: 237 case runs
+  with 0 failures, and the full suite twice (`2666 passed, 3 skipped`).
+- **Review** PASS-WITH-MINORS (`board/reviews/issue-atrio-20261213-3-flake-adb242ac.md`): the race reproduced at the
+  base and gone at the head, and the refusal is still tested. **Findings for the CTO to rank:** its Nice 1 and 2.
+- It merges first, before lane A2/B2 of brief 4 (`-4/cto/13`).
