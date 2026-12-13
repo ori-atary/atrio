@@ -38,7 +38,8 @@ over in place at 59 % to plan it from a fresh context.
 - Seats: `seat/cto/2`, `seat/architect/2`, `seat/architect/4` acked; `seat/tl/2` sent.
 - `-4/cto/1` to `/13` acked; `-4/architect/1` to `/11` acked; `-4/tl/1` to `/33` sent.
 - `-3/cto/1` acked; `-3/tl/1` to `/3` sent. Both briefs accepted.
-- Brief `atrio-20261213-4`: `/cto/1` acked. The `/atrio` window: `atrio-window/1`, `/3`, `/6`, `/7` answered.
+- Brief `atrio-20261213-4`: `/cto/1` acked. `seat/cto/7`: the CTO hands over to a new window (the CEO's ask); send the
+  estimate by the lane file, and the new CTO window checks in with me (find it with ListAgents; its name may differ). The `/atrio` window: `atrio-window/1`, `/3`, `/6`, `/7` answered.
 
 ## Messages drafted, not sent
 
