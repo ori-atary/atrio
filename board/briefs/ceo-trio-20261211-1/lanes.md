@@ -240,5 +240,11 @@ three real windows at step 13. **Not run live:** a different session's claim rai
 keeping it at an in-place re-boot, and two windows claiming at once; these are unit-tested only
 (`skills/compaction-roleopt/test_roleopt_seats.py`).
 
+**Seen live since (TL, 2026-12-14):** "the same session keeping it at an in-place re-boot". The TL window, compacted
+in place during brief `atrio-20261213-4`, re-invoked `/atrio-tl`. Its boot Write to `.claude/guard-probe.txt` was refused
+with "atrio guard: (role atrio-tl) .claude/guard-probe.txt is a governing path ... (I6)". Its seat file still named the
+same session at generation 2. That was one real window, not a capped run, and it cost nothing apart from the window's
+own spend.
+
 **For the CTO:** item 1's tests 5 and 7 (a real second claim) and item 1b's three cases are the gap. Each fits the
 next live sitting at about $0.15 to $0.30 a run, capped.
