@@ -28,7 +28,9 @@ untracked settings; no tracked file holds it.
 - **`session`** is the entry for the settings file, in place of `subagent`. **It is merged (`6a95529`,
   2026-12-13) and not armed:** this repository's settings file still names `subagent`, and it changes only by the
   governing patch of brief `atrio-20261212-4`, in a window the CEO opens. What the entry does, on every call:
-  - a call with an `agent_type` gets the sub-agent rules, exactly as `subagent` gives them;
+  - a call with an `agent_type` gets the sub-agent rules, exactly as `subagent` gives them. An `agent_type` that
+    is not text is no sub-agent's name: such a call is placed as a window's, after the same check of the project
+    root that `subagent` makes (since `93e2413`);
   - any other call of a kind the guard judges (a file tool, a command, a spawn, a message) is placed by the seat
     lookup (`docs/seat-files.md`, "How the guard reads them"). The window that holds a seat gets that seat's role
     rules. A window a newer one replaced is refused as a non-holder. A window no seat file names passes;

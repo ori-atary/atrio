@@ -35,11 +35,9 @@ No sub-agent of mine is running.
   step 4, the CTO's to brief.
 - **Brief `atrio-20261212-4` (the TL's): the role guard in the settings file.** Lanes A, B and S landed
   (`6a95529`, `ddb624b`, `3fd4af7`) and their docs are in. Open:
-  - **Lane A2/B2** (`e2dac4d7`, the reviews' minors, one guard line) was refused twice by a flaky test and waits
-    for that test's fix (brief `atrio-20261213-3`, `adb242ac`, in review), which merges first. The TL will ask for
-    a hold for each. After each lands: `docs/merge-tool.md` (the count of runs, and the cause once the fix's
-    review has judged it), `docs/adopting.md` and `docs/facts.md` (the test count; the facts page as its own
-    commit), and the one guard line against `docs/atrio-guard.md`.
+  - The flaky test's fix (`1591403`) and lane A2/B2 (`93e2413`) landed after this hand-over; their docs are in
+    (`docs/merge-tool.md`, `docs/atrio-guard.md`, `docs/adopting.md`, and the count 2675 in `docs/facts.md`). No
+    hold is in force and no docs are owed for a merge.
   - **Part C, the governing patch,** passed its fourth review with minors and its text fold was read by me
     (`-4/tl/26`, answered `-4/architect/11`: it holds; advice, not a gate). It is applied in a window the CEO
     opens. When it is: `docs/atrio-guard.md` and `docs/seat-files.md` change from "not armed" to armed, citing
@@ -140,7 +138,6 @@ are not kept; backlog item 55 writes them again from the consult's description.
 - [ ] At the re-boot: the compaction point's row for backlog item 12, then one line to the CTO.
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status and count;
       `docs/facts.md` in its own commit; forward lines in the consults.
-- [ ] The flake fix and lane A2/B2: hold when asked; then the pages named under brief 4 above.
 - [ ] Part C applied: the guard pages from "not armed" to armed; this window's guard test and its prefix.
 - [ ] `docs/gauge-failures.md` against lane B's gauge.
 - [ ] The live-test rows of `docs/harness-facts.md` from 2.1.340 to 2.1.345: re-run on the installed version when

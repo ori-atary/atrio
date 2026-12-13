@@ -60,9 +60,14 @@ file. The same test had failed once before in a worker's run and passed when run
   The same test refused three more runs that night. Of that night's seven runs, four were lost to it, about an
   hour of held board; the other three landed lanes A, B and S of the brief (`6a95529`, `ddb624b`, `3fd4af7`), the
   tool's fifth, sixth and seventh merges. The seventh carried a CEO-gated file under the CEO's go. The last lane
-  of the night was refused twice in a row and waits for the test's fix (brief `atrio-20261213-3`), which merges
-  first. The cause as the fix's worker reads it, with its review still open: the test's fixture re-reads a small
-  UTF-8 `CLAUDE.md` under a UTF-16BE attribute when git's check of the file's time is too coarse to see a change.
+  of the night was refused twice in a row and waited for the test's fix.
+- **The fix** (brief `atrio-20261213-3`) merged at `1591403`, the tool's eighth merge, and the waiting lane landed
+  next at `93e2413`, the ninth, each on its first run. The cause: the test's fixture builds branches in a worker
+  clone whose files are plain UTF-8, while `main` there carries a UTF-16BE attribute for the checkout-attribute
+  tests. Whenever git re-read one of the clone's files, which it does when its record of the file's time is too
+  coarse to rule out a change, it ran that conversion on bytes that were not UTF-16BE and died. The fix switches
+  the two attributes off in that clone only; the checkout the tool looks at keeps them. Two runs have passed
+  since: the mechanism is named and removed, and two runs are too few to call it proven.
 
 A waiver, a docs-only branch and a checkout that could not be advanced have still run only in the tests.
 

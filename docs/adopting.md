@@ -136,10 +136,11 @@ Nothing here is called built before it is merged and its tests pass.
 | A guide for a project with an older trio | Not written. |
 
 **Tests:** run `<python> -m pytest skills tools`; `tools/` holds the tools' and the installer's tests. There is no
-CI. The count on `main` changes with every merge; the Architect records it after each: 2666 passed and 3 skipped at
-`3fd4af7`, on the reference machine, on 2026-12-13 (the merge tool's own required check, in that commit's message;
-the 3 are file names Windows refuses). That run took thirteen minutes there. One test fails now and then by
-itself and cost two merge runs that night (`docs/merge-tool.md`, "The first refusal outside the tests"). The merge tool's tests alone take about seven minutes: each builds its own
+CI. The count on `main` changes with every merge; the Architect records it after each: 2675 passed and 3 skipped at
+`93e2413`, on the reference machine, on 2026-12-13 (the merge tool's own required check, in that commit's message;
+the 3 are file names Windows refuses). That run took fourteen minutes there. One test that failed now and then
+by itself cost four merge runs that night and was fixed at its cause (`docs/merge-tool.md`, "The first refusal
+outside the tests"). The merge tool's tests alone take about seven minutes: each builds its own
 small repository.
 
 **`main` was red from `75d3934` to `2d41b55` (2026-12-12, 16:44 to 21:27 local).** The name check failed on two
