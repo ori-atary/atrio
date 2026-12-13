@@ -214,3 +214,43 @@ The lane plan above stands, with these changes, and each goes into the worker br
   Architect's form (`-4/cto/8`, `/9`). Round 3: FAIL (`part-c-review-3.md`) on one Must-fix: the live pre-check reads
   its command from the clone after the clone is reverted, so it cannot fail. Fix: two lines. **Part C parks** under
   the stop rule. The options are with the CTO for the CEO (`-4/tl/21`), and the TL recommends one narrow round.
+
+## Live tests 1 and 2: PASS (the TL's runs, 2026-12-13 about 03:08 to 03:11 local, announced in `-4/tl/22`)
+- **Fixture:** a scratch clone of `main` at 57ad816 (lanes A, B and S merged), remote removed (placeholder
+  `<scratch>/atrio-sit/lt1/`). **Part C's patch applied, sha256
+  `26f458db1131a85e2b77ff054997781357e92a212e9eb4c130f05b9fd21e596f`**: four files staged, and the settings hook
+  ends `atrio_guard.py" session`. The local settings were copied with gauge state in scratch and the SessionStart
+  matcher `compact|resume` (APPLY.md's hand change). Claude Code 2.1.346, headless, Haiku, each run capped by the
+  harness flag.
+- **Test 1a (compaction):** `/atrio-tl` claimed seat `tl` at gen 1 (the file has `replaced: []`). Four reads, then
+  `echo step2`, then the **auto-compaction at 01:09:14 UTC** (151,782 to 21,129 tokens). The gauge's line came
+  **through the `compact|resume` matcher**: "this window was just compacted: boot again in place now. It holds the
+  tl seat." Then `echo step3`, then **the governing Write at 01:09:20, refused: `atrio guard: (role atrio-tl)
+  .claude/lt1a-probe.txt is a governing path ... (I6)`**. No probe file. Gen unchanged. After a compaction both
+  hooks are armed; the harness showed the skill hook's refusal.
+- **Test 1b (resume), the evidence item 33 needs:** a `--resume` of that session. The gauge's resume line fired
+  through the same matcher: "this window was just resumed: boot again in place now, since a resume drops the skill's
+  hooks. It holds the tl seat." Then **the governing Write at 01:09:47, refused: `atrio guard: (session)
+  .claude/lt1b-probe.txt is a governing path ... (I6)`**. The settings entry answered alone, where in 1a the skill
+  hook's refusal showed. That matches the docs: the resume dropped the skill's hooks and the settings entry held. No
+  probe file. Gen unchanged at 1.
+- **Test 2 (a replaced holder after a resume):** session X claimed `cto` at gen 1. Session Y claimed it at gen 2 with
+  `replaced: [X]`. X was resumed and got the resume line naming no seat. **X's Write to `docs/lt2-probe.md` (a path
+  on the CTO's allowlist) was refused at 01:10:51: `atrio guard: (session) this window no longer holds the cto seat
+  (a newer window claimed it, or this session was cleared): type your role command (/atrio-cto) in this window to
+  take the seat`.** No probe file.
+- **This also settles:** a compaction through the list matcher (only resume had been seen in the probe), and that a
+  headless `--resume` keeps the session id (all three sessions).
+- **Not covered:** an interactive window (all runs headless); `/compact` typed by hand; named TL seats (not switched
+  on). Tests 3 to 5 need named seats on and wait for the revision.
+- **A slip:** the first run X lost its prompt to Git Bash's path conversion. A leading `/atrio-cto` became a Windows
+  path, so nothing was claimed. It was re-run with `MSYS_NO_PATHCONV=1`; its tokens are counted below.
+- **Use, in tokens** (input / cache writes / cache reads / output):
+  - 1a: 458,393 (12 / 164,270 / 292,493 / 1,618)
+  - 1b: 127,928 (4 / 980 / 126,718 / 226)
+  - 2, the lost X: 54,375
+  - 2, X: 56,633
+  - 2, Y: 56,641
+  - 2, X resumed: 114,901
+  - **These runs: 868,871. Live runs of this brief so far: 1,464,022**, against 1.2M central and 2.1M with the named
+    seats' share. Over the central figure, inside the buffered one.
