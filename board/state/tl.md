@@ -26,6 +26,11 @@ building: lane G merged, lane M in flight, lane T after M.
   branch are still present: remove them at the next quiet moment (keep `origin`).
 - **Lane T** (the suite) starts after M merges: first `--durations=0` per module on a quiet machine.
 - Brief 2's lane P (parked at 5210f91) and lane V (no plan): wait for the CTO.
+- **Queued, after brief `atrio-20261213-4` is finished:** briefs `atrio-20261214-1`, `-2` and `-3` (530f21e; reasons in
+  `board/decisions/2026-12-14-plan-before-wednesday.md`). All three `/cto/1` acked. First hand over in place if this
+  window is large. Then price the three from a small context, counting what the planning spends, and plan them as
+  three lanes side by side from Wednesday. No worker before the CEO's grants. Brief -3's source skill location
+  comes from the CTO.
 
 ## Spend (measured 2026-12-14 00:30, since the brief's start, all four usage fields, each message id once)
 - My window 33.2M (estimate 30M central, alarm at 45M). Lane M so far 7.1M (build estimate 10M). Lane G's agents
