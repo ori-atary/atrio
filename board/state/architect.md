@@ -28,6 +28,22 @@ TL's holds, with everything pushed. The compaction that follows is the last chec
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running.
+- **OWED FIRST AFTER THE RE-BOOT: the TL's consult `atrio-20261213-4/tl/2`** (before building; high-assurance).
+  The brief is `board/briefs/atrio-20261213-4.md`, the TL's plan its `lanes.md`. Acked as
+  `atrio-20261213-4/architect/1` with an estimate of 4M tokens central, 6M buffered, to be answered after this
+  window's compaction; nothing of it is read yet. Answer in one short page,
+  `docs/consults/atrio-20261213-4-tl-2.md`, then a pointer to the TL. Its four questions:
+  1. the run lock in `tools/merge.py`: which OS lock on Windows, and how a dead run frees it, with no stale-file
+     rule that can let two runs in at once (the gauge's `SeatLock` is the pattern already in this repository:
+     an OS-held lock on a file that is never deleted, freed by the OS when its holder dies);
+  2. the board-only re-merge: is "every commit since the tested base changed only `main_only` paths" enough, and
+     which existing checks read a `main_only` path, so that they run again on the new base (the CEO's condition,
+     `board/decisions/2026-12-12-revision-decisions-and-guard.md`, decision 3);
+  3. the suite: is one prepared repository per test module the cut to take (finding A11), and what must stay per
+     test;
+  4. the order of lanes G, then M, then T (M and T share `tools/test_merge.py`): any objection.
+  Read before answering: `tools/merge.py` (the run, the push, the advance, the required check), the fixtures of
+  `tools/test_merge.py`, the name check and any test that reads `board/`, and consult `atrio-20261212-2`, 1.7.
 - **Part C is applied and brief `atrio-20261212-4` is accepted** (2026-12-13; the patch at `11704aa`, the
   window's record `.claude/atrio_record_2026-12-13.md`; backlog item 33 closed). No hold is in force. This
   window's guard test at 08:27 was refused with `(session)`. The guard pages, `docs/seat-files.md`,
