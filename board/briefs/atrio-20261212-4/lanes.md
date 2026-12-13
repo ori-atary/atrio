@@ -206,3 +206,11 @@ The lane plan above stands, with these changes, and each goes into the worker br
   full output is kept in the sitting's scratch folder. One re-run is under way, on the CTO's word.
 - **Lane A merged** at `6a95529` (head 3d59155b, PASS-WITH-MINORS) on the re-run: required check `2538 passed, 3
   skipped in 872.09s`, the main checkout advanced. The flaky test did not recur.
+- **Lane B merged** at `ddb624b` (head 64a68b7f): `2666 passed, 3 skipped in 820.25s`, on the first run.
+- **Lane S merged** at `3fd4af7` (head 9d12c426, the CEO's go 9c8397f): `2666 passed, 3 skipped in 780.68s`, on the
+  second run. The first run was refused by the UTF-16BE flake (`1 failed, 2665 passed`, nothing pushed). The flake has
+  now cost 2 of tonight's merge runs, and both outputs are kept in the sitting's scratch folder.
+- **Part C** round 2: FAIL (`part-c-review-2.md`), the second failed round. The CTO ruled option B and then the
+  Architect's form (`-4/cto/8`, `/9`). Round 3: FAIL (`part-c-review-3.md`) on one Must-fix: the live pre-check reads
+  its command from the clone after the clone is reverted, so it cannot fail. Fix: two lines. **Part C parks** under
+  the stop rule. The options are with the CTO for the CEO (`-4/tl/21`), and the TL recommends one narrow round.
