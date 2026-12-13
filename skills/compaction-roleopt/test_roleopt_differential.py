@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -23,7 +24,8 @@ HEAD = HERE / 'roleopt_gauge.py'
 BASE = '7fae2b2'
 BASE_PATH = 'skills/compaction-roleopt/roleopt_gauge.py'
 USABLE = 967_000
-NEW_KEYS = {'seen', 'reading', 'capacity', 'last_fault', 'fault_sig'}
+NEW_KEYS = {'seen', 'reading', 'capacity', 'last_fault', 'fault_sig', 'seat'}
+SEAT_NOTE = re.compile(r' It holds the [a-z-]+ seat\.')  # the re-boot line names the seat: new in lane B
 VOLATILE = {'handed_off_at'}
 
 
@@ -80,6 +82,7 @@ class Side:
             r = subprocess.run([sys.executable, str(self.script), step['mode']], input=raw,
                                capture_output=True, env=self.env, check=False, timeout=60)
         shown = r.stdout.decode('utf-8') + '|' + r.stderr.decode('utf-8')
+        shown = SEAT_NOTE.sub('', shown)
         return r.returncode, shown.replace(str(self.script).replace(os.sep, '/'), '<GAUGE>')
 
     def seats(self) -> dict[str, Any]:
@@ -89,7 +92,7 @@ class Side:
         for d in (self.root / 'proj' / '.claude' / 'trio' / 'seats',
                   self.root / 'proj' / '.claude' / 'atrio' / 'seats'):
             for p in sorted(d.iterdir()) if d.exists() else []:
-                out[p.name] = {k: v for k, v in json.loads(p.read_text('utf-8')).items() if k != 'claimed_at'} \
+                out[p.name] = {k: v for k, v in json.loads(p.read_text('utf-8')).items() if k not in ('claimed_at', 'replaced')} \
                     if p.suffix == '.json' else p.read_text('utf-8')
         return out
 
