@@ -19,8 +19,6 @@ item 33 closed; part C applied at 11704aa. Brief `atrio-20261213-3` accepted. No
 
 ## Work in flight (agent task ids, brief ids)
 - None running. No worktree of a merged lane remains.
-  `-4-guard-entry`, `-4-gauge-seats`, `-4-skill-resume`, `-4-minors`, `-3-flake`): remove them after the CTO's
-  acceptance of briefs 4 and -3.
 - Brief 2's lane P (parked at 5210f91) and lane V (no plan): wait for the CTO.
 
 ## Messages received, not yet handled
