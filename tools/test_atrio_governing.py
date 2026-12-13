@@ -190,6 +190,22 @@ def test_a_the_settings_check_takes_the_session_line_and_nothing_else():
             _assert_settings_arm_the_guard(_settings_with(*commands))
 
 
+@pytest.mark.parametrize("group_key,entry_key,wrong", [
+    ("matcher", None, "Write"), ("matcher", None, ""),
+    (None, "type", "prompt"), (None, "shell", "powershell"), (None, "onFailure", "ignore"),
+])
+def test_a_the_settings_check_takes_no_wrong_matcher_type_shell_or_on_failure(group_key, entry_key, wrong):
+    data = _settings_with(GUARD_HOOK % "session")
+    _assert_settings_arm_the_guard(data)  # the unchanged row passes, so a failure below is the one field
+    group = data["hooks"]["PreToolUse"][0]
+    if group_key:
+        group[group_key] = wrong
+    else:
+        group["hooks"][0][entry_key] = wrong
+    with pytest.raises(AssertionError):
+        _assert_settings_arm_the_guard(data)
+
+
 def _frontmatter(skill):
     text = (CLAUDE / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
     return text.split("\n---\n", 1)[0]
@@ -198,7 +214,7 @@ def _frontmatter(skill):
 @pytest.mark.parametrize("role", ROLES)
 def test_a_each_role_skill_arms_its_role_guard(role):
     front = _frontmatter(role)
-    command = '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio_guard.py" role %s || exit 2' % role
+    command = GUARD_HOOK % ("role " + role)
     assert command in front and "shell: bash" in front and "onFailure: block" in front
     assert "PreToolUse" in front and "Write" in front and "Bash" in front and "Agent" in front
 
