@@ -22,3 +22,6 @@ CEO to name.
 
 **Supersedes** the order in the CTO's state file of 2026-12-13 (P1 first). It extends
 `2026-12-12-order-after-m1.md`, point 3 (item 24 before M2).
+
+**Forward line, 2026-12-14 00:31, the CTO:** the CEO named the first project to adopt: "taffine goes first". Milestone
+M2 is Taffine's adoption through `/atrio` mode A, in a window the CEO opens there.
