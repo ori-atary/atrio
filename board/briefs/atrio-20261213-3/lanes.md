@@ -14,3 +14,5 @@
 - **Review** PASS-WITH-MINORS (`board/reviews/issue-atrio-20261213-3-flake-adb242ac.md`): the race reproduced at the
   base and gone at the head, and the refusal is still tested. **Findings for the CTO to rank:** its Nice 1 and 2.
 - It merges first, before lane A2/B2 of brief 4 (`-4/cto/13`).
+- **Merged** at `1591403` (head adb242ac, PASS-WITH-MINORS) on the first run: `2666 passed, 3 skipped in 811.19s`. The
+  next merge run (brief 4's A2/B2) passed first time, on a base with the fix.

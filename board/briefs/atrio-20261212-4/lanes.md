@@ -259,3 +259,9 @@ The lane plan above stands, with these changes, and each goes into the worker br
   `-4/cto/11`, the Architect read the result (`-4/architect/11`), and one phrase was added on that read.
 - **Lane A2/B2** PASS-WITH-MINORS at e2dac4d7; it merges now. **Finding for the CTO to rank:** its Nice 1, the seat test
   still falls back silently when the guard loses `_read_seat`.
+- **Lane A2/B2 merged** at `93e2413` (head e2dac4d7, PASS-WITH-MINORS): `2675 passed, 3 skipped in 840.80s`, on the
+  first run after brief `atrio-20261213-3`'s fix landed (1591403). Its two runs before that were refused by the flake
+  (`-4/cto/13`: the fix goes first).
+- **State of brief 4:** lanes A, B, S and A2/B2 are merged. Part C is committed at 1313c31 and reviewed (round 4
+  PASS-WITH-MINORS, its text folded, read by the Architect). B5c, the matcher probe and live tests 1 and 2 pass. What
+  is left is the CTO's READY and the CEO's `/atrio` window.
