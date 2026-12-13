@@ -36,7 +36,8 @@ main checkout; `<p>` is its folder name in lower case.
        - `PostToolUse`, matcher `*`, mode `post-tool`. It must be synchronous, never `"async"`, or a line read
          before a compaction lands after it.
        - `PreCompact`, mode `pre-compact`;
-       - `SessionStart`, matcher `compact`, mode `session-start`.
+       - `SessionStart`, matcher `compact|resume`, mode `session-start`. It fires on a compaction and on a resume; a
+         resume drops the role skill's own hooks, so the gauge's line on it tells the window to boot again.
      - **Each entry** has `"shell": "bash"`, `"timeout": 15`, and this command:
        ```
        p="<PY>"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; "$p" -I "<absolute path of roleopt_gauge.py>" <mode> || exit 1
@@ -52,7 +53,7 @@ main checkout; `<p>` is its folder name in lower case.
 Each role skill gets:
 - **a launch line:** the role's line from LOCAL.md (`--model` and `--autocompact`), then `/<p>-<role>`;
 - **an in-place re-boot in its boot:**
-  - the gauge says this window was compacted, so run the boot again;
+  - the gauge says this window was compacted or resumed, so run the boot again;
   - this window and its running sub-agents are its own;
   - the state file and reality win over the summary;
   - check in with one line to each other role.
@@ -66,15 +67,20 @@ Change only these parts. Keep everything else in the skill as it is.
 ## 4. Verify, then report
 1. Run the gauge's tests: `"<PY>" -m pytest <this folder>/test_roleopt_gauge.py -q -p no:cacheprovider`. For a
    project's own gauge, run its own suite instead.
-2. Feed each hook one sample JSON on stdin and check its effect:
+2. Feed each hook one sample JSON on stdin and check its effect. Set each sample's `"cwd"` to a scratch folder that holds
+   only a copy of `.claude/roleopt.json`, leave `CLAUDE_PROJECT_DIR` unset and set `ROLEOPT_STATE_DIR` to a scratch
+   folder: a `prompt` sample fed in the project claims the project's real seat file and locks the live role out.
    - `prompt` with `"prompt": "/<p>-tl"` records the role in the gauge's state;
    - `pre-compact` without a hand-over prints nothing;
-   - `"<PY>" -I "<gauge>" status` from a role window's shell prints one line and exits 0 when healthy.
+   - `session-start` with `"source": "resume"`, for a window that holds a role, prints a line that says to boot again;
+   - `"<PY>" -I "<gauge>" status`, run without those settings from a role window's own shell, prints one line and exits 0
+     when healthy.
 3. Tell the CEO, in plain words, the three launch commands, the 60 % line, and that the cycle runs by itself.
 
 The cycle's facts, measured on 2026-12-10 with Claude Code 2.1.340:
 - PreCompact's plain stdout becomes the summary's instructions;
 - SessionStart(compact) fires after an automatic compaction, and the session continues on its own;
-- compaction fires 15k to 20k tokens below `--autocompact`.
+- compaction fires 15k to 20k tokens below `--autocompact`;
+- SessionStart with matcher `compact|resume` fires on a resume and not on a fresh start (2.1.346, 2026-12-13).
 
 Measure again before relying on them with a later Claude Code version.
