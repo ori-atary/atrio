@@ -35,7 +35,8 @@ a seat (`docs/atrio-guard.md`, "The entry points"). The contract's record is
 - **The skill's entry** (`role <skill>`) asks the same reader whether the session holds a seat of the role's kind,
   and refuses with the reasons it always gave: no seat file, unreadable, invalid, locked, no longer the holder.
 
-The `session` entry is not armed in any project yet, so steps 2 to 5 have run only in tests.
+The `session` entry is armed in this repository since 2026-12-13 (`11704aa`). Step 2 has been seen in its three
+role windows; steps 3 and 4 in tests and in a scratch clone's live runs; no other project runs the entry.
 
 ## When the gauge writes it
 

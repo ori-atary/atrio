@@ -28,6 +28,11 @@ TL's holds, with everything pushed. The compaction that follows is the last chec
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running.
+- **Part C is applied and brief `atrio-20261212-4` is accepted** (2026-12-13; the patch at `11704aa`, the
+  window's record `.claude/atrio_record_2026-12-13.md`; backlog item 33 closed). No hold is in force. This
+  window's guard test at 08:27 was refused with `(session)`. The guard pages, `docs/seat-files.md`,
+  `docs/merge-tool.md`, `docs/adopting.md` and `docs/harness-facts.md` say "armed"; the limitation on a resumed
+  role window is out of `docs/facts.md`. Open from it: backlog item 58 (which refusal the harness shows of two).
 - **Backlog item 12, role windows in the VS Code panel:** all checks seen and recorded in `docs/harness-facts.md`
   but one: where this window's first compaction fires (set with `/autocompact 650000`; the gauge reads capacity
   967,000 "from legacy"). At the re-boot: read the compaction record's count in this session's transcript, add
@@ -38,13 +43,6 @@ No sub-agent of mine is running.
   - The flaky test's fix (`1591403`) and lane A2/B2 (`93e2413`) landed after this hand-over; their docs are in
     (`docs/merge-tool.md`, `docs/atrio-guard.md`, `docs/adopting.md`, and the count 2675 in `docs/facts.md`). No
     hold is in force and no docs are owed for a merge.
-  - **Part C, the governing patch,** passed its fourth review with minors and its text fold was read by me
-    (`-4/tl/26`, answered `-4/architect/11`: it holds; advice, not a gate). It is applied in a window the CEO
-    opens. When it is: `docs/atrio-guard.md` and `docs/seat-files.md` change from "not armed" to armed, citing
-    the window's record; "Locked out" gains one line, that a broken seat file no window holds can be deleted from
-    a window one folder up; `docs/facts.md`'s limitation on a resumed role window closes (its own commit). This
-    window will be asked to repeat its boot's guard test and report the refusal's prefix, `(session)` or
-    `(role atrio-architect)`.
   - Still owed: `docs/gauge-failures.md` read against lane B's gauge.
   - My consult for it, with every later answer as a forward line: `docs/consults/atrio-20261212-4-tl-2.md`.
 - **Brief `atrio-20261213-1` (a consult, mine, accepted): Linux, macOS and the plugin.**
@@ -138,7 +136,6 @@ are not kept; backlog item 55 writes them again from the consult's description.
 - [ ] At the re-boot: the compaction point's row for backlog item 12, then one line to the CTO.
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status and count;
       `docs/facts.md` in its own commit; forward lines in the consults.
-- [ ] Part C applied: the guard pages from "not armed" to armed; this window's guard test and its prefix.
 - [ ] `docs/gauge-failures.md` against lane B's gauge.
 - [ ] The live-test rows of `docs/harness-facts.md` from 2.1.340 to 2.1.345: re-run on the installed version when
       a lane's live tests can carry it.

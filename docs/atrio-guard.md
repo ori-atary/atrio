@@ -25,9 +25,10 @@ untracked settings; no tracked file holds it.
 - **`role <skill>`** runs in a role's main window. The skill is a key of `write_allowlist`.
 - **`subagent`** runs for every call and acts only when the hook input carries `agent_type`; a call without it passes
   before anything else is read.
-- **`session`** is the entry for the settings file, in place of `subagent`. **It is merged (`6a95529`,
-  2026-12-13) and not armed:** this repository's settings file still names `subagent`, and it changes only by the
-  governing patch of brief `atrio-20261212-4`, in a window the CEO opens. What the entry does, on every call:
+- **`session`** is the entry for the settings file, in place of `subagent`. **It is merged (`6a95529`) and armed
+  in this repository since 2026-12-13 (`11704aa`):** the governing patch of brief `atrio-20261212-4` was applied in
+  a window the CEO opened (`.claude/atrio_record_2026-12-13.md`). `subagent` stays in the code; no hook here names
+  it any more. What the entry does, on every call:
   - a call with an `agent_type` gets the sub-agent rules, exactly as `subagent` gives them. An `agent_type` that
     is not text is no sub-agent's name: such a call is placed as a window's, after the same check of the project
     root that `subagent` makes (since `93e2413`);
@@ -105,8 +106,10 @@ config refuses; there is no default config.
   window, and one started by `/compact`, are not covered. The seat file is no second line here, because the seat
   is checked by the same hook. What covers a resume today is policy: after a compaction or a resume, the window's
   first act is its role command, then the boot's test write. The sub-agent guard is a settings hook and is not
-  affected. The cure is the guard's `session` entry, run from the settings file ("The entry points"). Its code
-  is merged (`6a95529`); it is not armed, so this limit stands until the governing patch is applied.
+  affected. The cure is the guard's `session` entry, run from the settings file ("The entry points"). **It is
+  armed in this repository since 2026-12-13 (`11704aa`), so here a resumed role window is held by the settings
+  hook and this limit is closed** (backlog item 33). It stands for any project whose settings file does not run
+  that entry.
 - **A probe must be a valid call.** A tool checks its own input before any hook runs: an Edit off a role's allowlist
   whose text to replace was absent came back with the tool's own error and no refusal (seen on 2026-12-12). A call
   that is not refused has therefore shown something only if it was valid in itself. The boot's test, a Write of a
@@ -336,9 +339,11 @@ script starts and answers (`docs/merge-tool.md`, "The guard must start"; backlog
 unit-tested, and the tool's first merge passed it (`4fd5198`, 2026-12-12). It covers a change that arrives by a merge. A change made
 directly in the main checkout, or a missing interpreter variable, is not covered by it.
 
-**A second road in, once the `session` entry is armed: a seat file that cannot be read.** That entry reads the seat
-files on every judged call of every window, the CEO's included. It is not armed yet; this is what it will do, as the
-code and its tests have it.
+**A second road in, since the `session` entry is armed (`11704aa`): a seat file that cannot be read.** That entry
+reads the seat files on every judged call of every window, the CEO's included. It has not happened here; this is
+what the entry does, as the code, its tests and the patch's drill have it.
+- **When no window holds the broken seat any more,** delete the broken file by its full path from a window one
+  folder up, where none of the project's hooks runs: with no file there is no seat.
 - **Who is refused.** A window that holds a sound seat keeps working under that seat's rules. Every other window
   is refused its writes, commands, spawns and messages: the broken seat's own window, and every window that
   holds no seat. Reads still work.
@@ -445,8 +450,14 @@ results so far".
   record is that brief's lane file). After a compaction a governing Write was refused, with the skill hook's
   reason showing. After a `--resume` of the same session it was refused by `(session)` alone: the resume had
   dropped the skill's hook and the settings entry held, which is the case backlog item 33 is about. A holder that
-  a newer session had replaced was refused by `(session)` after its own resume, on a path its role may write. None
-  of this is armed in this repository yet.
+  a newer session had replaced was refused by `(session)` after its own resume, on a path its role may write.
+- **Armed here, and seen in the three role windows** (2026-12-13, 2.1.346, the VS Code panel; the record is
+  `.claude/atrio_record_2026-12-13.md`). Minutes after the patch was applied, with no window restarted and no role
+  command typed, each of the CTO's, the Architect's and the TL's windows repeated its boot's guard test: a Write
+  under `.claude/`, refused with `atrio guard: (session)` and the governing path named, and no probe file left.
+  Each holder's write to its own state file passed. The role skills' own hooks, the second line, were not seen
+  that day: every refusal shown was the settings entry's. Whether those hooks were still loaded, or the harness
+  shows one refusal of two, is not known (backlog item 58).
 
 Still not covered: the role guard after a compaction between turns or one started by `/compact`, the guard's hook in a
 window that was open before the patch, and Linux.

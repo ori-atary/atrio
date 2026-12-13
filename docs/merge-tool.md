@@ -336,8 +336,9 @@ word of its own (inside a quoted `-c` program, or after a `#`: no comments are r
   that holds no seat sends one call per kind of tool and a Write to a docs-class path, and each must pass; the
   holder of the probe's seat sends the role's two Writes, and both must pass; and with a seat file that is not JSON
   beside it, a Write from the window that holds no seat must be denied with a reason that names that file. That
-  last call is the way back from a broken seat file, proven on each merge. On `main` no settings file names
-  `session` yet, so these calls have run only in the tool's tests.
+  last call is the way back from a broken seat file, proven on each merge. This repository's settings file
+  names `session` since `11704aa` (2026-12-13), so from the next merge on these calls run for real; until that
+  merge they have run only in the tool's tests.
 
 An allowed call is exit 0 with nothing on standard output and nothing on standard error, within `GUARD_TIMEOUT`
 (30 s). A missing script, a syntax error in the guard or in `tools/atrio_paths.py`, a crash, a deny where an allow is
