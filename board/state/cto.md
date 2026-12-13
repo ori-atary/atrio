@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8; the M1 audit's item 7
 ends, not only at the 60 % line); history is in git. This file is public: name a file outside the repository by a
 placeholder, never a machine path, and never another project's internals.
 
-Last event covered: 2026-12-13 23:54 local. **Handed over to a new window at the CEO's ask** (seat generation 2's window,
+Last event covered: 2026-12-13 23:57 local. **Booted in a new window, seat generation 3** (guard test refused with `(session)`; `seat/cto/8` sent to the TL and the Architect). Before it: handed over at the CEO's ask (generation 2's window,
 session ac595ebf, retires). Milestone M1 is met: brief `atrio-20261212-4` accepted, item 33 closed, the settings-file
 guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12-13.md`, 009dd4a). Next: brief
 `atrio-20261213-4` (faster merges) waits for the TL's estimate, then the CEO's grant.
@@ -47,13 +47,13 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
-- `seat/cto/7` to the TL and the Architect (the hand-over; no ack needed).
+- `seat/cto/8` to the TL and the Architect (the check-in; no ack needed). The TL is asked for the path of brief `-4`'s estimate.
 
 ## Message ids handled since the last hand-over
 - `atrio-20261212-4`: CTO `/1` to `/13` (next `/14`); TL to `/tl/34`; Architect to `/architect/12`; the window's
   `/atrio-window/1` to `/8` answered. `atrio-20261213-1` and `-2`: CTO `/1` to `/3`. `atrio-20261213-3`: CTO `/1`, TL
   `/tl/3`. `atrio-20261213-4`: CTO `/1`.
-- Seats: `seat/cto/2` to `/7` sent (next `/8`); `seat/architect/2` to `/5`, `seat/tl/2` handled.
+- Seats: `seat/cto/2` to `/8` sent (next `/9`); `seat/architect/2` to `/5`, `seat/tl/2` handled.
 - Brief 1: CTO to `/11`. Brief 2: CTO to `/cto/13` (next `/14`). `atrio-20261212-1`, `-2`, `-3`: closed.
 
 ## Messages drafted, not sent
@@ -94,7 +94,7 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 - A window is 650k; hand over by about 390k tokens.
 
 ## Checklist
-- [ ] Boot in the new window: guard test (expect `atrio guard: (session)`), state, reconcile, check in with TL and Architect.
+- [x] Boot in the new window (2026-12-13 23:57): guard refused with `(session)`, state read, reconciled, checked in.
 - [ ] Brief `atrio-20261213-4`: read the TL's estimate in its lane file; bring the CEO the grant in one line.
 - [ ] Ask the CEO about the two untracked images in the root.
 - [ ] Next briefs: P1 (item 48), P2 (item 49), item 54, item 55; a status note to the CEO at each milestone.
