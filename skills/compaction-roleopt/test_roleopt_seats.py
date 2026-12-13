@@ -100,7 +100,8 @@ def test_new_session_raises_generation(p: P) -> None:
     assert p.seat('cto')['generation'] == 1  # seats are independent
 
 
-DEEP = b'[' * 1_000_000 + b']' * 1_000_000  # deeper than any thread's stack lets json parse
+# deeper than a default stack lets json parse; a parse would give a non-object, read the same way
+DEEP = b'[' * 1_000_000 + b']' * 1_000_000
 
 
 @pytest.mark.parametrize('junk', [b'', b'{not json', b'[1]', b'{"session_id": 3, "generation": "x"}',
@@ -433,10 +434,8 @@ def real_guard_reader() -> Any:
         spec = importlib.util.spec_from_file_location('atrio_guard_under_test', tools / 'atrio_guard.py')
         assert spec and spec.loader
         mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return getattr(mod, '_read_seat', None)
-    except Exception:
-        return None
+        spec.loader.exec_module(mod)  # an import error raises: no silent fall-back to the copied rule
+        return getattr(mod, '_read_seat', None)  # None only when the guard defines no `_read_seat`
     finally:
         sys.path.remove(str(tools))
 
@@ -450,7 +449,7 @@ def guard_reads_sound(path: Path) -> bool:
         return bool(reader(str(path))[1] is None)
     try:
         record = json.loads(path.read_text('utf-8'))
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return False
     if not isinstance(record, dict):
         return False

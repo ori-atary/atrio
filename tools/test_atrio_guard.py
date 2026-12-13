@@ -1562,14 +1562,14 @@ UNREADABLE_SEATS = [
     ('{"session_id": "x", "replaced": [1]}', "replaced that is not a list of strings"),
     ('{"session_id": "x", "replaced": ["s1", null]}', "replaced that is not a list of strings"),
     ('{"session_id": "x", "replaced": {"s1": 1}}', "replaced that is not a list of strings"),
-    pytest.param("[" * 20000 + "]" * 20000, "is not JSON", id="nested-past-the-recursion-limit"),
+    pytest.param("[" * 1_000_000 + "]" * 1_000_000, "is not JSON", id="nested-past-the-recursion-limit"),
 ]
 
 
 def test_a_deeply_nested_seat_file_is_unreadable_for_the_role_entry_too(root):
     # json.load raises RecursionError on it, which is not a ValueError: uncaught, every window's call would crash
     seat_file(root, "tl")
-    raw_seat(root, "cto", "[" * 20000 + "]" * 20000)
+    raw_seat(root, "cto", "[" * 1_000_000 + "]" * 1_000_000)
     tg.role_decide("atrio-tl", call("Write", file_path=p(root, "board/state/tl.md")), str(root))
     assert "the cto seat file is unreadable" in refused(tg.role_decide, "atrio-cto",
                                                          call("Write", file_path=p(root, "docs/a.md")), str(root))
@@ -1846,6 +1846,21 @@ def test_session_places_a_call_whose_agent_type_is_not_a_name(root, agent):
     assert code == 0 and deny_reason(out).startswith("atrio guard: (session) tools/x.py is not on the write allowlist")
     hook["session_id"] = "plain"
     assert run(["session"], hook, env) == (0, "", "")
+
+
+@pytest.mark.parametrize("agent", [5, ["atrio-worker"], {"x": 1}, True])
+def test_session_refuses_a_type_that_is_not_a_name_on_a_root_that_is_not_the_main_checkout(root, tmp_path, agent):
+    # the `subagent` entry refuses a non-main root for such a call; the `session` entry does the same, seats or none
+    worktree = tmp_path / "wt"
+    worktree.mkdir()
+    (worktree / ".git").write_text("gitdir: x\n", encoding="utf-8")
+    hook = call("Write", file_path=p(root, "tools/x.py"))
+    hook["agent_type"] = agent
+    for entry in ("subagent", "session"):
+        code, out, err = run([entry], hook, {"CLAUDE_PROJECT_DIR": str(worktree)})
+        assert code == 0 and err == "" and "is not the main checkout" in deny_reason(out), entry
+    hook["agent_type"] = ""  # a window with no name at all: placed by the lookup, and a worktree has no seats
+    assert run(["session"], hook, {"CLAUDE_PROJECT_DIR": str(worktree)}) == (0, "", "")
 
 
 def test_session_end_to_end_allow_deny_and_crash(root):

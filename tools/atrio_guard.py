@@ -1174,6 +1174,8 @@ def main(argv, stdin_text, env, out, err):
         agent = hook.get("agent_type")
         if argv[0] == "session" and not (isinstance(agent, str) and agent):
             # no sub-agent name (a value that is not text included): placed by the lookup, so it gets one rule set
+            if agent and not isinstance(agent, str):
+                _check_root(root)  # a type that is not text: refused on a non-main root, as the `subagent` entry does
             session_decide(hook, root)  # it checks the root once the lookup places the window
             return 0
         _check_root(root)
