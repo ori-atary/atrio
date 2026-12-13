@@ -7,7 +7,7 @@ brief: ceo-trio-20261211-3
 
 The CEO asked for the board to be designed fully: its upkeep, how it updates as work moves, task ids, and an
 assessment for every task. The reason, in the CEO's words: "building a standard, will also help me in the future
-design taffine agentic-project with the standard here as fundamental basis." Two decisions, each choosing between the
+design [an adopting project]'s agentic-project with the standard here as fundamental basis." Two decisions, each choosing between the
 CTO's options:
 
 1. **Shape.** The CEO's words: "Front door + linked records". `BOARD.md` is the CEO's page and the board's entry
@@ -34,7 +34,7 @@ CTO's options:
 
    **The CEO's reason**, given the same day: "time assessment as addition is key for entire company to optimize it's
    forcast and projection, therefore i want it there, so we can always conduct retro's (learning cycle) but that will
-   be from taffine's prespective". The estimates and measured values are the data a forecast and a retrospective read.
+   be from [the adopting project]'s prespective". The estimates and measured values are the data a forecast and a retrospective read.
    The retrospective practice itself is a later item, framed from that future project's needs.
 
 None of this changes the standard. The seven rules say what must hold; the kit is their default implementation.

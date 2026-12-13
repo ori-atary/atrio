@@ -42,7 +42,7 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
   and correction in its acceptance, cc906c0); `atrio-20261213-3` (the flake, 4.4M in sub-agents); consults
   `atrio-20261213-1` (9.4M of 18.5M) and `atrio-20261213-2` (6.4M of 12M).
 - **Next briefs, in order** (the CEO, `2026-12-14-order-m2-gates-before-p1.md`): item 24 (guard and merge tool to an
-  adopter); item 39 (releases); M2, Taffine's adoption (items 5, 40; the CEO named Taffine); then P1 (item 48, A13
+  adopter); item 39 (releases); M2, the first adoption (items 5, 40; the CEO named the project); then P1 (item 48, A13
   first, with CI item 50); P2 (item 49); items 54, 55. Then the standard's revision text.
 - **Directions to carry:** items 39 to 58; the Duet boundary (requests only through the CEO; tell the CEO before any
   move in `docs/`); `docs/facts.md` is the public source (latest 9756b6b: seven limitations; the guard limit is closed
@@ -73,6 +73,8 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
   `-c` over the main transcript and its sub-agent files, filtered by timestamp (UTC), each message id once.
 
 ## Honest misses
+- 2026-12-14: I named the CEO's other projects in tracked files and one commit message, against the placeholder
+  rule of 677ac60. Corrected forward; the history keeps them, which only the CEO may decide to rewrite.
 - 2026-12-14: the CEO's roadmap forecast was in working days, from the calendar time between briefs (nights and
   waits included); the CEO caught it. Git shows hours: brief 4 nine hours to its last merge, lane G 22 minutes.
 - 2026-12-14: I granted brief `-4` on an estimate that left out the 22M its planning had already cost; I did not
@@ -89,6 +91,8 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 ## Lessons
 - Measure a brief's use at each merge, the TL window included; never only at acceptance.
 - Before bringing a grant, measure what the brief has already spent; an estimate counts it.
+- The CEO's other projects are named only by placeholder (`[two other projects]`, "the first adopting project"),
+  in every tracked file, commit message and branch name; a quote of his words gets the placeholder too.
 - Forecast duration in hours of running work, read from git (brief to last merge); tokens and the CEO's weekly limit
   set the pace, not the clock. One TL seat today: parallel work is one TL with several lanes (several TLs is item 30).
 - Price a long brief's TL window at its real late context (about 400k a request), not 200k; prefer fresh windows for
@@ -111,7 +115,7 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 ## Checklist
 - [x] Boot in the new window (2026-12-13 23:57): guard refused with `(session)`, state read, reconciled, checked in.
 - [ ] Brief `atrio-20261213-4`: read the TL's estimate in its lane file; bring the CEO the grant in one line.
-- [ ] Ask the CEO about the two untracked images in the root.
-- [ ] Next briefs: item 24, item 39, M2 in Taffine (the CEO, 2026-12-14), then P1, P2, items 54, 55; a status note at each milestone.
+- [x] The untracked image in the root: the CEO said delete; the guard refuses a role's delete (item 59), so it waits for the CEO.
+- [ ] Next briefs: item 24, item 39, M2 in the project the CEO named, then P1, P2, items 54, 55; a status note at each milestone.
 - [ ] Brief 2: P and V (V's Linux half now in item 48), then R.
 - [ ] The private item's discovery.
