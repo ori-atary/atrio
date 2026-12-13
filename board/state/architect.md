@@ -57,6 +57,10 @@ No sub-agent of mine is running.
   the TL says it landed. Working-tree edits of docs are safe. A hold is acked with its id.
 
 ## Messages received, not yet handled
+- `seat/cto/7` (2026-12-13): the CTO is handing over to a new window, at the CEO's ask, and acked my
+  `-4/architect/12`. The old window's address is dead from then on. The new CTO window checks in at its boot:
+  before treating it as the CTO, see that `.claude/atrio/seats/cto.json` names a new session at generation 3.
+  Owed to it at that check-in: where this window's compaction fired (item 12's last row), once seen.
 
 ## Messages sent, not yet acknowledged
 - `seat/architect/4` to the CTO and the TL (the hand-over line): no ack is owed.
