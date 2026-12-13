@@ -19,7 +19,8 @@
       "LICENSE",
       "**/CLAUDE.md",
       "**/CLAUDE.local.md",
-      "**/AGENTS.md"
+      "**/AGENTS.md",
+      ".github/**"
     ],
     "governing": [
       ".claude/**",
