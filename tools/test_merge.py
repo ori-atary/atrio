@@ -90,6 +90,14 @@ class Fixture:
         git(self.main, "commit", "-qm", "seed")
         git(self.main, "push", "-q", "origin", "HEAD:main")
         git(self.root, "clone", "-q", str(self.remote), str(self.work))
+        # The worker clone only builds branches. Main may carry `working-tree-encoding` or `filter` attributes
+        # (the checkout-attribute tests), and this clone's files are plain UTF-8: whenever git re-reads one of
+        # them (a racy index timestamp) it would run that conversion on bytes that are not UTF-16BE and die
+        # with "failed to encode ... from UTF-16BE". info/attributes outranks .gitattributes, so switch the
+        # two attributes off here only; the main checkout, where the tool under test looks, keeps them.
+        info = self.work / ".git" / "info"
+        info.mkdir(exist_ok=True)
+        (info / "attributes").write_text("* -working-tree-encoding -filter\n", encoding="utf-8", newline="\n")
 
     @staticmethod
     def put(repo, path, text):
