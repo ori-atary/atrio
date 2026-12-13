@@ -576,12 +576,14 @@ def test_a_rejected_push_reports_that_the_base_moved_and_a_rerun_merges(fx, tmp_
     race = tmp_path / "racer"
     git(tmp_path, "clone", "-q", str(fx.remote), str(race))
     hook = fx.main / ".git" / "hooks" / "pre-push"
-    hook.write_text("#!/bin/sh\nunset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE\ncd '%s' && git commit -q --allow-empty "
-                    "-m race && git push -q origin HEAD:main\n" % race.as_posix(), encoding="utf-8", newline="\n")
+    # a code commit: a move the tool may not carry the suite's result over (an empty or board commit it would)
+    hook.write_text("#!/bin/sh\nunset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE\ncd '%s' && echo x >> tools/race.py && "
+                    "git add -A && git commit -q -m race && git push -q origin HEAD:main\n" % race.as_posix(),
+                    encoding="utf-8", newline="\n")
     hook.chmod(0o755)
     proc = fx.run("issue/docs", head)
     assert proc.returncode == mt.EXIT_PUSH_REJECTED, proc.stdout + proc.stderr
-    assert "base moved" in proc.stdout
+    assert "base moved" in proc.stdout and "tools/race.py" in proc.stdout
     raced = fx.origin_main()
     assert git(fx.remote, "log", "-1", "--format=%s", raced) == "race"
     assert fx.worktrees() == 1
@@ -871,11 +873,11 @@ def test_an_index_entry_that_is_not_a_blob_is_refused(tmp_path):
     assert len(reasons) == 1 and "not a blob" in reasons[0] and "docs/CLAUDE.md" in reasons[0]
 
 
-def in_process_merge(fx, monkeypatch, check):
+def in_process_merge(fx, monkeypatch, check, files=None):
     for key, value in IDENT.items():
         monkeypatch.setenv(key, value)
     monkeypatch.setattr(mt, "run_required_check", check)
-    head = fx.branch("issue/tree", {"docs/new.md": "new\n"})
+    head = fx.branch("issue/tree", files or {"docs/new.md": "new\n"})
     return head, lambda: mt.merge(str(fx.main), "issue/tree", head, BRIEF)
 
 
@@ -1507,3 +1509,171 @@ def test_a_rename_script_that_emits_text_outside_the_set_fails_the_renamed_tree_
         script.write_text(text.replace(old, old + mutation), encoding="utf-8")
     problems = renamed_tree_problems(tmp_path, mutate)
     assert problems and "outside the allowed text" in problems[0]
+
+
+# ------------------------------------------------------------- the run lock (brief atrio-20261213-4, lane M)
+
+# A process that holds the run lock through the tool's own code and waits until the test kills it. `mode`: "run"
+# writes the line a run writes (its seat from the session id, a scratch worktree of its own); "none" writes no line;
+# any other text is written raw as the line.
+HOLDER = r"""
+import os, sys
+sys.path.insert(0, sys.argv[1])
+import merge as mt
+repo, mode = sys.argv[2], sys.argv[3]
+lock = mt.RunLock(repo)
+lock.acquire()
+if mode == "run":
+    scratch = mt.Scratch(repo)
+    scratch.add("HEAD")
+    lock.write(mt.run_label(repo, "issue/other", "e" * 40, scratch.root))
+elif mode != "none":
+    os.write(lock.fd, mode.encode("utf-8") + b"\n")
+print("held", flush=True)
+sys.stdin.read()
+"""
+
+
+class Holder:
+    """The holder process, always ended by the test that started it."""
+
+    def __init__(self, fx, mode="run", session=None):
+        env = dict(os.environ, **IDENT)
+        env.pop("CLAUDE_CODE_SESSION_ID", None)
+        if session:
+            env["CLAUDE_CODE_SESSION_ID"] = session
+        self.proc = subprocess.Popen([sys.executable, "-c", HOLDER, str(TOOLS), str(fx.main), mode], env=env,
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    def __enter__(self):
+        line = self.proc.stdout.readline()
+        assert b"held" in line, line + self.proc.stderr.read()
+        return self
+
+    def kill(self):
+        if self.proc.poll() is None:
+            self.proc.kill()
+        self.proc.wait(timeout=60)
+        for stream in (self.proc.stdin, self.proc.stdout, self.proc.stderr):
+            stream.close()
+
+    def __exit__(self, *_exc):
+        self.kill()
+
+
+def lock_path(fx):
+    return fx.main / ".git" / mt.LOCK_FILE
+
+
+def seat_file(fx, seat, session):
+    Fixture.put(fx.main, ".claude/atrio/seats/%s.json" % seat, json.dumps({"session_id": session}))
+
+
+def busy(proc, fx, before, *needles):
+    out = proc.stdout + proc.stderr
+    assert proc.returncode == mt.EXIT_BUSY, out
+    assert fx.origin_main() == before, "a busy run changed origin"
+    for needle in ("BUSY: another merge run holds the lock",) + needles:
+        assert needle in out, out
+    return out
+
+
+def test_a_second_run_is_refused_with_the_holders_seat_and_start_time(fx):
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    seat_file(fx, "tl", "session-of-the-tl")
+    before = fx.origin_main()
+    with Holder(fx, session="session-of-the-tl"):
+        label = json.loads(lock_path(fx).read_text(encoding="utf-8").splitlines()[0])
+        assert label["seat"] == "tl" and label["start"].endswith("Z")
+        out = busy(fx.run("issue/docs", head), fx, before, "seat tl", "started %s" % label["start"])
+        assert "REFUSED" not in out
+        assert fx.worktrees() == 2, "the busy run added a worktree"  # the holder's own scratch worktree only
+
+
+def test_a_killed_holder_frees_the_lock_at_once_and_the_next_run_cleans_up_after_it(fx):
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    with Holder(fx) as holder:
+        label = json.loads(lock_path(fx).read_text(encoding="utf-8").splitlines()[0])
+        assert fx.worktrees() == 2 and os.path.isdir(label["scratch"])
+        holder.kill()  # no clean exit: the line and the scratch worktree stay behind
+        proc = fx.run("issue/docs", head)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "the last merge run (seat unknown" in proc.stderr and "died" in proc.stderr
+    assert label["scratch"] in proc.stderr
+    assert fx.worktrees() == 1, "the dead run's scratch worktree was left"
+    assert not os.path.exists(label["scratch"])
+    assert lock_path(fx).exists() and lock_path(fx).read_bytes() == b"", "the lock file is kept, its line cleared"
+
+
+@pytest.mark.parametrize("mode", ["none", "pid 1 ended long ago, take the lock",
+                                  '{"seat": "cto", "start": "2000-01-01T00:00:00Z", "pid": 1}'])
+def test_the_line_is_a_label_never_the_lock(fx, mode):
+    # From the consult: only the operating system says who holds the lock. A holder with no line, or with a line
+    # that claims a long-dead process, still holds it.
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    before = fx.origin_main()
+    with Holder(fx, mode=mode):
+        out = busy(fx.run("issue/docs", head), fx, before)
+    if mode.startswith("{"):
+        assert "seat cto, started 2000-01-01T00:00:00Z" in out
+    else:
+        assert "seat unknown" in out
+
+
+def test_a_line_with_no_holder_does_not_stop_a_run_and_its_folder_is_left_alone(fx, tmp_path):
+    # A line no process holds is a dead run's: a warning, never a refusal. A folder it names outside the tool's
+    # own shape in the temp folder is not removed.
+    foreign = tmp_path / "atrio-merge-not-ours"
+    foreign.mkdir()
+    lock_path(fx).write_text(json.dumps({"seat": "architect", "start": "2026-12-14T00:00:00Z", "pid": 1,
+                                         "scratch": str(foreign)}) + "\n", encoding="utf-8")
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    proc = fx.run("issue/docs", head)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "seat architect, started 2026-12-14T00:00:00Z" in proc.stderr
+    assert foreign.is_dir()
+    assert lock_path(fx).read_bytes() == b""
+
+
+def test_a_second_run_during_a_real_run_is_refused_and_the_first_one_lands(fx, monkeypatch):
+    seat_file(fx, "architect", "session-of-the-architect")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-of-the-architect")
+    other = fx.branch("issue/other", {"docs/other.md": "other\n"})
+    seen = {}
+
+    def check(path):  # the moment the suite runs: the lock is held, by this very process
+        seen["proc"] = fx.run("issue/other", other)
+        return "1 passed in 0.01s"
+    head, run = in_process_merge(fx, monkeypatch, check)
+    assert run() == mt.EXIT_OK
+    busy(seen["proc"], fx, fx.origin_main(), "seat architect, started 20")
+    assert git(fx.remote, "rev-parse", fx.origin_main() + "^2") == head
+    assert lock_path(fx).read_bytes() == b""
+
+
+def test_the_lock_is_taken_by_an_already_merged_rerun_too(fx):
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    assert fx.run("issue/docs", head).returncode == 0
+    with Holder(fx, mode="none"):
+        busy(fx.run("issue/docs", head), fx, fx.origin_main())
+
+
+def test_the_usage_text_names_the_busy_exit_code():
+    proc = subprocess.run([sys.executable, str(TOOLS / "merge.py"), "--help"], stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True, encoding="utf-8", timeout=60)
+    assert proc.returncode == 0 and "5  busy: another merge run holds the lock" in proc.stdout, proc.stdout
+    assert mt.EXIT_BUSY == 5 and "5  busy" in mt.__doc__
+
+
+def test_the_seat_is_a_label_found_by_the_session_id(tmp_path, monkeypatch):
+    seats = tmp_path / ".claude" / "atrio" / "seats"
+    seats.mkdir(parents=True)
+    (seats / "cto.json").write_text(json.dumps({"session_id": "s-cto"}), encoding="utf-8")
+    (seats / "tl.json").write_text("{not json", encoding="utf-8")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "s-cto")
+    assert mt._session_seat(str(tmp_path)) == "cto"
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "s-nobody")
+    assert mt._session_seat(str(tmp_path)) == "unknown"
+    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID")
+    assert mt._session_seat(str(tmp_path)) == "unknown"
+    assert mt._session_seat(str(tmp_path / "missing")) == "unknown"
