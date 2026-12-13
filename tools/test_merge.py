@@ -5,8 +5,10 @@ touches this repository's own origin or checkout.
 """
 import ast
 import configparser
+import errno
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -1540,9 +1542,10 @@ sys.stdin.read()
 
 
 class Holder:
-    """The holder process, always ended by the test that started it."""
+    """The holder process, always ended by the test that started it, with its scratch worktree and folder."""
 
     def __init__(self, fx, mode="run", session=None):
+        self.main, self.mode, self.scratch = fx.main, mode, None
         env = dict(os.environ, **IDENT)
         env.pop("CLAUDE_CODE_SESSION_ID", None)
         if session:
@@ -1553,6 +1556,8 @@ class Holder:
     def __enter__(self):
         line = self.proc.stdout.readline()
         assert b"held" in line, line + self.proc.stderr.read()
+        if self.mode == "run":
+            self.scratch = json.loads(lock_path_of(self.main).read_text(encoding="utf-8").splitlines()[0])["scratch"]
         return self
 
     def kill(self):
@@ -1563,11 +1568,21 @@ class Holder:
             stream.close()
 
     def __exit__(self, *_exc):
-        self.kill()
+        try:
+            self.kill()
+        finally:  # a killed holder never removes its own scratch: no test leaves an atrio-merge- folder behind
+            if self.scratch:
+                subprocess.run(["git", "worktree", "remove", "--force", os.path.join(self.scratch, "wt")],
+                               cwd=str(self.main), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                shutil.rmtree(self.scratch, ignore_errors=True)
+
+
+def lock_path_of(main):
+    return Path(main) / ".git" / mt.LOCK_FILE
 
 
 def lock_path(fx):
-    return fx.main / ".git" / mt.LOCK_FILE
+    return lock_path_of(fx.main)
 
 
 def seat_file(fx, seat, session):
@@ -1602,12 +1617,12 @@ def test_a_killed_holder_frees_the_lock_at_once_and_the_next_run_cleans_up_after
         assert fx.worktrees() == 2 and os.path.isdir(label["scratch"])
         holder.kill()  # no clean exit: the line and the scratch worktree stay behind
         proc = fx.run("issue/docs", head)
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "the last merge run (seat unknown" in proc.stderr and "died" in proc.stderr
-    assert label["scratch"] in proc.stderr
-    assert fx.worktrees() == 1, "the dead run's scratch worktree was left"
-    assert not os.path.exists(label["scratch"])
-    assert lock_path(fx).exists() and lock_path(fx).read_bytes() == b"", "the lock file is kept, its line cleared"
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        assert "the last merge run (seat unknown" in proc.stderr and "died" in proc.stderr
+        assert label["scratch"] in proc.stderr
+        assert fx.worktrees() == 1, "the dead run's scratch worktree was left"
+        assert not os.path.exists(label["scratch"])
+        assert lock_path(fx).exists() and lock_path(fx).read_bytes() == b"", "the lock file is kept, its line cleared"
 
 
 @pytest.mark.parametrize("mode", ["none", "pid 1 ended long ago, take the lock",
@@ -1805,8 +1820,12 @@ def test_a_board_only_move_through_a_merge_commit_is_merged_again(fx, monkeypatc
     (lambda f: entry_on_main(f, "160000", "board/sub", "x"), "'board/sub' has mode 160000"),
     (lambda f: merge_commit_on_main(f, "board/state/side.md", code="tools/sneaked.py"), "'tools/sneaked.py' is code"),
     (rewrite_main, "is not an ancestor of the new one"),
+    # net nothing, so only the walk of each commit sees it (the review of eda11e02, finding 3)
+    (lambda f: (f.records({"tools/race.py": "X = 1\n"}), remove_on_main(f, "tools/race.py")),
+     "'tools/race.py' is code"),
 ], ids=["code", "mixed-in-one-commit", "board-then-code", "docs", "gated-under-board", "gated", "governing",
-        "gitattributes-under-board", "symlink", "submodule", "merge-commit-with-code", "history-rewritten"])
+        "gitattributes-under-board", "symlink", "submodule", "merge-commit-with-code", "history-rewritten",
+        "code-in-then-out"])
 def test_any_other_move_keeps_exit_3(fx, monkeypatch, capsys, move, needle):
     run, _head, seen = moving_merge(fx, monkeypatch, move)
     not_merged_again(run(), fx, seen, capsys, needle)
@@ -1975,3 +1994,50 @@ def test_the_marked_tests_run_again_on_the_new_tree(fx, monkeypatch, capsys, not
         run()
     assert "the tests marked real_checkout failed" in str(caught.value)
     assert fx.origin_main() == seen["moved"] and fx.worktrees() == 1
+
+
+# ------------------------------------------------------------------------- the review of eda11e02 (lane M's fold)
+
+def test_a_gitlink_hidden_by_a_submodules_ignore_setting_keeps_exit_3(fx, monkeypatch, capsys):
+    # finding 1: with `ignore = all`, a diff that honours the setting would not show the gitlink at all
+    fx.records({".gitmodules": '[submodule "sub"]\n\tpath = board/sub\n\turl = ./nowhere\n\tignore = all\n'})
+    run, _head, seen = moving_merge(fx, monkeypatch, lambda f: entry_on_main(f, "160000", "board/sub", "x"))
+    not_merged_again(run(), fx, seen, capsys, "'board/sub' has mode 160000")
+
+
+def test_a_run_refused_during_the_dead_run_clean_up_is_told_the_right_holder(fx, monkeypatch):
+    # finding 4: the run writes its own line before it cleans up after a dead one
+    lock_path(fx).write_text(json.dumps({"seat": "cto", "start": "2000-01-01T00:00:00Z", "pid": 1}) + "\n",
+                             encoding="utf-8")
+    seat_file(fx, "tl", "session-of-the-tl")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-of-the-tl")
+    other = fx.branch("issue/other", {"docs/other.md": "other\n"})
+    real, seen = mt.clean_after_a_dead_run, {}
+
+    def cleaning(*args):
+        seen["proc"] = fx.run("issue/other", other)
+        return real(*args)
+    monkeypatch.setattr(mt, "clean_after_a_dead_run", cleaning)
+    _head, run = in_process_merge(fx, monkeypatch, lambda path: "1 passed in 0.01s")
+    assert run() == mt.EXIT_OK
+    out = busy(seen["proc"], fx, fx.origin_main(), "seat tl, started 20")
+    assert "seat cto" not in out
+
+
+def test_a_lock_error_that_is_not_busy_is_an_error_not_exit_5(fx, monkeypatch, capsys):
+    # finding 5: only the errors that mean "another process holds it" read as busy
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    before = fx.origin_main()
+
+    def broken(fd, unlock=False):
+        raise OSError(errno.EIO, "the disk said no")
+    monkeypatch.setattr(mt.RunLock, "_lock", staticmethod(broken))
+    code = mt.main(["issue/docs", head, "--repo", str(fx.main), "--brief", BRIEF])
+    err = capsys.readouterr().err
+    assert code == mt.EXIT_ERROR and "cannot take the merge tool's run lock" in err and "BUSY" not in err, err
+    assert fx.origin_main() == before
+    monkeypatch.undo()
+    for held in (errno.EACCES, errno.EAGAIN):  # and the held errors still do
+        monkeypatch.setattr(mt.RunLock, "_lock", staticmethod(lambda fd, unlock=False, e=held: (_ for _ in ()).throw(
+            OSError(e, "held"))))
+        assert mt.main(["issue/docs", head, "--repo", str(fx.main), "--brief", BRIEF]) == mt.EXIT_BUSY

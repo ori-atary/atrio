@@ -26,6 +26,7 @@ the branch or from a working tree. The standard library only; Python 3.13 or lat
 import argparse
 import collections
 import datetime
+import errno
 import json
 import os
 import re
@@ -187,8 +188,10 @@ def raw_diff(repo, args):
 
 def tree_diff(repo, old, new):
     """Every entry that differs between two trees (or commits), with full object ids: [(old_mode, new_mode, old_id,
-    new_id, status, name_bytes)]. The plumbing command, because `git diff --raw` shortens the ids."""
-    return parse_raw(git(["diff-tree", "-r", "-z", "--no-renames", old, new], repo).stdout, ids=True)
+    new_id, status, name_bytes)]. The plumbing command, because `git diff --raw` shortens the ids. A submodule's
+    `ignore` setting must never hide a gitlink, as in raw_diff."""
+    cmd = ["diff-tree", "-r", "-z", "--no-renames", "--ignore-submodules=none", old, new]
+    return parse_raw(git(cmd, repo).stdout, ids=True)
 
 
 def find_imports(text):
@@ -998,6 +1001,11 @@ def _session_seat(repo):
     return "unknown"
 
 
+# The errors that mean "another process holds the lock": msvcrt.locking gives EACCES (EDEADLOCK after its own
+# retries), flock gives EAGAIN or EWOULDBLOCK. Any other error is a failure, not a busy lock.
+_HELD = {errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK} | ({errno.EDEADLOCK} if sys.platform == "win32" else set())
+
+
 class RunLock:
     """One merge run at a time per main checkout, held by the operating system (as the gauge's SeatLock is).
 
@@ -1039,7 +1047,10 @@ class RunLock:
         fd = os.open(self.path, os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
         try:
             self._lock(fd)
-        except OSError:
+        except OSError as exc:
+            if exc.errno not in _HELD:  # not "another process holds it": a real failure, never read as busy
+                os.close(fd)
+                raise OSError("cannot take the merge tool's run lock on %s: %s" % (self.path, exc)) from None
             try:
                 label = self._label(fd)
             finally:
@@ -1097,8 +1108,8 @@ def clean_after_a_dead_run(repo, label, lock_path):
                                                if scratch else "not recorded"), file=sys.stderr)
     if not isinstance(scratch, str) or not scratch:
         return
-    root = os.path.normcase(os.path.abspath(scratch))
-    temp = os.path.normcase(os.path.abspath(tempfile.gettempdir()))
+    root = os.path.normcase(os.path.realpath(scratch))  # realpath on both sides: a short name or a link
+    temp = os.path.normcase(os.path.realpath(tempfile.gettempdir()))
     if os.path.dirname(root) != temp or not os.path.basename(root).startswith(os.path.normcase(SCRATCH_PREFIX)):
         # only a folder of this tool's own shape: a line naming a wider folder must never remove others' worktrees
         print("warning: %s is not a scratch folder of this tool, so nothing in it is removed" % _plain(scratch),
@@ -1110,7 +1121,7 @@ def clean_after_a_dead_run(repo, label, lock_path):
             if not line.startswith("worktree "):
                 continue
             path = line[len("worktree "):]
-            if os.path.normcase(os.path.abspath(path)).startswith(root + os.sep):
+            if os.path.normcase(os.path.realpath(path)).startswith(root + os.sep):
                 proc = git(["worktree", "remove", "--force", path], repo, check=False)
                 if proc.returncode != 0:
                     print("warning: could not remove the dead run's worktree %s: %s" % (path, proc.stderr.decode(
@@ -1445,11 +1456,12 @@ def merge(repo, branch, head, brief):
     lock = RunLock(repo)
     previous = lock.acquire()
     try:
-        if previous:
-            clean_after_a_dead_run(repo, previous, lock.path)
         scratch = Scratch(repo)
         try:
+            # this run's own line first, so a run refused during the clean-up below is told the right holder
             lock.write(run_label(repo, branch, head, scratch.root))
+            if previous:
+                clean_after_a_dead_run(repo, previous, lock.path)
             return _merge(repo, branch, head, brief, scratch)
         finally:
             scratch.close()
