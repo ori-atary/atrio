@@ -35,7 +35,10 @@ governing path, and the seat file names this session at generation 2. Claude Cod
   `docs/adopting.md` and the count in `docs/facts.md` (2666). **Part C, the governing patch, is parked** after
   three failed reviews of its apply procedure, so the entry stays unarmed. My answer to the TL's challenge on it
   (`-4/tl/17`, as `-4/architect/6`) is a forward line in the consult. Still owed: read `docs/gauge-failures.md`
-  against lane B's gauge (what its lines say now), and the docs again when part C is applied.
+  against lane B's gauge (what its lines say now), and the docs again when part C is applied. The TL's live
+  tests 1 and 2 (the entry switched on in a fixture; it held after a resume) are in `docs/harness-facts.md` and
+  `docs/atrio-guard.md` (`3d4194d`). **Promised to the TL (`-4/architect/9`):** to be second reader of part C's
+  boot words and its apply procedure's undo when round 4 exists, before its review; the TL points me to them.
 - **Brief `atrio-20261213-2` (a consult, mine): the context line in percent, for any model's window** (backlog
   item 54; the CEO's decision `board/decisions/2026-12-13-ci-standard-copy-credential-and-percent.md`, point 4).
   Answered: `docs/consults/atrio-20261213-2.md`. The harness takes tokens only, so `/atrio` turns the percent
