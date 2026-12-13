@@ -21,7 +21,7 @@ the merge tool's guard probe).
 **Milestones** (`board/decisions/2026-12-11-roadmap-and-vision.md`):
 - M1, proven at home: the guards accepted and the CEO's `/atrio` audit run here (2026-12-12, `.claude/atrio_audit_2026-12-12.md`).
   The audit's items 12 to 15 are applied (10ca86e; item 15 in part, the rest is item 37). Item 33 closed 2026-12-13: M1's bar is met.
-- M2: the first adopting project, through `/atrio` mode A (items 24, 5, 11, 39 and 40). Accepted when the CEO adopts it
+- M2: the first adopting project, through `/atrio` mode A (items 24, 5, 11, 39 and 40). **Next after brief `atrio-20261213-4`, before P1** (`board/decisions/2026-12-14-order-m2-gates-before-p1.md`): item 24, then item 39, then the adoption. Accepted when the CEO adopts it
   from the public README alone; every point where the CEO needs a role is a defect fixed before M3. Before publication: items 43 and 46
   (`board/decisions/2026-12-12-evolution-releases-and-measurement.md`).
 - **Launch (2027, the CEO sets the date after P1;** `board/decisions/2026-12-13-launch-2027-and-platforms.md`): ATRIO

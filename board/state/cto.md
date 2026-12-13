@@ -34,8 +34,9 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 - **Accepted tonight:** `atrio-20261212-4` (guard; measured about 172M against 83M granted, 124M ceiling: a slip, cause
   and correction in its acceptance, cc906c0); `atrio-20261213-3` (the flake, 4.4M in sub-agents); consults
   `atrio-20261213-1` (9.4M of 18.5M) and `atrio-20261213-2` (6.4M of 12M).
-- **Next briefs, in order:** P1 (item 48, A13 first, with CI item 50); P2 (item 49, the validate allowance as a guard-code
-  lane); item 54 (the gauge reads the real window); item 55 (lower a role's floor). Then the standard's revision text.
+- **Next briefs, in order** (the CEO, `2026-12-14-order-m2-gates-before-p1.md`): item 24 (guard and merge tool to an
+  adopter); item 39 (releases); M2, the first adoption (items 5, 40; the CEO names the project); then P1 (item 48, A13
+  first, with CI item 50); P2 (item 49); items 54, 55. Then the standard's revision text.
 - **Directions to carry:** items 39 to 58; the Duet boundary (requests only through the CEO; tell the CEO before any
   move in `docs/`); `docs/facts.md` is the public source (latest 9756b6b: seven limitations; the guard limit is closed
   in this repository only, item 24).
@@ -97,6 +98,6 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 - [x] Boot in the new window (2026-12-13 23:57): guard refused with `(session)`, state read, reconciled, checked in.
 - [ ] Brief `atrio-20261213-4`: read the TL's estimate in its lane file; bring the CEO the grant in one line.
 - [ ] Ask the CEO about the two untracked images in the root.
-- [ ] Next briefs: P1 (item 48), P2 (item 49), item 54, item 55; a status note to the CEO at each milestone.
+- [ ] Next briefs: item 24, item 39, M2 (ask the CEO which project first), then P1, P2, items 54, 55; a status note at each milestone.
 - [ ] Brief 2: P and V (V's Linux half now in item 48), then R.
 - [ ] The private item's discovery.
