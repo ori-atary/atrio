@@ -29,3 +29,7 @@ own rough forecast.
 **Forward line, 2026-12-14 01:38, the CTO:** the CEO's go to publish his page-builder skill in this repository under
 its licence: "yes publish it that way, without exposing [two other projects]." Brief `atrio-20261214-3`, ruling
 `/cto/2`, carries the condition.
+
+**Forward line, 2026-12-14 01:43, the CTO:** the current records name the CEO's other projects only by placeholder again
+(27fb917); older commits keep the names. On the CTO's recommendation not to rewrite a public history, the CEO: "leave
+it then". The history stays as it is.
