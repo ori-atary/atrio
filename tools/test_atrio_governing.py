@@ -238,6 +238,7 @@ def _interpreter_path_hits(repo=REPO):
     return hits
 
 
+@pytest.mark.real_checkout
 def test_a_no_tracked_claude_file_holds_an_interpreter_path():
     assert _interpreter_path_hits() == []
 
@@ -276,6 +277,7 @@ def test_b_no_allow_rule_can_start_a_claude_session():
         assert not any(_could_match(rule[len("Bash("):-1], probe) for probe in PROBES), rule
 
 
+@pytest.mark.real_checkout
 def test_b_no_role_skill_or_agent_grants_tools_either():
     for path in [p for p in _tracked_claude_files() if p.match("skills/*/SKILL.md") or p.match("agents/*.md")]:
         front = path.read_text(encoding="utf-8").split("\n---\n", 1)[0]
@@ -284,6 +286,7 @@ def test_b_no_role_skill_or_agent_grants_tools_either():
 
 # -- check (c): the test command -----------------------------------------------------------------------------------------
 
+@pytest.mark.real_checkout
 def test_c_every_pytest_command_under_claude_names_skills_tools():
     found = []
     for path in [p for p in _tracked_claude_files() if p.is_file() and p.suffix in (".md", ".json")]:
@@ -492,6 +495,7 @@ def _governed_files():
             yield name
 
 
+@pytest.mark.real_checkout
 def test_every_governed_file_holds_only_allowed_text():
     allowed = _allowed()
     checked = 0

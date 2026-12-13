@@ -417,6 +417,7 @@ def test_isolated_mode_without_caller_path_fails():
     assert out.returncode != 0
 
 
+@pytest.mark.real_checkout
 def test_every_tracked_path_classes_as_a_plain_match():
     """An independent reading of the config: plain case-insensitive full_match, most protective first."""
     from pathlib import PurePosixPath

@@ -1025,8 +1025,10 @@ class RunLock:
         """The line at the start of the file, as a dict; None when there is none or it does not parse."""
         os.lseek(fd, 0, os.SEEK_SET)
         line = os.read(fd, 4096).split(b"\n", 1)[0].strip()
+        if not line:
+            return None
         try:
-            label = json.loads(line.decode("utf-8")) if line else None
+            label = json.loads(line.decode("utf-8"))
         except (UnicodeError, ValueError):
             return {"unreadable": line.decode("utf-8", "replace")}
         return label if isinstance(label, dict) else {"unreadable": str(label)}
@@ -1086,8 +1088,8 @@ def busy_message(label):
 
 def clean_after_a_dead_run(repo, label, lock_path):
     """A line left in the lock file means the run that wrote it died. Warn, name its scratch folder, and remove what
-    it left: its scratch worktrees (only those inside that folder) and the folder itself (only a folder of this tool's
-    shape in the temp folder). Never fails: the clean-up is a courtesy, and the lock is already ours."""
+    it left, only when that folder has this tool's shape (an `atrio-merge-` folder directly in the temp folder): the
+    worktrees inside it, then the folder. Never fails: the clean-up is a courtesy, and the lock is already ours."""
     scratch = label.get("scratch") if isinstance(label, dict) else None
     print("warning: the last merge run (seat %s, started %s, process %s) ended without clearing its line in %s, so it "
           "died; its scratch folder was %s" % (_plain(label.get("seat")), _plain(label.get("start")),
@@ -1096,6 +1098,12 @@ def clean_after_a_dead_run(repo, label, lock_path):
     if not isinstance(scratch, str) or not scratch:
         return
     root = os.path.normcase(os.path.abspath(scratch))
+    temp = os.path.normcase(os.path.abspath(tempfile.gettempdir()))
+    if os.path.dirname(root) != temp or not os.path.basename(root).startswith(os.path.normcase(SCRATCH_PREFIX)):
+        # only a folder of this tool's own shape: a line naming a wider folder must never remove others' worktrees
+        print("warning: %s is not a scratch folder of this tool, so nothing in it is removed" % _plain(scratch),
+              file=sys.stderr)
+        return
     try:
         listing = git_text(["worktree", "list", "--porcelain"], repo)
         for line in listing.splitlines():
@@ -1109,12 +1117,10 @@ def clean_after_a_dead_run(repo, label, lock_path):
                         "utf-8", "replace").strip()), file=sys.stderr)
     except GitError as exc:
         print("warning: could not list the worktrees to clean up the dead run: %s" % exc, file=sys.stderr)
-    temp = os.path.normcase(os.path.abspath(tempfile.gettempdir()))
-    if os.path.dirname(root) == temp and os.path.basename(root).startswith(os.path.normcase(SCRATCH_PREFIX)):
-        shutil.rmtree(scratch, ignore_errors=True)
-        if os.path.exists(scratch):
-            print("warning: could not remove the dead run's scratch folder %s (its suite may still be running "
-                  "there)" % scratch, file=sys.stderr)
+    shutil.rmtree(scratch, ignore_errors=True)
+    if os.path.exists(scratch):
+        print("warning: could not remove the dead run's scratch folder %s (its suite may still be running there)"
+              % scratch, file=sys.stderr)
 
 
 # ------------------------------------------------------------------------------------------ the run
