@@ -54,3 +54,7 @@ and the rollback (revert; the old path is today's).
 
 ## State
 - 2026-12-13: brief acked (`-4/cto/1` of `atrio-20261213-4`). Planning only: no worker before the CEO's grant.
+- 2026-12-14: the grant is 78M/118M (`-4/cto/2`, a4be1e5). The Architect's page is
+  `docs/consults/atrio-20261213-4-tl-2.md` (4e5bd9c).
+- **Lane G** PASS at ef3490d9 (`board/reviews/issue-atrio-20261213-4-governing-ef3490d9.md`); it merges now.
+- **Lane M** in flight on Opus: `issue/atrio-20261213-4-merge-road` from 4e5bd9c.
