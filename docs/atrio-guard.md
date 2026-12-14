@@ -3,7 +3,10 @@
 `tools/atrio_guard.py` holds the invariants of STANDARD section 2 at the tool-call boundary. It is built and tested,
 and **armed in this repository since 2026-12-12** (`393f487`): the governing patch that arms it was applied in the
 CEO's governance window at the cut-over to ATRIO (`docs/migrating-to-atrio.md`), and its live tests passed there
-(`board/briefs/ceo-trio-20261211-4/cutover-record.md`; "At the cut-over" below). It is armed in no other project.
+(`board/briefs/ceo-trio-20261211-4/cutover-record.md`; "At the cut-over" below). It is armed in no other real
+project yet. Since 2026-12-14 `/atrio` can copy it into a project and arm it there (`docs/adopting.md`, "Status");
+that has run in a scratch project, where the copied guard, started by the project's own tracked hook in a live
+session, refused a role's governing write.
 The design record is `docs/consults/ceo-trio-20261211-1-3.md` section 5.
 
 Guards stop drift and accidents, not a determined agent, and are never a security boundary. The bar a review judges
@@ -90,6 +93,10 @@ config refuses; there is no default config.
 
 ## Named limits
 
+- **The guard reads a command's text, not what a script does.** A `git push` to the integration branch typed in a
+  shell is refused to a worker. The same push made by a script the worker runs, through a sub-process, is not seen
+  (found in a scratch project on 2026-12-14, `board/briefs/atrio-20261214-1/lanes.md`). This is the meaning of
+  "commands: drift guard" in every row above.
 - **The guards do not know the CEO's window.** A refusal's reason says a governing path "changes only in an /atrio
   window the CEO opens". That is the standard's rule (I6), told to the role that was refused; it is not something
   the guard checks. The role guard runs only where a role skill's hook is active, and the settings hook lets every

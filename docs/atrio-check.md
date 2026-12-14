@@ -2,8 +2,9 @@
 
 The check lives beside the guard, as one unit with it: the guard (`atrio_guard.py`), its paths module
 (`atrio_paths.py`), the merge tool (`merge.py`) and the check. In this repository they are in `tools/`. In an
-adopting project `/atrio` is to copy the four into `.claude/atrio/tools/`; that step is not built yet (lane 1b of
-brief `atrio-20261214-1`), so today the check has run only here and in its tests' fixtures. Run it from the copy:
+adopting project `/atrio` copies the four into `.claude/atrio/tools/` (`skills/atrio/atrio_adopt.py`, since
+2026-12-14); so far that has run in a scratch project and in the tests' fixtures, and in no real project. Run it
+from the copy:
 
     "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py [--before-arming | --print-hooks]
 
