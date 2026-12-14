@@ -18,7 +18,9 @@
          exits with its code: 0 means installed. It never rewrites a hook: one already there stops it at the gate.
   board  writes the work mechanism's files from the templates in `templates/` beside this script (brief
          atrio-20261214-8): the backlog, the CEO's page, one state file per role born with STANDARD section 8's
-         headings, the architecture's standing-rules page, and the folders for briefs, reviews and decisions. The
+         headings, the architecture's standing-rules page, the four forms of the handoffs (a brief, its lane file, a
+         consult's answer and a review record, in the board's `templates/` folder), and the folders for briefs,
+         reviews and decisions. The
          board's folder is `--board`, else the `records` path in `.claude/atrio.json`, else `board`. A file already
          there is kept as it is, never replaced, so a project's own board is safe. It lists what it wrote and kept.
 
@@ -44,12 +46,18 @@ TEMPLATES_DIR = "templates"
 ROLES = ("cto", "architect", "tl")
 # The templates, as a list: (file in templates/, where it goes, its path there, per role?). `where` is "board" (the
 # board's folder), "project" (the project's root) or None (not copied: the window pastes it into the profile once
-# the CEO has confirmed the levels). A later template, such as a brief's, is one more entry.
+# the CEO has confirmed the levels). A later template is one more entry. The forms of the handoffs (brief atrio-
+# 20261214-11) sit in the board's `templates/` folder: the merge tool parses every .md file directly inside the
+# reviews and decisions folders, so a template never goes in one of those.
 TEMPLATES = (
     ("BACKLOG.md", "board", "BACKLOG.md", False),
     ("BOARD.md", "board", "BOARD.md", False),
     ("state.md", "board", "state/{role}.md", True),
     ("architecture.md", "project", "docs/architecture.md", False),
+    ("brief.md", "board", "templates/brief.md", False),
+    ("lanes.md", "board", "templates/lanes.md", False),
+    ("consult.md", "board", "templates/consult.md", False),
+    ("review.md", "board", "templates/review.md", False),
     ("profile-section.md", None, None, False),
 )
 BOARD_FOLDERS = ("briefs", "reviews", "decisions")

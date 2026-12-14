@@ -268,3 +268,177 @@ def test_board_step_stops_when_a_front_page_sits_at_the_project_root(tmp_path):
     code, said = run_board(project)
     assert code == 1 and said.startswith("STOP") and "BOARD.md" in said and "ops/BOARD.md" in said
     assert not (project / "ops").exists() and not (project / "docs").exists()
+
+
+# ------------------------------------------------------------------ the forms of the handoffs (brief -11, lane T)
+#
+# `brief.md`, `lanes.md`, `consult.md` and `review.md` carry the words of consults -10 and -12. Where the standard has
+# the section that holds a form's parts ("Handoffs", brief-building in section 4, the consult's answer in section 3),
+# the form is held to that text; a standard without it skips the test, and the tie bites from the release that has it.
+
+def lowered(text):
+    return " ".join(text.lower().split())  # the standard wraps its lines
+
+
+def handoffs_say(what):
+    if "## 15. Handoffs" not in STANDARD:
+        pytest.skip("this standard has no section 15 yet: %s" % what)
+
+
+def bold_parts(text):
+    return re.findall(r"(?:^(?:- )?|(?<=> ))\*\*([^*\n]+?)[.:]?\*\*", text, re.M)
+
+
+def test_every_section_a_template_cites_exists_in_the_standard():
+    sections = len(re.findall(r"^## \d+\. ", STANDARD, re.M))
+    for name in ("brief.md", "lanes.md", "consult.md", "review.md"):
+        for number in re.findall(r"§(\d+)", template(name)):
+            assert 0 <= int(number) < sections, "%s cites section %s, which the standard does not have" % (name, number)
+        for kind, number in re.findall(r"§(1[34]) rule (\d+)", template(name)):
+            body = STANDARD[STANDARD.index("## %s. " % kind):]
+            assert re.search(r"^%s\. " % number, body, re.M), "%s cites %s rule %s" % (name, kind, number)
+        for step in re.findall(r"§4 steps? (\d+)", template(name)):
+            assert re.search(r"^%s\. \*\*" % step, section(STANDARD, "## 4.", "## 5."), re.M)
+
+
+def test_the_four_forms_name_each_other_and_the_board_consistently():
+    brief, lanes = template("brief.md"), template("lanes.md")
+    assert brief.startswith("---\nid: <p>-<yyyymmdd>-<n>\nkind: brief\n")
+    assert "# Brief <id>:" in brief and "# Lanes of brief <id>" in lanes
+    assert template("consult.md").startswith("# Consult <id>:")
+    assert template("review.md").startswith("---\nbrief: <id>\n")
+
+
+def test_the_brief_holds_the_short_parts_and_the_full_form_adds_five():
+    handoffs_say("brief-building lives in section 4 step 1 of v2.6")
+    said = lowered(section(STANDARD, "## 4.", "## 5."))
+    text = template("brief.md")
+    parts = bold_parts(text)
+    short = ["Status and authority", "Grounding", "The short version", "Definition of Done", "Out of scope",
+             "Decisions for the CEO"]
+    full = ["Definitions", "Findings to fix first", "Hard lines", "Operations and privacy", "Weak spots"]
+    assert parts[:len(short)] == short
+    assert parts[len(short):len(short) + len(full)] == full
+    for name in short[:2] + short[3:]:
+        assert name.lower().replace("decisions for the ceo", "decisions") in said, name
+    for name in full:
+        assert name.lower() in said, "%r is a part of the full form in section 4 step 1" % name
+    for mark in ("exists", "designed", "new", "inferred", "unverified"):
+        assert "(%s" % mark in text and "%s (" % mark in said, mark
+    assert "Not authorised:" in text and "Default:" in text
+
+
+def test_the_lane_file_holds_the_challenge_the_five_tl_parts_and_the_report():
+    handoffs_say("brief-building lives in section 4 step 1 of v2.6")
+    said = lowered(section(STANDARD, "## 4.", "## 5."))
+    parts = bold_parts(template("lanes.md"))
+    assert parts[:6] == ["Challenge", "Reused", "Method and architecture", "Contracts between lanes", "Testing",
+                         "Phases and estimate"]
+    for word in ("what is reused", "the method", "contracts between lanes", "the testing", "phases"):
+        assert word in said, word
+    assert headings(template("lanes.md")) == ["Consult <id>/tl/<n>", "Lane states", "Report"]
+    report = template("lanes.md").split("## Report", 1)[1]
+    assert [p for p in bold_parts(report)] == ["Definition of Done", "Merged", "Cost", "Docs made untrue",
+                                               "Findings outside the lanes", "Not done"]
+    # section 4 step 7 lists the same items in the report the lane file holds
+    for word in ("definition of done", "merges", "measured cost", "findings outside the lanes", "what was not done"):
+        assert word in said, word
+
+
+def test_a_merged_lanes_line_names_the_docs_the_merge_made_untrue():
+    handoffs_say("the habit lives in section 4 step 5 of v2.6")
+    assert "names in the lane file the docs the merge made untrue" in lowered(section(STANDARD, "## 4.", "## 5."))
+    lane_states = template("lanes.md").split("## Lane states", 1)[1].split("## Report", 1)[0]
+    assert "docs the merge made untrue" in " ".join(lane_states.split()) and '"none"' in lane_states
+
+
+def test_the_consult_form_holds_what_section_3_asks_of_an_answer():
+    handoffs_say("a consult's answer is described in section 3 Architect of v2.6")
+    said = lowered(section(STANDARD, "### Architect", "### Team lead"))
+    assert "a consult's answer" in said
+    for word in ("the answer first", "what was read and what was not", "question by question",
+                 "what each role decides next", "leaves unanswered", "dated lines"):
+        assert word in said, word
+    text = template("consult.md")
+    assert headings(text) == ["<Each question, in the asker's words>", "Who decides what", "Not answered here",
+                              "Forward lines"]
+    assert bold_parts(text.split("## ", 1)[0]) == ["The answer", "Read for it", "Not read"]
+    assert "STANDARD <" in text and "§2 for a departure from a rule" in text
+
+
+def test_the_review_record_has_the_merge_tools_header_and_no_other():
+    sys.path.insert(0, str(HERE / "tools"))
+    try:
+        import merge
+    finally:
+        sys.path.pop(0)
+    text = template("review.md")
+    rec = merge.parse_front_matter(text)
+    assert rec is not None and list(rec) == ["brief", "branch", "head", "stage", "verdict", "must_fix", "ceo_only"]
+    assert rec["must_fix"] == [] and rec["ceo_only"] == [] and rec["stage"] == "2"
+    assert merge.read_verdict(rec) is None, "an unfilled template must never count as a verdict"
+    filled = dict(rec, brief="atrio-20261201-1", branch="issue/atrio-20261201-1-x", head="a" * 40,
+                  verdict="PASS-WITH-MINORS")
+    assert merge.read_verdict(filled)["verdict"] == "PASS-WITH-MINORS"
+    for word in ("PASS", "PASS-WITH-MINORS", "FAIL"):
+        assert word in rec["verdict"] and word in lowered(STANDARD).upper()
+
+
+def test_the_review_record_follows_the_reviewers_output_in_the_standard():
+    said = lowered(section(STANDARD, "### The reviewer", "## 6."))
+    body = template("review.md").split("\n---\n", 1)[1]
+    assert headings(body) == ["Must fix", "Should fix", "Nice to have", "Evidence"]
+    for word in ("what this change does", "must fix / should fix / nice to have", "not checked", "head commit"):
+        assert word in said, word
+    for part in ("What this change does", "Read", "Stage 1, value and placement", "Not checked", "Verdict"):
+        assert part in bold_parts(body), part
+    handoffs_say("the reviewer's output gains the stage-1 line and the evidence in v2.6")
+    assert "the evidence" in said and "stage-1 answer" in said
+
+
+def test_the_forms_carry_the_part_names_the_record_check_reads():
+    sys.path.insert(0, str(HERE / "tools"))
+    try:
+        import atrio_check
+    finally:
+        sys.path.pop(0)
+    names = {"brief.md": ("BRIEF_SHORT", "BRIEF_FULL"), "lanes.md": ("LANE_FULL", "REPORT_PARTS"),
+             "review.md": ("REVIEW_HEADINGS",)}
+    if not hasattr(atrio_check, "BRIEF_SHORT"):
+        pytest.skip("the setup check beside this skill has no --record mode yet")
+    for name, constants in names.items():
+        text = template(name)
+        for constant in constants:
+            for part in getattr(atrio_check, constant):
+                assert "**%s" % part in text or "## %s" % part in text, "%s lacks %r, which --record reads" % (name, part)
+    for part in atrio_check.ACCEPT_PARTS:
+        assert "**%s:**" % part in template("brief.md")
+
+
+def test_the_forms_never_land_in_a_folder_the_merge_tool_reads():
+    for name, where, path, _ in ad.TEMPLATES:
+        if name in ("brief.md", "lanes.md", "consult.md", "review.md"):
+            assert where == "board" and path == "templates/" + name
+            assert path.split("/")[0] not in ("reviews", "decisions", "briefs")
+
+
+def test_board_step_writes_the_four_forms_into_the_templates_folder(tmp_path):
+    project = make_project(tmp_path)
+    code, said = run_board(project)
+    assert code == 0, said
+    for name in ("brief.md", "lanes.md", "consult.md", "review.md"):
+        assert (project / "board" / "templates" / name).read_text(encoding="utf-8") == template(name)
+    for folder in ("reviews", "decisions"):
+        assert [p.name for p in (project / "board" / folder).iterdir()] == [".gitkeep"]
+    code, again = run_board(project)
+    assert code == 0 and "written" not in again and "kept      board/templates/review.md" in again
+
+
+def test_a_projects_own_brief_files_are_kept_never_renamed(tmp_path):
+    project = make_project(tmp_path)
+    (project / "board" / "templates").mkdir(parents=True)
+    (project / "board" / "templates" / "brief.md").write_text("the project's own brief form\n", encoding="utf-8")
+    code, said = run_board(project)
+    assert code == 0 and "kept      board/templates/brief.md" in said
+    assert (project / "board" / "templates" / "brief.md").read_text(encoding="utf-8") == "the project's own brief form\n"
+    assert (project / "board" / "templates" / "lanes.md").is_file()

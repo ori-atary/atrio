@@ -1,6 +1,6 @@
 # ATRIO releases
 
-version: 2.5
+version: 2.6
 
 This file says which ATRIO release this copy of the skills is, and what each release changed for a project that
 adopts ATRIO. The first line after the title, `version:`, is the release's number; the release's tag is `v` and that
@@ -9,13 +9,70 @@ number. The newest release is first. How a release is made: `docs/releases.md` i
 An upgrade is your choice, never automatic. A project runs the release it was set up with until you run `/atrio` in it
 again.
 
+## Release 2.6
+
+**What this release is.** The first numbered release. It is the ATRIO standard v2.6, with the work mechanism and the
+organisation's protocols that came with it. Until now a project could only follow the repository's live branch,
+which changes several times a day; from this release a project follows a number. It holds everything of release 2.5
+below, and two pieces of work on top: the work mechanism (brief `atrio-20261214-8`) and the protocols (brief
+`atrio-20261214-11`).
+
+**What you get.**
+- Everything release 2.5 gives, below.
+- The work mechanism, written by `/atrio` from templates when it sets a project up (brief `-8`):
+  - one backlog with the four levels P0 to P3 and each item's fields (size, class, an estimate and, once accepted,
+    the measured cost); the project's profile says what each level means in that project, and you confirm it when you
+    set the project up;
+  - your page, `BOARD.md`, as the board's front door, with the parts the standard names (§13 rule 6);
+  - a state file for each role, born with the standard's eleven headings;
+  - folders for briefs, reviews and decisions, and a page for the architecture's standing rules;
+  - a check at each role's boot (`atrio_check.py --caps`) that warns when a state file or your page has outgrown its
+    size. It warns and never blocks.
+- The forms of the handoffs, written by `/atrio` into the board's `templates/` folder (brief `-11`): `brief.md`
+  and `lanes.md` (a brief in its two halves, short and full), `consult.md` (an Architect's answer) and `review.md`
+  (a review record, with the header the merge tool reads).
+- A check of a record's form, `atrio_check.py --record <file>`. It finds the form from the record itself and shows
+  that the parts are there; it never shows that they are true.
+- For a project that already runs its own queue, roadmap and lanes: `/atrio` maps them onto the same board in a table
+  on the audit's page, with a row for its briefs, its lane plans, its consults and its review notes. It keeps the
+  project's own ids and files and never renumbers or renames.
+
+**What changed for a project.**
+- New in the standard (v2.6, §15): "Handoffs". Work, a question or a result passes between seats as a request and
+  its answer, each a record with one writer. Four rules say what a request and an answer hold and that a form is
+  sized to the work, and a table of eleven handoffs says, for each, who asks, who answers and where its parts are
+  defined.
+- New in the standard (v2.6, §4 step 1): brief-building. A brief holds at least a short form: its status and
+  authority with a line on what it does not authorise, its grounding with each fact marked (exists, designed, new,
+  inferred or unverified), the outcome, the Definition of Done, the budget, what is out of scope and the decisions it
+  needs from you, each with a default. Work that is high-assurance, or needs more than one lane, uses the full form,
+  in two halves: the CTO's file and the Team lead's lane file, and no lane opens before both exist. A brief that fails
+  the check is not sent.
+- New in the standard (v2.6, three habits): the CTO records your words, with their time, before any role acts on
+  them (§13 rule 3); a role brings its state file up to date whenever a piece of work ends and a wait begins (§8); and
+  the Team lead names in the lane file, at each merge, the docs the merge made untrue, or "none" (§4 step 5).
+- New in the standard (v2.6, the homes of the handoffs): a worker's brief and a reviewer's brief name what each must
+  be told (§4 step 4, §5), the report and the acceptance have fixed parts (§4 steps 7 and 8) so that lead time and
+  cost can be read from the board later, and a hold is a kind of message (§7).
+- New in what `/atrio` writes (brief `-8`): the board above, so a project runs the work cycle (§13, §14) from its
+  first day. The example installation profile also says that the session transcripts are the only record of what work
+  cost, and that Claude Code deletes them after 30 days unless `cleanupPeriodDays` is raised.
+- New in what `/atrio` writes (brief `-11`): the four forms. A file already there is kept as it is, never replaced.
+  The forms sit in the board's `templates/` folder, not in `reviews/` or `decisions/`, which the merge tool reads.
+
+**How to upgrade.**
+- On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. Run
+  `<python> install.py --dry-run` first to read the plan. To go back, run `<python> install.py --release vX.Y`,
+  naming an older release.
+- In a project: run `/atrio` in it. It audits the project against the installed release and changes a governing file
+  only on your word, item by item. It writes the four forms and any board file that is missing, and keeps every file
+  that is there: the project's own brief and review files are never renamed.
+
 ## Release 2.5
 
-**What this release is.** The first numbered release. It is the ATRIO standard v2.5, in force since 2026-12-14:
-the standard as it stood when the project took the name ATRIO (v2.3, in force since 2026-12-12), plus three changes
-(v2.4's rule and v2.5's two).
-Until now a project could only follow the repository's live branch, which changes several times a day; from this
-release a project follows a number.
+**What this release is.** The ATRIO standard v2.5, in force since 2026-12-14: the standard as it stood when the
+project took the name ATRIO (v2.3, in force since 2026-12-12), plus three changes (v2.4's rule and v2.5's two). It
+was never tagged on its own: release 2.6, above, is the first numbered release and holds all of this.
 
 **What you get.**
 - The standard itself (`skills/atrio/STANDARD.md`): the roles, the briefs and reviews, the guards, and the rule that
@@ -26,15 +83,6 @@ release a project follows a number.
 - `/compaction-roleopt`: the context gauge that lets a role window hand over to itself before its memory runs out.
 - `/roadmap-page`: a CTO shows its CEO the road as one page, with the work, the CEO's own steps, milestones and
   spend in tokens. It works as a local file, with no network.
-- The board, written by `/atrio` from templates when it sets a project up: one backlog with the four levels P0 to P3
-  and each item's fields (size, class, an estimate and, once accepted, the measured cost), your page as the board's
-  front door, a state file for each role born with the standard's eleven headings, folders for briefs, reviews and
-  decisions, and a page for the architecture's standing rules. The project's profile says what each level means in that
-  project, and you confirm it when you set the project up.
-- For a project that already runs its own queue, roadmap and lanes: `/atrio` maps them onto the same board in a table
-  on the audit's page. It keeps the project's own ids and never renumbers.
-- A check at each role's boot that warns when a state file or your page has outgrown its size. It warns and never
-  blocks.
 - The installer, which links every skill folder of the release into your Claude Code skills folder and tells you
   which release it installed.
 
@@ -53,9 +101,6 @@ release a project follows a number.
   acceptance and sweeps unbriefed items at each milestone; you set the milestones; and work stays on what the
   milestone needs.
 - New in delivery: the standard reaches you as a numbered release.
-- New in what `/atrio` writes: the board above, so a project runs the work cycle (§13, §14) from its first day. The
-  example installation profile also says that the session transcripts are the only record of what work cost, and that
-  Claude Code deletes them after 30 days unless `cleanupPeriodDays` is raised.
 
 **How to upgrade.**
 - On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. It installs the newest

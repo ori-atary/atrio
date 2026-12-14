@@ -108,6 +108,21 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
      the gaps against §8 are listed.
    - its architecture notes -> `docs/architecture.md`, named in the profile: the five headings; the Architect carries
      the text over, not this window.
+   - its briefs, task specs or tickets -> kept in place with their own ids and files, never renamed. The brief's form
+     (`<board>/templates/brief.md`, STANDARD §4 step 1) is written beside them, not over them. The mapping is the list
+     of part names the project's briefs must gain to hold the short form (status and authority with "Not authorised:",
+     grounding with its marks, the short version, the Definition of Done, what is out of scope, decisions for the CEO
+     with defaults), put on the audit's page; the CTO adds them to a brief as it next writes one.
+   - its plans or work notes per brief -> the brief's lane file (`<board>/templates/lanes.md`, §4 step 2), kept where
+     they are and under their own names: the audit lists the parts the form adds (the challenge; for a full brief, the
+     TL's five) and the report block at the end. A long-lived lane's file is such a file.
+   - its consults, design notes or advice -> a consult's answer
+     (`<board>/templates/consult.md`, §3 Architect), kept where the project keeps them: the audit lists the parts they
+     lack (the answer first, what was read and not read, who decides what, what is not answered).
+   - its review notes, PR reviews or verdict files -> the review record (`<board>/templates/review.md`, §5), kept as
+     they are with their names and places. A project that runs the merge tool also needs the record's header (brief,
+     branch, head, stage, verdict, must_fix, ceo_only) on each verdict file the tool is to count: list which lines each
+     lacks, and add them only on the CEO's word, since the merge tool reads that folder.
    - nothing for a row -> the template: `atrio_adopt.py board` writes it where absent and keeps what is there.
 5. **List the `@` imports** in the instruction files (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, nested ones),
    with the CEO's options. The merge tool refuses a merge while an instruction file holds one.
@@ -120,8 +135,8 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
    4. each role skill rewritten small (mode B step 2), keeping every hook line it already holds, unchanged, and
       adding none;
    5. the `-oldtonew` skills;
-   6. the board's missing files and the seat files' ignore rule: `"<PY>" -I "<skill>/atrio_adopt.py" board` writes
-      only what is absent, and never replaces a file. Run it only after the mapping table is approved, then fill
+   6. the board's missing files (the four forms in `<board>/templates/` among them) and the seat files' ignore rule:
+      `"<PY>" -I "<skill>/atrio_adopt.py" board` writes only what is absent, and never replaces a file. Run it only after the mapping table is approved, then fill
       the new `BACKLOG.md` from the project's queue with its own ids, so the project never holds two backlogs; the
       old queue file stays, with one line saying where its items went. The profile's P0 to P3 section and its
       architecture line (mode B step 1) are read from the project's board, or the CEO is asked, and written on the
@@ -181,8 +196,9 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
    - **The board** is written by `"<PY>" -I "<skill>/atrio_adopt.py" board` from `<skill>/templates/`, not by a
      sub-agent: `<board>/BACKLOG.md` (the four levels, an item's fields), `<board>/BOARD.md` (the CEO's page, STANDARD
      §13 rule 6), `<board>/briefs/`, `reviews/` and `decisions/`, `<board>/state/{cto,architect,tl}.md` (each born
-     with §8's eleven headings), and `docs/architecture.md` (the five headings of the standing rules). No roadmap
-     plan is seeded. `.claude/atrio/seats/`, and nothing wider under `.claude/`, is in `.gitignore`.
+     with §8's eleven headings), `<board>/templates/` (the four forms of the handoffs, STANDARD §15: `brief.md`,
+     `lanes.md`, `consult.md` and `review.md`, kept out of `reviews/` and `decisions/` because the merge tool reads
+     those), and `docs/architecture.md` (the five headings of the standing rules). No roadmap plan is seeded. `.claude/atrio/seats/`, and nothing wider under `.claude/`, is in `.gitignore`.
    - **No hook** in any role skill, and `.claude/settings.json` is not written here: section 4 does both.
 
    Fit every command, path and convention to PROFILE.md, never to another project.
