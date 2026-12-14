@@ -85,8 +85,12 @@ is never run by the builder of the installer.**
    window re-pointed this repository's four gauge hooks, which ran the gauge through the skills link, at the main
    checkout's own `skills/compaction-roleopt/roleopt_gauge.py`, and kept the old four lines as their way back
    (`.claude/atrio_record_2026-12-14.md`). Without that, the hooks would run the release's gauge while the
-   hand-over command runs `main`'s, two versions of one program on the same state files. Not yet confirmed by a
-   role window: that its hooks run from the new path.
+   hand-over command runs `main`'s, two versions of one program on the same state files. After the re-point the
+   TL's window ran the gauge's `status`: its hooks had fired seconds before, with no fault. That shows the new
+   commands run where they are loaded; the status line does not say which path a hook ran from, and today both
+   paths lead to the same file. A change to a project hook has been seen to reach running windows
+   (`docs/harness-facts.md`), but not for this file. So **reopen the role windows before the move:** a window opened
+   after the re-point reads the new commands for certain.
 2. **Precondition:** release `v2.4` is tagged on the main checkout (the CTO's act, on the CEO's go).
 3. **Read the plan:** in the main checkout, on `main`, `<python> install.py --release v2.4 --dry-run`. Expect one
    `remake` line per skill link (each ends "it pointed into another checkout or release of ours; only the link changes") and no `CONFLICT`.

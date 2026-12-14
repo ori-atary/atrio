@@ -173,6 +173,9 @@ are not kept; backlog item 55 writes them again from the consult's description.
   guard and the gauge call different files invalid. Lane B's reviewer caught it; corrected forward.
 - 2026-12-13: I sent a pointer that said "pushed" in the same step as a commit that had failed on a git lock.
 - 2026-12-13: my own count of a consult's tokens (7M) was a quarter under the measured 9.4M.
+- 2026-12-14: my consult on the standard's contradiction named three places and missed a fourth, the sentence
+  v2.4 had added to §4 step 1 that same morning. The lane's reviewer found it. A text that changed today is read
+  again whole before a claim about "every place".
 
 ## Lessons
 - An algorithm over commits must say what shape of history it accepts.
