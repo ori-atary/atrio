@@ -6,11 +6,15 @@ adopting project `/atrio` copies the four into `.claude/atrio/tools/` (`skills/a
 2026-12-14); so far that has run in a scratch project and in the tests' fixtures, and in no real project. Run it
 from the copy:
 
-    "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py [--before-arming | --print-hooks]
+    "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py [--before-arming | --print-hooks | --caps]
 
 It prints one line per check, then one "Not checked" line, and exits 1 when any check fails (2 on a usage error). It
 reads the project and writes nothing into it; its probe seat lives in a scratch folder. It never starts Claude Code
-and never uses the network.
+and never uses the network. `--caps` is a mode of another kind, with its own section below.
+
+A line can hold a name that comes from the project. Where the output's encoding cannot write a character of it,
+the line shows that character as its backslash escape, so the run goes on and two different names stay different
+(since 2026-12-15; before it the run ended in a traceback, finding A14).
 
 ## Three modes, one canon
 
@@ -74,6 +78,39 @@ names that branch.
 
 It never prints "verified", "enforced", "active", "protected" or "secure". A pass means "installed". `/atrio` adds
 "verified" only beside a live observation it names.
+
+## The caps mode
+
+`--caps` stands beside the hook checks and shares the file with them, nothing else (merged 2026-12-15, brief
+`atrio-20261214-8`). STANDARD §13 rule 7 asks for a check that holds a cap at each role's boot. The mode holds the
+two sizes the standard fixes, and no other: a role's state file, about 150 lines (§8), and the CEO's page, about
+60 lines (§13 rule 6).
+
+    "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py --caps
+
+- **What it reads.** The board's folder: the path the config's `records` key names, else `board`. In it,
+  `state/<name>.md` for each role of the config's `write_allowlist` (the last word of the role's name, so
+  `<p>-cto` gives `cto`) and for any other `.md` file found in `state/`; and the page, `BOARD.md`.
+- **What it prints.** One line per file: `ok` with the count and the cap; `WARN` when the file is over its cap;
+  `--` when the file is not there, or the project has no board folder. Lines are counted by their newline bytes.
+- **It warns and never blocks.** It exits 0 whatever it finds: a file over its cap, a config that cannot be read
+  (the default folder is used, and no line says so), a failure inside the mode (one line, no traceback). Only a wrong command line
+  exits 2. A role over its cap must still be able to boot and rewrite its file.
+- **It needs no merge tool beside it,** runs no guard and writes nothing.
+
+What it does not show:
+- **That a role runs it.** The line in a role skill's boot that calls it is written by `/atrio`; that part was not
+  merged when this was written. Running the check is policy.
+- **Anything about a file's content** or its headings.
+- **A board kept on another branch.** The folder is looked for in the working tree only; where it is not there, the
+  one line says so.
+- **Any other size.** A role skill's length is not a cap the standard fixes, so it is not counted.
+
+In this repository on 2026-12-15 it counts the three state files and says of the page "not found": the CEO's page
+is not yet a file of this board.
+
+The modes that print their own lines sit in one table in the check (`SIDE_MODES`), so a later mode, one that takes
+an argument included, is one function and one entry.
 
 ## A known cost
 

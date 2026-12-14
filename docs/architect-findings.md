@@ -317,3 +317,7 @@ encoding and `backslashreplace`, so the name stays readable and no stream type b
 cp1252 stream. Not `sys.stdout.reconfigure`: a stream that is not a text wrapper has none, and "replace" prints a
 question mark for each such character, so two names can look alike. Small; it can ride with the cap check's
 last round or be ranked on its own.
+
+**What followed, 2026-12-15:** it rode with the cap check's last round and merged at `a289abd`. Every report line,
+which is where a project's names appear, goes through one helper (`_say`), and a test holds that the other modes print such a name escaped and
+not as a traceback (`tools/test_atrio_check.py`). Read on `main`; closed.
