@@ -1,0 +1,32 @@
+{
+  "theme": "base",
+  "look": "classic",
+  "fontFamily": "Arial, Helvetica, sans-serif",
+  "htmlLabels": false,
+  "themeCSS": ".edgeLabel rect { opacity: 1 !important; } .node rect, .node polygon, .node path, .node circle { filter: none !important; }",
+  "themeVariables": {
+    "darkMode": true,
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "15px",
+    "background": "#0d1117",
+    "primaryTextColor": "#e6edf3",
+    "textColor": "#e6edf3",
+    "lineColor": "#8b949e",
+    "edgeLabelBackground": "#0d1117",
+    "clusterBkg": "#161b22",
+    "clusterBorder": "#6e7681",
+    "titleColor": "#e6edf3",
+    "primaryColor": "#21262d",
+    "primaryBorderColor": "#8b949e",
+    "nodeTextColor": "#e6edf3"
+  },
+  "flowchart": {
+    "htmlLabels": false,
+    "padding": 14,
+    "nodeSpacing": 40,
+    "rankSpacing": 50,
+    "useMaxWidth": false,
+    "wrappingWidth": 400
+  },
+  "markdownAutoWrap": false
+}

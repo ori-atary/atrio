@@ -1,0 +1,30 @@
+flowchart TD
+    CEO["CEO (Human)"]
+    CTO["CTO<br/>Roadmap and product"]
+    ARCH["Architect<br/>Technical integrity"]
+    TL["Team Lead<br/>Engineering execution"]
+
+    CEO <--> CTO
+    CTO <--> TL
+    CTO <-->|Consultation| ARCH
+    ARCH <-->|Consultation| TL
+
+    subgraph Execution["On-demand execution"]
+        W1["Worker"]
+        W2["Worker"]
+        W3["Worker"]
+        R["Independent reviewer"]
+    end
+
+    TL <--> W1
+    TL <--> W2
+    TL <--> W3
+    TL <--> R
+
+    classDef human fill:#b78b42,stroke:#dfb76d,color:#fff
+    classDef leader fill:#173c59,stroke:#529ac3,color:#fff
+    classDef agent fill:#263747,stroke:#758fa3,color:#fff
+
+    class CEO human
+    class CTO,ARCH,TL leader
+    class W1,W2,W3,R agent

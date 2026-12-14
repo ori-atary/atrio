@@ -256,38 +256,10 @@ This provides an upgrade path for existing organisations as the standard evolves
 
 ATRIO consists of one human CEO, three persistent leadership agents, and workers and reviewers instantiated as needed.
 
-```mermaid
-flowchart TD
-    CEO["CEO (Human)"]
-    CTO["CTO<br/>Roadmap and product"]
-    ARCH["Architect<br/>Technical integrity"]
-    TL["Team Lead<br/>Engineering execution"]
-
-    CEO <--> CTO
-    CTO <--> TL
-    CTO <-->|Consultation| ARCH
-    ARCH <-->|Consultation| TL
-
-    subgraph Execution["On-demand execution"]
-        W1["Worker"]
-        W2["Worker"]
-        W3["Worker"]
-        R["Independent reviewer"]
-    end
-
-    TL <--> W1
-    TL <--> W2
-    TL <--> W3
-    TL <--> R
-
-    classDef human fill:#b78b42,stroke:#dfb76d,color:#fff
-    classDef leader fill:#173c59,stroke:#529ac3,color:#fff
-    classDef agent fill:#263747,stroke:#758fa3,color:#fff
-
-    class CEO human
-    class CTO,ARCH,TL leader
-    class W1,W2,W3,R agent
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/organisation-dark.svg">
+  <img alt="ATRIO organisation chart: the human CEO works with the CTO; the CTO works with the Team Lead and consults the Architect; the Architect and the Team Lead consult each other; the Team Lead directs on-demand workers and an independent reviewer." src="docs/diagrams/organisation-light.svg">
+</picture>
 
 | Role          | Responsibility                                                                                    |
 | ------------- | ------------------------------------------------------------------------------------------------- |
@@ -380,38 +352,10 @@ Having the authority to approve a decision is not enough if we no longer underst
 
 ## How work flows
 
-```mermaid
-flowchart TD
-    A["CEO: Intent"]
-    B["CTO: Outcome and brief"]
-    C["Team Lead: Challenge and plan"]
-    X["Architect: Consultation"]
-    D["Worker: Implementation and testing"]
-    E["Reviewer: Stage 1<br/>Value and placement"]
-    F["Reviewer: Stage 2<br/>Engineering quality"]
-    G["Team Lead: CI and integration"]
-    H["CTO: Product acceptance"]
-    I["CEO: Strategic visibility<br/>Acceptance at milestones"]
-
-    A --> B --> C
-    C <-->|When needed| X
-    C --> D --> E
-    E -->|Pass| F
-    E -->|Fail| C
-    F -->|Corrections| D
-    F -->|Accepted| G
-    G --> H
-    H -->|Outcome not met| B
-    H -->|Accepted| I
-
-    classDef human fill:#b78b42,stroke:#dfb76d,color:#fff
-    classDef review fill:#225744,stroke:#65ac91,color:#fff
-    classDef leader fill:#173c59,stroke:#529ac3,color:#fff
-
-    class A,I human
-    class E,F review
-    class B,C,X,G,H leader
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/work-flow-dark.svg">
+  <img alt="How work flows: CEO intent goes to the CTO for an outcome and brief, then to the Team Lead to challenge and plan, consulting the Architect when needed; a worker implements and tests; the reviewer runs stage 1 (value and placement, failing back to the Team Lead) and stage 2 (engineering quality, sending corrections back to the worker); the Team Lead handles CI and integration; the CTO checks product acceptance, returning to the brief if the outcome is not met; accepted work reaches the CEO for strategic visibility and acceptance at milestones." src="docs/diagrams/work-flow-light.svg">
+</picture>
 
 The CTO translates the requested outcome into a brief, defining what needs to be achieved, the scope, the budget and the Definition of Done.
 
@@ -502,36 +446,10 @@ The [`/compaction-roleopt`](skills/compaction-roleopt/SKILL.md) skill configures
 
 The objective is to preserve continuity without requiring the CEO to repeatedly close windows, reconstruct context or initialise replacement sessions.
 
-```mermaid
-flowchart TD
-    A["Role active<br/>Context accumulates"]
-    B["55% context utilisation<br/>Avoid starting another long operation"]
-    C["60% context utilisation<br/>Prepare controlled handover"]
-    D["~65% context utilisation<br/>Automatic compaction"]
-    E["Reboot the same role<br/>Within the existing session"]
-    F["Reconcile state with project reality"]
-    G["Check in and resume responsibilities"]
-
-    A --> B --> C --> D --> E --> F --> G
-    G --> A
-
-    S[("Durable role state<br/>Decisions, tasks, messages, lessons")]
-    R[("Project reality<br/>Git, PRs, CI, board")]
-
-    C -->|Preserve| S
-    S -->|Restore| F
-    R -->|Verify| F
-
-    classDef active fill:#173c59,stroke:#529ac3,color:#fff
-    classDef warning fill:#775a26,stroke:#d5af62,color:#fff
-    classDef compact fill:#713b42,stroke:#d17d82,color:#fff
-    classDef durable fill:#225744,stroke:#65ac91,color:#fff
-
-    class A,E,G active
-    class B,C warning
-    class D compact
-    class S,R,F durable
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/context-lifecycle-dark.svg">
+  <img alt="The context lifecycle: a role is active while context accumulates; at 55% context utilisation it avoids starting another long operation; at 60% it prepares a controlled handover and preserves durable role state; at about 65% automatic compaction runs; the same role reboots within the existing session, restores its state, reconciles it with project reality (git, PRs, CI, board), checks in and resumes its responsibilities." src="docs/diagrams/context-lifecycle-light.svg">
+</picture>
 
 ### Context resets. Organisational knowledge persists.
 

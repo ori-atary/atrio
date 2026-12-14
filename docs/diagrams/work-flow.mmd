@@ -1,0 +1,30 @@
+flowchart TD
+    A["CEO: Intent"]
+    B["CTO: Outcome and brief"]
+    C["Team Lead: Challenge and plan"]
+    X["Architect: Consultation"]
+    D["Worker: Implementation and testing"]
+    E["Reviewer: Stage 1<br/>Value and placement"]
+    F["Reviewer: Stage 2<br/>Engineering quality"]
+    G["Team Lead: CI and integration"]
+    H["CTO: Product acceptance"]
+    I["CEO: Strategic visibility<br/>Acceptance at milestones"]
+
+    A --> B --> C
+    C <-->|When needed| X
+    C --> D --> E
+    E -->|Pass| F
+    E -->|Fail| C
+    F -->|Corrections| D
+    F -->|Accepted| G
+    G --> H
+    H -->|Outcome not met| B
+    H -->|Accepted| I
+
+    classDef human fill:#b78b42,stroke:#dfb76d,color:#fff
+    classDef review fill:#225744,stroke:#65ac91,color:#fff
+    classDef leader fill:#173c59,stroke:#529ac3,color:#fff
+
+    class A,I human
+    class E,F review
+    class B,C,X,G,H leader
