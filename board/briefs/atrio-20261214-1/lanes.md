@@ -168,3 +168,24 @@ the writing. The Architect's consult is in its own window. The final figure goes
   - **The install steps** (lane 2; see `board/briefs/atrio-20261214-2/lanes.md`, "Drafts"): the installer installs a
     numbered release and says which. Before the first tag, it installs from the checkout with a notice (`-2/cto/5`),
     so that sentence needs a clause until v2.3 is tagged.
+- **Lane 1b merged** at `f5bf3ef` (head 6245c2a2; the CEO's go names a6676387, where `SKILL.md` last changed):
+  `2891 passed, 3 skipped in 1358.08s`. Board commits that landed during the run were merged over (tested base
+  64edc9b, merged onto 16da857).
+  - **The first run was refused (exit 2):** the go records named the branch heads, but the tool binds a go to the
+    last commit on the gated path. The CTO corrected them at 64edc9b.
+  - **The Definition of Done of brief -1 is met:**
+    - both parts merged on fresh verdicts;
+    - the drill's refusals and the live run are pasted above;
+    - the README wording is drafted;
+    - the Architect has the docs lists.
+  - **Still to do:** the "Establish your first Trio" text in `README.md`, approved by the CEO, as a docs-only branch
+    under its own go after the `/atrio` window's release.
+- **Spend at this merge** (since planning began at 00:30Z; all four fields, each message id once):
+
+  | Part | Used | Central |
+  |---|---|---|
+  | Lane 1a | about 38M | 34M |
+  | Lane 1b | 23.2M | 39M re-priced |
+  | The TL window, all three briefs | 48.4M | 60M |
+
+  - **All three briefs together:** 130.1M against the 176M grant.
