@@ -1,0 +1,50 @@
+# Lanes of brief atrio-20261214-11 (protocols, standard v2.6, the first release)
+
+Written by the TL. The design is fixed in consults `atrio-20261214-10` (4dca14f) and `atrio-20261214-12` (8c91dae),
+and in consult `-9` §3 for the three habits. It runs after brief `-8` merges, because they share the templates, their
+test, `SKILL.md` and `tools/atrio_check.py`.
+
+## The plan: three lanes, standard class, Sonnet workers and Opus reviewers
+- **S, the standard's text (v2.6):**
+  - the "Handoffs" section (four rules and its table) and the handoff parts in §3, §4, §5 and §7, word for word from
+    consult -12;
+  - brief-building (the two halves, the full and short forms), word for word from consult -10;
+  - the three habits, in the Architect's wording on request;
+  - the first line at v2.6.
+  - One fresh reviewer reads the whole standard. A proposal for the README badge and version line goes to the CEO.
+- **T, the four templates and `/atrio`'s wiring:**
+  - `brief.md`, `lanes.md`, `consult.md` and `review.md`, as more entries in brief -8's template list and its tie
+    test;
+  - the `SKILL.md` wiring in modes A and B;
+  - the drill (a mode B run and a mode A dry run in scratch projects);
+  - `RELEASE.md` for v2.6.
+  - It starts once S's text is reviewed, because the templates mirror the standard's words.
+- **R, `atrio_check.py --record <file>`:**
+  - a sibling mode beside `--caps`, holding each form;
+  - a planted fault per form in the tests;
+  - the byte-equal copy in `skills/atrio/tools/`.
+  - It runs beside S.
+- **The order of merges:** S, R, then T. Each CEO-gated file (`STANDARD.md`, `SKILL.md`) gets the CEO's go on the
+  commit where it last changed. The class of each path is read from `.claude/atrio.json` before a head goes to the
+  CTO.
+
+## The estimate, in tokens (all four usage fields, sub-agents included)
+**Measured basis (today):**
+- **The text lane of brief -5 (v2.5):** about 8M with four review rounds. S is about twice its text.
+- **Lane W2 (`--caps`):** built for about 4.5M.
+- **Lanes 2 and 3 (Sonnet):** 8M and 10M.
+- **This window:** about 0.5M a request now, about 0.2M after its compaction, which comes near 650k context.
+
+| Part | Central | Buffered (x1.5) | How |
+|---|---|---|---|
+| S: the standard's text, v2.6 | 14M | 21M | build 4M; 2 folds x 1.5M; reviews 4M (whole standard) + 2 deltas x 1.5M |
+| T: four templates, `SKILL.md`, drill, release note | 15M | 22M | build 6M; 2 folds x 2M; 2 reviews x 2.5M |
+| R: `--record` and its faults | 12M | 18M | build 5M; 1 fold 2M; 2 reviews x 2.5M |
+| The TL window | 22M | 33M | about 90 requests, mostly after its compaction; three CEO goes; three or four merges |
+| Planning, spent | 2M | 2M | the reading and this estimate |
+| **Total** | **65M** | **96M** | |
+
+- **Against the Architect's 57M / 85M:** the difference is mostly the TL window. Today's merges ran three refused
+  runs, and each CEO-gated head costs a review round and a go.
+- **Not counted:** the Architect's wording of the habits and its docs after the merges (its own window).
+- **Measured at each merge.** A part past 1.5x goes to the CTO at once.
