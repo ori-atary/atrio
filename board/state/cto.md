@@ -32,11 +32,12 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
   time unchanged (15 to 16 min): its last lever, the check as several processes, is the CEO's choice (item 22) for the
   morning summary. About 75M against 78M. Facts page moved (89e5ec4, 2715 tests): tell the CEO.
 - **Briefs `atrio-20261214-1`, `-2`, `-3`** (items 24, 39, 61a): priced by the TL (082f415): 168M central, 250M
-  buffered, planning 4.4M measured; with the Architect's advice (8M / 12M) the grant to bring is **176M / 262M**.
+  buffered, planning 4.4M measured. **Granted 2026-12-14 07:34: 176M central, 300M ceiling (the CEO raised it), go now**
+  (a27f17a; `/cto/4` each).
   Rulings: `-1/cto/2` (three config keys), `-1/cto/3` (records-on-another-branch limits named), `-2/cto/2` (link after
   the hooks, item 66), `-2/cto/3` (version file in `skills/atrio/`), `-3/cto/2` (no other project exposed), `-3/cto/3`
   (no dependency). Workers hold until the grant record is in the briefs; three lanes from Wednesday.
-- **The CEO's morning, open:** (1) the grant, 176M / 262M; (2) faster merges' last lever: I recommend no parallel
+- **The CEO's morning:** (1) the grant: done; (2) faster merges' last lever: I recommend no parallel
   check now, and merging on CI with item 50 instead; (3) an `/atrio` window here for items 65, 66 and 12(b), before
   the release link moves. Page refreshed 2026-12-14 (version 1797209460-5548).
 - **Accepted tonight:** `atrio-20261212-4` (guard; measured about 172M against 83M granted, 124M ceiling: a slip, cause
