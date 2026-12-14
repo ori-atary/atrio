@@ -22,7 +22,7 @@ page; this page states the rule and points there.
 | `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script and the delivered copy of the guard's unit | `adopting.md`, `releases.md` |
 | `skills/compaction-roleopt/` | the context gauge and the skill that installs it | `gauge-failures.md`, `seat-files.md` |
 | `skills/roadmap-page/` | the roadmap page: a template, a fill script, a check | its own `SKILL.md` |
-| `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `atrio_check.py`), the rename tools, their tests | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md` |
+| `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `atrio_check.py`), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md` |
 | `install.py`, `install.ps1` | the installer | `adopting.md`, `releases.md` |
 | `docs/`, `board/` | the architecture's record; the organisation's records | `INDEX.md`; STANDARD §13 |
 | `.claude/` | this repository's own trio: role skills, agent definitions, the guard's config, the profile | STANDARD §12 |
@@ -46,7 +46,8 @@ The boundaries:
    of two fields. Held by: the gauge's lock and its tests, the guard's tests. Decided: STANDARD §1;
    `consults/atrio-20261212-4-tl-2.md`, section 2; `seat-files.md`.
 6. **The board is main-only.** No branch carries a path under `board/`; the roles write it directly on `main`.
-   Held by: the merge tool. Decided: `merge-tool.md`, "What the tool trusts".
+   Held by: the merge tool. Decided: `merge-tool.md`, "What the tool trusts"; the CEO,
+   `board/decisions/2026-12-12-revision-decisions-and-guard.md`, for what a board-only move of `main` costs a run.
 7. **Everything the merge tool trusts is read from origin's integration branch,** never from the branch under
    review or a working tree. The one exception is the name of that branch. Held by: the merge tool's tests.
    Decided: `consults/ceo-trio-20261211-1-3.md`; `merge-tool.md`.
@@ -76,8 +77,9 @@ The boundaries:
    "verified" stands only beside a live observation. Decided: STANDARD §11; `atrio-check.md`; `facts.md`.
 6. **A behaviour of Claude Code is asserted only with a test or a citation,** and recorded in `harness-facts.md`
    with its version. Decided: the project profile's hard rules.
-7. **Names:** "ATRIO" for the brand and titles, "atrio" for technical names, and upper case only at the start of a variable's name, as in `ATRIO_PY`. The product's
-   older name appears in no tracked path. Held by: the name check (`tools/rename/`), which every merge runs.
+7. **Names:** "ATRIO" for the brand and titles, "atrio" for technical names. Upper case stands in a technical name
+   only as the start of an environment variable's name, as in `ATRIO_PY`. The product's older name appears in no
+   tracked path. Held by: the name check (`tools/rename/`), which every merge runs.
    Decided: the CEO, `board/decisions/2026-12-11-atrio-casing.md`, `2026-12-11-atrio-rebrand.md`.
 8. **A CEO-gated, governing or instruction file holds only text a terminal shows,** and no instruction file pulls
    in another file. Held by: the merge tool. Decided: the CEO,
