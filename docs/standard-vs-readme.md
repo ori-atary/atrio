@@ -29,6 +29,15 @@ touches it: its badge and status line say 2.4, the work-flow diagram's text name
 and "The idea" already had the CTO consult the Architect before committing to a direction. No gap is open. Where
 the paragraphs above and the "Rulings" table say v2.3, they give the version of their day.
 
+**Compared a seventh time** on 2026-12-14, after standard v2.5 merged with two README lines the CEO approved
+(`3ceb297`; `board/decisions/2026-12-14-standard-v2-5.md`). v2.5 says who has the last word on the architecture, by
+scope (§2, §3), and adds the work cycle (§14). The README agrees where it touches this: its badge and status line
+say 2.5, and its governance table now gives the Architect "the architecture's standing rules: boundaries,
+conventions, interfaces, dependencies", the standard's own row. One sentence is worth a second look by the CEO, as
+a wording and not a gap: "The Architect advises rather than manages." It is still true of work and people; a
+reader could take it to cover the standing rules too, which the Architect now decides. The README has no section
+on the work cycle, and needs none: it describes the flow of one request, and §14 is the standard's detail.
+
 **The short answer.** The two agree on the purpose, the five principles, the roles, the two review stages, the
 execution classes, the three layers and the hand-over cycle. "Getting started" matches what `/atrio` and
 `/compaction-roleopt` do. Five gaps needed a decision. Three more are wording, where the standard is the stricter
