@@ -11,7 +11,9 @@ section 3 items 1 to 5 and section 5's answers.
     - the board's folders;
     - the CEO's page (§13 rule 6);
     - a state file born with §8's eleven headings;
-    - the architecture's standing-rules page, with five headings, named by one line in the profile.
+    - the architecture's standing-rules page, named `docs/architecture.md` in the project, with five headings (the module
+      map, conventions, interfaces, dependencies, decisions), the same as this repository's copy (the CTO, 2026-12-14),
+      named by one line in the profile.
   - **A test** ties the templates to the standard's wording.
   - **The profile:** its P0 to P3 section, and one line in `skills/atrio/LOCAL.example.md` on the transcripts as the
     only cost record (the harness keeps them 30 days unless the setting is raised).
