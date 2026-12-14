@@ -1,6 +1,6 @@
 # Adopting ATRIO: install, status and layout
 
-The README says why ATRIO exists and how to start ("Getting started"). This page holds the detail an adopter
+The README says what ATRIO is and how to start it; `docs/vision.md`, the long README it replaced, says why ATRIO exists and has the full walkthrough ("Getting started"). This page holds the detail an adopter
 needs around that: how to install it, what is built today and what is not, and where things live. It is kept by the
 Architect and changes with every merge.
 
@@ -41,7 +41,7 @@ Architect and changes with every merge.
      reference runs, and changes with the gauge (backlog item 54). The
      launch line is `claude --model <id> --autocompact <tokens>`, then the role's command;
    - measured prices, and the harness behaviours verified on that machine.
-4. **In the project you want to run,** open Claude Code at its root and type `/atrio` yourself. The README's "Getting started"
+4. **In the project you want to run,** open Claude Code at its root and type `/atrio` yourself. The "Getting started" of `docs/vision.md`
    takes it from there. If the project already runs its own roles, read `docs/adopting-existing-roles.md` first.
 
 **Role windows in the VS Code panel.** The three role windows can run in the VS Code extension's panel instead of
@@ -228,7 +228,7 @@ of the questions still open.
 ## Layout
 
 ```
-README.md                    the vision, written by the CEO
+README.md                    the short README, written by the CEO
 skills/                      what a release delivers: install.py links every skill folder into ~/.claude/skills
   atrio/
     STANDARD.md              the standard: the organisation, its authority and its process
@@ -269,9 +269,10 @@ docs/                        the architecture docs, kept by the Architect
   merge-tool.md              the merge tool: its conditions, every refusal, the record formats
   atrio-check.md             the setup check: what each line shows, and what no line claims
   releases.md                releases: how one is numbered, cut, installed and upgraded to
-  standard-vs-readme.md      where the standard and the README disagree, for the CEO to decide
+  standard-vs-readme.md      where the standard and the long README (vision.md) disagree, for the CEO to decide
   architect-findings.md      the Architect's findings, for the CTO to rank
   migrating-to-atrio.md      the rename to ATRIO: what changed, how to move over and how to go back
+  vision.md                  the long README, moved here when the short one replaced it: why ATRIO exists, the principles, the full walkthrough
   atrio-cutover-runbook.md   the runbook this repository's cut-over followed, kept as a record
   consults/                  the Architect's recorded advice, one file per consult
 board/                       the working record of this repository's own trio
