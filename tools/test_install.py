@@ -994,3 +994,30 @@ def test_release_install_never_moves_a_skills_folder_linked_into_the_checkout(re
     assert tree(rel.path) == before
     assert not os.path.exists(os.path.join(cfg, 'atrio'))
     assert not os.path.exists(os.path.join(cfg, install.RELEASES_DIR))
+
+
+def test_cli_default_without_any_release_tag_installs_from_the_checkout(rel, cfg, monkeypatch, capsys):
+    git(rel.path, 'tag', '-d', 'v2.3')
+    monkeypatch.setattr(install, 'repo_root', lambda: rel.path)
+    assert install.main(['--config-dir', cfg]) == 0
+    out = capsys.readouterr().out
+    assert 'No release is tagged yet, so this installs from this checkout.' in out
+    assert 'This is not a release' in out
+    assert install.points_to(link_of(cfg, 'atrio'), os.path.join(rel.path, 'skills', 'atrio'))
+    assert not os.path.exists(os.path.join(cfg, install.RELEASES_DIR))
+
+
+def test_cli_release_with_a_missing_tag_still_refuses_in_an_untagged_repository(rel, cfg, monkeypatch, capsys):
+    git(rel.path, 'tag', '-d', 'v2.3')
+    monkeypatch.setattr(install, 'repo_root', lambda: rel.path)
+    assert install.main(['--config-dir', cfg, '--release', 'v2.3']) == 1
+    out = capsys.readouterr().out
+    assert 'no release tag v2.3' in out and 'No release is tagged yet' not in out
+    assert not os.path.exists(cfg)
+
+
+def test_cli_default_in_a_tagged_repository_installs_the_release_with_no_notice(rel, cfg, monkeypatch, capsys):
+    monkeypatch.setattr(install, 'repo_root', lambda: rel.path)
+    assert install.main(['--config-dir', cfg]) == 0
+    out = capsys.readouterr().out
+    assert 'Installed: release v2.3' in out and 'No release is tagged yet' not in out

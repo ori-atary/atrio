@@ -736,7 +736,15 @@ def main(argv=None):
     if a.uninstall:
         return uninstall(repo, cfg)
     old = os.path.abspath(a.old_checkout) if a.old_checkout else None
-    if a.from_checkout:
+    untagged = False
+    if not a.from_checkout and not a.release:
+        try:
+            untagged = not release_tags(repo)
+        except ReleaseError:
+            untagged = False  # git failed: let install_release report it
+    if untagged:
+        print('No release is tagged yet, so this installs from this checkout.')
+    if a.from_checkout or untagged:
         v = version_of(repo)
         return install(repo, cfg, replace=a.replace, dry_run=a.dry_run, old_checkout=old,
                        label='the live checkout %s (version file: %s). This is not a release.'
