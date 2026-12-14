@@ -15,9 +15,9 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
 
 ## Version
 
-- **The standard:** v2.4, in force since 2026-12-14.
+- **The standard:** v2.5, in force since 2026-12-14.
 - **Releases:** none tagged yet. The installer installs a numbered release once one exists (`docs/releases.md`);
-  until the first, `v2.4`, the installed version is the `main` branch of your clone.
+  until the first, `v2.5`, the installed version is the `main` branch of your clone.
 - **Claude Code:** the reference runs were on versions 2.1.340 to 2.1.346.
 
 ## Prerequisites
@@ -51,7 +51,7 @@ pytest is needed only to run ATRIO's own tests.
    On Windows, `.\install.ps1 -Python <python>` does the same. The installer installs a numbered release, the
    newest tag in the clone, and says which one; it checks first, prints its plan, then acts; a failed check changes
    nothing. `--dry-run` shows the plan only. `--uninstall` removes its links. No release is tagged yet: until the
-   first one, `v2.4`, the installer says so and installs from the clone itself, which then stays on `main`
+   first one, `v2.5`, the installer says so and installs from the clone itself, which then stays on `main`
    (`docs/releases.md`).
 3. Complete the private installation profile the installer created, `atrio/LOCAL.md` in your Claude Code config
    folder.
@@ -118,4 +118,4 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-14, with the evidence as it stood at commit `0414898`. Kept by the Architect of this repository.
+2026-12-14, with the evidence as it stood at commit `3ceb297`. Kept by the Architect of this repository.
