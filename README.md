@@ -210,7 +210,7 @@ If the project does not already have a Trio, the skill studies its:
 
 It then generates an organisation fitted to that specific project.
 
-The generated configuration includes the three leadership roles, their context handover skills, worker and reviewer definitions, persistent role state, and applicable guard and context monitoring configuration.
+The generated configuration includes the three leadership roles, their context handover skills, worker and reviewer definitions, persistent role state and context monitoring. `/atrio` also copies the role guards and the merge tool into your project, records which ATRIO release they came from, and switches them on only after a check passes. A hook your project already has is never changed; one that would sit beside the guard's is left for you to decide.
 
 A fresh reviewer checks the result against the canonical standard.
 
