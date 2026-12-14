@@ -830,7 +830,7 @@ def check_consult(text, path):
         faults.append(("FAIL", "Who decides what: absent or empty"))
     if not re.search(r"^\*\*Not answered here[^*\n]*\*\*|^#{2,3} Not answered here", text, re.M):
         faults.append(("FAIL", "Not answered here: absent"))
-    if asked and re.search(r"§\s?2\b", asked.group(0)) and answer:  # a departure from a standing rule
+    if asked and re.search(r"\u00a7\s?2\b", asked.group(0)) and answer:  # a departure from a standing rule
         if not re.search(r"(?i)rule is changed|exception is recorded|(?:^|\W)no\b", answer):
             faults.append(("FAIL", "a departure from a rule (section 2) states none of: the rule changed, an "
                                    "exception recorded, no"))
@@ -930,7 +930,7 @@ def check_decision(text, path):
         faults.append(("FAIL", "the header does not parse the way the merge tool reads it"))
     if not keys.get("date") or _bad_date(keys["date"]):
         faults.append(("FAIL", "front matter: date absent or not yyyy-mm-dd"))
-    quoted = re.search(r"^>\s*\S|\"[^\"\n]*\S+\s+\S+\s+\S+[^\"\n]*\"|“[^”\n]+”", "\n".join(rest), re.M)
+    quoted = re.search(r"^>\s*\S|\"[^\"\n]*\S+\s+\S+\s+\S+[^\"\n]*\"|\u201c[^\u201d\n]+\u201d", "\n".join(rest), re.M)
     if not quoted:
         faults.append(("FAIL", "the CEO's words are not quoted (a > line, or text in quotation marks)"))
     del lines
