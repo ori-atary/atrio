@@ -150,3 +150,21 @@ the writing. The Architect's consult is in its own window. The final figure goes
   read-only call is denied (fail-closed).
 - **Lane 1a's review:** an adopter's merge commit says "Merged by tools/merge.py", and before arming an adopter's
   merge refusal names `tools/atrio_guard.py`.
+- **Lane 1b reviewed** through three rounds on Fable:
+  - **52f63430:** three Should-fix, folded;
+  - **a6676387:** one Should-fix, folded;
+  - **6245c2a2:** PASS-WITH-MINORS, no Should-fix. This is the head for the CEO's go (`skills/atrio/SKILL.md` is
+    CEO-gated).
+  - **Filed, not built:**
+    - no test reaches the branch of `arm` that names a file it could not put back;
+    - in the ATRIO repository itself, `SKILL.md` §4's steps 3 and 4 name an absent copy (both stop safely with
+      exit 2).
+- **The README drafts for the CEO, joined** (the README is the CEO's text; nobody edits it):
+  - **"Establish your first Trio"** (lane 1b): "The generated configuration includes the three leadership roles,
+    their context handover skills, worker and reviewer definitions, persistent role state and context monitoring.
+    `/atrio` also copies the role guards and the merge tool into your project, records which ATRIO release they came
+    from, and switches them on only after a check passes. A hook your project already has is never changed; one that
+    would sit beside the guard's is left for you to decide."
+  - **The install steps** (lane 2; see `board/briefs/atrio-20261214-2/lanes.md`, "Drafts"): the installer installs a
+    numbered release and says which. Before the first tag, it installs from the checkout with a notice (`-2/cto/5`),
+    so that sentence needs a clause until v2.3 is tagged.
