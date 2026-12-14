@@ -148,7 +148,8 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
 
 ## 4. The guard and the merge tool: copy, check, arm
 First run `/compaction-roleopt` for the project's three roles: the check reads its config and its prompt hook. Then,
-in every mode, on the CEO's go:
+in every mode, on the CEO's go. In the ATRIO repository itself, which keeps its guard in `tools/`, step 2 is
+skipped, so no second, untracked copy lands in `.claude/atrio/tools/`.
 1. **The interpreter variable.** Every guard hook runs `"$ATRIO_PY"`, and a hook that cannot start blocks every
    call. In Bash, `"$ATRIO_PY" -c "print(1)"` must print `1`. If it does not, add `ATRIO_PY`, the full path of
    `<PY>`, to the `env` block of `.claude/settings.local.json`, keeping every other key, and tell the CEO to close

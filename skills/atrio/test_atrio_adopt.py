@@ -135,8 +135,20 @@ def test_a_copy_that_differs_is_refused_unless_replaced(project):
 
 def test_a_copy_git_ignores_is_refused(project):
     put(project, ".gitignore", ".claude/\n")
+    before = snapshot(project)
     with pytest.raises(ad.Stop, match="git ignores"):
         ad.copy(str(project), out=lambda _l: None)
+    assert snapshot(project) == before  # refused before the first write
+
+
+def test_arming_an_ignored_copy_is_refused_before_the_gate(project):
+    ad.copy(str(project), out=lambda _l: None)
+    put(project, ".gitignore", ".claude/atrio/seats/\n.claude/atrio/tools/\n")
+    before = snapshot(project)
+    out = []
+    with pytest.raises(ad.Stop, match="git ignores"):
+        ad.arm(str(project), out=out.append)
+    assert snapshot(project) == before and out == []
 
 
 def test_the_record_reads_a_release_folder_marker(tmp_path):
@@ -244,11 +256,73 @@ def test_arming_stops_without_the_interpreter_variable(project, monkeypatch):
 
 def test_a_role_skill_with_crlf_keeps_its_line_endings(tmp_path):
     put(tmp_path, ".claude/skills/harbor-tl/SKILL.md", role_skill("harbor-tl", "\r\n"))
-    ad.write_role_hooks(str(tmp_path), "harbor-tl", "hooks:\n  x: 1")
-    text = (tmp_path / ".claude/skills/harbor-tl/SKILL.md").read_bytes().decode("utf-8")
+    _path, data = ad.role_with_hooks(str(tmp_path), "harbor-tl", "hooks:\n  x: 1")
+    text = data.decode("utf-8")
     assert text == role_skill("harbor-tl", "\r\n").replace("---\r\nBody", "hooks:\r\n  x: 1\r\n---\r\nBody")
 
 
 def test_usage_errors_exit_2(tmp_path):
     assert ad.main(["nonsense"]) == 2
     assert ad.main(["copy", "--project", str(tmp_path)]) == 2  # not a git project
+
+
+def _armed(project, role_text):
+    """Arm with one role skill given as bytes; return arm's code, its lines, and the skill after."""
+    ad.copy(str(project), out=lambda _l: None)
+    (project / ".claude/skills/harbor-tl/SKILL.md").write_bytes(role_text)
+    out = []
+    code = ad.arm(str(project), out=out.append)
+    return code, out, (project / ".claude/skills/harbor-tl/SKILL.md").read_bytes()
+
+
+def test_arming_a_role_skill_with_a_bom(project):
+    text = b"\xef\xbb\xbf" + role_skill("harbor-tl").encode("utf-8")
+    code, out, after = _armed(project, text)
+    assert code == 0 and out[-1] == "installed", "\n".join(out)
+    assert after.startswith(b"\xef\xbb\xbf---\nname: harbor-tl\n") and is_insertion(text, after)
+
+
+def test_arming_a_role_skill_with_an_lf_frontmatter_and_one_crlf_line_in_its_body(project):
+    text = (role_skill("harbor-tl") + "A Windows line.\r\nThe end.\n").encode("utf-8")
+    code, out, after = _armed(project, text)
+    assert code == 0 and out[-1] == "installed", "\n".join(out)
+    assert is_insertion(text, after) and b"onFailure: block\n---\nBody" in after
+
+
+def test_arming_writes_nothing_when_one_text_cannot_be_built(project, monkeypatch):
+    ad.copy(str(project), out=lambda _l: None)
+    real = ad.role_with_hooks
+
+    def last_fails(project_dir, role, block):
+        if role == ROLES[-1]:
+            raise ad.Stop("no frontmatter")
+        return real(project_dir, role, block)
+    monkeypatch.setattr(ad, "role_with_hooks", last_fails)
+    before = snapshot(project)
+    with pytest.raises(ad.Stop, match="no frontmatter"):
+        ad.arm(str(project), out=lambda _l: None)
+    assert snapshot(project) == before
+
+
+def test_arming_reports_the_check_after_arming_and_never_installed_without_it(project, monkeypatch):
+    ad.copy(str(project), out=lambda _l: None)
+    real, calls = ad._check, []
+
+    def after_fails(project_dir, *option, out=print):
+        calls.append(option)
+        return (1, "FAIL  after\n") if option == () else real(project_dir, *option, out=out)
+    monkeypatch.setattr(ad, "_check", after_fails)
+    out = []
+    assert ad.arm(str(project), out=out.append) == 1
+    assert calls[-1] == () and "installed" not in out
+
+
+def test_arming_a_project_with_no_settings_file_writes_the_hooks(project):
+    ad.copy(str(project), out=lambda _l: None)
+    (project / ".claude/settings.json").unlink()
+    out = []
+    assert ad.arm(str(project), out=out.append) == 0, "\n".join(out)
+    canon = json.loads(subprocess.run([sys.executable, "-I", str(project / COPY / "atrio_check.py"), "--project",
+                                       str(project), "--print-hooks"], stdout=subprocess.PIPE).stdout)
+    assert json.loads((project / ".claude/settings.json").read_text(encoding="utf-8")) == {
+        "hooks": canon["settings_hooks"]}

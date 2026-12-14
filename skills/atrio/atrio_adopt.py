@@ -29,7 +29,6 @@ import sys
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))  # through the installer's link to the files
-SOURCE = os.path.join(HERE, "tools")
 UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py")
 COPY_DIR = (".claude", "atrio", "tools")
 RECORD = "upstream.json"
@@ -117,6 +116,7 @@ def copy(project, replace=False, skill=HERE, out=print):
     if differ and not replace:
         raise Stop("the project's copy differs from this skill's in %s; nothing was written. Replacing it is an "
                    "upgrade: run again with --replace on the CEO's word" % ", ".join(differ))
+    refuse_ignored(project)
     os.makedirs(dest, exist_ok=True)
     for name in UNIT:
         target = os.path.join(dest, name)
@@ -137,6 +137,10 @@ def copy(project, replace=False, skill=HERE, out=print):
             handle.write("\n")
         out("written    .claude/atrio/tools/%s (version %s, %s, commit %s)"
             % (RECORD, new["version"], new["installed_from"], new["commit"]))
+
+
+def refuse_ignored(project):
+    """Stop when git would ignore any file of the copy or its record: the copy must be tracked."""
     ignored = [n for n in UNIT + (RECORD,) if _git(["check-ignore", "-q", "/".join(COPY_DIR + (n,))], project)
                is not None]
     if ignored:
@@ -250,13 +254,12 @@ def add_key(text, path, value, nl="\n"):
     raise Stop("an empty key path")
 
 
-def write_settings_hooks(project, hooks):
-    """Add `hooks` (the canonical settings value) to `.claude/settings.json`, keeping every byte already there."""
+def settings_with_hooks(project, hooks):
+    """(path, new bytes, what changes): `.claude/settings.json` with `hooks` (the canonical settings value)
+    added, keeping every byte already there. Nothing is written here."""
     path = os.path.join(project, ".claude", "settings.json")
     if not os.path.exists(path):
-        with open(path, "w", encoding="utf-8", newline="\n") as handle:
-            handle.write(json.dumps({"hooks": hooks}, indent=2) + "\n")
-        return "written (new file)"
+        return path, (json.dumps({"hooks": hooks}, indent=2) + "\n").encode("utf-8"), "written (new file)"
     with open(path, "rb") as handle:
         raw = handle.read()
     bom = raw.startswith(b"\xef\xbb\xbf")
@@ -269,23 +272,51 @@ def write_settings_hooks(project, hooks):
     expected = dict(before, hooks=dict(before.get("hooks") or {}, **hooks))
     if after != expected:
         raise Stop(".claude/settings.json: the hooks could not be added without changing anything else")
-    with open(path, "wb") as handle:
-        handle.write((b"\xef\xbb\xbf" if bom else b"") + new.encode("utf-8"))
-    return "hooks." + ", hooks.".join(sorted(hooks)) + " added; every other byte kept"
+    return (path, (b"\xef\xbb\xbf" if bom else b"") + new.encode("utf-8"),
+            "hooks." + ", hooks.".join(sorted(hooks)) + " added; every other byte kept")
 
 
-def write_role_hooks(project, role, block):
-    """Put the canonical `hooks` block at the end of a role skill's frontmatter."""
+def role_with_hooks(project, role, block):
+    """(path, new bytes): a role skill with the canonical `hooks` block at the end of its frontmatter. The
+    frontmatter is found as the check finds it (a BOM dropped, CRLF read as LF): it ends at the first line `---`
+    after the opening one. The BOM and every line ending stay; the block's lines end as the frontmatter's last
+    line does. Nothing is written here."""
     path = os.path.join(project, ".claude", "skills", role, "SKILL.md")
     with open(path, "rb") as handle:
-        text = handle.read().decode("utf-8")
-    nl = "\r\n" if "\r\n" in text else "\n"
-    close = text.find(nl + "---" + nl)
-    if not text.startswith("---" + nl) or close < 0:
+        raw = handle.read()
+    bom = raw.startswith(b"\xef\xbb\xbf")
+    text = raw[3 if bom else 0:].decode("utf-8")
+    close = re.search("\r?\n---\r?\n", text)
+    if not re.match("---\r?\n", text) or not close:
         raise Stop(".claude/skills/%s/SKILL.md has no frontmatter" % role)
-    new = text[:close + len(nl)] + block.replace("\n", nl) + nl + text[close + len(nl):]
-    with open(path, "wb") as handle:
-        handle.write(new.encode("utf-8"))
+    nl = "\r\n" if close.group().startswith("\r") else "\n"
+    at = close.start() + len(nl)
+    new = text[:at] + block.replace("\n", nl) + nl + text[at:]
+    return path, (b"\xef\xbb\xbf" if bom else b"") + new.encode("utf-8")
+
+
+def write_all(changes):
+    """Write every (path, bytes); on a failed write, put back what was there, so it is all or nothing."""
+    old = {}
+    for path, _data in changes:
+        try:
+            with open(path, "rb") as handle:
+                old[path] = handle.read()
+        except FileNotFoundError:
+            old[path] = None
+    try:
+        for path, data in changes:
+            with open(path, "wb") as handle:
+                handle.write(data)
+    except OSError as exc:
+        for path, data in old.items():
+            if data is None:
+                if os.path.exists(path):
+                    os.remove(path)
+            else:
+                with open(path, "wb") as handle:
+                    handle.write(data)
+        raise Stop("a hook file could not be written (%s); every file was put back" % exc)
 
 
 def _check(project, *option, out=print):
@@ -310,6 +341,7 @@ def _check(project, *option, out=print):
 
 def arm(project, out=print):
     """The check's exit code after arming; raises Stop before anything is written when the gate does not pass."""
+    refuse_ignored(project)
     out("== the check before arming")
     code, _ = _check(project, "--before-arming", out=out)
     if code != 0:
@@ -319,10 +351,13 @@ def arm(project, out=print):
     if code != 0:
         raise Stop("--print-hooks exited %d: no hook written" % code)
     canon = json.loads(text)
+    path, data, what = settings_with_hooks(project, canon["settings_hooks"])  # every text is built first
+    changes = [(path, data)] + [role_with_hooks(project, role, canon["role_skill_hooks"][role])
+                                for role in sorted(canon["role_skill_hooks"])]
     out("== arming")
-    out(".claude/settings.json: " + write_settings_hooks(project, canon["settings_hooks"]))
+    write_all(changes)
+    out(".claude/settings.json: " + what)
     for role in sorted(canon["role_skill_hooks"]):
-        write_role_hooks(project, role, canon["role_skill_hooks"][role])
         out(".claude/skills/%s/SKILL.md: hooks block added to its frontmatter" % role)
     out("== the check after arming")
     code, _ = _check(project, out=out)
