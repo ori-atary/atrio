@@ -4,8 +4,8 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 name a file outside the repository by a placeholder, never a machine path.
 
 **Last event covered: 2026-12-14, late evening: booted again in place after the compaction (check-in
-`seat/architect/9`), and the CTO's consult `atrio-20261214-10` acked and started.** Everything of mine before it
-is pushed and no hold is in force. `main` stands at 2965 tests passing (`8a46457`); standard v2.5 is merged; no
+`seat/architect/9`), and the CTO's consult `atrio-20261214-10` answered the same hour.** Everything of mine is
+pushed and no hold is in force. `main` stands at 2965 tests passing (`8a46457`); standard v2.5 is merged; no
 release is tagged. This window runs in the VS Code panel (seat generation 2, Claude Code 2.1.346).
 
 ## Decisions and where each is recorded
@@ -37,15 +37,18 @@ release is tagged. This window runs in the VS Code panel (seat generation 2, Cla
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running. No hold is in force.
-- **IN FLIGHT: the CTO's consult `atrio-20261214-10`, brief-building in the CTO's role** (brief
-  `board/briefs/atrio-20261214-10.md`; the CEO's demand,
+- **The CTO's consult `atrio-20261214-10`, brief-building in the CTO's role, is ANSWERED:**
+  `docs/consults/atrio-20261214-10.md` (brief `board/briefs/atrio-20261214-10.md`; the CEO's demand,
   `board/decisions/2026-12-14-brief-building-for-the-release.md`; the first tag stays held for it). Acked as
-  `atrio-20261214-10/architect/1` with 5M tokens central, 7.5M buffered; the CTO's line is 6M. The answer goes to
-  `docs/consults/atrio-20261214-10.md`, with an index line, then the pointer (`-10/architect/2`). It must give:
-  whether the CTO's proposal holds against §0 (proportional), §3 (the CTO's limits) and §11 (one home per rule);
-  the exact text for the standard; the template's two forms and the parts of each; what
-  `atrio_check.py --brief` can test and what stays judgement; how it joins brief `-8` and the three habits of
-  consult `-9` in one version, v2.6. **The other project the CEO's note came from is never named or described.**
+  `-10/architect/1` with 5M tokens central, 7.5M buffered; the pointer is `-10/architect/2`. Its answer: the
+  proposal holds with two changes. One is the CEO's to decide: the build parts of a full brief (method,
+  architecture, contracts between lanes, testing, phases) are the TL's by v2.5, so the full brief is two halves,
+  the CTO's file and the TL's lane file. The other: the full form for high-assurance and multi-lane work, not for
+  every standard brief. It gives the text for §4 step 1 (v2.6), both templates, and what `atrio_check.py --brief`
+  can test. **Waiting for:** the CTO's ruling and the CEO's three decisions; later answers go in as forward
+  lines. **When it merges:** a row for the brief's form in `docs/architecture.md` section 3, the pages that say
+  the first release is v2.5, `docs/atrio-check.md`, `docs/adopting.md`. **The other project the CEO's note came
+  from is never named or described.**
 - **The page of standing rules is DONE:** `docs/architecture.md` (`96f38d6`, corrected `485ddfe`), with its line
   in the index and in `docs/adopting.md`'s layout; pointer `atrio-20261214-9/architect/2` sent. Read again cold
   after the compaction against the standard and the code; three small corrections, in this commit. **The TL's
@@ -91,13 +94,13 @@ None.
 The purpose is that a retry is not acted on twice. All of these are answered or applied, and acked where asked:
 - From the CTO: `seat/cto/2` to `/5`; every `cto/` message of the briefs of 2026-12-13;
   `atrio-20261214-1/cto/2`, `/3`; `-2/cto/2`, `/5`; `-3/cto/3`; `-4/cto/1`; `-5/cto/2`; `-6/cto/1`, `/2`;
-  `-9/cto/1`, `/2`; `-10/cto/1` (acked; the consult is in flight).
+  `-9/cto/1`, `/2`; `-10/cto/1` (acked and answered).
 - From the TL: `seat/tl/2`, `/3`; every `tl/` message of the briefs of 2026-12-12 and 2026-12-13;
   `atrio-20261214-1/tl/1`, `/2` and its holds and clears; every hold and clear of `-2`, `-3` and `-5`;
   `-8/tl/1`, `/2`.
 - Mine, sent: `seat/architect/2` to `/9`; `atrio-20261214-1/architect/1` to `/5`; `-2/architect/1` to `/3`;
-  `-3/architect/1`; `-4/architect/1`, `/2`; `-6/architect/1`; `-9/architect/1`, `/2`; `-10/architect/1`.
-- The next ids of mine: `seat/architect/10`, `atrio-20261214-10/architect/2`, `-9/architect/3`.
+  `-3/architect/1`; `-4/architect/1`, `/2`; `-6/architect/1`; `-9/architect/1`, `/2`; `-10/architect/1`, `/2`.
+- The next ids of mine: `seat/architect/10`, `atrio-20261214-10/architect/3`, `-9/architect/3`.
 
 ## Messages drafted, not sent
 
