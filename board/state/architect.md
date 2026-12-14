@@ -21,6 +21,11 @@ runs while lane T measures the suite. This window runs in the VS Code panel (sea
 - The CEO's decisions of 2026-12-13 (`board/decisions/2026-12-13-ci-standard-copy-credential-and-percent.md`):
   `.github/**` CEO-gated; a per-project copy of the standard; a runner credential after the suite is green on
   three systems; the context line in percent, with a floor of 400,000 tokens per role window.
+- **The CEO's key rule** (2026-12-14, `board/decisions/2026-12-14-grant-atrio-20261214-1-to-3.md`, forward
+  lines; backlog item 67 for the standard): build the right strategic items; no unnecessary side quest and no
+  polish of nuances; keep improving the estimates. For this seat: weigh each piece of advice and each audit
+  finding against milestone M2 (the first adoption) first; a finding outside a lane is recorded and pointed to,
+  never worked up; my own advice has a grant in that record (8M central, 12M buffered for the three briefs).
 - Supported platforms today: Windows 11 only, as `docs/facts.md` says. The guard review bar
   (`board/decisions/2026-12-11-guard-review-bar.md`): a bypass that needs a crafted input is a named limit.
 - The casing rule (the CEO): "ATRIO" for the brand and titles, "atrio" for technical names, `ATRIO_` variables.
