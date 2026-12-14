@@ -10,7 +10,8 @@ granted and running; the CEO is away for about twelve hours from 07:42. This win
 
 ## Decisions and where each is recorded
 - The standard is frozen (the CEO): a defect found in it goes to the CTO as a finding with a recommendation. It
-  is v2.3; §13, the board contract, binds this seat.
+  is v2.4 since 2026-12-14 (the CEO's own merge, `5500af7`): the CTO may consult this seat before a brief is
+  written (§4 step 1); the outcome goes to a file first. §13, the board contract, binds this seat.
 - Findings are in `docs/architect-findings.md`; where each stands is in `docs/INDEX.md`. Consult answers are
   records in `docs/consults/`: each gains dated forward lines and is never rewritten; the index lists them.
 - **The website links files in `docs/`** (the CEO, `board/decisions/2026-12-13-launch-2027-and-platforms.md`):
@@ -59,6 +60,27 @@ No sub-agent of mine is running.
   a merge and its records is lost, and the guard does not cover a second checkout. Later answers go in as forward
   lines. Docs that become untrue when they merge:
   `docs/atrio-guard.md`, `docs/adopting.md`, `docs/facts.md`, the parked `docs/atrio-check.md`, a new releases page.
+- **Standard v2.5 is decided and in build** (the CEO, 2026-12-14: "B, ship v2.5";
+  `board/decisions/2026-12-14-standard-v2-5.md`; brief `atrio-20261214-5` to the TL). It takes both texts word for
+  word from my consult `docs/consults/atrio-20261214-4.md` (`908ebbe`): reading B, the Architect's last word on the
+  architecture's standing rules, and a new §14, the work cycle. **I do not touch those two texts now;** a change
+  goes through the CTO. When it merges: every doc that names the version (`docs/facts.md`, `docs/adopting.md`,
+  `docs/releases.md`, `docs/standard-vs-readme.md`), and this seat's own working rule changes with §2 and §3. The
+  role skills' reading lists and the profile ride in the CEO's `/atrio` window.
+- **The CEO's `/atrio` window is open and holds every merge run** while it commits a governing change (backlog
+  items 65 and 66, and `CLAUDE.md`'s install line). Its uncommitted edits in the shared checkout are not mine:
+  leave them, and leave it room for its push.
+- **Lane 1b of brief `atrio-20261214-1` merged at `f5bf3ef`** (2891 passed, 3 skipped; the second real board-only
+  re-merge, 32 marked tests in 6 s). My docs are in: `docs/adopting.md`, `docs/atrio-guard.md`,
+  `docs/atrio-check.md`, `docs/harness-facts.md`, `docs/facts.md`. **Lane 3 (the roadmap-page skill, head
+  `626ccf3d`) has not merged.** When it does, put back in `docs/adopting.md`: a status row for
+  `/roadmap-page` (built and tested; the CTO writes a plan file, one script fills a template and another checks
+  it; one HTML file that opens with no network; the reviewer drew a page in a browser with the network blocked,
+  no test draws one), `roadmap-page` as the third linked skill in "What the installer does", and two layout lines
+  under `skills/`.
+- **The CEO's own merges of 2026-12-14** (PR #1, README diagrams in `docs/diagrams/`, his, never edited by a role;
+  PR #2, standard v2.4; `board/decisions/2026-12-14-ceo-duet-merges.md`) are reconciled in
+  `docs/standard-vs-readme.md` and the index (`908ebbe`).
 - **Lane 1a of brief `atrio-20261214-1` (the merge tool's three config keys, the setup check) merged at `5ee8642`**
   (2857 passed, 3 skipped; the merged code is the reviewed head's). The hold is over and my docs are in:
   `docs/merge-tool.md` ("The three keys for an adopting project", with the two limits of `-1/cto/3`),
