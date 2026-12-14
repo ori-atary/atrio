@@ -76,7 +76,7 @@ The boundaries:
    "verified" stands only beside a live observation. Decided: STANDARD §11; `atrio-check.md`; `facts.md`.
 6. **A behaviour of Claude Code is asserted only with a test or a citation,** and recorded in `harness-facts.md`
    with its version. Decided: the project profile's hard rules.
-7. **Names:** "ATRIO" for the brand and titles, "atrio" for technical names, `ATRIO_` for variables. The product's
+7. **Names:** "ATRIO" for the brand and titles, "atrio" for technical names, and upper case only at the start of a variable's name, as in `ATRIO_PY`. The product's
    older name appears in no tracked path. Held by: the name check (`tools/rename/`), which every merge runs.
    Decided: the CEO, `board/decisions/2026-12-11-atrio-casing.md`, `2026-12-11-atrio-rebrand.md`.
 8. **A CEO-gated, governing or instruction file holds only text a terminal shows,** and no instruction file pulls
