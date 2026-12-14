@@ -1,3 +1,5 @@
+> This was the README until the short README replaced it. It is kept here whole, as the long form of why ATRIO exists and how it works.
+
 <p align="center">
     <img width="480" height="480" alt="atrio_logo" src="https://github.com/user-attachments/assets/a7e31696-a021-4807-8967-869e0b81fa05" />
 </p>
@@ -13,8 +15,8 @@
 </p>
 
 <p align="center">
-  <a href="skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.5-blue" alt="Standard"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
+  <a href="../skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.5-blue" alt="Standard"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
   <img src="https://img.shields.io/badge/Reference-Claude%20Code-orange" alt="Claude Code">
   <img src="https://img.shields.io/badge/Status-Experimental-yellow" alt="Experimental">
 </p>
@@ -22,7 +24,7 @@
 <p align="center">
   <a href="#getting-started">Getting Started</a> |
   <a href="#the-organisation">Architecture</a> |
-  <a href="skills/atrio/STANDARD.md">The Standard</a> |
+  <a href="../skills/atrio/STANDARD.md">The Standard</a> |
   <a href="#persistence-and-context-management">Persistence</a> |
   <a href="#known-limitations">Limitations</a>
 </p>
@@ -58,7 +60,7 @@ This repository is itself being developed using ATRIO.
 Created by [Ori Atary](https://github.com/ori-atary).
 
 ATRIO was formerly named CEO-Trio. If you installed it under that name, see
-[Moving from CEO Trio to ATRIO](docs/migrating-to-atrio.md).
+[Moving from CEO Trio to ATRIO](migrating-to-atrio.md).
 
 ## Why I built this
 
@@ -108,8 +110,8 @@ The Claude Code reference implementation is built around two skills.
 
 | Skill                                                       | Responsibility                                                                    |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [`/atrio`](skills/atrio/SKILL.md)                             | Establish, audit and govern a project's engineering organisation.                 |
-| [`/compaction-roleopt`](skills/compaction-roleopt/SKILL.md) | Configure context monitoring, controlled handovers and in-place session recovery. |
+| [`/atrio`](../skills/atrio/SKILL.md)                             | Establish, audit and govern a project's engineering organisation.                 |
+| [`/compaction-roleopt`](../skills/compaction-roleopt/SKILL.md) | Configure context monitoring, controlled handovers and in-place session recovery. |
 
 You normally start with `/atrio`. It configures the organisation and invokes `/compaction-roleopt` as part of the setup.
 
@@ -128,7 +130,7 @@ You will need:
 
 ATRIO relies on specific Claude Code capabilities, particularly persistent sessions, sub-agents, hooks, context compaction and communication between sessions.
 
-See [Harness facts](docs/harness-facts.md) for verified behaviours, version dependencies and open technical questions, and [Adopting ATRIO](docs/adopting.md) for the installation details and the current status of each part.
+See [Harness facts](harness-facts.md) for verified behaviours, version dependencies and open technical questions, and [Adopting ATRIO](adopting.md) for the installation details and the current status of each part.
 
 ### 2. Install ATRIO
 
@@ -179,9 +181,9 @@ This file describes your local environment, including:
 - Context capacity and compaction configuration.
 - Machine-specific rules and verified harness capabilities.
 
-The installer creates this file from an [example](skills/atrio/LOCAL.example.md) when you do not have one, with your Python interpreter filled in. It never edits a profile that already exists. Completing the profile is still a manual step: replace the remaining placeholders before you launch your first role.
+The installer creates this file from an [example](../skills/atrio/LOCAL.example.md) when you do not have one, with your Python interpreter filled in. It never edits a profile that already exists. Completing the profile is still a manual step: replace the remaining placeholders before you launch your first role.
 
-The required configuration is described in the example, the [standard](skills/atrio/STANDARD.md) and the two skill definitions.
+The required configuration is described in the example, the [standard](../skills/atrio/STANDARD.md) and the two skill definitions.
 
 Keep personal paths, credentials and private configuration out of public repositories.
 
@@ -257,8 +259,8 @@ This provides an upgrade path for existing organisations as the standard evolves
 ATRIO consists of one human CEO, three persistent leadership agents, and workers and reviewers instantiated as needed.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/organisation-dark.svg">
-  <img alt="ATRIO organisation chart: the human CEO works with the CTO; the CTO works with the Team Lead and consults the Architect; the Architect and the Team Lead consult each other; the Team Lead directs on-demand workers and an independent reviewer." src="docs/diagrams/organisation-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/organisation-dark.svg">
+  <img alt="ATRIO organisation chart: the human CEO works with the CTO; the CTO works with the Team Lead and consults the Architect; the Architect and the Team Lead consult each other; the Team Lead directs on-demand workers and an independent reviewer." src="diagrams/organisation-light.svg">
 </picture>
 
 | Role          | Responsibility                                                                                    |
@@ -353,8 +355,8 @@ Having the authority to approve a decision is not enough if we no longer underst
 ## How work flows
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/work-flow-dark.svg">
-  <img alt="How work flows: CEO intent goes to the CTO for an outcome and brief, and, when needed, the CTO consults the Architect before the brief is written; the brief then goes to the Team Lead to challenge and plan, consulting the Architect when needed; a worker implements and tests; the reviewer runs stage 1 (value and placement, failing back to the Team Lead) and stage 2 (engineering quality, sending corrections back to the worker); the Team Lead handles CI and integration; the CTO checks product acceptance, returning to the brief if the outcome is not met; accepted work reaches the CEO for strategic visibility and acceptance at milestones." src="docs/diagrams/work-flow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/work-flow-dark.svg">
+  <img alt="How work flows: CEO intent goes to the CTO for an outcome and brief, and, when needed, the CTO consults the Architect before the brief is written; the brief then goes to the Team Lead to challenge and plan, consulting the Architect when needed; a worker implements and tests; the reviewer runs stage 1 (value and placement, failing back to the Team Lead) and stage 2 (engineering quality, sending corrections back to the worker); the Team Lead handles CI and integration; the CTO checks product acceptance, returning to the brief if the outcome is not met; accepted work reaches the CEO for strategic visibility and acceptance at milestones." src="diagrams/work-flow-light.svg">
 </picture>
 
 The CTO translates the requested outcome into a brief, defining what needs to be achieved, the scope, the budget and the Definition of Done.
@@ -442,13 +444,13 @@ Individual agent sessions have finite context. The organisation should be able t
 
 ### The context lifecycle
 
-The [`/compaction-roleopt`](skills/compaction-roleopt/SKILL.md) skill configures a controlled handover and recovery mechanism for the three persistent leadership roles.
+The [`/compaction-roleopt`](../skills/compaction-roleopt/SKILL.md) skill configures a controlled handover and recovery mechanism for the three persistent leadership roles.
 
 The objective is to preserve continuity without requiring the CEO to repeatedly close windows, reconstruct context or initialise replacement sessions.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/context-lifecycle-dark.svg">
-  <img alt="The context lifecycle: a role is active while context accumulates; at 55% context utilisation it avoids starting another long operation; at 60% it prepares a controlled handover and preserves durable role state; at about 65% automatic compaction runs; the same role reboots within the existing session, restores its state, reconciles it with project reality (git, PRs, CI, board), checks in and resumes its responsibilities." src="docs/diagrams/context-lifecycle-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/context-lifecycle-dark.svg">
+  <img alt="The context lifecycle: a role is active while context accumulates; at 55% context utilisation it avoids starting another long operation; at 60% it prepares a controlled handover and preserves durable role state; at about 65% automatic compaction runs; the same role reboots within the existing session, restores its state, reconciles it with project reality (git, PRs, CI, board), checks in and resumes its responsibilities." src="diagrams/context-lifecycle-light.svg">
 </picture>
 
 ### Context resets. Organisational knowledge persists.
@@ -481,7 +483,7 @@ This distinction allows a role's accumulated knowledge to survive even when its 
 
 The surrounding harness is responsible for supporting the actual persistence behaviour. ATRIO does not assume that every agent environment provides the same guarantees.
 
-See [Harness facts](docs/harness-facts.md) and [Seat files](docs/seat-files.md) for the technical details.
+See [Harness facts](harness-facts.md) and [Seat files](seat-files.md) for the technical details.
 
 ## Coordination and recovery
 
@@ -552,7 +554,7 @@ The standard also establishes limits on autonomous learning. Agents can improve 
 
 ## The standard and its implementation
 
-The canonical [ATRIO Standard](skills/atrio/STANDARD.md) defines the organisation, its authority, engineering process, governance and recovery mechanisms.
+The canonical [ATRIO Standard](../skills/atrio/STANDARD.md) defines the organisation, its authority, engineering process, governance and recovery mechanisms.
 
 It separates three layers.
 
@@ -679,7 +681,7 @@ The reference implementation relies on particular Claude Code behaviours.
 
 These behaviours can change between versions. Compatibility assumptions must be revalidated after relevant upgrades.
 
-Verified observations and unresolved questions are maintained in [Harness facts](docs/harness-facts.md).
+Verified observations and unresolved questions are maintained in [Harness facts](harness-facts.md).
 
 ### Installation and platform support
 
@@ -766,6 +768,6 @@ Creator and maintainer of ATRIO.
 
 ## License
 
-ATRIO is licensed under the [Apache License 2.0](LICENSE).
+ATRIO is licensed under the [Apache License 2.0](../LICENSE).
 
-See [NOTICE](NOTICE) for third-party attribution.
+See [NOTICE](../NOTICE) for third-party attribution.
