@@ -112,7 +112,9 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
       adding none;
    5. the `-oldtonew` skills;
    6. the board's missing files and the seat files' ignore rule: `"<PY>" -I "<skill>/atrio_adopt.py" board` writes
-      only what is absent, and never replaces a file; the profile's P0 to P3 section and its architecture line
+      only what is absent, and never replaces a file. Run it only after the mapping table is approved, then fill
+      the new `BACKLOG.md` from the project's queue with its own ids, so the project never holds two backlogs; the
+      old queue file stays, with one line saying where its items went. The profile's P0 to P3 section and its architecture line
       (mode B step 1) are read from the project's board, or the CEO is asked, and written on the CEO's word;
    7. nothing else: section 4 copies and arms the guard, on the CEO's go for it.
 
