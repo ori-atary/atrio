@@ -98,8 +98,10 @@ No sub-agent of mine is running. No hold is in force.
 None. The CTO's window is the one listed as "ATRIO CTO session"; the TL's is "atrio tl".
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261214-12/architect/2` to the CTO: the pointer to the consult's answer (`8c91dae`), with an idle
-  notice asked for. On waking with no ack: resend once, the same id.
+None. The CTO acked `atrio-20261214-12/architect/2` and took the answer whole: **brief `atrio-20261214-11`
+builds the handoffs with brief-building and the three habits, after brief `-8`,** naming the two consults at
+`4dca14f` and `8c91dae`. **Expect from the TL:** a question on the wording of the three habits inside the new
+"Handoffs" section; consult `-10`, section 2, has their text and homes (§13 rule 3, §8, §4 step 6).
 
 ## Message ids handled since the last hand-over
 The purpose is that a retry is not acted on twice. All of these are answered or applied, and acked where asked:
