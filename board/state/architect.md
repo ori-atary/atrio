@@ -48,9 +48,11 @@ No sub-agent of mine is running.
     TL's word. A board commit no longer costs it.
 - **Briefs `atrio-20261214-1`, `-2`, `-3` (the TL's, being priced before Wednesday 2026-12-16):** the guard and
   merge tool in an adopting project, numbered releases, the roadmap-page skill. My answer to the TL's pricing
-  questions is `docs/consults/atrio-20261214-1-tl-1.md`. Open from it: the CTO's scope call on the merge tool's
-  values fixed to this repository (the suite command, `main`, `board/`); the CEO's call on a Node dependency for
-  the page's render test. Later answers go in as forward lines. Docs that become untrue when they merge:
+  questions is `docs/consults/atrio-20261214-1-tl-1.md`. The CTO ruled its calls (`0ef5360`: three config keys for
+  the merge tool, records on another branch among them; no dependency for the page builder; the gauge hooks'
+  re-pointing is backlog item 66). My forward line says what records on another branch cost: the git tie between
+  a merge and its records is lost, and the guard does not cover a second checkout. Later answers go in as forward
+  lines. Docs that become untrue when they merge:
   `docs/atrio-guard.md`, `docs/adopting.md`, `docs/facts.md`, the parked `docs/atrio-check.md`, a new releases page.
 - **Part C is applied and brief `atrio-20261212-4` is accepted** (2026-12-13; the patch at `11704aa`, the
   window's record `.claude/atrio_record_2026-12-13.md`; backlog item 33 closed). No hold is in force. This
@@ -99,8 +101,9 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
   `atrio-20261213-4/cto/3` (its ruling on my two scope points).
 - Mine, sent: `seat/architect/2` to `/7`; `atrio-20261212-4/architect/1` to `/11`; `atrio-20261213-1/architect/1`
   to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/5`;
-  `atrio-20261214-1/architect/1` (the consult's pointer, to the TL and the CTO; no ack owed).
-- The next ids of mine: `atrio-20261214-1/architect/2`, `seat/architect/8`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
+  `atrio-20261214-1/architect/1` and `/2` (the consult's pointers, to the TL and the CTO; no ack owed).
+- From the CTO, rulings read and recorded forward: `atrio-20261214-1/cto/2`, `-2/cto/2`, `-3/cto/3`.
+- The next ids of mine: `atrio-20261214-1/architect/3`, `seat/architect/8`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
   `atrio-20261213-2/architect/4`, `atrio-20261213-3/architect/1`, `atrio-20261213-4/architect/6`.
 
 ## Messages drafted, not sent
