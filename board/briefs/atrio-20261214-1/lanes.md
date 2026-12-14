@@ -4,7 +4,13 @@ Written by the TL. The briefs are the record of scope. This file holds the plan 
 Wednesday, the estimate of brief -1, and the TL window's share of all three. Briefs -2 and -3 have their own
 lanes.md for their parts. The Architect's advice is `docs/consults/atrio-20261214-1-tl-1.md` (ae0284a).
 
-## Three decisions for the CTO before the grants (each priced below on the recommendation)
+## Three decisions for the CTO before the grants
+**Ruled at 0ef5360:** decision 1 by `-1/cto/2` (three config keys: the check command, the integration branch,
+and where the records live, on the integration branch or on another branch; nothing else configurable; this
+repository keeps today's values); decision 2 by `-3/cto/3` (no new dependency; the reviewer renders in a browser);
+-2's link moves only after the CEO's `/atrio` window re-points the hooks (`-2/cto/2`, item 66). Decision 3 is open;
+the figures keep its recommendation. The text below is the question as it was asked.
+
 1. **Brief -1: how far the merge tool reaches an adopter.** Today `tools/merge.py` is fixed to this repository:
    `pytest skills tools`, `main`, the records under `board/reviews` and `board/decisions`, `board/**` main-only, and
    a pytest marker. The guard holds the same record paths.
@@ -31,9 +37,12 @@ lanes.md for their parts. The Architect's advice is `docs/consults/atrio-2026121
 - **One TL, four branches, three lanes.** Merges run one at a time through the merge tool, with its run lock.
   Holds stay as ruled (`atrio-20261213-4/cto/3`).
   - **Lane 1** (brief -1, high-assurance; worker on Opus per STANDARD §1, reviewers on Fable):
-    - **1a, the check and the merge tool's configured command** (`tools/`): rebuild the check parked at c6bf79f on
-      today's tree, carrying its three new files and redoing the probe split in `tools/merge.py` by hand. Add the
-      required check's command and the marked-test command to the config.
+    - **1a, the check and the merge tool's three config keys** (`tools/`): rebuild the check parked at c6bf79f on
+      today's tree, carrying its three new files and redoing the probe split in `tools/merge.py` by hand. Then the
+      three keys of `-1/cto/2`: the required check's command, the integration branch, and where the records live
+      (a path on the integration branch, or a path on another branch, read from that branch on the remote). The
+      guard's fixed record paths and the board-only re-merge follow the same key. This repository's config keeps
+      today's values, and its suite proves its behaviour unchanged.
     - **1b, `/atrio` copies and arms** (`skills/atrio/SKILL.md`, CEO-gated): the four-file copy in
       `.claude/atrio/tools/`, the upstream record with a hash per file, the tracked hook, the ignore rule for
       `seats/` only, both modes, backlog item 28, and the drill. It starts on 1a's merged head.
@@ -72,10 +81,10 @@ lanes.md for their parts. The Architect's advice is `docs/consults/atrio-2026121
 
 | Part | Central | Buffered (x1.5) | How |
 |---|---|---|---|
-| 1a: check rebuilt, probe split, configured commands | 18M | 27M | build 7M; 1 fold 3M; reviews 6M (first, with independent evidence) + 2M (delta) |
+| 1a: check rebuilt, probe split, three config keys | 30M | 45M | build 12M; 2 folds x 4M; reviews 7M (first, with independent evidence) + 3M (delta) |
 | 1b: copy, record, hook, item 28, drill | 30M | 45M | build 11M; 2 folds x 4M; reviews 8M + 3M; live wiring run 0.5M |
 | The TL window's share (half) | 30M | 45M | see the window line below |
-| **Brief -1** | **78M** | **117M** | |
+| **Brief -1** | **90M** | **135M** | |
 
 **The TL window across all three briefs:** about 300 requests at about 200k, which is 60M central and 90M buffered.
 The window hands over in place whenever it passes 60 %, which keeps the price per request near 200k. It is charged
@@ -88,11 +97,11 @@ the writing. The Architect's consult is in its own window. The final figure goes
 
 | Brief | Central | Buffered |
 |---|---|---|
-| -1 | 78M | 117M |
+| -1 | 90M | 135M |
 | -2 | 34M | 51M |
 | -3 | 35M | 53M |
 | Planning (spent) | 5M | 5M |
-| **Total** | **152M** | **226M** |
+| **Total** | **164M** | **244M** |
 
 - **The largest single part is the TL window,** at 60M. The way to lower it is fewer review rounds, and that rests
   on the worker briefs.
