@@ -104,6 +104,8 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 - The CEO's other projects are named only by placeholder (`[two other projects]`, "the first adopting project"),
   in every tracked file, commit message and branch name; a quote of his words gets the placeholder too.
 - A brief that changes the front door (install, README steps) states what a stranger sees at every step in between.
+- Before writing a go: read each path's class in `.claude/atrio.json` and bind `head:` to `git log -1 -- <gated path>` on the
+  branch, never the branch head and never from memory (two refusals on 2026-12-14; the README is docs-class until item 75).
 - Forecast duration in hours of running work, read from git (brief to last merge); tokens and the CEO's weekly limit
   set the pace, not the clock. One TL seat today: parallel work is one TL with several lanes (several TLs is item 30).
 - Price a long brief's TL window at its real late context (about 400k a request), not 200k; prefer fresh windows for
