@@ -42,39 +42,22 @@ handing over in place too.
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running. No hold is in force.
-- **OWED FIRST after the compaction: the CTO's consult `atrio-20261214-9`** (brief
-  `board/briefs/atrio-20261214-9.md`, acked with 5M central, 8M buffered): is the persistent organisation's memory
-  and workflow defined and grounded? The CEO holds the first tag for it
-  (`board/decisions/2026-12-14-hold-tag-for-work-mechanism.md`). The answer is one page,
-  `docs/consults/atrio-20261214-9.md`, not started: one table first, then the detail.
-  - **Part 1, the map, one row per record:** the state files (§8), the seat files, the board's records (§13:
-    backlog, briefs, lane files, reviews, decisions, the CEO's page), my docs and index, the installation and
-    project profiles, the gauge's records. Columns: where the standard defines it; who writes it; what `/atrio`
-    creates for a new project (read `skills/atrio/SKILL.md` §3 and §4, `skills/compaction-roleopt/SKILL.md`);
-    what holds it (a guard, a check, a test, or policy only); whether a cold window can rebuild from it.
-  - **Part 2, the loop** (§4, §7, §8, §13, §14): each step that rests on a role remembering and not on a record.
-  - **Part 3, what the first release needs,** small and ranked, with a cost each; what joins brief
-    `atrio-20261214-8`, what is its own brief, what stays in `docs/consults/atrio-20261212-2.md` (items 30 to 32).
-  - **Part 4:** what is a rule (the standard, the CEO's `/atrio` window) and what is a mechanism (code).
-  - **Read for it:** the standard whole; `/atrio`'s skill; `docs/seat-files.md`; `docs/gauge-failures.md`; the
-    gauge's hooks; `tools/atrio_guard.py`'s write allowlists; `board/BACKLOG.md`'s header; items 14, 30 to 32, 34.
-- **Inside that page: the TL's consult `atrio-20261214-8/tl/1`** (on hold by the TL's `-8/tl/2`; brief
-  `atrio-20261214-8` is the work mechanism `/atrio` writes, its estimate held for consult `-9`). Its five
-  questions, with where my reading stood, each still to check:
-  1. *Prose in `SKILL.md`, or a tested template or script?* Leaning to a template and a small script under
-     `skills/atrio/`, beside `atrio_adopt.py`: code-class and tested, where the skill's text is CEO-gated. The
-     levels' meaning belongs in the project profile, as §14 rule 1 says; the backlog's header points there.
-  2. *The cap check (item 34).* The caps the standard fixes: a state file, about 150 lines (§8); the CEO's page,
-     about 60 lines (§13 rule 6); rule 7 says a check holds them at each role's boot. Where it lives is unread:
-     the gauge already runs at every boot and has a fault channel (`docs/gauge-failures.md`); the guard's unit has
-     the setup check.
-  3. *The CEO's page.* The roadmap-page skill draws from a JSON plan the CTO writes
-     (`skills/roadmap-page/references/data.md`); no plan exists in a new project, so `/atrio` would seed one, or
-     the page of §13 rule 6 stays a short Markdown file and the roadmap page is drawn from it by the CTO.
-  4. *Mode A's mapping.* Prior text to reuse: `board/decisions/2026-12-11-board-kit-shape.md` and the skill's §2
-     step 4, points 1 and 2. No mapping table exists.
-  5. *Docs that change:* `docs/adopting.md`, `docs/adopting-existing-roles.md`, the index; `docs/facts.md` only if
-     a limitation closes.
+- **The CTO's consult `atrio-20261214-9` is ANSWERED** (brief `board/briefs/atrio-20261214-9.md`; the CEO holds
+  the first tag for it, `board/decisions/2026-12-14-hold-tag-for-work-mechanism.md`):
+  `docs/consults/atrio-20261214-9.md` (`4b81257`), written before the compaction because the reading was already
+  in the window. The CTO and the TL have the pointer (`atrio-20261214-9/architect/1`). Its answer: the middle of
+  the loop is held by mechanisms, the two ends by the roles' care, and `/atrio` hands a new project none of the
+  board; the first release needs five small templates and one check, no new rule. **Waiting for the CTO's word
+  on two things:** whether I write this repository's own page of standing rules now (about 3M central, 4.5M
+  buffered), and whether three habits go to the CEO as rules for a later version. **After the compaction:** read
+  the page once more with a cold head against the skill and the standard, and correct forward what does not hold;
+  it was not re-read after writing. Later answers go in as forward lines.
+- **The TL's consult `atrio-20261214-8/tl/1` is answered inside that page,** section 5 (brief `atrio-20261214-8`
+  is the work mechanism `/atrio` writes; its estimate waits for the CTO's ruling on consult `-9`). The advice:
+  tested templates under `skills/atrio/`, the levels' meaning in the project profile, the cap check as a mode of
+  the setup check that warns and never blocks, the CEO's page as a short file in the board, and one addition: a
+  named home for the architecture's standing rules. **When brief `-8` merges:** `docs/adopting.md`,
+  `docs/adopting-existing-roles.md`, `docs/atrio-check.md`, the index.
 - **Everything of 2026-12-14 is merged and its docs are in:** the run lock and the board-only re-merge
   (`92dc1ad`), releases (`8d247d8`, `0a29c9b`), the merge tool's three config keys and the setup check (`5ee8642`),
   `/atrio` copying and arming the guard (`f5bf3ef`), the roadmap-page skill (`0414898`), v2.5 (`3ceb297`). The
