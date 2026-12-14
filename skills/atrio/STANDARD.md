@@ -1,4 +1,4 @@
-# The ATRIO standard (v2.5, in force since 2026-12-14; the Architect's last word by scope, §2, §3; the work cycle, §14)
+# The ATRIO standard (v2.6, in force since the CEO's go on its merge; the Architect's last word by scope, §2, §3; the work cycle, §14; handoffs, §15)
 
 An operating model for a persistent AI engineering organisation: one human CEO, three persistent role windows
 (CTO, Architect, Team lead) and the Team lead's sub-agents (worker, reviewer). `/atrio` sets a project up to this
@@ -111,7 +111,7 @@ that a restriction is unnecessary, but it never removes one.
   - the roadmap and what is built next and why;
   - scope, order, budget and priorities;
   - the one backlog, ranked P0 to P3;
-  - the TL's briefs and product acceptance;
+  - the TL's briefs, built from the request (§4 step 1), and product acceptance;
   - telling the CEO what matters in plain words.
 - **Rules** on scope, order, budget and CEO questions, never on code shapes or test counts.
 - **Never** builds or tests by hand. The evidence for acceptance is the TL's to collect.
@@ -132,6 +132,9 @@ that a restriction is unnecessary, but it never removes one.
   between modules, the dependency list, and the record of architectural decisions. It decides them and writes them
   down; a rule binds once it is in the docs. Its main output is true docs: after a merge, it fixes the docs that
   the merge made untrue.
+- **A consult's answer** holds the answer first; what was read and what was not; the advice, question by question;
+  what each role decides next; and what it leaves unanswered. What became of the advice is added as dated lines
+  (§13 rule 5).
 - **Acts before building and through the record, never as a merge gate:** it is consulted by the TL per §4, and by
   the CTO on direction and fit when needed, including before a brief is written (§4 step 1). A change that departs
   from a recorded rule without citing it is the reviewer's finding (§13 rule 3).
@@ -154,10 +157,32 @@ that a restriction is unnecessary, but it never removes one.
 
 ## 4. How work flows
 
-1. **Brief (CTO → TL).** Each brief:
+1. **Brief (CTO → TL).** Work opens with a brief. The CTO builds one from each request or backlog item before a
+   lane opens: from the request and the project's records, never by passing the request on. Each brief:
    - is a file with an id (`<p>-<yyyymmdd>-<n>`);
-   - states the outcome, the Definition of Done, the budget and what is out of scope;
+   - holds at least the short form: its status and authority, with a line on what it does not authorise; its
+     grounding; the outcome; the Definition of Done; the budget; what is out of scope; and the decisions it
+     needs from the CEO, or "none";
    - passes its id to every message, branch, PR and report it produces.
+
+   **Grounding.** The brief lists the facts about the project that the work rests on and marks each one: exists
+   (read at its source), designed (decided and recorded, not built), new (this work makes it), inferred
+   (concluded from something read) or unverified (not read). An inferred or unverified fact is checked at its
+   source before the brief goes out, or the brief's first step checks it. The duty is the honest mark; how much
+   the CTO reads itself is a question of cost.
+
+   **The full form** is for high-assurance work and for work that needs more than one lane. It is in two halves,
+   the CTO's file and the TL's lane file, both from templates, and no lane opens before both exist. It adds
+   definitions, the findings to fix first, the hard lines, operations and privacy, and the brief's own weak spots.
+   The TL completes it in the lane file (step 2). Between the two forms the CTO adds the parts the work needs, and
+   the TL may ask for a missing one before it starts.
+
+   **Intake.** The CTO asks the CEO for the decisions a brief needs together, in one message, each with its
+   options and a recommended default (§3 CTO), and records the answer (§13 rule 3) before a lane opens. A
+   default is a recommendation: it takes effect by the CEO's answer, and it never weakens a recorded decision,
+   an invariant or a gate (§2). What the CTO may decide itself (§2) it decides and records; it does not ask.
+
+   **The check.** A brief that fails the check (§15) is not sent, and the TL sends back one that arrives failing.
 
    **Before the brief, the CTO may consult the Architect** on direction and fit, without waiting for the TL's
    question. It is a consult when needed, not a step of every request: the CTO judges when one is relevant, as when a
@@ -178,14 +203,26 @@ that a restriction is unnecessary, but it never removes one.
    - What does a wrong choice cost?
 
    If it cannot answer, it consults the Architect or asks the CTO.
+
+   For a full brief the lane file also holds the TL's half: what is reused; the method, and how it sits inside the
+   architecture's standing rules (§2); the contracts between lanes, with one owner for each shared file; the
+   testing; and the phases with their sizes and estimate (§10). These are the TL's decisions (§2); the brief never
+   makes them.
 3. **Class.** The TL sets it (below). The worker never lowers it; the reviewer may raise it.
-4. **Build, then review** (§5). Worker briefs declare the machine's shared resources: test slots, locks, other
-   projects' jobs.
-5. **Merge** through the merge tool (§6).
+4. **Build, then review** (§5). A worker's brief names the brief's file and the lane file, its lane, its worktree
+   and branch, the class, the tests to run, and the machine's rules and shared resources (test slots, locks, other
+   projects' jobs); it never retells the brief.
+5. **Merge** through the merge tool (§6). At each merge the TL names in the lane file the docs the merge made
+   untrue, or "none", for the Architect (§3).
 6. **Engineering acceptance (TL):** the Definition of Done is met and merged.
-7. **Report (TL → CTO):** up to 5 lines, with the brief id and the evidence for product acceptance.
+7. **Report (TL → CTO):** up to 5 lines, with the brief id and the evidence for product acceptance. The message
+   points to the report in the lane file: each item of the Definition of Done, met or not, with its evidence; the
+   merges; the measured cost beside the estimate, by part (§10); the findings outside the lanes; what was not
+   done.
 8. **Product acceptance (CTO):** the evidence is read against the outcome; the CTO accepts it, or sends one line on
-   what is missing. The CEO's strategic acceptance comes at milestones.
+   what is missing. The CEO's strategic acceptance comes at milestones. The acceptance is the brief's last part:
+   accepted or sent back, and when; the evidence read, by id; what was met against the outcome; each limit
+   accepted, and by whom (§5); the measured cost beside the estimate.
 
 **Classes** are execution profiles, not roles. The project's test, security and CI policies are the floor in each
 class.
@@ -233,7 +270,8 @@ It takes the first option that fully works:
 
 ### The reviewer
 A fresh agent per PR. It reads the diff, then the connected code: the callers, what they call, the tests, the docs.
-It traces the real flow and states the load it judged against.
+It traces the real flow and states the load it judged against. Its brief names the brief id, the branch, the head,
+the class and the machine's rules, and never the TL's conclusion.
 
 **Independence.**
 - Fresh context gives independent reasoning, and a model other than the worker's lowers correlated blind spots.
@@ -267,7 +305,9 @@ finding, until the load crosses it.
 
 **Output, in plain English:**
 - "What this change does";
+- the stage-1 answer, in a line;
 - Must fix / Should fix / Nice to have, each with file:line, the problem, the smallest fix and the cost of skipping;
+- the evidence: the checks it ran, with their literal lines;
 - the verdict (PASS, PASS-WITH-MINORS or FAIL), the head commit it read, and one "Not checked" line.
 
 The TL records the verdict on the PR from the reviewer's own result.
@@ -334,7 +374,8 @@ session but carries no read receipt, and it can be lost when that session ends (
   never changes it. Messages are 5 lines or fewer.
 - **Identity.**
   - A brief has an id (§4). Each consequential message has its own id, `<brief-id>/<n>`, and a kind: brief, scope,
-    ruling, stop, seat. A seat message has no brief, so it uses `seat/<role>/<generation>`.
+    ruling, stop, hold, seat. A seat message has no brief, so it uses `seat/<role>/<generation>`. A hold names what
+    must wait; the message that ends it names the hold.
   - The ack names the message id. A retry resends the same id, and the receiver acts once per message id.
   - The receiver keeps the ids it handled in its state file, so a retry that arrives after a compaction is not acted
     on twice.
@@ -376,6 +417,10 @@ Compaction fires near 65 %.
    - local procedures;
    - a checklist.
 4. Run the gauge's `handed-off` command.
+
+**Between hand-overs,** a role brings its state file up to date, in place, whenever a piece of work ends and a
+wait begins. A compaction can come with no hand-over, and the window then boots from the file as it was last
+written.
 
 **The boot (also after a compaction):**
 1. Invoke `/<p>-<role>`. Where `/atrio` recorded a guard as live, the skill arms it:
@@ -464,6 +509,8 @@ The records the roles keep, and who writes each, are the board contract of §13.
    `<brief-id>/<role>/<n>`.
 3. **A ruling is recorded by its maker, in the maker's own file, before it is sent.** It names what it supersedes,
    and the lane file cites it. A change that reverses a recorded ruling without citing it is a review finding.
+   The CEO has no file of his own. The CTO records the CEO's words, with their time, before any role acts on them:
+   a decision in a decision file, a request in the brief or the backlog line it opens.
 4. **A finding is recorded in its finder's file** and pointed to; the CTO lists it for ranking.
 5. **Records are corrected forward; snapshots are rewritten.**
 6. **The CEO's page:** about 60 lines, kept by the CTO. It holds the milestone and what remains to it, what is
@@ -498,3 +545,31 @@ The records the roles keep, and who writes each, are the board contract of §13.
 6. **Focus.** Build the items the milestone needs. A brief names the outcome it serves. Work outside a brief's
    Definition of Done is a finding for ranking, never built on the way; a Nice-to-have is filed, not folded, unless
    it costs almost nothing. Each accepted item's measured cost corrects the next estimate.
+
+## 15. Handoffs
+
+Work, a question or a result passes between seats as a request and its answer. Each is a record with one writer
+(§13), and a message only points to it (§7).
+
+1. **A request** names its id and kind, who asks whom, what is asked, what the answer must hold, and the budget
+   where there is one.
+2. **An answer** opens with the answer itself. It says what it rests on, with the marks of §4 step 1, and what
+   was not read. It ends with whose decision comes next and what was not checked or not answered.
+3. **A form is sized to the work** (§0). Where size varies, the short form is the floor.
+4. **The forms are templates that `/atrio` writes, and the project's check reads a record's form.** A record
+   that fails is corrected before it is pointed to. The check shows that the parts are there, never that they
+   are true.
+
+| Handoff | Request | Answer | Its parts |
+|---|---|---|---|
+| A decision of the CEO | CTO: the brief's decisions, or the CEO's page | the CEO's words, recorded by the CTO | §3 CTO; §4 step 1; §13 rules 3, 6 |
+| A brief | CTO: the brief | TL: the ack, then the lane file | §4 steps 1, 2 |
+| A consult | CTO: a brief. TL: its lane file | Architect: a file in the docs | §3 Architect |
+| A lane | TL: the lane file and the worker's brief | worker: its branch and its report | §4 step 4; §5 |
+| A review | TL: the reviewer's brief | the reviewer's result, recorded by the TL | §5; §6 |
+| The docs after a merge | TL: the lane file names them | Architect: the docs, corrected | §3 Architect; §4 step 5 |
+| The report | - | TL: the lane file's last part | §4 step 7 |
+| Product acceptance | TL: the report | CTO: the brief's last part, and the backlog | §4 step 8; §14 rule 2 |
+| A milestone | CTO: the CEO's page | the CEO's word, recorded by the CTO | §14 rule 5 |
+| A scope change, a ruling, a stop, a hold | its maker's own file | the ack by id | §7; §13 rule 3 |
+| A hand-over | the role's state file | the check-in | §8 |
