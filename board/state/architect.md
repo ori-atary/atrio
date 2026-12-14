@@ -88,7 +88,8 @@ No sub-agent of mine is running. No hold is in force.
 None. The CTO's window is the one listed as "ATRIO CTO session"; the TL's is "atrio tl".
 
 ## Messages sent, not yet acknowledged
-None.
+- `atrio-20261214-10/architect/2` to the CTO: the pointer to the consult's answer (`4dca14f`), with an idle
+  notice asked for. On waking with no ack: resend once, the same id.
 
 ## Message ids handled since the last hand-over
 The purpose is that a retry is not acted on twice. All of these are answered or applied, and acked where asked:
