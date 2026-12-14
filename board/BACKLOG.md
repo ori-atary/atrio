@@ -14,7 +14,7 @@ and economy. P3: polish. Sizes are S, M or L; estimates in a brief are in tokens
 window's record rule (merged 90c4042, accepted 2026-12-12); `ceo-trio-20261211-4`, the ATRIO rename (2026-12-12); `ceo-trio-20261211-1`, the guards, items 1, 1b, 2
 and 3 (2026-12-12, with item 33 as its named escape).
 
-**Done:** items 65 and 66 and the `CLAUDE.md` install line (the CEO's `/atrio` window, 2026-12-14, `.claude/atrio_record_2026-12-14.md`); item 4 (`docs/harness-facts.md`, kept by the Architect); item 9 (`docs/adopting.md`); item 10
+**Done:** item 40, the first adopting project's before-baseline (private; brief `atrio-20261214-7`, 2026-12-14); items 65 and 66 and the `CLAUDE.md` install line (the CEO's `/atrio` window, 2026-12-14, `.claude/atrio_record_2026-12-14.md`); item 4 (`docs/harness-facts.md`, kept by the Architect); item 9 (`docs/adopting.md`); item 10
 (`docs/standard-vs-readme.md`, every gap closed by the live README); item 18 ("Locked out" in `docs/atrio-guard.md`, and
 the merge tool's guard probe).
 
@@ -89,6 +89,7 @@ the merge tool's guard probe).
 | 71 | P1 | **`/compaction-roleopt` run here would undo item 66** (the CEO's `/atrio` window, record of 2026-12-14, finding 1): after the skills link names a release, the skill writes the release's gauge path back into this repository's four hooks; its "merge, never replace" does not say which path wins. One line in the CEO-gated skill, or a note in this repository's profile: for the next `/atrio` window, with v2.5's follow-up. Before the release link moves. | S |
 | 72 | P3 | **The TL skill is 90 lines against about 80** (STANDARD §11; the same record, finding 2). Options for the CEO at the next audit. | S |
 | 73 | P3 | **The roadmap page skill's five Nice-to-have items** (brief `atrio-20261214-3`, lanes.md). Fold into the next lane that touches `skills/roadmap-page/`. | S |
+| 74 | P1 | **The machine's interpreter rule as a mechanism, not a sentence in a brief** (brief `atrio-20261214-7`: a worker ran the interpreter with `-` and called a forbidden launcher, both in one lane, with the rule in its brief; the same class hung the desk three times on 2026-12-12). STANDARD §0: "only a mechanism is a guarantee". The guard refuses those command forms for every role and sub-agent, the forms read from the private installation profile so no machine fact enters this repository. A guard-code lane under review; before the first adoption runs workers there. | S |
 | 38 | P3 | **The name map's new test does not pin its `$` anchor** (`board/briefs/atrio-20261212-3/lanes.md`, finding 1, the review's Nice 1): add `.claude/atrio_audit_x.md.bak` as a live case. Fold it into item 27's fast lane. | S |
 | 21 | P3 | **The installer's hint in the rare both-folders case, and one docstring** (the TL's finding from lane N1-tail). Fold it into the next installer lane. | S |
 
