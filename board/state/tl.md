@@ -83,5 +83,9 @@ measure. Next: price briefs `atrio-20261214-1` to `-3`.
 
 ## Checklist
 - [x] Brief `atrio-20261213-4`: G and M merged, T measured and stopped, figures and spend recorded, report sent.
-- [ ] Briefs `atrio-20261214-1` to `-3`: read, consult the Architect where needed, estimate in tokens (planning
-  counted), a three-lane plan from Wednesday, in each brief's lanes.md; no worker before the grants.
+- [x] Briefs `atrio-20261214-1` to `-3` priced (f067afb): 164M central, 244M buffered, planning 4.0M included. The
+  joint plan is in `-1`'s lanes.md. The CTO's rulings `-1/cto/2`, `-2/cto/2`, `-3/cto/3` are acked; decision 3 (where
+  -2's notes live) is open.
+- [ ] Wait for the CEO's grants. Then, from Wednesday, spawn lanes 1a, 2 and 3 (1b after 1a merges). Lane 3's
+  worker brief gets the source location from the private pointers note, never a tracked file. The first adopter's
+  shape (from the CTO by message) shapes 1a's tests but is never recorded.
