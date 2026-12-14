@@ -84,3 +84,22 @@ and the rollback (revert; the old path is today's).
     marker. The worker's list is in its report; the TL passes it on at the merge.
   - **Live runs left for the TL:** two runs started together; a board commit and a code commit pushed during a run;
     a run killed mid-suite, then run again. The POSIX `fcntl` branch is not run on this machine.
+- **Lane M's reviews:**
+  - **eda11e02:** PASS-WITH-MINORS, two Should-fix and four Nice-to-have, all six folded.
+  - **a2c469c6:** PASS-WITH-MINORS. All six resolved. Three new Nice-to-have, filed below and not folded.
+- **Spend before lane M's merge:** lane M 33.7M against 29M central (1.16x; build and fold 22.1M, reviews 8.4M and
+  3.2M). The TL window is 37.2M against 30M (1.24x). The brief so far is about 72M against the 78M grant, with lane T
+  and the Architect still to come.
+
+## Findings outside the lanes, for the CTO to rank
+- **From lane M's review at a2c469c6:**
+  - **N1 (`tools/merge.py` about 1459-1464):** this run's line replaces the dead run's line before its clean-up.
+    After a second fault (the scratch set-up or the line write raises, or a kill during the clean-up), the first dead
+    run's worktree and folder stay until pruned by hand.
+  - **N2:** no test covers the `realpath` comparison in the dead-run clean-up.
+  - **A dead line holding `\u0000`** in `scratch` makes the clean-up raise once (exit 1). It needs a crafted line in
+    the git folder.
+- **The guard refuses `git push -q -u origin <branch>`** but passes `git push -u origin <branch>` (reported by lane
+  M's worker; not yet reproduced by the TL).
+- **One `atrio-merge-3bc97ea6` folder** from 2026-12-13 sits in the machine's temp folder, older than lane M. Lane M's
+  fold stops new ones; the merge tool's docs could say how to prune old ones.
