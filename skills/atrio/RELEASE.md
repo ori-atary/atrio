@@ -1,6 +1,6 @@
 # ATRIO releases
 
-version: 2.4
+version: 2.5
 
 This file says which ATRIO release this copy of the skills is, and what each release changed for a project that
 adopts ATRIO. The first line after the title, `version:`, is the release's number; the release's tag is `v` and that
@@ -9,10 +9,11 @@ number. The newest release is first. How a release is made: `docs/releases.md` i
 An upgrade is your choice, never automatic. A project runs the release it was set up with until you run `/atrio` in it
 again.
 
-## Release 2.4
+## Release 2.5
 
-**What this release is.** The first numbered release. It is the ATRIO standard v2.4, in force since 2026-12-14:
-the standard as it stood when the project took the name ATRIO (v2.3, in force since 2026-12-12), plus one new rule.
+**What this release is.** The first numbered release. It is the ATRIO standard v2.5, in force since 2026-12-14:
+the standard as it stood when the project took the name ATRIO (v2.3, in force since 2026-12-12), plus three changes
+(v2.4's rule and v2.5's two).
 Until now a project could only follow the repository's live branch, which changes several times a day; from this
 release a project follows a number.
 
@@ -23,6 +24,8 @@ release a project follows a number.
 - The guard and the merge tool, which travel with `/atrio`: it copies them into a project, records which release
   they came from, and arms them only after their check passes.
 - `/compaction-roleopt`: the context gauge that lets a role window hand over to itself before its memory runs out.
+- `/roadmap-page`: a CTO shows its CEO the road as one page, with the work, the CEO's own steps, milestones and
+  spend in tokens. It works as a local file, with no network.
 - The installer, which links every skill folder of the release into your Claude Code skills folder and tells you
   which release it installed.
 
@@ -32,6 +35,14 @@ release a project follows a number.
   tension between requirements, capabilities, architecture and implementation design. The Architect advises and the
   CTO decides; the outcome is written to a file, and a change to the request goes back to you, the CEO, before the
   brief.
+- New in the standard (v2.5, §2 and §3): the Architect has the last word by scope. The authority table now says who
+  decides what about the architecture: the Architect decides the standing rules (module boundaries, conventions,
+  the interfaces between modules, the dependency list) and records them; the Team lead decides how a brief is built
+  inside them; a brief that must depart from a rule asks first; a new design or a major commitment stays yours.
+- New in the standard (v2.5, §14): the work cycle, six short rules. The CTO ranks one backlog P0 to P3; each step of
+  an item's path moves one record with one writer; a Team lead holds one brief at a time; the CTO ranks again at each
+  acceptance and sweeps unbriefed items at each milestone; you set the milestones; and work stays on what the
+  milestone needs.
 - New in delivery: the standard reaches you as a numbered release.
 
 **How to upgrade.**

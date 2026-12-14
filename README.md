@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.4-blue" alt="Standard"></a>
+  <a href="skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.5-blue" alt="Standard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
   <img src="https://img.shields.io/badge/Reference-Claude%20Code-orange" alt="Claude Code">
   <img src="https://img.shields.io/badge/Status-Experimental-yellow" alt="Experimental">
@@ -537,7 +537,7 @@ The organisation separates product authority, engineering authority and implemen
 | Strategic direction and governing rules        | CEO                                   |
 | Roadmap, priorities and delegated budgets      | CTO                                   |
 | Product acceptance                             | CTO                                   |
-| Architectural consultation                     | Architect                             |
+| The architecture's standing rules: boundaries, conventions, interfaces, dependencies | Architect                             |
 | Engineering decisions within an approved brief | Team Lead                             |
 | Implementation                                 | Worker                                |
 | Independent verification                       | Reviewer                              |
@@ -697,7 +697,7 @@ I do not currently claim that it is universally faster, cheaper or more reliable
 
 ## Project status and roadmap
 
-Version 2.4 of the operating standard is the current baseline.
+Version 2.5 of the operating standard is the current baseline.
 
 The organisational philosophy is established. My intention is to evolve it based on practical experience and observed failures rather than continuously adding rules for hypothetical problems.
 
