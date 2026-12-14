@@ -22,6 +22,13 @@ standard v2.3 (the rename; no rule changed). The README's new text closes gaps 1
 "Rulings" table holds the detail. The file names quoted above are those of their day: `skills/trio/` is today's
 `skills/atrio/`, and `/trio` is `/atrio`.
 
+**Compared a sixth time** on 2026-12-14, after the CEO merged standard v2.4 and the README's diagrams as images
+(`5500af7`, `3be4644`; `board/decisions/2026-12-14-ceo-duet-merges.md`). v2.4 adds one rule: before a brief, the
+CTO may consult the Architect on direction and fit, when needed (§4 step 1). The README agrees in each place that
+touches it: its badge and status line say 2.4, the work-flow diagram's text names the consult before the brief,
+and "The idea" already had the CTO consult the Architect before committing to a direction. No gap is open. Where
+the paragraphs above and the "Rulings" table say v2.3, they give the version of their day.
+
 **The short answer.** The two agree on the purpose, the five principles, the roles, the two review stages, the
 execution classes, the three layers and the hand-over cycle. "Getting started" matches what `/atrio` and
 `/compaction-roleopt` do. Five gaps needed a decision. Three more are wording, where the standard is the stricter
