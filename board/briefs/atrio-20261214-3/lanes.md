@@ -45,3 +45,14 @@ With the render test kept as a development-only dependency (decision 2, the alte
   - three remote forms the check still passes: `body background=`, `link imagesrcset=`, and CSS `image-set()`.
 - **The fold** `626ccf3d` is PASS (`board/reviews/issue-atrio-20261214-3-roadmap-626ccf3d.md`). This is the head
   the CEO's go must name; it merges only after that go.
+
+## Merged (TL, 2026-12-14)
+- **The first merge run was refused:** lane 2's installer test pinned the skill-folder list, and lane 3 adds a
+  folder. A fast follow-up of brief -2 fixed the test (PASS at 93e4912b, merged at 905404a). Lane 3 then re-ran
+  unchanged, so the CEO's go on 68df58ff stayed valid.
+- **Lane 3 merged** at `0414898` (head 626ccf3d): `2965 passed, 3 skipped in 1303.27s`.
+- **The Definition of Done is met:**
+  - merged on a fresh verdict and the CEO's go;
+  - a page built from this board with its checks passing, rendered offline in a browser;
+  - the other-project scan clean, run twice;
+  - the Architect told.

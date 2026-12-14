@@ -28,21 +28,24 @@ measure. Next: price briefs `atrio-20261214-1` to `-3`.
 - Refusal prefix: `atrio guard: (session) ...` / `atrio guard: (role <skill>) ...`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Briefs `atrio-20261214-1` to `-3`** (the grant: 176M central, 300M ceiling, a27f17a). No agent is running now.
-  - **Lane 1a:** merged at 5ee8642 (head aee8547a), `2857 passed, 3 skipped`. About 38M against 34M central.
-  - **Lane 1b:** merged at f5bf3ef. Brief -1's code is complete; the README text comes next (see below).
-  - **Lane 2:** merged at 8d247d8, with its no-tag follow-up at 0a29c9b. Brief -2 is accepted (`-2/cto/6`). The v2.3
-    tag waits for item 66 and the CEO's go.
-  - **Lane 3** (Sonnet worker `a3d814e63f80846cf`, `.worktrees/atrio-20261214-3-roadmap`): PASS at `626ccf3d`. It
-    waits for the CEO's go (`-3/cto/5`); he is back around 19:00Z on 2026-12-14.
-  - **On hold:** the CEO's `/atrio` window stopped every merge run (`atrio-window-20261214/1`; I replied "held") while it
-    commits items 65 and 66 and `CLAUDE.md`'s install line. After its release:
-    1. lane 3's merge (its go names 68df58ff, where its `SKILL.md` last changed);
-    2. a docs-only branch on current `main` putting the approved "Establish your first Trio" text into `README.md`;
-       its head goes to the CTO for a go;
-    3. `RELEASE.md` gains the roadmap-page line, and the v2.4 install-steps draft (`-2/cto/7`).
-- **Brief `atrio-20261213-4`:** accepted (`-4/cto/4`).
-- Brief 2's lane P (parked at 5210f91) and lane V (no plan): wait for the CTO.
+- **Briefs `atrio-20261214-1` to `-3`:** all lanes merged.
+  - **Lane 1a:** 5ee8642. **Lane 1b:** f5bf3ef. **Lane 2:** 8d247d8, with its follow-ups 0a29c9b (no tag) and 905404a
+    (skill list). **Lane 3:** 0414898.
+  - **Acceptance:** -1 and -2 accepted; -3 reported for acceptance.
+  - **Spend since 00:30Z:** 153.9M against the 176M grant, brief -5 included. My window is at 68.3M against its 60M
+    share.
+- **Waiting for the CEO's go** (the CTO brings both heads together on his return):
+  - **The v2.5 branch, brief `atrio-20261214-5`:** `.worktrees/atrio-20261214-5-v25`, PASS at `27868225`. The go names
+    head `278682254f62f67b71a1cfeda21890676e747aa0` and paths `[skills/atrio/STANDARD.md, README.md]`. Sonnet worker
+    agent `af6b98a1066b76451`.
+  - **The README text, brief -1:** `.worktrees/atrio-20261214-1-readme`, PASS at `0df8da93`. The go names that head
+    and paths `[README.md]`.
+  - **README lines 700 ("Version 2.4 ... baseline") and 540 (the Architect row):** they wait for the CEO's word. If he
+    approves, they go on the v2.5 branch, then a delta review and a new head for the go.
+  - **After the goes:** hold, then merge both one at a time (the go binds the last commit on a gated path; check it
+    with `git log -1 -- <path>`). Then the v2.5 tag road: the tag is the CTO's on the CEO's go, after item 66 (done).
+- **Brief `atrio-20261213-4`:** accepted.
+- **Brief 2's lane P** (parked at 5210f91) and lane V (no plan): wait for the CTO.
 
 ## Messages received, not yet handled
 - None.
