@@ -89,3 +89,6 @@ guard covers").
   2, 3 and 5 in `docs/atrio-guard.md`, `docs/gauge-failures.md` and `docs/facts.md`.
 
 ## Forward lines
+
+- 2026-12-15: the CTO ruled on section 3: the limit is named, and closing it stays out of the brief's scope. The
+  TL was told by the CTO.
