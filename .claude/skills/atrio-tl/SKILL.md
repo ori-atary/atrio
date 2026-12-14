@@ -66,8 +66,9 @@ tell the CTO. The guard refuses a replaced holder's consequential calls itself.
 - **Reviewers:** one fresh `atrio-reviewer` per branch head. Give it the branch, the head commit, the brief and the
   class, never your conclusion. Tell it to read the head with `git archive` or in a detached worktree: once armed, the
   guard refuses it `git checkout`, `commit` and `merge`. From its own result, record
-  `board/reviews/<branch>-<head8>.md` (the branch name with `/` as `-`): the verdict, the head it read, its findings.
-  When it still holds at a later head: STANDARD §6.
+  `board/reviews/<branch>-<head8>.md` (the branch name with `/` as `-`). It opens with the front matter the merge tool
+  reads (`docs/merge-tool.md`, "Record formats": brief, branch, head, stage, verdict, must_fix), then the reviewer's
+  findings: a record without that header is no verdict. When it still holds at a later head: STANDARD §6.
 - **Tests:** `<PY> -m pytest skills tools -q -p no:cacheprovider`. No CI yet. Every tool change has tests; one that
   touches hooks also has a live test, and live tests are yours alone: workers and reviewers never start `claude`. Start
   it only in the capped form: `claude -p` with `--max-budget-usd` set, the working folder inside a scratch fixture

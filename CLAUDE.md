@@ -9,9 +9,13 @@ never resolved by a role.
 
 - **Machine facts are private:** read `~/.claude/atrio/LOCAL.md` at session start. It holds the interpreter to
   use, the model ids and the launch lines. Its machine rules go into every sub-agent brief.
-- **The main checkout is live.** `install.ps1` links `skills/` into `~/.claude/skills`, so the main checkout's files
-  run in every project on this machine. Keep it on `main`. Build in worktrees (`.worktrees/<slug>`, branch
-  `issue/<slug>`), and land work through review and the merge road in `.claude/atrio.json`.
+- **The main checkout is live.** The installer (`install.py`, or `install.ps1`) installs a numbered release of
+  `skills/` into `~/.claude/skills`. With `--from-checkout`, or while no release tag exists, it links the checkout's
+  own `skills/` instead, and then the main checkout's files run in every project on the machine. Once a tag exists, a
+  plain installer run moves such a link to the release: move it only as `docs/releases.md` says ("This machine").
+  This repository's role windows run the gauge from the main checkout itself, not through the link. Keep it on
+  `main`. Build in worktrees (`.worktrees/<slug>`, branch `issue/<slug>`), and land work through review and the merge
+  road in `.claude/atrio.json`.
 - **The repository is public.** No personal data, no machine paths, no secrets, no other project's internals in any
   tracked file or commit. Third-party ideas come with their notices (`NOTICE`).
 - **Commits are written for an outside reader:** what changed and why.
