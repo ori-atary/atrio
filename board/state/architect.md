@@ -65,9 +65,10 @@ No sub-agent of mine is running.
   `docs/atrio-guard.md`, `docs/facts.md` (one limitation, the count), `docs/INDEX.md`, `docs/adopting.md`, a row
   in `docs/harness-facts.md`, and the lane's own `docs/atrio-check.md`, mine from here. Lane 1b is building on my
   answer to `-1/tl/2` (a tested copy of the four files in `skills/atrio/tools/`; the record is a forward line in
-  the consult). **Open for M2, pointed to the CTO and the TL:** the setup check fails a project that already has a
-  PreToolUse hook of its own in its settings file, and how the two sit together is undecided
-  (`docs/atrio-check.md`, "A known cost"). When 1b merges: `docs/adopting.md`'s "not available" row,
+  the consult). **Not a block for M2 (the CTO checked: the first adopting project has no PreToolUse hook of its own).** The
+  general case, how a project's own PreToolUse hook sits beside the guard's when the setup check allows exactly
+  one (`docs/atrio-check.md`, "A known cost"), is backlog item 69, P1, before the launch: a design question for
+  me when its brief comes. When 1b merges: `docs/adopting.md`'s "not available" row,
   `docs/facts.md`'s limitation on new projects, `docs/atrio-check.md`'s first paragraph, `docs/atrio-guard.md`.
 - **Lane 2 of brief `atrio-20261214-2` (releases) merged at `8d247d8`, and its follow-up at `0a29c9b`** (with no
   release tag the installer falls back to the clone and says so: the CTO's ruling `-2/cto/5`, from my note
