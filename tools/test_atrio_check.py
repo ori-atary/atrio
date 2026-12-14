@@ -571,3 +571,94 @@ def test_a_quoted_hooks_key_in_another_skill_fails(project, capsys, key):
                                                     "body\n" % key)
     code, out = run(project, capsys)
     assert code == 1 and line(out, "a hook in any other skill").startswith("FAIL")
+
+
+# ------------------------------------------------------------------------------------------------- --caps mode
+
+def _board(root, state=None, page=None, folder="board"):
+    for name, count in (state or {}).items():
+        put(root, "%s/state/%s.md" % (folder, name), "x\n" * count)
+    if page is not None:
+        put(root, "%s/%s" % (folder, ck.PAGE_NAME), "x\n" * page)
+
+
+def test_caps_a_file_under_its_cap_is_ok_and_one_over_it_warns(tmp_path, capsys):
+    _board(tmp_path, {"cto": 150, "tl": 151}, page=60)
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0
+    assert line(out, "state/cto.md").startswith("ok") and "150 lines" in line(out, "state/cto.md")
+    warn = line(out, "state/tl.md")
+    assert warn.startswith("WARN") and "151 lines" in warn and "about 150" in warn
+    assert line(out, ck.PAGE_NAME).startswith("ok")
+
+
+def test_caps_the_page_has_its_own_cap(tmp_path, capsys):
+    _board(tmp_path, page=61)
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0
+    warn = line(out, ck.PAGE_NAME)
+    assert warn.startswith("WARN") and "61 lines" in warn and "about 60" in warn
+
+
+def test_caps_a_missing_file_is_a_line_and_not_a_failure(tmp_path, capsys):
+    _board(tmp_path, {"cto": 5})
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0
+    assert "not found" in line(out, ck.PAGE_NAME)
+
+
+def test_caps_a_missing_board_folder_does_not_crash(tmp_path, capsys):
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0 and "no board folder" in out
+
+
+def test_caps_roles_of_the_config_without_a_file_are_listed_as_not_found(project, capsys):
+    _board(project, {"cto": 5})
+    code, out = run(project, capsys, "--caps")
+    assert code == 0
+    assert "not found" in line(out, "state/architect.md") and "not found" in line(out, "state/tl.md")
+
+
+def test_caps_the_board_folder_comes_from_the_configs_records_key(project, capsys):
+    config = json.loads(json.dumps(CONFIG))
+    config["records"] = {"path": "work/board"}
+    put_config(project, config)
+    _board(project, {"cto": 151}, folder="work/board")
+    code, out = run(project, capsys, "--caps")
+    assert code == 0
+    assert line(out, "work/board/state/cto.md").startswith("WARN")
+
+
+def test_caps_a_broken_config_falls_back_to_the_default_folder(tmp_path, capsys):
+    put(tmp_path, ".claude/atrio.json", "{not json")
+    _board(tmp_path, {"cto": 3})
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0 and line(out, "board/state/cto.md").startswith("ok")
+
+
+def test_caps_exit_codes_and_the_usage_error(tmp_path, capsys):
+    _board(tmp_path, {"cto": 999}, page=999)
+    assert ck.main(["--project", str(tmp_path), "--caps"]) == 0  # over every cap still exits 0
+    capsys.readouterr()
+    assert ck.main(["--project", str(tmp_path), "--caps", "--before-arming"]) == 2
+    assert ck.main(["--project", str(tmp_path / "nowhere"), "--caps"]) == 2
+
+
+def test_caps_it_needs_no_merge_tool_and_writes_nothing(tmp_path, capsys, monkeypatch):
+    _board(tmp_path, {"cto": 1}, page=1)
+    before = snapshot(tmp_path)
+    monkeypatch.setattr(ck, "merge", None)
+    assert run(tmp_path, capsys, "--caps")[0] == 0
+    assert snapshot(tmp_path) == before
+
+
+def test_caps_the_side_modes_sit_in_one_table():
+    assert "caps" in ck.SIDE_MODES and callable(ck.SIDE_MODES["caps"][1])
+
+
+def test_caps_this_repositorys_own_state_files_are_read_without_error(capsys):
+    repo = str(TOOLS.parent)
+    assert ck.main(["--project", repo, "--caps"]) == 0  # a file over its cap only warns
+    out = capsys.readouterr().out
+    assert out.strip() and all(entry[:2] in ("ok", "WA", "--") for entry in out.splitlines())
+    assert "board/state/cto.md" in out
