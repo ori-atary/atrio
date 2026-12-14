@@ -116,3 +116,37 @@ the writing. The Architect's consult is in its own window. The final figure goes
 - **The largest single part is the TL window,** at 60M. The way to lower it is fewer review rounds, and that rests
   on the worker briefs.
 - **Measured at each merge and before each new round.** Any part past 1.5x goes to the CTO at once.
+
+## State
+- **Lane 1a merged** at `5ee8642` (head aee8547a, two Fable reviews): `2857 passed, 3 skipped in 1241.27s`. Spend
+  about 38M against 34M central.
+- **Lane 1b built** at `52f6343`. On the Architect's option (b): a byte-equal copy of the four files in
+  `skills/atrio/tools/`, with a copy test. `skills/atrio/atrio_adopt.py` does copy, drift and arm. `SKILL.md` §4
+  (copy, gate, arm) and §5 (upgrade). Item 28 is folded. Re-priced at about 39M central (`-1/cto/6`). A Fable review
+  is in flight.
+- **The drill** (the worker's, in a scratch project; run as the hook runs it):
+  - one refused write per role;
+  - a one-character hook change refused at the check;
+  - a project with its own PreToolUse hook: arming stops with nothing written;
+  - a project with its own SessionStart, UserPromptSubmit and PostToolUse entries: the gate passes, and arming
+    inserts only the guard's hooks.
+- **The TL's own runs in that scratch project:**
+  - **The copied `merge.py`:** `REFUSED: no verdict names issue/drill-1 at fd6f6889...`, exit 2.
+  - **One live run** (`-1/cto/6`; Sonnet, `--max-budget-usd 1`, one start; 105,890 tokens):
+    - typing the role command claimed the seat, `tl` at generation 1;
+    - the project's tracked hooks ran the copied guard from `.claude/atrio/tools/`, which refused the boot's
+      governing write: "atrio guard: (role harbor-tl) .claude/guard-probe.txt is a governing path: it changes only in
+      an /atrio window the CEO opens (I6)" (live);
+    - the "Base directory for this skill" line was **not observed**: `atrio` is marked `disable-model-invocation`,
+      so the Skill tool refused it, and only a typed `/atrio` would show the line. The skill does not rely on it; it
+      falls back to the config folder's skills link, then asks the CEO.
+
+## Findings outside the lanes, for the CTO to rank
+- **The guard does not see git run from inside a script** (lane 1b's worker): a setup script that ran `git push`
+  through Python's subprocess pushed a scratch repository's `main`, which the guard refuses when typed in Bash. It
+  was scratch only. The guard reads Bash command text, not what a script does (a known limit of a text guard; worth
+  a line in `docs/atrio-guard.md`).
+- **Lane 1a's review:** the unnamed type's records lookup runs for every Bash call. On a malformed adopter config, a
+  read-only call is denied (fail-closed).
+- **Lane 1a's review:** an adopter's merge commit says "Merged by tools/merge.py", and before arming an adopter's
+  merge refusal names `tools/atrio_guard.py`.
