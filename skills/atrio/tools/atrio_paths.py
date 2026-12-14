@@ -1,6 +1,7 @@
 """Path classes for ATRIO: the one home of "which class is this path".
 
-Callers: the role guard (lane A2, `tools/atrio_guard.py`) and the merge tool (lane C, `tools/merge.py`).
+Callers: the role guard (lane A2, `tools/atrio_guard.py`) and the merge tool (lane C, `tools/merge.py`). It also
+reads the installation profile's values block for the guard (brief atrio-20261215-1).
 
 Contract
   parse_config(text)         -> dict   validate `.claude/atrio.json` text; raise ConfigError, never a default
@@ -13,6 +14,11 @@ Contract
                                        Callers treat PathError as "refuse".
   classify(rel, config)      -> str    "governing", "ceo_gated", "code" or "docs"; raises PathError for a
                                        non-string or a name with a ".." segment
+  profile_path(env)          -> str | None
+                                       the private installation profile, <config folder>/atrio/LOCAL.md
+  profile_values(text)       -> (dict | None, str | None)
+                                       its values block: (values, None), (None, None) when it has none, or
+                                       (None, why) when the block is broken
 
 The guard calls to_repo_relative first and then classify. The merge tool calls classify directly on raw git
 names; classify takes every name literally, so `.worktrees/x/docs/a.md` in a git tree is a path in no list,
@@ -197,6 +203,71 @@ def load_config(path):
     except (OSError, UnicodeError) as exc:
         raise ConfigError("cannot read atrio.json: %s" % exc) from None
     return parse_config(text)
+
+
+# -- the installation profile's values block ---------------------------------------------------------------------
+# The profile is private to the machine, outside every repository: <config folder>/atrio/LOCAL.md. Its values block
+# has two readers, the context gauge (skills/compaction-roleopt/roleopt_gauge.py, profile_block) and the guard
+# (through profile_values). This unit cannot import the gauge, which lives in another skill, so the grammar is read
+# here a second time; both test suites run the same sample texts, so the two readers keep one contract.
+
+PROFILE_HEADING = "Values the tools read"
+
+
+def profile_path(env):
+    """The installation profile's path for the environment `env` (a mapping such as os.environ): `atrio/LOCAL.md`
+    in CLAUDE_CONFIG_DIR, or in `.claude` under the user's home folder, as the gauge's config_dir finds it. The
+    home comes from `env` (USERPROFILE, else HOMEDRIVE and HOMEPATH, on Windows; HOME elsewhere), so a caller that
+    passes an environment without one gets None: no profile."""
+    folder = env.get("CLAUDE_CONFIG_DIR")
+    if not folder:
+        if os.name == "nt":
+            home = env.get("USERPROFILE") or (env.get("HOMEDRIVE", "") + env.get("HOMEPATH", "")
+                                              if env.get("HOMEPATH") else None)
+        else:
+            home = env.get("HOME")
+        if not home:
+            return None
+        folder = os.path.join(home, ".claude")
+    return os.path.join(folder, "atrio", "LOCAL.md")
+
+
+def profile_values(text):
+    """The values block of the profile's text: the first json fence under the heading PROFILE_HEADING (at any
+    level), the section ending at the next heading of that level or above. The gauge's grammar.
+
+    Returns (values, None) for a block that holds a JSON object; (None, None) when there is no values block (no
+    such heading, or no json fence in its section); (None, why) when the block is there and broken (a fence that
+    is never closed, an empty block, text that is not JSON, JSON that is not an object)."""
+    lines = text.splitlines()
+    start = next((i for i, ln in enumerate(lines)
+                  if ln.lstrip().startswith("#") and ln.strip().lstrip("#").strip() == PROFILE_HEADING), None)
+    if start is None:
+        return None, None
+    level = len(lines[start].strip()) - len(lines[start].strip().lstrip("#"))
+    body, state = [], "seek"  # seek -> in -> done
+    for ln in lines[start + 1:]:
+        t = ln.strip()
+        if state == "seek" and t.startswith("#") and len(t) - len(t.lstrip("#")) <= level:
+            break  # the next heading of this level or above ends the section
+        if state == "seek" and t.lower() == "```json":
+            state = "in"
+        elif state == "in" and t == "```":
+            state = "done"
+            break
+        elif state == "in":
+            body.append(ln)
+    if state == "seek":
+        return None, None
+    if state != "done" or not any(x.strip() for x in body):
+        return None, 'the "%s" section has no complete json block' % PROFILE_HEADING
+    try:
+        values = json.loads("\n".join(body))
+    except (ValueError, RecursionError) as exc:  # RecursionError: deeply nested brackets
+        return None, "its json block does not parse (%s)" % exc
+    if not isinstance(values, dict):
+        return None, "its json block is not an object"
+    return values, None
 
 
 def from_git_bash(path):
