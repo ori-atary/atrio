@@ -79,9 +79,12 @@ No sub-agent of mine is running. No hold is in force.
   uncovered. **When G2 merges:** the interface row and the guard's first file outside the project in
   `docs/architecture.md`; `docs/atrio-guard.md` ("Locked out"), `docs/gauge-failures.md`, `docs/facts.md`.
 - **From the CTO's check-in (generation 3, same session; record `5efe910`):** brief `-11` is granted 67M central,
-  100M ceiling, about 2M of it for my wording of the three habits inside "Handoffs" (the TL will ask). **A README
-  replacement from the CEO is coming;** the CTO may ask me for a facts check against `docs/facts.md`. The README
-  is the CEO's: I check and report, and edit nothing there.
+  100M ceiling, about 2M of it for my wording of the three habits inside "Handoffs" (the TL will ask). **The
+  README replacement is brief `atrio-20261215-2`** (`0ca2835`): the TL runs its fact check with a reviewer, and I
+  am not needed unless the TL asks. When it merges, read it against `docs/facts.md` and
+  `docs/standard-vs-readme.md` and true up my pages; the README is the CEO's, and I edit nothing there.
+- **The CTO's rulings on my note for the guard brief:** the writable off switch is named as a limit, and closing
+  it stays out of scope. **An unasked note is welcome when a brief names the Architect for the challenge.**
 - **Everything else of 2026-12-14 is merged and its docs are in** (the run lock, releases, the three config keys
   and the setup check, `/atrio` arming the guard, the roadmap-page skill, v2.5, the adoption guide
   `docs/adopting-existing-roles.md`). The lane-written pages `docs/facts.md` and `docs/harness-facts.md` are mine
