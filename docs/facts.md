@@ -71,7 +71,7 @@ tests passed there, and nothing live. **Untested:** neither.
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
 | The installer | verified | verified, before releases | untested | untested |
-| The test suite | passes (2857 tests) | an early suite only (55 tests) | never run | never run |
+| The test suite | passes (2891 tests) | an early suite only (55 tests) | never run | never run |
 | Role guard and sub-agent guard | verified | untested | untested | untested |
 | Seat files and their lock | verified | tests only | untested | untested |
 | The context gauge and the hand-over in place | verified | untested | untested | untested |
@@ -85,8 +85,9 @@ tests passed there, and nothing live. **Untested:** neither.
   was before it installed releases; the install of a release has run on Windows only. No role session has run
   there.
 - **Linux and macOS:** nothing has run there yet.
-- **The guards and the merge tool run only in this repository today** (see "Limitations"); their row says where
-  they have been seen to work, not that a new project gets them.
+- **The guards and the merge tool are armed in this repository only.** Since 2026-12-14 `/atrio` can copy them
+  into another project and arm them there; that has run in a scratch project, and no real project has adopted them
+  yet (see "Limitations"). Their row says where they have been seen to work.
 
 Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md`, `docs/seat-files.md`,
 `docs/merge-tool.md`, `docs/harness-facts.md`. The plan for the other systems is
@@ -97,9 +98,10 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 - **The guards are not a security boundary.** They stop drift and accidents, not a determined agent. A shell
   command can do anything the operating system's user can (`skills/atrio/STANDARD.md`, section 2;
   `docs/atrio-guard.md`, "Named limits").
-- **A new project does not get the guards or the merge tool yet.** A project set up by `/atrio` gets the roles and
-  the context gauge. Every limit on its roles is then a rule the roles follow, not a mechanism
-  (`docs/adopting.md`, "Status").
+- **No real project has adopted the guards and the merge tool yet.** `/atrio` copies them into a project and
+  switches them on only after a check passes; this was shown in a scratch project on 2026-12-14. Until a project
+  has been through that, every limit on its roles is a rule the roles follow, not a mechanism. A project that
+  already has a PreToolUse hook of its own cannot be armed yet (`docs/adopting.md`, "Status").
 - **Review records kept on another branch are held less firmly.** The merge tool can read a project's verdicts
   from a branch other than the one it merges into. Two limits come with that choice: a verdict withdrawn in the
   moment between the tool's last read and its push is not seen, and who may write the records there is a rule the
@@ -116,4 +118,4 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-14, with the evidence as it stood at commit `5ee8642`. Kept by the Architect of this repository.
+2026-12-14, with the evidence as it stood at commit `f5bf3ef`. Kept by the Architect of this repository.
