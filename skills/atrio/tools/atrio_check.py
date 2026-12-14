@@ -17,10 +17,12 @@ check's own folder.
                     role skill yet, and every probe line ok. Exit 0 is the only go to write the hooks.
   --print-hooks     print the canonical hooks for the project's roles, as JSON, and exit 0.
   --caps            the size caps of the standard (brief atrio-20261214-8, lane W2), see CAPS below: one line per
-                    file, a warning and never a failure; it always exits 0. A role's boot runs it.
+                    file, a warning and never a failure; it always exits 0. The boot line that runs it comes with /atrio's
+                    SKILL.md (lane W2's sibling, W1); this file only offers the mode.
 
-The modes that print their own lines and stand beside the hook checks sit in one table, `SIDE_MODES`: a later mode
-is one function and one entry there.
+The modes that print their own lines and stand beside the hook checks sit in one table, `SIDE_MODES`: flag name ->
+(the flag's argparse keywords, a function(project, value) returning the exit code). A later mode, one that takes an
+argument too, is one function and one entry there.
 
 It reads the project and writes nothing into it. It runs the guard script in a scratch folder, the way a hook would,
 with the merge tool's probe (`merge.guard_probe_calls`, `merge.run_guard_call`). It never starts `claude` and never
@@ -431,7 +433,7 @@ def check(project, scratch, before=False):
 STATE_CAP = 150
 PAGE_CAP = 60
 BOARD_DEFAULT = atrio_paths.RECORDS_PATH_DEFAULT  # "board"
-PAGE_NAME = "CEO.md"  # the CEO's page inside the board folder; the one place the name is written
+PAGE_NAME = "BOARD.md"  # the CEO's page inside the board folder (board/decisions/2026-12-11-board-kit-shape.md)
 
 
 def board_folder(project):
@@ -454,12 +456,17 @@ def _roles_of(project):
 
 
 def _count_lines(path):
-    """The number of lines in the file; None when it is absent or cannot be read."""
+    """The number of lines in the file: its newline bytes, plus one for a last line with no newline. Counted in
+    chunks on bytes, so a form feed or another odd character never splits a line. None when it cannot be read."""
+    count, last = 0, b"\n"
     try:
-        with open(path, encoding="utf-8-sig", errors="replace") as handle:
-            return len(handle.read().splitlines())
+        with open(path, "rb") as handle:
+            for chunk in iter(lambda: handle.read(65536), b""):
+                count += chunk.count(b"\n")
+                last = chunk[-1:]
     except OSError:
         return None
+    return count + (0 if last == b"\n" else 1)
 
 
 def caps_lines(project):
@@ -470,8 +477,10 @@ def caps_lines(project):
         return ["--    %s: no board folder here, so no cap to check" % board]
     state = os.path.join(base, "state")
     names = set(_roles_of(project))
-    if os.path.isdir(state):
+    try:
         names |= {n[:-3] for n in os.listdir(state) if n.endswith(".md") and os.path.isfile(os.path.join(state, n))}
+    except OSError:
+        pass  # no state folder, or one that cannot be listed: only the configured roles are looked for
     targets = [("%s/state/%s.md" % (board, n), os.path.join(state, n + ".md"), STATE_CAP) for n in sorted(names)]
     targets.append(("%s/%s" % (board, PAGE_NAME), os.path.join(base, PAGE_NAME), PAGE_CAP))
     out = []
@@ -486,15 +495,23 @@ def caps_lines(project):
     return out
 
 
-def run_caps(project):
-    """--caps: print one line per file; it warns and never blocks, so the exit code is always 0."""
-    for entry in caps_lines(project):
+def run_caps(project, _value=True):
+    """--caps: print one line per file; it warns and never blocks, so the exit code is always 0, and any failure
+    inside it is one line and not a traceback."""
+    try:
+        lines = caps_lines(project)
+    except Exception as exc:  # noqa: BLE001 - a warning mode must never stop a role's boot
+        lines = ["--    caps: could not be checked (%s)" % type(exc).__name__]
+    for entry in lines:
         print(entry)
     return 0
 
 
-# A mode that prints its own lines and does not touch the hooks: flag -> (help, function(project) -> exit code).
-SIDE_MODES = {"caps": ("warn when a role's state file or the CEO's page is over its size cap; always exit 0",
+# A mode that prints its own lines and does not touch the hooks: flag name -> (the flag's argparse keywords,
+# function(project, value) -> exit code). `value` is what the flag parsed to: True for a switch, the text for a flag
+# that takes an argument. A later `--record <file>` is one function and one entry here.
+SIDE_MODES = {"caps": ({"action": "store_true",
+                        "help": "warn when a role's state file or the CEO's page is over its size cap; always exit 0"},
                        run_caps)}
 
 
@@ -516,8 +533,8 @@ def main(argv):
     mode.add_argument("--before-arming", action="store_true",
                       help="the gate before the hooks are written: no hook yet, and every probe line ok")
     mode.add_argument("--print-hooks", action="store_true", help="print the canonical hooks as JSON")
-    for name, (text, _fn) in SIDE_MODES.items():
-        mode.add_argument("--" + name, action="store_true", help=text)
+    for name, (keywords, _fn) in SIDE_MODES.items():
+        mode.add_argument("--" + name, **keywords)
     try:
         args = parser.parse_args(argv)
     except SystemExit:
@@ -526,9 +543,10 @@ def main(argv):
     if not project or not os.path.isdir(project):
         sys.stderr.write("atrio_check: no project folder found\n")
         return 2
-    for name, (_text, fn) in SIDE_MODES.items():
-        if getattr(args, name):
-            return fn(project)
+    for name, (_keywords, fn) in SIDE_MODES.items():
+        value = getattr(args, name.replace("-", "_"))
+        if value not in (None, False):
+            return fn(project, value)
     if args.print_hooks:
         try:
             config = atrio_paths.load_config(os.path.join(project, ".claude", "atrio.json"))

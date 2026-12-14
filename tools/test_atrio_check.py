@@ -654,6 +654,7 @@ def test_caps_it_needs_no_merge_tool_and_writes_nothing(tmp_path, capsys, monkey
 
 def test_caps_the_side_modes_sit_in_one_table():
     assert "caps" in ck.SIDE_MODES and callable(ck.SIDE_MODES["caps"][1])
+    assert isinstance(ck.SIDE_MODES["caps"][0], dict)
 
 
 def test_caps_this_repositorys_own_state_files_are_read_without_error(capsys):
@@ -662,3 +663,47 @@ def test_caps_this_repositorys_own_state_files_are_read_without_error(capsys):
     out = capsys.readouterr().out
     assert out.strip() and all(entry[:2] in ("ok", "WA", "--") for entry in out.splitlines())
     assert "board/state/cto.md" in out
+
+
+def test_caps_the_page_is_named_board_md():
+    assert ck.PAGE_NAME == "BOARD.md"
+
+
+def test_caps_an_unlistable_state_folder_is_not_a_crash(tmp_path, capsys, monkeypatch):
+    _board(tmp_path, {"cto": 5}, page=5)
+
+    def broken(path):
+        raise PermissionError("no")
+    monkeypatch.setattr(ck.os, "listdir", broken)
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0 and ck.PAGE_NAME in out
+
+
+def test_caps_any_failure_inside_the_mode_is_one_line_and_exit_0(tmp_path, capsys, monkeypatch):
+    def boom(project):
+        raise RuntimeError("x")
+    monkeypatch.setattr(ck, "caps_lines", boom)
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0 and out.count("\n") == 1 and "could not be checked" in out and "Traceback" not in out
+
+
+def test_a_mode_that_takes_an_argument_is_one_function_and_one_entry(tmp_path, capsys, monkeypatch):
+    seen = []
+    monkeypatch.setitem(ck.SIDE_MODES, "record", ({"metavar": "FILE", "help": "x"},
+                                                      lambda project, value: seen.append(value) or 0))
+    assert ck.main(["--project", str(tmp_path), "--record", "some.md"]) == 0
+    assert seen == ["some.md"]
+    assert ck.main(["--project", str(tmp_path), "--record", "a", "--caps"]) == 2  # still one mode at a time
+    capsys.readouterr()
+
+
+def test_caps_lines_are_newlines_and_a_form_feed_or_nel_does_not_split_one(tmp_path):
+    path = tmp_path / "f.md"
+    path.write_bytes(b"a\x0cb\nc\xc2\x85d\n")
+    assert ck._count_lines(str(path)) == 2
+    path.write_bytes(b"a\nb")  # a last line with no newline still counts
+    assert ck._count_lines(str(path)) == 2
+    path.write_bytes(b"")
+    assert ck._count_lines(str(path)) == 0
+    path.write_bytes(b"x\n" * 70000)  # more than one chunk
+    assert ck._count_lines(str(path)) == 70000
