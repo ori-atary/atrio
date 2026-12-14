@@ -98,8 +98,9 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
   of my `-4/architect/1`, `/2` and `/4`. Also from the CTO:
   `atrio-20261213-4/cto/3` (its ruling on my two scope points).
 - Mine, sent: `seat/architect/2` to `/7`; `atrio-20261212-4/architect/1` to `/11`; `atrio-20261213-1/architect/1`
-  to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/5`.
-- The next ids of mine: `seat/architect/8`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
+  to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/5`;
+  `atrio-20261214-1/architect/1` (the consult's pointer, to the TL and the CTO; no ack owed).
+- The next ids of mine: `atrio-20261214-1/architect/2`, `seat/architect/8`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
   `atrio-20261213-2/architect/4`, `atrio-20261213-3/architect/1`, `atrio-20261213-4/architect/6`.
 
 ## Messages drafted, not sent
