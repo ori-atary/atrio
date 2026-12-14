@@ -66,6 +66,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | A11 | every merge runs the whole suite, and needs `main` still while it does | half done at `92dc1ad`: a run lock, and a board commit no longer costs a run; a shorter suite is the next lane (backlog item 22, P1) |
 | A12 | nothing carries the guard or the merge tool into another project | backlog item 24, P0; the CEO chose the road: a tracked copy per project, armed by `/atrio` |
 | A13 | off Windows the guard decides "inside the repository" with a comparison that minds case, which a macOS volume does not | new on 2026-12-13, read not run; pointed to the CTO for ranking with backlog item 48 |
+| A14 | the setup check stops with a traceback on a name its piped output cannot encode; it fails closed | new on 2026-12-15; pointed to the CTO for ranking, and to the TL, whose cap check met the same fault |
 
 **Consults,** in `consults/`, named by the message that asked:
 

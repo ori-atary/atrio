@@ -295,3 +295,25 @@ system and not by text (compare what the two paths resolve to), with the same te
 
 **Recommended:** fix and test it in the first lane of backlog item 48, before any claim of macOS support, and say
 in the public facts that a WSL checkout lives in the Linux file system.
+
+## A14 (2026-12-15): the setup check stops with a traceback on a name its output cannot encode
+
+Found while answering the TL on the cap check's review (`atrio-20261214-8/tl/5`). Read on `main`, and the failing
+write run on a stream; the check itself was not run against such a project.
+
+`tools/atrio_check.py`, `main`: the report's lines are printed one by one with `print`. A line can hold text that
+comes from the project: a role's name from the config's keys, the records branch, a hook's own text (the report
+class says so of its `names` and `extra`). When the output is piped on Windows, Python encodes it in the
+console's code page. A character that page does not hold raises `UnicodeEncodeError` in the middle of the loop:
+the lines after it are lost and the run ends with a traceback.
+
+What it costs. Nothing opens: the run exits 1, so the gate before arming does not pass, and `/atrio` arms
+nothing. But the reason is hidden behind a traceback, and a project with such a name cannot be armed until
+someone reads the code. The cap check's branch met the same fault in its own loop, where it broke the promise
+that the mode never stops a role's boot.
+
+**Recommended:** one small write helper for every line the check prints, which encodes with the stream's own
+encoding and `backslashreplace`, so the name stays readable and no stream type breaks it; and one test with a
+cp1252 stream. Not `sys.stdout.reconfigure`: a stream that is not a text wrapper has none, and "replace" prints a
+question mark for each such character, so two names can look alike. Small; it can ride with the cap check's
+last round or be ranked on its own.
