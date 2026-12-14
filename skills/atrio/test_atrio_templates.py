@@ -143,7 +143,9 @@ def test_ceos_page_has_rule_6_parts_as_headings_and_fits_its_cap():
     said = " ".join(said.split())  # the standard wraps its lines
     text = template("BOARD.md")
     parts = headings(text)
-    assert len(parts) == 6
+    assert parts == ["Milestone and what remains to it", "What is blocked",
+                     "Decisions waiting for the CEO with recommendations", "Risks", "Spend against grant",
+                     "Refresh time"]
     listed = said.split(" it holds ", 1)[1].split(". it cites ids")[0]
     assert len(re.split(r",(?: and)? ", listed.replace(" with recommendations", ""))) == 6, \
         "section 13 rule 6 no longer lists six parts: update the CEO's page template"
@@ -258,3 +260,11 @@ def test_board_step_stops_when_the_board_folder_is_a_file(tmp_path):
     (project / "board").write_text("not a folder\n", encoding="utf-8")
     code, said = run_board(project)
     assert code == 1 and said.startswith("STOP") and "Traceback" not in said
+
+
+def test_board_step_stops_when_a_front_page_sits_at_the_project_root(tmp_path):
+    project = make_project(tmp_path, records="ops")
+    (project / "BOARD.md").write_text("the project's own front page\n", encoding="utf-8")
+    code, said = run_board(project)
+    assert code == 1 and said.startswith("STOP") and "BOARD.md" in said and "ops/BOARD.md" in said
+    assert not (project / "ops").exists() and not (project / "docs").exists()

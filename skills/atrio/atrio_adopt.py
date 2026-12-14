@@ -197,7 +197,7 @@ def drift(project, skill=HERE, out=print):
 
 # ----------------------------------------------------------------------------------------------------- the board
 
-def board_folder(project, board_dir=None, skill=HERE):
+def board_folder(project, board_dir=None):
     """The board's folder: `--board`, else the `records` path of `.claude/atrio.json`, else `board`. Both go through
     atrio_paths.records_place, as the guard and the merge tool read it, so a path outside the project, a glob or a
     malformed `records` stops here. Records kept on another branch stop too: the window writes them there by hand."""
@@ -226,13 +226,17 @@ def board_folder(project, board_dir=None, skill=HERE):
 
 def board(project, board_dir=None, skill=HERE, out=print):
     """Write the templates into the project; a file already there is kept. Returns (written, kept)."""
-    folder = board_folder(project, board_dir, skill)
+    folder = board_folder(project, board_dir)
     source = os.path.join(skill, TEMPLATES_DIR)
     missing = [t[0] for t in TEMPLATES if not os.path.isfile(os.path.join(source, t[0]))]
     if missing:
         raise Stop("this skill's folder lacks templates/%s: reinstall ATRIO" % ", templates/".join(missing))
     if os.path.exists(os.path.join(project, folder)) and not os.path.isdir(os.path.join(project, folder)):
         raise Stop("%s exists and is a file, not a folder: move it before the board is written" % folder)
+    root_page = os.path.join(project, "BOARD.md")
+    if os.path.isfile(root_page) and not os.path.exists(os.path.join(project, folder, "BOARD.md")):
+        raise Stop("BOARD.md exists at the project root and %s/BOARD.md does not: nothing was written. The window "
+                   "decides where the front page lives, then runs this step again" % folder)
     written, kept = [], []
     try:
         _write_board(project, folder, source, written, kept, out)
