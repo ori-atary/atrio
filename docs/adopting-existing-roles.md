@@ -9,8 +9,9 @@ the section is named in brackets. Where the skill says nothing, this page says s
 all is the other case, a new trio (the skill's §3), and the README's "Getting started" covers it.
 
 **How far this has been tried.** `/atrio`'s audit has run once, in this repository. Its copy-and-arm step has run in
-a scratch project. Its board step has run in its tests' temporary projects, and the mapping table has been
-written for no project yet. No project with an older trio has been through the whole road yet; the first such adoption is
+a scratch project. Its board step has run in its tests and in a reviewer's scratch projects, one of them with a
+board of its own, where every existing file was kept. The part a model drives (the mapping table, the question
+about the levels) has had no live run yet; one is planned. No project with an older trio has been through the whole road yet; the first such adoption is
 ATRIO's own next milestone. Read this as what the skill is written to do, not as a road many have walked.
 
 ## Before you start
