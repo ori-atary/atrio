@@ -42,3 +42,6 @@ With the render test kept as a development-only dependency (decision 2, the alte
   - the template's unused editing mode, about 130 lines;
   - the spend ceiling drawn in the style of a CEO step;
   - the check crashing on a non-object item or a numeric title.
+  - three remote forms the check still passes: `body background=`, `link imagesrcset=`, and CSS `image-set()`.
+- **The fold** `626ccf3d` is PASS (`board/reviews/issue-atrio-20261214-3-roadmap-626ccf3d.md`). This is the head
+  the CEO's go must name; it merges only after that go.
