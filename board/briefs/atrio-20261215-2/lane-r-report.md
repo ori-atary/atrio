@@ -58,6 +58,19 @@ or a deletion. "Leave" means the draft stands, if the CEO reads the claim as sho
 | C11 | Persistence: "Support for Codex, OpenCode and other open agent platforms is planned, not built." | "Other agent platforms, such as Codex and OpenCode, are to be evaluated; none is supported." | leave | No public file names Codex or OpenCode as planned support. `docs/vision.md` L726 has an unchecked item, "Evaluate additional operating systems and agent environments", and the backlog item 43 (`board/BACKLOG.md`) is a capability map of Claude Code, Codex and Cursor. "Planned" is the CEO's statement of intent; the repository holds an evaluation item, not a support plan. Names a product the brief did not flag, so kept as a choice |
 | C12 | Comparison table, "AI software company generators": "...with you watching from outside" and "Prompt and rules packs": "no standing roles between sessions" | leave both | "...with little say along the way" (softer) | They describe tools of three kinds, none named. The repository holds no source on other tools; each is a fair general description, not a fact about every tool of the kind. Flagged, not changed |
 
+## 3a. The CEO's picks, folded (record `board/decisions/2026-12-15-readme-picks.md`)
+
+| Item | Applied | Where |
+|---|---|---|
+| C1 to C9 | **Option A** in each row, as written above (C1 in the Workers row reads "Author, reviewer and merger of a code change are always different.") | README L57, L58, L71, L72, L77, L78-79, L116-117, L172-173 |
+| C10, C11, C12 | **Left**: the draft's words stand | none |
+| Claim row 43 (Codex and OpenCode "planned") | source added: `board/decisions/2026-12-13-launch-2027-and-platforms.md` (the CEO's P4, "harness portability, design only, later"); verdict now **true** | claim table, row 43 |
+| "Rules held by mechanisms, not only prompts" | added ", where `/atrio` can arm them" after "acceptance conditions" (the reviewer's option A, record `board/reviews/issue-atrio-20261215-2-readme-7b33d69a.md`) | README L80-81 |
+| The "Details" line | one link added beside the vision.md one: `docs/facts.md#limitations`, text "Limitations in the facts" | README L182 |
+| `CLAUDE.md` line 6 | "The vision: README.md and docs/vision.md, written by the CEO, say why this organisation exists and what it should feel like." The rest of the line is unchanged | CLAUDE.md L6 |
+
+Rows C1 to C9 above: option A applied. C10 to C12: not applied.
+
 C1 to C5 are the brief's own points. C6 to C12 are what the fact check added. Sections 4 and 5 give the rest.
 
 ## 4. The claim table
@@ -117,7 +130,7 @@ Verdicts: **true** (the source supports it as written), **overclaims** (true in 
 | 40 | "No window is closed and you rebuild nothing." | S L359-385; SKILL L5-7 | true by design; a window compacted idle waits for a message or a prompt (H L92) |
 | 41 | "This has held in tested cases; uninterrupted operation is not guaranteed." | A L163 (ran end to end 2026-12-10; the current-version check "in progress"); `docs/vision.md` L664-668 | true |
 | 42 | "The method needs a few harness capabilities: persistent sessions that compact, hooks around a compaction, and sub-agents." | S L13-19 lists five; the three named are among them | true ("a few", a partial list) |
-| 43 | "Support for Codex, OpenCode and other open agent platforms is planned, not built." | none names a plan; `docs/vision.md` L726; backlog item 43 | unsupported on "planned" (C11); "not built" true |
+| 43 | "Support for Codex, OpenCode and other open agent platforms is planned, not built." | `board/decisions/2026-12-13-launch-2027-and-platforms.md` (the CEO's P4, harness portability, design only, later); `docs/vision.md` L726; backlog item 43 | true (the CEO's pick: C11 left as drafted) |
 | 44 | Work-flow picture alt text and its content | S L155-232 (sections 4 and 5) | true; the SVGs are the CEO's and not read for this table |
 | 45 | "Claude Code 2.1.340 or later, Git, Python 3.13 or later, and on Windows, Git Bash" | F L25-32; A L12-15 | true |
 | 46 | "See the facts page for the model and context-window requirements" | F L25-28 | true |

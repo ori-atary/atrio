@@ -54,8 +54,8 @@ ATRIO sets up a small, persistent engineering organisation inside your existing 
 | **You (CEO)** | Vision, direction and the decisions that matter. |
 | **CTO** | Your one point of contact: roadmap, priorities, briefs and product acceptance. Writes no code. |
 | **Architect** | Keeps the architecture true: module map, conventions, architectural decisions and docs. |
-| **Team Lead** | Runs the work: plans lanes, spawns workers, gets every change reviewed, merges. |
-| **Workers and reviewers** | Started per task, each in its own git worktree. Author, reviewer and merger are always different. |
+| **Team Lead** | Runs the work: plans lanes, spawns workers, gets every code change reviewed, merges. |
+| **Workers and reviewers** | Started per task. Workers each get their own git worktree. Author, reviewer and merger of a code change are always different. |
 
 The three leadership roles are **persistent**. They keep their responsibilities and what they've learned about your
 project across tasks and context compactions, through hand-over files and hooks.
@@ -68,17 +68,17 @@ ATRIO is none of them:
 | What you'll find | What it gives you | What ATRIO does instead |
 |---|---|---|
 | **Prompt and rules packs** | A better single session, with no standing roles between sessions | A standing organisation whose roles keep their knowledge across sessions and compactions |
-| **Agent frameworks** | Building blocks to write your own agent app | Nothing to build: it runs your engineering on the repo you already have |
-| **"AI software company" generators** | A whole project from a one-line requirement, with you watching from outside | You stay the CEO: direction, priorities and consequential decisions are yours, and the CTO brings them to you |
+| **Agent frameworks** | Building blocks to write your own agent app | Nothing to build: it organises your engineering on the repo you already have |
+| **"AI software company" generators** | A whole project from a one-line requirement, with you watching from outside | You stay the CEO: direction and consequential decisions are yours, and the CTO brings them to you |
 
 What that means day to day:
 
 - **One conversation, not ten.** You talk to your CTO in plain words. It briefs the Team Lead, who runs workers and
-  reviewers. You don't open sessions, copy context or babysit pull requests.
-- **Separation of duties.** The author, the reviewer and the merger of a change are always different. Every change gets
+  reviewers. You don't open a session for each task, copy context or babysit pull requests.
+- **Separation of duties.** The author, the reviewer and the merger of a code change are always different. Every code change gets
   a two-stage independent review: is it needed and in the right place, then is it built well.
 - **Rules held by mechanisms, not only prompts.** Role guards on tool calls and a merge tool with acceptance
-  conditions. (They stop drift and accidents; they are not a security boundary. See [limitations](#known-limitations).)
+  conditions, where `/atrio` can arm them. (They stop drift and accidents; they are not a security boundary. See [limitations](#known-limitations).)
 - **Process that scales with risk.** Small changes take a fast path; security, data and public interfaces get the
   high-assurance one.
 - **A written standard.** One [canonical document](https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md)
@@ -113,8 +113,8 @@ wired into Claude Code's hooks, watches each role window:
 - **At 55 %** the role starts no new long step.
 - **At 60 %** it reaches a safe point, tells the other roles, and rewrites its state file: decisions, work in flight,
   open messages, lessons.
-- **Near 65 %** Claude Code compacts the window, and a hook boots the same role again in the same window. It reloads
-  its state, checks it against git, pull requests and CI, and carries on.
+- **Near 65 %** Claude Code compacts the window, and a hook tells the same role to boot again in the same window. It reloads
+  its state, checks it against git, and pull requests and CI where it has them, and carries on.
 
 No window is closed and you rebuild nothing. The context resets; the role's knowledge persists. This has held in
 tested cases; uninterrupted operation is not guaranteed (see [limitations](#known-limitations)).
@@ -169,8 +169,8 @@ briefs, decisions and every review verdict.
 
 ATRIO is experimental. Before adopting it:
 
-- **Platforms:** Windows 11 is the only platform with full tests and real use. On Linux (WSL) the installer and tests
-  pass, but no role has run there yet. macOS is untested.
+- **Platforms:** Windows 11 is the only platform with full tests and real use. On Linux (WSL) the installer and an early test suite
+  passed once, in December 2026; no role has run there yet. macOS is untested.
 - **Guards are not a sandbox.** They prevent drift and mistakes, not a determined agent. Roles share one OS user and
   Git credential.
 - **Persistence** survives compaction in tested cases, but uninterrupted operation is not guaranteed.
@@ -179,6 +179,7 @@ ATRIO is experimental. Before adopting it:
   approaches.
 
 Details: [Known limitations](https://github.com/ori-atary/atrio/blob/main/docs/vision.md#known-limitations) ·
+[Limitations in the facts](https://github.com/ori-atary/atrio/blob/main/docs/facts.md#limitations) ·
 [Harness facts](https://github.com/ori-atary/atrio/blob/main/docs/harness-facts.md)
 
 ## Learn more
