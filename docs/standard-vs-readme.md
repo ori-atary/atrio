@@ -4,6 +4,9 @@ Backlog item 10, by the Architect, 2026-12-11. The README is the CEO's vision; t
 rules (`board/decisions/2026-12-11-roadmap-and-vision.md`). Where they disagree, no role picks a side: each gap below
 is the CEO's to decide. The recommendations are the Architect's advice and change nothing until the CEO rules.
 
+**Since 2026-12-15** the "README" on this page is `docs/vision.md`: the long README moved there when the CEO's short
+README replaced it (brief `atrio-20261215-2`). Every comparison below was made against it, as it stood on its day.
+
 **Compared:** `README.md` at commit `96ea1ee` (with "Getting started") against `skills/trio/STANDARD.md` v2.1 at
 `861ccd6`, plus `skills/trio/SKILL.md` and `skills/compaction-roleopt/SKILL.md` for what "Getting started" describes.
 Sections 1 to 8 below quote those versions.
