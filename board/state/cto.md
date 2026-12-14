@@ -4,10 +4,12 @@ Written only by the CTO, rewritten in place (STANDARD §8; the M1 audit's item 7
 ends, not only at the 60 % line); history is in git. This file is public: name a file outside the repository by a
 placeholder, never a machine path, and never another project's internals.
 
-Last event covered: 2026-12-13 23:57 local. **Booted in a new window, seat generation 3** (guard test refused with `(session)`; `seat/cto/8` sent to the TL and the Architect). Before it: handed over at the CEO's ask (generation 2's window,
-session ac595ebf, retires). Milestone M1 is met: brief `atrio-20261212-4` accepted, item 33 closed, the settings-file
-guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12-13.md`, 009dd4a). Next: brief
-`atrio-20261213-4` (faster merges) waits for the TL's estimate, then the CEO's grant.
+Last event covered: 2026-12-14 23:13 local. Seat generation 3 (this window since 2026-12-13 23:57). Today: six briefs
+accepted (`atrio-20261213-4` faster merges; `atrio-20261214-1` guard for adopters; `-2` releases; `-3` roadmap page;
+`-5` standard v2.5; `-6` guide for a project with its own roles; `-7` the first adopter's before-baseline, private).
+**The first tag (v2.5) is held by the CEO** until the work mechanism is in (`2026-12-14-hold-tag-for-work-mechanism.md`);
+the CEO widened it: "the core persistent memory and workflow must be well defined and grounded". Consult
+`atrio-20261214-9` (the Architect) maps the persistent core; brief `-8` (the work mechanism) waits for it.
 
 ## Decisions and where each is recorded (`board/decisions/`)
 - Earlier ones stand: v2.1 publish, roadmap and vision, vision gaps, public adoption, the guard review bar, the board
@@ -28,49 +30,36 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
   date slip in `atrio-window.md`; finding 4, two untracked images in the root, is asked of the CEO).
 
 ## Work in flight (brief ids)
-- **`atrio-20261213-4` accepted 2026-12-14** (b26f68f): run lock and board-only re-merge merged (92dc1ad); the suite's
-  time unchanged (15 to 16 min): its last lever, the check as several processes, is the CEO's choice (item 22) for the
-  morning summary. About 75M against 78M. Facts page moved (89e5ec4, 2715 tests): tell the CEO.
-- **Briefs `atrio-20261214-1`, `-2`, `-3`** (items 24, 39, 61a): priced by the TL (082f415): 168M central, 250M
-  buffered, planning 4.4M measured. **Granted 2026-12-14 07:34: 176M central, 300M ceiling (the CEO raised it), go now**
-  (a27f17a; `/cto/4` each).
-  Rulings: `-1/cto/2` (three config keys), `-1/cto/3` (records-on-another-branch limits named), `-2/cto/2` (link after
-  the hooks, item 66), `-2/cto/3` (version file in `skills/atrio/`), `-3/cto/2` (no other project exposed), `-3/cto/3`
-  (no dependency). Workers hold until the grant record is in the briefs; three lanes from Wednesday.
-- **For the CEO's return (about 21:00):** (1) the go on v2.5 (`issue/atrio-20261214-5-v25`, paths STANDARD.md and README.md at head 27868225 (PASS; STANDARD last at 2786822, README
-  last at 33d6208, both on the branch; checked by me); (2) the go on the README guard sentence
-  (`issue/atrio-20261214-1-readme`, 0df8da93, PASS); (3) his words on README line 700 (version) and line 540 (the
-  Architect row, reading B); (4) the first tag, v2.5. Lane 3 holds its go (68df58ff); it re-runs after a test fix.
-  v2.5's governing follow-up (§14 in three skills, P0 to P3 in the profile, item 71) waits for the next `/atrio` window.
-  Facts page moved twice today (328985d, 44d7685): tell him for the site.
-- **The CEO's morning:** (1) the grant: done; (2) faster merges' last lever: I recommend no parallel
-  check now, and merging on CI with item 50 instead; (3) an `/atrio` window here for items 65, 66 and 12(b), before
-  the release link moves. Page refreshed 2026-12-14 (version 1797209460-5548).
-- **Accepted tonight:** `atrio-20261212-4` (guard; measured about 172M against 83M granted, 124M ceiling: a slip, cause
-  and correction in its acceptance, cc906c0); `atrio-20261213-3` (the flake, 4.4M in sub-agents); consults
-  `atrio-20261213-1` (9.4M of 18.5M) and `atrio-20261213-2` (6.4M of 12M).
-- **Next briefs, in order** (the CEO, `2026-12-14-order-m2-gates-before-p1.md`): item 24 (guard and merge tool to an
-  adopter); item 39 (releases); M2, the first adoption (items 5, 40; the CEO named the project); then P1 (item 48, A13
-  first, with CI item 50); P2 (item 49); items 54, 55. Then the standard's revision text.
-- **Directions to carry:** items 39 to 58; the Duet boundary (requests only through the CEO; tell the CEO before any
-  move in `docs/`); `docs/facts.md` is the public source (latest 9756b6b: seven limitations; the guard limit is closed
-  in this repository only, item 24).
-- **Asked of the CEO, open:** the two untracked images in the project root (keep, remove or move?); the faster-merges
-  grant when the estimate comes.
-- **CEO pages:** status https://claude.ai/artifact/Dk3FGkdxECWzAWR3qLGw4S (08:48); the review analysis
-  https://claude.ai/artifact/9k3NSoZATeA2ZFSxSZ2pNo.
+- **`atrio-20261214-9`** (consult to the Architect, the persistent core): sent `/cto/1` (83fc62a); ack and estimate awaited.
+- **`atrio-20261214-8`** (the work mechanism in `/atrio`; the last piece before the tag): sent `/cto/1` (acked) and
+  `/cto/2` (hold for consult -9). The TL hands over in place first. Grant: the TL's estimate, then the CEO in one line.
+- **The tag road after -8:** `main` at 8a46457 holds v2.5 and its note; the note gains the mechanism; the CEO's go on the
+  note; the CTO tags and pushes (`docs/releases.md`); the TL installs it from a scratch clone; the CEO reopens the role
+  windows; the machine's skills link moves (dry run first; the way back is `--from-checkout`). Then Taffine's `/atrio`.
+- **Next after the tag:** item 74 (the interpreter rule as a guard mechanism) before the first adopter's workers run;
+  then P1 (item 48 with item 50), P2 (item 49), items 54, 55; the standard's revision (`atrio-20261212-2`).
+- **The next `/atrio` window's list:** item 76 (v2.5's lines in the three role skills; this repository's P0 to P3 in its
+  profile; items 71 and 75; two untracked files the guard keeps every role from removing).
+- **Spend today** (TL window and sub-agents since 00:30Z): 175.3M (the TL) against 192M granted in all; the TL's window
+  1.4x its share. Measure at each merge.
+- **For the CEO's site:** the hand-typed version line says v2.5; `docs/facts.md` moved several times today.
+- **Directions to carry:** the CEO's key rule (strategic items, no side quests, better estimates; item 67, now §14 rule
+  6); the CEO's other projects named only by placeholder; `docs/diagrams/` and the README are his; Duet changes arrive
+  as PRs he merges; the v2.4 consult before a brief when a request is doubtful or touches a boundary.
+- **CEO pages:** https://claude.ai/artifact/Dk3FGkdxECWzAWR3qLGw4S (built with the pathway skill; scratch copies do not
+  survive: rebuild the plan from the records).
 
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261214-1/cto/1`, `-2/cto/1`, `-3/cto/1` to the TL: ack awaited.
+- `atrio-20261214-9/cto/1` to the Architect (the consult): ack and estimate awaited.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261212-4`: CTO `/1` to `/13` (next `/14`); TL to `/tl/34`; Architect to `/architect/12`; the window's
-  `/atrio-window/1` to `/8` answered. `atrio-20261213-1` and `-2`: CTO `/1` to `/3`. `atrio-20261213-3`: CTO `/1`, TL
-  `/tl/3`. `atrio-20261213-4`: CTO `/1` to `/4` (closed); TL to `/tl/report`.
-- Seats: `seat/cto/2` to `/8` sent (next `/9`); `seat/architect/2` to `/5`, `seat/tl/2` handled.
-- Brief 1: CTO to `/11`. Brief 2: CTO to `/cto/13` (next `/14`). `atrio-20261212-1`, `-2`, `-3`: closed.
+- 2026-12-14: `atrio-20261213-4` CTO to `/4`, closed. `atrio-20261214-1` CTO to `/9`; `-2` to `/7`; `-3` to `/6`; `-5` to
+  `/5`; `-6` to `/2`; `-7` to `/2`; `-8` to `/2`; `-9` `/1`. The TL's to `-5/tl/5` and each report; the Architect's to
+  `-6/architect/1`; the `/atrio` window's `atrio-window-20261214/1` and `/2` (its record 2537955).
+- Seats: `seat/cto/2` to `/9` sent (next `/10`).
+- Older: brief 1 CTO to `/11`; brief 2 to `/cto/13`; `atrio-20261212-*` closed; `atrio-20261213-1` to `-3` closed.
 
 ## Messages drafted, not sent
 
