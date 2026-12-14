@@ -3,10 +3,11 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-14, late evening: standard v2.5 merged (`3ceb297`), its docs and the adoption guide
-are in, and no hold is in force.** `main` stands at 2965 tests passing. This window runs in the VS Code panel (seat
-generation 2, Claude Code 2.1.346). It was last compacted on 2026-12-14 in the small hours, while idle; this file
-was rewritten at a wait, before the gauge's 60 % line.
+**Last event covered: 2026-12-14, about 23:30: a hand-over in place, at the CTO's word and the gauge's 55 % line,
+before its consult `atrio-20261214-9`.** Everything of mine is pushed and no hold is in force. `main` stands at
+2965 tests passing (`8a46457`); standard v2.5 is merged; no release is tagged. This window runs in the VS Code
+panel (seat generation 2, Claude Code 2.1.346). The CTO and the TL were told (`seat/architect/8`); the TL is
+handing over in place too.
 
 ## Decisions and where each is recorded
 - **The standard is v2.5** (`skills/atrio/STANDARD.md`; the CEO's decision
@@ -41,6 +42,39 @@ was rewritten at a wait, before the gauge's 60 % line.
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running. No hold is in force.
+- **OWED FIRST after the compaction: the CTO's consult `atrio-20261214-9`** (brief
+  `board/briefs/atrio-20261214-9.md`, acked with 5M central, 8M buffered): is the persistent organisation's memory
+  and workflow defined and grounded? The CEO holds the first tag for it
+  (`board/decisions/2026-12-14-hold-tag-for-work-mechanism.md`). The answer is one page,
+  `docs/consults/atrio-20261214-9.md`, not started: one table first, then the detail.
+  - **Part 1, the map, one row per record:** the state files (§8), the seat files, the board's records (§13:
+    backlog, briefs, lane files, reviews, decisions, the CEO's page), my docs and index, the installation and
+    project profiles, the gauge's records. Columns: where the standard defines it; who writes it; what `/atrio`
+    creates for a new project (read `skills/atrio/SKILL.md` §3 and §4, `skills/compaction-roleopt/SKILL.md`);
+    what holds it (a guard, a check, a test, or policy only); whether a cold window can rebuild from it.
+  - **Part 2, the loop** (§4, §7, §8, §13, §14): each step that rests on a role remembering and not on a record.
+  - **Part 3, what the first release needs,** small and ranked, with a cost each; what joins brief
+    `atrio-20261214-8`, what is its own brief, what stays in `docs/consults/atrio-20261212-2.md` (items 30 to 32).
+  - **Part 4:** what is a rule (the standard, the CEO's `/atrio` window) and what is a mechanism (code).
+  - **Read for it:** the standard whole; `/atrio`'s skill; `docs/seat-files.md`; `docs/gauge-failures.md`; the
+    gauge's hooks; `tools/atrio_guard.py`'s write allowlists; `board/BACKLOG.md`'s header; items 14, 30 to 32, 34.
+- **Inside that page: the TL's consult `atrio-20261214-8/tl/1`** (on hold by the TL's `-8/tl/2`; brief
+  `atrio-20261214-8` is the work mechanism `/atrio` writes, its estimate held for consult `-9`). Its five
+  questions, with where my reading stood, each still to check:
+  1. *Prose in `SKILL.md`, or a tested template or script?* Leaning to a template and a small script under
+     `skills/atrio/`, beside `atrio_adopt.py`: code-class and tested, where the skill's text is CEO-gated. The
+     levels' meaning belongs in the project profile, as §14 rule 1 says; the backlog's header points there.
+  2. *The cap check (item 34).* The caps the standard fixes: a state file, about 150 lines (§8); the CEO's page,
+     about 60 lines (§13 rule 6); rule 7 says a check holds them at each role's boot. Where it lives is unread:
+     the gauge already runs at every boot and has a fault channel (`docs/gauge-failures.md`); the guard's unit has
+     the setup check.
+  3. *The CEO's page.* The roadmap-page skill draws from a JSON plan the CTO writes
+     (`skills/roadmap-page/references/data.md`); no plan exists in a new project, so `/atrio` would seed one, or
+     the page of §13 rule 6 stays a short Markdown file and the roadmap page is drawn from it by the CTO.
+  4. *Mode A's mapping.* Prior text to reuse: `board/decisions/2026-12-11-board-kit-shape.md` and the skill's §2
+     step 4, points 1 and 2. No mapping table exists.
+  5. *Docs that change:* `docs/adopting.md`, `docs/adopting-existing-roles.md`, the index; `docs/facts.md` only if
+     a limitation closes.
 - **Everything of 2026-12-14 is merged and its docs are in:** the run lock and the board-only re-merge
   (`92dc1ad`), releases (`8d247d8`, `0a29c9b`), the merge tool's three config keys and the setup check (`5ee8642`),
   `/atrio` copying and arming the guard (`f5bf3ef`), the roadmap-page skill (`0414898`), v2.5 (`3ceb297`). The
@@ -92,7 +126,10 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
   to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/5`;
   `atrio-20261214-1/architect/1` to `/5`; `-2/architect/1` to `/3`; `-3/architect/1`; `-4/architect/1`, `/2`;
   `-6/architect/1`.
-- The next ids of mine: `seat/architect/8`, `atrio-20261214-1/architect/6`, `-2/architect/4`, `-3/architect/2`,
+- Also handled: from the CTO `atrio-20261214-6/cto/2` (the guide accepted), `-9/cto/1` (acked with the estimate;
+  the consult is owed); from the TL `-5/tl/hold-rel`, `/clear-rel`, `-8/tl/1` (acked; on hold), `-8/tl/2`. Mine:
+  `seat/architect/8` (this hand-over).
+- The next ids of mine: `seat/architect/9`, `atrio-20261214-9/architect/1`, `atrio-20261214-1/architect/6`, `-2/architect/4`, `-3/architect/2`,
   `-4/architect/3`, `-6/architect/2`, `atrio-20261213-4/architect/6`.
 
 ## Messages drafted, not sent
