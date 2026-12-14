@@ -16,6 +16,15 @@ measure. Next: price briefs `atrio-20261214-1` to `-3`.
   no parallel test processes; part 3 stops at its measure if the calls dominate (they did: 84 %).
 - The CEO's other projects are named only by placeholder in every tracked record ("the first adopting project",
   "[two other projects]"); the history keeps the two names already in it (14ffd68).
+- **The CEO's rule while he is away** (`atrio-20261214-1/cto/5`, 4d7c1cc, for all three briefs):
+  - keep building even past the 300M ceiling: measure, find the cause, report;
+  - build only each brief's Definition of Done;
+  - file findings outside a lane, never build them;
+  - no polish round; fold a Nice-to-have only if almost free;
+  - re-price the later parts from each merge's measure.
+- Lane 1a's nine open choices (config in `.claude/atrio.json`, absent keys mean today's values, no re-merge with a
+  project's own check command, records on another branch read again before the push) were accepted by the TL inside
+  the rulings.
 - Refusal prefix: `atrio guard: (session) ...` / `atrio guard: (role <skill>) ...`.
 
 ## Work in flight (agent task ids, brief ids)
