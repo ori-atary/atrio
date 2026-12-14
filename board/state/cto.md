@@ -28,12 +28,9 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
   date slip in `atrio-window.md`; finding 4, two untracked images in the root, is asked of the CEO).
 
 ## Work in flight (brief ids)
-- **`atrio-20261213-4`** (faster merges: run lock, board-only re-merge with the CEO's condition, faster suite item 22,
-  item 56; high-assurance): granted 78M central, 118M ceiling (`/cto/2`, a4be1e5); ruling `/cto/3` (d82c892). Lane G
-  merged 0630c5f; lane M building on Opus; lane T after M, likely stopping at its measure (the time is in the tests'
-  calls). **Measured 2026-12-14 00:33:** about 44M (TL window 34.2M, sub-agents 9.8M), 22M of it planning before the
-  estimate at about 490k a request. Projection about 95M: over the central figure, inside the ceiling. The TL's window
-  passes its 45M alarm before the end: its raise comes to me; the CEO is told.
+- **`atrio-20261213-4` accepted 2026-12-14** (b26f68f): run lock and board-only re-merge merged (92dc1ad); the suite's
+  time unchanged (15 to 16 min): its last lever, the check as several processes, is the CEO's choice (item 22) for the
+  morning summary. About 75M against 78M. Facts page moved (89e5ec4, 2715 tests): tell the CEO.
 - **Briefs `atrio-20261214-1`, `-2`, `-3`** (items 24, 39, 61a; 530f21e; the CEO's option A,
   `2026-12-14-plan-before-wednesday.md`): sent `/cto/1` each. The TL prices them after brief `-4`; I bring the CEO the
   three grants together; one TL runs three lanes from Wednesday (the weekly limit resets). Brief `-3` waits for the CEO's
@@ -60,7 +57,7 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 ## Message ids handled since the last hand-over
 - `atrio-20261212-4`: CTO `/1` to `/13` (next `/14`); TL to `/tl/34`; Architect to `/architect/12`; the window's
   `/atrio-window/1` to `/8` answered. `atrio-20261213-1` and `-2`: CTO `/1` to `/3`. `atrio-20261213-3`: CTO `/1`, TL
-  `/tl/3`. `atrio-20261213-4`: CTO `/1`.
+  `/tl/3`. `atrio-20261213-4`: CTO `/1` to `/4` (closed); TL to `/tl/report`.
 - Seats: `seat/cto/2` to `/8` sent (next `/9`); `seat/architect/2` to `/5`, `seat/tl/2` handled.
 - Brief 1: CTO to `/11`. Brief 2: CTO to `/cto/13` (next `/14`). `atrio-20261212-1`, `-2`, `-3`: closed.
 
