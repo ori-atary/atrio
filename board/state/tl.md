@@ -3,9 +3,9 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-14, about 21:30 UTC. Seat generation 2 (same session; one in-place re-boot during
-brief `atrio-20261213-4`). Briefs `atrio-20261214-1`, `-2`, `-3`, `-5` and `-7` are merged or done. Nothing is in
-flight, and no worktree remains beside the main checkout.
+Last event covered: 2026-12-14, about 23:40 UTC. Seat generation 2 (same session; in-place re-boots). Briefs
+`atrio-20261214-1` to `-3`, `-5`, `-7` and `-8` are merged or done. The CEO is away overnight with autonomy
+(`-11/cto/3`, `board/decisions/2026-12-15-overnight-autonomy-and-offset.md`).
 
 ## Decisions and where each is recorded
 - Lane plans, rulings, lane state, figures, spend: `board/briefs/<id>/lanes.md`. Branch reviews:
@@ -28,39 +28,34 @@ flight, and no worktree remains beside the main checkout.
 - Refusal prefix: `atrio guard: (session) ...` / `atrio guard: (role <skill>) ...`.
 
 ## Work in flight (agent task ids, brief ids)
-- **None running.** No worktree beside the main checkout.
-- **Briefs `atrio-20261214-1` to `-3`:** all merged; -1 and -2 accepted, -3 reported.
-  - **-1:** 1a 5ee8642, 1b f5bf3ef, README text 74019dc.
-  - **-2:** 8d247d8, with follow-ups 0a29c9b and 905404a.
-  - **-3:** 0414898.
-- **Brief `atrio-20261214-5` (standard v2.5):** the RELEASE.md fix (`-5/cto/5`) merged at 8a46457; v2.5 merged at 3ceb297 (`2965 passed, 3 skipped`); reported for acceptance.
-  The CEO's site version line is the CTO's to raise.
-- **Brief `atrio-20261214-7` (the before-baseline):** done and accepted. The report is private (the CTO has its path);
-  the repository holds one line.
-- **Spend since 00:30Z:** 175.3M against all grants together (192M). My window is at 84.1M against its 60M share
-  (1.4x; the alarm is at 90M). The window is at about 51 % of its context: hand over in place at the gauge's 60 % line,
-  or before the next brief.
-- **The v2.5 tag:** the CTO's, on the CEO's go. Item 66 is done, `RELEASE.md` reads 2.5, and the install-steps README
-  draft names v2.5 and waits for the tag.
-- **Brief `atrio-20261214-8`** (the work mechanism in `/atrio`): granted 55M / 81M (`-8/cto/4`); the plan and
-  estimate are in its lanes.md. Two Sonnet lanes from 6d2c445:
-  - **W2,** `--caps`: agent `a201bb4b7529be86f`, `.worktrees/atrio-20261214-8-caps`. It merges first.
-  - **W1,** the templates and the `SKILL.md` wiring: agent `a0ba9f96e311896b3`, `.worktrees/atrio-20261214-8-board`.
-    `SKILL.md` is CEO-gated.
-  - Reviewers on Opus.
-  - **The first release is now v2.6** (`-8/cto/4`): W1 leaves `RELEASE.md`'s version alone.
-  - **Before sending a head for a go:** check each gated path's class in `.claude/atrio.json` and its `git log -1`.
+- **Overnight rule** (`-11/cto/3`): ceilings may run to 1.5x (item 74 to 57M, -2 to about 43M, -11 to 150M); a part past
+  1.5x its central figure goes to the CTO at once. Every merge that needs no go goes ahead. Waiting for the morning: a
+  merge touching a CEO-gated path (brought merge-ready, head to the CTO), the README merge, and the tag.
+- **Brief `atrio-20261214-8`:** done. W2 merged at a289abd, W1 at 205d6db (3009 passed, 3 skipped); reported
+  (`-8/tl/report`). Spend: 53.3M against 55M / 81M.
+- **Brief `atrio-20261215-1`** (guard forbidden forms, item 74, 25M / 38M): lane G2, Opus worker
+  `a4fef75865cd85f00`, `.worktrees/atrio-20261215-1-guardforms`. The Architect's note (architect/1) is adopted
+  in full and sent to the worker. `LOCAL.example.md` waits until after W1 (now merged): tell the worker to rebase
+  and add the key's line. Next: a fresh Fable reviewer with independent evidence. The guard is code-class: no go.
+- **Brief `atrio-20261215-2`** (the CEO's README, 19M / 28.5M): lane R, Sonnet worker `a4bce41e5c1f847c6`,
+  `.worktrees/atrio-20261215-2-readme`. Next: an Opus reviewer. The merge waits for the CEO's go, though docs-class.
+- **Brief `atrio-20261214-11`** (protocols, v2.6, 67M / 100M):
+  - lane S, Sonnet `af1b1c34bc12312b5`, `.worktrees/atrio-20261214-11-standard`; the habits text is at 131ad70;
+  - lane R (`--record`), Sonnet `ac63dfb890133d14b`, `.worktrees/atrio-20261214-11-record`;
+  - lane T (templates, `SKILL.md`, drill, `RELEASE.md`) starts once S's text is reviewed;
+  - R merges overnight; S and T come to the morning merge-ready together (STANDARD.md and SKILL.md are CEO-gated).
 - **Brief 2's lane P** (parked at 5210f91) and lane V (no plan): wait for the CTO.
 
 ## Messages received, not yet handled
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261214-5/tl/report` (acceptance is the CTO's). No ack is owed on the all-clears.
+- `atrio-20261214-8/tl/report` (acceptance is the CTO's). No ack is owed on the all-clears.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261213-4`: `/cto/1` to `/3` acked; `/architect/4`, `/5` read; `tl/hold-M` acked by both; `tl/clear-M` sent.
-- `atrio-20261214-1/cto/1`, `-2/cto/1`, `-3/cto/1`, `-3/cto/2` acked. `seat/tl/3` sent; `seat/architect/7` read.
+- Acked: `-8/cto/7`, `-11/cto/2`, `-11/cto/3`, `atrio-20261215-1/cto/2`, `atrio-20261215-2/cto/1`, `/cto/2`.
+- Read: `atrio-20261215-1/architect/1` (adopted), `-11/architect/1` (the habits text, 131ad70).
+- Sent: `-8/tl/hold-W2` (acked by both), `-8/tl/clear-W`, `-11/tl/1` (acked).
 
 ## Messages drafted, not sent
 
@@ -72,6 +67,10 @@ flight, and no worktree remains beside the main checkout.
   `dursum.py` (per-module durations), and a private pointers note for brief -3.
 
 ## Honest misses
+- 2026-12-14, about 22:11Z: I slipped on item 74 myself. A command meant to append a lane file ended with the
+  interpreter started with `-`. I stopped it within about two minutes, it wrote 10 bytes, and no process was left;
+  the CTO was told. Lane G2 is the mechanism. Until it merges, I re-read each Bash command's last line before
+  sending it.
 - 2026-12-13: brief `atrio-20261212-4` used about 172M against an 83M grant. Now I measure at each merge and before
   each new round, and raise any part past 1.5x.
 - 2026-12-14: my two review records of lane M lacked the verdict front matter. The merge tool refused the first run

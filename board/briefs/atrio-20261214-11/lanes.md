@@ -48,3 +48,12 @@ test, `SKILL.md` and `tools/atrio_check.py`.
   runs, and each CEO-gated head costs a review round and a go.
 - **Not counted:** the Architect's wording of the habits and its docs after the merges (its own window).
 - **Measured at each merge.** A part past 1.5x goes to the CTO at once.
+
+## Lane state
+- 2026-12-14, about 23:40Z: granted 67M / 100M (`-11/cto/2`), ceiling to 150M overnight (`-11/cto/3`). Brief -8 has
+  merged (205d6db). Lanes S and R started from e4eb1f2 (Sonnet workers):
+  - S in `.worktrees/atrio-20261214-11-standard`;
+  - R in `.worktrees/atrio-20261214-11-record`.
+  - The habits text: `docs/consults/atrio-20261214-11-tl-1.md` (131ad70).
+  - **Order for the CEO's morning:** R merges overnight; T starts on S's reviewed text. S (`STANDARD.md`) and T
+    (`SKILL.md`) come merge-ready together, each with the commit where its gated file last changed.
