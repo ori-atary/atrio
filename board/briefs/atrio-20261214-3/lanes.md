@@ -31,3 +31,14 @@ TL window's figure are in `board/briefs/atrio-20261214-1/lanes.md`. The Architec
 | **Brief -3** | **35M** | **53M** | |
 
 With the render test kept as a development-only dependency (decision 2, the alternative): about +2M.
+
+## State
+- 2026-12-14:
+  - **Built:** lane 3 at `68df58f`.
+  - **Review:** PASS-WITH-MINORS (`board/reviews/issue-atrio-20261214-3-roadmap-68df58ff.md`). Its two Should-fix
+    findings (a plan text that blanks the page; network forms the check misses) are being folded.
+  - **The merge waits** for the CEO's go naming the branch and the final head (`-3/cto/5`).
+- **Findings filed, not built** (`-1/cto/5`):
+  - the template's unused editing mode, about 130 lines;
+  - the spend ceiling drawn in the style of a CEO step;
+  - the check crashing on a non-object item or a numeric title.
