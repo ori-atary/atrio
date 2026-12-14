@@ -42,14 +42,30 @@ handing over in place too.
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running. No hold is in force.
+- **OWED FIRST after the compaction: this repository's page of standing rules, `docs/architecture.md`** (the
+  CTO's ruling `atrio-20261214-9/cto/2`, acked; 3M central, 4.5M buffered). v2.5 says a standing rule binds once
+  it is in the docs, and today the rules are spread over pages, findings and consults.
+  - **Five headings,** the same that brief `-8`'s template gives every project: the module map and its
+    boundaries; conventions; the interfaces between modules; the dependency list; decisions. The CTO was told the
+    name; if the TL's lane picks another for its template, follow it.
+  - **Each rule cites where it was decided** (a decision file, a consult, a finding, the standard's section). A
+    habit with no record is listed as "practice, not yet decided", never as a rule. I decide a standing rule
+    myself only where §2 gives it to me, and say so on the page.
+  - **Read for it:** `docs/INDEX.md` first; `.claude/atrio.json` (the path classes are the module map's
+    boundaries) and `.claude/atrio/PROFILE.md` (the stack and the dependency rule); `docs/path-classes.md`,
+    `docs/atrio-guard.md`, `docs/merge-tool.md`, `docs/seat-files.md`, `docs/gauge-failures.md`,
+    `docs/releases.md`, `docs/atrio-check.md` for the rules each states; `docs/architect-findings.md`; the
+    decisions folder for rules the CEO made (casing, the docs links, `docs/diagrams/`, records main-only).
+  - **Then:** the name check on the page, an index line, a row in `docs/adopting.md`'s layout, commit, push, and
+    the pointer to the CTO (`atrio-20261214-9/architect/2`) and the TL.
 - **The CTO's consult `atrio-20261214-9` is ANSWERED** (brief `board/briefs/atrio-20261214-9.md`; the CEO holds
   the first tag for it, `board/decisions/2026-12-14-hold-tag-for-work-mechanism.md`):
   `docs/consults/atrio-20261214-9.md` (`4b81257`), written before the compaction because the reading was already
   in the window. The CTO and the TL have the pointer (`atrio-20261214-9/architect/1`). Its answer: the middle of
   the loop is held by mechanisms, the two ends by the roles' care, and `/atrio` hands a new project none of the
-  board; the first release needs five small templates and one check, no new rule. **Waiting for the CTO's word
-  on two things:** whether I write this repository's own page of standing rules now (about 3M central, 4.5M
-  buffered), and whether three habits go to the CEO as rules for a later version. **After the compaction:** read
+  board; the first release needs five small templates and one check, no new rule. **Ruled by the CTO
+  (`-9/cto/2`):** brief `-8`'s scope is the consult's section 3, items 1 to 5, with section 5's answers; item 6 is
+  mine (above); the three habits go to the CEO with the CTO's recommendation. **After the compaction:** read
   the page once more with a cold head against the skill and the standard, and correct forward what does not hold;
   it was not re-read after writing. Later answers go in as forward lines.
 - **The TL's consult `atrio-20261214-8/tl/1` is answered inside that page,** section 5 (brief `atrio-20261214-8`
