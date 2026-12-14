@@ -20,6 +20,7 @@ NM = lib.NameMap.load()
 REPO = HERE.parent.parent
 
 
+@pytest.mark.real_checkout
 def test_repository_name_check():
     try:
         files = lib.tracked_files(REPO)

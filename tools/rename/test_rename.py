@@ -451,6 +451,7 @@ def test_a_folder_named_like_a_binary_type_hides_nothing(repo, tmp_path):
     assert (repo / "docs/x.png/notes.md").read_text() == "old atrio_guard here\n"
 
 
+@pytest.mark.real_checkout
 def test_no_tracked_file_of_this_repository_is_binary_or_not_utf8():
     root = HERE.parent.parent
     for path in lib.tracked_files(root):
@@ -690,6 +691,7 @@ def _entries():
             yield kind, i, e
 
 
+@pytest.mark.real_checkout
 @pytest.mark.parametrize("kind,i,entry", list(_entries()), ids=lambda v: v if isinstance(v, str) else None)
 def test_every_anchor_of_the_map_matches_in_the_real_tree(kind, i, entry):
     """Each entry must find its text in at least one of its listed paths, on the old names and on the renamed branch."""
@@ -703,6 +705,7 @@ def test_every_anchor_of_the_map_matches_in_the_real_tree(kind, i, entry):
     assert lib.unmatched_anchors(ROOT, files, lib.NameMap(data)) == []
 
 
+@pytest.mark.real_checkout
 def test_the_whole_map_has_no_unmatched_anchor_in_the_real_tree():
     assert lib.unmatched_anchors(ROOT, lib.tracked_files(ROOT), NM) == []
 

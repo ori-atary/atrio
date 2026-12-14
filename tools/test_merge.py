@@ -3,8 +3,12 @@
 Every test runs the tool as a subprocess against a local bare remote and scratch clones in a temp folder; none
 touches this repository's own origin or checkout.
 """
+import ast
+import configparser
+import errno
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -576,12 +580,14 @@ def test_a_rejected_push_reports_that_the_base_moved_and_a_rerun_merges(fx, tmp_
     race = tmp_path / "racer"
     git(tmp_path, "clone", "-q", str(fx.remote), str(race))
     hook = fx.main / ".git" / "hooks" / "pre-push"
-    hook.write_text("#!/bin/sh\nunset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE\ncd '%s' && git commit -q --allow-empty "
-                    "-m race && git push -q origin HEAD:main\n" % race.as_posix(), encoding="utf-8", newline="\n")
+    # a code commit: a move the tool may not carry the suite's result over (an empty or board commit it would)
+    hook.write_text("#!/bin/sh\nunset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE\ncd '%s' && echo x >> tools/race.py && "
+                    "git add -A && git commit -q -m race && git push -q origin HEAD:main\n" % race.as_posix(),
+                    encoding="utf-8", newline="\n")
     hook.chmod(0o755)
     proc = fx.run("issue/docs", head)
     assert proc.returncode == mt.EXIT_PUSH_REJECTED, proc.stdout + proc.stderr
-    assert "base moved" in proc.stdout
+    assert "base moved" in proc.stdout and "tools/race.py" in proc.stdout
     raced = fx.origin_main()
     assert git(fx.remote, "log", "-1", "--format=%s", raced) == "race"
     assert fx.worktrees() == 1
@@ -871,11 +877,11 @@ def test_an_index_entry_that_is_not_a_blob_is_refused(tmp_path):
     assert len(reasons) == 1 and "not a blob" in reasons[0] and "docs/CLAUDE.md" in reasons[0]
 
 
-def in_process_merge(fx, monkeypatch, check):
+def in_process_merge(fx, monkeypatch, check, files=None):
     for key, value in IDENT.items():
         monkeypatch.setenv(key, value)
     monkeypatch.setattr(mt, "run_required_check", check)
-    head = fx.branch("issue/tree", {"docs/new.md": "new\n"})
+    head = fx.branch("issue/tree", files or {"docs/new.md": "new\n"})
     return head, lambda: mt.merge(str(fx.main), "issue/tree", head, BRIEF)
 
 
@@ -1013,6 +1019,7 @@ def gated_files(repo, config):
                 yield name
 
 
+@pytest.mark.real_checkout
 def test_this_repositorys_gated_governing_and_instruction_files_are_inside_the_allowed_text():
     repo, scanned = TOOLS.parent, 0
     for name in gated_files(repo, REAL_CONFIG):
@@ -1492,10 +1499,12 @@ def renamed_tree_problems(tmp_path, mutate=None):
     return mt.check_invisible_text(str(repo), config)
 
 
+@pytest.mark.real_checkout
 def test_the_renamed_tree_stays_inside_the_allowed_text(tmp_path):
     assert renamed_tree_problems(tmp_path) == []
 
 
+@pytest.mark.real_checkout
 def test_a_rename_script_that_emits_text_outside_the_set_fails_the_renamed_tree_test(tmp_path):
     def mutate(repo):
         script = repo / "tools" / "rename" / "rename.py"
@@ -1507,3 +1516,528 @@ def test_a_rename_script_that_emits_text_outside_the_set_fails_the_renamed_tree_
         script.write_text(text.replace(old, old + mutation), encoding="utf-8")
     problems = renamed_tree_problems(tmp_path, mutate)
     assert problems and "outside the allowed text" in problems[0]
+
+
+# ------------------------------------------------------------- the run lock (brief atrio-20261213-4, lane M)
+
+# A process that holds the run lock through the tool's own code and waits until the test kills it. `mode`: "run"
+# writes the line a run writes (its seat from the session id, a scratch worktree of its own); "none" writes no line;
+# any other text is written raw as the line.
+HOLDER = r"""
+import os, sys
+sys.path.insert(0, sys.argv[1])
+import merge as mt
+repo, mode = sys.argv[2], sys.argv[3]
+lock = mt.RunLock(repo)
+lock.acquire()
+if mode == "run":
+    scratch = mt.Scratch(repo)
+    scratch.add("HEAD")
+    lock.write(mt.run_label(repo, "issue/other", "e" * 40, scratch.root))
+elif mode != "none":
+    os.write(lock.fd, mode.encode("utf-8") + b"\n")
+print("held", flush=True)
+sys.stdin.read()
+"""
+
+
+class Holder:
+    """The holder process, always ended by the test that started it, with its scratch worktree and folder."""
+
+    def __init__(self, fx, mode="run", session=None):
+        self.main, self.mode, self.scratch = fx.main, mode, None
+        env = dict(os.environ, **IDENT)
+        env.pop("CLAUDE_CODE_SESSION_ID", None)
+        if session:
+            env["CLAUDE_CODE_SESSION_ID"] = session
+        self.proc = subprocess.Popen([sys.executable, "-c", HOLDER, str(TOOLS), str(fx.main), mode], env=env,
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    def __enter__(self):
+        line = self.proc.stdout.readline()
+        assert b"held" in line, line + self.proc.stderr.read()
+        if self.mode == "run":
+            self.scratch = json.loads(lock_path_of(self.main).read_text(encoding="utf-8").splitlines()[0])["scratch"]
+        return self
+
+    def kill(self):
+        if self.proc.poll() is None:
+            self.proc.kill()
+        self.proc.wait(timeout=60)
+        for stream in (self.proc.stdin, self.proc.stdout, self.proc.stderr):
+            stream.close()
+
+    def __exit__(self, *_exc):
+        try:
+            self.kill()
+        finally:  # a killed holder never removes its own scratch: no test leaves an atrio-merge- folder behind
+            if self.scratch:
+                subprocess.run(["git", "worktree", "remove", "--force", os.path.join(self.scratch, "wt")],
+                               cwd=str(self.main), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                shutil.rmtree(self.scratch, ignore_errors=True)
+
+
+def lock_path_of(main):
+    return Path(main) / ".git" / mt.LOCK_FILE
+
+
+def lock_path(fx):
+    return lock_path_of(fx.main)
+
+
+def seat_file(fx, seat, session):
+    Fixture.put(fx.main, ".claude/atrio/seats/%s.json" % seat, json.dumps({"session_id": session}))
+
+
+def busy(proc, fx, before, *needles):
+    out = proc.stdout + proc.stderr
+    assert proc.returncode == mt.EXIT_BUSY, out
+    assert fx.origin_main() == before, "a busy run changed origin"
+    for needle in ("BUSY: another merge run holds the lock",) + needles:
+        assert needle in out, out
+    return out
+
+
+def test_a_second_run_is_refused_with_the_holders_seat_and_start_time(fx):
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    seat_file(fx, "tl", "session-of-the-tl")
+    before = fx.origin_main()
+    with Holder(fx, session="session-of-the-tl"):
+        label = json.loads(lock_path(fx).read_text(encoding="utf-8").splitlines()[0])
+        assert label["seat"] == "tl" and label["start"].endswith("Z")
+        out = busy(fx.run("issue/docs", head), fx, before, "seat tl", "started %s" % label["start"])
+        assert "REFUSED" not in out
+        assert fx.worktrees() == 2, "the busy run added a worktree"  # the holder's own scratch worktree only
+
+
+def test_a_killed_holder_frees_the_lock_at_once_and_the_next_run_cleans_up_after_it(fx):
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    with Holder(fx) as holder:
+        label = json.loads(lock_path(fx).read_text(encoding="utf-8").splitlines()[0])
+        assert fx.worktrees() == 2 and os.path.isdir(label["scratch"])
+        holder.kill()  # no clean exit: the line and the scratch worktree stay behind
+        proc = fx.run("issue/docs", head)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        assert "the last merge run (seat unknown" in proc.stderr and "died" in proc.stderr
+        assert label["scratch"] in proc.stderr
+        assert fx.worktrees() == 1, "the dead run's scratch worktree was left"
+        assert not os.path.exists(label["scratch"])
+        assert lock_path(fx).exists() and lock_path(fx).read_bytes() == b"", "the lock file is kept, its line cleared"
+
+
+@pytest.mark.parametrize("mode", ["none", "pid 1 ended long ago, take the lock",
+                                  '{"seat": "cto", "start": "2000-01-01T00:00:00Z", "pid": 1}'])
+def test_the_line_is_a_label_never_the_lock(fx, mode):
+    # From the consult: only the operating system says who holds the lock. A holder with no line, or with a line
+    # that claims a long-dead process, still holds it.
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    before = fx.origin_main()
+    with Holder(fx, mode=mode):
+        out = busy(fx.run("issue/docs", head), fx, before)
+    if mode.startswith("{"):
+        assert "seat cto, started 2000-01-01T00:00:00Z" in out
+    else:
+        assert "seat unknown" in out
+
+
+def test_a_line_with_no_holder_does_not_stop_a_run_and_its_folder_is_left_alone(fx, tmp_path):
+    # A line no process holds is a dead run's: a warning, never a refusal. A folder it names outside the tool's
+    # own shape in the temp folder is not removed.
+    foreign = tmp_path / "atrio-merge-not-ours"
+    foreign.mkdir()
+    git(fx.main, "worktree", "add", "-q", "--detach", str(foreign / "wt"), "HEAD")  # someone's worktree in it
+    lock_path(fx).write_text(json.dumps({"seat": "architect", "start": "2026-12-14T00:00:00Z", "pid": 1,
+                                         "scratch": str(foreign)}) + "\n", encoding="utf-8")
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    proc = fx.run("issue/docs", head)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "seat architect, started 2026-12-14T00:00:00Z" in proc.stderr
+    assert "not a scratch folder of this tool" in proc.stderr
+    assert (foreign / "wt").is_dir() and fx.worktrees() == 2, "a worktree outside the tool's shape was removed"
+    assert lock_path(fx).read_bytes() == b""
+    again = fx.run("issue/docs", head)  # a run after a clean end finds no line and warns of nothing
+    assert again.returncode == 0 and "already merged" in again.stdout
+    assert "warning" not in again.stderr, again.stderr
+
+
+def test_a_second_run_during_a_real_run_is_refused_and_the_first_one_lands(fx, monkeypatch):
+    seat_file(fx, "architect", "session-of-the-architect")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-of-the-architect")
+    other = fx.branch("issue/other", {"docs/other.md": "other\n"})
+    seen = {}
+
+    def check(path):  # the moment the suite runs: the lock is held, by this very process
+        seen["proc"] = fx.run("issue/other", other)
+        return "1 passed in 0.01s"
+    head, run = in_process_merge(fx, monkeypatch, check)
+    assert run() == mt.EXIT_OK
+    busy(seen["proc"], fx, fx.origin_main(), "seat architect, started 20")
+    assert git(fx.remote, "rev-parse", fx.origin_main() + "^2") == head
+    assert lock_path(fx).read_bytes() == b""
+
+
+def test_the_lock_is_taken_by_an_already_merged_rerun_too(fx):
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    assert fx.run("issue/docs", head).returncode == 0
+    with Holder(fx, mode="none"):
+        busy(fx.run("issue/docs", head), fx, fx.origin_main())
+
+
+def test_the_usage_text_names_the_busy_exit_code():
+    proc = subprocess.run([sys.executable, str(TOOLS / "merge.py"), "--help"], stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True, encoding="utf-8", timeout=60)
+    assert proc.returncode == 0 and "5  busy: another merge run holds the lock" in proc.stdout, proc.stdout
+    assert mt.EXIT_BUSY == 5 and "5  busy" in mt.__doc__
+
+
+def test_the_seat_is_a_label_found_by_the_session_id(tmp_path, monkeypatch):
+    seats = tmp_path / ".claude" / "atrio" / "seats"
+    seats.mkdir(parents=True)
+    (seats / "cto.json").write_text(json.dumps({"session_id": "s-cto"}), encoding="utf-8")
+    (seats / "tl.json").write_text("{not json", encoding="utf-8")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "s-cto")
+    assert mt._session_seat(str(tmp_path)) == "cto"
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "s-nobody")
+    assert mt._session_seat(str(tmp_path)) == "unknown"
+    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID")
+    assert mt._session_seat(str(tmp_path)) == "unknown"
+    assert mt._session_seat(str(tmp_path / "missing")) == "unknown"
+
+
+# ---------------------------------------------------- the board-only re-merge (brief atrio-20261213-4, lane M)
+
+def remove_on_main(fx, *paths):
+    git(fx.main, "pull", "-q", "--ff-only", "origin", "main")
+    git(fx.main, "rm", "-q", *paths)
+    git(fx.main, "commit", "-qm", "remove")
+    git(fx.main, "push", "-q", "origin", "HEAD:main")
+
+
+def entry_on_main(fx, mode, path, text="x\n"):
+    """A commit on main that adds an index entry with any mode, through plumbing, from a clone of its own."""
+    clone = fx.root / ("plumbing-%d" % len(list(fx.root.glob("plumbing-*"))))
+    git(fx.root, "clone", "-q", str(fx.remote), str(clone))
+    blob = git(clone, "hash-object", "-w", "--stdin", input_text=text)
+    git(clone, "update-index", "--add", "--cacheinfo", "%s,%s,%s" % (mode, blob, path))
+    git(clone, "commit", "-qm", "odd entry")
+    git(clone, "push", "-q", "origin", "HEAD:main")
+
+
+def merge_commit_on_main(fx, board, code=None):
+    """A merge commit on main that brings in a board commit and itself carries `code` (a file name), if given."""
+    git(fx.main, "pull", "-q", "--ff-only", "origin", "main")
+    git(fx.main, "checkout", "-q", "-b", "side")
+    fx.put(fx.main, board, "from the side\n")
+    git(fx.main, "add", "-A")
+    git(fx.main, "commit", "-qm", "side")
+    git(fx.main, "checkout", "-q", "main")
+    fx.put(fx.main, "board/state/main-side.md", "on main\n")
+    git(fx.main, "add", "-A")
+    git(fx.main, "commit", "-qm", "main side")
+    git(fx.main, "merge", "-q", "--no-ff", "--no-commit", "side")
+    if code:
+        fx.put(fx.main, code, "X = 1  # came in with the merge commit\n")
+        git(fx.main, "add", "-A")
+    git(fx.main, "commit", "-qm", "merge side")
+    git(fx.main, "branch", "-q", "-D", "side")
+    git(fx.main, "push", "-q", "origin", "HEAD:main")
+
+
+def rewrite_main(fx):
+    """main replaced by a commit that is not a descendant of the tested base: only a board file differs."""
+    clone = fx.root / "rewrite"
+    git(fx.root, "clone", "-q", str(fx.remote), str(clone))
+    fx.put(clone, "board/state/tl.md", "rewritten\n")
+    git(clone, "add", "-A")
+    git(clone, "commit", "-q", "--amend", "-m", "rewritten")
+    git(clone, "push", "-q", "-f", "origin", "HEAD:main")
+
+
+def moving_merge(fx, monkeypatch, move, files=None, verdict=False, gated=()):
+    """An in-process run whose suite (stubbed) moves origin's main with `move(fx)` at the moment it runs. Returns
+    (run, head, seen): seen["tested"] is the base the suite ran on, seen["moved"] the base after the move."""
+    seen = {}
+
+    def check(path):
+        seen["tested"] = fx.origin_main()
+        move(fx)
+        seen["moved"] = fx.origin_main()
+        return "7 passed in 0.01s"
+    head, run = in_process_merge(fx, monkeypatch, check, files)
+    records = {}
+    if verdict:
+        records["board/reviews/v.md"] = verdict_text("issue/tree", head)
+    if gated:
+        records["board/decisions/go.md"] = go_text("issue/tree", head, list(gated))
+    if records:
+        fx.records(records)
+    return run, head, seen
+
+
+def not_merged_again(code, fx, seen, capsys, *needles):
+    out = capsys.readouterr().out
+    assert code == mt.EXIT_PUSH_REJECTED, out
+    assert fx.origin_main() == seen["moved"] != seen["tested"], "origin changed after the move"
+    assert fx.worktrees() == 1
+    for needle in ("not merged again on the new base",) + needles:
+        assert needle in out, out
+    return out
+
+
+def test_a_board_only_move_is_merged_again_and_the_commit_names_both_bases(fx, monkeypatch, capsys):
+    run, head, seen = moving_merge(fx, monkeypatch, lambda f: f.records({"board/state/tl.md": "moved\n"}))
+    assert run() == mt.EXIT_OK, capsys.readouterr().out
+    merged = fx.origin_main()
+    assert git(fx.remote, "rev-list", "--parents", "-n1", merged).split()[1:] == [seen["moved"], head]
+    message = git(fx.remote, "log", "-1", "--format=%B", merged)
+    for needle in ("Tested base: %s" % seen["tested"], "Base: %s (moved on the board only, 1 commit(s)" % seen["moved"],
+                   "Required check: 7 passed", "Marked tests on the new base: no test is marked real_checkout"):
+        assert needle in message, message
+    # the result is the tested tree plus the board's move, and nothing else
+    assert git(fx.remote, "show", merged + ":board/state/tl.md") == "moved"
+    assert git(fx.remote, "show", merged + ":docs/new.md") == "new"
+    assert git(fx.main, "rev-parse", "HEAD") == merged and fx.worktrees() == 1
+
+
+def test_a_board_only_move_through_a_merge_commit_is_merged_again(fx, monkeypatch, capsys):
+    run, head, seen = moving_merge(fx, monkeypatch, lambda f: merge_commit_on_main(f, "board/state/side.md"))
+    assert run() == mt.EXIT_OK, capsys.readouterr().out
+    message = git(fx.remote, "log", "-1", "--format=%B", fx.origin_main())
+    assert "Base: %s (moved on the board only, 3 commit(s)" % seen["moved"] in message
+
+
+@pytest.mark.parametrize("move,needle", [
+    (lambda f: f.records({"tools/race.py": "X = 1\n"}), "'tools/race.py' is code"),
+    (lambda f: f.records({"board/state/tl.md": "moved\n", "tools/race.py": "X = 1\n"}), "'tools/race.py' is code"),
+    (lambda f: (f.records({"board/state/tl.md": "moved\n"}), f.records({"tools/race.py": "X = 1\n"})),
+     "'tools/race.py' is code"),
+    (lambda f: f.records({"docs/a.md": "a docs commit still costs the run\n"}), "'docs/a.md' is not main-only"),
+    (lambda f: f.records({"board/CLAUDE.md": "gated\n"}), "'board/CLAUDE.md' is CEO-gated"),
+    (lambda f: f.records({"CLAUDE.md": "gated\n"}), "'CLAUDE.md' is CEO-gated"),
+    (lambda f: f.records({"board/.claude/note.md": "governing\n"}), "'board/.claude/note.md' is governing"),
+    (lambda f: f.records({"board/.gitattributes": "\n"}), "'board/.gitattributes' is governing"),
+    (lambda f: entry_on_main(f, "120000", "board/link", "../tools"), "'board/link' has mode 120000"),
+    (lambda f: entry_on_main(f, "160000", "board/sub", "x"), "'board/sub' has mode 160000"),
+    (lambda f: merge_commit_on_main(f, "board/state/side.md", code="tools/sneaked.py"), "'tools/sneaked.py' is code"),
+    (rewrite_main, "is not an ancestor of the new one"),
+    # net nothing, so only the walk of each commit sees it (the review of eda11e02, finding 3)
+    (lambda f: (f.records({"tools/race.py": "X = 1\n"}), remove_on_main(f, "tools/race.py")),
+     "'tools/race.py' is code"),
+], ids=["code", "mixed-in-one-commit", "board-then-code", "docs", "gated-under-board", "gated", "governing",
+        "gitattributes-under-board", "symlink", "submodule", "merge-commit-with-code", "history-rewritten",
+        "code-in-then-out"])
+def test_any_other_move_keeps_exit_3(fx, monkeypatch, capsys, move, needle):
+    run, _head, seen = moving_merge(fx, monkeypatch, move)
+    not_merged_again(run(), fx, seen, capsys, needle)
+
+
+def test_a_push_rejected_with_no_move_keeps_exit_3(fx, monkeypatch, capsys):
+    _head, run = in_process_merge(fx, monkeypatch, lambda path: "1 passed in 0.01s")
+    hook = fx.remote / "hooks" / "pre-receive"  # after the branch is pushed: from here origin refuses every push
+    hook.write_text("#!/bin/sh\necho refused by the remote >&2\nexit 1\n", encoding="utf-8", newline="\n")
+    hook.chmod(0o755)
+    before = fx.origin_main()
+    assert run() == mt.EXIT_PUSH_REJECTED
+    out = capsys.readouterr().out
+    assert "did not move" in out and fx.origin_main() == before
+
+
+@pytest.mark.parametrize("change,needle", [
+    (lambda f, head: remove_on_main(f, "board/reviews/v.md"), "no verdict names issue/tree"),
+    (lambda f, head: f.records({"board/reviews/v2.md": verdict_text("issue/tree", head)}), "more than one verdict"),
+    (lambda f, head: f.records({"board/reviews/v.md": verdict_text("issue/tree", head, "FAIL", must_fix=[1])}),
+     "Must-fix 1"),
+    (lambda f, head: remove_on_main(f, "board/decisions/go.md"), "CEO's recorded go"),
+], ids=["verdict-withdrawn", "second-verdict", "verdict-turned-fail", "go-removed"])
+def test_a_record_changed_on_the_new_base_is_checked_again_and_refuses(fx, monkeypatch, change, needle):
+    holder = {}
+    run, head, seen = moving_merge(fx, monkeypatch, lambda f: change(f, holder["head"]),
+                                   files={"tools/thing.py": "X = 1\n", "CLAUDE.md": "gated\n"}, verdict=True,
+                                   gated=["CLAUDE.md"])
+    holder["head"] = head
+    with pytest.raises(mt.Refusal) as caught:
+        run()
+    reasons = " | ".join(caught.value.reasons)
+    assert "the checks run again on the new base refuse the merge" in reasons and needle in reasons, reasons
+    assert fx.origin_main() == seen["moved"] != seen["tested"]
+    assert fx.worktrees() == 1
+
+
+def test_the_records_on_the_new_base_merge_when_they_still_hold(fx, monkeypatch, capsys):
+    run, head, seen = moving_merge(fx, monkeypatch, lambda f: f.records({"board/state/tl.md": "moved\n"}),
+                                   files={"tools/thing.py": "X = 1\n", "CLAUDE.md": "gated\n"}, verdict=True,
+                                   gated=["CLAUDE.md"])
+    assert run() == mt.EXIT_OK, capsys.readouterr().out
+    message = git(fx.remote, "log", "-1", "--format=%B", fx.origin_main())
+    assert "Verdict: board/reviews/v.md" in message and "Record: board/decisions/go.md" in message
+
+
+def test_a_result_that_differs_in_more_than_the_board_is_not_pushed(fx, monkeypatch, capsys):
+    real, calls = mt.build, []
+
+    def sneaky(repo, base, branch, head, brief, scratch):
+        built = real(repo, base, branch, head, brief, scratch)
+        calls.append(base)
+        if len(calls) == 2:  # the rebuild on the new base: one more file than the board's move explains
+            Fixture.put(scratch.path, "docs/sneak.md", "sneaked\n")
+            git(scratch.path, "add", "docs/sneak.md")
+            built = built._replace(tree=git(scratch.path, "write-tree"))
+        return built
+    monkeypatch.setattr(mt, "build", sneaky)
+    run, _head, seen = moving_merge(fx, monkeypatch, lambda f: f.records({"board/state/tl.md": "moved\n"}))
+    not_merged_again(run(), fx, seen, capsys, "differs from the tested one", "docs/sneak.md")
+
+
+def test_the_exact_comparison_sees_modes_and_object_ids(tmp_path):
+    repo = tmp_path / "r"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    Fixture.put(repo, "docs/a.md", "a\n")
+    Fixture.put(repo, "board/x.md", "x\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "base")
+    base = git(repo, "rev-parse", "HEAD")
+    Fixture.put(repo, "board/x.md", "moved\n")
+    git(repo, "commit", "-qam", "board")
+    new = git(repo, "rev-parse", "HEAD")
+
+    def tree(start, **changes):
+        git(repo, "read-tree", start)
+        for path, (mode, text) in changes.items():
+            blob = git(repo, "hash-object", "-w", "--stdin", input_text=text)
+            git(repo, "update-index", "--add", "--cacheinfo", "%s,%s,%s" % (mode, blob, path))
+        return git(repo, "write-tree")
+    tested = tree(base, **{"docs/new.md": ("100644", "new\n")})
+    assert mt.compare_results(str(repo), base, new, tested, tree(new, **{"docs/new.md": ("100644", "new\n")})) is None
+    for changes in ({"docs/new.md": ("100755", "new\n")}, {"docs/new.md": ("100644", "other\n")},
+                    {"docs/new.md": ("100644", "new\n"), "board/x.md": ("100644", "not the move\n")}):
+        assert "differs from the tested one" in mt.compare_results(str(repo), base, new, tested, tree(new, **changes))
+
+
+def test_the_base_that_keeps_moving_on_the_board_stops_after_three_rebuilds(fx, tmp_path):
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    race = tmp_path / "racer"
+    git(tmp_path, "clone", "-q", str(fx.remote), str(race))
+    hook = fx.main / ".git" / "hooks" / "pre-push"
+    hook.write_text("#!/bin/sh\nunset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE\ncd '%s' && git pull -q --ff-only && "
+                    "echo x >> board/race.md && git add -A && git commit -q -m race && git push -q origin "
+                    "HEAD:main\n" % race.as_posix(), encoding="utf-8", newline="\n")
+    hook.chmod(0o755)
+    proc = fx.run("issue/docs", head)
+    assert proc.returncode == mt.EXIT_PUSH_REJECTED, proc.stdout + proc.stderr
+    assert "rebuild 3 of 3" in proc.stdout and "rebuild 4" not in proc.stdout and "kept moving" in proc.stdout
+    assert git(fx.remote, "log", "-1", "--format=%s", fx.origin_main()) == "race"
+    assert fx.worktrees() == 1
+
+
+# The tests that list or walk this repository's own checkout (the consult's list, with the binary check of the rename
+# tests that it missed), by file; "*" is a module-wide mark.
+CHECKOUT_TESTS = {
+    "tools/test_merge.py": ["test_this_repositorys_gated_governing_and_instruction_files_are_inside_the_allowed_text",
+                            "test_the_renamed_tree_stays_inside_the_allowed_text",
+                            "test_a_rename_script_that_emits_text_outside_the_set_fails_the_renamed_tree_test"],
+    "tools/test_atrio_paths.py": ["test_every_tracked_path_classes_as_a_plain_match"],
+    "tools/test_atrio_governing.py": ["test_every_governed_file_holds_only_allowed_text",
+                                      "test_a_no_tracked_claude_file_holds_an_interpreter_path",
+                                      "test_b_no_role_skill_or_agent_grants_tools_either",
+                                      "test_c_every_pytest_command_under_claude_names_skills_tools"],
+    "tools/rename/test_name_check.py": ["test_repository_name_check"],
+    "tools/rename/test_rename.py": ["test_no_tracked_file_of_this_repository_is_binary_or_not_utf8",
+                                    "test_every_anchor_of_the_map_matches_in_the_real_tree",
+                                    "test_the_whole_map_has_no_unmatched_anchor_in_the_real_tree"],
+    "tools/rename/test_real_files.py": ["*"],
+}
+
+
+def _is_checkout_mark(node):
+    node = node.func if isinstance(node, ast.Call) else node
+    return ast.unparse(node) == "pytest.mark." + mt.CHECKOUT_MARKER
+
+
+def test_the_tests_that_list_the_real_checkout_carry_the_registered_marker():
+    ini = configparser.ConfigParser()
+    ini.read(TOOLS.parent / "pytest.ini", encoding="utf-8")
+    assert ini["pytest"]["markers"].strip().startswith(mt.CHECKOUT_MARKER + ":")
+    for path, names in CHECKOUT_TESTS.items():
+        tree = ast.parse((TOOLS.parent / path).read_text(encoding="utf-8"))
+        if names == ["*"]:
+            assert any(isinstance(n, ast.Assign) and [t.id for t in n.targets] == ["pytestmark"]
+                       and _is_checkout_mark(n.value) for n in tree.body), path
+            continue
+        functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+        for name in names:
+            assert any(_is_checkout_mark(d) for d in functions[name].decorator_list), "%s::%s" % (path, name)
+
+
+MARKED_TEST = '''import pathlib
+import pytest
+
+
+@pytest.mark.real_checkout
+def test_the_board_note_is_clean():
+    note = pathlib.Path(__file__).resolve().parent.parent / "board" / "note.md"
+    assert "poison" not in note.read_text(encoding="utf-8")
+'''
+
+
+@pytest.mark.parametrize("note,merges", [("still clean\n", True), ("poison\n", False)])
+def test_the_marked_tests_run_again_on_the_new_tree(fx, monkeypatch, capsys, note, merges):
+    fx.records({"board/note.md": "clean\n"})
+    run, _head, seen = moving_merge(fx, monkeypatch, lambda f: f.records({"board/note.md": note}),
+                                    files={"tools/test_reads_board.py": MARKED_TEST}, verdict=True)
+    if merges:
+        assert run() == mt.EXIT_OK, capsys.readouterr().out
+        message = git(fx.remote, "log", "-1", "--format=%B", fx.origin_main())
+        assert "Marked tests on the new base: 1 passed, 2 deselected" in message, message
+        return
+    with pytest.raises(mt.Refusal) as caught:
+        run()
+    assert "the tests marked real_checkout failed" in str(caught.value)
+    assert fx.origin_main() == seen["moved"] and fx.worktrees() == 1
+
+
+# ------------------------------------------------------------------------- the review of eda11e02 (lane M's fold)
+
+def test_a_gitlink_hidden_by_a_submodules_ignore_setting_keeps_exit_3(fx, monkeypatch, capsys):
+    # finding 1: with `ignore = all`, a diff that honours the setting would not show the gitlink at all
+    fx.records({".gitmodules": '[submodule "sub"]\n\tpath = board/sub\n\turl = ./nowhere\n\tignore = all\n'})
+    run, _head, seen = moving_merge(fx, monkeypatch, lambda f: entry_on_main(f, "160000", "board/sub", "x"))
+    not_merged_again(run(), fx, seen, capsys, "'board/sub' has mode 160000")
+
+
+def test_a_run_refused_during_the_dead_run_clean_up_is_told_the_right_holder(fx, monkeypatch):
+    # finding 4: the run writes its own line before it cleans up after a dead one
+    lock_path(fx).write_text(json.dumps({"seat": "cto", "start": "2000-01-01T00:00:00Z", "pid": 1}) + "\n",
+                             encoding="utf-8")
+    seat_file(fx, "tl", "session-of-the-tl")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-of-the-tl")
+    other = fx.branch("issue/other", {"docs/other.md": "other\n"})
+    real, seen = mt.clean_after_a_dead_run, {}
+
+    def cleaning(*args):
+        seen["proc"] = fx.run("issue/other", other)
+        return real(*args)
+    monkeypatch.setattr(mt, "clean_after_a_dead_run", cleaning)
+    _head, run = in_process_merge(fx, monkeypatch, lambda path: "1 passed in 0.01s")
+    assert run() == mt.EXIT_OK
+    out = busy(seen["proc"], fx, fx.origin_main(), "seat tl, started 20")
+    assert "seat cto" not in out
+
+
+def test_a_lock_error_that_is_not_busy_is_an_error_not_exit_5(fx, monkeypatch, capsys):
+    # finding 5: only the errors that mean "another process holds it" read as busy
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    before = fx.origin_main()
+
+    def broken(fd, unlock=False):
+        raise OSError(errno.EIO, "the disk said no")
+    monkeypatch.setattr(mt.RunLock, "_lock", staticmethod(broken))
+    code = mt.main(["issue/docs", head, "--repo", str(fx.main), "--brief", BRIEF])
+    err = capsys.readouterr().err
+    assert code == mt.EXIT_ERROR and "cannot take the merge tool's run lock" in err and "BUSY" not in err, err
+    assert fx.origin_main() == before
+    monkeypatch.undo()
+    for held in (errno.EACCES, errno.EAGAIN):  # and the held errors still do
+        monkeypatch.setattr(mt.RunLock, "_lock", staticmethod(lambda fd, unlock=False, e=held: (_ for _ in ()).throw(
+            OSError(e, "held"))))
+        assert mt.main(["issue/docs", head, "--repo", str(fx.main), "--brief", BRIEF]) == mt.EXIT_BUSY

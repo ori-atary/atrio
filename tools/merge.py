@@ -2,23 +2,31 @@
 
     python tools/merge.py <branch> <head> [--brief ID] [--repo DIR]
 
-`<branch>` is `issue/<slug>` and `<head>` its full 40-character sha. The tool fetches, refuses unless `origin`'s
-branch is at that head, checks STANDARD section 6's four acceptance conditions at that exact head, merges in a
-scratch worktree, runs the required check on the merge result, pushes that exact commit to `origin`'s `main` with a
-plain push, then fast-forwards the main checkout. The contract, every refusal and the record formats are in
+`<branch>` is `issue/<slug>` and `<head>` its full 40-character sha. The tool takes the run lock (one run at a time
+per main checkout), fetches, refuses unless `origin`'s branch is at that head, checks STANDARD section 6's four
+acceptance conditions at that exact head, merges in a scratch worktree, runs the required check on the merge result,
+pushes that exact commit to `origin`'s `main` with a plain push, then fast-forwards the main checkout. When the push
+is rejected because `main` moved on the board only, it merges again on the new base, runs every check but the suite
+again there, and pushes that (at most three times). The contract, every refusal and the record formats are in
 `docs/merge-tool.md`; this docstring only fixes the exit codes.
 
 Exit codes
   0  merged and the main checkout advanced, or already merged and nothing left to advance
   1  usage error or an unexpected failure (nothing was pushed)
   2  refused; the reason is printed and nothing was changed except the fetched remote-tracking refs
-  3  the push was rejected: the base moved. Re-run; nothing was changed on origin
+  3  the push was rejected: the base moved, and not on the board only (or kept moving). Re-run; nothing was
+     changed on origin
   4  merged on origin, but the main checkout was not advanced. Re-run to retry only the fast-forward
+  5  busy: another merge run holds the lock; its seat and start time are printed. Nothing was changed. Run again
+     when it ends
 
 Everything the tool trusts (path classes, verdicts, waivers, the CEO's go) is read from `origin/main`, never from
 the branch or from a working tree. The standard library only; Python 3.13 or later (atrio_paths needs it).
 """
 import argparse
+import collections
+import datetime
+import errno
 import json
 import os
 import re
@@ -38,7 +46,18 @@ BASE = "main"
 BASE_REF = "refs/remotes/%s/%s" % (REMOTE, BASE)
 SUITE = ["skills", "tools"]
 SUITE_TIMEOUT = 3600
-EXIT_OK, EXIT_ERROR, EXIT_REFUSED, EXIT_PUSH_REJECTED, EXIT_NOT_ADVANCED = 0, 1, 2, 3, 4
+EXIT_OK, EXIT_ERROR, EXIT_REFUSED, EXIT_PUSH_REJECTED, EXIT_NOT_ADVANCED, EXIT_BUSY = 0, 1, 2, 3, 4, 5
+# The run lock: a file in the main checkout's git folder, never deleted (deleting a lock file is what makes a
+# stale-file rule necessary), and one byte of it locked by the operating system, far past the holder's line so that
+# a reader of the line is never blocked (a Windows byte lock is mandatory). A dead holder frees it at once.
+LOCK_FILE = "atrio-merge.lock"
+LOCK_OFFSET = 2 ** 30
+# The board-only re-merge: at most this many rebuilds in one run, then exit 3 as before.
+REMERGE_LIMIT = 3
+# The tests that list or walk this repository's own checkout carry this pytest marker. A re-merge runs them again on
+# the new tree: the suite's result is carried over only for the tests that cannot see a board path.
+CHECKOUT_MARKER = "real_checkout"
+SCRATCH_PREFIX = "atrio-merge-"
 
 _BRANCH = re.compile(r"issue/[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 _BRIEF = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
@@ -91,6 +110,14 @@ class GitError(Exception):
     pass
 
 
+class Busy(Exception):
+    """Another run holds the run lock. `label` is its line, a dict or None: what it says, never a reason to act."""
+
+    def __init__(self, label):
+        super().__init__("another merge run holds the lock")
+        self.label = label
+
+
 def show(text):
     """A name safe to print on any console: non-ASCII and control characters are escaped."""
     return ascii(text)
@@ -137,8 +164,9 @@ def is_ancestor(repo, ancestor, descendant):
     return git(["merge-base", "--is-ancestor", ancestor, descendant], repo, check=False).returncode == 0
 
 
-def parse_raw(data):
-    """Parse `git diff --raw -z --no-renames`: [(old_mode, new_mode, status, name_bytes)]."""
+def parse_raw(data, ids=False):
+    """Parse `git diff --raw -z --no-renames`: [(old_mode, new_mode, status, name_bytes)]; with `ids`,
+    [(old_mode, new_mode, old_id, new_id, status, name_bytes)]."""
     tokens = data.split(b"\0")
     if tokens and tokens[-1] == b"":
         tokens.pop()
@@ -149,13 +177,21 @@ def parse_raw(data):
         fields = meta.decode("ascii", "replace").lstrip(":").split()
         if len(fields) != 5:
             raise GitError("unreadable raw diff entry")
-        entries.append((fields[0], fields[1], fields[4], name))
+        entries.append(tuple(fields) + (name,) if ids else (fields[0], fields[1], fields[4], name))
     return entries
 
 
 def raw_diff(repo, args):
     cmd = ["diff", "--raw", "-z", "--no-renames", "--no-ext-diff", "--no-textconv", "--ignore-submodules=none"]
     return parse_raw(git(cmd + list(args), repo).stdout)
+
+
+def tree_diff(repo, old, new):
+    """Every entry that differs between two trees (or commits), with full object ids: [(old_mode, new_mode, old_id,
+    new_id, status, name_bytes)]. The plumbing command, because `git diff --raw` shortens the ids. A submodule's
+    `ignore` setting must never hide a gitlink, as in raw_diff."""
+    cmd = ["diff-tree", "-r", "-z", "--no-renames", "--ignore-submodules=none", old, new]
+    return parse_raw(git(cmd, repo).stdout, ids=True)
 
 
 def find_imports(text):
@@ -913,11 +949,12 @@ def _force_rm(func, path, _exc):
 
 
 class Scratch:
-    """A temporary folder that holds the scratch worktree; removed on exit, whatever happened."""
+    """A temporary folder that holds the scratch worktree; removed on exit, whatever happened. A rebuild's scratch
+    sits inside the run's own (`inside`), so the run's line in the lock names one folder for everything."""
 
-    def __init__(self, repo):
+    def __init__(self, repo, inside=None):
         self.repo = repo
-        self.root = tempfile.mkdtemp(prefix="atrio-merge-")
+        self.root = tempfile.mkdtemp(prefix=SCRATCH_PREFIX, dir=inside)
         self.path = os.path.join(self.root, "wt")
         self.added = False
 
@@ -941,6 +978,165 @@ def say(text):
     print(text, flush=True)
 
 
+# ------------------------------------------------------------------------------------------ the run lock
+
+
+def _session_seat(repo):
+    """The seat whose file in the main checkout names this session (CLAUDE_CODE_SESSION_ID), else "unknown". A label
+    only: nothing is refused over it."""
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID")
+    folder = os.path.join(repo, ".claude", "atrio", "seats")
+    try:
+        names = sorted(n for n in os.listdir(folder) if n.endswith(".json")) if sid else []
+    except OSError:
+        return "unknown"
+    for name in names:
+        try:
+            with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                record = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        if isinstance(record, dict) and record.get("session_id") == sid:
+            return name[:-len(".json")]
+    return "unknown"
+
+
+# The errors that mean "another process holds the lock": msvcrt.locking gives EACCES (EDEADLOCK after its own
+# retries), flock gives EAGAIN or EWOULDBLOCK. Any other error is a failure, not a busy lock.
+_HELD = {errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK} | ({errno.EDEADLOCK} if sys.platform == "win32" else set())
+
+
+class RunLock:
+    """One merge run at a time per main checkout, held by the operating system (as the gauge's SeatLock is).
+
+    The file is `atrio-merge.lock` in the main checkout's git folder: outside the working tree, never tracked, never
+    deleted. The holder's line at its start (seat, start time, process id, branch, head, scratch folder) is a label:
+    no rule reads it to decide who holds the lock; only the operating system says that. Python's handles are not
+    inherited, so a child that outlives the run does not keep the lock: never pass close_fds=False in this tool."""
+
+    def __init__(self, repo):
+        self.path = os.path.join(repo, git_text(["rev-parse", "--git-common-dir"], repo), LOCK_FILE)
+        self.fd = None
+
+    @staticmethod
+    def _lock(fd, unlock=False):
+        if sys.platform == "win32":
+            import msvcrt
+            os.lseek(fd, LOCK_OFFSET, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_UNLCK if unlock else msvcrt.LK_NBLCK, 1)
+        else:  # untested on the reference machine (Windows), as in the gauge
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_UN if unlock else fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    @staticmethod
+    def _label(fd):
+        """The line at the start of the file, as a dict; None when there is none or it does not parse."""
+        os.lseek(fd, 0, os.SEEK_SET)
+        line = os.read(fd, 4096).split(b"\n", 1)[0].strip()
+        if not line:
+            return None
+        try:
+            label = json.loads(line.decode("utf-8"))
+        except (UnicodeError, ValueError):
+            return {"unreadable": line.decode("utf-8", "replace")}
+        return label if isinstance(label, dict) else {"unreadable": str(label)}
+
+    def acquire(self):
+        """Take the lock or raise Busy at once. Returns the line a previous holder left: a run that ends clears its
+        line, so a line found here means the last run died."""
+        fd = os.open(self.path, os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
+        try:
+            self._lock(fd)
+        except OSError as exc:
+            if exc.errno not in _HELD:  # not "another process holds it": a real failure, never read as busy
+                os.close(fd)
+                raise OSError("cannot take the merge tool's run lock on %s: %s" % (self.path, exc)) from None
+            try:
+                label = self._label(fd)
+            finally:
+                os.close(fd)
+            raise Busy(label) from None
+        self.fd = fd
+        return self._label(fd)
+
+    def write(self, label):
+        os.lseek(self.fd, 0, os.SEEK_SET)
+        os.ftruncate(self.fd, 0)
+        os.write(self.fd, (json.dumps(label, sort_keys=True) + "\n").encode("utf-8"))
+
+    def release(self):
+        """Clear the line and let go. Closing the handle alone frees the lock; a failed clear leaves a line the next
+        run reads as a dead run, which costs it a warning and nothing else."""
+        if self.fd is None:
+            return
+        try:
+            os.ftruncate(self.fd, 0)
+            self._lock(self.fd, unlock=True)
+        except OSError:
+            pass
+        os.close(self.fd)
+        self.fd = None
+
+
+def run_label(repo, branch, head, scratch_root):
+    """The holder's line: seat, start time in UTC, process id, branch, head and scratch folder."""
+    return {"seat": _session_seat(repo), "pid": os.getpid(), "branch": branch, "head": head, "scratch": scratch_root,
+            "start": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+
+def _plain(value):
+    text = "unknown" if value in (None, "") else str(value)
+    return text if re.fullmatch(r"[A-Za-z0-9:._+/\\ -]{1,300}", text) else show(text)
+
+
+def busy_message(label):
+    if not label:
+        return ("another merge run holds the lock (seat unknown, started at an unknown time: it has not written its "
+                "line yet). Nothing was changed; run again when it ends")
+    return "another merge run holds the lock (seat %s, started %s). Nothing was changed; run again when it ends" % (
+        _plain(label.get("seat")), _plain(label.get("start")))
+
+
+def clean_after_a_dead_run(repo, label, lock_path):
+    """A line left in the lock file means the run that wrote it died. Warn, name its scratch folder, and remove what
+    it left, only when that folder has this tool's shape (an `atrio-merge-` folder directly in the temp folder): the
+    worktrees inside it, then the folder. Never fails: the clean-up is a courtesy, and the lock is already ours."""
+    scratch = label.get("scratch") if isinstance(label, dict) else None
+    print("warning: the last merge run (seat %s, started %s, process %s) ended without clearing its line in %s, so it "
+          "died; its scratch folder was %s" % (_plain(label.get("seat")), _plain(label.get("start")),
+                                               _plain(label.get("pid")), lock_path, _plain(scratch)
+                                               if scratch else "not recorded"), file=sys.stderr)
+    if not isinstance(scratch, str) or not scratch:
+        return
+    root = os.path.normcase(os.path.realpath(scratch))  # realpath on both sides: a short name or a link
+    temp = os.path.normcase(os.path.realpath(tempfile.gettempdir()))
+    if os.path.dirname(root) != temp or not os.path.basename(root).startswith(os.path.normcase(SCRATCH_PREFIX)):
+        # only a folder of this tool's own shape: a line naming a wider folder must never remove others' worktrees
+        print("warning: %s is not a scratch folder of this tool, so nothing in it is removed" % _plain(scratch),
+              file=sys.stderr)
+        return
+    try:
+        listing = git_text(["worktree", "list", "--porcelain"], repo)
+        for line in listing.splitlines():
+            if not line.startswith("worktree "):
+                continue
+            path = line[len("worktree "):]
+            if os.path.normcase(os.path.realpath(path)).startswith(root + os.sep):
+                proc = git(["worktree", "remove", "--force", path], repo, check=False)
+                if proc.returncode != 0:
+                    print("warning: could not remove the dead run's worktree %s: %s" % (path, proc.stderr.decode(
+                        "utf-8", "replace").strip()), file=sys.stderr)
+    except GitError as exc:
+        print("warning: could not list the worktrees to clean up the dead run: %s" % exc, file=sys.stderr)
+    shutil.rmtree(scratch, ignore_errors=True)
+    if os.path.exists(scratch):
+        print("warning: could not remove the dead run's scratch folder %s (its suite may still be running there)"
+              % scratch, file=sys.stderr)
+
+
+# ------------------------------------------------------------------------------------------ the run
+
+
 def advance_main_checkout(repo, sha):
     """Fast-forward the main checkout to `sha`. Never resets, stashes or forces. Returns True when advanced."""
     head = git(["symbolic-ref", "--short", "-q", "HEAD"], repo, check=False)
@@ -961,168 +1157,355 @@ def finish_merged(repo, sha):
     return EXIT_OK if advance_main_checkout(repo, sha) else EXIT_NOT_ADVANCED
 
 
-def run_required_check(scratch_path):
-    """The required check: the full suite on the merge result. Returns the suite's literal result line."""
+def _pytest(scratch_path, extra):
+    """Run the suite (with `extra` arguments) in the scratch worktree: (exit code, its non-blank lines)."""
     env = _env({"PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"})
-    cmd = [sys.executable, "-m", "pytest"] + SUITE + ["-q", "-p", "no:cacheprovider"]
+    cmd = [sys.executable, "-m", "pytest"] + SUITE + ["-q", "-p", "no:cacheprovider"] + list(extra)
     try:
         proc = subprocess.run(cmd, cwd=scratch_path, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               timeout=SUITE_TIMEOUT)
     except subprocess.TimeoutExpired:
-        raise Refusal("the required check (the full suite) timed out after %d s" % SUITE_TIMEOUT) from None
+        raise Refusal("the required check (%s) timed out after %d s" % (
+            "the full suite" if not extra else "the tests marked %s" % CHECKOUT_MARKER, SUITE_TIMEOUT)) from None
     out = proc.stdout.decode("utf-8", "replace")
-    lines = [ln.strip() for ln in out.splitlines() if ln.strip()]
+    return proc.returncode, [ln.strip() for ln in out.splitlines() if ln.strip()]
+
+
+def _passed(code, result):
+    return code == 0 and _RESULT_LINE.match(result) and not _BAD_RESULT.search(result)
+
+
+def run_required_check(scratch_path):
+    """The required check: the full suite on the merge result. Returns the suite's literal result line."""
+    code, lines = _pytest(scratch_path, [])
     result = lines[-1] if lines else ""
-    if proc.returncode != 0 or not _RESULT_LINE.match(result) or _BAD_RESULT.search(result):
+    if not _passed(code, result):
         tail = "\n".join(lines[-15:])
         raise Refusal("the required check failed on the merge result (exit %d): %s; if the branch passes alone, "
-                      "rebase it onto origin/main and have it reviewed again\n%s" % (
-                          proc.returncode, result or "no output", tail))
+                      "rebase it onto origin/main and have it reviewed again\n%s" % (code, result or "no output",
+                                                                                      tail))
     return result
 
 
-def merge_message(branch, head, brief, verdict_file, records, result):
-    lines = ["Merge %s (brief %s)" % (branch, brief), "",
-             "Brief: %s" % brief, "Branch: %s" % branch, "Head: %s" % head,
-             "Verdict: %s" % (verdict_file or "none (docs-only branch)")]
-    lines += ["Record: %s" % r for r in records]
-    lines += ["Required check: %s" % result, "Merged by tools/merge.py"]
+def run_marked_tests(scratch_path, base_sha):
+    """The tests that list or walk the real checkout (marker CHECKOUT_MARKER), on a re-merge's new tree. Returns their
+    result line. A run that selects no test (pytest's exit 5) passes: a project may mark none."""
+    code, lines = _pytest(scratch_path, ["-m", CHECKOUT_MARKER])
+    result = lines[-1] if lines else ""
+    if code == 5:
+        return "no test is marked %s (%s)" % (CHECKOUT_MARKER, result or "no output")
+    if not _passed(code, result):
+        tail = "\n".join(lines[-15:])
+        raise Refusal("the tests marked %s failed on the merge result on the new base %s (exit %d): %s. They read "
+                      "the board, which moved: if they fail on %s/%s alone, main needs a fix first\n%s" % (
+                          CHECKOUT_MARKER, base_sha[:8], code, result or "no output", REMOTE, BASE, tail))
+    return result
+
+
+def check_untouched(scratch_path, tree, what):
+    """Refuse when `what` (a test run) changed a tracked file or the index of the scratch worktree: the merge result
+    would no longer be the tested one."""
+    if git(["diff", "--quiet"], scratch_path, check=False).returncode != 0:
+        raise Refusal("%s changed tracked files in the scratch worktree; the merge result is not the tested one"
+                      % what)
+    if git_text(["write-tree"], scratch_path) != tree:
+        raise Refusal("%s changed the index of the scratch worktree; the merge result is not the tested one" % what)
+
+
+def merge_message(branch, head, built, result, moved=None):
+    """The merge commit's message. `moved`, for a board-only re-merge: (tested base, new base, commits between them,
+    the marked tests' result line)."""
+    lines = ["Merge %s (brief %s)" % (branch, built.brief), "",
+             "Brief: %s" % built.brief, "Branch: %s" % branch, "Head: %s" % head,
+             "Verdict: %s" % (built.verdict_file or "none (docs-only branch)")]
+    lines += ["Record: %s" % r for r in built.named]
+    lines += ["Required check: %s" % result]
+    if moved:
+        tested, new, count, marked = moved
+        lines += ["Tested base: %s (the required check ran on the merge onto it)" % tested,
+                  "Base: %s (moved on the board only, %d commit(s) after the tested base; every check but the suite "
+                  "ran again on it)" % (new, count),
+                  "Marked tests on the new base: %s" % marked]
+    lines += ["Merged by tools/merge.py"]
     return "\n".join(lines) + "\n"
 
 
-def merge(repo, branch, head, brief):
-    scratch = Scratch(repo)
+# What the checks before the suite found on one base: the merge result's tree, and what the message names.
+Built = collections.namedtuple("Built", "base tree brief verdict_file named config")
+
+
+def build(repo, base_sha, branch, head, brief, scratch):
+    """Every check that happens before the suite, on one base, in one scratch worktree: the config, the branch's
+    names and commits, the records and the conditions, the merge itself, the result's names, the instruction
+    files, the allowed text and the guard probe. A board-only re-merge calls this again, by the same code, for the
+    new base (the CTO's condition: every check that reads a main_only path runs again before the push), so a
+    check added here is repeated without anyone remembering it."""
+    cfg = git(["cat-file", "blob", "%s:.claude/atrio.json" % base_sha], repo, check=False)
+    if cfg.returncode != 0:
+        raise Refusal("%s/%s has no .claude/atrio.json: the path classes cannot be read" % (REMOTE, BASE))
     try:
-        git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (BASE, BASE_REF)], repo)
-        base_sha = git_text(["rev-parse", "--verify", BASE_REF + "^{commit}"], repo)
-        if is_ancestor(repo, head, base_sha):
-            say("already merged: %s is in %s/%s at %s" % (head, REMOTE, BASE, base_sha))
-            return finish_merged(repo, base_sha)
+        config = atrio_paths.parse_config(cfg.stdout.decode("utf-8-sig"))
+    except (atrio_paths.ConfigError, UnicodeError) as exc:
+        raise Refusal("the path classes on %s/%s are unreadable: %s" % (REMOTE, BASE, exc)) from None
+    missing = [(klass, p) for klass, patterns in REQUIRED_PATTERNS.items() for p in patterns
+               if p not in config["paths"][klass]]
+    if missing:
+        raise Refusal("the tool is not in use until the config on %s/%s lists %s (the CEO's ruling on nested "
+                      "instruction and configuration files; lane D's patch)" % (REMOTE, BASE, ", ".join(
+                          "%s as %s" % (p, k) for k, p in missing)))
+    main_only_patterns(config)  # a malformed `main_only` refuses here, whatever the diff holds
+    allowed_text(config)  # so does a malformed `allowed_text`
+    if config.get("integration_branch", BASE) != BASE:
+        raise Refusal("atrio.json names the integration branch %r; this tool merges into %s" % (
+            config.get("integration_branch"), BASE))
 
-        remote_ref = "refs/remotes/%s/%s" % (REMOTE, branch)
-        fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (branch, remote_ref)], repo, check=False)
+    fork = git(["merge-base", base_sha, head], repo, check=False)
+    if fork.returncode != 0:
+        raise Refusal("%s shares no history with %s/%s" % (branch, REMOTE, BASE))
+    fork_sha = fork.stdout.decode("ascii").strip()
+
+    # What the branch changes: the net diff and every commit's own diff against its first parent.
+    entries = list(raw_diff(repo, [fork_sha, head]))
+    per_commit = {}
+    listing = git_text(["rev-list", "--topo-order", "--parents", "%s..%s" % (base_sha, head)], repo)
+    for line in listing.splitlines():
+        commit, *parents = line.split()
+        if not parents:
+            raise Refusal("commit %s has no parent" % commit)
+        if len(parents) > 1:
+            raise Refusal("commit %s is a merge commit: a crafted merge can hide earlier commits from the "
+                          "first-parent walk, so the branch must be linear (rebase it, and have it "
+                          "reviewed again)" % commit)
+        diff = raw_diff(repo, [parents[0], commit])
+        entries.extend(diff)
+        per_commit[commit] = {}
+        for _old, _new, _status, raw in diff:
+            try:
+                per_commit[commit][raw.decode("utf-8")] = None
+            except UnicodeError:
+                pass  # check_paths refuses a name that is not UTF-8
+    if not per_commit:
+        raise Refusal("%s has no commits beyond %s/%s" % (branch, REMOTE, BASE))
+
+    scratch.add(base_sha)
+    names = sorted({raw for _o, _n, _s, raw in entries})
+    proc = git(["check-ignore", "--no-index", "-z", "--stdin"], scratch.path,
+               input_bytes=b"".join(n + b"\0" for n in names), check=False)
+    if proc.returncode not in (0, 1):
+        raise GitError("git check-ignore failed: %s" % proc.stderr.decode("utf-8", "replace").strip())
+    ignored = {n.decode("utf-8", "replace") for n in proc.stdout.split(b"\0") if n}
+    reasons, classes = check_paths(entries, config, ignored)
+    if reasons:
+        raise Refusal(*reasons)
+    for commit, found in per_commit.items():
+        per_commit[commit] = {n: classes[n] for n in found}
+
+    records = load_records(repo, base_sha)
+    brief, verdict_file, named = check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, records)
+
+    # Condition 3: the merge itself, then (in the caller) the required check on its result.
+    proc = git(["merge", "--no-ff", "--no-commit", "--no-edit", head], scratch.path, check=False)
+    if proc.returncode != 0:
+        raise Refusal("the branch does not merge cleanly into %s/%s at %s (%s): rebase it onto %s/%s and have "
+                      "it reviewed again" % (
+                          REMOTE, BASE, base_sha[:8], (proc.stdout + proc.stderr).decode(
+                              "utf-8", "replace").strip().replace("\n", " | "), REMOTE, BASE))
+    result_entries = raw_diff(scratch.path, ["--cached", base_sha])
+    again, _ = check_paths(result_entries, config, set())
+    extra = [n.decode("utf-8", "replace") for _o, _n, _s, n in result_entries if n not in set(names)]
+    if again or extra:
+        raise Refusal(*(again + ["the merge result changes %s, which the branch's own diffs do not show"
+                                 % show(n) for n in extra]))
+    tree = git_text(["write-tree"], scratch.path)
+    found = instruction_entries(scratch.path)
+    problems = (check_instruction_imports(scratch.path, found)
+                + check_instruction_attributes(scratch.path, found)
+                + check_invisible_text(scratch.path, config, found))
+    if problems:
+        raise Refusal(*problems)
+    check_guard_starts(scratch, config)
+    return Built(base_sha, tree, brief, verdict_file, named, config)
+
+
+def _push(scratch_path, merged):
+    push = git(["push", "--quiet", REMOTE, "%s:refs/heads/%s" % (merged, BASE)], scratch_path, check=False)
+    return push.returncode == 0, push.stderr.decode("utf-8", "replace").strip()
+
+
+def _landed(repo, branch, merged, result):
+    say("merged %s into %s on origin at %s" % (branch, BASE, merged))
+    say("required check: %s" % result)
+    git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (BASE, BASE_REF)], repo, check=False)
+    return finish_merged(repo, merged)
+
+
+# ------------------------------------------------------------------------------------- the board-only re-merge
+
+
+def not_a_board_change(old_mode, new_mode, raw, config):
+    """Why one changed name of a base move is not a board change in the narrow sense, or None. It counts only when
+    it is valid UTF-8, classifies without an error, is docs-class (never governing, CEO-gated or code: the suite's
+    result cannot be carried over a code change), matches a main_only pattern, and is a regular file, or absent, on
+    both sides. So board/CLAUDE.md, board/.gitattributes and anything under a board/**/.claude/ do not count."""
+    try:
+        name = raw.decode("utf-8")
+    except UnicodeError:
+        return "%s is not valid UTF-8" % show(raw)
+    for mode in (old_mode, new_mode):
+        if mode not in _REGULAR_MODES and mode != _ABSENT:
+            return "%s has mode %s, not a regular file" % (show(name), mode)
+    try:
+        klass = atrio_paths.classify(name, config)
+    except atrio_paths.PathError as exc:
+        return "%s does not classify (%s)" % (show(name), exc)
+    if klass != "docs":
+        return "%s is %s" % (show(name), {"ceo_gated": "CEO-gated"}.get(klass, klass))
+    if not main_only_hit(name, config):
+        return "%s is not main-only" % show(name)
+    return None
+
+
+def board_only_move(repo, tested, new, config):
+    """(number of commits, None) when every commit in tested..new changed board paths only, else (None, reason).
+    Each commit is compared with each of its parents, merge commits included, so no shape of history is left out;
+    the net move is checked too."""
+    if not is_ancestor(repo, tested, new):
+        return None, "the tested base %s is not an ancestor of the new one %s (history was rewritten)" % (
+            tested[:8], new[:8])
+    lines = git_text(["rev-list", "--parents", "%s..%s" % (tested, new)], repo).splitlines()
+    if not lines:
+        return None, "%s/%s did not move, so origin refused the push for another reason" % (REMOTE, BASE)
+    for line in lines:
+        commit, *parents = line.split()
+        if not parents:
+            return None, "commit %s has no parent" % commit[:8]
+        for parent in parents:
+            for old_mode, new_mode, _o, _n, _status, raw in tree_diff(repo, parent, commit):
+                why = not_a_board_change(old_mode, new_mode, raw, config)
+                if why:
+                    return None, "commit %s changes more than the board: %s" % (commit[:8], why)
+    for old_mode, new_mode, _o, _n, _status, raw in tree_diff(repo, tested, new):
+        why = not_a_board_change(old_mode, new_mode, raw, config)
+        if why:
+            return None, "the move changes more than the board: %s" % why
+    return len(lines), None
+
+
+def compare_results(repo, tested_base, new_base, tested_tree, new_tree):
+    """None when the new merge result differs from the tested one exactly as the new base differs from the tested
+    base, entry for entry, with modes and object ids; else the reason. This is what carries the suite's result
+    over."""
+    results, bases = tree_diff(repo, tested_tree, new_tree), tree_diff(repo, tested_base, new_base)
+    if sorted(results) == sorted(bases):
+        return None
+    differ = sorted({entry[-1] for entry in set(results) ^ set(bases)})
+    return "the merge result on the new base differs from the tested one in more than the board's move: %s" % (
+        ", ".join(show(n.decode("utf-8", "replace")) for n in differ[:5]))
+
+
+def remerge(repo, branch, head, brief, tested, result, scratch):
+    """After a rejected push: when the base moved on the board only, merge again on the new base, run every check
+    but the suite again there (the same `build`), compare the two results exactly, run the marked tests on the new
+    tree and push, naming both bases. Any other move returns exit 3, as before. A refusal on the new base (a verdict
+    withdrawn, say) is a refusal (exit 2)."""
+    for attempt in range(1, REMERGE_LIMIT + 1):
+        fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (BASE, BASE_REF)], repo, check=False)
         if fetched.returncode != 0:
-            raise Refusal("cannot fetch %s from %s: %s" % (branch, REMOTE, fetched.stderr.decode(
-                "utf-8", "replace").strip()))
-        at = git_text(["rev-parse", "--verify", remote_ref + "^{commit}"], repo)
-        if at != head:
-            raise Refusal("%s/%s is at %s, not at the head you named (%s)" % (REMOTE, branch, at, head))
-
-        cfg = git(["cat-file", "blob", "%s:.claude/atrio.json" % base_sha], repo, check=False)
-        if cfg.returncode != 0:
-            raise Refusal("%s/%s has no .claude/atrio.json: the path classes cannot be read" % (REMOTE, BASE))
-        try:
-            config = atrio_paths.parse_config(cfg.stdout.decode("utf-8-sig"))
-        except (atrio_paths.ConfigError, UnicodeError) as exc:
-            raise Refusal("the path classes on %s/%s are unreadable: %s" % (REMOTE, BASE, exc)) from None
-        missing = [(klass, p) for klass, patterns in REQUIRED_PATTERNS.items() for p in patterns
-                   if p not in config["paths"][klass]]
-        if missing:
-            raise Refusal("the tool is not in use until the config on %s/%s lists %s (the CEO's ruling on nested "
-                          "instruction and configuration files; lane D's patch)" % (REMOTE, BASE, ", ".join(
-                              "%s as %s" % (p, k) for k, p in missing)))
-        main_only_patterns(config)  # a malformed `main_only` refuses here, whatever the diff holds
-        allowed_text(config)  # so does a malformed `allowed_text`
-        if config.get("integration_branch", BASE) != BASE:
-            raise Refusal("atrio.json names the integration branch %r; this tool merges into %s" % (
-                config.get("integration_branch"), BASE))
-
-        fork = git(["merge-base", base_sha, head], repo, check=False)
-        if fork.returncode != 0:
-            raise Refusal("%s shares no history with %s/%s" % (branch, REMOTE, BASE))
-        fork_sha = fork.stdout.decode("ascii").strip()
-
-        # What the branch changes: the net diff and every commit's own diff against its first parent.
-        entries = list(raw_diff(repo, [fork_sha, head]))
-        per_commit = {}
-        listing = git_text(["rev-list", "--topo-order", "--parents", "%s..%s" % (base_sha, head)], repo)
-        for line in listing.splitlines():
-            commit, *parents = line.split()
-            if not parents:
-                raise Refusal("commit %s has no parent" % commit)
-            if len(parents) > 1:
-                raise Refusal("commit %s is a merge commit: a crafted merge can hide earlier commits from the "
-                              "first-parent walk, so the branch must be linear (rebase it, and have it "
-                              "reviewed again)" % commit)
-            diff = raw_diff(repo, [parents[0], commit])
-            entries.extend(diff)
-            per_commit[commit] = {}
-            for _old, _new, _status, raw in diff:
-                try:
-                    per_commit[commit][raw.decode("utf-8")] = None
-                except UnicodeError:
-                    pass  # check_paths refuses a name that is not UTF-8
-        if not per_commit:
-            raise Refusal("%s has no commits beyond %s/%s" % (branch, REMOTE, BASE))
-
-        scratch.add(base_sha)
-        names = sorted({raw for _o, _n, _s, raw in entries})
-        proc = git(["check-ignore", "--no-index", "-z", "--stdin"], scratch.path,
-                   input_bytes=b"".join(n + b"\0" for n in names), check=False)
-        if proc.returncode not in (0, 1):
-            raise GitError("git check-ignore failed: %s" % proc.stderr.decode("utf-8", "replace").strip())
-        ignored = {n.decode("utf-8", "replace") for n in proc.stdout.split(b"\0") if n}
-        reasons, classes = check_paths(entries, config, ignored)
-        if reasons:
-            raise Refusal(*reasons)
-        for commit, found in per_commit.items():
-            per_commit[commit] = {n: classes[n] for n in found}
-
-        records = load_records(repo, base_sha)
-        brief, verdict_file, named = check_conditions(repo, base_sha, head, branch, brief, per_commit, classes,
-                                                      records)
-
-        # Condition 3: the merge itself, then the required check on its result.
-        proc = git(["merge", "--no-ff", "--no-commit", "--no-edit", head], scratch.path, check=False)
-        if proc.returncode != 0:
-            raise Refusal("the branch does not merge cleanly into %s/%s at %s (%s): rebase it onto %s/%s and have "
-                          "it reviewed again" % (
-                              REMOTE, BASE, base_sha[:8], (proc.stdout + proc.stderr).decode(
-                                  "utf-8", "replace").strip().replace("\n", " | "), REMOTE, BASE))
-        result_entries = raw_diff(scratch.path, ["--cached", base_sha])
-        again, _ = check_paths(result_entries, config, set())
-        extra = [n.decode("utf-8", "replace") for _o, _n, _s, n in result_entries if n not in set(names)]
-        if again or extra:
-            raise Refusal(*(again + ["the merge result changes %s, which the branch's own diffs do not show"
-                                     % show(n) for n in extra]))
-        tree = git_text(["write-tree"], scratch.path)
-        found = instruction_entries(scratch.path)
-        problems = (check_instruction_imports(scratch.path, found)
-                    + check_instruction_attributes(scratch.path, found)
-                    + check_invisible_text(scratch.path, config, found))
-        if problems:
-            raise Refusal(*problems)
-        check_guard_starts(scratch, config)
-        result = run_required_check(scratch.path)
-        if git(["diff", "--quiet"], scratch.path, check=False).returncode != 0:
-            raise Refusal("the suite changed tracked files in the scratch worktree; the merge result is not "
-                          "the tested one")
-        if git_text(["write-tree"], scratch.path) != tree:
-            raise Refusal("the suite changed the index of the scratch worktree; the merge result is not the "
-                          "tested one")
-        message = merge_message(branch, head, brief, verdict_file, named, result)
-        merged = git_text(["commit-tree", tree, "-p", base_sha, "-p", head, "-F", "-"], scratch.path,
-                          input_bytes=message.encode("utf-8"))
-
-        push = git(["push", "--quiet", REMOTE, "%s:refs/heads/%s" % (merged, BASE)], scratch.path, check=False)
-        if push.returncode != 0:
-            say("push rejected, so the base moved or origin refused it; nothing changed on origin. Re-run the "
-                "same command.")
-            say(push.stderr.decode("utf-8", "replace").strip())
+            say("could not fetch %s/%s to see how it moved: %s. Re-run the same command." % (
+                REMOTE, BASE, fetched.stderr.decode("utf-8", "replace").strip()))
             return EXIT_PUSH_REJECTED
-        say("merged %s into %s on origin at %s" % (branch, BASE, merged))
-        say("required check: %s" % result)
-        git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (BASE, BASE_REF)], repo, check=False)
-        return finish_merged(repo, merged)
+        new_base = git_text(["rev-parse", "--verify", BASE_REF + "^{commit}"], repo)
+        count, why = board_only_move(repo, tested.base, new_base, tested.config)
+        if why:
+            say("not merged again on the new base: %s. Re-run the same command; it runs the full check." % why)
+            return EXIT_PUSH_REJECTED
+        say("the base moved on the board only (%d commit(s), %s to %s): merging again on the new base, rebuild %d "
+            "of %d" % (count, tested.base[:8], new_base[:8], attempt, REMERGE_LIMIT))
+        again = Scratch(repo, inside=scratch.root)
+        try:
+            try:
+                rebuilt = build(repo, new_base, branch, head, brief, again)
+            except Refusal as refusal:
+                raise Refusal("the base moved on the board only, from %s to %s, and the checks run again on the "
+                              "new base refuse the merge:" % (tested.base[:8], new_base[:8]),
+                              *refusal.reasons) from None
+            why = compare_results(repo, tested.base, new_base, tested.tree, rebuilt.tree)
+            if why:
+                say("not merged again on the new base: %s. Re-run the same command; it runs the full check." % why)
+                return EXIT_PUSH_REJECTED
+            marked = run_marked_tests(again.path, new_base)
+            check_untouched(again.path, rebuilt.tree, "the marked tests")
+            message = merge_message(branch, head, rebuilt, result, (tested.base, new_base, count, marked))
+            merged = git_text(["commit-tree", rebuilt.tree, "-p", new_base, "-p", head, "-F", "-"], again.path,
+                              input_bytes=message.encode("utf-8"))
+            pushed, err = _push(again.path, merged)
+            if pushed:
+                say("tested base %s, merged onto %s; marked tests: %s" % (tested.base, new_base, marked))
+                return _landed(repo, branch, merged, result)
+            say("push rejected again, so the base moved again: %s" % err)
+        finally:
+            again.close()
+    say("the base kept moving: %d rebuilds in this run, and the last push was rejected too. Nothing changed on "
+        "origin; re-run the same command." % REMERGE_LIMIT)
+    return EXIT_PUSH_REJECTED
+
+
+def merge(repo, branch, head, brief):
+    """One run, under the run lock from before the first fetch to after the fast-forward. Raises Busy when another
+    run holds the lock."""
+    lock = RunLock(repo)
+    previous = lock.acquire()
+    try:
+        scratch = Scratch(repo)
+        try:
+            # this run's own line first, so a run refused during the clean-up below is told the right holder
+            lock.write(run_label(repo, branch, head, scratch.root))
+            if previous:
+                clean_after_a_dead_run(repo, previous, lock.path)
+            return _merge(repo, branch, head, brief, scratch)
+        finally:
+            scratch.close()
     finally:
-        scratch.close()
+        lock.release()
+
+
+def _merge(repo, branch, head, brief, scratch):
+    git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (BASE, BASE_REF)], repo)
+    base_sha = git_text(["rev-parse", "--verify", BASE_REF + "^{commit}"], repo)
+    if is_ancestor(repo, head, base_sha):
+        say("already merged: %s is in %s/%s at %s" % (head, REMOTE, BASE, base_sha))
+        return finish_merged(repo, base_sha)
+
+    remote_ref = "refs/remotes/%s/%s" % (REMOTE, branch)
+    fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (branch, remote_ref)], repo, check=False)
+    if fetched.returncode != 0:
+        raise Refusal("cannot fetch %s from %s: %s" % (branch, REMOTE, fetched.stderr.decode(
+            "utf-8", "replace").strip()))
+    at = git_text(["rev-parse", "--verify", remote_ref + "^{commit}"], repo)
+    if at != head:
+        raise Refusal("%s/%s is at %s, not at the head you named (%s)" % (REMOTE, branch, at, head))
+
+    built = build(repo, base_sha, branch, head, brief, scratch)
+    result = run_required_check(scratch.path)
+    check_untouched(scratch.path, built.tree, "the suite")
+    message = merge_message(branch, head, built, result)
+    merged = git_text(["commit-tree", built.tree, "-p", base_sha, "-p", head, "-F", "-"], scratch.path,
+                      input_bytes=message.encode("utf-8"))
+    pushed, err = _push(scratch.path, merged)
+    if pushed:
+        return _landed(repo, branch, merged, result)
+    say("push rejected, so the base moved or origin refused it; nothing changed on origin.")
+    say(err)
+    return remerge(repo, branch, head, brief, built, result, scratch)
 
 
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):  # a name the console cannot encode must never fail a pushed merge
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="backslashreplace")
-    parser = argparse.ArgumentParser(prog="merge.py", description="Merge an issue branch on STANDARD section 6.")
+    parser = argparse.ArgumentParser(prog="merge.py", description="Merge an issue branch on STANDARD section 6.",
+                                     epilog=__doc__[__doc__.index("Exit codes"):__doc__.index("\n\nEverything")],
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("branch", help="issue/<slug>")
     parser.add_argument("head", help="the branch's full 40-character head sha")
     parser.add_argument("--brief", help="the brief id; required for a docs-only branch")
@@ -1137,6 +1520,9 @@ def main(argv=None):
             raise Refusal("the brief id is malformed: %s" % show(args.brief))
         repo = os.path.abspath(args.repo) if args.repo else default_repo(os.getcwd())
         return merge(repo, args.branch, args.head, args.brief)
+    except Busy as busy:
+        print("BUSY: %s" % busy_message(busy.label), file=sys.stderr)
+        return EXIT_BUSY
     except Refusal as refusal:
         for reason in refusal.reasons:
             print("REFUSED: %s" % reason, file=sys.stderr)

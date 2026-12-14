@@ -16,6 +16,7 @@ import rename_lib as lib  # noqa: E402
 
 REPO = HERE.parent.parent
 NM = lib.NameMap.load()
+pytestmark = pytest.mark.real_checkout  # every test here reads the transform of the real checkout's tracked files
 
 MUST_SURVIVE = [
     ("docs/adopting.md", "The installer knows the old names (`skills/trio`, profile folder `ceo-trio/`) and\n"
