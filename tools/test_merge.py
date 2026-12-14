@@ -70,12 +70,13 @@ def go_text(branch, head, paths, brief=BRIEF):
 class Fixture:
     """A bare remote, the main checkout (a clone) and a worker clone, with the real path classes."""
 
-    def __init__(self, root, config=None):
+    def __init__(self, root, config=None, base="main", seed=None):
         self.root = Path(root)
+        self.base = base  # the integration branch
         self.remote = self.root / "remote.git"
         self.main = self.root / "main-checkout"
         self.work = self.root / "work"
-        subprocess.run(["git", "init", "--bare", "-q", "-b", "main", str(self.remote)], check=True)
+        subprocess.run(["git", "init", "--bare", "-q", "-b", base, str(self.remote)], check=True)
         git(self.root, "clone", "-q", str(self.remote), str(self.main))
         (self.main / ".claude").mkdir()
         (self.main / ".claude" / "atrio.json").write_text(json.dumps(config or REAL_CONFIG), encoding="utf-8")
@@ -88,11 +89,12 @@ class Fixture:
             # the real guard and its helper, so the guard-starts check runs against what the project ships
             "tools/atrio_guard.py": (TOOLS / "atrio_guard.py").read_text(encoding="utf-8"),
             "tools/atrio_paths.py": (TOOLS / "atrio_paths.py").read_text(encoding="utf-8"),
+            **(seed or {}),
         }.items():
             self.put(self.main, path, text)
         git(self.main, "add", "-A")
         git(self.main, "commit", "-qm", "seed")
-        git(self.main, "push", "-q", "origin", "HEAD:main")
+        git(self.main, "push", "-q", "origin", "HEAD:" + base)
         git(self.root, "clone", "-q", str(self.remote), str(self.work))
         # The worker clone only builds branches. Main may carry `working-tree-encoding` or `filter` attributes
         # (the checkout-attribute tests), and this clone's files are plain UTF-8: whenever git re-reads one of
@@ -109,9 +111,9 @@ class Fixture:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8", newline="\n")
 
-    def branch(self, name, files=None, base="origin/main"):
+    def branch(self, name, files=None, base=None):
         git(self.work, "fetch", "-q", "origin")
-        git(self.work, "checkout", "-q", "-B", name, base)
+        git(self.work, "checkout", "-q", "-B", name, base or "origin/" + self.base)
         return self.commit(files or {}, name)
 
     def commit(self, files, message="work", push=True):
@@ -134,12 +136,12 @@ class Fixture:
 
     def records(self, files):
         """Commit records to main from the main checkout, as their owners would, and push."""
-        git(self.main, "pull", "-q", "--ff-only", "origin", "main")
+        git(self.main, "pull", "-q", "--ff-only", "origin", self.base)
         for path, text in files.items():
             self.put(self.main, path, text)
         git(self.main, "add", "-A")
         git(self.main, "commit", "-qm", "records")
-        git(self.main, "push", "-q", "origin", "HEAD:main")
+        git(self.main, "push", "-q", "origin", "HEAD:" + self.base)
 
     def run(self, branch, head, brief=BRIEF, extra=()):
         args = [sys.executable, str(TOOLS / "merge.py"), branch, head, "--repo", str(self.main)]
@@ -150,7 +152,7 @@ class Fixture:
                               text=True, encoding="utf-8", timeout=300)
 
     def origin_main(self):
-        return git(self.remote, "rev-parse", "refs/heads/main")
+        return git(self.remote, "rev-parse", "refs/heads/" + self.base)
 
     def worktrees(self):
         return git(self.main, "worktree", "list", "--porcelain").count("worktree ")
@@ -880,7 +882,7 @@ def test_an_index_entry_that_is_not_a_blob_is_refused(tmp_path):
 def in_process_merge(fx, monkeypatch, check, files=None):
     for key, value in IDENT.items():
         monkeypatch.setenv(key, value)
-    monkeypatch.setattr(mt, "run_required_check", check)
+    monkeypatch.setattr(mt, "run_required_check", lambda path, *_args: check(path))
     head = fx.branch("issue/tree", files or {"docs/new.md": "new\n"})
     return head, lambda: mt.merge(str(fx.main), "issue/tree", head, BRIEF)
 
@@ -1875,8 +1877,8 @@ def test_the_records_on_the_new_base_merge_when_they_still_hold(fx, monkeypatch,
 def test_a_result_that_differs_in_more_than_the_board_is_not_pushed(fx, monkeypatch, capsys):
     real, calls = mt.build, []
 
-    def sneaky(repo, base, branch, head, brief, scratch):
-        built = real(repo, base, branch, head, brief, scratch)
+    def sneaky(repo, base, branch, head, brief, scratch, *rest):
+        built = real(repo, base, branch, head, brief, scratch, *rest)
         calls.append(base)
         if len(calls) == 2:  # the rebuild on the new base: one more file than the board's move explains
             Fixture.put(scratch.path, "docs/sneak.md", "sneaked\n")
