@@ -33,7 +33,7 @@ flight, and no worktree remains beside the main checkout.
   - **-1:** 1a 5ee8642, 1b f5bf3ef, README text 74019dc.
   - **-2:** 8d247d8, with follow-ups 0a29c9b and 905404a.
   - **-3:** 0414898.
-- **Brief `atrio-20261214-5` (standard v2.5):** merged at 3ceb297 (`2965 passed, 3 skipped`); reported for acceptance.
+- **Brief `atrio-20261214-5` (standard v2.5):** the RELEASE.md fix (`-5/cto/5`) merged at 8a46457; v2.5 merged at 3ceb297 (`2965 passed, 3 skipped`); reported for acceptance.
   The CEO's site version line is the CTO's to raise.
 - **Brief `atrio-20261214-7` (the before-baseline):** done and accepted. The report is private (the CTO has its path);
   the repository holds one line.
