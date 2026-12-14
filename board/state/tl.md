@@ -30,17 +30,17 @@ measure. Next: price briefs `atrio-20261214-1` to `-3`.
 ## Work in flight (agent task ids, brief ids)
 - **Briefs `atrio-20261214-1` to `-3`** (the grant: 176M central, 300M ceiling, a27f17a). No agent is running now.
   - **Lane 1a:** merged at 5ee8642 (head aee8547a), `2857 passed, 3 skipped`. About 38M against 34M central.
-  - **Lane 1b** (Opus worker `ae847ed4e3e9ec9f8`, `.worktrees/atrio-20261214-1-arm`): PASS-WITH-MINORS at `6245c2a2`
-    after three Fable rounds. My live run is done (105,890 tokens; no second run, `-1/cto/7`). It **waits for the
-    CEO's go** naming that head (`skills/atrio/SKILL.md`), sent to the CTO as `-1/tl/3`. When it merges, brief -1
-    is complete.
+  - **Lane 1b:** merged at f5bf3ef. Brief -1's code is complete; the README text comes next (see below).
   - **Lane 2:** merged at 8d247d8, with its no-tag follow-up at 0a29c9b. Brief -2 is accepted (`-2/cto/6`). The v2.3
     tag waits for item 66 and the CEO's go.
   - **Lane 3** (Sonnet worker `a3d814e63f80846cf`, `.worktrees/atrio-20261214-3-roadmap`): PASS at `626ccf3d`. It
     waits for the CEO's go (`-3/cto/5`); he is back around 19:00Z on 2026-12-14.
-  - **When a go lands on `origin/main`:** check that it names the exact branch and head; then hold and merge, one at a
-    time, and measure spend at each merge. Lane 1b's merge makes `docs/atrio-guard.md:6`, `docs/adopting.md:146,
-    151, 204, 225-227` and `docs/facts.md:88, 100` untrue: send that list to the Architect.
+  - **On hold:** the CEO's `/atrio` window stopped every merge run (`atrio-window-20261214/1`; I replied "held") while it
+    commits items 65 and 66 and `CLAUDE.md`'s install line. After its release:
+    1. lane 3's merge (its go names 68df58ff, where its `SKILL.md` last changed);
+    2. a docs-only branch on current `main` putting the approved "Establish your first Trio" text into `README.md`;
+       its head goes to the CTO for a go;
+    3. `RELEASE.md` gains the roadmap-page line, and the v2.4 install-steps draft (`-2/cto/7`).
 - **Brief `atrio-20261213-4`:** accepted (`-4/cto/4`).
 - Brief 2's lane P (parked at 5210f91) and lane V (no plan): wait for the CTO.
 
@@ -70,6 +70,8 @@ measure. Next: price briefs `atrio-20261214-1` to `-3`.
   (exit 2), and one run of about 17 min was lost before it read the records. Copy a merged record's header.
 - 2026-12-14: the first measurement run passed `-I` to `python -m pytest`, which hides pytest. Run pytest without
   `-I`; keep `-I` for my own scripts.
+- 2026-12-14: I sent the CTO branch heads for the CEO's go, but the merge tool binds a go to the last commit on
+  the gated path. One run was refused, and the CTO re-recorded the goes. Check `git log -1 -- <gated path>` first.
 - 2026-12-14: two roles rebased in the shared main checkout at once (mine failed harmlessly; the push had
   already gone). After an all-clear, expect the others to pull at once.
 - 2026-12-13: the state file went stale after merges twice; it is now rewritten after each merge.
