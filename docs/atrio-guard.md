@@ -56,12 +56,15 @@ directory.
 - The call's `session_id` must equal `.claude/atrio/seats/<seat>.json`; a missing, invalid or other-session seat file
   refuses, and the reason tells the window to type its role command. Held: I8. Strength: enforced for file tools,
   Agent and SendMessage.
-- A worker writes no governing path and nothing under `board/reviews/**` or `board/decisions/**`. Held: I3, I6.
-  Strength: enforced for the file tools.
+- A worker writes no governing path and nothing under `board/reviews/**` or `board/decisions/**`. Those are the
+  record folders: where a project's config sets the `records` key, the two folders under its path take their place
+  (`docs/merge-tool.md`, "The three keys for an adopting project"). Held: I3, I6. Strength: enforced for the file
+  tools.
 - A reviewer writes only outside the repository. Held: I4. Strength: enforced for the file tools.
 - A sub-agent type the config does not name (`general-purpose`, a made-up type) gets the strictest rules: no governing
-  or CEO-gated write, no record folders, no merge, no push to the integration branch. Held: I3, I6. Strength: enforced
-  for the file tools; commands: drift guard.
+  or CEO-gated write, no record folders, no merge, no push to the integration branch, and none to the records branch
+  where the config's `records` key names one. A malformed `records` key denies such a type every shell call, with
+  the reason, until the config is right. Held: I3, I6. Strength: enforced for the file tools; commands: drift guard.
 - A worker (and a sub-agent type the config does not name) runs no `git merge`, `gh pr merge` or `merge.py`, and
   pushes in one form only: `git push [-u|--set-upstream] origin <branch>`, optionally after any git options
   (`-C <folder>`, `-c k=v`; the scanner skips them all) and followed by redirects, where the branch is a literal plain

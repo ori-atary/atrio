@@ -1,8 +1,14 @@
 # The merge tool
 
-`tools/merge.py` accepts a branch into `main` only on STANDARD §6's four acceptance conditions, at the branch's
-exact head. It is the standard-library implementation of §6's "merge tool", for a repository with no pull-request
-host and no CI.
+`tools/merge.py` accepts a branch into the integration branch only on STANDARD §6's four acceptance conditions, at
+the branch's exact head. It is the standard-library implementation of §6's "merge tool", for a repository with no
+pull-request host and no CI.
+
+**This page describes the tool as this repository runs it:** the integration branch is `main`, the required check is
+this repository's suite, and the records are in `board/` on `main`. Those three are config keys since 2026-12-14,
+so that an adopting project can set its own ("The three keys for an adopting project"). With none of them set the
+tool behaves exactly as before, and wherever this page says `main`, the suite or `board/`, an adopter reads its
+own values.
 
 **Status: merged on 2026-12-11 (`009c578`); the merge road of this repository since 2026-12-12; its first merge
 went through that day (`4fd5198`).** The tool refuses to run unless the config on `origin/main` lists the patterns
@@ -85,6 +91,13 @@ commit says so in its own words: the tested base `d90a00f`, the base `fb74127` "
 commit(s) after the tested base", and `Marked tests on the new base: 27 passed, 2724 deselected in 46.32s`. The
 suite itself had taken 1035 s. So a move that used to cost a second quarter of an hour cost under a minute.
 
+**The three config keys for an adopting project** merged the same day at `5ee8642`, the fourteenth merge (the
+thirteenth, `0a29c9b`, was a small installer fix). This repository sets none of the keys. The lane's reviewer
+showed its behaviour unchanged against the commit before: the same exit codes and messages, and the same merge
+commit, byte for byte, for a plain merge (`board/reviews/issue-atrio-20261214-1-config-eba57d94.md`). The keys
+themselves have run only in the tests and in the reviewer's fixture of an adopter; no adopting project exists yet.
+The suite took 1241 s on that run, with 2857 tests.
+
 A waiver, a docs-only branch and a checkout that could not be advanced have still run only in the tests. So have a
 busy lock and the clean-up after a dead run; the lane's reviewer ran both against the tool as a subprocess, with
 its own fixtures (`board/reviews/issue-atrio-20261213-4-merge-road-eda11e02.md`).
@@ -126,7 +139,9 @@ docs-only branch, which has no verdict to take the brief from. When a verdict ex
 ## What the tool trusts
 
 The path classes, the verdicts, the waivers and the CEO's go are read from `origin/main`, never from the branch or a
-working tree. `board/**` is docs-class, so a branch could carry a record that approves itself, or rewrite a brief or
+working tree. One thing is read from the main checkout's own `.claude/atrio.json`: the name of the integration
+branch, and only to know which branch to fetch first. The config on that branch must name the same branch, or the
+merge is refused, so the tool never merges into one branch under another branch's config. `board/**` is docs-class, so a branch could carry a record that approves itself, or rewrite a brief or
 a state file that the roles read at boot. `board/**` is therefore **main-only**: the tool refuses any branch whose
 diff touches a name under it, at any depth and in any ASCII case, on either side of a rename. The patterns are the
 built-in `board/**` plus the top-level `main_only` list in `.claude/atrio.json` on `origin/main`, when it has one
@@ -225,7 +240,10 @@ fast-forward the main checkout. A busy lock is not a refusal either: it prints `
 
 - The branch is not `issue/<slug>`, the head is not a full lower-case sha, or the brief id is malformed.
 - `origin` has no such branch, or the branch is not at the head named.
-- `origin/main` has no readable `.claude/atrio.json`, or that config names an integration branch other than `main`.
+- `origin/main` has no readable `.claude/atrio.json`, or that config and the main checkout's own config name
+  different integration branches, or the main checkout's config cannot be read.
+- **A malformed key of the three** (`integration_branch`, `required_check`, `records`): every merge is refused
+  until the config is right ("The three keys for an adopting project").
 - The branch shares no history with `main`.
 - **A governing path**, or any name outside the plain set (see `docs/path-classes.md`), in any commit or in the net
   diff. Always refused, even with a verdict and a go.
@@ -377,6 +395,10 @@ An allowed call is exit 0 with nothing on standard output and nothing on standar
 (30 s). A missing script, a syntax error in the guard or in `tools/atrio_paths.py`, a crash, a deny where an allow is
 expected, noise or a time-out refuses the merge. This runs before the suite.
 
+The list of calls and the one way of running the guard are shared with the setup check (`tools/atrio_check.py`,
+`docs/atrio-check.md`), so what `/atrio` checks before arming a project and what each merge proves are the same
+calls.
+
 A named limit: the probe runs the guard with the tool's own interpreter, not with the one the hook command names
 through its variable. A missing or wrong interpreter variable in a machine's untracked settings still locks that
 machine's windows, and no merge can show it (`docs/atrio-guard.md`, "Locked out").
@@ -442,7 +464,9 @@ Named limits:
 The suite takes about a quarter of an hour, and three role windows commit to `main` all day. A push to `main`
 during a run rejects the tool's push. What happens next depends on what moved.
 
-**The board only: the tool merges again, without the suite.** No branch can touch a main-only path ("What the
+**The board only: the tool merges again, without the suite.** This holds for the built-in suite only; with a
+project's own required check every rejected push is exit 3 ("The three keys for an adopting project"). No branch can
+touch a main-only path ("What the
 tool trusts"), so a board commit cannot change what the branch does. The tool fetches, and carries on only when
 all of this holds:
 
@@ -511,10 +535,57 @@ own first parent: `Tested base:` (the base the required check ran on), `Base:` (
 board commits between the two) and `Marked tests on the new base:` with those tests' literal result line. The
 records it names are the ones read on the new base.
 
+Where a project keeps its records on another branch, the commit also carries `Records: origin/<branch> at <commit>`:
+the commit of the records branch the verdict was last read at, since the merge's own parents no longer say it.
+
+## The three keys for an adopting project
+
+The tool was written for this repository. Three keys of `.claude/atrio.json`, read from the integration branch on
+origin like the rest of the config, give it another project's shape (the CTO's ruling `atrio-20261214-1/cto/2`;
+merged 2026-12-14). Nothing else is configurable. A key that is absent means this repository's value; a key that is
+malformed refuses every merge.
+
+| Key | Absent means | What it sets |
+|---|---|---|
+| `integration_branch` | `main` | the branch merged into: a plain branch name, never under `issue/` |
+| `required_check` | this repository's suite | the command run on the merge result, as a list of words |
+| `records` | `{"path": "board"}` | where verdicts, waivers and gos are read: `<path>/reviews/` and `<path>/decisions/`, on the integration branch, or on the branch `{"branch": ..., "path": ...}` names |
+
+**The required check.** The words are run as given, with no shell, in the scratch worktree, with nothing on standard
+input and the same time limit as the suite. `{python}` as the first word stands for the tool's own interpreter, so
+no tracked file holds a machine path. A project's own command passes on exit 0 and on nothing else: the project
+is the judge of what passing means, and the last line it prints goes into the merge commit. The built-in suite
+keeps its stricter rule (exit 0 and a `N passed` line).
+
+**No re-merge with a project's own check.** The re-merge runs "the tests that read the checkout" again by a pytest
+marker of the built-in suite. For another command the tool cannot pick those tests out, so a rejected push is
+always exit 3 there, and the next run does the whole check. An adopter with a slow check keeps its integration
+branch still during a run, as this repository did before the re-merge.
+
+**Records on the integration branch** (this repository's shape, or the same with another folder): the folder must
+be docs-class, and it becomes main-only by itself, so no lane branch can carry a record.
+
+**Records on another branch.** The branch may be neither the integration branch nor an `issue/` branch. The tool
+fetches it and reads the records at its tip, checks the conditions, runs the check, then fetches it again directly
+before the push; when it moved, the conditions are applied again to what it holds now, and a verdict withdrawn
+meanwhile refuses the merge. The guard denies a push to that branch by any sub-agent type the config does not name;
+a named type is held by its `no_push_to` list, and the setup check refuses to arm a project whose list leaves the
+records branch out (`docs/atrio-guard.md`, `docs/atrio-check.md`).
+
+Two limits come with that choice, accepted by the brief for an adopter who makes it (ruling
+`atrio-20261214-1/cto/3`). This repository does not have them:
+- **One push's length is unguarded.** With the records on the integration branch, git itself ties a merge to its
+  records: a record changed during the run moves the branch, and the push is rejected. With the records elsewhere
+  nothing ties the two pushes together, so a verdict withdrawn between the last fetch and the push is not seen.
+- **The single-writer rule for records is policy there.** The guard classes paths of the main checkout. Records
+  written through a second checkout of the records branch are outside it, so any seat can write them; only the
+  push is held, and only for sub-agents.
+
 ## What it does not do
 
 It is a drift guard, not a security boundary (STANDARD §2). It does not run a hook as Claude Code does (it runs the
 guard script alone, in a probe folder), keep two runs apart across two machines or two main checkouts (the run lock
-is one checkout's), run the whole suite again after a board-only move (the marked tests only), or check who wrote a
-record. It reads
+is one checkout's), run the whole suite again after a board-only move (the marked tests only), tie a merge to
+records kept on another branch for longer than up to the last fetch before its push, or check who wrote a record.
+It reads
 the class of a path from `docs/path-classes.md`'s rules and never guesses at what a name outside them imitates.

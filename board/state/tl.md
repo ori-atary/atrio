@@ -28,26 +28,20 @@ measure. Next: price briefs `atrio-20261214-1` to `-3`.
 - Refusal prefix: `atrio guard: (session) ...` / `atrio guard: (role <skill>) ...`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Briefs `atrio-20261214-1` to `-3` are building** (the grant: 176M central, 300M ceiling, a27f17a; the go is now).
-  Three workers, each in its own worktree from a27f17a:
-  - **Lane 1a** (Opus): agent `a1af15b9490abfb6d`, `.worktrees/atrio-20261214-1-config`. Built at `eba57d94`; a Fable
-    review (agent `a1df06937278e28ce`) is in flight. It passes 1b the `atrio_check.py` exit codes, and lists the
-    `docs/merge-tool.md` lines for the Architect.
-  - **Lane 2:** merged at 8d247d8, and its no-tag follow-up at 0a29c9b. Reported to the CTO for acceptance. The v2.3
-    tag waits for item 66. Its worktrees are removed.
-  - **Lane 3:** PASS at `626ccf3d`. It waits for the CEO's go naming that head (`-3/cto/5`); the CEO is back around
-    19:00Z on 2026-12-14. Worker agent `a3d814e63f80846cf`.
-  - **Lane 1b** starts after 1a merges. It needs `/atrio`'s copy, record, hook, item 28, the drill, and the upgrade
-    paragraph from -2's lanes.md.
-  - Workers run targeted tests only; I run any full suite, one at a time.
-- **Brief `atrio-20261213-4`:** lane G at 0630c5f, lane M at 92dc1ad (run lock, exit 5; a board-only move during a
-  run is merged again). Lane T measured and stopped. All figures and spend are in its lanes.md. Report sent to the
-  CTO; acceptance is the CTO's.
-- **Next: briefs `atrio-20261214-1`, `-2` and `-3`** (530f21e; reasons in
-  `board/decisions/2026-12-14-plan-before-wednesday.md`; -3's scope in `-3/cto/2`, 4634968). All acked. Price all
-  three from this small context (about 145k after the compaction), counting what planning spends. Plan them as three
-  lanes side by side from Wednesday. No worker before the CEO's grants. Brief -3's source location reaches the worker's
-  brief only, from the CTO's message `-3/cto/2`: never record it in anything tracked.
+- **Briefs `atrio-20261214-1` to `-3`** (the grant: 176M central, 300M ceiling, a27f17a). No agent is running now.
+  - **Lane 1a:** merged at 5ee8642 (head aee8547a), `2857 passed, 3 skipped`. About 38M against 34M central.
+  - **Lane 1b** (Opus worker `ae847ed4e3e9ec9f8`, `.worktrees/atrio-20261214-1-arm`): PASS-WITH-MINORS at `6245c2a2`
+    after three Fable rounds. My live run is done (105,890 tokens; no second run, `-1/cto/7`). It **waits for the
+    CEO's go** naming that head (`skills/atrio/SKILL.md`), sent to the CTO as `-1/tl/3`. When it merges, brief -1
+    is complete.
+  - **Lane 2:** merged at 8d247d8, with its no-tag follow-up at 0a29c9b. Brief -2 is accepted (`-2/cto/6`). The v2.3
+    tag waits for item 66 and the CEO's go.
+  - **Lane 3** (Sonnet worker `a3d814e63f80846cf`, `.worktrees/atrio-20261214-3-roadmap`): PASS at `626ccf3d`. It
+    waits for the CEO's go (`-3/cto/5`); he is back around 19:00Z on 2026-12-14.
+  - **When a go lands on `origin/main`:** check that it names the exact branch and head; then hold and merge, one at a
+    time, and measure spend at each merge. Lane 1b's merge makes `docs/atrio-guard.md:6`, `docs/adopting.md:146,
+    151, 204, 225-227` and `docs/facts.md:88, 100` untrue: send that list to the Architect.
+- **Brief `atrio-20261213-4`:** accepted (`-4/cto/4`).
 - Brief 2's lane P (parked at 5210f91) and lane V (no plan): wait for the CTO.
 
 ## Messages received, not yet handled
