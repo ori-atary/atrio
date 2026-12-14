@@ -42,6 +42,11 @@ flight, and no worktree remains beside the main checkout.
   or before the next brief.
 - **The v2.5 tag:** the CTO's, on the CEO's go. Item 66 is done, `RELEASE.md` reads 2.5, and the install-steps README
   draft names v2.5 and waits for the tag.
+- **Next: brief `atrio-20261214-8`** (the work mechanism in `/atrio`, the last piece before the v2.5 tag; `/cto/1`
+  acked). Consult `-8/tl/1` was sent to the Architect before the hand-over: read its answer after the compaction.
+  Then estimate by part, central and buffered (my window at its real context, small after the compaction), into
+  `board/briefs/atrio-20261214-8/lanes.md`, and send it to the CTO. No worker before the grant. `SKILL.md` is
+  CEO-gated: check each gated path's class in `.claude/atrio.json` and its `git log -1` before sending a head.
 - **Brief 2's lane P** (parked at 5210f91) and lane V (no plan): wait for the CTO.
 
 ## Messages received, not yet handled
