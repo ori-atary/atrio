@@ -30,13 +30,15 @@ measure. Next: price briefs `atrio-20261214-1` to `-3`.
 ## Work in flight (agent task ids, brief ids)
 - **Briefs `atrio-20261214-1` to `-3` are building** (the grant: 176M central, 300M ceiling, a27f17a; the go is now).
   Three workers, each in its own worktree from a27f17a:
-  - **Lane 1a** (Opus): agent `a1af15b9490abfb6d`, `.worktrees/atrio-20261214-1-config`, branch
-    `issue/atrio-20261214-1-config`. The check is rebuilt, plus the three config keys. Reviewer on Fable.
-  - **Lane 2** (Sonnet): agent `a6b6c5c51caba3358`, `.worktrees/atrio-20261214-2-releases`, branch
-    `issue/atrio-20261214-2-releases`. Reviewer on Opus.
-  - **Lane 3** (Sonnet): agent `a3d814e63f80846cf`, `.worktrees/atrio-20261214-3-roadmap`, branch
-    `issue/atrio-20261214-3-roadmap`. Its source location is in the private pointers note. Reviewer on Opus.
-  - **Lane 1b** starts after 1a merges.
+  - **Lane 1a** (Opus): agent `a1af15b9490abfb6d`, `.worktrees/atrio-20261214-1-config`. Built at `eba57d94`; a Fable
+    review (agent `a1df06937278e28ce`) is in flight. It passes 1b the `atrio_check.py` exit codes, and lists the
+    `docs/merge-tool.md` lines for the Architect.
+  - **Lane 2:** merged at 8d247d8, and its no-tag follow-up at 0a29c9b. Reported to the CTO for acceptance. The v2.3
+    tag waits for item 66. Its worktrees are removed.
+  - **Lane 3:** PASS at `626ccf3d`. It waits for the CEO's go naming that head (`-3/cto/5`); the CEO is back around
+    19:00Z on 2026-12-14. Worker agent `a3d814e63f80846cf`.
+  - **Lane 1b** starts after 1a merges. It needs `/atrio`'s copy, record, hook, item 28, the drill, and the upgrade
+    paragraph from -2's lanes.md.
   - Workers run targeted tests only; I run any full suite, one at a time.
 - **Brief `atrio-20261213-4`:** lane G at 0630c5f, lane M at 92dc1ad (run lock, exit 5; a board-only move during a
   run is merged again). Lane T measured and stopped. All figures and spend are in its lanes.md. Report sent to the
@@ -74,6 +76,8 @@ measure. Next: price briefs `atrio-20261214-1` to `-3`.
   (exit 2), and one run of about 17 min was lost before it read the records. Copy a merged record's header.
 - 2026-12-14: the first measurement run passed `-I` to `python -m pytest`, which hides pytest. Run pytest without
   `-I`; keep `-I` for my own scripts.
+- 2026-12-14: two roles rebased in the shared main checkout at once (mine failed harmlessly; the push had
+  already gone). After an all-clear, expect the others to pull at once.
 - 2026-12-13: the state file went stale after merges twice; it is now rewritten after each merge.
 - 2026-12-13: part C took four reviews. A procedure's worker brief needs, per step, "can this step ever fail, and is
   its input the one it claims?", not only a drill.
