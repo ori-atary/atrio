@@ -42,7 +42,7 @@ Architect and changes with every merge.
      launch line is `claude --model <id> --autocompact <tokens>`, then the role's command;
    - measured prices, and the harness behaviours verified on that machine.
 4. **In the project you want to run,** open Claude Code at its root and type `/atrio` yourself. The README's "Getting started"
-   takes it from there.
+   takes it from there. If the project already runs its own roles, read `docs/adopting-existing-roles.md` first.
 
 **Role windows in the VS Code panel.** The three role windows can run in the VS Code extension's panel instead of
 terminals; this repository's have since 2026-12-12. A panel window has no launch line, so the two things the
@@ -170,7 +170,7 @@ Nothing here is called built before it is merged and its tests pass.
 | Releases (`docs/releases.md`, `skills/atrio/RELEASE.md`) | The road is written and the installer follows it; **no release exists yet.** An install from a release has been shown in the installer's tests and in a scratch folder with a local tag, never from the public repository. This machine's own skills link still points at the main checkout; moving it has two preconditions (`docs/releases.md`, "This machine"). |
 | The merge tool (`tools/merge.py`) | Built and tested; merged on 2026-12-11. It refuses to run until the project's config lists seven path patterns. This repository's config has them since 2026-12-12 (`393f487`, the governing change that armed the guards), so the tool is the merge road. **In use since 2026-12-12:** its first merge (`4fd5198`) carried the cut-over runbook and the rehearsal tool, under a review verdict, with the suite green on the merge result; its second (`e9bb4ee`) carried a CEO-gated file under the CEO's recorded go; its third and fourth (`ca41d9c`, `90c4042`) ran back to back that night under an announced hold. The rename before them was the last merge made by hand. A run takes about a quarter of an hour, nearly all of it the suite. Since 2026-12-14 (`92dc1ad`) one run at a time holds a lock, and a board commit pushed during a run no longer costs it: the tool merges again on the new base without the suite. A push of docs or code during a run still costs the whole run. Waivers, a busy lock and a re-merge have run only in its tests. See `docs/merge-tool.md`. |
 | Measurement and the spend gate | Not built. |
-| A guide for a project with an older trio | Not written. |
+| A guide for a project with an older trio | Written on 2026-12-14: `docs/adopting-existing-roles.md`, each step read from the `/atrio` skill's text. No such project has been through the road yet, and the page says so. |
 
 **Tests:** run `<python> -m pytest skills tools`; `tools/` holds the tools' and the installer's tests. There is no
 CI. The count on `main` changes with every merge; the Architect records it after each: 2965 passed and 3 skipped at
@@ -259,6 +259,7 @@ install.ps1                  Windows wrapper: takes the interpreter, calls insta
 docs/                        the architecture docs, kept by the Architect
   INDEX.md                   where each kind of knowledge lives: start here
   adopting.md                this page
+  adopting-existing-roles.md for a project that already runs its own roles: what /atrio does there, step by step
   harness-facts.md           the Claude Code behaviours the standard rests on, with sources
   seat-files.md              the seat file: format, claim, lock, limits
   gauge-failures.md          the gauge: where its capacity comes from, and how a failure shows

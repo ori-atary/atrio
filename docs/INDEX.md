@@ -35,6 +35,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 |---|---|
 | `facts.md` | the public facts the website quotes: what ATRIO is, version, prerequisites, install, the platform table, limitations. Its headings are fixed; each change is one commit, pointed to the CTO |
 | `adopting.md` | install, the status of every part, the test count, the detail behind the platform table, the repository's layout |
+| `adopting-existing-roles.md` | for the CEO of a project that already runs its own roles: what `/atrio` does there, in order, what it keeps, what the CEO decides, how to go back; each step traced to the skill's section |
 | `atrio-guard.md` | the guards: each rule and its strength, the named limits, the lock-out roads, the live-test record |
 | `merge-tool.md` | the merge tool: its conditions, every refusal, the record formats, what its real runs showed, and the three config keys that give it an adopting project's shape |
 | `diagrams/` | the README's three diagrams as images, light and dark, with their sources and a render script. **The CEO's:** no role moves, renames or edits a file there (`board/decisions/2026-12-14-ceo-duet-merges.md`) |
