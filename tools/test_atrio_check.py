@@ -6,6 +6,7 @@ project, so its canon names the copy's place. One test reads this repository's o
 canon is today's hooks here; nothing else reads this checkout. Each line is proved both ways.
 """
 import ast
+import io
 import json
 import os
 import re
@@ -571,3 +572,208 @@ def test_a_quoted_hooks_key_in_another_skill_fails(project, capsys, key):
                                                     "body\n" % key)
     code, out = run(project, capsys)
     assert code == 1 and line(out, "a hook in any other skill").startswith("FAIL")
+
+
+# ------------------------------------------------------------------------------------------------- --caps mode
+
+def _board(root, state=None, page=None, folder="board"):
+    for name, count in (state or {}).items():
+        put(root, "%s/state/%s.md" % (folder, name), "x\n" * count)
+    if page is not None:
+        put(root, "%s/%s" % (folder, ck.PAGE_NAME), "x\n" * page)
+
+
+def test_caps_a_file_under_its_cap_is_ok_and_one_over_it_warns(tmp_path, capsys):
+    _board(tmp_path, {"cto": 150, "tl": 151}, page=60)
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0
+    assert line(out, "state/cto.md").startswith("ok") and "150 lines" in line(out, "state/cto.md")
+    warn = line(out, "state/tl.md")
+    assert warn.startswith("WARN") and "151 lines" in warn and "about 150" in warn
+    assert line(out, ck.PAGE_NAME).startswith("ok")
+
+
+def test_caps_the_page_has_its_own_cap(tmp_path, capsys):
+    _board(tmp_path, page=61)
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0
+    warn = line(out, ck.PAGE_NAME)
+    assert warn.startswith("WARN") and "61 lines" in warn and "about 60" in warn
+
+
+def test_caps_a_missing_file_is_a_line_and_not_a_failure(tmp_path, capsys):
+    _board(tmp_path, {"cto": 5})
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0
+    assert "not found" in line(out, ck.PAGE_NAME)
+
+
+def test_caps_a_missing_board_folder_does_not_crash(tmp_path, capsys):
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0 and "no board folder" in out
+
+
+def test_caps_roles_of_the_config_without_a_file_are_listed_as_not_found(project, capsys):
+    _board(project, {"cto": 5})
+    code, out = run(project, capsys, "--caps")
+    assert code == 0
+    assert "not found" in line(out, "state/architect.md") and "not found" in line(out, "state/tl.md")
+
+
+def test_caps_the_board_folder_comes_from_the_configs_records_key(project, capsys):
+    config = json.loads(json.dumps(CONFIG))
+    config["records"] = {"path": "work/board"}
+    put_config(project, config)
+    _board(project, {"cto": 151}, folder="work/board")
+    code, out = run(project, capsys, "--caps")
+    assert code == 0
+    assert line(out, "work/board/state/cto.md").startswith("WARN")
+
+
+def test_caps_a_broken_config_falls_back_to_the_default_folder(tmp_path, capsys):
+    put(tmp_path, ".claude/atrio.json", "{not json")
+    _board(tmp_path, {"cto": 3})
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0 and line(out, "board/state/cto.md").startswith("ok")
+
+
+def test_caps_exit_codes_and_the_usage_error(tmp_path, capsys):
+    _board(tmp_path, {"cto": 999}, page=999)
+    assert ck.main(["--project", str(tmp_path), "--caps"]) == 0  # over every cap still exits 0
+    capsys.readouterr()
+    assert ck.main(["--project", str(tmp_path), "--caps", "--before-arming"]) == 2
+    assert ck.main(["--project", str(tmp_path / "nowhere"), "--caps"]) == 2
+
+
+def test_caps_it_needs_no_merge_tool_and_writes_nothing(tmp_path, capsys, monkeypatch):
+    _board(tmp_path, {"cto": 1}, page=1)
+    before = snapshot(tmp_path)
+    monkeypatch.setattr(ck, "merge", None)
+    assert run(tmp_path, capsys, "--caps")[0] == 0
+    assert snapshot(tmp_path) == before
+
+
+def test_caps_the_side_modes_sit_in_one_table():
+    assert "caps" in ck.SIDE_MODES and callable(ck.SIDE_MODES["caps"][1])
+    assert isinstance(ck.SIDE_MODES["caps"][0], dict)
+
+
+def test_caps_this_repositorys_own_state_files_are_read_without_error(capsys):
+    repo = str(TOOLS.parent)
+    assert ck.main(["--project", repo, "--caps"]) == 0  # a file over its cap only warns
+    out = capsys.readouterr().out
+    assert out.strip() and all(entry[:2] in ("ok", "WA", "--") for entry in out.splitlines())
+    assert "board/state/cto.md" in out
+
+
+def test_caps_the_page_is_named_board_md():
+    assert ck.PAGE_NAME == "BOARD.md"
+
+
+def test_caps_an_unlistable_state_folder_is_not_a_crash(tmp_path, capsys, monkeypatch):
+    _board(tmp_path, {"cto": 5}, page=5)
+
+    def broken(path):
+        raise PermissionError("no")
+    monkeypatch.setattr(ck.os, "listdir", broken)
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0 and ck.PAGE_NAME in out
+
+
+def test_caps_any_failure_inside_the_mode_is_one_line_and_exit_0(tmp_path, capsys, monkeypatch):
+    def boom(project):
+        raise RuntimeError("x")
+    monkeypatch.setattr(ck, "caps_lines", boom)
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0 and out.count("\n") == 1 and "could not be checked" in out and "Traceback" not in out
+
+
+def test_a_mode_that_takes_an_argument_is_one_function_and_one_entry(tmp_path, capsys, monkeypatch):
+    seen = []
+    monkeypatch.setitem(ck.SIDE_MODES, "record", ({"metavar": "FILE", "help": "x"},
+                                                      lambda project, value: seen.append(value) or 0))
+    assert ck.main(["--project", str(tmp_path), "--record", "some.md"]) == 0
+    assert seen == ["some.md"]
+    assert ck.main(["--project", str(tmp_path), "--record", "a", "--caps"]) == 2  # still one mode at a time
+    capsys.readouterr()
+
+
+def test_caps_lines_are_newlines_and_a_form_feed_or_nel_does_not_split_one(tmp_path):
+    path = tmp_path / "f.md"
+    path.write_bytes(b"a\x0cb\nc\xc2\x85d\n")
+    assert ck._count_lines(str(path)) == 2
+    path.write_bytes(b"a\nb")  # a last line with no newline still counts
+    assert ck._count_lines(str(path)) == 2
+    path.write_bytes(b"")
+    assert ck._count_lines(str(path)) == 0
+    path.write_bytes(b"x\n" * 70000)  # more than one chunk
+    assert ck._count_lines(str(path)) == 70000
+
+
+def test_caps_a_name_the_console_cannot_encode_is_printed_replaced_and_exits_0(tmp_path, monkeypatch):
+    _board(tmp_path, {"cto": 3}, page=2)
+    put(tmp_path, "board/state/\u05e9\u05dc\u05d5\u05dd.md", "x\n" * 4)
+    raw = io.BytesIO()
+    fake = io.TextIOWrapper(raw, encoding="cp1252", write_through=True)
+    monkeypatch.setattr(sys, "stdout", fake)
+    assert ck.main(["--project", str(tmp_path), "--caps"]) == 0
+    text = raw.getvalue().decode("cp1252")
+    assert "Traceback" not in text and "could not be checked" not in text and "\\u05e9\\u05dc\\u05d5\\u05dd" in text
+    assert len(text.splitlines()) == 3 and text.count("lines") >= 2  # two state files and the page, one line each
+
+
+def test_caps_a_print_that_fails_gives_one_line_and_exit_0(tmp_path, capsys, monkeypatch):
+    _board(tmp_path, {"cto": 1})
+    real, calls = print, []
+
+    def flaky(*args, **kwargs):
+        calls.append(args)
+        if len(calls) == 1:
+            raise OSError("closed")
+        real(*args, **kwargs)
+    monkeypatch.setattr(ck, "print", flaky, raising=False)
+    assert ck.main(["--project", str(tmp_path), "--caps"]) == 0
+    out = capsys.readouterr().out
+    assert out.count("\n") == 1 and "could not be checked (OSError)" in out
+
+
+def test_caps_an_unencodable_name_is_shown_escaped_and_the_stream_is_left_alone(tmp_path, monkeypatch):
+    put(tmp_path, "board/state/\u05e9\u05dc.md", "x\n")
+    raw = io.BytesIO()
+    fake = io.TextIOWrapper(raw, encoding="cp1252", write_through=True)
+    monkeypatch.setattr(sys, "stdout", fake)
+    assert ck.main(["--project", str(tmp_path), "--caps"]) == 0
+    assert "\\u05e9\\u05dc.md" in raw.getvalue().decode("cp1252")
+    assert fake.errors == "strict"  # the process's stdout is not reconfigured
+
+
+def test_caps_a_stringio_stdout_works(tmp_path, monkeypatch):
+    _board(tmp_path, {"cto": 1})
+    out = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", out)
+    assert ck.main(["--project", str(tmp_path), "--caps"]) == 0
+    assert "board/state/cto.md" in out.getvalue()
+
+
+def _fake_check(extra):
+    def check(project, scratch, before=False):
+        rep = ck.Report()
+        rep.add("a line with a name", ck.PRESENT, True, extra=extra)
+        return rep
+    return check
+
+
+def test_the_other_modes_print_an_unencodable_name_escaped_not_as_a_traceback(tmp_path, monkeypatch):
+    monkeypatch.setattr(ck, "check", _fake_check("\u05e9\u05dc"))
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="cp1252", write_through=True))
+    assert ck.main(["--project", str(tmp_path)]) == 0
+    assert "[\\u05e9\\u05dc]" in raw.getvalue().decode("cp1252")
+
+
+def test_the_other_modes_output_for_ascii_names_is_unchanged(tmp_path, monkeypatch):
+    monkeypatch.setattr(ck, "check", _fake_check("plain-name"))
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="cp1252", write_through=True, newline="\n"))
+    assert ck.main(["--project", str(tmp_path)]) == 0
+    assert raw.getvalue().decode("cp1252") == "ok    a line with a name: present [plain-name]\n" + ck.NOT_CHECKED + "\n"

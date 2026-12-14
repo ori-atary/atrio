@@ -1,7 +1,7 @@
 """The setup check: what a project holds of the guards, as one line each (briefs ceo-trio-20261211-2 and
 atrio-20261214-1).
 
-    python -I <copy>/atrio_check.py [--project DIR] [--before-arming | --print-hooks]
+    python -I <copy>/atrio_check.py [--project DIR] [--before-arming | --print-hooks | --caps]
 
 `<copy>` is the folder that holds the guard, its paths module, the merge tool and this check as one unit:
 `.claude/atrio/tools/` in an adopting project, `tools/` in the ATRIO repository.
@@ -16,6 +16,13 @@ check's own folder.
   --before-arming   the gate before any hook is written: no PreToolUse hook in the settings file and none in any
                     role skill yet, and every probe line ok. Exit 0 is the only go to write the hooks.
   --print-hooks     print the canonical hooks for the project's roles, as JSON, and exit 0.
+  --caps            the size caps of the standard (brief atrio-20261214-8, lane W2), see CAPS below: one line per
+                    file, a warning and never a failure; it always exits 0. The boot line that runs it comes with /atrio's
+                    SKILL.md (lane W2's sibling, W1); this file only offers the mode.
+
+The modes that print their own lines and stand beside the hook checks sit in one table, `SIDE_MODES`: flag name ->
+(the flag's argparse keywords, a function(project, value) returning the exit code). A later mode, one that takes an
+argument too, is one function and one entry there.
 
 It reads the project and writes nothing into it. It runs the guard script in a scratch folder, the way a hook would,
 with the merge tool's probe (`merge.guard_probe_calls`, `merge.run_guard_call`). It never starts `claude` and never
@@ -25,7 +32,7 @@ Its words are only: present, absent, starts, answers as configured, refused the 
 runs the script itself: the harness is not in the loop, so no line says a hook fires. A pass is "installed" and
 never "verified": a live observation in a session of the project does that.
 
-Exit codes: 0 every check passed, 1 one or more failed, 2 usage error.
+Exit codes: 0 every check passed, 1 one or more failed, 2 usage error. (`--caps` exits 0 whatever it finds.)
 """
 import argparse
 import json
@@ -417,6 +424,110 @@ def check(project, scratch, before=False):
     return rep
 
 
+# ------------------------------------------------------------------------------------------------- --caps mode
+
+# The caps the standard fixes, and no other: a role's state file, "at most about 150 lines" (STANDARD section 8,
+# the hand-over, step 3); the CEO's page, "about 60 lines" (section 13, rule 6). Section 13 rule 7 says a project
+# holds a cap by a check at each role's boot. The standard numbers nothing else: a role skill's size (section 11)
+# and `/atrio`'s own "about 80 lines" are not in it as a cap of a project file, so they are not checked.
+STATE_CAP = 150
+PAGE_CAP = 60
+BOARD_DEFAULT = atrio_paths.RECORDS_PATH_DEFAULT  # "board"
+PAGE_NAME = "BOARD.md"  # the CEO's page inside the board folder (board/decisions/2026-12-11-board-kit-shape.md)
+
+
+def board_folder(project):
+    """The board's folder, relative to the project: the folder the config's `records` key names (the same place the
+    merge tool and the guard read), else `board`. A config that is absent or unreadable gives the default."""
+    try:
+        config = atrio_paths.load_config(os.path.join(project, ".claude", "atrio.json"))
+        return atrio_paths.records_place(config)[1]
+    except atrio_paths.ConfigError:
+        return BOARD_DEFAULT
+
+
+def _roles_of(project):
+    try:
+        config = atrio_paths.load_config(os.path.join(project, ".claude", "atrio.json"))
+    except atrio_paths.ConfigError:
+        return []
+    allow = config.get("write_allowlist")
+    return sorted(role.rsplit("-", 1)[-1] for role in allow) if isinstance(allow, dict) else []
+
+
+def _count_lines(path):
+    """The number of lines in the file: its newline bytes, plus one for a last line with no newline. Counted in
+    chunks on bytes, so a form feed or another odd character never splits a line. None when it cannot be read."""
+    count, last = 0, b"\n"
+    try:
+        with open(path, "rb") as handle:
+            for chunk in iter(lambda: handle.read(65536), b""):
+                count += chunk.count(b"\n")
+                last = chunk[-1:]
+    except OSError:
+        return None
+    return count + (0 if last == b"\n" else 1)
+
+
+def caps_lines(project):
+    """One line per file the caps cover. A file over its cap is a WARN line; none of them is a failure."""
+    board = board_folder(project)
+    base = os.path.join(project, *board.split("/"))
+    if not os.path.isdir(base):
+        return ["--    %s: no board folder here, so no cap to check" % board]
+    state = os.path.join(base, "state")
+    names = set(_roles_of(project))
+    try:
+        names |= {n[:-3] for n in os.listdir(state) if n.endswith(".md") and os.path.isfile(os.path.join(state, n))}
+    except OSError:
+        pass  # no state folder, or one that cannot be listed: only the configured roles are looked for
+    targets = [("%s/state/%s.md" % (board, n), os.path.join(state, n + ".md"), STATE_CAP) for n in sorted(names)]
+    targets.append(("%s/%s" % (board, PAGE_NAME), os.path.join(base, PAGE_NAME), PAGE_CAP))
+    out = []
+    for rel, path, cap in targets:
+        size = _count_lines(path)
+        if size is None:
+            out.append("--    %s: not found (cap about %d lines)" % (rel, cap))
+        elif size > cap:
+            out.append("WARN  %s: %d lines, over the cap of about %d" % (rel, size, cap))
+        else:
+            out.append("ok    %s: %d lines, cap about %d" % (rel, size, cap))
+    return out
+
+
+def _say(line):
+    """Print `line` so the stream's encoding can always write it: a character it cannot encode (a file name's) is
+    shown as its backslash escape, which keeps two different names different. The stream itself is left as it is."""
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    try:
+        line = line.encode(enc, "backslashreplace").decode(enc)
+    except (LookupError, UnicodeError):  # an encoding python does not know: fall back to plain ASCII escapes
+        line = line.encode("ascii", "backslashreplace").decode("ascii")
+    print(line)
+
+
+def run_caps(project, _value=True):
+    """--caps: print one line per file; it warns and never blocks, so the exit code is always 0, and any failure
+    inside it, the printing too, is one line and not a traceback."""
+    try:
+        for entry in caps_lines(project):
+            _say(entry)
+    except Exception as exc:  # noqa: BLE001 - a warning mode must never stop a role's boot
+        try:
+            print("--    caps: could not be checked (%s)" % type(exc).__name__)
+        except Exception:  # noqa: BLE001 - not even that line can be written: still exit 0
+            pass
+    return 0
+
+
+# A mode that prints its own lines and does not touch the hooks: flag name -> (the flag's argparse keywords,
+# function(project, value) -> exit code). `value` is what the flag parsed to: True for a switch, the text for a flag
+# that takes an argument. A later `--record <file>` is one function and one entry here.
+SIDE_MODES = {"caps": ({"action": "store_true",
+                        "help": "warn when a role's state file or the CEO's page is over its size cap; always exit 0"},
+                       run_caps)}
+
+
 def find_project(start):
     here = os.path.abspath(start)
     while True:
@@ -435,6 +546,8 @@ def main(argv):
     mode.add_argument("--before-arming", action="store_true",
                       help="the gate before the hooks are written: no hook yet, and every probe line ok")
     mode.add_argument("--print-hooks", action="store_true", help="print the canonical hooks as JSON")
+    for name, (keywords, _fn) in SIDE_MODES.items():
+        mode.add_argument("--" + name, **keywords)
     try:
         args = parser.parse_args(argv)
     except SystemExit:
@@ -443,6 +556,10 @@ def main(argv):
     if not project or not os.path.isdir(project):
         sys.stderr.write("atrio_check: no project folder found\n")
         return 2
+    for name, (_keywords, fn) in SIDE_MODES.items():
+        value = getattr(args, name.replace("-", "_"))
+        if value not in (None, False):
+            return fn(project, value)
     if args.print_hooks:
         try:
             config = atrio_paths.load_config(os.path.join(project, ".claude", "atrio.json"))
@@ -462,7 +579,7 @@ def main(argv):
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     for line in rep.lines:
-        print(line)
+        _say(line)
     print(NOT_CHECKED)
     return 1 if rep.failed else 0
 
