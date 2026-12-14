@@ -4,9 +4,9 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 name a file outside the repository by a placeholder, never a machine path.
 
 **Last event covered: 2026-12-14, late evening: booted again in place after the compaction (check-in
-`seat/architect/9`), and the CTO's consult `atrio-20261214-10` answered the same hour.** Everything of mine is
-pushed and no hold is in force. `main` stands at 2965 tests passing (`8a46457`); standard v2.5 is merged; no
-release is tagged. This window runs in the VS Code panel (seat generation 2, Claude Code 2.1.346).
+`seat/architect/9`), and two consults of the CTO answered, `atrio-20261214-10` and `-12`.** Everything of mine
+is pushed and no hold is in force. `main` stands at 2965 tests passing (`8a46457`); standard v2.5 is merged; no
+release is tagged, and the first will be v2.6. Brief `-8` is granted and building. This window runs in the VS Code panel (seat generation 2, Claude Code 2.1.346).
 
 ## Decisions and where each is recorded
 - **The standard is v2.5** (`skills/atrio/STANDARD.md`; the CEO's decision
@@ -45,10 +45,19 @@ No sub-agent of mine is running. No hold is in force.
   architecture, contracts between lanes, testing, phases) are the TL's by v2.5, so the full brief is two halves,
   the CTO's file and the TL's lane file. The other: the full form for high-assurance and multi-lane work, not for
   every standard brief. It gives the text for §4 step 1 (v2.6), both templates, and what `atrio_check.py --brief`
-  can test. **Waiting for:** the CTO's ruling and the CEO's three decisions; later answers go in as forward
-  lines. **When it merges:** a row for the brief's form in `docs/architecture.md` section 3, the pages that say
-  the first release is v2.5, `docs/atrio-check.md`, `docs/adopting.md`. **The other project the CEO's note came
-  from is never named or described.**
+  can test. **The CEO said yes to all three** (the decision file's forward line, 23:36), and the first release
+  is now v2.6. **The other project the CEO's note came from is never named or described.**
+- **The CTO's consult `atrio-20261214-12`, a protocol at every handoff, is ANSWERED:**
+  `docs/consults/atrio-20261214-12.md` (brief `board/briefs/atrio-20261214-12.md`). Acked as `-12/architect/1`
+  with 6M tokens central, 9M buffered; the pointer is `-12/architect/2`. Its answer: thirteen handoffs, five with
+  a form only by habit (the consult's answer, a review record's body, the TL's report, the acceptance, a hold);
+  no new kind of record; one shape for every answer; a new §15 of the standard with a table that points to each
+  home; two new templates (`consult.md`, `review.md`); one check mode, `--record <file>`, in place of `--brief`;
+  one build brief with brief-building after `-8`, about 57M central by my reckoning. **Waiting for:** the CTO's
+  ruling and the CEO's word on §15. **When the build brief merges:** in `docs/architecture.md`, the rows for the
+  records' forms in section 3 and three rules I named there as mine (a review's body is read by the setup check,
+  never by the merge tool; one mode for a record's form; no template in a folder the merge tool reads); the
+  pages that say the first release is v2.5; `docs/atrio-check.md`; `docs/adopting.md`.
 - **The page of standing rules is DONE:** `docs/architecture.md` (`96f38d6`, corrected `485ddfe`), with its line
   in the index and in `docs/adopting.md`'s layout; pointer `atrio-20261214-9/architect/2` sent. Read again cold
   after the compaction against the standard and the code; three small corrections, in this commit. **The TL's
@@ -65,7 +74,8 @@ No sub-agent of mine is running. No hold is in force.
 - **A stray untracked file, `docs/adopting-an-existing-trio.md`,** is that guide's first name. The name check
   refuses the old product name in a path, and the guard refuses this seat a shell move or removal. It holds one
   line saying so and is never committed. **Leave it where it is** (the CTO): the next `/atrio` window removes it.
-- **No release is tagged.** The first will be `v2.5` (`skills/atrio/RELEASE.md`). Its precondition here, the gauge
+- **No release is tagged.** The first will be `v2.6` (brief `-8`, `cto/4`; `skills/atrio/RELEASE.md` names it at
+  the merge of the last of the three: brief `-8`, brief-building, the handoffs). Its precondition here, the gauge
   hooks run from the main checkout, is met (`.claude/atrio_record_2026-12-14.md`); `docs/releases.md` asks for
   the role windows to be reopened before the skills link moves. **When it is tagged:** `docs/facts.md` "Version"
   and "Install", `docs/adopting.md`'s install step and status rows, `docs/releases.md`'s limits.
@@ -95,13 +105,14 @@ TL has section 5's two notes from the CTO.
 The purpose is that a retry is not acted on twice. All of these are answered or applied, and acked where asked:
 - From the CTO: `seat/cto/2` to `/5`; every `cto/` message of the briefs of 2026-12-13;
   `atrio-20261214-1/cto/2`, `/3`; `-2/cto/2`, `/5`; `-3/cto/3`; `-4/cto/1`; `-5/cto/2`; `-6/cto/1`, `/2`;
-  `-9/cto/1`, `/2`; `-10/cto/1` (acked and answered).
+  `-9/cto/1`, `/2`; `-10/cto/1`; `-12/cto/1` (both acked and answered).
 - From the TL: `seat/tl/2`, `/3`; every `tl/` message of the briefs of 2026-12-12 and 2026-12-13;
   `atrio-20261214-1/tl/1`, `/2` and its holds and clears; every hold and clear of `-2`, `-3` and `-5`;
   `-8/tl/1`, `/2`.
 - Mine, sent: `seat/architect/2` to `/9`; `atrio-20261214-1/architect/1` to `/5`; `-2/architect/1` to `/3`;
-  `-3/architect/1`; `-4/architect/1`, `/2`; `-6/architect/1`; `-9/architect/1`, `/2`; `-10/architect/1`, `/2`.
-- The next ids of mine: `seat/architect/10`, `atrio-20261214-10/architect/3`, `-9/architect/3`.
+  `-3/architect/1`; `-4/architect/1`, `/2`; `-6/architect/1`; `-9/architect/1`, `/2`; `-10/architect/1`, `/2`;
+  `-12/architect/1`, `/2`.
+- The next ids of mine: `seat/architect/10`, `atrio-20261214-12/architect/3`, `-10/architect/3`, `-9/architect/3`.
 
 ## Messages drafted, not sent
 
