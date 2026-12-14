@@ -14,3 +14,10 @@ kit the CEO chose on 2026-12-11 (`2026-12-11-board-kit-shape.md`) was never buil
 **What is decided.** The first release waits for brief `atrio-20261214-8`: the mechanism that makes §13 and §14 run in
 any project `/atrio` sets up. The standard's text does not change, so the release stays **v2.5** and its note gains the
 mechanism. The tag follows on the CEO's go on the note.
+
+**Forward line, 2026-12-14 23:37, the CEO:** "i think that after finishing that along with the workflow fundamental mechanism, atrio
+tag release is ready, and from there it is me adopting it on my projects, while progressing towards public release in
+parallel". So: the first tag (v2.6) follows briefs `-8` and `-11` (the work mechanism, brief-building, the three habits,
+the handoff protocols). After it, two tracks run side by side: the CEO adopts ATRIO in his projects (the first adopting
+project first, milestone M2), and this organisation works toward the public launch (P1 Linux and macOS with CI, P2 the
+plugin). Before the first adopter's workers run: backlog item 74 (the interpreter rule as a guard mechanism).
