@@ -28,3 +28,10 @@ lane is one matching rule and its source, about a quarter of that build.
 | G2: reviews | 7M | 10.5M | Fable, first with independent evidence (5M), one delta (2M) |
 | The TL window | 7M | 10.5M | about 15 requests at this window's current size |
 | **Total** | **25M** | **37.5M** | |
+
+## Lane state
+- 2026-12-15: granted 25M central, 38M ceiling (`atrio-20261215-1/cto/2`). Lane G2 started: Opus worker in
+  `.worktrees/atrio-20261215-1-guardforms`, branch `issue/atrio-20261215-1-guardforms`, from 5efe910. Its brief
+  adds the profile key to `skills/atrio/LOCAL.example.md` (unclassed in `.claude/atrio.json`, not CEO-gated) beside
+  the guard, its tests and the byte-equal copy. The draft profile line comes back in the worker's report and goes
+  here.

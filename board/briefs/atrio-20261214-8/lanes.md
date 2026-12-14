@@ -56,3 +56,8 @@ section 3 items 1 to 5 and section 5's answers.
 - **Not counted:** the Architect's consult -9 and its docs after the merges (its own window). Also outside this brief:
   the repository's own rules page, which the consult prices at 3M central, 4.5M buffered.
 - **Measured at each merge.** A part past 1.5x goes to the CTO at once.
+
+- 2026-12-15: W2's third round reviewed at `93324313`: PASS-WITH-MINORS (`board/reviews/issue-atrio-20261214-8-caps-93324313.md`).
+  The Must-fix is resolved, as a real probe shows. **Finding for the CTO's backlog:** no test covers the inner guard
+  of the "could not be checked" line in `--caps` (`tools/atrio_check.py:516-519`); one where every print fails would.
+  It was not folded, under the no-polish rule. W2 merges next, then W1 on the go at `4b181d31` (`-8/cto/7`).
