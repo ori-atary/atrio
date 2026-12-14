@@ -3,10 +3,10 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-14, about 01:15 local: lane G of brief `atrio-20261213-4` landed (`0630c5f`), the
-TL's hold is over, and my docs for it are in.** No hold is in force. This window runs in the VS Code panel (seat
-generation 2, Claude Code 2.1.346). It was compacted on 2026-12-13 at 617,538 tokens and booted again in place; that was the
-last check of backlog item 12, now recorded.
+**Last event covered: 2026-12-14: lane M of brief `atrio-20261213-4` landed (`92dc1ad`), the TL's hold is over, and
+my docs for it are in (`1e71b18`, and `docs/facts.md` at `89e5ec4`).** No hold is in force; the TL asks for no test
+runs while lane T measures the suite. This window runs in the VS Code panel (seat generation 2, Claude Code
+2.1.346). It was compacted a second time on 2026-12-14 while idle, with no hand-over, and booted again in place.
 
 ## Decisions and where each is recorded
 - The standard is frozen (the CEO): a defect found in it goes to the CTO as a finding with a recommendation. It
@@ -35,11 +35,17 @@ No sub-agent of mine is running.
   TL, who started lane M on it. The CTO ruled my two scope points (`d82c892`): a `--status` flag is backlog item
   60; parallel test processes go to the CEO only if the suite's measure points there. Later answers go into the
   page as forward lines; the first two are in (the ruling; the TL's measure: the suite's time is in the tests'
-  calls, not their set-up). Lane G merged at `0630c5f` with the count unchanged (2675 passed, 3 skipped), so
-  `docs/facts.md` stands and `docs/adopting.md` names the new commit. Lane M is in flight. Owed when it merges, in
-  `docs/merge-tool.md`: the lock and its exit code, the re-merge rule and its named limit (an unmarked test that
-  reads the board), both bases in the merge commit, and the roles' recovery from exit 4. When T merges: the
-  suite's measured time there and in finding A11.
+  calls, not their set-up). Lane G merged at `0630c5f` and lane M at `92dc1ad` (2715 passed, 3 skipped; the
+  merged `tools/merge.py` is the reviewed head's, byte for byte). My docs for M are in: `docs/merge-tool.md` has
+  "The run lock", "When `main` moves during a run", the roles' recovery from exit 4 and the front-matter sentence;
+  finding A11, the index, `docs/adopting.md`, `docs/facts.md` and the consult's forward line follow it. Lane T is
+  next (its measurement first). When T merges: the suite's measured time in `docs/merge-tool.md` and finding A11.
+  - **Open, told to the CTO:** the TL skill's line on review records names the file and not its front matter; the
+    TL's first run of lane M was refused for it. The skill is governing, so the fix is not mine.
+  - **Unprobed limit:** no full suite run with a poisoned board file was made, so a test that reads the board
+    without the `real_checkout` marker would not be found until it fails.
+  - **A docs push during a merge run still costs the run** (`docs/**` is not main-only): I keep holding on the
+    TL's word. A board commit no longer costs it.
 - **Part C is applied and brief `atrio-20261212-4` is accepted** (2026-12-13; the patch at `11704aa`, the
   window's record `.claude/atrio_record_2026-12-13.md`; backlog item 33 closed). No hold is in force. This
   window's guard test at 08:27 was refused with `(session)`. The guard pages, `docs/seat-files.md`,
@@ -81,12 +87,13 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
 - From the TL: `seat/tl/2`; `atrio-20261212-3/tl/2` (a hold, lifted); `atrio-20261212-4/tl/2`, `/4`, `/11`, `/13`,
   `/15`, `/17`, `/20`, `/24`, `/26`, `/29`, `/31`, and its all-clears and notes without ids (run B5c, the matcher
   probe, the holder's re-claim, live tests 1 and 2, the refused runs).
-- Also from the TL: `atrio-20261213-4/tl/2` (the consult, answered), `/5` (the hold, acked), and its acks of my
-  `-4/architect/1` and `/2`. Also from the CTO: `atrio-20261213-4/cto/3` (its ruling on my two scope points).
-- Mine, sent: `seat/architect/2` to `/6`; `atrio-20261212-4/architect/1` to `/11`; `atrio-20261213-1/architect/1`
-  to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/4`.
-- The next ids of mine: `seat/architect/7`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
-  `atrio-20261213-2/architect/4`, `atrio-20261213-3/architect/1`, `atrio-20261213-4/architect/5`.
+- Also from the TL: `atrio-20261213-4/tl/2` (the consult, answered), `/5` (the hold, acked), `/hold-M` (acked),
+  `/clear-M` (the all-clear), `seat/tl/3`, and its acks of my `-4/architect/1`, `/2` and `/4`. Also from the CTO:
+  `atrio-20261213-4/cto/3` (its ruling on my two scope points).
+- Mine, sent: `seat/architect/2` to `/7`; `atrio-20261212-4/architect/1` to `/11`; `atrio-20261213-1/architect/1`
+  to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/5`.
+- The next ids of mine: `seat/architect/8`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
+  `atrio-20261213-2/architect/4`, `atrio-20261213-3/architect/1`, `atrio-20261213-4/architect/6`.
 
 ## Messages drafted, not sent
 
