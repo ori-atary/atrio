@@ -1,0 +1,33 @@
+# Lanes of brief atrio-20261214-3
+
+Written by the TL. The joint plan of briefs -1, -2 and -3, the CTO's three decisions, the ownership of files and the
+TL window's figure are in `board/briefs/atrio-20261214-1/lanes.md`. The Architect's advice is
+`docs/consults/atrio-20261214-1-tl-1.md`, sections 3 and 4.
+
+## Lane 3: the roadmap page builder (standard; worker on Sonnet, reviewer on Opus)
+- **The copy:** a new `skills/<name>/` only, copied from the source the CTO named by message (`-3/cto/2`). The
+  location goes into the worker's brief alone, never into a tracked file.
+- **Clean for a public repository:**
+  - no other project's name, domain, product, hosting provider, file names or release habits;
+  - the three example plans rewritten around an invented project, never renamed copies;
+  - no machine paths;
+  - the new `SKILL.md` stays inside the allowed text (CEO-gated: the CTO's recorded go before its merge).
+- **Port the fill and check scripts to Python,** with pytest tests (the Architect's advice). The render test is
+  decision 2; the recommendation is no new dependency, with the reviewer rendering the page as its own evidence.
+- **The local-file fallback** draws with no network: the template's third-party web font is replaced or made
+  optional, and the skill says so.
+- **The duration axis** is hours of running work read from git. Spend is in the installation's own unit.
+- **A page built from this repository's own board** by the skill, with its checks passing.
+- **The reviewer's evidence** includes a case-insensitive scan of the whole diff and the commit messages for both
+  projects' names and domains, pasted in the review. Each new file must also pass the name check and the
+  allowed-text test.
+
+## The estimate, in tokens
+
+| Part | Central | Buffered (x1.5) | How |
+|---|---|---|---|
+| Lane 3 | 20M | 30M | build 8M; 2 folds x 3M; 2 reviews x 3M (Opus) |
+| The TL window's share (a quarter) | 15M | 23M | the joint plan's window line |
+| **Brief -3** | **35M** | **53M** | |
+
+With the render test kept as a development-only dependency (decision 2, the alternative): about +2M.
