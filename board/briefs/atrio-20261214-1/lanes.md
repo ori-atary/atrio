@@ -33,6 +33,14 @@ the figures keep its recommendation. The text below is the question as it was as
    - **The alternative:** the notes in `docs/` only. The audit then names two versions and points to the public
      page, and -2 stays out of `skills/atrio/`. About 1M less.
 
+**Decision 4, opened by the Architect's forward line (consult, 9d71794).** Where the records sit on another branch, a
+second checkout holds them, and the guard does not cover a second checkout today (`tools/atrio_guard.py`). The
+records branch must also be listed in `no_push_to`.
+- **With 1c:** the guard learns that place, so who writes records there is enforced. +14M central, its own branch
+  after 1a.
+- **Without 1c:** the rule is written down as policy, and the limit is named in the docs and the adoption report.
+  Only 1a's +4M.
+
 ## The joint plan from Wednesday
 - **One TL, four branches, three lanes.** Merges run one at a time through the merge tool, with its run lock.
   Holds stay as ruled (`atrio-20261213-4/cto/3`).
@@ -81,10 +89,11 @@ the figures keep its recommendation. The text below is the question as it was as
 
 | Part | Central | Buffered (x1.5) | How |
 |---|---|---|---|
-| 1a: check rebuilt, probe split, three config keys | 30M | 45M | build 12M; 2 folds x 4M; reviews 7M (first, with independent evidence) + 3M (delta) |
+| 1a: check rebuilt, probe split, three config keys | 34M | 51M | build 14M (records read again just before the push, and the records commit named in the merge message: +2M); 2 folds x 4M; reviews 8M (first, with independent evidence) + 4M (delta) |
+| 1c (decision 4): the guard covers the records checkout | 14M | 21M | build 5M; 1 fold 3M; reviews 4M + 2M; high-assurance, Opus |
 | 1b: copy, record, hook, item 28, drill | 30M | 45M | build 11M; 2 folds x 4M; reviews 8M + 3M; live wiring run 0.5M |
 | The TL window's share (half) | 30M | 45M | see the window line below |
-| **Brief -1** | **90M** | **135M** | |
+| **Brief -1** | **108M** with 1c, **94M** without | **162M** with 1c, **141M** without | |
 
 **The TL window across all three briefs:** about 300 requests at about 200k, which is 60M central and 90M buffered.
 The window hands over in place whenever it passes 60 %, which keeps the price per request near 200k. It is charged
@@ -97,11 +106,11 @@ the writing. The Architect's consult is in its own window. The final figure goes
 
 | Brief | Central | Buffered |
 |---|---|---|
-| -1 | 90M | 135M |
+| -1 | 108M (94M without 1c) | 162M (141M without 1c) |
 | -2 | 34M | 51M |
 | -3 | 35M | 53M |
 | Planning (spent) | 5M | 5M |
-| **Total** | **164M** | **244M** |
+| **Total** | **182M** (168M without 1c) | **271M** (250M without 1c) |
 
 - **The largest single part is the TL window,** at 60M. The way to lower it is fewer review rounds, and that rests
   on the worker briefs.
