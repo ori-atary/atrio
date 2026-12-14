@@ -67,6 +67,10 @@ No sub-agent of mine is running. No hold is in force.
   items 1 to 5, with section 5's answers (which also answer the TL's `-8/tl/1`); the three habits go to the CEO
   with the CTO's recommendation. Later answers go in as forward lines. **When brief `-8` merges:**
   `docs/adopting.md`, `docs/adopting-existing-roles.md`, `docs/atrio-check.md`, the index.
+- **Brief `-8` is building.** Its cap check (`origin/issue/atrio-20261214-8-caps`, read at `06734cc`) failed a
+  second review on a print that cannot encode a name. My advice to the TL and the CTO (`-8/architect/1`, on
+  `-8/tl/5`): a third round, with a write helper that uses `backslashreplace`, not `sys.stdout.reconfigure`. The
+  same fault on `main` is finding A14 (`docs/architect-findings.md`), pointed to the CTO for ranking.
 - **Everything else of 2026-12-14 is merged and its docs are in** (the run lock, releases, the three config keys
   and the setup check, `/atrio` arming the guard, the roadmap-page skill, v2.5, the adoption guide
   `docs/adopting-existing-roles.md`). The lane-written pages `docs/facts.md` and `docs/harness-facts.md` are mine
@@ -110,7 +114,7 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
   `-9/cto/1`, `/2`; `-10/cto/1`; `-12/cto/1` (both acked and answered).
 - From the TL: `seat/tl/2`, `/3`; every `tl/` message of the briefs of 2026-12-12 and 2026-12-13;
   `atrio-20261214-1/tl/1`, `/2` and its holds and clears; every hold and clear of `-2`, `-3` and `-5`;
-  `-8/tl/1`, `/2`.
+  `-8/tl/1`, `/2`, `/5` (answered as `-8/architect/1`; the next is `-8/architect/2`).
 - Mine, sent: `seat/architect/2` to `/9`; `atrio-20261214-1/architect/1` to `/5`; `-2/architect/1` to `/3`;
   `-3/architect/1`; `-4/architect/1`, `/2`; `-6/architect/1`; `-9/architect/1`, `/2`; `-10/architect/1`, `/2`;
   `-12/architect/1`, `/2`.
@@ -132,6 +136,7 @@ None that a fresh session needs.
 - 2026-12-14: I named a new page with the product's old name in its path, and found it only at the name check.
 - 2026-12-14: the name check on the rules page printed a violation, and my command went on to commit and push;
   `main` failed that check for about a minute, until `485ddfe`.
+- 2026-12-15: I pointed the CTO to finding A14 before it was written in the findings file; written minutes after.
 
 ## Lessons
 - An algorithm over commits must say what shape of history it accepts.
