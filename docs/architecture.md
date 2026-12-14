@@ -15,11 +15,16 @@ goes to the CTO first; a new design or a major commitment is the CEO's.
 First written on 2026-12-14, from the pages and records it cites. The detail of each mechanism stays in its own
 page; this page states the rule and points there.
 
+**Its five numbered headings are held by a test** since 2026-12-15. Every project that `/atrio` sets up gets a
+rules page with the same five (`skills/atrio/templates/architecture.md`), and
+`skills/atrio/test_atrio_templates.py` holds the template equal to this page's headings, word for word. A heading
+here changes only together with the template, on a branch, and never in a docs-only commit.
+
 ## 1. The module map and its boundaries
 
 | Module | What it is | Its page |
 |---|---|---|
-| `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script and the delivered copy of the guard's unit | `adopting.md`, `releases.md` |
+| `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script, the board's templates and the delivered copy of the guard's unit | `adopting.md`, `releases.md` |
 | `skills/compaction-roleopt/` | the context gauge and the skill that installs it | `gauge-failures.md`, `seat-files.md` |
 | `skills/roadmap-page/` | the roadmap page: a template, a fill script, a check | its own `SKILL.md` |
 | `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `atrio_check.py`), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md` |
@@ -96,8 +101,12 @@ The boundaries:
     moved** without the CEO hearing first, because the website links both. Decided: the CEO,
     `board/decisions/2026-12-13-launch-2027-and-platforms.md`.
 14. **A template that carries the standard's words is tied to them by a test.** Without the test it is prose in
-    another file. Decided: the Architect, 2026-12-14 (`consults/atrio-20261214-9.md`, section 4); the CTO ruled it
-    into brief `atrio-20261214-8`.
+    another file. Held by: `skills/atrio/test_atrio_templates.py`, since `205d6db`. Decided: the Architect,
+    2026-12-14 (`consults/atrio-20261214-9.md`, section 4); the CTO ruled it into brief `atrio-20261214-8`.
+15. **A step that writes into a project keeps what is there.** `atrio_adopt.py` replaces no file of the project
+    by itself: a copy that differs stops it (replacing it is an upgrade, asked for by name), an existing hook is
+    left as it is, and the board step writes only what is absent. Held by: its tests. Decided: `board/decisions/2026-12-12-guard-delivery-road.md`; briefs
+    `atrio-20261214-1` and `atrio-20261214-8`.
 
 ## 3. The interfaces between modules
 
@@ -114,6 +123,9 @@ A change to any of these is a change to a public interface: the Architect is con
 | The merge tool's command line and its exit codes 0 to 5 | - | the TL, the role skills | `merge-tool.md`, "Use" |
 | The guard's entries (`role`, `subagent`, `session`), its hook command and the form of its refusal | - | the tracked hooks, the merge tool's probe, the setup check | `atrio-guard.md`, `atrio-check.md` |
 | The gauge's modes and commands (`prompt`, `post-tool`, `pre-compact`, `session-start`; `status`, `seats`, `handed-off`) | - | the local hooks, the role skills | `gauge-failures.md`, `seat-files.md` |
+| The setup check's modes (`--before-arming`, `--print-hooks`, `--caps`) and its exit codes | - | `/atrio`, `atrio_adopt.py`, a role skill's boot | `atrio-check.md` |
+| `atrio_adopt.py`'s commands (`copy`, `drift`, `arm`, `board`) and its list of templates | - | `/atrio` | `adopting.md` |
+| A board template's headings, which carry the standard's words (§8, §13 rule 6, §14 rule 1) | a lane, tied by a test | `atrio_adopt.py board`; the cap check reads `BOARD.md` by name | `adopting.md`, `atrio-check.md` |
 | `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json` | a release's branch; the installer; `atrio_adopt.py` | the installer, `/atrio` | `releases.md`, `adopting.md` |
 | The installer's command line | - | the README, adopters | `adopting.md`, `releases.md` |
 | The roadmap page's plan | a CTO | the fill and check scripts | `skills/roadmap-page/references/data.md` |
@@ -148,8 +160,9 @@ kept in its record, not here.
 
 | Decided | By | Record |
 |---|---|---|
+| Standard v2.6: a brief in two halves (the CTO's file, the TL's lane file), the full form by the size of the work, a protocol at every handoff, three habits as rules. Decided, not written: v2.5 is the text in force | the CEO, 2026-12-14 | `board/decisions/2026-12-14-brief-building-for-the-release.md`; `consults/atrio-20261214-10.md`, `atrio-20261214-12.md`, `atrio-20261214-11-tl-1.md`; brief `atrio-20261214-11` |
 | Each role has the last word by scope: the Architect on these rules, the TL inside its brief, the CTO on spend and order | the CEO, 2026-12-14 | `board/decisions/2026-12-14-standard-v2-5.md`; `consults/atrio-20261214-4.md` |
-| The board's skeleton and the cap check: templates tied to the standard by a test; the cap check a mode of the setup check that warns and never blocks. Ruled into a brief, not built | the CTO, 2026-12-14 | `consults/atrio-20261214-9.md`; brief `atrio-20261214-8` |
+| The board's skeleton and the cap check: templates tied to the standard by a test; the cap check a mode of the setup check that warns and never blocks. Built: merged on 2026-12-15 at `a289abd` and `205d6db` | the CTO, 2026-12-14 | `consults/atrio-20261214-9.md`; brief `atrio-20261214-8` |
 | The guard's four scripts are delivered as a tested copy inside the `/atrio` skill; a project's record of them hashes each file with line endings folded | the CTO's brief, 2026-12-14 | `consults/atrio-20261214-1-tl-1.md` |
 | Review records may live on another branch in an adopting project, with two named limits; here they stay on `main` | the CTO, 2026-12-14 | brief `atrio-20261214-1`, ruling `cto/3`; `merge-tool.md` |
 | A release is a tag; a machine installs an extracted folder, never a second checkout; with no tag the installer installs from the clone and says so | the CTO's brief, 2026-12-14 | `releases.md` |
@@ -172,7 +185,9 @@ one worth keeping says so.
 - A state file is brought up to date at every wait, not only at the hand-over line.
 - The Architect keeps one index of the docs (`INDEX.md`).
 
-The last three are with the CEO as possible rules (`consults/atrio-20261214-9.md`, section 3).
+The second, third and fourth are on their way to the standard: the CEO decided on 2026-12-14 that the third and
+the fourth become rules in v2.6, with a third habit of the CTO's (`consults/atrio-20261214-11-tl-1.md` has their
+text), and v2.6 names a hold as a kind of message. Until v2.6 merges they are practice.
 
 ## Not covered
 

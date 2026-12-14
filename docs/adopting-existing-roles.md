@@ -4,12 +4,13 @@ For the CEO of a project that already works with its own roles: a CTO or orchest
 lead, perhaps under other names, with its own board and its own hooks. This page says what `/atrio` will do there,
 in what order, what it keeps, what you decide, and how your roles keep working through it.
 
-Every step below is read from the skill's own text, `skills/atrio/SKILL.md` as it stands on `main` on 2026-12-14;
+Every step below is read from the skill's own text, `skills/atrio/SKILL.md` as it stands on `main` on 2026-12-15;
 the section is named in brackets. Where the skill says nothing, this page says so. A project with no role skill at
 all is the other case, a new trio (the skill's §3), and the README's "Getting started" covers it.
 
 **How far this has been tried.** `/atrio`'s audit has run once, in this repository. Its copy-and-arm step has run in
-a scratch project. No project with an older trio has been through the whole road yet; the first such adoption is
+a scratch project. Its board step has run in its tests' temporary projects, and the mapping table has been
+written for no project yet. No project with an older trio has been through the whole road yet; the first such adoption is
 ATRIO's own next milestone. Read this as what the skill is written to do, not as a road many have walked.
 
 ## Before you start
@@ -38,8 +39,10 @@ You open a new window in the project and type `/atrio`. It is set so that no age
 
 It lists what the project has: every skill that acts as a CTO, orchestrator, architect or team lead, whatever its
 name; the sub-agent definitions with their models and tools; every hook, wherever it sits (the two settings files,
-and the top of any skill or agent file); the board and state files; and whether a copy of the guard is already
-there. Finding role skills is what makes this an audit of an existing trio and not a new set-up.
+and the top of any skill or agent file); the board and state files; your project's own board, if it has one (its
+queue or backlog, roadmap, lane files, decision log, progress notes, and the words it uses for priority); and
+whether a copy of the guard is already there. Finding role skills is what makes this an audit of an existing trio
+and not a new set-up.
 
 ### 2. It audits, and writes one file [§2 steps 1 to 5]
 
@@ -48,10 +51,20 @@ It checks the project against every section of the standard and writes the diffe
 says, the fix, its size and the risk of skipping it. They are grouped: names and seats; authority and guards;
 roles and flow; models; hand-over; review and integration; hygiene and size.
 
-Four things in the audit are specific to a project with history:
+Five things in the audit are specific to a project with history:
 - **Your ids stay.** Task ids, brief ids and their schemes are kept and mapped onto the standard's board, never
   renumbered. A long-running lane becomes a standing brief with its own lane file; a list kept per lane is that
   lane's findings, not a second backlog [§2 step 4, points 1 and 2].
+- **Your board is mapped, not replaced.** A table on the audit's page says, row by row, what your project has and
+  what it maps onto [§2 step 4, "The mapping table"; since 2026-12-15]:
+  - a queue, backlog or issue list becomes the one backlog, with its own ids;
+  - your priority words become the levels P0 to P3: the skill proposes which is which, and you confirm it;
+  - a roadmap feeds your page (the board's front door) and the milestones, and the roadmap file stays where it is;
+  - a front page already named `BOARD.md` is kept as it is, with its gaps listed;
+  - a decision log stays, or moves only on your word; progress notes stay, beside each role's state file;
+  - architecture notes go to `docs/architecture.md`, and your Architect carries the text over, not this window.
+
+  A row with nothing to map says so, and the template fills it.
 - **Renames are planned as a sweep.** A role skill under an older name is renamed to `/<project>-<role>`, and the
   plan covers every place the old name appears: `CLAUDE.md`, the board, the docs, scripts, the gauge's config, the
   project's memory folder, hand-over notes [§2 step 3].
@@ -67,8 +80,8 @@ point 7]. Who may merge, push and deploy beyond the standard's floor is taken fr
 
 ### 3. It shows you one page, and waits [§2 step 6]
 
-The counts per group, the five most important items, the imports, and the path to the full list. **This is your
-decision point.** You say go, and you may leave items out by number. Nothing governing has changed before this.
+The counts per group, the five most important items, the mapping table, the imports, and the path to the full
+list. **This is your decision point.** You say go, and you may leave items out by number. Nothing governing has changed before this.
 
 ### 4. On your go, it applies, in a fixed order [§2 step 7]
 
@@ -80,7 +93,17 @@ decision point.** You say go, and you may leave items out by number. Nothing gov
 4. each role skill rewritten small, pointing to the standard for its rules. Every hook line a skill already holds
    is kept as it is, and none is added here;
 5. the hand-over skills;
-6. the state files, and the rule that keeps seat files out of git.
+6. the board's missing files, and the rule that keeps seat files out of git. One step writes the board from
+   templates (`skills/atrio/atrio_adopt.py board`): the backlog, your page, a state file per role with the
+   standard's eleven headings, the folders for briefs, reviews and decisions, and the page for the architecture's
+   standing rules. It writes only what is absent and never replaces a file. It runs only after you approved the
+   mapping table. Then the new backlog is filled from your queue with its own ids, and the old queue file stays,
+   with one line saying where its items went. What P0 to P3 mean in your project is written into the project's
+   profile on your word.
+
+   The step stops and writes nothing in two cases: a `BOARD.md` at the project's root with none in the board's
+   folder (the window decides where the front page lives, then runs it again), and a board kept on another
+   branch (its files are written there by hand, from the templates).
 
 Files git ignores are copied to `.claude/atrio_backup_<date>/` before they are edited. Tracked files go by your
 project's own road for such changes.
@@ -141,6 +164,8 @@ The skill has no step called "hand-over". What it does and leaves:
   begins `atrio guard:`; a seat file written at a role's first prompt; the first merge through the merge tool; the
   first review in which a reviewer's write inside the repository is refused.
 - `.claude/atrio_audit_<date>.md`: the items you left out are still there, numbered, for another day.
+- The sizes of the board's records: the setup check's `--caps` mode prints one line per state file and one for your
+  page, and warns when one is over its size (`docs/atrio-check.md`, "The caps mode"). It never blocks.
 - What your project ships: the copy under `.claude/` can end up in a package or an image you build. The report
   says so in one line; whether it matters is yours to judge [§4].
 

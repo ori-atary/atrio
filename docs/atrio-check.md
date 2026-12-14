@@ -99,8 +99,10 @@ two sizes the standard fixes, and no other: a role's state file, about 150 lines
 - **It needs no merge tool beside it,** runs no guard and writes nothing.
 
 What it does not show:
-- **That a role runs it.** The line in a role skill's boot that calls it is written by `/atrio`; that part was not
-  merged when this was written. Running the check is policy.
+- **That a role runs it.** A role skill that `/atrio` drafts calls it in its boot (the skill's mode B step 2, merged
+  at `205d6db`), and says what a role does with a WARN: rewrite its own file, tell the owner of another. This
+  repository's own role skills do not call it yet; they are governing files and wait for the CEO's next `/atrio`
+  window. Either way, running the check is policy.
 - **Anything about a file's content** or its headings.
 - **A board kept on another branch.** The folder is looked for in the working tree only; where it is not there, the
   one line says so.
