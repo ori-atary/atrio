@@ -362,6 +362,16 @@ def test_the_hook_refuses_a_form_when_run_as_a_script_under_isolated_mode(root, 
     assert ok.returncode == 0 and ok.stdout == "", ok.stderr
 
 
+def test_the_public_examples_entry_is_well_formed_and_refuses_no_honest_command(root, cfg):
+    example = (TOOLS.parent / "skills" / "atrio" / "LOCAL.example.md").read_text(encoding="utf-8")
+    put_profile(cfg, example)
+    forms, problem = tg.machine_forms({"CLAUDE_CONFIG_DIR": str(cfg)})
+    assert problem is None and len(forms) == 2
+    env = env_for(root, cfg)
+    for command in ("python x.py", "py -3 x.py", '"$PY" -', "git status"):
+        assert_passes(hook_run(env, CALLERS[0], "Bash", command))
+
+
 # -- the script argument -------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("args,expect", [
