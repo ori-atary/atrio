@@ -29,3 +29,40 @@ TL window's figure are in `board/briefs/atrio-20261214-1/lanes.md`. The Architec
 | **Brief -2** | **34M** | **51M** | |
 
 If the notes stay in `docs/` only (decision 3, the alternative): about 1M less.
+
+## State
+- 2026-12-14: lane 2 built, head `163081f`: the installer installs a numbered release, and links every skill folder
+  that holds a `SKILL.md`.
+  - **How:** the tag's `skills/` is extracted with `git archive` into `<config>/atrio-releases/<tag>`. The default is
+    the newest `vX.Y` tag; `--release TAG` names one, and `--from-checkout` keeps today's behaviour.
+  - **What is new:** the version file is `skills/atrio/RELEASE.md`, and the road is `docs/releases.md`. The worker's
+    tests: `tools/test_install.py` 90 passed. A scratch install of a local `v2.3` worked, and so did moving there
+    and back. A review on Opus is in flight.
+  - **The link move for this machine** (not run; `-2/cto/2`):
+    - **Before:** item 66 must be done, and `v2.3` tagged.
+    - **The move:** `install.py --release v2.3 --dry-run`, then the real run.
+    - **The way back:** `install.py --from-checkout`.
+
+## Drafts (for the TL to join with lane 1's, then to the CTO)
+- **The `/atrio` upgrade paragraph, for lane 1b's `SKILL.md`:** "Upgrading a project to a release:
+  1. read the installed release from `skills/atrio/RELEASE.md` beside this skill (the `version:` line), and the
+     release the project records;
+  2. show the CEO every section of that file between the two, newest first, as written;
+  3. audit the project against the installed standard and list what differs;
+  4. change a governing file only on the CEO's word, item by item;
+  5. record the installed version in the project.
+  The upgrade is the CEO's choice: a machine moving to a new release never changes a project." Where a project
+  records its release is open, for lane 1b and the CTO.
+- **The README's install steps, for the CEO's text.** In place of "Keep this installation checkout on the `main`
+  branch...": "The installer installs a numbered release, not the files in your clone, and says which one. Your
+  clone can sit on any branch. To upgrade, run `git pull --tags` and run the installer again; it installs the newest
+  release beside the old one and leaves your projects as they are. A project upgrades only when you run `/atrio` in
+  it. To go back, name the earlier release: `install.py --release v2.3`." README lines 145-164 ("links the two
+  skills", "pointing to the cloned repository") and 669 (the layout) change to match.
+- **Docs that become untrue (the Architect's):**
+  - `docs/adopting.md` lines 20-22, 77-82, 102-104, 133, 158, 195 and 214-215;
+  - `docs/facts.md` lines 37-50;
+  - `docs/INDEX.md` lacks `docs/releases.md`.
+- **Open:**
+  - The v2.3 note describes a27f17a. If lanes 1 or 3 merge before the tag, `RELEASE.md` needs a line for them.
+  - The `v2.3.1` naming rule is the worker's proposal, not a ruling.
