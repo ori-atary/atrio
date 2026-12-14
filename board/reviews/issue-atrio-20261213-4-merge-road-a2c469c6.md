@@ -1,3 +1,12 @@
+---
+brief: atrio-20261213-4
+branch: issue/atrio-20261213-4-merge-road
+head: a2c469c6c95e4e4ffbcb59ba437f4f5e11b80c2c
+stage: 2
+verdict: PASS-WITH-MINORS
+must_fix: []
+ceo_only: []
+---
 # Review: issue/atrio-20261213-4-merge-road at a2c469c6
 
 - **Brief:** `atrio-20261213-4`, lane M. Class: high-assurance.

@@ -1,3 +1,12 @@
+---
+brief: atrio-20261213-4
+branch: issue/atrio-20261213-4-merge-road
+head: eda11e02cc0510ebab3e40e56d33f4b27c4beb28
+stage: 2
+verdict: PASS-WITH-MINORS
+must_fix: []
+ceo_only: []
+---
 # Review: issue/atrio-20261213-4-merge-road at eda11e02
 
 - **Brief:** `atrio-20261213-4`, lane M (run lock and board-only re-merge). Class: high-assurance.
