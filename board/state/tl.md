@@ -30,15 +30,17 @@ measure. Next: price briefs `atrio-20261214-1` to `-3`.
 ## Work in flight (agent task ids, brief ids)
 - **Briefs `atrio-20261214-1` to `-3` are building** (the grant: 176M central, 300M ceiling, a27f17a; the go is now).
   Three workers, each in its own worktree from a27f17a:
-  - **Lane 1a** (Opus): agent `a1af15b9490abfb6d`, `.worktrees/atrio-20261214-1-config`. Built at `eba57d94`; a Fable
-    review (agent `a1df06937278e28ce`) is in flight. It passes 1b the `atrio_check.py` exit codes, and lists the
-    `docs/merge-tool.md` lines for the Architect.
+  - **Lane 1a:** merged at 5ee8642 (head aee8547a; two Fable reviews), `2857 passed, 3 skipped`. Spend about 38M
+    against 34M central.
+  - **Lane 1b** (Opus): agent `ae847ed4e3e9ec9f8`, `.worktrees/atrio-20261214-1-arm`, branch
+    `issue/atrio-20261214-1-arm` from 5ee8642. It carries the Architect's option (b): a byte-equal copy in
+    `skills/atrio/tools/`, the upstream record hashed with CRLF folded to LF, and the base-directory line as a
+    live-run observation. Re-priced at about 39M central. `SKILL.md` is CEO-gated. After the worker reports: my one
+    capped live run in its scratch project, then a Fable review.
   - **Lane 2:** merged at 8d247d8, and its no-tag follow-up at 0a29c9b. Reported to the CTO for acceptance. The v2.3
     tag waits for item 66. Its worktrees are removed.
   - **Lane 3:** PASS at `626ccf3d`. It waits for the CEO's go naming that head (`-3/cto/5`); the CEO is back around
     19:00Z on 2026-12-14. Worker agent `a3d814e63f80846cf`.
-  - **Lane 1b** starts after 1a merges. It needs `/atrio`'s copy, record, hook, item 28, the drill, and the upgrade
-    paragraph from -2's lanes.md.
   - Workers run targeted tests only; I run any full suite, one at a time.
 - **Brief `atrio-20261213-4`:** lane G at 0630c5f, lane M at 92dc1ad (run lock, exit 5; a board-only move during a
   run is merged again). Lane T measured and stopped. All figures and spend are in its lanes.md. Report sent to the
