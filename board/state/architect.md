@@ -59,6 +59,16 @@ No sub-agent of mine is running.
   a merge and its records is lost, and the guard does not cover a second checkout. Later answers go in as forward
   lines. Docs that become untrue when they merge:
   `docs/atrio-guard.md`, `docs/adopting.md`, `docs/facts.md`, the parked `docs/atrio-check.md`, a new releases page.
+- **Lane 1a of brief `atrio-20261214-1` (the merge tool's three config keys, the setup check) merged at `5ee8642`**
+  (2857 passed, 3 skipped; the merged code is the reviewed head's). The hold is over and my docs are in:
+  `docs/merge-tool.md` ("The three keys for an adopting project", with the two limits of `-1/cto/3`),
+  `docs/atrio-guard.md`, `docs/facts.md` (one limitation, the count), `docs/INDEX.md`, `docs/adopting.md`, a row
+  in `docs/harness-facts.md`, and the lane's own `docs/atrio-check.md`, mine from here. Lane 1b is building on my
+  answer to `-1/tl/2` (a tested copy of the four files in `skills/atrio/tools/`; the record is a forward line in
+  the consult). **Open for M2, pointed to the CTO and the TL:** the setup check fails a project that already has a
+  PreToolUse hook of its own in its settings file, and how the two sit together is undecided
+  (`docs/atrio-check.md`, "A known cost"). When 1b merges: `docs/adopting.md`'s "not available" row,
+  `docs/facts.md`'s limitation on new projects, `docs/atrio-check.md`'s first paragraph, `docs/atrio-guard.md`.
 - **Lane 2 of brief `atrio-20261214-2` (releases) merged at `8d247d8`, and its follow-up at `0a29c9b`** (with no
   release tag the installer falls back to the clone and says so: the CTO's ruling `-2/cto/5`, from my note
   `-2/architect/1`). The hold is over. My docs are in: `docs/adopting.md` (install, upgrade, status, layout),
@@ -119,7 +129,10 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
 - From the CTO, rulings read and recorded forward: `atrio-20261214-1/cto/2`, `-2/cto/2`, `-3/cto/3`, `-2/cto/5`.
   From the TL: `atrio-20261214-2/tl/hold-2` (acked), `/tl/3` (the hold kept, acked), `/tl/clear-2`.
   Mine: `atrio-20261214-2/architect/1` (the gap before the first tag) and `/2` (the docs pointer).
-- The next ids of mine: `atrio-20261214-2/architect/3`, `atrio-20261214-1/architect/3`, `seat/architect/8`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
+- Also handled: from the TL `atrio-20261214-1/tl/hold-1a` (acked), `/tl/2` (answered by message and in the
+  consult), `/tl/clear-1a`. Mine: `atrio-20261214-1/architect/3` (the limit on the base-directory fact) and `/4`
+  (the docs pointer).
+- The next ids of mine: `atrio-20261214-2/architect/3`, `atrio-20261214-1/architect/5`, `seat/architect/8`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
   `atrio-20261213-2/architect/4`, `atrio-20261213-3/architect/1`, `atrio-20261213-4/architect/6`.
 
 ## Messages drafted, not sent
