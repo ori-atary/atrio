@@ -67,18 +67,19 @@ No sub-agent of mine is running.
   goes through the CTO. When it merges: every doc that names the version (`docs/facts.md`, `docs/adopting.md`,
   `docs/releases.md`, `docs/standard-vs-readme.md`), and this seat's own working rule changes with §2 and §3. The
   role skills' reading lists and the profile ride in the CEO's `/atrio` window.
-- **The CEO's `/atrio` window is open and holds every merge run** while it commits a governing change (backlog
-  items 65 and 66, and `CLAUDE.md`'s install line). Its uncommitted edits in the shared checkout are not mine:
-  leave them, and leave it room for its push.
+- **The CEO's `/atrio` window of 2026-12-14 is done** (`.claude/atrio_record_2026-12-14.md`; `63c4c13`): the TL
+  skill names the review record's front matter (item 65, the point I raised after lane M); this repository's
+  four gauge hooks run the gauge from the main checkout (item 66; not yet confirmed by a role window);
+  `CLAUDE.md` describes the release installer; the panel recipe is in the private profile (item 12(b)).
+- **Lane 3 (the roadmap-page skill) merged at `0414898`** (2965 passed, 3 skipped), after a first run refused on an
+  installer test that pinned the skill-folder list (fixed at `905404a`). No hold is in force. My docs are in:
+  `docs/adopting.md` (the skill's status row, the three linked skills, the layout, and the VS Code panel recipe,
+  which was my half of backlog item 12(b)), `docs/releases.md` (its first precondition is met), `docs/facts.md`
+  (three skills, the count). **Two branches wait for the CEO's go:** v2.5 and the README's "Establish your first
+  Trio" text.
 - **Lane 1b of brief `atrio-20261214-1` merged at `f5bf3ef`** (2891 passed, 3 skipped; the second real board-only
   re-merge, 32 marked tests in 6 s). My docs are in: `docs/adopting.md`, `docs/atrio-guard.md`,
-  `docs/atrio-check.md`, `docs/harness-facts.md`, `docs/facts.md`. **Lane 3 (the roadmap-page skill, head
-  `626ccf3d`) has not merged.** When it does, put back in `docs/adopting.md`: a status row for
-  `/roadmap-page` (built and tested; the CTO writes a plan file, one script fills a template and another checks
-  it; one HTML file that opens with no network; the reviewer drew a page in a browser with the network blocked,
-  no test draws one), `roadmap-page` as the third linked skill in "What the installer does", and two layout lines
-  under `skills/`.
-- **The CEO's own merges of 2026-12-14** (PR #1, README diagrams in `docs/diagrams/`, his, never edited by a role;
+  `docs/atrio-check.md`, `docs/harness-facts.md`, `docs/facts.md`.- **The CEO's own merges of 2026-12-14** (PR #1, README diagrams in `docs/diagrams/`, his, never edited by a role;
   PR #2, standard v2.4; `board/decisions/2026-12-14-ceo-duet-merges.md`) are reconciled in
   `docs/standard-vs-readme.md` and the index (`908ebbe`).
 - **Lane 1a of brief `atrio-20261214-1` (the merge tool's three config keys, the setup check) merged at `5ee8642`**
