@@ -49,6 +49,10 @@ number of releases asks for it.
 
 ## How a machine installs one
 
+**Until the first release is tagged,** a clone holds no release tag: the default run then says "No release is tagged
+yet, so this installs from this checkout" and installs as `--from-checkout` does. `--release v2.3` with no such tag
+still refuses. Once any `vX.Y` tag exists, the default installs the newest one, as below.
+
 `<python> install.py` run in a clone installs the newest release tag (`--release v2.3` names one). It extracts the
 tag's `skills/` into `<config>/atrio-releases/v2.3` (a folder of its own; it is never changed after, and a later
 release goes beside it), links every skill folder from there into `<config>/skills`, and prints
