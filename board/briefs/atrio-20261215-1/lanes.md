@@ -35,3 +35,22 @@ lane is one matching rule and its source, about a quarter of that build.
   adds the profile key to `skills/atrio/LOCAL.example.md` (unclassed in `.claude/atrio.json`, not CEO-gated) beside
   the guard, its tests and the byte-equal copy. The draft profile line comes back in the worker's report and goes
   here.
+- 2026-12-15, early: G2 built. The rebased work is on `issue/atrio-20261215-1-guardforms-r2` at `3962242d`, since a
+  rebase of the pushed branch would need a force push; the old branch is superseded. Full suite: `3459 passed, 3
+  skipped`. A Fable review with independent evidence is running.
+
+## The draft profile line (for the CEO's `/atrio` window; a governing act)
+Under "Values the tools read" in this machine's installation profile, in its json block. The interpreter placeholder
+is filled in from the profile's own `python` value:
+
+```json
+"forbidden_commands": [
+  {"program": ["py", "python", "python3"]},
+  {"program": ["<interpreter path from this profile>", "$PY", "$ATRIO_PY", "$env:PY", "$env:ATRIO_PY"], "script": "-"}
+]
+```
+
+The profile has no values block today, so the window writes the block too (heading, json fence, this key). A
+malformed block refuses every shell call in every armed project on the machine, until it is mended in any editor
+outside the repositories. The live check after it is written: a worker's `py -3 x.py` and `cat f | "<interp>" -` are
+refused, and `"<interp>" -m pytest` passes.
