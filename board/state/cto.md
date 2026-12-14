@@ -37,8 +37,9 @@ the CEO widened it: "the core persistent memory and workflow must be well define
 - **`atrio-20261214-11`** (the protocols: brief-building, the handoff set of consult -12 at 8c91dae, the three habits;
   standard v2.6, the first release): sent `/cto/1` (88de557), acked; the TL's estimate 65M / 96M (lanes S, R, T after -8).
   **Asked of the CEO:** the grant, 67M central, 100M ceiling (with 2M for the Architect's wording). No worker before it.
-- **`atrio-20261214-8`:** W2 FAILed review at fba0fc53 (the CEO's page is BOARD.md, per the board-kit decision; a
-  traceback); folding; room left for `--record`, not `--brief`.
+- **`atrio-20261214-8`:** W2 failed twice (BOARD.md; then an unprintable name crashing `--caps`); ruling `/cto/5`: a third
+  and last round. **Asked of the CEO:** the go on W1, `issue/atrio-20261214-8-board`, `skills/atrio/SKILL.md` at 4b181d3
+  (two PASS-WITH-MINORS reviews); W1 merges after W2. Item 74 is P0 (a third interpreter slip, by a reviewer).
 - **Next after the tag:** item 74 (the interpreter rule as a guard mechanism) before the first adopter's workers run;
   then P1 (item 48 with item 50), P2 (item 49), items 54, 55; the standard's revision (`atrio-20261212-2`).
 - **The next `/atrio` window's list:** item 76 (v2.5's lines in the three role skills; this repository's P0 to P3 in its
