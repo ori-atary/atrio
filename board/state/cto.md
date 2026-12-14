@@ -34,12 +34,11 @@ the CEO widened it: "the core persistent memory and workflow must be well define
   first) and W1 (templates, profile levels, state headings, CEO's page, `docs/architecture.md` home, mode A mapping)
   building. Measure at each merge.
 - **`atrio-20261214-12`** (consult to the Architect: a protocol at every handoff, the CEO's ask): sent `/cto/1`.
-- **`atrio-20261214-11`** (reserved): the build brief for brief-building (consult `-10`, 4dca14f, decided: two halves,
-  full form by size), the three habits, and the handoff protocols from `-12`, as one brief after `-8`. It makes the
-  first release **v2.6**; the version line is set at its merge.
-- **The tag road after -11:** the note names v2.6; the note gains the mechanism; the CEO's go on the
-  note; the CTO tags and pushes (`docs/releases.md`); the TL installs it from a scratch clone; the CEO reopens the role
-  windows; the machine's skills link moves (dry run first; the way back is `--from-checkout`). Then Taffine's `/atrio`.
+- **`atrio-20261214-11`** (the protocols: brief-building, the handoff set of consult -12 at 8c91dae, the three habits;
+  standard v2.6, the first release): sent `/cto/1` (88de557), acked; the TL's estimate 65M / 96M (lanes S, R, T after -8).
+  **Asked of the CEO:** the grant, 67M central, 100M ceiling (with 2M for the Architect's wording). No worker before it.
+- **`atrio-20261214-8`:** W2 FAILed review at fba0fc53 (the CEO's page is BOARD.md, per the board-kit decision; a
+  traceback); folding; room left for `--record`, not `--brief`.
 - **Next after the tag:** item 74 (the interpreter rule as a guard mechanism) before the first adopter's workers run;
   then P1 (item 48 with item 50), P2 (item 49), items 54, 55; the standard's revision (`atrio-20261212-2`).
 - **The next `/atrio` window's list:** item 76 (v2.5's lines in the three role skills; this repository's P0 to P3 in its
