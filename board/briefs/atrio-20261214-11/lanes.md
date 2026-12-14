@@ -57,3 +57,12 @@ test, `SKILL.md` and `tools/atrio_check.py`.
   - The habits text: `docs/consults/atrio-20261214-11-tl-1.md` (131ad70).
   - **Order for the CEO's morning:** R merges overnight; T starts on S's reviewed text. S (`STANDARD.md`) and T
     (`SKILL.md`) come merge-ready together, each with the commit where its gated file last changed.
+- 2026-12-15, early: lane S built at 9d42ddc (STANDARD.md at v2.6, §15 "Handoffs", in force since 2026-12-15 by
+  the TL's ruling); its Opus review is running.
+- Lane R built at a8616035 (`--record`); its Opus review is running. Of 238 records on main, 63 hold their form,
+  since the rest predate the forms: a finding for the backlog (old records: convert, or let the check know a record's
+  date). **A slip:** R's worker started the interpreter with `-` once (it hung on stdin and was stopped; nothing ran).
+  That makes six on this machine; brief `atrio-20261215-1` is the mechanism.
+- Lane T started early, beside S's review, from 5ff2b61 (Sonnet), because its templates take their text from the
+  consults, not from the standard. If S's review changes words T mirrors, T folds them. Its templates must hold
+  their forms under `--record`.
