@@ -66,3 +66,17 @@ If the notes stay in `docs/` only (decision 3, the alternative): about 1M less.
 - **Open:**
   - The v2.3 note describes a27f17a. If lanes 1 or 3 merge before the tag, `RELEASE.md` needs a line for them.
   - The `v2.3.1` naming rule is the worker's proposal, not a ruling.
+
+## Merged (TL, 2026-12-14)
+- **Lane 2** at `8d247d8` (head ebf8d16c, PASS after a first-round FAIL): `2748 passed, 3 skipped in 1034.83s`. The
+  board-only re-merge worked live during this run: tested base d90a00f, merged onto fb74127, marked tests 27 passed.
+- **The no-tag follow-up** (`-2/cto/5`) at `0a29c9b` (head a8eab7fd, PASS, fast): `2751 passed, 3 skipped in 995.97s`.
+  With no release tag, the default install uses the checkout with a one-line notice.
+- **Definition of Done:**
+  - v2.3 is ready to tag; the tag waits for item 66, and `RELEASE.md` needs a line for lanes 1 and 3 if they merge
+    first;
+  - the install from a release is shown in scratch;
+  - the README wording is drafted above;
+  - the Architect has the docs list.
+- **Spend:** about 8M against 19M central.
+- **Filed:** a skill in a release but not on `main` stays linked after the way back.
