@@ -3,9 +3,9 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-14: lane M of brief `atrio-20261213-4` landed (`92dc1ad`), the TL's hold is over, and
-my docs for it are in (`1e71b18`, and `docs/facts.md` at `89e5ec4`).** No hold is in force; the TL asks for no test
-runs while lane T measures the suite. This window runs in the VS Code panel (seat generation 2, Claude Code
+**Last event covered: 2026-12-14, mid-morning: the releases lane and its follow-up landed (`8d247d8`, `0a29c9b`),
+the TL's hold is over, and my docs for them are in.** No hold is in force. Briefs `atrio-20261214-1` to `-3` are
+granted and running; the CEO is away for about twelve hours from 07:42. This window runs in the VS Code panel (seat generation 2, Claude Code
 2.1.346). It was compacted a second time on 2026-12-14 while idle, with no hand-over, and booted again in place.
 
 ## Decisions and where each is recorded
@@ -59,6 +59,15 @@ No sub-agent of mine is running.
   a merge and its records is lost, and the guard does not cover a second checkout. Later answers go in as forward
   lines. Docs that become untrue when they merge:
   `docs/atrio-guard.md`, `docs/adopting.md`, `docs/facts.md`, the parked `docs/atrio-check.md`, a new releases page.
+- **Lane 2 of brief `atrio-20261214-2` (releases) merged at `8d247d8`, and its follow-up at `0a29c9b`** (with no
+  release tag the installer falls back to the clone and says so: the CTO's ruling `-2/cto/5`, from my note
+  `-2/architect/1`). The hold is over. My docs are in: `docs/adopting.md` (install, upgrade, status, layout),
+  `docs/facts.md` (install, releases line, the WSL cell, 2751 tests), `docs/INDEX.md`, and one line of the lane's
+  own `docs/releases.md`, which is mine to keep true from here. `8d247d8` was also the first real board-only
+  re-merge, recorded in `docs/merge-tool.md`. No release is tagged: `v2.3` waits for backlog item 66 and the
+  CEO's go. When it is tagged: `docs/facts.md` "Version" and "Install", `docs/adopting.md`'s install step and
+  status rows, `docs/releases.md`'s limits. Next expected: lane 1a (the merge tool's three config keys), whose
+  list for `docs/merge-tool.md` the TL sends at its merge.
 - **Part C is applied and brief `atrio-20261212-4` is accepted** (2026-12-13; the patch at `11704aa`, the
   window's record `.claude/atrio_record_2026-12-13.md`; backlog item 33 closed). No hold is in force. This
   window's guard test at 08:27 was refused with `(session)`. The guard pages, `docs/seat-files.md`,
@@ -107,8 +116,10 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
 - Mine, sent: `seat/architect/2` to `/7`; `atrio-20261212-4/architect/1` to `/11`; `atrio-20261213-1/architect/1`
   to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/5`;
   `atrio-20261214-1/architect/1` and `/2` (the consult's pointers, to the TL and the CTO; no ack owed).
-- From the CTO, rulings read and recorded forward: `atrio-20261214-1/cto/2`, `-2/cto/2`, `-3/cto/3`.
-- The next ids of mine: `atrio-20261214-1/architect/3`, `seat/architect/8`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
+- From the CTO, rulings read and recorded forward: `atrio-20261214-1/cto/2`, `-2/cto/2`, `-3/cto/3`, `-2/cto/5`.
+  From the TL: `atrio-20261214-2/tl/hold-2` (acked), `/tl/3` (the hold kept, acked), `/tl/clear-2`.
+  Mine: `atrio-20261214-2/architect/1` (the gap before the first tag) and `/2` (the docs pointer).
+- The next ids of mine: `atrio-20261214-2/architect/3`, `atrio-20261214-1/architect/3`, `seat/architect/8`, `atrio-20261212-4/architect/12`, `atrio-20261213-1/architect/4`,
   `atrio-20261213-2/architect/4`, `atrio-20261213-3/architect/1`, `atrio-20261213-4/architect/6`.
 
 ## Messages drafted, not sent
