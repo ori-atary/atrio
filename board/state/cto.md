@@ -78,6 +78,8 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
   `-c` over the main transcript and its sub-agent files, filtered by timestamp (UTC), each message id once.
 
 ## Honest misses
+- 2026-12-14: brief `atrio-20261214-2` said the installer installs a release but not what it does before the first
+  release exists; lane 2 refused the public install until a tag (the Architect caught it; ruling `-2/cto/5`).
 - 2026-12-14: I named the CEO's other projects in tracked files and one commit message, against the placeholder
   rule of 677ac60. Corrected forward; the history keeps them, which only the CEO may decide to rewrite.
 - 2026-12-14: the CEO's roadmap forecast was in working days, from the calendar time between briefs (nights and
@@ -98,6 +100,7 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
 - Before bringing a grant, measure what the brief has already spent; an estimate counts it.
 - The CEO's other projects are named only by placeholder (`[two other projects]`, "the first adopting project"),
   in every tracked file, commit message and branch name; a quote of his words gets the placeholder too.
+- A brief that changes the front door (install, README steps) states what a stranger sees at every step in between.
 - Forecast duration in hours of running work, read from git (brief to last merge); tokens and the CEO's weekly limit
   set the pace, not the clock. One TL seat today: parallel work is one TL with several lanes (several TLs is item 30).
 - Price a long brief's TL window at its real late context (about 400k a request), not 200k; prefer fresh windows for
