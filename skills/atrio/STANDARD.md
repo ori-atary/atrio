@@ -1,4 +1,4 @@
-# The ATRIO standard (v2.6, in force since the CEO's go on its merge; the Architect's last word by scope, §2, §3; the work cycle, §14; handoffs, §15)
+# The ATRIO standard (v2.6, in force since 2026-12-15; the Architect's last word by scope, §2, §3; the work cycle, §14; handoffs, §15)
 
 An operating model for a persistent AI engineering organisation: one human CEO, three persistent role windows
 (CTO, Architect, Team lead) and the Team lead's sub-agents (worker, reviewer). `/atrio` sets a project up to this
