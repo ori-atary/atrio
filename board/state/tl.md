@@ -3,9 +3,9 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-14, about 03:40 local. Seat generation 2 (same session, re-booted in place once more
-during brief `atrio-20261213-4`). Brief `atrio-20261213-4` is built and reported: G and M merged, T stopped at its
-measure. Next: price briefs `atrio-20261214-1` to `-3`.
+Last event covered: 2026-12-14, about 21:30 UTC. Seat generation 2 (same session; one in-place re-boot during
+brief `atrio-20261213-4`). Briefs `atrio-20261214-1`, `-2`, `-3`, `-5` and `-7` are merged or done. Nothing is in
+flight, and no worktree remains beside the main checkout.
 
 ## Decisions and where each is recorded
 - Lane plans, rulings, lane state, figures, spend: `board/briefs/<id>/lanes.md`. Branch reviews:
@@ -28,30 +28,27 @@ measure. Next: price briefs `atrio-20261214-1` to `-3`.
 - Refusal prefix: `atrio guard: (session) ...` / `atrio guard: (role <skill>) ...`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Briefs `atrio-20261214-1` to `-3`:** all lanes merged.
-  - **Lane 1a:** 5ee8642. **Lane 1b:** f5bf3ef. **Lane 2:** 8d247d8, with its follow-ups 0a29c9b (no tag) and 905404a
-    (skill list). **Lane 3:** 0414898.
-  - **Acceptance:** -1 and -2 accepted; -3 reported for acceptance.
-  - **Spend since 00:30Z:** 153.9M against the 176M grant, brief -5 included. My window is at 68.3M against its 60M
-    share.
-- **Waiting for the CEO's go** (the CTO brings both heads together on his return):
-  - **The v2.5 branch, brief `atrio-20261214-5`:** `.worktrees/atrio-20261214-5-v25`, PASS at `27868225`. The go names
-    head `278682254f62f67b71a1cfeda21890676e747aa0` and paths `[skills/atrio/STANDARD.md, README.md]`. Sonnet worker
-    agent `af6b98a1066b76451`.
-  - **The README text, brief -1:** `.worktrees/atrio-20261214-1-readme`, PASS at `0df8da93`. The go names that head
-    and paths `[README.md]`.
-  - **README lines 700 ("Version 2.4 ... baseline") and 540 (the Architect row):** they wait for the CEO's word. If he
-    approves, they go on the v2.5 branch, then a delta review and a new head for the go.
-  - **After the goes:** hold, then merge both one at a time (the go binds the last commit on a gated path; check it
-    with `git log -1 -- <path>`). Then the v2.5 tag road: the tag is the CTO's on the CEO's go, after item 66 (done).
-- **Brief `atrio-20261213-4`:** accepted.
+- **None running.** No worktree beside the main checkout.
+- **Briefs `atrio-20261214-1` to `-3`:** all merged; -1 and -2 accepted, -3 reported.
+  - **-1:** 1a 5ee8642, 1b f5bf3ef, README text 74019dc.
+  - **-2:** 8d247d8, with follow-ups 0a29c9b and 905404a.
+  - **-3:** 0414898.
+- **Brief `atrio-20261214-5` (standard v2.5):** merged at 3ceb297 (`2965 passed, 3 skipped`); reported for acceptance.
+  The CEO's site version line is the CTO's to raise.
+- **Brief `atrio-20261214-7` (the before-baseline):** done and accepted. The report is private (the CTO has its path);
+  the repository holds one line.
+- **Spend since 00:30Z:** 175.3M against all grants together (192M). My window is at 84.1M against its 60M share
+  (1.4x; the alarm is at 90M). The window is at about 51 % of its context: hand over in place at the gauge's 60 % line,
+  or before the next brief.
+- **The v2.5 tag:** the CTO's, on the CEO's go. Item 66 is done, `RELEASE.md` reads 2.5, and the install-steps README
+  draft names v2.5 and waits for the tag.
 - **Brief 2's lane P** (parked at 5210f91) and lane V (no plan): wait for the CTO.
 
 ## Messages received, not yet handled
 - None.
 
 ## Messages sent, not yet acknowledged
-- None (the report on `atrio-20261213-4` owes no ack).
+- `atrio-20261214-5/tl/report` (acceptance is the CTO's). No ack is owed on the all-clears.
 
 ## Message ids handled since the last hand-over
 - `atrio-20261213-4`: `/cto/1` to `/3` acked; `/architect/4`, `/5` read; `tl/hold-M` acked by both; `tl/clear-M` sent.
