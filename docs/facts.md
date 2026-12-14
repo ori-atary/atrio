@@ -16,7 +16,8 @@ a context gauge, guards and a merge tool. The licence is Apache-2.0 (`LICENSE`).
 ## Version
 
 - **The standard:** v2.3, in force since 2026-12-12.
-- **Releases:** none tagged yet. The installed version is the `main` branch of this repository.
+- **Releases:** none tagged yet. The installer installs a numbered release once one exists (`docs/releases.md`);
+  until the first, `v2.3`, the installed version is the `main` branch of your clone.
 - **Claude Code:** the reference runs were on versions 2.1.340 to 2.1.346.
 
 ## Prerequisites
@@ -34,7 +35,7 @@ pytest is needed only to run ATRIO's own tests.
 
 ## Install
 
-1. Clone this repository and leave that checkout on `main`:
+1. Clone this repository:
 
    ```text
    git clone https://github.com/ori-atary/atrio.git
@@ -47,14 +48,18 @@ pytest is needed only to run ATRIO's own tests.
    <python> install.py
    ```
 
-   On Windows, `.\install.ps1 -Python <python>` does the same. The installer checks first, prints its plan, then
-   acts; a failed check changes nothing. `--dry-run` shows the plan only. `--uninstall` removes its links.
+   On Windows, `.\install.ps1 -Python <python>` does the same. The installer installs a numbered release, the
+   newest tag in the clone, and says which one; it checks first, prints its plan, then acts; a failed check changes
+   nothing. `--dry-run` shows the plan only. `--uninstall` removes its links. No release is tagged yet: until the
+   first one, `v2.3`, the installer says so and installs from the clone itself, which then stays on `main`
+   (`docs/releases.md`).
 3. Complete the private installation profile the installer created, `atrio/LOCAL.md` in your Claude Code config
    folder.
 4. In your project, open Claude Code and type `/atrio`.
 
-What the installer changes: it links two skills into your personal Claude Code skills folder and creates the
-profile if you have none. Nothing else. The detail is in `docs/adopting.md`, "Install".
+What the installer changes: it puts the release's skills in a folder of their own in your Claude Code config
+folder, links each of them into your personal skills folder and creates the profile if you have none. Nothing
+else. The detail is in `docs/adopting.md`, "Install".
 
 A plugin install is planned and not available yet.
 
@@ -65,8 +70,8 @@ tests passed there, and nothing live. **Untested:** neither.
 
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
-| The installer | verified | verified | untested | untested |
-| The test suite | passes (2715 tests) | an early suite only (55 tests) | never run | never run |
+| The installer | verified | verified, before releases | untested | untested |
+| The test suite | passes (2751 tests) | an early suite only (55 tests) | never run | never run |
 | Role guard and sub-agent guard | verified | untested | untested | untested |
 | Seat files and their lock | verified | tests only | untested | untested |
 | The context gauge and the hand-over in place | verified | untested | untested | untested |
@@ -76,8 +81,9 @@ tests passed there, and nothing live. **Untested:** neither.
 | Role windows in the VS Code panel | verified, one check open | untested | untested | untested |
 
 - **Windows 11** means Windows 11 with Git for Windows. It is the only system ATRIO is used on today.
-- **Linux in WSL 2:** the installer was run on Ubuntu 26.04 on 2026-12-11, with the suite as it was that day. No
-  role session has run there.
+- **Linux in WSL 2:** the installer was run on Ubuntu 26.04 on 2026-12-11, with the suite as it was that day. That
+  was before it installed releases; the install of a release has run on Windows only. No role session has run
+  there.
 - **Linux and macOS:** nothing has run there yet.
 - **The guards and the merge tool run only in this repository today** (see "Limitations"); their row says where
   they have been seen to work, not that a new project gets them.
@@ -105,4 +111,4 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-13, with the evidence as it stood at commit `11704aa`. Kept by the Architect of this repository.
+2026-12-14, with the evidence as it stood at commit `0a29c9b`. Kept by the Architect of this repository.
