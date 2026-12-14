@@ -19,7 +19,16 @@ measure. Next: price briefs `atrio-20261214-1` to `-3`.
 - Refusal prefix: `atrio guard: (session) ...` / `atrio guard: (role <skill>) ...`.
 
 ## Work in flight (agent task ids, brief ids)
-- No agent running, no worktree beside the main checkout.
+- **Briefs `atrio-20261214-1` to `-3` are building** (the grant: 176M central, 300M ceiling, a27f17a; the go is now).
+  Three workers, each in its own worktree from a27f17a:
+  - **Lane 1a** (Opus): agent `a1af15b9490abfb6d`, `.worktrees/atrio-20261214-1-config`, branch
+    `issue/atrio-20261214-1-config`. The check is rebuilt, plus the three config keys. Reviewer on Fable.
+  - **Lane 2** (Sonnet): agent `a6b6c5c51caba3358`, `.worktrees/atrio-20261214-2-releases`, branch
+    `issue/atrio-20261214-2-releases`. Reviewer on Opus.
+  - **Lane 3** (Sonnet): agent `a3d814e63f80846cf`, `.worktrees/atrio-20261214-3-roadmap`, branch
+    `issue/atrio-20261214-3-roadmap`. Its source location is in the private pointers note. Reviewer on Opus.
+  - **Lane 1b** starts after 1a merges.
+  - Workers run targeted tests only; I run any full suite, one at a time.
 - **Brief `atrio-20261213-4`:** lane G at 0630c5f, lane M at 92dc1ad (run lock, exit 5; a board-only move during a
   run is merged again). Lane T measured and stopped. All figures and spend are in its lanes.md. Report sent to the
   CTO; acceptance is the CTO's.
