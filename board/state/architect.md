@@ -46,6 +46,12 @@ No sub-agent of mine is running.
     without the `real_checkout` marker would not be found until it fails.
   - **A docs push during a merge run still costs the run** (`docs/**` is not main-only): I keep holding on the
     TL's word. A board commit no longer costs it.
+- **Briefs `atrio-20261214-1`, `-2`, `-3` (the TL's, being priced before Wednesday 2026-12-16):** the guard and
+  merge tool in an adopting project, numbered releases, the roadmap-page skill. My answer to the TL's pricing
+  questions is `docs/consults/atrio-20261214-1-tl-1.md`. Open from it: the CTO's scope call on the merge tool's
+  values fixed to this repository (the suite command, `main`, `board/`); the CEO's call on a Node dependency for
+  the page's render test. Later answers go in as forward lines. Docs that become untrue when they merge:
+  `docs/atrio-guard.md`, `docs/adopting.md`, `docs/facts.md`, the parked `docs/atrio-check.md`, a new releases page.
 - **Part C is applied and brief `atrio-20261212-4` is accepted** (2026-12-13; the patch at `11704aa`, the
   window's record `.claude/atrio_record_2026-12-13.md`; backlog item 33 closed). No hold is in force. This
   window's guard test at 08:27 was refused with `(session)`. The guard pages, `docs/seat-files.md`,
@@ -88,7 +94,8 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
   `/15`, `/17`, `/20`, `/24`, `/26`, `/29`, `/31`, and its all-clears and notes without ids (run B5c, the matcher
   probe, the holder's re-claim, live tests 1 and 2, the refused runs).
 - Also from the TL: `atrio-20261213-4/tl/2` (the consult, answered), `/5` (the hold, acked), `/hold-M` (acked),
-  `/clear-M` (the all-clear), `seat/tl/3`, and its acks of my `-4/architect/1`, `/2` and `/4`. Also from the CTO:
+  `/clear-M` (the all-clear), `seat/tl/3`, `atrio-20261214-1/tl/1` (the pricing consult, answered), and its acks
+  of my `-4/architect/1`, `/2` and `/4`. Also from the CTO:
   `atrio-20261213-4/cto/3` (its ruling on my two scope points).
 - Mine, sent: `seat/architect/2` to `/7`; `atrio-20261212-4/architect/1` to `/11`; `atrio-20261213-1/architect/1`
   to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/5`.

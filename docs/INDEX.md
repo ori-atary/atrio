@@ -81,6 +81,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `atrio-20261213-2` | the context line in percent for any model's window: how the harness takes the compaction point, how the gauge learns it, the smallest window a role can live in | answered for the CTO; one live run decides the set-up's shape; nothing built |
 | `atrio-20261212-4-tl-2` | for the settings-file role guard: are named TL seats the same code, what is the seat file's contract, and is the lane split sound? | answered before building; nothing built yet |
 | `atrio-20261213-4-tl-2` | for faster merges: which lock a merge run takes on Windows and how a dead run frees it, whether "only board commits since the tested base" is enough to skip the suite, which checks read the board, how to cut the suite's time, and the lane order | answered before building on 2026-12-13; the lock and the re-merge merged at `92dc1ad` and are described in `merge-tool.md`; the suite's lane is next |
+| `atrio-20261214-1-tl-1` | for pricing three briefs (the guard and merge tool in an adopting project, numbered releases, the roadmap-page skill): where the tracked copy lives, whether to rebase the parked setup check, what the drill must run live, how this repository's windows stay on `main`, where release notes live, Node or Python, and which files the lanes share | answered on 2026-12-14 for the TL's estimate; nothing built; one scope question in it is the CTO's (the merge tool's values fixed to this repository) |
 
 ## What is not here
 
