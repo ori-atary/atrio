@@ -35,8 +35,8 @@ No sub-agent of mine is running.
 - **The docs brief `-8`'s merges made untrue are DONE** (`799dc3f`; `docs/facts.md` alone at `5b95a36`):
   `docs/adopting.md`, `docs/adopting-existing-roles.md`, `docs/architecture.md`, `docs/atrio-check.md`,
   `docs/releases.md` (the first release named `v2.6`), forward lines in consult `-9`. The CTO and the TL are told
-  (`atrio-20261214-8/architect/3`). **Open with the CTO:** the brief's Definition of Done asks for a run of
-  `/atrio` in scratch projects, and I found none in the records; my pages say "shown in the tests only".
+  (`atrio-20261214-8/architect/3`). **The drill:** the reviewers drilled the board step in scratch projects; no
+  live run of `/atrio` was made. The TL plans one capped live run after `-11`'s lane T: then correct both pages.
 - **`docs/architecture.md`'s five numbered headings are held by a test** (`skills/atrio/test_atrio_templates.py`,
   against the template every project gets). Before pushing a change to that page, run that test file.
 - **Brief `atrio-20261214-11` (v2.6; granted 67M central, 100M ceiling, about 2M of it mine; lanes S, T, R; the
