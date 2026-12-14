@@ -1,0 +1,201 @@
+<p align="center">
+  <img width="200" alt="ATRIO logo" src="LOGO" />
+</p>
+
+<h1 align="center">ATRIO</h1>
+
+<p align="center">
+  <strong>Agents write the code. You keep the decisions.</strong><br>
+  ATRIO gives Claude Code a persistent CTO, Architect and Team Lead,<br>
+  so you lead an engineering org instead of babysitting sessions.
+</p>
+
+<p align="center">
+  <a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.5-blue" alt="Standard"></a>
+  <a href="https://github.com/ori-atary/atrio/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
+  <img src="https://img.shields.io/badge/Reference-Claude%20Code-orange" alt="Claude Code">
+  <img src="https://img.shields.io/badge/Status-Experimental-yellow" alt="Experimental">
+</p>
+
+<p align="center">
+  <a href="https://atriostandard.com">Website</a> ·
+  <a href="https://atriostandard.com/docs">Docs</a> ·
+  <a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md">The Standard</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#known-limitations">Limitations</a>
+</p>
+
+---
+
+## The problem
+
+> *I feel that, in many cases, we as humans are gradually losing our grip on the steering wheel of our own software
+> projects. We delegate not only implementation, but also reasoning, problem-solving and technical decisions,
+> sometimes without even noticing it.*
+
+Coding agents are fast. But hand them enough of the work, session after session, and you slowly lose the thread: why a
+module looks the way it does, who decided what, what changed while you were away. Each new session starts from zero,
+and you become the one who carries the context, briefs every agent and checks every result.
+
+ATRIO is built to keep you at the wheel: you make the decisions that matter and understand them, and the agents do the
+rest.
+
+## What ATRIO does
+
+ATRIO sets up a small, persistent engineering organisation inside your existing repository, with you as its CEO:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/organisation-dark.svg">
+  <img alt="ATRIO organisation chart: the human CEO works with the CTO; the CTO works with the Team Lead and consults the Architect; the Architect and the Team Lead consult each other; the Team Lead directs on-demand workers and an independent reviewer." src="docs/diagrams/organisation-light.svg">
+</picture>
+
+| Role | What it does |
+|---|---|
+| **You (CEO)** | Vision, direction and the decisions that matter. |
+| **CTO** | Your one point of contact: roadmap, priorities, briefs and product acceptance. Writes no code. |
+| **Architect** | Keeps the architecture true: module map, conventions, architectural decisions and docs. |
+| **Team Lead** | Runs the work: plans lanes, spawns workers, gets every change reviewed, merges. |
+| **Workers and reviewers** | Started per task, each in its own git worktree. Author, reviewer and merger are always different. |
+
+The three leadership roles are **persistent**. They keep their responsibilities and what they've learned about your
+project across tasks and context compactions, through hand-over files and hooks.
+
+## Why ATRIO, and not another agent setup
+
+New agent frameworks, prompt packs and "AI team" templates appear every week. Most fall into one of three kinds, and
+ATRIO is none of them:
+
+| What you'll find | What it gives you | What ATRIO does instead |
+|---|---|---|
+| **Prompt and rules packs** | A better single session, with no standing roles between sessions | A standing organisation whose roles keep their knowledge across sessions and compactions |
+| **Agent frameworks** | Building blocks to write your own agent app | Nothing to build: it runs your engineering on the repo you already have |
+| **"AI software company" generators** | A whole project from a one-line requirement, with you watching from outside | You stay the CEO: direction, priorities and consequential decisions are yours, and the CTO brings them to you |
+
+What that means day to day:
+
+- **One conversation, not ten.** You talk to your CTO in plain words. It briefs the Team Lead, who runs workers and
+  reviewers. You don't open sessions, copy context or babysit pull requests.
+- **Separation of duties.** The author, the reviewer and the merger of a change are always different. Every change gets
+  a two-stage independent review: is it needed and in the right place, then is it built well.
+- **Rules held by mechanisms, not only prompts.** Role guards on tool calls and a merge tool with acceptance
+  conditions. (They stop drift and accidents; they are not a security boundary. See [limitations](#known-limitations).)
+- **Process that scales with risk.** Small changes take a fast path; security, data and public interfaces get the
+  high-assurance one.
+- **A written standard.** One [canonical document](https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md)
+  defines who decides what, so the behaviour can be read, audited and argued with.
+
+## The five principles
+
+1. **Autonomous in execution, never in intent.** The organisation acts on its own within delegated authority.
+   Direction and governing rules stay with you.
+2. **The organisation is persistent; the process is proportional.** A small request gets a short brief.
+   Consequential work gets planning, consultation and verification.
+3. **A rule in a skill is a policy; only a mechanism is a guarantee.** Important restrictions are enforced where the
+   environment allows, and named honestly where it doesn't.
+4. **Reality wins.** When memory disagrees with the code, git history or CI, the evidence decides.
+5. **Human involvement should become more meaningful, not merely smaller.** You should understand enough to challenge
+   what you approve.
+
+Each is explained in [the principles](https://github.com/ori-atary/atrio/blob/main/docs/vision.md#the-five-principles).
+
+## Persistence: the compaction role optimisation
+
+Every long agent session eventually fills its context window. Usually that means a new session, and starting over.
+
+ATRIO's `/compaction-roleopt` turns Claude Code's own auto-compaction into a controlled hand-over. A context gauge,
+wired into Claude Code's hooks, watches each role window:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/context-lifecycle-dark.svg">
+  <img alt="The context lifecycle: a role is active while context accumulates; at 55% it avoids starting another long operation; at 60% it prepares a controlled handover and preserves durable role state; at about 65% automatic compaction runs; the same role reboots within the existing session, restores its state, reconciles it with project reality and resumes." src="docs/diagrams/context-lifecycle-light.svg">
+</picture>
+
+- **At 55 %** the role starts no new long step.
+- **At 60 %** it reaches a safe point, tells the other roles, and rewrites its state file: decisions, work in flight,
+  open messages, lessons.
+- **Near 65 %** Claude Code compacts the window, and a hook boots the same role again in the same window. It reloads
+  its state, checks it against git, pull requests and CI, and carries on.
+
+No window is closed and you rebuild nothing. The context resets; the role's knowledge persists. This has held in
+tested cases; uninterrupted operation is not guaranteed (see [limitations](#known-limitations)).
+
+**Beyond Claude Code (roadmap).** The method needs a few harness capabilities: persistent sessions that compact, hooks
+around a compaction, and sub-agents. Support for Codex, OpenCode and other open agent platforms is planned, not built.
+
+## How work flows
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/work-flow-dark.svg">
+  <img alt="ATRIO work flow: the CEO's request goes to the CTO, who may consult the Architect when needed and writes a brief; the Team Lead challenges it, workers build, a reviewer checks, the Team Lead merges, and the CTO accepts the result." src="docs/diagrams/work-flow-light.svg">
+</picture>
+
+## Quick start
+
+**You need:** Claude Code 2.1.340 or later, Git, Python 3.13 or later, and on Windows, Git Bash. See
+[the facts page](https://github.com/ori-atary/atrio/blob/main/docs/facts.md) for the model and context-window
+requirements.
+
+```powershell
+git clone https://github.com/ori-atary/atrio.git
+cd atrio
+<python> install.py
+```
+
+Then, in the repository you want to work on:
+
+```text
+cd <your-project>
+claude
+/atrio
+```
+
+The installer creates your private installation profile (`~/.claude/atrio/LOCAL.md`) from an example. It still has
+placeholders, such as your model choices and launch commands, that you fill in by hand before you launch your first
+role.
+
+`/atrio` studies your project, sets up the three roles fitted to it, checks the result, and gives you the three
+commands to launch your CTO, Architect and Team Lead. From then on, you talk to your CTO.
+
+The full walkthrough, including the installation profile, is in
+[Adopting ATRIO](https://github.com/ori-atary/atrio/blob/main/docs/adopting.md).
+
+## ATRIO is built with ATRIO
+
+This repository is developed by its own ATRIO organisation. The
+[`board/`](https://github.com/ori-atary/atrio/blob/main/board/) folder is its real working record: the ranked backlog,
+briefs, decisions and every review verdict.
+
+## Known limitations
+
+ATRIO is experimental. Before adopting it:
+
+- **Platforms:** Windows 11 is the only platform with full tests and real use. On Linux (WSL) the installer and tests
+  pass, but no role has run there yet. macOS is untested.
+- **Guards are not a sandbox.** They prevent drift and mistakes, not a determined agent. Roles share one OS user and
+  Git credential.
+- **Persistence** survives compaction in tested cases, but uninterrupted operation is not guaranteed.
+- **Spending:** budgets are policy, not a hard ceiling.
+- **Evidence:** no outside adopters and no benchmark yet. I make no claim that it is faster or cheaper than other
+  approaches.
+
+Details: [Known limitations](https://github.com/ori-atary/atrio/blob/main/docs/vision.md#known-limitations) ·
+[Harness facts](https://github.com/ori-atary/atrio/blob/main/docs/harness-facts.md)
+
+## Learn more
+
+- [The ATRIO standard](https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md): the full operating
+  model.
+- [Why I built this, and the principles in full](https://github.com/ori-atary/atrio/blob/main/docs/vision.md).
+- [Documentation](https://atriostandard.com/docs).
+
+## Contributing
+
+Criticism is welcome. I would rather find a fundamental flaw in the model than keep building on it. If you try ATRIO,
+tell me what worked, what failed and what you'd do differently in an [issue](https://github.com/ori-atary/atrio/issues).
+
+## License
+
+[Apache License 2.0](https://github.com/ori-atary/atrio/blob/main/LICENSE). See
+[NOTICE](https://github.com/ori-atary/atrio/blob/main/NOTICE) for third-party attribution.
+
+Created by [Ori Atary](https://github.com/ori-atary).
