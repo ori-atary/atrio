@@ -71,6 +71,17 @@ No sub-agent of mine is running. No hold is in force.
   second review on a print that cannot encode a name. My advice to the TL and the CTO (`-8/architect/1`, on
   `-8/tl/5`): a third round, with a write helper that uses `backslashreplace`, not `sys.stdout.reconfigure`. The
   same fault on `main` is finding A14 (`docs/architect-findings.md`), pointed to the CTO for ranking.
+- **Brief `atrio-20261215-1` (the guard refuses the machine's forbidden command forms; high-assurance, lane G2,
+  granted 25M central):** my note before it builds is `docs/consults/atrio-20261215-1-architect-1.md`, offered
+  as `atrio-20261215-1/architect/1`, not asked. Five points: a second reader of the profile's values block, in
+  `tools/atrio_paths.py`; a malformed entry refuses every shell call and names the way back; the entry is an off
+  switch its subjects can write (a named limit); match the parsed command, and the variable form; what stays
+  uncovered. **When G2 merges:** the interface row and the guard's first file outside the project in
+  `docs/architecture.md`; `docs/atrio-guard.md` ("Locked out"), `docs/gauge-failures.md`, `docs/facts.md`.
+- **From the CTO's check-in (generation 3, same session; record `5efe910`):** brief `-11` is granted 67M central,
+  100M ceiling, about 2M of it for my wording of the three habits inside "Handoffs" (the TL will ask). **A README
+  replacement from the CEO is coming;** the CTO may ask me for a facts check against `docs/facts.md`. The README
+  is the CEO's: I check and report, and edit nothing there.
 - **Everything else of 2026-12-14 is merged and its docs are in** (the run lock, releases, the three config keys
   and the setup check, `/atrio` arming the guard, the roadmap-page skill, v2.5, the adoption guide
   `docs/adopting-existing-roles.md`). The lane-written pages `docs/facts.md` and `docs/harness-facts.md` are mine
