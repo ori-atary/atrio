@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""Install, update-check or remove ATRIO's two entry-point skills in a Claude Code config folder.
+"""Install, update-check or remove ATRIO's skills in a Claude Code config folder, from a numbered release.
 
-Usage:  <python> install.py [--replace] [--dry-run] [--config-dir DIR] [--old-checkout PATH]
+Usage:  <python> install.py [--release vX.Y | --from-checkout] [--replace] [--dry-run] [--config-dir DIR]
+                            [--old-checkout PATH]
         <python> install.py --uninstall [--config-dir DIR]
 
-It links the checkout's entry skill (skills/trio or skills/atrio, see GENERATIONS) and skills/compaction-roleopt
-into <config>/skills (a directory junction on Windows, a symbolic link elsewhere), and creates the profile
-<config>/<profile folder>/LOCAL.md from the skill's LOCAL.example.md when no profile exists.
+It installs a release, not the live checkout: the skills folder of a release tag (vX.Y) of the checkout it is run
+from is extracted into <config>/atrio-releases/<tag> (the newest tag, or the one --release names), and every folder
+under skills/ that holds a SKILL.md (the entry skill, skills/trio or skills/atrio, see GENERATIONS, and the others)
+is linked from there into <config>/skills (a directory junction on Windows, a symbolic link elsewhere). It says which
+release it installed. A release folder is never changed once made; a later release goes beside it.
+--from-checkout links the checkout's own skills instead, for development only.
+It creates the profile <config>/<profile folder>/LOCAL.md from the entry skill's LOCAL.example.md when no profile
+exists.
 
 It knows two generations of names and converges the machine on the generation of the checkout it is run from:
 the other generation's skill link is removed when it is ours, and the other generation's profile folder is
@@ -21,12 +27,15 @@ edits an existing profile, settings or hooks, and it never deletes what it did n
 """
 import argparse
 import datetime
+import io
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 
 # The two generations of names: (entry skill, profile folder in the config folder). The old row goes when the
 # first release after the rename is out.
@@ -38,6 +47,10 @@ MIN_PYTHON = (3, 13)
 MIN_CLAUDE = (2, 1, 340)  # the lowest version the harness facts were verified on
 PROFILE_HEADING = '## Values the tools read'
 PLACEHOLDER = '<full path of the interpreter>'
+RELEASES_DIR = 'atrio-releases'  # in the config folder: one folder per installed release, named by its tag
+MARKER = '.atrio-release.json'  # in each release folder: the tag, its commit and the skills tree it was made from
+VERSION_FILE = os.path.join('skills', 'atrio', 'RELEASE.md')  # the version and the notes, inside the payload
+TAG_RE = re.compile(r'^v(\d+)\.(\d+)(?:\.(\d+))?$')
 IS_WINDOWS = os.name == 'nt'
 
 
@@ -82,8 +95,22 @@ def detect_generation(repo):
 
 
 def skills_of(repo):
-    """The names of the skills this checkout installs: its entry skill, then compaction-roleopt."""
-    return (detect_generation(repo)[0][0], COMPACTION)
+    """The names of the skills this tree installs: its entry skill first, then every other folder under skills/
+    that holds a SKILL.md, in name order. A new skill needs no change here."""
+    entry = detect_generation(repo)[0][0]
+    root = os.path.join(repo, 'skills')
+    others = sorted(n for n in os.listdir(root)
+                    if n != entry and os.path.isfile(os.path.join(root, n, 'SKILL.md')))
+    return tuple([entry] + others)
+
+
+def release_roots(cfg):
+    """The release folders already in this config folder: links into them are ours."""
+    base = os.path.join(cfg, RELEASES_DIR)
+    try:
+        return [os.path.join(base, d) for d in sorted(os.listdir(base)) if os.path.isdir(os.path.join(base, d))]
+    except OSError:
+        return []
 
 
 def _norm(p):
@@ -240,9 +267,8 @@ def check_prerequisites(repo):
     except ValueError as e:
         fails.append(str(e))
         return fails, warns, notes
-    for name in names:
-        if not os.path.isfile(os.path.join(repo, 'skills', name, 'SKILL.md')):
-            fails.append('This checkout has no skills/%s/SKILL.md.' % name)
+    if COMPACTION not in names:
+        fails.append('This checkout has no skills/%s/SKILL.md.' % COMPACTION)
     ex = os.path.join(repo, 'skills', names[0], 'LOCAL.example.md')
     try:
         with open(ex, encoding='utf-8') as f:
@@ -252,20 +278,26 @@ def check_prerequisites(repo):
     return fails, warns, notes
 
 
-def plan_install(repo, cfg, replace, old_checkout=None):
+def plan_install(repo, cfg, replace, old_checkout=None, target=None, also_ours=()):
     """Returns (actions, conflicts, notes). An action is (kind, name, detail). Reads only.
 
     Order matters: the other generation's link goes first, then the profile folder's rename, so that a backup
-    made by --replace lands in the renamed folder, then this generation's links."""
+    made by --replace lands in the renamed folder, then this generation's links.
+
+    `repo` is the tree read; `target` is where the links will point (the same, unless the tree is a staged release
+    that is moved to its folder only when the plan holds). A link into the checkout, a renamed checkout
+    (`old_checkout`), `also_ours` or any release folder of this config folder is ours: it is remade, not refused."""
     (this_skill, this_prof), (other_skill, other_prof) = detect_generation(repo)
     actions, conflicts, notes = [], [], []
+    troot = target or repo
     old_roots = [old_checkout] if old_checkout else []
+    ours_roots = [troot] + old_roots + [r for r in also_ours] + [r for r in release_roots(cfg)]
 
     # 2. the other generation's skill link: removed when it is ours, otherwise reported and left
     olink = os.path.join(cfg, 'skills', other_skill)
     foreign_olink, unlink_old = False, None
     if os.path.lexists(olink):
-        ours = [os.path.join(r, 'skills', other_skill) for r in [repo] + old_roots]
+        ours = [os.path.join(r, 'skills', other_skill) for r in ours_roots]
         if is_link(olink) and any(points_to(olink, t) for t in ours):
             unlink_old = ('unlink-old', other_skill, olink)  # added after the profile rename: see below
         else:
@@ -299,12 +331,14 @@ def plan_install(repo, cfg, replace, old_checkout=None):
         actions.append(unlink_old)
 
     # 4. this generation's links
-    for name in (this_skill, COMPACTION):
+    for name in skills_of(repo):
         link = os.path.join(cfg, 'skills', name)
-        target = os.path.join(repo, 'skills', name)
-        state = classify(link, target, repo)
-        if state == 'other-link' and any(points_to(link, os.path.join(r, 'skills', name)) for r in old_roots):
+        want = os.path.join(troot, 'skills', name)
+        state = classify(link, want, troot)
+        if state == 'other-link' and any(points_to(link, os.path.join(r, 'skills', name)) for r in ours_roots):
             state = 'old-path'
+        if state == 'folder' and any(_inside(link, r) for r in also_ours):
+            state = 'in-checkout'  # a release install must not move the checkout's own folder either
         if state == 'in-checkout':
             conflicts.append('%s resolves to %s, inside this checkout (a linked parent folder?). It is the checkout\'s '
                              'own folder: never moved, not even with --replace. Point --config-dir or CLAUDE_CONFIG_DIR '
@@ -341,7 +375,7 @@ def describe(action, repo, backup_root):
         'profile-rename': 'rename the profile folder %s to %s (one rename; its files are not copied or edited)'
                           % (name, detail),
         'link': 'link %s -> %s' % (detail, os.path.join(repo, 'skills', name)),
-        'relink': 'remake %s -> %s (it pointed into the renamed checkout)'
+        'relink': 'remake %s -> %s (it pointed into another checkout or release of ours; only the link changes)'
                   % (detail, os.path.join(repo, 'skills', name)),
         'keep': '%s already linked, no change' % detail,
         'backup+link': 'move %s%s to %s, then link it to %s'
@@ -411,11 +445,18 @@ def apply_install(repo, cfg, actions, backup_root, changed, current):
             changed.append('created %s' % detail)
 
 
-def install(repo, cfg, replace=False, dry_run=False, out=print, old_checkout=None):
+def install(repo, cfg, replace=False, dry_run=False, out=print, old_checkout=None, target=None, label=None,
+            publish=None, also_ours=()):
+    """Checks, plans and installs. `repo` is the tree read; `target` where the links will point (default `repo`);
+    `label` one line saying what is being installed; `publish(changed, current)` makes `target` from `repo` and runs
+    only when the plan holds and this is not a dry run; `also_ours` more roots whose links count as ours."""
+    target = target or repo
     if _inside(cfg, repo):
         out('The config folder %s is inside this checkout (%s). Nothing was changed. Choose a config folder outside it.'
             % (cfg, repo))
         return 1
+    if label:
+        out('Installing: ' + label)
     fails, warns, notes = check_prerequisites(repo)
     out('Prerequisites:')
     for n in notes:
@@ -429,11 +470,11 @@ def install(repo, cfg, replace=False, dry_run=False, out=print, old_checkout=Non
         return 1
     (this_skill, this_prof), _ = detect_generation(repo)
     backup_root = backup_root_for(cfg, this_prof)
-    actions, conflicts, notes = plan_install(repo, cfg, replace, old_checkout)
+    actions, conflicts, notes = plan_install(repo, cfg, replace, old_checkout, target, also_ours)
     out('Config folder: %s' % cfg)
     out('Plan:')
     for a in actions:
-        out('  ' + describe(a, repo, backup_root))
+        out('  ' + describe(a, target, backup_root))
     for n in notes:
         out('  note  ' + n)
     for c in conflicts:
@@ -453,13 +494,15 @@ def install(repo, cfg, replace=False, dry_run=False, out=print, old_checkout=Non
             has_values = False
         if not has_values:
             out('  note  your profile has no "%s" block; see %s for its form. It was not touched.'
-                % (PROFILE_HEADING[3:], os.path.join(repo, 'skills', this_skill, 'LOCAL.example.md')))
+                % (PROFILE_HEADING[3:], os.path.join(target, 'skills', this_skill, 'LOCAL.example.md')))
     if dry_run:
         out('Dry run: nothing was changed.')
         return 0
     changed, current = [], []
     try:
-        apply_install(repo, cfg, actions, backup_root, changed, current)
+        if publish:
+            publish(changed, current)
+        apply_install(target, cfg, actions, backup_root, changed, current)
     except Exception as e:  # report exactly what happened, whatever failed
         out('FAILED: %s: %s' % (type(e).__name__, e))
         out('  while doing: %s' % (current[0] if current else '(nothing yet)'))
@@ -476,8 +519,149 @@ def install(repo, cfg, replace=False, dry_run=False, out=print, old_checkout=Non
     for c in changed:
         out('  ' + c)
     out('Next: edit the profile (%s): model ids, owner, machine rules. Then run /%s in your project.' % (prof, this_skill))
-    out('Update: git pull in this checkout, which stays on main. Remove: install.py --uninstall.')
+    if label:
+        out('Installed: ' + label)
+    out('Upgrade the machine: git pull --tags in this checkout, then run install.py again; it installs the newest '
+        'release beside the old one. Upgrade a project: run /%s in it. Remove: install.py --uninstall.' % this_skill)
     return 0
+
+
+class ReleaseError(Exception):
+    pass
+
+
+def _git(checkout, *args):
+    try:
+        r = subprocess.run(['git', '-C', checkout] + list(args), capture_output=True)
+    except OSError as e:
+        raise ReleaseError('git could not be run: %s' % e)
+    if r.returncode != 0:
+        raise ReleaseError('git %s failed: %s' % (args[0], r.stderr.decode('utf-8', 'replace').strip()))
+    return r.stdout
+
+
+def release_tags(checkout):
+    """The release tags of the checkout (vX.Y or vX.Y.Z), newest first."""
+    names = _git(checkout, 'tag', '--list', 'v*').decode('utf-8', 'replace').split()
+    tags = [t for t in names if TAG_RE.match(t)]
+    return sorted(tags, key=lambda t: tuple(int(x or 0) for x in TAG_RE.match(t).groups()), reverse=True)
+
+
+def resolve_release(checkout, tag=None):
+    """(tag, commit, skills tree) of the release to install: the tag named, else the newest release tag."""
+    if tag is None:
+        tags = release_tags(checkout)
+        if not tags:
+            raise ReleaseError('This checkout holds no release tag (a tag named vX.Y). Fetch them with '
+                               '`git fetch --tags`, or, for development only, install the checkout itself with '
+                               '--from-checkout.')
+        tag = tags[0]
+    elif not TAG_RE.match(tag):
+        raise ReleaseError('%r is not a release name; a release is a tag like v2.3.' % tag)
+    try:
+        commit = _git(checkout, 'rev-parse', '--verify', '--quiet', 'refs/tags/%s^{commit}' % tag).decode().strip()
+        tree = _git(checkout, 'rev-parse', '--verify', '--quiet', 'refs/tags/%s:skills' % tag).decode().strip()
+    except ReleaseError:
+        raise ReleaseError('This checkout has no release tag %s (or its tag holds no skills/ folder). Fetch the '
+                           'tags with `git fetch --tags`.' % tag)
+    return tag, commit, tree
+
+
+def extract_release(checkout, tag, dest, commit, tree):
+    """Extract the tag's skills/ folder into `dest` (made if absent) and write the marker. Nothing else of the
+    repository is taken: the installer delivers the skill folders and nothing more."""
+    data = _git(checkout, 'archive', '--format=tar', 'refs/tags/%s' % tag, 'skills')
+    os.makedirs(dest, exist_ok=True)
+    with tarfile.open(fileobj=io.BytesIO(data)) as t:
+        t.extractall(dest, filter='data')
+    with open(os.path.join(dest, MARKER), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump({'tag': tag, 'commit': commit, 'skills_tree': tree}, f, indent=2)
+        f.write('\n')
+
+
+def version_of(tree):
+    """The version the tree's version file states, or None."""
+    try:
+        with open(os.path.join(tree, VERSION_FILE), encoding='utf-8') as f:
+            m = re.search(r'^version:[ \t]*(\S+)', f.read(), re.M)
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
+def release_problem(tree, tag, commit, skills_tree, installed):
+    """Why this tree cannot be the release `tag`, or None. `installed`: it is an existing release folder."""
+    if installed:
+        try:
+            with open(os.path.join(tree, MARKER), encoding='utf-8') as f:
+                m = json.load(f)
+        except (OSError, ValueError):
+            return ('%s exists but has no readable %s: it is not a folder this installer made. Left untouched; move '
+                    'it away by hand, then run again.' % (tree, MARKER))
+        if m.get('commit') != commit or m.get('skills_tree') != skills_tree:
+            return ('release %s is already installed at %s from a different commit (%s; the tag now names %s). A '
+                    'release tag is never moved. Left untouched; if the tag was moved on purpose, remove that '
+                    'folder by hand and run again.' % (tag, tree, m.get('commit'), commit))
+    v = version_of(tree)
+    if v is None:
+        return 'release %s has no version in %s: it is not a complete release.' % (tag, VERSION_FILE)
+    if v != tag[1:]:
+        return ('the tag %s and %s disagree: the file says version %s. A release is tagged on the commit that '
+                'states its own version.' % (tag, VERSION_FILE, v))
+    return None
+
+
+def install_release(checkout, cfg, tag=None, replace=False, dry_run=False, out=print, old_checkout=None):
+    """Install a release of `checkout`: the tag named, else the newest. Nothing is made in the config folder
+    until every check and the plan hold; the release is extracted to a temporary folder first."""
+    if _inside(cfg, checkout):
+        out('The config folder %s is inside this checkout (%s). Nothing was changed. Choose a config folder outside it.'
+            % (cfg, checkout))
+        return 1
+    try:
+        tag, commit, tree = resolve_release(checkout, tag)
+    except ReleaseError as e:
+        out(str(e))
+        out('Nothing was changed.')
+        return 1
+    dest = os.path.join(cfg, RELEASES_DIR, tag)
+    stage = None
+    try:
+        if os.path.lexists(dest):
+            src = dest
+            problem = release_problem(dest, tag, commit, tree, True)
+        else:
+            stage = tempfile.mkdtemp(prefix='atrio-release-')
+            extract_release(checkout, tag, stage, commit, tree)
+            src = stage
+            problem = release_problem(stage, tag, commit, tree, False)
+        if problem:
+            out(problem)
+            out('Nothing was changed.')
+            return 1
+
+        def publish(changed, current):
+            if stage is None:
+                return
+            _makedirs(os.path.dirname(dest), changed)
+            partial = dest + '.partial'
+            if os.path.lexists(partial):
+                raise OSError('%s is left from an earlier run that stopped; remove it by hand' % partial)
+            current[:] = ['extract release %s to %s' % (tag, dest)]
+            shutil.copytree(stage, partial)
+            os.rename(partial, dest)
+            changed.append('extracted release %s to %s' % (tag, dest))
+
+        label = 'release %s (commit %s), in %s' % (tag, commit[:10], dest)
+        return install(src, cfg, replace=replace, dry_run=dry_run, out=out, old_checkout=old_checkout, target=dest,
+                       label=label, publish=publish, also_ours=[checkout])
+    except (ReleaseError, OSError, tarfile.TarError) as e:
+        out('FAILED while preparing the release: %s: %s' % (type(e).__name__, e))
+        out('Nothing was changed in %s.' % cfg)
+        return 1
+    finally:
+        if stage:
+            shutil.rmtree(stage, ignore_errors=True)
 
 
 def uninstall(repo, cfg, out=print):
@@ -488,10 +672,18 @@ def uninstall(repo, cfg, out=print):
     removed, left = [], []
     current = []
     try:
-        (_, this_prof), _o = detect_generation(repo)
-        for name in skills_of(repo):
+        (_, this_prof), other_gen = detect_generation(repo)
+        roots = [repo] + release_roots(cfg)
+        names = list(skills_of(repo))
+        sdir = os.path.join(cfg, 'skills')
+        if os.path.isdir(sdir):  # a link of ours to a skill this checkout no longer holds is ours too
+            names += [n for n in sorted(os.listdir(sdir)) if n not in names and n != other_gen[0] and is_link(os.path.join(sdir, n))
+                      and any(points_to(os.path.join(sdir, n), os.path.join(r, 'skills', n)) for r in roots)]
+        for name in names:
             link = os.path.join(cfg, 'skills', name)
             state = classify(link, os.path.join(repo, 'skills', name), repo)
+            if state == 'other-link' and any(points_to(link, os.path.join(r, 'skills', name)) for r in roots):
+                state = 'ours'
             if state == 'ours':
                 current[:] = [link]
                 remove_link(link)
@@ -511,14 +703,15 @@ def uninstall(repo, cfg, out=print):
     for r in removed:
         out('  ' + r)
     for l in left:
-        out('  Left %s: it is not a link to this checkout.' % l)
+        out('  Left %s: it is not a link to this checkout or to a release of ours.' % l)
     (_, _), (other_skill, _op) = detect_generation(repo)
     olink = os.path.join(cfg, 'skills', other_skill)
-    if is_link(olink) and points_to(olink, os.path.join(repo, 'skills', other_skill)):
+    if is_link(olink) and any(points_to(olink, os.path.join(r, 'skills', other_skill)) for r in roots):
         out('  Left %s: a link of ours from the other generation of names. Run the installer in a checkout of that '
             'generation, or remove the link by hand.' % olink)
     out('Stays, remove by hand if you want it gone:')
     out('  the profile and any backups: %s' % os.path.join(cfg, this_prof))
+    out('  the installed releases: %s' % os.path.join(cfg, RELEASES_DIR))
     out("  the gauge's state folder: ROLEOPT_STATE_DIR, else ~/.claude/roleopt-state")
     out('  in each project that uses ATRIO: the four hook entries in .claude/settings.local.json,')
     out('  .claude/roleopt.json, the role skills in .claude/skills and the board.')
@@ -527,7 +720,11 @@ def uninstall(repo, cfg, out=print):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="Install ATRIO's two entry-point skills into Claude Code.")
+    p = argparse.ArgumentParser(description="Install a numbered ATRIO release's skills into Claude Code.")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument('--release', metavar='TAG', help='the release to install, a tag like v2.3 (default: the newest)')
+    g.add_argument('--from-checkout', action='store_true', help='development only: link this checkout\'s own '
+                   'skills, not a release')
     p.add_argument('--uninstall', action='store_true', help='remove our links only, and say what stays')
     p.add_argument('--replace', action='store_true', help='move a conflicting folder or link to a dated backup')
     p.add_argument('--dry-run', action='store_true', help='check and print the plan, change nothing')
@@ -538,8 +735,13 @@ def main(argv=None):
     repo, cfg = repo_root(), config_dir(a.config_dir)
     if a.uninstall:
         return uninstall(repo, cfg)
-    return install(repo, cfg, replace=a.replace, dry_run=a.dry_run,
-                   old_checkout=os.path.abspath(a.old_checkout) if a.old_checkout else None)
+    old = os.path.abspath(a.old_checkout) if a.old_checkout else None
+    if a.from_checkout:
+        v = version_of(repo)
+        return install(repo, cfg, replace=a.replace, dry_run=a.dry_run, old_checkout=old,
+                       label='the live checkout %s (version file: %s). This is not a release.'
+                       % (repo, v or 'none'))
+    return install_release(repo, cfg, a.release, replace=a.replace, dry_run=a.dry_run, old_checkout=old)
 
 
 if __name__ == '__main__':
