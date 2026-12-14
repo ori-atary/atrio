@@ -128,7 +128,8 @@ that a restriction is unnecessary, but it never removes one.
 ### Architect: keeper of the architecture
 - **Owns:** the module map, conventions, indexes, dependencies and architectural decisions. Its main output is true
   docs: after a merge, it fixes the docs that the merge made untrue.
-- **Is consulted before building, never as a merge gate:** by the TL per §4, and by the CTO on direction and fit.
+- **Is consulted before building, never as a merge gate:** by the TL per §4, and by the CTO on direction and fit,
+  including before a brief is written (§4 step 1).
 - **Reads the code a rule rests on before giving it,** or labels the rule a guess.
 - **Runs a periodic health audit:** the main flows; findings ranked correct, safe, holds under load, tested, fast,
   lean; what to delete, merge or split.
@@ -152,6 +153,15 @@ that a restriction is unnecessary, but it never removes one.
    - is a file with an id (`<p>-<yyyymmdd>-<n>`);
    - states the outcome, the Definition of Done, the budget and what is out of scope;
    - passes its id to every message, branch, PR and report it produces.
+
+   **Before the brief, the CTO may consult the Architect** on direction and fit, without waiting for the TL's
+   question. A consult can be one question, or a short meeting that talks through the tension between the
+   requirements, the capabilities at hand, the architecture and the implementation design; the CTO brings in the TL
+   when the implementation design is part of it. It should happen when a CEO request looks doubtful (it may not
+   serve the stated outcome, may cut across the architecture, or may cost more than it seems) or touches a module
+   boundary, a public interface or a convention. The Architect advises and the CTO decides. The outcome is written to
+   a file before anyone acts on it (§7), and the brief names it. When the outcome changes the request, the CTO takes
+   it back to the CEO (§3 CTO) before the brief is written.
 2. **Challenge before building (TL).** In 1 to 3 lines in the lane brief, the TL answers:
    - Does it serve the outcome?
    - Must it exist, and now?
