@@ -37,12 +37,12 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
   Rulings: `-1/cto/2` (three config keys), `-1/cto/3` (records-on-another-branch limits named), `-2/cto/2` (link after
   the hooks, item 66), `-2/cto/3` (version file in `skills/atrio/`), `-3/cto/2` (no other project exposed), `-3/cto/3`
   (no dependency). Workers hold until the grant record is in the briefs; three lanes from Wednesday.
-- **Waiting for the CEO's go (back about 19:30), both heads scanned clean by me (no names, no machine paths):**
-  lane 1b, `issue/atrio-20261214-1-arm`, head 6245c2a2, path `skills/atrio/SKILL.md`, PASS-WITH-MINORS; lane 3,
-  `issue/atrio-20261214-3-roadmap`, head 626ccf3d, path `skills/roadmap-page/SKILL.md`, PASS. Go records quote him
-  (`branch:`, `head:`, `paths:` bare), then clear the TL. Also for him: the joined README drafts (`-1` lanes.md),
-  the `/atrio` window here (items 65, 66, 12b, the CLAUDE.md line), then the v2.3 tag. Spend at about 10:30 local: 119.8M
-  measured (TL window and sub-agents) plus the Architect, about 0.7x of 176M central. Page refreshed 1797237364-2f45.
+- **For the CEO's return (about 21:00):** (1) the go on v2.5 (`issue/atrio-20261214-5-v25`, paths STANDARD.md and
+  README.md; new head after `-5/cto/2`'s §4 sentence and its delta review); (2) the go on the README guard sentence
+  (`issue/atrio-20261214-1-readme`, 0df8da93, PASS); (3) his words on README line 700 (version) and line 540 (the
+  Architect row, reading B); (4) the first tag, v2.5. Lane 3 holds its go (68df58ff); it re-runs after a test fix.
+  v2.5's governing follow-up (§14 in three skills, P0 to P3 in the profile, item 71) waits for the next `/atrio` window.
+  Facts page moved twice today (328985d, 44d7685): tell him for the site.
 - **The CEO's morning:** (1) the grant: done; (2) faster merges' last lever: I recommend no parallel
   check now, and merging on CI with item 50 instead; (3) an `/atrio` window here for items 65, 66 and 12(b), before
   the release link moves. Page refreshed 2026-12-14 (version 1797209460-5548).
