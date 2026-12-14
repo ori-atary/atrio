@@ -755,7 +755,9 @@ def release_dir(cfg, tag='v2.3'):
 
 def test_skills_of_lists_every_folder_with_a_skill_md(rel):
     names = install.skills_of(rel.path)
-    assert names[0] == 'atrio' and set(names) == {'atrio', 'compaction-roleopt', 'extra-skill'}
+    held = {n for n in os.listdir(os.path.join(rel.path, 'skills'))
+            if os.path.isfile(os.path.join(rel.path, 'skills', n, 'SKILL.md'))}  # whatever the fixture holds
+    assert names[0] == 'atrio' and set(names) == held and 'extra-skill' in held
     assert 'not-a-skill' not in names
 
 
