@@ -61,7 +61,6 @@ _SEAT_NAME = re.compile(r"(?:cto|architect|tl|tl-[a-z][a-z0-9]{0,15})")
 SEAT_IN_PATTERN = "{seat}"  # in a write_allowlist pattern, the calling seat's name
 ENTRIES = ("role", "subagent", "session")
 SPAWN_LIMITED = ("cto", "architect")  # roles whose Agent spawns are limited to readonly_agent_types
-RECORD_PATHS = ("board/reviews/**", "board/decisions/**")  # a worker's default no-write folders (STANDARD section 6)
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 PATH_KEYS = ("file_path", "notebook_path")
 COMMAND_TOOLS = ("Bash", "PowerShell")
@@ -1092,14 +1091,14 @@ def subagent_decide(hook, root):
         if rel is not None and denied:
             if _class_of(rel, config) in denied:
                 raise Refuse("%s may not write the %s path %s (I3, I6)" % (agent, _class_of(rel, config), rel))
-            records = entry.get("no_write_paths", list(RECORD_PATHS))
-            try:
+            try:  # the record folders follow the config's `records` key (STANDARD section 6)
+                records = entry.get("no_write_paths", tp.record_folders(config))
                 tp.check_patterns("sub_agents.%s.no_write_paths" % agent, records)
             except tp.ConfigError as exc:
                 raise Refuse(str(exc)) from None
             if tp.match_any(rel, records, exact=False):
-                raise Refuse("%s may not write the record folders (board/reviews, board/decisions): %s"
-                             % (agent, rel))
+                raise Refuse("%s may not write the record folders (%s): %s"
+                             % (agent, ", ".join(p[:-3] if p.endswith("/**") else p for p in records), rel))
     else:
         command = _command(tool_input)
         classes = [c for c in _name_list(entry, "no_write", agent) if c in SHELL_CLASSES]

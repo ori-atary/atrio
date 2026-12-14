@@ -47,10 +47,11 @@ Rules
     (`full_match(case_sensitive=True)`) for governing, ceo_gated and code, the more protective classes. The
     docs class is the exception: it is matched on the raw name with exact case, because on a case-sensitive
     file system `DOCS/` is another folder; a name that matches a docs pattern only case-insensitively is
-    "code". So `.CLAUDE/x` is governing, `README.MD` is "code", while `docſ/x` and `NOTİCE`, whose
-    letters Unicode would fold onto ASCII, are outside the set. parse_config refuses a non-ASCII pattern.
-    A list that GRANTS a write (the guard's allowlists) matches with exact case, through match_any(exact=True);
-    lists that protect fold ASCII case. check_patterns applies parse_config's pattern rules to any list.
+    "code". So `.CLAUDE/x` is governing, `README.MD` is "code", while `doc\u017f/x` and `NOT\u0130CE` (a long s and a
+    dotted capital I, written here as escapes), whose letters Unicode would fold onto ASCII, are outside the set.
+    parse_config refuses a non-ASCII pattern. A list that GRANTS a write (the guard's allowlists) matches with
+    exact case, through match_any(exact=True); lists that protect fold ASCII case. check_patterns applies
+    parse_config's pattern rules to any list.
   - Patterns use PurePosixPath.full_match: `**` spans any number of segments
     (none included in the middle of a pattern, so `skills/**/*.py` matches `skills/x.py`); a trailing `/**`
     needs at least one name below its folder, so `.claude/**` does not match `.claude` itself. `*` stays
@@ -147,6 +148,46 @@ def parse_config(text):
     for name in CLASSES:
         check_patterns("paths." + name, paths.get(name))
     return config
+
+
+RECORDS_PATH_DEFAULT = "board"  # the records' folder when the config has no `records` key: this repository's
+_BRANCH_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*\Z")
+
+
+def branch_name_ok(name):
+    """True for a plain branch name the tools accept: ASCII letters, digits, `.`, `_`, `-` and `/`, starting with a
+    letter or digit, with no `..`, no `//`, and no trailing `/`, `.` or `.lock`."""
+    return (isinstance(name, str) and bool(_BRANCH_NAME.match(name)) and ".." not in name and "//" not in name
+            and not name.endswith(("/", ".", ".lock")))
+
+
+def records_place(config):
+    """(branch or None, folder) of the records: verdicts in `<folder>/reviews/`, waivers and the CEO's go in
+    `<folder>/decisions/`. The config key `records` is {"path": folder} for records on the integration branch, or
+    {"branch": name, "path": folder} for records on another branch; with no key, (None, "board"). The merge tool
+    reads the records there and the guard keeps a worker out of the two folders. Raises ConfigError for any other
+    shape: callers fail closed."""
+    if not isinstance(config, dict) or "records" not in config:
+        return None, RECORDS_PATH_DEFAULT
+    records = config["records"]
+    if not isinstance(records, dict) or "path" not in records or not set(records) <= {"path", "branch"}:
+        raise ConfigError('atrio.json records must be {"path": folder} or {"branch": name, "path": folder}')
+    folder = records["path"]
+    if not isinstance(folder, str):
+        raise ConfigError("atrio.json records.path must be a folder name")
+    check_patterns("records.path", [folder])
+    if any(c in folder for c in "*?[]{}") or not all(_plain(p) for p in folder.split("/")):
+        raise ConfigError("atrio.json records.path must be a plain folder name, not %r" % folder)
+    branch = records.get("branch")
+    if "branch" in records and not branch_name_ok(branch):
+        raise ConfigError("atrio.json records.branch is not a plain branch name: %r" % (branch,))
+    return branch, folder
+
+
+def record_folders(config):
+    """The two record folders as patterns of everything below them, from records_place."""
+    folder = records_place(config)[1]
+    return [folder + "/reviews/**", folder + "/decisions/**"]
 
 
 def load_config(path):

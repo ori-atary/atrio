@@ -5,9 +5,9 @@
 `<branch>` is `issue/<slug>` and `<head>` its full 40-character sha. The tool takes the run lock (one run at a time
 per main checkout), fetches, refuses unless `origin`'s branch is at that head, checks STANDARD section 6's four
 acceptance conditions at that exact head, merges in a scratch worktree, runs the required check on the merge result,
-pushes that exact commit to `origin`'s `main` with a plain push, then fast-forwards the main checkout. When the push
-is rejected because `main` moved on the board only, it merges again on the new base, runs every check but the suite
-again there, and pushes that (at most three times). The contract, every refusal and the record formats are in
+pushes that exact commit to `origin`'s integration branch with a plain push, then fast-forwards the main checkout.
+When the push is rejected because that branch moved on the board only, it merges again on the new base, runs every
+check but the suite again there, and pushes that (at most three times). The contract, every refusal and the record formats are in
 `docs/merge-tool.md`; this docstring only fixes the exit codes.
 
 Exit codes
@@ -20,8 +20,11 @@ Exit codes
   5  busy: another merge run holds the lock; its seat and start time are printed. Nothing was changed. Run again
      when it ends
 
-Everything the tool trusts (path classes, verdicts, waivers, the CEO's go) is read from `origin/main`, never from
-the branch or from a working tree. The standard library only; Python 3.13 or later (atrio_paths needs it).
+Everything the tool trusts (path classes, verdicts, waivers, the CEO's go) is read from origin, never from the
+branch or from a working tree: the config from the integration branch, the records from the branch the config's
+`records` key names. Three config keys set the tool's shape for an adopting project (`integration_branch`,
+`required_check`, `records`; `merge_settings`); with none of them it is this repository's: `main`, the suite,
+`board/`. The standard library only; Python 3.13 or later (atrio_paths needs it).
 """
 import argparse
 import collections
@@ -43,8 +46,12 @@ import atrio_paths  # noqa: E402
 
 REMOTE = "origin"
 BASE = "main"
-BASE_REF = "refs/remotes/%s/%s" % (REMOTE, BASE)
 SUITE = ["skills", "tools"]
+# The required check (the config key `required_check`, ruling atrio-20261214-1/cto/2): the command's words, run with
+# no shell in the scratch worktree. PYTHON_ARG as the first word is the tool's own interpreter, so no tracked file
+# names a machine path. This default is this repository's suite; only with it does a board-only move re-merge.
+PYTHON_ARG = "{python}"
+DEFAULT_CHECK = [PYTHON_ARG, "-m", "pytest"] + SUITE + ["-q", "-p", "no:cacheprovider"]
 SUITE_TIMEOUT = 3600
 EXIT_OK, EXIT_ERROR, EXIT_REFUSED, EXIT_PUSH_REJECTED, EXIT_NOT_ADVANCED, EXIT_BUSY = 0, 1, 2, 3, 4, 5
 # The run lock: a file in the main checkout's git folder, never deleted (deleting a lock file is what makes a
@@ -803,10 +810,11 @@ def read_go(rec):
     return {"brief": brief, "branch": branch, "head": head, "paths": paths}
 
 
-def load_records(repo, base_sha):
-    """Every record file under board/reviews and board/decisions on origin/main (direct children, `.md`, regular
-    blobs). Returns (verdicts, waivers, gos), each a list of (file path, record)."""
-    tree = git(["ls-tree", "-r", "-z", base_sha, "--", "board/reviews", "board/decisions"], repo).stdout
+def load_records(repo, commit, folder=atrio_paths.RECORDS_PATH_DEFAULT):
+    """Every record file under `<folder>/reviews` and `<folder>/decisions` at `commit` (direct children, `.md`,
+    regular blobs). Returns (verdicts, waivers, gos), each a list of (file path, record)."""
+    reviews, decisions = folder + "/reviews", folder + "/decisions"
+    tree = git(["ls-tree", "-r", "-z", commit, "--", reviews, decisions], repo).stdout
     wanted = []
     for entry in tree.split(b"\0"):
         if not entry:
@@ -817,9 +825,8 @@ def load_records(repo, base_sha):
             path = name.decode("utf-8")
         except (ValueError, UnicodeError):
             continue
-        folder, _, leaf = path.rpartition("/")
-        if mode in _REGULAR_MODES and kind == "blob" and leaf.endswith(".md") and folder in (
-                "board/reviews", "board/decisions"):
+        parent, _, leaf = path.rpartition("/")
+        if mode in _REGULAR_MODES and kind == "blob" and leaf.endswith(".md") and parent in (reviews, decisions):
             wanted.append((path, sha))
     blobs = read_blobs(repo, [sha for _, sha in wanted])
     verdicts, waivers, gos = [], [], []
@@ -830,7 +837,7 @@ def load_records(repo, base_sha):
             continue
         if rec is None:
             continue
-        if path.startswith("board/reviews/"):
+        if path.startswith(reviews + "/"):
             verdict = read_verdict(rec)
             if verdict:
                 verdicts.append((path, verdict))
@@ -846,13 +853,18 @@ def load_records(repo, base_sha):
 
 
 def main_only_patterns(config):
-    """The built-in patterns plus the config's `main_only` list (a malformed list is a refusal)."""
+    """The built-in patterns, the config's `main_only` list, and the records' folder when the records are on the
+    integration branch (`records`, atrio_paths.records_place). A malformed list or `records` key is a refusal."""
     extra = config.get("main_only", [])
     try:
         atrio_paths.check_patterns("main_only", extra)
+        records_branch, folder = atrio_paths.records_place(config)
     except atrio_paths.ConfigError as exc:
         raise Refusal(str(exc)) from None
-    return list(MAIN_ONLY_DEFAULT) + [p for p in extra if p not in MAIN_ONLY_DEFAULT]
+    patterns = list(MAIN_ONLY_DEFAULT) + [p for p in extra if p not in MAIN_ONLY_DEFAULT]
+    if records_branch is None and folder + "/**" not in patterns:
+        patterns.append(folder + "/**")  # a branch could otherwise carry a record that approves a later branch
+    return patterns
 
 
 def main_only_hit(name, config):
@@ -923,9 +935,11 @@ def find_verdict(verdicts, branch, last, brief):
     return found[0] if found else (None, None)
 
 
-def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, records):
-    """STANDARD section 6 conditions 1, 2 and 4 (condition 3 is the required check). Returns (brief, verdict file
-    or None, other record files to name in the merge message)."""
+def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, records,
+                     place=(atrio_paths.RECORDS_PATH_DEFAULT, "%s/%s" % (REMOTE, BASE))):
+    """STANDARD section 6 conditions 1, 2 and 4 (condition 3 is the required check). `place` is (the records'
+    folder, the remote branch they were read from), for the reasons. Returns (brief, verdict file or None, other
+    record files to name in the merge message)."""
     verdicts, waivers, gos = records
     named = []
     last, why = last_touching(repo, base_sha, head, per_commit, {"ceo_gated", "code"})
@@ -939,7 +953,7 @@ def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, r
         verdict_file, verdict = find_verdict(verdicts, branch, last, brief)
         if verdict is None:
             raise Refusal("no verdict names %s at %s, the last head that touched a non-docs path (the verdict "
-                          "must be in board/reviews on origin/main, well formed and consistent)" % (branch, last))
+                          "must be in %s/reviews on %s, well formed and consistent)" % ((branch, last) + place))
         if verdict["stage"] != 2:
             raise Refusal("the verdict %s is a stage-1 result; condition 1 needs a stage-2 review" % verdict_file)
         brief = verdict["brief"]
@@ -964,9 +978,9 @@ def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, r
         covering = [(p, g) for p, g in gos if g["branch"] == branch and g["head"] == last_gated
                     and g["brief"] == brief and set(gated) <= set(g["paths"])]
         if not covering:
-            raise Refusal("CEO-gated %s need the CEO's recorded go in board/decisions on origin/main: kind: go, "
-                          "brief %s, branch %s, head %s (the last commit on a CEO-gated path), paths covering "
-                          "every one" % (", ".join(show(n) for n in gated), brief, branch, last_gated))
+            raise Refusal("CEO-gated %s need the CEO's recorded go in %s/decisions on %s: kind: go, brief %s, "
+                          "branch %s, head %s (the last commit on a CEO-gated path), paths covering every one" % (
+                              ", ".join(show(n) for n in gated), place[0], place[1], brief, branch, last_gated))
         named.append(covering[0][0])
     return brief, verdict_file, named
 
@@ -1168,12 +1182,18 @@ def clean_after_a_dead_run(repo, label, lock_path):
 # ------------------------------------------------------------------------------------------ the run
 
 
-def advance_main_checkout(repo, sha):
-    """Fast-forward the main checkout to `sha`. Never resets, stashes or forces. Returns True when advanced."""
+def _ref(base):
+    """The remote-tracking ref of origin's branch `base`."""
+    return "refs/remotes/%s/%s" % (REMOTE, base)
+
+
+def advance_main_checkout(repo, sha, base=BASE):
+    """Fast-forward the main checkout to `sha`, only when it is on the integration branch `base`. Never resets,
+    stashes or forces. Returns True when advanced."""
     head = git(["symbolic-ref", "--short", "-q", "HEAD"], repo, check=False)
     branch = head.stdout.decode("utf-8", "replace").strip()
-    if branch != BASE:
-        say("merged on origin; main checkout not advanced: it is on %s, not %s" % (branch or "a detached HEAD", BASE))
+    if branch != base:
+        say("merged on origin; main checkout not advanced: it is on %s, not %s" % (branch or "a detached HEAD", base))
         return False
     proc = git(["merge", "--ff-only", "--no-overwrite-ignore", sha], repo, check=False)
     if proc.returncode != 0:
@@ -1184,8 +1204,8 @@ def advance_main_checkout(repo, sha):
     return True
 
 
-def finish_merged(repo, sha):
-    return EXIT_OK if advance_main_checkout(repo, sha) else EXIT_NOT_ADVANCED
+def finish_merged(repo, sha, base=BASE):
+    return EXIT_OK if advance_main_checkout(repo, sha, base) else EXIT_NOT_ADVANCED
 
 
 def _pytest(scratch_path, extra):
@@ -1206,19 +1226,46 @@ def _passed(code, result):
     return code == 0 and _RESULT_LINE.match(result) and not _BAD_RESULT.search(result)
 
 
-def run_required_check(scratch_path):
-    """The required check: the full suite on the merge result. Returns the suite's literal result line."""
-    code, lines = _pytest(scratch_path, [])
-    result = lines[-1] if lines else ""
-    if not _passed(code, result):
+def run_required_check(scratch_path, command=None, base=BASE):
+    """The required check on the merge result: `command` (the config's `required_check`), or the full suite when it
+    is None or DEFAULT_CHECK. The suite passes on exit 0 with a last line `N passed` and no failure or error; a
+    project's own command passes on exit 0, its own judge of what passing means. Returns the literal result line,
+    the last non-blank line of the output."""
+    if command is None or command == DEFAULT_CHECK:
+        code, lines = _pytest(scratch_path, [])
+        result = lines[-1] if lines else ""
+        ok = _passed(code, result)
+    else:
+        code, lines = _own_check(scratch_path, command)
+        result = lines[-1] if lines else ""
+        ok = code == 0
+        if ok and not result:
+            result = "exit 0, no output"
+    if not ok:
         tail = "\n".join(lines[-15:])
         raise Refusal("the required check failed on the merge result (exit %d): %s; if the branch passes alone, "
-                      "rebase it onto origin/main and have it reviewed again\n%s" % (code, result or "no output",
-                                                                                      tail))
+                      "rebase it onto %s/%s and have it reviewed again\n%s" % (code, result or "no output", REMOTE,
+                                                                                   base, tail))
     return result
 
 
-def run_marked_tests(scratch_path, base_sha):
+def _own_check(scratch_path, command):
+    """Run a project's own required check, its words as given and PYTHON_ARG as the tool's interpreter, with no
+    shell: (exit code, its non-blank lines). Its environment is the tool's, with nothing added."""
+    argv = [sys.executable if index == 0 and word == PYTHON_ARG else word for index, word in enumerate(command)]
+    try:
+        proc = subprocess.run(argv, cwd=scratch_path, env=_env(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              timeout=SUITE_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise Refusal("the required check (%s) timed out after %d s" % (show(" ".join(command)),
+                                                                        SUITE_TIMEOUT)) from None
+    except OSError as exc:
+        raise Refusal("the required check (%s) could not start: %s" % (show(" ".join(command)), exc)) from None
+    out = proc.stdout.decode("utf-8", "replace")
+    return proc.returncode, [ln.strip() for ln in out.splitlines() if ln.strip()]
+
+
+def run_marked_tests(scratch_path, base_sha, base=BASE):
     """The tests that list or walk the real checkout (marker CHECKOUT_MARKER), on a re-merge's new tree. Returns their
     result line. A run that selects no test (pytest's exit 5) passes: a project may mark none."""
     code, lines = _pytest(scratch_path, ["-m", CHECKOUT_MARKER])
@@ -1229,7 +1276,7 @@ def run_marked_tests(scratch_path, base_sha):
         tail = "\n".join(lines[-15:])
         raise Refusal("the tests marked %s failed on the merge result on the new base %s (exit %d): %s. They read "
                       "the board, which moved: if they fail on %s/%s alone, main needs a fix first\n%s" % (
-                          CHECKOUT_MARKER, base_sha[:8], code, result or "no output", REMOTE, BASE, tail))
+                          CHECKOUT_MARKER, base_sha[:8], code, result or "no output", REMOTE, base, tail))
     return result
 
 
@@ -1250,6 +1297,8 @@ def merge_message(branch, head, built, result, moved=None):
              "Brief: %s" % built.brief, "Branch: %s" % branch, "Head: %s" % head,
              "Verdict: %s" % (built.verdict_file or "none (docs-only branch)")]
     lines += ["Record: %s" % r for r in built.named]
+    if built.records_at:  # records on another branch: the commit they were read at (ruling atrio-20261214-1/cto/3)
+        lines += ["Records: %s/%s at %s" % (REMOTE, built.settings.records_branch, built.records_at)]
     lines += ["Required check: %s" % result]
     if moved:
         tested, new, count, marked = moved
@@ -1261,38 +1310,145 @@ def merge_message(branch, head, built, result, moved=None):
     return "\n".join(lines) + "\n"
 
 
-# What the checks before the suite found on one base: the merge result's tree, and what the message names.
-Built = collections.namedtuple("Built", "base tree brief verdict_file named config")
+# What the checks before the suite found on one base: the merge result's tree, what the message names, and what
+# reading the records again needs (the config's settings, the branch's commits and classes, the records' commit).
+Built = collections.namedtuple("Built", "base tree brief verdict_file named config settings per_commit classes "
+                                        "records_at")
+# The three keys an adopting project sets (ruling atrio-20261214-1/cto/2): the integration branch, the required
+# check's words, and the records' branch (None: the integration branch) and folder.
+Settings = collections.namedtuple("Settings", "integration check records_branch records_path")
 
 
-def build(repo, base_sha, branch, head, brief, scratch):
+def merge_settings(config):
+    """The three keys of the config the tool's shape comes from, each absent meaning this repository's value:
+    `integration_branch` (main), `required_check` (DEFAULT_CHECK) and `records` (board, on the integration
+    branch). A malformed key refuses every merge. Records on the integration branch must be docs-class (the roles
+    write them on that branch, and a board-only move must stay one); records on another branch must not be on the
+    integration branch or an issue/ branch."""
+    integration = config.get("integration_branch", BASE)
+    if not atrio_paths.branch_name_ok(integration) or integration.translate(_FOLD).startswith("issue/"):
+        raise Refusal("atrio.json integration_branch must be a plain branch name outside issue/, not %s"
+                      % show(integration))
+    command = config.get("required_check", DEFAULT_CHECK)
+    if (not isinstance(command, list) or not command or not all(isinstance(w, str) and w for w in command)
+            or PYTHON_ARG in command[1:]):
+        raise Refusal("atrio.json required_check must be a non-empty list of non-empty strings, the command's words "
+                      "run with no shell; %s stands for the tool's own interpreter, as the first word only"
+                      % PYTHON_ARG)
+    try:
+        records_branch, folder = atrio_paths.records_place(config)
+    except atrio_paths.ConfigError as exc:
+        raise Refusal(str(exc)) from None
+    if records_branch is not None:
+        if (records_branch.translate(_FOLD) == integration.translate(_FOLD)
+                or records_branch.translate(_FOLD).startswith("issue/")):
+            raise Refusal("atrio.json records.branch %s must be neither the integration branch nor an issue/ branch"
+                          % show(records_branch))
+    else:
+        for sub in ("reviews", "decisions"):
+            try:
+                klass = atrio_paths.classify("%s/%s/record.md" % (folder, sub), config)
+            except atrio_paths.PathError as exc:
+                raise Refusal("atrio.json records.path: %s" % exc) from None
+            if klass != "docs":
+                raise Refusal("the records on the integration branch must be docs-class, and %s/%s/ classes as %s"
+                              % (folder, sub, klass))
+    return Settings(integration, list(command), records_branch, folder)
+
+
+def local_integration_branch(repo):
+    """The branch to fetch first: the `integration_branch` of the main checkout's own `.claude/atrio.json` (main
+    when the file or the key is absent). It only says where to look; the config on origin's branch of that name must
+    name that branch too (build), and nothing else is read from the working tree."""
+    try:
+        with open(os.path.join(repo, ".claude", "atrio.json"), encoding="utf-8-sig") as handle:
+            config = json.load(handle)
+    except FileNotFoundError:
+        return BASE
+    except (OSError, ValueError) as exc:
+        raise Refusal("the main checkout's .claude/atrio.json cannot be read (%s), so the tool cannot tell which "
+                      "branch to merge into" % exc) from None
+    name = config.get("integration_branch", BASE) if isinstance(config, dict) else None
+    if not atrio_paths.branch_name_ok(name) or name.translate(_FOLD).startswith("issue/"):
+        raise Refusal("the main checkout's .claude/atrio.json names no plain integration branch: %s" % show(name))
+    return name
+
+
+def fetch_records(repo, records_branch):
+    """Fetch origin's records branch and return the commit at its tip."""
+    ref = _ref(records_branch)
+    fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (records_branch, ref)], repo, check=False)
+    if fetched.returncode != 0:
+        raise Refusal("cannot fetch the records branch %s from %s: %s" % (
+            records_branch, REMOTE, fetched.stderr.decode("utf-8", "replace").strip()))
+    return git_text(["rev-parse", "--verify", ref + "^{commit}"], repo)
+
+
+def read_records(repo, base_sha, settings, base=BASE):
+    """(records, place, records commit): from the base commit when the records are on the integration branch
+    (records commit None), else from the tip of origin's records branch, fetched now."""
+    if settings.records_branch is None:
+        return (load_records(repo, base_sha, settings.records_path),
+                (settings.records_path, "%s/%s" % (REMOTE, base)), None)
+    sha = fetch_records(repo, settings.records_branch)
+    return (load_records(repo, sha, settings.records_path),
+            (settings.records_path, "%s/%s" % (REMOTE, settings.records_branch)), sha)
+
+
+def records_before_push(repo, built, branch, head, brief):
+    """Records on another branch: fetch them again just before the push and, when the branch moved, apply the
+    conditions again to what it holds now (ruling atrio-20261214-1/cto/3). Returns the Built to push and name.
+    A named limit: a record changed between this fetch and the push is not seen, because no push to the
+    integration branch is tied to the records branch (docs/merge-tool.md). Records on the integration branch need
+    none of this: they are read at the base, and a move of the base rejects the push."""
+    if built.settings.records_branch is None:
+        return built
+    sha = fetch_records(repo, built.settings.records_branch)
+    if sha == built.records_at:
+        return built
+    place = (built.settings.records_path, "%s/%s" % (REMOTE, built.settings.records_branch))
+    records = load_records(repo, sha, built.settings.records_path)
+    try:
+        found, verdict_file, named = check_conditions(repo, built.base, head, branch, brief, built.per_commit,
+                                                      built.classes, records, place)
+    except Refusal as refusal:
+        raise Refusal("the records branch %s moved during the run, from %s to %s, and the records read again refuse "
+                      "the merge:" % (built.settings.records_branch, built.records_at[:8], sha[:8]),
+                      *refusal.reasons) from None
+    say("the records branch %s moved during the run, from %s to %s; the records read again still hold" % (
+        built.settings.records_branch, built.records_at[:8], sha[:8]))
+    return built._replace(brief=found, verdict_file=verdict_file, named=named, records_at=sha)
+
+
+def build(repo, base_sha, branch, head, brief, scratch, base=BASE):
     """Every check that happens before the suite, on one base, in one scratch worktree: the config, the branch's
     names and commits, the records and the conditions, the merge itself, the result's names, the instruction
     files, the allowed text and the guard probe. A board-only re-merge calls this again, by the same code, for the
     new base (the CTO's condition: every check that reads a main_only path runs again before the push), so a
-    check added here is repeated without anyone remembering it."""
+    check added here is repeated without anyone remembering it. `base` is the integration branch's name."""
     cfg = git(["cat-file", "blob", "%s:.claude/atrio.json" % base_sha], repo, check=False)
     if cfg.returncode != 0:
-        raise Refusal("%s/%s has no .claude/atrio.json: the path classes cannot be read" % (REMOTE, BASE))
+        raise Refusal("%s/%s has no .claude/atrio.json: the path classes cannot be read" % (REMOTE, base))
     try:
         config = atrio_paths.parse_config(cfg.stdout.decode("utf-8-sig"))
     except (atrio_paths.ConfigError, UnicodeError) as exc:
-        raise Refusal("the path classes on %s/%s are unreadable: %s" % (REMOTE, BASE, exc)) from None
+        raise Refusal("the path classes on %s/%s are unreadable: %s" % (REMOTE, base, exc)) from None
     missing = [(klass, p) for klass, patterns in REQUIRED_PATTERNS.items() for p in patterns
                if p not in config["paths"][klass]]
     if missing:
         raise Refusal("the tool is not in use until the config on %s/%s lists %s (the CEO's ruling on nested "
-                      "instruction and configuration files; lane D's patch)" % (REMOTE, BASE, ", ".join(
+                      "instruction and configuration files; lane D's patch)" % (REMOTE, base, ", ".join(
                           "%s as %s" % (p, k) for k, p in missing)))
     main_only_patterns(config)  # a malformed `main_only` refuses here, whatever the diff holds
     allowed_text(config)  # so does a malformed `allowed_text`
-    if config.get("integration_branch", BASE) != BASE:
-        raise Refusal("atrio.json names the integration branch %r; this tool merges into %s" % (
-            config.get("integration_branch"), BASE))
+    settings = merge_settings(config)
+    if settings.integration != base:
+        raise Refusal("atrio.json on %s/%s names the integration branch %s, and the main checkout's config names %s: "
+                      "the tool merges into neither" % (REMOTE, base, show(settings.integration), base))
 
     fork = git(["merge-base", base_sha, head], repo, check=False)
     if fork.returncode != 0:
-        raise Refusal("%s shares no history with %s/%s" % (branch, REMOTE, BASE))
+        raise Refusal("%s shares no history with %s/%s" % (branch, REMOTE, base))
     fork_sha = fork.stdout.decode("ascii").strip()
 
     # What the branch changes: the net diff and every commit's own diff against its first parent.
@@ -1316,7 +1472,7 @@ def build(repo, base_sha, branch, head, brief, scratch):
             except UnicodeError:
                 pass  # check_paths refuses a name that is not UTF-8
     if not per_commit:
-        raise Refusal("%s has no commits beyond %s/%s" % (branch, REMOTE, BASE))
+        raise Refusal("%s has no commits beyond %s/%s" % (branch, REMOTE, base))
 
     scratch.add(base_sha)
     names = sorted({raw for _o, _n, _s, raw in entries})
@@ -1331,16 +1487,17 @@ def build(repo, base_sha, branch, head, brief, scratch):
     for commit, found in per_commit.items():
         per_commit[commit] = {n: classes[n] for n in found}
 
-    records = load_records(repo, base_sha)
-    brief, verdict_file, named = check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, records)
+    records, place, records_at = read_records(repo, base_sha, settings, base)
+    brief, verdict_file, named = check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, records,
+                                                  place)
 
     # Condition 3: the merge itself, then (in the caller) the required check on its result.
     proc = git(["merge", "--no-ff", "--no-commit", "--no-edit", head], scratch.path, check=False)
     if proc.returncode != 0:
         raise Refusal("the branch does not merge cleanly into %s/%s at %s (%s): rebase it onto %s/%s and have "
                       "it reviewed again" % (
-                          REMOTE, BASE, base_sha[:8], (proc.stdout + proc.stderr).decode(
-                              "utf-8", "replace").strip().replace("\n", " | "), REMOTE, BASE))
+                          REMOTE, base, base_sha[:8], (proc.stdout + proc.stderr).decode(
+                              "utf-8", "replace").strip().replace("\n", " | "), REMOTE, base))
     result_entries = raw_diff(scratch.path, ["--cached", base_sha])
     again, _ = check_paths(result_entries, config, set())
     extra = [n.decode("utf-8", "replace") for _o, _n, _s, n in result_entries if n not in set(names)]
@@ -1355,19 +1512,19 @@ def build(repo, base_sha, branch, head, brief, scratch):
     if problems:
         raise Refusal(*problems)
     check_guard_starts(scratch, config)
-    return Built(base_sha, tree, brief, verdict_file, named, config)
+    return Built(base_sha, tree, brief, verdict_file, named, config, settings, per_commit, classes, records_at)
 
 
-def _push(scratch_path, merged):
-    push = git(["push", "--quiet", REMOTE, "%s:refs/heads/%s" % (merged, BASE)], scratch_path, check=False)
+def _push(scratch_path, merged, base=BASE):
+    push = git(["push", "--quiet", REMOTE, "%s:refs/heads/%s" % (merged, base)], scratch_path, check=False)
     return push.returncode == 0, push.stderr.decode("utf-8", "replace").strip()
 
 
-def _landed(repo, branch, merged, result):
-    say("merged %s into %s on origin at %s" % (branch, BASE, merged))
+def _landed(repo, branch, merged, result, base=BASE):
+    say("merged %s into %s on origin at %s" % (branch, base, merged))
     say("required check: %s" % result)
-    git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (BASE, BASE_REF)], repo, check=False)
-    return finish_merged(repo, merged)
+    git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
+    return finish_merged(repo, merged, base)
 
 
 # ------------------------------------------------------------------------------------- the board-only re-merge
@@ -1396,7 +1553,7 @@ def not_a_board_change(old_mode, new_mode, raw, config):
     return None
 
 
-def board_only_move(repo, tested, new, config):
+def board_only_move(repo, tested, new, config, base=BASE):
     """(number of commits, None) when every commit in tested..new changed board paths only, else (None, reason).
     Each commit is compared with each of its parents, merge commits included, so no shape of history is left out;
     the net move is checked too."""
@@ -1405,7 +1562,7 @@ def board_only_move(repo, tested, new, config):
             tested[:8], new[:8])
     lines = git_text(["rev-list", "--parents", "%s..%s" % (tested, new)], repo).splitlines()
     if not lines:
-        return None, "%s/%s did not move, so origin refused the push for another reason" % (REMOTE, BASE)
+        return None, "%s/%s did not move, so origin refused the push for another reason" % (REMOTE, base)
     for line in lines:
         commit, *parents = line.split()
         if not parents:
@@ -1438,15 +1595,21 @@ def remerge(repo, branch, head, brief, tested, result, scratch):
     """After a rejected push: when the base moved on the board only, merge again on the new base, run every check
     but the suite again there (the same `build`), compare the two results exactly, run the marked tests on the new
     tree and push, naming both bases. Any other move returns exit 3, as before. A refusal on the new base (a verdict
-    withdrawn, say) is a refusal (exit 2)."""
+    withdrawn, say) is a refusal (exit 2). With a project's own required check there is no re-merge: the marked
+    tests are a pytest marker of the built-in suite, so the tool cannot run only the tests that read the board."""
+    base = tested.settings.integration
+    if tested.settings.check != DEFAULT_CHECK:
+        say("not merged again on a new base: the required check is the project's own command, so the tool cannot "
+            "rerun only the tests that read the board. Re-run the same command; it runs the full check.")
+        return EXIT_PUSH_REJECTED
     for attempt in range(1, REMERGE_LIMIT + 1):
-        fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (BASE, BASE_REF)], repo, check=False)
+        fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
         if fetched.returncode != 0:
             say("could not fetch %s/%s to see how it moved: %s. Re-run the same command." % (
-                REMOTE, BASE, fetched.stderr.decode("utf-8", "replace").strip()))
+                REMOTE, base, fetched.stderr.decode("utf-8", "replace").strip()))
             return EXIT_PUSH_REJECTED
-        new_base = git_text(["rev-parse", "--verify", BASE_REF + "^{commit}"], repo)
-        count, why = board_only_move(repo, tested.base, new_base, tested.config)
+        new_base = git_text(["rev-parse", "--verify", _ref(base) + "^{commit}"], repo)
+        count, why = board_only_move(repo, tested.base, new_base, tested.config, base)
         if why:
             say("not merged again on the new base: %s. Re-run the same command; it runs the full check." % why)
             return EXIT_PUSH_REJECTED
@@ -1455,7 +1618,7 @@ def remerge(repo, branch, head, brief, tested, result, scratch):
         again = Scratch(repo, inside=scratch.root)
         try:
             try:
-                rebuilt = build(repo, new_base, branch, head, brief, again)
+                rebuilt = build(repo, new_base, branch, head, brief, again, base)
             except Refusal as refusal:
                 raise Refusal("the base moved on the board only, from %s to %s, and the checks run again on the "
                               "new base refuse the merge:" % (tested.base[:8], new_base[:8]),
@@ -1464,15 +1627,16 @@ def remerge(repo, branch, head, brief, tested, result, scratch):
             if why:
                 say("not merged again on the new base: %s. Re-run the same command; it runs the full check." % why)
                 return EXIT_PUSH_REJECTED
-            marked = run_marked_tests(again.path, new_base)
+            marked = run_marked_tests(again.path, new_base, base)
             check_untouched(again.path, rebuilt.tree, "the marked tests")
+            rebuilt = records_before_push(repo, rebuilt, branch, head, brief)
             message = merge_message(branch, head, rebuilt, result, (tested.base, new_base, count, marked))
             merged = git_text(["commit-tree", rebuilt.tree, "-p", new_base, "-p", head, "-F", "-"], again.path,
                               input_bytes=message.encode("utf-8"))
-            pushed, err = _push(again.path, merged)
+            pushed, err = _push(again.path, merged, base)
             if pushed:
                 say("tested base %s, merged onto %s; marked tests: %s" % (tested.base, new_base, marked))
-                return _landed(repo, branch, merged, result)
+                return _landed(repo, branch, merged, result, base)
             say("push rejected again, so the base moved again: %s" % err)
         finally:
             again.close()
@@ -1501,11 +1665,12 @@ def merge(repo, branch, head, brief):
 
 
 def _merge(repo, branch, head, brief, scratch):
-    git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (BASE, BASE_REF)], repo)
-    base_sha = git_text(["rev-parse", "--verify", BASE_REF + "^{commit}"], repo)
+    base = local_integration_branch(repo)
+    git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo)
+    base_sha = git_text(["rev-parse", "--verify", _ref(base) + "^{commit}"], repo)
     if is_ancestor(repo, head, base_sha):
-        say("already merged: %s is in %s/%s at %s" % (head, REMOTE, BASE, base_sha))
-        return finish_merged(repo, base_sha)
+        say("already merged: %s is in %s/%s at %s" % (head, REMOTE, base, base_sha))
+        return finish_merged(repo, base_sha, base)
 
     remote_ref = "refs/remotes/%s/%s" % (REMOTE, branch)
     fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (branch, remote_ref)], repo, check=False)
@@ -1516,15 +1681,16 @@ def _merge(repo, branch, head, brief, scratch):
     if at != head:
         raise Refusal("%s/%s is at %s, not at the head you named (%s)" % (REMOTE, branch, at, head))
 
-    built = build(repo, base_sha, branch, head, brief, scratch)
-    result = run_required_check(scratch.path)
+    built = build(repo, base_sha, branch, head, brief, scratch, base)
+    result = run_required_check(scratch.path, built.settings.check, base)
     check_untouched(scratch.path, built.tree, "the suite")
+    built = records_before_push(repo, built, branch, head, brief)
     message = merge_message(branch, head, built, result)
     merged = git_text(["commit-tree", built.tree, "-p", base_sha, "-p", head, "-F", "-"], scratch.path,
                       input_bytes=message.encode("utf-8"))
-    pushed, err = _push(scratch.path, merged)
+    pushed, err = _push(scratch.path, merged, base)
     if pushed:
-        return _landed(repo, branch, merged, result)
+        return _landed(repo, branch, merged, result, base)
     say("push rejected, so the base moved or origin refused it; nothing changed on origin.")
     say(err)
     return remerge(repo, branch, head, brief, built, result, scratch)

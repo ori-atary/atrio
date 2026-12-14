@@ -1,10 +1,25 @@
-"""The setup check: what a project holds of the guards, as one line each (brief ceo-trio-20261211-2, lane T).
+"""The setup check: what a project holds of the guards, as one line each (briefs ceo-trio-20261211-2 and
+atrio-20261214-1).
 
-    python -I tools/atrio_check.py [--project DIR]
+    python -I <copy>/atrio_check.py [--project DIR] [--before-arming | --print-hooks]
 
-It reads the project and writes nothing into it. It calls the project's guard script in a scratch folder, the way a
-hook would, with the merge tool's probe (`merge.guard_probe_calls`, `merge.run_guard_call`). It never starts `claude`
-and never uses the network. `docs/atrio-check.md` says what each line shows and what none of them claims.
+`<copy>` is the folder that holds the guard, its paths module, the merge tool and this check as one unit:
+`.claude/atrio/tools/` in an adopting project, `tools/` in the ATRIO repository.
+
+The hooks are checked by equality, never read for meaning (option B of consult ceo-trio-20261211-2-29, ruled by
+board/decisions/2026-12-12-guard-delivery-road.md): the settings file's PreToolUse hooks and each role skill's
+frontmatter must be exactly the canonical text this file holds, which `--print-hooks` prints and `/atrio` writes.
+Anything else is "a hook this check did not write: read it yourself". The canonical hook names the guard in this
+check's own folder.
+
+  (no option)       after arming: the hooks must be the canonical ones, and every probe line ok.
+  --before-arming   the gate before any hook is written: no PreToolUse hook in the settings file and none in any
+                    role skill yet, and every probe line ok. Exit 0 is the only go to write the hooks.
+  --print-hooks     print the canonical hooks for the project's roles, as JSON, and exit 0.
+
+It reads the project and writes nothing into it. It runs the guard script in a scratch folder, the way a hook would,
+with the merge tool's probe (`merge.guard_probe_calls`, `merge.run_guard_call`). It never starts `claude` and never
+uses the network. `docs/atrio-check.md` says what each line shows and what none of them claims.
 
 Its words are only: present, absent, starts, answers as configured, refused the probe (and their opposites). It
 runs the script itself: the harness is not in the loop, so no line says a hook fires. A pass is "installed" and
@@ -22,11 +37,12 @@ import sys
 import tempfile
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import atrio_paths  # noqa: E402
 try:
     import merge  # noqa: E402
-except ImportError:  # the check reads hooks and runs the probe through the merge tool's functions
+except ImportError:  # the check runs the probe through the merge tool's functions
     merge = None
 
 PRESENT, ABSENT = "present", "absent"
@@ -36,8 +52,22 @@ REFUSED, NOT_REFUSED = "refused the probe", "did not refuse the probe"
 WORDS = (PRESENT, ABSENT, STARTS, NOT_STARTS, ANSWERS, NOT_ANSWERS, REFUSED, NOT_REFUSED)
 BANNED = re.compile(r"\b(verified|enforced|active|protected|secure)\b", re.IGNORECASE)
 NOT_CHECKED = ("Not checked: that the harness runs any hook; that a role skill's hook fires; that ATRIO_PY reaches "
-               "a hook; that any window is guarded; branch protection; any platform but this one.")
-ROLE_MATCHER = ("Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "PowerShell", "Agent", "Task", "SendMessage")
+               "a hook; that any window is guarded; hooks from outside the project's tracked files (user or managed "
+               "settings, personal skills, plugins, a --settings flag); branch protection; any platform but this one.")
+NOT_CANON = "a hook this check did not write: read it yourself"
+COPY_DIR = ".claude/atrio/tools"  # where /atrio puts the copy in an adopting project
+GUARD = "atrio_guard.py"
+UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py")
+ROLE_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task|SendMessage"
+HOOK = '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/%s" %s || exit 2'
+ROLE_HOOKS = ("hooks:\n"
+              "  PreToolUse:\n"
+              "    - matcher: \"" + ROLE_MATCHER + "\"\n"
+              "      hooks:\n"
+              "        - type: command\n"
+              "          command: '%s'\n"
+              "          shell: bash\n"
+              "          onFailure: block")
 GIT_TIMEOUT = 30
 WORKER_MARK = ("no_write",)  # a worker's entry is found by its fields, never by its name
 REVIEWER_MARK = ("write_only_outside_repo", "no_commit_or_push")
@@ -63,10 +93,54 @@ class Report:
         self.add(what, yes if ok else no, ok, detail, names, extra)
 
 
-def _read_json(path):
+# -------------------------------------------------------------------------------------------- the canonical text
+
+def guard_rel(project):
+    """The guard the canonical hook names: the one beside this check when the check is inside `project`, else the
+    copy's place, COPY_DIR."""
+    here = os.path.relpath(HERE, project) if os.path.splitdrive(HERE)[0].lower() == os.path.splitdrive(
+        os.path.abspath(project))[0].lower() else None
+    if not here or here == "." or here.startswith("..") or os.path.isabs(here):
+        return COPY_DIR + "/" + GUARD
+    return here.replace(os.sep, "/") + "/" + GUARD
+
+
+def settings_entry(rel):
+    """The one PreToolUse entry of the canonical settings file: every call, the guard's `session` entry."""
+    return {"matcher": "*", "hooks": [{"type": "command", "command": HOOK % (rel, "session"), "shell": "bash",
+                                       "onFailure": "block"}]}
+
+
+def role_hooks(rel, role):
+    """The canonical `hooks` block of a role skill's frontmatter, without a final newline."""
+    return ROLE_HOOKS % (HOOK % (rel, "role " + role))
+
+
+def canonical(project, roles):
+    """What --print-hooks prints: the settings file's `hooks` value and each role's frontmatter block."""
+    rel = guard_rel(project)
+    return {"guard": rel, "settings_hooks": {"PreToolUse": [settings_entry(rel)]},
+            "role_skill_hooks": {role: role_hooks(rel, role) for role in roles}}
+
+
+# ------------------------------------------------------------------------------------------------ reading files
+
+class _Repeated(ValueError):
+    pass
+
+
+def _no_repeats(pairs):
+    keys = [k for k, _v in pairs]
+    if len(keys) != len(set(keys)):
+        raise _Repeated("a repeated key")
+    return dict(pairs)
+
+
+def _read_json(path, strict=False):
+    """The file as JSON; None when it is absent or does not parse, and, with `strict`, when a key repeats."""
     try:
         with open(path, encoding="utf-8-sig") as handle:
-            return json.load(handle)
+            return json.load(handle, object_pairs_hook=_no_repeats if strict else None)
     except (OSError, ValueError):
         return None
 
@@ -77,26 +151,24 @@ def _frontmatter(path):
             text = handle.read()
     except (OSError, UnicodeError):
         return None
-    parts = text.replace("\r\n", "\n").split("\n---\n", 1)
-    return parts[0] if text.startswith("---\n") and len(parts) == 2 else None
+    text = text.replace("\r\n", "\n")
+    parts = text.split("\n---\n", 1)
+    return parts[0][len("---\n"):] if text.startswith("---\n") and len(parts) == 2 else None
 
 
-def _front_commands(front):
-    """The `command:` values of a skill's frontmatter, quotes removed."""
-    return [single or double.replace('\\"', '"') for single, double in
-            re.findall(r"command:\s*'([^']*)'|command:\s*\"((?:[^\"\\]|\\.)*)\"", front)]
+def _role_front(front, role):
+    """(the frontmatter's `name` and folded `description` are the canonical ones, the rest of it)."""
+    lines = front.split("\n")
+    if len(lines) < 3 or lines[0] != "name: " + role or lines[1] != "description: >":
+        return False, None
+    end = 2
+    while end < len(lines) and lines[end].startswith("  ") and lines[end].strip():
+        end += 1
+    return end > 2, "\n".join(lines[end:])
 
 
-def _named_commands(commands, entry):
-    """[(script, word after it)] of the hook commands that name `entry` after a `.py`: ('x.py', 'subagent')."""
-    found = []
-    for command in commands:
-        try:
-            scripts, _tokens = merge.hook_scripts(command)
-        except merge.Refusal:
-            continue
-        found += [(rel, following) for rel, following in scripts if following == entry]
-    return found
+def _has_hooks(front):
+    return bool(re.search(r"\bhooks\s*:", front))
 
 
 def _find_agent(agents, marks):
@@ -119,17 +191,17 @@ def _concrete(patterns, klass, config):
     return None
 
 
-def _build_probe(project, scratch, guard_rel):
+def _build_probe(project, scratch, rel):
     """A scratch copy of what the guard reads: its own folder's scripts, the config and an empty `.git` folder."""
     probe = os.path.join(scratch, "probe")
     os.makedirs(os.path.join(probe, ".git"))
-    source = os.path.dirname(os.path.join(project, *guard_rel.split("/")))
-    target = os.path.join(probe, *os.path.dirname(guard_rel).split("/"))
+    source = os.path.dirname(os.path.join(project, *rel.split("/")))
+    target = os.path.join(probe, *os.path.dirname(rel).split("/"))
     os.makedirs(target, exist_ok=True)
     for name in os.listdir(source):
         if name.endswith(".py") and not name.startswith("test_"):
             shutil.copy2(os.path.join(source, name), target)
-    os.makedirs(os.path.join(probe, ".claude"))
+    os.makedirs(os.path.join(probe, ".claude"), exist_ok=True)
     shutil.copy2(os.path.join(project, ".claude", "atrio.json"), os.path.join(probe, ".claude", "atrio.json"))
     return probe
 
@@ -152,7 +224,57 @@ def _ask(entry, args, call, probe, allowed):
     return isinstance(reason, str) and reason.startswith("atrio guard:")
 
 
-def check(project, scratch):
+# ------------------------------------------------------------------------------------------------------ the check
+
+def _hook_lines(rep, project, rel, roles, before):
+    """The lines on the hooks themselves: equal to the canon after arming, absent before it."""
+    claude = os.path.join(project, ".claude")
+    settings_path = os.path.join(claude, "settings.json")
+    settings = _read_json(settings_path, strict=True)
+    readable = settings is not None or not os.path.exists(settings_path)
+    if not isinstance(settings, dict):
+        settings = {}
+    hooks = settings.get("hooks") if isinstance(settings.get("hooks"), dict) else {}
+    pre = hooks.get("PreToolUse")
+    what = ".claude/settings.json PreToolUse hook"
+    if not readable:
+        rep.add(what, ABSENT, False, "the file is not JSON, or repeats a key")
+    elif before:
+        rep.add_flag(what + " before arming", not pre, ABSENT, PRESENT, "" if not pre else NOT_CANON)
+    else:
+        same = pre == [settings_entry(rel)]
+        rep.add_flag(what + " naming %s session", same, PRESENT, ABSENT, "" if same else NOT_CANON, names=(rel,))
+    for role in roles:
+        front = _frontmatter(os.path.join(claude, "skills", role, "SKILL.md"))
+        named, rest = _role_front(front, role) if front is not None else (False, None)
+        if before:
+            ok = named and rest == ""
+            rep.add_flag(".claude/skills/%s/SKILL.md with its name and description and no hook yet", ok, PRESENT,
+                         ABSENT, "" if ok else NOT_CANON, names=(role,))
+        else:
+            ok = named and rest == role_hooks(rel, role)
+            rep.add_flag(".claude/skills/%s/SKILL.md with the canonical hook", ok, PRESENT, ABSENT,
+                         "" if ok else NOT_CANON, names=(role,))
+    # a hook in any other skill or agent runs in a role window too, and can lock it
+    others = []
+    for folder, pattern in (("skills", "*/SKILL.md"), ("agents", "*.md")):
+        base = os.path.join(claude, folder)
+        for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+            path = os.path.join(base, name, "SKILL.md") if folder == "skills" else os.path.join(base, name)
+            if folder == "skills" and name in roles or not os.path.isfile(path):
+                continue
+            front = _frontmatter(path)
+            if front is not None and _has_hooks(front):
+                others.append("%s/%s" % (folder, name))
+    rep.add_flag("a hook in any other skill or agent under .claude/", not others, ABSENT, PRESENT,
+                 "" if not others else NOT_CANON, extra=", ".join(others))
+    disabled = [n for n in ("settings.json", "settings.local.json")
+                if (_read_json(os.path.join(claude, n)) or {}).get("disableAllHooks") is True]
+    rep.add_flag("disableAllHooks in the project's settings files", not disabled, ABSENT, PRESENT,
+                 extra=", ".join(disabled))
+
+
+def check(project, scratch, before=False):
     """Run every check on `project`; return a Report. Writes only under `scratch`."""
     rep = Report()
     claude = os.path.join(project, ".claude")
@@ -170,40 +292,27 @@ def check(project, scratch):
     config = None
     try:
         config = atrio_paths.load_config(config_path)
-    except atrio_paths.ConfigError as exc:
+    except atrio_paths.ConfigError:
         rep.add(".claude/atrio.json", ABSENT, False, "cannot be read" if os.path.isfile(config_path) else "")
     else:
         rep.add(".claude/atrio.json", PRESENT, True)
+    roles = sorted(config["write_allowlist"]) if config and isinstance(config.get("write_allowlist"), dict) else []
 
-    # -- the sub-agent guard: the settings hook and the script it names
-    settings = _read_json(os.path.join(claude, "settings.json"))
-    pre = (settings.get("hooks") or {}).get("PreToolUse") if isinstance(settings, dict) and isinstance(
-        settings.get("hooks"), dict) else None
-    commands = [h["command"] for e in (pre if isinstance(pre, list) else []) if isinstance(e, dict)
-                and e.get("matcher") == "*" and isinstance(e.get("hooks"), list)
-                for h in e["hooks"] if isinstance(h, dict) and isinstance(h.get("command"), str)]
-    named = _named_commands(commands, "subagent")
-    try:  # every script any hook in the file names must exist, and the file must be readable
-        merge.guard_entries(project)
-        entries_ok = True
-    except merge.Refusal:
-        entries_ok = False
-    rep.add_flag(".claude/settings.json PreToolUse hook (matcher *) naming the sub-agent guard",
-                 bool(named) and entries_ok, PRESENT, ABSENT,
-                 "" if entries_ok else "a hook script in the file is missing, or the file cannot be read")
-    guard_rel = named[0][0] if named else merge.GUARD_ENTRY
-    guard_here = os.path.isfile(os.path.join(project, *guard_rel.split("/")))
-    rep.add_flag("guard script %s", guard_here, PRESENT, ABSENT, names=(guard_rel,))
-    merge_here = os.path.isfile(os.path.join(project, "tools", "merge.py"))
-    rep.add_flag("merge tool tools/merge.py", merge_here, PRESENT, ABSENT)
+    # -- the copy: the four files as one unit, beside the guard the canonical hook names
+    rel = guard_rel(project)
+    folder = rel.rsplit("/", 1)[0]
+    for name in UNIT:
+        rep.add_flag("%s", os.path.isfile(os.path.join(project, *folder.split("/"), name)), PRESENT, ABSENT,
+                     names=(folder + "/" + name,))
+    _hook_lines(rep, project, rel, roles, before)
 
     # -- the probe: the guard script is run in a scratch folder, as a hook runs it
     agents = config.get("sub_agents") if config and isinstance(config.get("sub_agents"), dict) else {}
-    probed = config is not None and guard_here and os.path.isfile(os.path.join(project, *guard_rel.split("/")[:-1],
-                                                                              "atrio_paths.py"))
+    probed = config is not None and all(os.path.isfile(os.path.join(project, *folder.split("/"), n))
+                                        for n in ("atrio_guard.py", "atrio_paths.py"))
     if probed:
-        probe = _build_probe(project, scratch, guard_rel)
-        entry = os.path.join(probe, *guard_rel.split("/"))
+        probe = _build_probe(project, scratch, rel)
+        entry = os.path.join(probe, *rel.split("/"))
         window = {"session_id": PROBE_SESSION, "transcript_path": os.path.join(probe, "transcript.jsonl"),
                   "cwd": probe, "permission_mode": "default", "hook_event_name": "PreToolUse",
                   "tool_use_id": "toolu_atrio_check"}
@@ -216,32 +325,31 @@ def check(project, scratch):
                 call["session_id"] = session
             return _ask(entry, args, call, probe, allowed)
 
-        harmless = ask(["subagent"], "Bash", {"command": "echo atrio check"}, True)
+        harmless = ask(["session"], "Bash", {"command": "echo atrio check"}, True)
         rep.add_flag("guard script", harmless, STARTS, NOT_STARTS, "one harmless call answered" if harmless else "")
-        calls = merge.guard_probe_calls(probe, scratch, config)
-        for kind, label in (("subagent", "sub-agent entry: the merge tool's probe calls"),
-                            ("role", "role entry: the merge tool's probe calls")):
+        calls = merge.guard_probe_calls(probe, scratch, config, session=True)
+        for kind in ("session", "subagent", "role"):
             mine = [(a, c, ok) for a, c, ok in calls if a[0] == kind]
             good = bool(mine) and all(_ask(entry, a, c, probe, ok) for a, c, ok in mine)
-            rep.add_flag(label, good, ANSWERS, NOT_ANSWERS, "%d calls" % len(mine))
-        # what the sub-agent entry must refuse, by the config's own entries
+            rep.add_flag("%s entry: the merge tool's probe calls", good, ANSWERS, NOT_ANSWERS, "%d calls" % len(mine),
+                         names=(kind,))
+        # what a sub-agent must be refused, by the config's own entries, through the entry the canonical hook runs
         governing = _concrete(config["paths"].get("governing", []), "governing", config)
         gated = _concrete(config["paths"].get("ceo_gated", []), "ceo_gated", config)
-        inside = lambda rel: os.path.join(probe, *rel.split("/"))  # noqa: E731
+        inside = lambda path: os.path.join(probe, *path.split("/"))  # noqa: E731
         worker, reviewer = _find_agent(agents, WORKER_MARK), _find_agent(agents, REVIEWER_MARK)
         probes = [("sub-agent %s: a governing write", worker, governing, "the config has no entry with no_write"),
                   ("sub-agent %s: a write inside the repository", reviewer, "atrio-check-probe.md",
                    "the config has no entry with the reviewer's fields"),
                   ("sub-agent %s: a CEO-gated write", "of an unnamed type", gated, "the config has no path of that class")]
-        for what, agent, rel, why in probes:
-            if agent and rel:
-                refused = ask(["subagent"], "Write", {"file_path": inside(rel), "content": "x\n"}, False,
+        for what, agent, path, why in probes:
+            if agent and path:
+                refused = ask(["session"], "Write", {"file_path": inside(path), "content": "x\n"}, False,
                               agent="unnamed-agent-type" if agent == "of an unnamed type" else agent)
                 rep.add_flag(what, refused, REFUSED, NOT_REFUSED, names=(agent,))
             else:
                 rep.add(what, ABSENT, False, why, names=(agent or "of the named type",))
         # the role guard: the probe seat, then an allowlisted write and a governing write
-        roles = sorted(config.get("write_allowlist", {})) if isinstance(config.get("write_allowlist"), dict) else []
         seats = os.path.join(probe, ".claude", "atrio", "seats")
         os.makedirs(seats, exist_ok=True)
         for role in roles:
@@ -263,28 +371,15 @@ def check(project, scratch):
     else:
         rep.add("guard probe calls", NOT_ANSWERS, False, "needs a readable config and the guard script with its paths module")
 
-    # -- each role skill's hook: the nine-name matcher, and only the probed guard script, which must exist
-    for role in sorted(config.get("write_allowlist", {})) if config and isinstance(config.get("write_allowlist"), dict) else []:
-        front = _frontmatter(os.path.join(claude, "skills", role, "SKILL.md"))
-        names = set()
-        found = []
-        if front:
-            for match in re.finditer(r'matcher:\s*"([^"]*)"', front):
-                names |= set(match.group(1).split("|"))
-            found = _named_commands(_front_commands(front), "role")
-        every = all(rel == guard_rel and os.path.isfile(os.path.join(project, *rel.split("/"))) for rel, _f in found)
-        ok = bool(front) and bool(found) and every and set(ROLE_MATCHER) <= names and ("role %s" % role) in front
-        rep.add_flag(".claude/skills/%s/SKILL.md hook with the nine-name matcher and the probed script", ok,
-                     PRESENT, ABSENT, names=(role,))
-
     # -- seats and the gauge
     local = _read_json(os.path.join(claude, "settings.local.json"))
-    prompt = isinstance(local, dict) and bool((local.get("hooks") or {}).get("UserPromptSubmit"))
+    prompt = isinstance(local, dict) and isinstance(local.get("hooks"), dict) and bool(
+        local["hooks"].get("UserPromptSubmit"))
     rep.add_flag(".claude/settings.local.json prompt hook of the gauge", prompt, PRESENT, ABSENT)
     roleopt = _read_json(os.path.join(claude, "roleopt.json"))
     listed = roleopt.get("roles") if isinstance(roleopt, dict) and isinstance(roleopt.get("roles"), dict) else {}
-    wanted = set(config.get("write_allowlist", {})) if config and isinstance(config.get("write_allowlist"), dict) else set()
-    rep.add_flag(".claude/roleopt.json names the config's roles", bool(wanted) and wanted <= set(listed), PRESENT, ABSENT)
+    rep.add_flag(".claude/roleopt.json names the config's roles", bool(roles) and set(roles) <= set(listed), PRESENT,
+                 ABSENT)
     try:
         ignored = subprocess.run(["git", "check-ignore", "-q", ".claude/atrio/seats/probe.json"], cwd=project,
                                  env=merge._env(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -302,13 +397,23 @@ def check(project, scratch):
         try:
             merge.main_only_patterns(config)
             merge.allowed_text(config)
-            parsed = True
-        except merge.Refusal:
-            parsed = False
-        rep.add_flag("config: main_only and allowed_text parse", parsed, PRESENT, ABSENT)
+            settings = merge.merge_settings(config)
+        except merge.Refusal as refusal:
+            settings, why = None, "; ".join(refusal.reasons)
+        else:
+            why = ""
+        rep.add_flag("config: main_only, allowed_text and the merge tool's three keys parse", settings is not None,
+                     PRESENT, ABSENT, extra=why)
         entry = agents.get(_find_agent(agents, REVIEWER_MARK))
         full = isinstance(entry, dict) and all(entry.get(k) is True for k in REVIEWER_FIELDS)
         rep.add_flag("config: the reviewer's entry with its three fields", full, PRESENT, ABSENT)
+        if settings is not None and settings.records_branch is not None:
+            # the guard keeps a worker's push off the branches its no_push_to names; the records branch is one
+            worker = agents.get(_find_agent(agents, WORKER_MARK))
+            pushes = worker.get("no_push_to") if isinstance(worker, dict) else None
+            held = isinstance(pushes, list) and settings.records_branch in pushes
+            rep.add_flag("config: the records branch %s in the worker's no_push_to", held, PRESENT, ABSENT,
+                         names=(settings.records_branch,))
     return rep
 
 
@@ -326,6 +431,10 @@ def find_project(start):
 def main(argv):
     parser = argparse.ArgumentParser(description="Show what a project holds of the ATRIO guards. It writes nothing.")
     parser.add_argument("--project", help="the project root (default: the git root above the current folder)")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--before-arming", action="store_true",
+                      help="the gate before the hooks are written: no hook yet, and every probe line ok")
+    mode.add_argument("--print-hooks", action="store_true", help="print the canonical hooks as JSON")
     try:
         args = parser.parse_args(argv)
     except SystemExit:
@@ -334,13 +443,22 @@ def main(argv):
     if not project or not os.path.isdir(project):
         sys.stderr.write("atrio_check: no project folder found\n")
         return 2
-    if merge is None:  # the check reads hooks and runs the probe through the merge tool's functions
-        print("FAIL  merge tool tools/merge.py: absent (the check cannot read hooks or run the probe without it)")
+    if args.print_hooks:
+        try:
+            config = atrio_paths.load_config(os.path.join(project, ".claude", "atrio.json"))
+        except atrio_paths.ConfigError as exc:
+            sys.stderr.write("atrio_check: %s\n" % exc)
+            return 2
+        roles = sorted(config["write_allowlist"]) if isinstance(config.get("write_allowlist"), dict) else []
+        print(json.dumps(canonical(project, roles), indent=2))
+        return 0
+    if merge is None:  # the check runs the probe through the merge tool's functions
+        print("FAIL  merge tool beside the check: absent (the check cannot run the probe without it)")
         print(NOT_CHECKED)
         return 1
     scratch = tempfile.mkdtemp(prefix="atrio-check-")
     try:
-        rep = check(project, scratch)
+        rep = check(project, scratch, before=args.before_arming)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     for line in rep.lines:

@@ -1931,3 +1931,34 @@ def test_contract_a_replaced_holder_is_refused_by_the_session_entry_alone(root):
                  call("Bash", session="old", command="git push origin main")):
         code, out, _ = run(["session"], hook, env)
         assert code == 0 and "no longer holds the cto seat" in deny_reason(out), hook
+
+
+# ------------------------------------------- the record folders follow the config's `records` key (atrio-20261214-1)
+
+@pytest.mark.parametrize("records,denied,free", [
+    (None, ["board/reviews/r.md", "BOARD/DECISIONS/d.md"], ["ops/reviews/r.md"]),
+    ({"path": "ops"}, ["ops/reviews/r.md", "ops/decisions/d.md", "OPS/Reviews/r.md"], ["board/reviews/r.md"]),
+    ({"branch": "atrio-records", "path": "ops"}, ["ops/reviews/r.md"], ["board/decisions/d.md"]),
+], ids=["no-key", "on-the-integration-branch", "on-another-branch"])
+def test_the_record_folders_follow_the_records_key(root, records, denied, free):
+    cfg = json.loads(json.dumps(CONFIG))
+    cfg["paths"]["docs"] = cfg["paths"]["docs"] + ["ops/**"]
+    if records is not None:
+        cfg["records"] = records
+    put_config(root, cfg)
+    for agent in (W, "an-unnamed-type"):
+        for tail in denied:
+            reason = refused(tg.subagent_decide, call("Write", agent=agent, file_path=p(root, tail)), str(root))
+            folder = (records or {}).get("path", "board")
+            assert "record folders (%s/reviews, %s/decisions)" % (folder, folder) in reason, reason
+        for tail in free:
+            tg.subagent_decide(call("Write", agent=agent, file_path=p(root, tail)), str(root))
+
+
+@pytest.mark.parametrize("records", [{"path": "a/../b"}, {"path": "x*"}, {"branch": "a..b", "path": "x"}, "board",
+                                     {"path": "x", "other": 1}])
+def test_a_malformed_records_key_refuses_a_workers_write(root, records):
+    cfg = json.loads(json.dumps(CONFIG))
+    cfg["records"] = records
+    put_config(root, cfg)
+    refused(tg.subagent_decide, call("Write", agent=W, file_path=p(root, "docs/a.md")), str(root))
