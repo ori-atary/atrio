@@ -18,7 +18,7 @@ and `/atrio` writes what the check prints.
 
 | Mode | Passes (exit 0) when |
 |---|---|
-| `--print-hooks` | always: it prints, as JSON, the guard path the canon names, the value of the settings file's `hooks` key, and each role skill's frontmatter `hooks` block |
+| `--print-hooks` | the config can be read (exit 2 when it cannot): it prints, as JSON, the guard path the canon names, the value of the settings file's `hooks` key, and each role skill's frontmatter `hooks` block |
 | `--before-arming` | no PreToolUse hook is in `.claude/settings.json` and no role skill has one yet, and every other line is ok. This exit code is the gate: no hook is written without it |
 | none (after arming) | the hooks equal the canon, and every other line is ok |
 

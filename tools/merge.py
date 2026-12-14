@@ -1254,8 +1254,8 @@ def _own_check(scratch_path, command):
     shell: (exit code, its non-blank lines). Its environment is the tool's, with nothing added."""
     argv = [sys.executable if index == 0 and word == PYTHON_ARG else word for index, word in enumerate(command)]
     try:
-        proc = subprocess.run(argv, cwd=scratch_path, env=_env(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              timeout=SUITE_TIMEOUT)
+        proc = subprocess.run(argv, cwd=scratch_path, env=_env(), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=SUITE_TIMEOUT)
     except subprocess.TimeoutExpired:
         raise Refusal("the required check (%s) timed out after %d s" % (show(" ".join(command)),
                                                                         SUITE_TIMEOUT)) from None

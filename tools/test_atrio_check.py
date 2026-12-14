@@ -563,3 +563,11 @@ def test_the_merge_tools_probe_is_the_one_the_check_uses():
     assert ck.merge.run_guard_call is merge.run_guard_call and ck.merge.guard_probe_calls is merge.guard_probe_calls
     source = (TOOLS / "atrio_check.py").read_text(encoding="utf-8")
     assert "sys.executable, \"-I\"" not in source and "subprocess.run([sys.executable" not in source
+
+
+@pytest.mark.parametrize("key", ['"hooks"', "'hooks'"])
+def test_a_quoted_hooks_key_in_another_skill_fails(project, capsys, key):
+    put(project, ".claude/skills/helper/SKILL.md", "---\nname: x\ndescription: x\nmetadata: {%s: {Stop: []}}\n---\n"
+                                                    "body\n" % key)
+    code, out = run(project, capsys)
+    assert code == 1 and line(out, "a hook in any other skill").startswith("FAIL")

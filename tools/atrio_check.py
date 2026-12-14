@@ -168,7 +168,7 @@ def _role_front(front, role):
 
 
 def _has_hooks(front):
-    return bool(re.search(r"\bhooks\s*:", front))
+    return bool(re.search("\\bhooks[\"']?\\s*:", front))  # also a quoted key: "hooks": or 'hooks':
 
 
 def _find_agent(agents, marks):

@@ -1962,3 +1962,18 @@ def test_a_malformed_records_key_refuses_a_workers_write(root, records):
     cfg["records"] = records
     put_config(root, cfg)
     refused(tg.subagent_decide, call("Write", agent=W, file_path=p(root, "docs/a.md")), str(root))
+
+
+def test_an_unnamed_type_never_pushes_the_records_branch(root):
+    # the review of eba57d94: the records branch joins the integration branch among the unnamed type's push targets
+    cfg = json.loads(json.dumps(CONFIG))
+    cfg["paths"]["docs"] = cfg["paths"]["docs"] + ["ops/**"]
+    cfg["records"] = {"branch": "atrio-records", "path": "ops"}
+    put_config(root, cfg)
+    for command in ("git push origin atrio-records", "git push -u origin atrio-records", "git push origin main"):
+        reason = refused(tg.subagent_decide, call("Bash", agent="made-up-type", command=command), str(root))
+        assert "atrio-records" in reason, reason
+    tg.subagent_decide(call("Bash", agent="made-up-type", command="git push origin issue/x"), str(root))
+    cfg["records"] = {"path": "ops"}  # on the integration branch: no records branch to add
+    put_config(root, cfg)
+    tg.subagent_decide(call("Bash", agent="made-up-type", command="git push origin atrio-records"), str(root))

@@ -69,7 +69,8 @@ MESSAGE_TOOLS = ("SendMessage",)
 REVIEWER_GIT_REFUSED = ("commit", "push", "merge", "rebase", "cherry-pick", "am", "revert",
                         "checkout", "reset", "switch", "restore", "stash", "clean")
 # An agent_type that atrio.json does not name (general-purpose, a made-up type) gets the strictest rules: no
-# governing or CEO-gated write, no record folders, no merge, no push to the integration branch.
+# governing or CEO-gated write, no record folders, no merge, no push to the integration branch, nor to the records
+# branch when the config's `records` key names one.
 UNNAMED_AGENT = {"no_write": ["governing", "ceo_gated"], "no_merge": True, "no_push_to": ["main"]}
 SHELLS = ("bash", "sh", "zsh", "dash", "pwsh", "powershell", "cmd", "eval")
 WRAPPERS = ("command", "env", "sudo", "nohup", "time", "exec", "if", "then", "do", "else", "elif", "while", "until",
@@ -1112,7 +1113,13 @@ def subagent_decide(hook, root):
         branches = _name_list(entry, "no_push_to", agent)
         if branches:
             integration = config.get("integration_branch", "main")
-            targets = list(dict.fromkeys(branches + ([integration] if isinstance(integration, str) else [])))
+            extra = [integration] if isinstance(integration, str) else []
+            if entry is UNNAMED_AGENT:  # a type the config does not name never pushes the records branch either
+                try:
+                    extra += [b for b in [tp.records_place(config)[0]] if b]
+                except tp.ConfigError as exc:
+                    raise Refuse(str(exc)) from None
+            targets = list(dict.fromkeys(branches + extra))
             for rest in flags["pushes"]:
                 if not _push_allowed(rest, targets):
                     raise Refuse("%s pushes only as: git push [-u] origin <branch>, a plain branch name that is "

@@ -355,3 +355,28 @@ def test_the_guard_probe_runs_the_copy_the_adopters_hook_names(tmp_path):
     head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
     tm.refused(fx.run("issue/docs", head), fx, fx.origin_main(), "guard (.claude/atrio/tools/atrio_guard.py)")
     assert os.path.isfile(fx.main / "tools" / "atrio_guard.py")  # the constant's guard was there, and not used
+
+
+# ------------------------------------------------------------------------------- the review of eba57d94, its minors
+
+@pytest.mark.parametrize("text,needle", [("{not json", "cannot be read"),
+                                         (json.dumps({"integration_branch": "a..b"}), "no plain integration branch"),
+                                         (json.dumps({"integration_branch": "issue/x"}), "no plain integration branch")])
+def test_the_main_checkouts_own_config_must_name_a_plain_branch(tmp_path, text, needle):
+    Fixture.put(tmp_path, ".claude/atrio.json", text)
+    with pytest.raises(mt.Refusal) as caught:
+        mt.local_integration_branch(str(tmp_path))
+    assert needle in str(caught.value)
+
+
+def test_the_projects_own_check_gets_no_standard_input(tmp_path, monkeypatch):
+    real, seen = mt.subprocess.run, []
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs.get("stdin"))
+        return real(*args, **kwargs)
+    monkeypatch.setattr(mt.subprocess, "run", spy)
+    monkeypatch.setattr(mt, "SUITE_TIMEOUT", 60)  # a check that waits for input would hang until this
+    reader = ["{python}", "-c", "import sys; sys.stdin.read(); print('read to the end of nothing')"]
+    assert mt.run_required_check(str(tmp_path), reader) == "read to the end of nothing"
+    assert seen == [mt.subprocess.DEVNULL]
