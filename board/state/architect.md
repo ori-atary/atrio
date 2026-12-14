@@ -114,7 +114,10 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
   `-9/cto/1`, `/2`; `-10/cto/1`; `-12/cto/1` (both acked and answered).
 - From the TL: `seat/tl/2`, `/3`; every `tl/` message of the briefs of 2026-12-12 and 2026-12-13;
   `atrio-20261214-1/tl/1`, `/2` and its holds and clears; every hold and clear of `-2`, `-3` and `-5`;
-  `-8/tl/1`, `/2`, `/5` (answered as `-8/architect/1`; the next is `-8/architect/2`).
+  `-8/tl/1`, `/2`, `/5` (answered as `-8/architect/1`; `/2` pointed the CTO to finding A14; the next is
+  `-8/architect/3`). The TL came back from a compaction in place (same session); its last-round review of the
+  cap check runs at `93324313`, and **a hold before the merge will follow if it passes: on the hold, no commit
+  and no push until the all-clear.**
 - Mine, sent: `seat/architect/2` to `/9`; `atrio-20261214-1/architect/1` to `/5`; `-2/architect/1` to `/3`;
   `-3/architect/1`; `-4/architect/1`, `/2`; `-6/architect/1`; `-9/architect/1`, `/2`; `-10/architect/1`, `/2`;
   `-12/architect/1`, `/2`.
