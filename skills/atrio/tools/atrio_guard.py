@@ -1235,7 +1235,8 @@ def _tool_kind(tool):
 
 
 def role_decide(role, hook, root, profile=NO_PROFILE):
-    """Raise Refuse unless the main window of `role` may make this call. `profile` is machine_forms's answer."""
+    """Raise Refuse unless the main window of `role` may make this call."""
+    # `profile` is machine_forms's answer; the line above is a marker the merge tool's tests plant a crash after
     _role_rules(hook, root, seat_of(role), lambda config: role,
                 lambda key: _check_seat(role, hook.get("session_id"), root), profile)
 
