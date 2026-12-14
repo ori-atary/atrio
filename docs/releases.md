@@ -1,0 +1,105 @@
+# Releases: how ATRIO is numbered, cut and installed
+
+An adopting project runs a numbered ATRIO release, never this repository's `main`, which changes several times a day.
+A project changes only when its CEO chooses to upgrade (the README's principle: the CEO keeps the wheel). The
+decision behind this: `board/decisions/2026-12-12-evolution-releases-and-measurement.md`, decision 1.
+
+## What a release is
+
+A release is a git tag on a commit of `main`. Nothing else makes one: no branch, no archive file, no list.
+- **Name:** `v` and the number, for example `v2.3`. The number is the standard's version (`skills/atrio/STANDARD.md`,
+  first line) when the release carries that standard; a release that changes skills or tools but no rule adds a third
+  number (`v2.3.1`). A tag is never moved or deleted: a mistake is fixed by the next release.
+- **What it holds:** the whole repository at that commit. What an adopter receives is the `skills/` folder of the tag
+  and nothing else, because the installer delivers the skill folders only. Every folder under `skills/` that holds a
+  `SKILL.md` is delivered, so a new skill ships with the next release without a change to the installer.
+- **Its version and note:** one small file inside the payload, `skills/atrio/RELEASE.md`. Its `version:` line is the
+  number; below it, one section per release, newest first, in plain words for an adopter. The installer checks that
+  the tag and the file agree, and refuses a tag whose commit states another version.
+
+## The note
+
+Plain words, written for the CEO of an adopting project, not for a developer. Each release's section says:
+1. **What this release is:** one short paragraph.
+2. **What you get:** what is in it that a project can use.
+3. **What changed for a project:** the differences that touch a project's own files or habits, with numbers where there
+   are numbers, and "nothing" where there is nothing.
+4. **How to upgrade:** the two steps below.
+
+The note is part of the release: it is written and reviewed on the branch that cuts the release, and the CEO reads it
+before the tag.
+
+## How a release is cut
+
+1. **The content is on `main`.** Everything the release should hold has merged through the merge road, with its
+   verdicts. A release is never cut from a branch.
+2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
+   It is code-class (it lives under `skills/`), so it merges like any code, on a fresh reviewer's verdict.
+3. **The CTO brings the CEO the note** with the commit it would tag, and asks for the go. The note is the thing the
+   CEO decides on.
+4. **The tag is the release act, and it is the CTO's, on the CEO's go only.** On the merge commit of step 2:
+   `git tag -a v2.3 <commit> -m "ATRIO 2.3"`, then `git push origin v2.3`. No worker, reviewer or TL creates or
+   pushes a tag.
+5. **Shown before it is announced:** a scratch clone of the public repository, `git fetch --tags`, then
+   `<python> install.py --config-dir <scratch folder> --release v2.3`. The output says which release it installed.
+6. **Then the CTO tells the CEO** it is out, and the machine step below can follow.
+
+A release is not cut by a script. One release at a time needs a page and a checklist; automation waits until the
+number of releases asks for it.
+
+## How a machine installs one
+
+`<python> install.py` run in a clone installs the newest release tag (`--release v2.3` names one). It extracts the
+tag's `skills/` into `<config>/atrio-releases/v2.3` (a folder of its own; it is never changed after, and a later
+release goes beside it), links every skill folder from there into `<config>/skills`, and prints
+`Installed: release v2.3 (commit ...)`.
+- **Why an extraction and not a second checkout:** a checkout is a git repository that can be switched, pulled or left
+  in a half state by a tool; an extracted folder is plain files, cannot drift, has no history to carry and holds only
+  what is delivered. The installer marks the folder with the commit it came from (`.atrio-release.json`), and it
+  refuses to reuse a folder whose tag has since moved.
+- **Checks first:** a failed check, a conflict or a dry run changes nothing, and nothing is extracted into the config
+  folder until the plan holds. `--replace`, `--dry-run`, `--uninstall` and `--old-checkout` work as before;
+  `--uninstall` removes links into the checkout or into any release folder, and leaves the releases and the profile.
+- **For development only:** `--from-checkout` links the checkout's own skills, as the installer did before releases.
+  The output says "This is not a release."
+
+## How an upgrade goes
+
+Two separate choices, both deliberate:
+- **The machine:** in the clone, `git pull --tags`, then `<python> install.py` (read `--dry-run` first). The new
+  release is extracted beside the old one and the links move; the old release stays, so going back is
+  `<python> install.py --release v2.3`, naming it.
+- **A project:** run `/atrio` in it. It is an audit against the installed release: it lists what differs and changes a
+  governing file only on the CEO's word, item by item. A project never moves because the machine did.
+
+## This machine: moving its skills link to a release
+
+This machine's skills link points at the main checkout today. Moving it is the only step that can leave every project
+here without its skills, so it has a precondition, a check at each step and a way back. **It is not a lane's work and
+is never run by the builder of the installer.**
+1. **Precondition (brief `atrio-20261214-2`, `cto/2`; backlog item 66):** the CEO's `/atrio` window has re-pointed this
+   repository's four gauge hooks, which run the gauge through the skills link, at the main checkout's own
+   `skills/compaction-roleopt/roleopt_gauge.py`, keeping the old four lines as their way back. Until then the hooks
+   would run the release's gauge while the hand-over command runs `main`'s, two versions of one program on the same
+   state files.
+2. **Precondition:** release `v2.3` is tagged on the main checkout (the CTO's act, on the CEO's go).
+3. **Read the plan:** in the main checkout, on `main`, `<python> install.py --release v2.3 --dry-run`. Expect one
+   `remake` line per skill link (each says the old link points into a checkout of ours) and no `CONFLICT`.
+4. **Move:** the same command without `--dry-run`. Expect `relinked` per skill and `Installed: release v2.3`. Only
+   links change; the profile is never edited.
+5. **Check:** `--dry-run` again reports every link `already linked, no change`; each link in `<config>/skills` leads
+   into `<config>/atrio-releases/v2.3/skills/`; open a new window and run `/atrio` there. Windows that were already
+   open are not shown to follow the move: close and reopen them.
+6. **The way back,** at any point after step 4: in the main checkout, on `main`,
+   `<python> install.py --from-checkout`. It remakes each link to the checkout's own skills. The release folder stays;
+   moving forward again is step 4. Both directions are tested against a temporary config folder
+   (`tools/test_install.py`, "the live checkout link moves to a release and back") and were shown in a scratch folder
+   with the real command line.
+
+## Limits
+
+- Only the installer's own checks and tests have run; the move on the real machine has not been tried.
+- Whether Claude Code loads skills from another config folder is not shown (`docs/harness-facts.md`), so the scratch
+  installs show the links and the files, not a window loading them.
+- The README's install steps and `docs/adopting.md` still describe the checkout as the thing that is linked; they are
+  the CEO's and the Architect's to change.
