@@ -60,6 +60,19 @@ No sub-agent of mine is running.
   a merge and its records is lost, and the guard does not cover a second checkout. Later answers go in as forward
   lines. Docs that become untrue when they merge:
   `docs/atrio-guard.md`, `docs/adopting.md`, `docs/facts.md`, the parked `docs/atrio-check.md`, a new releases page.
+- **No hold is in force.** Standard v2.5 merged at `3ceb297` and the README's guard sentence at `74019dc`
+  (2965 passed, 3 skipped). The docs that named 2.4 are trued up: `docs/facts.md`, `docs/adopting.md`,
+  `docs/releases.md` (the first release will be `v2.5`), `docs/standard-vs-readme.md` (a seventh comparison; one
+  README sentence offered to the CEO as a wording). **v2.5 changes this seat's rule:** the Architect decides the
+  architecture's standing rules and records each in the docs before it binds (§2, §3); the TL decides inside its
+  brief; a brief that must depart from a rule asks before building. The three role skills still say the old thing
+  and do not name §14: the CEO's `/atrio` window, told to the CTO.
+- **Brief `atrio-20261214-6` (the CTO's, to me; 5M central, 8M ceiling): the adoption guide for a project that
+  already runs a trio** (backlog item 5, for M2). Done: `docs/adopting-existing-roles.md` (`6606689`), linked from
+  `docs/adopting.md` and `docs/INDEX.md`; the CTO is told (`atrio-20261214-6/architect/1`). **A stray untracked file,
+  `docs/adopting-an-existing-trio.md`,** is the page's first name: the name check refuses "trio" in a path, and the
+  guard refuses this seat a shell move or removal. It holds one line saying so. It is never committed; ask the
+  CTO who removes it.
 - **Standard v2.5 is decided and in build** (the CEO, 2026-12-14: "B, ship v2.5";
   `board/decisions/2026-12-14-standard-v2-5.md`; brief `atrio-20261214-5` to the TL). It takes both texts word for
   word from my consult `docs/consults/atrio-20261214-4.md` (`908ebbe`): reading B, the Architect's last word on the
@@ -191,6 +204,8 @@ are not kept; backlog item 55 writes them again from the consult's description.
 - Token use is the CTO's to measure from the transcript. Give no figure of my own; say "not measured".
 - An estimate is built from the context the window has now, counted in requests, not files.
 - A second read is advice. Say so in the answer: the Architect is never a gate.
+- A new page's file name is run through the name check's path rule before the page or a link to it is written:
+  the old name of the product may appear in a doc's text, never in a path.
 - Several edits of one file go one after another. Sent in one step they each start from the old text, and the last
   one written wins (2026-12-14: six edits of this file were lost that way and made again).
 
