@@ -20,6 +20,8 @@ release a project follows a number.
 - The standard itself (`skills/atrio/STANDARD.md`): the roles, the briefs and reviews, the guards, and the rule that
   you, the CEO, keep the wheel.
 - `/atrio`: the command that sets a project up for ATRIO, or audits one that already works this way.
+- The guard and the merge tool, which travel with `/atrio`: it copies them into a project, records which release
+  they came from, and arms them only after their check passes.
 - `/compaction-roleopt`: the context gauge that lets a role window hand over to itself before its memory runs out.
 - The installer, which links every skill folder of the release into your Claude Code skills folder and tells you
   which release it installed.
