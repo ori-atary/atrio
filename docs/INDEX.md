@@ -37,6 +37,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `adopting.md` | install, the status of every part, the test count, the detail behind the platform table, the repository's layout |
 | `atrio-guard.md` | the guards: each rule and its strength, the named limits, the lock-out roads, the live-test record |
 | `merge-tool.md` | the merge tool: its conditions, every refusal, the record formats, what its real runs showed |
+| `releases.md` | releases: what one is, its note, how it is cut and tagged, how a machine installs one, how an upgrade goes, and the steps for moving this machine's own link. Written by the lane that built it; no release is tagged yet |
 | `path-classes.md` | how a path gets its class, and the named limits |
 | `seat-files.md` | the seat file: format, claim, lock, limits |
 | `gauge-failures.md` | the gauge: where its capacity comes from, and how a failure shows |

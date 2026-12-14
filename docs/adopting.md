@@ -4,7 +4,7 @@ The README says why ATRIO exists and how to start ("Getting started"). This page
 needs around that: how to install it, what is built today and what is not, and where things live. It is kept by the
 Architect and changes with every merge.
 
-**As of 2026-12-12.**
+**As of 2026-12-14.**
 
 ## Install
 
@@ -17,10 +17,15 @@ Architect and changes with every merge.
   "Status").
 
 **Steps:**
-1. **Clone this repository** and leave that checkout on `main`.
-2. **Run the installer** from the checkout, with the Python you want the tools to use:
-   `<python> install.py` (on Windows also `.\install.ps1 -Python <python>`, which calls it). It checks first, prints
-   its plan, then acts; a failed check changes nothing. Add `--dry-run` to see the plan only.
+1. **Clone this repository.** The clone can sit on any branch: the installer installs a numbered release, not the
+   clone's own files (`docs/releases.md`).
+2. **Run the installer** from the clone, with the Python you want the tools to use:
+   `<python> install.py` (on Windows also `.\install.ps1 -Python <python>`, which calls it). It installs the newest
+   release tag, or the one `--release v2.3` names, and says which. It checks first, prints its plan, then acts; a
+   failed check changes nothing. Add `--dry-run` to see the plan only.
+   **Until the first release, `v2.3`, is tagged, there is none to install.** The same command then says "No
+   release is tagged yet, so this installs from this checkout" and links the clone's own skills, as the installer
+   did before releases. Keep such a clone on `main`, and run the installer again once a release exists.
 3. **Edit the installation profile,** `atrio/LOCAL.md` in your Claude Code config folder (`~/.claude`, or the
    folder `CLAUDE_CONFIG_DIR` names). The installer creates it from `skills/atrio/LOCAL.example.md` when you have
    none, with your interpreter filled in, and never edits one that exists. It is private and stays out of every
@@ -39,9 +44,14 @@ Architect and changes with every merge.
 4. **In the project you want to run,** open Claude Code at its root and type `/atrio` yourself. The README's "Getting started"
    takes it from there.
 
-**What the installer does, exactly.** It links `skills/atrio` and `skills/compaction-roleopt` into `skills/` of the
-config folder: a directory junction on Windows (no privilege needed), a symbolic link elsewhere. It creates the
-profile if none exists. It changes nothing else: no settings, no hooks, no other skill. It prints what it changed.
+**What the installer does, exactly.** It extracts the release's `skills/` folder into `atrio-releases/<tag>/` in
+the config folder, a folder of plain files that is never changed afterwards, and links every folder there that
+holds a `SKILL.md` into `skills/` of the config folder: a directory junction on Windows (no privilege needed), a
+symbolic link elsewhere. Today that is `atrio` and `compaction-roleopt`; a new skill ships with the next release
+with no change to the installer. It creates the profile if none exists. It changes nothing else: no settings, no
+hooks, no skill that is not ours. It prints what it changed and ends with `Installed: release <tag> (commit ...)`.
+With `--from-checkout` it makes no release folder and links the clone's own skills; its last line then says "This
+is not a release."
 
 **Two generations of names.** The installer knows the old names (`skills/trio`, profile folder `ceo-trio/`) and
 the new ones (`skills/atrio`, profile folder `atrio/`), and makes the machine match the checkout it is run from.
@@ -69,17 +79,25 @@ than 2.1.340, the lowest verified, is a warning), and on Windows Git for Windows
 | Found | Install | `--uninstall` |
 |---|---|---|
 | nothing | links it | nothing to do |
-| a link to this checkout | no change | removes it |
+| a link to the release being installed | no change | removes it |
+| a link into another release of ours, or into the clone | remakes the link; nothing else changes | removes it |
 | a real folder, or a link elsewhere | refuses, changes nothing, exits non-zero | leaves it, says so |
 
 `--replace` moves what is in the way to `atrio/backup-<date-time>/` in the config folder, then links. It is also
 the way to upgrade a copied install made by the old script. Running the installer again is safe.
 
-**What the link means.** The skills on the machine are this checkout's files, not a copy.
-- **Update:** `git pull` in the checkout updates every project on the machine at once. Nothing to re-run.
-- A branch checked out there changes every project at once, so work on a branch happens in a git worktree.
-- **Remove:** `<python> install.py --uninstall`. It removes only links that point into this checkout (never a
-  folder's contents) and lists what stays: the profile and backups, the gauge's state folder, and in each project
+**What the link means.** The skills on the machine are one release's files, extracted once. A `git pull` in the
+clone changes nothing on the machine, and neither does the branch the clone is on.
+- **Upgrade the machine:** `git pull --tags` in the clone, then the installer again. The new release is extracted
+  beside the old one and the links move; `<python> install.py --release <older tag>` goes back.
+- **Upgrade a project:** a separate choice. Run `/atrio` in it; a project never moves because the machine did
+  (`docs/releases.md`, "How an upgrade goes").
+- **With `--from-checkout`** the old meaning holds: the skills are the clone's own files, a pull or a branch
+  switch there changes every project on the machine at once, and work on a branch happens in a git worktree. This
+  repository's own machine runs that way today (`docs/releases.md`, "This machine").
+- **Remove:** `<python> install.py --uninstall`. It removes only links that point into the clone or into a release
+  folder of ours (never a folder's contents) and lists what stays: the release folders, the profile and backups,
+  the gauge's state folder, and in each project
   the hook entries in `.claude/settings.local.json`, `.claude/roleopt.json`, the role skills and the board. Until a
   project's hook entries are removed, its prompts show a failed-hook notice. The installer keeps no list of
   projects, so it cannot remove them for you.
@@ -88,9 +106,10 @@ the way to upgrade a copied install made by the old script. Running the installe
 
 **Supported today.**
 - **Windows 11 with Git for Windows:** built and tested.
-- **Linux in WSL:** the installer and its tests ran there once, on 2026-12-11 (below). What was *not* shown: that Claude
-  Code loads a skill through a symbolic link, and any use of a hook or role on Linux. Both need a signed-in `claude`.
-  Treat Linux as "installs and tests pass", not "supported end to end".
+- **Linux in WSL:** the installer and its tests ran there once, on 2026-12-11 (below). That was the installer
+  before releases: the install of a release, which extracts the tag's files first, has run on Windows only. What
+  was *not* shown: that Claude Code loads a skill through a symbolic link, and any use of a hook or role on Linux.
+  Both need a signed-in `claude`. Treat Linux as "installs and tests pass", not "supported end to end".
 - **macOS:** untested. It would use the same symbolic-link branch as Linux.
 
 **What ran in WSL.** A fresh Ubuntu 26.04.1 LTS distribution (WSL 2), created for the purpose; Python 3.14.4 and git
@@ -130,15 +149,16 @@ Nothing here is called built before it is merged and its tests pass.
 | The path-class module (`tools/atrio_paths.py`) | Built and tested; merged on 2026-12-11. It decides whether a path is governing, CEO-gated, code or docs, for the guards and the merge tool. See `docs/path-classes.md`. |
 | The role guard and the sub-agent guard (`tools/atrio_guard.py`) | Built and tested; merged on 2026-12-11, with a live-test record from a fixture project. **Armed in this repository since 2026-12-12** (`393f487`), by the governing patch applied in the CEO's `/atrio` window at the cut-over to ATRIO. The evidence is `board/briefs/ceo-trio-20261211-4/cutover-record.md`: a worker's governing write refused, a broken guard blocking every call and repaired from one folder up, and a headless boot of each role refused its test write. Each of the three role windows then tested its own refusal at its boot. What has been seen live and what rests on tests alone is under "Enforcement, said plainly" below. **Since 2026-12-13 the settings file runs a third entry, `session`** (the code `6a95529`, armed at `11704aa`): it finds a window's seat by its session id, so that a resume cannot drop a role's guard. The governing patch was applied in a window the CEO opened, after four reviews of its apply procedure (`.claude/atrio_record_2026-12-13.md`). Minutes later, with no window restarted, each of the three role windows had its guard test refused by that entry. See `docs/atrio-guard.md`. |
 | The guards and the merge tool in another project | **Not available.** Nothing carries the scripts into a project other than this one: the hook names a script in the project's own tree, and the installer links only the two skills. Until that is decided and built (finding A12 in `docs/architect-findings.md`; backlog item 24), a project set up by `/atrio` gets the roles and the gauge, and every limit on its roles is policy. `/atrio` writes no guard hook, there or anywhere, and its report lists the guards, the merge tool and seat fencing as "unavailable": a hook whose script is missing would refuse every call. |
-| The installer (`install.py`, with `install.ps1` as a Windows wrapper) | Built and tested; merged on 2026-12-11. See "Install" above. |
+| The installer (`install.py`, with `install.ps1` as a Windows wrapper) | Built and tested; merged on 2026-12-11. Since 2026-12-14 (`8d247d8`) it installs a numbered release and links every skill folder of it. No release is tagged yet, so today it installs from the clone and says so; the first tag, `v2.3`, waits for the CEO's go. See "Install" above and `docs/releases.md`. |
+| Releases (`docs/releases.md`, `skills/atrio/RELEASE.md`) | The road is written and the installer follows it; **no release exists yet.** An install from a release has been shown in the installer's tests and in a scratch folder with a local tag, never from the public repository. This machine's own skills link still points at the main checkout; moving it has two preconditions (`docs/releases.md`, "This machine"). |
 | The merge tool (`tools/merge.py`) | Built and tested; merged on 2026-12-11. It refuses to run until the project's config lists seven path patterns. This repository's config has them since 2026-12-12 (`393f487`, the governing change that armed the guards), so the tool is the merge road. **In use since 2026-12-12:** its first merge (`4fd5198`) carried the cut-over runbook and the rehearsal tool, under a review verdict, with the suite green on the merge result; its second (`e9bb4ee`) carried a CEO-gated file under the CEO's recorded go; its third and fourth (`ca41d9c`, `90c4042`) ran back to back that night under an announced hold. The rename before them was the last merge made by hand. A run takes about a quarter of an hour, nearly all of it the suite. Since 2026-12-14 (`92dc1ad`) one run at a time holds a lock, and a board commit pushed during a run no longer costs it: the tool merges again on the new base without the suite. A push of docs or code during a run still costs the whole run. Waivers, a busy lock and a re-merge have run only in its tests. See `docs/merge-tool.md`. |
 | Measurement and the spend gate | Not built. |
 | A guide for a project with an older trio | Not written. |
 
 **Tests:** run `<python> -m pytest skills tools`; `tools/` holds the tools' and the installer's tests. There is no
-CI. The count on `main` changes with every merge; the Architect records it after each: 2715 passed and 3 skipped at
-`92dc1ad`, on the reference machine, on 2026-12-14 (the merge tool's own required check, in that commit's message;
-the 3 are file names Windows refuses). That run took sixteen minutes there. One test that failed now and then
+CI. The count on `main` changes with every merge; the Architect records it after each: 2751 passed and 3 skipped at
+`0a29c9b`, on the reference machine, on 2026-12-14 (the merge tool's own required check, in that commit's message;
+the 3 are file names Windows refuses). That run took seventeen minutes there. One test that failed now and then
 by itself cost four merge runs that night and was fixed at its cause (`docs/merge-tool.md`, "The first refusal
 outside the tests"). The merge tool's tests alone take about seven minutes: each builds its own
 small repository.
@@ -155,7 +175,7 @@ governing record runs the name check after its last commit, because such a recor
 
 **Platforms:** the table of what is verified on which system is in `docs/facts.md`, "Platforms", its one home;
 this paragraph keeps the detail behind it. Windows 11 only today. The seat lock's macOS and Linux branch has run only in its tests, in WSL; no
-window has claimed a seat there, and it has never run on macOS (`docs/seat-files.md`, "Limits"). The installer (`install.py`) is built and tested on Windows, and its tests pass in WSL (Ubuntu 26.04); no
+window has claimed a seat there, and it has never run on macOS (`docs/seat-files.md`, "Limits"). The installer (`install.py`) is built and tested on Windows; its tests passed in WSL (Ubuntu 26.04) on 2026-12-11, before it learned to install a release, and have not been run there since; no
 Claude Code run has been made on Linux, and macOS stays documented as untested.
 
 **Enforcement, said plainly.** The standard's invariants I1 to I8 are meant to be held by the guards. In this
@@ -192,9 +212,10 @@ of the questions still open.
 
 ```
 README.md                    the vision, written by the CEO
-skills/                      what install.py links into ~/.claude/skills
+skills/                      what a release delivers: install.py links every skill folder into ~/.claude/skills
   atrio/
     STANDARD.md              the standard: the organisation, its authority and its process
+    RELEASE.md               the release's version, and a plain-words note per release for an adopter
     LOCAL.example.md         the public example of the installation profile
     SKILL.md                 /atrio: sets a project up to the standard, or audits it
   compaction-roleopt/
@@ -211,7 +232,7 @@ tools/                       the repository's own tools
   rehearsal.py               rehearses the cut-over's mechanical steps in a fixture, and undoes them
   test_rehearsal.py          its tests
   test_install.py            the installer's tests
-install.py                   the installer: links the two skills, creates the profile, --uninstall
+install.py                   the installer: installs a release, links its skills, creates the profile, --uninstall
 install.ps1                  Windows wrapper: takes the interpreter, calls install.py
 docs/                        the architecture docs, kept by the Architect
   INDEX.md                   where each kind of knowledge lives: start here
@@ -222,6 +243,7 @@ docs/                        the architecture docs, kept by the Architect
   path-classes.md            how a path gets its class, and the named limits
   atrio-guard.md             the guards: each rule, its strength, the limits, the live-test record
   merge-tool.md              the merge tool: its conditions, every refusal, the record formats
+  releases.md                releases: how one is numbered, cut, installed and upgraded to
   standard-vs-readme.md      where the standard and the README disagree, for the CEO to decide
   architect-findings.md      the Architect's findings, for the CTO to rank
   migrating-to-atrio.md      the rename to ATRIO: what changed, how to move over and how to go back

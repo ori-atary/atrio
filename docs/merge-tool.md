@@ -79,9 +79,15 @@ from it:
   a record the tool cannot read is no verdict ("Record formats"). The TL added the header as its own commit
   (`0940ed2`), and the next run landed: `2715 passed, 3 skipped in 979.96s`.
 
+**The first real re-merge** came at the next merge, the twelfth, `8d247d8`, on 2026-12-14. Two board commits were
+pushed to `main` while the suite ran. The tool's push was rejected, it merged again on the new base, and the merge
+commit says so in its own words: the tested base `d90a00f`, the base `fb74127` "moved on the board only, 2
+commit(s) after the tested base", and `Marked tests on the new base: 27 passed, 2724 deselected in 46.32s`. The
+suite itself had taken 1035 s. So a move that used to cost a second quarter of an hour cost under a minute.
+
 A waiver, a docs-only branch and a checkout that could not be advanced have still run only in the tests. So have a
-busy lock, the clean-up after a dead run and a re-merge; the lane's reviewer ran each of those three against the
-tool as a subprocess, with its own fixtures (`board/reviews/issue-atrio-20261213-4-merge-road-eda11e02.md`).
+busy lock and the clean-up after a dead run; the lane's reviewer ran both against the tool as a subprocess, with
+its own fixtures (`board/reviews/issue-atrio-20261213-4-merge-road-eda11e02.md`).
 
 ## Use
 
@@ -466,7 +472,7 @@ on the new base. So a docs push during a run still costs the run.
 **The marked tests.** The suite's result is carried over a board move only for tests that cannot see a board
 file. A test that lists or walks this repository's own checkout can, so it carries the pytest marker
 `real_checkout` (registered in `pytest.ini`, with the rule), and the tool runs the marked tests again on the new
-tree: 27 tests when the rule merged, a few seconds. A project that marks none passes this step. A test in
+tree: 27 tests when the rule merged, 46 s at the first real re-merge. A project that marks none passes this step. A test in
 `tools/test_merge.py` keeps the known ones marked.
 
 A named limit: the marker is a convention. A test that reads a board file and does not carry it is not run again
