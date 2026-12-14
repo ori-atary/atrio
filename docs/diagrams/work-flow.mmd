@@ -11,8 +11,8 @@ flowchart TD
     I["CEO: Strategic visibility<br/>Acceptance at milestones"]
 
     A --> B --> C
-    B <-->|Before the brief| X
-    C <-->|When needed| X
+    B <-.->|When needed,<br/>before the brief| X
+    C <-.->|When needed| X
     C --> D --> E
     E -->|Pass| F
     E -->|Fail| C

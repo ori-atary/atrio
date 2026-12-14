@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.3-blue" alt="Standard"></a>
+  <a href="skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.4-blue" alt="Standard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
   <img src="https://img.shields.io/badge/Reference-Claude%20Code-orange" alt="Claude Code">
   <img src="https://img.shields.io/badge/Status-Experimental-yellow" alt="Experimental">
@@ -354,7 +354,7 @@ Having the authority to approve a decision is not enough if we no longer underst
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/work-flow-dark.svg">
-  <img alt="How work flows: CEO intent goes to the CTO for an outcome and brief, and the CTO can consult the Architect before the brief is written; the brief then goes to the Team Lead to challenge and plan, consulting the Architect when needed; a worker implements and tests; the reviewer runs stage 1 (value and placement, failing back to the Team Lead) and stage 2 (engineering quality, sending corrections back to the worker); the Team Lead handles CI and integration; the CTO checks product acceptance, returning to the brief if the outcome is not met; accepted work reaches the CEO for strategic visibility and acceptance at milestones." src="docs/diagrams/work-flow-light.svg">
+  <img alt="How work flows: CEO intent goes to the CTO for an outcome and brief, and, when needed, the CTO consults the Architect before the brief is written; the brief then goes to the Team Lead to challenge and plan, consulting the Architect when needed; a worker implements and tests; the reviewer runs stage 1 (value and placement, failing back to the Team Lead) and stage 2 (engineering quality, sending corrections back to the worker); the Team Lead handles CI and integration; the CTO checks product acceptance, returning to the brief if the outcome is not met; accepted work reaches the CEO for strategic visibility and acceptance at milestones." src="docs/diagrams/work-flow-light.svg">
 </picture>
 
 The CTO translates the requested outcome into a brief, defining what needs to be achieved, the scope, the budget and the Definition of Done.
@@ -697,7 +697,7 @@ I do not currently claim that it is universally faster, cheaper or more reliable
 
 ## Project status and roadmap
 
-Version 2.3 of the operating standard is the current baseline.
+Version 2.4 of the operating standard is the current baseline.
 
 The organisational philosophy is established. My intention is to evolve it based on practical experience and observed failures rather than continuously adding rules for hypothetical problems.
 

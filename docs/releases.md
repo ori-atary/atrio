@@ -7,9 +7,9 @@ decision behind this: `board/decisions/2026-12-12-evolution-releases-and-measure
 ## What a release is
 
 A release is a git tag on a commit of `main`. Nothing else makes one: no branch, no archive file, no list.
-- **Name:** `v` and the number, for example `v2.3`. The number is the standard's version (`skills/atrio/STANDARD.md`,
+- **Name:** `v` and the number, for example `v2.4`. The number is the standard's version (`skills/atrio/STANDARD.md`,
   first line) when the release carries that standard; a release that changes skills or tools but no rule adds a third
-  number (`v2.3.1`). A tag is never moved or deleted: a mistake is fixed by the next release.
+  number (`v2.4.1`). A tag is never moved or deleted: a mistake is fixed by the next release.
 - **What it holds:** the whole repository at that commit. What an adopter receives is the `skills/` folder of the tag
   and nothing else, because the installer delivers the skill folders only. Every folder under `skills/` that holds a
   `SKILL.md` is delivered, so a new skill ships with the next release without a change to the installer.
@@ -38,10 +38,10 @@ before the tag.
 3. **The CTO brings the CEO the note** with the commit it would tag, and asks for the go. The note is the thing the
    CEO decides on.
 4. **The tag is the release act, and it is the CTO's, on the CEO's go only.** On the merge commit of step 2:
-   `git tag -a v2.3 <commit> -m "ATRIO 2.3"`, then `git push origin v2.3`. No worker, reviewer or TL creates or
+   `git tag -a v2.4 <commit> -m "ATRIO 2.4"`, then `git push origin v2.4`. No worker, reviewer or TL creates or
    pushes a tag.
 5. **Shown before it is announced:** a scratch clone of the public repository, `git fetch --tags`, then
-   `<python> install.py --config-dir <scratch folder> --release v2.3`. The output says which release it installed.
+   `<python> install.py --config-dir <scratch folder> --release v2.4`. The output says which release it installed.
 6. **Then the CTO tells the CEO** it is out, and the machine step below can follow.
 
 A release is not cut by a script. One release at a time needs a page and a checklist; automation waits until the
@@ -50,13 +50,13 @@ number of releases asks for it.
 ## How a machine installs one
 
 **Until the first release is tagged,** a clone holds no release tag: the default run then says "No release is tagged
-yet, so this installs from this checkout" and installs as `--from-checkout` does. `--release v2.3` with no such tag
+yet, so this installs from this checkout" and installs as `--from-checkout` does. `--release v2.4` with no such tag
 still refuses. Once any `vX.Y` tag exists, the default installs the newest one, as below.
 
-`<python> install.py` run in a clone installs the newest release tag (`--release v2.3` names one). It extracts the
-tag's `skills/` into `<config>/atrio-releases/v2.3` (a folder of its own; it is never changed after, and a later
+`<python> install.py` run in a clone installs the newest release tag (`--release v2.4` names one). It extracts the
+tag's `skills/` into `<config>/atrio-releases/v2.4` (a folder of its own; it is never changed after, and a later
 release goes beside it), links every skill folder from there into `<config>/skills`, and prints
-`Installed: release v2.3 (commit ...)`.
+`Installed: release v2.4 (commit ...)`.
 - **Why an extraction and not a second checkout:** a checkout is a git repository that can be switched, pulled or left
   in a half state by a tool; an extracted folder is plain files, cannot drift, has no history to carry and holds only
   what is delivered. The installer marks the folder with the commit it came from (`.atrio-release.json`), and it
@@ -72,7 +72,7 @@ release goes beside it), links every skill folder from there into `<config>/skil
 Two separate choices, both deliberate:
 - **The machine:** in the clone, `git pull --tags`, then `<python> install.py` (read `--dry-run` first). The new
   release is extracted beside the old one and the links move; the old release stays, so going back is
-  `<python> install.py --release v2.3`, naming it.
+  `<python> install.py --release v2.4`, naming it.
 - **A project:** run `/atrio` in it. It is an audit against the installed release: it lists what differs and changes a
   governing file only on the CEO's word, item by item. A project never moves because the machine did.
 
@@ -86,13 +86,13 @@ is never run by the builder of the installer.**
    `skills/compaction-roleopt/roleopt_gauge.py`, keeping the old four lines as their way back. Until then the hooks
    would run the release's gauge while the hand-over command runs `main`'s, two versions of one program on the same
    state files.
-2. **Precondition:** release `v2.3` is tagged on the main checkout (the CTO's act, on the CEO's go).
-3. **Read the plan:** in the main checkout, on `main`, `<python> install.py --release v2.3 --dry-run`. Expect one
+2. **Precondition:** release `v2.4` is tagged on the main checkout (the CTO's act, on the CEO's go).
+3. **Read the plan:** in the main checkout, on `main`, `<python> install.py --release v2.4 --dry-run`. Expect one
    `remake` line per skill link (each ends "it pointed into another checkout or release of ours; only the link changes") and no `CONFLICT`.
-4. **Move:** the same command without `--dry-run`. Expect `relinked` per skill and `Installed: release v2.3`. Only
+4. **Move:** the same command without `--dry-run`. Expect `relinked` per skill and `Installed: release v2.4`. Only
    links change; the profile is never edited.
 5. **Check:** `--dry-run` again reports every link `already linked, no change`; each link in `<config>/skills` leads
-   into `<config>/atrio-releases/v2.3/skills/`; open a new window and run `/atrio` there. Windows that were already
+   into `<config>/atrio-releases/v2.4/skills/`; open a new window and run `/atrio` there. Windows that were already
    open are not shown to follow the move: close and reopen them.
 6. **The way back,** at any point after step 4: in the main checkout, on `main`,
    `<python> install.py --from-checkout`. It remakes each link to the checkout's own skills. The release folder stays;
