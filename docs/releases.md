@@ -84,7 +84,7 @@ is never run by the builder of the installer.**
    state files.
 2. **Precondition:** release `v2.3` is tagged on the main checkout (the CTO's act, on the CEO's go).
 3. **Read the plan:** in the main checkout, on `main`, `<python> install.py --release v2.3 --dry-run`. Expect one
-   `remake` line per skill link (each says the old link points into a checkout of ours) and no `CONFLICT`.
+   `remake` line per skill link (each ends "it pointed into another checkout or release of ours; only the link changes") and no `CONFLICT`.
 4. **Move:** the same command without `--dry-run`. Expect `relinked` per skill and `Installed: release v2.3`. Only
    links change; the profile is never edited.
 5. **Check:** `--dry-run` again reports every link `already linked, no change`; each link in `<config>/skills` leads
@@ -92,7 +92,7 @@ is never run by the builder of the installer.**
    open are not shown to follow the move: close and reopen them.
 6. **The way back,** at any point after step 4: in the main checkout, on `main`,
    `<python> install.py --from-checkout`. It remakes each link to the checkout's own skills. The release folder stays;
-   moving forward again is step 4. Both directions are tested against a temporary config folder
+   moving forward again is step 4. Windows already open are not shown to follow the move back either: close and reopen them. Both directions are tested against a temporary config folder
    (`tools/test_install.py`, "the live checkout link moves to a release and back") and were shown in a scratch folder
    with the real command line.
 

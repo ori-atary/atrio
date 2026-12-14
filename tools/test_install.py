@@ -982,3 +982,15 @@ def test_cli_from_checkout_says_it_is_not_a_release(rel, cfg, monkeypatch, capsy
 def test_the_real_version_file_is_well_formed():
     v = install.version_of(REPO)
     assert v and install.TAG_RE.match('v' + v)
+
+
+@pytest.mark.parametrize('flag', [(), ('--replace',)])
+def test_release_install_never_moves_a_skills_folder_linked_into_the_checkout(rel, cfg, flag):
+    os.makedirs(cfg)
+    install.make_link(os.path.join(cfg, 'skills'), os.path.join(rel.path, 'skills'))
+    before = tree(rel.path)
+    code, out = rel.run(cfg, *flag)
+    assert code == 1 and 'inside this checkout' in out and 'never moved' in out
+    assert tree(rel.path) == before
+    assert not os.path.exists(os.path.join(cfg, 'atrio'))
+    assert not os.path.exists(os.path.join(cfg, install.RELEASES_DIR))

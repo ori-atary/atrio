@@ -337,6 +337,8 @@ def plan_install(repo, cfg, replace, old_checkout=None, target=None, also_ours=(
         state = classify(link, want, troot)
         if state == 'other-link' and any(points_to(link, os.path.join(r, 'skills', name)) for r in ours_roots):
             state = 'old-path'
+        if state == 'folder' and any(_inside(link, r) for r in also_ours):
+            state = 'in-checkout'  # a release install must not move the checkout's own folder either
         if state == 'in-checkout':
             conflicts.append('%s resolves to %s, inside this checkout (a linked parent folder?). It is the checkout\'s '
                              'own folder: never moved, not even with --replace. Point --config-dir or CLAUDE_CONFIG_DIR '
