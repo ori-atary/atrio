@@ -3,6 +3,7 @@
     python -I <this skill's folder>/atrio_adopt.py copy  [--project DIR] [--replace]
     python -I <this skill's folder>/atrio_adopt.py drift [--project DIR]
     python -I <this skill's folder>/atrio_adopt.py arm   [--project DIR]
+    python -I <this skill's folder>/atrio_adopt.py board [--project DIR] [--board DIR]
 
   copy   puts the guard's unit (the four files in `tools/` beside this script) into the project's
          `.claude/atrio/tools/`, and writes the upstream record beside them, `upstream.json`: the upstream
@@ -15,6 +16,11 @@
          `--print-hooks` prints (the `PreToolUse` key into `.claude/settings.json`, the `hooks` block into each role
          skill's frontmatter), keeping every byte already in those files; then runs the check with no option and
          exits with its code: 0 means installed. It never rewrites a hook: one already there stops it at the gate.
+  board  writes the work mechanism's files from the templates in `templates/` beside this script (brief
+         atrio-20261214-8): the backlog, the CEO's page, one state file per role born with STANDARD section 8's
+         headings, the architecture's standing-rules page, and the folders for briefs, reviews and decisions. The
+         board's folder is `--board`, else the `records` path in `.claude/atrio.json`, else `board`. A file already
+         there is kept as it is, never replaced, so a project's own board is safe. It lists what it wrote and kept.
 
 Exit codes: 0 done, 1 stopped (each reason printed), 2 usage error. Standard library only.
 """
@@ -34,6 +40,19 @@ COPY_DIR = (".claude", "atrio", "tools")
 RECORD = "upstream.json"
 UPSTREAM = "https://github.com/ori-atary/atrio"
 RELEASE_MARKER = ".atrio-release.json"  # the installer's, in the folder a release is extracted into
+TEMPLATES_DIR = "templates"
+ROLES = ("cto", "architect", "tl")
+# The templates, as a list: (file in templates/, where it goes, its path there, per role?). `where` is "board" (the
+# board's folder), "project" (the project's root) or None (not copied: the window pastes it into the profile once
+# the CEO has confirmed the levels). A later template, such as a brief's, is one more entry.
+TEMPLATES = (
+    ("BACKLOG.md", "board", "BACKLOG.md", False),
+    ("CEO.md", "board", "CEO.md", False),
+    ("state.md", "board", "state/{role}.md", True),
+    ("architecture.md", "project", "docs/architecture.md", False),
+    ("profile-section.md", None, None, False),
+)
+BOARD_FOLDERS = ("briefs", "reviews", "decisions")
 GIT_TIMEOUT = 30
 CHECK_TIMEOUT = 600
 
@@ -174,6 +193,57 @@ def drift(project, skill=HERE, out=print):
         out("%s  %s: %s the record; %s" % ("ok  " if ok else "FAIL", name, "equals" if ok else "differs from",
                                           upstream))
     return good
+
+
+# ----------------------------------------------------------------------------------------------------- the board
+
+def board_folder(project):
+    """The board's folder name: the `records` path of `.claude/atrio.json`, else `board`."""
+    config = _read_json(os.path.join(project, ".claude", "atrio.json"))
+    records = config.get("records") if isinstance(config, dict) else None
+    path = records.get("path") if isinstance(records, dict) else None
+    return path if isinstance(path, str) and path.strip("/\\") else "board"
+
+
+def board(project, board_dir=None, skill=HERE, out=print):
+    """Write the templates into the project; a file already there is kept. Returns (written, kept)."""
+    folder = (board_dir or board_folder(project)).strip("/\\")
+    source = os.path.join(skill, TEMPLATES_DIR)
+    missing = [t[0] for t in TEMPLATES if not os.path.isfile(os.path.join(source, t[0]))]
+    if missing:
+        raise Stop("this skill's folder lacks templates/%s: reinstall ATRIO" % ", templates/".join(missing))
+    written, kept = [], []
+    for name, where, path, per_role in TEMPLATES:
+        if where is None:
+            continue
+        with open(os.path.join(source, name), "rb") as handle:
+            text = handle.read().decode("utf-8").replace("\r\n", "\n")
+        for role in (ROLES if per_role else (None,)):
+            rel = path.format(role=role) if per_role else path
+            rel = "%s/%s" % (folder, rel) if where == "board" else rel
+            target = os.path.join(project, *rel.split("/"))
+            if os.path.exists(target):
+                kept.append(rel)
+                out("kept      %s" % rel)
+                continue
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(text.replace("{role}", role) if per_role else text)
+            written.append(rel)
+            out("written   %s" % rel)
+    for name in BOARD_FOLDERS:
+        rel = "%s/%s" % (folder, name)
+        target = os.path.join(project, folder, name)
+        if os.path.isdir(target):
+            kept.append(rel + "/")
+            out("kept      %s/" % rel)
+            continue
+        os.makedirs(target)
+        with open(os.path.join(target, ".gitkeep"), "w", encoding="utf-8", newline="\n"):
+            pass
+        written.append(rel + "/")
+        out("written   %s/" % rel)
+    return written, kept
 
 
 # ------------------------------------------------------------------------------------------------------- arming
@@ -375,8 +445,10 @@ def arm(project, out=print):
 
 def main(argv):
     parser = argparse.ArgumentParser(description="Copy, record, compare and arm the ATRIO guard in a project.")
-    parser.add_argument("command", choices=("copy", "drift", "arm"))
+    parser.add_argument("command", choices=("copy", "drift", "arm", "board"))
     parser.add_argument("--project", help="the project root (default: the git root above the current folder)")
+    parser.add_argument("--board", help="board: the board's folder (default: records.path of .claude/atrio.json, "
+                                        "else board)")
     parser.add_argument("--replace", action="store_true", help="copy: replace a copy that differs (an upgrade)")
     try:
         args = parser.parse_args(argv)
@@ -390,6 +462,9 @@ def main(argv):
     try:
         if args.command == "copy":
             copy(project, replace=args.replace)
+            return 0
+        if args.command == "board":
+            board(project, args.board)
             return 0
         if args.command == "drift":
             return 0 if drift(project) else 1

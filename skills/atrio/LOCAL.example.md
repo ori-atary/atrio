@@ -67,3 +67,6 @@ mode.
 
 Notes from your own runs: what a run cost, which harness behaviours you have checked on this machine and when. Leave
 this empty until you have measured something.
+
+The session transcripts are the organisation's only cost record, and the harness deletes them after 30 days unless
+`cleanupPeriodDays` is raised in your Claude Code settings.
