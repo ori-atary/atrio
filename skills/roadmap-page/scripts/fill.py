@@ -36,9 +36,10 @@ def fill_text(template, plan_text):
     n = len(DATA_RE.findall(template))
     if n != 1:
         raise FillError("the template has %d roadmap-data blocks (expected 1)" % n)
-    # The JSON goes inside a <script> element: "</" must not appear raw in it. Non-ASCII stays as \uXXXX, so the
-    # page is plain ASCII and opens the same whatever encoding a viewer guesses.
-    data = json.dumps(plan, indent=2, ensure_ascii=True).replace("</", "<\\/")
+    # The JSON goes inside a <script> element: no "<" may appear raw in it ("</script" and "<!--" both change how the
+    # parser reads the block). Each one becomes the JSON escape <. Non-ASCII stays as \uXXXX, so the page is
+    # plain ASCII and opens the same whatever encoding a viewer guesses.
+    data = json.dumps(plan, indent=2, ensure_ascii=True).replace("<", "\\u003c")
     title = "<title>%s</title>" % html.escape(str(plan["title"]), quote=False)
     out = TITLE_RE.sub(lambda m: title, template, count=1)
     return DATA_RE.sub(lambda m: m.group(1) + "\n" + data + "\n" + m.group(2), out, count=1)

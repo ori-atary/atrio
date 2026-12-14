@@ -82,7 +82,18 @@ def is_number(v):
 def network_references(page):
     """What in the page, outside its plan, would fetch from another host when it is opened."""
     body = DATA_RE.sub("", page)
-    found = re.findall(r"""(?:src|href)\s*=\s*["']\s*(?:https?:)?//[^"']*""", body, re.I)
+    remote = r"(?:https?:)?//"
+    # quoted or unquoted: src, href, data, poster, action
+    found = re.findall(r"""(?<![\w-])(?:src|href|data|poster|action)\s*=\s*["']?\s*%s[^"'\s>]*""" % remote, body, re.I)
+    # srcset holds a list: any remote URL in its value
+    for m in re.finditer(r"""(?<![\w-])srcset\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)""", body, re.I):
+        if re.search(r"(?:^|[\s,\"'])%s" % remote, m.group(1)):
+            found.append(m.group(0))
+    # <meta http-equiv=refresh content="0;url=https://...">
+    for m in re.finditer(r"<meta\b[^>]*>", body, re.I):
+        tag = m.group(0)
+        if re.search(r"http-equiv\s*=\s*[\"']?\s*refresh", tag, re.I) and re.search(r"url\s*=\s*[\"']?\s*%s" % remote, tag, re.I):
+            found.append(tag)
     found += re.findall(r"""@import[^;]*(?:https?:)?//[^;]*""", body, re.I)
     found += re.findall(r"""url\(\s*["']?\s*(?:https?:)?//[^)]*""", body, re.I)
     return found
@@ -101,6 +112,8 @@ def check_page(page, today):
     if not m:
         return lines, warnings, errors
     data_text = m.group(1)
+    if "<!--" in data_text:
+        err('the plan holds "<!--", which changes how the page reads its script (fill.py escapes every "<")')
     try:
         D = json.loads(data_text)
     except ValueError as e:

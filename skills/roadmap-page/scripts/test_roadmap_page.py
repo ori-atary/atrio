@@ -278,6 +278,47 @@ def test_check_refuses_a_page_that_loads_a_web_font_or_a_script():
         assert any("network" in e for e in check.check_page(bad, TODAY)[2]), tag
 
 
+@pytest.mark.parametrize("tag", [
+    "<script src=https://cdn.example.org/x.js></script>",
+    '<img srcset="a.png 1x, https://img.example.org/b.png 2x">',
+    "<img srcset=//img.example.org/b.png>",
+    '<object data="https://example.org/x.swf"></object>',
+    "<object data=//example.org/x.swf></object>",
+    "<video poster=https://example.org/p.png></video>",
+    '<form action="https://example.org/post"></form>',
+    '<meta http-equiv=refresh content="0;url=https://example.org/">',
+    '<meta content="5; URL=//example.org/" http-equiv="Refresh">',
+], ids=["script-unquoted", "srcset-list", "srcset-bare", "data-quoted", "data-unquoted", "poster", "action",
+        "meta-refresh", "meta-refresh-reordered"])
+def test_check_catches_every_form_of_a_remote_reference(tag):
+    bad = filled(example("train.json")).replace("</head>", tag + "</head>", 1)
+    assert any("network" in e for e in check.check_page(bad, TODAY)[2]), tag
+
+
+def test_local_references_and_a_plain_refresh_are_not_network_requests():
+    page = filled(example("train.json")).replace(
+        "</head>", '<img srcset="a.png 1x, b.png 2x"><meta http-equiv=refresh content="30"><form action="x"></form>'
+                   '<object data-x="//e.org"></object></head>', 1)
+    assert not any("network" in e for e in check.check_page(page, TODAY)[2])
+
+
+def test_a_comment_opener_in_a_plan_text_fills_safely():
+    plan = example("train.json")
+    plan["lead"] = "start <!--<script> and </script> end"
+    page = filled(plan)
+    block = check.DATA_RE.search(page).group(1)
+    assert "<" not in block
+    assert json.loads(block)["lead"] == plan["lead"]
+    lines, warnings, errors = check.check_page(page, TODAY)
+    assert not errors
+
+
+def test_check_refuses_a_raw_comment_opener_in_the_data_block():
+    page = filled(example("train.json"))
+    bad = page.replace('"lead": "', '"lead": "<!--<script>', 1)
+    assert any("<!--" in e for e in check.check_page(bad, TODAY)[2])
+
+
 def test_a_web_address_inside_the_plan_is_not_a_network_request():
     plan = example("train.json")
     plan["note"] = 'see <a href="https://example.org/x">the log</a> or src="http://example.org"'
