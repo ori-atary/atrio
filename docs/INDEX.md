@@ -16,6 +16,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | What may a role, a worker or a reviewer do, and what does the guard not stop? | `atrio-guard.md`, "What each rule is" and "Named limits" |
 | Every tool call in the project is refused. What now? | `atrio-guard.md`, "Locked out" |
 | Why did the merge tool refuse, and how is a verdict, a waiver or a go written? | `merge-tool.md`, "Every refusal" and "Record formats" |
+| What does a merge run do when another run is on, when `main` moves under it, or after exit 4? | `merge-tool.md`, "The run lock", "When `main` moves during a run" and "Re-runs" |
 | Is this path governing, CEO-gated, code or docs? | `path-classes.md`; the lists are in `.claude/atrio.json` |
 | Who holds a seat, and how does a seat change hands? | `seat-files.md` |
 | Why is the gauge silent, or its percentage not the status line's? | `gauge-failures.md` |
@@ -57,7 +58,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | A8 | an idle compaction comes with no hand-over | backlog item 16; one full in-place cycle seen so far |
 | A9 | an armed guard can lock the whole project | done: the "Locked out" page and the merge tool's guard probe |
 | A10 | role names are tied to one machine's folder name | backlog item 19, for the standard's next revision |
-| A11 | every merge runs the whole suite, and needs `main` still while it does | backlog item 22, P1 |
+| A11 | every merge runs the whole suite, and needs `main` still while it does | half done at `92dc1ad`: a run lock, and a board commit no longer costs a run; a shorter suite is the next lane (backlog item 22, P1) |
 | A12 | nothing carries the guard or the merge tool into another project | backlog item 24, P0; the CEO chose the road: a tracked copy per project, armed by `/atrio` |
 | A13 | off Windows the guard decides "inside the repository" with a comparison that minds case, which a macOS volume does not | new on 2026-12-13, read not run; pointed to the CTO for ranking with backlog item 48 |
 
@@ -79,7 +80,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `atrio-20261213-1` | ATRIO on Linux and macOS (the Windows assumptions, live checks per system, the support matrix, the CI's shape) and as a Claude Code plugin | accepted by the CTO; the CEO ruled its decisions on 2026-12-13; the facts page is written; nothing built |
 | `atrio-20261213-2` | the context line in percent for any model's window: how the harness takes the compaction point, how the gauge learns it, the smallest window a role can live in | answered for the CTO; one live run decides the set-up's shape; nothing built |
 | `atrio-20261212-4-tl-2` | for the settings-file role guard: are named TL seats the same code, what is the seat file's contract, and is the lane split sound? | answered before building; nothing built yet |
-| `atrio-20261213-4-tl-2` | for faster merges: which lock a merge run takes on Windows and how a dead run frees it, whether "only board commits since the tested base" is enough to skip the suite, which checks read the board, how to cut the suite's time, and the lane order | answered before building on 2026-12-13; nothing built yet |
+| `atrio-20261213-4-tl-2` | for faster merges: which lock a merge run takes on Windows and how a dead run frees it, whether "only board commits since the tested base" is enough to skip the suite, which checks read the board, how to cut the suite's time, and the lane order | answered before building on 2026-12-13; the lock and the re-merge merged at `92dc1ad` and are described in `merge-tool.md`; the suite's lane is next |
 
 ## What is not here
 

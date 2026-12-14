@@ -180,6 +180,13 @@ Until then, a lane's own checks run the tests of what it touched, and the full r
   still the first fix. A second one to weigh with it: let the tool carry on when the base moved by `board/**`
   commits only, since no branch can touch those paths; whether any test reads the board would have to be shown
   first.
+- **2026-12-14.** The second fix is merged (`92dc1ad`, brief `atrio-20261213-4`): a run lock, so two runs cannot
+  overlap in one main checkout, and a merge again on the new base when it moved on the board only, with the tests
+  that read the checkout run again there (`docs/merge-tool.md`, "The run lock" and "When `main` moves during a
+  run"). So a pushed board commit no longer costs a run. Still open, and still held by nothing but the roles: a
+  push of docs or code during a run costs the whole run, and a commit left unpushed in the main checkout stops
+  the last step. The first fix, a shorter suite, is the brief's next lane; its first measure says the time is in
+  the tests' calls, not their set-up. The suite took 980 s at this merge, with 2715 tests.
 
 ## A12 (2026-12-12): nothing carries the guard or the merge tool into an adopting project
 

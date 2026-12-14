@@ -35,7 +35,8 @@ page describes them and both worth knowing:
   a quote is read as part of the value ("Record formats"). The refusal said the path needed the CEO's go and did
   not name the quoted item, which is backlog item 26;
 - one run was lost when a board commit moved `main` during the suite: the push was rejected, and the run started
-  again. While a run is on, the main checkout must stay still, pushes and local commits alike ("Re-runs").
+  again. That was the tool as it stood then. Today a move on the board only no longer costs the run ("When `main`
+  moves during a run").
 
 **The third and fourth merges, `ca41d9c` and `90c4042`,** ran one after the other late on 2026-12-12, the second
 on the base the first had made. The third carried code under a verdict (the name map's correction); the fourth
@@ -69,7 +70,18 @@ file. The same test had failed once before in a worker's run and passed when run
   the two attributes off in that clone only; the checkout the tool looks at keeps them. Two runs have passed
   since: the mechanism is named and removed, and two runs are too few to call it proven.
 
-A waiver, a docs-only branch and a checkout that could not be advanced have still run only in the tests.
+**The run lock and the board-only re-merge** (lane M of brief `atrio-20261213-4`) merged on 2026-12-14 at
+`92dc1ad`, the tool's eleventh merge; the tenth, `0630c5f`, was a small lane of the same brief. Two things to know
+from it:
+- the run that merged it was the tool as it stood before, since a run uses the main checkout's own copy. The new
+  code runs for real from the next merge on;
+- its first run was refused. The two review records had been written as plain pages, without the front matter, and
+  a record the tool cannot read is no verdict ("Record formats"). The TL added the header as its own commit
+  (`0940ed2`), and the next run landed: `2715 passed, 3 skipped in 979.96s`.
+
+A waiver, a docs-only branch and a checkout that could not be advanced have still run only in the tests. So have a
+busy lock, the clean-up after a dead run and a re-merge; the lane's reviewer ran each of those three against the
+tool as a subprocess, with its own fixtures (`board/reviews/issue-atrio-20261213-4-merge-road-eda11e02.md`).
 
 ## Use
 
@@ -81,10 +93,13 @@ docs-only branch, which has no verdict to take the brief from. When a verdict ex
 | Exit | Meaning |
 |---|---|
 | 0 | merged and the main checkout advanced, or already merged and nothing left to advance |
-| 1 | usage error or an unexpected failure; nothing was pushed |
+| 1 | usage error or an unexpected failure, a run lock that cannot be taken for a reason other than "held" among them; nothing was pushed |
 | 2 | refused; each reason is printed on stderr |
-| 3 | the push was rejected because the base moved; re-run, nothing changed on origin |
+| 3 | the push was rejected because the base moved, and not on the board only (or it kept moving); re-run, nothing changed on origin |
 | 4 | merged on origin, but the main checkout was not advanced |
+| 5 | busy: another run holds the run lock; its seat and start time are printed, and nothing was changed |
+
+`--help` prints the same list.
 
 ## What stands in for a PR and a required check
 
@@ -94,8 +109,13 @@ docs-only branch, which has no verdict to take the brief from. When a verdict ex
   `python -m pytest skills tools -q -p no:cacheprovider`, run by the tool
   with its own interpreter and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, in a scratch worktree, on the merge of that head
   into the current `origin/main`. It must exit 0 and end in a `N passed` line, and must leave no tracked file
-  changed. The tool then pushes that exact merge commit with a plain push. A rejected push means the base moved; the
-  run starts again, which is what makes the check green on the current base.
+  changed. The tool then pushes that exact merge commit with a plain push. A rejected push means the base moved.
+  When it moved on the board only, the tool merges again on the new base, runs every check but the suite again there
+  and pushes that; after any other move the run ends with exit 3 and the next run does the whole check on the new
+  base ("When `main` moves during a run"). Either way no merge is pushed onto a base its checks did not see. The
+  one thing carried over a board move is the suite's result, on the CEO's decision
+  (`board/decisions/2026-12-12-revision-decisions-and-guard.md`, decision 3), which relaxes STANDARD §6's third
+  condition for main-only paths and for nothing else.
 
 ## What the tool trusts
 
@@ -131,7 +151,9 @@ missing or malformed does not count. Only `.md` files directly inside `board/rev
 
 `stage` is 1 or 2. `must_fix` holds finding numbers; `ceo_only` (optional) lists the security or data-loss ones and
 must be a subset. A PASS or PASS-WITH-MINORS with a Must-fix, and a stage-2 FAIL with none, do not count. The tool
-matches on the front matter; the file name is for people. Two files for one branch and head is a refusal (with
+matches on the front matter; the file name is for people. A review written as a page with no front matter is
+therefore no verdict, however clearly its text says PASS: the header comes first in the file, and the reviewer's
+findings follow it (seen on the eleventh merge). Two files for one branch and head is a refusal (with
 `--brief`, two that also name that brief).
 
 **Waiver**, by the CTO (or the CEO), one per finding:
@@ -190,9 +212,10 @@ reviewed again.
 
 Each refusal to merge prints `REFUSED: <reason>` and exits 2. The only thing a refusal changes is the fetched
 remote-tracking refs.
-The tool's own scratch worktree is always removed. It never prunes other worktrees' entries, and a failed
-clean-up is a warning, never a failure after a push. (A re-run that finds the branch already merged is not a
-refusal to merge: it may still fast-forward the main checkout.)
+A run that ends by itself always removes its own scratch worktree; a run that is killed cannot, and the next run
+removes it ("The run lock"). The tool never prunes any other worktree's entry, and a failed clean-up is a warning,
+never a failure after a push. (A re-run that finds the branch already merged is not a refusal to merge: it may still
+fast-forward the main checkout. A busy lock is not a refusal either: it prints `BUSY:` and exits 5.)
 
 - The branch is not `issue/<slug>`, the head is not a full lower-case sha, or the brief id is malformed.
 - `origin` has no such branch, or the branch is not at the head named.
@@ -226,6 +249,10 @@ refusal to merge: it may still fast-forward the main checkout.)
   harmless call, or does not answer in time. See below.
 - The merge result changes a name the branch's own diffs do not show, or fails the same path checks.
 - The required check fails, times out, or changes a tracked file.
+- **After a board-only move of the base,** any refusal above found again on the new base, said under the line "the
+  base moved on the board only, from A to B, and the checks run again on the new base refuse the merge": a verdict
+  withdrawn, doubled or turned FAIL, for one. So does a failure or a time-out of the marked tests on the new tree,
+  or a tracked file they changed.
 
 Every name is listed with `git diff --raw -z --no-renames`, so a rename shows both of its sides and no name is
 quoted.
@@ -354,28 +381,134 @@ The tool writes the merge result's tree (`git write-tree`) before the instructio
 refuses if the index tree changed meanwhile. The merge commit is built from exactly that tree
 (`git commit-tree`, parents the base and the branch head), so the commit is the tree that was checked and tested.
 
+The one exception is a board-only re-merge: its commit is built from the tree of the second merge, which the suite
+did not run on. That tree passed every other check itself, differs from the tested tree in the board's move and
+nothing else (compared by object id), and passed the marked tests ("When `main` moves during a run").
+
+## The run lock
+
+One run at a time per main checkout. The tool takes the lock before its first fetch and lets go after the
+fast-forward, so the push, a re-merge and the fast-forward all happen under it. A run that finds it held does nothing
+else: it prints `BUSY: another merge run holds the lock (seat S, started T). Nothing was changed; run again when it
+ends` and exits 5. It does not wait.
+
+- **Where.** The file `atrio-merge.lock` in the main checkout's git folder (`git rev-parse --git-common-dir`):
+  outside the working tree, never tracked, never deleted.
+- **What holds it.** The operating system, not the file's being there: one byte of the file, far past its text, is
+  locked through the open handle (`msvcrt.locking` on Windows, `fcntl.flock` elsewhere). When the holding process
+  ends, however it ends, the lock is free at once. So there is no stale lock and no rule for breaking one. A child
+  process that outlives the run does not keep it.
+- **The holder's line.** The first line of the file is one JSON object: the seat (the seat file in the main
+  checkout that names the run's session, else "unknown"), the start time in UTC, the process id, the branch, the
+  head and the run's scratch folder. It is a label for people and for the clean-up below; nothing reads it to
+  decide who holds the lock. A run that ends clears it.
+- **After a run that died.** A line found by a run that has just taken the lock means the last run never cleared
+  it. The new run writes its own line, prints a warning that names the dead run's seat, start time, process and
+  scratch folder, then removes the worktrees inside that folder and the folder. It removes them only when the folder
+  has this tool's shape, a folder named `atrio-merge-...` directly in the temp folder; a line that names anything
+  else removes nothing. The clean-up never fails the run.
+- **A lock that cannot be taken for another reason** is exit 1, never "busy": an error of the lock call other than
+  "held" (a full disk, a failing drive) says "cannot take the merge tool's run lock", and a lock file that cannot
+  be opened fails the same way with the system's own words.
+- A run refused in the instant before the holder has written its line is told "seat unknown".
+
+**When a run is killed,** end its suite too. The suite is a child process that the kill may leave running: it
+then runs beside the next run and keeps the dead run's scratch folder in use, and the next run can only warn that
+it could not remove it.
+
+**A scratch folder from before the lock** (a run killed before 2026-12-14 left no line) is not cleaned by the
+tool. With no run on, delete the `atrio-merge-...` folder from the temp folder by hand, then run `git worktree
+prune` in the main checkout: it drops only entries whose folder is gone.
+
+Named limits:
+- **One machine, one main checkout.** The lock lives in that checkout's git folder. A run from a second clone, or
+  on another machine, does not see it; between two such runs the plain push still decides, and the loser gets the
+  re-merge or exit 3.
+- **Two faults in a row** (lane M's review, N1): the new run replaces the dead run's line before it cleans up. If
+  the new run then dies during that clean-up, the first dead run's worktree and folder stay until removed by hand,
+  as above.
+- **A crafted line:** a dead run's line whose scratch name holds a NUL character makes the clean-up fail the run
+  once with exit 1. Writing such a line needs write access to the git folder.
+- The `fcntl` branch has been read and not run: the reference machine is Windows.
+
+## When `main` moves during a run
+
+The suite takes about a quarter of an hour, and three role windows commit to `main` all day. A push to `main`
+during a run rejects the tool's push. What happens next depends on what moved.
+
+**The board only: the tool merges again, without the suite.** No branch can touch a main-only path ("What the
+tool trusts"), so a board commit cannot change what the branch does. The tool fetches, and carries on only when
+all of this holds:
+
+1. The tested base is an ancestor of the new base. Every commit between them is compared with each of its parents,
+   merge commits included, and the net move is compared too; a move that puts code in and takes it out again does
+   not pass.
+2. Every changed name is a board change in the narrow sense: valid UTF-8, a regular file (or absent) on both sides,
+   docs-class, and under a `main_only` pattern. A governing or CEO-gated name under `board/` (`board/CLAUDE.md`,
+   `board/.gitattributes`, anything under a `board/**/.claude/`), a symbolic link and a submodule do not pass.
+3. The merge is built again on the new base, in a second scratch worktree, by the same function that built the
+   first: the config, the branch's names and commits, the records and the acceptance conditions, the merge, the
+   result's names, the instruction files, the allowed text and the guard probe. A check added to that function is
+   repeated without anyone remembering it. A refusal found here is a refusal (exit 2): a verdict withdrawn while the
+   suite ran stops the merge.
+4. The new result differs from the tested one exactly as the new base differs from the tested base, entry for
+   entry, with modes and object ids.
+5. The tests marked `real_checkout` pass on the new tree and leave it unchanged (below).
+
+Then it pushes the new merge commit, which names both bases. If that push is rejected too, it starts again from the
+fetch, always against the base the suite ran on: at most three rebuilds in one run, then exit 3.
+
+**Anything else: exit 3.** A commit to code, to `docs/**` or to any other path that is not main-only, a rewritten
+history, a base that kept moving, or a push that origin refused though `main` did not move. Nothing changed on
+origin; the same command, run again, does the whole check
+on the new base. So a docs push during a run still costs the run.
+
+**The marked tests.** The suite's result is carried over a board move only for tests that cannot see a board
+file. A test that lists or walks this repository's own checkout can, so it carries the pytest marker
+`real_checkout` (registered in `pytest.ini`, with the rule), and the tool runs the marked tests again on the new
+tree: 27 tests when the rule merged, a few seconds. A project that marks none passes this step. A test in
+`tools/test_merge.py` keeps the known ones marked.
+
+A named limit: the marker is a convention. A test that reads a board file and does not carry it is not run again
+after a board move, and the next full run is the first to see what the move did to it. Whoever writes a test that
+lists tracked files or opens a path under `board/` marks it.
+
 ## Re-runs
 
 - When `origin/main` already holds the head, the tool reports "already merged" and only retries the fast-forward.
-- A rejected push (exit 3) means the base moved. Nothing changed on origin; run the same command again. It merges
-  onto the new base and runs the check again.
-- **Keep `main` still during a run.** The suite takes twelve to seventeen minutes (the four real runs). A push to `main` in that time
-  rejects the tool's push (exit 3) and costs the whole run; a local commit in the main checkout makes the final
-  fast-forward refuse (exit 4). The roles commit to that checkout all day, so the TL announces a run and the
-  other roles hold both until it ends. That is policy; nothing enforces it (finding A11).
+  That run takes the lock like any other.
+- Exit 3 and exit 5 changed nothing: run the same command again, after the other run for exit 5.
+- **What the other roles hold during a run.** The TL announces a run. Since the re-merge, a pushed board commit
+  no longer costs it. Two things still do, and nothing enforces either (finding A11):
+  - a push of anything that is not main-only, a docs commit included: exit 3, and the whole run again;
+  - a commit in the main checkout that is still unpushed when the run ends: the fast-forward refuses, exit 4.
 - The main checkout has role windows committing to it. The tool fast-forwards it with
   `git merge --ff-only --no-overwrite-ignore`, only when it is on `main`. It never resets, stashes or forces. When
   git refuses (local commits, a conflicting local change, a local ignored file in the way), the tool prints "merged on
-  origin; main checkout not advanced" and exits 4. Fix the checkout by hand and re-run: only the fast-forward is
-  tried again.
+  origin; main checkout not advanced" and exits 4.
+- **After exit 4** the merge is on origin and nothing is lost; only the checkout is behind. Whoever owns what is in
+  the way clears it, then the same command is run again and tries the fast-forward only:
+  - *an unpushed commit:* its author brings `origin/main` into the checkout and pushes. A rebase of that one commit
+    keeps `main` in one line, but git refuses a rebase while any tracked file has an uncommitted change, another
+    role's edit included, and no role stashes another's work; a plain `git merge origin/main` works with such edits
+    in place and leaves one more merge commit on `main`. Once the checkout holds the merge, the re-run reports
+    "already merged" and exits 0 (both tried in a scratch repository on 2026-12-14);
+  - *a conflicting uncommitted change or an ignored file in the way:* its owner commits it or moves it aside.
 
 ## The merge commit
 
 It names the brief, the branch, the head, the verdict file (or "none (docs-only branch)"), each waiver and go file it
 relied on, and the suite's literal result line.
 
+After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
+own first parent: `Tested base:` (the base the required check ran on), `Base:` (the new base, with the number of
+board commits between the two) and `Marked tests on the new base:` with those tests' literal result line. The
+records it names are the ones read on the new base.
+
 ## What it does not do
 
 It is a drift guard, not a security boundary (STANDARD §2). It does not run a hook as Claude Code does (it runs the
-guard script alone, in a probe folder), hold a lock between two runs of itself, or check who wrote a record. It reads
+guard script alone, in a probe folder), keep two runs apart across two machines or two main checkouts (the run lock
+is one checkout's), run the whole suite again after a board-only move (the marked tests only), or check who wrote a
+record. It reads
 the class of a path from `docs/path-classes.md`'s rules and never guesses at what a name outside them imitates.
