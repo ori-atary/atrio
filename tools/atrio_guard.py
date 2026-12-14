@@ -61,7 +61,6 @@ _SEAT_NAME = re.compile(r"(?:cto|architect|tl|tl-[a-z][a-z0-9]{0,15})")
 SEAT_IN_PATTERN = "{seat}"  # in a write_allowlist pattern, the calling seat's name
 ENTRIES = ("role", "subagent", "session")
 SPAWN_LIMITED = ("cto", "architect")  # roles whose Agent spawns are limited to readonly_agent_types
-RECORD_PATHS = ("board/reviews/**", "board/decisions/**")  # a worker's default no-write folders (STANDARD section 6)
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 PATH_KEYS = ("file_path", "notebook_path")
 COMMAND_TOOLS = ("Bash", "PowerShell")
@@ -70,7 +69,8 @@ MESSAGE_TOOLS = ("SendMessage",)
 REVIEWER_GIT_REFUSED = ("commit", "push", "merge", "rebase", "cherry-pick", "am", "revert",
                         "checkout", "reset", "switch", "restore", "stash", "clean")
 # An agent_type that atrio.json does not name (general-purpose, a made-up type) gets the strictest rules: no
-# governing or CEO-gated write, no record folders, no merge, no push to the integration branch.
+# governing or CEO-gated write, no record folders, no merge, no push to the integration branch, nor to the records
+# branch when the config's `records` key names one.
 UNNAMED_AGENT = {"no_write": ["governing", "ceo_gated"], "no_merge": True, "no_push_to": ["main"]}
 SHELLS = ("bash", "sh", "zsh", "dash", "pwsh", "powershell", "cmd", "eval")
 WRAPPERS = ("command", "env", "sudo", "nohup", "time", "exec", "if", "then", "do", "else", "elif", "while", "until",
@@ -1092,14 +1092,14 @@ def subagent_decide(hook, root):
         if rel is not None and denied:
             if _class_of(rel, config) in denied:
                 raise Refuse("%s may not write the %s path %s (I3, I6)" % (agent, _class_of(rel, config), rel))
-            records = entry.get("no_write_paths", list(RECORD_PATHS))
-            try:
+            try:  # the record folders follow the config's `records` key (STANDARD section 6)
+                records = entry.get("no_write_paths", tp.record_folders(config))
                 tp.check_patterns("sub_agents.%s.no_write_paths" % agent, records)
             except tp.ConfigError as exc:
                 raise Refuse(str(exc)) from None
             if tp.match_any(rel, records, exact=False):
-                raise Refuse("%s may not write the record folders (board/reviews, board/decisions): %s"
-                             % (agent, rel))
+                raise Refuse("%s may not write the record folders (%s): %s"
+                             % (agent, ", ".join(p[:-3] if p.endswith("/**") else p for p in records), rel))
     else:
         command = _command(tool_input)
         classes = [c for c in _name_list(entry, "no_write", agent) if c in SHELL_CLASSES]
@@ -1113,7 +1113,13 @@ def subagent_decide(hook, root):
         branches = _name_list(entry, "no_push_to", agent)
         if branches:
             integration = config.get("integration_branch", "main")
-            targets = list(dict.fromkeys(branches + ([integration] if isinstance(integration, str) else [])))
+            extra = [integration] if isinstance(integration, str) else []
+            if entry is UNNAMED_AGENT:  # a type the config does not name never pushes the records branch either
+                try:
+                    extra += [b for b in [tp.records_place(config)[0]] if b]
+                except tp.ConfigError as exc:
+                    raise Refuse(str(exc)) from None
+            targets = list(dict.fromkeys(branches + extra))
             for rest in flags["pushes"]:
                 if not _push_allowed(rest, targets):
                     raise Refuse("%s pushes only as: git push [-u] origin <branch>, a plain branch name that is "

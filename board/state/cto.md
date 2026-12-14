@@ -37,9 +37,12 @@ guard live since the CEO's `/atrio` window (record `.claude/atrio_record_2026-12
   Rulings: `-1/cto/2` (three config keys), `-1/cto/3` (records-on-another-branch limits named), `-2/cto/2` (link after
   the hooks, item 66), `-2/cto/3` (version file in `skills/atrio/`), `-3/cto/2` (no other project exposed), `-3/cto/3`
   (no dependency). Workers hold until the grant record is in the briefs; three lanes from Wednesday.
-- **Waiting for the CEO's go (back about 19:30):** lane 3, branch `issue/atrio-20261214-3-roadmap`, head 626ccf3d,
-  path `skills/roadmap-page/SKILL.md`; PASS; my own scan: 0 hits for both names and no machine path. Write the go
-  record (`branch:`, `head:`, `paths:` bare) quoting him, then clear the TL.
+- **Waiting for the CEO's go (back about 19:30), both heads scanned clean by me (no names, no machine paths):**
+  lane 1b, `issue/atrio-20261214-1-arm`, head 6245c2a2, path `skills/atrio/SKILL.md`, PASS-WITH-MINORS; lane 3,
+  `issue/atrio-20261214-3-roadmap`, head 626ccf3d, path `skills/roadmap-page/SKILL.md`, PASS. Go records quote him
+  (`branch:`, `head:`, `paths:` bare), then clear the TL. Also for him: the joined README drafts (`-1` lanes.md),
+  the `/atrio` window here (items 65, 66, 12b, the CLAUDE.md line), then the v2.3 tag. Spend at about 10:30 local: 119.8M
+  measured (TL window and sub-agents) plus the Architect, about 0.7x of 176M central. Page refreshed 1797237364-2f45.
 - **The CEO's morning:** (1) the grant: done; (2) faster merges' last lever: I recommend no parallel
   check now, and merging on CI with item 50 instead; (3) an `/atrio` window here for items 65, 66 and 12(b), before
   the release link moves. Page refreshed 2026-12-14 (version 1797209460-5548).

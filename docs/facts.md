@@ -71,7 +71,7 @@ tests passed there, and nothing live. **Untested:** neither.
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
 | The installer | verified | verified, before releases | untested | untested |
-| The test suite | passes (2751 tests) | an early suite only (55 tests) | never run | never run |
+| The test suite | passes (2857 tests) | an early suite only (55 tests) | never run | never run |
 | Role guard and sub-agent guard | verified | untested | untested | untested |
 | Seat files and their lock | verified | tests only | untested | untested |
 | The context gauge and the hand-over in place | verified | untested | untested | untested |
@@ -100,6 +100,11 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 - **A new project does not get the guards or the merge tool yet.** A project set up by `/atrio` gets the roles and
   the context gauge. Every limit on its roles is then a rule the roles follow, not a mechanism
   (`docs/adopting.md`, "Status").
+- **Review records kept on another branch are held less firmly.** The merge tool can read a project's verdicts
+  from a branch other than the one it merges into. Two limits come with that choice: a verdict withdrawn in the
+  moment between the tool's last read and its push is not seen, and who may write the records there is a rule the
+  roles follow, not a mechanism. A project that keeps its records on the branch it merges into, as this
+  repository does, has neither (`docs/merge-tool.md`, "The three keys for an adopting project").
 - **There is no spend ceiling.** Claude Code has none for interactive sessions; ATRIO measures spend and does not
   cap it (`skills/atrio/STANDARD.md`, sections 2 and 10).
 - **One checkout, one operating system.** A project's local settings name one machine's interpreter, so the same
@@ -111,4 +116,4 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-14, with the evidence as it stood at commit `0a29c9b`. Kept by the Architect of this repository.
+2026-12-14, with the evidence as it stood at commit `5ee8642`. Kept by the Architect of this repository.
