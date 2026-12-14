@@ -165,9 +165,9 @@ that a restriction is unnecessary, but it never removes one.
    than it seems) or touches a module boundary, a public interface or a convention. A consult can be one question, or
    a short meeting that talks through the tension between the requirements, the capabilities at hand, the
    architecture and the implementation design; the CTO brings in the TL when the implementation design is part of it.
-   The Architect advises and the CTO decides. The outcome is written to a file before anyone acts on it (§7), and the
-   brief names it. When the outcome changes the request, the CTO takes it back to the CEO (§3 CTO) before the brief
-   is written.
+   The Architect advises on direction and the CTO decides it; a standing rule of the architecture stays the
+   Architect's to decide (§2). The outcome is written to a file before anyone acts on it (§7), and the brief names
+   it. When the outcome changes the request, the CTO takes it back to the CEO (§3 CTO) before the brief is written.
 2. **Challenge before building (TL).** In 1 to 3 lines in the lane brief, the TL answers:
    - Does it serve the outcome?
    - Must it exist, and now?
