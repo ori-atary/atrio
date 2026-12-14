@@ -4,7 +4,7 @@ kind: go
 brief: atrio-20261214-5
 paths: [skills/atrio/STANDARD.md, README.md]
 branch: issue/atrio-20261214-5-v25
-head: 310991098608b6584246bf078dab6ae13ee382ff
+head: 278682254f62f67b71a1cfeda21890676e747aa0
 ---
 # The CEO's go on standard v2.5
 
@@ -21,3 +21,9 @@ commit on a CEO-gated path (the standard last changed at `2786822`):
 Reviews: PASS-WITH-MINORS at 33d6208b, PASS at d2d9c870, PASS at 27868225 (the §4 delta), PASS at 31099109 (the README
 delta). The CTO's checks at this head: both lines exact, the old row gone, no other project named. A new head needs a
 new go.
+
+**Forward line, 2026-12-14 20:25, the CTO:** the merge tool refused the first run (exit 2, `atrio-20261214-5/tl/4`): it classes
+`README.md` as docs, so the only gated path is the standard, and the go binds the last commit on it. `head:` now names
+`27868225`; the standard's blob (3e84e981) is byte-identical at the reviewed head `31099109`, whose last commit touched
+the README only. The CEO's word covers both commits' content. That the tool does not gate the README, the CEO's own
+text, is backlog item 75.
