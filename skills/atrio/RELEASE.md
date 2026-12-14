@@ -32,9 +32,9 @@ release a project follows a number.
 **What changed for a project.**
 - New in the standard (v2.4, §4 step 1): when needed, by the CTO's judgment and not for every request, the CTO may
   consult the Architect on direction and fit before a brief is written, as one question or as a short meeting on the
-  tension between requirements, capabilities, architecture and implementation design. The Architect advises and the
-  CTO decides; the outcome is written to a file, and a change to the request goes back to you, the CEO, before the
-  brief.
+  tension between requirements, capabilities, architecture and implementation design. The Architect advises on
+  direction and the CTO decides it; a standing rule of the architecture stays the Architect's (§2). The outcome is
+  written to a file, and a change to the request goes back to you, the CEO, before the brief.
 - New in the standard (v2.5, §2 and §3): the Architect has the last word by scope. The authority table now says who
   decides what about the architecture: the Architect decides the standing rules (module boundaries, conventions,
   the interfaces between modules, the dependency list) and records them; the Team lead decides how a brief is built
@@ -48,6 +48,6 @@ release a project follows a number.
 **How to upgrade.**
 - On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. It installs the newest
   release beside the old one and moves the skill links to it. Run `<python> install.py --dry-run` first to read the
-  plan. To go back, run `<python> install.py --release v2.4`, naming the older release.
+  plan. To go back, run `<python> install.py --release vX.Y`, naming an older release.
 - In a project: run `/atrio` in it. It audits the project against the installed release, lists what differs, and
   changes a governing file only on your word, item by item.
