@@ -91,7 +91,45 @@ and the rollback (revert; the old path is today's).
   3.2M). The TL window is 37.2M against 30M (1.24x). The brief so far is about 72M against the 78M grant, with lane T
   and the Architect still to come.
 
+- **Lane M merged** at `92dc1ad` (head a2c469c6, PASS-WITH-MINORS). The run gave `2715 passed, 3 skipped in
+  979.96s`. The first run was refused (exit 2) because my two review records lacked the verdict front matter
+  (0940ed2 added it); the re-run landed. The Architect made `docs/merge-tool.md` true at 1e71b18.
+- **Lane T: the measurement, and the stop** (`-4/cto/3`):
+  - **The run:** `--durations=0` at 92dc1ad on a quiet machine, the only test process: `2715 passed, 3 skipped in
+    951.28s`. Output in the scratch folder (placeholder `<scratch>/atrio-suite-measure/durations0-92dc1ad.txt`).
+  - **The split:** 944 s of test time. Calls take 791 s (84 %), set-ups 153 s (16 %), teardowns 0 s.
+  - **By module:**
+    - `tools/test_merge.py`: 747 s, 79 % (293 tests; 620 s of calls, 127 s of set-ups). Each test runs the merge tool
+      and its guard probe as a subprocess on a fixture repository.
+    - `tools/test_rehearsal.py`: 108 s, 11 % (36 tests).
+    - `tools/rename/test_rename.py`: 27 s.
+    - `skills/compaction-roleopt/test_roleopt_seats.py`: 27 s.
+    - Every other module is under 11 s.
+  - **The stop:** the calls dominate, so part 3 stops with these figures and no worker was spent.
+  - **Where the time could come from later:** fewer or cheaper subprocess calls in `tools/test_merge.py`, or its
+    127 s of fixture set-ups shared. Both change the tests of a high-assurance tool, and that is the CTO's call
+    (backlog item 22).
+- **Before and after (the Definition of Done):**
+  - **One merge run:** before, 911 s wall (lane G, 896 s of it the suite, 2675 tests). After, lane M's run: a
+    980 s suite with 2715 tests. The suite is not faster. What changed is that a board-only push during a run no
+    longer costs the run: it is merged again, about 5 s of marked tests plus the checks, instead of a fresh run of
+    about 15 min. A second run started meanwhile is refused at once (exit 5) instead of racing.
+  - **The suite alone:** 1144 s under load before, 951 s quiet after. The difference is load, not a change.
+- **Spend at the end of the brief** (all four usage fields, each message id once):
+
+  | Part | Used | Central estimate | Ratio |
+  |---|---|---|---|
+  | The TL window | 40.5M | 30M | 1.35x |
+  | Lane M | 33.7M | 29M | 1.16x |
+  | Lane G | about 1.1M | 2M | |
+  | Lane T | 0 (measured in the TL window) | 13M | |
+  | **Total** | **75.1M** | **78M grant** | |
+
+  The Architect's spend in its own window is not included.
+
 ## Findings outside the lanes, for the CTO to rank
+- **Unprobed (the Architect, 1e71b18):** no full suite has run with a poisoned board file. A test that reads the
+  board without the `real_checkout` marker would go unseen when a board-only move is merged again.
 - **From lane M's review at a2c469c6:**
   - **N1 (`tools/merge.py` about 1459-1464):** this run's line replaces the dead run's line before its clean-up.
     After a second fault (the scratch set-up or the line write raises, or a kill during the clean-up), the first dead
