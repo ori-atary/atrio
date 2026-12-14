@@ -20,14 +20,19 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - **The two `/atrio` windows' records:** `.claude/atrio_record_2026-12-12.md`, `.claude/atrio_record_2026-12-13.md`.
 
 ## Work in flight (brief ids)
-- **`atrio-20261214-8`** (the work mechanism, 55M / 81M): W2 (`--caps`) in its third and last round, review running at
-  `93324313` (the TL, 00:0x); W1 PASS at `2285e8b6`, its go recorded; W1 merges after W2.
+- **`atrio-20261214-8`: accepted 2026-12-15 01:00** (d9693b8): W2 at a289abd, W1 at 205d6db; 53.3M of 55M; item 79 filed.
+- **Overnight** (`2026-12-15-overnight-autonomy-and-offset.md`, e4eb1f2): the CEO away until morning; ceilings to 1.5x;
+  gated merges, the README merge and the tag wait for him. **Morning report to the CEO:** -8 accepted; overnight
+  merges and spend with any pass; the gated heads of -11 for his go; the README corrections; the tag; the Architect's
+  two departures in -11's habits text (`docs/consults/atrio-20261214-11-tl-1.md`, 131ad70: §13 rule 3 also covers a CEO
+  request, recorded in the brief or backlog line it opens; the docs a merge made untrue named at each merge) and an
+  eleventh handoff row; I let them stand, his go on the standard covers them.
 - **`atrio-20261215-1`** (item 74, P0, the guard refuses the machine's forbidden command forms; 25M / 38M): lane G2
   started by the TL beside `-8`. The Architect's note `docs/consults/atrio-20261215-1-architect-1.md` (b6a1e4f): a file
   tool can still edit the private profile; ruled a named limit, not closed (told the TL and the Architect).
 - **`atrio-20261214-11`** (protocols, standard v2.6, the first release; 67M / 100M): waits for `-8` to merge.
 - **`atrio-20261214-12`** (consult to the Architect: a protocol at every handoff): sent `/cto/1`; feeds `-11`.
-- **`atrio-20261215-2`** (backlog item 78, the CEO's README; one docs lane, Opus reviewer as the fact check's other
+- **`atrio-20261215-2`** (granted 19M / 28.5M, lane R building from a289abd; backlog item 78; one docs lane, Opus reviewer, the fact check's other
   half): sent `/cto/1`, ack awaited; the TL's estimate first, then the grant to the CEO in one line. Merges after `-8`,
   on the CEO's go, which I record after reporting his draft's corrections. My first reading's flags are in the brief's
   DoD 4 (separation of duties overclaims vs docs-class rule; "you don't open sessions"; CI; WSL tense; reviewer
@@ -46,13 +51,13 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 ## Messages received, not yet handled
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261215-2/cto/1` to the TL (the README brief).
+- (none from the TL: `-2/cto/1`, `/cto/2` and `-11/cto/3` acked)
 - `atrio-20261214-12/cto/1` to the Architect (the handoff-protocol consult): its answer feeds `-11`.
 
 ## Message ids handled since the last hand-over
 - 2026-12-15: `atrio-20261214-8/cto/7`, `atrio-20261214-11/cto/2`, `atrio-20261215-1/cto/2` sent and acked by the TL;
   `atrio-20261215-1/architect/1` received and answered. Next ids: `-8/cto/8`, `-11/cto/3`, `20261215-1/cto/3`,
-  `20261215-2/cto/2`, `seat/cto/10`.
+  `-11/cto/4`, `20261215-2/cto/3`, `seat/cto/10`.
 - 2026-12-14 and older: closed (see this file's history).
 
 ## Messages drafted, not sent
