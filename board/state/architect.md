@@ -32,17 +32,17 @@ No sub-agent of mine is running.
 - **Done after the all-clear, pushed:** `docs/atrio-check.md` (the caps mode; the escaped names); finding A14
   closed at `a289abd`; the TL's consult `-11/tl/1` answered in `docs/consults/atrio-20261214-11-tl-1.md`, with
   forward lines in consults `-10` and `-12`; the pointer `atrio-20261214-11/architect/1` to the TL and the CTO.
-- **OWED NOW, the docs W1's merge made untrue** (read at `2285e8b6`: `skills/atrio/templates/`, `atrio_adopt.py board`, the
-  mapping table and the boot's cap-check line in `skills/atrio/SKILL.md`, the release note, one line in the
-  example profile): `docs/adopting.md` (the status row on the board contract, the layout, the set-up steps);
-  `docs/adopting-existing-roles.md` (the mapping step, what a new board holds); `docs/architecture.md` (the module
-  map gains `templates/`; the decisions row "ruled, not built"; a row for the setup check's command line in
-  section 3); forward lines in consult `-9` (the cap check does not read a board on another branch: it says "no
-  board folder here"); `docs/facts.md` only if a limitation closed, in its own commit.
+- **The docs brief `-8`'s merges made untrue are DONE** (`799dc3f`; `docs/facts.md` alone at `5b95a36`):
+  `docs/adopting.md`, `docs/adopting-existing-roles.md`, `docs/architecture.md`, `docs/atrio-check.md`,
+  `docs/releases.md` (the first release named `v2.6`), forward lines in consult `-9`. The CTO and the TL are told
+  (`atrio-20261214-8/architect/3`). **Open with the CTO:** the brief's Definition of Done asks for a run of
+  `/atrio` in scratch projects, and I found none in the records; my pages say "shown in the tests only".
+- **`docs/architecture.md`'s five numbered headings are held by a test** (`skills/atrio/test_atrio_templates.py`,
+  against the template every project gets). Before pushing a change to that page, run that test file.
 - **Brief `atrio-20261214-11` (v2.6; granted 67M central, 100M ceiling, about 2M of it mine; lanes S, T, R; the
   CEO is away overnight with autonomy, `-11/cto/3`):** the three habits' text is my consult above: §13 rule 3,
-  §8, §4 step 5, and an eleventh row of the handoffs table; two places differ from consult `-10`. When it merges: in `docs/architecture.md`, the rows for the records' forms
-  and three rules I named as mine (a review's body is read by the setup check, never by the merge tool; one mode
+  §8, §4 step 5, and an eleventh row of the handoffs table. When it merges: in `docs/architecture.md`, the rows
+  for the records' forms and three rules I named as mine (a review's body is read by the setup check, never by the merge tool; one mode
   for a record's form; no template in a folder the merge tool reads); `docs/atrio-check.md`; `docs/adopting.md`;
   every page that says the first release is v2.5.
 - **Brief `atrio-20261215-1` (the guard refuses the machine's forbidden command forms; lane G2, high-assurance):**
