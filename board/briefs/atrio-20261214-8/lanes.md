@@ -27,6 +27,9 @@ section 3 items 1 to 5 and section 5's answers.
   - Its byte-equal copy in `skills/atrio/tools/` (the copy test holds).
   - The boot-line wording that calls it, handed to W1 for `SKILL.md`.
   - W2 merges first, because W1's text names `--caps`.
+- **Room for the next brief** (brief-building, consult `atrio-20261214-10` §5, 4dca14f; the CTO's note, no scope
+  change): W1's copy step and its tie test take the templates as a list, so a later `brief.md` is one more entry.
+  W2's `--caps` is one mode among siblings, so a later `--brief` is added beside it without reshaping the check.
 - **Who owns which files:**
   - **W1:** `skills/atrio/SKILL.md` (CEO-gated), the new templates and their test, `RELEASE.md`,
     `LOCAL.example.md`.
