@@ -81,11 +81,12 @@ Two separate choices, both deliberate:
 This machine's skills link points at the main checkout today. Moving it is the only step that can leave every project
 here without its skills, so it has a precondition, a check at each step and a way back. **It is not a lane's work and
 is never run by the builder of the installer.**
-1. **Precondition (brief `atrio-20261214-2`, `cto/2`; backlog item 66):** the CEO's `/atrio` window has re-pointed this
-   repository's four gauge hooks, which run the gauge through the skills link, at the main checkout's own
-   `skills/compaction-roleopt/roleopt_gauge.py`, keeping the old four lines as their way back. Until then the hooks
-   would run the release's gauge while the hand-over command runs `main`'s, two versions of one program on the same
-   state files.
+1. **Precondition, met on 2026-12-14** (brief `atrio-20261214-2`, `cto/2`; backlog item 66): the CEO's `/atrio`
+   window re-pointed this repository's four gauge hooks, which ran the gauge through the skills link, at the main
+   checkout's own `skills/compaction-roleopt/roleopt_gauge.py`, and kept the old four lines as their way back
+   (`.claude/atrio_record_2026-12-14.md`). Without that, the hooks would run the release's gauge while the
+   hand-over command runs `main`'s, two versions of one program on the same state files. Not yet confirmed by a
+   role window: that its hooks run from the new path.
 2. **Precondition:** release `v2.4` is tagged on the main checkout (the CTO's act, on the CEO's go).
 3. **Read the plan:** in the main checkout, on `main`, `<python> install.py --release v2.4 --dry-run`. Expect one
    `remake` line per skill link (each ends "it pointed into another checkout or release of ours; only the link changes") and no `CONFLICT`.

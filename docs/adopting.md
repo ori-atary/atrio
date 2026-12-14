@@ -44,11 +44,27 @@ Architect and changes with every merge.
 4. **In the project you want to run,** open Claude Code at its root and type `/atrio` yourself. The README's "Getting started"
    takes it from there.
 
+**Role windows in the VS Code panel.** The three role windows can run in the VS Code extension's panel instead of
+terminals; this repository's have since 2026-12-12. A panel window has no launch line, so the two things the
+launch line carries are set another way:
+1. **Once per machine,** in the user settings: the compaction point, `autoCompactWindow`, as a general value or per
+   model (typing `/autocompact <tokens>` in a window saves it for that window's model); and, in the VS Code
+   settings, the permission mode the panel starts in, so that all three windows run in the same mode
+   ("One rule for the windows").
+2. **In each new window:** `/model <the seat's model>`. The choice also becomes the default for the next new
+   window, so it is typed in every window, not assumed.
+3. **Then the role command,** as in a terminal.
+
+Seen in the panel, each once or more (`docs/harness-facts.md`, the panel rows): a role skill's guard hook
+refusing a write, the local settings' hooks and the seat claim, compaction at the point that was set and the boot
+in place after it, and messages and idle notices between panel windows. Not yet seen: whether the committed
+settings hook guards a sub-agent spawned from a panel window (backlog item 12).
+
 **What the installer does, exactly.** It extracts the release's `skills/` folder into `atrio-releases/<tag>/` in
 the config folder, a folder of plain files that is never changed afterwards, and links every folder there that
 holds a `SKILL.md` into `skills/` of the config folder: a directory junction on Windows (no privilege needed), a
-symbolic link elsewhere. Today that is `atrio` and `compaction-roleopt`; a new skill ships with the next release
-with no change to the installer. It creates the profile if none exists. It changes nothing else: no settings, no
+symbolic link elsewhere. Today that is `atrio`, `compaction-roleopt` and `roadmap-page`; a new skill ships with the
+next release with no change to the installer. It creates the profile if none exists. It changes nothing else: no settings, no
 hooks, no skill that is not ours. It prints what it changed and ends with `Installed: release <tag> (commit ...)`.
 With `--from-checkout` it makes no release folder and links the clone's own skills; its last line then says "This
 is not a release."
@@ -148,6 +164,7 @@ Nothing here is called built before it is merged and its tests pass.
 | Seat files, written by the gauge | Built and tested; merged on 2026-12-11. In use in this repository since 2026-12-12: each role window's command wrote its seat file at generation 1, and the armed role guard checks each write, shell command, spawn and message against it. The seats first changed hands between real windows that evening: the three old windows were closed, and each new window's command raised its seat to generation 2. Since 2026-12-13 (`ddb624b`) a seat file also keeps the sessions it replaced, one window holds one seat, and the code for named TL seats is in and switched off. See `docs/seat-files.md`. |
 | The path-class module (`tools/atrio_paths.py`) | Built and tested; merged on 2026-12-11. It decides whether a path is governing, CEO-gated, code or docs, for the guards and the merge tool. See `docs/path-classes.md`. |
 | The role guard and the sub-agent guard (`tools/atrio_guard.py`) | Built and tested; merged on 2026-12-11, with a live-test record from a fixture project. **Armed in this repository since 2026-12-12** (`393f487`), by the governing patch applied in the CEO's `/atrio` window at the cut-over to ATRIO. The evidence is `board/briefs/ceo-trio-20261211-4/cutover-record.md`: a worker's governing write refused, a broken guard blocking every call and repaired from one folder up, and a headless boot of each role refused its test write. Each of the three role windows then tested its own refusal at its boot. What has been seen live and what rests on tests alone is under "Enforcement, said plainly" below. **Since 2026-12-13 the settings file runs a third entry, `session`** (the code `6a95529`, armed at `11704aa`): it finds a window's seat by its session id, so that a resume cannot drop a role's guard. The governing patch was applied in a window the CEO opened, after four reviews of its apply procedure (`.claude/atrio_record_2026-12-13.md`). Minutes later, with no window restarted, each of the three role windows had its guard test refused by that entry. See `docs/atrio-guard.md`. |
+| `/roadmap-page`: a CTO's roadmap page for its CEO (`skills/roadmap-page/`) | Built and tested; merged on 2026-12-14 (brief `atrio-20261214-3`). The CTO writes a plan file, one script fills a page template and another checks it; the page is one HTML file that opens with no network. It uses the standard library only; its tests are beside it. The reviewer drew a page in a browser with the network blocked as its evidence; no test draws one. |
 | The guards and the merge tool in another project | **Built on 2026-12-14 (brief `atrio-20261214-1`); shown in a scratch project, in no real one yet.** The four scripts (the guard, its path module, the merge tool, the setup check) travel inside the `/atrio` skill, in `skills/atrio/tools/`, a copy that a test holds byte-equal to `tools/`. In a project, `/atrio` runs `skills/atrio/atrio_adopt.py`: `copy` puts them in the project's `.claude/atrio/tools/` with `upstream.json` beside them (the release, the commit, and a hash per file that does not depend on line endings); `drift` compares a project's copy with that record; `arm` writes the guard's hooks only after the setup check's gate passes (`docs/atrio-check.md`) and never rewrites a hook that is already there. The merge tool takes the project's integration branch, required check and records' place from its config (`docs/merge-tool.md`, "The three keys for an adopting project"). **What was seen:** in a scratch project, one refused write per role with the copy run as the hook runs it; the copied merge tool refusing a branch with no verdict; and one live session in which typing the role command claimed the seat and the project's own tracked hook ran the copied guard, which refused a governing write (`board/briefs/atrio-20261214-1/lanes.md`). **What stands in the way of arming:** a project with a PreToolUse hook of its own (backlog item 69). The first real adoption is milestone M2. |
 | The installer (`install.py`, with `install.ps1` as a Windows wrapper) | Built and tested; merged on 2026-12-11. Since 2026-12-14 (`8d247d8`) it installs a numbered release and links every skill folder of it. No release is tagged yet, so today it installs from the clone and says so; the first tag, `v2.4`, waits for the CEO's go. See "Install" above and `docs/releases.md`. |
 | Releases (`docs/releases.md`, `skills/atrio/RELEASE.md`) | The road is written and the installer follows it; **no release exists yet.** An install from a release has been shown in the installer's tests and in a scratch folder with a local tag, never from the public repository. This machine's own skills link still points at the main checkout; moving it has two preconditions (`docs/releases.md`, "This machine"). |
@@ -156,9 +173,9 @@ Nothing here is called built before it is merged and its tests pass.
 | A guide for a project with an older trio | Not written. |
 
 **Tests:** run `<python> -m pytest skills tools`; `tools/` holds the tools' and the installer's tests. There is no
-CI. The count on `main` changes with every merge; the Architect records it after each: 2891 passed and 3 skipped at
-`f5bf3ef`, on the reference machine, on 2026-12-14 (the merge tool's own required check, in that commit's message;
-the 3 are file names Windows refuses). That run took twenty-three minutes there. One test that failed now and then
+CI. The count on `main` changes with every merge; the Architect records it after each: 2965 passed and 3 skipped at
+`0414898`, on the reference machine, on 2026-12-14 (the merge tool's own required check, in that commit's message;
+the 3 are file names Windows refuses). That run took twenty-two minutes there. One test that failed now and then
 by itself cost four merge runs that night and was fixed at its cause (`docs/merge-tool.md`, "The first refusal
 outside the tests"). The merge tool's tests alone take about seven minutes: each builds its own
 small repository.
@@ -220,6 +237,8 @@ skills/                      what a release delivers: install.py links every ski
     SKILL.md                 /atrio: sets a project up to the standard, or audits it
     atrio_adopt.py           what /atrio runs in a project: copies the guard's four scripts, records them, arms
     tools/                   the delivered copy of those four scripts, held byte-equal to tools/ by a test
+  roadmap-page/              /roadmap-page: a CTO's one-page roadmap for its CEO, built from a plan file
+    SKILL.md, assets/, references/, scripts/   the page template, the plan's format, fill and check scripts
   compaction-roleopt/
     SKILL.md                 /compaction-roleopt: installs the in-place hand-over cycle
     roleopt_gauge.py         the context gauge and the seat claim: one hook script for every project
