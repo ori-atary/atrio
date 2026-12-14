@@ -47,7 +47,7 @@ ROLES = ("cto", "architect", "tl")
 # the CEO has confirmed the levels). A later template, such as a brief's, is one more entry.
 TEMPLATES = (
     ("BACKLOG.md", "board", "BACKLOG.md", False),
-    ("CEO.md", "board", "CEO.md", False),
+    ("BOARD.md", "board", "BOARD.md", False),
     ("state.md", "board", "state/{role}.md", True),
     ("architecture.md", "project", "docs/architecture.md", False),
     ("profile-section.md", None, None, False),
@@ -197,22 +197,52 @@ def drift(project, skill=HERE, out=print):
 
 # ----------------------------------------------------------------------------------------------------- the board
 
-def board_folder(project):
-    """The board's folder name: the `records` path of `.claude/atrio.json`, else `board`."""
-    config = _read_json(os.path.join(project, ".claude", "atrio.json"))
-    records = config.get("records") if isinstance(config, dict) else None
-    path = records.get("path") if isinstance(records, dict) else None
-    return path if isinstance(path, str) and path.strip("/\\") else "board"
+def board_folder(project, board_dir=None, skill=HERE):
+    """The board's folder: `--board`, else the `records` path of `.claude/atrio.json`, else `board`. Both go through
+    atrio_paths.records_place, as the guard and the merge tool read it, so a path outside the project, a glob or a
+    malformed `records` stops here. Records kept on another branch stop too: the window writes them there by hand."""
+    sys.path.insert(0, os.path.join(HERE, "tools"))
+    try:
+        import atrio_paths
+    finally:
+        sys.path.pop(0)
+    config = None
+    path = os.path.join(project, ".claude", "atrio.json")
+    if os.path.isfile(path):
+        config = _read_json(path)
+        if not isinstance(config, dict):
+            raise Stop(".claude/atrio.json is not a JSON object: fix it before the board is written")
+    try:
+        if board_dir is not None:
+            return atrio_paths.records_place({"records": {"path": board_dir}})[1]
+        branch, folder = atrio_paths.records_place(config)
+    except atrio_paths.ConfigError as exc:
+        raise Stop("%s" % exc)
+    if branch:
+        raise Stop("the board lives on the branch %r (records.branch in .claude/atrio.json): write its files there "
+                   "by hand from the templates; this step writes only on the current branch" % branch)
+    return folder
 
 
 def board(project, board_dir=None, skill=HERE, out=print):
     """Write the templates into the project; a file already there is kept. Returns (written, kept)."""
-    folder = (board_dir or board_folder(project)).strip("/\\")
+    folder = board_folder(project, board_dir, skill)
     source = os.path.join(skill, TEMPLATES_DIR)
     missing = [t[0] for t in TEMPLATES if not os.path.isfile(os.path.join(source, t[0]))]
     if missing:
         raise Stop("this skill's folder lacks templates/%s: reinstall ATRIO" % ", templates/".join(missing))
+    if os.path.exists(os.path.join(project, folder)) and not os.path.isdir(os.path.join(project, folder)):
+        raise Stop("%s exists and is a file, not a folder: move it before the board is written" % folder)
     written, kept = [], []
+    try:
+        _write_board(project, folder, source, written, kept, out)
+    except OSError as exc:
+        raise Stop("the board could not be written (%s); %d files were written before it stopped"
+                   % (exc, len(written)))
+    return written, kept
+
+
+def _write_board(project, folder, source, written, kept, out):
     for name, where, path, per_role in TEMPLATES:
         if where is None:
             continue
@@ -243,7 +273,6 @@ def board(project, board_dir=None, skill=HERE, out=print):
             pass
         written.append(rel + "/")
         out("written   %s/" % rel)
-    return written, kept
 
 
 # ------------------------------------------------------------------------------------------------------- arming

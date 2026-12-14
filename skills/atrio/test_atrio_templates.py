@@ -141,9 +141,12 @@ def test_profile_section_names_the_architecture_file_the_template_creates():
 def test_ceos_page_has_rule_6_parts_as_headings_and_fits_its_cap():
     said = section(STANDARD, "6. **The CEO's page", "7. **A cap").lower()
     said = " ".join(said.split())  # the standard wraps its lines
-    text = template("CEO.md")
+    text = template("BOARD.md")
     parts = headings(text)
     assert len(parts) == 6
+    listed = said.split(" it holds ", 1)[1].split(". it cites ids")[0]
+    assert len(re.split(r",(?: and)? ", listed.replace(" with recommendations", ""))) == 6, \
+        "section 13 rule 6 no longer lists six parts: update the CEO's page template"
     for part in parts:
         assert part.lower() in said, "%r is not a part of section 13 rule 6" % part
     assert "about 60 lines" in said and len(text.splitlines()) <= 60
@@ -181,10 +184,10 @@ def test_board_step_writes_every_listed_template_and_the_folders(tmp_path):
     project = make_project(tmp_path)
     code, said = run_board(project)
     assert code == 0, said
-    for name in ("BACKLOG.md", "CEO.md", "state/cto.md", "state/architect.md", "state/tl.md"):
+    for name in ("BACKLOG.md", "BOARD.md", "state/cto.md", "state/architect.md", "state/tl.md"):
         assert (project / "board" / name).is_file()
     assert (project / "docs" / "architecture.md").is_file()
-    for folder in ad.BOARD_FOLDERS:
+    for folder in ("briefs", "reviews", "decisions"):
         assert (project / "board" / folder).is_dir()
     assert not (project / "board" / "profile-section.md").exists()  # pasted into the profile, never copied
     assert "# State of the architect" in (project / "board" / "state" / "architect.md").read_text(encoding="utf-8")
@@ -210,7 +213,7 @@ def test_board_step_follows_the_records_path_and_the_board_option(tmp_path):
     assert (project / "ops" / "BACKLOG.md").is_file() and not (project / "board").exists()
     other = make_project(tmp_path / "second", records="ops")
     assert run_board(other, "--board", "ledger")[0] == 0
-    assert (other / "ledger" / "CEO.md").is_file()
+    assert (other / "ledger" / "BOARD.md").is_file()
 
 
 def test_board_step_stops_when_a_template_is_missing(tmp_path):
@@ -218,3 +221,40 @@ def test_board_step_stops_when_a_template_is_missing(tmp_path):
     (skill / ad.TEMPLATES_DIR).mkdir(parents=True)
     with pytest.raises(ad.Stop):
         ad.board(make_project(tmp_path), skill=str(skill), out=lambda _s: None)
+
+
+def write_config(project, records):
+    (project / ".claude").mkdir(exist_ok=True)
+    (project / ".claude" / "atrio.json").write_text(json.dumps({"records": records}), encoding="utf-8")
+
+
+def test_board_step_refuses_a_board_outside_the_project(tmp_path):
+    project = make_project(tmp_path)
+    code, said = run_board(project, "--board", "../escaped")
+    assert code == 1 and said.startswith("STOP") and not (tmp_path / "escaped").exists()
+    other = make_project(tmp_path / "second")
+    write_config(other, {"path": "../escaped"})
+    code, said = run_board(other)
+    assert code == 1 and "STOP" in said and not (tmp_path / "second" / "escaped").exists()
+
+
+def test_board_step_refuses_a_malformed_records_key(tmp_path):
+    project = make_project(tmp_path)
+    write_config(project, ["board"])
+    code, said = run_board(project)
+    assert code == 1 and "STOP" in said and not (project / "board").exists()
+
+
+def test_board_step_stops_when_the_records_live_on_another_branch(tmp_path):
+    project = make_project(tmp_path)
+    write_config(project, {"branch": "records", "path": "board"})
+    code, said = run_board(project)
+    assert code == 1 and "STOP" in said and "records" in said and "by hand" in said
+    assert not (project / "board").exists()
+
+
+def test_board_step_stops_when_the_board_folder_is_a_file(tmp_path):
+    project = make_project(tmp_path)
+    (project / "board").write_text("not a folder\n", encoding="utf-8")
+    code, said = run_board(project)
+    assert code == 1 and said.startswith("STOP") and "Traceback" not in said

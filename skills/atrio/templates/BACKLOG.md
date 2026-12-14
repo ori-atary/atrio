@@ -2,7 +2,7 @@
 
 The one backlog of this project. The CTO writes it and nobody else does (STANDARD §13 rule 1). What P0 to P3 mean
 in this project is in the project profile, `.claude/atrio/PROFILE.md`, under "What P0 to P3 mean". The estimate's unit
-is the installation's, named in `~/.claude/atrio/LOCAL.md`; every estimate is a central value and a buffered one.
+is tokens, unless the installation profile names another. Every estimate is a central value and a buffered one.
 
 **An item's fields:**
 - id: issued by the CTO, never reused;
