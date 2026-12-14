@@ -49,6 +49,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - **CEO pages:** https://claude.ai/artifact/Dk3FGkdxECWzAWR3qLGw4S (pathway skill; rebuild the plan from the records).
 
 ## Messages received, not yet handled
+- **Asked of the CEO (2026-12-15 ~01:30):** one yes on the README picks (C1 to C9 at A, the guards row at A, the facts.md#limitations link, CLAUDE.md L6 naming docs/vision.md; C10 to C12 left) and the merge after a delta review. On his yes: tell the TL (`-2/cto/4`), wait for the fold head, record one go naming README.md and CLAUDE.md bound to the last commit on CLAUDE.md. The website line is his to add.
 
 ## Messages sent, not yet acknowledged
 - (none from the TL: `-2/cto/1`, `/cto/2` and `-11/cto/3` acked)
