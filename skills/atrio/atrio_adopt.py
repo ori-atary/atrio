@@ -309,14 +309,22 @@ def write_all(changes):
             with open(path, "wb") as handle:
                 handle.write(data)
     except OSError as exc:
-        for path, data in old.items():
-            if data is None:
-                if os.path.exists(path):
-                    os.remove(path)
-            else:
+        lost = []
+        for path, data in old.items():  # each file on its own: one that cannot be put back stops no other
+            try:
+                if data is None:
+                    if os.path.exists(path):
+                        os.remove(path)
+                    continue
+                with open(path, "rb") as handle:
+                    if handle.read() == data:  # never written, or written back already
+                        continue
                 with open(path, "wb") as handle:
                     handle.write(data)
-        raise Stop("a hook file could not be written (%s); every file was put back" % exc)
+            except OSError:
+                lost.append(path)
+        raise Stop("a hook file could not be written (%s); %s" % (exc, "every file was put back" if not lost else
+                   "these could not be put back, restore them by hand: " + ", ".join(lost)))
 
 
 def _check(project, *option, out=print):

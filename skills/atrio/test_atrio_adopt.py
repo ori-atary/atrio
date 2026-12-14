@@ -326,3 +326,20 @@ def test_arming_a_project_with_no_settings_file_writes_the_hooks(project):
                                        str(project), "--print-hooks"], stdout=subprocess.PIPE).stdout)
     assert json.loads((project / ".claude/settings.json").read_text(encoding="utf-8")) == {
         "hooks": canon["settings_hooks"]}
+
+
+def test_a_lasting_write_failure_ends_in_a_stop_line_with_every_file_put_back(project, monkeypatch, capsys):
+    ad.copy(str(project), out=lambda _l: None)
+    locked = os.path.normcase(str(project / ".claude/skills" / ROLES[-1] / "SKILL.md"))
+    real = open
+
+    def fake_open(path, mode="r", *args, **kwargs):  # the last role skill cannot be written, ever
+        if "w" in mode and os.path.normcase(str(path)) == locked:
+            raise PermissionError(13, "Permission denied", str(path))
+        return real(path, mode, *args, **kwargs)
+    monkeypatch.setattr(ad, "open", fake_open, raising=False)
+    before = snapshot(project)
+    assert ad.main(["arm", "--project", str(project)]) == 1
+    last = capsys.readouterr().out.rstrip("\n").splitlines()[-1]
+    assert last.startswith("STOP  a hook file could not be written") and last.endswith("every file was put back")
+    assert snapshot(project) == before
