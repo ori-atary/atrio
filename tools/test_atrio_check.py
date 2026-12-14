@@ -6,6 +6,7 @@ project, so its canon names the copy's place. One test reads this repository's o
 canon is today's hooks here; nothing else reads this checkout. Each line is proved both ways.
 """
 import ast
+import io
 import json
 import os
 import re
@@ -707,3 +708,72 @@ def test_caps_lines_are_newlines_and_a_form_feed_or_nel_does_not_split_one(tmp_p
     assert ck._count_lines(str(path)) == 0
     path.write_bytes(b"x\n" * 70000)  # more than one chunk
     assert ck._count_lines(str(path)) == 70000
+
+
+def test_caps_a_name_the_console_cannot_encode_is_printed_replaced_and_exits_0(tmp_path, monkeypatch):
+    _board(tmp_path, {"cto": 3}, page=2)
+    put(tmp_path, "board/state/\u05e9\u05dc\u05d5\u05dd.md", "x\n" * 4)
+    raw = io.BytesIO()
+    fake = io.TextIOWrapper(raw, encoding="cp1252", write_through=True)
+    monkeypatch.setattr(sys, "stdout", fake)
+    assert ck.main(["--project", str(tmp_path), "--caps"]) == 0
+    text = raw.getvalue().decode("cp1252")
+    assert "Traceback" not in text and "could not be checked" not in text and "\\u05e9\\u05dc\\u05d5\\u05dd" in text
+    assert len(text.splitlines()) == 3 and text.count("lines") >= 2  # two state files and the page, one line each
+
+
+def test_caps_a_print_that_fails_gives_one_line_and_exit_0(tmp_path, capsys, monkeypatch):
+    _board(tmp_path, {"cto": 1})
+    real, calls = print, []
+
+    def flaky(*args, **kwargs):
+        calls.append(args)
+        if len(calls) == 1:
+            raise OSError("closed")
+        real(*args, **kwargs)
+    monkeypatch.setattr(ck, "print", flaky, raising=False)
+    assert ck.main(["--project", str(tmp_path), "--caps"]) == 0
+    out = capsys.readouterr().out
+    assert out.count("\n") == 1 and "could not be checked (OSError)" in out
+
+
+def test_caps_an_unencodable_name_is_shown_escaped_and_the_stream_is_left_alone(tmp_path, monkeypatch):
+    put(tmp_path, "board/state/\u05e9\u05dc.md", "x\n")
+    raw = io.BytesIO()
+    fake = io.TextIOWrapper(raw, encoding="cp1252", write_through=True)
+    monkeypatch.setattr(sys, "stdout", fake)
+    assert ck.main(["--project", str(tmp_path), "--caps"]) == 0
+    assert "\\u05e9\\u05dc.md" in raw.getvalue().decode("cp1252")
+    assert fake.errors == "strict"  # the process's stdout is not reconfigured
+
+
+def test_caps_a_stringio_stdout_works(tmp_path, monkeypatch):
+    _board(tmp_path, {"cto": 1})
+    out = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", out)
+    assert ck.main(["--project", str(tmp_path), "--caps"]) == 0
+    assert "board/state/cto.md" in out.getvalue()
+
+
+def _fake_check(extra):
+    def check(project, scratch, before=False):
+        rep = ck.Report()
+        rep.add("a line with a name", ck.PRESENT, True, extra=extra)
+        return rep
+    return check
+
+
+def test_the_other_modes_print_an_unencodable_name_escaped_not_as_a_traceback(tmp_path, monkeypatch):
+    monkeypatch.setattr(ck, "check", _fake_check("\u05e9\u05dc"))
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="cp1252", write_through=True))
+    assert ck.main(["--project", str(tmp_path)]) == 0
+    assert "[\\u05e9\\u05dc]" in raw.getvalue().decode("cp1252")
+
+
+def test_the_other_modes_output_for_ascii_names_is_unchanged(tmp_path, monkeypatch):
+    monkeypatch.setattr(ck, "check", _fake_check("plain-name"))
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="cp1252", write_through=True, newline="\n"))
+    assert ck.main(["--project", str(tmp_path)]) == 0
+    assert raw.getvalue().decode("cp1252") == "ok    a line with a name: present [plain-name]\n" + ck.NOT_CHECKED + "\n"

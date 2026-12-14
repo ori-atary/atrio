@@ -495,15 +495,28 @@ def caps_lines(project):
     return out
 
 
+def _say(line):
+    """Print `line` so the stream's encoding can always write it: a character it cannot encode (a file name's) is
+    shown as its backslash escape, which keeps two different names different. The stream itself is left as it is."""
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    try:
+        line = line.encode(enc, "backslashreplace").decode(enc)
+    except (LookupError, UnicodeError):  # an encoding python does not know: fall back to plain ASCII escapes
+        line = line.encode("ascii", "backslashreplace").decode("ascii")
+    print(line)
+
+
 def run_caps(project, _value=True):
     """--caps: print one line per file; it warns and never blocks, so the exit code is always 0, and any failure
-    inside it is one line and not a traceback."""
+    inside it, the printing too, is one line and not a traceback."""
     try:
-        lines = caps_lines(project)
+        for entry in caps_lines(project):
+            _say(entry)
     except Exception as exc:  # noqa: BLE001 - a warning mode must never stop a role's boot
-        lines = ["--    caps: could not be checked (%s)" % type(exc).__name__]
-    for entry in lines:
-        print(entry)
+        try:
+            print("--    caps: could not be checked (%s)" % type(exc).__name__)
+        except Exception:  # noqa: BLE001 - not even that line can be written: still exit 0
+            pass
     return 0
 
 
@@ -566,7 +579,7 @@ def main(argv):
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     for line in rep.lines:
-        print(line)
+        _say(line)
     print(NOT_CHECKED)
     return 1 if rep.failed else 0
 
