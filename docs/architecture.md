@@ -1,0 +1,178 @@
+# The architecture's standing rules
+
+The rules of this repository's architecture that outlast a brief, in one place. STANDARD §2 and §3 (v2.5) give them
+to the Architect to decide and record, and say that a rule binds once it is in the docs. This page is where they are
+recorded. A change that departs from a rule here without citing it is a review finding (§13 rule 3).
+
+**How to read it.** Each rule names where it was decided: a decision of the CEO, a ruling of the CTO, a consult,
+the standard, or "the Architect" with a date for a rule decided here. A rule held by a mechanism names it. The last
+section lists habits that are not rules yet.
+
+**How a rule changes** (§2). A brief that needs to depart from a rule asks before building. The Architect then
+changes the rule here with a dated line, records an exception, or says no. A change that moves scope, cost or order
+goes to the CTO first; a new design or a major commitment is the CEO's.
+
+First written on 2026-12-14, from the pages and records it cites. The detail of each mechanism stays in its own
+page; this page states the rule and points there.
+
+## 1. The module map and its boundaries
+
+| Module | What it is | Its page |
+|---|---|---|
+| `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script and the delivered copy of the guard's unit | `adopting.md`, `releases.md` |
+| `skills/compaction-roleopt/` | the context gauge and the skill that installs it | `gauge-failures.md`, `seat-files.md` |
+| `skills/roadmap-page/` | the roadmap page: a template, a fill script, a check | its own `SKILL.md` |
+| `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `atrio_check.py`), the rename tools, their tests | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md` |
+| `install.py`, `install.ps1` | the installer | `adopting.md`, `releases.md` |
+| `docs/`, `board/` | the architecture's record; the organisation's records | `INDEX.md`; STANDARD §13 |
+| `.claude/` | this repository's own trio: role skills, agent definitions, the guard's config, the profile | STANDARD §12 |
+
+The boundaries:
+
+1. **One place decides a path's class.** `tools/atrio_paths.py` is imported by the guard, the merge tool and the
+   setup check; none of them classes a path itself. The lists live only in `.claude/atrio.json`. Held by: the
+   module's tests. Decided: `consults/ceo-trio-20261211-1-20.md`; `path-classes.md`.
+2. **The guard's unit is four files that move together,** and `tools/` is their home. `skills/atrio/tools/` is a
+   delivered copy, held byte-equal by a test; a change is made in `tools/` and copied, never the other way.
+   Decided: `consults/atrio-20261214-1-tl-1.md` (forward line of 2026-12-14); the CTO's brief `atrio-20261214-1`.
+3. **A release delivers `skills/` and nothing else.** Every folder there that holds a `SKILL.md` is a skill and is
+   linked; anything a project needs from this repository travels inside a skill folder. Decided: brief
+   `atrio-20261214-2`; `releases.md`.
+4. **The gauge watches and never blocks; the guard, the merge tool and the setup check refuse and never guess.**
+   A watcher fails open and says so; an authority mechanism fails closed. The two kinds are not put in one
+   script, and a check that can refuse is not added to the gauge. Decided: `consults/ceo-trio-20261211-2-2.md`
+   (the gauge); the Architect, 2026-12-14, for the second sentence (`consults/atrio-20261214-9.md`, section 5).
+5. **Only the gauge's prompt hook writes a seat file; the guard only reads it,** through one reader and a contract
+   of two fields. Held by: the gauge's lock and its tests, the guard's tests. Decided: STANDARD §1;
+   `consults/atrio-20261212-4-tl-2.md`, section 2; `seat-files.md`.
+6. **The board is main-only.** No branch carries a path under `board/`; the roles write it directly on `main`.
+   Held by: the merge tool. Decided: `merge-tool.md`, "What the tool trusts".
+7. **Everything the merge tool trusts is read from origin's integration branch,** never from the branch under
+   review or a working tree. The one exception is the name of that branch. Held by: the merge tool's tests.
+   Decided: `consults/ceo-trio-20261211-1-3.md`; `merge-tool.md`.
+8. **`.claude/` at any depth, and the files that configure a session or a checkout, are governing** in every
+   project: they change only in a window the CEO opens. Held by: the guards and the merge tool's required
+   patterns. Decided: STANDARD §2 I6; the CEO, `board/decisions/2026-12-11-instruction-files.md`,
+   `2026-12-11-nested-governing-files.md`, `2026-12-11-gitattributes-governing.md`.
+9. **Machine facts live only in the private installation profile.** A tracked file never holds a machine path; a
+   tracked hook names its interpreter through a variable. Decided: the standard's three layers; the project
+   profile's hard rules.
+10. **`README.md` and `docs/diagrams/` are the CEO's.** No role edits, moves or renames them; a wording goes
+    through the CTO. Decided: the CEO, `board/decisions/2026-12-14-ceo-duet-merges.md`.
+
+## 2. Conventions
+
+1. **Python, standard library only;** pytest for tests; PowerShell only for the Windows wrapper of the installer.
+   Decided: the project profile.
+2. **Every tool change has tests. A change that touches a hook also has a live test,** which only the TL runs, in
+   the capped form. Decided: the project profile; `board/decisions/2026-12-11-guard-claude-starts.md`.
+3. **A bad config refuses; it is never read as its default.** A malformed key of the guard's config stops the
+   merge tool, the guard and the setup check with the reason. Decided: the reviews of the merge tool and the
+   config keys; `merge-tool.md`.
+4. **Two kinds of page.** An active page says what is true now and is corrected after every merge. A record says
+   what was found or advised on its day; it gains dated lines at its end and is never rewritten. Decided:
+   STANDARD §13 rule 5; `INDEX.md`.
+5. **Nothing is described as live before it is merged and tested.** "Armed" and "verified" cite what was seen;
+   "verified" stands only beside a live observation. Decided: STANDARD §11; `atrio-check.md`; `facts.md`.
+6. **A behaviour of Claude Code is asserted only with a test or a citation,** and recorded in `harness-facts.md`
+   with its version. Decided: the project profile's hard rules.
+7. **Names:** "ATRIO" for the brand and titles, "atrio" for technical names, `ATRIO_` for variables. The product's
+   older name appears in no tracked path. Held by: the name check (`tools/rename/`), which every merge runs.
+   Decided: the CEO, `board/decisions/2026-12-11-atrio-casing.md`, `2026-12-11-atrio-rebrand.md`.
+8. **A CEO-gated, governing or instruction file holds only text a terminal shows,** and no instruction file pulls
+   in another file. Held by: the merge tool. Decided: the CEO,
+   `board/decisions/2026-12-11-invisible-text.md`, `2026-12-11-lane-c-import-check.md`.
+9. **The repository is public:** no personal data, machine paths, secrets or another project's internals in a
+   tracked file or a commit. Commits are written for an outside reader. Decided: `CLAUDE.md`.
+10. **Estimates and spend are in tokens,** as a central and a buffered figure. Decided: the CEO,
+    `board/decisions/2026-12-12-tokens-and-org-shape.md`.
+11. **Work happens on `issue/<slug>` branches in worktrees; a branch stays linear** (it is never updated by
+    merging `main` into it). Held by: the merge tool. Decided: the project profile; `merge-tool.md`.
+12. **A test that lists or walks this repository's own checkout carries the `real_checkout` marker.** Decided:
+    `consults/atrio-20261213-4-tl-2.md`; `pytest.ini`.
+13. **`docs/facts.md` has fixed headings and changes one commit at a time; a page in `docs/` is not renamed or
+    moved** without the CEO hearing first, because the website links both. Decided: the CEO,
+    `board/decisions/2026-12-13-launch-2027-and-platforms.md`.
+14. **A template that carries the standard's words is tied to them by a test.** Without the test it is prose in
+    another file. Decided: the Architect, 2026-12-14 (`consults/atrio-20261214-9.md`, section 4); the CTO ruled it
+    into brief `atrio-20261214-8`.
+
+## 3. The interfaces between modules
+
+A change to any of these is a change to a public interface: the Architect is consulted before it is built
+(STANDARD §4, the classes).
+
+| Interface | Written by | Read by | Its page |
+|---|---|---|---|
+| `.claude/atrio.json`: the path lists, `main_only`, `allowed_text`, the write allowlists, the read-only agent types, the sub-agent entries, and the merge tool's three keys | the CEO's `/atrio` window | the guard, the merge tool, the setup check | `path-classes.md`, `merge-tool.md` |
+| The seat file: `session_id` and `replaced` | the gauge | the guard | `seat-files.md` |
+| The installation profile's block "Values the tools read" | the CEO | the gauge | `gauge-failures.md` |
+| `.claude/roleopt.json` | `/compaction-roleopt` | the gauge | `gauge-failures.md` |
+| The front matter of a verdict, a waiver and a go | the TL; the CTO | the merge tool | `merge-tool.md`, "Record formats" |
+| The merge tool's command line and its exit codes 0 to 5 | - | the TL, the role skills | `merge-tool.md`, "Use" |
+| The guard's entries (`role`, `subagent`, `session`), its hook command and the form of its refusal | - | the tracked hooks, the merge tool's probe, the setup check | `atrio-guard.md`, `atrio-check.md` |
+| The gauge's modes and commands (`prompt`, `post-tool`, `pre-compact`, `session-start`; `status`, `seats`, `handed-off`) | - | the local hooks, the role skills | `gauge-failures.md`, `seat-files.md` |
+| `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json` | a release's branch; the installer; `atrio_adopt.py` | the installer, `/atrio` | `releases.md`, `adopting.md` |
+| The installer's command line | - | the README, adopters | `adopting.md`, `releases.md` |
+| The roadmap page's plan | a CTO | the fill and check scripts | `skills/roadmap-page/references/data.md` |
+| A message's id, `<brief-id>/<role>/<n>` | each sender | every role | STANDARD §7, §13 rule 2 |
+
+Two rules about them:
+1. **The merge tool takes three settings from a project and no more:** the integration branch, the required
+   check, and where the records live. Decided: the CTO, brief `atrio-20261214-1`, ruling `cto/2`.
+2. **A hook's command is written by a tool from one canon, never by hand,** and an existing hook is never
+   rewritten. Decided: `consults/ceo-trio-20261211-2-29.md`; `board/decisions/2026-12-12-guard-delivery-road.md`.
+
+## 4. The dependency list
+
+| Needed | For | Since |
+|---|---|---|
+| Python 3.13 or later, standard library only | the gauge, the guard's unit, the installer, the roadmap page's scripts | the start |
+| Git; on Windows, Git for Windows and its `bash` | everything; the hooks run in `bash` | the start |
+| Claude Code 2.1.340 or later | the harness the standard is written for | `harness-facts.md` |
+| pytest | the tests only | the start |
+
+- **Nothing else, and a new dependency needs the CEO's go.** Decided: the project profile.
+- **No Node, and no package from a registry.** The roadmap page's scripts were ported to Python for this, and its
+  render test, which needed one, is not shipped. Decided: the CTO, brief `atrio-20261214-3`, ruling `cto/3`.
+- **A page the product draws makes no network request.** Decided: brief `atrio-20261214-3`; shown by its reviewer.
+- **Ideas taken from others come with their notice** (`NOTICE`: Ponytail, MIT). Decided: `CLAUDE.md`.
+- Not read for this page: the render script in `docs/diagrams/`, which is the CEO's and no part of the product.
+
+## 5. Decisions
+
+The architectural decisions in force, newest first, each with its record. A decision that a later one replaced is
+kept in its record, not here.
+
+| Decided | By | Record |
+|---|---|---|
+| Each role has the last word by scope: the Architect on these rules, the TL inside its brief, the CTO on spend and order | the CEO, 2026-12-14 | `board/decisions/2026-12-14-standard-v2-5.md`; `consults/atrio-20261214-4.md` |
+| The board's skeleton and the cap check: templates tied to the standard by a test; the cap check a mode of the setup check that warns and never blocks. Ruled into a brief, not built | the CTO, 2026-12-14 | `consults/atrio-20261214-9.md`; brief `atrio-20261214-8` |
+| The guard's four scripts are delivered as a tested copy inside the `/atrio` skill; a project's record of them hashes each file with line endings folded | the CTO's brief, 2026-12-14 | `consults/atrio-20261214-1-tl-1.md` |
+| Review records may live on another branch in an adopting project, with two named limits; here they stay on `main` | the CTO, 2026-12-14 | brief `atrio-20261214-1`, ruling `cto/3`; `merge-tool.md` |
+| A release is a tag; a machine installs an extracted folder, never a second checkout; with no tag the installer installs from the clone and says so | the CTO's brief, 2026-12-14 | `releases.md` |
+| One merge run at a time per checkout; a base that moved on the board only is merged again without the suite | the CEO, 2026-12-12; built 2026-12-14 | `board/decisions/2026-12-12-revision-decisions-and-guard.md`; `merge-tool.md` |
+| The context line in percent of the model's own window, with a floor per role window | the CEO, 2026-12-13 | `board/decisions/2026-12-13-ci-standard-copy-credential-and-percent.md`; `consults/atrio-20261213-2.md` |
+| Linux, macOS and the plugin: the order and the support words | the CEO, 2026-12-13 | `board/decisions/2026-12-13-launch-2027-and-platforms.md`; `consults/atrio-20261213-1.md` |
+| A project's guard is a tracked copy in that project, armed by `/atrio`; an installer or a plugin only carries the files | the CEO, 2026-12-12 | `board/decisions/2026-12-12-guard-delivery-road.md` |
+| The setup check compares hooks with a canon, by equality | the CEO, 2026-12-12 | `consults/ceo-trio-20261211-2-29.md` |
+| A guard's bypass that needs a crafted input is a named limit, not a defect | the CEO, 2026-12-11 | `board/decisions/2026-12-11-guard-review-bar.md` |
+| The board contract: one writer per record | the CEO, 2026-12-11 | `board/decisions/2026-12-11-board-contract.md`; STANDARD §13 |
+
+## Practice, not yet decided
+
+Habits of this repository that no record makes a rule. A brief may depart from one without asking; whoever finds
+one worth keeping says so.
+
+- The checkout's files have CRLF line endings.
+- Docs and code pushes are held by message while a merge run is on (finding A11).
+- The TL names, in the lane file, the pages a merge makes untrue.
+- A state file is brought up to date at every wait, not only at the hand-over line.
+- The Architect keeps one index of the docs (`INDEX.md`).
+
+The last three are with the CEO as possible rules (`consults/atrio-20261214-9.md`, section 3).
+
+## Not covered
+
+- The rules of the organisation itself: they are the standard's.
+- A rule for a part not built yet (the plugin, CI, Linux and macOS): it is written here when the part merges.

@@ -33,6 +33,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 
 | Page | Holds |
 |---|---|
+| `architecture.md` | **the architecture's standing rules,** in one place: the module map and its boundaries, the conventions, the interfaces between modules, the dependency list, the decisions in force, each with where it was decided. STANDARD §2 and §3 make this the page where a rule starts to bind |
 | `facts.md` | the public facts the website quotes: what ATRIO is, version, prerequisites, install, the platform table, limitations. Its headings are fixed; each change is one commit, pointed to the CTO |
 | `adopting.md` | install, the status of every part, the test count, the detail behind the platform table, the repository's layout |
 | `adopting-existing-roles.md` | for the CEO of a project that already runs its own roles: what `/atrio` does there, in order, what it keeps, what the CEO decides, how to go back; each step traced to the skill's section |

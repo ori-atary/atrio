@@ -258,6 +258,7 @@ install.py                   the installer: installs a release, links its skills
 install.ps1                  Windows wrapper: takes the interpreter, calls install.py
 docs/                        the architecture docs, kept by the Architect
   INDEX.md                   where each kind of knowledge lives: start here
+  architecture.md            the architecture's standing rules, each with where it was decided
   adopting.md                this page
   adopting-existing-roles.md for a project that already runs its own roles: what /atrio does there, step by step
   harness-facts.md           the Claude Code behaviours the standard rests on, with sources
