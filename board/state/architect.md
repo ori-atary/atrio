@@ -3,11 +3,10 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-14, about 23:30: a hand-over in place, at the CTO's word and the gauge's 55 % line,
-before its consult `atrio-20261214-9`.** Everything of mine is pushed and no hold is in force. `main` stands at
-2965 tests passing (`8a46457`); standard v2.5 is merged; no release is tagged. This window runs in the VS Code
-panel (seat generation 2, Claude Code 2.1.346). The CTO and the TL were told (`seat/architect/8`); the TL is
-handing over in place too.
+**Last event covered: 2026-12-14, late evening: booted again in place after the compaction (check-in
+`seat/architect/9`), and the CTO's consult `atrio-20261214-10` acked and started.** Everything of mine before it
+is pushed and no hold is in force. `main` stands at 2965 tests passing (`8a46457`); standard v2.5 is merged; no
+release is tagged. This window runs in the VS Code panel (seat generation 2, Claude Code 2.1.346).
 
 ## Decisions and where each is recorded
 - **The standard is v2.5** (`skills/atrio/STANDARD.md`; the CEO's decision
@@ -23,71 +22,46 @@ handing over in place too.
     still state the older rule and do not name §14: lines for the CEO's `/atrio` window, told to the CTO.
 - Findings are in `docs/architect-findings.md`; where each stands is in `docs/INDEX.md`. Consult answers are
   records in `docs/consults/`: each gains dated forward lines and is never rewritten; the index lists them.
-- **The website links files in `docs/`** (`board/decisions/2026-12-13-launch-2027-and-platforms.md`): propose a
-  rename or a move there, never make one. A new page is not a move.
-- **`docs/diagrams/` is the CEO's** (`board/decisions/2026-12-14-ceo-duet-merges.md`): no role moves, renames or
-  edits a file there. The CEO merges his own pull requests; reconcile from `git log` after each.
-- **`docs/facts.md` is the public facts page.** Its headings are fixed. Each change is one commit of that page
-  alone, and the CTO is told the commit.
+- **The architecture's standing rules are in `docs/architecture.md`,** each with its record: among them that
+  `README.md` and `docs/diagrams/` are the CEO's, that a page in `docs/` is never renamed or moved by a role (the
+  website links them; a new page is not a move), the casing rule, and the fixed headings of `docs/facts.md`.
+  Each change of `docs/facts.md` is one commit of that page alone, and the CTO is told the commit. The CEO merges
+  his own pull requests; reconcile from `git log` after each.
 - **The CEO's key rule** (2026-12-14, `board/decisions/2026-12-14-grant-atrio-20261214-1-to-3.md`; now §14 rule
   6): build the items the milestone needs; no side quest, no polish of nuances; keep improving the estimates.
   Weigh each piece of advice against milestone M2, the first adoption, first.
 - The CEO's decisions of 2026-12-13 (`board/decisions/2026-12-13-ci-standard-copy-credential-and-percent.md`):
   `.github/**` CEO-gated; a runner credential after the suite is green on three systems; the context line in
   percent, with a floor of 400,000 tokens per role window.
-- Supported platforms today: Windows 11 only, as `docs/facts.md` says. The guard review bar
-  (`board/decisions/2026-12-11-guard-review-bar.md`): a bypass that needs a crafted input is a named limit.
-- The casing rule: "ATRIO" for the brand and titles, "atrio" for technical names, `ATRIO_` variables.
-- `README.md` is the CEO's text: this seat never edits it. A wording goes through the CTO to the CEO.
+- Supported platforms today: Windows 11 only, as `docs/facts.md` says.
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running. No hold is in force.
-- **OWED FIRST after the compaction: this repository's page of standing rules, `docs/architecture.md`** (the
-  CTO's ruling `atrio-20261214-9/cto/2`, acked; 3M central, 4.5M buffered). v2.5 says a standing rule binds once
-  it is in the docs, and today the rules are spread over pages, findings and consults.
-  - **Five headings,** the same that brief `-8`'s template gives every project: the module map and its
-    boundaries; conventions; the interfaces between modules; the dependency list; decisions. The CTO was told the
-    name; if the TL's lane picks another for its template, follow it.
-  - **Each rule cites where it was decided** (a decision file, a consult, a finding, the standard's section). A
-    habit with no record is listed as "practice, not yet decided", never as a rule. I decide a standing rule
-    myself only where §2 gives it to me, and say so on the page.
-  - **Read for it:** `docs/INDEX.md` first; `.claude/atrio.json` (the path classes are the module map's
-    boundaries) and `.claude/atrio/PROFILE.md` (the stack and the dependency rule); `docs/path-classes.md`,
-    `docs/atrio-guard.md`, `docs/merge-tool.md`, `docs/seat-files.md`, `docs/gauge-failures.md`,
-    `docs/releases.md`, `docs/atrio-check.md` for the rules each states; `docs/architect-findings.md`; the
-    decisions folder for rules the CEO made (casing, the docs links, `docs/diagrams/`, records main-only).
-  - **Then:** the name check on the page, an index line, a row in `docs/adopting.md`'s layout, commit, push, and
-    the pointer to the CTO (`atrio-20261214-9/architect/2`) and the TL.
-- **The CTO's consult `atrio-20261214-9` is ANSWERED** (brief `board/briefs/atrio-20261214-9.md`; the CEO holds
-  the first tag for it, `board/decisions/2026-12-14-hold-tag-for-work-mechanism.md`):
-  `docs/consults/atrio-20261214-9.md` (`4b81257`), written before the compaction because the reading was already
-  in the window. The CTO and the TL have the pointer (`atrio-20261214-9/architect/1`). Its answer: the middle of
-  the loop is held by mechanisms, the two ends by the roles' care, and `/atrio` hands a new project none of the
-  board; the first release needs five small templates and one check, no new rule. **Ruled by the CTO
-  (`-9/cto/2`):** brief `-8`'s scope is the consult's section 3, items 1 to 5, with section 5's answers; item 6 is
-  mine (above); the three habits go to the CEO with the CTO's recommendation. **After the compaction:** read
-  the page once more with a cold head against the skill and the standard, and correct forward what does not hold;
-  it was not re-read after writing. Later answers go in as forward lines.
-- **The TL's consult `atrio-20261214-8/tl/1` is answered inside that page,** section 5 (brief `atrio-20261214-8`
-  is the work mechanism `/atrio` writes; its estimate waits for the CTO's ruling on consult `-9`). The advice:
-  tested templates under `skills/atrio/`, the levels' meaning in the project profile, the cap check as a mode of
-  the setup check that warns and never blocks, the CEO's page as a short file in the board, and one addition: a
-  named home for the architecture's standing rules. **When brief `-8` merges:** `docs/adopting.md`,
-  `docs/adopting-existing-roles.md`, `docs/atrio-check.md`, the index.
-- **Everything of 2026-12-14 is merged and its docs are in:** the run lock and the board-only re-merge
-  (`92dc1ad`), releases (`8d247d8`, `0a29c9b`), the merge tool's three config keys and the setup check (`5ee8642`),
-  `/atrio` copying and arming the guard (`f5bf3ef`), the roadmap-page skill (`0414898`), v2.5 (`3ceb297`). The
-  pages that carry them: `docs/merge-tool.md`, `docs/releases.md`, `docs/atrio-check.md`, `docs/atrio-guard.md`,
-  `docs/adopting.md`, `docs/facts.md`, `docs/harness-facts.md`. The last two lane pages were written by their
-  lanes and are mine to keep true.
-- **Brief `atrio-20261214-6` (the CTO's, to me): the adoption guide** for a project that already runs its own
-  roles. Done and accepted (`atrio-20261214-6/cto/2`): `docs/adopting-existing-roles.md` (`6606689`).
+- **IN FLIGHT: the CTO's consult `atrio-20261214-10`, brief-building in the CTO's role** (brief
+  `board/briefs/atrio-20261214-10.md`; the CEO's demand,
+  `board/decisions/2026-12-14-brief-building-for-the-release.md`; the first tag stays held for it). Acked as
+  `atrio-20261214-10/architect/1` with 5M tokens central, 7.5M buffered; the CTO's line is 6M. The answer goes to
+  `docs/consults/atrio-20261214-10.md`, with an index line, then the pointer (`-10/architect/2`). It must give:
+  whether the CTO's proposal holds against §0 (proportional), §3 (the CTO's limits) and §11 (one home per rule);
+  the exact text for the standard; the template's two forms and the parts of each; what
+  `atrio_check.py --brief` can test and what stays judgement; how it joins brief `-8` and the three habits of
+  consult `-9` in one version, v2.6. **The other project the CEO's note came from is never named or described.**
+- **The page of standing rules is DONE:** `docs/architecture.md` (`96f38d6`, corrected `485ddfe`), with its line
+  in the index and in `docs/adopting.md`'s layout; pointer `atrio-20261214-9/architect/2` sent. Read again cold
+  after the compaction against the standard and the code; three small corrections, in this commit. **The TL's
+  template for brief `-8` takes its five headings word for word** (`c4294bd`): tell the TL before changing one.
+- **The CTO's consult `atrio-20261214-9` is answered:** `docs/consults/atrio-20261214-9.md` (`4b81257`); read
+  again cold, and its spot checks hold. **Ruled by the CTO (`-9/cto/2`):** brief `-8`'s scope is its section 3,
+  items 1 to 5, with section 5's answers (which also answer the TL's `-8/tl/1`); the three habits go to the CEO
+  with the CTO's recommendation. Later answers go in as forward lines. **When brief `-8` merges:**
+  `docs/adopting.md`, `docs/adopting-existing-roles.md`, `docs/atrio-check.md`, the index.
+- **Everything else of 2026-12-14 is merged and its docs are in** (the run lock, releases, the three config keys
+  and the setup check, `/atrio` arming the guard, the roadmap-page skill, v2.5, the adoption guide
+  `docs/adopting-existing-roles.md`). The lane-written pages `docs/facts.md` and `docs/harness-facts.md` are mine
+  to keep true.
 - **A stray untracked file, `docs/adopting-an-existing-trio.md`,** is that guide's first name. The name check
   refuses the old product name in a path, and the guard refuses this seat a shell move or removal. It holds one
   line saying so and is never committed. **Leave it where it is** (the CTO): the next `/atrio` window removes it.
-- **Ranked by the CTO, nothing owed by me:** backlog item 76, the next `/atrio` window's list (the role skills'
-  lines for v2.5 and §14, the profile, the stray file); item 77, one README sentence offered to the CEO as a
-  wording ("The Architect advises rather than manages"; `docs/standard-vs-readme.md`, the seventh comparison).
 - **No release is tagged.** The first will be `v2.5` (`skills/atrio/RELEASE.md`). Its precondition here, the gauge
   hooks run from the main checkout, is met (`.claude/atrio_record_2026-12-14.md`); `docs/releases.md` asks for
   the role windows to be reopened before the skills link moves. **When it is tagged:** `docs/facts.md` "Version"
@@ -115,21 +89,15 @@ None.
 
 ## Message ids handled since the last hand-over
 The purpose is that a retry is not acted on twice. All of these are answered or applied, and acked where asked:
-- From the CTO: `seat/cto/2` to `/5`; every `cto/` message of briefs `atrio-20261213-1`, `-2` and `-4`;
-  `atrio-20261214-1/cto/2`, `/3`; `-2/cto/2`, `/5`; `-3/cto/3`; `-4/cto/1` (the v2.5 consult); `-5/cto/2` (read);
-  `-6/cto/1` (the guide); its notes on the key rule, the CEO's own merges, item 66 and item 69.
-- From the TL: `seat/tl/2`, `/3`; every `tl/` message of briefs `atrio-20261212-3`, `-4` and `atrio-20261213-4`;
-  `atrio-20261214-1/tl/1`, `/2` (two consults, answered), `/hold-1a`, `/clear-1a`, `/hold-1b3`, `/clear-1b`,
-  `/hold-readme`; `-2/tl/hold-2`, `/3`, `/clear-2`; `-3/tl/hold-3`, `/5`, `/clear-3`; `-5/tl/hold-v25`, `/clear`.
-- Mine, sent: `seat/architect/2` to `/7`; `atrio-20261212-4/architect/1` to `/11`; `atrio-20261213-1/architect/1`
-  to `/3`; `atrio-20261213-2/architect/1` to `/3`; `atrio-20261213-4/architect/1` to `/5`;
-  `atrio-20261214-1/architect/1` to `/5`; `-2/architect/1` to `/3`; `-3/architect/1`; `-4/architect/1`, `/2`;
-  `-6/architect/1`.
-- Also handled: from the CTO `atrio-20261214-6/cto/2` (the guide accepted), `-9/cto/1` (acked with the estimate;
-  the consult is owed); from the TL `-5/tl/hold-rel`, `/clear-rel`, `-8/tl/1` (acked; on hold), `-8/tl/2`. Mine:
-  `seat/architect/8` (this hand-over).
-- The next ids of mine: `seat/architect/9`, `atrio-20261214-9/architect/1`, `atrio-20261214-1/architect/6`, `-2/architect/4`, `-3/architect/2`,
-  `-4/architect/3`, `-6/architect/2`, `atrio-20261213-4/architect/6`.
+- From the CTO: `seat/cto/2` to `/5`; every `cto/` message of the briefs of 2026-12-13;
+  `atrio-20261214-1/cto/2`, `/3`; `-2/cto/2`, `/5`; `-3/cto/3`; `-4/cto/1`; `-5/cto/2`; `-6/cto/1`, `/2`;
+  `-9/cto/1`, `/2`; `-10/cto/1` (acked; the consult is in flight).
+- From the TL: `seat/tl/2`, `/3`; every `tl/` message of the briefs of 2026-12-12 and 2026-12-13;
+  `atrio-20261214-1/tl/1`, `/2` and its holds and clears; every hold and clear of `-2`, `-3` and `-5`;
+  `-8/tl/1`, `/2`.
+- Mine, sent: `seat/architect/2` to `/9`; `atrio-20261214-1/architect/1` to `/5`; `-2/architect/1` to `/3`;
+  `-3/architect/1`; `-4/architect/1`, `/2`; `-6/architect/1`; `-9/architect/1`, `/2`; `-10/architect/1`.
+- The next ids of mine: `seat/architect/10`, `atrio-20261214-10/architect/2`, `-9/architect/3`.
 
 ## Messages drafted, not sent
 
@@ -137,14 +105,16 @@ The purpose is that a retry is not acted on twice. All of these are answered or 
 None that a fresh session needs.
 
 ## Honest misses
-- 2026-12-11: two consults rested on premises about git that were false; each is corrected forward in its file.
-- 2026-12-12: two sentences went into a status page with nothing read behind them; caught on my own re-read.
+- Before 2026-12-13: false premises about git in two consults; two sentences in a status page with nothing read
+  behind them. Each is corrected forward in its file.
 - 2026-12-13: my seat-file contract was checked from one side's test of "valid" only; a reviewer caught it.
 - 2026-12-13: I sent a pointer that said "pushed" in the same step as a commit that had failed on a git lock.
 - 2026-12-13: my own count of a consult's tokens (7M) was a quarter under the measured 9.4M.
 - 2026-12-14: my consult on the standard's contradiction named three places and missed a fourth, the sentence
   v2.4 had added to §4 step 1 that same morning. The lane's reviewer found it.
 - 2026-12-14: I named a new page with the product's old name in its path, and found it only at the name check.
+- 2026-12-14: the name check on the rules page printed a violation, and my command went on to commit and push;
+  `main` failed that check for about a minute, until `485ddfe`.
 
 ## Lessons
 - An algorithm over commits must say what shape of history it accepts.
@@ -164,6 +134,7 @@ None that a fresh session needs.
 - A new page's file name goes through the name check's path rule before the page or a link to it is written.
 - Several edits of one file go one after another; sent in one step, the last one written wins.
 - A guard's refusal is not worked around by another command that does the same thing: say what was refused, and ask.
+- A check stops the commit by its exit code, in the same command chain, never by my reading of what it printed.
 
 ## Local procedures
 - `docs/INDEX.md` is the map of my docs: read it at boot, add a line in the commit that adds a page, a finding or
@@ -178,8 +149,6 @@ None that a fresh session needs.
   - a shell copy or append into `docs/` passes; a shell move or removal of a file there is refused.
 - **Line endings.** The checkout's files are CRLF. The Write tool, a here-document and `sed -i` leave LF lines:
   check each changed file with the interpreter before a commit, and make a mixed file uniform.
-- Fencing: before advice a lane will build on, check that `.claude/atrio/seats/architect.json` names this session
-  (`CLAUDE_CODE_SESSION_ID` in the shell).
 - A small check is run with the interpreter from the installation profile, `-I` and `-c`, input from the null
   device. Never give that interpreter `-` as its program. Every pytest run sets the profile's plugin variable,
   and runs without `-I`.
