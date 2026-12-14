@@ -208,7 +208,7 @@ def test_profile_path_with_backslashes_survives(monkeypatch):
 
 
 def test_cli_main_with_config_dir(cfg, capsys):
-    assert install.main(['--config-dir', cfg, '--dry-run']) == 0
+    assert install.main(['--config-dir', cfg, '--dry-run', '--from-checkout']) == 0
     assert 'Dry run' in capsys.readouterr().out
 
 
@@ -287,10 +287,11 @@ def test_uninstall_reports_a_partial_failure(cfg, monkeypatch):
     assert install.uninstall(REPO, cfg, out=lines.append) == 1
     out = '\n'.join(lines)
     assert 'FAILED: OSError: injected removal failure' in out
-    assert 'while removing: ' + link_of(cfg, install.COMPACTION) in out
-    assert 'Removed before the failure:' in out and link_of(cfg, install.skills_of(REPO)[0]) in out
-    assert not os.path.lexists(link_of(cfg, install.skills_of(REPO)[0]))
-    assert os.path.lexists(link_of(cfg, install.COMPACTION))  # the failed one is still there
+    names = install.skills_of(REPO)
+    assert 'while removing: ' + link_of(cfg, names[1]) in out
+    assert 'Removed before the failure:' in out and link_of(cfg, names[0]) in out
+    assert not os.path.lexists(link_of(cfg, names[0]))
+    assert os.path.lexists(link_of(cfg, names[1]))  # the failed one is still there
 
 
 @pytest.mark.parametrize('what', ['install', 'uninstall'])
@@ -552,7 +553,7 @@ def test_uninstall_of_the_new_generation_keeps_its_meaning(checkout, cfg):
 
 
 def test_cli_old_checkout_flag(checkout, cfg, tmp_path, capsys):
-    assert install.main(['--config-dir', cfg, '--dry-run', '--old-checkout', str(tmp_path / 'x')]) == 0
+    assert install.main(['--config-dir', cfg, '--dry-run', '--from-checkout', '--old-checkout', str(tmp_path / 'x')]) == 0
     assert 'Dry run' in capsys.readouterr().out
 
 
@@ -688,3 +689,296 @@ def test_both_profile_folders_and_a_foreign_old_link_name_the_way_past(checkout,
     assert code == 1 and 'Both profile folders exist' in out
     assert '--uninstall' in out and '--old-checkout' in out
     assert snapshot(cfg) == before
+
+
+# ---- releases: the installer installs a numbered release, not the live checkout ----------------------------------
+
+GIT_ID = ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false',
+          '-c', 'tag.gpgsign=false']
+
+
+def git(repo, *args):
+    import subprocess
+    r = subprocess.run(['git', '-C', repo] + GIT_ID + list(args), capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+class ReleaseRepo:
+    """A disposable git repository holding the real skills plus one extra skill, with `v2.3` tagged on a commit
+    whose version file says 2.3. Never the real checkout: tags here are local to the fixture."""
+
+    def __init__(self, root):
+        import shutil
+        self.path = str(root)
+        shutil.copytree(os.path.join(REPO, 'skills'), os.path.join(self.path, 'skills'),
+                        ignore=shutil.ignore_patterns('__pycache__'))
+        os.makedirs(os.path.join(self.path, 'skills', 'extra-skill'))
+        self.write('skills/extra-skill/SKILL.md', '---\nname: extra-skill\n---\n# extra\n')
+        os.makedirs(os.path.join(self.path, 'skills', 'not-a-skill'))
+        self.write('skills/not-a-skill/notes.txt', 'a folder with no SKILL.md is no skill')
+        self.write('docs-only.txt', 'outside skills/: never delivered')
+        self.write(install.VERSION_FILE, '# ATRIO releases\n\nversion: 2.3\n\n## Release 2.3\n')
+        git(self.path, 'init', '-q')
+        git(self.path, 'add', '-A')
+        git(self.path, 'commit', '-q', '-m', 'release 2.3')
+        git(self.path, 'tag', 'v2.3')
+
+    def write(self, rel, text):
+        p = os.path.join(self.path, *rel.split('/'))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+
+    def release(self, version, tag=None):
+        """A new commit stating `version`, tagged `tag` (default v<version>)."""
+        self.write(install.VERSION_FILE, '# ATRIO releases\n\nversion: %s\n\n## Release %s\n' % (version, version))
+        git(self.path, 'add', '-A')
+        git(self.path, 'commit', '-q', '-m', 'release ' + version)
+        git(self.path, 'tag', tag or 'v' + version)
+
+    def run(self, cfg, *args, tag=None):
+        lines = []
+        code = install.install_release(self.path, cfg, tag, replace='--replace' in args,
+                                       dry_run='--dry-run' in args, out=lines.append)
+        return code, '\n'.join(lines)
+
+
+@pytest.fixture
+def rel(tmp_path):
+    return ReleaseRepo(tmp_path / 'clone')
+
+
+def release_dir(cfg, tag='v2.3'):
+    return os.path.join(cfg, install.RELEASES_DIR, tag)
+
+
+def test_skills_of_lists_every_folder_with_a_skill_md(rel):
+    names = install.skills_of(rel.path)
+    assert names[0] == 'atrio' and set(names) == {'atrio', 'compaction-roleopt', 'extra-skill'}
+    assert 'not-a-skill' not in names
+
+
+def test_install_from_a_release_links_every_skill_folder_and_says_which(rel, cfg):
+    code, out = rel.run(cfg)
+    assert code == 0, out
+    assert 'Installing: release v2.3 (commit ' + git(rel.path, 'rev-parse', 'v2.3')[:10] in out
+    assert 'Installed: release v2.3' in out
+    for name in ('atrio', 'compaction-roleopt', 'extra-skill'):
+        assert install.points_to(link_of(cfg, name), os.path.join(release_dir(cfg), 'skills', name))
+        assert os.path.isfile(os.path.join(link_of(cfg, name), 'SKILL.md'))
+    assert not os.path.lexists(link_of(cfg, 'not-a-skill'))
+    assert os.path.isfile(os.path.join(cfg, 'atrio', 'LOCAL.md'))
+
+
+def test_the_release_folder_holds_the_skills_and_a_marker_only(rel, cfg):
+    assert rel.run(cfg)[0] == 0
+    assert sorted(os.listdir(release_dir(cfg))) == sorted(['skills', install.MARKER])
+    import json
+    m = json.load(open(os.path.join(release_dir(cfg), install.MARKER), encoding='utf-8'))
+    assert m['tag'] == 'v2.3' and m['commit'] == git(rel.path, 'rev-parse', 'v2.3^{commit}')
+    assert m['skills_tree'] == git(rel.path, 'rev-parse', 'v2.3:skills')
+    assert install.version_of(release_dir(cfg)) == '2.3'
+
+
+def test_the_release_does_not_follow_the_checkout(rel, cfg):
+    assert rel.run(cfg)[0] == 0
+    rel.write('skills/atrio/SKILL.md', 'changed after the release was cut')  # the live files move on
+    assert 'changed after' not in open(os.path.join(link_of(cfg, 'atrio'), 'SKILL.md'), encoding='utf-8').read()
+
+
+def test_release_second_run_changes_nothing(rel, cfg):
+    rel.run(cfg)
+    before = snapshot(cfg)
+    code, out = rel.run(cfg)
+    assert code == 0 and 'Nothing changed' in out
+    assert snapshot(cfg) == before
+
+
+def test_release_dry_run_prints_the_plan_and_changes_nothing(rel, cfg):
+    code, out = rel.run(cfg, '--dry-run')
+    assert code == 0 and 'Dry run' in out and 'v2.3' in out
+    assert 'link ' + link_of(cfg, 'extra-skill') in out
+    assert not os.path.exists(cfg)
+
+
+def test_release_dry_run_on_an_installed_machine_changes_nothing(rel, cfg):
+    rel.run(cfg)
+    before = snapshot(cfg)
+    code, out = rel.run(cfg, '--dry-run')
+    assert code == 0 and 'already linked, no change' in out
+    assert snapshot(cfg) == before
+
+
+def test_default_is_the_newest_release_and_the_old_one_stays_beside_it(rel, cfg):
+    rel.run(cfg)
+    rel.release('2.10')
+    rel.release('2.4')
+    code, out = rel.run(cfg)
+    assert code == 0, out
+    assert 'Installed: release v2.10' in out  # 2.10 is newer than 2.4: a number, not a string
+    assert install.points_to(link_of(cfg, 'atrio'), os.path.join(release_dir(cfg, 'v2.10'), 'skills', 'atrio'))
+    assert os.path.isdir(release_dir(cfg, 'v2.3'))  # the old release is left as it was
+
+
+def test_going_back_to_an_older_release_by_name(rel, cfg):
+    rel.release('2.4')
+    assert rel.run(cfg)[0] == 0
+    code, out = rel.run(cfg, tag='v2.3')
+    assert code == 0, out
+    assert install.points_to(link_of(cfg, 'atrio'), os.path.join(release_dir(cfg, 'v2.3'), 'skills', 'atrio'))
+    assert install.points_to(link_of(cfg, 'extra-skill'), os.path.join(release_dir(cfg, 'v2.3'), 'skills', 'extra-skill'))
+
+
+def test_the_live_checkout_link_moves_to_a_release_and_back(rel, cfg):
+    lines = []
+    assert install.install(rel.path, cfg, out=lines.append) == 0  # the old way: links into the checkout
+    assert install.points_to(link_of(cfg, 'atrio'), os.path.join(rel.path, 'skills', 'atrio'))
+    code, out = rel.run(cfg)  # no --replace needed: a link into this checkout is ours
+    assert code == 0, out
+    for name in install.skills_of(rel.path):
+        assert install.points_to(link_of(cfg, name), os.path.join(release_dir(cfg), 'skills', name))
+    code, out = rel.run(cfg, '--dry-run')
+    assert 'Nothing' not in out and 'already linked' in out
+    assert install.install(rel.path, cfg, out=lines.append) == 0  # the way back: --from-checkout
+    for name in install.skills_of(rel.path):
+        assert install.points_to(link_of(cfg, name), os.path.join(rel.path, 'skills', name))
+    assert os.path.isdir(release_dir(cfg))  # the release folder stays; the way forward is one command
+
+
+def test_no_release_tag_changes_nothing(tmp_path, cfg):
+    r = ReleaseRepo(tmp_path / 'c2')
+    git(r.path, 'tag', '-d', 'v2.3')
+    code, out = r.run(cfg)
+    assert code == 1 and 'no release tag' in out and not os.path.exists(cfg)
+
+
+@pytest.mark.parametrize('bad', ['main', '../v2.3', 'v2', 'v2.3; echo', '-v2.3'])
+def test_a_name_that_is_not_a_release_tag_is_refused(rel, cfg, bad):
+    code, out = rel.run(cfg, tag=bad)
+    assert code == 1 and 'not a release name' in out and not os.path.exists(cfg)
+
+
+def test_an_unknown_release_is_refused(rel, cfg):
+    code, out = rel.run(cfg, tag='v9.9')
+    assert code == 1 and 'no release tag v9.9' in out and not os.path.exists(cfg)
+
+
+def test_a_tag_that_disagrees_with_the_version_file_is_refused(rel, cfg):
+    git(rel.path, 'tag', 'v2.5')  # same commit as v2.3: the file says 2.3
+    code, out = rel.run(cfg, tag='v2.5')
+    assert code == 1 and 'disagree' in out and not os.path.exists(cfg)
+
+
+def test_a_release_without_a_version_file_is_refused(rel, cfg):
+    os.remove(os.path.join(rel.path, install.VERSION_FILE))
+    git(rel.path, 'add', '-A')
+    git(rel.path, 'commit', '-q', '-m', 'drop the version file')
+    git(rel.path, 'tag', 'v2.6')
+    code, out = rel.run(cfg, tag='v2.6')
+    assert code == 1 and 'no version' in out and not os.path.exists(cfg)
+
+
+def test_a_conflict_extracts_nothing(rel, cfg):
+    os.makedirs(link_of(cfg, 'atrio'))
+    open(os.path.join(link_of(cfg, 'atrio'), 'mine.txt'), 'w').write('keep me')
+    before = snapshot(cfg)
+    code, out = rel.run(cfg)
+    assert code == 1 and 'CONFLICT' in out
+    assert snapshot(cfg) == before and not os.path.exists(os.path.join(cfg, install.RELEASES_DIR))
+
+
+def test_replace_backs_up_and_links_to_the_release(rel, cfg):
+    os.makedirs(link_of(cfg, 'atrio'))
+    open(os.path.join(link_of(cfg, 'atrio'), 'mine.txt'), 'w').write('keep me')
+    code, out = rel.run(cfg, '--replace')
+    assert code == 0, out
+    assert install.points_to(link_of(cfg, 'atrio'), os.path.join(release_dir(cfg), 'skills', 'atrio'))
+    found = [d for d, _, fs in os.walk(os.path.join(cfg, 'atrio')) if 'mine.txt' in fs]
+    assert len(found) == 1
+
+
+def test_a_link_elsewhere_is_still_refused_for_a_release(rel, cfg, tmp_path):
+    other = tmp_path / 'other'
+    other.mkdir()
+    os.makedirs(os.path.join(cfg, 'skills'))
+    install.make_link(link_of(cfg, 'atrio'), str(other))
+    code, out = rel.run(cfg)
+    assert code == 1 and 'somewhere else' in out
+    assert not os.path.exists(os.path.join(cfg, install.RELEASES_DIR))
+
+
+def test_a_moved_tag_is_refused_and_the_installed_release_untouched(rel, cfg):
+    rel.run(cfg)
+    before = snapshot(cfg)
+    rel.write('skills/atrio/extra.txt', 'x')
+    git(rel.path, 'add', '-A')
+    git(rel.path, 'commit', '-q', '-m', 'later')
+    git(rel.path, 'tag', '-f', 'v2.3')  # a release tag moved on: never allowed to change what is installed
+    code, out = rel.run(cfg)
+    assert code == 1 and 'different commit' in out
+    assert snapshot(cfg) == before
+
+
+def test_a_folder_that_is_not_ours_where_a_release_belongs_is_refused(rel, cfg):
+    os.makedirs(release_dir(cfg))
+    code, out = rel.run(cfg)
+    assert code == 1 and 'not a folder this installer made' in out
+    assert not os.path.exists(link_of(cfg, 'atrio'))
+
+
+def test_a_failed_extraction_publish_reports_and_changes_no_link(rel, cfg, monkeypatch):
+    def boom(*a, **k):
+        raise OSError('injected copy failure')
+    monkeypatch.setattr(install.shutil, 'copytree', boom)
+    code, out = rel.run(cfg)
+    assert code == 1 and 'FAILED' in out and 'injected copy failure' in out
+    assert not os.path.lexists(link_of(cfg, 'atrio'))
+
+
+def test_uninstall_removes_release_links_and_keeps_the_releases(rel, cfg, tmp_path):
+    rel.run(cfg)
+    foreign = link_of(cfg, 'something-else')
+    os.makedirs(foreign)
+    lines = []
+    assert install.uninstall(rel.path, cfg, out=lines.append) == 0
+    for name in ('atrio', 'compaction-roleopt', 'extra-skill'):
+        assert not os.path.lexists(link_of(cfg, name))
+    assert os.path.isfile(os.path.join(release_dir(cfg), 'skills', 'atrio', 'SKILL.md'))
+    assert os.path.isdir(foreign)
+    assert install.RELEASES_DIR in '\n'.join(lines)
+
+
+def test_uninstall_removes_a_link_to_a_skill_the_checkout_no_longer_holds(rel, cfg):
+    rel.run(cfg)
+    import shutil
+    shutil.rmtree(os.path.join(rel.path, 'skills', 'extra-skill'))  # the checkout moved on; the release has it
+    assert install.uninstall(rel.path, cfg, out=lambda s: None) == 0
+    assert not os.path.lexists(link_of(cfg, 'extra-skill'))
+
+
+def test_release_config_folder_inside_the_checkout_is_refused(rel):
+    inside = os.path.join(rel.path, 'cfg')
+    code, out = rel.run(inside)
+    assert code == 1 and 'inside this checkout' in out and not os.path.exists(inside)
+
+
+def test_cli_installs_a_release_and_from_checkout_is_exclusive(rel, cfg, monkeypatch, capsys):
+    monkeypatch.setattr(install, 'repo_root', lambda: rel.path)
+    assert install.main(['--config-dir', cfg, '--release', 'v2.3']) == 0
+    assert 'Installed: release v2.3' in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        install.main(['--config-dir', cfg, '--release', 'v2.3', '--from-checkout'])
+
+
+def test_cli_from_checkout_says_it_is_not_a_release(rel, cfg, monkeypatch, capsys):
+    monkeypatch.setattr(install, 'repo_root', lambda: rel.path)
+    assert install.main(['--config-dir', cfg, '--from-checkout']) == 0
+    out = capsys.readouterr().out
+    assert 'This is not a release' in out and 'version file: 2.3' in out
+    assert not os.path.exists(os.path.join(cfg, install.RELEASES_DIR))
+
+
+def test_the_real_version_file_is_well_formed():
+    v = install.version_of(REPO)
+    assert v and install.TAG_RE.match('v' + v)
