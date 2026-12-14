@@ -19,8 +19,9 @@ called `<PY>` below), the model ids and the launch lines. Carry the machine rule
 ## 0. Where you are, and what your authority is
 - **The project root** is the top of the git repository that holds the current directory. `<p>` is its folder name
   in lower case, with hyphens for spaces.
-- **This skill's folder,** `<skill>` below, holds `STANDARD.md`, `RELEASE.md`, `atrio_adopt.py` and `tools/`. If the
-  harness printed "Base directory for this skill", that is it. Otherwise it is where the installer links it:
+- **This skill's folder,** `<skill>` below, holds `STANDARD.md`, `RELEASE.md`, `atrio_adopt.py`, `templates/` and
+  `tools/`. If the harness
+  printed "Base directory for this skill", that is it. Otherwise it is where the installer links it:
   `$CLAUDE_CONFIG_DIR/skills/atrio` when that variable is set, else `~/.claude/skills/atrio`. Check that
   `<skill>/atrio_adopt.py` and `<skill>/tools/atrio_guard.py` exist. If neither place holds them, ask the CEO for
   the folder; section 4 waits for the answer.
@@ -48,6 +49,8 @@ List, with paths:
 - **guards and gauge:** `.claude/atrio.json`, `.claude/roleopt.json`, and every hook, each listed as found: in
   `.claude/settings.json` and `.claude/settings.local.json`, and `hooks:` in the frontmatter of every skill under
   `.claude/skills/` and every agent under `.claude/agents/`.
+- **the project's own board,** if any: its queue or backlog, roadmap, lane files, decision log, progress notes, and
+  the words it uses for priority.
 - **seats and state** (`.claude/atrio/seats/`, `<board>/state/`, or the project's older board files), and
   whether `.claude/` is ignored by git.
 - **the guard's files:** the copy in `.claude/atrio/tools/` and its record `upstream.json`; where the record exists,
@@ -83,10 +86,33 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
    7. report an over-cap governing file with options for the CEO, never fail it outright;
    8. the line of authority beyond the standard's floor (who says merge, push, deploy) comes from the project
       profile.
+
+   **The mapping table.** Put it on the audit's page, with each row filled from the project's own files. It never
+   renumbers, and a row with nothing to map says so:
+
+   Each row reads: the project has -> it maps onto: how.
+   - a queue, backlog or issue list -> the one backlog, `<board>/BACKLOG.md` (STANDARD §13 rule 1): keep its ids;
+     the item's fields (level, size, class, estimate central and buffered, measured cost) become columns or aliases,
+     blank where unknown; a small item carries only size, class and one estimate.
+   - its priority words or labels -> P0 to P3 (§14 rule 1): propose which word is which level; the meanings go into
+     the profile; the CEO confirms them or says them, and they are never read as settled.
+   - a roadmap or phases -> the CEO's page, `<board>/BOARD.md` (§13 rule 6), and the milestones (§14 rule 5): a
+     milestone names the backlog items that make it; the roadmap file stays where it is and the page cites its ids.
+   - a front page already named `BOARD.md` -> kept as it is: never write a second front door; list its gaps against
+     §13 rule 6.
+   - a long-lived lane -> a standing brief with its own lane file; the lane keeps its name.
+   - a per-lane task list -> that lane's findings file, pointed to by a backlog line; never a second backlog.
+   - a decision log, notes or ADRs -> `<board>/decisions/` or its own place, named in the profile: one file per
+     decision; the originals are not moved without the CEO's word.
+   - progress notes or hand-over notes -> each role's state file with §8's eleven headings: the old notes stay and
+     the gaps against §8 are listed.
+   - its architecture notes -> `docs/architecture.md`, named in the profile: the five headings; the Architect carries
+     the text over, not this window.
+   - nothing for a row -> the template: `atrio_adopt.py board` writes it where absent and keeps what is there.
 5. **List the `@` imports** in the instruction files (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, nested ones),
    with the CEO's options. The merge tool refuses a merge while an instruction file holds one.
-6. **Show the CEO one page:** the counts per group, the five most important items, the imports, and the path to the
-   full list. Wait for the go; the CEO may exclude items by number.
+6. **Show the CEO one page:** the counts per group, the five most important items, the mapping table,
+   the imports, and the path to the full list. Wait for the go; the CEO may exclude items by number.
 7. **On go, this window applies, in this order,** skipping every name step 3 holds back:
    1. renames and their sweep;
    2. sub-agent `model:` and `tools:` lines;
@@ -94,7 +120,12 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
    4. each role skill rewritten small (mode B step 2), keeping every hook line it already holds, unchanged, and
       adding none;
    5. the `-oldtonew` skills;
-   6. the state files and the seat files' ignore rule;
+   6. the board's missing files and the seat files' ignore rule: `"<PY>" -I "<skill>/atrio_adopt.py" board` writes
+      only what is absent, and never replaces a file. Run it only after the mapping table is approved, then fill
+      the new `BACKLOG.md` from the project's queue with its own ids, so the project never holds two backlogs; the
+      old queue file stays, with one line saying where its items went. The profile's P0 to P3 section and its
+      architecture line (mode B step 1) are read from the project's board, or the CEO is asked, and written on the
+      CEO's word;
    7. nothing else: section 4 copies and arms the guard, on the CEO's go for it.
 
    Before editing ignored `.claude/` files in place, copy them to `.claude/atrio_backup_<date>/`. Tracked files go
@@ -114,7 +145,11 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
    - the hard rules: secrets, production, licences.
 
    It returns its findings, at most about 120 lines, saying what it did not read. This window writes them to
-   `.claude/atrio/PROFILE.md`.
+   `.claude/atrio/PROFILE.md`, and then appends `<skill>/templates/profile-section.md` to it:
+   - **What P0 to P3 mean:** the study proposes, from the project's issue labels, its risks and its release rhythm,
+     what puts an item at each level in this project; the window writes the proposal in, marked as a proposal, and
+     the CEO confirms or changes it on the setup's one page (step 4);
+   - **Standing rules:** one line naming `docs/architecture.md` as the home of the project's standing rules.
 2. **Draft the files of STANDARD §12** with one Opus sub-agent, from STANDARD.md, LOCAL.md and PROFILE.md. It
    returns the text; this window writes the files.
    - **Each role skill stays under about 80 lines**, in this order:
@@ -123,8 +158,13 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
      2. one line on who the role serves, then "Your rules: STANDARD §0, §2, §3 <role>, and §n…": the sections it
         must read at boot, never copied;
      3. the launch line from LOCAL.md;
-     4. the boot (STANDARD §8): test the guard, read the state section, reconcile, check in. Where no guard is
-        recorded, it skips the test and says so in the check-in (STANDARD §8);
+     4. the boot (STANDARD §8): test the guard, run the cap check, read the state section, reconcile, check in.
+        Where no guard is recorded, it skips the test and says so in the check-in (STANDARD §8). The cap check is
+        `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py --caps`, run from the project folder after arming the
+        guard, or at once where none is armed: it runs either way. It warns and never blocks. A WARN on the role's own
+        state file: rewrite it at the next hand-over, or at once if idle, and say so in the check-in. A WARN on
+        another role's file or on the CEO's page goes to its owner (the CTO owns the page). A `--` line (file not
+        found) is normal before the board is written;
      5. the project profile the role needs: commands, paths, the merge tool, the project's hard rules.
    - **The worker and reviewer definitions** name `model:` and point to STANDARD §5. An agent file already in
      `.claude/agents/` is never replaced: list it for the CEO.
@@ -138,13 +178,17 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
        command's words, `{python}` as the first word for the tool's own interpreter), `integration_branch` (else
        `main`), and `records` (`{"path": folder}` on the integration branch, else `board`; or
        `{"branch": name, "path": folder}`, and then that branch is in the worker's `no_push_to` too).
-   - **`<board>/state/<role>.md`** is one empty state file per role, and `.claude/atrio/seats/`, and nothing wider
-     under `.claude/`, is in `.gitignore`.
+   - **The board** is written by `"<PY>" -I "<skill>/atrio_adopt.py" board` from `<skill>/templates/`, not by a
+     sub-agent: `<board>/BACKLOG.md` (the four levels, an item's fields), `<board>/BOARD.md` (the CEO's page, STANDARD
+     §13 rule 6), `<board>/briefs/`, `reviews/` and `decisions/`, `<board>/state/{cto,architect,tl}.md` (each born
+     with §8's eleven headings), and `docs/architecture.md` (the five headings of the standing rules). No roadmap
+     plan is seeded. `.claude/atrio/seats/`, and nothing wider under `.claude/`, is in `.gitignore`.
    - **No hook** in any role skill, and `.claude/settings.json` is not written here: section 4 does both.
 
    Fit every command, path and convention to PROFILE.md, never to another project.
 3. **A fresh Opus reviewer** reads the files against STANDARD.md and PROFILE.md and returns findings. Fold them.
-4. **Show the CEO** the list of files and the three launch commands. Then section 4.
+4. **Show the CEO** the list of files, the proposed meaning of P0 to P3, which the CEO confirms or changes (the window
+   then writes those words into the profile), and the three launch commands. Then section 4.
 
 ## 4. The guard and the merge tool: copy, check, arm
 First run `/compaction-roleopt` for the project's three roles: the check reads its config and its prompt hook. Then,

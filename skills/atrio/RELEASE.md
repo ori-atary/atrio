@@ -26,6 +26,15 @@ release a project follows a number.
 - `/compaction-roleopt`: the context gauge that lets a role window hand over to itself before its memory runs out.
 - `/roadmap-page`: a CTO shows its CEO the road as one page, with the work, the CEO's own steps, milestones and
   spend in tokens. It works as a local file, with no network.
+- The board, written by `/atrio` from templates when it sets a project up: one backlog with the four levels P0 to P3
+  and each item's fields (size, class, an estimate and, once accepted, the measured cost), your page as the board's
+  front door, a state file for each role born with the standard's eleven headings, folders for briefs, reviews and
+  decisions, and a page for the architecture's standing rules. The project's profile says what each level means in that
+  project, and you confirm it when you set the project up.
+- For a project that already runs its own queue, roadmap and lanes: `/atrio` maps them onto the same board in a table
+  on the audit's page. It keeps the project's own ids and never renumbers.
+- A check at each role's boot that warns when a state file or your page has outgrown its size. It warns and never
+  blocks.
 - The installer, which links every skill folder of the release into your Claude Code skills folder and tells you
   which release it installed.
 
@@ -44,6 +53,9 @@ release a project follows a number.
   acceptance and sweeps unbriefed items at each milestone; you set the milestones; and work stays on what the
   milestone needs.
 - New in delivery: the standard reaches you as a numbered release.
+- New in what `/atrio` writes: the board above, so a project runs the work cycle (§13, §14) from its first day. The
+  example installation profile also says that the session transcripts are the only record of what work cost, and that
+  Claude Code deletes them after 30 days unless `cleanupPeriodDays` is raised.
 
 **How to upgrade.**
 - On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. It installs the newest

@@ -63,6 +63,11 @@ claude --model <model id> --autocompact <autocompact>
 then `/<project>-cto`, `/<project>-architect` or `/<project>-tl`. Launch the three windows in the same permission
 mode.
 
+## The cost record
+
+The session transcripts are the organisation's only cost record, and the harness deletes them after 30 days unless
+`cleanupPeriodDays` is raised in your Claude Code settings.
+
 ## Measured prices and verified behaviour
 
 Notes from your own runs: what a run cost, which harness behaviours you have checked on this machine and when. Leave
