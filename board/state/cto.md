@@ -30,10 +30,14 @@ the CEO widened it: "the core persistent memory and workflow must be well define
   date slip in `atrio-window.md`; finding 4, two untracked images in the root, is asked of the CEO).
 
 ## Work in flight (brief ids)
-- **`atrio-20261214-9`** (consult to the Architect, the persistent core): sent `/cto/1` (83fc62a); ack and estimate awaited.
-- **`atrio-20261214-8`** (the work mechanism in `/atrio`; the last piece before the tag): sent `/cto/1` (acked) and
-  `/cto/2` (hold for consult -9). The TL hands over in place first. Grant: the TL's estimate, then the CEO in one line.
-- **The tag road after -8:** `main` at 8a46457 holds v2.5 and its note; the note gains the mechanism; the CEO's go on the
+- **`atrio-20261214-8`** (the work mechanism): **granted 55M / 81M** (the CEO, "yes to all"); lanes W2 (`--caps`, merges
+  first) and W1 (templates, profile levels, state headings, CEO's page, `docs/architecture.md` home, mode A mapping)
+  building. Measure at each merge.
+- **`atrio-20261214-12`** (consult to the Architect: a protocol at every handoff, the CEO's ask): sent `/cto/1`.
+- **`atrio-20261214-11`** (reserved): the build brief for brief-building (consult `-10`, 4dca14f, decided: two halves,
+  full form by size), the three habits, and the handoff protocols from `-12`, as one brief after `-8`. It makes the
+  first release **v2.6**; the version line is set at its merge.
+- **The tag road after -11:** the note names v2.6; the note gains the mechanism; the CEO's go on the
   note; the CTO tags and pushes (`docs/releases.md`); the TL installs it from a scratch clone; the CEO reopens the role
   windows; the machine's skills link moves (dry run first; the way back is `--from-checkout`). Then Taffine's `/atrio`.
 - **Next after the tag:** item 74 (the interpreter rule as a guard mechanism) before the first adopter's workers run;
