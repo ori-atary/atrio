@@ -10,8 +10,8 @@ The headings of this page are fixed: other sites link to them. Each change to th
 > Agents write the code. You keep the decisions. ATRIO gives Claude Code a persistent CTO, Architect and Team Lead,
 > so you lead an engineering org instead of babysitting sessions.
 
-ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that run it on Claude Code: two skills,
-a context gauge, guards and a merge tool. The licence is Apache-2.0 (`LICENSE`).
+ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that run it on Claude Code: three skills
+(`/atrio`, `/compaction-roleopt` and, since 2026-12-14, `/roadmap-page`), a context gauge, guards and a merge tool. The licence is Apache-2.0 (`LICENSE`).
 
 ## Version
 
@@ -71,7 +71,7 @@ tests passed there, and nothing live. **Untested:** neither.
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
 | The installer | verified | verified, before releases | untested | untested |
-| The test suite | passes (2891 tests) | an early suite only (55 tests) | never run | never run |
+| The test suite | passes (2965 tests) | an early suite only (55 tests) | never run | never run |
 | Role guard and sub-agent guard | verified | untested | untested | untested |
 | Seat files and their lock | verified | tests only | untested | untested |
 | The context gauge and the hand-over in place | verified | untested | untested | untested |
@@ -118,4 +118,4 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-14, with the evidence as it stood at commit `f5bf3ef`. Kept by the Architect of this repository.
+2026-12-14, with the evidence as it stood at commit `0414898`. Kept by the Architect of this repository.
