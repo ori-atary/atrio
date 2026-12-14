@@ -42,11 +42,14 @@ flight, and no worktree remains beside the main checkout.
   or before the next brief.
 - **The v2.5 tag:** the CTO's, on the CEO's go. Item 66 is done, `RELEASE.md` reads 2.5, and the install-steps README
   draft names v2.5 and waits for the tag.
-- **Brief `atrio-20261214-8`** (the work mechanism in `/atrio`): **held** by `-8/cto/2`. The CEO widened the ask to
-  the whole persistent core, and the Architect's consult `atrio-20261214-9` maps it first. Read only; no estimate and
-  no plan until the CTO's next ruling. My consult `-8/tl/1` is on hold too (`-8/tl/2`); the Architect answers its five questions inside `docs/consults/atrio-20261214-9.md`, written after its own compaction (`seat/architect/8`). When the ruling comes:
-  estimate by part from this small context, with no worker before the grant, and check each gated path's class in
-  `.claude/atrio.json` and its `git log -1` before sending a head for a go.
+- **Brief `atrio-20261214-8`** (the work mechanism in `/atrio`): granted 55M / 81M (`-8/cto/4`); the plan and
+  estimate are in its lanes.md. Two Sonnet lanes from 6d2c445:
+  - **W2,** `--caps`: agent `a201bb4b7529be86f`, `.worktrees/atrio-20261214-8-caps`. It merges first.
+  - **W1,** the templates and the `SKILL.md` wiring: agent `a0ba9f96e311896b3`, `.worktrees/atrio-20261214-8-board`.
+    `SKILL.md` is CEO-gated.
+  - Reviewers on Opus.
+  - **The first release is now v2.6** (`-8/cto/4`): W1 leaves `RELEASE.md`'s version alone.
+  - **Before sending a head for a go:** check each gated path's class in `.claude/atrio.json` and its `git log -1`.
 - **Brief 2's lane P** (parked at 5210f91) and lane V (no plan): wait for the CTO.
 
 ## Messages received, not yet handled
