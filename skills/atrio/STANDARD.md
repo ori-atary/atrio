@@ -1,4 +1,4 @@
-# The ATRIO standard (v2.4, in force since 2026-12-14; the CTO may consult the Architect before the brief, §4 step 1)
+# The ATRIO standard (v2.5, in force since 2026-12-14; the CTO may consult the Architect before the brief, §4 step 1)
 
 An operating model for a persistent AI engineering organisation: one human CEO, three persistent role windows
 (CTO, Architect, Team lead) and the Team lead's sub-agents (worker, reviewer). `/atrio` sets a project up to this
@@ -76,7 +76,9 @@ without giving up correctness, security or maintainability.
 | Merging a docs-only or board-only PR | its author role |
 | Reverting a merge on the integration branch | TL at once, as a fast-class PR, then report |
 | Rolling production back to the last released version | pre-authorised only where the project's release road says so; otherwise the CEO's go |
-| Conventions and boundaries | Architect advises; TL decides inside its brief; an objection goes to the CTO |
+| The architecture's standing rules: module boundaries, conventions, the interfaces between modules, the dependency list | Architect: decides, and records each in the docs before it binds. A change that moves scope, cost or order goes to the CTO first; a new design or a major commitment is the CEO's (first row) |
+| How a brief is built inside those rules | TL, consulting the Architect per §4 |
+| A brief that needs to depart from a standing rule | the TL asks before building; the Architect changes the rule, records an exception, or says no. The cost of that answer is a scope question for the CTO |
 
 A merge is engineering progress. A release is a separate decision. Neither one proves product value.
 
@@ -126,10 +128,13 @@ that a restriction is unnecessary, but it never removes one.
   of taste.
 
 ### Architect: keeper of the architecture
-- **Owns:** the module map, conventions, indexes, dependencies and architectural decisions. Its main output is true
-  docs: after a merge, it fixes the docs that the merge made untrue.
-- **Is consulted before building, never as a merge gate:** by the TL per §4, and by the CTO on direction and fit
-  when needed, including before a brief is written (§4 step 1).
+- **Owns the architecture's standing rules:** the module map and its boundaries, the conventions, the interfaces
+  between modules, the dependency list, and the record of architectural decisions. It decides them and writes them
+  down; a rule binds once it is in the docs. Its main output is true docs: after a merge, it fixes the docs that
+  the merge made untrue.
+- **Acts before building and through the record, never as a merge gate:** it is consulted by the TL per §4, and by
+  the CTO on direction and fit when needed, including before a brief is written (§4 step 1). A change that departs
+  from a recorded rule without citing it is the reviewer's finding (§13 rule 3).
 - **Reads the code a rule rests on before giving it,** or labels the rule a guess.
 - **Runs a periodic health audit:** the main flows; findings ranked correct, safe, holds under load, tested, fast,
   lean; what to delete, merge or split.
@@ -141,9 +146,9 @@ that a restriction is unnecessary, but it never removes one.
   - spawns one worker per lane, each in its own worktree, and one fresh reviewer per PR;
   - reads CI and merges serially;
   - keeps the board and reports.
-- **Owns the engineering decisions inside its brief.** It asks the Architect for technical advice and takes scope to
-  the CTO. One technical voice per question is the default; on a high-assurance or contested question it may record
-  a second opinion and why.
+- **Owns the engineering decisions inside its brief,** within the architecture's standing rules (§2). It asks the
+  Architect for technical advice and takes scope to the CTO. One technical voice per question is the default;
+  on a high-assurance or contested question it may record a second opinion and why.
 - **Never** writes code or reviews a PR itself. For code: author ≠ reviewer ≠ merger.
 - **Findings outside a lane** go to the backlog for the CTO to rank. No one turns their own findings into new work.
 
@@ -465,3 +470,31 @@ The records the roles keep, and who writes each, are the board contract of §13.
    blocked, the decisions waiting for the CEO with recommendations, the risks, spend against grant, and its refresh
    time. It cites ids and restates nothing.
 7. **A cap is held by a check the project runs,** at each role's boot and in CI where there is one.
+
+## 14. The work cycle
+
+1. **One backlog, four levels.** The CTO ranks every item P0 to P3. P0: nothing else starts before it. P1: next.
+   P2: when no P0 or P1 can move. P3: kept, not planned. The project profile says what puts an item at each level
+   in that project.
+2. **An item's path.** Each step moves one record, written by its one writer (§13):
+
+   | Step | Record | Writer |
+   |---|---|---|
+   | found or asked for | the finder's own file; then a line in the backlog | the finder; the CTO |
+   | ranked | the backlog: level and size | CTO |
+   | briefed | the brief, with its estimate; the backlog cites it | CTO |
+   | in flight, blocked, held, merged | the brief's lane file | TL |
+   | accepted, or sent back with what is missing | the backlog, with the measured cost beside the estimate (§10) | CTO |
+
+3. **Work in progress.** A TL seat holds one brief at a time. It takes the next when its brief is at engineering
+   acceptance, or when every lane of it waits on someone else. Two briefs run side by side only when the CTO says
+   so, and the CTO says so only when they share no code path. Inside a brief, lanes run side by side when they share
+   no file; merges are serial.
+4. **Ranking again.** The CTO ranks again at each acceptance, when a P0 finding arrives, and when the CEO changes
+   direction. At each milestone the CTO reads every item that has no brief: it is kept with its reason, joined to
+   another, or dropped. Items never pile up.
+5. **Milestones.** The CEO sets them (§10). A milestone names the items that make it. When the last is accepted,
+   the CTO brings the CEO the milestone with its evidence, for strategic acceptance (§2).
+6. **Focus.** Build the items the milestone needs. A brief names the outcome it serves. Work outside a brief's
+   Definition of Done is a finding for ranking, never built on the way; a Nice-to-have is filed, not folded, unless
+   it costs almost nothing. Each accepted item's measured cost corrects the next estimate.

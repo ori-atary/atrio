@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.4-blue" alt="Standard"></a>
+  <a href="skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.5-blue" alt="Standard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
   <img src="https://img.shields.io/badge/Reference-Claude%20Code-orange" alt="Claude Code">
   <img src="https://img.shields.io/badge/Status-Experimental-yellow" alt="Experimental">
