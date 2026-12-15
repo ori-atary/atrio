@@ -10,7 +10,7 @@ head: 708b138ca8dbb5b98d56bf98ebaaf5d1602cd34a
 
 **The CEO's words** (2026-12-15, 08:07 local, in the CTO's window), on the CTO's morning list ("Your one decision: say
 'go' on v2.6", then the tag on a second word): "i approve basically. you have more 50$ in credit i just loaded, to
-just finish the release and push to git. ill run \"/atrio\" myself tonight. i just want everything pushed and ready,
+just finish the release and push to git. ill run "/atrio" myself tonight. i just want everything pushed and ready,
 as all tests pass."
 
 **What the go covers:** on `issue/atrio-20261214-11-standard-r2` (head `14cb7740`, PASS at 891072c):
