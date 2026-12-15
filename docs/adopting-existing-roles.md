@@ -6,7 +6,7 @@ in what order, what it keeps, what you decide, and how your roles keep working t
 
 Every step below is read from the skill's own text, `skills/atrio/SKILL.md` as it stands on `main` on 2026-12-15;
 the section is named in brackets. Where the skill says nothing, this page says so. A project with no role skill at
-all is the other case, a new trio (the skill's §3), and the README's "Getting started" covers it.
+all is the other case, a new trio (the skill's §3), and the "Getting started" of `docs/vision.md` (the long README) covers it.
 
 **How far this has been tried.** `/atrio`'s audit has run once, in this repository. Its copy-and-arm step has run in
 a scratch project. Its board step has run in its tests and in a reviewer's scratch projects, one of them with a

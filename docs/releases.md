@@ -114,8 +114,8 @@ is never run by the builder of the installer.**
 - Only the installer's own checks and tests have run; the move on the real machine has not been tried.
 - Whether Claude Code loads skills from another config folder is not shown (`docs/harness-facts.md`), so the scratch
   installs show the links and the files, not a window loading them.
-- The README's install steps still describe the checkout as the thing that is linked ("Keep this installation
-  checkout on the `main` branch"). The README is the CEO's text; a wording is drafted for him in
+- The install steps of `docs/vision.md` (the long README, until 2026-12-15) still describe the checkout as the thing
+  that is linked ("Keep this installation checkout on the `main` branch"). That page is the CEO's text; a wording is drafted for him in
   `board/briefs/atrio-20261214-2/lanes.md`. `docs/adopting.md` and `docs/facts.md` describe the installer as it is.
 - The install of a release has run on Windows only; in WSL the installer ran before it learned releases
   (`docs/adopting.md`, "Supported today").

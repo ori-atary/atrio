@@ -22,7 +22,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | Why is the gauge silent, or its percentage not the status line's? | `gauge-failures.md` |
 | Does Claude Code really behave the way a design assumes? | `harness-facts.md`: the facts table, then the open questions |
 | How does a machine or a project move from the old names? | `migrating-to-atrio.md` |
-| Does the standard say what the README says? | `standard-vs-readme.md` |
+| Does the standard say what the README says? | `standard-vs-readme.md` (it measures the long README, now `vision.md`) |
 | What has the Architect found wrong, and what happened to it? | `architect-findings.md` |
 | What would the standard's next revision change, and why? | `consults/atrio-20261212-2.md` |
 | What may be said in public about ATRIO, and what is supported where today? | `facts.md` |
@@ -47,13 +47,14 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `gauge-failures.md` | the gauge: where its capacity comes from, and how a failure shows |
 | `harness-facts.md` | each Claude Code behaviour the standard rests on, with its source and version, and what is still open |
 | `migrating-to-atrio.md` | the rename to ATRIO: what changed, how to move over and back, what ran here |
+| `vision.md` | the long README, moved here on 2026-12-15 when the CEO's short README replaced it: why ATRIO exists, the five principles, the full getting-started walkthrough and the known limitations. **The CEO's text:** the README links its principles and limitations here |
 
 ## Records
 
 | Record | Holds |
 |---|---|
 | `architect-findings.md` | the findings, A8 onward (A1 to A7 are in the backlog), each with what followed |
-| `standard-vs-readme.md` | the gaps between the standard and the README, and the CEO's rulings; none is open |
+| `standard-vs-readme.md` | the gaps between the standard and the long README (now `vision.md`), and the CEO's rulings; none is open |
 | `atrio-cutover-runbook.md` | the runbook the cut-over of 2026-12-12 followed, with the lock-out drill |
 
 **Findings, and where each stands:**
