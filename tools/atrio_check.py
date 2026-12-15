@@ -1,7 +1,7 @@
 """The setup check: what a project holds of the guards, as one line each (briefs ceo-trio-20261211-2 and
 atrio-20261214-1).
 
-    python -I <copy>/atrio_check.py [--project DIR] [--before-arming | --print-hooks | --caps]
+    python -I <copy>/atrio_check.py [--project DIR] [--before-arming | --print-hooks | --caps | --record FILE]
 
 `<copy>` is the folder that holds the guard, its paths module, the merge tool and this check as one unit:
 `.claude/atrio/tools/` in an adopting project, `tools/` in the ATRIO repository.
@@ -19,6 +19,14 @@ check's own folder.
   --caps            the size caps of the standard (brief atrio-20261214-8, lane W2), see CAPS below: one line per
                     file, a warning and never a failure; it always exits 0. The boot line that runs it comes with /atrio's
                     SKILL.md (lane W2's sibling, W1); this file only offers the mode.
+  --record FILE     the form of one record (brief atrio-20261214-11, lane R; consult atrio-20261214-12), see
+                    FORMS below. The form is picked from the record's own header or title: a brief, a review
+                    record, a consult's answer, a lane file (and the report in it), a decision file (a go or a
+                    waiver the way the merge tool reads it). A brief's acceptance is checked as part of the brief.
+                    It judges, and shows form and never truth: one line per fault, then one line that says the
+                    record holds its form or does not. Exit 0 the record holds its form (a WARN line is not a
+                    fault), 1 it does not, or its form is not recognised, or the file is not UTF-8 text, 2 usage
+                    (no such file, or a wrong command line).
 
 The modes that print their own lines and stand beside the hook checks sit in one table, `SIDE_MODES`: flag name ->
 (the flag's argparse keywords, a function(project, value) returning the exit code). A later mode, one that takes an
@@ -32,9 +40,11 @@ Its words are only: present, absent, starts, answers as configured, refused the 
 runs the script itself: the harness is not in the loop, so no line says a hook fires. A pass is "installed" and
 never "verified": a live observation in a session of the project does that.
 
-Exit codes: 0 every check passed, 1 one or more failed, 2 usage error. (`--caps` exits 0 whatever it finds.)
+Exit codes: 0 every check passed, 1 one or more failed, 2 usage error. (`--caps` exits 0 whatever it finds;
+`--record` exits 1 for a record that does not hold its form, and 2 for a file that is not there.)
 """
 import argparse
+import datetime
 import json
 import os
 import re
@@ -482,7 +492,12 @@ def caps_lines(project):
     except OSError:
         pass  # no state folder, or one that cannot be listed: only the configured roles are looked for
     targets = [("%s/state/%s.md" % (board, n), os.path.join(state, n + ".md"), STATE_CAP) for n in sorted(names)]
-    targets.append(("%s/%s" % (board, PAGE_NAME), os.path.join(base, PAGE_NAME), PAGE_CAP))
+    page = os.path.join(base, PAGE_NAME)
+    if not os.path.isfile(page) and os.path.isfile(os.path.join(project, PAGE_NAME)):
+        # a project that keeps its front page at the root (the setup leaves it there): the same cap holds it
+        targets.append((PAGE_NAME, os.path.join(project, PAGE_NAME), PAGE_CAP))
+    else:
+        targets.append(("%s/%s" % (board, PAGE_NAME), page, PAGE_CAP))
     out = []
     for rel, path, cap in targets:
         size = _count_lines(path)
@@ -520,12 +535,542 @@ def run_caps(project, _value=True):
     return 0
 
 
+# ----------------------------------------------------------------------------------------------- --record mode
+
+# One mode for a record's form (brief atrio-20261214-11, lane R; consult atrio-20261214-12, section 2, the column "A
+# check can hold"). It picks the form from the record itself and checks that the record holds it: its parts are
+# there and say something, and what the merge tool reads, it reads the way the merge tool does. It judges: a record
+# that does not hold its form exits 1. It shows form and never truth. A new form is one checker function and one
+# entry in FORMS, and its tests; it is never a new mode. The part names below are the templates' words (brief -10,
+# section 3; consult -12, section 2); the test that ties the templates to the standard ties these names too.
+BRIEF_SHORT = ("Status and authority", "Grounding", "The short version", "Definition of Done", "Out of scope",
+               "Decisions for the CEO")
+BRIEF_FULL = ("Definitions", "Findings to fix first", "Hard lines", "Operations and privacy", "Weak spots")
+LANE_FULL = ("Reused", "Method and architecture", "Contracts between lanes", "Testing", "Phases and estimate")
+REPORT_PARTS = ("Definition of Done", "Merged", "Cost", "Docs made untrue", "Findings outside the lanes", "Not done")
+ACCEPT_PARTS = ("Met", "Limits accepted", "Spend", "Findings filed")
+REVIEW_HEADINGS = ("Must fix", "Should fix", "Nice to have", "Evidence")
+GROUNDING_MARKS = ("exists", "designed", "new", "inferred", "unverified")
+SHORT_BRIEF_LINES = 60  # "a short brief far over its size (about 40 lines)": a warning above this
+DECISIONS_CAP = 3  # section 3 CTO: at most three decisions for the CEO in the routine case
+RECORD_NOT_CHECKED = ("Not checked: that anything the record says is true, that a mark is honest, that its advice or "
+                      "findings are sound, and where it is filed.")
+_DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
+# A template's angle-bracket placeholder: `<` then a non-space, text without `<` or `>` (it may wrap over lines), then
+# `>` after a non-space that is not `-` or `=` (so `->`, `<=` and "a < b" are not one). The rule that decides which
+# of these is a placeholder is in _placeholders.
+_PLACEHOLDER = re.compile(r"<(?![\s=])[^<>]{1,800}?(?<![\s=-])>")
+_BOLD_START = re.compile(r"^(?:[-*]\s+)?\*\*([^*\n]+)\*\*")
+_HEADING_START = re.compile(r"^#{1,6}\s")
+# The bold labels that open a part of some form. A line that starts with other bold text (a fact, a decision) is
+# inside the part it sits in, not the start of the next one.
+PART_NAMES = frozenset(BRIEF_SHORT + BRIEF_FULL + LANE_FULL + REPORT_PARTS + ACCEPT_PARTS + (
+    "Challenge", "Messages", "What this change does", "Read", "Not checked"))
+
+
+def _part_end(line):
+    if _HEADING_START.match(line):
+        return True
+    bold = _BOLD_START.match(line)
+    if not bold:
+        return False
+    name = re.sub(r"\s*[.:]\s*$", "", bold.group(1).strip())
+    return name in PART_NAMES or name.startswith(("Stage 1", "Verdict"))
+_SPEND = re.compile(r"\d[\d.,]*\s?[MmKkBb]?\b[^\d\n]*?\bagainst\b[^\d\n]*\d[\d.,]*\s?[MmKkBb]?\b\W*[A-Za-z]{3,}")
+
+
+def _split_front(text):
+    """(the front matter's raw lines or None, the lines after it). Tolerant: a line that is not `key: value` stays in
+    the raw lines; the strict reading is the merge tool's, used where the merge tool reads the record."""
+    lines = text.split("\n")
+    if lines and lines[0] == "---" and "---" in lines[1:]:
+        end = lines.index("---", 1)
+        return lines[1:end], lines[end + 1:]
+    return None, lines
+
+
+def _keys(front):
+    out = {}
+    for entry in front or []:
+        match = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*):(?: (.*))?", entry)
+        if match:
+            out.setdefault(match.group(1), (match.group(2) or "").strip())
+    return out
+
+
+def _label_re(label):
+    return re.compile(r"^\s*(?:[-*]\s+)?\*\*" + re.escape(label) + r"\s*[.:]?\s*\*\*")
+
+
+def _part(lines, label):
+    """The text of the part `**label.**` (or `**label:**`): the rest of its line and the lines after it, up to the next
+    bold part at the line start or the next heading. None when the part is absent."""
+    pattern = _label_re(label)
+    for at, entry in enumerate(lines):
+        match = pattern.match(entry)
+        if match:
+            body = [entry[match.end():]]
+            for later in lines[at + 1:]:
+                if _part_end(later):
+                    break
+                body.append(later)
+            return "\n".join(body).strip()
+    return None
+
+
+def _heading(lines, name, level=2):
+    """The text under the heading `## name` up to the next heading of its level or above; None when absent."""
+    mark = "#" * level
+    start = re.compile(r"^%s\s+%s\b" % (mark, re.escape(name)))
+    for at, entry in enumerate(lines):
+        if start.match(entry):
+            body = []
+            for later in lines[at + 1:]:
+                if re.match(r"^#{1,%d}\s" % level, later) or re.match(r"\*\*(?:Not checked|Verdict)\b", later):
+                    break
+                body.append(later)
+            return "\n".join(body).strip()
+    return None
+
+
+def _without_code(text):
+    text = re.sub(r"^```.*?^```", "", text, flags=re.S | re.M)
+    return re.sub(r"`[^`\n]*`", "", text)
+
+
+def _placeholders(faults, text, what="the record", front=False):
+    """A template line left in angle brackets. Outside code, a span `<...>` is a left-over placeholder when it holds
+    a space or a line break (a sentence of the template, wrapped or not, whatever its first character), or when it is
+    one word on a heading line or in the front matter (`<id>`, `<yyyy-mm-dd>`). One word in prose, such as `<file>`,
+    is the project's own text and is not flagged. A link `<https://...>` is not a placeholder."""
+    text = _without_code(text)
+    for match in _PLACEHOLDER.finditer(text):
+        span = match.group(0)
+        if re.match(r"<https?:", span):
+            continue
+        line = text[text.rfind("\n", 0, match.start()) + 1:match.start()]
+        if re.search(r"\s", span) or front or line.startswith("#"):
+            faults.append(("FAIL", "%s still holds a template line in angle brackets: %s" % (
+                what, " ".join(span.split())[:50])))
+            return
+
+
+def _need(faults, found, what):
+    """A part must be there and say something."""
+    if found is None:
+        faults.append(("FAIL", "%s: absent" % what))
+    elif not found.strip():
+        faults.append(("FAIL", "%s: empty" % what))
+    return found
+
+
+_ID_SHAPE = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)*-\d{8}-\d+")
+
+
+def _named_by(ident, name):
+    """True when a file's or folder's `name` is the id, or the id and a dash and a suffix that does not go on like an
+    id: `B-7` in `B-7-export` holds, `B` in `B-7-export` and `t-20261201` in `t-20261201-1` do not. A name that begins
+    in the id's own shape (letters, an 8-digit date, a number) is compared in that part exactly."""
+    if name == ident:
+        return True
+    shaped = _ID_SHAPE.match(name)
+    if shaped and shaped.group(0) != ident and not ident.startswith(shaped.group(0) + "-"):
+        return False
+    return name.startswith(ident + "-") and not name[len(ident) + 1:len(ident) + 2].isdigit()
+
+
+def _bad_date(value):
+    try:
+        datetime.date.fromisoformat(value)
+    except ValueError:
+        return True
+    return not _DATE.match(value)
+
+
+def _items(text):
+    """The top-level list items of `text` (a `-`, `*` or `1.` item at the least indent), each as its own text."""
+    marker = re.compile(r"^(\s*)(?:[-*]|\d+[.)])\s")
+    lines = text.split("\n")
+    indents = [len(m.group(1)) for m in map(marker.match, lines) if m]
+    if not indents:
+        return []
+    top, items = min(indents), []
+    for entry in lines:
+        match = marker.match(entry)
+        if match and len(match.group(1)) == top:
+            items.append(entry)
+        elif items:
+            items[-1] += "\n" + entry
+    return items
+
+
+# -- the brief
+
+def _grounding(faults, text):
+    facts = _items(text or "")
+    if not facts:
+        faults.append(("FAIL", "Grounding: no fact line, each with its mark"))
+    for fact in facts:
+        flat = " ".join(fact.split())
+        marks = [m for m in GROUNDING_MARKS
+                 if re.search(r"\(%s(?:\)|[:;, ])" % m, flat) or re.search(r"\(%s from\b" % m, flat)]
+        if len(marks) != 1:
+            faults.append(("FAIL", "Grounding: a fact without exactly one mark (%s): %s" % (
+                ", ".join(GROUNDING_MARKS), flat[:60])))
+        elif marks[0] in ("inferred", "unverified") and "check:" not in flat:
+            faults.append(("FAIL", "Grounding: a %s fact that does not say how it is checked (check:): %s" % (
+                marks[0], flat[:60])))
+
+
+def _decisions(faults, text):
+    if text is None or not text.strip():
+        return
+    if re.match(r"(?i)\W*none\b", text):
+        return
+    items = _items(text)
+    for item in items or [text]:
+        if "Default:" not in item:
+            faults.append(("FAIL", "Decisions for the CEO: a decision without \"Default:\": %s" % " ".join(
+                item.split())[:60]))
+    if len(items) > DECISIONS_CAP:
+        faults.append(("WARN", "Decisions for the CEO: %d decisions, past the routine cap of %d (section 3 CTO)" % (
+            len(items), DECISIONS_CAP)))
+
+
+def _brief_acceptance(faults, lines):
+    start = next((at for at, e in enumerate(lines) if e.startswith("## Product acceptance")), None)
+    if start is None:
+        return
+    head = lines[start]
+    if not re.fullmatch(r"## Product acceptance \(CTO\), \d{4}-\d{2}-\d{2} \d{2}:\d{2}\s*", head):
+        faults.append(("FAIL", "the acceptance's heading does not carry its time: ## Product acceptance (CTO), "
+                               "yyyy-mm-dd hh:mm"))
+    body = []
+    for later in lines[start + 1:]:
+        if later.startswith("## "):
+            break
+        body.append(later)
+    _placeholders(faults, "\n".join([head] + body), "the acceptance")
+    first = next((e for e in body if e.strip()), "")
+    if not re.match(r"\*\*(Accepted|Sent back),\*\*\s+on\b", first) or "report" not in first.lower():
+        faults.append(("FAIL", "the acceptance does not open with \"Accepted\" or \"Sent back\" on a named report"))
+    for name in ACCEPT_PARTS:
+        _need(faults, _part(body, name), "the acceptance's \"%s\"" % name)
+    spend = _part(body, "Spend")
+    if spend and not _SPEND.search(spend):
+        faults.append(("FAIL", "the acceptance's Spend line: two numbers (measured against estimated) and a unit"))
+
+
+def check_brief(text, path):
+    faults = []
+    front, rest = _split_front(text)
+    keys = _keys(front)
+    if front is None:
+        return [("FAIL", "no front matter between two --- lines")]
+    kind = keys.get("kind")
+    # A brief with `kind: consult` is a short request for an answer (consult -12): only its header and its title are
+    # checked here, not the parts of a brief. The answer, in docs/consults/, is checked as a consult.
+    need = ("id", "from", "to", "date") if kind == "consult" else ("id", "from", "to", "date", "form")
+    for key in need:
+        if not keys.get(key):
+            faults.append(("FAIL", "front matter: %s: absent" % key))
+    stem = os.path.splitext(os.path.basename(path))[0]
+    if keys.get("id") and not _named_by(keys["id"], stem):
+        # a project's own legacy brief keeps its own name (B-7-export.md): the id, then a dash and more, is its name
+        faults.append(("FAIL", "front matter: id %s is not the file's name %s (or its start)" % (keys["id"], stem)))
+    if keys.get("date") and _bad_date(keys["date"]):
+        faults.append(("FAIL", "front matter: date is not yyyy-mm-dd"))
+    _placeholders(faults, "\n".join(front), "the front matter", front=True)
+    title = next((e for e in rest if e.strip()), "")
+    word = "Consult" if kind == "consult" else "Brief"
+    if not re.match(r"# %s %s(?=[: ]|$)" % (word, re.escape(keys["id"]) if keys.get("id") else r"\S+"), title):
+        faults.append(("FAIL", "the title is not \"# %s <id>: ...\" with the front matter's id" % word))
+    cut = next((at for at, e in enumerate(rest) if e.startswith("## ")), len(rest))
+    head = rest[:cut]
+    if kind != "consult":
+        form = keys.get("form")
+        if form not in (None, "short", "full"):
+            faults.append(("FAIL", "front matter: form is neither short nor full"))
+        elif form == "short" and keys.get("class") == "high-assurance":
+            faults.append(("FAIL", "a high-assurance brief is never the short form"))
+        names = BRIEF_SHORT + (BRIEF_FULL if form == "full" else ())
+        for name in names:
+            _need(faults, _part(head, name), name)
+        status = _part(head, "Status and authority") or ""
+        if status.strip():
+            if not re.search(r"Not\s+authori[sz]ed:\s*\S", status):
+                faults.append(("FAIL", "Status and authority: \"Not authorised:\" with words after it is absent"))
+            budget = re.search(r"(?i)\bbudget\b(.*)", status, re.S)
+            if not budget or not (re.search(r"\d[\d.,]*\s?[MmKkBb]?\b\W*[A-Za-z]{3,}", budget.group(1))
+                                  or re.match(r"(?is)\W*(none|no\b)", budget.group(1))):
+                faults.append(("FAIL", "Status and authority: the budget with its unit (a number and a word), or "
+                                       "\"none\", is absent"))
+        _grounding(faults, _part(head, "Grounding"))
+        _decisions(faults, _part(head, "Decisions for the CEO"))
+        if form == "short" and len([e for e in head if e.strip()]) > SHORT_BRIEF_LINES:
+            faults.append(("WARN", "a short brief of %d lines, far over its size of about 40: cut it, or set "
+                                   "form: full" % len([e for e in head if e.strip()])))
+    _placeholders(faults, "\n".join(head))
+    _brief_acceptance(faults, rest)
+    return faults
+
+
+# -- the lane file and its report
+
+def _report(faults, lines):
+    body = _heading(lines, "Report")
+    if body is None:
+        return
+    blines = body.split("\n")
+    for name in REPORT_PARTS:
+        _need(faults, _part(blines, name), "the report's \"%s\"" % name)
+    cost = _part(blines, "Cost")
+    if cost and not _SPEND.search(cost):
+        faults.append(("FAIL", "the report's Cost line: two numbers (measured against estimated) and a unit"))
+
+
+def check_lanes(text, path):
+    faults = []
+    lines = text.split("\n")
+    title = next((e for e in lines if e.strip()), "")
+    match = re.match(r"# Lanes of brief (\S+)", title)
+    if not match:
+        return [("FAIL", "the title is not \"# Lanes of brief <id>\"")]
+    folder = os.path.basename(os.path.dirname(os.path.abspath(path)))
+    lid = match.group(1).rstrip(",;:")
+    if os.path.basename(path) == "lanes.md" and not _named_by(lid, folder):
+        faults.append(("FAIL", "the title's brief id %s is not the folder's name %s" % (match.group(1), folder)))
+    cut = next((at for at, e in enumerate(lines) if e.startswith("## ")), len(lines))
+    head = lines[:cut]
+    _need(faults, _part(head, "Challenge"), "Challenge")
+    full = [name for name in LANE_FULL if _part(head, name) is not None]
+    if full:  # a full brief's lane file holds all five of its parts, or none
+        for name in LANE_FULL:
+            _need(faults, _part(head, name), name)
+    if _heading(lines, "Lane states") is None:
+        faults.append(("FAIL", "Lane states: the heading is absent"))
+    _report(faults, lines)
+    _placeholders(faults, text)
+    return faults
+
+
+# -- the consult's answer
+
+def check_consult(text, path):
+    faults = []
+    lines = text.split("\n")
+    title = next((e for e in lines if e.strip()), "")
+    match = re.match(r"# Consult `?([A-Za-z0-9][A-Za-z0-9._-]*)`?:\s*\S", title)
+    if not match:
+        return [("FAIL", "the title is not \"# Consult <id>: <the question>\"")]
+    stem = os.path.splitext(os.path.basename(path))[0]
+    # a consult is named by its id; another name is the project's own layout, and the title's id stands, unless the
+    # name is itself another consult's id (the same shape as the id: letters, a date, a number)
+    cid = match.group(1)
+    if not _named_by(cid, stem) and _ID_SHAPE.match(stem):
+        faults.append(("FAIL", "the title's id %s is not the file's name %s" % (cid, stem)))
+    asked = re.search(r"^Asked by\b.*?(?:\n\n|\Z)", text, re.M | re.S)
+    if not asked or not re.search(r"\d{4}-\d{2}-\d{2}", asked.group(0)) or "STANDARD" not in asked.group(0):
+        faults.append(("FAIL", "\"Asked by ... on <date> under STANDARD ...\": absent, or without its date or its "
+                               "section"))
+    bold = re.search(r"^\*\*The answer[^*\n]*\*\*(.*?)(?:\n\n|\Z)", text, re.M | re.S)
+    under = re.search(r"^#{2,3} The answer[^\n]*\n(.*?)(?=^#{1,3} |\Z)", text, re.M | re.S)
+    answer = (bold or under).group(1).strip() if (bold or under) else None
+    _need(faults, answer, "The answer")
+    if not re.search(r"^\*\*Read for it[^*\n]*\*\*\s*[^\s#]", text, re.M) and not re.search(
+            r"^#{2,3} Read for it[^\n]*\n\s*\S", text, re.M):
+        faults.append(("FAIL", "Read for it: absent or empty"))
+    if not re.search(r"\*\*Not read[^*\n]*\*\*[ \t]*[^\s]", text):
+        faults.append(("FAIL", "Not read: absent, or with no words after it"))
+    if not re.search(r"^\*\*Who decides what[^*\n]*\*\*\s*\S", text, re.M) and not re.search(
+            r"^#{2,3} Who decides what[^\n]*\n\s*[^#\s]", text, re.M):
+        faults.append(("FAIL", "Who decides what: absent or empty"))
+    own = ("The answer", "Read for it", "Who decides what", "Not answered here", "Forward lines")
+    questions = [h for h in re.findall(r"^## (.+?)\s*$", text, re.M) if not h.startswith(own)]
+    if questions and not re.search(r"^\*\*Not answered here[^*\n]*\*\*|^#{2,3} Not answered here", text, re.M):
+        faults.append(("FAIL", "Not answered here: absent (a consult with question sections holds it; the one-question "
+                               "short form may leave it out)"))
+    if asked and re.search(r"\u00a7\s?2\b", asked.group(0)) and answer:  # a departure from a standing rule
+        if not re.search(r"(?i)rule is changed|exception is recorded|(?:^|\W)no\b", answer):
+            faults.append(("FAIL", "a departure from a rule (section 2) states none of: the rule changed, an "
+                                   "exception recorded, no"))
+    _placeholders(faults, text)
+    return faults
+
+
+# -- the review record
+
+def check_review(text, path):
+    if merge is None:
+        return [("FAIL", "merge tool beside the check: absent (a review's header is read the way the merge tool "
+                         "reads it)")]
+    faults = []
+    lines = text.replace("\r\n", "\n").split("\n")
+    rec = merge.parse_front_matter(text)
+    if rec is None:
+        return [("FAIL", "the header does not parse the way the merge tool reads it (front matter between two "
+                         "--- lines, each line key: value, no repeated key, lists as [a, b])")]
+    for key, pattern in (("brief", merge._BRIEF.pattern), ("branch", merge._BRANCH.pattern),
+                         ("head", merge._SHA.pattern), ("stage", "[12]")):
+        value = rec.get(key)
+        if not isinstance(value, str) or not re.fullmatch(pattern, value):
+            faults.append(("FAIL", "header: %s is absent or not in the merge tool's form" % key))
+    if rec.get("verdict") not in merge._VERDICTS:
+        faults.append(("FAIL", "header: verdict is not one of %s" % ", ".join(merge._VERDICTS)))
+    if not isinstance(rec.get("must_fix"), list):
+        faults.append(("FAIL", "header: must_fix is absent or not a list"))
+    if not faults and merge.read_verdict(rec) is None:
+        faults.append(("FAIL", "header: the merge tool does not count it (a PASS with a Must-fix, a stage-2 FAIL "
+                               "with none, ceo_only outside must_fix, or a number repeated)"))
+    if faults:
+        return faults
+    body = lines[lines.index("---", 1) + 1:]
+    title = next((e for e in body if e.strip()), "")
+    shown = re.fullmatch(r"# Review: (\S+) at ([0-9a-f]{8})\s*", title)
+    if not shown or shown.group(1) != rec["branch"] or shown.group(2) != rec["head"][:8]:
+        faults.append(("FAIL", "the title is not \"# Review: <branch> at <head8>\" with the header's branch and head"))
+    for name in ("What this change does", "Read"):
+        _need(faults, _part(body, name), name)
+    stage = re.search(r"^\*\*Stage 1[^*\n]*\*\*\s*(\w+)", "\n".join(body), re.M)
+    word = stage.group(1).lower() if stage else None
+    if word not in ("pass", "fail"):
+        faults.append(("FAIL", "Stage 1: absent, or its answer does not open with Pass or Fail"))
+    else:
+        if word == "fail" and rec["verdict"] != "FAIL":
+            faults.append(("FAIL", "Stage 1 failed in the body, and the header's verdict is %s" % rec["verdict"]))
+        if rec["stage"] == "1" and word != "fail":
+            faults.append(("FAIL", "the header says stage 1, and the body's stage 1 does not say Fail"))
+    for name in REVIEW_HEADINGS:
+        found = _heading(body, name)
+        if found is None:
+            faults.append(("FAIL", "## %s: the heading is absent" % name))
+        elif name in ("Must fix", "Evidence") and not found.strip():
+            faults.append(("FAIL", "## %s: empty (write \"None\" when there is nothing)" % name))
+    _need(faults, _part(body, "Not checked"), "Not checked")
+    verdict = re.search(r"^\*\*Verdict:\*\*\s*([A-Z-]+)[,.]?\s*(?:at\s+`?([0-9a-f]{40})`?)?", "\n".join(body), re.M)
+    if not verdict:
+        faults.append(("FAIL", "Verdict: the closing line is absent"))
+    else:
+        if verdict.group(1) != rec["verdict"]:
+            faults.append(("FAIL", "the verdict is %s in the header and %s in the body" % (
+                rec["verdict"], verdict.group(1))))
+        if verdict.group(2) != rec["head"]:
+            faults.append(("FAIL", "the closing verdict line does not carry the header's full head"))
+    must = _heading(body, "Must fix")
+    if must is not None:
+        numbers = sorted({int(n) for n in re.findall(r"^\s{0,3}(?:\*\*)?(\d+)[.)]", must, re.M)})
+        if numbers != sorted(int(n) for n in rec["must_fix"]):
+            faults.append(("FAIL", "the Must-fix numbers are %s in the header and %s in the body" % (
+                rec["must_fix"], [str(n) for n in numbers])))
+    _placeholders(faults, "\n".join(body))
+    return faults
+
+
+# -- the CEO's decision file
+
+def check_decision(text, path):
+    faults = []
+    lines = text.replace("\r\n", "\n").split("\n")
+    front, rest = _split_front(text.replace("\r\n", "\n"))
+    keys = _keys(front)
+    kind = keys.get("kind")
+    if front is None or not kind:
+        return [("FAIL", "front matter with a kind: absent")]
+    if kind in ("go", "waiver"):  # the merge tool's own reading
+        if merge is None:
+            return [("FAIL", "merge tool beside the check: absent (a %s is read the way the merge tool reads it)" % kind)]
+        rec = merge.parse_front_matter(text)
+        counted = (merge.read_go if kind == "go" else merge.read_waiver)(rec) if rec is not None else None
+        if rec is None:
+            faults.append(("FAIL", "the header does not parse the way the merge tool reads it"))
+        elif counted is None:
+            faults.append(("FAIL", "the merge tool does not count this %s (a go needs brief, branch, head and "
+                                   "paths; a waiver, brief, branch, head, finding, owner and reason)" % kind))
+    elif merge is not None and merge.parse_front_matter(text) is None:
+        faults.append(("FAIL", "the header does not parse the way the merge tool reads it"))
+    if not keys.get("date") or _bad_date(keys["date"]):
+        faults.append(("FAIL", "front matter: date absent or not yyyy-mm-dd"))
+    quoted = re.search(r"^>\s*\S|\"[^\"]*\S[^\"]*\"|\u201c[^\u201d]*\S[^\u201d]*\u201d", "\n".join(rest), re.M)
+    if not quoted:
+        faults.append(("FAIL", "the CEO's words are not quoted (a > line, or text in quotation marks, on one line or several)"))
+    del lines
+    return faults
+
+
+FORMS = {"brief": ("a brief", check_brief), "review": ("a review record", check_review),
+         "consult": ("a consult's answer", check_consult), "lanes": ("a lane file", check_lanes),
+         "decision": ("a decision file", check_decision)}
+
+
+def record_form(text):
+    """The form a record's own header or title names, or None."""
+    front, rest = _split_front(text.replace("\r\n", "\n"))
+    keys = _keys(front)
+    title = next((e for e in rest if e.strip()), "")
+    if any(k in keys for k in ("verdict", "stage", "must_fix")) or title.startswith("# Review:"):
+        return "review"
+    if keys.get("kind") in ("go", "waiver"):
+        return "decision"
+    if "id" in keys or title.startswith("# Brief "):
+        return "brief"
+    if "kind" in keys and "date" in keys:
+        return "decision"
+    if title.startswith("# Lanes of brief"):
+        return "lanes"
+    if title.startswith("# Consult "):
+        return "consult"
+    return None
+
+
+def run_record(project, value):
+    """--record FILE: pick the form from the record, check it holds it. 0 when it does, 1 when not (an unknown form
+    included, or a file that cannot be read as text), 2 for a file that is not there. A warning never fails it."""
+    _say_name = value
+    if not os.path.isfile(value):
+        _say("atrio_check: --record: no such file: %s" % _say_name)
+        return 2
+    try:
+        with open(value, encoding="utf-8") as handle:  # strict, as merge.load_records decodes a record
+            text = handle.read().replace("\r\n", "\n")
+    except (OSError, UnicodeError):
+        _say("FAIL  %s: cannot be read as UTF-8 text" % value)
+        return 1
+    bom = text.startswith("\ufeff")  # the merge tool decodes without dropping it, and then finds no header
+    text = text[1:] if bom else text
+    form = record_form(text)
+    if form is None:
+        _say("FAIL  %s: no form recognised (its header or title names none of: %s)" % (
+            value, ", ".join(sorted(FORMS))))
+        return 1
+    label, checker = FORMS[form]
+    try:
+        faults = checker(text, value)
+        if bom:
+            faults.insert(0, ("FAIL", "begins with a byte order mark: the merge tool reads no header from it"))
+    except Exception as exc:  # noqa: BLE001 - a record that breaks a checker is one line, not a traceback
+        _say("FAIL  %s: could not be checked as %s (%s)" % (value, label, type(exc).__name__))
+        return 1
+    failed = [m for level, m in faults if level == "FAIL"]
+    for level, message in faults:
+        _say("%s  %s: %s" % (level if level == "FAIL" else "WARN", value, message))
+    if failed:
+        _say("FAIL  %s: does not hold the form of %s (%d fault%s)" % (value, label, len(failed),
+                                                                     "" if len(failed) == 1 else "s"))
+    else:
+        _say("ok    %s: holds the form of %s" % (value, label))
+    _say(RECORD_NOT_CHECKED)
+    return 1 if failed else 0
+
+
 # A mode that prints its own lines and does not touch the hooks: flag name -> (the flag's argparse keywords,
 # function(project, value) -> exit code). `value` is what the flag parsed to: True for a switch, the text for a flag
-# that takes an argument. A later `--record <file>` is one function and one entry here.
+# that takes an argument (`--record`). A later mode is one function and one entry here.
 SIDE_MODES = {"caps": ({"action": "store_true",
                         "help": "warn when a role's state file or the CEO's page is over its size cap; always exit 0"},
-                       run_caps)}
+                       run_caps),
+              "record": ({"metavar": "FILE", "help": "check that one record holds its form (brief, review record, "
+                                                     "consult, lane file, decision); exit 1 when it does not"},
+                         run_record)}
 
 
 def find_project(start):

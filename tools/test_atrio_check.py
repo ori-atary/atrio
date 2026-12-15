@@ -777,3 +777,486 @@ def test_the_other_modes_output_for_ascii_names_is_unchanged(tmp_path, monkeypat
     monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="cp1252", write_through=True, newline="\n"))
     assert ck.main(["--project", str(tmp_path)]) == 0
     assert raw.getvalue().decode("cp1252") == "ok    a line with a name: present [plain-name]\n" + ck.NOT_CHECKED + "\n"
+
+
+# ---------------------------------------------------------------------------------------------- --record mode
+# One good record per form, and one planted fault per form, each refused (brief atrio-20261214-11, lane R).
+
+HEAD40 = "a" * 40
+
+
+def _brief(**over):
+    parts = {
+        "status": "**Status and authority.** New work, asked by the CEO (decisions/x.md). Budget: 5M tokens central. "
+                  "Not authorised: any change to the guard.",
+        "grounding": "**Grounding.**\n- The check exists (exists: tools/atrio_check.py)\n- A new mode (new)\n"
+                     "- It is cheap (inferred from the caps mode; check: read it, the TL)",
+        "short": "**The short version.** The CEO gets one check mode.",
+        "done": "**Definition of Done.** The mode runs and its tests pass.",
+        "out": "**Out of scope.** The standard's text.",
+        "decisions": "**Decisions for the CEO.** None.",
+    }
+    parts.update(over)
+    front = "---\nid: atrio-20261299-1\nfrom: CTO\nto: TL\ndate: 2026-12-15\nform: short\nclass: standard\n---\n"
+    return front + "# Brief atrio-20261299-1: one check mode\n\n" + "\n\n".join(v for v in parts.values() if v) + "\n"
+
+
+def _consult(**over):
+    parts = {
+        "title": "# Consult atrio-20261299-2: is it sound?",
+        "asked": "Asked by the CTO on 2026-12-15 under STANDARD section 4 step 1. Request: the brief.",
+        "answer": "**The answer.** Yes, build it.",
+        "read": "**Read for it.** The standard at abc1234. **Not read:** the code.",
+        "who": "## Who decides what\nThe CTO decides the order.",
+        "not": "## Not answered here\nNothing.",
+        "fwd": "## Forward lines",
+        "q": None,
+    }
+    parts.update(over)
+    return "\n\n".join(v for v in parts.values() if v) + "\n"
+
+
+def _lanes(**over):
+    parts = {"title": "# Lanes of brief atrio-20261299-3", "challenge": "**Challenge.** One lane, standard.",
+             "states": "## Lane states\nIn flight.",
+             "report": "## Report\n- **Definition of Done:** met, the merge.\n- **Merged:** abc1234.\n"
+                       "- **Cost:** 4M against 5M, tokens, by part.\n- **Docs made untrue:** none.\n"
+                       "- **Findings outside the lanes:** none.\n- **Not done:** nothing."}
+    parts.update(over)
+    return "\n\n".join(v for v in parts.values() if v) + "\n"
+
+
+def _review(header=None, **over):
+    head = {"brief": "atrio-20261299-4", "branch": "issue/atrio-20261299-4-x", "head": HEAD40, "stage": "2",
+            "verdict": "PASS", "must_fix": "[]", "ceo_only": "[]"}
+    head.update(header or {})
+    parts = {"title": "# Review: issue/atrio-20261299-4-x at aaaaaaaa",
+             "does": "**What this change does.** It adds a check.",
+             "read": "**Read.** Standard class; a fresh reviewer read the diff.",
+             "stage": "**Stage 1, value and placement.** Pass, it belongs in the setup check.",
+             "must": "## Must fix\nNone.", "should": "## Should fix", "nice": "## Nice to have",
+             "evidence": "## Evidence\n- `12 passed`", "nc": "**Not checked.** The live hook.",
+             "verdict": "**Verdict:** PASS, at " + HEAD40 + "."}
+    parts.update(over)
+    front = "---\n" + "".join("%s: %s\n" % kv for kv in head.items()) + "---\n"
+    return front + "\n\n".join(v for v in parts.values() if v) + "\n"
+
+
+def _go(**over):
+    head = {"date": "2026-12-15", "kind": "go", "brief": "atrio-20261299-5", "paths": "[skills/atrio/SKILL.md]",
+            "branch": "issue/atrio-20261299-5-x", "head": HEAD40}
+    head.update(over)
+    return ("---\n" + "".join("%s: %s\n" % kv for kv in head.items() if kv[1] is not None) + "---\n"
+            "# The CEO's go\n\n**The CEO's words** (2026-12-15 10:00): \"yes, go on this one\".\n")
+
+
+def _rec(tmp_path, capsys, text, name="x.md"):
+    path = tmp_path / name
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return ck.main(["--project", str(tmp_path), "--record", str(path)]), capsys.readouterr().out
+
+
+def _brief_file(tmp_path, capsys, text):
+    return _rec(tmp_path, capsys, text, "atrio-20261299-1.md")
+
+
+def _consult_file(tmp_path, capsys, text):
+    return _rec(tmp_path, capsys, text, "atrio-20261299-2.md")
+
+
+def _lanes_file(tmp_path, capsys, text):
+    (tmp_path / "atrio-20261299-3").mkdir(exist_ok=True)
+    return _rec(tmp_path, capsys, text, "atrio-20261299-3/lanes.md")
+
+
+@pytest.mark.parametrize("make, run_it", [(_brief, _brief_file), (_consult, _consult_file), (_lanes, _lanes_file),
+                                          (_review, _rec), (_go, _rec)])
+def test_record_a_good_record_of_each_form_passes(tmp_path, capsys, make, run_it):
+    code, out = run_it(tmp_path, capsys, make())
+    assert code == 0 and "FAIL" not in out and "holds the form of" in out, out
+    assert "Not checked: that anything the record says is true" in out
+
+
+def test_record_a_brief_fault_is_refused(tmp_path, capsys):
+    code, out = _brief_file(tmp_path, capsys, _brief(grounding="**Grounding.**\n- A fact with no mark"))
+    assert code == 1 and "exactly one mark" in out and "does not hold the form of a brief" in out
+
+
+@pytest.mark.parametrize("over, word", [
+    ({"done": None}, "Definition of Done: absent"),
+    ({"short": "**The short version.**"}, "The short version: empty"),
+    ({"status": "**Status and authority.** New work. Budget: 5M tokens."}, "Not authorised"),
+    ({"status": "**Status and authority.** New work. Not authorised: x."}, "budget"),
+    ({"grounding": "**Grounding.**\n- inferred (inferred from x)"}, "check:"),
+    ({"decisions": "**Decisions for the CEO.**\n- Which? Options a, b."}, "Default:"),
+    ({"out": "**Out of scope.** <what is not built>"}, "angle brackets"),
+])
+def test_record_a_brief_each_part_is_held(tmp_path, capsys, over, word):
+    code, out = _brief_file(tmp_path, capsys, _brief(**over))
+    assert code == 1 and word in out, out
+
+
+def test_record_a_brief_header_and_class_rules(tmp_path, capsys):
+    text = _brief().replace("form: short", "form: short").replace("class: standard", "class: high-assurance")
+    assert "never the short form" in _brief_file(tmp_path, capsys, text)[1]
+    assert "not the file's name" in _rec(tmp_path, capsys, _brief(), "other.md")[1]
+    assert "to: absent" in _brief_file(tmp_path, capsys, _brief().replace("to: TL\n", ""))[1]
+    assert "form: absent" in _brief_file(tmp_path, capsys, _brief().replace("form: short\n", ""))[1]
+    assert "Hard lines: absent" in _brief_file(tmp_path, capsys, _brief().replace("form: short", "form: full"))[1]
+
+
+def test_record_a_full_brief_needs_its_five_parts(tmp_path, capsys):
+    five = "\n\n".join("**%s.** none." % n for n in ck.BRIEF_FULL)
+    good = _brief().replace("form: short", "form: full") + "\n" + five + "\n"
+    assert _brief_file(tmp_path, capsys, good)[0] == 0
+    code, out = _brief_file(tmp_path, capsys, good.replace("**Weak spots.** none.", ""))
+    assert code == 1 and "Weak spots: absent" in out
+
+
+def test_record_a_brief_warns_without_failing(tmp_path, capsys):
+    many = "**Decisions for the CEO.**\n" + "\n".join("- Q%d? Default: a." % i for i in range(4))
+    code, out = _brief_file(tmp_path, capsys, _brief(decisions=many))
+    assert code == 0 and "WARN" in out and "4 decisions" in out
+    code, out = _brief_file(tmp_path, capsys, _brief(out="**Out of scope.** " + "x\n" * 70))
+    assert code == 0 and "WARN" in out and "far over" in out
+
+
+def test_record_a_brief_reads_the_head_and_checks_its_acceptance(tmp_path, capsys):
+    ok = ("\n## Product acceptance (CTO), 2026-12-15 10:30\n**Accepted,** on the TL's report `x/tl/report`.\n"
+          "- **Met:** all.\n- **Limits accepted:** none.\n- **Spend:** 4M against 5M, tokens.\n"
+          "- **Findings filed:** none.\n")
+    assert _brief_file(tmp_path, capsys, _brief() + ok)[0] == 0
+    assert "carry its time" in _brief_file(tmp_path, capsys, _brief() + ok.replace(" 10:30", ""))[1]
+    assert "Spend line" in _brief_file(tmp_path, capsys, _brief() + ok.replace("4M against 5M, tokens", "a lot"))[1]
+    assert "report" in _brief_file(tmp_path, capsys, _brief() + ok.replace("on the TL's report `x/tl/report`", "as agreed"))[1]
+    # a scope message after the head is not the brief's form
+    assert _brief_file(tmp_path, capsys, _brief() + "\n## Scope message\n<anything in angle brackets>\n")[0] == 0
+
+
+@pytest.mark.parametrize("over, word", [
+    ({"asked": "Asked by the CTO under STANDARD section 4."}, "Asked by"),
+    ({"answer": None}, "The answer: absent"),
+    ({"read": "**Read for it.** The standard."}, "Not read"),
+    ({"read": "**Read for it.** The standard. **Not read:**"}, "Not read"),
+    ({"who": None}, "Who decides what"),
+    ({"not": None, "q": "## Is it sound?\nYes."}, "Not answered here"),
+    ({"title": "# Consult atrio-20261299-9: other"}, "not the file's name"),
+])
+def test_record_a_consult_each_part_is_held(tmp_path, capsys, over, word):
+    code, out = _consult_file(tmp_path, capsys, _consult(**over))
+    assert code == 1 and word in out, out
+
+
+def test_record_a_consult_on_a_departure_states_one_of_three(tmp_path, capsys):
+    asked = "Asked by the CTO on 2026-12-15 under STANDARD § 2, a departure."
+    assert _consult_file(tmp_path, capsys, _consult(asked=asked, answer="**The answer.** Perhaps."))[0] == 1
+    assert _consult_file(tmp_path, capsys, _consult(asked=asked, answer="**The answer.** An exception is recorded."))[0] == 0
+
+
+def test_record_a_lane_file_fault_is_refused(tmp_path, capsys):
+    code, out = _lanes_file(tmp_path, capsys, _lanes(challenge=None))
+    assert code == 1 and "Challenge: absent" in out
+    assert "Lane states" in _lanes_file(tmp_path, capsys, _lanes(states=None))[1]
+    assert "Reused: absent" not in _lanes_file(tmp_path, capsys, _lanes())[1]  # the short form has no five parts
+    half = _lanes(challenge="**Challenge.** x.\n\n**Reused.** the check.")
+    assert "Testing: absent" in _lanes_file(tmp_path, capsys, half)[1]  # a full file holds all five or none
+    assert "folder's name" in _rec(tmp_path, capsys, _lanes(), "lanes.md")[1]
+
+
+@pytest.mark.parametrize("drop", ["Merged", "Cost", "Docs made untrue", "Not done"])
+def test_record_a_report_part_missing_is_refused(tmp_path, capsys, drop):
+    report = "\n".join(e for e in _lanes().split("\n") if not e.startswith("- **%s:" % drop))
+    code, out = _lanes_file(tmp_path, capsys, report)
+    assert code == 1 and '"%s": absent' % drop in out
+
+
+def test_record_a_report_cost_needs_two_numbers_and_a_unit(tmp_path, capsys):
+    bad = _lanes().replace("4M against 5M, tokens, by part.", "about four million")
+    code, out = _lanes_file(tmp_path, capsys, bad)
+    assert code == 1 and "Cost line" in out
+
+
+def test_record_a_review_header_is_read_as_the_merge_tool_reads_it(tmp_path, capsys):
+    assert "does not parse" in _rec(tmp_path, capsys, _review().replace("brief: ", "brief:  x\nbrief: ", 1))[1]
+    assert "does not parse" in _rec(tmp_path, capsys, _review(header={"must_fix": "[1, 2"}))[1]
+    assert "head is absent" in _rec(tmp_path, capsys, _review(header={"head": "abc"}), "r.md")[1]
+    assert "verdict is not one of" in _rec(tmp_path, capsys, _review(header={"verdict": "OK"}))[1]
+    code, out = _rec(tmp_path, capsys, _review(header={"must_fix": "[1]"}))  # a PASS with a Must-fix
+    assert code == 1 and "does not count it" in out
+
+
+def test_record_a_review_verdict_and_must_fix_agree_in_header_and_body(tmp_path, capsys):
+    code, out = _rec(tmp_path, capsys, _review(verdict="**Verdict:** FAIL, at " + HEAD40 + "."))
+    assert code == 1 and "PASS in the header and FAIL in the body" in out
+    code, out = _rec(tmp_path, capsys, _review(header={"verdict": "FAIL", "must_fix": "[1, 2]"},
+                                               must="## Must fix\n1. a.f:1 fails.",
+                                               verdict="**Verdict:** FAIL, at " + HEAD40 + "."))
+    assert code == 1 and "Must-fix numbers" in out
+    good = _review(header={"verdict": "FAIL", "must_fix": "[1, 2]"}, must="## Must fix\n1. a\n2. b",
+                   verdict="**Verdict:** FAIL, at " + HEAD40 + ".")
+    assert _rec(tmp_path, capsys, good)[0] == 0
+    code, out = _rec(tmp_path, capsys, _review(must="## Must fix\n1. a thing"))  # body names one, header none
+    assert code == 1 and "Must-fix numbers" in out
+
+
+def test_record_a_review_fail_needs_a_must_fix_or_a_stage_1_fail(tmp_path, capsys):
+    fail = {"verdict": "FAIL"}
+    code, out = _rec(tmp_path, capsys, _review(header=fail, verdict="**Verdict:** FAIL, at " + HEAD40 + "."))
+    assert code == 1 and "does not count it" in out  # stage 2, no Must-fix
+    stage1 = _review(header={"verdict": "FAIL", "stage": "1"}, verdict="**Verdict:** FAIL, at " + HEAD40 + ".",
+                     stage="**Stage 1, value and placement.** Fail, it belongs elsewhere.")
+    assert _rec(tmp_path, capsys, stage1)[0] == 0
+    code, out = _rec(tmp_path, capsys, stage1.replace("Fail, it", "Pass, it"))
+    assert code == 1 and "stage 1" in out
+
+
+@pytest.mark.parametrize("over, word", [
+    ({"does": None}, "What this change does: absent"), ({"read": None}, "Read: absent"),
+    ({"stage": None}, "Stage 1"), ({"should": None}, "Should fix"), ({"evidence": "## Evidence"}, "Evidence"),
+    ({"nc": None}, "Not checked: absent"), ({"verdict": None}, "Verdict: the closing line"),
+    ({"title": "# Review: issue/other at aaaaaaaa"}, "title"),
+    ({"verdict": "**Verdict:** PASS."}, "full head"),
+])
+def test_record_a_review_every_part_is_present(tmp_path, capsys, over, word):
+    code, out = _rec(tmp_path, capsys, _review(**over))
+    assert code == 1 and word in out, out
+
+
+def test_record_a_decision_go_and_waiver_are_read_as_the_merge_tool_reads_them(tmp_path, capsys):
+    assert "does not count this go" in _rec(tmp_path, capsys, _go(head=None))[1]
+    assert "does not count this go" in _rec(tmp_path, capsys, _go(paths="[]"))[1]
+    waiver = _go(kind="waiver", finding="1", owner="CEO", reason="accepted")
+    assert _rec(tmp_path, capsys, waiver)[0] == 0
+    assert "does not count this waiver" in _rec(tmp_path, capsys, _go(kind="waiver"))[1]
+
+
+def test_record_a_decision_of_another_kind_needs_a_date_and_the_words_quoted(tmp_path, capsys):
+    text = "---\ndate: 2026-12-15\nkind: ruling\n---\n# A ruling\n\n**The CEO's words:** \"keep it small, please\".\n"
+    assert _rec(tmp_path, capsys, text)[0] == 0
+    assert "date" in _rec(tmp_path, capsys, text.replace("2026-12-15", "15 Dec"))[1]
+    code, out = _rec(tmp_path, capsys, text.replace("\"keep it small, please\"", "keep it small"))
+    assert code == 1 and "not quoted" in out
+    assert _rec(tmp_path, capsys, text.replace("\"keep it small, please\"", "").replace("# A ruling", "> keep it small"))[0] == 0
+
+
+def test_record_an_unknown_form_is_one_line_and_exit_1(tmp_path, capsys):
+    code, out = _rec(tmp_path, capsys, "Just some notes.\n")
+    assert code == 1 and out.count("\n") == 1 and "no form recognised" in out
+
+
+def test_record_exit_codes_and_the_usage_error(tmp_path, capsys):
+    assert ck.main(["--project", str(tmp_path), "--record", str(tmp_path / "nowhere.md")]) == 2
+    assert "no such file" in capsys.readouterr().out
+    assert ck.main(["--project", str(tmp_path), "--record"]) == 2
+    capsys.readouterr()
+    (tmp_path / "bin.md").write_bytes(b"\xff\xfe\x00bad")
+    code, out = _rec(tmp_path, capsys, "x")
+    assert code == 1
+    assert ck.main(["--project", str(tmp_path), "--record", str(tmp_path / "bin.md")]) == 1
+    assert "UTF-8" in capsys.readouterr().out
+
+
+def test_record_it_is_one_table_entry_and_a_form_is_one_row():
+    assert callable(ck.SIDE_MODES["record"][1]) and ck.SIDE_MODES["record"][0]["metavar"] == "FILE"
+    assert set(ck.FORMS) == {"brief", "review", "consult", "lanes", "decision"}
+
+
+def test_record_a_checker_that_breaks_is_one_line_not_a_traceback(tmp_path, capsys, monkeypatch):
+    def boom(text, path):
+        raise RuntimeError("x")
+    monkeypatch.setitem(ck.FORMS, "brief", ("a brief", boom))
+    code, out = _brief_file(tmp_path, capsys, _brief())
+    assert code == 1 and "could not be checked" in out and "Traceback" not in out
+
+
+def test_record_it_writes_nothing(tmp_path, capsys):
+    path = tmp_path / "atrio-20261299-1.md"
+    path.write_text(_brief(), encoding="utf-8", newline="\n")
+    before = snapshot(tmp_path)
+    ck.main(["--project", str(tmp_path), "--record", str(path)])
+    assert snapshot(tmp_path) == before
+    capsys.readouterr()
+
+
+def test_record_a_name_the_console_cannot_encode_is_shown_escaped(tmp_path, monkeypatch):
+    class Narrow(io.StringIO):
+        encoding = "ascii"
+    out = Narrow()
+    monkeypatch.setattr(sys, "stdout", out)
+    path = tmp_path / "café.md"
+    path.write_text("notes", encoding="utf-8")
+    assert ck.main(["--project", str(tmp_path), "--record", str(path)]) == 1
+    assert "caf\\xe9" in out.getvalue()
+
+
+def test_record_a_decision_quote_is_any_text_in_quotes_across_lines_or_a_quote_line(tmp_path, capsys):
+    base = "---\ndate: 2026-12-15\nkind: ruling\n---\n# A ruling\n\n**The CEO's words:** %s\n"
+    for words in ('"Go"', '"yes, go"', '"keep it\nsmall, and\nplain"', "\u201cgo\u201d"):
+        assert _rec(tmp_path, capsys, base % words)[0] == 0, words
+    assert _rec(tmp_path, capsys, base % "\n> go")[0] == 0
+    for words in ('""', '"  "', "go"):
+        assert _rec(tmp_path, capsys, base % words)[0] == 1, words
+
+
+def test_record_a_byte_order_mark_is_one_fault_and_the_decoding_is_strict(tmp_path, capsys):
+    code, out = _rec(tmp_path, capsys, "\ufeff" + _review())
+    assert code == 1 and out.count("byte order mark") == 1 and "(1 fault)" in out
+    code, out = _rec(tmp_path, capsys, "\ufeff" + _go())
+    assert code == 1 and "byte order mark" in out
+    assert _rec(tmp_path, capsys, _review())[0] == 0
+    (tmp_path / "bad.md").write_bytes(_review().encode("utf-8") + b"\xff")
+    assert ck.main(["--project", str(tmp_path), "--record", str(tmp_path / "bad.md")]) == 1
+    assert "UTF-8" in capsys.readouterr().out
+
+
+def test_record_a_fact_or_decision_that_starts_with_bold_text_stays_in_its_part(tmp_path, capsys):
+    grounding = "**Grounding.**\n- **The check** exists (exists: tools/atrio_check.py)\n- **A new mode** (new)"
+    decisions = "**Decisions for the CEO.**\n- **Which order?** Options a, b. Default: a."
+    assert _brief_file(tmp_path, capsys, _brief(grounding=grounding, decisions=decisions))[0] == 0
+    code, out = _brief_file(tmp_path, capsys, _brief(decisions="**Decisions for the CEO.**\n- **Which?** Options a, b."))
+    assert code == 1 and "Default:" in out
+    # a bold part name still ends a part
+    code, out = _brief_file(tmp_path, capsys, _brief(short="**The short version.**"))
+    assert code == 1 and "The short version: empty" in out
+
+
+def test_record_the_one_question_consult_may_leave_out_not_answered_here(tmp_path, capsys):
+    assert _consult_file(tmp_path, capsys, _consult(**{"not": None}))[0] == 0
+    code, out = _consult_file(tmp_path, capsys, _consult(**{"not": None, "q": "## First question\nAnswer."}))
+    assert code == 1 and "Not answered here" in out
+
+
+WRAPPED = "<§4 step 2: a placeholder that starts with a section sign\nand wraps over two lines.>"
+
+
+def test_record_a_brief_left_with_a_placeholder_in_any_part_fails(tmp_path, capsys):
+    five = {n: "**%s.** none." % n for n in ck.BRIEF_FULL}
+    for name in ("Hard lines", "Operations and privacy", "Definitions", "Weak spots"):
+        parts = dict(five, **{name: "**%s.** %s" % (name, WRAPPED)})
+        good = _brief().replace("form: short", "form: full") + "\n" + "\n\n".join(parts.values()) + "\n"
+        code, out = _brief_file(tmp_path, capsys, good)
+        assert code == 1 and "angle brackets" in out, name
+    for key in ("status", "short", "done", "out"):
+        label = {"status": "Status and authority. New work. Budget: 5M tokens. Not authorised: x.",
+                 "short": "The short version.", "done": "Definition of Done.", "out": "Out of scope."}[key]
+        text = _brief(**{key: "**%s** %s" % (label if key == "status" else label, WRAPPED)}) \
+            if key != "status" else _brief(status=_brief().split("\n\n")[1] + " " + WRAPPED)
+        code, out = _brief_file(tmp_path, capsys, text)
+        assert code == 1 and "angle brackets" in out, key
+    template_decisions = '**Decisions for the CEO.** <"None", or at most three (§3 CTO). Each: the question,\nthe options, "Default:", why.>'
+    code, out = _brief_file(tmp_path, capsys, _brief(decisions=template_decisions))
+    assert code == 1 and "angle brackets" in out
+    assert _brief_file(tmp_path, capsys, _brief(out="**Out of scope.** The `<file>` and a <file> in prose."))[0] == 0
+
+
+def test_record_the_acceptance_block_is_checked_for_placeholders(tmp_path, capsys):
+    ok = ("\n## Product acceptance (CTO), 2026-12-15 10:30\n**Accepted,** on the TL's report `x/tl/report`.\n"
+          "- **Met:** all.\n- **Limits accepted:** none.\n- **Spend:** 4M against 5M, tokens.\n"
+          "- **Findings filed:** none.\n")
+    assert _brief_file(tmp_path, capsys, _brief() + ok)[0] == 0
+    for old, new in (("all.", "<against the outcome.>"), ("Limits accepted:** none.", "Limits accepted:** <each, and by\nwhom (§5).>"),
+                     ("Findings filed:** none.", "Findings filed:** <by id.>")):
+        code, out = _brief_file(tmp_path, capsys, _brief() + ok.replace(old, new))
+        assert code == 1 and "angle brackets" in out, old
+
+
+def test_record_a_lane_file_left_with_a_placeholder_fails(tmp_path, capsys):
+    for kw in ({"challenge": "**Challenge.** " + WRAPPED}, {"states": "## Lane states\n" + WRAPPED}):
+        code, out = _lanes_file(tmp_path, capsys, _lanes(**kw))
+        assert code == 1 and "angle brackets" in out
+    full = _lanes(challenge="**Challenge.** x.\n\n" + "\n".join(
+        "**%s.** %s" % (n, WRAPPED if n == "Method and architecture" else "x.") for n in ck.LANE_FULL))
+    code, out = _lanes_file(tmp_path, capsys, full)
+    assert code == 1 and "angle brackets" in out
+    report = _lanes().replace("met, the merge.", WRAPPED)
+    assert "angle brackets" in _lanes_file(tmp_path, capsys, report)[1]
+
+
+def test_record_a_consult_and_a_review_left_with_a_placeholder_fail(tmp_path, capsys):
+    assert "angle brackets" in _consult_file(tmp_path, capsys, _consult(answer="**The answer.** " + WRAPPED))[1]
+    assert "angle brackets" in _consult_file(tmp_path, capsys, _consult(who="## Who decides what\n" + WRAPPED))[1]
+    assert "angle brackets" in _rec(tmp_path, capsys, _review(read="**Read.** " + WRAPPED))[1]
+    assert "angle brackets" in _rec(tmp_path, capsys, _review(evidence="## Evidence\n" + WRAPPED))[1]
+    assert _rec(tmp_path, capsys, _review(does="**What this change does.** It adds a<=b and a -> b, and <file>."))[0] == 0
+
+
+def test_record_a_legacy_brief_keeps_its_own_name_and_a_wrapped_not_authorised_passes(tmp_path, capsys):
+    assert _rec(tmp_path, capsys, _brief(), "atrio-20261299-1-export.md")[0] == 0
+    assert _rec(tmp_path, capsys, _brief(), "atrio-20261299-1.md")[0] == 0
+    code, out = _rec(tmp_path, capsys, _brief(), "atrio-20261299-12.md")
+    assert code == 1 and "not the file's name" in out
+    wrapped = _brief(status="**Status and authority.** New work. Budget: 5M tokens. Not\nauthorised: any change to the guard.")
+    assert _brief_file(tmp_path, capsys, wrapped)[0] == 0
+
+
+def test_record_a_projects_own_layout_for_lane_and_consult_files_passes(tmp_path, capsys):
+    assert _rec(tmp_path, capsys, _consult(), "answer-from-the-architect.md")[0] == 0
+    assert _rec(tmp_path, capsys, _consult(), "atrio-20261299-2-answer.md")[0] == 0
+    code, out = _rec(tmp_path, capsys, _consult(), "atrio-20261299-7.md")  # named as another consult
+    assert code == 1 and "not the file's name" in out
+    assert _rec(tmp_path, capsys, _lanes(), "lanes-of-3.md")[0] == 0
+    (tmp_path / "atrio-20261299-3-export").mkdir()
+    assert _rec(tmp_path, capsys, _lanes(), "atrio-20261299-3-export/lanes.md")[0] == 0
+
+
+def _short_id_brief(ident, title_id):
+    return (_brief().replace("id: atrio-20261299-1", "id: " + ident)
+            .replace("# Brief atrio-20261299-1:", "# Brief %s:" % title_id))
+
+
+def test_record_an_id_cut_short_at_a_dash_is_not_the_files_name(tmp_path, capsys):
+    cut = _short_id_brief("t-20261201", "t-20261201-1")  # the id lacks its number: the file is t-20261201-1.md
+    code, out = _rec(tmp_path, capsys, cut, "t-20261201-1.md")
+    assert code == 1 and "not the file's name" in out
+    whole = _short_id_brief("t-20261201-1", "t-20261201-1")
+    assert _rec(tmp_path, capsys, whole, "t-20261201-1.md")[0] == 0
+    # the title's id ends at a colon, a space or the line end, not at a word boundary
+    code, out = _rec(tmp_path, capsys, _short_id_brief("t-20261201-1", "t-20261201-1-x"), "t-20261201-1.md")
+    assert code == 1 and "the title is not" in out
+    # a lane file and a consult cut the same way
+    cut_lane = _lanes().replace("brief atrio-20261299-3", "brief atrio-20261299")
+    (tmp_path / "atrio-20261299-3").mkdir(exist_ok=True)
+    assert "not the folder's name" in _rec(tmp_path, capsys, cut_lane, "atrio-20261299-3/lanes.md")[1]
+    cut_consult = _consult().replace("# Consult atrio-20261299-2:", "# Consult atrio-20261299:")
+    assert "not the file's name" in _rec(tmp_path, capsys, cut_consult, "atrio-20261299-2.md")[1]
+
+
+def test_record_a_legacy_name_keeps_passing_and_a_cut_id_of_it_fails(tmp_path, capsys):
+    legacy = _short_id_brief("B-7", "B-7")
+    assert _rec(tmp_path, capsys, legacy, "B-7-export.md")[0] == 0
+    assert _rec(tmp_path, capsys, legacy, "B-7.md")[0] == 0
+    code, out = _rec(tmp_path, capsys, _short_id_brief("B", "B"), "B-7-export.md")
+    assert code == 1 and "not the file's name" in out
+
+
+def test_record_a_single_word_placeholder_in_front_matter_or_on_a_heading_is_flagged(tmp_path, capsys):
+    code, out = _brief_file(tmp_path, capsys, _brief().replace("class: standard", "class: <class>"))
+    assert code == 1 and "angle brackets" in out and "front matter" in out
+    code, out = _lanes_file(tmp_path, capsys, _lanes(states="## Lane states\nIn flight.\n\n## <slug>\nx."))
+    assert code == 1 and "angle brackets" in out
+    assert _lanes_file(tmp_path, capsys, _lanes(states="## Lane states\nIn flight, see <slug> here."))[0] == 0
+
+
+def test_record_a_less_than_sign_in_prose_is_not_a_placeholder(tmp_path, capsys):
+    for prose in ("n<5 so x > 3.", "a < b and c > d.", "x <= y and y -> z, and <file>."):
+        assert _brief_file(tmp_path, capsys, _brief(out="**Out of scope.** " + prose))[0] == 0, prose
+
+
+def test_caps_a_front_page_at_the_root_is_held_by_the_same_cap(tmp_path, capsys):
+    _board(tmp_path, {"cto": 5})  # no board/BOARD.md
+    (tmp_path / ck.PAGE_NAME).write_text("x\n" * 61, encoding="utf-8")
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0 and line(out, ck.PAGE_NAME).startswith("WARN  %s: 61 lines" % ck.PAGE_NAME)
+    assert "board/BOARD.md" not in out
+    (tmp_path / ck.PAGE_NAME).write_text("x\n" * 10, encoding="utf-8")
+    assert line(run(tmp_path, capsys, "--caps")[1], ck.PAGE_NAME).startswith("ok    BOARD.md: 10 lines, cap about 60")
+
+
+def test_caps_the_board_page_wins_over_a_root_page_and_neither_is_not_found(tmp_path, capsys):
+    _board(tmp_path, {"cto": 5}, page=5)
+    (tmp_path / ck.PAGE_NAME).write_text("x\n" * 90, encoding="utf-8")
+    out = run(tmp_path, capsys, "--caps")[1]
+    assert "ok    board/BOARD.md: 5 lines" in out and "WARN" not in out
+    (tmp_path / ck.PAGE_NAME).unlink()
+    (tmp_path / "board" / ck.PAGE_NAME).unlink()
+    assert "--    board/BOARD.md: not found" in run(tmp_path, capsys, "--caps")[1]
