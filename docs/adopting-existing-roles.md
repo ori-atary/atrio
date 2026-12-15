@@ -5,8 +5,10 @@ lead, perhaps under other names, with its own board and its own hooks. This page
 in what order, what it keeps, what you decide, and how your roles keep working through it.
 
 Every step below is read from the skill's own text, `skills/atrio/SKILL.md` as it stands on `main` on 2026-12-15;
-the section is named in brackets. Where the skill says nothing, this page says so. A project with no role skill at
-all is the other case, a new trio (the skill's §3), and the "Getting started" of `docs/vision.md` (the long README) covers it.
+the section is named in brackets. Where the skill says nothing, this page says so. A project with no role skill
+and no board of its own is the other case, a new trio (the skill's §3), and `docs/adopting.md` covers it. A
+project with a board of its own (a front page, a queue, briefs or reviews) and no role skill yet takes this road
+too: the skill then writes the roles where it would otherwise rewrite them [§1; since 2026-12-15].
 
 **How far this has been tried.** `/atrio`'s audit has run once, in this repository. Its copy-and-arm step has run in
 a scratch project. Its board step has run in its tests and in a reviewer's scratch projects, one of them with a
@@ -17,7 +19,7 @@ ATRIO's own next milestone. Read this as what the skill is written to do, not as
 ## Before you start
 
 1. **Install ATRIO on the machine** (`docs/adopting.md`, "Install"). The installer tells you which release it
-   installed; until the first release is tagged it installs from your clone and says so.
+   installed (the first, `v2.6`, is tagged since 2026-12-15).
 2. **Fill in the installation profile,** `atrio/LOCAL.md` in your Claude Code config folder. The installer creates
    it from the template `skills/atrio/LOCAL.example.md` when you have none. It is private and per machine: who you
    are and how you want to be told things, the machine's rules, the Python interpreter the tools use, each seat's
@@ -88,23 +90,33 @@ list. **This is your decision point.** You say go, and you may leave items out b
 
 1. the renames and their sweep, without the held-back names;
 2. the sub-agents' model and tool lines;
-3. the guard's config, `.claude/atrio.json`: who may write where, which paths are code, docs, yours alone, or
+3. the project's profile, `.claude/atrio/PROFILE.md`, from the audit's findings. One already there is kept, and
+   only its missing sections are added. What P0 to P3 mean in your project, and the line that names the page of
+   standing rules, are written on your word;
+4. the guard's config, `.claude/atrio.json`: who may write where, which paths are code, docs, yours alone, or
    governing, and the merge tool's three settings where your project differs from the defaults (its test command,
    its integration branch, where review records live);
-4. each role skill rewritten small, pointing to the standard for its rules. Every hook line a skill already holds
-   is kept as it is, and none is added here;
-5. the hand-over skills;
-6. the board's missing files, and the rule that keeps seat files out of git. One step writes the board from
+5. each role skill, written where there is none or rewritten small, pointing to the standard for its rules; and
+   the worker and reviewer definitions where there are none (one already there is never replaced). Every hook
+   line any of them already holds is kept as it is, and none is added here;
+6. the hand-over skills;
+7. the board's missing files, and the rule that keeps seat files out of git. One step writes the board from
    templates (`skills/atrio/atrio_adopt.py board`): the backlog, your page, a state file per role with the
-   standard's eleven headings, the folders for briefs, reviews and decisions, and the page for the architecture's
-   standing rules. It writes only what is absent and never replaces a file. It runs only after you approved the
-   mapping table. Then the new backlog is filled from your queue with its own ids, and the old queue file stays,
-   with one line saying where its items went. What P0 to P3 mean in your project is written into the project's
-   profile on your word.
+   standard's eleven headings, the folders for briefs, reviews and decisions, the page for the architecture's
+   standing rules, and the four forms of the handoffs (a brief, its lane file, a consult's answer, a review
+   record) in the board's `templates/` folder. It writes only what is absent and never replaces a file. It runs
+   only after you approved the mapping table. Then the new backlog is filled from your queue with its own ids,
+   and the old queue file stays, with one line saying where its items went.
 
-   The step stops and writes nothing in two cases: a `BOARD.md` at the project's root with none in the board's
-   folder (the window decides where the front page lives, then runs it again), and a board kept on another
-   branch (its files are written there by hand, from the templates).
+   Your own briefs, plans, consults and review notes are kept where they are, under their own names. The audit
+   lists what each kind would have to gain to hold its form; nothing is rewritten for you. Where your project
+   runs the merge tool, a verdict file needs the header the tool reads, and those lines are added only on your
+   word [§2 step 4, "The mapping table"].
+
+   A front page of your own at the project's root, `BOARD.md`, stays where it is, and no second one is written in
+   the board's folder (since 2026-12-15; before, the step stopped there). The step adds the line that keeps seat
+   files out of git when your `.gitignore` lacks it. It stops and writes nothing in one case: a board kept on
+   another branch, whose files are written there by hand, from the templates.
 
 Files git ignores are copied to `.claude/atrio_backup_<date>/` before they are edited. Tracked files go by your
 project's own road for such changes.

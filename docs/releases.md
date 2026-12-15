@@ -6,9 +6,10 @@ decision behind this: `board/decisions/2026-12-12-evolution-releases-and-measure
 
 ## What a release is
 
-**No release is tagged yet (2026-12-15).** The first will be `v2.6`: the standard in force is v2.5, and v2.6 is in
-work (brief `atrio-20261214-11`). The release note, `skills/atrio/RELEASE.md`, reads 2.5 until that brief merges.
-The examples below use the first release's number.
+**The first release, `v2.6`, was tagged on 2026-12-15** at `a5a127c`: standard v2.6, with the release note
+`skills/atrio/RELEASE.md`, which says that 2.5 was never tagged on its own. The CTO installed it from a fresh
+clone into a scratch config folder; the output ended "Installed: release v2.6". The examples below use its
+number. This machine's own skills link has not moved to it yet ("This machine").
 
 A release is a git tag on a commit of `main`. Nothing else makes one: no branch, no archive file, no list.
 - **Name:** `v` and the number, for example `v2.6`. The number is the standard's version (`skills/atrio/STANDARD.md`,
@@ -53,7 +54,7 @@ number of releases asks for it.
 
 ## How a machine installs one
 
-**Until the first release is tagged,** a clone holds no release tag: the default run then says "No release is tagged
+**In a clone that holds no release tag** (one made before the first tag and not fetched since), the default run says "No release is tagged
 yet, so this installs from this checkout" and installs as `--from-checkout` does. `--release v2.6` with no such tag
 still refuses. Once any `vX.Y` tag exists, the default installs the newest one, as below.
 

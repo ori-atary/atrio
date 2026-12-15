@@ -1,6 +1,6 @@
 # The architecture's standing rules
 
-The rules of this repository's architecture that outlast a brief, in one place. STANDARD §2 and §3 (v2.5) give them
+The rules of this repository's architecture that outlast a brief, in one place. STANDARD §2 and §3 give them
 to the Architect to decide and record, and say that a rule binds once it is in the docs. This page is where they are
 recorded. A change that departs from a rule here without citing it is a review finding (§13 rule 3).
 
@@ -134,7 +134,7 @@ A change to any of these is a change to a public interface: the Architect is con
 | The roadmap page's plan | a CTO | the fill and check scripts | `skills/roadmap-page/references/data.md` |
 | A message's id, `<brief-id>/<role>/<n>` | each sender | every role | STANDARD §7, §13 rule 2 |
 
-Four rules about them:
+Five rules about them (the fifth is at the end of this list):
 1. **A record's header is the merge tool's; its body is the setup check's.** The merge tool reads the header of a
    verdict, a go and a waiver and never a body, and no check of form is a condition of a merge. The record mode
    reads a header through the merge tool's own reader, so the two cannot disagree about what counts. Held by: the
@@ -146,6 +146,10 @@ Four rules about them:
    check, and where the records live. Decided: the CTO, brief `atrio-20261214-1`, ruling `cto/2`.
 4. **A hook's command is written by a tool from one canon, never by hand,** and an existing hook is never
    rewritten. Decided: `consults/ceo-trio-20261211-2-29.md`; `board/decisions/2026-12-12-guard-delivery-road.md`.
+5. **No template sits in a folder the merge tool reads.** The tool parses every `.md` file directly inside the
+   reviews and the decisions folders, so a form's template lives in the board's `templates/` folder. Held by:
+   the list of templates in `atrio_adopt.py`. Decided: the Architect, 2026-12-15
+   (`consults/atrio-20261214-12.md`, section 3); built in brief `atrio-20261214-11`, lane T.
 
 ## 4. The dependency list
 
@@ -170,7 +174,7 @@ kept in its record, not here.
 
 | Decided | By | Record |
 |---|---|---|
-| Standard v2.6: a brief in two halves (the CTO's file, the TL's lane file), the full form by the size of the work, a protocol at every handoff, three habits as rules. Decided, not written: v2.5 is the text in force | the CEO, 2026-12-14 | `board/decisions/2026-12-14-brief-building-for-the-release.md`; `consults/atrio-20261214-10.md`, `atrio-20261214-12.md`, `atrio-20261214-11-tl-1.md`; brief `atrio-20261214-11` |
+| Standard v2.6: a brief in two halves (the CTO's file, the TL's lane file), the full form by the size of the work, a protocol at every handoff, three habits as rules. In force since 2026-12-15, with its four templates and the check's record mode | the CEO, 2026-12-14 | `board/decisions/2026-12-14-brief-building-for-the-release.md`; `consults/atrio-20261214-10.md`, `atrio-20261214-12.md`, `atrio-20261214-11-tl-1.md`; brief `atrio-20261214-11` |
 | Each role has the last word by scope: the Architect on these rules, the TL inside its brief, the CTO on spend and order | the CEO, 2026-12-14 | `board/decisions/2026-12-14-standard-v2-5.md`; `consults/atrio-20261214-4.md` |
 | The board's skeleton and the cap check: templates tied to the standard by a test; the cap check a mode of the setup check that warns and never blocks. Built: merged on 2026-12-15 at `a289abd` and `205d6db` | the CTO, 2026-12-14 | `consults/atrio-20261214-9.md`; brief `atrio-20261214-8` |
 | The guard's four scripts are delivered as a tested copy inside the `/atrio` skill; a project's record of them hashes each file with line endings folded | the CTO's brief, 2026-12-14 | `consults/atrio-20261214-1-tl-1.md` |
@@ -190,14 +194,13 @@ Habits of this repository that no record makes a rule. A brief may depart from o
 one worth keeping says so.
 
 - The checkout's files have CRLF line endings.
-- Docs and code pushes are held by message while a merge run is on (finding A11).
-- The TL names, in the lane file, the pages a merge makes untrue.
-- A state file is brought up to date at every wait, not only at the hand-over line.
+- Docs and code pushes are held by message while a merge run is on (finding A11). Since v2.6 a hold is a kind of
+  message of the standard (§7); when a run needs one is still this repository's practice.
 - The Architect keeps one index of the docs (`INDEX.md`).
 
-The second, third and fourth are on their way to the standard: the CEO decided on 2026-12-14 that the third and
-the fourth become rules in v2.6, with a third habit of the CTO's (`consults/atrio-20261214-11-tl-1.md` has their
-text), and v2.6 names a hold as a kind of message. Until v2.6 merges they are practice.
+Two habits that stood here until 2026-12-15 are rules of the standard since v2.6, and so are no longer this
+page's: the TL names the docs each merge made untrue (§4 step 5), and a state file is kept current between
+hand-overs (§8).
 
 ## Not covered
 

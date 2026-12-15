@@ -119,8 +119,9 @@ entry there.
 ## The record mode
 
 `--record <file>` checks that one record holds its form (merged 2026-12-15, brief `atrio-20261214-11`, lane R;
-the design is `docs/consults/atrio-20261214-12.md`). The forms come with standard v2.6, which was not yet merged
-when this was written; v2.5, the text in force, asks for none of them, so today the mode is a tool a role may use.
+the design is `docs/consults/atrio-20261214-12.md`). The forms are those of standard v2.6, in force since
+2026-12-15: its §15 says the project's check reads a record's form, and that a record that fails is corrected
+before it is pointed to. `/atrio` writes the four templates into the board's `templates/` folder.
 
     "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py --record <file>
 
