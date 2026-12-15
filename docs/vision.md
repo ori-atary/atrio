@@ -1,7 +1,7 @@
 > This was the README until the short README replaced it. It is kept here whole, as the long form of why ATRIO exists and how it works.
 
 <p align="center">
-    <img width="480" height="480" alt="atrio_logo" src="https://github.com/user-attachments/assets/a7e31696-a021-4807-8967-869e0b81fa05" />
+    <img width="480" height="480" alt="ATRIO logo" src="assets/atrio-logo.png" />
 </p>
 
 <h1 align="center">ATRIO</h1>
