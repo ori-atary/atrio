@@ -531,7 +531,7 @@ The records the roles keep, and who writes each, are the board contract of §13.
    | ranked | the backlog: level and size | CTO |
    | briefed | the brief, with its estimate; the backlog cites it | CTO |
    | in flight, blocked, held, merged | the brief's lane file | TL |
-   | accepted, or sent back with what is missing | the backlog, with the measured cost beside the estimate (§10) | CTO |
+   | accepted, or sent back with what is missing | the brief's last part; the backlog cites it | CTO |
 
 3. **Work in progress.** A TL seat holds one brief at a time. It takes the next when its brief is at engineering
    acceptance, or when every lane of it waits on someone else. Two briefs run side by side only when the CTO says
@@ -553,8 +553,9 @@ Work, a question or a result passes between seats as a request and its answer. E
 
 1. **A request** names its id and kind, who asks whom, what is asked, what the answer must hold, and the budget
    where there is one.
-2. **An answer** opens with the answer itself. It says what it rests on, with the marks of §4 step 1, and what
-   was not read. It ends with whose decision comes next and what was not checked or not answered.
+2. **An answer** opens with the answer itself, except a review's verdict, which §5 puts last. It says what it
+   rests on, with the marks of §4 step 1, and what was not read. It ends with whose decision comes next and what
+   was not checked or not answered.
 3. **A form is sized to the work** (§0). Where size varies, the short form is the floor.
 4. **The forms are templates that `/atrio` writes, and the project's check reads a record's form.** A record
    that fails is corrected before it is pointed to. The check shows that the parts are there, never that they
