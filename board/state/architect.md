@@ -3,11 +3,11 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-15, early: both lanes of brief `-8` are merged and the TL's hold is lifted**
-(`atrio-20261214-8/tl/clear-W`): the cap check at `a289abd`, the board templates and `/atrio`'s wiring at
-`205d6db` (3009 passed). No hold is in force. This window runs in the VS Code panel (seat generation 2, Claude
-Code 2.1.346); it booted again in place on 2026-12-14 (`seat/architect/9`). No release is tagged; the first will
-be v2.6.
+**Last event covered: 2026-12-15: the CEO's new README is merged** (`2ebd654`, brief `atrio-20261215-2`; 3009
+passed), after both lanes of brief `-8` (`a289abd`, `205d6db`). The TL's hold is lifted
+(`atrio-20261215-2/tl/clear-R2`); no hold is in force. This window runs in the VS Code panel (seat generation 2,
+Claude Code 2.1.346); it booted again in place on 2026-12-14 (`seat/architect/9`). No release is tagged; the
+first will be v2.6.
 
 ## Decisions and where each is recorded
 - **The standard is v2.5** (`board/decisions/2026-12-14-standard-v2-5.md`). For this seat: §2 and §3, the
@@ -18,9 +18,10 @@ be v2.6.
   "yes to all"): brief-building in two halves, the full form by the size of the work, three habits as rules, and
   a protocol at every handoff. Brief `atrio-20261214-11` builds it after brief `-8`, from my consults
   `docs/consults/atrio-20261214-10.md` (`4dca14f`) and `-12` (`8c91dae`).
-- **The standing rules are in `docs/architecture.md`,** each with its record: `README.md` and `docs/diagrams/`
-  are the CEO's; a page in `docs/` is never renamed or moved by a role; the casing rule; the fixed headings of
-  `docs/facts.md` (each change of that page is one commit alone, and the CTO is told).
+- **The standing rules are in `docs/architecture.md`,** each with its record: `README.md`, `docs/vision.md` (the
+  long README, the vision to read at boot beside the short one) and `docs/diagrams/` are the CEO's; a page in
+  `docs/` is never renamed or moved by a role; the casing rule; the fixed headings of `docs/facts.md` (each change
+  of that page is one commit alone, and the CTO is told).
 - Findings: `docs/architect-findings.md`. Consults: `docs/consults/`, each with dated forward lines, never
   rewritten. Where each stands: `docs/INDEX.md`.
 - **The CEO's key rule** (§14 rule 6): build what the milestone needs; no side quest. Weigh advice against M2,
@@ -29,9 +30,6 @@ be v2.6.
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running.
-- **Done after the all-clear, pushed:** `docs/atrio-check.md` (the caps mode; the escaped names); finding A14
-  closed at `a289abd`; the TL's consult `-11/tl/1` answered in `docs/consults/atrio-20261214-11-tl-1.md`, with
-  forward lines in consults `-10` and `-12`; the pointer `atrio-20261214-11/architect/1` to the TL and the CTO.
 - **The docs brief `-8`'s merges made untrue are DONE** (`799dc3f`; `docs/facts.md` alone at `5b95a36`):
   `docs/adopting.md`, `docs/adopting-existing-roles.md`, `docs/architecture.md`, `docs/atrio-check.md`,
   `docs/releases.md` (the first release named `v2.6`), forward lines in consult `-9`. The CTO and the TL are told
@@ -40,21 +38,20 @@ No sub-agent of mine is running.
 - **`docs/architecture.md`'s five numbered headings are held by a test** (`skills/atrio/test_atrio_templates.py`,
   against the template every project gets). Before pushing a change to that page, run that test file.
 - **Brief `atrio-20261214-11` (v2.6; granted 67M central, 100M ceiling, about 2M of it mine; lanes S, T, R; the
-  CEO is away overnight with autonomy, `-11/cto/3`):** the three habits' text is my consult above: §13 rule 3,
-  §8, §4 step 5, and an eleventh row of the handoffs table. When it merges: in `docs/architecture.md`, the rows
-  for the records' forms and three rules I named as mine (a review's body is read by the setup check, never by the merge tool; one mode
-  for a record's form; no template in a folder the merge tool reads); `docs/atrio-check.md`; `docs/adopting.md`;
-  every page that says the first release is v2.5.
+  CEO is away overnight with autonomy, `-11/cto/3`):** the three habits' text is my consult
+  `docs/consults/atrio-20261214-11-tl-1.md` (§13 rule 3, §8, §4 step 5, an eleventh row of the handoffs table).
+  When it merges: in `docs/architecture.md`, the rows for the records' forms and three rules I named as mine (a
+  review's body is read by the setup check, never by the merge tool; one mode for a record's form; no template in
+  a folder the merge tool reads); `docs/atrio-check.md`; `docs/adopting.md`; the README's badge is the CEO's.
 - **Brief `atrio-20261215-1` (the guard refuses the machine's forbidden command forms; lane G2, high-assurance):**
   my note `docs/consults/atrio-20261215-1-architect-1.md`; the TL adopted its five points, and the CTO ruled the
   writable off switch a named limit. The limits come back in the TL's report. When G2 merges: the interface row
   (the values block gains the guard as a reader; the guard's first file outside the project) in
   `docs/architecture.md`; `docs/atrio-guard.md` ("Locked out"); `docs/gauge-failures.md`; `docs/facts.md`.
-- **Brief `atrio-20261215-2`, the CEO's README replacement:** its branch moves the old README to
-  `docs/vision.md` and re-points five of my pages. Its first head carried a file under `board/`, which the merge
-  tool refuses (finding A15, mine, pointed to the CTO); the TL rebuilds it as `-r2`: a new verdict, a new go, then
-  a fresh hold. When it merges: read the README and `docs/vision.md` against `docs/facts.md` and
-  `docs/standard-vs-readme.md`, and true up my pages. The README is the CEO's; I edit nothing there.
+- **Brief `atrio-20261215-2`, the CEO's README replacement, is merged** (`2ebd654`): the old README is
+  `docs/vision.md`, and the lane re-pointed five of my pages. Its first head carried a file under `board/`
+  (finding A15, mine, with the CTO for ranking). Done after it: `docs/adopting.md` now holds the walkthrough the
+  short README points to, and the rules page names `docs/vision.md` as the CEO's. The README's badge reads v2.5.
 - A stray untracked `docs/adopting-an-existing-trio.md`: leave it (the CTO). `botentic_logo.jpg`: not mine.
 - **The first tag will be `v2.6`,** named in `skills/atrio/RELEASE.md` at the merge of the last of the three
   (brief `-8`, brief-building, the handoffs). `docs/releases.md` asks for the role windows to be reopened before
