@@ -95,6 +95,8 @@ the merge tool's guard probe).
 | 77 | P3 | **A README wording for the CEO:** "The Architect advises rather than manages" (`docs/standard-vs-readme.md`, seventh comparison) says less than v2.5's reading B. His text; proposed with the next README change. | S |
 | 78 | P1 | **The CEO's new README, and the current one moved to `docs/vision.md`** (his direction, `board/decisions/2026-12-15-readme-replacement.md`): brief `atrio-20261215-2`; a claim-by-claim fact check, links and pictures in both colour schemes, the website's docs list answered. Merges after brief `-8`, on his go after the CTO reports the corrections. Items 44, 45 and 77 are README wordings for the same road. | S |
 | 79 | P3 | **No test covers the inner guard of `--caps`'s "could not be checked" line** (`tools/atrio_check.py`, brief `atrio-20261214-8` lane W2's last review, its lanes.md): a test where every print fails would. Fold into the next lane that touches the setup check. | S |
+| 80 | P3 | **The standard: a consult request has no `kind` in §4 step 1** (lane S's review of brief `atrio-20261214-11`, N5, `board/reviews/issue-atrio-20261214-11-standard-9d42ddc1.md`): §15 calls a consult request "CTO: a brief". For the standard's next revision. | S |
+| 81 | P3 | **The standard: §3 Architect and §15 rule 2 overlap** (the same review, N6). For the standard's next revision. | S |
 | 38 | P3 | **The name map's new test does not pin its `$` anchor** (`board/briefs/atrio-20261212-3/lanes.md`, finding 1, the review's Nice 1): add `.claude/atrio_audit_x.md.bak` as a live case. Fold it into item 27's fast lane. | S |
 | 21 | P3 | **The installer's hint in the rare both-folders case, and one docstring** (the TL's finding from lane N1-tail). Fold it into the next installer lane. | S |
 
