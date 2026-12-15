@@ -143,3 +143,12 @@ after the tag (at most 2M tokens, $1).
   any live session.
 - **Defaults chosen in place of the CEO:** in DRILL2.md, section 3 (scratch). None is stated for the go, the mapping's
   approval, the release question or the levels. That is finding F12, for the backlog.
+- 2026-12-15, about 05:00Z: the record lane's delta review is PASS-WITH-MINORS at 2eaf133c. It merges now, ahead of
+  S and T. **Filed for the CTO's backlog:**
+  - two missing tests: the id-shape rule, and the lookbehind's `-` and `=`;
+  - a code-span placeholder is never flagged (a limit of the check);
+  - `consult-<id>.md` names fail;
+  - one message wording.
+  **Slip:** the reviewer started the interpreter with `-` once (it read nothing, and was killed). That makes seven on
+  this machine.
+- Lane T is at its last fold: the brief row's budget, and the adopt tool's whitespace rule.
