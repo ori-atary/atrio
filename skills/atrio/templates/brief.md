@@ -13,11 +13,11 @@ class: standard
 their words. The budget, in the installation's unit (§10).> Not authorised: <what this brief does not permit>.
 
 **Grounding.** <The facts the work rests on, one per line, each with its mark.>
-- <fact> (exists: <where it was read>)
-- <fact> (designed: <the record>)
-- <fact> (new)
-- <fact> (inferred from <what>; check: <how, and who>)
-- <fact> (unverified; check: <how, and who>)
+- <the fact> (exists: <where it was read>)
+- <the fact> (designed: <the record>)
+- <the fact> (new)
+- <the fact> (inferred from <what it is>; check: <how, and who>)
+- <the fact> (unverified; check: <how, and who>)
 
 **The short version.** <What the CEO gets and why now, in three sentences or fewer.>
 
@@ -36,12 +36,12 @@ profile and the guard's config: name them, do not copy them.>
 risk, failure and rollback (§4).>
 **Weak spots.** <Where this brief may be wrong: its inferred and unverified facts, and what it assumed.>
 
-**Messages.** `<id>/cto/1` (kind: brief). Ack with the id.
+**Messages.** `<the id>/cto/1` (kind: brief). Ack with the id.
 
 <At acceptance the CTO adds this last part. Until then the brief ends above; delete this block.>
 ## Product acceptance (CTO), <yyyy-mm-dd hh:mm>
 **<Accepted or Sent back>,** on <the report's id> and its evidence.
 - **Met:** <against the outcome.>
 - **Limits accepted:** <each, and by whom (§5).>
-- **Spend:** <measured> against <estimated>, <unit>.
+- **Spend:** <measured> against <estimated>, <the unit>.
 - **Findings filed:** <by id.>

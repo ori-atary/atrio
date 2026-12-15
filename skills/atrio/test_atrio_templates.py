@@ -310,7 +310,7 @@ def test_board_step_appends_the_rule_after_the_projects_own_lines_in_their_line_
 
 
 def test_board_step_never_duplicates_the_rule_however_it_is_spelled(tmp_path):
-    for spelling in (SEATS, ".claude/atrio/seats", "/" + SEATS, "  " + SEATS + "  "):
+    for spelling in (SEATS, ".claude/atrio/seats", "/" + SEATS, SEATS + "  "):
         project = make_project(tmp_path / ("p%d" % len(spelling)))
         before = ("keep\n" + spelling + "\nmore\n").encode()
         (project / ".gitignore").write_bytes(before)
@@ -504,12 +504,22 @@ SAMPLE = "sample text"
 HEAD = "a" * 40
 
 
-def fill(text, replacements):
-    """Replace the placeholders that need a particular value, then every other `<...>` with sample text."""
+def fill(text, replacements, keep=None):
+    """Replace the placeholders that need a particular value, then every other `<...>` with sample text. `keep` is
+    one placeholder left as the template has it, where it first stands."""
     for pattern, value in replacements:
         text, count = re.subn(pattern, value, text, flags=re.S | re.M)
         assert count, "the template has no %r to fill: update this test" % pattern
-    return re.sub(r"<[^<>]*>", SAMPLE, text)
+    kept = []
+
+    def sample(found):
+        if keep is not None and found.group(0) == keep and not kept:
+            kept.append(1)
+            return keep
+        return SAMPLE
+    text = re.sub(r"<[^<>]*>", sample, text)
+    assert keep is None or kept, "the template has no %r to leave: update this test" % keep
+    return text
 
 
 def drop(text, start, end):
@@ -517,7 +527,7 @@ def drop(text, start, end):
     return re.sub(r"^%s.*?(?=^%s)" % (re.escape(start), re.escape(end)), "", text, flags=re.M | re.S)
 
 
-COMMON = [(r"<measured>", "4M"), (r"<estimated>", "5M"), (r"<unit>", "tokens")]
+COMMON = [(r"<measured>", "4M"), (r"<estimated>", "5M"), (r"<the unit>", "tokens")]
 
 
 def record_check():
@@ -535,14 +545,14 @@ def faults_of(check, text, path, form):
     return [f for f in check.FORMS[form][1](text, str(path)) if f[0] == "FAIL"]
 
 
-def brief_fills(text, form):
+def brief_fills(text, form, keep=None):
     text = fill(text, [(r"^id: <p>-<yyyymmdd>-<n>", "id: t-20261201-1"), (r"^date: <yyyy-mm-dd>", "date: 2026-12-01"),
                        (r"^form: short", "form: " + form), (r"# Brief <id>:", "# Brief t-20261201-1:"),
                        (r"<New work[^<>]*>", "New work, asked by the CEO. The budget is 5M tokens."),
                        (r'<"None", or at most[^<>]*>', "None.")]
                 + ([(r"<Accepted or Sent back>", "Accepted"), (r"<the report's id>", "the report in the lane file"),
                     (r"<yyyy-mm-dd hh:mm>", "2026-12-02 10:30")] + COMMON
-                   if "## Product acceptance" in text else []))
+                   if "## Product acceptance" in text else []), keep)
     return text
 
 
@@ -555,6 +565,16 @@ def test_a_filled_brief_holds_its_form_short_and_full(tmp_path):
     assert faults_of(check, brief_fills(short, "short"), path, "brief") == []
     assert faults_of(check, brief_fills(no_acceptance, "full"), path, "brief") == []
     assert faults_of(check, brief_fills(whole, "full"), path, "brief") == [], "a full brief with its acceptance"
+
+
+def test_a_placeholder_left_in_a_filled_brief_fails_the_check(tmp_path):
+    check = record_check()
+    path = tmp_path / "t-20261201-1.md"
+    whole = template("brief.md").split("<At acceptance the CTO adds")[0]
+    assert faults_of(check, brief_fills(whole, "full"), path, "brief") == []
+    for left in ("<the fact>", "<where it was read>", "<the record>", "<what it is>", "<how, and who>"):
+        got = faults_of(check, brief_fills(whole, "full", keep=left), path, "brief")
+        assert got, "a brief that still holds %s passed the check" % left
 
 
 def test_a_brief_missing_a_part_of_its_form_fails_the_check(tmp_path):
@@ -602,3 +622,10 @@ def test_a_filled_review_record_holds_its_form(tmp_path):
     assert faults_of(check, text, path, "review") == []
     assert faults_of(check, text.replace("## Should fix", ""), path, "review"), "a heading gone"
     assert faults_of(check, text.replace("**Verdict:** PASS", "**Verdict:** FAIL"), path, "review"), "verdicts differ"
+
+
+def test_board_step_adds_the_rule_when_the_only_one_has_a_leading_space(tmp_path):
+    project = make_project(tmp_path)
+    (project / ".gitignore").write_bytes(("  " + SEATS + "\n").encode())  # git does not ignore that
+    assert run_board(project)[0] == 0
+    assert (project / ".gitignore").read_bytes() == ("  " + SEATS + "\n" + SEATS + "\n").encode()

@@ -65,8 +65,9 @@ below, and two pieces of work on top: the work mechanism (brief `atrio-20261214-
   `<python> install.py --dry-run` first to read the plan. To go back, run `<python> install.py --release vX.Y`,
   naming an older release.
 - In a project: run `/atrio` in it. It audits the project against the installed release and changes a governing file
-  only on your word, item by item. It writes the four forms and any board file that is missing, and keeps every file
-  that is there: the project's own brief and review files are never renamed.
+  only on your word, item by item. It writes the four forms and any board file that is missing, adds the seat files'
+  ignore line to `.gitignore`, and keeps every other file that is there: the project's own brief and review files
+  are never renamed.
 
 ## Release 2.5
 

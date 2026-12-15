@@ -22,7 +22,7 @@ consult's file, where the Architect was asked.>
 ## Report
 - **Definition of Done:** <each item, met or not, with its evidence: the merge, the review record, the line.>
 - **Merged:** <the commits.>
-- **Cost:** <measured> against <estimated>, <unit>, by part (§10).
+- **Cost:** <measured> against <estimated>, <the unit>, by part (§10).
 - **Docs made untrue:** <the pages, for the Architect.>
 - **Findings outside the lanes:** <for the CTO to rank.>
 - **Not done:** <and why.>

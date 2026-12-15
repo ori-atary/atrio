@@ -111,15 +111,18 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
      the text over, not this window.
    - its briefs, task specs or tickets -> kept in place with their own ids and files, never renamed. The brief's form
      (`<board>/templates/brief.md`, STANDARD §4 step 1) is written beside them, not over them. The mapping is the list
-     of part names the project's briefs must gain to hold the short form (status and authority with "Not authorised:",
-     grounding with its marks, the short version, the Definition of Done, what is out of scope, decisions for the CEO
-     with defaults), put on the audit's page; the CTO adds them to a brief as it next writes one.
+     of what the project's briefs must gain to hold the short form: front matter (id, from, to, date, form), a
+     `# Brief <id>:` title, and the parts (status and authority with "Not authorised:", grounding with its marks,
+     the short version, the Definition of Done, what is out of scope, decisions for the CEO with defaults), put on
+     the audit's page; the CTO adds them to a brief as it next writes one.
    - its plans or work notes per brief -> the brief's lane file (`<board>/templates/lanes.md`, §4 step 2), kept where
-     they are and under their own names: the audit lists the parts the form adds (the challenge; for a full brief, the
-     TL's five) and the report block at the end. A long-lived lane's file is such a file.
+     they are and under their own names: the audit lists what the form adds: a `# Lanes of brief <id>`
+     title, the challenge (for a full brief, the TL's five), a `## Lane states` heading and the report block at the
+     end. A long-lived lane's file is such a file.
    - its consults, design notes or advice -> a consult's answer
-     (`<board>/templates/consult.md`, §3 Architect), kept where the project keeps them: the audit lists the parts they
-     lack (the answer first, what was read and not read, who decides what, what is not answered).
+     (`<board>/templates/consult.md`, §3 Architect), kept where the project keeps them: the audit lists what they
+     lack: a `# Consult <id>:` title, an "Asked by ... on <date> under STANDARD ..." line, the answer first, what was
+     read and not read, who decides what, what is not answered.
    - its review notes, PR reviews or verdict files -> the review record (`<board>/templates/review.md`, §5), kept as
      they are with their names and places. A project that runs the merge tool also needs the record's header (brief,
      branch, head, stage, verdict, must_fix, ceo_only) on each verdict file the tool is to count: list which lines each
@@ -132,18 +135,20 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
 7. **On go, this window applies, in this order,** skipping every name step 3 holds back:
    1. renames and their sweep;
    2. sub-agent `model:` and `tools:` lines;
-   3. `.claude/atrio.json`, as mode B step 2 describes it;
-   4. each role skill rewritten small (mode B step 2), keeping every hook line it already holds, unchanged, and
-      adding none;
-   5. the `-oldtonew` skills;
-   6. the board's missing files (the four forms in `<board>/templates/` among them) and the seat files' ignore rule:
-      `"<PY>" -I "<skill>/atrio_adopt.py" board` writes only what is absent, and never replaces a file. Run it only after the mapping table is approved, then fill
-      the new `BACKLOG.md` from the project's queue with its own ids, so the project never holds two backlogs; the
-      old queue file stays, with one line saying where its items went. The profile, `.claude/atrio/PROFILE.md`, is written as mode B step 1 writes it, from this
-      audit's findings and `<skill>/templates/profile-section.md`; a profile already there is kept and only its missing
-      sections are appended. Its P0 to P3 section and its architecture line are read from the project's board, or the
-      CEO is asked, and written on the CEO's word;
-   7. nothing else: section 4 copies and arms the guard, on the CEO's go for it.
+   3. the profile, `.claude/atrio/PROFILE.md`, written as mode B step 1 writes it, from this audit's findings and
+      `<skill>/templates/profile-section.md`; a profile already there is kept and only its missing sections are
+      appended. Its P0 to P3 section and its architecture line are read from the project's board, or the CEO is
+      asked, and written on the CEO's word;
+   4. `.claude/atrio.json`, as mode B step 2 describes it;
+   5. each role skill written where absent, or rewritten small (mode B step 2), and the worker and reviewer
+      definitions written where absent (one already there is never replaced), keeping every hook line any of them
+      already holds, unchanged, and adding none;
+   6. the `-oldtonew` skills;
+   7. the board's missing files (the four forms in `<board>/templates/` among them) and the seat files' ignore rule:
+      `"<PY>" -I "<skill>/atrio_adopt.py" board` writes only what is absent, and never replaces a file. Run it only
+      after the mapping table is approved, then fill the new `BACKLOG.md` from the project's queue with its own ids,
+      so the project never holds two backlogs; the old queue file stays, with one line saying where its items went;
+   8. nothing else: section 4 copies and arms the guard, on the CEO's go for it.
 
    Before editing ignored `.claude/` files in place, copy them to `.claude/atrio_backup_<date>/`. Tracked files go
    by the project's own road: governing files (everything under `.claude/`) by its road for those, and where the
