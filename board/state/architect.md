@@ -36,16 +36,17 @@ No sub-agent of mine is running.
   `docs/adopting.md`, `docs/adopting-existing-roles.md`, `docs/architecture.md`, `docs/atrio-check.md`,
   `docs/releases.md` (the first release named `v2.6`), forward lines in consult `-9`. The CTO and the TL are told
   (`atrio-20261214-8/architect/3`). **The drill:** the reviewers drilled the board step in scratch projects; no
-  live run of `/atrio` was made. The TL plans one capped live run after `-11`'s lane T: then correct both pages.
+  live run of `/atrio` was made, and none is planned by a role (`-11/cto/10`): the CEO's own run is the first.
 - **`docs/architecture.md`'s five numbered headings are held by a test** (`skills/atrio/test_atrio_templates.py`,
   against the template every project gets). Before pushing a change to that page, run that test file.
 - **Brief `atrio-20261214-11` (v2.6) is merged, and its docs are DONE and pushed:** `docs/facts.md` alone (the
   standard at v2.6); `docs/adopting.md`, `docs/adopting-existing-roles.md` (the TL's three places),
   `docs/architecture.md` (three rules of mine in section 3; two habits left the practice list),
   `docs/atrio-check.md`, `docs/releases.md`; forward lines in consults `-10`, `-12`, `-11-tl-1`; the index.
-  **Still owed from it:** (1) a v2.6 pass of `docs/standard-vs-readme.md` against `docs/vision.md` (the TL's
-  list; not started: it is a read of the whole vision page); (2) both adoption pages after the TL's live drill
-  of `/atrio`, from its record in `-11`'s lane file. **A finding in `-11`'s lane file, from my
+  **Held, on the CTO's word (its answer to `-11/architect/4`):** (1) the v2.6 pass of
+  `docs/standard-vs-readme.md` waits for v2.6.1; (2) the TL's live drill is dropped: the CEO runs `/atrio`
+  himself, and both adoption pages follow that window's record (`.claude/atrio_record_<date>.md`). Nothing new
+  until then. **A finding in `-11`'s lane file, from my
   `-11/architect/3`:** the skill's mapping row and a line of `atrio_adopt.py` say the cap check reads only the
   board folder's front page; it also counts one at the project's root. My pages say what the check does.
 - **Brief `atrio-20261215-1` (the guard refuses the machine's forbidden command forms; lane G2, high-assurance):**
