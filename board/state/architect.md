@@ -50,11 +50,12 @@ No sub-agent of mine is running.
   writable off switch a named limit. The limits come back in the TL's report. When G2 merges: the interface row
   (the values block gains the guard as a reader; the guard's first file outside the project) in
   `docs/architecture.md`; `docs/atrio-guard.md` ("Locked out"); `docs/gauge-failures.md`; `docs/facts.md`.
-- **Brief `atrio-20261215-2`, the CEO's README replacement:** the TL checks its facts with a reviewer; I am not
-  needed unless asked. When it merges: read it against `docs/facts.md` and `docs/standard-vs-readme.md` and true
-  up my pages. The README is the CEO's; I edit nothing there.
-- **A stray untracked file, `docs/adopting-an-existing-trio.md`:** leave it (the CTO); the next `/atrio` window
-  removes it. `botentic_logo.jpg` at the root is untracked and not mine.
+- **Brief `atrio-20261215-2`, the CEO's README replacement:** its branch moves the old README to
+  `docs/vision.md` and re-points five of my pages. Its first head carried a file under `board/`, which the merge
+  tool refuses (finding A15, mine, pointed to the CTO); the TL rebuilds it as `-r2`: a new verdict, a new go, then
+  a fresh hold. When it merges: read the README and `docs/vision.md` against `docs/facts.md` and
+  `docs/standard-vs-readme.md`, and true up my pages. The README is the CEO's; I edit nothing there.
+- A stray untracked `docs/adopting-an-existing-trio.md`: leave it (the CTO). `botentic_logo.jpg`: not mine.
 - **The first tag will be `v2.6`,** named in `skills/atrio/RELEASE.md` at the merge of the last of the three
   (brief `-8`, brief-building, the handoffs). `docs/releases.md` asks for the role windows to be reopened before
   the skills link moves. When it is tagged: `docs/facts.md` "Version" and "Install", `docs/adopting.md`'s install
