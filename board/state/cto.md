@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8; the M1 audit's item 7
 ends, not only at the 60 % line); history is in git. This file is public: name a file outside the repository by a
 placeholder, never a machine path, and never another project's internals.
 
-Last event covered: 2026-12-15 03:10 local. Seat generation 3 (this window since 2026-12-13 23:57), handing over in
+Last event covered: 2026-12-15 03:12 local. Seat generation 3 (this window since 2026-12-13 23:57), handing over in
 place. Accepted so far: `atrio-20261213-4`, `-1`, `-2`, `-3`, `-5` (v2.5 merged), `-6`, `-7`. **The first tag is held by
 the CEO** until the work mechanism is in (`2026-12-14-hold-tag-for-work-mechanism.md`); the plan is the v2.6 tag after
 briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public launch track side by side.
