@@ -3,8 +3,9 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-15, about 03:30 UTC. Seat generation 2 (same session). Briefs `-1` to `-3`, `-5`, `-7`,
-`-8` and `atrio-20261215-2` are merged. The CEO is away overnight with autonomy (`-11/cto/3`).
+Last event covered: 2026-12-15, about 05:30 UTC. Seat generation 2 (same session). Briefs `-1` to `-3`, `-5`, `-7`,
+`-8` and `atrio-20261215-2` are merged, and -11's record lane too. The CEO is away overnight with autonomy
+(`-11/cto/3`).
 
 ## Decisions and where each is recorded
 - Lane plans, rulings, lane state, figures, spend: `board/briefs/<id>/lanes.md`. Branch reviews:
@@ -32,27 +33,27 @@ Last event covered: 2026-12-15, about 03:30 UTC. Seat generation 2 (same session
   - a part past 1.5x its central figure goes to the CTO at once;
   - merges that need no go go ahead.
   The morning holds the CEO-gated merges (S and T), the tag and the live run.
-- **Standing rule (item 82):** every worker brief says: commit nothing under board/ or any other main-only path on
-  your branch. The merge tool checks every commit's diff.
-- **`atrio-20261215-2` (README):** merged at 2ebd654 on the go at db5ae3d9 (branch `-r2`, rebuilt without its board
-  file). Reported. Spend about 20.5M against 19M.
-- **`atrio-20261215-1` (guard forms, high-assurance):**
-  - G2's worker `a4fef75865cd85f00`, branch `issue/atrio-20261215-1-guardforms-r2`;
-  - Fable review PASS-WITH-MINORS at 3962242d; three should-fix items folded at 0edcea7, full suite running;
-  - next: a Fable delta review, then the merge (no go needed: no CEO-gated path);
-  - the draft profile line (whole values section) is in its lanes.md.
-- **`atrio-20261214-11` (v2.6), all three lanes built:**
-  - **S** at e73d58500c33b5b3d4585036c1dd13af64171039: PASS, merge-ready; the go names `STANDARD.md` there;
-  - **the record lane** at c2b022cc: three folds; delta review `a42b487e888a1ce2c` running; it merges overnight,
-    first of -11's lanes;
-  - **T** at 22393242 (`SKILL.md` last changed there): the drill's F1, F2, F4 and F6 folded; delta review
-    `a93dba3f77018e216` running;
-  - **the second drill** `a752c1f8657fd767e`, on the scratch tree `tree2` (main + the record lane + S + T), mode A's
-    full apply step. It closes -8's drill item too.
-  - **The morning:** the CEO's go on S and T together, S then T merged after the record lane, then the tag, then a
-    live `/atrio` run from the real install (at most 2M tokens, $1).
-  - **Spend:** about 57M at 03:00Z; forecast about 85M against 67M central and 100M ceiling.
-- **`atrio-20261214-8`:** merged; the drill item closes with -11's second drill.
+- **Standing rules:**
+  - item 82: every worker brief says to commit nothing under board/ or any other main-only path on its branch;
+  - from v2.6, review records hold the review form: "What this change does", "Read", "Not checked" and a closing
+    verdict line (the Architect, `-11/architect/2`).
+- **`atrio-20261215-1` (guard forms, P0, high-assurance):** G2 at 5d3d2dad on `issue/atrio-20261215-1-guardforms-r2`,
+  after three folds. Its last Fable delta review is running (`a9a5bf5c0e28bb11e`).
+  - **Stop rule** (`/cto/3`): on PASS or PASS-WITH-MINORS, hold, merge and file the minors; on FAIL, stop, with no
+    fourth round, and bring it to the CTO.
+  - **Spend:** about 38M at 05:00Z; forecast about 48M against 25M central and the 57M overnight ceiling.
+  - **The draft profile line** (the whole values section) is in its lanes.md, for the CEO's `/atrio` window.
+- **`atrio-20261214-11` (v2.6):**
+  - **the record lane:** merged at f67dd8c (3076 passed, 3 skipped);
+  - **S:** merge-ready on `issue/atrio-20261214-11-standard-r2` at 14cb7740 (PASS, 891072c). `STANDARD.md` last
+    changed at 708b138c, `README.md` (the badge only) at 14cb7740;
+  - **T:** merge-ready at 7c80a88f (PASS, df48f9b); `SKILL.md` last changed there;
+  - **the morning:** the CEO's go on S and T, then S merged, then T, then the tag (the CTO's), then a live `/atrio`
+    run from the real install (at most 2M tokens, $1);
+  - **two drills done** (sub-agent, on assembled trees): the second confirmed mode A end to end, and closes -8's
+    drill item;
+  - **spend:** about 86M at 04:00Z; forecast about 106M against 67M central (1.6x), under the 120M line.
+- **`atrio-20261215-2` (README):** merged at 2ebd654 and reported.
 - **Brief 2's lane P** (parked at 5210f91) and lane V (no plan): wait for the CTO.
 
 ## Messages received, not yet handled
