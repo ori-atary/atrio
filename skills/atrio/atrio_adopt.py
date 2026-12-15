@@ -305,7 +305,8 @@ def _ignore_seats(project, written, kept, out):
     if os.path.exists(path):
         with open(path, "rb") as handle:
             raw = handle.read()
-    have = {line.rstrip() for line in raw.decode("utf-8", "replace").splitlines()}  # git ignores a leading space
+    # Git keeps a leading space or a trailing tab as part of the pattern, so only trailing spaces are cut.
+    have = {line.rstrip(" ") for line in raw.decode("utf-8", "replace").splitlines()}
     if have & {SEATS_RULE, SEATS_RULE.rstrip("/"), "/" + SEATS_RULE, "/" + SEATS_RULE.rstrip("/")}:
         kept.append(".gitignore")
         out("kept      .gitignore (it already ignores %s)" % SEATS_RULE)

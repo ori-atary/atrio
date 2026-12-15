@@ -641,3 +641,10 @@ def test_board_step_adds_the_rule_when_the_only_one_has_a_leading_space(tmp_path
     (project / ".gitignore").write_bytes(("  " + SEATS + "\n").encode())  # git does not ignore that
     assert run_board(project)[0] == 0
     assert (project / ".gitignore").read_bytes() == ("  " + SEATS + "\n" + SEATS + "\n").encode()
+
+
+def test_board_step_adds_the_rule_when_the_only_one_ends_in_a_tab(tmp_path):
+    project = make_project(tmp_path)
+    (project / ".gitignore").write_bytes((SEATS + "\t\n").encode())  # git keeps the tab in the pattern
+    assert run_board(project)[0] == 0
+    assert (project / ".gitignore").read_bytes() == (SEATS + "\t\n" + SEATS + "\n").encode()

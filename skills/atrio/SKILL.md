@@ -112,9 +112,10 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
    - its briefs, task specs or tickets -> kept in place with their own ids and files, never renamed. The brief's form
      (`<board>/templates/brief.md`, STANDARD §4 step 1) is written beside them, not over them. The mapping is the list
      of what the project's briefs must gain to hold the short form: front matter (id, from, to, date, form), a
-     `# Brief <id>:` title, and the parts (status and authority with "Not authorised:", grounding with its marks,
-     the short version, the Definition of Done, what is out of scope, decisions for the CEO with defaults), put on
-     the audit's page; the CTO adds them to a brief as it next writes one.
+     `# Brief <id>:` title, and the parts (status and authority with its budget and "Not authorised:", grounding with
+     its marks, the short version, the Definition of Done, what is out of scope, decisions for the CEO with defaults),
+     put on the audit's page. They stand above the file's first `##` heading; the CTO adds them to a brief as it next
+     writes one.
    - its plans or work notes per brief -> the brief's lane file (`<board>/templates/lanes.md`, §4 step 2), kept where
      they are and under their own names: the audit lists what the form adds: a `# Lanes of brief <id>`
      title, the challenge (for a full brief, the TL's five), a `## Lane states` heading and the report block at the
