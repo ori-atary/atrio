@@ -3,9 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-14, about 23:40 UTC. Seat generation 2 (same session; in-place re-boots). Briefs
-`atrio-20261214-1` to `-3`, `-5`, `-7` and `-8` are merged or done. The CEO is away overnight with autonomy
-(`-11/cto/3`, `board/decisions/2026-12-15-overnight-autonomy-and-offset.md`).
+Last event covered: 2026-12-15, about 03:30 UTC. Seat generation 2 (same session). Briefs `-1` to `-3`, `-5`, `-7`,
+`-8` and `atrio-20261215-2` are merged. The CEO is away overnight with autonomy (`-11/cto/3`).
 
 ## Decisions and where each is recorded
 - Lane plans, rulings, lane state, figures, spend: `board/briefs/<id>/lanes.md`. Branch reviews:
@@ -28,22 +27,32 @@ Last event covered: 2026-12-14, about 23:40 UTC. Seat generation 2 (same session
 - Refusal prefix: `atrio guard: (session) ...` / `atrio guard: (role <skill>) ...`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Overnight rule** (`-11/cto/3`): ceilings may run to 1.5x (item 74 to 57M, -2 to about 43M, -11 to 150M); a part past
-  1.5x its central figure goes to the CTO at once. Every merge that needs no go goes ahead. Waiting for the morning: a
-  merge touching a CEO-gated path (brought merge-ready, head to the CTO), the README merge, and the tag.
-- **Brief `atrio-20261214-8`:** done. W2 merged at a289abd, W1 at 205d6db (3009 passed, 3 skipped); reported
-  (`-8/tl/report`). Spend: 53.3M against 55M / 81M.
-- **Brief `atrio-20261215-1`** (guard forbidden forms, item 74, 25M / 38M): lane G2, Opus worker
-  `a4fef75865cd85f00`, `.worktrees/atrio-20261215-1-guardforms`. The Architect's note (architect/1) is adopted
-  in full and sent to the worker. `LOCAL.example.md` waits until after W1 (now merged): tell the worker to rebase
-  and add the key's line. Next: a fresh Fable reviewer with independent evidence. The guard is code-class: no go.
-- **Brief `atrio-20261215-2`** (the CEO's README, 19M / 28.5M): lane R, Sonnet worker `a4bce41e5c1f847c6`,
-  `.worktrees/atrio-20261215-2-readme`. Next: an Opus reviewer. The merge waits for the CEO's go, though docs-class.
-- **Brief `atrio-20261214-11`** (protocols, v2.6, 67M / 100M):
-  - lane S, Sonnet `af1b1c34bc12312b5`, `.worktrees/atrio-20261214-11-standard`; the habits text is at 131ad70;
-  - lane R (`--record`), Sonnet `ac63dfb890133d14b`, `.worktrees/atrio-20261214-11-record`;
-  - lane T (templates, `SKILL.md`, drill, `RELEASE.md`) starts once S's text is reviewed;
-  - R merges overnight; S and T come to the morning merge-ready together (STANDARD.md and SKILL.md are CEO-gated).
+- **The overnight rule** (`-11/cto/3`):
+  - ceilings to 1.5x;
+  - a part past 1.5x its central figure goes to the CTO at once;
+  - merges that need no go go ahead.
+  The morning holds the CEO-gated merges (S and T), the tag and the live run.
+- **Standing rule (item 82):** every worker brief says: commit nothing under board/ or any other main-only path on
+  your branch. The merge tool checks every commit's diff.
+- **`atrio-20261215-2` (README):** merged at 2ebd654 on the go at db5ae3d9 (branch `-r2`, rebuilt without its board
+  file). Reported. Spend about 20.5M against 19M.
+- **`atrio-20261215-1` (guard forms, high-assurance):**
+  - G2's worker `a4fef75865cd85f00`, branch `issue/atrio-20261215-1-guardforms-r2`;
+  - Fable review PASS-WITH-MINORS at 3962242d; three should-fix items folded at 0edcea7, full suite running;
+  - next: a Fable delta review, then the merge (no go needed: no CEO-gated path);
+  - the draft profile line (whole values section) is in its lanes.md.
+- **`atrio-20261214-11` (v2.6), all three lanes built:**
+  - **S** at e73d58500c33b5b3d4585036c1dd13af64171039: PASS, merge-ready; the go names `STANDARD.md` there;
+  - **the record lane** at c2b022cc: three folds; delta review `a42b487e888a1ce2c` running; it merges overnight,
+    first of -11's lanes;
+  - **T** at 22393242 (`SKILL.md` last changed there): the drill's F1, F2, F4 and F6 folded; delta review
+    `a93dba3f77018e216` running;
+  - **the second drill** `a752c1f8657fd767e`, on the scratch tree `tree2` (main + the record lane + S + T), mode A's
+    full apply step. It closes -8's drill item too.
+  - **The morning:** the CEO's go on S and T together, S then T merged after the record lane, then the tag, then a
+    live `/atrio` run from the real install (at most 2M tokens, $1).
+  - **Spend:** about 57M at 03:00Z; forecast about 85M against 67M central and 100M ceiling.
+- **`atrio-20261214-8`:** merged; the drill item closes with -11's second drill.
 - **Brief 2's lane P** (parked at 5210f91) and lane V (no plan): wait for the CTO.
 
 ## Messages received, not yet handled
@@ -67,6 +76,11 @@ Last event covered: 2026-12-14, about 23:40 UTC. Seat generation 2 (same session
   `dursum.py` (per-module durations), and a private pointers note for brief -3.
 
 ## Honest misses
+- 2026-12-15: the README worker's brief told it to commit its report on its branch, under board/ (main-only). The
+  Architect caught the refusal before the run. The branch was rebuilt, and the CTO rebound the go. Item 82's rule is
+  now in every brief.
+- 2026-12-14: I reported brief -8 done while its live drill had not run. The Architect caught it. Check every DoD
+  item against a record before reporting.
 - 2026-12-14, about 22:11Z: I slipped on item 74 myself. A command meant to append a lane file ended with the
   interpreter started with `-`. I stopped it within about two minutes, it wrote 10 bytes, and no process was left;
   the CTO was told. Lane G2 is the mechanism. Until it merges, I re-read each Bash command's last line before
