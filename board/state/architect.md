@@ -72,8 +72,7 @@ No sub-agent of mine is running.
   all-clear. Working-tree edits of docs are safe when the branch being merged does not touch them.
 
 ## Messages received, not yet handled
-None. The CTO's window is listed as "ATRIO CTO session" (generation 3; it was handing over in place at 2026-12-15,
-early); the TL's as "atrio tl" (generation 2).
+None. The CTO's window is listed as "ATRIO CTO session" (generation 3); the TL's as "atrio tl" (generation 2).
 
 ## Messages sent, not yet acknowledged
 None.
