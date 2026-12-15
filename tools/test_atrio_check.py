@@ -1124,3 +1124,76 @@ def test_record_the_one_question_consult_may_leave_out_not_answered_here(tmp_pat
     assert _consult_file(tmp_path, capsys, _consult(**{"not": None}))[0] == 0
     code, out = _consult_file(tmp_path, capsys, _consult(**{"not": None, "q": "## First question\nAnswer."}))
     assert code == 1 and "Not answered here" in out
+
+
+WRAPPED = "<§4 step 2: a placeholder that starts with a section sign\nand wraps over two lines.>"
+
+
+def test_record_a_brief_left_with_a_placeholder_in_any_part_fails(tmp_path, capsys):
+    five = {n: "**%s.** none." % n for n in ck.BRIEF_FULL}
+    for name in ("Hard lines", "Operations and privacy", "Definitions", "Weak spots"):
+        parts = dict(five, **{name: "**%s.** %s" % (name, WRAPPED)})
+        good = _brief().replace("form: short", "form: full") + "\n" + "\n\n".join(parts.values()) + "\n"
+        code, out = _brief_file(tmp_path, capsys, good)
+        assert code == 1 and "angle brackets" in out, name
+    for key in ("status", "short", "done", "out"):
+        label = {"status": "Status and authority. New work. Budget: 5M tokens. Not authorised: x.",
+                 "short": "The short version.", "done": "Definition of Done.", "out": "Out of scope."}[key]
+        text = _brief(**{key: "**%s** %s" % (label if key == "status" else label, WRAPPED)}) \
+            if key != "status" else _brief(status=_brief().split("\n\n")[1] + " " + WRAPPED)
+        code, out = _brief_file(tmp_path, capsys, text)
+        assert code == 1 and "angle brackets" in out, key
+    template_decisions = '**Decisions for the CEO.** <"None", or at most three (§3 CTO). Each: the question,\nthe options, "Default:", why.>'
+    code, out = _brief_file(tmp_path, capsys, _brief(decisions=template_decisions))
+    assert code == 1 and "angle brackets" in out
+    assert _brief_file(tmp_path, capsys, _brief(out="**Out of scope.** The `<file>` and a <file> in prose."))[0] == 0
+
+
+def test_record_the_acceptance_block_is_checked_for_placeholders(tmp_path, capsys):
+    ok = ("\n## Product acceptance (CTO), 2026-12-15 10:30\n**Accepted,** on the TL's report `x/tl/report`.\n"
+          "- **Met:** all.\n- **Limits accepted:** none.\n- **Spend:** 4M against 5M, tokens.\n"
+          "- **Findings filed:** none.\n")
+    assert _brief_file(tmp_path, capsys, _brief() + ok)[0] == 0
+    for old, new in (("all.", "<against the outcome.>"), ("Limits accepted:** none.", "Limits accepted:** <each, and by\nwhom (§5).>"),
+                     ("Findings filed:** none.", "Findings filed:** <by id.>")):
+        code, out = _brief_file(tmp_path, capsys, _brief() + ok.replace(old, new))
+        assert code == 1 and "angle brackets" in out, old
+
+
+def test_record_a_lane_file_left_with_a_placeholder_fails(tmp_path, capsys):
+    for kw in ({"challenge": "**Challenge.** " + WRAPPED}, {"states": "## Lane states\n" + WRAPPED}):
+        code, out = _lanes_file(tmp_path, capsys, _lanes(**kw))
+        assert code == 1 and "angle brackets" in out
+    full = _lanes(challenge="**Challenge.** x.\n\n" + "\n".join(
+        "**%s.** %s" % (n, WRAPPED if n == "Method and architecture" else "x.") for n in ck.LANE_FULL))
+    code, out = _lanes_file(tmp_path, capsys, full)
+    assert code == 1 and "angle brackets" in out
+    report = _lanes().replace("met, the merge.", WRAPPED)
+    assert "angle brackets" in _lanes_file(tmp_path, capsys, report)[1]
+
+
+def test_record_a_consult_and_a_review_left_with_a_placeholder_fail(tmp_path, capsys):
+    assert "angle brackets" in _consult_file(tmp_path, capsys, _consult(answer="**The answer.** " + WRAPPED))[1]
+    assert "angle brackets" in _consult_file(tmp_path, capsys, _consult(who="## Who decides what\n" + WRAPPED))[1]
+    assert "angle brackets" in _rec(tmp_path, capsys, _review(read="**Read.** " + WRAPPED))[1]
+    assert "angle brackets" in _rec(tmp_path, capsys, _review(evidence="## Evidence\n" + WRAPPED))[1]
+    assert _rec(tmp_path, capsys, _review(does="**What this change does.** It adds a<=b and a -> b, and <file>."))[0] == 0
+
+
+def test_record_a_legacy_brief_keeps_its_own_name_and_a_wrapped_not_authorised_passes(tmp_path, capsys):
+    assert _rec(tmp_path, capsys, _brief(), "atrio-20261299-1-export.md")[0] == 0
+    assert _rec(tmp_path, capsys, _brief(), "atrio-20261299-1.md")[0] == 0
+    code, out = _rec(tmp_path, capsys, _brief(), "atrio-20261299-12.md")
+    assert code == 1 and "not the file's name" in out
+    wrapped = _brief(status="**Status and authority.** New work. Budget: 5M tokens. Not\nauthorised: any change to the guard.")
+    assert _brief_file(tmp_path, capsys, wrapped)[0] == 0
+
+
+def test_record_a_projects_own_layout_for_lane_and_consult_files_passes(tmp_path, capsys):
+    assert _rec(tmp_path, capsys, _consult(), "answer-from-the-architect.md")[0] == 0
+    assert _rec(tmp_path, capsys, _consult(), "atrio-20261299-2-answer.md")[0] == 0
+    code, out = _rec(tmp_path, capsys, _consult(), "atrio-20261299-7.md")  # named as another consult
+    assert code == 1 and "not the file's name" in out
+    assert _rec(tmp_path, capsys, _lanes(), "lanes-of-3.md")[0] == 0
+    (tmp_path / "atrio-20261299-3-export").mkdir()
+    assert _rec(tmp_path, capsys, _lanes(), "atrio-20261299-3-export/lanes.md")[0] == 0

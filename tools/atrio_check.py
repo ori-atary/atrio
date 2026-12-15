@@ -551,7 +551,10 @@ DECISIONS_CAP = 3  # section 3 CTO: at most three decisions for the CEO in the r
 RECORD_NOT_CHECKED = ("Not checked: that anything the record says is true, that a mark is honest, that its advice or "
                       "findings are sound, and where it is filed.")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
-_PLACEHOLDER = re.compile(r"<(?!https?:)[A-Za-z][^<>\n]*>")
+# A template's angle-bracket placeholder: `<` then a non-space, text without `<` or `>` (it may wrap over lines), then
+# `>` after a non-space that is not `-` or `=` (so `->`, `<=` and "a < b" are not one). The rule that decides which
+# of these is a placeholder is in _placeholders.
+_PLACEHOLDER = re.compile(r"<(?![\s=])[^<>]{1,800}?(?<![\s=-])>")
 _BOLD_START = re.compile(r"^(?:[-*]\s+)?\*\*([^*\n]+)\*\*")
 _HEADING_START = re.compile(r"^#{1,6}\s")
 # The bold labels that open a part of some form. A line that starts with other bold text (a fact, a decision) is
@@ -630,10 +633,21 @@ def _without_code(text):
     return re.sub(r"`[^`\n]*`", "", text)
 
 
-def _placeholders(faults, text, what="the record"):
-    left = _PLACEHOLDER.findall(_without_code(text))
-    if left:
-        faults.append(("FAIL", "%s still holds a template line in angle brackets: %s" % (what, left[0])))
+def _placeholders(faults, text, what="the record", front=False):
+    """A template line left in angle brackets. Outside code, a span `<...>` is a left-over placeholder when it holds
+    a space or a line break (a sentence of the template, wrapped or not, whatever its first character), or when it is
+    one word on a heading line or in the front matter (`<id>`, `<yyyy-mm-dd>`). One word in prose, such as `<file>`,
+    is the project's own text and is not flagged. A link `<https://...>` is not a placeholder."""
+    text = _without_code(text)
+    for match in _PLACEHOLDER.finditer(text):
+        span = match.group(0)
+        if re.match(r"<https?:", span):
+            continue
+        line = text[text.rfind("\n", 0, match.start()) + 1:match.start()]
+        if re.search(r"\s", span) or front or line.startswith("#"):
+            faults.append(("FAIL", "%s still holds a template line in angle brackets: %s" % (
+                what, " ".join(span.split())[:50])))
+            return
 
 
 def _need(faults, found, what):
@@ -716,6 +730,7 @@ def _brief_acceptance(faults, lines):
         if later.startswith("## "):
             break
         body.append(later)
+    _placeholders(faults, "\n".join([head] + body), "the acceptance")
     first = next((e for e in body if e.strip()), "")
     if not re.match(r"\*\*(Accepted|Sent back),\*\*\s+on\b", first) or "report" not in first.lower():
         faults.append(("FAIL", "the acceptance does not open with \"Accepted\" or \"Sent back\" on a named report"))
@@ -740,11 +755,12 @@ def check_brief(text, path):
         if not keys.get(key):
             faults.append(("FAIL", "front matter: %s: absent" % key))
     stem = os.path.splitext(os.path.basename(path))[0]
-    if keys.get("id") and keys["id"] != stem:
-        faults.append(("FAIL", "front matter: id %s is not the file's name %s" % (keys["id"], stem)))
+    if keys.get("id") and stem != keys["id"] and not stem.startswith(keys["id"] + "-"):
+        # a project's own legacy brief keeps its own name (B-7-export.md): the id, then a dash and more, is its name
+        faults.append(("FAIL", "front matter: id %s is not the file's name %s (or its start)" % (keys["id"], stem)))
     if keys.get("date") and _bad_date(keys["date"]):
         faults.append(("FAIL", "front matter: date is not yyyy-mm-dd"))
-    _placeholders(faults, "\n".join(front), "the front matter")
+    _placeholders(faults, "\n".join(front), "the front matter", front=True)
     title = next((e for e in rest if e.strip()), "")
     word = "Consult" if kind == "consult" else "Brief"
     if not re.match(r"# %s %s\b" % (word, re.escape(keys.get("id", "")) if keys.get("id") else r"\S+"), title):
@@ -762,7 +778,7 @@ def check_brief(text, path):
             _need(faults, _part(head, name), name)
         status = _part(head, "Status and authority") or ""
         if status.strip():
-            if not re.search(r"Not authori[sz]ed:\s*\S", status):
+            if not re.search(r"Not\s+authori[sz]ed:\s*\S", status):
                 faults.append(("FAIL", "Status and authority: \"Not authorised:\" with words after it is absent"))
             budget = re.search(r"(?i)\bbudget\b(.*)", status, re.S)
             if not budget or not (re.search(r"\d[\d.,]*\s?[MmKkBb]?\b\W*[A-Za-z]{3,}", budget.group(1))
@@ -801,7 +817,8 @@ def check_lanes(text, path):
     if not match:
         return [("FAIL", "the title is not \"# Lanes of brief <id>\"")]
     folder = os.path.basename(os.path.dirname(os.path.abspath(path)))
-    if os.path.basename(path) == "lanes.md" and match.group(1).rstrip(",;:") != folder:
+    lid = match.group(1).rstrip(",;:")
+    if os.path.basename(path) == "lanes.md" and folder != lid and not folder.startswith(lid + "-"):
         faults.append(("FAIL", "the title's brief id %s is not the folder's name %s" % (match.group(1), folder)))
     cut = next((at for at, e in enumerate(lines) if e.startswith("## ")), len(lines))
     head = lines[:cut]
@@ -827,8 +844,11 @@ def check_consult(text, path):
     if not match:
         return [("FAIL", "the title is not \"# Consult <id>: <the question>\"")]
     stem = os.path.splitext(os.path.basename(path))[0]
-    if match.group(1) != stem:
-        faults.append(("FAIL", "the title's id %s is not the file's name %s" % (match.group(1), stem)))
+    # a consult is named by its id; another name is the project's own layout, and the title's id stands, unless the
+    # name is itself another consult's id (the same shape as the id: letters, a date, a number)
+    cid = match.group(1)
+    if stem != cid and not stem.startswith(cid + "-") and re.fullmatch(r"[A-Za-z]+-\d{8}-\d+(-.*)?", stem):
+        faults.append(("FAIL", "the title's id %s is not the file's name %s" % (cid, stem)))
     asked = re.search(r"^Asked by\b.*?(?:\n\n|\Z)", text, re.M | re.S)
     if not asked or not re.search(r"\d{4}-\d{2}-\d{2}", asked.group(0)) or "STANDARD" not in asked.group(0):
         faults.append(("FAIL", "\"Asked by ... on <date> under STANDARD ...\": absent, or without its date or its "
