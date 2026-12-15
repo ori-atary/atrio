@@ -43,5 +43,5 @@ risk, failure and rollback (§4).>
 **<Accepted or Sent back>,** on <the report's id> and its evidence.
 - **Met:** <against the outcome.>
 - **Limits accepted:** <each, and by whom (§5).>
-- **Spend:** <measured> against <estimated>, <the unit>.
+- **Spend:** <the measured cost> against <the estimate>, <the unit>.
 - **Findings filed:** <by id.>

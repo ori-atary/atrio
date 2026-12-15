@@ -527,7 +527,7 @@ def drop(text, start, end):
     return re.sub(r"^%s.*?(?=^%s)" % (re.escape(start), re.escape(end)), "", text, flags=re.M | re.S)
 
 
-COMMON = [(r"<measured>", "4M"), (r"<estimated>", "5M"), (r"<the unit>", "tokens")]
+COMMON = [(r"<the measured cost>", "4M"), (r"<the estimate>", "5M"), (r"<the unit>", "tokens")]
 
 
 def record_check():
@@ -599,6 +599,18 @@ def test_a_filled_lane_file_holds_its_form_short_and_full(tmp_path):
     assert faults_of(check, short, path, "lanes") == []
     assert faults_of(check, full.replace("**Testing.**", "**Tests.**"), path, "lanes"), "a full part gone"
     assert faults_of(check, full.replace("**Docs made untrue:**", "**Docs:**"), path, "lanes"), "a report part gone"
+
+
+def test_a_placeholder_left_in_a_filled_lane_file_fails_the_check(tmp_path):
+    check = record_check()
+    folder = tmp_path / "t-20261201-1"
+    folder.mkdir()
+    path = folder / "lanes.md"
+    title = [(r"# Lanes of brief <id>", "# Lanes of brief t-20261201-1")] + COMMON
+    assert faults_of(check, fill(template("lanes.md"), title), path, "lanes") == []
+    for left in ("<the measured cost>", "<the estimate>", "<the unit>"):
+        got = faults_of(check, fill(template("lanes.md"), [r for r in title if r[0] != left], keep=left), path, "lanes")
+        assert got, "a lane file that still holds %s passed the check" % left
 
 
 def test_a_filled_consult_holds_its_form(tmp_path):
