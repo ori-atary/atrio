@@ -4,8 +4,9 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 name a file outside the repository by a placeholder, never a machine path.
 
 **Last event covered: 2026-12-15: the CEO's new README is merged** (`2ebd654`, brief `atrio-20261215-2`; 3009
-passed), after both lanes of brief `-8` (`a289abd`, `205d6db`). The TL's hold is lifted
-(`atrio-20261215-2/tl/clear-R2`); no hold is in force. This window runs in the VS Code panel (seat generation 2,
+passed), after both lanes of brief `-8` (`a289abd`, `205d6db`); **then lane R of brief `-11`, `--record`**
+(`f67dd8c`; 3076 passed), with its docs done. The TL's hold is lifted (`atrio-20261214-11/tl/clear-K`); no hold
+is in force. This window runs in the VS Code panel (seat generation 2,
 Claude Code 2.1.346); it booted again in place on 2026-12-14 (`seat/architect/9`). No release is tagged; the
 first will be v2.6.
 
@@ -40,9 +41,12 @@ No sub-agent of mine is running.
 - **Brief `atrio-20261214-11` (v2.6; granted 67M central, 100M ceiling, about 2M of it mine; lanes S, T, R; the
   CEO is away overnight with autonomy, `-11/cto/3`):** the three habits' text is my consult
   `docs/consults/atrio-20261214-11-tl-1.md` (§13 rule 3, §8, §4 step 5, an eleventh row of the handoffs table).
-  When it merges: in `docs/architecture.md`, the rows for the records' forms and three rules I named as mine (a
-  review's body is read by the setup check, never by the merge tool; one mode for a record's form; no template in
-  a folder the merge tool reads); `docs/atrio-check.md`; `docs/adopting.md`; the README's badge is the CEO's.
+  **Lane R is merged and its docs are done:** `docs/atrio-check.md` ("The record mode"), two rules and a row in
+  `docs/architecture.md` section 3, a forward line in consult `-12`. **Lane S (the standard's text) and lane T
+  (templates, `/atrio`'s wiring) are not merged.** After T: `docs/adopting-existing-roles.md` lines 8, 87 to 101
+  and 105 to 107 (mode A's new step order, board-only adopters, the root page: the TL's list), `docs/adopting.md`,
+  the rule "no template in a folder the merge tool reads", and the pages after the live drill. After S: every
+  page that quotes v2.5. Under v2.6 a consult's title carries its id with dashes, not slashes.
 - **Brief `atrio-20261215-1` (the guard refuses the machine's forbidden command forms; lane G2, high-assurance):**
   my note `docs/consults/atrio-20261215-1-architect-1.md`; the TL adopted its five points, and the CTO ruled the
   writable off switch a named limit. The limits come back in the TL's report. When G2 merges: the interface row
