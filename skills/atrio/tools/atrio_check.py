@@ -552,7 +552,22 @@ RECORD_NOT_CHECKED = ("Not checked: that anything the record says is true, that 
                       "findings are sound, and where it is filed.")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
 _PLACEHOLDER = re.compile(r"<(?!https?:)[A-Za-z][^<>\n]*>")
-_PART_END = re.compile(r"^(?:[-*]\s+)?\*\*[^*\n]+\*\*|^#{1,6}\s")
+_BOLD_START = re.compile(r"^(?:[-*]\s+)?\*\*([^*\n]+)\*\*")
+_HEADING_START = re.compile(r"^#{1,6}\s")
+# The bold labels that open a part of some form. A line that starts with other bold text (a fact, a decision) is
+# inside the part it sits in, not the start of the next one.
+PART_NAMES = frozenset(BRIEF_SHORT + BRIEF_FULL + LANE_FULL + REPORT_PARTS + ACCEPT_PARTS + (
+    "Challenge", "Messages", "What this change does", "Read", "Not checked"))
+
+
+def _part_end(line):
+    if _HEADING_START.match(line):
+        return True
+    bold = _BOLD_START.match(line)
+    if not bold:
+        return False
+    name = re.sub(r"\s*[.:]\s*$", "", bold.group(1).strip())
+    return name in PART_NAMES or name.startswith(("Stage 1", "Verdict"))
 _SPEND = re.compile(r"\d[\d.,]*\s?[MmKkBb]?\b[^\d\n]*?\bagainst\b[^\d\n]*\d[\d.,]*\s?[MmKkBb]?\b\W*[A-Za-z]{3,}")
 
 
@@ -588,7 +603,7 @@ def _part(lines, label):
         if match:
             body = [entry[match.end():]]
             for later in lines[at + 1:]:
-                if _PART_END.match(later):
+                if _part_end(later):
                     break
                 body.append(later)
             return "\n".join(body).strip()
@@ -718,6 +733,8 @@ def check_brief(text, path):
     if front is None:
         return [("FAIL", "no front matter between two --- lines")]
     kind = keys.get("kind")
+    # A brief with `kind: consult` is a short request for an answer (consult -12): only its header and its title are
+    # checked here, not the parts of a brief. The answer, in docs/consults/, is checked as a consult.
     need = ("id", "from", "to", "date") if kind == "consult" else ("id", "from", "to", "date", "form")
     for key in need:
         if not keys.get(key):
@@ -828,8 +845,11 @@ def check_consult(text, path):
     if not re.search(r"^\*\*Who decides what[^*\n]*\*\*\s*\S", text, re.M) and not re.search(
             r"^#{2,3} Who decides what[^\n]*\n\s*[^#\s]", text, re.M):
         faults.append(("FAIL", "Who decides what: absent or empty"))
-    if not re.search(r"^\*\*Not answered here[^*\n]*\*\*|^#{2,3} Not answered here", text, re.M):
-        faults.append(("FAIL", "Not answered here: absent"))
+    own = ("The answer", "Read for it", "Who decides what", "Not answered here", "Forward lines")
+    questions = [h for h in re.findall(r"^## (.+?)\s*$", text, re.M) if not h.startswith(own)]
+    if questions and not re.search(r"^\*\*Not answered here[^*\n]*\*\*|^#{2,3} Not answered here", text, re.M):
+        faults.append(("FAIL", "Not answered here: absent (a consult with question sections holds it; the one-question "
+                               "short form may leave it out)"))
     if asked and re.search(r"\u00a7\s?2\b", asked.group(0)) and answer:  # a departure from a standing rule
         if not re.search(r"(?i)rule is changed|exception is recorded|(?:^|\W)no\b", answer):
             faults.append(("FAIL", "a departure from a rule (section 2) states none of: the rule changed, an "
@@ -930,9 +950,9 @@ def check_decision(text, path):
         faults.append(("FAIL", "the header does not parse the way the merge tool reads it"))
     if not keys.get("date") or _bad_date(keys["date"]):
         faults.append(("FAIL", "front matter: date absent or not yyyy-mm-dd"))
-    quoted = re.search(r"^>\s*\S|\"[^\"\n]*\S+\s+\S+\s+\S+[^\"\n]*\"|\u201c[^\u201d\n]+\u201d", "\n".join(rest), re.M)
+    quoted = re.search(r"^>\s*\S|\"[^\"]*\S[^\"]*\"|\u201c[^\u201d]*\S[^\u201d]*\u201d", "\n".join(rest), re.M)
     if not quoted:
-        faults.append(("FAIL", "the CEO's words are not quoted (a > line, or text in quotation marks)"))
+        faults.append(("FAIL", "the CEO's words are not quoted (a > line, or text in quotation marks, on one line or several)"))
     del lines
     return faults
 
@@ -970,11 +990,13 @@ def run_record(project, value):
         _say("atrio_check: --record: no such file: %s" % _say_name)
         return 2
     try:
-        with open(value, encoding="utf-8-sig") as handle:
+        with open(value, encoding="utf-8") as handle:  # strict, as merge.load_records decodes a record
             text = handle.read().replace("\r\n", "\n")
     except (OSError, UnicodeError):
         _say("FAIL  %s: cannot be read as UTF-8 text" % value)
         return 1
+    bom = text.startswith("\ufeff")  # the merge tool decodes without dropping it, and then finds no header
+    text = text[1:] if bom else text
     form = record_form(text)
     if form is None:
         _say("FAIL  %s: no form recognised (its header or title names none of: %s)" % (
@@ -983,6 +1005,8 @@ def run_record(project, value):
     label, checker = FORMS[form]
     try:
         faults = checker(text, value)
+        if bom:
+            faults.insert(0, ("FAIL", "begins with a byte order mark: the merge tool reads no header from it"))
     except Exception as exc:  # noqa: BLE001 - a record that breaks a checker is one line, not a traceback
         _say("FAIL  %s: could not be checked as %s (%s)" % (value, label, type(exc).__name__))
         return 1

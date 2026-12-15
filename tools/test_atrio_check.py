@@ -810,6 +810,7 @@ def _consult(**over):
         "who": "## Who decides what\nThe CTO decides the order.",
         "not": "## Not answered here\nNothing.",
         "fwd": "## Forward lines",
+        "q": None,
     }
     parts.update(over)
     return "\n\n".join(v for v in parts.values() if v) + "\n"
@@ -938,7 +939,7 @@ def test_record_a_brief_reads_the_head_and_checks_its_acceptance(tmp_path, capsy
     ({"read": "**Read for it.** The standard."}, "Not read"),
     ({"read": "**Read for it.** The standard. **Not read:**"}, "Not read"),
     ({"who": None}, "Who decides what"),
-    ({"not": None}, "Not answered here"),
+    ({"not": None, "q": "## Is it sound?\nYes."}, "Not answered here"),
     ({"title": "# Consult atrio-20261299-9: other"}, "not the file's name"),
 ])
 def test_record_a_consult_each_part_is_held(tmp_path, capsys, over, word):
@@ -1086,3 +1087,40 @@ def test_record_a_name_the_console_cannot_encode_is_shown_escaped(tmp_path, monk
     path.write_text("notes", encoding="utf-8")
     assert ck.main(["--project", str(tmp_path), "--record", str(path)]) == 1
     assert "caf\\xe9" in out.getvalue()
+
+
+def test_record_a_decision_quote_is_any_text_in_quotes_across_lines_or_a_quote_line(tmp_path, capsys):
+    base = "---\ndate: 2026-12-15\nkind: ruling\n---\n# A ruling\n\n**The CEO's words:** %s\n"
+    for words in ('"Go"', '"yes, go"', '"keep it\nsmall, and\nplain"', "\u201cgo\u201d"):
+        assert _rec(tmp_path, capsys, base % words)[0] == 0, words
+    assert _rec(tmp_path, capsys, base % "\n> go")[0] == 0
+    for words in ('""', '"  "', "go"):
+        assert _rec(tmp_path, capsys, base % words)[0] == 1, words
+
+
+def test_record_a_byte_order_mark_is_one_fault_and_the_decoding_is_strict(tmp_path, capsys):
+    code, out = _rec(tmp_path, capsys, "\ufeff" + _review())
+    assert code == 1 and out.count("byte order mark") == 1 and "(1 fault)" in out
+    code, out = _rec(tmp_path, capsys, "\ufeff" + _go())
+    assert code == 1 and "byte order mark" in out
+    assert _rec(tmp_path, capsys, _review())[0] == 0
+    (tmp_path / "bad.md").write_bytes(_review().encode("utf-8") + b"\xff")
+    assert ck.main(["--project", str(tmp_path), "--record", str(tmp_path / "bad.md")]) == 1
+    assert "UTF-8" in capsys.readouterr().out
+
+
+def test_record_a_fact_or_decision_that_starts_with_bold_text_stays_in_its_part(tmp_path, capsys):
+    grounding = "**Grounding.**\n- **The check** exists (exists: tools/atrio_check.py)\n- **A new mode** (new)"
+    decisions = "**Decisions for the CEO.**\n- **Which order?** Options a, b. Default: a."
+    assert _brief_file(tmp_path, capsys, _brief(grounding=grounding, decisions=decisions))[0] == 0
+    code, out = _brief_file(tmp_path, capsys, _brief(decisions="**Decisions for the CEO.**\n- **Which?** Options a, b."))
+    assert code == 1 and "Default:" in out
+    # a bold part name still ends a part
+    code, out = _brief_file(tmp_path, capsys, _brief(short="**The short version.**"))
+    assert code == 1 and "The short version: empty" in out
+
+
+def test_record_the_one_question_consult_may_leave_out_not_answered_here(tmp_path, capsys):
+    assert _consult_file(tmp_path, capsys, _consult(**{"not": None}))[0] == 0
+    code, out = _consult_file(tmp_path, capsys, _consult(**{"not": None, "q": "## First question\nAnswer."}))
+    assert code == 1 and "Not answered here" in out
