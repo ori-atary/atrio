@@ -125,7 +125,8 @@ A change to any of these is a change to a public interface: the Architect is con
 | The merge tool's command line and its exit codes 0 to 5 | - | the TL, the role skills | `merge-tool.md`, "Use" |
 | The guard's entries (`role`, `subagent`, `session`), its hook command and the form of its refusal | - | the tracked hooks, the merge tool's probe, the setup check | `atrio-guard.md`, `atrio-check.md` |
 | The gauge's modes and commands (`prompt`, `post-tool`, `pre-compact`, `session-start`; `status`, `seats`, `handed-off`) | - | the local hooks, the role skills | `gauge-failures.md`, `seat-files.md` |
-| The setup check's modes (`--before-arming`, `--print-hooks`, `--caps`) and its exit codes | - | `/atrio`, `atrio_adopt.py`, a role skill's boot | `atrio-check.md` |
+| The setup check's modes (`--before-arming`, `--print-hooks`, `--caps`, `--record FILE`) and its exit codes | - | `/atrio`, `atrio_adopt.py`, a role skill's boot, a role before it points to a record | `atrio-check.md` |
+| A record's form: the header keys and the part names of a brief, a lane file, a review record, a consult's answer and a decision file | the record's one writer (the CTO, the TL, the Architect) | the setup check's record mode; for a review's, a go's and a waiver's header, the merge tool | `atrio-check.md`, "The record mode"; `merge-tool.md`, "Record formats" |
 | `atrio_adopt.py`'s commands (`copy`, `drift`, `arm`, `board`) and its list of templates | - | `/atrio` | `adopting.md` |
 | A board template's headings, which carry the standard's words (§8, §13 rule 6, §14 rule 1) | a lane, tied by a test | `atrio_adopt.py board`; the cap check reads `BOARD.md` by name | `adopting.md`, `atrio-check.md` |
 | `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json` | a release's branch; the installer; `atrio_adopt.py` | the installer, `/atrio` | `releases.md`, `adopting.md` |
@@ -133,10 +134,17 @@ A change to any of these is a change to a public interface: the Architect is con
 | The roadmap page's plan | a CTO | the fill and check scripts | `skills/roadmap-page/references/data.md` |
 | A message's id, `<brief-id>/<role>/<n>` | each sender | every role | STANDARD §7, §13 rule 2 |
 
-Two rules about them:
-1. **The merge tool takes three settings from a project and no more:** the integration branch, the required
+Four rules about them:
+1. **A record's header is the merge tool's; its body is the setup check's.** The merge tool reads the header of a
+   verdict, a go and a waiver and never a body, and no check of form is a condition of a merge. The record mode
+   reads a header through the merge tool's own reader, so the two cannot disagree about what counts. Held by: the
+   record mode's tests. Decided: the Architect, 2026-12-15 (`consults/atrio-20261214-12.md`, "Who decides
+   what"); built in brief `atrio-20261214-11`, lane R.
+2. **One mode for a record's form.** A new form is one function and one entry in the check's table of forms, with
+   its tests, never a new mode or a new script. Decided: the Architect, 2026-12-15 (the same consult).
+3. **The merge tool takes three settings from a project and no more:** the integration branch, the required
    check, and where the records live. Decided: the CTO, brief `atrio-20261214-1`, ruling `cto/2`.
-2. **A hook's command is written by a tool from one canon, never by hand,** and an existing hook is never
+4. **A hook's command is written by a tool from one canon, never by hand,** and an existing hook is never
    rewritten. Decided: `consults/ceo-trio-20261211-2-29.md`; `board/decisions/2026-12-12-guard-delivery-road.md`.
 
 ## 4. The dependency list

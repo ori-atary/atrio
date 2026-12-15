@@ -6,11 +6,11 @@ adopting project `/atrio` copies the four into `.claude/atrio/tools/` (`skills/a
 2026-12-14); so far that has run in a scratch project and in the tests' fixtures, and in no real project. Run it
 from the copy:
 
-    "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py [--before-arming | --print-hooks | --caps]
+    "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py [--before-arming | --print-hooks | --caps | --record FILE]
 
 It prints one line per check, then one "Not checked" line, and exits 1 when any check fails (2 on a usage error). It
 reads the project and writes nothing into it; its probe seat lives in a scratch folder. It never starts Claude Code
-and never uses the network. `--caps` is a mode of another kind, with its own section below.
+and never uses the network. `--caps` and `--record` are modes of another kind, each with its own section below.
 
 A line can hold a name that comes from the project. Where the output's encoding cannot write a character of it,
 the line shows that character as its backslash escape, so the run goes on and two different names stay different
@@ -90,7 +90,9 @@ two sizes the standard fixes, and no other: a role's state file, about 150 lines
 
 - **What it reads.** The board's folder: the path the config's `records` key names, else `board`. In it,
   `state/<name>.md` for each role of the config's `write_allowlist` (the last word of the role's name, so
-  `<p>-cto` gives `cto`) and for any other `.md` file found in `state/`; and the page, `BOARD.md`.
+  `<p>-cto` gives `cto`) and for any other `.md` file found in `state/`; and the page, `BOARD.md`. Where the
+  board's folder holds no `BOARD.md` and the project's root does, the root's page is counted, under the same cap:
+  a project that already kept its front page there keeps it.
 - **What it prints.** One line per file: `ok` with the count and the cap; `WARN` when the file is over its cap;
   `--` when the file is not there, or the project has no board folder. Lines are counted by their newline bytes.
 - **It warns and never blocks.** It exits 0 whatever it finds: a file over its cap, a config that cannot be read
@@ -111,8 +113,50 @@ What it does not show:
 In this repository on 2026-12-15 it counts the three state files and says of the page "not found": the CEO's page
 is not yet a file of this board.
 
-The modes that print their own lines sit in one table in the check (`SIDE_MODES`), so a later mode, one that takes
-an argument included, is one function and one entry.
+The modes that print their own lines sit in one table in the check (`SIDE_MODES`): a mode is one function and one
+entry there.
+
+## The record mode
+
+`--record <file>` checks that one record holds its form (merged 2026-12-15, brief `atrio-20261214-11`, lane R;
+the design is `docs/consults/atrio-20261214-12.md`). The forms come with standard v2.6, which was not yet merged
+when this was written; v2.5, the text in force, asks for none of them, so today the mode is a tool a role may use.
+
+    "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py --record <file>
+
+**The form is picked from the record itself,** never by an option, in this order:
+
+| Form | Known by | What must hold |
+|---|---|---|
+| A review record | a `verdict`, `stage` or `must_fix` key in its header, or a title that starts "# Review:" | the header as the merge tool reads and counts it (the check calls the merge tool's own reader); a title with the header's branch and the first eight characters of its head; "What this change does" and "Read"; a "Stage 1" line that opens with Pass or Fail and agrees with the verdict; the headings "Must fix", "Should fix", "Nice to have" and "Evidence", the first and the last never empty ("None" where there is nothing); "Not checked"; a closing verdict line with the header's word and its full head; the Must-fix numbers the same in the header and the body |
+| A decision file | `kind: go` or `kind: waiver`; or a header with `kind` and `date` and no `id` | a date; the CEO's words quoted; and for a go or a waiver, that the merge tool's own reader counts it |
+| A brief | an `id` key in its header, or a title that starts "# Brief " | the header's `id`, `from`, `to`, `date` and `form`; the id as the file's name or its start; the title "# Brief <id>: ..."; the six parts of the short form, and the five more of the full one; "Not authorised:" with words after it; a budget with its unit, or "none"; each grounding fact with exactly one of the five marks, and "check:" on an inferred or unverified one; "Default:" on each decision; a high-assurance brief is never short. A brief with `kind: consult` is checked for its header and title only. Its acceptance, once there: the heading with its time, "Accepted" or "Sent back" on a named report, and the lines Met, Limits accepted, Spend (two numbers and a unit) and Findings filed |
+| A lane file | a title that starts "# Lanes of brief" | the title's id as the folder's name; "Challenge"; the five parts of a full brief's half, all or none; the heading "Lane states"; and for its report, once there, the six lines, with two numbers and a unit in "Cost" |
+| A consult's answer | a title that starts "# Consult " | the title "# Consult <id>: <the question>"; "Asked by ... on <date> under STANDARD ..."; "The answer"; "Read for it"; "Not read", with words after it; "Who decides what"; "Not answered here" when the answer has question sections; and for a departure from a rule, one of the three answers |
+
+In every form, a line of the template left in angle brackets fails.
+
+- **What it prints.** One line per fault, `FAIL` or `WARN`; then one line that says the record holds its form or
+  does not; then a "Not checked" line. The two warnings: a short brief far over its size, and more than three
+  decisions for the CEO.
+- **Exit codes.** 0: the record holds its form (a warning is not a fault). 1: it does not, or no form is
+  recognised, or the file is not UTF-8 text. 2: no such file, or a wrong command line. Unlike `--caps` it judges:
+  a record that fails is corrected before it is pointed to, and nothing is blocked by that.
+- **It shows form, never truth.** Its last line says so: not that anything the record says is true, that a mark
+  is honest, that advice or findings are sound, or where the record is filed.
+
+What it does not hold:
+- **That anyone runs it.** No hook and no merge condition calls it. The merge tool's conditions are unchanged: it
+  reads a record's header and never its body.
+- **Records written before the forms.** This repository's briefs, reviews and consults of before v2.6 were not
+  written to them and are not expected to pass.
+- **An id with a slash in a consult's title.** The title's id holds letters, digits, dots, dashes and
+  underscores, so a consult named by a message id is written with dashes there.
+
+Run in this repository on 2026-12-15, at `f67dd8c`: the newest go (`board/decisions/2026-12-15-go-readme.md`) and
+the consult `docs/consults/atrio-20261214-12.md` hold their forms. The review record of the lane that built the
+mode does not (four parts of the body are absent), nor do brief `atrio-20261214-11` and its lane file: all three
+were written before the forms. A consult asked by the TL fails on the slash in its title alone.
 
 ## A known cost
 
