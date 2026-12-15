@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8; the M1 audit's item 7
 ends, not only at the 60 % line); history is in git. This file is public: name a file outside the repository by a
 placeholder, never a machine path, and never another project's internals.
 
-Last event covered: 2026-12-15 00:13 local. Seat generation 3 (this window since 2026-12-13 23:57), handing over in
+Last event covered: 2026-12-15 03:10 local. Seat generation 3 (this window since 2026-12-13 23:57), handing over in
 place. Accepted so far: `atrio-20261213-4`, `-1`, `-2`, `-3`, `-5` (v2.5 merged), `-6`, `-7`. **The first tag is held by
 the CEO** until the work mechanism is in (`2026-12-14-hold-tag-for-work-mechanism.md`); the plan is the v2.6 tag after
 briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public launch track side by side.
@@ -27,18 +27,20 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
   two departures in -11's habits text (`docs/consults/atrio-20261214-11-tl-1.md`, 131ad70: §13 rule 3 also covers a CEO
   request, recorded in the brief or backlog line it opens; the docs a merge made untrue named at each merge) and an
   eleventh handoff row; I let them stand, his go on the standard covers them.
-- **`atrio-20261215-1`** (item 74, P0, the guard refuses the machine's forbidden command forms; 25M / 38M): lane G2
-  started by the TL beside `-8`. The Architect's note `docs/consults/atrio-20261215-1-architect-1.md` (b6a1e4f): a file
-  tool can still edit the private profile; ruled a named limit, not closed (told the TL and the Architect).
-- **`atrio-20261214-11`** (protocols, standard v2.6, the first release; 67M / 100M): waits for `-8` to merge.
-- **`atrio-20261214-12`** (consult to the Architect: a protocol at every handoff): sent `/cto/1`; feeds `-11`.
-- **`atrio-20261215-2`** (granted 19M / 28.5M, lane R building from a289abd; backlog item 78; one docs lane, Opus reviewer, the fact check's other
-  half): sent `/cto/1`, ack awaited; the TL's estimate first, then the grant to the CEO in one line. Merges after `-8`,
-  on the CEO's go, which I record after reporting his draft's corrections. My first reading's flags are in the brief's
-  DoD 4 (separation of duties overclaims vs docs-class rule; "you don't open sessions"; CI; WSL tense; reviewer
-  worktree; hook wording; badge version at merge). The draft's logo is new (not the current attachment URL); the
-  diagrams are byte-identical to `docs/diagrams/`. **Open questions for the CEO at the report:** the website docs-list
-  line (the TL answers it); whether `docs/vision.md` keeps the old logo and badges block.
+- **`atrio-20261215-1`** (item 74, P0; 25M / 38M, 57M with the margin): G2 built at 3962242d on `issue/atrio-20261215-1-guardforms-r2`,
+  Fable PASS-WITH-MINORS (351a8b7); three should-fix folding, then a delta review and the merge (no gated path). Build
+  ran 2.0x (the Architect's points); the brief forecast about 22M. The draft profile line is in its lanes.md for the
+  CEO's `/atrio` window (the whole values section with its seats entries). Six interpreter slips so far.
+- **`atrio-20261214-11`** (v2.6; 67M / 100M, 150M with the margin): about 57M spent, 85M forecast. The record lane
+  folds F3, F5, F7 (merges first, no gate). S rebuilt as `issue/atrio-20261214-11-standard-r2` from main: STANDARD.md
+  blob = e73d585 (PASS), plus the README badge to v2.6 (`-11/cto/8`). T folds F1, F2, F4, F6 (mode A's apply step),
+  then a second mode A drill (sub-agent; `-11/cto/4`, `/6`, `/7`). **Morning:** one go naming STANDARD.md, README.md
+  (on -r2) and T's SKILL.md paths at their last commits, the TL sends heads; then the tag on his go; then the live
+  `/atrio` run from the real install (2M, $1). S3 and N4 folded; N5, N6 are items 80, 81; F8 to F12 in its lane file.
+- **`atrio-20261215-2`: accepted** (4ff4866): README merged at 2ebd654 on the go rebound to db5ae3d9; 20.5M of 19M.
+  Open for the CEO: "it" or "them" in CLAUDE.md L6; the website line (his). `docs/vision.md` is his (boundary 10).
+- **`atrio-20261214-8`:** its drill item closes when -11's second mode A drill passes; record that on -8.
+- **Backlog filed tonight:** 79 (caps test), 80, 81 (v2.6 text), 82 (P1: guard refuses a worker's main-only write, A15).
 - **Next after the tag:** the first adopter's M2; P1 (item 48 with item 50), P2 (item 49), items 54, 55; the standard's
   revision (`atrio-20261212-2`).
 - **The next `/atrio` window's list:** item 76 (v2.5's lines in the role skills; P0 to P3 in the profile; items 71 and
@@ -49,16 +51,13 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - **CEO pages:** https://claude.ai/artifact/Dk3FGkdxECWzAWR3qLGw4S (pathway skill; rebuild the plan from the records).
 
 ## Messages received, not yet handled
-- **Asked of the CEO (2026-12-15 ~01:30):** one yes on the README picks (C1 to C9 at A, the guards row at A, the facts.md#limitations link, CLAUDE.md L6 naming docs/vision.md; C10 to C12 left) and the merge after a delta review. On his yes: tell the TL (`-2/cto/4`), wait for the fold head, record one go naming README.md and CLAUDE.md bound to the last commit on CLAUDE.md. The website line is his to add.
 
 ## Messages sent, not yet acknowledged
-- (none from the TL: `-2/cto/1`, `/cto/2` and `-11/cto/3` acked)
-- `atrio-20261214-12/cto/1` to the Architect (the handoff-protocol consult): its answer feeds `-11`.
+- `atrio-20261214-11/cto/8` acked. `atrio-20261214-12/cto/1` to the Architect: answered through consult -11-tl-1.
 
 ## Message ids handled since the last hand-over
-- 2026-12-15: `atrio-20261214-8/cto/7`, `atrio-20261214-11/cto/2`, `atrio-20261215-1/cto/2` sent and acked by the TL;
-  `atrio-20261215-1/architect/1` received and answered. Next ids: `-8/cto/8`, `-11/cto/3`, `20261215-1/cto/3`,
-  `-11/cto/4`, `20261215-2/cto/3`, `seat/cto/10`.
+- 2026-12-15: -8 to `/cto/7`; -11 to `/cto/8`; 20261215-1 to `/cto/2`; 20261215-2 to `/cto/6`, all acked. Next ids:
+  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/3`, `20261215-2/cto/7`, `seat/cto/10`.
 - 2026-12-14 and older: closed (see this file's history).
 
 ## Messages drafted, not sent
