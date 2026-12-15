@@ -1101,15 +1101,39 @@ def _substitutions(text, bash):
     return bodies
 
 
-# A PowerShell here-string: `@'` or `@"` ending its line, up to `'@` or `"@` at the start of a line
-_HERE_STRING = re.compile(r"@(['\"])[ \t]*\r?\n.*?\n\1@", re.S)
+# A PowerShell here-string: `@'` or `@"` ending its line, up to the first `'@` or `"@` at the start of a line; the
+# body may be empty (`@'` on one line, `'@` on the next)
+_HERE_STRING = re.compile(r"@(['\"])[ \t]*\r?\n(?:.*?\n)??\1@", re.S)
 _PS_ASSIGNMENT = re.compile(r"^\$[A-Za-z_][A-Za-z0-9_:]*$")
 
 
 def _strip_here_strings(text):
-    """The PowerShell text with each here-string's body taken out (an empty string in its place): the body is data,
-    such as a commit message, as a here-document's body is in Bash."""
-    return _HERE_STRING.sub("''", text)
+    """(the PowerShell text with each here-string's body taken out, an empty string in its place; the `$( )` bodies
+    of the `@"` kind). The body is data, such as a commit message, as a here-document's body is in Bash; but
+    PowerShell runs the subexpressions of an expandable here-string, so those are kept as commands."""
+    runs = []
+
+    def blank(match):
+        if match.group(1) == '"':
+            runs.extend(_subexpressions(match.group(0)))
+        return "''"
+    return _HERE_STRING.sub(blank, text), runs
+
+
+def _subexpressions(body):
+    """The `$( )` bodies in the text of an expandable here-string, where quotes are literal and a backtick escapes."""
+    found, i = [], 0
+    while i < len(body):
+        if body[i] == "`":
+            i += 2
+            continue
+        if body.startswith("$(", i):
+            end = _closing(body, i + 2)
+            found.append(body[i + 2:end])
+            i = end + 1
+            continue
+        i += 1
+    return found
 
 
 def _unquote(word):
@@ -1160,9 +1184,9 @@ def _form_commands(command, bash):
     bodies, PowerShell here-string bodies and comments taken out, wrappers skipped (_parse_words), a shell's `-c`
     read (_flat_words), the bodies of command substitutions read as commands of their own, and in PowerShell the
     command after `$name =` and inside `{ ... }`."""
-    text = command if bash else _strip_here_strings(command)
+    text, runs = (command, []) if bash else _strip_here_strings(command)
     text = _strip_comments(_strip_heredocs(text, _feeds_shell_after_substitution))
-    found, todo = [], [(text, 0)]
+    found, todo = [], [(text, 0)] + [(run, 1) for run in runs]
     while todo:
         part, depth = todo.pop()
         found.extend(_flat_words(part, strip=False)[0])
@@ -1183,15 +1207,19 @@ def refuse_machine_forms(command, tool, profile):
         raise Refuse(problem)
     if not forms:
         return
-    for words in _form_commands(command, tool == "Bash"):
+    bash = tool == "Bash"
+    for words in _form_commands(command, bash):
         program = _form_word(words[0])
+        args = words[1:]
+        if not bash and "}" in args:
+            args = args[:args.index("}")]  # `try { & "<i>" } catch { }`: the block's end is not an argument
         for programs, script in forms:
             if program not in programs:
                 continue
             if script is None:
                 raise Refuse("this command runs %s, a program the machine's installation profile forbids (its %s "
                              "entry): run what the profile's machine rules name instead" % (words[0], FORMS_KEY))
-            given = _script_word(words[1:])
+            given = _script_word(args)
             if given == script or (script == "-" and given == NO_PROGRAM):
                 hint = (": `-`, or no program at all, makes it read its program from stdin, which can hang a tool "
                         "shell; write the script to a file and run it by its path" if script == "-" else "")

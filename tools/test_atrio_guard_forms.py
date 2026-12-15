@@ -507,3 +507,87 @@ def test_program_words_compare_after_normalising(word, same):
 ])
 def test_program_words_that_differ(word, other):
     assert tg._form_word(word) != tg._form_word(other)
+
+
+# -- the delta review's folds (PASS-WITH-MINORS at 0edcea7d) ----------------------------------------------------------
+
+def block_end_forms(i):
+    """The interpreter with no program at the end of a one-line block: the `}` is no script word."""
+    return ['try { & "%s" } catch { }' % i, "if ($a) { & $env:PY }", 'if ($a) { & "%s" -I }' % i,
+            'Get-Content f | ForEach-Object { $_ | & "%s" }' % i, "try { Get-Content f | & $env:PY } catch { }"]
+
+
+def test_a_brace_after_the_interpreter_is_not_its_program(root, cfg, interp):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    for command in block_end_forms(interp):
+        for caller in (CALLERS[0], CALLERS[6]):
+            result = hook_run(env_for(root, cfg), caller, "PowerShell", command)
+            assert_form_refused(result, caller)
+            assert "with no program" in reason_of(result[1]), command
+
+
+def test_a_block_that_gives_the_interpreter_a_program_passes(root, cfg, interp):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    for command in ('try { & "%s" -m pytest } catch { }' % interp, 'if ($a) { & "%s" x.py }' % interp,
+                    'try { & "%s" --version } catch { }' % interp, "try { & $PY --version } catch { }",
+                    'try { & "%s" x.py } catch { \'python failed\' }' % interp):
+        assert_passes(hook_run(env_for(root, cfg), CALLERS[0], "PowerShell", command))
+
+
+def test_a_brace_is_still_an_argument_in_bash(root, cfg, interp):
+    # in Bash `}` is a word like any other: the interpreter given `}` as its script is given a program
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    assert_passes(hook_run(env_for(root, cfg), CALLERS[0], "Bash", '"%s" }' % interp))
+
+
+@pytest.mark.parametrize("command", ["$v = @\"\nVersion: $(python --version)\n\"@",
+                                     "@\"\n$(py -3 x.py)\n\"@ | Set-Content out.txt",
+                                     "git commit -m @\"\nIt's $( $r = python x.py ) here\n\"@"])
+def test_an_expandable_here_string_runs_its_subexpressions(root, cfg, interp, command):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    assert_form_refused(hook_run(env_for(root, cfg), CALLERS[0], "PowerShell", command), CALLERS[0])
+
+
+@pytest.mark.parametrize("command", ["$t = @'\nRun $(python x.py) never; it's literal\n'@",
+                                     "$body = @\"\nHead: $(git rev-parse HEAD)\npython x.py; don't\n\"@",
+                                     "$t = @\"\nNot run: `$(python x.py); it's escaped\n\"@"])
+def test_a_literal_here_string_and_an_honest_subexpression_pass(root, cfg, interp, command):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    assert_passes(hook_run(env_for(root, cfg), CALLERS[0], "PowerShell", command))
+
+
+@pytest.mark.parametrize("command", ["$a = @'\n'@\npython x.py\n$b = @'\ntext\n'@",
+                                     "$a = @\"\n\"@\npython x.py\n$b = @\"\ntext\n\"@",
+                                     "$a = @'\r\n'@\r\npython x.py\r\n$b = @'\r\ntext\r\n'@"])
+def test_an_empty_here_string_hides_nothing(root, cfg, interp, command):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    assert_form_refused(hook_run(env_for(root, cfg), CALLERS[0], "PowerShell", command), CALLERS[0])
+
+
+# One line for each branch the delta review found untested; each fails when its branch is removed.
+BRANCH_LINES = [
+    ("a body ends at its first closer, not the last", "PowerShell",
+     "$a = @'\none's\n'@\npython x.py\n$b = @'\ntwo's\n'@", "refused"),
+    ("a closer counts only at the start of a line", "PowerShell",
+     "git commit -m @'\nmail me'@home; it's\npython x.py\n'@", "passes"),
+    ("a closer mid-line does not end the body early", "PowerShell",
+     "git commit -m @'\nit's a'@ b\n'@\npython x.py", "refused"),
+    ("the @\" kind is a here-string too", "PowerShell",
+     "git commit -m @\"\nHe said \"no\npython x.py\nok\" then\n\"@", "passes"),
+    ("a CRLF opener", "PowerShell", "git commit -m @'\r\nIt's\r\npython x.py\r\ndon't\r\n'@", "passes"),
+    ("here-strings are not read in Bash", "Bash", "echo x@'\n'; python x.py; echo '\n'@", "refused"),
+    ("a value that starts with $ is no program", "PowerShell", "$p = $env:PY", "passes"),
+    ("a second block of a command is read", "PowerShell", "if ($a) { 'x' } else { python x.py }", "refused"),
+    ("an assignment inside a subexpression is read", "PowerShell", 'Write-Output "$( $r = python x.py )"',
+     "refused"),
+]
+
+
+@pytest.mark.parametrize("name,tool,command,expect", BRANCH_LINES, ids=[b[0] for b in BRANCH_LINES])
+def test_each_branch_the_delta_review_named(root, cfg, interp, name, tool, command, expect):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    result = hook_run(env_for(root, cfg), CALLERS[0], tool, command)
+    if expect == "passes":
+        assert_passes(result)
+    else:
+        assert_form_refused(result, CALLERS[0])
