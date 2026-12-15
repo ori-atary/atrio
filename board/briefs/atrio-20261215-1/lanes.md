@@ -43,7 +43,7 @@ lane is one matching rule and its source, about a quarter of that build.
 Corrected after G2's review: a values block holding only this key makes the gauge report "no values for the tl
 seat" in every role window. So the window writes the **whole section** from `skills/atrio/LOCAL.example.md`, "Values
 the tools read" (heading, text and json fence, with the `python` and `seats` entries as the example gives them), and
-adds this key to its json. Every variable is named in both spellings, and the interpreter is the profile's own
+adds this key to its json. Every variable is named in both spellings, including any variable this machine's own rules use to hold the interpreter (add it beside `$PY`), and the interpreter is the profile's own
 `python` value:
 
 ```json
