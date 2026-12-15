@@ -40,17 +40,21 @@ lane is one matching rule and its source, about a quarter of that build.
   skipped`. A Fable review with independent evidence is running.
 
 ## The draft profile line (for the CEO's `/atrio` window; a governing act)
-Under "Values the tools read" in this machine's installation profile, in its json block. The interpreter placeholder
-is filled in from the profile's own `python` value:
+Corrected after G2's review: a values block holding only this key makes the gauge report "no values for the tl
+seat" in every role window. So the window writes the **whole section** from `skills/atrio/LOCAL.example.md`, "Values
+the tools read" (heading, text and json fence, with the `python` and `seats` entries as the example gives them), and
+adds this key to its json. Every variable is named in both spellings, and the interpreter is the profile's own
+`python` value:
 
 ```json
 "forbidden_commands": [
   {"program": ["py", "python", "python3"]},
-  {"program": ["<interpreter path from this profile>", "$PY", "$ATRIO_PY", "$env:PY", "$env:ATRIO_PY"], "script": "-"}
+  {"program": ["<interpreter path from this profile>", "$PY", "$env:PY", "$ATRIO_PY", "$env:ATRIO_PY"], "script": "-"}
 ]
 ```
 
-The profile has no values block today, so the window writes the block too (heading, json fence, this key). A
-malformed block refuses every shell call in every armed project on the machine, until it is mended in any editor
-outside the repositories. The live check after it is written: a worker's `py -3 x.py` and `cat f | "<interp>" -` are
-refused, and `"<interp>" -m pytest` passes.
+With G2's fold, a `"script": "-"` form also refuses the interpreter given no program (stdin through a here-document or
+a pipe). A malformed block refuses every shell call in every armed project on the machine, until it is mended in
+any editor outside the repositories. The live check after it is written: a worker's `py -3 x.py`,
+`cat f | "<interp>" -` and `"<interp>" <<'EOF'` are refused, and `"<interp>" -m pytest` passes; every role window still
+shows its gauge.
