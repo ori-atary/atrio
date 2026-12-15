@@ -66,3 +66,53 @@ test, `SKILL.md` and `tools/atrio_check.py`.
 - Lane T started early, beside S's review, from 5ff2b61 (Sonnet), because its templates take their text from the
   consults, not from the standard. If S's review changes words T mirrors, T folds them. Its templates must hold
   their forms under `--record`.
+- 2026-12-15: lane S reviewed: PASS-WITH-MINORS at 9d42ddc1, then three folds (one review item, two by `-11/cto/5`),
+  then PASS at e73d5850. Merge-ready; the CEO's go names `STANDARD.md` at e73d5850.
+
+## The drill (`-11/cto/4`, `/cto/6`): a sub-agent on the assembled tree
+By the CTO's agreement, the drill ran as a sub-agent following the skill, not live. A live run would load the
+machine's installed skills, which are main's (v2.5, without lane T). A live run from the real install confirms it
+after the tag (at most 2M tokens, $1).
+- **The tree:** main, plus the record lane at c854e71, S at e73d585 and T at e66f476 (scratch tree `4c4aa2b`).
+- **Mode B: passes.**
+  - The levels question is asked in `.claude/atrio/PROFILE.md` ("What P0 to P3 mean").
+  - `board/BACKLOG.md` has P0 to P3, and `board/BOARD.md` has the six parts of §13 rule 6.
+  - The four forms are under `board/templates/`.
+  - `--caps`: 4 ok, exit 0; a planted copy warns and still exits 0.
+  - `--record`: the filled brief, lane file, consult and review each hold; 5 planted gaps fail with exit 1.
+  - Arming stops at its gate (`/compaction-roleopt` not run), as designed.
+- **Mode A, the audit: passes.**
+  - The mapping page is written: the queue to the backlog with its ids kept, the roadmap to a milestone, the root
+    front page kept, and the briefs, review notes and decisions kept in place.
+  - All 13 fixture files keep the same sha1, and a second run writes nothing.
+- **Defaults chosen in place of the CEO:**
+  - mode B's levels confirmed;
+  - a go to see what arming writes;
+  - no release in progress;
+  - no go on the audit page;
+  - the `lead` rename held;
+  - the `@` import kept;
+  - the root front page left at the root;
+  - mode A's levels left unconfirmed.
+  The skill states no default for any of them (finding F12).
+- **Findings, folded before the tag** (mode A's apply step on a realistic adopter):
+  - F1: mode A is chosen only when a role skill exists, so a board with no role skill goes to mode B;
+  - F2: a root `BOARD.md` is kept by `SKILL.md`, but the adopt tool stops on it;
+  - F3: a legacy brief under its own name fails `--record`;
+  - F4: mode A never writes the project profile;
+  - F5: where a lane file or a consult goes is written nowhere, while the check requires a place;
+  - F6: the seats ignore rule is never written;
+  - F7: "Not authorised:" fails when the line wraps.
+  F3, F5 and F7 go to the record lane; F1, F2, F4 and F6 go to lane T. F1, F2, F4 and F6 come from brief -8's
+  merged work.
+- **Minor, for the CTO's backlog:**
+  - F8: `required_check` is described in words, but the merge tool needs a JSON list;
+  - F9: no rule for a second audit on the same day;
+  - F10: `atrio_adopt.py`'s docstring and `SKILL.md` disagree on when the levels are pasted;
+  - F11: `--record` checks a decision form that no template ships;
+  - F12: no default stated for the CEO's questions.
+- **Not drilled:**
+  - the audit's per-role sub-agents and fresh reviewers (played by the drill agent itself);
+  - the armed state;
+  - §5, the upgrade;
+  - any live session.
