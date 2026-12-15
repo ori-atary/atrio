@@ -152,3 +152,23 @@ after the tag (at most 2M tokens, $1).
   **Slip:** the reviewer started the interpreter with `-` once (it read nothing, and was killed). That makes seven on
   this machine.
 - Lane T is at its last fold: the brief row's budget, and the adopt tool's whitespace rule.
+
+## Merged (2026-12-15, on the CEO's go: `2026-12-15-go-v2-6-standard.md` and `-go-v2-6-skill.md`)
+- **The record lane:** f67dd8c (3076 passed, 3 skipped).
+- **S:** 31e8a07 (3076 passed, 3 skipped). The first run was refused (exit 2): the verdict must name the last commit on
+  a non-docs path (708b138), not the docs-only tip. It was recorded at ed224d0, and the re-run passed.
+- **T:** a5a127c (3102 passed, 3 skipped). The tag v2.6 is the CTO's, on this commit.
+- **Spend:** about 113M against 67M central (1.7x), inside the CEO's overnight 150M and under the CTO's 120M line.
+  Lanes, reviews and the two drills 83.3M; the TL window's share about 28M; planning 2M. The cause is the drills,
+  which found mode A's apply step broken for a board-only adopter; two review rounds fixed it.
+- **Docs made untrue:**
+  - `docs/adopting-existing-roles.md` :8, :87-101, :105-107;
+  - the v2.5 mentions in `docs/facts.md`, `docs/adopting.md`, `docs/releases.md` and `docs/architecture.md`;
+  - `docs/standard-vs-readme.md`;
+  - the role skills' reading lists, which lack §15 (item 76, the CEO's `/atrio` window).
+  The rest is for the Architect.
+- **Finding for a follow-up lane** (the Architect's `-11/architect/3`): `SKILL.md`'s BOARD.md mapping row and
+  `atrio_adopt.py`'s "kept BOARD.md" line say `--caps` reads only `<board>/BOARD.md`, but the record lane made it
+  read a root page too. Two untrue sentences; nothing breaks.
+- **Also for the backlog** (from T's last review): a `.gitignore` with a UTF-8 BOM gets the seats rule twice
+  (harmless).

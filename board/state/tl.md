@@ -38,12 +38,16 @@ Last event covered: 2026-12-15, about 05:30 UTC. Seat generation 2 (same session
   - from v2.6, review records hold the review form: "What this change does", "Read", "Not checked" and a closing
     verdict line (the Architect, `-11/architect/2`).
 - **`atrio-20261215-1` (guard forms, P0, high-assurance):** G2 at 5d3d2dad on `issue/atrio-20261215-1-guardforms-r2`,
-  after three folds. Its last Fable delta review is running (`a9a5bf5c0e28bb11e`).
+  after three folds. Its last Fable delta review (`a9a5bf5c0e28bb11e`) was cut off by the Fable weekly limit. It
+  resumes with SendMessage after the reset (Dec 16, 17:00 local), by the CTO's ruling, and lands in the next release.
   - **Stop rule** (`/cto/3`): on PASS or PASS-WITH-MINORS, hold, merge and file the minors; on FAIL, stop, with no
     fourth round, and bring it to the CTO.
   - **Spend:** about 38M at 05:00Z; forecast about 48M against 25M central and the 57M overnight ceiling.
   - **The draft profile line** (the whole values section) is in its lanes.md, for the CEO's `/atrio` window.
-- **`atrio-20261214-11` (v2.6):**
+- **`atrio-20261214-11` (v2.6): merged.** The record lane at f67dd8c, S at 31e8a07, T at a5a127c, all reported
+  (`-11/tl/report`). The tag is the CTO's, on a5a127c; the CEO runs `/atrio` himself (the live run is dropped).
+  About 113M against 67M. **Lesson:** a verdict must name the last commit on a non-docs path, not a docs-only tip.
+- **Old (kept for the record):**
   - **the record lane:** merged at f67dd8c (3076 passed, 3 skipped);
   - **S:** merge-ready on `issue/atrio-20261214-11-standard-r2` at 14cb7740 (PASS, 891072c). `STANDARD.md` last
     changed at 708b138c, `README.md` (the badge only) at 14cb7740;
