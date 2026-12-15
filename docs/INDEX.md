@@ -67,6 +67,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | A12 | nothing carries the guard or the merge tool into another project | backlog item 24, P0; the CEO chose the road: a tracked copy per project, armed by `/atrio` |
 | A13 | off Windows the guard decides "inside the repository" with a comparison that minds case, which a macOS volume does not | new on 2026-12-13, read not run; pointed to the CTO for ranking with backlog item 48 |
 | A14 | the setup check stops with a traceback on a name its piped output cannot encode; it fails closed | done the same day: fixed with the cap check's last round, merged at `a289abd` |
+| A15 | a worker can commit a file under the board on its branch; only the merge tool refuses it, at the end, when the branch already has its review and its go | new on 2026-12-15, seen on one lane; pointed to the CTO for ranking |
 
 **Consults,** in `consults/`, named by the message that asked:
 

@@ -321,3 +321,25 @@ last round or be ranked on its own.
 **What followed, 2026-12-15:** it rode with the cap check's last round and merged at `a289abd`. Every report line,
 which is where a project's names appear, goes through one helper (`_say`), and a test holds that the other modes print such a name escaped and
 not as a traceback (`tools/test_atrio_check.py`). Read on `main`; closed.
+
+## A15 (2026-12-15): a worker can put a file under the board on its branch, and only the merge tool says no
+
+Seen on brief `atrio-20261215-2`: its worker committed the lane's report as a file under `board/briefs/` on the
+branch. The branch was reviewed and given the CEO's go at that head. The fault was caught by reading the branch
+before the merge run, not by a mechanism: the merge tool would have refused it.
+
+The rule and where it is held. The board is main-only: no branch carries a path under it
+(`docs/architecture.md`, boundary 6). The merge tool holds that, and its path check looks at every commit of the
+branch (`tools/merge.py`, `check_paths`), so a later commit that removes the file does not clear it. The guard does
+not know the rule at all: `tools/atrio_guard.py` holds no main-only list, and the worker's entry in the config
+forbids governing writes only (read on `main`).
+
+What it costs. The rule is held at the last step of a lane. By then a wrong file has a review and a go bound to
+its commits, and the only way out is a branch built again without that commit: a new head, a new verdict and, on a
+CEO-gated lane, a new go from the CEO. Here that was one lane overnight.
+
+**Recommended:** hold it where it happens. The sub-agent guard refuses a worker's file-tool write under a
+main-only path, read from the same list the merge tool reads, so the worker is told at the first write and the
+merge tool stays the last line. Until then, one line in the worker's brief: the lane's report is the worker's
+return to the TL, never a file under the board (STANDARD §13 rule 1: the TL writes the lane file). Small; it
+touches the guard, so it is a high-assurance lane.
