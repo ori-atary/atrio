@@ -20,6 +20,12 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - **The two `/atrio` windows' records:** `.claude/atrio_record_2026-12-12.md`, `.claude/atrio_record_2026-12-13.md`.
 
 ## Work in flight (brief ids)
+- **v2.6 RELEASED 2026-12-15 08:53 local:** tag `v2.6` on `a5a127c` (8ea3439), the CEO's go `2026-12-15-go-tag-v2-6.md`;
+  briefs `-8`, `-11`, `-2` accepted. Fresh-clone install check passed. The machine's skills link still points at the
+  checkout (now v2.6); its move is `docs/releases.md` "This machine", after item 71, in the CEO's `/atrio` window
+  tonight. **Open:** G2 (item 74) resumes its Fable review after Dec 16 17:00 local, then v2.6.1 with item 86. The CEO
+  is on a small credit: go lean, nothing new starts without him. His evening list: `/atrio` (item 76, the guard
+  profile line, item 71, the machine move), the website line, "it"/"them" in CLAUDE.md.
 - **`atrio-20261214-8`: accepted 2026-12-15 01:00** (d9693b8): W2 at a289abd, W1 at 205d6db; 53.3M of 55M; item 79 filed.
 - **Overnight** (`2026-12-15-overnight-autonomy-and-offset.md`, e4eb1f2): the CEO away until morning; ceilings to 1.5x;
   gated merges, the README merge and the tag wait for him. **Morning report to the CEO:** -8 accepted; overnight
