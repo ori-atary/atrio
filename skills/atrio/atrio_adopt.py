@@ -22,7 +22,9 @@
          consult's answer and a review record, in the board's `templates/` folder), and the folders for briefs,
          reviews and decisions. The
          board's folder is `--board`, else the `records` path in `.claude/atrio.json`, else `board`. A file already
-         there is kept as it is, never replaced, so a project's own board is safe. It lists what it wrote and kept.
+         there is kept as it is, never replaced, so a project's own board is safe: a front page at the project root
+         stays there and no second one is written. It also appends the seat files' ignore rule to `.gitignore` when
+         that is missing. It lists what it wrote and kept.
 
 Exit codes: 0 done, 1 stopped (each reason printed), 2 usage error. Standard library only.
 """
@@ -241,22 +243,27 @@ def board(project, board_dir=None, skill=HERE, out=print):
         raise Stop("this skill's folder lacks templates/%s: reinstall ATRIO" % ", templates/".join(missing))
     if os.path.exists(os.path.join(project, folder)) and not os.path.isdir(os.path.join(project, folder)):
         raise Stop("%s exists and is a file, not a folder: move it before the board is written" % folder)
-    root_page = os.path.join(project, "BOARD.md")
-    if os.path.isfile(root_page) and not os.path.exists(os.path.join(project, folder, "BOARD.md")):
-        raise Stop("BOARD.md exists at the project root and %s/BOARD.md does not: nothing was written. The window "
-                   "decides where the front page lives, then runs this step again" % folder)
+    # A front page at the project root stays where it is: the board never gets a second front door (the skill's mode A).
+    root_page = os.path.isfile(os.path.join(project, "BOARD.md")) and not os.path.exists(
+        os.path.join(project, folder, "BOARD.md"))
     written, kept = [], []
     try:
-        _write_board(project, folder, source, written, kept, out)
+        _write_board(project, folder, source, written, kept, out, root_page)
+        _ignore_seats(project, written, kept, out)
     except OSError as exc:
         raise Stop("the board could not be written (%s); %d files were written before it stopped"
                    % (exc, len(written)))
     return written, kept
 
 
-def _write_board(project, folder, source, written, kept, out):
+def _write_board(project, folder, source, written, kept, out, root_page=False):
     for name, where, path, per_role in TEMPLATES:
         if where is None:
+            continue
+        if root_page and name == "BOARD.md":
+            kept.append("BOARD.md")
+            out("kept      BOARD.md (the project's front page, at its root; the check's cap on it reads "
+                "%s/BOARD.md only)" % folder)
             continue
         with open(os.path.join(source, name), "rb") as handle:
             text = handle.read().decode("utf-8").replace("\r\n", "\n")
@@ -285,6 +292,30 @@ def _write_board(project, folder, source, written, kept, out):
             pass
         written.append(rel + "/")
         out("written   %s/" % rel)
+
+
+SEATS_RULE = ".claude/atrio/seats/"
+
+
+def _ignore_seats(project, written, kept, out):
+    """Append the seat files' ignore rule to .gitignore when it is missing: never a duplicate, never another line
+    rewritten, and the file's own line ending kept. Nothing wider under .claude/ is ever ignored here."""
+    path = os.path.join(project, ".gitignore")
+    raw = b""
+    if os.path.exists(path):
+        with open(path, "rb") as handle:
+            raw = handle.read()
+    have = {line.strip() for line in raw.decode("utf-8", "replace").splitlines()}
+    if have & {SEATS_RULE, SEATS_RULE.rstrip("/"), "/" + SEATS_RULE, "/" + SEATS_RULE.rstrip("/")}:
+        kept.append(".gitignore")
+        out("kept      .gitignore (it already ignores %s)" % SEATS_RULE)
+        return
+    eol = "\r\n" if b"\r\n" in raw else "\n"
+    lead = eol if raw and not raw.endswith(b"\n") else ""
+    with open(path, "ab") as handle:
+        handle.write((lead + SEATS_RULE + eol).encode("ascii"))
+    written.append(".gitignore")
+    out("written   .gitignore (added %s)" % SEATS_RULE)
 
 
 # ------------------------------------------------------------------------------------------------------- arming

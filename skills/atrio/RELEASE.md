@@ -100,7 +100,7 @@ was never tagged on its own: release 2.6, above, is the first numbered release a
   an item's path moves one record with one writer; a Team lead holds one brief at a time; the CTO ranks again at each
   acceptance and sweeps unbriefed items at each milestone; you set the milestones; and work stays on what the
   milestone needs.
-- New in delivery: the standard reaches you as a numbered release.
+- Delivery as a numbered release begins with release 2.6, above: this version was never tagged.
 
 **How to upgrade.**
 - On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. It installs the newest

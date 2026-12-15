@@ -262,27 +262,82 @@ def test_board_step_stops_when_the_board_folder_is_a_file(tmp_path):
     assert code == 1 and said.startswith("STOP") and "Traceback" not in said
 
 
-def test_board_step_stops_when_a_front_page_sits_at_the_project_root(tmp_path):
+def test_board_step_keeps_a_front_page_at_the_project_root_and_writes_no_second_one(tmp_path):
     project = make_project(tmp_path, records="ops")
     (project / "BOARD.md").write_text("the project's own front page\n", encoding="utf-8")
     code, said = run_board(project)
-    assert code == 1 and said.startswith("STOP") and "BOARD.md" in said and "ops/BOARD.md" in said
-    assert not (project / "ops").exists() and not (project / "docs").exists()
+    assert code == 0, said
+    assert "kept      BOARD.md (the project's front page, at its root" in said
+    assert (project / "BOARD.md").read_text(encoding="utf-8") == "the project's own front page\n"
+    assert not (project / "ops" / "BOARD.md").exists()
+    assert (project / "ops" / "BACKLOG.md").is_file() and (project / "docs" / "architecture.md").is_file()
+    code, again = run_board(project)
+    assert code == 0 and "written" not in again and not (project / "ops" / "BOARD.md").exists()
+
+
+def test_board_step_writes_the_front_page_when_the_root_one_is_absent_or_the_board_has_its_own(tmp_path):
+    project = make_project(tmp_path, records="ops")
+    (project / "ops").mkdir()
+    (project / "ops" / "BOARD.md").write_text("already in the board\n", encoding="utf-8")
+    (project / "BOARD.md").write_text("a root page too\n", encoding="utf-8")
+    code, said = run_board(project)
+    assert code == 0 and "kept      ops/BOARD.md" in said
+    assert (project / "ops" / "BOARD.md").read_text(encoding="utf-8") == "already in the board\n"
+
+
+SEATS = ".claude/atrio/seats/"
+
+
+def test_board_step_adds_the_seats_ignore_rule_once_and_touches_no_other_line(tmp_path):
+    project = make_project(tmp_path)
+    code, said = run_board(project)
+    assert code == 0 and "written   .gitignore" in said
+    assert (project / ".gitignore").read_bytes() == (SEATS + "\n").encode()
+    code, again = run_board(project)
+    assert code == 0 and "kept      .gitignore" in again and "written" not in again
+    assert (project / ".gitignore").read_bytes() == (SEATS + "\n").encode()
+
+
+def test_board_step_appends_the_rule_after_the_projects_own_lines_in_their_line_ending(tmp_path):
+    project = make_project(tmp_path)
+    (project / ".gitignore").write_bytes(b"node_modules/\r\n# mine\r\nbuild")  # no final newline, CRLF
+    assert run_board(project)[0] == 0
+    assert (project / ".gitignore").read_bytes() == b"node_modules/\r\n# mine\r\nbuild\r\n" + SEATS.encode() + b"\r\n"
+    other = make_project(tmp_path / "second")
+    (other / ".gitignore").write_bytes(b"dist/\n")
+    assert run_board(other)[0] == 0
+    assert (other / ".gitignore").read_bytes() == b"dist/\n" + SEATS.encode() + b"\n"
+
+
+def test_board_step_never_duplicates_the_rule_however_it_is_spelled(tmp_path):
+    for spelling in (SEATS, ".claude/atrio/seats", "/" + SEATS, "  " + SEATS + "  "):
+        project = make_project(tmp_path / ("p%d" % len(spelling)))
+        before = ("keep\n" + spelling + "\nmore\n").encode()
+        (project / ".gitignore").write_bytes(before)
+        code, said = run_board(project)
+        assert code == 0 and "kept      .gitignore" in said
+        assert (project / ".gitignore").read_bytes() == before
+
+
+def test_board_step_does_not_ignore_more_of_claude_than_the_seats(tmp_path):
+    project = make_project(tmp_path)
+    run_board(project)
+    assert (project / ".gitignore").read_text(encoding="utf-8").split() == [SEATS]
 
 
 # ------------------------------------------------------------------ the forms of the handoffs (brief -11, lane T)
 #
 # `brief.md`, `lanes.md`, `consult.md` and `review.md` carry the words of consults -10 and -12. Where the standard has
 # the section that holds a form's parts ("Handoffs", brief-building in section 4, the consult's answer in section 3),
-# the form is held to that text; a standard without it skips the test, and the tie bites from the release that has it.
+# the form is held to that text. A standard or a check without it fails these tests, never skips them: a renamed
+# section or constant must show. They need the standard of v2.6 and the setup check with --record beside them.
 
 def lowered(text):
     return " ".join(text.lower().split())  # the standard wraps its lines
 
 
 def handoffs_say(what):
-    if "## 15. Handoffs" not in STANDARD:
-        pytest.skip("this standard has no section 15 yet: %s" % what)
+    assert "## 15. Handoffs" in STANDARD, "this standard has no section 15: %s" % what
 
 
 def bold_parts(text):
@@ -404,8 +459,7 @@ def test_the_forms_carry_the_part_names_the_record_check_reads():
         sys.path.pop(0)
     names = {"brief.md": ("BRIEF_SHORT", "BRIEF_FULL"), "lanes.md": ("LANE_FULL", "REPORT_PARTS"),
              "review.md": ("REVIEW_HEADINGS",)}
-    if not hasattr(atrio_check, "BRIEF_SHORT"):
-        pytest.skip("the setup check beside this skill has no --record mode yet")
+    assert hasattr(atrio_check, "BRIEF_SHORT"), "the setup check beside this skill has no --record mode"
     for name, constants in names.items():
         text = template(name)
         for constant in constants:
@@ -472,8 +526,7 @@ def record_check():
         import atrio_check
     finally:
         sys.path.pop(0)
-    if not hasattr(atrio_check, "FORMS"):
-        pytest.skip("the setup check beside this skill has no --record mode yet")
+    assert hasattr(atrio_check, "FORMS"), "the setup check beside this skill has no --record mode"
     return atrio_check
 
 
