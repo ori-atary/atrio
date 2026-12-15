@@ -1197,3 +1197,66 @@ def test_record_a_projects_own_layout_for_lane_and_consult_files_passes(tmp_path
     assert _rec(tmp_path, capsys, _lanes(), "lanes-of-3.md")[0] == 0
     (tmp_path / "atrio-20261299-3-export").mkdir()
     assert _rec(tmp_path, capsys, _lanes(), "atrio-20261299-3-export/lanes.md")[0] == 0
+
+
+def _short_id_brief(ident, title_id):
+    return (_brief().replace("id: atrio-20261299-1", "id: " + ident)
+            .replace("# Brief atrio-20261299-1:", "# Brief %s:" % title_id))
+
+
+def test_record_an_id_cut_short_at_a_dash_is_not_the_files_name(tmp_path, capsys):
+    cut = _short_id_brief("t-20261201", "t-20261201-1")  # the id lacks its number: the file is t-20261201-1.md
+    code, out = _rec(tmp_path, capsys, cut, "t-20261201-1.md")
+    assert code == 1 and "not the file's name" in out
+    whole = _short_id_brief("t-20261201-1", "t-20261201-1")
+    assert _rec(tmp_path, capsys, whole, "t-20261201-1.md")[0] == 0
+    # the title's id ends at a colon, a space or the line end, not at a word boundary
+    code, out = _rec(tmp_path, capsys, _short_id_brief("t-20261201-1", "t-20261201-1-x"), "t-20261201-1.md")
+    assert code == 1 and "the title is not" in out
+    # a lane file and a consult cut the same way
+    cut_lane = _lanes().replace("brief atrio-20261299-3", "brief atrio-20261299")
+    (tmp_path / "atrio-20261299-3").mkdir(exist_ok=True)
+    assert "not the folder's name" in _rec(tmp_path, capsys, cut_lane, "atrio-20261299-3/lanes.md")[1]
+    cut_consult = _consult().replace("# Consult atrio-20261299-2:", "# Consult atrio-20261299:")
+    assert "not the file's name" in _rec(tmp_path, capsys, cut_consult, "atrio-20261299-2.md")[1]
+
+
+def test_record_a_legacy_name_keeps_passing_and_a_cut_id_of_it_fails(tmp_path, capsys):
+    legacy = _short_id_brief("B-7", "B-7")
+    assert _rec(tmp_path, capsys, legacy, "B-7-export.md")[0] == 0
+    assert _rec(tmp_path, capsys, legacy, "B-7.md")[0] == 0
+    code, out = _rec(tmp_path, capsys, _short_id_brief("B", "B"), "B-7-export.md")
+    assert code == 1 and "not the file's name" in out
+
+
+def test_record_a_single_word_placeholder_in_front_matter_or_on_a_heading_is_flagged(tmp_path, capsys):
+    code, out = _brief_file(tmp_path, capsys, _brief().replace("class: standard", "class: <class>"))
+    assert code == 1 and "angle brackets" in out and "front matter" in out
+    code, out = _lanes_file(tmp_path, capsys, _lanes(states="## Lane states\nIn flight.\n\n## <slug>\nx."))
+    assert code == 1 and "angle brackets" in out
+    assert _lanes_file(tmp_path, capsys, _lanes(states="## Lane states\nIn flight, see <slug> here."))[0] == 0
+
+
+def test_record_a_less_than_sign_in_prose_is_not_a_placeholder(tmp_path, capsys):
+    for prose in ("n<5 so x > 3.", "a < b and c > d.", "x <= y and y -> z, and <file>."):
+        assert _brief_file(tmp_path, capsys, _brief(out="**Out of scope.** " + prose))[0] == 0, prose
+
+
+def test_caps_a_front_page_at_the_root_is_held_by_the_same_cap(tmp_path, capsys):
+    _board(tmp_path, {"cto": 5})  # no board/BOARD.md
+    (tmp_path / ck.PAGE_NAME).write_text("x\n" * 61, encoding="utf-8")
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0 and line(out, ck.PAGE_NAME).startswith("WARN  %s: 61 lines" % ck.PAGE_NAME)
+    assert "board/BOARD.md" not in out
+    (tmp_path / ck.PAGE_NAME).write_text("x\n" * 10, encoding="utf-8")
+    assert line(run(tmp_path, capsys, "--caps")[1], ck.PAGE_NAME).startswith("ok    BOARD.md: 10 lines, cap about 60")
+
+
+def test_caps_the_board_page_wins_over_a_root_page_and_neither_is_not_found(tmp_path, capsys):
+    _board(tmp_path, {"cto": 5}, page=5)
+    (tmp_path / ck.PAGE_NAME).write_text("x\n" * 90, encoding="utf-8")
+    out = run(tmp_path, capsys, "--caps")[1]
+    assert "ok    board/BOARD.md: 5 lines" in out and "WARN" not in out
+    (tmp_path / ck.PAGE_NAME).unlink()
+    (tmp_path / "board" / ck.PAGE_NAME).unlink()
+    assert "--    board/BOARD.md: not found" in run(tmp_path, capsys, "--caps")[1]

@@ -492,7 +492,12 @@ def caps_lines(project):
     except OSError:
         pass  # no state folder, or one that cannot be listed: only the configured roles are looked for
     targets = [("%s/state/%s.md" % (board, n), os.path.join(state, n + ".md"), STATE_CAP) for n in sorted(names)]
-    targets.append(("%s/%s" % (board, PAGE_NAME), os.path.join(base, PAGE_NAME), PAGE_CAP))
+    page = os.path.join(base, PAGE_NAME)
+    if not os.path.isfile(page) and os.path.isfile(os.path.join(project, PAGE_NAME)):
+        # a project that keeps its front page at the root (the setup leaves it there): the same cap holds it
+        targets.append((PAGE_NAME, os.path.join(project, PAGE_NAME), PAGE_CAP))
+    else:
+        targets.append(("%s/%s" % (board, PAGE_NAME), page, PAGE_CAP))
     out = []
     for rel, path, cap in targets:
         size = _count_lines(path)
@@ -659,6 +664,21 @@ def _need(faults, found, what):
     return found
 
 
+_ID_SHAPE = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)*-\d{8}-\d+")
+
+
+def _named_by(ident, name):
+    """True when a file's or folder's `name` is the id, or the id and a dash and a suffix that does not go on like an
+    id: `B-7` in `B-7-export` holds, `B` in `B-7-export` and `t-20261201` in `t-20261201-1` do not. A name that begins
+    in the id's own shape (letters, an 8-digit date, a number) is compared in that part exactly."""
+    if name == ident:
+        return True
+    shaped = _ID_SHAPE.match(name)
+    if shaped and shaped.group(0) != ident and not ident.startswith(shaped.group(0) + "-"):
+        return False
+    return name.startswith(ident + "-") and not name[len(ident) + 1:len(ident) + 2].isdigit()
+
+
 def _bad_date(value):
     try:
         datetime.date.fromisoformat(value)
@@ -755,7 +775,7 @@ def check_brief(text, path):
         if not keys.get(key):
             faults.append(("FAIL", "front matter: %s: absent" % key))
     stem = os.path.splitext(os.path.basename(path))[0]
-    if keys.get("id") and stem != keys["id"] and not stem.startswith(keys["id"] + "-"):
+    if keys.get("id") and not _named_by(keys["id"], stem):
         # a project's own legacy brief keeps its own name (B-7-export.md): the id, then a dash and more, is its name
         faults.append(("FAIL", "front matter: id %s is not the file's name %s (or its start)" % (keys["id"], stem)))
     if keys.get("date") and _bad_date(keys["date"]):
@@ -763,7 +783,7 @@ def check_brief(text, path):
     _placeholders(faults, "\n".join(front), "the front matter", front=True)
     title = next((e for e in rest if e.strip()), "")
     word = "Consult" if kind == "consult" else "Brief"
-    if not re.match(r"# %s %s\b" % (word, re.escape(keys.get("id", "")) if keys.get("id") else r"\S+"), title):
+    if not re.match(r"# %s %s(?=[: ]|$)" % (word, re.escape(keys["id"]) if keys.get("id") else r"\S+"), title):
         faults.append(("FAIL", "the title is not \"# %s <id>: ...\" with the front matter's id" % word))
     cut = next((at for at, e in enumerate(rest) if e.startswith("## ")), len(rest))
     head = rest[:cut]
@@ -818,7 +838,7 @@ def check_lanes(text, path):
         return [("FAIL", "the title is not \"# Lanes of brief <id>\"")]
     folder = os.path.basename(os.path.dirname(os.path.abspath(path)))
     lid = match.group(1).rstrip(",;:")
-    if os.path.basename(path) == "lanes.md" and folder != lid and not folder.startswith(lid + "-"):
+    if os.path.basename(path) == "lanes.md" and not _named_by(lid, folder):
         faults.append(("FAIL", "the title's brief id %s is not the folder's name %s" % (match.group(1), folder)))
     cut = next((at for at, e in enumerate(lines) if e.startswith("## ")), len(lines))
     head = lines[:cut]
@@ -847,7 +867,7 @@ def check_consult(text, path):
     # a consult is named by its id; another name is the project's own layout, and the title's id stands, unless the
     # name is itself another consult's id (the same shape as the id: letters, a date, a number)
     cid = match.group(1)
-    if stem != cid and not stem.startswith(cid + "-") and re.fullmatch(r"[A-Za-z]+-\d{8}-\d+(-.*)?", stem):
+    if not _named_by(cid, stem) and _ID_SHAPE.match(stem):
         faults.append(("FAIL", "the title's id %s is not the file's name %s" % (cid, stem)))
     asked = re.search(r"^Asked by\b.*?(?:\n\n|\Z)", text, re.M | re.S)
     if not asked or not re.search(r"\d{4}-\d{2}-\d{2}", asked.group(0)) or "STANDARD" not in asked.group(0):
