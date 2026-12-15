@@ -442,3 +442,110 @@ def test_a_projects_own_brief_files_are_kept_never_renamed(tmp_path):
     assert code == 0 and "kept      board/templates/brief.md" in said
     assert (project / "board" / "templates" / "brief.md").read_text(encoding="utf-8") == "the project's own brief form\n"
     assert (project / "board" / "templates" / "lanes.md").is_file()
+
+
+# --------------------------------------------------------------- a filled form holds its form under the record check
+
+SAMPLE = "sample text"
+HEAD = "a" * 40
+
+
+def fill(text, replacements):
+    """Replace the placeholders that need a particular value, then every other `<...>` with sample text."""
+    for pattern, value in replacements:
+        text, count = re.subn(pattern, value, text, flags=re.S | re.M)
+        assert count, "the template has no %r to fill: update this test" % pattern
+    return re.sub(r"<[^<>]*>", SAMPLE, text)
+
+
+def drop(text, start, end):
+    """The text without the lines from the one that starts with `start` up to the one that starts with `end`."""
+    return re.sub(r"^%s.*?(?=^%s)" % (re.escape(start), re.escape(end)), "", text, flags=re.M | re.S)
+
+
+COMMON = [(r"<measured>", "4M"), (r"<estimated>", "5M"), (r"<unit>", "tokens")]
+
+
+def record_check():
+    sys.path.insert(0, str(HERE / "tools"))
+    try:
+        import atrio_check
+    finally:
+        sys.path.pop(0)
+    if not hasattr(atrio_check, "FORMS"):
+        pytest.skip("the setup check beside this skill has no --record mode yet")
+    return atrio_check
+
+
+def faults_of(check, text, path, form):
+    assert check.record_form(text) == form
+    return [f for f in check.FORMS[form][1](text, str(path)) if f[0] == "FAIL"]
+
+
+def brief_fills(text, form):
+    text = fill(text, [(r"^id: <p>-<yyyymmdd>-<n>", "id: t-20261201-1"), (r"^date: <yyyy-mm-dd>", "date: 2026-12-01"),
+                       (r"^form: short", "form: " + form), (r"# Brief <id>:", "# Brief t-20261201-1:"),
+                       (r"<New work[^<>]*>", "New work, asked by the CEO. The budget is 5M tokens."),
+                       (r'<"None", or at most[^<>]*>', "None.")]
+                + ([(r"<Accepted or Sent back>", "Accepted"), (r"<the report's id>", "the report in the lane file"),
+                    (r"<yyyy-mm-dd hh:mm>", "2026-12-02 10:30")] + COMMON
+                   if "## Product acceptance" in text else []))
+    return text
+
+
+def test_a_filled_brief_holds_its_form_short_and_full(tmp_path):
+    check = record_check()
+    path = tmp_path / "t-20261201-1.md"
+    whole = template("brief.md")
+    no_acceptance = whole.split("<At acceptance the CTO adds")[0]
+    short = drop(no_acceptance, "<The full form adds", "**Messages.**")
+    assert faults_of(check, brief_fills(short, "short"), path, "brief") == []
+    assert faults_of(check, brief_fills(no_acceptance, "full"), path, "brief") == []
+    assert faults_of(check, brief_fills(whole, "full"), path, "brief") == [], "a full brief with its acceptance"
+
+
+def test_a_brief_missing_a_part_of_its_form_fails_the_check(tmp_path):
+    check = record_check()
+    full = brief_fills(template("brief.md").split("<At acceptance the CTO adds")[0], "full")
+    path = tmp_path / "t-20261201-1.md"
+    for part in ("Weak spots", "Definitions", "Out of scope"):
+        gone = re.sub(r"^\*\*%s\.\*\*.*?(?=^\*\*|\Z)" % part, "", full, flags=re.M | re.S)
+        assert faults_of(check, gone, path, "brief"), part
+
+
+def test_a_filled_lane_file_holds_its_form_short_and_full(tmp_path):
+    check = record_check()
+    folder = tmp_path / "t-20261201-1"
+    folder.mkdir()
+    path = folder / "lanes.md"
+    full = fill(template("lanes.md"), [(r"# Lanes of brief <id>", "# Lanes of brief t-20261201-1")] + COMMON)
+    assert faults_of(check, full, path, "lanes") == []
+    short = template("lanes.md")
+    short = drop(short, "<A full brief adds", "<The TL's own question")
+    short = fill(short, [(r"# Lanes of brief <id>", "# Lanes of brief t-20261201-1")] + COMMON)
+    assert faults_of(check, short, path, "lanes") == []
+    assert faults_of(check, full.replace("**Testing.**", "**Tests.**"), path, "lanes"), "a full part gone"
+    assert faults_of(check, full.replace("**Docs made untrue:**", "**Docs:**"), path, "lanes"), "a report part gone"
+
+
+def test_a_filled_consult_holds_its_form(tmp_path):
+    check = record_check()
+    path = tmp_path / "t-20261201-2.md"
+    text = fill(template("consult.md"), [(r"# Consult <id>:", "# Consult t-20261201-2:"), (r"on <date>", "on 2026-12-01")])
+    assert faults_of(check, text, path, "consult") == []
+    assert faults_of(check, text.replace("## Who decides what", "## Who"), path, "consult"), "a part gone"
+
+
+def test_a_filled_review_record_holds_its_form(tmp_path):
+    check = record_check()
+    path = tmp_path / "issue-t-20261201-1-x-aaaaaaaa.md"
+    branch = "issue/t-20261201-1-x"
+    text = fill(template("review.md"), [
+        (r"^brief: <id>", "brief: t-20261201-1"), (r"^branch: issue/<slug>", "branch: " + branch),
+        (r"^head: <full sha>", "head: " + HEAD), (r"^verdict: <[^<>]*>", "verdict: PASS"),
+        (r"# Review: <branch> at <head8>", "# Review: %s at %s" % (branch, HEAD[:8])),
+        (r"<Pass or fail, in a line[^<>]*>", "Pass. Value and placement hold."),
+        (r'<Numbered\.[^<>]*>', "None"), (r"<the header's word>, at <full head>", "PASS, at " + HEAD)])
+    assert faults_of(check, text, path, "review") == []
+    assert faults_of(check, text.replace("## Should fix", ""), path, "review"), "a heading gone"
+    assert faults_of(check, text.replace("**Verdict:** PASS", "**Verdict:** FAIL"), path, "review"), "verdicts differ"
