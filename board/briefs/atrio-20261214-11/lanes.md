@@ -116,3 +116,8 @@ after the tag (at most 2M tokens, $1).
   - the armed state;
   - §5, the upgrade;
   - any live session.
+- 2026-12-15: lane T reviewed: PASS-WITH-MINORS at e66f476f. Folding by `-11/cto/7`:
+  - from the drill: F1, F2, F4 and F6;
+  - from the review: Should-fix 1 (tie tests fail instead of skip) and the `RELEASE.md` 2.5 sentence.
+  The review's Should-fix 2 (placeholders left in a record pass the check) folds in the record lane, beside F3, F5
+  and F7.
