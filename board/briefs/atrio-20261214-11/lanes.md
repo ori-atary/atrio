@@ -121,3 +121,25 @@ after the tag (at most 2M tokens, $1).
   - from the review: Should-fix 1 (tie tests fail instead of skip) and the `RELEASE.md` 2.5 sentence.
   The review's Should-fix 2 (placeholders left in a record pass the check) folds in the record lane, beside F3, F5
   and F7.
+
+## The second drill (mode A's full apply step, tree2: the record lane c2b022c, S e73d585, T 2239324)
+- **Mode A works end to end on a fresh project, from its board alone. F1 to F7 all pass:**
+  - mode A is chosen with no role skill;
+  - the root page is kept, with the same sha1;
+  - the legacy brief and the project's own lane plan and consult hold under their names;
+  - the profile is written;
+  - `.gitignore` gets one line;
+  - a wrapped "Not authorised:" holds.
+  Of the 13 existing files, only the queue changed (one pointer line, under the go). A second run writes nothing.
+- **Mode B passes every item.**
+- **New findings:**
+  - N1: no step writes a board-only project's role skills (the same as lane T's delta Should-fix 1);
+  - N2: `--caps` does not see a root front page;
+  - N3: `SKILL.md`'s part lists omit what `--record` needs to recognise a form;
+  - N4: an id prefix such as `B` in `B-7-export.md` passes.
+  All are folded: N1 and N3 in lane T, N2 and N4 in the record lane. N5, the second audit on the same day, goes
+  with F9 to the backlog.
+- **Not drilled:** the fresh reviewers and per-role sub-agents (played by the drill agent), arming, the upgrade, and
+  any live session.
+- **Defaults chosen in place of the CEO:** in DRILL2.md, section 3 (scratch). None is stated for the go, the mapping's
+  approval, the release question or the levels. That is finding F12, for the backlog.
