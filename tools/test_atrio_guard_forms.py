@@ -374,14 +374,123 @@ def test_the_public_examples_entry_is_well_formed_and_refuses_no_honest_command(
 
 # -- the script argument -------------------------------------------------------------------------------------------
 
+NONE = "no program"  # stands for tg.NO_PROGRAM in the table below
+
+
 @pytest.mark.parametrize("args,expect", [
-    ([], None), (["-"], "-"), (["x.py", "-"], "x.py"), (["-I", "-"], "-"), (["-c", "1", "-"], None),
+    ([], NONE), (["-"], "-"), (["x.py", "-"], "x.py"), (["-I", "-"], "-"), (["-c", "1", "-"], None),
     (["-m", "pytest", "-"], None), (["-Ic", "1"], None), (["-Im", "pytest"], None), (["-X", "utf8", "-"], "-"),
     (["-Xutf8", "-"], "-"), (["-W", "error", "x.py"], "x.py"), (["-Werror", "-"], "-"), (["--", "-"], "-"),
-    (["--"], None), (["--version"], None), (["--check-hash-based-pycs", "always", "-"], "-"), (["-IuB", "-"], "-"),
+    (["--"], NONE), (["--version"], None), (["--check-hash-based-pycs", "always", "-"], "-"), (["-IuB", "-"], "-"),
+    (["-I"], NONE), (["-X", "utf8"], NONE), (["-i"], NONE), (["-V"], None), (["-VV"], None), (["-h"], None),
+    (["-?"], None), (["-IV"], None), (["--help"], None), (["--help-all"], None), (["--help-env"], None),
+    (["--help-xoptions"], None), ([""], ""),
 ])
 def test_the_script_argument_follows_pythons_options(args, expect):
-    assert tg._script_word(args) == expect
+    got = tg._script_word(args)
+    assert (NONE if got is tg.NO_PROGRAM else got) == expect
+
+
+# -- the review's folds (PASS-WITH-MINORS at 3962242d) ---------------------------------------------------------------
+
+def no_program_forms(i):
+    """The interpreter given no program: it reads stdin, as with `-`."""
+    return [("Bash", "\"%s\" <<'EOF'\nprint(1)\nEOF" % i), ("Bash", 'cat f | "%s"' % i), ("Bash", '"%s"' % i),
+            ("Bash", '"%s" -I < f' % i), ("Bash", '"%s" -X utf8' % i),
+            ("PowerShell", '& "%s"' % i), ("PowerShell", 'Get-Content f | & "%s"' % i),
+            ("PowerShell", "@'\nprint(1)\n'@ | & \"%s\" -I" % i)]
+
+
+@pytest.mark.parametrize("caller", [CALLERS[0], CALLERS[1], CALLERS[6]], ids=["session-worker", "reviewer", "role-tl"])
+def test_the_interpreter_given_no_program_is_refused(root, cfg, interp, caller):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    for tool, command in no_program_forms(interp):
+        result = hook_run(env_for(root, cfg), caller, tool, command)
+        assert_form_refused(result, caller)
+        assert "with no program, so it reads stdin" in reason_of(result[1]), command
+
+
+@pytest.mark.parametrize("tool,shape", [("Bash", '"%s"'), ("PowerShell", '& "%s"')])
+def test_the_interpreter_given_a_program_or_an_option_that_exits_passes(root, cfg, interp, tool, shape):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    head = shape % interp
+    for tail in ("--version", "-V", "-h", "--help", '-c "import sys"', "-m pytest tools -q", "tools/x.py",
+                 "-I tools/x.py", "-X utf8 -m pytest"):
+        assert_passes(hook_run(env_for(root, cfg), CALLERS[0], tool, head + " " + tail))
+
+
+def test_a_form_with_another_script_word_does_not_match_no_program(root, cfg, interp):
+    put_profile(cfg, profile_text([{"program": [interp], "script": "x.py"}]))
+    env = env_for(root, cfg)
+    assert_passes(hook_run(env, CALLERS[0], "Bash", '"%s"' % interp))
+    assert_form_refused(hook_run(env, CALLERS[0], "Bash", '"%s" -I x.py' % interp), CALLERS[0])
+
+
+HERE_STRING_MESSAGES = [
+    "git commit -m @'\nIt's the python launcher; never run python -\npython x.py\npy -3 x.py | python\n'@",
+    "git commit -m @\"\nIt's the python launcher; never run python -\npython x.py\n\"@",
+    "git commit -m @'\r\nDon't run python - (it hangs)\r\npython x.py\r\n'@",
+    "$msg = @'\nIt's python; py -3 x.py\n'@\ngit commit -m $msg",
+]
+
+
+@pytest.mark.parametrize("command", HERE_STRING_MESSAGES)
+def test_a_powershell_here_string_body_is_data(root, cfg, interp, command):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    for caller in (CALLERS[0], CALLERS[6]):
+        assert_passes(hook_run(env_for(root, cfg), caller, "PowerShell", command))
+
+
+@pytest.mark.parametrize("after", ["\npython x.py", "; python x.py", "\n& py -3 x.py"])
+def test_a_launcher_after_the_here_string_closes_is_still_refused(root, cfg, interp, after):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    command = "git commit -m @'\nIt's the python launcher\n'@" + after
+    assert_form_refused(hook_run(env_for(root, cfg), CALLERS[0], "PowerShell", command), CALLERS[0])
+
+
+POWERSHELL_RUNS = ["$r = python x.py", "$r=python x.py", "$r = py -3 x.py", "try { python x.py } catch { }",
+                   "Measure-Command { python x.py }", "1..3 | ForEach-Object { python x.py }",
+                   "try { $r = python x.py } catch { Write-Host 'failed' }", "if ($a) { python3 x.py }",
+                   "Invoke-Command -ScriptBlock { python x.py }", "$env:X = 1; $out = python x.py"]
+POWERSHELL_NEAR = ["$h = @{ python = 1 }", "@{ python = 1 }", "$x = \"python\"", "$x = 'py -3 x.py'",
+                   "Get-ChildItem | Where-Object { $_.Name -eq 'python' }", "1..3 | ForEach-Object { \"python\" }",
+                   "$env:PY = 'C:/x/python.exe'", "$n = $python", "$x = @('python', 'py')",
+                   "Select-String -Pattern python -Path x.txt", "$x = 'a'; Write-Output { python }"]
+
+
+@pytest.mark.parametrize("command", POWERSHELL_RUNS)
+def test_powershell_runs_a_launcher_after_an_assignment_or_in_a_block(root, cfg, interp, command):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    for caller in (CALLERS[0], CALLERS[6]):
+        assert_form_refused(hook_run(env_for(root, cfg), caller, "PowerShell", command), caller)
+
+
+@pytest.mark.parametrize("command", POWERSHELL_NEAR[:-1])
+def test_powershell_values_that_name_a_launcher_pass(root, cfg, interp, command):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    for caller in (CALLERS[0], CALLERS[6]):
+        assert_passes(hook_run(env_for(root, cfg), caller, "PowerShell", command))
+
+
+def test_a_block_passed_as_a_value_is_read_as_commands_a_named_price(root, cfg, interp):
+    # `Write-Output { python }` prints the block and runs nothing; the scan cannot tell a block that runs from one
+    # passed as a value, so it is refused (the price of reading `{ ... }` at all)
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    assert_form_refused(hook_run(env_for(root, cfg), CALLERS[0], "PowerShell", POWERSHELL_NEAR[-1]), CALLERS[0])
+
+
+def test_a_block_ends_at_its_brace(root, cfg, interp):
+    # the interpreter alone in a block is given no program: the `}` and what follows are not its arguments
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    forward = interp.replace("\\", "/")
+    for command in ("try { %s } catch { }" % forward, "Measure-Command { %s -I } | Out-Null" % forward):
+        assert_form_refused(hook_run(env_for(root, cfg), CALLERS[0], "PowerShell", command), CALLERS[0])
+
+
+def test_the_powershell_readings_do_not_apply_to_bash(root, cfg, interp):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    for command in ("echo '{ python x.py }' $r = python", "echo { python x.py }"):
+        assert_passes(hook_run(env_for(root, cfg), CALLERS[0], "Bash", command))
 
 
 @pytest.mark.parametrize("word,same", [

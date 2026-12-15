@@ -48,7 +48,8 @@ Keep the block valid JSON: no comments, no trailing commas.
     (`$PY`, `${PY}`, `$env:PY`).
   - `script` (optional): a word that must be the program's script argument for the form to match, read with Python's
     option grammar (the first word after the options; `-c` and `-m` leave none). `"-"` is the program read from
-    stdin. Without `script`, every run of the program matches.
+    stdin, and it also matches the program given no program at all (no script, no `-c` or `-m`, and no `-V`, `-h`
+    or their long forms), which reads stdin too. Without `script`, every run of the program matches.
 
   Leave the key out, or give `[]`, and nothing is refused. A malformed entry, or a block that does not parse, makes
   the guard refuse every shell call until you mend this file, in any editor.

@@ -989,29 +989,37 @@ def _broken_profile(path, what):
             "repository, so no guard stands in the way" % (path, what))
 
 
+PY_INFO_OPTIONS = ("--version", "--help", "--help-env", "--help-xoptions", "--help-all")  # print and exit
+NO_PROGRAM = object()  # _script_word's answer for an interpreter given no program: it reads stdin, as with `-`
+
+
 def _script_word(args):
-    """The script argument of a Python interpreter's command line: the first word after its options, or None
-    when there is none or `-c` / `-m` ends the options (the code or the module is what runs). `-X` and `-W` take
-    a value (the next word, unless glued on), short options may be clustered (`-Ic`), and `--` ends the options."""
+    """The script argument of a Python interpreter's command line: the first word after its options. NO_PROGRAM
+    when it is given no program at all (no script, no `-c`, no `-m`, and no `-V`, `-h` or their long forms, which
+    print and exit): then it reads its program from stdin, as with `-`. None when `-c` or `-m` ends the options
+    (the code or the module is what runs) or an option prints and exits. `-X` and `-W` take a value (the next word,
+    unless glued on), short options may be clustered (`-Ic`), and `--` ends the options."""
     i = 0
     while i < len(args):
         arg = args[i]
         if arg == "--":
-            return args[i + 1] if i + 1 < len(args) else None
+            return args[i + 1] if i + 1 < len(args) else NO_PROGRAM
         if arg == "-" or not arg.startswith("-"):
             return arg
         if arg.startswith("--"):
+            if arg in PY_INFO_OPTIONS:
+                return None
             i += 2 if arg == "--check-hash-based-pycs" else 1
             continue
         for at, letter in enumerate(arg[1:], 1):
-            if letter in "cm":
+            if letter in "cmVh?":
                 return None
             if letter in "XW":
                 if at == len(arg) - 1:
                     i += 1  # the value is the next word
                 break
         i += 1
-    return None
+    return NO_PROGRAM
 
 
 def _feeds_shell_after_substitution(line):
@@ -1093,15 +1101,73 @@ def _substitutions(text, bash):
     return bodies
 
 
+# A PowerShell here-string: `@'` or `@"` ending its line, up to `'@` or `"@` at the start of a line
+_HERE_STRING = re.compile(r"@(['\"])[ \t]*\r?\n.*?\n\1@", re.S)
+_PS_ASSIGNMENT = re.compile(r"^\$[A-Za-z_][A-Za-z0-9_:]*$")
+
+
+def _strip_here_strings(text):
+    """The PowerShell text with each here-string's body taken out (an empty string in its place): the body is data,
+    such as a commit message, as a here-document's body is in Bash."""
+    return _HERE_STRING.sub("''", text)
+
+
+def _unquote(word):
+    return word[1:-1] if len(word) > 1 and word[0] == word[-1] and word[0] in "'\"" else word
+
+
+def _powershell_programs(text):
+    """The commands PowerShell runs that the shell parse does not put first in a simple command: the one after a
+    leading `$name =` (`$r = python x.py`), and the first one inside a script block `{ ... }` (`try { python x.py }`,
+    `ForEach-Object { python x.py }`). A word in quotes there is a string, not a command (`$x = "python"`), so the
+    text is read with its quotes kept; a word that starts with `$` is a value, and `@{` opens a hashtable."""
+    lex = shlex.shlex(_split_lines(text), posix=False, punctuation_chars=True)
+    lex.whitespace_split = True
+    lex.commenters = ""
+    try:
+        tokens = list(lex)
+    except ValueError:
+        return []
+    commands, current = [], []
+    for token in tokens + [";"]:
+        if token and all(c in ";&|()" for c in token):
+            if current:
+                commands.append(current)
+            current = []
+        else:
+            current.append(token)
+    found = []
+    for words in commands:
+        starts = [0] + [i + 1 for i, w in enumerate(words) if w == "{"]
+        for start in starts:
+            rest = words[start:]
+            if rest and "=" in rest[0] and _PS_ASSIGNMENT.match(rest[0].split("=", 1)[0]):
+                glued = rest[0].split("=", 1)[1]  # `$r=python`
+                rest = ([glued] if glued else []) + rest[1:]
+            elif len(rest) > 1 and _PS_ASSIGNMENT.match(rest[0]) and rest[1] == "=":
+                rest = rest[2:]
+            elif start == 0:
+                continue  # the shell parse reads it
+            if "}" in rest:
+                rest = rest[:rest.index("}")]
+            if rest and rest[0][:1] not in ("'", '"', "$", "@", "{"):
+                found.append([_unquote(w) for w in rest])
+    return found
+
+
 def _form_commands(command, bash):
     """Every simple command of a line as a word list, the program word as typed, for the forms: here-document
-    bodies and comments taken out, wrappers skipped (_parse_words), a shell's `-c` read (_flat_words), and the
-    bodies of command substitutions read as commands of their own."""
-    text = _strip_comments(_strip_heredocs(command, _feeds_shell_after_substitution))
+    bodies, PowerShell here-string bodies and comments taken out, wrappers skipped (_parse_words), a shell's `-c`
+    read (_flat_words), the bodies of command substitutions read as commands of their own, and in PowerShell the
+    command after `$name =` and inside `{ ... }`."""
+    text = command if bash else _strip_here_strings(command)
+    text = _strip_comments(_strip_heredocs(text, _feeds_shell_after_substitution))
     found, todo = [], [(text, 0)]
     while todo:
         part, depth = todo.pop()
         found.extend(_flat_words(part, strip=False)[0])
+        if not bash:
+            found.extend(_powershell_programs(part))
         if depth < 3:
             todo.extend((body, depth + 1) for body in _substitutions(part, bash))
     return found
@@ -1125,11 +1191,14 @@ def refuse_machine_forms(command, tool, profile):
             if script is None:
                 raise Refuse("this command runs %s, a program the machine's installation profile forbids (its %s "
                              "entry): run what the profile's machine rules name instead" % (words[0], FORMS_KEY))
-            if _script_word(words[1:]) == script:
-                hint = (": `-` makes it read its program from stdin, which can hang a tool shell; write the script "
-                        "to a file and run it by its path" if script == "-" else "")
-                raise Refuse("this command runs %s with %s as its script argument, a form the machine's "
-                             "installation profile forbids (its %s entry)%s" % (words[0], script, FORMS_KEY, hint))
+            given = _script_word(words[1:])
+            if given == script or (script == "-" and given == NO_PROGRAM):
+                hint = (": `-`, or no program at all, makes it read its program from stdin, which can hang a tool "
+                        "shell; write the script to a file and run it by its path" if script == "-" else "")
+                what = "with no program, so it reads stdin as with -" if given == NO_PROGRAM else \
+                    "with %s as its script argument" % script
+                raise Refuse("this command runs %s %s, a form the machine's installation profile forbids (its %s "
+                             "entry)%s" % (words[0], what, FORMS_KEY, hint))
 
 
 def _git(args):
