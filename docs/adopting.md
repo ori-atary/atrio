@@ -41,8 +41,22 @@ Architect and changes with every merge.
      reference runs, and changes with the gauge (backlog item 54). The
      launch line is `claude --model <id> --autocompact <tokens>`, then the role's command;
    - measured prices, and the harness behaviours verified on that machine.
-4. **In the project you want to run,** open Claude Code at its root and type `/atrio` yourself. The "Getting started" of `docs/vision.md`
-   takes it from there. If the project already runs its own roles, read `docs/adopting-existing-roles.md` first.
+4. **In the project you want to run,** open Claude Code at its root and type `/atrio` yourself. If the project
+   already runs its own roles, read `docs/adopting-existing-roles.md` first. In a project with none, the skill:
+   - studies the project (its stack, conventions, tests, CI, docs, release road and hard rules) and writes the
+     project's profile;
+   - drafts the three role skills with their hand-over skills, and the worker and reviewer definitions;
+   - writes the board from templates, and asks you what the levels P0 to P3 mean in your project;
+   - has a fresh reviewer read the result against the standard;
+   - on your go, copies the guards and the merge tool into the project and arms them only after their check
+     passes;
+   - ends with a report in four parts and the three launch commands, and asks you to close the window.
+5. **Launch the three role windows** with those commands: the launch line of your profile, then the role's
+   command (`/<project>-cto`, `/<project>-architect`, `/<project>-tl`), all three in the same permission mode
+   ("One rule for the windows", below). A role's first prompt claims its seat, and its boot tests the guard with
+   one write that must be refused.
+6. **Talk to your CTO.** Start with something small and well understood. `docs/vision.md`, "Getting started",
+   walks the same road in the CEO's words, with an example of a first request.
 
 **Role windows in the VS Code panel.** The three role windows can run in the VS Code extension's panel instead of
 terminals; this repository's have since 2026-12-12. A panel window has no launch line, so the two things the
