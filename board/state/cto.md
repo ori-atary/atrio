@@ -31,9 +31,10 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
      of 5d3d2da, and a FAIL stops the lane (no fourth round; options to the CEO). Then item 86 and item 88's SKILL.md/LOCAL.example.md lines, on the CEO's go; then the
      draft's live check in a role window; then tag v2.6.1 on his go.
   3. **Item 89, the intake design (P0):** consult answered (`docs/consults/atrio-20261216-1.md`, e48129b; `/architect/5`).
-     Asked the CEO, 2026-12-16 23:32 local: changes 1 ("charter"), 3 (no stack, no architecture at the start) and 4
-     (the rhythm), and the build's grant (89M / 133.5M, recommended 90M / 135M). On his answer: a decision file, then the
-     build brief (v2.7: lanes T, then S and K; items 86, 88, 90 and F8-F10, F12 fold into K). v2.6.1 is G2 alone.
+     The CEO, about 23:34 local: "yes, yes" (`2026-12-16-charter-design-and-grant-v2-7.md`): charter, no stack at the
+     start, the rhythm; build granted 90M / 135M. **Brief `atrio-20261216-2`** sent to the TL as `/cto/1`: T first (after
+     G2 merges: both change LOCAL.example.md), then S and K; drills on the assembled tree before the CEO's gos.
+     v2.6.1 is G2 alone.
   4. **Then the first adopting project's M2**, with the new intake (the CEO: "everything we talked about - before
      taffine adoption"; name it by placeholder in tracked files).
 - **The record's findings to rank:** 1 done (header pointer); 2 and 5 to the Architect (releases.md L86 and step 3,
@@ -48,12 +49,12 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - **From the CEO via his `/atrio` window (5408d2e), handled 2026-12-16 23:25 by consult `atrio-20261216-1`:** (1) the request "how ATRIO starts in a project", private copy in the installation folder's `private/requests/2026-12-16-request-atrio-start.md` (read it whole); backlog item 89, P0; turn it into an Architect consult, then a brief (v2.7). He wants it before the windows are reopened for the step-5 check and before `/atrio` runs again: the TL and Architect windows must open for this work, so say that to him plainly. (2) `roadmap-page` description narrowed to ATRIO projects, item 90, next release lane. Record: `board/decisions/2026-12-16-roadmap-page-description-and-start-request.md`. Order now: item 89's design, beside v2.6.1 (G2); then v2.7; then the first adopting project.
 
 ## Messages sent, not yet acknowledged
-- None open. (`20261216-1/cto/1` to `/cto/3` acked as `/architect/1` to `/3`; part 4 runs beside parts 1-3.) (`20261215-1/cto/3`, `20261216-1/cto/1` and `seat/cto/10`: acked.)
+- `atrio-20261216-2/cto/1` (brief) to the TL, 23:38. (`20261216-1/cto/1` to `/cto/3` acked as `/architect/1` to `/3`; part 4 runs beside parts 1-3.) (`20261215-1/cto/3`, `20261216-1/cto/1` and `seat/cto/10`: acked.)
 - `atrio-20261214-11/cto/8` acked. `atrio-20261214-12/cto/1` to the Architect: answered through consult -11-tl-1.
 
 ## Message ids handled since the last hand-over
 - 2026-12-15: -8 to `/cto/7`; -11 to `/cto/8`; 20261215-1 to `/cto/2`; 20261215-2 to `/cto/6`, all acked. Next ids:
-  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/4`, `20261215-2/cto/7`, `seat/cto/11`, `20261216-1/cto/4`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
+  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/4`, `20261215-2/cto/7`, `seat/cto/11`, `20261216-1/cto/5`, `20261216-2/cto/2`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
 - 2026-12-14 and older: closed (see this file's history).
 
 ## Messages drafted, not sent
@@ -101,6 +102,6 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 ## Checklist
 - [x] Boot 2026-12-16 23:16: guard refused with `(role atrio-cto)` on a `.claude/` path; seat names this session.
 - [x] Check-in sent to the TL and the Architect; `/cto/1` and `/cto/3` sent. Both acked.
-- [ ] Item 89: the CEO's answer on changes 1, 3, 4 and the grant; the CEO's decisions; the build brief (v2.7).
+- [ ] Brief `-16-2`: the TL's ack; the drills' records; the CEO's gos on S and K; acceptance; the v2.7 tag; the CEO's decisions; the build brief (v2.7).
 - [ ] v2.6.1: G2's delta review at 5d3d2da (`/cto/3`); measure the lane's spend at the merge.
 - [ ] The private item's discovery.
