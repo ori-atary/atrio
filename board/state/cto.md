@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8; the M1 audit's item 7
 ends, not only at the 60 % line); history is in git. This file is public: name a file outside the repository by a
 placeholder, never a machine path, and never another project's internals.
 
-Last event covered: 2026-12-16 23:25 local (booted; item 89 turned into consult `atrio-20261216-1`). Seat generation 4 (this
+Last event covered: 2026-12-16 23:33 local (booted; consult `atrio-20261216-1` sent; ruling `20261215-1/cto/3` sent). Seat generation 4 (this
 window since 2026-12-16 23:16). Accepted so far: `atrio-20261213-4`, `-1`, `-2`, `-3`, `-5` (v2.5 merged), `-6`, `-7`. **The first tag is held by
 the CEO** until the work mechanism is in (`2026-12-14-hold-tag-for-work-mechanism.md`); the plan is the v2.6 tag after
 briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public launch track side by side.
@@ -24,14 +24,14 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
   (`.claude/atrio_record_2026-12-16.md`, aa5c495, bececf5): items 76, 71, 75 done; this machine's skills link on release
   v2.6; README.md and docs/vision.md CEO-gated; item 74's values in the private profile. Backlog updated d66ae68.
 - **Open, in order:**
-  1. **Reopen the roles:** the CTO window is open (generation 4). The TL and Architect windows were not listed at
-     23:17 local; their seat files still name their 2026-12-12 sessions. The CEO opens both for item 89 and G2.
+  1. **Reopen the roles:** all three windows are open (2026-12-16 23:30): the CTO (generation 4), the TL
+     (`seat/tl/3`, generation 3), and the Architect (just opened, its check-in not yet received).
   2. **v2.6.1:** lane G2 (item 74) on `issue/atrio-20261215-1-guardforms-r2` at 5d3d2da; its Fable review died with the
-     old TL window: a fresh Fable review of the saved work (about 8M), stop rule `20261215-1/cto/3` (FAIL: no fourth
-     round, to the CEO). Then item 86 and item 88's SKILL.md/LOCAL.example.md lines, on the CEO's go; then the
+     old TL window: ruling `20261215-1/cto/3` (eb76fc7): ceiling raised once to 46M, a fresh Fable delta review
+     of 5d3d2da, and a FAIL stops the lane (no fourth round; options to the CEO). Then item 86 and item 88's SKILL.md/LOCAL.example.md lines, on the CEO's go; then the
      draft's live check in a role window; then tag v2.6.1 on his go.
   3. **Item 89, the intake design (P0):** consult `atrio-20261216-1` written (board/briefs/atrio-20261216-1.md, record
-     check ok); sent to the Architect as `/cto/1` when its window opens. Then a build brief to the TL, v2.7, with the
+     check ok); sent to the Architect as `/cto/1` at 23:32. Then a build brief to the TL, v2.7, with the
      decisions left for the CEO in one message.
   4. **Then the first adopting project's M2**, with the new intake (the CEO: "everything we talked about - before
      taffine adoption"; name it by placeholder in tracked files).
@@ -47,16 +47,16 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - **From the CEO via his `/atrio` window (5408d2e), handled 2026-12-16 23:25 by consult `atrio-20261216-1`:** (1) the request "how ATRIO starts in a project", private copy in the installation folder's `private/requests/2026-12-16-request-atrio-start.md` (read it whole); backlog item 89, P0; turn it into an Architect consult, then a brief (v2.7). He wants it before the windows are reopened for the step-5 check and before `/atrio` runs again: the TL and Architect windows must open for this work, so say that to him plainly. (2) `roadmap-page` description narrowed to ATRIO projects, item 90, next release lane. Record: `board/decisions/2026-12-16-roadmap-page-description-and-start-request.md`. Order now: item 89's design, beside v2.6.1 (G2); then v2.7; then the first adopting project.
 
 ## Messages sent, not yet acknowledged
+- `atrio-20261215-1/cto/3` (ruling) and `seat/cto/10` to the TL, 23:31; `atrio-20261216-1/cto/1` and `seat/cto/10` to
+  the Architect, 23:32. Both with an idle notice asked for.
 - `atrio-20261214-11/cto/8` acked. `atrio-20261214-12/cto/1` to the Architect: answered through consult -11-tl-1.
 
 ## Message ids handled since the last hand-over
 - 2026-12-15: -8 to `/cto/7`; -11 to `/cto/8`; 20261215-1 to `/cto/2`; 20261215-2 to `/cto/6`, all acked. Next ids:
-  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/3`, `20261215-2/cto/7`, `seat/cto/10`, `20261216-1/cto/1`.
+  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/4`, `20261215-2/cto/7`, `seat/cto/11`, `20261216-1/cto/2`. Received: `seat/tl/3`.
 - 2026-12-14 and older: closed (see this file's history).
 
 ## Messages drafted, not sent
-- `atrio-20261216-1/cto/1` (kind: brief) to the Architect: the consult's path; ack with the id and the estimate.
-- `seat/cto/10`: the check-in to the TL and the Architect ("CTO back, generation 4; item 89 consult waiting").
 
 ## Files outside the repo
 - The private CEO item's record, in the installation folder's private area; never in this repository.
@@ -99,7 +99,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 
 ## Checklist
 - [x] Boot 2026-12-16 23:16: guard refused with `(role atrio-cto)` on a `.claude/` path; seat names this session.
-- [ ] Check-in and `/cto/1` to the TL and the Architect once their windows are listed.
+- [x] Check-in sent to the TL and the Architect; `/cto/1` and `/cto/3` sent. Their acks are not yet in.
 - [ ] Item 89: the Architect's estimate; the consult's answer; the CEO's decisions; the build brief (v2.7).
-- [ ] v2.6.1: the TL's fresh Fable review of G2 at 5d3d2da (stop rule `20261215-1/cto/3`).
+- [ ] v2.6.1: G2's delta review at 5d3d2da (`/cto/3`); measure the lane's spend at the merge.
 - [ ] The private item's discovery.
