@@ -30,10 +30,10 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
      old TL window: ruling `20261215-1/cto/3` (eb76fc7): ceiling raised once to 46M, a fresh Fable delta review
      of 5d3d2da, and a FAIL stops the lane (no fourth round; options to the CEO). Then item 86 and item 88's SKILL.md/LOCAL.example.md lines, on the CEO's go; then the
      draft's live check in a role window; then tag v2.6.1 on his go.
-  3. **Item 89, the intake design (P0):** consult `atrio-20261216-1` written (board/briefs/atrio-20261216-1.md, record
-     check ok); acked (`/architect/1`: 14M / 21M); the CEO granted the whole consult, part 4 in, at
-     20M / 30M (`2026-12-16-grant-consult-atrio-20261216-1.md`, 89c9f56; `/cto/3` supersedes `/cto/2`). Then a build brief to the TL, v2.7, with the
-     decisions left for the CEO in one message.
+  3. **Item 89, the intake design (P0):** consult answered (`docs/consults/atrio-20261216-1.md`, e48129b; `/architect/5`).
+     Asked the CEO, 2026-12-16 about 23:45 local: changes 1 ("charter"), 3 (no stack, no architecture at the start) and 4
+     (the rhythm), and the build's grant (89M / 133.5M, recommended 90M / 135M). On his answer: a decision file, then the
+     build brief (v2.7: lanes T, then S and K; items 86, 88, 90 and F8-F10, F12 fold into K). v2.6.1 is G2 alone.
   4. **Then the first adopting project's M2**, with the new intake (the CEO: "everything we talked about - before
      taffine adoption"; name it by placeholder in tracked files).
 - **The record's findings to rank:** 1 done (header pointer); 2 and 5 to the Architect (releases.md L86 and step 3,
@@ -101,6 +101,6 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 ## Checklist
 - [x] Boot 2026-12-16 23:16: guard refused with `(role atrio-cto)` on a `.claude/` path; seat names this session.
 - [x] Check-in sent to the TL and the Architect; `/cto/1` and `/cto/3` sent. Both acked.
-- [ ] Item 89: the consult's answer (20M / 30M); the CEO's decisions; the build brief (v2.7).
+- [ ] Item 89: the CEO's answer on changes 1, 3, 4 and the grant; the CEO's decisions; the build brief (v2.7).
 - [ ] v2.6.1: G2's delta review at 5d3d2da (`/cto/3`); measure the lane's spend at the merge.
 - [ ] The private item's discovery.
