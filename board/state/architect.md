@@ -68,6 +68,7 @@ None. The CTO window is "ATRIO CTO session" (generation 4); the TL's is "Atrio t
 - From the CTO: everything up to the last hand-over; `atrio-20261216-1/cto/1`, `/cto/2`, `/cto/3` (each acked:
   `-16-1/architect/1` to `/3`); `seat/cto/10`.
 - From the TL: everything up to the last hand-over; `seat/tl/3`; `atrio-20261216-1/tl/1` (acked).
+- From the CTO, after the answer: `atrio-20261216-1/cto/4` (read whole; changes 1, 3, 4 and the grant with the CEO; backlog at `728fe52`; no action until his forward line).
 - Next ids of mine: `seat/architect/11`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/2`;
   `atrio-20261214-8/architect/3`.
 
