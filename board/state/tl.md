@@ -42,8 +42,11 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
   `issue/atrio-20261215-1-guardforms-r2`. Last verdict: PASS-WITH-MINORS at 0edcea7d. 5d3d2da folds its minors in
   the guard, its copy and its tests (code paths), so a fresh delta review is owed. The Fable review
   `a9a5bf5c0e28bb11e` died with the old window. Ruling `/cto/3` (eb76fc7): go, the ceiling raised once to 46M; a FAIL
-  stops the lane, a pass merges on my call. A fresh Fable reviewer `a0f07923031ad997a` is running (2026-12-16, about
-  21:35Z); its result goes to `<scratchpad>/g2-review/result.md`, then into `board/reviews/` with front matter.
+  stops the lane, a pass merges on my call. The fresh Fable review (`a0f07923031ad997a`, done) is **PASS-WITH-MINORS
+  at 5d3d2dad**, recorded at 7a1c3ae with the minors filed in the lane file. It measured 10.9M against 5M; the lane is
+  about 49M against 46M, raised to the CTO. Next: holds `atrio-20261215-1/tl/hold-merge` sent to the CTO and the
+  Architect; on both acks, `tools/merge.py` in the background; then the all-clear, the state, and the report. Then
+  brief `atrio-20261216-2`'s lane T opens.
   - **Stop rule** (`/cto/3`): on PASS or PASS-WITH-MINORS, hold, merge and file the minors; on FAIL, stop, with no
     fourth round, and bring it to the CTO.
   - **Spend:** about 38M at 05:00Z; forecast about 48M against 25M central and the 57M overnight ceiling.
@@ -72,6 +75,7 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
 - None.
 
 ## Messages sent, not yet acknowledged
+- `atrio-20261215-1/tl/hold-merge` to the CTO and the Architect (2026-12-17); `atrio-20261216-2/tl/1` to the CTO.
 - `atrio-20261214-8/tl/report` (acceptance is the CTO's). No ack is owed on the all-clears.
 
 ## Message ids handled since the last hand-over
@@ -90,7 +94,9 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
 - The installation profile (private): machine rules for every sub-agent brief.
 - Scratch folders (placeholders): `<scratch>/atrio-sit/` (merge outputs, lane M's two runs included) and
   `<scratch>/atrio-suite-measure/` (the `--durations` outputs).
-- This window's scratchpad (placeholder `<scratchpad>/`): `spend.py` (args: a UTC start time, then transcripts),
+- This window's scratchpad (placeholder `<scratchpad>/`): `spend.py` (rewritten 2026-12-17 for generation 3:
+  `[--since ISO] FILE...`; a sub-agent's transcript is under the session's folder, `subagents/agent-<id>.jsonl`, not
+  the task's output file), `g2-review/` (the reviewer's harness). The old window's scripts:
   `dursum.py` (per-module durations), and a private pointers note for brief -3.
 
 ## Honest misses
