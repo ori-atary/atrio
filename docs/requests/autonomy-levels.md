@@ -109,9 +109,17 @@ The proposal answers it this way:
   last choice is remembered and offered again.
 - **A hard minimum (the CEO's decision, 2026-12-16).** A cap can't be set below 10 million tokens. If the next queued
   task's planned budget plus its allowed overrun is higher than that, the higher number is the minimum. In his words:
-  "you can['t] run autonomously with less than 10 million tokens. That's ridiculous." Handing over the wheel and then
-  starving the organisation makes no sense. A high floor costs nothing on a small run: the cap is a stop line, not a
-  budget, so a run that needs less simply ends when its work is done.
+  "it's ridiculous to tell him run autonomously, not holding the wheel, and then saying so low budget." Handing over
+  the wheel and then starving the organisation makes no sense. A high floor costs nothing on a small run: the cap is
+  a stop line, not a budget, so a run that needs less simply ends when its work is done.
+- **Two stop rules, whichever comes first (the CEO's decision, 2026-12-16).** The token cap above is one. The other
+  is scope, based on the work rather than tokens:
+  - **Tokens:** No limit, or Stop at <n> tokens (with the minimum above).
+  - **Scope:** until the queue is empty, or until a chosen task or milestone is done.
+
+  "Done" means merged to main. ATRIO deploys nothing today, so deploy stays out of this rule and is left to the CTO.
+  No limit with "until the queue is empty" is the CEO's "infinity": the run goes on until all queued work is merged,
+  or until the Claude plan's usage runs out (open question 7).
 - **Before the run starts,** the CTO compares the planned budgets of the queued tasks with the cap and says up front
   how many whole tasks fit, by id.
 - **A cap too low for the work** (the CEO's example: a small cap on a huge task): the CTO runs only whole tasks that
@@ -119,8 +127,9 @@ The proposal answers it this way:
   left and why. If no task fits, nothing starts and the CEO is told so.
 - **The CTO checks spend against the cap** at each decision it takes without the CEO, at each lane start and at each
   hand-over, reading spend from the harness (§10), never from an estimate.
-- **On hitting the cap:** the work in flight finishes its current step, the CTO writes a short summary (what was done,
-  what was left, spend against the cap), the level drops back to Lead, and the organisation waits for the CEO.
+- **On hitting the cap, or when the scope is done:** the work in flight finishes its current step, the CTO writes a
+  short summary (what was done, what was left, spend against the cap), the level drops back to Lead, and the
+  organisation waits for the CEO.
 - **Overrun past a task's allowed margin** is a decision, as it is today, and the level decides who takes it: in Lead
   it goes to the CEO; in Delegate it is a big decision (part 2) and queues for him; in Autonomous the CTO takes its
   recommended option and records it in "Decided without you" (part 3).
@@ -131,10 +140,12 @@ The proposal answers it this way:
 ## The ask, part 5: a command, and where the level is kept
 
 - **A command** for the CEO to set the level. Proposed name: `/atrio-mode` (`/atrio-mode lead`,
-  `/atrio-mode delegate <cap or none>`, `/atrio-mode autonomous <cap or none>`), or a mode of `/atrio`. The CTO picks the final name.
+  `/atrio-mode delegate <cap or none> <scope>`, `/atrio-mode autonomous <cap or none> <scope>`), or a mode of
+  `/atrio`. The CTO picks the final name.
   With no argument it prints the current level, its cap, spend against the cap and the open log entries.
 - **Where the level is kept** (proposal, the Architect decides): one line at the top of the CEO's page,
-  `**Level:** <Lead|Delegate|Autonomous>, cap <n> tokens or no limit, since <date and time>, set by the CEO (<decision id>)`,
+  `**Level:** <Lead|Delegate|Autonomous>, cap <n> tokens or no limit, until <the queue is empty | task or milestone
+  id>, since <date and time>, set by the CEO (<decision id>)`,
   backed by its decision file. The roles read it at boot and at each hand-over; ATRIO for VS Code reads it from the
   same line. One place, one writer (the CTO, §13 rule 1).
 - **Alternative,** if the Architect wants it machine-readable: a small file such as `board/level.json` with the same
@@ -151,7 +162,8 @@ Kept light here; the build happens in the extension's repository after the stand
   the CTO's window through the same confirmation as any message the extension sends, and the CTO records it.
 - Beside the switch, the run cap (part 4): "No limit" or "Stop at <n> tokens". Choosing No limit greys out the number
   box. The first switch away from Lead asks for one; after that the last choice is offered.
-  The number box shows the minimum (part 4) and won't accept less.
+  The number box shows the minimum (part 4) and won't accept less. Beside it, a scope picker: until the queue is empty,
+  or until a chosen task or milestone is merged.
 - A "Decided without you" list beside "Needs you", read from the log, each entry with Keep and Reverse buttons that
   send the CEO's answer the same way.
 
