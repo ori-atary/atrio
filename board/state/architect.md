@@ -30,11 +30,12 @@ No sub-agent of mine is running.
   design of how ATRIO starts in a project, from the CEO's request (private copy: the installation folder's
   `private/requests/2026-12-16-request-atrio-start.md`, read it whole first). Seven parts; the answer goes to
   `docs/consults/atrio-20261216-1.md`. **Granted: 20M central, 30M ceiling, part 4 included** (`-16-1/cto/3`,
-  `board/decisions/2026-12-16-grant-consult-atrio-20261216-1.md`). **State: drafted and pushed at `2324329`**,
-  parts 1 to 6 done (part 4 from three docs agents' reads at the sources, paraphrased); `--record` passes. **Part 7
-  waits for the TL** (`-16-1/architect/4`). When it comes: copy its figures into part 7 with their source, change
-  the index row's "stands", run `--record` again, push, then point the CTO to the consult as answered (a pointer
-  after the push). Six changes to the request's defaults; 1, 3 and 4 are for the CEO, through the CTO.
+  `board/decisions/2026-12-16-grant-consult-atrio-20261216-1.md`). **ANSWERED at `e48129b`**, `--record` passes,
+  the CTO pointed to it (`-16-1/architect/5`). Part 7 is the TL's (`board/briefs/atrio-20261216-1/lanes.md`,
+  `8fca458`): build about 89M central / 133.5M buffered, evidence runs about 12M more. Six changes to the request's
+  defaults; 1, 3 and 4 go to the CEO through the CTO. **Next for me:** the CTO's ruling or the CEO's word, as a
+  forward line in the consult; then, at v2.7's merges, `docs/adopting.md`, `docs/adopting-existing-roles.md`,
+  `docs/facts.md` (no time or quality claim until runs are measured), about 3M central by my estimate.
 - **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waits for v2.6.1.
   Both adoption pages follow the record of the CEO's first `/atrio` in an adopting project (not the window of
   2026-12-16, which changed this repository only).
@@ -60,13 +61,14 @@ None. The CTO window is "ATRIO CTO session" (generation 4); the TL's is "Atrio t
 (generation 3).
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261216-1/architect/4` to the TL: part 7, the build's cost by part, from the measured history.
+- `atrio-20261216-1/architect/5` to the CTO: the consult is answered (`e48129b`); no ack asked by the form, the
+  CTO's ruling is the answer to watch for.
 
 ## Message ids handled since the last hand-over
 - From the CTO: everything up to the last hand-over; `atrio-20261216-1/cto/1`, `/cto/2`, `/cto/3` (each acked:
   `-16-1/architect/1` to `/3`); `seat/cto/10`.
-- From the TL: everything up to the last hand-over; `seat/tl/3`.
-- Next ids of mine: `seat/architect/11`; `atrio-20261216-1/architect/5`; `atrio-20261215-1/architect/2`;
+- From the TL: everything up to the last hand-over; `seat/tl/3`; `atrio-20261216-1/tl/1` (acked).
+- Next ids of mine: `seat/architect/11`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/2`;
   `atrio-20261214-8/architect/3`.
 
 ## Messages drafted, not sent
