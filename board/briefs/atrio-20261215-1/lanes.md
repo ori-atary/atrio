@@ -38,6 +38,10 @@ lane is one matching rule and its source, about a quarter of that build.
 - 2026-12-15, early: G2 built. The rebased work is on `issue/atrio-20261215-1-guardforms-r2` at `3962242d`, since a
   rebase of the pushed branch would need a force push; the old branch is superseded. Full suite: `3459 passed, 3
   skipped`. A Fable review with independent evidence is running.
+- 2026-12-16: the delta review of 5d3d2da was cut off by the Fable weekly limit and died with the old TL window. By
+  ruling `atrio-20261215-1/cto/3` (eb76fc7; the ceiling raised once, to 46M), a fresh Fable reviewer reads the delta
+  0edcea7d..5d3d2dad with independent evidence. On a FAIL the lane stops (options to the CTO); on PASS or
+  PASS-WITH-MINORS it merges. The v2.6.1 tag waits for items 86 and 88 and the CEO's go.
 
 ## The draft profile line (for the CEO's `/atrio` window; a governing act)
 Corrected after G2's review: a values block holding only this key makes the gauge report "no values for the tl

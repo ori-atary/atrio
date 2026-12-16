@@ -41,8 +41,9 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
 - **`atrio-20261215-1` (guard forms, P0, high-assurance; v2.6.1):** G2 at 5d3d2dad on
   `issue/atrio-20261215-1-guardforms-r2`. Last verdict: PASS-WITH-MINORS at 0edcea7d. 5d3d2da folds its minors in
   the guard, its copy and its tests (code paths), so a fresh delta review is owed. The Fable review
-  `a9a5bf5c0e28bb11e` died with the old window. 2026-12-16: asked the CTO for the word to spawn a fresh Fable delta
-  review (about 5M central, 8M buffered; the lane would end near 46M against its 38M ceiling) in `seat/tl/3`.
+  `a9a5bf5c0e28bb11e` died with the old window. Ruling `/cto/3` (eb76fc7): go, the ceiling raised once to 46M; a FAIL
+  stops the lane, a pass merges on my call. A fresh Fable reviewer `a0f07923031ad997a` is running (2026-12-16, about
+  21:35Z); its result goes to `<scratchpad>/g2-review/result.md`, then into `board/reviews/` with front matter.
   - **Stop rule** (`/cto/3`): on PASS or PASS-WITH-MINORS, hold, merge and file the minors; on FAIL, stop, with no
     fourth round, and bring it to the CTO.
   - **Spend:** about 38M at 05:00Z; forecast about 48M against 25M central and the 57M overnight ceiling.
@@ -67,10 +68,12 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
 - None.
 
 ## Messages sent, not yet acknowledged
-- `seat/tl/3` to the CTO (asking the word on G2's delta review) and to the Architect, 2026-12-16 about 21:20Z.
+- `seat/tl/3` to the Architect, 2026-12-16 about 21:20Z (the CTO answered it with `/cto/3`).
 - `atrio-20261214-8/tl/report` (acceptance is the CTO's). No ack is owed on the all-clears.
 
 ## Message ids handled since the last hand-over
+- 2026-12-16, generation 3: acked `atrio-20261215-1/cto/3` and `seat/cto/10`. Part 7 of consult
+  `atrio-20261216-1` comes to me when the Architect asks.
 - Acked: `-8/cto/7`, `-11/cto/2`, `-11/cto/3`, `atrio-20261215-1/cto/2`, `atrio-20261215-2/cto/1`, `/cto/2`.
 - Read: `atrio-20261215-1/architect/1` (adopted), `-11/architect/1` (the habits text, 131ad70).
 - Sent: `-8/tl/hold-W2` (acked by both), `-8/tl/clear-W`, `-11/tl/1` (acked).
