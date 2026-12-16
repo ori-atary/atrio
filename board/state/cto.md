@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8; the M1 audit's item 7
 ends, not only at the 60 % line); history is in git. This file is public: name a file outside the repository by a
 placeholder, never a machine path, and never another project's internals.
 
-Last event covered: 2026-12-15 03:12 local. Seat generation 3 (this window since 2026-12-13 23:57), handing over in
+Last event covered: 2026-12-16 23:11 local (handing over to a new window). Seat generation 3 (this window since 2026-12-13 23:57), handing over in
 place. Accepted so far: `atrio-20261213-4`, `-1`, `-2`, `-3`, `-5` (v2.5 merged), `-6`, `-7`. **The first tag is held by
 the CEO** until the work mechanism is in (`2026-12-14-hold-tag-for-work-mechanism.md`); the plan is the v2.6 tag after
 briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public launch track side by side.
@@ -20,41 +20,27 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - **The two `/atrio` windows' records:** `.claude/atrio_record_2026-12-12.md`, `.claude/atrio_record_2026-12-13.md`.
 
 ## Work in flight (brief ids)
-- **v2.6 RELEASED 2026-12-15 08:53 local:** tag `v2.6` on `a5a127c` (8ea3439), the CEO's go `2026-12-15-go-tag-v2-6.md`;
-  briefs `-8`, `-11`, `-2` accepted. Fresh-clone install check passed. The machine's skills link still points at the
-  checkout (now v2.6); its move is `docs/releases.md` "This machine", after item 71, in the CEO's `/atrio` window
-  tonight. **Open:** G2 (item 74) resumes its Fable review after Dec 16 17:00 local, then v2.6.1 with item 86. The CEO
-  is on a small credit: go lean, nothing new starts without him. His evening list: `/atrio` (item 76, the guard
-  profile line, item 71, the machine move), the website line, "it"/"them" in CLAUDE.md.
-- **`atrio-20261214-8`: accepted 2026-12-15 01:00** (d9693b8): W2 at a289abd, W1 at 205d6db; 53.3M of 55M; item 79 filed.
-- **Overnight** (`2026-12-15-overnight-autonomy-and-offset.md`, e4eb1f2): the CEO away until morning; ceilings to 1.5x;
-  gated merges, the README merge and the tag wait for him. **Morning report to the CEO:** -8 accepted; overnight
-  merges and spend with any pass; the gated heads of -11 for his go; the README corrections; the tag; the Architect's
-  two departures in -11's habits text (`docs/consults/atrio-20261214-11-tl-1.md`, 131ad70: §13 rule 3 also covers a CEO
-  request, recorded in the brief or backlog line it opens; the docs a merge made untrue named at each merge) and an
-  eleventh handoff row; I let them stand, his go on the standard covers them.
-- **`atrio-20261215-1`** (item 74, P0; 25M / 38M, 57M with the margin): G2 built at 3962242d on `issue/atrio-20261215-1-guardforms-r2`,
-  Fable PASS-WITH-MINORS (351a8b7); three should-fix folding, then a delta review and the merge (no gated path). Build
-  ran 2.0x (the Architect's points); the brief forecast about 22M. The draft profile line is in its lanes.md for the
-  CEO's `/atrio` window (the whole values section with its seats entries). Six interpreter slips so far.
-- **`atrio-20261214-11`** (v2.6; 67M / 100M, 150M with the margin): about 57M spent, 85M forecast. The record lane
-  folds F3, F5, F7 (merges first, no gate). S rebuilt as `issue/atrio-20261214-11-standard-r2` from main: STANDARD.md
-  blob = e73d585 (PASS), plus the README badge to v2.6 (`-11/cto/8`). T folds F1, F2, F4, F6 (mode A's apply step),
-  then a second mode A drill (sub-agent; `-11/cto/4`, `/6`, `/7`). **Morning:** one go naming STANDARD.md, README.md
-  (on -r2) and T's SKILL.md paths at their last commits, the TL sends heads; then the tag on his go; then the live
-  `/atrio` run from the real install (2M, $1). S3 and N4 folded; N5, N6 are items 80, 81; F8 to F12 in its lane file.
-- **`atrio-20261215-2`: accepted** (4ff4866): README merged at 2ebd654 on the go rebound to db5ae3d9; 20.5M of 19M.
-  Open for the CEO: "it" or "them" in CLAUDE.md L6; the website line (his). `docs/vision.md` is his (boundary 10).
-- **`atrio-20261214-8`:** its drill item closes when -11's second mode A drill passes; record that on -8.
-- **Backlog filed tonight:** 79 (caps test), 80, 81 (v2.6 text), 82 (P1: guard refuses a worker's main-only write, A15).
-- **Next after the tag:** the first adopter's M2; P1 (item 48 with item 50), P2 (item 49), items 54, 55; the standard's
-  revision (`atrio-20261212-2`).
-- **The next `/atrio` window's list:** item 76 (v2.5's lines in the role skills; P0 to P3 in the profile; items 71 and
-  75; the two untracked files the guard keeps roles from removing).
-- **Directions to carry:** the CEO's key rule (strategic items, no side quests, better estimates; §14 rule 6); other
-  projects only by placeholder; `docs/diagrams/` and the README are his; Duet changes arrive as PRs he merges (the
-  README Duet branch is already in `main`); the v2.4 consult before a brief when a request is doubtful.
-- **CEO pages:** https://claude.ai/artifact/Dk3FGkdxECWzAWR3qLGw4S (pathway skill; rebuild the plan from the records).
+- **State, 2026-12-16 23:11 local:** v2.6 released (tag on a5a127c). The CEO's `/atrio` window of 2026-12-16 is done
+  (`.claude/atrio_record_2026-12-16.md`, aa5c495, bececf5): items 76, 71, 75 done; this machine's skills link on release
+  v2.6; README.md and docs/vision.md CEO-gated; item 74's values in the private profile. Backlog updated d66ae68.
+- **Open, in order:**
+  1. **Reopen the roles:** the CEO reopens the CTO, TL and Architect windows (the record: open windows do not follow the
+     move). This window hands over to a new one.
+  2. **v2.6.1:** lane G2 (item 74) on `issue/atrio-20261215-1-guardforms-r2` at 5d3d2da; its Fable review died with the
+     old TL window: a fresh Fable review of the saved work (about 8M), stop rule `20261215-1/cto/3` (FAIL: no fourth
+     round, to the CEO). Then item 86 and item 88's SKILL.md/LOCAL.example.md lines, on the CEO's go; then the
+     draft's live check in a role window; then tag v2.6.1 on his go.
+  3. **The intake design** (backlog: to file when the CEO hands over a structured request from Claude Duet; he asked
+     the CTO not to start before it): the start of `/atrio`, a grill-me style intake; Architect design, then v2.7.
+  4. **Then the first adopting project's M2**, with the new intake (the CEO: "everything we talked about - before
+     taffine adoption"; name it by placeholder in tracked files).
+- **The record's findings to rank:** 1 done (header pointer); 2 and 5 to the Architect (releases.md L86 and step 3,
+  path-classes.md L18); 3 the Architect's own state over its cap; 4 to the CEO (two roadmap skills side by side:
+  `roadmap-page` and his own `project-pathway`; which stays, or a description line).
+- **The step-5 check** of "This machine": the CEO types `/atrio` once in a new window.
+- **Directions to carry:** the CEO's key rule (strategic items, no side quests); other projects by placeholder;
+  README.md, docs/vision.md and docs/diagrams/ are his; tokens only; be lean with his credit.
+- **Spend, 2026-12-15:** -11 about 113M (1.7x), -2 20.5M, -8 53.3M, item 74 about 38M so far (forecast 48M).
 
 ## Messages received, not yet handled
 
