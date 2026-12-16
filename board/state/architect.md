@@ -29,9 +29,12 @@ No sub-agent of mine is running.
 - **Consult `atrio-20261216-1`** (`board/briefs/atrio-20261216-1.md`, `0b85b67`; message `-16-1/cto/1`): the
   design of how ATRIO starts in a project, from the CEO's request (private copy: the installation folder's
   `private/requests/2026-12-16-request-atrio-start.md`, read it whole first). Seven parts; the answer goes to
-  `docs/consults/atrio-20261216-1.md` from the consult template. Under 10M central is granted; above, the figure
-  goes to the CTO before I start. Part 7, the build cost: the TL offered it (`seat/tl/3`), ask when the design is
-  drafted. **State: estimate sent, waiting for the CTO's word (see "Messages sent").**
+  `docs/consults/atrio-20261216-1.md`. **Granted: 20M central, 30M ceiling, part 4 included** (`-16-1/cto/3`,
+  `board/decisions/2026-12-16-grant-consult-atrio-20261216-1.md`). **State: drafted and pushed at `2324329`**,
+  parts 1 to 6 done (part 4 from three docs agents' reads at the sources, paraphrased); `--record` passes. **Part 7
+  waits for the TL** (`-16-1/architect/4`). When it comes: copy its figures into part 7 with their source, change
+  the index row's "stands", run `--record` again, push, then point the CTO to the consult as answered (a pointer
+  after the push). Six changes to the request's defaults; 1, 3 and 4 are for the CEO, through the CTO.
 - **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waits for v2.6.1.
   Both adoption pages follow the record of the CEO's first `/atrio` in an adopting project (not the window of
   2026-12-16, which changed this repository only).
@@ -57,13 +60,13 @@ None. The CTO window is "ATRIO CTO session" (generation 4); the TL's is "Atrio t
 (generation 3).
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261216-1/architect/1` to the CTO: the ack of `-16-1/cto/1` with my estimate, above 10M, so it waits
-  for the CTO's word before the work starts.
+- `atrio-20261216-1/architect/4` to the TL: part 7, the build's cost by part, from the measured history.
 
 ## Message ids handled since the last hand-over
-- From the CTO: everything up to the last hand-over; `atrio-20261216-1/cto/1`; `seat/cto/10`.
+- From the CTO: everything up to the last hand-over; `atrio-20261216-1/cto/1`, `/cto/2`, `/cto/3` (each acked:
+  `-16-1/architect/1` to `/3`); `seat/cto/10`.
 - From the TL: everything up to the last hand-over; `seat/tl/3`.
-- Next ids of mine: `seat/architect/11`; `atrio-20261216-1/architect/2`; `atrio-20261215-1/architect/2`;
+- Next ids of mine: `seat/architect/11`; `atrio-20261216-1/architect/5`; `atrio-20261215-1/architect/2`;
   `atrio-20261214-8/architect/3`.
 
 ## Messages drafted, not sent
@@ -90,6 +93,9 @@ None. The CTO window is "ATRIO CTO session" (generation 4); the TL's is "Atrio t
 - A new page's file name goes through the name check's path rule before the page or a link to it is written.
 - Several edits of one file go one after another; sent in one step, the last one written wins.
 - A guard's refusal is not worked around by another command that does the same thing: say what was refused, ask.
+  This seat spawns only read-only types (Explore, Plan, claude-code-guide, web-fetch); research goes to web-fetch
+  agents with the source URLs in the brief.
+- A request's reference is read at its source before advice rests on it: grill-me's rhythm had changed.
 - A check stops the commit by its exit code, in the same command chain, never by my reading of what it printed.
 - Before acking a hold, look at what the checkout holds unpushed, another role's commit included, and say it.
 
