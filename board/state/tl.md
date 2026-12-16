@@ -44,9 +44,12 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
   `a9a5bf5c0e28bb11e` died with the old window. Ruling `/cto/3` (eb76fc7): go, the ceiling raised once to 46M; a FAIL
   stops the lane, a pass merges on my call. The fresh Fable review (`a0f07923031ad997a`, done) is **PASS-WITH-MINORS
   at 5d3d2dad**, recorded at 7a1c3ae with the minors filed in the lane file. It measured 10.9M against 5M; the lane is
-  about 49M against 46M, raised to the CTO. Next: holds `atrio-20261215-1/tl/hold-merge` sent to the CTO and the
-  Architect; on both acks, `tools/merge.py` in the background; then the all-clear, the state, and the report. Then
-  brief `atrio-20261216-2`'s lane T opens.
+  about 49M against 46M; the CTO takes the overrun to the CEO. Its minors are in item 83, now P1 (`/cto/4`). **The merge
+  was refused (exit 2), 2026-12-17:** the text rule reads `README.md` and `docs/vision.md`, CEO-gated since aa5c495,
+  and both hold characters outside `allowed_text`. Every merge is blocked until the CEO chooses: option A, a small
+  CEO-gated branch with `&middot;` and an ASCII tree (recommended, about 3M); or B, widening `allowed_text` in his
+  `/atrio` window (`tl/2`, ce79e05). Holds lifted. After the merge, per `/cto/4`: the live check of the profile line,
+  then the report with spend by part. Brief `atrio-20261216-2`'s lane T waits for G2 too.
   - **Stop rule** (`/cto/3`): on PASS or PASS-WITH-MINORS, hold, merge and file the minors; on FAIL, stop, with no
     fourth round, and bring it to the CTO.
   - **Spend:** about 38M at 05:00Z; forecast about 48M against 25M central and the 57M overnight ceiling.
@@ -75,12 +78,13 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261215-1/tl/hold-merge` to the CTO and the Architect (2026-12-17); `atrio-20261216-2/tl/1` to the CTO.
+- `atrio-20261215-1/tl/2` (blocked, with options) to the CTO; `atrio-20261216-2/tl/1` to the CTO. The holds are acked
+  and lifted (`tl/clear-hold`).
 - `atrio-20261214-8/tl/report` (acceptance is the CTO's). No ack is owed on the all-clears.
 
 ## Message ids handled since the last hand-over
 - 2026-12-16, generation 3: acked `atrio-20261215-1/cto/3`, `seat/cto/10`, `atrio-20261216-1/architect/4`,
-  `atrio-20261216-2/cto/1`.
+  `atrio-20261216-2/cto/1`, `atrio-20261215-1/cto/4`. Read: `seat/architect/11`.
   Read: `seat/architect/10`. Sent `atrio-20261216-1/tl/1`: part 7 (89M / 133.5M) in
   `board/briefs/atrio-20261216-1/lanes.md` (8fca458), acked and adopted by the Architect (e48129b). The consult is
   with the CTO. When a v2.7 brief comes, its lane plan starts from that file.
