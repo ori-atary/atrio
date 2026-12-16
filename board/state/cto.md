@@ -26,10 +26,11 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - **Open, in order:**
   1. **Reopen the roles:** all three windows are open (2026-12-16 23:30): the CTO (generation 4), the TL
      (`seat/tl/3`, generation 3), and the Architect (`seat/architect/10`, generation 3).
-  2. **v2.6.1:** lane G2 (item 74) on `issue/atrio-20261215-1-guardforms-r2` at 5d3d2da; its Fable review died with the
-     old TL window: ruling `20261215-1/cto/3` (eb76fc7): ceiling raised once to 46M, a fresh Fable delta review
-     of 5d3d2da, and a FAIL stops the lane (no fourth round; options to the CEO). Then item 86 and item 88's SKILL.md/LOCAL.example.md lines, on the CEO's go; then the
-     draft's live check in a role window; then tag v2.6.1 on his go.
+  2. **v2.6.1:** G2 PASS-WITH-MINORS at 5d3d2dad (7a1c3ae); the TL merging under its hold `20261215-1/tl/hold-merge`
+     (acked; board pushes only until its all-clear), 2026-12-17 00:41 local. **Spend alarm:** about 49M against the 46M
+     raised ceiling, before the merge (about 1M), the dead review and the TL window's share; a second raise is the
+     CEO's (asked 00:41: a 56M ceiling to close the lane). After the merge: the profile line's live check (lane
+     file), then the v2.6.1 tag on the CEO's go. Its four minors are now backlog item 83, raised to P1.
   3. **Item 89, the intake design (P0):** consult answered (`docs/consults/atrio-20261216-1.md`, e48129b; `/architect/5`).
      The CEO, about 23:34 local: "yes, yes" (`2026-12-16-charter-design-and-grant-v2-7.md`): charter, no stack at the
      start, the rhythm; build granted 90M / 135M. **Brief `atrio-20261216-2`** sent to the TL as `/cto/1`: T first (after
@@ -87,6 +88,8 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - A FAIL is re-run with a corrected brief, never argued into a PASS; set the stop rule before the round.
 - A CEO draft that arrives as a rendered preview: write it out word for word beside the brief, check its pictures
   against the repo's by hash, and say what differs only in form.
+
+- A Fable review costs about 11M, not 5M (G2's delta review measured 10.9M, 2026-12-17). Price reviews from that.
 
 ## Local procedures
 - Spend: measure from transcripts before any review, fold or acceptance, and at each merge.
