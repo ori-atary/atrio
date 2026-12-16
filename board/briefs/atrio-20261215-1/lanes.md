@@ -50,6 +50,18 @@ lane is one matching rule and its source, about a quarter of that build.
   review that died with the old window (its transcript was not read) and the TL window's share. Raised to the CTO at
   once. The merge goes ahead under `/cto/3`, since the rest costs about 1M.
 
+- 2026-12-17: **The merge was refused (exit 2), and nothing merged.** The cause is not G2. The merge tool checks the text
+  of every CEO-gated, governing and instruction file in the merge result, whether or not the branch touched it
+  (`docs/merge-tool.md`, "Text outside the allowed set"). `README.md` and `docs/vision.md` became CEO-gated in the
+  CEO's `/atrio` window (aa5c495). `README.md` holds 6 middle dots (U+00B7, lines 21 to 23), and `docs/vision.md`
+  holds 72 box-drawing characters (U+2500 and U+251C, from line 585). Neither is in `allowed_text`. **Every merge on
+  this road is refused until that changes**, v2.7's lanes included. **Blocked:** by the CEO's choice, through the CTO
+  (`atrio-20261215-1/tl/2`). G2 stays at 5d3d2dad with its verdict, which holds until its head changes.
+- **Finding for the backlog:** nothing checks a file's text when it is classed CEO-gated or governing. The class
+  change in aa5c495 was made without the merge tool's text rule, and the first merge found it. An adopter that
+  classes a typographic README the same way meets the same wall. A check in `atrio_check.py --before-arming`, or in
+  the `/atrio` window's step that edits the classes, would catch it at the source.
+
 ## Findings outside the lane (G2's last review, for the CTO to rank)
 1. **The glued brace (Should fix 1):** in PowerShell, a brace glued to a word ends a block, but the guard reads it as
    part of the word. So `try { & "<interp>"} catch {}`, `{ & "<interp>" -}` and `if ($a) {python x.py}` pass: 31 of
