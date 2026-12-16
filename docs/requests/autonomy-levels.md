@@ -44,7 +44,7 @@ for his answer. There is no way to say "I am away, carry on".
 |---|---|---|
 | **Lead** (default) | the CEO, as today | the lanes that need the answer are held; other work continues as today |
 | **Delegate** | the CTO, by the rules below, for a decision that is small and reversible; the CEO for a big one | only the big decisions wait; they queue on the CEO's page and the lanes that do not need them keep moving |
-| **Autonomous** | the CTO, for every decision, taking its own recommended default | nothing waits on the CEO; the token cap (part 4) is the only stop |
+| **Autonomous** | the CTO, for every decision, taking its own recommended default | nothing waits on the CEO; the run cap (part 4), when one is set, is the only stop |
 
 Rules the Architect is asked to weigh:
 
@@ -89,24 +89,47 @@ small: in Delegate the CTO takes the default, records it and moves on. The proje
 - **Review.** The CEO answers each with Keep or Reverse. The CTO records his word. Reverse opens a backlog line or a
   brief to undo it, ranked like any other; it never rewrites the record (§13 rule 5).
 
-## The ask, part 4: a token cap that stops even Autonomous
+## The ask, part 4: a run cap that stops even Autonomous
 
-- **The cap is set with the level,** in tokens, as a grant for the time the level is on. Delegate and Autonomous
-  require one; Lead keeps today's grants.
+**The CEO's concern, first.** ATRIO already budgets per task: each brief and each part of it is planned with an
+estimate and an allowed margin of overrun, and the CTO holds it (§10). So what does one cap over a whole run cap? In
+his words: "what do you cap? ... if I run on autonomously, then what do I cap? The general work?" And: "what if I give
+a ridiculously low amount, like only 1 million tokens for a huge task that takes a lot of time? Will it just try to
+manage it with what I gave him?"
+
+The proposal answers it this way:
+
+- **The run cap is a stop line, not a budget.** The per-task budgets stay exactly as they are: planned, sized and held
+  by the CTO as in §10. The cap only says when the whole run stops. The organisation never shrinks, cuts or degrades
+  a task's work to fit under the cap.
+- **Where it applies:** Delegate and Autonomous only. In Lead the CEO approves the work, as today, so no run cap is
+  needed.
+- **Setting it:** either "No limit" or "Stop at <n> tokens". There is no fixed default, since projects differ too much.
+  The first time the CEO moves away from Lead he is asked to pick one, and No limit is a valid answer. After that the
+  last choice is remembered and offered again.
+- **Before the run starts,** the CTO compares the planned budgets of the queued tasks with the cap and says up front
+  how many whole tasks fit, by id.
+- **A cap too low for the work** (the CEO's example: a small cap on a huge task): the CTO runs only whole tasks that
+  fit, in priority order (§14 rule 1). It never starts a task it cannot finish within the cap, and it reports what was
+  left and why. If no task fits, nothing starts and the CEO is told so.
 - **The CTO checks spend against the cap** at each decision it takes without the CEO, at each lane start and at each
   hand-over, reading spend from the harness (§10), never from an estimate.
-- **At the cap, the organisation stops starting work:** no new lane, no new decision. Lanes in flight finish their
-  current step and stop. The CTO writes a stop record and the CEO's page says why.
-- **Honest strength (principle 3).** Like I7 today, this is a policy held by the CTO's checks, not a ceiling the
-  harness enforces. The standard should say so in the same words it uses for I7.
+- **On hitting the cap:** the work in flight finishes its current step, the CTO writes a short summary (what was done,
+  what was left, spend against the cap), the level drops back to Lead, and the organisation waits for the CEO.
+- **Overrun past a task's allowed margin** is a decision, as it is today, and the level decides who takes it: in Lead
+  it goes to the CEO; in Delegate it is a big decision (part 2) and queues for him; in Autonomous the CTO takes its
+  recommended option and records it in "Decided without you" (part 3).
+- **Honest strength (principle 3).** Like I7 today, the cap is a policy held by the CTO's checks, not a ceiling the
+  harness enforces, so a run can go slightly over before it stops. The standard should say so in the same words it
+  uses for I7.
 
 ## The ask, part 5: a command, and where the level is kept
 
 - **A command** for the CEO to set the level. Proposed name: `/atrio-mode` (`/atrio-mode lead`,
-  `/atrio-mode delegate <cap>`, `/atrio-mode autonomous <cap>`), or a mode of `/atrio`. The CTO picks the final name.
+  `/atrio-mode delegate <cap or none>`, `/atrio-mode autonomous <cap or none>`), or a mode of `/atrio`. The CTO picks the final name.
   With no argument it prints the current level, its cap, spend against the cap and the open log entries.
 - **Where the level is kept** (proposal, the Architect decides): one line at the top of the CEO's page,
-  `**Level:** <Lead|Delegate|Autonomous>, cap <n> tokens, since <date and time>, set by the CEO (<decision id>)`,
+  `**Level:** <Lead|Delegate|Autonomous>, cap <n> tokens or no limit, since <date and time>, set by the CEO (<decision id>)`,
   backed by its decision file. The roles read it at boot and at each hand-over; ATRIO for VS Code reads it from the
   same line. One place, one writer (the CTO, §13 rule 1).
 - **Alternative,** if the Architect wants it machine-readable: a small file such as `board/level.json` with the same
@@ -120,8 +143,9 @@ Kept light here; the build happens in the extension's repository after the stand
 - A three-way switch in the sidebar, Lead / Delegate / Autonomous, with the current level always visible at the top
   of the sidebar and in the status bar.
 - The switch never writes to the project (the extension's README promises it never does). It sends the command to
-  the CTO's window through the same confirmation as any message the extension sends, and the CTO records it. Choosing
-  Delegate or Autonomous asks for the cap first.
+  the CTO's window through the same confirmation as any message the extension sends, and the CTO records it.
+- Beside the switch, the run cap (part 4): "No limit" or "Stop at <n> tokens". Choosing No limit greys out the number
+  box. The first switch away from Lead asks for one; after that the last choice is offered.
 - A "Decided without you" list beside "Needs you", read from the log, each entry with Keep and Reverse buttons that
   send the CEO's answer the same way.
 
@@ -150,6 +174,9 @@ Kept light here; the build happens in the extension's repository after the stand
 5. **Lower roles.** Do the Architect and the TL need to know the level, or only the CTO, since only the CTO answers
    for the CEO?
 6. **Names.** Lead, Delegate and Autonomous are proposals; the CTO may prefer others.
+7. **No limit and the Claude plan.** With No limit, a run still ends when the Claude plan's usage runs out. What does
+   ATRIO do then today: does the CTO notice, record where the work stopped and leave a clean state for the CEO? This
+   request has not checked it.
 
 ## Non-goals
 
@@ -173,4 +200,4 @@ Proposed for the CTO, who issues the numbers and the ranks (STANDARD §13 rule 2
 | # | P | Item | Size |
 |---|---|---|---|
 | (next) | (CTO) | **Three levels of autonomy** (the CEO, 2026-12-16; this request, parts 1, 2, 5): Lead, Delegate, Autonomous; who answers at each; what is "big" in Delegate; a command to set the level and one place it is kept. | M |
-| (next) | (CTO) | **"Decided without you" log and a token cap** (the CEO, 2026-12-16; this request, parts 3, 4): every decision taken without the CEO recorded and listed on his page for Keep or Reverse; a cap in tokens that stops even Autonomous. | S |
+| (next) | (CTO) | **"Decided without you" log and a token cap** (the CEO, 2026-12-16; this request, parts 3, 4): every decision taken without the CEO recorded and listed on his page for Keep or Reverse; a run cap in tokens (or No limit) that stops even Autonomous: a stop line, not a budget; only whole tasks that fit are started. | S |
