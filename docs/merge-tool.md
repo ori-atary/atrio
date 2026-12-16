@@ -344,8 +344,12 @@ change: the set grows only in the CEO's window.
 A refusal names the file, the first three offending characters with their code point, name, line and column, and the
 count. Strict UTF-8 never decodes to a surrogate, so a surrogate can only arrive as bytes `ED A0 80` to `ED BF BF`,
 which the first rule refuses; the tests cover that end to end and the scan on a lone surrogate given as text. The
-tests also run main's rename script on a clone and check that the converted tree stays inside the set. `main` passes
-as it stands (the scan reported no hits).
+tests also run main's rename script on a clone and check that the converted tree stays inside the set. `main` passed
+when the check was built. **It does not pass now** (read 2026-12-17 with `disallowed_characters`): since `aa5c495`
+classed `README.md` and `docs/vision.md` CEO-gated, the scan reaches them, and they hold 6 middle dots (U+00B7) and
+72 box-drawing characters (U+2500, U+2502, U+2514, U+251C). Every merge is refused until the set or those files
+change, which is the CEO's choice (brief `atrio-20261215-1`'s lane file, 2026-12-17). A class change reaches this
+check too: nothing yet checks a file's text when it gains a class.
 
 ## The guard must start
 

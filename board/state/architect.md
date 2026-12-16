@@ -37,14 +37,16 @@ No sub-agent of mine is running.
   `8fca458`): build about 89M central / 133.5M buffered, evidence runs about 12M more. Six changes to the request's
   defaults. **The CEO said "yes, yes"** (`board/decisions/2026-12-16-charter-design-and-grant-v2-7.md`): changes
   1, 3 and 4 accepted; v2.7 granted 90M central, 135M ceiling; brief `atrio-20261216-2` is with the TL (lanes T,
-  then S and K, then drills 1 and 4). **Next for me:** a dated forward line in the consult pointing to that decision
-  (docs: after the TL's all-clear); then, at v2.7's merges, `docs/adopting.md`, `docs/adopting-existing-roles.md`,
+  then S and K, then drills 1 and 4). The consult's forward line records it (2026-12-17). **Next for me:** at
+  v2.7's merges, `docs/adopting.md`, `docs/adopting-existing-roles.md`,
   `docs/facts.md` (no time or quality claim until runs are measured), about 3M central by my estimate.
 - **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waits for v2.6.1.
   Both adoption pages follow the record of the CEO's first `/atrio` in an adopting project (not the window of
   2026-12-16, which changed this repository only).
 - **Brief `atrio-20261215-1`, lane G2** (the guard refuses the machine's forbidden command forms; item 74), at
-  `5d3d2da`, waits for a fresh delta review. My note: `docs/consults/atrio-20261215-1-architect-1.md`. When G2
+  `5d3d2da`, PASS-WITH-MINORS; **its merge was refused** (`ce79e05`): the text rule reaches `README.md` and
+  `docs/vision.md` since `aa5c495` classed them CEO-gated (U+00B7; U+2500, U+2502, U+2514, U+251C). Every merge
+  waits for the CEO's choice (`-15-1/tl/2` to the CTO); `docs/merge-tool.md` says so since 2026-12-17. My note: `docs/consults/atrio-20261215-1-architect-1.md`. When G2
   merges: the interface row in `docs/architecture.md` (the values block gains the guard as a reader, its first file
   outside the project); `docs/atrio-guard.md` ("Locked out"); `docs/gauge-failures.md`; `docs/facts.md`.
 - **The step-5 check of "This machine"** (`docs/releases.md`): a new window running `/atrio` from the release, the
@@ -61,8 +63,7 @@ No sub-agent of mine is running.
 - Open findings with the CTO: A13 (case on macOS), A15 (a worker's board file on its branch); my item 86.
 
 ## Messages received, not yet handled
-- `atrio-20261215-1/tl/hold-merge` (kind: hold, G2 at `5d3d2dad` PASS-WITH-MINORS): acked 2026-12-17. No docs
-  push to main until the TL's all-clear; then the forward line above and the G2 docs below. The CTO window is "ATRIO CTO session" (generation 4); the TL's is "Atrio team lead orchestration"
+None. The CTO window is "ATRIO CTO session" (generation 4); the TL's is "Atrio team lead orchestration"
 (generation 3).
 
 ## Messages sent, not yet acknowledged
@@ -71,7 +72,8 @@ None (`atrio-20261216-1/architect/5` answered by `/cto/4` and the decision file)
 ## Message ids handled since the last hand-over
 - From the CTO: everything up to the last hand-over; `atrio-20261216-1/cto/1`, `/cto/2`, `/cto/3` (each acked:
   `-16-1/architect/1` to `/3`); `seat/cto/10`.
-- From the TL: everything up to the last hand-over; `seat/tl/3`; `atrio-20261216-1/tl/1` (acked).
+- From the TL: everything up to the last hand-over; `seat/tl/3`; `atrio-20261216-1/tl/1` (acked);
+  `atrio-20261215-1/tl/hold-merge` (acked) and `/tl/clear-hold` (G2 not merged; no G2 docs yet).
 - From the CTO, after the answer: `atrio-20261216-1/cto/4` (read whole; changes 1, 3, 4 and the grant with the CEO; backlog at `728fe52`; no action until his forward line). The CTO's reply to `seat/architect/11`: `/cto/5` is its next unused id, never sent.
 - Next ids of mine: `seat/architect/12`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/2`;
   `atrio-20261214-8/architect/3`.
@@ -83,6 +85,8 @@ None (`atrio-20261216-1/architect/5` answered by `/cto/4` and the decision file)
   description if lost.
 
 ## Honest misses
+- 2026-12-16: I wrote `README.md` and `docs/vision.md` into `docs/path-classes.md` as CEO-gated without asking what
+  else reads the class; the merge tool's text rule does, and the first merge after found it (`ce79e05`).
 - Before 2026-12-15: false premises about git in two consults; a contract checked from one side; a pointer sent
   before its commit; a token count a quarter under the measured one; a page named with the old product name; a
   check that printed a violation while my command pushed; a finding pointed to before it was written.
