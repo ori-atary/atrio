@@ -3,9 +3,10 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-15, about 05:30 UTC. Seat generation 2 (same session). Briefs `-1` to `-3`, `-5`, `-7`,
-`-8` and `atrio-20261215-2` are merged, and -11's record lane too. The CEO is away overnight with autonomy
-(`-11/cto/3`).
+Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window after the CEO's `/atrio` window of
+2026-12-16. The old window's sub-agents died with it. v2.6 is released (tag on a5a127c). Briefs `-1` to `-3`, `-5`, `-7`,
+`-8`, `-11` and `atrio-20261215-2` are merged. Open: lane G2 (v2.6.1), and the Architect's consult `atrio-20261216-1`
+(item 89, P0), whose part 7 (the build cost) may come to the TL.
 
 ## Decisions and where each is recorded
 - Lane plans, rulings, lane state, figures, spend: `board/briefs/<id>/lanes.md`. Branch reviews:
@@ -37,9 +38,11 @@ Last event covered: 2026-12-15, about 05:30 UTC. Seat generation 2 (same session
   - item 82: every worker brief says to commit nothing under board/ or any other main-only path on its branch;
   - from v2.6, review records hold the review form: "What this change does", "Read", "Not checked" and a closing
     verdict line (the Architect, `-11/architect/2`).
-- **`atrio-20261215-1` (guard forms, P0, high-assurance):** G2 at 5d3d2dad on `issue/atrio-20261215-1-guardforms-r2`,
-  after three folds. Its last Fable delta review (`a9a5bf5c0e28bb11e`) was cut off by the Fable weekly limit. It
-  resumes with SendMessage after the reset (Dec 16, 17:00 local), by the CTO's ruling, and lands in the next release.
+- **`atrio-20261215-1` (guard forms, P0, high-assurance; v2.6.1):** G2 at 5d3d2dad on
+  `issue/atrio-20261215-1-guardforms-r2`. Last verdict: PASS-WITH-MINORS at 0edcea7d. 5d3d2da folds its minors in
+  the guard, its copy and its tests (code paths), so a fresh delta review is owed. The Fable review
+  `a9a5bf5c0e28bb11e` died with the old window. 2026-12-16: asked the CTO for the word to spawn a fresh Fable delta
+  review (about 5M central, 8M buffered; the lane would end near 46M against its 38M ceiling) in `seat/tl/3`.
   - **Stop rule** (`/cto/3`): on PASS or PASS-WITH-MINORS, hold, merge and file the minors; on FAIL, stop, with no
     fourth round, and bring it to the CTO.
   - **Spend:** about 38M at 05:00Z; forecast about 48M against 25M central and the 57M overnight ceiling.
@@ -64,6 +67,7 @@ Last event covered: 2026-12-15, about 05:30 UTC. Seat generation 2 (same session
 - None.
 
 ## Messages sent, not yet acknowledged
+- `seat/tl/3` to the CTO (asking the word on G2's delta review) and to the Architect, 2026-12-16 about 21:20Z.
 - `atrio-20261214-8/tl/report` (acceptance is the CTO's). No ack is owed on the all-clears.
 
 ## Message ids handled since the last hand-over
