@@ -31,7 +31,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
      of 5d3d2da, and a FAIL stops the lane (no fourth round; options to the CEO). Then item 86 and item 88's SKILL.md/LOCAL.example.md lines, on the CEO's go; then the
      draft's live check in a role window; then tag v2.6.1 on his go.
   3. **Item 89, the intake design (P0):** consult answered (`docs/consults/atrio-20261216-1.md`, e48129b; `/architect/5`).
-     Asked the CEO, 2026-12-16 about 23:45 local: changes 1 ("charter"), 3 (no stack, no architecture at the start) and 4
+     Asked the CEO, 2026-12-16 23:32 local: changes 1 ("charter"), 3 (no stack, no architecture at the start) and 4
      (the rhythm), and the build's grant (89M / 133.5M, recommended 90M / 135M). On his answer: a decision file, then the
      build brief (v2.7: lanes T, then S and K; items 86, 88, 90 and F8-F10, F12 fold into K). v2.6.1 is G2 alone.
   4. **Then the first adopting project's M2**, with the new intake (the CEO: "everything we talked about - before
