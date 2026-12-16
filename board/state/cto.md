@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8; the M1 audit's item 7
 ends, not only at the 60 % line); history is in git. This file is public: name a file outside the repository by a
 placeholder, never a machine path, and never another project's internals.
 
-Last event covered: 2026-12-16 23:47 local (consult `atrio-20261216-1` running at 9M; part 4 waits for the CEO). Seat generation 4 (this
+Last event covered: 2026-12-16 23:28 local (the CEO granted consult `atrio-20261216-1` 20M / 30M, part 4 in). Seat generation 4 (this
 window since 2026-12-16 23:16). Accepted so far: `atrio-20261213-4`, `-1`, `-2`, `-3`, `-5` (v2.5 merged), `-6`, `-7`. **The first tag is held by
 the CEO** until the work mechanism is in (`2026-12-14-hold-tag-for-work-mechanism.md`); the plan is the v2.6 tag after
 briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public launch track side by side.
@@ -31,8 +31,8 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
      of 5d3d2da, and a FAIL stops the lane (no fourth round; options to the CEO). Then item 86 and item 88's SKILL.md/LOCAL.example.md lines, on the CEO's go; then the
      draft's live check in a role window; then tag v2.6.1 on his go.
   3. **Item 89, the intake design (P0):** consult `atrio-20261216-1` written (board/briefs/atrio-20261216-1.md, record
-     check ok); acked (`/architect/1`: 14M / 21M); ruling `/cto/2` (0cebcdf) grants parts
-     1-3 and 5-7 at 9M / 14M; **part 4 (state of the art, +5M / +7M) waits for the CEO's word**, recommended. Then a build brief to the TL, v2.7, with the
+     check ok); acked (`/architect/1`: 14M / 21M); the CEO granted the whole consult, part 4 in, at
+     20M / 30M (`2026-12-16-grant-consult-atrio-20261216-1.md`, 89c9f56; `/cto/3` supersedes `/cto/2`). Then a build brief to the TL, v2.7, with the
      decisions left for the CEO in one message.
   4. **Then the first adopting project's M2**, with the new intake (the CEO: "everything we talked about - before
      taffine adoption"; name it by placeholder in tracked files).
@@ -48,12 +48,12 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - **From the CEO via his `/atrio` window (5408d2e), handled 2026-12-16 23:25 by consult `atrio-20261216-1`:** (1) the request "how ATRIO starts in a project", private copy in the installation folder's `private/requests/2026-12-16-request-atrio-start.md` (read it whole); backlog item 89, P0; turn it into an Architect consult, then a brief (v2.7). He wants it before the windows are reopened for the step-5 check and before `/atrio` runs again: the TL and Architect windows must open for this work, so say that to him plainly. (2) `roadmap-page` description narrowed to ATRIO projects, item 90, next release lane. Record: `board/decisions/2026-12-16-roadmap-page-description-and-start-request.md`. Order now: item 89's design, beside v2.6.1 (G2); then v2.7; then the first adopting project.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261216-1/cto/2` (scope) to the Architect, 23:46. (`20261215-1/cto/3`, `20261216-1/cto/1` and `seat/cto/10`: acked.)
+- `atrio-20261216-1/cto/3` (scope) to the Architect, 23:28 (`/cto/2` acked as `/architect/2`). (`20261215-1/cto/3`, `20261216-1/cto/1` and `seat/cto/10`: acked.)
 - `atrio-20261214-11/cto/8` acked. `atrio-20261214-12/cto/1` to the Architect: answered through consult -11-tl-1.
 
 ## Message ids handled since the last hand-over
 - 2026-12-15: -8 to `/cto/7`; -11 to `/cto/8`; 20261215-1 to `/cto/2`; 20261215-2 to `/cto/6`, all acked. Next ids:
-  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/4`, `20261215-2/cto/7`, `seat/cto/11`, `20261216-1/cto/3`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1`.
+  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/4`, `20261215-2/cto/7`, `seat/cto/11`, `20261216-1/cto/4`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` and `/2`.
 - 2026-12-14 and older: closed (see this file's history).
 
 ## Messages drafted, not sent
@@ -100,6 +100,6 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 ## Checklist
 - [x] Boot 2026-12-16 23:16: guard refused with `(role atrio-cto)` on a `.claude/` path; seat names this session.
 - [x] Check-in sent to the TL and the Architect; `/cto/1` and `/cto/3` sent. Both acked.
-- [ ] Item 89: the CEO's word on part 4 (forward line in the consult file); the consult's answer; the CEO's decisions; the build brief (v2.7).
+- [ ] Item 89: the consult's answer (20M / 30M); the CEO's decisions; the build brief (v2.7).
 - [ ] v2.6.1: G2's delta review at 5d3d2da (`/cto/3`); measure the lane's spend at the merge.
 - [ ] The private item's discovery.
