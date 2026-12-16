@@ -66,6 +66,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
   `board/briefs/atrio-20261215-2/`, so nothing depends on it.
 
 ## Honest misses
+- 2026-12-16: times typed without `date -u` again: rulings `20261215-1/cto/3` ("23:30") and `20261216-1/cto/2` ("23:45") ran about 20 minutes early in fact (the clock read 23:25 at the CEO's answer). The order of events is right. Lesson already held: read `date -u` in the same step.
 - 2026-12-15: I accepted brief `-8` without checking its Definition of Done item by item: the `/atrio` drill had not run (the Architect caught it). Ruled open under `-11`, before the tag (b53e509). Lesson: read the DoD line by line against the report before accepting.
 - 2026-12-14: brief `-2` left out what the installer does before the first release; caught by the Architect.
 - 2026-12-14: other projects named in tracked files and a commit; corrected forward, history kept by the CEO's word.
