@@ -42,6 +42,27 @@ lane is one matching rule and its source, about a quarter of that build.
   ruling `atrio-20261215-1/cto/3` (eb76fc7; the ceiling raised once, to 46M), a fresh Fable reviewer reads the delta
   0edcea7d..5d3d2dad with independent evidence. On a FAIL the lane stops (options to the CTO); on PASS or
   PASS-WITH-MINORS it merges. The v2.6.1 tag waits for items 86 and 88 and the CEO's go.
+- 2026-12-17: **PASS-WITH-MINORS at 5d3d2dad** (`board/reviews/issue-atrio-20261215-1-guardforms-r2-5d3d2dad.md`), no
+  Must-fix. The reviewer's suite: `3519 passed, 13 skipped`. By the stop rule, it merges and the minors are filed, not
+  folded.
+- **Spend:** this review measured 10.9M (from its transcript, all four fields), against 5M central and 8M buffered.
+  The lane is about 49M with the roughly 38M before it, past the 46M raised once by `/cto/3`. Not counted: the delta
+  review that died with the old window (its transcript was not read) and the TL window's share. Raised to the CTO at
+  once. The merge goes ahead under `/cto/3`, since the rest costs about 1M.
+
+## Findings outside the lane (G2's last review, for the CTO to rank)
+1. **The glued brace (Should fix 1):** in PowerShell, a brace glued to a word ends a block, but the guard reads it as
+   part of the word. So `try { & "<interp>"} catch {}`, `{ & "<interp>" -}` and `if ($a) {python x.py}` pass: 31 of
+   56 such forms. It is no regression (the same count at 0edcea7d). The same commands with spaced braces are all
+   refused. The fix is to pad each unquoted `{` and `}` (not `${name}`) with spaces before parsing, in PowerShell only,
+   with tests. It covers the earlier review's Nice-to-have 2, which is not in the backlog either.
+2. **Three untested here-string behaviours (Should fix 2):** a mutation of each leaves the 480 tests green. A quoted
+   apostrophe before `$( )`, a second `$( )` and a nested `$( )`, each inside an `@"` here-string. The fix is three
+   test lines at `tools/test_atrio_guard_forms.py:543`.
+3. **New false refusals of item 83's kind (Should fix 3):** for example, `if ($a) { $env:DESK_PY }` and `$( 'python' )`
+   inside an `@"` here-string are refused, though nothing runs. Add them to backlog item 83, whose fix covers them.
+4. **Spaces after a here-string's opener (Nice to have 1):** the `[ \t]*` at `tools/atrio_guard.py:1106` has no test.
+   The fix is one test line.
 
 ## The draft profile line (for the CEO's `/atrio` window; a governing act)
 Corrected after G2's review: a values block holding only this key makes the gauge report "no values for the tl
