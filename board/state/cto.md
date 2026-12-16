@@ -43,6 +43,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - **Spend, 2026-12-15:** -11 about 113M (1.7x), -2 20.5M, -8 53.3M, item 74 about 38M so far (forecast 48M).
 
 ## Messages received, not yet handled
+- **From the CEO via his `/atrio` window (5408d2e), NOT YET HANDLED:** (1) the request "how ATRIO starts in a project", private copy in the installation folder's `private/requests/2026-12-16-request-atrio-start.md` (read it whole); backlog item 89, P0; turn it into an Architect consult, then a brief (v2.7). He wants it before the windows are reopened for the step-5 check and before `/atrio` runs again: the TL and Architect windows must open for this work, so say that to him plainly. (2) `roadmap-page` description narrowed to ATRIO projects, item 90, next release lane. Record: `board/decisions/2026-12-16-roadmap-page-description-and-start-request.md`. Order now: item 89's design, beside v2.6.1 (G2); then v2.7; then the first adopting project.
 
 ## Messages sent, not yet acknowledged
 - `atrio-20261214-11/cto/8` acked. `atrio-20261214-12/cto/1` to the Architect: answered through consult -11-tl-1.
