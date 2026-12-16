@@ -9,7 +9,7 @@ decision behind this: `board/decisions/2026-12-12-evolution-releases-and-measure
 **The first release, `v2.6`, was tagged on 2026-12-15** at `a5a127c`: standard v2.6, with the release note
 `skills/atrio/RELEASE.md`, which says that 2.5 was never tagged on its own. The CTO installed it from a fresh
 clone into a scratch config folder; the output ended "Installed: release v2.6". The examples below use its
-number. This machine's own skills link has not moved to it yet ("This machine").
+number. This machine's own skills link moved to it on 2026-12-16 ("This machine").
 
 A release is a git tag on a commit of `main`. Nothing else makes one: no branch, no archive file, no list.
 - **Name:** `v` and the number, for example `v2.6`. The number is the standard's version (`skills/atrio/STANDARD.md`,
@@ -83,9 +83,17 @@ Two separate choices, both deliberate:
 
 ## This machine: moving its skills link to a release
 
-This machine's skills link points at the main checkout today. Moving it is the only step that can leave every project
-here without its skills, so it has a precondition, a check at each step and a way back. **It is not a lane's work and
-is never run by the builder of the installer.**
+This machine's skills link pointed at the main checkout until 2026-12-16, when the CEO's `/atrio` window moved it to
+release `v2.6` by the steps below (`.claude/atrio_record_2026-12-16.md`, item 5); they stay as the record of how, and
+as the road for the next move and for the way back. Moving it is the only step that can leave every project here
+without its skills, so it has a precondition, a check at each step and a way back. **It is not a lane's work and is
+never run by the builder of the installer.**
+
+**What the move of 2026-12-16 showed:** steps 3 to 5 gave what they say, with one line step 3 did not list (below),
+and the links lead into the release folder. One window was open across the move, the CTO's, whose seat predated the
+re-point of step 1; the move went ahead because `skills/` was byte-identical between `v2.6` and `main`, so either
+path ran the same gauge. The last check of step 5, a new window running `/atrio` from the release, has not run yet:
+it is the CEO's next `/atrio` in a fresh window.
 1. **Precondition, met on 2026-12-14** (brief `atrio-20261214-2`, `cto/2`; backlog item 66): the CEO's `/atrio`
    window re-pointed this repository's four gauge hooks, which ran the gauge through the skills link, at the main
    checkout's own `skills/compaction-roleopt/roleopt_gauge.py`, and kept the old four lines as their way back
@@ -99,6 +107,8 @@ is never run by the builder of the installer.**
 2. **Precondition:** release `v2.6` is tagged on the main checkout (the CTO's act, on the CEO's go).
 3. **Read the plan:** in the main checkout, on `main`, `<python> install.py --release v2.6 --dry-run`. Expect one
    `remake` line per skill link (each ends "it pointed into another checkout or release of ours; only the link changes") and no `CONFLICT`.
+   A release that brings a skill this machine has not linked before adds a `link` line for it: that is a new link
+   beside the others, not a conflict (`v2.6` brought `roadmap-page` this way).
 4. **Move:** the same command without `--dry-run`. Expect `relinked` per skill and `Installed: release v2.6`. Only
    links change; the profile is never edited.
 5. **Check:** `--dry-run` again reports every link `already linked, no change`; each link in `<config>/skills` leads
@@ -112,7 +122,8 @@ is never run by the builder of the installer.**
 
 ## Limits
 
-- Only the installer's own checks and tests have run; the move on the real machine has not been tried.
+- The move on this machine ran once, on 2026-12-16, forward only; the way back (step 6) has run in tests and in a
+  scratch folder, not on this machine. A new window running `/atrio` from the release is still to be seen (step 5).
 - Whether Claude Code loads skills from another config folder is not shown (`docs/harness-facts.md`), so the scratch
   installs show the links and the files, not a window loading them.
 - The install steps of `docs/vision.md` (the long README, until 2026-12-15) still describe the checkout as the thing

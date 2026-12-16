@@ -65,7 +65,9 @@ The boundaries:
    profile's hard rules.
 10. **`README.md`, `docs/vision.md` and `docs/diagrams/` are the CEO's.** No role edits, moves or renames them; a
     wording goes through the CTO. `docs/vision.md` is the long README, moved there on 2026-12-15 when his short
-    one replaced it, and `CLAUDE.md` names both as his vision. Decided: the CEO,
+    one replaced it, and `CLAUDE.md` names both as his vision. Held by: since 2026-12-16 `.claude/atrio.json`
+    classes `README.md` and `docs/vision.md` CEO-gated (backlog item 75), so a change to either merges only on his
+    recorded go; `docs/diagrams/` is docs-class, so this rule holds it as policy only. Decided: the CEO,
     `board/decisions/2026-12-14-ceo-duet-merges.md`, `2026-12-15-readme-replacement.md`, `2026-12-15-readme-picks.md`.
 
 ## 2. Conventions

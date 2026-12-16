@@ -15,8 +15,10 @@ name is refused. No name in this repository's history falls outside the set.
 a review. A config can class it higher: this repository's lists `**/.gitattributes` as governing since 2026-12-12,
 so here `docs/.gitattributes` is governing and `docs/.gitignore` is code (tested that day). The docs class
 matches with exact case, because on a case-sensitive file system `DOCS/` is another folder: `DOCS/x.py` and
-`README.MD` class code. Governing and CEO-gated stay case-insensitive. Through the guard, a role's write to
-`README.MD` is therefore code, not docs.
+`Notice` class code, while `NOTICE` is docs. Governing and CEO-gated stay case-insensitive: since 2026-12-16
+(backlog item 75) `README.md` and `docs/vision.md` are CEO-gated here, and so are `README.MD` and `DOCS/vision.md`
+(run that day through `classify` on this repository's config). Through the guard, a role's write to `Notice` is
+therefore code, not docs.
 
 **Allowlists match with exact case.** A list that grants a write (a role's `write_allowlist`) is matched with exact
 case, so `Board/x.md` is not `board/**`. Lists that protect fold ASCII case: governing, CEO-gated and code, and a
