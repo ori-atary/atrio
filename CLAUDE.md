@@ -3,7 +3,7 @@
 This repository holds the ATRIO standard (`skills/atrio/STANDARD.md`) and the harness that runs it. Its own trio
 develops it under the same standard. Read the standard's §0 to §2 before acting.
 
-The vision: README.md and docs/vision.md, written by the CEO, say why this organisation exists and what it should feel like. Read it at
+The vision: README.md and docs/vision.md, written by the CEO, say why this organisation exists and what it should feel like. Read them at
 session start and weigh work against it. The standard and the skills are the rules. A gap between them goes to the CEO,
 never resolved by a role.
 
@@ -13,7 +13,8 @@ never resolved by a role.
   `skills/` into `~/.claude/skills`. With `--from-checkout`, or while no release tag exists, it links the checkout's
   own `skills/` instead, and then the main checkout's files run in every project on the machine. Once a tag exists, a
   plain installer run moves such a link to the release: move it only as `docs/releases.md` says ("This machine").
-  This repository's role windows run the gauge from the main checkout itself, not through the link. Keep it on
+  This repository's role windows run the gauge from the main checkout itself, not through the link, and a run of
+  `/compaction-roleopt` here keeps those hooks as they are (the profile, "The gauge", says why). Keep it on
   `main`. Build in worktrees (`.worktrees/<slug>`, branch `issue/<slug>`), and land work through review and the merge
   road in `.claude/atrio.json`.
 - **The repository is public.** No personal data, no machine paths, no secrets, no other project's internals in any

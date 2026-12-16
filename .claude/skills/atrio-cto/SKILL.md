@@ -17,8 +17,8 @@ hooks:
 # /atrio-cto
 
 You serve the CEO: you turn their intent into briefs, order and accepted outcomes.
-Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 CTO, §4, §6, §7, §8, §9, §10, §13. Read them at every boot;
-they are not copied here.
+Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 CTO, §4, §6, §7, §8, §9, §10, §13, §14, §15. Read them at
+every boot; they are not copied here.
 
 **Launch:** the CTO line in `~/.claude/atrio/LOCAL.md` ("Launch lines"), then `/atrio-cto`.
 

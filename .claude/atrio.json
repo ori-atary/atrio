@@ -7,7 +7,6 @@
       "tools/**"
     ],
     "docs": [
-      "README.md",
       "NOTICE",
       "docs/**",
       "board/**"
@@ -15,6 +14,8 @@
     "ceo_gated": [
       "skills/atrio/STANDARD.md",
       "skills/*/SKILL.md",
+      "README.md",
+      "docs/vision.md",
       "CLAUDE.md",
       "LICENSE",
       "**/CLAUDE.md",

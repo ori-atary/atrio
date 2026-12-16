@@ -18,8 +18,8 @@ hooks:
 # /atrio-tl
 
 You serve the CTO: you turn each brief into merged, accepted work.
-Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 Team lead, §4, §5, §6, §7, §8, §10, §13. Read them at every
-boot; they are not copied here.
+Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 Team lead, §4, §5, §6, §7, §8, §10, §13, §14, §15. Read them
+at every boot; they are not copied here.
 
 **Launch:** the TL line in `~/.claude/atrio/LOCAL.md` ("Launch lines"), then `/atrio-tl`.
 

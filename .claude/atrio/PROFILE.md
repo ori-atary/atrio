@@ -23,11 +23,18 @@ real money: keep it under $1 unless the brief grants more.
   tool refuses to run unless the config on `origin/main` lists its seven required patterns (they are in
   `.claude/atrio.json`, since `393f487`).
 
+**The gauge:** this repository's four gauge hooks in `.claude/settings.local.json` run
+`skills/compaction-roleopt/roleopt_gauge.py` from the main checkout, never through the skills link (backlog item 66,
+`.claude/atrio_record_2026-12-14.md`). A run of `/compaction-roleopt` here keeps those four commands as they are and
+writes no second gauge hook. Written through the link, they would run a release's gauge while the hand-over command
+runs `main`'s: two versions of one program on the same state files.
+
 **Paths.** The lists are in `.claude/atrio.json` (`paths` and `main_only`), their one home; `docs/path-classes.md`
 says how a path gets its class. What each class means here:
 - code: the tools, the gauge and the installer. A path in no list counts as code.
-- docs: the README, the notice, `docs/` and `board/`.
-- CEO-gated: the standard, each skill's `SKILL.md`, the instruction files at any depth and the licence. Workers may
+- docs: the notice, `docs/` (but for `docs/vision.md`) and `board/`.
+- CEO-gated: the standard, each skill's `SKILL.md`, the README and `docs/vision.md` (the CEO's own text), the
+  instruction files at any depth and the licence. Workers may
   edit them on a branch under a brief; the merge needs the CEO's go recorded in `board/decisions/`, because once
   merged they govern every project on the machine.
 - governing: any `.claude/` folder, the `.git` and `.worktrees` folders, and the files that configure a session or a
@@ -54,4 +61,15 @@ says how a path gets its class. What each class means here:
 sub-agents at once.
 
 **Not read:** this profile was last checked on 2026-12-12, in the milestone M1 audit, against the tree's paths,
-commands and board. The code of the tools and the gauge was not re-read for it.
+commands and board. The code of the tools and the gauge was not re-read for it. The gauge note, the README's class
+and the P0 to P3 meanings were added on 2026-12-16 by the CEO's `/atrio` window.
+
+## What P0 to P3 mean
+
+STANDARD §14 rule 1 says the project profile holds what puts an item at each level. The CTO ranks by these words; the
+backlog points here and repeats nothing. The words are those of the backlog's header on 2026-12-16.
+
+- P0: nothing else starts before it. In this project, an item is P0 when it is about authority, safety or integrity.
+- P1: next. In this project, an item is P1 when it is about scrutiny, recovery or adoption.
+- P2: when no P0 or P1 can move. In this project, an item is P2 when it is about measurement or economy.
+- P3: kept, not planned. In this project, an item is P3 when it is polish.
