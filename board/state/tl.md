@@ -48,6 +48,10 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
     fourth round, and bring it to the CTO.
   - **Spend:** about 38M at 05:00Z; forecast about 48M against 25M central and the 57M overnight ceiling.
   - **The draft profile line** (the whole values section) is in its lanes.md, for the CEO's `/atrio` window.
+- **`atrio-20261216-2` (v2.7, the charter and its intake, P0, full form):** brief acked 2026-12-16 (`/cto/1`); grant
+  90M / 135M. Planned in its lanes.md: T first (opens only when G2 merges or stops: both touch
+  `LOCAL.example.md`), then S and K side by side, then drills 1 and 4 on the assembled tree, then the CEO's gos.
+  Drill 4's fixture is not in the repository: the drill agent rebuilds it from `-11`'s lane file.
 - **`atrio-20261214-11` (v2.6): merged.** The record lane at f67dd8c, S at 31e8a07, T at a5a127c, all reported
   (`-11/tl/report`). The tag is the CTO's, on a5a127c; the CEO runs `/atrio` himself (the live run is dropped).
   About 113M against 67M. **Lesson:** a verdict must name the last commit on a non-docs path, not a docs-only tip.
@@ -71,7 +75,8 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
 - `atrio-20261214-8/tl/report` (acceptance is the CTO's). No ack is owed on the all-clears.
 
 ## Message ids handled since the last hand-over
-- 2026-12-16, generation 3: acked `atrio-20261215-1/cto/3`, `seat/cto/10`, `atrio-20261216-1/architect/4`.
+- 2026-12-16, generation 3: acked `atrio-20261215-1/cto/3`, `seat/cto/10`, `atrio-20261216-1/architect/4`,
+  `atrio-20261216-2/cto/1`.
   Read: `seat/architect/10`. Sent `atrio-20261216-1/tl/1`: part 7 (89M / 133.5M) in
   `board/briefs/atrio-20261216-1/lanes.md` (8fca458), acked and adopted by the Architect (e48129b). The consult is
   with the CTO. When a v2.7 brief comes, its lane plan starts from that file.
@@ -89,6 +94,8 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
   `dursum.py` (per-module durations), and a private pointers note for brief -3.
 
 ## Honest misses
+- 2026-12-16: I pointed the Architect to my part 7 file before it passed `--record`; it matched no form. It was
+  corrected forward into the lane-file form. Run `--record` on every record before it is pointed to.
 - 2026-12-15: the README worker's brief told it to commit its report on its branch, under board/ (main-only). The
   Architect caught the refusal before the run. The branch was rebuilt, and the CTO rebound the go. Item 82's rule is
   now in every brief.

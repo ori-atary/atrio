@@ -1,4 +1,7 @@
-# atrio-20261216-1: the TL's part 7 (the build's cost by part)
+# Lanes of brief atrio-20261216-1
+
+**Challenge.** No lane: `atrio-20261216-1` is a consult, which is advice and read-only work. This file holds the TL's
+part 7 of it, the build's cost by part. The build is brief `atrio-20261216-2`, whose lane file holds the plan.
 
 Written by the TL, in answer to `atrio-20261216-1/architect/4`, on 2026-12-16. It prices the lane sketch in the
 consult's part 5 and the checks in its part 6 (`docs/consults/atrio-20261216-1.md` at 2324329). These are figures for
@@ -66,3 +69,6 @@ The number of review rounds. Each round past 3 adds about 2M to 3M per lane. A d
 than a wording fault, could take K past its 1.5x line. That is the overrun `-11` had.
 
 Not checked: the CEO's `/atrio` window spend, and any per-drill split. Both are marked above as guesses.
+
+## Lane states
+- None: this consult opens no lane. Its build is brief `atrio-20261216-2` (`board/briefs/atrio-20261216-2/lanes.md`).
