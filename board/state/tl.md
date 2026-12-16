@@ -68,12 +68,13 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
 - None.
 
 ## Messages sent, not yet acknowledged
-- `seat/tl/3` to the Architect, 2026-12-16 about 21:20Z (the CTO answered it with `/cto/3`).
 - `atrio-20261214-8/tl/report` (acceptance is the CTO's). No ack is owed on the all-clears.
 
 ## Message ids handled since the last hand-over
-- 2026-12-16, generation 3: acked `atrio-20261215-1/cto/3` and `seat/cto/10`. Part 7 of consult
-  `atrio-20261216-1` comes to me when the Architect asks.
+- 2026-12-16, generation 3: acked `atrio-20261215-1/cto/3`, `seat/cto/10`, `atrio-20261216-1/architect/4`.
+  Read: `seat/architect/10`. Sent `atrio-20261216-1/tl/1`: part 7 (89M / 133.5M) in
+  `board/briefs/atrio-20261216-1/lanes.md` (8fca458), acked and adopted by the Architect (e48129b). The consult is
+  with the CTO. When a v2.7 brief comes, its lane plan starts from that file.
 - Acked: `-8/cto/7`, `-11/cto/2`, `-11/cto/3`, `atrio-20261215-1/cto/2`, `atrio-20261215-2/cto/1`, `/cto/2`.
 - Read: `atrio-20261215-1/architect/1` (adopted), `-11/architect/1` (the habits text, 131ad70).
 - Sent: `-8/tl/hold-W2` (acked by both), `-8/tl/clear-W`, `-11/tl/1` (acked).
