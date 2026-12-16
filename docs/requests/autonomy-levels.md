@@ -107,6 +107,11 @@ The proposal answers it this way:
 - **Setting it:** either "No limit" or "Stop at <n> tokens". There is no fixed default, since projects differ too much.
   The first time the CEO moves away from Lead he is asked to pick one, and No limit is a valid answer. After that the
   last choice is remembered and offered again.
+- **A hard minimum (the CEO's decision, 2026-12-16).** A cap can't be set below 10 million tokens. If the next queued
+  task's planned budget plus its allowed overrun is higher than that, the higher number is the minimum. In his words:
+  "you can['t] run autonomously with less than 10 million tokens. That's ridiculous." Handing over the wheel and then
+  starving the organisation makes no sense. A high floor costs nothing on a small run: the cap is a stop line, not a
+  budget, so a run that needs less simply ends when its work is done.
 - **Before the run starts,** the CTO compares the planned budgets of the queued tasks with the cap and says up front
   how many whole tasks fit, by id.
 - **A cap too low for the work** (the CEO's example: a small cap on a huge task): the CTO runs only whole tasks that
@@ -146,6 +151,7 @@ Kept light here; the build happens in the extension's repository after the stand
   the CTO's window through the same confirmation as any message the extension sends, and the CTO records it.
 - Beside the switch, the run cap (part 4): "No limit" or "Stop at <n> tokens". Choosing No limit greys out the number
   box. The first switch away from Lead asks for one; after that the last choice is offered.
+  The number box shows the minimum (part 4) and won't accept less.
 - A "Decided without you" list beside "Needs you", read from the log, each entry with Keep and Reverse buttons that
   send the CEO's answer the same way.
 
