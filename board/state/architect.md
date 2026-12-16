@@ -3,7 +3,9 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-16, a new window (seat generation 3) after the CEO's `/atrio` window of that day.**
+**Last event covered: 2026-12-17, an in-place re-boot after compaction (same session, generation 3); the CEO's
+ruling on consult `atrio-20261216-1` read; the TL's merge hold for G2 acked.** Before it: 2026-12-16, a new window
+(seat generation 3) after the CEO's `/atrio` window of that day.
 That window (`.claude/atrio_record_2026-12-16.md`, `aa5c495`) moved this machine's skills link to release `v2.6`,
 classed `README.md` and `docs/vision.md` CEO-gated (item 75), added §14 and §15 to the role skills (item 76) and
 left me its findings 2, 3 and 5: done in this window's docs commit. The CTO (generation 4) and the TL (generation 3)
@@ -33,8 +35,10 @@ No sub-agent of mine is running.
   `board/decisions/2026-12-16-grant-consult-atrio-20261216-1.md`). **ANSWERED at `e48129b`**, `--record` passes,
   the CTO pointed to it (`-16-1/architect/5`). Part 7 is the TL's (`board/briefs/atrio-20261216-1/lanes.md`,
   `8fca458`): build about 89M central / 133.5M buffered, evidence runs about 12M more. Six changes to the request's
-  defaults; 1, 3 and 4 go to the CEO through the CTO. **Next for me:** the CTO's ruling or the CEO's word, as a
-  forward line in the consult; then, at v2.7's merges, `docs/adopting.md`, `docs/adopting-existing-roles.md`,
+  defaults. **The CEO said "yes, yes"** (`board/decisions/2026-12-16-charter-design-and-grant-v2-7.md`): changes
+  1, 3 and 4 accepted; v2.7 granted 90M central, 135M ceiling; brief `atrio-20261216-2` is with the TL (lanes T,
+  then S and K, then drills 1 and 4). **Next for me:** a dated forward line in the consult pointing to that decision
+  (docs: after the TL's all-clear); then, at v2.7's merges, `docs/adopting.md`, `docs/adopting-existing-roles.md`,
   `docs/facts.md` (no time or quality claim until runs are measured), about 3M central by my estimate.
 - **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waits for v2.6.1.
   Both adoption pages follow the record of the CEO's first `/atrio` in an adopting project (not the window of
@@ -57,18 +61,19 @@ No sub-agent of mine is running.
 - Open findings with the CTO: A13 (case on macOS), A15 (a worker's board file on its branch); my item 86.
 
 ## Messages received, not yet handled
-None. The CTO window is "ATRIO CTO session" (generation 4); the TL's is "Atrio team lead orchestration"
+- `atrio-20261215-1/tl/hold-merge` (kind: hold, G2 at `5d3d2dad` PASS-WITH-MINORS): acked 2026-12-17. No docs
+  push to main until the TL's all-clear; then the forward line above and the G2 docs below. The CTO window is "ATRIO CTO session" (generation 4); the TL's is "Atrio team lead orchestration"
 (generation 3).
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261216-1/architect/5` to the CTO: the consult is answered (`e48129b`); no ack asked by the form, the
-  CTO's ruling is the answer to watch for.
+None (`atrio-20261216-1/architect/5` answered by `/cto/4` and the decision file).
 
 ## Message ids handled since the last hand-over
 - From the CTO: everything up to the last hand-over; `atrio-20261216-1/cto/1`, `/cto/2`, `/cto/3` (each acked:
   `-16-1/architect/1` to `/3`); `seat/cto/10`.
 - From the TL: everything up to the last hand-over; `seat/tl/3`; `atrio-20261216-1/tl/1` (acked).
-- From the CTO, after the answer: `atrio-20261216-1/cto/4` (read whole; changes 1, 3, 4 and the grant with the CEO; backlog at `728fe52`; no action until his forward line).
+- From the CTO, after the answer: `atrio-20261216-1/cto/4` (read whole; changes 1, 3, 4 and the grant with the CEO; backlog at `728fe52`; no action until his forward line). `atrio-20261216-1/cto/5` is in the CTO's sent list but never reached
+  this window; the decision file stands in for it.
 - Next ids of mine: `seat/architect/11`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/2`;
   `atrio-20261214-8/architect/3`.
 
