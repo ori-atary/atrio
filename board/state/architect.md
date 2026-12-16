@@ -72,9 +72,8 @@ None (`atrio-20261216-1/architect/5` answered by `/cto/4` and the decision file)
 - From the CTO: everything up to the last hand-over; `atrio-20261216-1/cto/1`, `/cto/2`, `/cto/3` (each acked:
   `-16-1/architect/1` to `/3`); `seat/cto/10`.
 - From the TL: everything up to the last hand-over; `seat/tl/3`; `atrio-20261216-1/tl/1` (acked).
-- From the CTO, after the answer: `atrio-20261216-1/cto/4` (read whole; changes 1, 3, 4 and the grant with the CEO; backlog at `728fe52`; no action until his forward line). `atrio-20261216-1/cto/5` is in the CTO's sent list but never reached
-  this window; the decision file stands in for it.
-- Next ids of mine: `seat/architect/11`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/2`;
+- From the CTO, after the answer: `atrio-20261216-1/cto/4` (read whole; changes 1, 3, 4 and the grant with the CEO; backlog at `728fe52`; no action until his forward line). The CTO's reply to `seat/architect/11`: `/cto/5` is its next unused id, never sent.
+- Next ids of mine: `seat/architect/12`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/2`;
   `atrio-20261214-8/architect/3`.
 
 ## Messages drafted, not sent
