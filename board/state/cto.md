@@ -26,11 +26,12 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - **Open, in order:**
   1. **Reopen the roles:** all three windows are open (2026-12-16 23:30): the CTO (generation 4), the TL
      (`seat/tl/3`, generation 3), and the Architect (`seat/architect/10`, generation 3).
-  2. **v2.6.1:** G2 PASS-WITH-MINORS at 5d3d2dad (7a1c3ae); the TL merging under its hold `20261215-1/tl/hold-merge`
-     (acked; board pushes only until its all-clear), 2026-12-17 00:41 local. **Spend alarm:** about 49M against the 46M
-     raised ceiling, before the merge (about 1M), the dead review and the TL window's share; a second raise is the
-     CEO's (asked 00:41: a 56M ceiling to close the lane). After the merge: the profile line's live check (lane
-     file), then the v2.6.1 tag on the CEO's go. Its four minors are now backlog item 83, raised to P1.
+  2. **v2.6.1:** G2 PASS-WITH-MINORS at 5d3d2dad. **Every merge is refused** (`20261215-1/tl/2`): README.md and
+     docs/vision.md, CEO-gated since aa5c495, hold five characters outside `allowed_text`. The CEO chose B (the
+     Architect's view; `2026-12-17-allowed-text-five-characters.md`): his `/atrio` window adds them. Hold
+     `/cto/5` on the G2 merge until that window pushes; then the CTO tells the TL to retry. Spend: about 49M against
+     the 46M raised ceiling; a 56M ceiling asked of the CEO, not yet answered. After the merge: the live check, then
+     the v2.6.1 tag on his go. Minors: item 83 (P1). Item 92 filed (a class-time text check).
   3. **Item 89, the intake design (P0):** consult answered (`docs/consults/atrio-20261216-1.md`, e48129b; `/architect/5`).
      The CEO, about 23:34 local: "yes, yes" (`2026-12-16-charter-design-and-grant-v2-7.md`): charter, no stack at the
      start, the rhythm; build granted 90M / 135M. **Brief `atrio-20261216-2`** sent to the TL as `/cto/1`: T first (after
@@ -55,7 +56,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 
 ## Message ids handled since the last hand-over
 - 2026-12-15: -8 to `/cto/7`; -11 to `/cto/8`; 20261215-1 to `/cto/2`; 20261215-2 to `/cto/6`, all acked. Next ids:
-  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/5`, `20261215-2/cto/7`, `seat/cto/11`, `20261216-1/cto/5`, `20261216-2/cto/2`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
+  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/6`, `20261215-2/cto/7`, `seat/cto/11`, `20261216-1/cto/5`, `20261216-2/cto/2`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
 - 2026-12-14 and older: closed (see this file's history).
 
 ## Messages drafted, not sent
@@ -90,6 +91,8 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
   against the repo's by hash, and say what differs only in form.
 
 - A Fable review costs about 11M, not 5M (G2's delta review measured 10.9M, 2026-12-17). Price reviews from that.
+
+- Write a ruling, scope or hold into the brief first, then send it. Three times tonight the send came first.
 
 ## Local procedures
 - Spend: measure from transcripts before any review, fold or acceptance, and at each merge.
