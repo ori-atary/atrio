@@ -3,8 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-17, about 16:30 UTC. Seat generation 3, handed over in place at the 55 % warning (after
-the drain: no sub-agent running). v2.6 and v2.6.1 are released (v2.6.1 tagged by the CTO on 20219d8). v2.7 is the
+Last event covered: 2026-12-17, about 16:50 UTC. Seat generation 3, re-booted in place after the compaction;
+three workers running. v2.6 and v2.6.1 are released (v2.6.1 tagged by the CTO on 20219d8). v2.7 is the
 one open brief.
 
 ## Decisions and where each is recorded
@@ -34,8 +34,7 @@ one open brief.
     - T at 26002e1 (22.6M);
     - the gauge at 7fe93ef (55.0M, narrowed). This repository's live lines are 529,950 / 579,950 / 594,550.
   - **Lane S** (`issue/atrio-20261216-2-s`, worktree `.worktrees/atrio-20261216-2-s`, head 78030151): round 1 FAIL
-    (6a4ae96). Round 2 is NOT started, because its worker `a1545a6881e3d62fa` ended on the drain with nothing folded.
-    The fold:
+    (6a4ae96). Round 2 **running**: Sonnet worker `a63e924fb38a4f2ce` (16:50 UTC). The fold:
     - rebase onto main;
     - must-fixes 1 to 4: the drain bound 40; §7's "no timer" scoped to delivery; M and S the same in every project; a
       reviewer's or a helper's work is its final answer, with the drain's step 2 split;
@@ -51,8 +50,8 @@ one open brief.
     - **Ruled `/cto/21` (acked): option (a).** Size `autoCompactWindow` by a rule: the largest measured peak plus
       the 34,000 gap plus a margin. Write the rule in the lane file and the text (for example a reviewer at 400,000, a
       worker by the same rule from its own peaks). The setting is a ceiling, not a cost. A third FAIL goes to the CTO.
-    - Then one fold with should-fixes 2 and 3, and a delta review.
-    - The worker was `a0ce7095c13afd208` (ended).
+    - Round 3 **running**: Sonnet worker `a9ca9a30f1f8f6699` (16:50 UTC), with should-fixes 2 and 3; the margin
+      rule (15 % of the peak, rounded up to 50,000) is in the lane file. Then an Opus delta review.
   - **The guard lane** (`issue/atrio-20261216-2-guard`, `.worktrees/atrio-20261216-2-guard`, head 4a2c5538):
     **stopped under §6** (FAILs adf298d and 075bb73 at 42e39521, then 79e1dee).
     - Ruled `/cto/19`: round 3 on an **Opus** worker.
@@ -60,11 +59,12 @@ one open brief.
       - with `whole_repo` set, refuse as soon as an in-repo `rel` is found, before the `"."` and worktree branches;
       - a present non-table `spawn_agent_types` (null included) is malformed;
       - should-fix 3 (tests for a tools-only entry and for destructive forms) and nice-to-have 4 (the docstring).
-    - Then one top-tier delta review. The old worker was `a9ca74cfca50fe3d2` (ended).
+    - Round 3 **running**: Opus worker `ab7b228f004a56463` (16:50 UTC). Then one top-tier (Fable) delta review.
   - **Still to come, in order:**
     1. L1 to L4 at the guard lane's end (the TL's own capped headless runs, plus `/cto/20`'s case check).
     2. Drills 1 and 4 with T3 on the assembled tree.
-    3. The docs gate (the manual; the tie test as its own lane; the outsider test).
+    3. The docs gate (the manual; the tie test as its own lane; the outsider test). Its last step before the release
+       note is the CEO's go on the README and vision wording (decision ed84adb); the newcomer's read is in v3.0.
     4. The CEO's gos on S and K (each bound with `git log -1 -- <path>`).
     5. The release note (K's later round) and the tag.
     6. A later T fold: `LOCAL.example.md` :37 and the floor; `atrio_check.py:444`.
@@ -86,7 +86,8 @@ one open brief.
   - acked `atrio-20261216-2/cto/4` to `/cto/19`;
   - read `/cto/20`;
   - from the Architect, read `seat/architect/12` and `/13`, `-17-6/architect/2`, and `-16-2/architect/1` to `/7`.
-- The last message handled from the CTO is `/cto/20`. From the Architect, it is `-16-2/architect/2` on the guard
+- After the 16:43 re-boot: read the CTO's docs-gate note (no ack needed); checked in with both roles.
+- The last message handled from the CTO is `/cto/21` and the docs-gate note. From the Architect, it is `-16-2/architect/2` on the guard
   design (local fe3044a, now pushed).
 
 ## Messages drafted, not sent
@@ -141,9 +142,7 @@ one open brief.
   (§6): options to the CTO, challenged with the Architect.
 
 ## Checklist
-- [ ] Boot again as `/atrio-tl`: the guard test, LOCAL.md, this file, reconcile, the seat, the check-in (naming
-  `/cto/20` and `-16-2/architect/2` as the last messages handled).
-- [ ] Start the guard's round 3 (Opus worker, the Architect's design), then its delta review, merge, and L1 to L4.
-- [ ] Start lane S's round 2 (the fold above), then a fresh review.
-- [ ] Fold K on `/cto/21` (the sizing rule, plus should-fixes 2 and 3), then a delta review.
+- [ ] The guard's round 3 (running), then its delta review, the full suite, merge, and L1 to L4.
+- [ ] Lane S's round 2 (running), then a fresh review.
+- [ ] Lane K's round 3 (running), then a delta review.
 - [ ] Then the drills, the docs gate, the gos and the tag, measuring spend at every merge.
