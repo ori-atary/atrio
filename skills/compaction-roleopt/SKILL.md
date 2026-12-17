@@ -26,9 +26,11 @@ main checkout; `<p>` is its folder name in lower case.
 - **Otherwise, install the shared gauge** (`roleopt_gauge.py` beside this file):
   1. Write `.claude/roleopt.json`:
      ```json
-     {"usable_tokens": 967000, "compacts_at": 65,
+     {"usable_tokens": <the seats' context window>, "compacts_at": 65,
       "roles": {"<p>-cto": {"hand_off_at": 60}, "<p>-architect": {"hand_off_at": 60}, "<p>-tl": {"hand_off_at": 60}}}
      ```
+     `usable_tokens` is the window in tokens that the gauge falls back to where a seat in the profile has no valid
+     `context_window` (use the seats' own number). The setting is section 3's, not this file's.
   2. Add four hook entries to the project's `.claude/settings.local.json`. It is machine-local, so it may hold the
      machine's paths.
      - **The events:**
@@ -51,7 +53,15 @@ main checkout; `<p>` is its folder name in lower case.
 
 ## 3. The skills
 Each role skill gets:
-- **a launch line:** the role's line from LOCAL.md (`--model` and `--autocompact`), then `/<p>-<role>`;
+- **a launch line:** the role's line from LOCAL.md (`--model` and `--autocompact`), then `/<p>-<role>`. The setting
+  is the seat's `autocompact`. Compaction fires below it by a gap, and STANDARD §8's lines count from where it really
+  fires. So write the setting as 65 % of the seat's `context_window` plus the learned gap, with no token count of
+  this skill's own:
+  - until one automatic compaction under the setting is seen, the gap is the largest measured, 34,000 tokens;
+  - after one, new setting = old setting + (65 % of the window - `pre_tokens`). `pre_tokens` is `preTokens` of the
+    compaction's `compact_boundary` record in the transcript: the harness's own count before the compaction, not the
+    gauge's stored gap. An idle compaction, far below the setting, does not count;
+  - show the CEO the value and write it to the seat's entry only on his word.
 - **an in-place re-boot in its boot:**
   - the gauge says this window was compacted or resumed, so run the boot again;
   - this window and its running sub-agents are its own;
@@ -80,7 +90,8 @@ Change only these parts. Keep everything else in the skill as it is.
 The cycle's facts, measured on 2026-12-10 with Claude Code 2.1.340:
 - PreCompact's plain stdout becomes the summary's instructions;
 - SessionStart(compact) fires after an automatic compaction, and the session continues on its own;
-- compaction fires 15k to 20k tokens below `--autocompact`;
+- compaction fires below `--autocompact` by 17k to 39k in the runs of 2026-12-17 (about 32k to 34k in the role windows
+  at 650,000);
 - SessionStart with matcher `compact|resume` fires on a resume and not on a fresh start (2.1.346, 2026-12-13).
 
 Measure again before relying on them with a later Claude Code version.
