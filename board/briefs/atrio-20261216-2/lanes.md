@@ -110,6 +110,7 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
 - 2026-12-17: scope `/cto/3`: v2.7 also carries the compaction rules (`board/decisions/2026-12-17-compaction-rules-in-v2-7.md`), once consult `atrio-20261217-6` is answered. The standard text goes in S, the gauge in a code lane the TL places, `/compaction-roleopt`'s skill in K, and the consult's tests come first. A re-estimate follows the consult. The grant may rise to at most 180M central inside the CTO's envelope.
 - 2026-12-17: scope `/cto/4`: the CEO accepted all seven points of consult `atrio-20261217-6` (`board/decisions/2026-12-17-compaction-rule-accepted.md`). The order is part 5's measures first, then the tests T1 to T3, then the folds into S, K, T and a new gauge lane. The re-estimate is below; the CTO sets the grant.
 - 2026-12-17 09:12 UTC: grant `/cto/5`, 176M central / 264M buffered, with T3 run inside drill 1. Lane T opened: a Sonnet worker on `issue/atrio-20261216-2-t` from 4dc2cbd, with the state template's sub-agent line folded in (consult `atrio-20261217-6`, part 4, row T). The M and S measure started: a read-only sub-agent with a scratch script over this repository's transcripts. S, K and the gauge lane wait for M and S.
+- 2026-12-17: M and S measured (below), by a read-only sub-agent over 21 role transcripts on disk: 2.40M against 0.5M central, past 1.5x, reported to the CTO. Scope `/cto/6` (grant 179M / 268.5M): consult `atrio-20261217-7` part 6, the Explore helper test, joins the measures.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
@@ -145,3 +146,53 @@ against 67M). Each part is measured at its end, and a part past 1.5x goes to the
 3. The lanes. T may open now, since it shares no file with the measures and G2 is merged. S and K wait for the
    measured M and S, so their text names values rather than guesses. The gauge lane opens on the measured values.
 4. T3 on the assembled heads, then the folds, then the gos.
+
+## M and S, measured (2026-12-17)
+
+**How.** A script over the main-thread transcripts of this repository's role windows, from 2026-12-12 on (21 files; one
+hand-over from 2026-12-11 is kept for reference). Context at a request is the sum of the three input usage fields.
+"Billed" is the four usage fields summed per message id. The script is outside the repository (the transcripts are
+private); its method is this paragraph. A record, for S, is a sent message or a commit or push naming a state or board
+path; steps that cross a compaction are skipped.
+
+**The hand-over (M).** Six in-place hand-overs were found.
+
+| Role | Date | Line to compaction: growth / billed / requests | Hand-over proper (line to handed-off) | Plus re-boot, growth |
+|---|---|---|---|---|
+| CTO | 12-17 | 30k / 7.3M / 18 | 12k | 127k |
+| TL | 12-11 | 34k / 13.2M / 22 | 9k | 181k |
+| Architect | 12-13 | 34k / 18.6M / 31 | 1k | 113k |
+| TL | 12-13 | 46k / 21.4M / 36 | 6k | 131k |
+| Architect | 12-14 | 71k / 14.2M / 24 (no line recorded; from the handed-off command) | not measurable | 151k |
+| TL | 12-14 | 96k / 30.7M / 54 (no line recorded; from the handed-off command) | not measurable | 170k |
+
+- The hand-over proper peaks at 12k (plus 30 %: 15.6k).
+- Line to compaction, where the line is recorded: at most 46k (plus 30 %: 60k). With the two unrecorded rows: 96k
+  (plus 30 %: 125k).
+- The line-to-compaction gap is mostly set by the setting: at 650000 the line falls near 580k and the compaction near
+  616k, so the gap is at least 34k whatever the hand-over needs. The rest is work after the handed-off command and
+  idle time.
+- **Which reading is "the largest measured hand-over" (consult part 1) is for the Architect to say** before S's text
+  names M.
+
+**The step (S).** Context growth between consecutive records, per role:
+
+| Role | Steps | Max | p90 | Median |
+|---|---|---|---|---|
+| Architect | 280 | 159k | 27k | 2k |
+| CTO | 499 | 40k | 8k | 2k |
+| TL | 599 | 35k | 9k | 2k |
+
+- The 159k step (Architect, 12-12): 34 requests in 19 minutes, no idle gap, no single jump over 18k; tool results
+  explain about 40k of it. Counting every commit or push and every Write or Edit under `board/` or `docs/` as a
+  record splits it; the Architect's largest step is then 81k (next 75k, 56k). The percentiles under that wider
+  definition were not recomputed.
+- **Which record definition sets S is also for the Architect.**
+
+**The real compaction point.** All six hand-over compactions fired at 616k to 618k on the 650000 setting, about 32k
+to 34k below it. Ten of the other fifteen compactions fired at 210k to 500k after 55 to 392 minutes with no activity:
+idle compactions. One CTO window went from the 55 % warning at 532k to the hand-over line at 71 % (690k), with a
+compaction just before it.
+
+**Not measured.** The 60 % line's own record (kept only in two transcripts); the setting of the compactions of
+12-16 and 12-17; sub-agent transcripts (not used).
