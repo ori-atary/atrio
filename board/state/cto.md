@@ -63,7 +63,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - None.
 
 ## Messages sent, not yet acknowledged
-- To the TL: `atrio-20261215-1/cto/9` and `atrio-20261216-2/cto/4`, in one message with the check-in.
+- None to the TL: `/cto/9` and `-16-2/cto/4` acked; the cut is running, the v2.7 re-estimate comes next.
 - To the Architect: the check-in, with news of the acceptance (no ack needed).
 
 ## Message ids handled since the last hand-over
