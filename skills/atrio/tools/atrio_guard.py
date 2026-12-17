@@ -5,11 +5,23 @@ rule, whether it is enforced (a file or Agent tool call is refused) or a drift g
 
 Entry points (the hook command: `"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio_guard.py" <entry> <arg> || exit 2`)
   role <skill>   the main window of a role, `<skill>` as a key of `write_allowlist` (for example atrio-tl).
-                 Held: I1, I2 (file writes only on the role's `write_allowlist`), I1 (the CTO and the Architect spawn
-                 only `readonly_agent_types`), I6 (no governing or CEO-gated path), I8 (the call's session id must be
-                 the seat file's).
+                 Held: I1, I2 (file writes only on the role's `write_allowlist`), I1 (a role spawns only the types of
+                 its own list, `spawn_agent_types.<seat kind>`; where that key is present it must be a table that
+                 holds exactly the three seat kinds, each with a list, or every spawn is refused, null included;
+                 only where the key is missing do the CTO and the Architect read the old `readonly_agent_types`
+                 list and the TL has no limit), I6 (no governing or CEO-gated path), I8 (the call's session id must
+                 be the seat file's).
   subagent       a sub-agent, keyed on the hook input's `agent_type`, read against `sub_agents` in the config.
-                 A call with no `agent_type` (the main window) is not its business and passes.
+                 A call with no `agent_type` (the main window) is not its business and passes. Every tool of a
+                 sub-agent is judged, and a `sub_agents` that is present but not a table refuses every sub-agent
+                 call. An entry with a `tools` list (a helper) is refused any tool off it, and any shell write the
+                 scanner places in the repository: the root and a worktree folder included, a removal or a move
+                 included; and a shell write to a name it cannot place, wherever that name points (I9). A helper
+                 carries `no_commit_or_push` and `no_merge` whether or not its entry names them, so it never
+                 commits, pushes, merges or runs the git forms that change a checkout (I9); an entry without a
+                 `tools` list is judged by the keys it names. A connector (mcp__*) tool is refused unless the entry
+                 lists it; the OUTWARD_TOOLS are refused to every sub-agent; a SendMessage goes only to the parent
+                 (`to` is "main").
   session        every call of every window, from the project's settings file, so it holds whatever happens to a
                  skill's hooks (a compaction, a resume). A call with an `agent_type` gets the sub-agent rules, as
                  `subagent` gives them. Any other call of a kind the guard judges is placed by the seat lookup
@@ -34,9 +46,14 @@ Behaviour
   - Commands (Bash, PowerShell) are also scanned for the plain forms that write a file (a redirect, `tee`, `cp`,
     `mv`, `sed -i`, `Set-Content` and the like). A write to a `settings.local.json`, anywhere, is refused for every
     caller; a write to a governing or CEO-gated path is refused for a role and for a sub-agent whose `no_write`
-    names that class. That too reads text only; docs/atrio-guard.md lists the forms and the limits.
+    names that class, and so is removing or moving the repository root or a folder that holds it; a helper (an
+    entry with a `tools` list) writes nothing in the repository. That too reads text only; docs/atrio-guard.md lists
+    the forms and the limits.
   - Commands (Bash, PowerShell) are scanned for `git merge`, `git push` and the like. That is a drift guard: it
     reads the command text, and a determined agent gets past it.
+  - Each line of a command is read as its own command. A continued line (a backslash before the newline in Bash, a
+    backtick in PowerShell) is read as two commands, so a form split across it is not seen by these scans: a known
+    limit until a later lane (item 83).
   - Commands (Bash, PowerShell) of a role and of a sub-agent are also matched against the command forms the
     machine forbids: the `forbidden_commands` entry of the private installation profile's values block
     (atrio_paths.profile_path and profile_values; machine_forms here). No profile, no block or no entry: nothing is
@@ -65,7 +82,17 @@ SEATS = ("cto", "architect", "tl")  # the seat kinds
 _SEAT_NAME = re.compile(r"(?:cto|architect|tl|tl-[a-z][a-z0-9]{0,15})")
 SEAT_IN_PATTERN = "{seat}"  # in a write_allowlist pattern, the calling seat's name
 ENTRIES = ("role", "subagent", "session")
-SPAWN_LIMITED = ("cto", "architect")  # roles whose Agent spawns are limited to readonly_agent_types
+SPAWN_KEY = "spawn_agent_types"  # config: a table, seat kind -> the sub-agent types that role may start
+SPAWN_KEY_OLD = "readonly_agent_types"  # v2.6's one list, read for the CTO and the Architect when SPAWN_KEY is absent
+SPAWN_OLD_ROLES = ("cto", "architect")  # the roles the old key ever limited
+PARENT = "main"  # the `to` of a SendMessage to the sub-agent's parent
+CONNECTOR_PREFIX = "mcp__"  # the name of every connector (MCP) tool
+# Tools that reach someone outside the session, refused to EVERY sub-agent, a `tools` list that names one included
+# (consult atrio-20261217-7, A1's table, the connectors' row; ruling atrio-20261216-2/cto/17 on top of
+# atrio-20261217-7/cto/5, point 2: no sub-agent reaches anyone but its parent). A named limit: a new outward tool
+# that Claude Code adds passes for a sub-agent with no `tools` list until it is named here; a helper's allowlist
+# closes it for helpers.
+OUTWARD_TOOLS = ("ListMcpResourcesTool", "ReadMcpResourceTool", "PushNotification", "SendUserFile", "RemoteTrigger")
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 PATH_KEYS = ("file_path", "notebook_path")
 COMMAND_TOOLS = ("Bash", "PowerShell")
@@ -651,9 +678,11 @@ def _join(base, name):
     return text
 
 
-def _write_rels(name, bases, root):
+def _write_rels(name, bases, root, destructive=False):
     """The repo-relative names a written file may be: one per base folder it could be read against (the hook's
-    `cwd` and each `cd` target). Outside the repository, or not a literal: nothing."""
+    `cwd` and each `cd` target). Outside the repository, or not a literal: nothing. A name the path rules cannot
+    place (outside the closed name set, such as `docs/a.`, which Windows writes as `docs/a`) gives None. A removed
+    or moved folder that holds the repository gives ".": the root goes with it."""
     rels = []
     for base in bases:
         text = _join(base, name)
@@ -662,8 +691,13 @@ def _write_rels(name, bases, root):
         try:
             rel = tp.to_repo_relative(text, root)
         except tp.PathError:
-            continue
-        if rel is not None and rel not in rels:
+            rel = None
+        else:
+            if rel is None:
+                if not (destructive and _inside(_real(root), _real(tp.from_git_bash(text)))):
+                    continue
+                rel = "."
+        if rel not in rels:
             rels.append(rel)
     return rels
 
@@ -691,8 +725,10 @@ def _is_relative(name):
     return not os.path.isabs(tp.from_git_bash(text)) and not text.startswith("/") and not name.startswith("~")
 
 
-def refuse_shell_writes(command, hook, root, classes):
-    """Raise Refuse when a command line writes a settings.local.json (anywhere) or a path of one of `classes`."""
+def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
+    """Raise Refuse when a command line writes a settings.local.json (anywhere) or a path of one of `classes`. With
+    `whole_repo` (the name of an agent), any path the scanner places inside the repository is refused too, the root
+    and a worktree folder included, and so is a name the path rules cannot place."""
     names = written_names(command)
     for name, _ in names:
         if _names_settings_local(name):
@@ -700,7 +736,7 @@ def refuse_shell_writes(command, hook, root, classes):
                          "switch every guard off, so the shell may not write one wherever it is (a file tool's "
                          "write is judged by the path rules alone); it changes only in an /atrio window the CEO "
                          "opens (I6)" % name)
-    if not classes:
+    if not classes and not whole_repo:
         return
     cwd = hook.get("cwd")
     bases = [cwd if isinstance(cwd, str) and os.path.isabs(cwd) else root]
@@ -715,12 +751,27 @@ def refuse_shell_writes(command, hook, root, classes):
             note = (" [the name is relative, so it was read against the session folder %s and against any `cd` in "
                     "the line, because a `cd` may not run first; a full path outside the repository, such as in "
                     "scratch, passes]" % bases[0])
-        for rel in _write_rels(name, bases, root):
+        for rel in _write_rels(name, bases, root, destructive):
+            # The whole-repository rule comes first, so that neither the root's nor a worktree folder's branch below
+            # can skip it (consult atrio-20261217-7, the TL's challenge on the guard lane's round 3).
+            if whole_repo and rel is None:
+                raise Refuse("%s writes nothing inside the repository, and the guard cannot place %r, which a shell "
+                             "command writes (its name is outside the closed name set, or not a plain path): write by "
+                             "a plain full path outside the repository, such as in scratch (I9)%s"
+                             % (whole_repo, name, note))
+            if rel is None:
+                continue  # a role's or a worker's write the path rules cannot place: a named limit of this scan
+            if whole_repo:
+                raise Refuse("%s writes nothing inside the repository, and a shell command may not write, remove or "
+                             "move %s (I9)%s"
+                             % (whole_repo, "the repository root or a folder that holds it (%r)" % name if rel == "."
+                                else "%s (%r), which is inside it" % (rel, name), note))
             config = config or _config(root)
             if rel == ".":
                 if destructive:
-                    raise Refuse("a shell command may not remove or move %r: it is the repository root, which "
-                                 "holds governing and CEO-gated paths (I6)%s" % (name, note))
+                    raise Refuse("a shell command may not remove or move %r: it is the repository root, or a folder "
+                                 "that holds it, and the root holds governing and CEO-gated paths (I6)%s"
+                                 % (name, note))
                 continue
             if re.fullmatch(r"\.worktrees/[^/]+", tp.fold(rel)):
                 continue  # a worktree folder: removed with rm, though `git worktree remove` is the clean way
@@ -1376,24 +1427,61 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
             raise Refuse("%s is not on the write allowlist of %s (exact case); code goes through a worker (I1, I2)"
                          % (rel, role))
     elif kind == "agent":
-        if seatkind in SPAWN_LIMITED:
-            allowed = config.get("readonly_agent_types")
-            try:
-                tp.check_patterns("readonly_agent_types", allowed)
-            except tp.ConfigError as exc:
-                raise Refuse(str(exc)) from None
+        found = _spawn_list(config, seatkind)
+        if found is not None:
+            label, allowed = found
             spawned = tool_input.get("subagent_type")
             if spawned not in allowed:
-                raise Refuse("%s starts no builder: sub-agent type %r is not read-only (allowed: %s) (I1)"
-                             % (role, spawned, ", ".join(allowed)))
+                raise Refuse("%s starts only the sub-agent types of its spawn list, atrio.json %s%s: type %r is not "
+                             "one (allowed: %s) (I1)"
+                             % (role, label, " (the read-only types)" if label == SPAWN_KEY_OLD else "", spawned,
+                                ", ".join(allowed)))
+
+
+def _spawn_list(config, seatkind):
+    """(label, list) for the sub-agent types a role may start, or None when the role is not limited. Where
+    `spawn_agent_types` exists it must hold exactly the seat kinds, each with a list: a kind it lacks or a key that
+    is no seat kind refuses. Where it is absent (v2.6), the CTO and the Architect read `readonly_agent_types` and the
+    TL has no limit. A key that is present but not a table (null included) refuses, as a malformed sub_agents does;
+    only a missing key is absent. A list that is missing or malformed refuses."""
+    present = SPAWN_KEY in config
+    table = config.get(SPAWN_KEY)
+    if present:
+        if not isinstance(table, dict):
+            raise Refuse("atrio.json %s is present but is not a table of seat kind to list (it is %s); the guard "
+                         "refuses" % (SPAWN_KEY, json.dumps(table)[:40]))
+        wrong = [k for k in table if k not in SEATS]
+        if wrong or any(k not in table for k in SEATS):
+            raise Refuse("atrio.json %s must hold one list for each of %s and no other key (it has %s); the guard "
+                         "refuses" % (SPAWN_KEY, ", ".join(SEATS), ", ".join(sorted(map(str, table))) or "none"))
+    if seatkind not in SEATS:
+        return None
+    if present:
+        label, allowed = "%s.%s" % (SPAWN_KEY, seatkind), table[seatkind]
+    elif seatkind in SPAWN_OLD_ROLES:
+        label, allowed = SPAWN_KEY_OLD, config.get(SPAWN_KEY_OLD)
+    else:
+        return None
+    try:
+        tp.check_patterns(label, allowed)
+    except tp.ConfigError as exc:
+        raise Refuse(str(exc)) from None
+    return label, allowed
 
 
 # -- the sub-agent guard ---------------------------------------------------------------------------------------
 
-def _entry(config, agent):
-    table = config.get("sub_agents")
-    if not isinstance(table, dict):
+def _entry(config, agent, lenient=False):
+    """The sub_agents entry of `agent`, or None. An absent section refuses, except with `lenient` (a call that is
+    not a file or a command, which no section ever judged): then it is no entry. A section that is present and not a
+    table always refuses."""
+    if "sub_agents" not in config:
+        if lenient:
+            return None
         raise Refuse("atrio.json has no sub_agents section; the guard refuses")
+    table = config["sub_agents"]
+    if not isinstance(table, dict):
+        raise Refuse("atrio.json sub_agents is present but is not a table; the guard refuses every sub-agent call")
     entry = table.get(agent)
     if entry is not None and not isinstance(entry, dict):
         raise Refuse("atrio.json sub_agents.%s is malformed; the guard refuses" % agent)
@@ -1411,6 +1499,18 @@ def _name_list(entry, key, agent):
     raise Refuse("atrio.json sub_agents.%s.%s is malformed; the guard refuses" % (agent, key))
 
 
+def _tools_list(entry, agent):
+    """The entry's `tools` list, or None when it has none. Null or empty is the empty list (everything refused); one
+    string is a name, but a string with a comma is a list written wrong."""
+    if entry is None or "tools" not in entry:
+        return None
+    value = entry["tools"]
+    if isinstance(value, str) and "," in value:
+        raise Refuse("atrio.json sub_agents.%s.tools is malformed: a string with commas, where a list of names "
+                     "belongs; the guard refuses" % agent)
+    return _name_list(entry, "tools", agent)
+
+
 def subagent_decide(hook, root, profile=NO_PROFILE):
     """Raise Refuse unless the sub-agent named by the hook's agent_type may make this call. `profile` is
     machine_forms's answer."""
@@ -1418,13 +1518,28 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
     if not isinstance(agent, str) or not agent:
         return
     tool_input = hook.get("tool_input")
-    kind = _tool_kind(hook.get("tool_name"))
+    tool = hook.get("tool_name")
+    kind = _tool_kind(tool)
+    config = _config(root)  # every tool of a sub-agent is judged, so the config is read for each
+    entry = _entry(config, agent, lenient=kind not in ("file", "command"))
+    listed = _tools_list(entry, agent)
+    if listed is not None and tool not in listed:
+        raise Refuse("%s holds only the tools its entry lists%s; %s is not one of them (I9)"
+                     % (agent, "" if listed else " (its list is empty or null, so every tool is refused)", tool))
+    if tool in OUTWARD_TOOLS:
+        raise Refuse("%s uses no outward tool (a connector's resources, a notice, a file sent to the user, a "
+                     "trigger); %s reaches beyond its parent, and a tools list does not open it (I9)" % (agent, tool))
+    if isinstance(tool, str) and tool.startswith(CONNECTOR_PREFIX) and listed is None:
+        raise Refuse("%s uses no connector (MCP) tool unless its entry lists it; %s is not listed (I9)"
+                     % (agent, tool))
+    if kind == "message":
+        to = tool_input.get("to") if isinstance(tool_input, dict) else None
+        if to != PARENT:
+            raise Refuse("%s sends a message only to its parent (to: %r); %r is not that (I9)" % (agent, PARENT, to))
     if kind not in ("file", "command"):
         return
     if not isinstance(tool_input, dict):
         raise Refuse("the call has no tool_input; the guard refuses")
-    config = _config(root)
-    entry = _entry(config, agent)
     if entry is None:
         entry = UNNAMED_AGENT  # a type the config does not name gets the most restrictive rules
     if kind == "file":
@@ -1448,12 +1563,16 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
         classes = [c for c in _name_list(entry, "no_write", agent) if c in SHELL_CLASSES]
         if entry.get("write_only_outside_repo") is True:
             classes = list(SHELL_CLASSES)  # an agent that writes nowhere in the repository: no protected shell write
-        refuse_shell_writes(command, hook, root, classes)
+        refuse_shell_writes(command, hook, root, classes, agent if "tools" in entry else None)
         refuse_claude_starts(command, hook, root, "subagent")
         refuse_machine_forms(command, hook.get("tool_name"), profile)
         flags = _command_flags(command)
-        if entry.get("no_merge") is True and flags["merge"]:
-            raise Refuse("%s never merges (I3); the TL merges through the merge tool" % agent)
+        # a helper (an entry with a `tools` list) carries no_merge and no_commit_or_push whether or not it names
+        # them: I9's shell clause has no condition, so the guard fails closed on an entry that leaves them out
+        helper = "tools" in entry
+        if (helper or entry.get("no_merge") is True) and flags["merge"]:
+            raise Refuse("%s never merges (%s); the TL merges through the merge tool"
+                         % (agent, "I9" if helper else "I3"))
         branches = _name_list(entry, "no_push_to", agent)
         if branches:
             integration = config.get("integration_branch", "main")
@@ -1469,9 +1588,11 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
                     raise Refuse("%s pushes only as: git push [-u] origin <branch>, a plain branch name that is "
                                  "not %s; %r is not that form (I3)"
                                  % (agent, " or ".join(targets), "git push " + " ".join(rest)))
-        if entry.get("no_commit_or_push") is True and flags["git"] & set(REVIEWER_GIT_REFUSED):
-            raise Refuse("%s changes nothing it reviews: no %s (I4)"
-                         % (agent, ", ".join(sorted(flags["git"] & set(REVIEWER_GIT_REFUSED)))))
+        if (helper or entry.get("no_commit_or_push") is True) and flags["git"] & set(REVIEWER_GIT_REFUSED):
+            named = ", ".join(sorted(flags["git"] & set(REVIEWER_GIT_REFUSED)))
+            if helper:
+                raise Refuse("%s makes no commit, push or change of the repository: no %s (I9)" % (agent, named))
+            raise Refuse("%s changes nothing it reviews: no %s (I4)" % (agent, named))
 
 
 # -- the session guard (the settings file's entry) -------------------------------------------------------------------
