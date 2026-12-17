@@ -32,37 +32,24 @@ one open brief.
   - **Merged:**
     - T at 26002e1 (22.6M);
     - the gauge at 7fe93ef (55.0M, narrowed). This repository's live lines are 529,950 / 579,950 / 594,550.
-  - **Lane S** (`issue/atrio-20261216-2-s`, worktree `.worktrees/atrio-20261216-2-s`, head 78030151): round 1 FAIL
-    (6a4ae96). Rounds 2 to 4 done: **final head f58d08d0, PASS-WITH-MINORS with no should-fix** (records 93b38dd0,
-    d8b20514, f58d08d0). Next: its full suite, then the drills and the CEO's go on f58d08d0. Round 2's fold was:
-    - rebase onto main;
-    - must-fixes 1 to 4: the drain bound 40; §7's "no timer" scoped to delivery; M and S the same in every project; a
-      reviewer's or a helper's work is its final answer, with the drain's step 2 split;
-    - should-fixes 5 to 8 and 10: I2 to the guard's final `_spawn_list`; a tie test to the gauge's constants and
-      `CHARTER_CAP`;
-    - nice-to-haves 11 to 14;
-    - **plus** dropping S:415-416's "a gap the gauge learns" (found by K's review).
-
-    Not S's: should-fix 9 (`templates/brief.md` charter section) and `tools/atrio_check.py:444`'s comment go to a
-    later T fold; `docs/facts.md:18` goes to the Architect at the tag.
-  - **Lane K** (`issue/atrio-20261216-2-k`, `.worktrees/atrio-20261216-2-k`, head af54e502): **stopped under §6**
-    (FAILs 3bd945a and fff2c96).
-    - **Ruled `/cto/21` (acked): option (a).** Size `autoCompactWindow` by a rule: the largest measured peak plus
-      the 34,000 gap plus a margin. Write the rule in the lane file and the text (for example a reviewer at 400,000, a
-      worker by the same rule from its own peaks). The setting is a ceiling, not a cost. A third FAIL goes to the CTO.
-    - Round 3 at 25b24755: PASS-WITH-MINORS (reviewers 400,000, workers 500,000 by the lane file's rule). Its full
-      suite is running (scratchpad `k-r3-suite.txt`). Round 4 **running** (Sonnet `a1ce4625d989569a6`): two
-      should-fixes, nice-to-haves 3 to 7, and `board/CHARTER.md` in the generated CTO allowlist. Then a delta review.
-  - **The guard lane** (`issue/atrio-20261216-2-guard`, `.worktrees/atrio-20261216-2-guard`, head 4a2c5538):
-    **stopped under §6** (FAILs adf298d and 075bb73 at 42e39521, then 79e1dee).
-    - Ruled `/cto/19`: round 3 on an **Opus** worker.
-    - The Architect's design (`-16-2/architect/2`):
-      - with `whole_repo` set, refuse as soon as an in-repo `rel` is found, before the `"."` and worktree branches;
-      - a present non-table `spawn_agent_types` (null included) is malformed;
-      - should-fix 3 (tests for a tools-only entry and for destructive forms) and nice-to-have 4 (the docstring).
-    - Round 3 at 2ed63ee4: PASS-WITH-MINORS (Fable, record 436c56f). Round 4 **running** (Opus `a70d4e19f67254469`):
-      3 should-fixes plus the line-continuation fix (`/cto/22`, acked). Then a delta review, the suite, merge, L1 to L4.
-      Item 83's lane takes first: rd /s, cmd //c del, iex, git worktree remove --force (`/cto/22` (b)).
+  - **Lane S** (`issue/atrio-20261216-2-s`, `.worktrees/atrio-20261216-2-s`): **final at ef9a3bc5**, five rounds, the
+    last four PASS-WITH-MINORS (records 93b38dd0, d8b20514, f58d08d0, ef9a3bc5; round 5 set I4's row in the Architect's
+    words, `/architect/3`). Full suite at ef9a3bc5: 3722 passed, 3 skipped. Waits for the CEO's go (`/cto/23`: the CTO
+    takes S and K to him on one page). Not S's: should-fix 9 of 78030151 and `atrio_check.py:444` (a later T fold);
+    `docs/facts.md:18` (the Architect at the tag).
+  - **Lane K** (`issue/atrio-20261216-2-k`, `.worktrees/atrio-20261216-2-k`): **final at ff229fc4**, PASS-WITH-MINORS
+    with no should-fix (records 25b24755, ff229fc4). Sizing by `/cto/21`'s rule: reviewers 400,000, workers 500,000.
+    Suite at 25b24755 passed 3717/3; the suite at ff229fc4 is **running** (scratchpad `k-ff22-suite.txt`). Then both
+    heads and results go to the CTO for the CEO's page.
+  - **The guard lane** (`issue/atrio-20261216-2-guard`, `.worktrees/atrio-20261216-2-guard`, head b410fe45):
+    **stopped, third FAIL** (FAILs at 42e39521, 4a2c5538, b410fe45; round 3 at 2ed63ee4 passed with minors). Round 4's
+    continuation join glues lines the shell keeps apart. Options sent to the CTO (about 18:10 UTC); `/cto/25` (acked): the CTO takes (a) to the CEO; hold until his answer: (a) revert the join, keep
+    round 3 plus its should-fixes, merge; (b) a monotone join (refuse if either reading refuses); (c) merge as is, CEO
+    as risk owner. I recommend (a), with (b) as item 83's first job. The Architect is challenging both. **No round
+    until the CTO, and the CEO, rule (`/cto/19`).**
+  - **Item 83's lane** (before the tag, `/cto/22` (b), `/cto/23`): the scanner gaps listed in the lane file, plus (b)'s monotone join as its first job.
+  - **Item 107's lane** (`/cto/24`, acked): the start-load audit, after K merges; design in consult `-17-10` (threshold
+    10,000, chars / 2.7), `/architect/4`.
   - **Still to come, in order:**
     1. L1 to L4 at the guard lane's end (the TL's own capped headless runs, plus `/cto/20`'s case check).
     2. Drills 1 and 4 with T3 on the assembled tree.
@@ -79,6 +66,7 @@ one open brief.
 
 ## Messages received, not yet handled
 - `/cto/20` needs no ack until L1 to L4 are planned.
+- Awaiting: the CTO's ruling on the guard lane's options, and the Architect's challenge.
 - CTO (no ack): the bench epic has its own TL in another repository; a session calling itself the bench TL gets no
   action from me, only a line to the CTO.
 
@@ -147,6 +135,5 @@ one open brief.
   (§6): options to the CTO, challenged with the Architect.
 
 ## Checklist
-- [ ] The guard's delta review (running), the full suite, merge, and L1 to L4.
-- [ ] S's full suite at f58d08d0. K's round 4 (running), its delta review and full suite.
+- [ ] The guard lane: wait for the ruling. K's suite at ff229fc4, then both heads to the CTO.
 - [ ] Then the drills, the docs gate, the gos and the tag, measuring spend at every merge.
