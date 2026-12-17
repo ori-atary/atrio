@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-17 22:50 local.
+Refreshed: 2026-12-17 22:54 local.
 
 ## Decisions waiting
 
@@ -20,8 +20,8 @@ None right now.
   - S and K are merging on the CEO's go.
   - Then item 83's lane, item 107, the drills and the docs gate.
 - `atrio-20261217-9`: the benchmark's ground, in `atrio-bench`.
-  - Phases A to C are accepted. D-a is in progress.
-  - The full isolation check is running.
+  - Phases A to C are accepted. D-a stops at its ceiling: the isolation check (both halves pass) and the adapter merge, then a final report.
+  - The driver's last piece and the trial run go into the next benchmark brief, after the v2.7 tag; its grant is the CEO's.
 
 ## Blocked
 
@@ -37,7 +37,7 @@ None right now.
 | Brief | Measured | Grant | Ceiling |
 |---|---|---|---|
 | `atrio-20261216-2` (v2.7) | about 329M | 450M | 675M |
-| `atrio-20261217-9` (benchmark) | about 160M | 175M | 187.5M |
+| `atrio-20261217-9` (benchmark) | about 178M | 175M | 187.5M |
 
 ## The CEO's page
 
