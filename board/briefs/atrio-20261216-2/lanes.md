@@ -113,6 +113,7 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
 - 2026-12-17: M and S measured (below), by a read-only sub-agent over 21 role transcripts on disk: 2.40M against 0.5M central, past 1.5x, reported to the CTO. Scope `/cto/6` (grant 179M / 268.5M): consult `atrio-20261217-7` part 6, the Explore helper test, joins the measures.
 - 2026-12-17: the Explore helper test (scope `/cto/6`, consult `atrio-20261217-7` part 6) passed; the result is below. The Architect defined M and S (consult `atrio-20261217-6`, forward line at a74baf2); the measure is running again under those definitions.
 - 2026-12-17: M and S measured again under the Architect's definitions (below): M = 14.6k, S = 50k. The measure's three passes cost 3.08M in all.
+- 2026-12-17: scope `/cto/9` (8fc7b0b): v2.7 carries each role's own helper, per consult `atrio-20261217-7`'s addendum (5e76e3a, A1 to A5) and ruling `-17-7/cto/5`. Every sub-agent brief now says to use no connector tool and send no message; the three running sub-agents were told. The estimate is below.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
@@ -250,3 +251,30 @@ Steps that cross a compaction are skipped.
 
 **The shortest idle gap before an idle compaction:** 55.2 minutes (next 66.9, 78.8, 80.9). Six other compactions came
 after gaps under 2 minutes: the window was full, not idle.
+
+## Estimate of the role helpers (consult atrio-20261217-7, addendum; 2026-12-17)
+
+**Basis.** The addendum's A5 gives 30M central, assuming one guard worker, one fold and a strong-tier review. The
+nearest measured guard lane is G2 of brief `atrio-20261215-1`: about 52M, two review rounds and a top-tier review.
+This lane changes the same file, and ruling `-17-7/cto/5` adds two rules to it: every sub-agent may message only
+its parent, and may use a connector only if its entry lists one. So the guard lane is priced as high-assurance, near
+G2. The headless tests are the TL's, so they are scaled 1.45x as the probes measured, with the window's share as its
+own line.
+
+| Part | Where | Central | Buffered |
+|---|---|---|---|
+| The guard | a new high-assurance code lane: spawn lists per role with the old key as a fallback; `subagent_decide` judging every tool for an entry with `tools`; messages only to the parent; connectors only when listed; A1's unit tests | 35M | 52.5M |
+| L1 to L4 | at the guard lane's end, a scratch project and then this repository; launched by the TL, read by a sub-agent | 6M | 9M |
+| The fold into S | §1, §2 (I9, I1's text), §12, with a re-review | 4M | 6M |
+| The fold into K | `/atrio`'s drafting step writes the three helpers and the keys | 3M | 4.5M |
+| Definitions, config, role-skill paragraphs | the CEO's `/atrio` window (A5's figure) | 4M | 6M |
+| Docs | the Architect (A5's figure) | 2M | 3M |
+| The TL window, added | a fifth lane to merge, the live runs | 4M | 6M |
+| **Total** | | **58M** | **87M** |
+
+**v2.7 with it:** 179M + 58M = **237M central, 355.5M buffered**, past the 180M line, so the raise is the CEO's.
+Without the TL's scaling (the addendum's figures as they are), the parts come to 30M, and v2.7 to 209M.
+
+**Order.** The guard lane shares no file with T, S, K or the gauge lane and can open on the grant. Its live tests run
+before its merge. The CEO's `/atrio` window writes the definitions and config after the merge. The folds into S and
+K join those lanes before their review.
