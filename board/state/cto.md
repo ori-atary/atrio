@@ -63,7 +63,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 
 ## Message ids handled since the last hand-over
 - 2026-12-15: -8 to `/cto/7`; -11 to `/cto/8`; 20261215-1 to `/cto/2`; 20261215-2 to `/cto/6`, all acked. Next ids:
-  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/8`, `20261215-2/cto/7`, `20261217-1/cto/2`, `seat/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/3`, `20261217-2/cto/4`, `20261217-3/cto/2`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
+  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/8`, `20261215-2/cto/7`, `20261217-1/cto/2`, `seat/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/3`, `20261217-2/cto/4`, `20261217-3/cto/3`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
 - 2026-12-14 and older: closed (see this file's history).
 
 ## Messages drafted, not sent
