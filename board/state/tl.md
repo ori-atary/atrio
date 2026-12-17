@@ -38,6 +38,11 @@ unpushed board commits: 3bd945a (K review), 6a4ae96 (S review), 79e1dee (guard r
         B.
       - Should-fix 3 and nice 4 go in the round.
       - Nice 5 and 6 go to the Architect's docs at the merge.
+- **`/cto/20` (backlog item 102, no ack needed until L1 to L4 are planned):**
+  - L1 to L4 add one check: spawn a helper by a case variant of its type name (`Atrio-TL-Helper`).
+  - If Claude Code resolves it to the helper definition, the guard compares names without case before the tag, as a
+    small fold.
+  - The drills check that the I9 citations are true on the assembled tree.
 - **After them:** the drills 1 and 4 with T3, L1 to L4 (the guard's live tests, the TL's own), then the docs gate (its
   tie test is its own lane), then the CEO's gos on S and K, then the release note and the tag.
 - **Spend:** about 218M at the gauge merge. Lines go to the CTO at 300M and 340M, measured at each merge.
