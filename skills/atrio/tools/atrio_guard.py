@@ -16,7 +16,10 @@ Entry points (the hook command: `"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio
                  sub-agent is judged, and a `sub_agents` that is present but not a table refuses every sub-agent
                  call. An entry with a `tools` list (a helper) is refused any tool off it, and any shell write the
                  scanner places in the repository: the root and a worktree folder included, a removal or a move
-                 included, and a name it cannot place (I9). A connector (mcp__*) tool is refused unless the entry
+                 included; and a shell write to a name it cannot place, wherever that name points (I9). A helper
+                 carries `no_commit_or_push` and `no_merge` whether or not its entry names them, so it never
+                 commits, pushes, merges or runs the git forms that change a checkout (I9); an entry without a
+                 `tools` list is judged by the keys it names. A connector (mcp__*) tool is refused unless the entry
                  lists it; the OUTWARD_TOOLS are refused to every sub-agent; a SendMessage goes only to the parent
                  (`to` is "main").
   session        every call of every window, from the project's settings file, so it holds whatever happens to a
@@ -341,8 +344,77 @@ def _refuse_not_holder(name, role):
 
 # -- commands (a drift guard) --------------------------------------------------------------------------------
 
+def _join_continuations(command, tool):
+    """The command with its line continuations joined, so the next line is read as the same command, as the shell
+    reads it: in Bash a backslash right before a newline, in PowerShell a backtick right before one (a CR between
+    them allowed). Only outside quotes and comments: a continuation inside double quotes, a comment's last
+    backslash and a here-document body (`<<WORD` up to the line that is only WORD) keep the reading they had. Bash
+    drops the pair; PowerShell reads it as a space. Any other tool name: the text as given."""
+    bash = tool == "Bash"
+    if tool not in COMMAND_TOOLS:
+        return command
+    mark = "\\" if bash else "`"
+    out, quote, comment, start, i, n = [], None, False, 0, 0, len(command)
+    while i < n:
+        ch = command[i]
+        if ch == "\n":
+            out.append(ch)
+            i += 1
+            comment = False
+            if quote:
+                continue  # a newline inside quotes is part of the word: the line goes on
+            line, start = "".join(out[start:]), len(out)
+            match = _HEREDOC.search(line)
+            before = line[:match.start()] if match else ""
+            if match and before.count("((") <= before.count("))"):
+                end, strip_tabs = match.group(3), bool(match.group(1))
+                while i < n:  # the body as given, up to and with the line that is only WORD
+                    stop = command.find("\n", i)
+                    body = command[i:] if stop < 0 else command[i:stop + 1]
+                    out.append(body)
+                    i += len(body)
+                    if (body.rstrip("\n").lstrip("\t") if strip_tabs else body.rstrip("\n")).rstrip("\r") == end:
+                        break
+                start = len(out)
+            continue
+        if comment:
+            out.append(ch)
+            i += 1
+            continue
+        if quote == "'":
+            if ch == "'":
+                quote = None
+            out.append(ch)
+            i += 1
+            continue
+        if ch == mark:
+            rest = command[i + 1:i + 3]
+            if rest[:1] == "\n" or (not bash and rest == "\r\n"):
+                i += 1 + (1 if rest[:1] == "\n" else 2)
+                if quote is None:
+                    if not bash:
+                        out.append(" ")
+                    continue  # joined
+                out.append(ch + command[i - (1 if rest[:1] == "\n" else 2):i])  # inside double quotes: kept
+                continue
+            out.append(command[i:i + 2])  # an escaped character: it opens or closes nothing
+            i += 2
+            continue
+        if quote == '"':
+            if ch == '"':
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+        elif ch == "#" and (i == 0 or command[i - 1] in " \t\r\n;&|()"):
+            comment = True
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def _split_lines(command):
-    """Replace newlines outside quotes with ';', so each line is its own command."""
+    """Replace newlines outside quotes with ';', so each line is its own command. Line continuations are joined
+    before (_join_continuations, where the command enters), so a continued line is read with the line before."""
     out, quote = [], None
     for ch in command:
         if quote:
@@ -757,8 +829,9 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
                 continue  # a role's or a worker's write the path rules cannot place: a named limit of this scan
             if whole_repo:
                 raise Refuse("%s writes nothing inside the repository, and a shell command may not write, remove or "
-                             "move %s (%r), which is inside it (I9)%s"
-                             % (whole_repo, "the repository root" if rel == "." else rel, name, note))
+                             "move %s (I9)%s"
+                             % (whole_repo, "the repository root or a folder that holds it (%r)" % name if rel == "."
+                                else "%s (%r), which is inside it" % (rel, name), note))
             config = config or _config(root)
             if rel == ".":
                 if destructive:
@@ -1358,11 +1431,12 @@ def _command_flags(command):
     return {"merge": merges, "pushes": pushes, "git": git_subs}
 
 
-def _command(tool_input):
+def _command(tool_input, tool=None):
+    """The call's command text, its line continuations joined for the shell `tool` names (_join_continuations)."""
     command = tool_input.get("command")
     if not isinstance(command, str):
         raise Refuse("the call has no command text; the guard refuses")
-    return command
+    return _join_continuations(command, tool)
 
 
 # -- the role guard ------------------------------------------------------------------------------------------
@@ -1393,7 +1467,7 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
     if not isinstance(tool_input, dict):
         raise Refuse("the call has no tool_input; the guard refuses")
     if kind == "command":
-        command = _command(tool_input)
+        command = _command(tool_input, hook.get("tool_name"))
         refuse_shell_writes(command, hook, root, SHELL_CLASSES)
         refuse_claude_starts(command, hook, root, seatkind or "unknown")
         refuse_machine_forms(command, hook.get("tool_name"), profile)
@@ -1552,7 +1626,7 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
                 raise Refuse("%s may not write the record folders (%s): %s"
                              % (agent, ", ".join(p[:-3] if p.endswith("/**") else p for p in records), rel))
     else:
-        command = _command(tool_input)
+        command = _command(tool_input, tool)
         classes = [c for c in _name_list(entry, "no_write", agent) if c in SHELL_CLASSES]
         if entry.get("write_only_outside_repo") is True:
             classes = list(SHELL_CLASSES)  # an agent that writes nowhere in the repository: no protected shell write
@@ -1560,8 +1634,12 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
         refuse_claude_starts(command, hook, root, "subagent")
         refuse_machine_forms(command, hook.get("tool_name"), profile)
         flags = _command_flags(command)
-        if entry.get("no_merge") is True and flags["merge"]:
-            raise Refuse("%s never merges (I3); the TL merges through the merge tool" % agent)
+        # a helper (an entry with a `tools` list) carries no_merge and no_commit_or_push whether or not it names
+        # them: I9's shell clause has no condition, so the guard fails closed on an entry that leaves them out
+        helper = "tools" in entry
+        if (helper or entry.get("no_merge") is True) and flags["merge"]:
+            raise Refuse("%s never merges (%s); the TL merges through the merge tool"
+                         % (agent, "I9" if helper else "I3"))
         branches = _name_list(entry, "no_push_to", agent)
         if branches:
             integration = config.get("integration_branch", "main")
@@ -1577,9 +1655,9 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
                     raise Refuse("%s pushes only as: git push [-u] origin <branch>, a plain branch name that is "
                                  "not %s; %r is not that form (I3)"
                                  % (agent, " or ".join(targets), "git push " + " ".join(rest)))
-        if entry.get("no_commit_or_push") is True and flags["git"] & set(REVIEWER_GIT_REFUSED):
+        if (helper or entry.get("no_commit_or_push") is True) and flags["git"] & set(REVIEWER_GIT_REFUSED):
             named = ", ".join(sorted(flags["git"] & set(REVIEWER_GIT_REFUSED)))
-            if "tools" in entry:
+            if helper:
                 raise Refuse("%s makes no commit, push or change of the repository: no %s (I9)" % (agent, named))
             raise Refuse("%s changes nothing it reviews: no %s (I4)" % (agent, named))
 

@@ -241,7 +241,8 @@ def _fill(root, tmp_path, form, place):
     (root / ".worktrees" / "w1" / "docs").mkdir(parents=True, exist_ok=True)
     (root / "docs").mkdir(exist_ok=True)
     out, top = (tmp_path / "outside").as_posix(), root.as_posix()
-    return form.format(x=place.format(root=top), out=out, root=top, parent=root.parent.as_posix())
+    return form.format(x=place.format(root=top), out=out, root=top, parent=root.parent.as_posix(),
+                       drive=Path(root.anchor).as_posix())
 
 
 @pytest.mark.parametrize("agent", [HELPER, TOOLS_ONLY])
@@ -298,7 +299,8 @@ def test_a_helpers_write_to_a_name_the_guard_cannot_place_is_refused(root, name)
 
 
 @pytest.mark.parametrize("command", ["rm -rf ..", "rm -rf ../", "cd docs && rm -rf ../..", "mv .. {out}/gone",
-                                     "Remove-Item -Recurse -Force ..", "rm -rf {parent}", "rmdir {parent}"])
+                                     "Remove-Item -Recurse -Force ..", "rm -rf {parent}", "rmdir {parent}",
+                                     "rm -rf ../..", "rm -rf {drive}"])
 def test_removing_a_folder_that_holds_the_repository_is_refused(root, tmp_path, command):
     # removing or moving a folder above the root takes the repository with it: refused as the root is
     command = _fill(root, tmp_path, command, "")
@@ -522,3 +524,169 @@ def test_a_helpers_refused_commit_uses_the_helpers_own_sentence(root):
     assert "review" not in reason and "(I9)" in reason
     reason = refused(tg.subagent_decide, call("Bash", agent=R, command="git commit -m x"), str(root))
     assert "(I4)" in reason
+
+
+# -- round 4: the fold of the top-tier review at 2ed63ee4 ------------------------------------------------------------
+
+@pytest.mark.parametrize("command", ["echo x > docs/a.", 'echo x > "docs/a."', "echo x > //server/share/x.txt"])
+def test_the_tl_and_a_worker_pass_a_write_the_guard_cannot_place(root, command):
+    # should-fix 1: a name the path rules cannot place is a named limit of the scan for a role and a worker, not a
+    # crash (the guard would exit 2) and not a refusal; a helper is refused it, inside the repository or out
+    shell_config(root)
+    for tool in ("Bash", "PowerShell"):
+        tg.role_decide("atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
+        tg.session_decide(call(tool, session="s-tl", command=command, cwd=root), str(root))
+        tg.subagent_decide(call(tool, agent=W, command=command, cwd=root), str(root))
+        reason = refused(tg.subagent_decide, call(tool, agent=HELPER, command=command, cwd=root), str(root))
+        assert "cannot place" in reason and "(I9)" in reason
+
+
+def test_a_helper_is_told_a_holder_folder_holds_the_repository(root, tmp_path):
+    # nice-to-have 4: `..` is not inside the repository, it holds it
+    for command in ("rm -rf ..", "rm -rf {parent}"):
+        command = _fill(root, tmp_path, command, "")
+        reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command=command, cwd=root), str(root))
+        assert "a folder that holds it" in reason and "which is inside it" not in reason
+    reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command="echo x > docs/a.md", cwd=root), str(root))
+    assert "which is inside it" in reason
+
+
+HELPER_GIT = ["git commit -m x", "git push origin issue/x", "git push origin main", "git merge x", "git reset --hard",
+              "git clean -fd", "git checkout -- docs/a.md"]
+
+
+@pytest.mark.parametrize("command", HELPER_GIT)
+def test_a_tools_only_entry_is_refused_commit_push_merge_and_the_checkout_changes(root, command):
+    # should-fix 3: an entry with a tools list is a helper and carries no_commit_or_push and no_merge whether or not
+    # it names them (I9's shell clause has no condition)
+    shell_config(root)
+    for agent in (TOOLS_ONLY, HELPER):
+        for tool in ("Bash", "PowerShell"):
+            reason = refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
+            assert "(I9)" in reason and "review" not in reason, (agent, command, reason)
+
+
+def test_a_tools_only_entry_never_merges_by_gh_either(root):
+    # `git merge` is refused by the commit rule too; `gh pr merge` only by the merge rule
+    shell_config(root)
+    for tool in ("Bash", "PowerShell"):
+        reason = refused(tg.subagent_decide, call(tool, agent=TOOLS_ONLY, command="gh pr merge 3", cwd=root), str(root))
+        assert "never merges (I9)" in reason
+
+
+def test_an_entry_without_tools_keeps_the_keys_it_names(root):
+    # the fold reads `tools` only: a worker, a reviewer, an unnamed type and a plain entry are judged as before
+    cfg = helper_config()
+    cfg["sub_agents"]["pj-plain"] = {"no_write": ["governing"]}
+    put_config(root, cfg)
+    worker_passes = ["git commit -m x", "git push origin issue/x", "git reset --hard", "git clean -fd",
+                     "git checkout -- docs/a.md"]
+    for command in worker_passes:
+        tg.subagent_decide(call("Bash", agent=W, command=command), str(root))
+        tg.subagent_decide(call("Bash", agent="made-up", command=command), str(root))
+    for command in HELPER_GIT:
+        tg.subagent_decide(call("Bash", agent="pj-plain", command=command), str(root))
+        assert "(I4)" in refused(tg.subagent_decide, call("Bash", agent=R, command=command), str(root))
+    for command in ("git merge x", "git push origin main"):
+        assert "(I3)" in refused(tg.subagent_decide, call("Bash", agent=W, command=command), str(root))
+        assert "(I3)" in refused(tg.subagent_decide, call("Bash", agent="made-up", command=command), str(root))
+
+
+# -- round 4: a line continuation joins the next line to the command (the review's outside finding 1) ---------------
+
+MARKS = {"Bash": "\\\n", "PowerShell": "`\n"}  # `^` in a case below is the shell's continuation
+
+
+def _continued(root, tmp_path, form, tool):
+    return _fill(root, tmp_path, form, "").replace("^", MARKS[tool])
+
+
+@pytest.mark.parametrize("tool", ["Bash", "PowerShell"])
+@pytest.mark.parametrize("form", ["cp {out}/r.md ^ .claude/atrio.json", "cp ^ {out}/r.md .claude/atrio.json",
+                                  "rm -rf ^ .claude", "rm ^ -rf .claude", "Remove-Item -Recurse ^ .claude"])
+def test_a_continuation_does_not_hide_a_governing_write(root, tmp_path, tool, form):
+    command = _continued(root, tmp_path, form, tool)
+    refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
+    refused(tg.session_decide, call(tool, session="s-tl", command=command, cwd=root), str(root))
+    for agent in (W, R):
+        refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
+
+
+@pytest.mark.parametrize("tool", ["Bash", "PowerShell"])
+@pytest.mark.parametrize("form", ["git ^ merge x", "git merge ^ x", "gh pr ^ merge 3", "git ^ push origin main",
+                                  "git push origin ^ main", "git ^ commit -m x"])
+def test_a_continuation_does_not_hide_a_merge_or_a_push(root, tmp_path, tool, form):
+    shell_config(root)
+    command = _continued(root, tmp_path, form, tool)
+    one_line = command.replace(MARKS[tool], "")
+    for agent in (W, HELPER, R):
+        hook = call(tool, agent=agent, command=one_line, cwd=root)
+        try:
+            tg.subagent_decide(hook, str(root))
+            expected = None
+        except tg.Refuse as exc:
+            expected = str(exc)
+        if expected is None:  # the one-line form passes for this agent (a worker's commit, a reviewer's gh merge)
+            tg.subagent_decide(call(tool, agent=agent, command=command, cwd=root), str(root))
+        else:
+            assert refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root),
+                           str(root)) == expected
+    if "commit" not in form:
+        for agent in (W, HELPER):
+            refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
+    if "gh" not in form:
+        refused(tg.subagent_decide, call(tool, agent=R, command=command, cwd=root), str(root))
+
+
+@pytest.mark.parametrize("tool", ["Bash", "PowerShell"])
+@pytest.mark.parametrize("form", ["cp {out}/r.md ^ docs/", "cp ^ {out}/r.md docs/a.md", "rm -rf ^ .worktrees/w1",
+                                  "Remove-Item -Recurse -Force ^ .worktrees/w1"])
+def test_a_continuation_does_not_hide_a_helpers_write_in_the_repository(root, tmp_path, tool, form):
+    command = _continued(root, tmp_path, form, tool)
+    for agent in (HELPER, TOOLS_ONLY):
+        assert "(I9)" in refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
+
+
+@pytest.mark.parametrize("command,tool", [
+    ('git commit -m "one \\\n two"', "Bash"),
+    ('Write-Output "one `\n two"', "PowerShell"),
+    ("echo 'one \\\n two'", "Bash"),
+    ("# a note \\\nrm -rf .claude", "Bash"),
+    ("# a note `\nrm -rf .claude", "PowerShell"),
+    ("echo \\\\\nrm -rf .claude", "Bash"),
+    ("cat <<'EOF' > n.md\nfoo \\\nEOF\nrm -rf .claude", "Bash"),
+    ("cat <<EOF > n.md\ngit \\\n  merge x\nEOF", "Bash"),
+    ("dir C:\\\nRemove-Item -Recurse .claude", "PowerShell"),
+    ("echo `date`\nrm -rf .claude", "Bash"),
+])
+def test_a_continuation_is_joined_only_where_the_shell_joins_it(command, tool):
+    # inside quotes, in a comment, after an escaped mark, in a here-document body, or with the other shell's mark,
+    # the text keeps the reading it had: the newline still ends the command line
+    assert tg._join_continuations(command, tool) == command
+    assert tg._join_continuations("git \\\nmerge x", "Read") == "git \\\nmerge x"
+
+
+@pytest.mark.parametrize("command,tool", [
+    ("# a note \\\nrm -rf .claude", "Bash"), ("# a note `\nrm -rf .claude", "PowerShell"),
+    ("echo \\\\\nrm -rf .claude", "Bash"), ("cat <<'EOF' > n.md\nfoo \\\nEOF\nrm -rf .claude", "Bash"),
+    ("dir C:\\\nRemove-Item -Recurse .claude", "PowerShell"), ("echo `date`\nrm -rf .claude", "Bash")])
+def test_a_line_that_only_looks_continued_is_still_read_on_its_own(root, command, tool):
+    refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
+    refused(tg.subagent_decide, call(tool, agent=W, command=command, cwd=root), str(root))
+
+
+@pytest.mark.parametrize("tool", ["Bash", "PowerShell"])
+def test_a_legitimate_continued_command_still_passes(root, tmp_path, tool):
+    shell_config(root)
+    for form in ("git log ^ --oneline -3", "git push origin ^ issue/x", "git commit ^ -m x",
+                 "cp {out}/r.md ^ docs/a.md",
+                 'git commit -m "one ^ two"'):
+        command = _continued(root, tmp_path, form, tool)
+        tg.subagent_decide(call(tool, agent=W, command=command, cwd=root), str(root))
+        tg.role_decide("atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
+    for form in ("git log ^ --oneline -3 > {out}/log.txt", "cat ^ docs/a.md", "grep -rn ^ x docs"):
+        command = _continued(root, tmp_path, form, tool)
+        tg.subagent_decide(call(tool, agent=HELPER, command=command, cwd=root), str(root))
+    for form in ("cat <<'EOF' > {out}/n.md\nline \\\nmore\nEOF", "git log --oneline -3 ^ | head -1"):
+        command = _continued(root, tmp_path, form, tool)
+        tg.subagent_decide(call(tool, agent=R, command=command, cwd=root), str(root))
