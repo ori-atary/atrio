@@ -97,6 +97,10 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 - **The guards are not a security boundary.** They stop drift and accidents, not a determined agent. A shell
   command can do anything the operating system's user can (`skills/atrio/STANDARD.md`, section 2;
   `docs/atrio-guard.md`, "Named limits").
+- **The machine's forbidden command forms are a drift guard, kept in a file the roles can write.** Since lane G2
+  merged (`e212cc8`), the guard refuses the shell forms the installation profile's `forbidden_commands` entry lists.
+  The profile is outside every repository, so a role's file tool can edit it, and a broken entry refuses every shell
+  call on the machine until the CEO mends it (`docs/atrio-guard.md`).
 - **No real project has adopted the guards and the merge tool yet.** `/atrio` copies them into a project and
   switches them on only after a check passes; this was shown in a scratch project on 2026-12-14. Until a project
   has been through that, every limit on its roles is a rule the roles follow, not a mechanism. A project that
