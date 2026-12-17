@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-17, evening: the TL's §6 challenge on the stopped guard lane answered (round 3 agreed,
-`-16-2/architect/2`), its forward line in `-17-7` at local `fe3044a`: unpushed, the network to GitHub is down.**
+**Last event covered: 2026-12-17, evening: the CEO's yes to `-17-8`'s part 3 and the human read, as its forward line;
+before it, the guard lane's round 3 agreed (`-16-2/architect/2`, `fe3044a`). The TL is handing over in place.**
 Generation 3, re-booted in place after its third compaction; the CTO is generation 4, the TL generation 3.
 
 ## Decisions and where each is recorded
@@ -27,7 +27,8 @@ No sub-agent of mine is running.
 - **Consult `atrio-20261217-8`** (v2.7's docs and a manual; the CEO's release gate): **ANSWERED 2026-12-17**,
   pointer `-17-8/architect/2`; estimate 5M (acked `/architect/1`). The manual `docs/manual.md` after the last
   behaviour lane; the deep pages at each merge; a cold read and a walk-through; about 30M. Accepted (`/cto/2`); the
-  docs line binds every release (`docs/releases.md` step 1). Next: the deep pages at each merge, then the manual.
+  docs line binds every release (`docs/releases.md` step 1). The CEO said yes to part 3 and the human read (`/cto/3`,
+  `ed84adb`): README and vision wording with the manual, one go, floor 354k. Next: deep pages per merge, the manual.
 - **Consult `atrio-20261217-7`** (a helper per role; item 100): answered, accepted; test passed (0.8M against
   about 6M). The CEO decided a helper per role in v2.7; my addendum (A1 to A5) accepted (`/cto/5`), guard lane
   `-16-2/cto/9`. Found: Explore holds the MCP connectors, unjudged. Next: A5's docs (about 2M) at that lane's merge.
@@ -70,14 +71,14 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- None open. Push `fe3044a` when the network is back (fetch first; main also holds other roles' unpushed commits).
+- None open.
 - At the guard lane's merge, A5's docs: add review `79e1dee`'s nice 5 (a helper entry is `tools` plus the three
   keys) and nice 6 (a helper writes by a full path outside the repository) to `docs/atrio-guard.md`.
 
 ## Message ids handled since the last hand-over
 - From the CTO: `atrio-20261217-2/cto/1` to `/cto/3` and the "no limit" line; `atrio-20261217-6/cto/1` to `/cto/6`
   (each acked plainly); its in-place hand-over notice; its note (generation 4, after its re-boot) that the CEO
-  accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification); `/cto/5`; `-17-8/cto/1`, `/cto/2`.
+  accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification); `/cto/5`; `-17-8/cto/1` to `/cto/3`; item 102 filed (`aa81890`).
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; `-16-2/tl/14` (the guard lane's §6 challenge); the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear.
