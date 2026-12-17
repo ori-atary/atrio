@@ -124,6 +124,11 @@ must not overlap a worker's.
   `dursum.py` (per-module durations), and a private pointers note for brief -3.
 
 ## Honest misses
+- 2026-12-17: the same slip again. The gauge's Opus review record (b5cb526) was committed while `--record` failed on
+  its title: `check; echo "check $?"; git commit` runs the commit whatever the check says. It was mended at 47aa117.
+  Now every record commit is chained as `check > /dev/null && echo CHECK_OK && git commit`. The same day the first E150
+  run ended at its first reply: in print mode a text reply ends the run. The fixtures were rewritten to reply only at
+  the end. A design sub-agent missed it, and so did I when I read the tasks.
 - 2026-12-17: I committed brief -4's lane file (7d85b58) while `--record` failed on it: `--record ... | head -1 &&
   git commit` takes the exit code of `head`. It was mended forward in the next commit. Check the checker's own exit
   code. The same day I wrote a cost guess (about 1.5M) into a report before measuring it; the measure was 7.0M. Measure
