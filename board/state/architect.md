@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-17, evening: the guard lane's round-3 review (`436c56f`): nice 9 decided, the reviewer
-keeps its shell rule, and four scanner limits named (`a7d7597`; `-16-2/architect/3`, `-17-7/architect/5`).**
+**Last event covered: 2026-12-17, evening: consult `atrio-20261217-10` (the start-load audit, item 107) answered for
+the TL (`3511ff2`, `-16-2/architect/4`); before it, the reviewer's shell rule decided (`a7d7597`).**
 Generation 3, re-booted in place after its third compaction; the CTO is generation 4, the TL generation 3.
 
 ## Decisions and where each is recorded
@@ -24,6 +24,8 @@ Generation 3, re-booted in place after its third compaction; the CTO is generati
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running.
+- **Consult `atrio-20261217-10`** (`/atrio`'s start-load audit, item 107): answered; threshold 10,000 estimated
+  tokens, chars / 2.7. At that lane's merge (after K): `docs/adopting.md` gains the threshold and the count.
 - **Consult `atrio-20261217-8`** (v2.7's docs and a manual; the CEO's release gate): **ANSWERED 2026-12-17**,
   pointer `-17-8/architect/2`; estimate 5M (acked `/architect/1`). The manual `docs/manual.md` after the last
   behaviour lane; the deep pages at each merge; a cold read and a walk-through; about 30M. Accepted (`/cto/2`); the
@@ -79,10 +81,10 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   (each acked plainly); its in-place hand-over notice; its note (generation 4, after its re-boot) that the CEO
   accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification); `/cto/5`; `-17-8/cto/1` to `/cto/3`; item 102 filed (`aa81890`).
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
-  `-17-3/tl/rows`; `-16-2/tl/14` and the round-3 review's two items; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
+  `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear.
 - Next ids of mine: `seat/architect/14`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/6`; `atrio-20261216-2/architect/4`; `atrio-20261217-8/architect/3`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/6`; `atrio-20261216-2/architect/5`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
 
@@ -91,13 +93,11 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Honest misses
 - 2026-12-17: consult `-17-6`'s floor ignored the 60 % cap. The gauge lane's worker found it (floor now about 354k).
-- 2026-12-17: a shell string in double quotes held Markdown backticks; bash ran them as commands (harmless, and
-  caught before any commit). A reused message id (`-15-1/architect/2`).
+- 2026-12-17: backticks in a double-quoted shell string ran as commands (harmless); a reused message id.
 - 2026-12-16: I wrote `README.md` and `docs/vision.md` into `docs/path-classes.md` as CEO-gated without asking what
   else reads the class; the merge tool's text rule does, and the first merge after found it (`ce79e05`).
-- Before 2026-12-15: false premises about git in two consults; a contract checked from one side; a pointer sent
-  before its commit; a token count a quarter under the measured one; a page named with the old product name; a
-  check that printed a violation while my command pushed; a finding pointed to before it was written.
+- Before 2026-12-15: false git premises; a one-sided contract check; pointers before their commits; a token count a
+  quarter low; an old product name; a check whose violation my command pushed past (history in git).
 
 ## Lessons
 - Text with backticks never goes into a double-quoted shell string: write a script file and run it by its path.
@@ -139,7 +139,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   work; a commit that fails on a git lock is tried again.
 - Docs agents: `claude-code-guide` for the Claude Code docs, `web-fetch` for other pages; each brief carries the
   machine rules and, until the guard lane merges (`-17-7/cto/5`), the line "Use no connector (MCP) tool and send no
-  message. Your final answer is your only report." The gauge's `status` gives this window's context reading.
+  message. Your final answer is your only report."
 
 ## Checklist
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status and count;
