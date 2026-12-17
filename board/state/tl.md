@@ -30,6 +30,14 @@ unpushed board commits: 3bd945a (K review), 6a4ae96 (S review), 79e1dee (guard r
     - If the Architect names a design fault in the fix (`/tl/14` asked), it goes back to the CTO before the round.
     - A third FAIL goes to the CTO, who takes it to the CEO before a fourth.
     - Not started yet: the TL was in its drain. The successor starts it.
+    - **The Architect (`-16-2/architect/2`, local fe3044a):** no objection. The worker brief takes its design:
+      - Must-fix 1, the simpler form: with `whole_repo` set, refuse as soon as an in-repo `rel` is found, before the
+        `"."` and worktree branches. A role's calls carry no `whole_repo`, so the TL's `rm -rf .worktrees/w1` still
+        passes.
+      - Should-fix 2: a present but non-table `spawn_agent_types`, null included, is malformed and refuses like rule
+        B.
+      - Should-fix 3 and nice 4 go in the round.
+      - Nice 5 and 6 go to the Architect's docs at the merge.
 - **After them:** the drills 1 and 4 with T3, L1 to L4 (the guard's live tests, the TL's own), then the docs gate (its
   tie test is its own lane), then the CEO's gos on S and K, then the release note and the tag.
 - **Spend:** about 218M at the gauge merge. Lines go to the CTO at 300M and 340M, measured at each merge.
