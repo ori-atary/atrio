@@ -131,3 +131,22 @@ shows its gauge.
 - **Findings outside the lanes:** the four minors are in item 83, P1 (above). The text check on a class change goes to
   item 92.
 - **Not done:** nothing in the DoD.
+
+## The release cut 2.6.1 (scope `/cto/9`, 2026-12-17)
+- **Lane:** `skills/atrio/RELEASE.md` alone: `version: 2.6.1`, and a section "Release 2.6.1" on top that describes
+  G2 only. A Sonnet worker, and three fresh Opus reviews:
+  - **round 1, FAIL at 9ade590c:** two untrue statements. It said every PowerShell form is refused, but the
+    glued-brace forms of item 83 pass. It said a fresh install never writes the profile, but the example now holds
+    the entry with placeholder forms;
+  - **round 2, PASS-WITH-MINORS at 2a06cafd;**
+  - **round 3, PASS-WITH-MINORS at 6c97c166:** a delta review. Its two Nice-to-haves err on the safe side and are
+    left.
+- **Merged at 20219d8,** through the merge tool. The required check: 3622 passed, 3 skipped in 25:22. Under `skills/`,
+  the release holds G2 (e212cc8) and the note, nothing else.
+- **The tag** is the CTO's, on 20219d8, on the CEO's go (`board/decisions/2026-12-17-go-v2-6-1-tag.md`).
+- **Spend, measured:**
+  - the worker, 2.54M;
+  - the reviews, 2.03M, 2.48M and 0.22M;
+  - the TL window's share, about 2M;
+  - about **9.3M** in all, against 12M central.
+- **Docs made untrue:** none found. The note's claims were checked against `docs/atrio-guard.md` and the code.
