@@ -333,8 +333,14 @@ def test_every_sub_agent_kind_gets_the_roles_rule_and_each_measured_peak_plus_th
     assert "65 % of the seat's `context_window` plus 34,000 tokens" in flat(
         (HERE.parent / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8"))
     assert (percent, window, value) == (65, 1000000, 684000)
-    assert "The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow` by the same rule" in text
-    assert "A helper is given the same value." in text
+    assert ("The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow` by the same rule "
+            "as the roles' (`skills/compaction-roleopt/SKILL.md`, \"The skills\")") in text
+    assert "one gap below the setting" in text
+    assert ("A helper takes the same rule for its own model's window. 684,000 is the value for the 1,000,000-token "
+            "models the agents run on here; for a smaller window the rule gives less (164,000 for 200,000), and the "
+            "harness caps any value at the model's window.") in text
+    assert "when one shows, the review is re-run and the TL tells the CTO, and nothing raises the value" in text
+    assert "raises the value when one shows" not in text and "round 6" not in text
     assert set(groups) == {"reviewers", "workers"}
     for peak, first, stated_gap, total, stated_value in groups.values():
         assert first == peak  # the first term of the sum is the stated peak
@@ -356,7 +362,7 @@ def test_the_text_says_how_workers_are_selected():
 
 def test_the_cap_clause_is_the_harness_cap_at_the_window_not_the_window_less_the_gap():
     text = flat(skill())
-    assert "where a model's window is smaller, the harness caps the value at that window." in text
+    assert "the harness caps any value at the model's window." in text
     assert "minus the gap" not in text and "less the gap" not in text
 
 

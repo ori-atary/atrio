@@ -236,9 +236,9 @@ the human to confirm the case, with the guess as the recommended answer.
      A role skill over the cap of about 80 lines loses item 6 first, down to its first two sentences.
    - **The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow` by the same rule as
      the roles' (`skills/compaction-roleopt/SKILL.md`, "The skills"): 65 % of the model's context window plus the
-     34,000 gap, which is 684,000 for a 1,000,000-token window (the CEO's ruling of 2026-12-17, the CTO's
-     of round 6). The window is known and not a default, and the agent compacts near 65 %, one gap below the
-     setting. The setting is a ceiling and not a cost: a request costs what the context holds, so a larger
+     34,000 gap, which is 684,000 for a 1,000,000-token window (the CEO's ruling of 2026-12-17 and the CTO's
+     correction of the same day). The window is known and not a default, and the agent compacts near 65 %, one gap
+     below the setting. The setting is a ceiling and not a cost: a request costs what the context holds, so a larger
      window costs nothing until an agent grows into it, and a smaller one compacts the agent early. A compacted
      reviewer's verdict does not count (STANDARD §5). The measured peaks are the evidence that 684,000 is enough:
      **a peak plus the 34,000 gap must be under it.** A request's context is `input_tokens +
@@ -247,11 +247,13 @@ the human to confirm the case, with the guess as the recommended answer.
      by the `agentType` in the `agent-<id>.meta.json` beside its `agent-<id>.jsonl` (the project's reviewer and
      worker agent types, here `atrio-reviewer` and `atrio-worker` and any names they had before a rename):
      reviewers, 147 transcripts, largest peak 302,074, so 302,074 + 34,000 = 336,074, under **684,000**; workers,
-     62 transcripts, largest peak 389,188, so 389,188 + 34,000 = 423,188, under **684,000**. A helper is given the
-     same value. 684,000 is under the 1,000,000-token window of the models the agents run on, so no cap applies;
-     where a model's window is smaller, the harness caps the value at that window. A project measures its own
+     62 transcripts, largest peak 389,188, so 389,188 + 34,000 = 423,188, under **684,000**. A helper takes the
+     same rule for its own model's window. 684,000 is the value for the 1,000,000-token models the agents run on
+     here; for a smaller window the rule gives less (164,000 for 200,000), and the harness caps any value at the
+     model's window. A project measures its own
      transcripts the same way and replaces the figures; these are this repository's. The TL reads each reviewer's
-     transcript for a compaction and raises the value when one shows. A worker and a reviewer point to STANDARD §5.
+     transcript for a compaction; when one shows, the review is re-run and the TL tells the CTO, and nothing
+     raises the value. A worker and a reviewer point to STANDARD §5.
      An agent file already in `.claude/agents/` is never replaced: list it for the CEO.
    - **The helper definitions** `.claude/agents/<p>-{cto,architect,tl}-helper.md` (STANDARD §1, §12): the economical
      tier in `model:`, and `tools:` Read, Grep, Glob and Bash, with WebFetch and WebSearch added for the Architect's;
