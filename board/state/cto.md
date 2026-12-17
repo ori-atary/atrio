@@ -58,6 +58,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - **The CEO's page:** "ATRIO road to publication", his roadmap artifact, updated 2026-12-17 (slug in the artifact
   host). Refresh at big moments, from a plan rebuilt from the records with the `roadmap-page` skill.
 - **Item 83 in v2.7** (`-16-2/cto/11`, `/cto/12`): 23M, its own lane after the helper guard lane.
+- **v2.7's tag waits for its documents** (`2026-12-17-docs-ready-before-v2-7-tag.md`): a manual for working with a trio; consult `-17-8` to the Architect; scope `-16-2/cto/13` to the TL.
 - **v2.7 is the working version** (benchmarks, his other projects, his own use); **v3.0 the public one**, in a few weeks, after his use, the benchmarks and feedback (`2026-12-17-v2-7-the-working-version-v3-0-public.md`). Day-one adopter issues (item 83, lane T) rank above polish; keep a v3.0 list in the backlog.
 - **Directions to carry:** strategic items, no side quests; other projects by placeholder; README.md,
   docs/vision.md and docs/diagrams/ are his; tokens only; few questions to him (the envelope).
@@ -72,8 +73,8 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/13`, `20261217-1/cto/2`, `-17-2/cto/4`,
-  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `-17-7/cto/6`, `seat/cto/12`.
+- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/14`, `20261217-1/cto/2`, `-17-2/cto/4`,
+  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `-17-7/cto/6`, `-17-8/cto/2`, `seat/cto/12`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
 ## Messages drafted, not sent
