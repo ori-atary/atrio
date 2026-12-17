@@ -79,6 +79,13 @@ directory.
 - A reviewer runs none of `git commit`, `push`, `merge`, `rebase`, `cherry-pick`, `am`, `revert`, `checkout`, `reset`,
   `switch`, `restore`, `stash`, `clean`. Held: I4. Strength: drift guard.
 - A replaced holder's `git merge`, `git push`, `gh pr merge` or `merge.py`. Held: I8. Strength: drift guard.
+- A shell command (Bash or PowerShell) that runs a form the machine forbids, from the `forbidden_commands` entry of
+  the private installation profile (below, "The installation profile the guard reads"). A form names program
+  words and, optionally, one script word. It matches the program word of each simple command, past wrappers such as
+  `env`, `nohup` and `exec`; a word inside a path or a quoted string, or an argument elsewhere, does not match. A
+  form whose script word is `-` also matches the interpreter given no program at all, which reads stdin from a
+  here-document or a pipe. Judged for every role, session and sub-agent call (lane G2 of brief `atrio-20261215-1`,
+  merged at `e212cc8`). Held: the machine rules of the profile. Strength: drift guard.
 
 The path classes come from `tools/atrio_paths.py` (`docs/path-classes.md`). A path that cannot be placed (relative, `~`,
 UNC, a stray colon) is refused with "give a full drive path".
@@ -91,8 +98,32 @@ UNC, a stray colon) is refused with "give a full drive path".
 `board/reviews/**` and `board/decisions/**` (lane D can write them into the config). Missing, invalid or malformed
 config refuses; there is no default config.
 
+## The installation profile the guard reads
+
+The guard's one file outside the project: `atrio/LOCAL.md` under `CLAUDE_CONFIG_DIR`, else under `.claude` in the
+user's home folder, found as the gauge finds it (`tools/atrio_paths.py`, `profile_path`). The guard reads its block
+"Values the tools read" (`profile_values`), only for a shell call, and only the `forbidden_commands` entry:
+
+| The profile | The guard |
+|---|---|
+| no file, no values block, or no `forbidden_commands` entry | refuses no form |
+| the entry is a list of objects, each with `program`, a list of words, and optionally `script`, one word | refuses the forms it lists |
+| the file cannot be read, the block does not parse, or the entry is malformed | **refuses every shell call,** with a reason that names the profile and says the CEO mends it in any editor |
+
+The third row is fail-closed on purpose: read as "nothing forbidden", a slip in a private file would switch the
+rule off unseen. File tools and reads are not affected. The way back is in "Locked out". The gauge reads the same
+block (`docs/gauge-failures.md`), and the two suites test its grammar from both sides
+(`skills/compaction-roleopt/test_roleopt_profile_contract.py`, `tools/test_atrio_profile.py`).
+
 ## Named limits
 
+- **The forbidden forms' off switch is writable by those they bind.** The profile is outside every repository, so no
+  guard covers a write to it: a role's or a worker's file tool can edit or remove the entry. The rule stops drift,
+  and every slip it answers was drift; removing it is a deliberate act, which this page names rather than closes.
+- **A form matches the program word as typed.** The guard does not expand variables, so an interpreter started
+  through a variable is refused only when that variable's spelling is in the form (`$PY` and `$env:PY` are two
+  spellings). A main window with no role, a project with no armed guard, and a command inside a script that a
+  permitted command runs are not judged.
 - **The guard reads a command's text, not what a script does.** A `git push` to the integration branch typed in a
   shell is refused to a worker. The same push made by a script the worker runs, through a sub-process, is not seen
   (found in a scratch project on 2026-12-14, `board/briefs/atrio-20261214-1/lanes.md`). This is the meaning of
@@ -272,6 +303,11 @@ config is read).
 
 **The repair is the CEO's.** The CEO opens the window described below. No role opens it, and no role writes the
 line of the second road.
+
+**A narrower case: a broken installation profile.** Since `e212cc8`, a profile that cannot be read, a values block
+that does not parse, or a malformed `forbidden_commands` entry refuses every shell call, in every armed project on
+the machine, while file tools and reads still work. The reason names the profile. The CEO mends that file in any
+editor: it is outside every repository, so no guard stands in the way and no special window is needed.
 
 **The first road: a window one folder up.** Start Claude Code in the folder that holds the project's folder, not in
 the project. That session does not run the project's hooks, and it does not load the project's `CLAUDE.md` or

@@ -34,6 +34,10 @@ TL seat such as `tl-backend` reads the `tl` entry: the block is keyed by the kin
 - `autocompact` (optional): a positive integer not above the window. The compaction point is
   `autocompact * 100 / context_window` percent. Without it the project's `compacts_at` (default 65) applies.
 - The 55 and 60 % lines are not in the profile. They stay the standard's.
+- **A second reader:** since `e212cc8` the guard reads the same block, for its `forbidden_commands` entry
+  (`docs/atrio-guard.md`, "The installation profile the guard reads"). The gauge ignores keys it does not know. A
+  block that does not parse is a fault here when the gauge expects it, and for the guard it refuses every shell
+  call in every armed project on the machine until the CEO mends the file.
 
 ### The legacy road
 
