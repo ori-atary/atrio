@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window after the CEO's `/atrio` window of
+Last event covered: 2026-12-17, about 07:40 UTC (in-place re-boot after a compaction). Seat generation 3: a new window after the CEO's `/atrio` window of
 2026-12-16. The old window's sub-agents died with it. v2.6 is released (tag on a5a127c). Briefs `-1` to `-3`, `-5`, `-7`,
 `-8`, `-11` and `atrio-20261215-2` are merged. Open: lane G2 (v2.6.1), and the Architect's consult `atrio-20261216-1`
 (item 89, P0), whose part 7 (the build cost) may come to the TL.
@@ -48,12 +48,22 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
   was refused (exit 2), 2026-12-17:** the text rule reads `README.md` and `docs/vision.md`, CEO-gated since aa5c495,
   and both hold characters outside `allowed_text`. Every merge is blocked until the CEO chooses: option A, a small
   CEO-gated branch with `&middot;` and an ASCII tree (recommended, about 3M); or B, widening `allowed_text` in his
-  `/atrio` window (`tl/2`, ce79e05). Holds lifted. After the merge, per `/cto/4`: the live check of the profile line,
+  `/atrio` window (`tl/2`, ce79e05). Holds lifted. **The CEO chose B** (`/cto/5`, acked; decision 9d308f0): his
+  `/atrio` window adds U+00B7, U+2500, U+2502, U+2514 and U+251C to `allowed_text`. It pushed 1821d1c and ended
+  (9f895cd; hold ended by `/cto/7`, acked). One test still pinned the old set, so the suite went red: brief
+  `atrio-20261217-1` merges first, then G2 retries at 5d3d2dad. The CEO raised G2's ceiling to 56M, which
+  covers the merge, the live check and the TL window's share (`/cto/6`, acked; decision
+  `2026-12-17-grant-raise-atrio-20261215-1.md`, committed in ac75b64). After the merge, per `/cto/4`: the live check of the profile line,
   then the report with spend by part. Brief `atrio-20261216-2`'s lane T waits for G2 too.
   - **Stop rule** (`/cto/3`): on PASS or PASS-WITH-MINORS, hold, merge and file the minors; on FAIL, stop, with no
     fourth round, and bring it to the CTO.
   - **Spend:** about 38M at 05:00Z; forecast about 48M against 25M central and the 57M overnight ceiling.
   - **The draft profile line** (the whole values section) is in its lanes.md, for the CEO's `/atrio` window.
+- **`atrio-20261217-1` (fast fix, grant 4M / 6M; `/cto/1` acked):** the CEO's window pushed 1821d1c (eleven chars in
+  `allowed_text`), but `test_allowed_text_is_the_rulings_set` pins the old six, so the suite is red and every merge
+  waits. Worker (Sonnet, background) on `issue/atrio-20261217-1-allowedtext` from 1821d1c; then a fresh Opus reviewer;
+  merge it first, then G2, both only after the CTO says the CEO's window has ended. Finding for the lane file:
+  `merge.py`'s `ALLOWED_TEXT_DEFAULT` (both copies) still holds the old six (the config key replaces it).
 - **`atrio-20261216-2` (v2.7, the charter and its intake, P0, full form):** brief acked 2026-12-16 (`/cto/1`); grant
   90M / 135M. Planned in its lanes.md: T first (opens only when G2 merges or stops: both touch
   `LOCAL.example.md`), then S and K side by side, then drills 1 and 4 on the assembled tree, then the CEO's gos.
@@ -84,7 +94,8 @@ Last event covered: 2026-12-16, about 21:20 UTC. Seat generation 3: a new window
 
 ## Message ids handled since the last hand-over
 - 2026-12-16, generation 3: acked `atrio-20261215-1/cto/3`, `seat/cto/10`, `atrio-20261216-1/architect/4`,
-  `atrio-20261216-2/cto/1`, `atrio-20261215-1/cto/4`. Read: `seat/architect/11`.
+  `atrio-20261216-2/cto/1`, `atrio-20261215-1/cto/4`, `atrio-20261215-1/cto/5` to `/cto/7`, `atrio-20261217-1/cto/1` (2026-12-17, after an
+  in-place re-boot). Read: `seat/architect/11`.
   Read: `seat/architect/10`. Sent `atrio-20261216-1/tl/1`: part 7 (89M / 133.5M) in
   `board/briefs/atrio-20261216-1/lanes.md` (8fca458), acked and adopted by the Architect (e48129b). The consult is
   with the CTO. When a v2.7 brief comes, its lane plan starts from that file.
