@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-17, evening: consult `atrio-20261217-10` (the start-load audit, item 107) answered for
-the TL (`3511ff2`, `-16-2/architect/4`); before it, the reviewer's shell rule decided (`a7d7597`).**
+**Last event covered: 2026-12-17, evening: the guard lane's third FAIL, (a) and (b) read for faults (`853206d`,
+`-16-2/architect/5`); before it, consult `atrio-20261217-10` (the start-load audit) answered (`3511ff2`).**
 Generation 3, re-booted in place after its third compaction; the CTO is generation 4, the TL generation 3.
 
 ## Decisions and where each is recorded
@@ -74,7 +74,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 ## Messages sent, not yet acknowledged
 - None open.
 - Guard merge (round 4), A5's docs in `docs/atrio-guard.md`: nice 5, 6 (`79e1dee`) and 8 (`436c56f`); the continuation
-  limit closed (`/cto/22`). Item 83's merge: the smaller scanner gaps closed. Lane S: I4's row in my words.
+  limit closed only if round 4 kept the join (third FAIL; I advised (a), revert, `853206d`). Item 83's merge: the smaller scanner gaps closed. Lane S: I4's row in my words.
 
 ## Message ids handled since the last hand-over
 - From the CTO: `atrio-20261217-2/cto/1` to `/cto/3` and the "no limit" line; `atrio-20261217-6/cto/1` to `/cto/6`
@@ -84,7 +84,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear.
 - Next ids of mine: `seat/architect/14`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/6`; `atrio-20261216-2/architect/5`; `atrio-20261217-8/architect/3`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/7`; `atrio-20261216-2/architect/6`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
 
