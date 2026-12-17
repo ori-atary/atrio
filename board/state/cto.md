@@ -41,6 +41,9 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
      is updated (the CEO's roadmap artifact, renamed "ATRIO road to publication", 2026-12-17). Next: the benchmark epic
      (item 42, P1) as an Architect consult on his plan (kept outside the repo; its four questions), beside the bugs.
      The CEO, 07:30: "now, start the benchmark design": consult `atrio-20261217-2` sent to the Architect.
+  3c. **The benchmark epic** (the CEO, 2026-12-17: "the next major epic of atrio"; design accepted,
+     `2026-12-17-benchmark-design-accepted.md`): brief `atrio-20261217-3`, three probes, sent to the TL. **The CEO asks:**
+     updates on the epic as it moves, and word when v2.7 is released and what it brings.
   4. **Then the first adopting project's M2**, with the new intake (the CEO: "everything we talked about - before
      taffine adoption"; name it by placeholder in tracked files).
 - **The record's findings to rank:** 1 done (header pointer); 2 and 5 to the Architect (releases.md L86 and step 3,
@@ -60,7 +63,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 
 ## Message ids handled since the last hand-over
 - 2026-12-15: -8 to `/cto/7`; -11 to `/cto/8`; 20261215-1 to `/cto/2`; 20261215-2 to `/cto/6`, all acked. Next ids:
-  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/8`, `20261215-2/cto/7`, `20261217-1/cto/2`, `seat/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/3`, `20261217-2/cto/4`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
+  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/8`, `20261215-2/cto/7`, `20261217-1/cto/2`, `seat/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/3`, `20261217-2/cto/4`, `20261217-3/cto/2`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
 - 2026-12-14 and older: closed (see this file's history).
 
 ## Messages drafted, not sent
