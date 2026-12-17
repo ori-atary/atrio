@@ -115,6 +115,7 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
 - 2026-12-17: M and S measured again under the Architect's definitions (below): M = 14.6k, S = 50k. The measure's three passes cost 3.08M in all.
 - 2026-12-17: scope `/cto/9` (8fc7b0b): v2.7 carries each role's own helper, per consult `atrio-20261217-7`'s addendum (5e76e3a, A1 to A5) and ruling `-17-7/cto/5`. Every sub-agent brief now says to use no connector tool and send no message; the three running sub-agents were told. The estimate is below.
 - 2026-12-17: grant `/cto/10`, 237M central / 355.5M buffered. The guard lane opened: a Sonnet worker on `issue/atrio-20261216-2-guard` from a054212, high-assurance, to be followed by a top-tier review and the live tests L1 to L4. The gauge lane is building on `issue/atrio-20261216-2-gauge`; lane T is in its full suite.
+- 2026-12-17: scope `/cto/11` (3f2f684): v2.7 is the version the CEO adopts in his other projects, so item 83 (the guard's PowerShell reading) joins it. It runs as its own lane after the helper guard lane merges. The estimate is below.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
@@ -279,3 +280,35 @@ Without the TL's scaling (the addendum's figures as they are), the parts come to
 **Order.** The guard lane shares no file with T, S, K or the gauge lane and can open on the grant. Its live tests run
 before its merge. The CEO's `/atrio` window writes the definitions and config after the merge. The folds into S and
 K join those lanes before their review.
+
+## Estimate of item 83, the guard's PowerShell reading (2026-12-17)
+
+**What.** Backlog item 83, high-assurance:
+- the hole: a brace glued to a word lets a forbidden form pass, 31 of 56 such forms;
+- the false refusals: an interpreter variable or path standing alone;
+- the fix the item names: pad unquoted braces in PowerShell (not `${name}`), and treat a quoted word or a variable as
+  a program word only after `&`;
+- the four missing tests.
+
+**Serial, not folded.** It runs as its own lane, from `main` after the helper guard lane merges:
+- both lanes change `tools/atrio_guard.py` and its copy, and both are high-assurance;
+- one head each keeps each review to one design;
+- a second rebase onto a moved guard is avoided;
+- the helper lane, already building, is not held back.
+
+The cost is time, not tokens: the second lane waits for the first merge.
+
+**Basis.**
+- G2 built the forms this lane corrects, at about 52M.
+- This lane is a fix with a stated design and named cases, so it is priced at about 40 % of G2: one Sonnet worker,
+  a strong-tier review, a fold and a top-tier delta review.
+- A live check of the refused and passing forms follows, like G2's (0.24M by a sub-agent, plus the window).
+
+| Part | Central | Buffered |
+|---|---|---|
+| The lane: worker, two reviews, one fold | 20M | 30M |
+| The live check (the item's cases in a fresh session) | 1M | 1.5M |
+| The TL window: the merge, the check, the report | 2M | 3M |
+| **Total** | **23M** | **34.5M** |
+
+**v2.7 with it:** 237M + 23M = **260M central, 390M buffered**.
