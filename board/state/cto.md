@@ -86,6 +86,7 @@ Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown b
 
 ## Honest misses
 - 2026-12-17: forward line `-16-2/cto/7` sent before it was written into the brief.
+- 2026-12-17: scope `-16-2/cto/20` sent before it was written into the brief; recorded minutes later.
 - 2026-12-17: four requests from the CEO's extension work sat unseen on `design/` branches since 2026-12-15 and 16
   (now items 94 to 97). Cause: the boot read the board, never the open branches.
 - 2026-12-17: I pushed board records a minute after the CEO said his `/atrio` window was live.
