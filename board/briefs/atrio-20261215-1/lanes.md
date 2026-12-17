@@ -1,5 +1,7 @@
 # Lanes of brief atrio-20261215-1 (the machine's forbidden command forms, refused by the guard)
 
+**Challenge.** One lane, G2, high-assurance: the guard refuses the forbidden command forms that the installation profile lists. (Added at the close, in the v2.6 form; the plan below is the original.)
+
 Written by the TL. High-assurance; one lane, beside brief `-8`, with no shared file. `-8`'s lanes touch
 `atrio_check.py`, `atrio_adopt.py`, the templates and `SKILL.md`; this lane touches only the guard.
 
@@ -29,7 +31,7 @@ lane is one matching rule and its source, about a quarter of that build.
 | The TL window | 7M | 10.5M | about 15 requests at this window's current size |
 | **Total** | **25M** | **37.5M** | |
 
-## Lane state
+## Lane states
 - 2026-12-15: granted 25M central, 38M ceiling (`atrio-20261215-1/cto/2`). Lane G2 started: Opus worker in
   `.worktrees/atrio-20261215-1-guardforms`, branch `issue/atrio-20261215-1-guardforms`, from 5efe910. Its brief
   adds the profile key to `skills/atrio/LOCAL.example.md` (unclassed in `.claude/atrio.json`, not CEO-gated) beside
@@ -61,6 +63,20 @@ lane is one matching rule and its source, about a quarter of that build.
   change in aa5c495 was made without the merge tool's text rule, and the first merge found it. An adopter that
   classes a typographic README the same way meets the same wall. A check in `atrio_check.py --before-arming`, or in
   the `/atrio` window's step that edits the classes, would catch it at the source.
+
+- 2026-12-17: **merged at e212cc8** by the merge tool, after brief `atrio-20261217-1` made the suite green again
+  (f975684). The base moved on the board only during the run, and the tool merged onto the new base. Its required
+  check gave `3622 passed, 3 skipped in 1570.55s`.
+- 2026-12-17: **the live check (`/cto/4`) passes.** A worker sub-agent of the TL window ran each form once, in a
+  scratch folder holding harmless files, and the session hook judged each:
+  - `py -3 x.py`: refused, "this command runs py, a program the machine's installation profile forbids";
+  - `cat f | "<interp>" -`: refused, "with - as its script argument";
+  - `"<interp>" <<'EOF'`: refused, "with no program, so it reads stdin as with -";
+  - `"<interp>" -m pytest --version`: ran and printed `pytest 9.1.1`.
+
+  The gauge in all three role windows read `OK ... no fault` after the merge: the TL's itself, the CTO's
+  (`/cto/8`) and the Architect's (`/architect/2`). All three still count 967,000 tokens "from legacy (profile value
+  not set)", which is item 54, not this lane.
 
 ## Findings outside the lane (G2's last review, for the CTO to rank)
 1. **The glued brace (Should fix 1):** in PowerShell, a brace glued to a word ends a block, but the guard reads it as
@@ -95,3 +111,23 @@ a pipe). A malformed block refuses every shell call in every armed project on th
 any editor outside the repositories. The live check after it is written: a worker's `py -3 x.py`,
 `cat f | "<interp>" -` and `"<interp>" <<'EOF'` are refused, and `"<interp>" -m pytest` passes; every role window still
 shows its gauge.
+## Report
+- **Definition of Done:** met.
+  - The guard refuses the profile's forbidden forms for every role and sub-agent: the review at 5d3d2dad, and the
+    live check above.
+  - A well-formed values block passes and a malformed one refuses: in the review's evidence.
+  - The draft profile line went to the CEO's `/atrio` window, which wrote it on 2026-12-16.
+- **Merged:** e212cc8, the lane at 5d3d2dad.
+- **Cost:** about 52M, against 25M central, the 46M raise (`/cto/3`) and the CEO's 56M (`/cto/6`).
+  - Before the fresh review: about 38M (the build, two Fable reviews and the fold).
+  - The fresh Fable delta review: 10.9M.
+  - The live-check worker: 0.24M.
+  - The TL window's share of the merge road: about 2M (the refused run, the retry and the records), estimated from
+    an even split of the window's spend.
+  - Not counted: the delta review that died with the old window.
+- **Docs made untrue:** for the Architect, the guard's page (`docs/atrio-guard.md`) for the forbidden-forms entry. Also
+  the profile docs that say nothing reads `forbidden_commands` yet: it is read now, from the main checkout, in this
+  repository's role windows.
+- **Findings outside the lanes:** the four minors are in item 83, P1 (above). The text check on a class change goes to
+  item 92.
+- **Not done:** nothing in the DoD.
