@@ -31,7 +31,8 @@ No sub-agent of mine is running.
   helper). Measured with the scratch script `helper_measure.py`. The CTO accepted it (`/cto/2`, in its forward
   lines); the test passed (0.8M against about 6M). The CEO then decided a helper per role in v2.7 (`/cto/3`, `/cto/4`).
   **Addendum written** (A1 to A5; 3M granted): two-layer enforcement, three definitions, about 30M central. Found:
-  Explore holds the MCP connectors, unjudged today. Pointer `-17-7/architect/4`. Next: the CTO's ruling.
+  Explore holds the MCP connectors, unjudged today. **Accepted** (`/cto/5`); guard lane `-16-2/cto/9`. Next: A5's
+  docs (about 2M) at that lane's merge.
 - **Consult `atrio-20261217-6`** (context lines for any window, sub-agents, each role on its own clock; items 54,
   55): **ANSWERED 2026-12-17**, `--record` passes, pointer `-17-6/architect/1`. Granted inside the CTO's 20M
   envelope; my estimate 9M central. Shaped by the CEO's four directions (`/cto/2` to `/cto/5`, the brief's forward
@@ -71,7 +72,7 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- `seat/architect/12` to the CTO (no reply needed). The TL warns before the v2.6.1 cut's merge runs.
+- None open. The TL warns before the v2.6.1 cut's merge runs.
 
 ## Message ids handled since the last hand-over
 - From the CTO: `atrio-20261217-2/cto/1` to `/cto/3` and the "no limit" line; `atrio-20261217-6/cto/1` to `/cto/6`
@@ -137,7 +138,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - The shared checkout: fetch before a push; `git commit -- <paths>` for my paths only; never stash another role's
   work; a commit that fails on a git lock is tried again.
 - Docs agents: `claude-code-guide` for the Claude Code docs, `web-fetch` for other pages; each brief carries the
-  machine rules. The gauge's `status` gives this window's context reading.
+  machine rules and, until the guard lane merges (`-17-7/cto/5`), the line "Use no connector (MCP) tool and send no
+  message. Your final answer is your only report." The gauge's `status` gives this window's context reading.
 
 ## Checklist
 - [x] Boot of 2026-12-16: guard refused with `(session)` on a `.claude/` path; seat file names this session.
