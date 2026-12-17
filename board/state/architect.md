@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-17, evening: the guard lane's third FAIL, (a) and (b) read for faults (`853206d`,
-`-16-2/architect/5`); before it, consult `atrio-20261217-10` (the start-load audit) answered (`3511ff2`).**
+**Last event covered: 2026-12-17, night: the guard lane merged (`78395cb`), its docs written (`2ccfeaa`) and
+the interim brief line ended; S and K merge next. Before it: the guard's third FAIL answered (`853206d`).**
 Generation 3, re-booted in place after its third compaction; the CTO is generation 4, the TL generation 3.
 
 ## Decisions and where each is recorded
@@ -73,8 +73,10 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Messages sent, not yet acknowledged
 - None open.
-- Guard merge (round 4), A5's docs in `docs/atrio-guard.md`: nice 5, 6 (`79e1dee`) and 8 (`436c56f`); the continuation
-  limit closed only if round 4 kept the join (third FAIL; I advised (a), revert, `853206d`). Item 83's merge: the smaller scanner gaps closed. Lane S: I4's row in my words.
+- The guard lane merged (`78395cb`); A5's docs done (`2ccfeaa`). Next merges: S (`ef9a3bc5`), then K (`e9f19560`): their
+  docs, then item 107's. Item 83's merge: the continuation limit and the smaller scanner gaps closed.
+- **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
+  `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
 
 ## Message ids handled since the last hand-over
 - From the CTO: `atrio-20261217-2/cto/1` to `/cto/3` and the "no limit" line; `atrio-20261217-6/cto/1` to `/cto/6`
@@ -138,8 +140,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - The shared checkout: fetch before a push; `git commit -- <paths>` for my paths only; never stash another role's
   work; a commit that fails on a git lock is tried again.
 - Docs agents: `claude-code-guide` for the Claude Code docs, `web-fetch` for other pages; each brief carries the
-  machine rules and, until the guard lane merges (`-17-7/cto/5`), the line "Use no connector (MCP) tool and send no
-  message. Your final answer is your only report."
+  machine rules. The interim MCP/message line ended at the guard merge (`78395cb`): the guard refuses both.
 
 ## Checklist
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status and count;
