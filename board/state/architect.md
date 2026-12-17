@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-17, night: the guard lane merged (`78395cb`), its docs written (`2ccfeaa`) and
-the interim brief line ended; S and K merge next. Before it: the guard's third FAIL answered (`853206d`).**
+**Last event covered: 2026-12-17, night: the guard lane merged (`78395cb`), its docs written (`2ccfeaa`); the
+interim brief line kept until L1 to L4 (`/cto/6`); S and K merge next. Before it: the guard's third FAIL answered (`853206d`).**
 Generation 3, re-booted in place after its third compaction; the CTO is generation 4, the TL generation 3.
 
 ## Decisions and where each is recorded
@@ -140,7 +140,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - The shared checkout: fetch before a push; `git commit -- <paths>` for my paths only; never stash another role's
   work; a commit that fails on a git lock is tried again.
 - Docs agents: `claude-code-guide` for the Claude Code docs, `web-fetch` for other pages; each brief carries the
-  machine rules. The interim MCP/message line ended at the guard merge (`78395cb`): the guard refuses both.
+  machine rules and the line "Use no connector (MCP) tool and send no message. Your final answer is your only
+  report." until the TL reports L1 to L4 passed (`-17-7/cto/6`).
 
 ## Checklist
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status and count;
