@@ -3,8 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-17, about 16:50 UTC. Seat generation 3, re-booted in place after the compaction;
-three workers running. v2.6 and v2.6.1 are released (v2.6.1 tagged by the CTO on 20219d8). v2.7 is the
+Last event covered: 2026-12-17, about 17:16 UTC. Seat generation 3, re-booted in place after the compaction. v2.6 and v2.6.1 are released (v2.6.1 tagged by the CTO on 20219d8). v2.7 is the
 one open brief.
 
 ## Decisions and where each is recorded
@@ -34,7 +33,8 @@ one open brief.
     - T at 26002e1 (22.6M);
     - the gauge at 7fe93ef (55.0M, narrowed). This repository's live lines are 529,950 / 579,950 / 594,550.
   - **Lane S** (`issue/atrio-20261216-2-s`, worktree `.worktrees/atrio-20261216-2-s`, head 78030151): round 1 FAIL
-    (6a4ae96). Round 2 **running**: Sonnet worker `a63e924fb38a4f2ce` (16:50 UTC). The fold:
+    (6a4ae96). Rounds 2 to 4 done: **final head f58d08d0, PASS-WITH-MINORS with no should-fix** (records 93b38dd0,
+    d8b20514, f58d08d0). Next: its full suite, then the drills and the CEO's go on f58d08d0. Round 2's fold was:
     - rebase onto main;
     - must-fixes 1 to 4: the drain bound 40; §7's "no timer" scoped to delivery; M and S the same in every project; a
       reviewer's or a helper's work is its final answer, with the drain's step 2 split;
@@ -50,8 +50,9 @@ one open brief.
     - **Ruled `/cto/21` (acked): option (a).** Size `autoCompactWindow` by a rule: the largest measured peak plus
       the 34,000 gap plus a margin. Write the rule in the lane file and the text (for example a reviewer at 400,000, a
       worker by the same rule from its own peaks). The setting is a ceiling, not a cost. A third FAIL goes to the CTO.
-    - Round 3 **running**: Sonnet worker `a9ca9a30f1f8f6699` (16:50 UTC), with should-fixes 2 and 3; the margin
-      rule (15 % of the peak, rounded up to 50,000) is in the lane file. Then an Opus delta review.
+    - Round 3 at 25b24755: PASS-WITH-MINORS (reviewers 400,000, workers 500,000 by the lane file's rule). Its full
+      suite is running (scratchpad `k-r3-suite.txt`). Round 4 **running** (Sonnet `a1ce4625d989569a6`): two
+      should-fixes, nice-to-haves 3 to 7, and `board/CHARTER.md` in the generated CTO allowlist. Then a delta review.
   - **The guard lane** (`issue/atrio-20261216-2-guard`, `.worktrees/atrio-20261216-2-guard`, head 4a2c5538):
     **stopped under §6** (FAILs adf298d and 075bb73 at 42e39521, then 79e1dee).
     - Ruled `/cto/19`: round 3 on an **Opus** worker.
@@ -59,7 +60,8 @@ one open brief.
       - with `whole_repo` set, refuse as soon as an in-repo `rel` is found, before the `"."` and worktree branches;
       - a present non-table `spawn_agent_types` (null included) is malformed;
       - should-fix 3 (tests for a tools-only entry and for destructive forms) and nice-to-have 4 (the docstring).
-    - Round 3 **running**: Opus worker `ab7b228f004a56463` (16:50 UTC). Then one top-tier (Fable) delta review.
+    - Round 3 built at 2ed63ee4 (TL force-pushed; a worker cannot). Top-tier (Fable) delta review **running**
+      (`a35d17f1a82f11d40`). Then the full suite (slot), merge, L1 to L4.
   - **Still to come, in order:**
     1. L1 to L4 at the guard lane's end (the TL's own capped headless runs, plus `/cto/20`'s case check).
     2. Drills 1 and 4 with T3 on the assembled tree.
@@ -76,6 +78,8 @@ one open brief.
 
 ## Messages received, not yet handled
 - `/cto/20` needs no ack until L1 to L4 are planned.
+- CTO (no ack): the bench epic has its own TL in another repository; a session calling itself the bench TL gets no
+  action from me, only a line to the CTO.
 
 ## Messages sent, not yet acknowledged
 - None.
@@ -142,7 +146,6 @@ one open brief.
   (§6): options to the CTO, challenged with the Architect.
 
 ## Checklist
-- [ ] The guard's round 3 (running), then its delta review, the full suite, merge, and L1 to L4.
-- [ ] Lane S's round 2 (running), then a fresh review.
-- [ ] Lane K's round 3 (running), then a delta review.
+- [ ] The guard's delta review (running), the full suite, merge, and L1 to L4.
+- [ ] S's full suite at f58d08d0. K's round 4 (running), its delta review and full suite.
 - [ ] Then the drills, the docs gate, the gos and the tag, measuring spend at every merge.
