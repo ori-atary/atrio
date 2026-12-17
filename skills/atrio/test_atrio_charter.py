@@ -337,10 +337,13 @@ def test_every_sub_agent_kind_gets_the_roles_rule_and_each_measured_peak_plus_th
             "as the roles' (`skills/compaction-roleopt/SKILL.md`, \"The skills\")") in text
     assert "one gap below the setting" in text
     assert ("A helper takes the same rule for its own model's window. 684,000 is the value for the 1,000,000-token "
-            "models the agents run on here; for a smaller window the rule gives less (164,000 for 200,000), and the "
-            "harness caps any value at the model's window.") in text
-    assert "when one shows, the review is re-run and the TL tells the CTO, and nothing raises the value" in text
-    assert "raises the value when one shows" not in text and "round 6" not in text
+            "models the agents run on here; for a smaller window the rule gives less "
+            f"({200000 * percent // 100 + gap:,} for 200,000), and the harness caps any value at the model's "
+            "window.") in text
+    assert ("when one shows, a fresh reviewer reads a smaller scope (STANDARD §5), the TL tells the CTO, and nothing "
+            "raises the value") in text
+    assert "raises the value when one shows" not in text and "of round " not in text
+    assert "A helper is given the same value" not in text
     assert set(groups) == {"reviewers", "workers"}
     for peak, first, stated_gap, total, stated_value in groups.values():
         assert first == peak  # the first term of the sum is the stated peak
