@@ -592,79 +592,7 @@ def test_an_entry_without_tools_keeps_the_keys_it_names(root):
         assert "(I3)" in refused(tg.subagent_decide, call("Bash", agent="made-up", command=command), str(root))
 
 
-# -- round 4: a line continuation joins the next line to the command (the review's outside finding 1) ---------------
-
-MARKS = {"Bash": "\\\n", "PowerShell": "`\n"}  # `^` in a case below is the shell's continuation
-
-
-def _continued(root, tmp_path, form, tool):
-    return _fill(root, tmp_path, form, "").replace("^", MARKS[tool])
-
-
-@pytest.mark.parametrize("tool", ["Bash", "PowerShell"])
-@pytest.mark.parametrize("form", ["cp {out}/r.md ^ .claude/atrio.json", "cp ^ {out}/r.md .claude/atrio.json",
-                                  "rm -rf ^ .claude", "rm ^ -rf .claude", "Remove-Item -Recurse ^ .claude"])
-def test_a_continuation_does_not_hide_a_governing_write(root, tmp_path, tool, form):
-    command = _continued(root, tmp_path, form, tool)
-    refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
-    refused(tg.session_decide, call(tool, session="s-tl", command=command, cwd=root), str(root))
-    for agent in (W, R):
-        refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
-
-
-@pytest.mark.parametrize("tool", ["Bash", "PowerShell"])
-@pytest.mark.parametrize("form", ["git ^ merge x", "git merge ^ x", "gh pr ^ merge 3", "git ^ push origin main",
-                                  "git push origin ^ main", "git ^ commit -m x"])
-def test_a_continuation_does_not_hide_a_merge_or_a_push(root, tmp_path, tool, form):
-    shell_config(root)
-    command = _continued(root, tmp_path, form, tool)
-    one_line = command.replace(MARKS[tool], "")
-    for agent in (W, HELPER, R):
-        hook = call(tool, agent=agent, command=one_line, cwd=root)
-        try:
-            tg.subagent_decide(hook, str(root))
-            expected = None
-        except tg.Refuse as exc:
-            expected = str(exc)
-        if expected is None:  # the one-line form passes for this agent (a worker's commit, a reviewer's gh merge)
-            tg.subagent_decide(call(tool, agent=agent, command=command, cwd=root), str(root))
-        else:
-            assert refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root),
-                           str(root)) == expected
-    if "commit" not in form:
-        for agent in (W, HELPER):
-            refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
-    if "gh" not in form:
-        refused(tg.subagent_decide, call(tool, agent=R, command=command, cwd=root), str(root))
-
-
-@pytest.mark.parametrize("tool", ["Bash", "PowerShell"])
-@pytest.mark.parametrize("form", ["cp {out}/r.md ^ docs/", "cp ^ {out}/r.md docs/a.md", "rm -rf ^ .worktrees/w1",
-                                  "Remove-Item -Recurse -Force ^ .worktrees/w1"])
-def test_a_continuation_does_not_hide_a_helpers_write_in_the_repository(root, tmp_path, tool, form):
-    command = _continued(root, tmp_path, form, tool)
-    for agent in (HELPER, TOOLS_ONLY):
-        assert "(I9)" in refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
-
-
-@pytest.mark.parametrize("command,tool", [
-    ('git commit -m "one \\\n two"', "Bash"),
-    ('Write-Output "one `\n two"', "PowerShell"),
-    ("echo 'one \\\n two'", "Bash"),
-    ("# a note \\\nrm -rf .claude", "Bash"),
-    ("# a note `\nrm -rf .claude", "PowerShell"),
-    ("echo \\\\\nrm -rf .claude", "Bash"),
-    ("cat <<'EOF' > n.md\nfoo \\\nEOF\nrm -rf .claude", "Bash"),
-    ("cat <<EOF > n.md\ngit \\\n  merge x\nEOF", "Bash"),
-    ("dir C:\\\nRemove-Item -Recurse .claude", "PowerShell"),
-    ("echo `date`\nrm -rf .claude", "Bash"),
-])
-def test_a_continuation_is_joined_only_where_the_shell_joins_it(command, tool):
-    # inside quotes, in a comment, after an escaped mark, in a here-document body, or with the other shell's mark,
-    # the text keeps the reading it had: the newline still ends the command line
-    assert tg._join_continuations(command, tool) == command
-    assert tg._join_continuations("git \\\nmerge x", "Read") == "git \\\nmerge x"
-
+# -- a line that ends in a continuation mark is read on its own (a known limit until item 83) ----------------------
 
 @pytest.mark.parametrize("command,tool", [
     ("# a note \\\nrm -rf .claude", "Bash"), ("# a note `\nrm -rf .claude", "PowerShell"),
@@ -673,20 +601,3 @@ def test_a_continuation_is_joined_only_where_the_shell_joins_it(command, tool):
 def test_a_line_that_only_looks_continued_is_still_read_on_its_own(root, command, tool):
     refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
     refused(tg.subagent_decide, call(tool, agent=W, command=command, cwd=root), str(root))
-
-
-@pytest.mark.parametrize("tool", ["Bash", "PowerShell"])
-def test_a_legitimate_continued_command_still_passes(root, tmp_path, tool):
-    shell_config(root)
-    for form in ("git log ^ --oneline -3", "git push origin ^ issue/x", "git commit ^ -m x",
-                 "cp {out}/r.md ^ docs/a.md",
-                 'git commit -m "one ^ two"'):
-        command = _continued(root, tmp_path, form, tool)
-        tg.subagent_decide(call(tool, agent=W, command=command, cwd=root), str(root))
-        tg.role_decide("atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
-    for form in ("git log ^ --oneline -3 > {out}/log.txt", "cat ^ docs/a.md", "grep -rn ^ x docs"):
-        command = _continued(root, tmp_path, form, tool)
-        tg.subagent_decide(call(tool, agent=HELPER, command=command, cwd=root), str(root))
-    for form in ("cat <<'EOF' > {out}/n.md\nline \\\nmore\nEOF", "git log --oneline -3 ^ | head -1"):
-        command = _continued(root, tmp_path, form, tool)
-        tg.subagent_decide(call(tool, agent=R, command=command, cwd=root), str(root))

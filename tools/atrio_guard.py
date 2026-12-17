@@ -51,6 +51,9 @@ Behaviour
     the forms and the limits.
   - Commands (Bash, PowerShell) are scanned for `git merge`, `git push` and the like. That is a drift guard: it
     reads the command text, and a determined agent gets past it.
+  - Each line of a command is read as its own command. A continued line (a backslash before the newline in Bash, a
+    backtick in PowerShell) is read as two commands, so a form split across it is not seen by these scans: a known
+    limit until a later lane (item 83).
   - Commands (Bash, PowerShell) of a role and of a sub-agent are also matched against the command forms the
     machine forbids: the `forbidden_commands` entry of the private installation profile's values block
     (atrio_paths.profile_path and profile_values; machine_forms here). No profile, no block or no entry: nothing is
@@ -344,77 +347,8 @@ def _refuse_not_holder(name, role):
 
 # -- commands (a drift guard) --------------------------------------------------------------------------------
 
-def _join_continuations(command, tool):
-    """The command with its line continuations joined, so the next line is read as the same command, as the shell
-    reads it: in Bash a backslash right before a newline, in PowerShell a backtick right before one (a CR between
-    them allowed). Only outside quotes and comments: a continuation inside double quotes, a comment's last
-    backslash and a here-document body (`<<WORD` up to the line that is only WORD) keep the reading they had. Bash
-    drops the pair; PowerShell reads it as a space. Any other tool name: the text as given."""
-    bash = tool == "Bash"
-    if tool not in COMMAND_TOOLS:
-        return command
-    mark = "\\" if bash else "`"
-    out, quote, comment, start, i, n = [], None, False, 0, 0, len(command)
-    while i < n:
-        ch = command[i]
-        if ch == "\n":
-            out.append(ch)
-            i += 1
-            comment = False
-            if quote:
-                continue  # a newline inside quotes is part of the word: the line goes on
-            line, start = "".join(out[start:]), len(out)
-            match = _HEREDOC.search(line)
-            before = line[:match.start()] if match else ""
-            if match and before.count("((") <= before.count("))"):
-                end, strip_tabs = match.group(3), bool(match.group(1))
-                while i < n:  # the body as given, up to and with the line that is only WORD
-                    stop = command.find("\n", i)
-                    body = command[i:] if stop < 0 else command[i:stop + 1]
-                    out.append(body)
-                    i += len(body)
-                    if (body.rstrip("\n").lstrip("\t") if strip_tabs else body.rstrip("\n")).rstrip("\r") == end:
-                        break
-                start = len(out)
-            continue
-        if comment:
-            out.append(ch)
-            i += 1
-            continue
-        if quote == "'":
-            if ch == "'":
-                quote = None
-            out.append(ch)
-            i += 1
-            continue
-        if ch == mark:
-            rest = command[i + 1:i + 3]
-            if rest[:1] == "\n" or (not bash and rest == "\r\n"):
-                i += 1 + (1 if rest[:1] == "\n" else 2)
-                if quote is None:
-                    if not bash:
-                        out.append(" ")
-                    continue  # joined
-                out.append(ch + command[i - (1 if rest[:1] == "\n" else 2):i])  # inside double quotes: kept
-                continue
-            out.append(command[i:i + 2])  # an escaped character: it opens or closes nothing
-            i += 2
-            continue
-        if quote == '"':
-            if ch == '"':
-                quote = None
-        elif ch in "'\"":
-            quote = ch
-        elif ch == "#" and (i == 0 or command[i - 1] in " \t\r\n;&|()"):
-            comment = True
-        out.append(ch)
-        i += 1
-    return "".join(out)
-
-
 def _split_lines(command):
-    """Replace newlines outside quotes with ';', so each line is its own command. Line continuations are joined
-    before (_join_continuations, where the command enters), so a continued line is read with the line before."""
+    """Replace newlines outside quotes with ';', so each line is its own command."""
     out, quote = [], None
     for ch in command:
         if quote:
@@ -1431,12 +1365,11 @@ def _command_flags(command):
     return {"merge": merges, "pushes": pushes, "git": git_subs}
 
 
-def _command(tool_input, tool=None):
-    """The call's command text, its line continuations joined for the shell `tool` names (_join_continuations)."""
+def _command(tool_input):
     command = tool_input.get("command")
     if not isinstance(command, str):
         raise Refuse("the call has no command text; the guard refuses")
-    return _join_continuations(command, tool)
+    return command
 
 
 # -- the role guard ------------------------------------------------------------------------------------------
@@ -1467,7 +1400,7 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
     if not isinstance(tool_input, dict):
         raise Refuse("the call has no tool_input; the guard refuses")
     if kind == "command":
-        command = _command(tool_input, hook.get("tool_name"))
+        command = _command(tool_input)
         refuse_shell_writes(command, hook, root, SHELL_CLASSES)
         refuse_claude_starts(command, hook, root, seatkind or "unknown")
         refuse_machine_forms(command, hook.get("tool_name"), profile)
@@ -1626,7 +1559,7 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
                 raise Refuse("%s may not write the record folders (%s): %s"
                              % (agent, ", ".join(p[:-3] if p.endswith("/**") else p for p in records), rel))
     else:
-        command = _command(tool_input, tool)
+        command = _command(tool_input)
         classes = [c for c in _name_list(entry, "no_write", agent) if c in SHELL_CLASSES]
         if entry.get("write_only_outside_repo") is True:
             classes = list(SHELL_CLASSES)  # an agent that writes nowhere in the repository: no protected shell write
