@@ -345,7 +345,7 @@ def test_the_text_says_how_workers_are_selected_and_who_gets_which_value():
     assert (margin, step) == (15, 50000)
     assert groups["reviewers"][-1] < groups["workers"][-1]
     assert "`agentType` in the `agent-<id>.meta.json` beside its `agent-<id>.jsonl`" in text
-    assert "`ceo-trio-worker`" in text and "`atrio-worker`" in text
+    assert "and any names they had before a rename)" in text and "`atrio-worker`" in text
     assert "A helper is given the worker's value." in text
     assert "the agent type is not recorded" not in text
 

@@ -243,7 +243,7 @@ the human to confirm the case, with the guess as the recommended answer.
      assistant message's `usage`, and a peak is the largest over one transcript. Measured on this repository's
      sub-agent transcripts on 2026-12-17, each selected by the `agentType` in the `agent-<id>.meta.json` beside its
      `agent-<id>.jsonl` (the project's reviewer and worker agent types, here `atrio-reviewer` and `atrio-worker`
-     and, under the repository's earlier name, `ceo-trio-reviewer` and `ceo-trio-worker`): reviewers, 147
+     and any names they had before a rename): reviewers, 147
      transcripts, largest peak 302,074, so 302,074 + 34,000 + 45,311 = 381,385, rounded up to **400,000**;
      workers, 62 transcripts, largest peak 389,188, so 389,188 + 34,000 + 58,378 = 481,566, rounded up to
      **500,000**. A helper is given the worker's value. Both values are under the 1,000,000-token window of the
