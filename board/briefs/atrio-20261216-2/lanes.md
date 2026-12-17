@@ -116,6 +116,7 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
 - 2026-12-17: scope `/cto/9` (8fc7b0b): v2.7 carries each role's own helper, per consult `atrio-20261217-7`'s addendum (5e76e3a, A1 to A5) and ruling `-17-7/cto/5`. Every sub-agent brief now says to use no connector tool and send no message; the three running sub-agents were told. The estimate is below.
 - 2026-12-17: grant `/cto/10`, 237M central / 355.5M buffered. The guard lane opened: a Sonnet worker on `issue/atrio-20261216-2-guard` from a054212, high-assurance, to be followed by a top-tier review and the live tests L1 to L4. The gauge lane is building on `issue/atrio-20261216-2-gauge`; lane T is in its full suite.
 - 2026-12-17: scope `/cto/11` (3f2f684): v2.7 is the version the CEO adopts in his other projects, so item 83 (the guard's PowerShell reading) joins it. It runs as its own lane after the helper guard lane merges. The estimate is below.
+- 2026-12-17: scope `/cto/13` and `/cto/14` (b3e0cd6): the docs gate, per consult `atrio-20261217-8` part 5. Lane T takes `LOCAL.example.md` :8 to 10 and :26 to 28 (sent to its worker). The tie test is its own small code lane. The estimate is below.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
@@ -312,3 +313,36 @@ The cost is time, not tokens: the second lane waits for the first merge.
 | **Total** | **23M** | **34.5M** |
 
 **v2.7 with it:** 237M + 23M = **260M central, 390M buffered**.
+
+## Estimate of the docs gate (consult atrio-20261217-8, part 5; 2026-12-17)
+
+**Placement.**
+- **The deep pages:** the Architect, at each merge.
+- **After the last lane that changes behaviour:** the manual, then the README and `vision.md` wording, the latter on
+  the CEO's go.
+- **The tie test for the manual's numbers** is its own small code lane, not part of K. K changes `/atrio`'s
+  behaviour and may itself be the last such lane, and the manual and its numbers come after that lane. A Sonnet
+  worker and one fresh review.
+- **The outsider test,** both parts: the cold read and the walk-through. It runs after K's drills, on the same
+  assembled tree. Its agents are sub-agents the TL starts, and none starts a headless run. Then the folds and a
+  second cold read.
+- **Then** the CEO's go, the release note and the tag.
+
+**Basis.**
+- The Architect's figures for the Architect's own docs are taken as they are.
+- The tie test is priced on the measured test-fix lane of brief `atrio-20261217-1`: worker 1.28M, reviewer 0.39M,
+  plus the merge.
+- The outsider test is scaled 1.45x, as other agent-run tests measured today.
+- The TL window has its own line.
+
+| Part | Who | Central | Buffered |
+|---|---|---|---|
+| The deep pages, at each merge | the Architect | 6M | 9M |
+| The manual | the Architect | 6M | 9M |
+| The README and `vision.md` wording | the Architect | 1.5M | 2.25M |
+| The tie test, its own lane, with its review and merge | a worker, a reviewer | 4M | 6M |
+| The outsider test, both parts, its folds and a second cold read | sub-agents | 18M | 27M |
+| The TL window: placing, the lane, the test's runs and folds | the TL | 4M | 6M |
+| **Total** | | **39.5M** | **59.25M** |
+
+**v2.7 with it:** 260M + 39.5M = **299.5M central, 449.25M buffered**.
