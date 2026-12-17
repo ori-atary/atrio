@@ -71,8 +71,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Messages sent, not yet acknowledged
 - None open.
-- At the guard lane's merge, A5's docs in `docs/atrio-guard.md`: review `79e1dee`'s nice 5 and 6 (a helper entry,
-  full paths) and `436c56f`'s nice 8 (no worktree removal for a helper, the holder and unplaceable-name rules).
+- Guard merge (round 4), A5's docs in `docs/atrio-guard.md`: nice 5, 6 (`79e1dee`) and 8 (`436c56f`); the continuation
+  limit closed (`/cto/22`). Item 83's merge: the smaller scanner gaps closed. Lane S: I4's row in my words.
 
 ## Message ids handled since the last hand-over
 - From the CTO: `atrio-20261217-2/cto/1` to `/cto/3` and the "no limit" line; `atrio-20261217-6/cto/1` to `/cto/6`
