@@ -89,6 +89,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - The scratch folder: `doccheck.py` (below), `helper_measure.py`, the consults' scripts and notes; rebuilt if lost.
 
 ## Honest misses
+- 2026-12-17: consult `-17-6`'s floor ignored the 60 % cap. The gauge lane's worker found it (floor now about 354k).
 - 2026-12-17: a shell string in double quotes held Markdown backticks; bash ran them as commands (harmless, and
   caught before any commit). A reused message id (`-15-1/architect/2`).
 - 2026-12-16: I wrote `README.md` and `docs/vision.md` into `docs/path-classes.md` as CEO-gated without asking what
