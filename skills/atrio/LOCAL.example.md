@@ -6,8 +6,8 @@ interpreter you ran it with. It never edits a profile that exists. The real prof
 repository.
 
 Everything marked `<...>` is a placeholder for you to replace. The skills (`/atrio`, `/compaction-roleopt`) read the
-prose of this file before they act. The `json` block under "Values the tools read" is the form the context gauge will
-read once the gauge change that adopts it has landed; until then it is a record that nothing yet reads.
+prose of this file before they act. The `json` block under "Values the tools read" is read today by two tools: the context
+gauge (the `seats` values) and the trio's guard (the `forbidden_commands` list). The installer checks it too.
 
 ## Owner
 
@@ -25,7 +25,8 @@ The roles copy these rules into every sub-agent brief.
 
 ## Values the tools read
 
-The tools that use values (the context gauge, once it adopts this block, and the trio's guard) read the one `json`
+The tools that use values (the context gauge, which reads `seats`, and the trio's guard, which reads
+`forbidden_commands`) read the one `json`
 block under this heading, and nothing else in this file. Keep the heading as it is.
 Keep the block valid JSON: no comments, no trailing commas.
 
@@ -79,6 +80,14 @@ claude --model <model id> --autocompact <autocompact>
 
 then `/<project>-cto`, `/<project>-architect` or `/<project>-tl`. Launch the three windows in the same permission
 mode.
+
+### The model and the effort of an `/atrio` window
+
+Open an `/atrio` window on the most capable model tier you can keep for the whole sitting, at high effort. The
+window can change governing files and the skills of a machine, and a sitting that ends halfway is the main risk: a
+tier whose usage limit could end the sitting early is the wrong pick, even when it is stronger. Name the tier here and
+take its model id from your own seat entries above. This file never names a model. For Codex, ATRIO does not run
+there yet: until it does, no setting is given.
 
 ## The cost record
 
