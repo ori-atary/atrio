@@ -7,8 +7,8 @@ head that a record cites is held only by it, or only by it and other branches in
 ## The check
 **The method.** It was run by a script in the TL's scratchpad on main at 69b69f8, after `git fetch --prune`.
 - **"Cited":** every 7- to 40-character hex token in the tracked `.md` files under `board/` and `docs/` on main.
-- **"Held only by the listed branches":** reachable from them, and from no other remote branch or tag (`git rev-list
-  <the 22> --not <the 8 other remote branches> <the tag>`). That gave 86 commits, 32 of them cited.
+- **"Held only by the listed branches":** reachable from them, and from no other remote branch or tag (`git rev-list` of the 22,
+  `--not` the 8 other remote branches and the tag). That gave 86 commits, 32 of them cited.
 - **"Kept by another":** when a cited commit lies on several listed branches, keeping one of them keeps the commit.
   So a branch passes only if every cited commit it holds is also on a branch that is kept.
 
@@ -53,3 +53,22 @@ with the remote one.
 
 ## Lane states
 - 2026-12-17: checked (above). Before the deletion: 30 remote branches and 59 local ones.
+- 2026-12-17: **the 8 that passed are deleted** on GitHub, and their 6 local branches with them. Nothing had a worktree.
+  Counts: remote branches 30 to 22, local branches 59 to 53. After the deletion, all 32 cited commits are still on a
+  remote branch (`git branch -r --contains`, one by one).
+
+## Report
+- **Definition of Done:** met. The check for each branch is above, the two `vscode-cto-panel` branches included. The
+  8 that passed are deleted, remote and local. The 14 that failed are kept, with the reason for each. The counts are
+  above.
+- **Merged:** nothing; there was no code.
+- **Cost:** the TL window only, about 1.5M (about seven requests), against 2M central.
+- **Docs made untrue:** none.
+- **Findings outside the lanes:**
+  - **The 14 kept branches stay until their cited commits live elsewhere,** for example under archive tags. That
+    choice is the CTO's.
+  - **For item 87's rest, if the merge tool is to delete merged branches:** a merged branch's commits are on main, so
+    deleting it loses nothing. A replaced, unmerged one (`-r2` lanes) needs this check first.
+  - **This check misses commits cited only by short ids under 7 characters,** and records outside `board/` and
+    `docs/`.
+- **Not done:** nothing.
