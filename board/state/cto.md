@@ -28,7 +28,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 
 ## Work in flight (brief ids)
 - **v2.6.1 (brief `atrio-20261215-1`, scope `/cto/9`):** the TL cuts the release note (G2 only) on a fresh review
-  and reports the merge commit. Then the CTO tags it (`docs/releases.md` step 4), proves it with a scratch-clone
+  and reports the merge commit. Round 1 FAILED at 9ade590c (db76548): two false claims (PowerShell glued braces refused; the profile never written). The worker folds them. Then the CTO tags it (`docs/releases.md` step 4), proves it with a scratch-clone
   install, and tells the CEO it is out.
 - **`atrio-20261216-2` (v2.7, item 89, the new start):** lane T open; then S and K; drills on the assembled tree; then
   the CEO's gos on S and K. S also carries the §10 envelope sentence (`/cto/2`). The compaction rule is accepted
@@ -37,7 +37,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - **Brief `-17-4` (branches) and `-17-5` (logo):** accepted (15ca134, 3a594b3).
 - **Consults with the Architect:**
   - `atrio-20261217-6`, context lines: answered (3664561), accepted by the CEO (42636c2).
-  - `atrio-20261217-7`, helpers (item 100): answered (fdb51c9). The CEO decided past it (`2026-12-17-role-helpers-in-v2-7.md`): a helper per trio role in v2.7, talking only to its role, enforced, fitted to the role. Addendum asked (`/cto/3`, 3M); then the TL estimates; the grant may pass 180M on his word.
+  - `atrio-20261217-7`, helpers (item 100): answered (fdb51c9). The CEO decided past it (`2026-12-17-role-helpers-in-v2-7.md`): a helper per trio role in v2.7, talking only to its role, enforced, fitted to the role. Helper test PASSED (`/tl/helpertest`: 0.8M against about 6M, same answer; Explore ran on Opus, so the saving is context). Addendum acked (`/cto/3`, 3M); then the TL estimates; the grant may pass 180M on his word.
   - `atrio-20261217-2`, benchmarks: answered (f56ef36) and accepted.
 - **Benchmark epic (item 42, P1):** gate 1 `atrio-20261217-3` accepted (a role can run headless, send, receive; the
   driver resumes it after a compaction). Next:
@@ -64,7 +64,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - None.
 
 ## Messages sent, not yet acknowledged
-- To the TL: `atrio-20261216-2/cto/7`. To the Architect: `atrio-20261217-7/cto/3`.
+- None: `-16-2/cto/7` and `-17-7/cto/3` acked.
 - None to the Architect: `-17-7/cto/1` acked, 4M / 6M.
 
 ## Message ids handled since the last hand-over
