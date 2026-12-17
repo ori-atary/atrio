@@ -3,6 +3,39 @@
 `skills/compaction-roleopt/roleopt_gauge.py` watches the context of a role window. The design record is
 `docs/consults/ceo-trio-20261211-2-2.md` §1 to §3. This page says what the code does.
 
+## The lines, by the rule
+
+Since `7fe93ef` (brief `atrio-20261216-2`, the gauge lane; the rule is consult `atrio-20261217-6`, accepted by the CEO
+in `board/decisions/2026-12-17-compaction-rule-accepted.md`), the gauge places three lines in tokens:
+- **The compaction, C:** the setting less a fixed gap of 34,000 (`GAP_DEFAULT`).
+  - The setting is `CLAUDE_CODE_AUTO_COMPACT_WINDOW` when set, clamped to between 100,000 and the window. Else it is
+    the profile's `autocompact`, and else `compacts_at` percent of the window.
+  - With only a percent known, the setting is that percent, so the lines sit earlier than the rule's, which is safe.
+  - The settings files are not read.
+- **The hand-over:** the earlier of 60 % of the window and C - M, with M at 14,600.
+- **The warning:** the earlier of 55 % of the window and the hand-over - S, with S at 50,000.
+- A percent rounds down.
+
+**The gap is fixed, and is not learned** in v2.7 (the CTO's ruling `atrio-20261216-2/cto/16`). Learning the real gap
+from each compaction is backlog item 101, because the harness writes a compaction's record after the SessionStart
+hook (`docs/harness-facts.md`). 34,000 is the largest measured for a window launched with a setting. Where C - M
+binds, M covers a real gap up to about 37.4k, and the largest measured with a setting is 37k (consult `-17-6`, its
+forward lines).
+
+**The floor** is the smallest window that leaves the boot (112,000) and one step S before the warning, two before
+the hand-over, and the boot, M and two steps before the compaction: 353,334 tokens. Under it the gauge says once,
+"this window ... is below the floor", and work goes on. `status` shows "BELOW THE FLOOR".
+
+**The drain:** in the TL's window, the warning carries the drain line. So does the hand-over line, when one reading
+jumps past the warning. The line asks the TL to start no new sub-agent, to ask each running one by its id to finish
+its phase, push and end its turn, never to stop one, and to hand over when all have ended, at the hand-over line, or
+after 40 minutes. The 40 minutes stay under the shortest idle compaction measured, 55.2 minutes.
+
+**Sub-agents:** a hook call that carries an `agent_id` gets no line.
+
+**This repository's live lines** at the merge: warning 529,950, hand-over 579,950 and compaction 594,550. They are
+from the legacy numbers, 967,000 at 65 %.
+
 ## Capacity: the denominator
 
 The gauge's percentage is `used tokens * 100 / context window`.
@@ -33,7 +66,8 @@ TL seat such as `tl-backend` reads the `tl` entry: the block is keyed by the kin
   silently, and `status` shows "profile value not set". Any other value is a fault.
 - `autocompact` (optional): a positive integer not above the window. The compaction point is
   `autocompact * 100 / context_window` percent. Without it the project's `compacts_at` (default 65) applies.
-- The 55 and 60 % lines are not in the profile. They stay the standard's.
+- The 55 and 60 % defaults are not in the profile; they are the standard's. Since `7fe93ef` every line is a token
+  count placed by the rule (below, "The lines, by the rule").
 - **A second reader:** since `e212cc8` the guard reads the same block, for its `forbidden_commands` entry
   (`docs/atrio-guard.md`, "The installation profile the guard reads"). The gauge ignores keys it does not know. A
   block that does not parse is a fault here when the gauge expects it, and for the guard it refuses every shell
@@ -43,8 +77,8 @@ TL seat such as `tl-backend` reads the `tl` entry: the block is keyed by the kin
 
 When the profile gives no value for the window, the gauge uses the project's `roleopt.json` as before:
 `usable_tokens` (default 967000) and `compacts_at` (default 65). This holds when the profile file is missing, has no
-values block, or the role key names no seat. Status calls this source `legacy`. The reference numbers and the
-thresholds are unchanged: they change only after a live run validates a different set.
+values block, or the role key names no seat. Status calls this source `legacy`. The reference numbers are unchanged. The lines are
+placed by the rule since `7fe93ef` (below).
 
 A missing profile, a missing block or a broken block is a fault (below) when one is expected:
 
