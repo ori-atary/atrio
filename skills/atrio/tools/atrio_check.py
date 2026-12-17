@@ -22,7 +22,7 @@ check's own folder.
   --record FILE     the form of one record (brief atrio-20261214-11, lane R; consult atrio-20261214-12), see
                     FORMS below. The form is picked from the record's own header or title: a brief, a review
                     record, a consult's answer, a lane file (and the report in it), a decision file (a go or a
-                    waiver the way the merge tool reads it). A brief's acceptance is checked as part of the brief.
+                    waiver the way the merge tool reads it), the project's charter. A brief's acceptance is checked as part of the brief.
                     It judges, and shows form and never truth: one line per fault, then one line that says the
                     record holds its form or does not. Exit 0 the record holds its form (a WARN line is not a
                     fault), 1 it does not, or its form is not recognised, or the file is not UTF-8 text, 2 usage
@@ -442,6 +442,8 @@ def check(project, scratch, before=False):
 # and `/atrio`'s own "about 80 lines" are not in it as a cap of a project file, so they are not checked.
 STATE_CAP = 150
 PAGE_CAP = 60
+CHARTER_CAP = 60  # the charter, "about 60 lines" (consult atrio-20261216-1, part 2; the standard's v2.7 rule for it)
+CHARTER_NAME = "CHARTER.md"  # the project's charter inside the board folder
 BOARD_DEFAULT = atrio_paths.RECORDS_PATH_DEFAULT  # "board"
 PAGE_NAME = "BOARD.md"  # the CEO's page inside the board folder (board/decisions/2026-12-11-board-kit-shape.md)
 
@@ -498,6 +500,9 @@ def caps_lines(project):
         targets.append((PAGE_NAME, os.path.join(project, PAGE_NAME), PAGE_CAP))
     else:
         targets.append(("%s/%s" % (board, PAGE_NAME), page, PAGE_CAP))
+    charter = os.path.join(base, CHARTER_NAME)
+    if os.path.isfile(charter):  # a project that has not run the v2.7 start has none: no line, not a "not found"
+        targets.append(("%s/%s" % (board, CHARTER_NAME), charter, CHARTER_CAP))
     out = []
     for rel, path, cap in targets:
         size = _count_lines(path)
@@ -997,9 +1002,76 @@ def check_decision(text, path):
     return faults
 
 
+# -- the project's charter
+
+# The nine fields of `skills/atrio/templates/charter.md` (consult atrio-20261216-1, part 2): the title with its
+# confirmation line, then eight parts under `##` headings. The test that ties the template to these names is
+# `skills/atrio/test_atrio_charter.py`.
+CHARTER_FIELDS = ("What it is", "For whom", "What \"working\" means", "Off-limits", "What comes first", "People",
+                  "Unknowns", "Changes")
+_CHARTER_MARKED = re.compile(r"\((?:the CEO's words|from the study, confirmed)\)\s*\.?\s*$")
+_CHARTER_UNKNOWN = re.compile(r"(?:[-*]\s+)?Unknown\b")
+_CHARTER_UNKNOWN_FULL = re.compile(r"(?:[-*]\s+)?Unknown: to be settled by \S.*, by \S.*\(\S[^()]*\)\s*\.?\s*$")
+_CHARTER_NONE = re.compile(r"(?:[-*]\s+)?None(?: yet)?\.?\s*$", re.I)
+_CHARTER_CHANGE = re.compile(r"(?:[-*]\s+)?(\d{4}-\d{2}-\d{2})\b.*\.md\b")
+
+
+def _units(text):
+    """The content lines of a part: each line that does not start with a space or tab, with the indented lines after
+    it folded in (a wrapped list item is one line of the charter)."""
+    units = []
+    for entry in text.split("\n"):
+        if not entry.strip():
+            continue
+        if entry[0] in " \t" and units:
+            units[-1] += " " + entry.strip()
+        else:
+            units.append(entry.strip())
+    return units
+
+
+def check_charter(text, path):
+    faults = []
+    lines = text.split("\n")
+    title = next((e for e in lines if e.strip()), "")
+    if not re.match(r"# Charter:\s*\S", title):
+        return [("FAIL", "the title is not \"# Charter: <the project>\"")]
+    first = next((n for n, e in enumerate(lines) if e.startswith("## ")), len(lines))
+    head = " ".join(lines[lines.index(title) + 1:first])
+    dated = re.search(r"\d{4}-\d{2}-\d{2}", head)
+    if not dated or _bad_date(dated.group(0)) or not re.search(r"[\w.-]+/[\w./-]+|\S+\.md\b", head):
+        faults.append(("FAIL", "the line under the title: absent, or without the date of the confirmation and the "
+                               "path of the record"))
+    if "recorded word" not in head:
+        faults.append(("FAIL", "the line under the title does not say the charter changes only on the CEO's "
+                               "recorded word"))
+    for name in CHARTER_FIELDS:
+        body = _need(faults, _heading(lines, name), name)
+        if not body or not body.strip():
+            continue
+        for unit in _units(body):
+            flat = " ".join(unit.split())
+            if name == "Changes":
+                if not _CHARTER_NONE.match(flat) and not _CHARTER_CHANGE.match(flat):
+                    faults.append(("FAIL", "Changes: a line that is neither \"None yet\" nor a dated line naming its "
+                                           "decision file (.md): %s" % flat[:60]))
+            elif name == "Unknowns":
+                if not _CHARTER_NONE.match(flat) and not _CHARTER_UNKNOWN_FULL.match(flat):
+                    faults.append(("FAIL", "Unknowns: a line that is not \"Unknown: to be settled by <role>, by "
+                                           "<milestone> (<backlog id>)\": %s" % flat[:60]))
+            elif not _CHARTER_MARKED.search(flat) and not _CHARTER_UNKNOWN.match(flat):
+                faults.append(("FAIL", "%s: a line without its source mark, (the CEO's words), (from the study, "
+                                       "confirmed) or Unknown: %s" % (name, flat[:60])))
+    _placeholders(faults, text, "the charter")
+    size = len(text.rstrip("\n").split("\n"))
+    if size > CHARTER_CAP:
+        faults.append(("WARN", "%d lines, over the cap of about %d" % (size, CHARTER_CAP)))
+    return faults
+
+
 FORMS = {"brief": ("a brief", check_brief), "review": ("a review record", check_review),
          "consult": ("a consult's answer", check_consult), "lanes": ("a lane file", check_lanes),
-         "decision": ("a decision file", check_decision)}
+         "decision": ("a decision file", check_decision), "charter": ("the project's charter", check_charter)}
 
 
 def record_form(text):
@@ -1019,6 +1091,8 @@ def record_form(text):
         return "lanes"
     if title.startswith("# Consult "):
         return "consult"
+    if title.startswith("# Charter:"):  # last, so a record with id:, kind: or verdict: keeps its own form
+        return "charter"
     return None
 
 

@@ -77,6 +77,19 @@ def test_state_file_is_born_with_section_8_headings_word_for_word():
     assert headings(template("state.md")) == standard_state_headings()
 
 
+def test_state_file_asks_for_each_running_sub_agent_by_id_branch_and_phase():
+    """Consult atrio-20261217-6, part 4, row T: the work-in-flight part lists every running sub-agent."""
+    body = template("state.md").split("## Work in flight, with agent task ids and brief ids", 1)[1].split("\n## ", 1)[0]
+    assert "one line per running sub-agent" in body.lower()
+    for word in ("id", "branch", "phase"):
+        assert word in body
+
+
+def test_charter_and_intake_are_listed_with_no_placement():
+    placed = {t[0]: t[1:] for t in ad.TEMPLATES}
+    assert placed["charter.md"] == (None, None, False) and placed["intake.md"] == (None, None, False)
+
+
 def test_state_file_keeps_inside_its_cap_and_names_the_role():
     text = template("state.md")
     assert len(text.splitlines()) <= 150
@@ -192,6 +205,9 @@ def test_board_step_writes_every_listed_template_and_the_folders(tmp_path):
     for folder in ("briefs", "reviews", "decisions"):
         assert (project / "board" / folder).is_dir()
     assert not (project / "board" / "profile-section.md").exists()  # pasted into the profile, never copied
+    for name in ("profile-section.md", "charter.md", "intake.md"):  # read by the window, never copied
+        assert not list(project.rglob(name)), "`board` copied %s" % name
+    assert not (project / "board" / "CHARTER.md").exists()  # the charter is born only after the human confirms it
     assert "# State of the architect" in (project / "board" / "state" / "architect.md").read_text(encoding="utf-8")
     assert "{role}" not in (project / "board" / "state" / "tl.md").read_text(encoding="utf-8")
     assert b"\r" not in (project / "board" / "BACKLOG.md").read_bytes()

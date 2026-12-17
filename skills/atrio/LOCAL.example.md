@@ -80,6 +80,14 @@ claude --model <model id> --autocompact <autocompact>
 then `/<project>-cto`, `/<project>-architect` or `/<project>-tl`. Launch the three windows in the same permission
 mode.
 
+### The model and the effort of an `/atrio` window
+
+Open an `/atrio` window on the most capable model tier you can keep for the whole sitting, at high effort. The
+window can change governing files and the skills of a machine, and a sitting that ends halfway is the main risk: a
+tier whose usage limit could end the sitting early is the wrong pick, even when it is stronger. Name the tier here and
+take its model id from your own seat entries above. This file never names a model. For Codex, ATRIO does not run
+there yet: until it does, no setting is given.
+
 ## The cost record
 
 The session transcripts are the organisation's only cost record, and the harness deletes them after 30 days unless

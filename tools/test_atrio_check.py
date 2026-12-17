@@ -1260,3 +1260,70 @@ def test_caps_the_board_page_wins_over_a_root_page_and_neither_is_not_found(tmp_
     (tmp_path / ck.PAGE_NAME).unlink()
     (tmp_path / "board" / ck.PAGE_NAME).unlink()
     assert "--    board/BOARD.md: not found" in run(tmp_path, capsys, "--caps")[1]
+
+
+# ------------------------------------------------------------------------------- the charter form (brief -16-2, lane T)
+
+def _charter(**over):
+    parts = {"title": "# Charter: Harbor", "confirmed": "Confirmed on 2026-12-17 in the record board/records/start.md. "
+             "It changes only on the CEO's recorded word.",
+             "What it is": "- A booking tool for harbour pilots (the CEO's words)",
+             "For whom": "- Harbour pilots, not shipping agents (the CEO's words)",
+             "What \"working\" means": "- A pilot books a slot in under a minute (from the study, confirmed)",
+             "Off-limits": "- Unknown: to be settled by the Architect, by the first milestone (backlog 4)",
+             "What comes first": "- The first slot booking, items 2 to 4 (the CEO's words)",
+             "People": "- The CEO (the CEO's words)",
+             "Unknowns": "- Unknown: to be settled by the Architect, by the first milestone (backlog 4)",
+             "Changes": "- None yet."}
+    parts.update(over)
+    out = [parts["title"], "", parts["confirmed"], ""]
+    for name in ck.CHARTER_FIELDS:
+        if parts.get(name) is not None:
+            out += ["## " + name, "", parts[name], ""]
+    return "\n".join(out)
+
+
+def _charter_file(tmp_path, capsys, text):
+    return _rec(tmp_path, capsys, text, "CHARTER.md")
+
+
+def test_record_a_good_charter_passes_and_the_form_is_the_charter(tmp_path, capsys):
+    code, out = _charter_file(tmp_path, capsys, _charter())
+    assert code == 0 and "holds the form of the project's charter" in out and "FAIL" not in out, out
+
+
+@pytest.mark.parametrize("over, word", [
+    ({"For whom": None}, "For whom: absent"),
+    ({"Off-limits": ""}, "Off-limits: empty"),
+    ({"What it is": "- A booking tool"}, "without its source mark"),
+    ({"What it is": "- <one line, left as the template has it> (the CEO's words)"}, "angle brackets"),
+    ({"title": "# Charter:"}, "title"),
+    ({"confirmed": "Confirmed. It changes only on the CEO's recorded word."}, "the line under the title"),
+    ({"Unknowns": "- Unknown: later"}, "Unknowns:"),
+    ({"Changes": "- the page moved"}, "Changes:"),
+])
+def test_record_a_charter_each_planted_fault_fails(tmp_path, capsys, over, word):
+    code, out = _charter_file(tmp_path, capsys, _charter(**over))
+    assert code == 1 and word in out and "does not hold the form of the project's charter" in out, out
+
+
+def test_record_an_over_cap_charter_warns_and_still_passes(tmp_path, capsys):
+    code, out = _charter_file(tmp_path, capsys, _charter(**{"What it is": "- A tool (the CEO's words)\n" * 60}))
+    assert code == 0 and "WARN" in out and "over the cap of about 60" in out
+
+
+@pytest.mark.parametrize("header", ["id: atrio-20261299-9", "kind: go", "verdict: PASS"])
+def test_record_a_charter_title_under_an_old_forms_header_keeps_the_old_form(header):
+    assert ck.record_form("---\n%s\n---\n%s" % (header, _charter())) != "charter"
+    assert ck.record_form(_charter()) == "charter"
+
+
+def test_caps_the_charter_is_held_at_60_lines_a_warning_and_exit_0(tmp_path, capsys):
+    _board(tmp_path, {"cto": 5}, page=5)
+    assert "CHARTER" not in run(tmp_path, capsys, "--caps")[1]  # a project without one gets no line
+    put(tmp_path, "board/CHARTER.md", "x\n" * 60)
+    assert line(run(tmp_path, capsys, "--caps")[1], "CHARTER.md").startswith("ok    board/CHARTER.md: 60 lines")
+    put(tmp_path, "board/CHARTER.md", "x\n" * 61)
+    code, out = run(tmp_path, capsys, "--caps")
+    assert code == 0 and line(out, "CHARTER.md").startswith("WARN  board/CHARTER.md: 61 lines")
+

@@ -23,8 +23,10 @@
          reviews and decisions. The
          board's folder is `--board`, else the `records` path in `.claude/atrio.json`, else `board`. A file already
          there is kept as it is, never replaced, so a project's own board is safe: a front page at the project root
-         stays there and no second one is written. It also appends the seat files' ignore rule to `.gitignore` when
-         that is missing. It lists what it wrote and kept.
+         stays there and no second one is written. It copies no profile section, no charter and no intake: the window
+         pastes the profile's levels when the setup or the audit says (see TEMPLATES below), and writes the charter
+         from its template after the human confirms it. It also appends the seat files' ignore rule to `.gitignore`
+         when that is missing. It lists what it wrote and kept.
 
 Exit codes: 0 done, 1 stopped (each reason printed), 2 usage error. Standard library only.
 """
@@ -47,10 +49,13 @@ RELEASE_MARKER = ".atrio-release.json"  # the installer's, in the folder a relea
 TEMPLATES_DIR = "templates"
 ROLES = ("cto", "architect", "tl")
 # The templates, as a list: (file in templates/, where it goes, its path there, per role?). `where` is "board" (the
-# board's folder), "project" (the project's root) or None (not copied: the window pastes it into the profile once
-# the CEO has confirmed the levels). A later template is one more entry. The forms of the handoffs (brief atrio-
-# 20261214-11) sit in the board's `templates/` folder: the merge tool parses every .md file directly inside the
-# reviews and decisions folders, so a template never goes in one of those.
+# board's folder), "project" (the project's root) or None (never copied by `board`: the window reads the file and
+# writes from it). `profile-section.md` is appended to the profile by the window: in the setup, with the study's
+# proposal for the levels marked as a proposal, which the CEO confirms on the setup's one page; in the audit, on the
+# CEO's go. `charter.md` and `intake.md` are read at the intake (brief atrio-20261216-2): the window writes the
+# charter to `<board>/CHARTER.md` only after the human confirms the one page. A later template is one more entry.
+# The forms of the handoffs (brief atrio-20261214-11) sit in the board's `templates/` folder: the merge tool parses
+# every .md file directly inside the reviews and decisions folders, so a template never goes in one of those.
 TEMPLATES = (
     ("BACKLOG.md", "board", "BACKLOG.md", False),
     ("BOARD.md", "board", "BOARD.md", False),
@@ -61,6 +66,8 @@ TEMPLATES = (
     ("consult.md", "board", "templates/consult.md", False),
     ("review.md", "board", "templates/review.md", False),
     ("profile-section.md", None, None, False),
+    ("charter.md", None, None, False),
+    ("intake.md", None, None, False),
 )
 BOARD_FOLDERS = ("briefs", "reviews", "decisions")
 GIT_TIMEOUT = 30
@@ -262,8 +269,8 @@ def _write_board(project, folder, source, written, kept, out, root_page=False):
             continue
         if root_page and name == "BOARD.md":
             kept.append("BOARD.md")
-            out("kept      BOARD.md (the project's front page, at its root; the check's cap on it reads "
-                "%s/BOARD.md only)" % folder)
+            out("kept      BOARD.md (the project's front page, at its root; the check's cap on it reads it "
+                "there)")
             continue
         with open(os.path.join(source, name), "rb") as handle:
             text = handle.read().decode("utf-8").replace("\r\n", "\n")

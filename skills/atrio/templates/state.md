@@ -7,6 +7,8 @@ lines at most (STANDARD §8).
 
 ## Work in flight, with agent task ids and brief ids
 
+One line per running sub-agent: its id, its branch and its phase.
+
 ## Messages received and not yet handled
 
 ## Messages sent and not yet acknowledged
