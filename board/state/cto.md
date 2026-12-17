@@ -72,7 +72,7 @@ Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown b
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/25`, `20261217-1/cto/2`, `-17-2/cto/4`,
+- **Next ids:** `20261215-1/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/26`, `20261217-1/cto/2`, `-17-2/cto/4`,
   `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/8`, `-17-7/cto/6`, `-17-8/cto/4`, `-17-9/cto/4`, `seat/cto/12`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
