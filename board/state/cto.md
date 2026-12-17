@@ -4,8 +4,8 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-17 11:08 local, re-booted in place after the compaction (seat generation 4). `main` at
-42636c2. Releases: v2.6 tagged; v2.6.1 has the CEO's go and waits for its cut commit (the release note).
+Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown by a scratch-clone install (seat generation 4). `main` at
+711396a+. Releases: v2.6 and v2.6.1 tagged. v2.7 next.
 
 ## Decisions and where each is recorded (`board/decisions/`)
 - Earlier ones stand (this file's git history, and `board/decisions/` by date).
@@ -27,13 +27,11 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - `/atrio` window records: `.claude/atrio_record_2026-12-16.md`, `.claude/atrio_record_2026-12-17.md`.
 
 ## Work in flight (brief ids)
-- **v2.6.1 (brief `atrio-20261215-1`, scope `/cto/9`):** the TL cuts the release note (G2 only) on a fresh review
-  and reports the merge commit. Round 2 PASS-WITH-MINORS at 2a06cafd (ee4a4b0); minors folded at 6c97c166; a delta review, then the merge. Then the CTO tags it (`docs/releases.md` step 4), proves it with a scratch-clone
-  install, and tells the CEO it is out.
+- **v2.6.1 (brief `atrio-20261215-1`): released.** Tagged on 20219d8 (`/cto/10`, `/cto/11`: the Architect's docs line), scratch install verified, about 9.3M against 12M. The Architect trues up the release rows in `docs/facts.md` and `docs/adopting.md`.
 - **`atrio-20261216-2` (v2.7, item 89, the new start):** lane T open; then S and K; drills on the assembled tree; then
   the CEO's gos on S and K. S also carries the §10 envelope sentence (`/cto/2`). The compaction rule is accepted
   (`/cto/4`): measures, then T1 to T3, then the folds into S, K and a gauge lane. Grant 299.5M / 449.25M (`/cto/15`, helpers, item 83 and the docs gate included, past 200M on the CEO's word; told him),
-  T3 inside drill 1; lines from the TL past 150M and 200M. M = 14.6k, S = 50k, floor about 349k (95bd14b; 3.08M against 0.5M, told the CEO); fire at 616k-618k on 650k. Gauge lane open; S and K wait for T. Headless runs after v2.6.1, read by sub-agents (`/cto/8`). **Tell the CEO when v2.7 is released and what it brings** (his ask).
+  T3 inside drill 1; lines from the TL past 150M and 200M. M = 14.6k, S = 50k, floor about 354k (353,334; the Architect corrected it at 40ef571; first measured at 95bd14b; 3.08M against 0.5M, told the CEO); fire at 616k-618k on 650k. Gauge lane open; S and K wait for T. Headless runs after v2.6.1, read by sub-agents (`/cto/8`). **Tell the CEO when v2.7 is released and what it brings** (his ask).
 - **Brief `-17-4` (branches) and `-17-5` (logo):** accepted (15ca134, 3a594b3).
 - **Consults with the Architect:**
   - `atrio-20261217-6`, context lines: answered (3664561), accepted by the CEO (42636c2).
@@ -73,7 +71,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/16`, `20261217-1/cto/2`, `-17-2/cto/4`,
+- **Next ids:** `20261215-1/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/16`, `20261217-1/cto/2`, `-17-2/cto/4`,
   `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `-17-7/cto/6`, `-17-8/cto/3`, `seat/cto/12`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
@@ -126,7 +124,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - Run `atrio_check.py --record` on every brief and decision before pointing to it.
 
 ## Checklist
-- [ ] v2.6.1: the TL's cut report; check the note says G2 only; tag the merge commit; scratch-clone install; tell the CEO.
+- [x] v2.6.1 tagged, installed from a scratch clone, told the CEO, 2026-12-17.
 - [x] Brief `-17-4`'s overrun (3.5x) told to the CEO as news, 2026-12-17.
 - [ ] v2.7: the drills, the CEO's gos on S and K, acceptance, and the release news to the CEO.
 - [ ] Helpers: the Architect's addendum, the TL's estimate, the raise (tell the CEO), then the lanes and his `/atrio` window for this repo's definitions.
