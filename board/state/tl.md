@@ -3,8 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-17, about 08:30 UTC. Seat generation 3 (an in-place re-boot after a compaction, about
-07:40 UTC). v2.6 is released (tag on a5a127c). Merged today: the test fix `atrio-20261217-1` (f975684), G2 of
+Last event covered: 2026-12-17, about 07:50 UTC. Seat generation 3 (an in-place re-boot after a compaction, about
+05:40 UTC). v2.6 is released (tag on a5a127c). Merged today: the test fix `atrio-20261217-1` (f975684), G2 of
 `atrio-20261215-1` (e212cc8, the live check passed, reported) and the logo `atrio-20261217-5` (74f5555, reported).
 The probes `atrio-20261217-3` are done and reported. Open: `atrio-20261217-4` (branch clean-up), and v2.7
 (`atrio-20261216-2`), whose re-estimate waits for consult `atrio-20261217-6`.
@@ -47,7 +47,8 @@ The probes `atrio-20261217-3` are done and reported. Open: `atrio-20261217-4` (b
     branch.
   - `atrio-20261217-3` (three headless probes): P1 yes, P2 partly, P3 yes. Six rows are with the Architect. The brief
     was near 5.1M with the window share, against 3.5M / 5.2M.
-- **`atrio-20261217-4` (delete 22 replaced branches after a check, fast, 2M / 3M; `/cto/1` acked):** next. For the
+- **`atrio-20261217-4`: done and reported.** 8 deleted, 14 kept, all 32 cited commits reachable; 7.0M against 2M
+  (the TL window). Earlier plan: For the
   two `vscode-cto-panel` branches, compare with the public extension repository (`ori-atary/atrio-vscode`, main at
   eddde1f), cloned read-only into scratch, installing nothing.
 - **`atrio-20261216-2` (v2.7, the charter and its intake, P0, full form):** brief acked 2026-12-16 (`/cto/1`); grant
@@ -107,6 +108,12 @@ The probes `atrio-20261217-3` are done and reported. Open: `atrio-20261217-4` (b
   `dursum.py` (per-module durations), and a private pointers note for brief -3.
 
 ## Honest misses
+- 2026-12-17: I committed brief -4's lane file (7d85b58) while `--record` failed on it: `--record ... | head -1 &&
+  git commit` takes the exit code of `head`. It was mended forward in the next commit. Check the checker's own exit
+  code. The same day I wrote a cost guess (about 1.5M) into a report before measuring it; the measure was 7.0M. Measure
+  before writing a cost, and give lookups of more than a few calls to a sub-agent: this window re-reads about 250k a
+  request.
+- 2026-12-17: I wrote times in local time as UTC in this file (08:30 for 06:30). Take times from `date -u`.
 - 2026-12-16: I pointed the Architect to my part 7 file before it passed `--record`; it matched no form. It was
   corrected forward into the lane-file form. Run `--record` on every record before it is pointed to.
 - 2026-12-15: the README worker's brief told it to commit its report on its branch, under board/ (main-only). The

@@ -62,7 +62,11 @@ with the remote one.
   8 that passed are deleted, remote and local. The 14 that failed are kept, with the reason for each. The counts are
   above.
 - **Merged:** nothing; there was no code.
-- **Cost:** the TL window only, about 1.5M (about seven requests), against 2M central.
+- **Cost:** the TL window only, **7.0M measured** from 07:34 to 07:47 UTC (transcript, all four fields), against 2M
+  central and a 3M ceiling. That is past 1.5x. A first line here said about 1.5M; it was a guess, corrected forward
+  by the measure. The span also holds the TL's state file and three messages on other briefs, so this brief's own
+  share is about 6M. The cause: each request of this window re-reads about 250k tokens of context, and the check took
+  about 25 requests. A sub-agent on Sonnet would have cost less than this window.
 - **Docs made untrue:** none.
 - **Findings outside the lanes:**
   - **The 14 kept branches stay until their cited commits live elsewhere,** for example under archive tags. That
