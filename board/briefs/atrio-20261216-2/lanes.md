@@ -111,6 +111,7 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
 - 2026-12-17: scope `/cto/4`: the CEO accepted all seven points of consult `atrio-20261217-6` (`board/decisions/2026-12-17-compaction-rule-accepted.md`). The order is part 5's measures first, then the tests T1 to T3, then the folds into S, K, T and a new gauge lane. The re-estimate is below; the CTO sets the grant.
 - 2026-12-17 09:12 UTC: grant `/cto/5`, 176M central / 264M buffered, with T3 run inside drill 1. Lane T opened: a Sonnet worker on `issue/atrio-20261216-2-t` from 4dc2cbd, with the state template's sub-agent line folded in (consult `atrio-20261217-6`, part 4, row T). The M and S measure started: a read-only sub-agent with a scratch script over this repository's transcripts. S, K and the gauge lane wait for M and S.
 - 2026-12-17: M and S measured (below), by a read-only sub-agent over 21 role transcripts on disk: 2.40M against 0.5M central, past 1.5x, reported to the CTO. Scope `/cto/6` (grant 179M / 268.5M): consult `atrio-20261217-7` part 6, the Explore helper test, joins the measures.
+- 2026-12-17: the Explore helper test (scope `/cto/6`, consult `atrio-20261217-7` part 6) passed; the result is below. The Architect defined M and S (consult `atrio-20261217-6`, forward line at a74baf2); the measure is running again under those definitions.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
@@ -196,3 +197,25 @@ compaction just before it.
 
 **Not measured.** The 60 % line's own record (kept only in two transcripts); the setting of the compactions of
 12-16 and 12-17; sub-agent transcripts (not used).
+
+## The helper test (consult atrio-20261217-7, part 6; 2026-12-17)
+
+**The check replayed.** Brief `atrio-20261217-4`'s cited-commit part, handed to a fresh Explore helper with that lane
+file's method as its brief, on today's refs (the 14 kept branches, `--not` every other remote branch and the tag).
+
+**Its answer matches the record:** 65 commits are held only by the kept branches (86 before the 8 deletions), 32 of
+them cited, and all 32 are on a remote branch. They are exactly the 32 the lane file names. It used bulk git commands
+(one `git grep` at 69b69f8, one `rev-list` per branch), wrote nothing and fetched nothing. One gap: the branch
+`issue/atrio-20261216-2-t` was not yet in the local remote refs, so it was not excluded; being made from `main`, it
+holds no cited commit that `main` does not.
+
+**Its cost, measured from transcripts** (the four usage fields per message id):
+- the helper: 0.22M, 11 requests, 2.7 minutes;
+- the TL window's side (reading the method, the spawn, the answer): about 4 requests at about 155k each, so about
+  0.6M;
+- the total: about 0.8M, against about 6M the TL window paid for the whole of brief `-4`, whose largest part this was.
+  Under half on any share above 27 % of the 6M. **Passed.**
+
+**The model.** Explore ran on the same model as the TL window (Opus): the definition was launched with defaults and
+no model named, and every one of its 11 requests names that model. So the saving here comes from the helper's small
+context, not from a cheaper tier.
