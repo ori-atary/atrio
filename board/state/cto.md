@@ -106,6 +106,7 @@ Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown b
 - A file that gains a protected class, or a setting a test pins, can stop every merge (item 92).
 
 - A TL that does a long check in its own window pays its whole context on every request (brief `-17-4`, 3.5x). Brief such work for a sub-agent.
+- An early in-place hand-over saves nothing until the compaction fires at the setting (about 617k); a big window's lever is fewer requests (tl, 2026-12-17).
 
 ## Local procedures
 - Write a ruling, scope or hold into the brief first, then send it.
