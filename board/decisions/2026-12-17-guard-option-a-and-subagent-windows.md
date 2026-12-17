@@ -25,3 +25,5 @@ kind: decision
    a new lane of the context gauge; the CTO places it, sizes it and tells the CEO (`/cto/26`).
 4. **The helper's silence** is held by its tools and by the guard's config, as lane G builds it. The CTO's reply of the
    same hour says what that covers and where the shell is the one soft spot.
+
+**Forward line, 2026-12-17 20:46 local (the CTO):** point 2's number, 650,000, was the CTO's, not the CEO's. His words were "1m with the 55,60,65 principles". The v2.7 rule (STANDARD §8, `/compaction-roleopt`) sets a seat's value as 65 % of its window plus the measured gap of 34,000, which is 684,000 for 1,000,000. At 650,000 the harness compacts near 616,000, about 62 %. So sub-agents take the same rule as the roles: **684,000** for a 1,000,000-token window, compacting near 65 % (`atrio-20261216-2/cto/28`).
