@@ -63,7 +63,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 
 ## Message ids handled since the last hand-over
 - 2026-12-15: -8 to `/cto/7`; -11 to `/cto/8`; 20261215-1 to `/cto/2`; 20261215-2 to `/cto/6`, all acked. Next ids:
-  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/8`, `20261215-2/cto/7`, `20261217-1/cto/2`, `seat/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/3`, `20261217-2/cto/4`, `20261217-3/cto/3`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
+  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/8`, `20261215-2/cto/7`, `20261217-1/cto/2`, `seat/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/3`, `20261217-2/cto/4`, `20261217-3/cto/3`, `20261217-4/cto/2`, `20261217-5/cto/2`, `20261217-6/cto/2`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
 - 2026-12-14 and older: closed (see this file's history).
 
 ## Messages drafted, not sent
@@ -84,6 +84,9 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - 2026-12-13: brief 4 ran about 172M against a 124M ceiling, unseen until acceptance. Times typed from memory.
 - 2026-12-12: dollar figures on a CEO page; a go record's quoted paths; `-` passed to the interpreter.
 - 2026-12-11: estimates priced the build, not the reviews (4.2x, 2.4x).
+
+- 2026-12-17: four requests from the CEO's extension work sat on `design/` branches since 2026-12-15 and 16, never
+  seen or ranked (items 94 to 97). Cause: the boot reads the board, never the open branches.
 
 ## Lessons
 - Measure a brief's use at each merge, the TL window included; before a grant, measure what was already spent.
@@ -113,6 +116,8 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 - A go record carries `branch:`, `head:` and `paths:` with bare items, quoting the CEO's words.
 - Time: from `date -u` in the same step; local is UTC+2. A CEO message's time is in the transcript's queue line.
 - No lowercase program name `claude` in a shell command line; `.claude/` paths are fine.
+- At boot, list the remote branches not merged into `main` (`git branch -r --no-merged origin/main`). A branch
+  that is not a lane's is a request or a stray: read it and rank it.
 - Fencing: check `.claude/atrio/seats/cto.json` names this session before a brief, ruling or go to merge.
 - A window is 650k; hand over by about 390k tokens.
 
