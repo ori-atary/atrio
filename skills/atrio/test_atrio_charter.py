@@ -313,35 +313,42 @@ def num(text):
 
 
 def sizing():
-    """The set value and the two measured groups, all parsed from SKILL.md's text."""
+    """The rule's numbers, the set value and the two measured groups, all parsed from SKILL.md's text."""
     text = flat(skill())
-    value = num(re.search(r"set `autoCompactWindow` to \*\*([\d,]+)\*\*", text).group(1))
-    gap = num(re.search(r"plus the ([\d,]+) gap", text).group(1))
+    rule = re.search(r"(\d+) % of the model's context window plus the ([\d,]+) gap, which is ([\d,]+) for a "
+                     r"([\d,]+)-token window", text)
+    percent, gap, value, window = int(rule.group(1)), num(rule.group(2)), num(rule.group(3)), num(rule.group(4))
     groups = {}
-    for role, peak, stated_gap, total, stated_value in re.findall(
-            r"(reviewers|workers), [\d,]+ transcripts, largest peak ([\d,]+), so [\d,]+ \+ ([\d,]+) = "
+    for role, peak, first, stated_gap, total, stated_value in re.findall(
+            r"(reviewers|workers), [\d,]+ transcripts, largest peak ([\d,]+), so ([\d,]+) \+ ([\d,]+) = "
             r"([\d,]+), under \*\*([\d,]+)\*\*", text):
-        groups[role] = tuple(num(n) for n in (peak, stated_gap, total, stated_value))
-    return text, value, gap, groups
+        groups[role] = tuple(num(n) for n in (peak, first, stated_gap, total, stated_value))
+    return text, (percent, gap, value, window), groups
 
 
-def test_every_sub_agent_kind_gets_the_roles_window_and_each_measured_peak_plus_the_gap_is_under_it():
-    text, value, gap, groups = sizing()
-    assert value == 650000  # the CEO's ruling of 2026-12-17: the roles' value for a 1,000,000-token window
+def test_every_sub_agent_kind_gets_the_roles_rule_and_each_measured_peak_plus_the_gap_is_under_it():
+    text, (percent, gap, value, window), groups = sizing()
     assert gap == gauge().GAP_DEFAULT
+    assert value == window * percent // 100 + gap  # the roles' rule, skills/compaction-roleopt/SKILL.md
+    assert "65 % of the seat's `context_window` plus 34,000 tokens" in flat(
+        (HERE.parent / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8"))
+    assert (percent, window, value) == (65, 1000000, 684000)
+    assert "The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow` by the same rule" in text
+    assert "A helper is given the same value." in text
     assert set(groups) == {"reviewers", "workers"}
-    for peak, stated_gap, total, stated_value in groups.values():
+    for peak, first, stated_gap, total, stated_value in groups.values():
+        assert first == peak  # the first term of the sum is the stated peak
         assert stated_gap == gap
         assert total == peak + gap
         assert stated_value == value
         assert total < value
-    assert "A helper is given the same value." in text
-    assert "a ceiling and not a cost" in text
+    assert "650,000" not in text
+    assert "a ceiling and not a cost" in text and "compacts near 65 %" in text
     assert "rounded up" not in text and "a margin of 15 %" not in text
 
 
 def test_the_text_says_how_workers_are_selected():
-    text, _, _, _ = sizing()
+    text, _, _ = sizing()
     assert "`agentType` in the `agent-<id>.meta.json` beside its `agent-<id>.jsonl`" in text
     assert "and any names they had before a rename)" in text and "`atrio-worker`" in text
     assert "the agent type is not recorded" not in text
