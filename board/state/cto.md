@@ -37,7 +37,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - **Brief `-17-4` (branches) and `-17-5` (logo):** accepted (15ca134, 3a594b3).
 - **Consults with the Architect:**
   - `atrio-20261217-6`, context lines: answered (3664561), accepted by the CEO (42636c2).
-  - `atrio-20261217-7`, helpers (item 100): answered (fdb51c9). The CEO decided past it (`2026-12-17-role-helpers-in-v2-7.md`): a helper per trio role in v2.7, talking only to its role, enforced, fitted to the role. Helper test PASSED (`/tl/helpertest`: 0.8M against about 6M, same answer; Explore ran on Opus, so the saving is context). Addendum acked (`/cto/3`, 3M); then the TL estimates; the grant may pass 180M on his word.
+  - `atrio-20261217-7`, helpers (item 100): answered and addendum accepted (5e76e3a, A1-A5): three fitted helper definitions, two-layer enforcement, a guard lane first, about 30M. Ruling `/cto/5`: the interim brief line; every sub-agent held to its parent. Scope `-16-2/cto/9` to the TL for the estimate.
   - `atrio-20261217-2`, benchmarks: answered (f56ef36) and accepted.
 - **Benchmark epic (item 42, P1):** gate 1 `atrio-20261217-3` accepted (a role can run headless, send, receive; the
   driver resumes it after a compaction). Next:
@@ -70,8 +70,8 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/9`, `20261217-1/cto/2`, `-17-2/cto/4`,
-  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `-17-7/cto/4`, `seat/cto/12`.
+- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/10`, `20261217-1/cto/2`, `-17-2/cto/4`,
+  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `-17-7/cto/6`, `seat/cto/12`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
 ## Messages drafted, not sent
@@ -108,6 +108,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 
 ## Local procedures
 - Write a ruling, scope or hold into the brief first, then send it.
+- Until v2.7's guard lane merges, every sub-agent brief (mine included) carries: "Use no connector (MCP) tool and send no message. Your final answer is your only report." (`-17-7/cto/5`).
 - Time: `date -u -d '+2 hours'` in the very command that writes a time; never type one.
 - Shared checkout: commit only own paths (`git add -- <path>` for new files), then
   `git fetch -q origin && git rebase -q --autostash origin/main`, then push.
