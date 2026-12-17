@@ -37,6 +37,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - **Brief `-17-4` (branches) and `-17-5` (logo):** accepted (15ca134, 3a594b3).
 - **Consults with the Architect:**
   - `atrio-20261217-6`, context lines: answered (3664561), accepted by the CEO (42636c2).
+  - `atrio-20261217-7`, a helper for each role (item 100, the CEO's idea): sent, up to 8M central. Bring the answer to the CEO plainly, over-design weighed.
   - `atrio-20261217-2`, benchmarks: answered (f56ef36) and accepted.
 - **Benchmark epic (item 42, P1):** gate 1 `atrio-20261217-3` accepted (a role can run headless, send, receive; the
   driver resumes it after a compaction). Next:
@@ -64,13 +65,13 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 
 ## Messages sent, not yet acknowledged
 - None to the TL: `/cto/9` and `-16-2/cto/4` acked; the cut is running, the v2.7 re-estimate comes next.
-- To the Architect: the check-in, with news of the acceptance (no ack needed).
+- To the Architect: `atrio-20261217-7/cto/1`, the consult (ack with the estimate).
 
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
 - **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/5`, `20261217-1/cto/2`, `-17-2/cto/4`,
-  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `seat/cto/12`.
+  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `-17-7/cto/2`, `seat/cto/12`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
 ## Messages drafted, not sent
