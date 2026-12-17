@@ -3,23 +3,32 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-17, about 10:30 UTC. Seat generation 3; this window was compacted again about 08:50 UTC
-and re-booted in place. v2.6 is released (tag on a5a127c). Merged today: `atrio-20261217-1` (f975684), G2 of
-`atrio-20261215-1` (e212cc8) and `atrio-20261217-5` (74f5555); `-3` and `-4` are done, all reported.
-**Running now (four sub-agents):**
-- **The v2.6.1 cut** (`atrio-20261215-1/cto/9`, grant 12M / 18M) on `issue/atrio-20261215-1-release`.
-  - Round 1 FAILED at 9ade590c (db76548).
-  - Round 2 is at 2a06cafd, with a fresh Opus reviewer on it.
-  - The CTO tags the merge commit; the note must describe G2 only.
-- **v2.7 lane T** on `issue/atrio-20261216-2-t`: in its full suite.
-- **The v2.7 gauge lane** (high-assurance) on `issue/atrio-20261216-2-gauge`, on M = 14.6k and S = 50k.
-- **The v2.7 guard lane** (the role helpers, high-assurance) on `issue/atrio-20261216-2-guard`.
-**v2.7's grant** is 237M / 355.5M (`/cto/10`).
-- Report the spend at each merge, the window included.
-- Send the CTO a line, with the spend by part, at 120M, 150M and 200M.
-- S and K wait for T's merge.
-- Part 5's headless runs and T1 and T2 come after the v2.6.1 merge. The window only launches and judges them, and a
-  sub-agent reads the output and the transcripts (`/cto/8`).
+Last event covered: 2026-12-17, about 15:30 UTC. Seat generation 3, at its 55 % warning: draining, hand-over next.
+v2.6 and v2.6.1 are released (v2.6.1 tagged on 20219d8). Merged today for v2.7: lane T (26002e1) and the gauge lane
+(7fe93ef, narrowed by `/cto/16`). **Network:** GitHub's SSH timed out at about 15:20 UTC. The local `main` holds three
+unpushed board commits: 3bd945a (K review), 6a4ae96 (S review), 79e1dee (guard review). Push them first.
+
+**v2.7 lanes (brief `atrio-20261216-2`, grant 360M / 540M, `/cto/18`), with the sub-agents by id:**
+- **Lane S** (`issue/atrio-20261216-2-s`, head 78030151): FAIL (6a4ae96, four must-fixes).
+  - Worker `a1545a6881e3d62fa` ended on the drain with nothing folded, because the fetch failed.
+  - Round 2's brief is in this window's transcript: rebase onto main; the four must-fixes; should-fixes 5 to 8 and 10
+    (I2 to the guard's final `_spawn_list`; a tie test to the gauge's constants and `CHARTER_CAP`); nice-to-haves 11
+    to 14.
+  - Should-fix 9 (`templates/brief.md` has no charter section), the `atrio_check.py:444` comment and the
+    `docs/facts.md:18` line are the TL's to place: a later T fold, and the Architect at the tag.
+- **Lane K** (`issue/atrio-20261216-2-k`): round 1 FAIL at 574d9b5c (3bd945a). Round 2 is at af54e502.
+  - Reviewer `ac7f1fe70bee64718` is running, drained: its verdict is the next record.
+  - K's round 2 added `templates/helper.md` and `helper-note.md`, and changed `atrio_adopt.py`'s TEMPLATES.
+- **The guard lane** (`issue/atrio-20261216-2-guard`, head 4a2c5538) has **stopped under STANDARD §6**: two FAILs
+  (075bb73 and adf298d at 42e39521, then 79e1dee). Must-fix, ceo_only: a helper's shell copy to the repository root,
+  into a worktree, or a removal of a worktree folder still passes. The reviewer gives a two-line fix.
+  - The next step: challenge it with the Architect and bring the CTO options. My recommendation is a round 3 with the
+    reviewer's exact fix, on an Opus worker (§1 allows it after a failed round), then one top-tier delta review.
+  - Worker `a9ca74cfca50fe3d2` has ended.
+- **After them:** the drills 1 and 4 with T3, L1 to L4 (the guard's live tests, the TL's own), then the docs gate (its
+  tie test is its own lane), then the CEO's gos on S and K, then the release note and the tag.
+- **Spend:** about 218M at the gauge merge. Lines go to the CTO at 300M and 340M, measured at each merge.
+  `spend.py` lives in the scratchpad.
 **Every sub-agent brief** says: "Use no connector (MCP) tool and send no message. Your final answer is your only
 report." (`-17-7/cto/5`, until the guard lane merges.)
 **One test process at a time:** workers check for a running pytest before the full suite. The merge tool's suite
