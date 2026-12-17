@@ -30,6 +30,10 @@ VOLATILE = {'handed_off_at'}
 # v2.7 (brief atrio-20261216-2, gauge lane): the warning line's text names the line in tokens, the step rule and, for
 # the TL, the drain. Its place and its opening words stay the base's; only its body after "the hand-over is at" differs.
 WARNING = re.compile(r'(context \d+% used: the hand-over is at )[^"]*?(?=\\n|"\}\})')
+# The TL's drain, also said with the hand-over line when one reading jumps past the warning; the pre-compact brief no
+# longer names a percent ("its 60% line" became "its hand-over line", true wherever the line sits).
+DRAIN = re.compile(r' Drain your sub-agents now:[^"]*?ids, not names\.')
+BRIEF = re.compile(r'handed over at its (?:\d+% |hand-over )line')
 
 
 def base_script(tmp: Path) -> Path:
@@ -86,7 +90,7 @@ class Side:
             r = subprocess.run([sys.executable, str(self.script), step['mode']], input=raw,
                                capture_output=True, env=self.env, check=False, timeout=60)
         shown = r.stdout.decode('utf-8') + '|' + r.stderr.decode('utf-8')
-        shown = WARNING.sub(r'\1<WARNING>', SEAT_NOTE.sub('', shown))
+        shown = BRIEF.sub('handed over at its LINE', WARNING.sub(r'\1<WARNING>', DRAIN.sub('', SEAT_NOTE.sub('', shown))))
         return r.returncode, shown.replace(str(self.script).replace(os.sep, '/'), '<GAUGE>')
 
     def seats(self) -> dict[str, Any]:

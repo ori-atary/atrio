@@ -99,7 +99,10 @@ def test_the_profile_window_is_the_denominator(h: H) -> None:
 def test_a_smaller_window_moves_every_line(h: H) -> None:
     h.set_profile(profile(values(window=500_000, autocompact=250_000)))
     boot(h)
-    assert 'hand-over line' in h.said('post-tool', 'S', 301_000)
+    # compaction at 250,000 less the default gap of 34,000 is 216,000; the hand-over is that less M: 201,400
+    first = h.said('post-tool', 'S', 201_399)
+    assert 'Start no long step' in first and 'run /demo-tl-oldtonew' not in first
+    assert 'run /demo-tl-oldtonew' in h.said('post-tool', 'S', 201_400)
     assert h.state('S')['capacity']['compacts_at'] == 50
 
 
