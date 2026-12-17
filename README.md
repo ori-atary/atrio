@@ -156,6 +156,12 @@ role.
 `/atrio` studies your project, sets up the three roles fitted to it, checks the result, and gives you the three
 commands to launch your CTO, Architect and Team Lead. From then on, you talk to your CTO.
 
+Part of that setup is `/compaction-roleopt`, which `/atrio` runs for you before it arms the guards. It wires the
+context gauge into Claude Code's hooks, so each role hands over at 60 % and boots again as the same role in the same
+window after a compaction ([how it works](#persistence-the-compaction-role-optimisation)). This is what lets the roles
+keep their knowledge across compactions; it has held in tested cases on Windows 11. To check or repair that setup
+later, run `/compaction-roleopt` yourself in the project.
+
 The full walkthrough, including the installation profile, is in
 [Adopting ATRIO](https://github.com/ori-atary/atrio/blob/main/docs/adopting.md).
 
