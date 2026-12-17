@@ -83,8 +83,11 @@ It never prints "verified", "enforced", "active", "protected" or "secure". A pas
 
 `--caps` stands beside the hook checks and shares the file with them, nothing else (merged 2026-12-15, brief
 `atrio-20261214-8`). STANDARD §13 rule 7 asks for a check that holds a cap at each role's boot. The mode holds the
-two sizes the standard fixes, and no other: a role's state file, about 150 lines (§8), and the CEO's page, about
-60 lines (§13 rule 6).
+sizes the standard fixes, and no other:
+- a role's state file, about 150 lines (§8);
+- the CEO's page, about 60 lines (§13 rule 6);
+- since lane T of brief `atrio-20261216-2`, merged at `26002e1`, the project's charter, about 60 lines. The rule for it is consult `atrio-20261216-1`, part 2, and
+  it reaches the standard with lane S.
 
     "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py --caps
 
@@ -92,7 +95,8 @@ two sizes the standard fixes, and no other: a role's state file, about 150 lines
   `state/<name>.md` for each role of the config's `write_allowlist` (the last word of the role's name, so
   `<p>-cto` gives `cto`) and for any other `.md` file found in `state/`; and the page, `BOARD.md`. Where the
   board's folder holds no `BOARD.md` and the project's root does, the root's page is counted, under the same cap:
-  a project that already kept its front page there keeps it.
+  a project that already kept its front page there keeps it. And the charter, `CHARTER.md`, when the board's
+  folder holds one. A project that has not run v2.7's start has none, and gets no line for it, not a `--`.
 - **What it prints.** One line per file: `ok` with the count and the cap; `WARN` when the file is over its cap;
   `--` when the file is not there, or the project has no board folder. Lines are counted by their newline bytes.
 - **It warns and never blocks.** It exits 0 whatever it finds: a file over its cap, a config that cannot be read
@@ -121,7 +125,9 @@ entry there.
 `--record <file>` checks that one record holds its form (merged 2026-12-15, brief `atrio-20261214-11`, lane R;
 the design is `docs/consults/atrio-20261214-12.md`). The forms are those of standard v2.6, in force since
 2026-12-15: its §15 says the project's check reads a record's form, and that a record that fails is corrected
-before it is pointed to. `/atrio` writes the four templates into the board's `templates/` folder.
+before it is pointed to. `/atrio` writes the four templates into the board's `templates/` folder. Since lane T of brief `atrio-20261216-2`, merged at `26002e1`, the
+check also knows the project's charter. Its template, `skills/atrio/templates/charter.md`, stays in the skill with
+the intake's. `/atrio` fills it at the intake: how it does so is lane K's.
 
     "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py --record <file>
 
@@ -133,6 +139,7 @@ before it is pointed to. `/atrio` writes the four templates into the board's `te
 | A decision file | `kind: go` or `kind: waiver`; or a header with `kind` and `date` and no `id` | a date; the CEO's words quoted; and for a go or a waiver, that the merge tool's own reader counts it |
 | A brief | an `id` key in its header, or a title that starts "# Brief " | the header's `id`, `from`, `to`, `date` and `form`; the id as the file's name or its start; the title "# Brief <id>: ..."; the six parts of the short form, and the five more of the full one; "Not authorised:" with words after it; a budget with its unit, or "none"; each grounding fact with exactly one of the five marks, and "check:" on an inferred or unverified one; "Default:" on each decision; a high-assurance brief is never short. A brief with `kind: consult` is checked for its header and title only. Its acceptance, once there: the heading with its time, "Accepted" or "Sent back" on a named report, and the lines Met, Limits accepted, Spend (two numbers and a unit) and Findings filed |
 | A lane file | a title that starts "# Lanes of brief" | the title's id as the folder's name; "Challenge"; the five parts of a full brief's half, all or none; the heading "Lane states"; and for its report, once there, the six lines, with two numbers and a unit in "Cost" |
+| The project's charter | a title that starts "# Charter:", checked last, so a record with `id`, `kind` or `verdict` keeps its own form | the title "# Charter: <the project>"; under it, one line with the date of the confirmation, the path of its record, and that the charter changes only on the CEO's recorded word; the eight parts What it is, For whom, What "working" means, Off-limits, What comes first, People, Unknowns and Changes. Each content line of the first six ends in its source mark, "(the CEO's words)" or "(from the study, confirmed)", or is an Unknown line. An Unknown line names who settles it, by when, and its backlog id. Changes holds "None yet" or dated lines that name a decision file. A WARN over about 60 lines |
 | A consult's answer | a title that starts "# Consult " | the title "# Consult <id>: <the question>"; "Asked by ... on <date> under STANDARD ..."; "The answer"; "Read for it"; "Not read", with words after it; "Who decides what"; "Not answered here" when the answer has question sections; and for a departure from a rule, one of the three answers |
 
 In every form, a line of the template left in angle brackets fails.
