@@ -97,10 +97,12 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - 2026-12-17: consult `-17-6`'s floor ignored the 60 % cap. The gauge lane's worker found it (floor now about 354k).
 - 2026-12-16: I wrote `README.md` and `docs/vision.md` into `docs/path-classes.md` as CEO-gated without asking what
   else reads the class; the merge tool's text rule does, and the first merge after found it (`ce79e05`).
-- Before 2026-12-15: false git premises; a one-sided contract check; pointers before their commits; a token count a
-  quarter low; an old product name; a check whose violation my command pushed past (history in git).
+- 2026-12-17: since my compaction, my docs check ran with no paths, checked nothing and printed 0; a mixed-case name
+  went out (`81091ad`) and blocked S's required check. Fixed at `b9a6627`; the check refuses an empty run.
+- Before 2026-12-15: false git premises, one-sided checks, early pointers, a low token count (history in git).
 
 ## Lessons
+- A check that reports nothing found is tested on a known-bad input before it is trusted; an empty run is a failure.
 - Text with backticks never goes into a double-quoted shell string: write a script file and run it by its path.
 - In Git Bash, `grep -c $'\r$'` reads 0 on a CRLF file; count line endings with `doccheck.py`, which reads bytes.
 - Before calling a path rule safe, ask what a merge writes on disk, not what the name says.
@@ -129,7 +131,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   removal in `docs/` is refused.
 - **Line endings:** the checkout's files are CRLF; the Write tool leaves LF. A file must be uniform.
 - **The check before every commit of mine,** one chain that stops on its exit code: `doccheck.py` in the scratch
-  folder, run from the root with the profile's interpreter and `-I`. It loads `tools/rename/rename_lib.py`,
+  folder, run from the root with the profile's interpreter and `-I`, **given every path the commit holds** (it
+  refuses an empty run since 2026-12-17). It loads `tools/rename/rename_lib.py`,
   skips what the repository's check skips, runs `path_violations` and `text_violations`, and fails on mixed line
   endings. For a new page, also check that every cited file exists. A change to `docs/architecture.md` also runs
   `skills/atrio/test_atrio_templates.py` (it holds the five numbered headings).
