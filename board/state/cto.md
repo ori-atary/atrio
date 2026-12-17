@@ -33,7 +33,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - **`atrio-20261216-2` (v2.7, item 89, the new start):** lane T open; then S and K; drills on the assembled tree; then
   the CEO's gos on S and K. S also carries the §10 envelope sentence (`/cto/2`). The compaction rule is accepted
   (`/cto/4`): measures, then T1 to T3, then the folds into S, K and a gauge lane. Grant 179M / 268.5M (`/cto/5`, `/cto/6` helper test),
-  T3 inside drill 1; a line from the TL past 120M. M/S measured (1.88M against 0.5M, 3.8x; told the CEO): fire at 616k-618k on 650k; S max TL 35k, CTO 40k, Architect 159k (outlier, being checked); M's reading goes to the Architect. **Tell the CEO when v2.7 is released and what it brings** (his ask).
+  T3 inside drill 1; a line from the TL past 120M. M = 14.6k, S = 50k, floor about 349k (95bd14b; 3.08M against 0.5M, told the CEO); fire at 616k-618k on 650k. Gauge lane open; S and K wait for T. Headless runs after v2.6.1, read by sub-agents (`/cto/8`). **Tell the CEO when v2.7 is released and what it brings** (his ask).
 - **Brief `-17-4` (branches) and `-17-5` (logo):** accepted (15ca134, 3a594b3).
 - **Consults with the Architect:**
   - `atrio-20261217-6`, context lines: answered (3664561), accepted by the CEO (42636c2).
@@ -70,7 +70,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/8`, `20261217-1/cto/2`, `-17-2/cto/4`,
+- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/9`, `20261217-1/cto/2`, `-17-2/cto/4`,
   `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `-17-7/cto/4`, `seat/cto/12`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
