@@ -28,11 +28,11 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 
 ## Work in flight (brief ids)
 - **v2.6.1 (brief `atrio-20261215-1`, scope `/cto/9`):** the TL cuts the release note (G2 only) on a fresh review
-  and reports the merge commit. Round 1 FAILED at 9ade590c (db76548): two false claims (PowerShell glued braces refused; the profile never written). The worker folds them. Then the CTO tags it (`docs/releases.md` step 4), proves it with a scratch-clone
+  and reports the merge commit. Round 2 PASS-WITH-MINORS at 2a06cafd (ee4a4b0); minors folded at 6c97c166; a delta review, then the merge. Then the CTO tags it (`docs/releases.md` step 4), proves it with a scratch-clone
   install, and tells the CEO it is out.
 - **`atrio-20261216-2` (v2.7, item 89, the new start):** lane T open; then S and K; drills on the assembled tree; then
   the CEO's gos on S and K. S also carries the §10 envelope sentence (`/cto/2`). The compaction rule is accepted
-  (`/cto/4`): measures, then T1 to T3, then the folds into S, K and a gauge lane. Grant 260M / 390M (`/cto/12`, helpers and item 83 included, past 200M on the CEO's word; told him),
+  (`/cto/4`): measures, then T1 to T3, then the folds into S, K and a gauge lane. Grant 299.5M / 449.25M (`/cto/15`, helpers, item 83 and the docs gate included, past 200M on the CEO's word; told him),
   T3 inside drill 1; lines from the TL past 150M and 200M. M = 14.6k, S = 50k, floor about 349k (95bd14b; 3.08M against 0.5M, told the CEO); fire at 616k-618k on 650k. Gauge lane open; S and K wait for T. Headless runs after v2.6.1, read by sub-agents (`/cto/8`). **Tell the CEO when v2.7 is released and what it brings** (his ask).
 - **Brief `-17-4` (branches) and `-17-5` (logo):** accepted (15ca134, 3a594b3).
 - **Consults with the Architect:**
@@ -73,7 +73,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/15`, `20261217-1/cto/2`, `-17-2/cto/4`,
+- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/16`, `20261217-1/cto/2`, `-17-2/cto/4`,
   `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `-17-7/cto/6`, `-17-8/cto/3`, `seat/cto/12`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
