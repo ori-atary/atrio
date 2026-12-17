@@ -30,10 +30,9 @@ are in new windows too. Next: consult `atrio-20261216-1` (backlog item 89, P0).
 No sub-agent of mine is running.
 - **Consult `atrio-20261217-2`** (`board/briefs/atrio-20261217-2.md`, `14ef962`; `-17-2/cto/1`): the design of the
   ATRIO benchmarks (item 42, P1), on the CEO's plan (private copy: `private/requests/2026-12-16-benchmark-plan.md`,
-  read whole). My estimate 13M central, 19.5M buffered: with the CEO, the CTO recommends yes. **Granted now: parts 2
-  and 3, about 6.5M** (`-17-2/cto/2`, `38cc4a6`). Eight read-only agents ran (about 0.65M of their own). **DRAFT at
-  `docs/consults/atrio-20261217-2.md`:** parts 2 and 3 written. Next: on the CEO's forward line in the brief, parts
-  1, 4 to 7, the answer, who decides, not answered; then `--record` and a pointer.
+  read whole). **Granted whole: 13M central, 19.5M ceiling** (`-17-2/cto/3`, `0e1278f`). **ANSWERED 2026-12-17**,
+  `--record` passes, pointer `-17-2/architect/2`. Seven changes, eight CEO decisions, five cost gates; the first
+  spend is three probes (~2M). Next: the CTO's ruling, as a forward line; the probes' facts into harness-facts.
 - **Consult `atrio-20261216-1`** (`board/briefs/atrio-20261216-1.md`, `0b85b67`; message `-16-1/cto/1`): the
   design of how ATRIO starts in a project, from the CEO's request (private copy: the installation folder's
   `private/requests/2026-12-16-request-atrio-start.md`, read it whole first). Seven parts; the answer goes to
@@ -81,7 +80,7 @@ None (the CEO took `-15-1/architect/2`'s view, `9d308f0`).
   `atrio-20261215-1/tl/hold-merge` (acked) and `/tl/clear-hold` (G2 not merged; no G2 docs yet).
 - From the CTO, after the answer: `atrio-20261217-2/cto/1` and `/cto/2` (acked plainly). `atrio-20261216-1/cto/4` (read whole; changes 1, 3, 4 and the grant with the CEO; backlog at `728fe52`; no action until his forward line). The CTO's reply to `seat/architect/11`: `/cto/5` is its next unused id, never sent.
 - Next ids of mine: `seat/architect/12`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/3`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/1`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`.
 
 ## Messages drafted, not sent
 
