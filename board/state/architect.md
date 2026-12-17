@@ -43,8 +43,8 @@ No sub-agent of mine is running.
   Next: at the merges, `docs/facts.md` (the floor), `gauge-failures.md`.
 - **Consult `atrio-20261217-2`** (the benchmarks, item 42): answered at `f56ef36`; **the CEO accepted the design**
   (`board/decisions/2026-12-17-benchmark-design-accepted.md`); "no limit" inside a run, the equal ceiling a safety
-  stop; probes P1 and P3 yes, P2 partly. All three in its forward lines (`bb4a124`). Next: the driver's consult or
-  review when its brief comes (after v2.7 and item 48's Linux half).
+  stop; probes P1 and P3 yes, P2 partly (`bb4a124`). Since: the epic is the CTO's, with a bench TL in its own
+  repository (brief `-17-9`, `90d9ecb`), no Architect time in v2.7. A standard line on a second TL: after the gate.
 - **Consult `atrio-20261216-1`** (how ATRIO starts; item 89): answered at `e48129b`; the CEO accepted changes 1, 3, 4
   and granted v2.7 (brief `atrio-20261216-2`). **Next for me:** at v2.7's merges, `docs/adopting.md`,
   `docs/adopting-existing-roles.md`, `docs/facts.md` (no time or quality claim until runs are measured), about 3M.
@@ -64,8 +64,7 @@ No sub-agent of mine is running.
   Windows only; whether a skill reached through the personal skills link is told its own folder.
 - **A merge run holds docs and code pushes** (finding A11): on the TL's hold, no commit and no push until its
   all-clear. Draft off-tree meanwhile (the scratch folder), never in the checkout.
-- Open findings with the CTO: A13 (case on macOS), A15 (a worker's board file on its branch); my item 86; item 92
-  (a class gained without the text check), filed from my miss.
+- Open with the CTO: findings A13, A15; items 86, 92 (from my miss).
 
 ## Messages received, not yet handled
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
