@@ -28,6 +28,12 @@ are in new windows too. Next: consult `atrio-20261216-1` (backlog item 89, P0).
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running.
+- **Consult `atrio-20261217-2`** (`board/briefs/atrio-20261217-2.md`, `14ef962`; `-17-2/cto/1`): the design of the
+  ATRIO benchmarks (item 42, P1), on the CEO's plan (private copy: `private/requests/2026-12-16-benchmark-plan.md`,
+  read whole). My estimate 13M central, 19.5M buffered: with the CEO, the CTO recommends yes. **Granted now: parts 2
+  and 3, about 6.5M** (`-17-2/cto/2`, `38cc4a6`). Eight read-only agents ran (about 0.65M of their own). **DRAFT at
+  `docs/consults/atrio-20261217-2.md`:** parts 2 and 3 written. Next: on the CEO's forward line in the brief, parts
+  1, 4 to 7, the answer, who decides, not answered; then `--record` and a pointer.
 - **Consult `atrio-20261216-1`** (`board/briefs/atrio-20261216-1.md`, `0b85b67`; message `-16-1/cto/1`): the
   design of how ATRIO starts in a project, from the CEO's request (private copy: the installation folder's
   `private/requests/2026-12-16-request-atrio-start.md`, read it whole first). Seven parts; the answer goes to
@@ -44,9 +50,8 @@ No sub-agent of mine is running.
   Both adoption pages follow the record of the CEO's first `/atrio` in an adopting project (not the window of
   2026-12-16, which changed this repository only).
 - **Brief `atrio-20261215-1`, lane G2** (the guard refuses the machine's forbidden command forms; item 74), at
-  `5d3d2da`, PASS-WITH-MINORS; **its merge was refused** (`ce79e05`): the text rule reaches `README.md` and
-  `docs/vision.md` since `aa5c495` classed them CEO-gated (U+00B7; U+2500, U+2502, U+2514, U+251C). Every merge
-  waits for the CEO's choice (`-15-1/tl/2` to the CTO); `docs/merge-tool.md` says so since 2026-12-17. My note: `docs/consults/atrio-20261215-1-architect-1.md`. When G2
+  `5d3d2da`, PASS-WITH-MINORS; its merge was refused by the text rule until the CEO added five characters
+  (`9d308f0`, `9f895cd`); it retries after brief `-17-1` (a test fix). My note: `docs/consults/atrio-20261215-1-architect-1.md`. When G2
   merges: the interface row in `docs/architecture.md` (the values block gains the guard as a reader, its first file
   outside the project); `docs/atrio-guard.md` ("Locked out"); `docs/gauge-failures.md`; `docs/facts.md`.
 - **The step-5 check of "This machine"** (`docs/releases.md`): a new window running `/atrio` from the release, the
@@ -67,21 +72,21 @@ None. The CTO window is "ATRIO CTO session" (generation 4); the TL's is "Atrio t
 (generation 3).
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261215-1/architect/2` to the CTO: the merge block's five code points (the TL's note names two of the
-  four box-drawing ones) and my view: widen `allowed_text` by exactly them, in the CEO's window.
+None (the CEO took `-15-1/architect/2`'s view, `9d308f0`).
 
 ## Message ids handled since the last hand-over
 - From the CTO: everything up to the last hand-over; `atrio-20261216-1/cto/1`, `/cto/2`, `/cto/3` (each acked:
   `-16-1/architect/1` to `/3`); `seat/cto/10`.
 - From the TL: everything up to the last hand-over; `seat/tl/3`; `atrio-20261216-1/tl/1` (acked);
   `atrio-20261215-1/tl/hold-merge` (acked) and `/tl/clear-hold` (G2 not merged; no G2 docs yet).
-- From the CTO, after the answer: `atrio-20261216-1/cto/4` (read whole; changes 1, 3, 4 and the grant with the CEO; backlog at `728fe52`; no action until his forward line). The CTO's reply to `seat/architect/11`: `/cto/5` is its next unused id, never sent.
+- From the CTO, after the answer: `atrio-20261217-2/cto/1` and `/cto/2` (acked plainly). `atrio-20261216-1/cto/4` (read whole; changes 1, 3, 4 and the grant with the CEO; backlog at `728fe52`; no action until his forward line). The CTO's reply to `seat/architect/11`: `/cto/5` is its next unused id, never sent.
 - Next ids of mine: `seat/architect/12`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/3`;
-  `atrio-20261214-8/architect/3`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/1`.
 
 ## Messages drafted, not sent
 
 ## Files outside the repo
+- The scratch folder also holds `bench-notes.md`, the research notes for `-17-2` (the draft holds them all).
 - The session's scratch folder holds `doccheck.py`, the check before a commit (below). Rebuilt from that
   description if lost.
 
