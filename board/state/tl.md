@@ -3,11 +3,17 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-17, about 07:50 UTC. Seat generation 3 (an in-place re-boot after a compaction, about
-05:40 UTC). v2.6 is released (tag on a5a127c). Merged today: the test fix `atrio-20261217-1` (f975684), G2 of
-`atrio-20261215-1` (e212cc8, the live check passed, reported) and the logo `atrio-20261217-5` (74f5555, reported).
-The probes `atrio-20261217-3` are done and reported. Open: `atrio-20261217-4` (branch clean-up), and v2.7
-(`atrio-20261216-2`), whose re-estimate waits for consult `atrio-20261217-6`.
+Last event covered: 2026-12-17, about 09:12 UTC. Seat generation 3; this window was compacted again about 08:50 UTC
+and re-booted in place. v2.6 is released (tag on a5a127c). Merged today: `atrio-20261217-1` (f975684), G2 of
+`atrio-20261215-1` (e212cc8) and `atrio-20261217-5` (74f5555); `-3` and `-4` are done, all reported.
+**Running now (three sub-agents):**
+- the v2.6.1 cut (`atrio-20261215-1/cto/9`, grant 12M / 18M): a Sonnet worker on `issue/atrio-20261215-1-release`.
+  Only G2 has changed under `skills/` since v2.6. The CTO tags the merge commit; the note must describe G2 only.
+- v2.7 lane T (`atrio-20261216-2`): a Sonnet worker on `issue/atrio-20261216-2-t`, with the state-template fold.
+- v2.7 part 5's first measure, M and S from the transcripts on disk (a Sonnet sub-agent, read-only, scratch script).
+**v2.7's grant** is 176M / 264M (`/cto/5`), with T3 run inside drill 1. Report spend at each merge, the window
+included; send the CTO a line when the total passes 120M. S, K and the gauge lane open after M and S are measured.
+**One test process at a time:** the release's merge-tool suite must not overlap with lane T's full suite.
 
 ## Decisions and where each is recorded
 - Lane plans, rulings, lane state, figures, spend: `board/briefs/<id>/lanes.md`. Branch reviews:
