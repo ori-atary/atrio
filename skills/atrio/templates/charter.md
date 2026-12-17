@@ -3,9 +3,10 @@
 Confirmed on <the date, yyyy-mm-dd> in the record <the path of the /atrio record>. It changes only on the
 CEO's recorded word.
 
-Every line below ends with its source: (the CEO's words), (from the study, confirmed) or Unknown. A guess is never
-written as a fact. The meaning of P0 to P3 and the line of authority (who decides merge, push and release) are in
-the profile, `.claude/atrio/PROFILE.md`: cite them, never restate them. At most about 60 lines.
+Every line below ends with (the CEO's words) or (from the study, confirmed), or is a line "Unknown: to be settled
+by the role named, by the milestone named (the backlog id)". A Changes line is dated and names its decision file. A guess is
+never written as a fact. The meaning of P0 to P3 and the line of authority (who decides merge, push and release) are
+in the profile, `.claude/atrio/PROFILE.md`: cite them, never restate them. At most about 60 lines.
 
 ## What it is
 

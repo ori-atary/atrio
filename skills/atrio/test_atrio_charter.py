@@ -170,8 +170,8 @@ def test_what_a_question_fills_is_a_charter_field_or_a_cited_profile_part():
             if item in ck.CHARTER_FIELDS:
                 named.add(item)
             else:
-                assert item.startswith(("the profile's", "the CEO's line")), item
-    assert named == set(ck.CHARTER_FIELDS) - {"Changes"}, "every field but Changes has a question that fills it"
+                assert item.startswith(("the profile's", "the CEO's line", "an Unknown for")), item
+    assert named == set(ck.CHARTER_FIELDS) - {"Changes", "Unknowns"}, "every field but Changes and Unknowns has a question"
 
 
 def test_the_intake_holds_the_questions_and_not_the_budgets_or_the_stop_rule():
@@ -186,3 +186,17 @@ def test_the_intakes_unknown_line_is_one_the_form_accepts():
     line = "Unknown: to be settled by the role named, by the milestone named (the backlog id)"
     assert line in " ".join(template("intake.md").split())
     assert ck._CHARTER_UNKNOWN_FULL.match(line)
+
+
+def test_the_record_path_is_read_from_the_line_under_the_title_and_not_from_the_preamble():
+    text = filled()
+    assert ".claude/atrio/PROFILE.md" in text  # the preamble holds a path that must not stand in for the record's
+    assert failures(text) == []
+    bare = text.replace(" in the record board/records/start.md", "")
+    assert bare != text
+    assert any("the line under the title" in m for m in failures(bare))
+
+
+def test_a_change_line_with_an_impossible_date_fails():
+    bad = filled().replace("- None yet.", "- 2026-13-45: moved (board/decisions/x.md)")
+    assert any(m.startswith("Changes:") for m in failures(bad))

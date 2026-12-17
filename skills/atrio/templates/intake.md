@@ -88,9 +88,9 @@ Ask them in this order. Each shows its words, its recommended answer and the cha
 - Ask: Which stack do you wish for, where will it run, and what may it cost?
 - Recommended answer: none: the choice is the Architect's first consult. Write the answer as a constraint or a wish,
   never as a decision.
-- Fills: Off-limits; Unknowns.
+- Fills: Off-limits; an Unknown for the Architect's first consult.
 
 ## What is not asked
 
-The Unknowns and the Changes of the charter are not asked. Unknowns come from the stop rule. Changes starts as
+The Unknowns and the Changes of the charter are not asked. Unknowns come from the stop rule and from the stack answer above. Changes starts as
 "None yet." and gains a dated line, naming its decision file, each time the CEO's recorded word changes the charter.

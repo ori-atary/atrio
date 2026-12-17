@@ -22,7 +22,8 @@ check's own folder.
   --record FILE     the form of one record (brief atrio-20261214-11, lane R; consult atrio-20261214-12), see
                     FORMS below. The form is picked from the record's own header or title: a brief, a review
                     record, a consult's answer, a lane file (and the report in it), a decision file (a go or a
-                    waiver the way the merge tool reads it), the project's charter. A brief's acceptance is checked as part of the brief.
+                    waiver the way the merge tool reads it), the project's charter. A brief's acceptance is
+                    checked as part of the brief.
                     It judges, and shows form and never truth: one line per fault, then one line that says the
                     record holds its form or does not. Exit 0 the record holds its form (a WARN line is not a
                     fault), 1 it does not, or its form is not recognised, or the file is not UTF-8 text, 2 usage
@@ -440,6 +441,8 @@ def check(project, scratch, before=False):
 # the hand-over, step 3); the CEO's page, "about 60 lines" (section 13, rule 6). Section 13 rule 7 says a project
 # holds a cap by a check at each role's boot. The standard numbers nothing else: a role skill's size (section 11)
 # and `/atrio`'s own "about 80 lines" are not in it as a cap of a project file, so they are not checked.
+# The charter, `<board>/CHARTER.md`, "about 60 lines": the standard's v2.7 rule for it (not merged when this was
+# written; consult atrio-20261216-1, part 2), held here as the CEO's page is.
 STATE_CAP = 150
 PAGE_CAP = 60
 CHARTER_CAP = 60  # the charter, "about 60 lines" (consult atrio-20261216-1, part 2; the standard's v2.7 rule for it)
@@ -1037,7 +1040,15 @@ def check_charter(text, path):
     if not re.match(r"# Charter:\s*\S", title):
         return [("FAIL", "the title is not \"# Charter: <the project>\"")]
     first = next((n for n, e in enumerate(lines) if e.startswith("## ")), len(lines))
-    head = " ".join(lines[lines.index(title) + 1:first])
+    under = [e for e in lines[lines.index(title) + 1:first]]
+    while under and not under[0].strip():
+        under.pop(0)
+    head = []  # the paragraph under the title only: up to the first blank line, so the preamble never counts
+    for entry in under:
+        if not entry.strip():
+            break
+        head.append(entry)
+    head = " ".join(head)
     dated = re.search(r"\d{4}-\d{2}-\d{2}", head)
     if not dated or _bad_date(dated.group(0)) or not re.search(r"[\w.-]+/[\w./-]+|\S+\.md\b", head):
         faults.append(("FAIL", "the line under the title: absent, or without the date of the confirmation and the "
@@ -1052,7 +1063,8 @@ def check_charter(text, path):
         for unit in _units(body):
             flat = " ".join(unit.split())
             if name == "Changes":
-                if not _CHARTER_NONE.match(flat) and not _CHARTER_CHANGE.match(flat):
+                changed = _CHARTER_CHANGE.match(flat)
+                if not _CHARTER_NONE.match(flat) and (not changed or _bad_date(changed.group(1))):
                     faults.append(("FAIL", "Changes: a line that is neither \"None yet\" nor a dated line naming its "
                                            "decision file (.md): %s" % flat[:60]))
             elif name == "Unknowns":
@@ -1140,10 +1152,11 @@ def run_record(project, value):
 # function(project, value) -> exit code). `value` is what the flag parsed to: True for a switch, the text for a flag
 # that takes an argument (`--record`). A later mode is one function and one entry here.
 SIDE_MODES = {"caps": ({"action": "store_true",
-                        "help": "warn when a role's state file or the CEO's page is over its size cap; always exit 0"},
+                        "help": "warn when a role's state file, the CEO's page or the charter is over its size cap; "
+                                "always exit 0"},
                        run_caps),
               "record": ({"metavar": "FILE", "help": "check that one record holds its form (brief, review record, "
-                                                     "consult, lane file, decision); exit 1 when it does not"},
+                                                     "consult, lane file, decision, charter); exit 1 when it does not"},
                          run_record)}
 
 
