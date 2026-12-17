@@ -1058,7 +1058,7 @@ def test_record_exit_codes_and_the_usage_error(tmp_path, capsys):
 
 def test_record_it_is_one_table_entry_and_a_form_is_one_row():
     assert callable(ck.SIDE_MODES["record"][1]) and ck.SIDE_MODES["record"][0]["metavar"] == "FILE"
-    assert set(ck.FORMS) == {"brief", "review", "consult", "lanes", "decision"}
+    assert set(ck.FORMS) == {"brief", "review", "consult", "lanes", "decision", "charter"}
 
 
 def test_record_a_checker_that_breaks_is_one_line_not_a_traceback(tmp_path, capsys, monkeypatch):
