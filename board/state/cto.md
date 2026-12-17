@@ -57,6 +57,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - **Then:** the first adopting project's M2 with the new start; Linux and macOS (item 48) also gate the benchmarks.
 - **The CEO's page:** "ATRIO road to publication", his roadmap artifact, updated 2026-12-17 (slug in the artifact
   host). Refresh at big moments, from a plan rebuilt from the records with the `roadmap-page` skill.
+- **v2.7 is the working version** (benchmarks, his other projects, his own use); **v3.0 the public one**, in a few weeks, after his use, the benchmarks and feedback (`2026-12-17-v2-7-the-working-version-v3-0-public.md`). Day-one adopter issues (item 83, lane T) rank above polish; keep a v3.0 list in the backlog.
 - **Directions to carry:** strategic items, no side quests; other projects by placeholder; README.md,
   docs/vision.md and docs/diagrams/ are his; tokens only; few questions to him (the envelope).
 
