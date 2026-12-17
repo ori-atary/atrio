@@ -303,12 +303,63 @@ def test_the_rule_of_what_is_asked_agrees_in_skill_md_and_the_intake():
     assert "`absent` one is asked" in asked and "absent: nothing says it. Ask it" in intake
 
 
-def test_the_spawn_lists_are_keyed_by_seat_kind_and_each_window_value_is_sized_by_the_rule():
+def test_the_spawn_lists_are_keyed_by_seat_kind():
     text = flat(skill())
     assert "keyed by seat kind (`cto`, `architect`, `tl`), never by the role skills' names" in text
-    reviewer, worker = (int(n.replace(",", "")) for n in re.search(
-        r"reviewers, .*?rounded up to \*\*([\d,]+)\*\*; workers, .*?rounded up to \*\*([\d,]+)\*\*", text).groups())
-    assert (reviewer, worker) == (400000, 500000)
+
+
+def num(text):
+    return int(text.replace(",", ""))
+
+
+def sizing():
+    """The rule's parts and the two measured groups, all parsed from SKILL.md's text."""
+    text = flat(skill())
+    margin = num(re.search(r"a margin of (\d+) % of that peak", text).group(1))
+    step = num(re.search(r"rounded up to the next ([\d,]+)\.", text).group(1))
+    gap = num(re.search(r"plus the ([\d,]+) gap", text).group(1))
+    groups = {}
+    for role, peak, stated_gap, stated_margin, raw, value in re.findall(
+            r"(reviewers|workers), [\d,]+ transcripts, largest peak ([\d,]+), so [\d,]+ \+ ([\d,]+) \+ ([\d,]+) = "
+            r"([\d,]+), rounded up to \*\*([\d,]+)\*\*", text):
+        groups[role] = tuple(num(n) for n in (peak, stated_gap, stated_margin, raw, value))
+    return text, margin, step, gap, groups
+
+
+def test_the_sizing_rule_is_computed_from_the_rule_and_the_peaks_the_text_states():
+    text, margin, step, gap, groups = sizing()
+    assert gap == gauge().GAP_DEFAULT
+    assert set(groups) == {"reviewers", "workers"}
+    for peak, stated_gap, stated_margin, raw, value in groups.values():
+        assert stated_gap == gap
+        assert stated_margin == peak * margin // 100  # the margin's share of the peak, to the whole token below
+        assert raw == peak + gap + stated_margin
+        assert value == -(-raw // step) * step
+    assert "a ceiling and not a cost" in text
+
+
+def test_the_text_says_how_workers_are_selected_and_who_gets_which_value():
+    text, margin, step, _, groups = sizing()
+    # the CTO ruling /cto/21 fixes the margin and the step; both stated peaks round the same under a coarser step,
+    # so the computation above cannot see a step change and this pin does
+    assert (margin, step) == (15, 50000)
+    assert groups["reviewers"][-1] < groups["workers"][-1]
+    assert "`agentType` in the `agent-<id>.meta.json` beside its `agent-<id>.jsonl`" in text
+    assert "`ceo-trio-worker`" in text and "`atrio-worker`" in text
+    assert "A helper is given the worker's value." in text
+    assert "the agent type is not recorded" not in text
+
+
+def test_the_cap_clause_is_the_harness_cap_at_the_window_not_the_window_less_the_gap():
+    text = flat(skill())
+    assert "where a model's window is smaller, the harness caps the value at that window." in text
+    assert "minus the gap" not in text and "less the gap" not in text
+
+
+def test_the_adopt_text_gives_the_cto_the_charter_in_its_write_allowlist():
+    text = flat(skill())
+    assert "the write allowlists per role (the CTO's holds `<board>/CHARTER.md`" in text
+    assert "the CTO is the charter's one writer after `/atrio` writes it once, STANDARD §13 rule 8" in text
 
 
 def gauge():
@@ -317,18 +368,6 @@ def gauge():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
-def test_the_sizing_rule_gives_the_stated_values_and_the_text_names_them():
-    text = flat(skill())
-    gap = gauge().GAP_DEFAULT
-    assert f"{gap:,}" in text and "34,000 gap" in text
-    for peak, value in ((302074, 400000), (389188, 500000)):
-        margin = peak * 15 // 100  # 15 % of the peak, to the whole token below
-        raw = peak + gap + margin
-        assert -(-raw // 50000) * 50000 == value
-        assert f"{peak:,} + {gap:,} + {margin:,} = {raw:,}" in text and f"**{value:,}**" in text
-    assert "a ceiling and not a cost" in text
 
 
 def test_the_drain_bound_in_skill_md_is_the_gauges():
