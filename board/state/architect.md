@@ -87,8 +87,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 ## Messages drafted, not sent
 
 ## Files outside the repo
-- The session's scratch folder holds `doccheck.py`, the check before a commit (below), and the scripts and notes of
-  this session's consults (`bench-notes.md`). Rebuilt from their descriptions if lost.
+- The scratch folder: `doccheck.py` (below), `helper_measure.py`, the consults' scripts and notes; rebuilt if lost.
 
 ## Honest misses
 - 2026-12-17: a shell string in double quotes held Markdown backticks; bash ran them as commands (harmless, and
@@ -142,7 +141,6 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   message. Your final answer is your only report." The gauge's `status` gives this window's context reading.
 
 ## Checklist
-- [x] Boot of 2026-12-16: guard refused with `(session)` on a `.claude/` path; seat file names this session.
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status and count;
       `docs/facts.md` in its own commit; forward lines in the consults.
 - [ ] After each pull request the CEO merges himself: read its diff, run the `real_checkout` tests, true up the docs.
