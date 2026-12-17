@@ -98,6 +98,10 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 
 - Write a ruling, scope or hold into the brief first, then send it. Three times tonight the send came first.
 
+- **Tokens: a standing envelope** (`2026-12-17-standing-token-envelope.md`): up to 200M per item and twice its first
+  grant, under 1B a week, without asking. A weekly line to the CEO; lower by about a quarter each week until a stop
+  signal. Step 0 started 2026-12-17.
+
 ## Local procedures
 - Spend: measure from transcripts before any review, fold or acceptance, and at each merge.
 - Shared checkout: commit only own paths (new files need `git add -- <path>` first), then
