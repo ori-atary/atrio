@@ -112,6 +112,7 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
 - 2026-12-17 09:12 UTC: grant `/cto/5`, 176M central / 264M buffered, with T3 run inside drill 1. Lane T opened: a Sonnet worker on `issue/atrio-20261216-2-t` from 4dc2cbd, with the state template's sub-agent line folded in (consult `atrio-20261217-6`, part 4, row T). The M and S measure started: a read-only sub-agent with a scratch script over this repository's transcripts. S, K and the gauge lane wait for M and S.
 - 2026-12-17: M and S measured (below), by a read-only sub-agent over 21 role transcripts on disk: 2.40M against 0.5M central, past 1.5x, reported to the CTO. Scope `/cto/6` (grant 179M / 268.5M): consult `atrio-20261217-7` part 6, the Explore helper test, joins the measures.
 - 2026-12-17: the Explore helper test (scope `/cto/6`, consult `atrio-20261217-7` part 6) passed; the result is below. The Architect defined M and S (consult `atrio-20261217-6`, forward line at a74baf2); the measure is running again under those definitions.
+- 2026-12-17: M and S measured again under the Architect's definitions (below): M = 14.6k, S = 50k. The measure's three passes cost 3.08M in all.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
@@ -219,3 +220,33 @@ holds no cited commit that `main` does not.
 **The model.** Explore ran on the same model as the TL window (Opus): the definition was launched with defaults and
 no model named, and every one of its 11 requests names that model. So the saving here comes from the helper's small
 context, not from a cheaper tier.
+
+## M and S under the Architect's definitions (2026-12-17)
+
+The definitions are in consult `atrio-20261217-6`'s forward line at a74baf2. The same scripts were run again.
+
+**M.** The hand-over is the context at the handed-off command minus the line's value. The line's value comes from
+the gauge: the seat values in the profile are placeholders, so it falls back to the project's usable tokens,
+967,000, and the 60 % line is 580,200.
+- Per row: TL 12-11, 11.2k; Architect 12-13, 2.3k; CTO 12-17, -184k (the hand-over began early, at 40 %); TL 12-13,
+  -3.8k; TL 12-14, -60k; Architect 12-14, 10.9k (its last run, after work past a first run at 545k).
+- A negative value is a hand-over finished below the line. No row counts as a slip.
+- **The largest is 11.2k, so M = 14.6k** (1.3 x). Counting only rows from 12-12 on, the largest is 10.9k.
+
+**S.** A record is a commit or push of the role's own paths (`docs/` included for the Architect), or a sent message.
+Steps that cross a compaction are skipped.
+
+| Role | Steps | Max | p90 | p99 |
+|---|---|---|---|---|
+| Architect | 264 | 158.7k | 28.9k | 74.4k |
+| CTO | 425 | 40.3k | 9.2k | 30.8k |
+| TL | 428 | 34.6k | 11.0k | 19.8k |
+
+- **All three roles together:** 1117 steps, p99 46.0k, **so S = 50k** (rounded up to the next 5k).
+- The five largest steps are all the Architect's: 158.7k, 81.2k, 75.3k, 73.9k and 67.3k. The 158.7k step stands under
+  this definition, since docs commits do not split it. These are the work the step rule makes a role split.
+
+**The floor**, by the forward line's formula (112k + M + 2 S) / 0.65: (112k + 14.6k + 100k) / 0.65, about 349k.
+
+**The shortest idle gap before an idle compaction:** 55.2 minutes (next 66.9, 78.8, 80.9). Six other compactions came
+after gaps under 2 minutes: the window was full, not idle.
