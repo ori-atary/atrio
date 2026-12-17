@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-17, night: L1 to L4 passed on the merged guard; their record in the guard page
-and harness facts, the interim line ended (`-17-7/cto/7`). S and K merge next.**
+**Last event covered: 2026-12-17, night: the TL's docs hold through S's and K's merges (my `81091ad` cost S a
+run); K's adopting-page docs drafted off-tree. Before it: L1 to L4 passed, their record written.**
 Generation 3, re-booted in place after its third compaction; the CTO is generation 4, the TL generation 3.
 
 ## Decisions and where each is recorded
@@ -73,8 +73,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Messages sent, not yet acknowledged
 - None open.
-- The guard lane merged (`78395cb`); A5's docs done (`2ccfeaa`). Next merges: S (`ef9a3bc5`), then K (`e9f19560`): their
-  docs, then item 107's. Item 83's merge: the continuation limit and the smaller scanner gaps closed.
+- **Docs hold** (the TL, about 1.5 h, through S and K): no docs commit or push. Drafted off-tree: K's adopting pages
+  (scratch `k_210.py`, dry-run clean); S makes no docs line untrue beyond K's (vocabulary, I9 now real). Then item 107. Item 83's merge: the continuation limit and the smaller scanner gaps closed.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
 
