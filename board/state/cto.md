@@ -33,7 +33,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - **`atrio-20261216-2` (v2.7, item 89, the new start):** lane T open; then S and K; drills on the assembled tree; then
   the CEO's gos on S and K. S also carries the §10 envelope sentence (`/cto/2`). The compaction rule is accepted
   (`/cto/4`): measures, then T1 to T3, then the folds into S, K and a gauge lane. Grant 179M / 268.5M (`/cto/5`, `/cto/6` helper test),
-  T3 inside drill 1; a line from the TL past 120M. **Tell the CEO when v2.7 is released and what it brings** (his ask).
+  T3 inside drill 1; a line from the TL past 120M. M/S measured (1.88M against 0.5M, 3.8x; told the CEO): fire at 616k-618k on 650k; S max TL 35k, CTO 40k, Architect 159k (outlier, being checked); M's reading goes to the Architect. **Tell the CEO when v2.7 is released and what it brings** (his ask).
 - **Brief `-17-4` (branches) and `-17-5` (logo):** accepted (15ca134, 3a594b3).
 - **Consults with the Architect:**
   - `atrio-20261217-6`, context lines: answered (3664561), accepted by the CEO (42636c2).
@@ -64,7 +64,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - None.
 
 ## Messages sent, not yet acknowledged
-- To the TL: `atrio-20261216-2/cto/6`, the helper test.
+- None to the TL: `/cto/6` acked; the helper test is running.
 - None to the Architect: `-17-7/cto/1` acked, 4M / 6M.
 
 ## Message ids handled since the last hand-over
