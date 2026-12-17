@@ -24,9 +24,12 @@ HEAD = HERE / 'roleopt_gauge.py'
 BASE = '7fae2b2'
 BASE_PATH = 'skills/compaction-roleopt/roleopt_gauge.py'
 USABLE = 967_000
-NEW_KEYS = {'seen', 'reading', 'capacity', 'last_fault', 'fault_sig', 'seat'}
+NEW_KEYS = {'seen', 'reading', 'capacity', 'last_fault', 'fault_sig', 'seat', 'lines', 'floor_said'}
 SEAT_NOTE = re.compile(r' It holds the [a-z-]+ seat\.')  # the re-boot line names the seat: new in lane B
 VOLATILE = {'handed_off_at'}
+# v2.7 (brief atrio-20261216-2, gauge lane): the warning line's text names the line in tokens, the step rule and, for
+# the TL, the drain. Its place and its opening words stay the base's; only its body after "the hand-over is at" differs.
+WARNING = re.compile(r'(context \d+% used: the hand-over is at )[^"]*?(?=\\n|"\}\})')
 
 
 def base_script(tmp: Path) -> Path:
@@ -66,6 +69,7 @@ class Side:
                         ROLEOPT_STATE_DIR=str(self.root / 'state'), CLAUDE_CONFIG_DIR=str(cfgdir),
                         PYTHONIOENCODING='utf-8')
         self.env.pop('CLAUDE_CODE_SESSION_ID', None)
+        self.env.pop('CLAUDE_CODE_AUTO_COMPACT_WINDOW', None)
 
     def run(self, step: dict[str, Any]) -> tuple[int, str]:
         if 'transcript' in step:
@@ -82,7 +86,7 @@ class Side:
             r = subprocess.run([sys.executable, str(self.script), step['mode']], input=raw,
                                capture_output=True, env=self.env, check=False, timeout=60)
         shown = r.stdout.decode('utf-8') + '|' + r.stderr.decode('utf-8')
-        shown = SEAT_NOTE.sub('', shown)
+        shown = WARNING.sub(r'\1<WARNING>', SEAT_NOTE.sub('', shown))
         return r.returncode, shown.replace(str(self.script).replace(os.sep, '/'), '<GAUGE>')
 
     def seats(self) -> dict[str, Any]:

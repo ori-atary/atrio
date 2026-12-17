@@ -6,8 +6,8 @@ by every project on the machine. A project opts in with .claude/roleopt.json:
     {"usable_tokens": 967000, "compacts_at": 65,
      "roles": {"<project>-tl": {"hand_off_at": 60, "oldtonew": "<project>-tl-oldtonew"}, ...}}
 
-A window whose first typed word is /<role> is that role. At hand_off_at - 5 it is told to start
-no long step. At hand_off_at it is told to run /<oldtonew> in place, which ends with this script's
+A window whose first typed word is /<role> is that role. At the warning line it is told to start
+no long step, and the TL to drain its sub-agents. At the hand-over line it is told to run /<oldtonew> in place, which ends with this script's
 `handed-off` command. The window was launched as `claude --autocompact 650000`, so Claude Code
 compacts it soon after (measured: 15k-20k tokens below the given window). PreCompact then asks
 for a pointer-only summary, and SessionStart(compact) tells it to boot again as /<role> from its
@@ -32,6 +32,11 @@ A hook run never gets in the way (monitoring fails open) and never goes quiet ab
 gauge catches adds one line of context to the window and is kept in the session's state, and a gauge
 that cannot run exits 1 so that the harness shows its own notice. It never exits 2, which would reject
 the prompt. Monitoring only: an authority guard fails closed, this does not.
+
+The lines are token counts placed by one rule (see M_TOKENS below): the hand-over is the earlier of hand_off_at %
+of the window and (the compaction point - M); the warning is the earlier of (hand_off_at - 5) % and (hand-over - S).
+The compaction point is the setting (the profile's autocompact, else compacts_at; CLAUDE_CODE_AUTO_COMPACT_WINDOW
+beats both) less the gap: a default until a first compaction under that setting is seen, then the real one.
 
 PostToolUse must run synchronously (no "async"): an async line reaches the session a turn late, so a
 line read just before a compaction would land just after it and start a needless hand-over
@@ -63,6 +68,29 @@ PROFILE_HEADING = 'Values the tools read'
 LEGACY_USABLE = 967_000
 LEGACY_COMPACTS_AT = 65
 WHY_MAX = 200
+
+# The lines, by one rule (consult atrio-20261217-6, part 1; accepted in board/decisions/2026-12-17-compaction-rule-accepted.md):
+#   compaction C = where the harness really fires = the setting less the gap;
+#   hand-over    = the earlier of 60 % of the window and C - M;
+#   warning      = the earlier of 55 % of the window and hand-over - S.
+# M and S are tokens, measured once and the same in every project: board/briefs/atrio-20261216-2/lanes.md,
+# "M and S under the Architect's definitions" (2026-12-17).
+M_TOKENS = 14_600   # hand-over to compaction: 1.3 x the largest hand-over measured (11.2k), over six hand-overs
+S_TOKENS = 50_000   # the longest step a role may start after the warning: p99 of 1117 steps (46.0k), rounded up to 5k
+# Where the harness fires below its setting: 32,462 and 32,286 tokens below a 650000 setting (docs/harness-facts.md).
+# Used until a first compaction of that setting is seen by the gauge.
+GAP_DEFAULT = 32_500
+# A gap the gauge accepts as learned: an automatic compaction within this many tokens of the setting. Idle
+# compactions come at 210k to 500k (docs/harness-facts.md) and are far outside it. A choice, not a measure.
+GAP_LEARN_MAX = 64_000
+# The boot's end, the largest measured re-boot (consult atrio-20261213-2, 3.1: 83k to 112k), and the compaction's
+# nominal share of the window, for the floor: 0.65 W must be at least BOOT + M + 2 S.
+BOOT_TOKENS = 112_000
+NOMINAL_COMPACTION_PCT = 65
+# The TL's drain must end before an idle compaction can come: the shortest one measured came 55.2 minutes after the
+# last request (lanes.md, same section). The value is a choice with a margin, not a measure.
+DRAIN_MINUTES = 40
+AUTO_COMPACT_ENV = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW'
 
 
 def read_json(path: str) -> Json:
@@ -152,8 +180,11 @@ def _unset(v: Any) -> bool:
     return v is None or (isinstance(v, str) and v.startswith('<') and v.endswith('>'))
 
 
-def capacity(cfg: Json, role: str) -> tuple[int, int, str, str | None, str | None]:
-    """(window tokens, compaction point in %, source, fault, note) for a role's window.
+def capacity(cfg: Json, role: str) -> tuple[int, int, str, str | None, str | None, int]:
+    """(window tokens, compaction point in %, source, fault, note, setting) for a role's window.
+
+    The setting is the compaction value the harness was given, in tokens: the seat's `autocompact` when the
+    profile gives it, else the compaction point in % of the window.
 
     The profile wins when it gives the seat's values; otherwise the project's own numbers apply
     (source 'legacy'). A fault is set when the profile was expected and could not be used: the
@@ -162,9 +193,10 @@ def capacity(cfg: Json, role: str) -> tuple[int, int, str, str | None, str | Non
     window = int(cfg.get('usable_tokens') or LEGACY_USABLE)
     at = int(cfg.get('compacts_at') or LEGACY_COMPACTS_AT)
     legacy = (window, at, 'legacy')
+    lset = window * at // 100
     seat = seat_of(role)
     if seat is None:
-        return (*legacy, None, None)
+        return (*legacy, None, None, lset)
     path = profile_path()
     try:
         with open(path, 'rb') as f:
@@ -172,32 +204,116 @@ def capacity(cfg: Json, role: str) -> tuple[int, int, str, str | None, str | Non
     except FileNotFoundError:
         text = None
     except (OSError, ValueError) as e:
-        return (*legacy, f'the installation profile cannot be read ({type(e).__name__})', None)
+        return (*legacy, f'the installation profile cannot be read ({type(e).__name__})', None, lset)
     expected = not cfg.get('usable_tokens')  # a project with no number of its own relies on the profile
     if text is None:
         why = 'the installation profile is missing'
-        return (*legacy, why if expected else None, None)
+        return (*legacy, why if expected else None, None, lset)
     values, why = profile_block(text)
     if values is None:
         if why == 'no block':
-            return (*legacy, 'the installation profile has no values block' if expected else None, None)
-        return (*legacy, why, None)
+            return (*legacy, 'the installation profile has no values block' if expected else None, None, lset)
+        return (*legacy, why, None, lset)
     seats: Any = values.get('seats')
     entry: Any = cast(Json, seats).get(seat) if isinstance(seats, dict) else None
     if not isinstance(entry, dict):
-        return (*legacy, f'the installation profile has no values for the {seat} seat', None)
+        return (*legacy, f'the installation profile has no values for the {seat} seat', None, lset)
     entry = cast(Json, entry)
     win: Any = entry.get('context_window')
     if _unset(win):
-        return (*legacy, None, 'profile value not set')
+        return (*legacy, None, 'profile value not set', lset)
     if not _posint(win):
-        return (*legacy, f'the {seat} seat has no valid context_window in the installation profile', None)
+        return (*legacy, f'the {seat} seat has no valid context_window in the installation profile', None, lset)
     ac: Any = entry.get('autocompact')
     if _unset(ac):
-        return win, at, 'profile', None, None
+        return win, at, 'profile', None, None, win * at // 100
     if not _posint(ac) or ac > win:
-        return (*legacy, f'the {seat} seat has an invalid autocompact in the installation profile', None)
-    return win, ac * 100 // win, 'profile', None, None
+        return (*legacy, f'the {seat} seat has an invalid autocompact in the installation profile', None, lset)
+    return win, ac * 100 // win, 'profile', None, None, ac
+
+
+def env_setting() -> int | None:
+    """The compaction value in the hook's own environment: the harness obeys it above every file."""
+    v = os.environ.get(AUTO_COMPACT_ENV, '').strip()
+    return int(v) if v.isdigit() and int(v) > 0 else None
+
+
+def tokens_at(window: int, pct: int) -> int:
+    """The first token count whose percent of the window is `pct` (the gauge's percent rounds down)."""
+    return (window * pct + 99) // 100
+
+
+def place_lines(window: int, setting: int, gap: int, hand_pct: int, warn_pct: int) -> tuple[int, int, int]:
+    """(warning, hand-over, compaction) in tokens. The compaction is where the harness really fires; a line moves
+    earlier than its percent when the minimum M, or S, does not fit before the next one."""
+    compaction = max(1, setting - gap)
+    hand = max(1, min(tokens_at(window, hand_pct), compaction - M_TOKENS))
+    warn = max(1, min(tokens_at(window, warn_pct), hand - S_TOKENS))
+    return warn, hand, compaction
+
+
+def floor_need() -> int:
+    return BOOT_TOKENS + M_TOKENS + 2 * S_TOKENS
+
+
+def below_floor(window: int) -> bool:
+    return window * NOMINAL_COMPACTION_PCT // 100 < floor_need()
+
+
+def floor_window() -> int:
+    """The smallest window that holds the floor."""
+    return -(-floor_need() * 100 // NOMINAL_COMPACTION_PCT)
+
+
+def gaps_path() -> str:
+    return os.path.join(state_dir(), 'learned', 'compaction-gaps.json')
+
+
+def learned_gap(setting: int) -> int | None:
+    """The gap seen at the last real compaction under this setting, if any."""
+    rec: Any = read_json(gaps_path()).get(str(setting))
+    g: Any = cast(Json, rec).get('gap') if isinstance(rec, dict) else None
+    return g if isinstance(g, int) and not isinstance(g, bool) and abs(g) <= GAP_LEARN_MAX else None
+
+
+def last_compaction(transcript: str) -> int | None:
+    """The harness's own count before the newest automatic compaction in the transcript's tail, if one is there."""
+    try:
+        size = os.path.getsize(transcript)
+        with open(transcript, 'rb') as f:
+            f.seek(max(0, size - TAILS[0]))
+            lines = f.read().split(b'\n')
+    except OSError:
+        return None
+    for raw in reversed(lines):
+        if b'compact_boundary' not in raw:
+            continue
+        try:
+            o: Any = json.loads(raw)
+        except ValueError:
+            continue
+        if not isinstance(o, dict) or cast(Json, o).get('subtype') != 'compact_boundary':
+            continue
+        meta: Any = cast(Json, o).get('compactMetadata')
+        pre: Any = cast(Json, meta).get('preTokens') if isinstance(meta, dict) else None
+        if isinstance(meta, dict) and cast(Json, meta).get('trigger') == 'auto' and _posint(pre):
+            return cast(int, pre)
+        return None  # the newest boundary is a manual one, or has no count
+    return None
+
+
+def learn_gap(transcript: str, setting: int) -> None:
+    """After a compaction: keep the real gap for this setting (the setting less the count before the compaction)."""
+    pre = last_compaction(transcript) if transcript and os.path.isfile(transcript) else None
+    if pre is None or abs(setting - pre) > GAP_LEARN_MAX:
+        return
+    path = gaps_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with Lock(path + '.lock') as held:
+        if held:
+            rec = read_json(path)
+            rec[str(setting)] = {'gap': setting - pre, 'pre_tokens': pre, 'at': time.time()}
+            write_json(path, rec)
 
 
 def project_config(hook: Json) -> Json:
@@ -579,6 +695,9 @@ def _run(mode: str, hook: Json, sid: str, seat: str | None = None, refused: bool
                  if st.get('handed_off') else
                  ' No hand-over was written before this compaction: reconcile with reality first.')
         st.update(handed_off=False, fired=[], alarm=False, pct=None)
+        st.pop('floor_said', None)  # the re-boot is a new boot: the floor is checked again
+        with contextlib.suppress(Exception):  # learning never costs the re-boot its line
+            learn_gap(str(hook.get('transcript_path') or ''), env_setting() or capacity(cfg, role)[5])
         write_json(path, st)
         return text
 
@@ -587,13 +706,22 @@ def _run(mode: str, hook: Json, sid: str, seat: str | None = None, refused: bool
     if used is None:
         write_json(path, st)  # keeps the note that this hook ran
         return None
-    window, compacts_at, source, why, note = capacity(cfg, role)
+    window, compacts_at, source, why, note, setting = capacity(cfg, role)
+    pinned = env_setting()  # the harness obeys the variable above every file
+    if pinned:
+        setting, compacts_at = pinned, pinned * 100 // max(1, window)
+    gap = learned_gap(setting)
+    warn_at, hand_at, compaction = place_lines(window, setting, GAP_DEFAULT if gap is None else gap,
+                                               line, line - 5)
     pct = min(100, used * 100 // max(1, window))
     st['pct'] = pct
     st['reading'] = {'used': used, 'at': time.time()}
     st['capacity'] = {'window': window, 'compacts_at': compacts_at, 'source': source}
     if note:
         st['capacity']['note'] = note  # not a fault: `status` shows it
+    st['lines'] = {'warning': warn_at, 'hand_over': hand_at, 'compaction': compaction, 'setting': setting,
+                   'gap': GAP_DEFAULT if gap is None else gap, 'gap_source': 'default' if gap is None else 'learned',
+                   'below_floor': below_floor(window)}
     text = None
     ftext = None
     if why:
@@ -607,18 +735,35 @@ def _run(mode: str, hook: Json, sid: str, seat: str | None = None, refused: bool
             st['alarm'] = True
             text = (f'{head} handed over in place, but no compaction came by {pct}%: this window '
                     'was likely launched without `claude --autocompact 650000`. Tell the owner.')
-    elif pct >= line and ('line' not in fired or pct >= int(st.get('nag') or 0) + 2
-                          or mode == 'prompt'):
+    elif used >= hand_at and ('line' not in fired or pct >= int(st.get('nag') or 0) + 2
+                              or mode == 'prompt'):
         st['fired'], st['nag'] = ['soon', 'line'], pct
         text = (f'{head} context {pct}% used, the hand-over line: at the next safe step run '
                 f'/{oldtonew} in place. It ends by running: {handed_off_cmd(sid)}. The compaction '
                 f'follows, and this window boots again as /{role}.')
-    elif pct >= line - 5 and 'soon' not in fired:
+    elif used >= warn_at and 'soon' not in fired:
         st['fired'] = ['soon']
-        text = (f'{head} context {pct}% used: the hand-over is at {line}%. Start no long step and '
-                'no big parallel reads, which can jump past the line before it is read.')
+        text = (f'{head} context {pct}% used: the hand-over is at {hand_at} tokens ({hand_at * 100 // window}%). '
+                f'Start no long step: after this warning start no step that adds more than {S_TOKENS} tokens '
+                'of context before its next record (a commit, a push or a sent message), and no big '
+                'parallel reads, which can jump past the line before it is read.')
+        if seat_of(role) == 'tl':
+            text += (' Drain your sub-agents now: start no new sub-agent; send each running one, by its id, '
+                     'one line: finish your current phase, push, put your report in your last commit message, '
+                     'and end your turn. Never stop one from your side, since a stopped sub-agent cannot be '
+                     'resumed. Hand over when all have ended, or at the hand-over line, or '
+                     f'{DRAIN_MINUTES} minutes after this warning, whichever comes first. Write each '
+                     "sub-agent's id, branch and phase in your state file: ids, not names.")
+    ftext2 = None
+    if below_floor(window) and not st.get('floor_said'):
+        st['floor_said'] = True
+        ftext2 = (f'{head} this window is below the floor: {NOMINAL_COMPACTION_PCT}% of its {window} tokens is '
+                  f'{window * NOMINAL_COMPACTION_PCT // 100}, and a role needs its boot ({BOOT_TOKENS}) + M '
+                  f'({M_TOKENS}) + two steps of S ({S_TOKENS} each) = {floor_need()} before the compaction. '
+                  f'It cannot finish one step between its boot and its warning. Use a window of at least '
+                  f'{floor_window()} tokens. Work continues.')
     write_json(path, st)
-    return '\n'.join(t for t in (ftext, text) if t) or None
+    return '\n'.join(t for t in (ftext, ftext2, text) if t) or None
 
 
 def handed_off(args: list[str]) -> int:
@@ -736,8 +881,15 @@ def status(args: list[str]) -> int:
         newer = isinstance(rd, dict) and float(cast(Json, rd).get('at') or 0) > float(f.get('at') or 0)
         if not newer or st.get('fault_sig'):
             bad.append('a fault is unresolved')
+    ln: Any = st.get('lines')
+    lines_s = ''
+    if isinstance(ln, dict):
+        ln = cast(Json, ln)
+        lines_s = (f' | lines warning {ln.get("warning")} hand-over {ln.get("hand_over")} compaction '
+                   f'{ln.get("compaction")} (gap {ln.get("gap")}, {ln.get("gap_source")})'
+                   + (' | BELOW THE FLOOR' if ln.get('below_floor') else ''))
     print(f'roleopt status: {"UNHEALTHY " + "; ".join(bad) if bad else "OK"} | session {sid[:8]} '
-          f'role {st.get("role")} | hooks {modes} | {reading} | {capacity_s} | {fault_s}')
+          f'role {st.get("role")} | hooks {modes} | {reading} | {capacity_s} | {fault_s}{lines_s}')
     return 1 if bad else 0
 
 

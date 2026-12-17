@@ -46,6 +46,7 @@ class H:
         self.env = dict(os.environ, CLAUDE_PROJECT_DIR=str(tmp / 'proj'), ROLEOPT_STATE_DIR=str(tmp / 'state'),
                         CLAUDE_CONFIG_DIR=str(self.cfgdir), PYTHONIOENCODING='utf-8')
         self.env.pop('CLAUDE_CODE_SESSION_ID', None)
+        self.env.pop('CLAUDE_CODE_AUTO_COMPACT_WINDOW', None)
 
     def set_profile(self, text: str) -> None:
         (self.cfgdir / 'atrio').mkdir(parents=True, exist_ok=True)

@@ -41,6 +41,7 @@ class G:
                         ROLEOPT_STATE_DIR=str(tmp / 'state'), PYTHONIOENCODING='utf-8',
                         CLAUDE_CONFIG_DIR=str(tmp / 'no-profile'))  # never the machine's own profile
         self.env.pop('CLAUDE_CODE_SESSION_ID', None)
+        self.env.pop('CLAUDE_CODE_AUTO_COMPACT_WINDOW', None)
 
     def call(self, mode: str, sid: str, used: int | None = None, **more: Any) -> tuple[int, str]:
         if used is not None:
