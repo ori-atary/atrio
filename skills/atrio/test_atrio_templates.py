@@ -745,7 +745,7 @@ def test_the_charter_rule_gives_it_one_writer_and_no_restating_and_no_guess_as_a
     assert "cites a section of it and never restates it" in rule8
     assert "a guess is never written as a fact" in rule8
     files = section(STANDARD, "## 12.", "## 13.")
-    assert "(one writer: the CTO)" in table_row(files, "<board>/CHARTER.md")
+    assert "(written once by `/atrio`, then one writer: the CTO)" in table_row(files, "<board>/CHARTER.md")
     assert "§13 rule 8" in table_row(files, "<board>/CHARTER.md")
     assert "templates/charter.md" not in table_row(files, "<board>/CHARTER.md")  # one home: rule 8 holds the path
     assert "where the project has one" in flat(section(STANDARD, "## 4.", "## 5."))
@@ -770,6 +770,7 @@ def test_the_standing_envelope_sits_in_section_10_beside_the_alarm_it_does_not_r
     assert "raise an alarm at 1.5x" in spend
     assert "A standing envelope. The CEO may set one: tokens per item and per period." in spend
     assert "Inside it the CTO grants and raises without asking" in spend
+    assert "Any other raise, outside a standing envelope, goes to the CEO in one line" in spend
     assert "reports each period" in spend
     assert "does not replace the 1.5x alarm" in spend
     assert "The project profile names it and where its current figures live" in spend
@@ -828,20 +829,22 @@ def test_the_drain_has_its_five_steps_with_the_three_refinements():
     drain = section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`")
     steps = re.findall(r"^\d\. (.*?)(?=^\d\. |^\n|^After the boot)", drain, re.M | re.S)
     assert len(steps) == 5
-    one, record, two, three, four = [flat(s) for s in steps]
-    assert "starts no new sub-agent" in one
-    assert "by its id" in two and "end your turn" in two and "put your report in your last commit message" in two
-    bound = int(re.search(r"(\d+) minutes after the warning", three).group(1))
-    assert bound < 55, "the bound stays under the 55 minutes at which the shortest idle compaction came"
-    assert "default" not in three and "55 minutes" in three and "hand-over line" in three
-    assert "with no wake-up it may idle-compact before the bound" in three and "step 2's state file is then the record" in three
-    assert "To a worker: finish your current phase, push" in two
-    assert "To a reviewer or a helper: return your answer now, or end your turn" in two
-    assert "a review cut short is run again fresh" in two
-    assert "never stops a sub-agent from its own side" in four
+    start, record, send, bound, never_stop = [flat(s) for s in steps]
+    assert "starts no new sub-agent" in start
+    assert "by its id" in send and "end your turn" in send and "put your report in your last commit message" in send
+    minutes = int(re.search(r"(\d+) minutes after the warning", bound).group(1))
+    assert minutes < 55, "the bound stays under the 55 minutes at which the shortest idle compaction came"
+    assert "default" not in bound and "55 minutes" in bound and "hand-over line" in bound
+    assert "with no wake-up it may idle-compact before the bound" in bound and "step 2's state file is then the record" in bound
+    assert "To a worker: finish your current phase, push" in send
+    assert "To a reviewer or a helper: return your answer now, or end your turn" in send
+    assert "a review cut short is run again fresh" in send
+    assert "never stops a sub-agent from its own side" in never_stop
     assert "id, branch and phase" in record and "state file" in record  # recorded before the wait
-    assert "each answer is also recorded in the TL's state file (§7)" in two
+    assert "each answer is also recorded in the TL's state file (§7)" in send
     assert "Nothing waits on a sub-agent past the bound" in flat(drain)
+    retire = flat(section(STANDARD, "**To a new window**", "## 9."))
+    assert "verify each worker's work is pushed" in retire
     assert "answer counts only if it arrived" in flat(drain)
     after = flat(drain.split("After the boot", 1)[1])
     assert "resumes each ended sub-agent by its id" in after and "fresh one from the branch" in after
@@ -908,11 +911,12 @@ def test_invariant_i9_is_held_by_the_definition_and_the_guard_and_i1_i2_name_the
     assert "enforced for every tool but the shell" in i9 and "drift guard" in i9
     for name in ("| I1 |", "| I2 |"):
         assert "spawn list in `.claude/atrio.json`" in table_row(table, name) and "read-only" in table_row(table, name)
-        assert "fail closed" not in table_row(table, name)
+        assert "fail closed" not in table_row(table, name)  # the guard's own table says what a missing entry gets
         assert "its own helper and read-only agents" in table_row(table, name)
-        assert "enforced for the file tools; for the Agent tool where the config holds the spawn table" in table_row(table, name)  # the guard's own table says what a missing entry gets
+        assert "enforced for the file tools; for the Agent tool where the config holds the spawn list" in table_row(table, name)
     assert "worker, reviewer, its own helper and read-only agents" in table_row(table, "| I2 |")
     assert "No timer exists for delivery" in section(STANDARD, "## 7.", "## 8.")
+    assert "§3's \"within the hour\" is a deadline, not a wait" in flat(section(STANDARD, "## 7.", "## 8."))
     assert "drain bound (§8)" in flat(section(STANDARD, "## 7.", "## 8."))
 
 
@@ -928,3 +932,9 @@ def test_the_ctos_and_architects_talks_to_cells_and_the_vocabulary_name_the_help
     assert "the Architect, its helper |" in table_row(org, "| CTO |")
     assert "the TL, its helper;" in table_row(org, "| Architect |")
     assert "CEO, CTO, Architect, TL, worker, reviewer, helper." in STANDARD
+
+
+def test_the_opening_gives_each_role_its_own_helper_and_not_the_team_lead():
+    opening = flat(STANDARD.split("\n## ", 1)[0])
+    assert "the Team lead's sub-agents (worker, reviewer) and each role's own helper" in opening
+    assert "(worker, reviewer, helper)" not in opening
