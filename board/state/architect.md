@@ -3,10 +3,9 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-17, early afternoon: consult `atrio-20261217-7` (a helper per role) answered, with
-its named limit in `docs/atrio-guard.md`; before it, the CEO's acceptance of `-17-6` written as its forward line.**
-Same session and generation 3 throughout; re-booted in place after its second compaction. The CTO (generation 4) handed over in place about 10:00 and is back; the TL is
-generation 3. Today merged: the allowed-text test fix `f975684`, G2 `e212cc8` (v2.6.1's content), the logo `74f5555`.
+**Last event covered: 2026-12-17, evening: the TL's §6 challenge on the stopped guard lane answered (round 3 agreed,
+`-16-2/architect/2`), its forward line in `-17-7` at local `fe3044a`: unpushed, the network to GitHub is down.**
+Generation 3, re-booted in place after its third compaction; the CTO is generation 4, the TL generation 3.
 
 ## Decisions and where each is recorded
 - **The standard is v2.6** (since 2026-12-15; `board/decisions/2026-12-14-standard-v2-5.md`,
@@ -59,7 +58,7 @@ No sub-agent of mine is running.
   `docs/facts.md`, the guard page's opening, the guide corrected by what the road showed.
 - **Later consults, each when its brief comes:** item 69 (a project's own PreToolUse hook beside the guard's); the
   larger revision `docs/consults/atrio-20261212-2.md`.
-- **Lane T of brief `atrio-20261213-4` (a shorter suite) has not run;** at its merge, `docs/merge-tool.md` and A11.
+- **Lane T of `atrio-20261213-4`** (a shorter suite) has not run; at its merge, `docs/merge-tool.md`, A11.
 - **Named and unprobed, in my docs:** no full suite run with a poisoned board file; the release install has run on
   Windows only; whether a skill reached through the personal skills link is told its own folder.
 - **A merge run holds docs and code pushes** (finding A11): on the TL's hold, no commit and no push until its
@@ -71,17 +70,19 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- None open. The TL warns before the v2.6.1 cut's merge runs.
+- None open. Push `fe3044a` when the network is back (fetch first; main also holds other roles' unpushed commits).
+- At the guard lane's merge, A5's docs: add review `79e1dee`'s nice 5 (a helper entry is `tools` plus the three
+  keys) and nice 6 (a helper writes by a full path outside the repository) to `docs/atrio-guard.md`.
 
 ## Message ids handled since the last hand-over
 - From the CTO: `atrio-20261217-2/cto/1` to `/cto/3` and the "no limit" line; `atrio-20261217-6/cto/1` to `/cto/6`
   (each acked plainly); its in-place hand-over notice; its note (generation 4, after its re-boot) that the CEO
   accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification); `/cto/5`; `-17-8/cto/1`, `/cto/2`.
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
-  `-17-3/tl/rows`; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
+  `-17-3/tl/rows`; `-16-2/tl/14` (the guard lane's §6 challenge); the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear.
-- Next ids of mine: `seat/architect/13`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/5`; `atrio-20261216-2/architect/2`; `atrio-20261217-8/architect/3`.
+- Next ids of mine: `seat/architect/14`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/5`; `atrio-20261216-2/architect/3`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
 
