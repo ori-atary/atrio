@@ -54,8 +54,11 @@ directory.
 
 - A role's Write, Edit, MultiEdit and NotebookEdit only on its `write_allowlist` (exact case), never on a governing or
   CEO-gated path. Held: I1, I2, I6. Strength: enforced for the file tools.
-- The CTO and the Architect start only `readonly_agent_types` (Agent and Task). Held: I1. Strength: enforced for the
-  Agent tool.
+- A role starts only the sub-agent types of its own list, `spawn_agent_types.<seat kind>` (Agent and Task). Where that
+  key is present it must be a table that holds exactly `cto`, `architect` and `tl`, each with a list, or every spawn
+  is refused, `null` included. Where it is missing, the v2.6 reading holds: the CTO and the Architect start only
+  `readonly_agent_types`, and the TL has no limit. This repository's config has no `spawn_agent_types` yet. Held: I1.
+  Strength: enforced for the Agent tool.
 - The call's `session_id` must equal `.claude/atrio/seats/<seat>.json`; a missing, invalid or other-session seat file
   refuses, and the reason tells the window to type its role command. Held: I8. Strength: enforced for file tools,
   Agent and SendMessage.
@@ -63,6 +66,31 @@ directory.
   record folders: where a project's config sets the `records` key, the two folders under its path take their place
   (`docs/merge-tool.md`, "The three keys for an adopting project"). Held: I3, I6. Strength: enforced for the file
   tools.
+- Every tool a sub-agent calls is judged, not only its file and command calls (the guard lane of brief
+  `atrio-20261216-2`, merged at `78395cb`):
+  - the outward tools `ListMcpResourcesTool`, `ReadMcpResourceTool`, `PushNotification`, `SendUserFile` and
+    `RemoteTrigger` are refused to every sub-agent;
+  - a connector (`mcp__*`) tool is refused unless the agent's entry lists it under `tools`;
+  - a SendMessage goes only to the parent (`to` is `main`);
+  - a `sub_agents` value that is present but not a table refuses every sub-agent call, and so does a config that is
+    missing, broken or not an object.
+
+  Held: I9. Strength: enforced for those tools.
+- A helper is a `sub_agents` entry with a `tools` list (consult `atrio-20261217-7`, A1).
+  - It is refused any tool off that list.
+  - Its shell is refused any write the scanner places in the repository: the root, a folder that holds it and a
+    worktree folder included, removals and moves included. A write to a name the guard cannot place (outside the
+    closed name set, such as `docs/a.`, or a UNC name) is refused wherever it points. So a helper writes by a plain
+    full path outside the repository. A relative name, even after `cd <scratch>`, is read against the session
+    folder and refused.
+  - It never commits, pushes, merges or runs the git forms that change a checkout. An entry with `tools` carries
+    `no_commit_or_push` and `no_merge` whether or not it names them; an entry without `tools` is judged by the keys it
+    names.
+  - Its file tools follow its other keys. A helper that lists a write tool also needs `write_only_outside_repo`.
+
+  This repository's config names no helper yet: the three definitions and their entries come from the CEO's
+  `/atrio` window (consult `atrio-20261217-7`, A5). Held: I9. Strength: enforced for the tool list; commands: drift
+  guard.
 - A reviewer writes only outside the repository. Held: I4. Strength: enforced for the file tools. Its commands are
   refused a write only on a governing or CEO-gated path ("Shell writes to a governing path"), a drift guard, by
   the Architect's decision of 2026-12-17 (consult `atrio-20261217-7`, its forward lines).
@@ -94,9 +122,11 @@ UNC, a stray colon) is refused with "give a full drive path".
 
 ## Config fields the guard reads (`.claude/atrio.json`)
 
-`paths`, `write_allowlist`, `readonly_agent_types`, `integration_branch` (default `main`), and under
-`sub_agents.<type>`: `no_write` (a class name or list), `no_merge`, `no_push_to`, `write_only_outside_repo`,
-`no_commit_or_push`. The optional `no_write_paths` lists a worker's record folders; absent, the guard uses
+`paths`, `write_allowlist`, `spawn_agent_types` (a table of seat kind to list; absent, the v2.6 reading),
+`readonly_agent_types`, `integration_branch` (default `main`), and under `sub_agents.<type>`: `tools` (a list: the
+entry is a helper's), `no_write` (a class name or list), `no_merge`, `no_push_to`, `write_only_outside_repo`,
+`no_commit_or_push`. An entry with `tools` carries `no_commit_or_push` and `no_merge` whether or not it names them.
+The optional `no_write_paths` lists a worker's record folders; absent, the guard uses
 `board/reviews/**` and `board/decisions/**` (lane D can write them into the config). Missing, invalid or malformed
 config refuses; there is no default config.
 
@@ -162,6 +192,10 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
   line from it. The shell-write scan skips here-document bodies; the merge and push scan does not.
   - A line continuation, a backslash (Bash) or a backtick (PowerShell) before a newline, splits one command in
     two. A rule that would refuse a write, a merge or a push across one does not see it, for any window or agent.
+    The same split refuses an honest command: a push whose branch sits on the next line (`git push origin \` and
+    then `issue/x`); type it on one line. Closing it is item 83's first job, before the v2.7 tag; a joined reading
+    tried in the guard lane's round 4 hid commands main refuses, and was reverted.
+  - One unbalanced quote hides the lines after it from every text rule.
   - Forms the write scan does not read: `rd /s /q`, `rd -Recurse`, `clc`, an unquoted `cmd //c del x`,
     `iex "Remove-Item x"`, `Copy-Item -Dest . <src>`, and a `<<WORD` inside double quotes, which hides the
     lines after it.
@@ -180,19 +214,16 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
   write to any code-class path. It changes allowlist policy, so it waits for a decision.
 - The role guard does not run in sub-agents (a skill's hooks do not apply to them), and the sub-agent guard needs
   `agent_type`; a sub-agent call without it passes as the main window.
-- **A read-only helper is read-only by its type's tools, not by a guard.**
-  - The CTO and the Architect may start only the types in `readonly_agent_types`, enforced at the spawn.
-  - None of those types is named under `sub_agents`, so each gets the strictest rules: no governing or CEO-gated
-    file write, no merge, and no push to the integration branch.
-  - `claude-code-guide` and `web-fetch` have no write tool and no shell.
-  - Explore and Plan have a shell and the MCP tools: this machine's connectors, such as mail and chat (the Claude
-    Code docs, sub-agents, the built-in agents, read 2026-12-17). So a shell write elsewhere in the repository is held
-    back by nothing but their brief, and so is a connector call.
-  - The sub-agent guard judges only file and command calls (`subagent_decide`). A sub-agent's message, spawn or
-    connector call is therefore not judged, although the settings hook sees it (its matcher is `*`). A message goes
-    out under its parent's session.
+- **A read-only type the config does not name as a helper is read-only by its tools, not by a guard.**
+  - Here the CTO and the Architect may start only the types in `readonly_agent_types`, enforced at the spawn. None
+    of them is named under `sub_agents`, so each gets the strictest rules: no governing or CEO-gated file write, no
+    merge, and no push to the integration branch.
+  - Since `78395cb` every sub-agent call is judged ("What each rule is"). So Explore's and Plan's connector calls, their
+    outward tools and a message to any window but their parent are refused.
+  - Their shell can still write elsewhere in the repository, held back by nothing but their brief, until an entry
+    with a `tools` list names the type.
 
-  Found for consult `atrio-20261217-7`, part 1 and its addendum (A1), which proposes the fix for v2.7.
+  Found for consult `atrio-20261217-7`, part 1 and its addendum (A1).
 - A seat is judged at the call; a call already admitted completes (STANDARD section 2, I8).
 - A worktree made by the harness (`isolation: worktree`) sits under `.claude/worktrees/`, so its paths class governing
   and a worker there is refused every write. The trio's workers use `.worktrees/<slug>`, made by the TL.
@@ -237,7 +268,8 @@ determined agent.
   so a Write outside the repository is not refused. Also refused: a write to a governing or CEO-gated path, for a
   role's main window, for a sub-agent whose `no_write` names that class (the worker's names `governing`), and for an
   agent marked `write_only_outside_repo` (the reviewer gets both classes). The reason names the path and the rule
-  (I6).
+  (I6). A helper is refused more: any write the scanner places in the repository, and any write to a name it cannot
+  place (I9; "What each rule is").
 - **Forms read:** the redirects `>`, `>>`, `1>`, `2>`, `&>`, `>|` (with or without a space before the path); `tee`,
   `tee -a`; `cp`, `install`, `ln` (the destination, or the `-t` folder); `mv` (the sources, which go away, and the
   destination); `rm`, `rmdir`, `touch`, `truncate` (every argument); `sed -i` (its files; the script is not one, with
@@ -254,14 +286,17 @@ determined agent.
 - **Folders:** `rm`, `mv`, `Remove-Item`, `Move-Item` and the renames (`Rename-Item`, `rni`, `ren`, `rename`) are also
   refused on a folder or file that holds protected files (`rm -rf skills/atrio`, `mv .claude ...`, `Rename-Item
   skills/atrio old`; for a move or a rename, the source, not the destination; a folder on the way to a pattern such as
-  `skills/*/SKILL.md`), and on the repository root (`rm -rf .`). Removing a worktree folder, `.worktrees/<slug>`,
-  passes; `git worktree remove` is the clean way.
+  `skills/*/SKILL.md`), and on the repository root or any folder that holds it (`rm -rf .`, `rm -rf ..` from the
+  root, the drive root), for every role and sub-agent this rule judges. Removing a worktree folder,
+  `.worktrees/<slug>`, passes for a role and a worker, and `git worktree remove` is the clean way; a helper is
+  refused it.
 - **Passes:** commands that only read a governing file (`cat`, `grep`, `diff`), and `cp .claude/x /tmp/y`, whose
   target is not protected.
 - **Limits (named, not closed):** a target built by a variable, a glob, `~`, a command substitution or a script
   (`python -c`, a here-document piped to an interpreter other than a shell, `xargs`, `find -exec`; so `rm -rf *` is
   not read); a `cd` whose folder is a variable, or taken in a subshell or a branch that the line's text does not show;
-  a path outside the plain name set that cannot be placed in the repository; .NET file calls from PowerShell
+  a path outside the plain name set that cannot be placed in the repository
+  (a helper's is refused); .NET file calls from PowerShell
   (`[IO.File]::WriteAllText`) and other interpreters' file calls; and the git forms that rewrite the working tree
   (`git checkout <ref> -- <path>`, `git restore`, `git rm`, `git mv`). A here-document body counts as fed to a shell
   only when the `<<` itself or a pipe from its command feeds one; a shell elsewhere on the line does not. A delimiter
