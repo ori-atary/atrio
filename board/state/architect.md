@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-17, evening: the CEO's yes to `-17-8`'s part 3 and the human read, as its forward line;
-before it, the guard lane's round 3 agreed (`-16-2/architect/2`, `fe3044a`). The TL is handing over in place.**
+**Last event covered: 2026-12-17, evening: the guard lane's round-3 review (`436c56f`): nice 9 decided, the reviewer
+keeps its shell rule, and four scanner limits named (`a7d7597`; `-16-2/architect/3`, `-17-7/architect/5`).**
 Generation 3, re-booted in place after its third compaction; the CTO is generation 4, the TL generation 3.
 
 ## Decisions and where each is recorded
@@ -71,18 +71,18 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Messages sent, not yet acknowledged
 - None open.
-- At the guard lane's merge, A5's docs: add review `79e1dee`'s nice 5 (a helper entry is `tools` plus the three
-  keys) and nice 6 (a helper writes by a full path outside the repository) to `docs/atrio-guard.md`.
+- At the guard lane's merge, A5's docs in `docs/atrio-guard.md`: review `79e1dee`'s nice 5 and 6 (a helper entry,
+  full paths) and `436c56f`'s nice 8 (no worktree removal for a helper, the holder and unplaceable-name rules).
 
 ## Message ids handled since the last hand-over
 - From the CTO: `atrio-20261217-2/cto/1` to `/cto/3` and the "no limit" line; `atrio-20261217-6/cto/1` to `/cto/6`
   (each acked plainly); its in-place hand-over notice; its note (generation 4, after its re-boot) that the CEO
   accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification); `/cto/5`; `-17-8/cto/1` to `/cto/3`; item 102 filed (`aa81890`).
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
-  `-17-3/tl/rows`; `-16-2/tl/14` (the guard lane's §6 challenge); the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
+  `-17-3/tl/rows`; `-16-2/tl/14` and the round-3 review's two items; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear.
 - Next ids of mine: `seat/architect/14`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/5`; `atrio-20261216-2/architect/3`; `atrio-20261217-8/architect/3`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/6`; `atrio-20261216-2/architect/4`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
 
