@@ -124,10 +124,21 @@ def test_an_absent_table_keeps_the_v26_behaviour(root):
     tg.role_decide("atrio-tl", agent_call("atrio-tl", "general-purpose"), str(root))
 
 
-@pytest.mark.parametrize("bad", ["Explore", ["Explore"], 3, {"cto": "Explore"}, {"cto": [1]}, {"cto": ["a/../b"]}])
+@pytest.mark.parametrize("bad", ["Explore", ["Explore"], 3, {"cto": "Explore"}, {"cto": [1]}, {"cto": ["a/../b"]}, None,
+                                 False, ""])
 def test_a_malformed_spawn_table_refuses_the_cto(root, bad):
     put_config(root, helper_config(spawn_agent_types=bad))
     refused(tg.role_decide, "atrio-cto", agent_call("atrio-cto", "claude-code-guide"), str(root))
+
+
+@pytest.mark.parametrize("role", ["atrio-cto", "atrio-architect", "atrio-tl"])
+def test_a_null_spawn_table_is_malformed_not_absent(root, role):
+    # round 3, should-fix 2: only a missing key reads as absent; a present null must not fall back to the old list
+    # (the CTO and the Architect) or to no limit (the TL)
+    put_config(root, helper_config(spawn_agent_types=None, readonly_agent_types=["claude-code-guide", "Explore"]))
+    for kind in ("claude-code-guide", "Explore", "general-purpose"):
+        assert "spawn_agent_types" in refused(tg.role_decide, role, agent_call(role, kind), str(root))
+    assert "spawn_agent_types" in refused(tg.session_decide, agent_call(role, "Explore"), str(root))
 
 
 def test_a_malformed_tl_entry_refuses_the_tl(root):
@@ -196,6 +207,113 @@ def test_reviewer_shell_rule_is_left_as_it_was(root):
 def test_helper_shell_may_write_outside_the_repository(root, tmp_path):
     target = (tmp_path / "outside" / "m.txt").as_posix()
     tg.subagent_decide(call("Bash", agent=HELPER, command="echo x > " + target), str(root))
+
+
+# -- round 3: no shell write of a helper anywhere in the repository, the root and the worktrees included -------------
+
+TOOLS_ONLY = "pj-tools-only"  # an entry with a tools list and none of the three keys (should-fix 3)
+# `{x}` is the place written, `{out}` a folder outside the repository
+INTO = ["cp {out}/r.md {x}", "cp -r {out}/d {x}", "mv {out}/r.md {x}", "mv -f {out}/r.md {x}", "cp -t {x} {out}/r.md",
+        "rsync -a {out}/ {x}", "install {out}/r.md {x}", "Copy-Item {out}/r.md {x}",
+        "Copy-Item -Path {out}/r.md -Destination {x}", "Move-Item {out}/r.md {x}", "copy {out}/r.md {x}"]
+FILE_ONLY = ["echo x > {x}", "echo x >> {x}", "date | tee {x}", "touch {x}", "sed -i s/a/b/ {x}", "Set-Content {x} 'x'",
+             "Add-Content -Path {x} -Value 'x'", "Out-File -FilePath {x}", "New-Item {x}"]
+REMOVE = ["rm {x}", "rm -rf {x}", "rmdir {x}", "unlink {x}", "del {x}", "mv {x} {out}/gone", "Remove-Item {x}",
+          "Remove-Item -Recurse -Force {x}", "Move-Item {x} {out}/gone", "Move-Item -Path {x} -Destination {out}/gone"]
+FILES = ["a.md", "docs/a.md", ".worktrees/w1/docs/a.md", ".worktrees/w1/a.md", "{root}/a.md",
+         "{root}/.worktrees/w1/docs/a.md"]
+FOLDERS = [".", "./", ".worktrees/w1", ".worktrees/w1/", ".WORKTREES/w1", ".worktrees\\w1", "{root}",
+           "{root}/.worktrees/w1"]
+SHELL_CASES = ([(f, x) for x in FILES for f in INTO + FILE_ONLY + REMOVE]
+               + [(f, x) for x in FOLDERS for f in INTO + REMOVE])
+
+
+def shell_config(root):
+    """The helper and a tools-only entry, each holding both shells, so the shell rule is what decides."""
+    cfg = helper_config()
+    cfg["sub_agents"][HELPER]["tools"] = READ_TOOLS + ["PowerShell"]
+    cfg["sub_agents"][TOOLS_ONLY] = {"tools": READ_TOOLS + ["PowerShell"]}
+    put_config(root, cfg)
+
+
+def _fill(root, tmp_path, form, place):
+    shell_config(root)
+    (root / ".worktrees" / "w1" / "docs").mkdir(parents=True, exist_ok=True)
+    (root / "docs").mkdir(exist_ok=True)
+    out, top = (tmp_path / "outside").as_posix(), root.as_posix()
+    return form.format(x=place.format(root=top), out=out, root=top, parent=root.parent.as_posix())
+
+
+@pytest.mark.parametrize("agent", [HELPER, TOOLS_ONLY])
+@pytest.mark.parametrize("form,place", SHELL_CASES)
+def test_a_helpers_shell_write_at_the_root_or_in_a_worktree_is_refused(root, tmp_path, agent, form, place):
+    # must-fix 1 and should-fix 3 of the round-2 review: into the root, into or on a worktree folder, by every form
+    # the scanner reads, destructive ones included, for a full helper entry and for a tools-only one
+    command = _fill(root, tmp_path, form, place)
+    for tool in ("Bash", "PowerShell"):
+        reason = refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
+        assert "(I9)" in reason and "inside the repository" in reason, (command, reason)
+
+
+@pytest.mark.parametrize("command", ["cp {out}/r.md .", "cp {out}/r.md {root}", "cp {out}/r.md {root}/",
+                                     "cd docs && cp {out}/r.md ..", "cd docs && mv {out}/r.md ../",
+                                     "cd .worktrees/w1 && cp {out}/r.md .", "cd {root}/.worktrees && rm -rf w1",
+                                     "cd {root}/.worktrees && cp {out}/r.md w1", "rsync -a {out}/ ./",
+                                     "Set-Location .worktrees; Remove-Item -Recurse w1"])
+def test_the_reviews_ten_inputs_and_their_cd_forms_are_refused(root, tmp_path, command):
+    command = _fill(root, tmp_path, command, "")
+    for tool in ("Bash", "PowerShell"):
+        assert "(I9)" in refused(tg.subagent_decide, call(tool, agent=HELPER, command=command, cwd=root), str(root))
+
+
+def test_the_tl_and_a_worker_still_remove_a_worktree_folder_and_copy_into_the_root(root, tmp_path):
+    # a role's own calls and a worker's carry no whole-repository rule: unchanged by round 3
+    for form in ("rm -rf .worktrees/w1", "Remove-Item -Recurse -Force .worktrees\\w1", "cp {out}/r.md .",
+                 "cp {out}/r.md .worktrees/w1", "mv .worktrees/w1 {out}/gone"):
+        command = _fill(root, tmp_path, form, "")
+        for tool in ("Bash", "PowerShell"):
+            tg.role_decide("atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
+            tg.session_decide(call(tool, session="s-tl", command=command, cwd=root), str(root))
+            tg.subagent_decide(call(tool, agent=W, command=command, cwd=root), str(root))
+            refused(tg.subagent_decide, call(tool, agent=HELPER, command=command, cwd=root), str(root))
+
+
+@pytest.mark.parametrize("agent", [HELPER, TOOLS_ONLY])
+def test_a_helper_may_still_write_and_remove_outside_the_repository(root, tmp_path, agent):
+    for form in ("echo x > {out}/m.txt", "cp docs/a.md {out}/a.md", "rm -rf {out}/old", "mv {out}/a {out}/b",
+                 "Set-Content {out}/m.txt 'x'", "Remove-Item -Recurse {out}/old", "git log > {out}/log.txt",
+                 "cp {out}/r.md ..", "git status 2>/dev/null", "ls > /dev/null 2>&1"):
+        command = _fill(root, tmp_path, form, "")
+        for tool in ("Bash", "PowerShell"):
+            tg.subagent_decide(call(tool, agent=agent, command=command, cwd=root), str(root))
+
+
+@pytest.mark.parametrize("name", ['"docs/a."', '"docs/a "', "docs/\u00e9.md", '"a."', '"tools/b. "', "docs/a:x"])
+def test_a_helpers_write_to_a_name_the_guard_cannot_place_is_refused(root, name):
+    # a name outside the closed name set inside the repository (Windows drops a trailing dot or space, so `docs/a.`
+    # writes docs/a); the path rules cannot place it, and a helper writes only by a plain full path outside
+    for form in ("echo x > %s", "cp README.md %s", "rm %s"):
+        reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command=form % name), str(root))
+        assert "(I9)" in reason and "cannot place" in reason
+
+
+@pytest.mark.parametrize("command", ["rm -rf ..", "rm -rf ../", "cd docs && rm -rf ../..", "mv .. {out}/gone",
+                                     "Remove-Item -Recurse -Force ..", "rm -rf {parent}", "rmdir {parent}"])
+def test_removing_a_folder_that_holds_the_repository_is_refused(root, tmp_path, command):
+    # removing or moving a folder above the root takes the repository with it: refused as the root is
+    command = _fill(root, tmp_path, command, "")
+    for tool in ("Bash", "PowerShell"):
+        assert "(I9)" in refused(tg.subagent_decide, call(tool, agent=HELPER, command=command, cwd=root), str(root))
+        reason = refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
+        assert "repository root" in reason
+        refused(tg.subagent_decide, call(tool, agent=W, command=command, cwd=root), str(root))
+
+
+def test_a_folder_beside_the_repository_may_still_be_removed(root, tmp_path):
+    for command in ("rm -rf ../outside/old", "rm -rf {out}", "mv ../outside ../elsewhere"):
+        command = _fill(root, tmp_path, command, "")
+        tg.role_decide("atrio-tl", call("Bash", session="s-tl", command=command, cwd=root), str(root))
+        tg.subagent_decide(call("Bash", agent=HELPER, command=command, cwd=root), str(root))
 
 
 @pytest.mark.parametrize("command", [STARTER + " -p hi", STARTER, "npx " + STARTER, "bash -c '%s -p x'" % STARTER])

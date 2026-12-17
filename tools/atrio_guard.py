@@ -6,14 +6,19 @@ rule, whether it is enforced (a file or Agent tool call is refused) or a drift g
 Entry points (the hook command: `"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio_guard.py" <entry> <arg> || exit 2`)
   role <skill>   the main window of a role, `<skill>` as a key of `write_allowlist` (for example atrio-tl).
                  Held: I1, I2 (file writes only on the role's `write_allowlist`), I1 (a role spawns only the types of
-                 its `spawn_agent_types` list; where the key has no entry for the CTO or the Architect, the old
-                 `readonly_agent_types` list; the TL has no limit until its entry exists), I6 (no governing or
-                 CEO-gated path), I8 (the call's session id must be the seat file's).
+                 its own list, `spawn_agent_types.<seat kind>`; where that key is present it must be a table that
+                 holds exactly the three seat kinds, each with a list, or every spawn is refused, null included;
+                 only where the key is missing do the CTO and the Architect read the old `readonly_agent_types`
+                 list and the TL has no limit), I6 (no governing or CEO-gated path), I8 (the call's session id must
+                 be the seat file's).
   subagent       a sub-agent, keyed on the hook input's `agent_type`, read against `sub_agents` in the config.
                  A call with no `agent_type` (the main window) is not its business and passes. Every tool of a
-                 sub-agent is judged: an entry with a `tools` list refuses any tool off it, and a shell write anywhere
-                 in the repository; a connector (mcp__*) tool is refused unless its entry lists it; the OUTWARD_TOOLS
-                 are refused to every sub-agent; a SendMessage goes only to the parent (`to` is "main").
+                 sub-agent is judged, and a `sub_agents` that is present but not a table refuses every sub-agent
+                 call. An entry with a `tools` list (a helper) is refused any tool off it, and any shell write the
+                 scanner places in the repository: the root and a worktree folder included, a removal or a move
+                 included, and a name it cannot place (I9). A connector (mcp__*) tool is refused unless the entry
+                 lists it; the OUTWARD_TOOLS are refused to every sub-agent; a SendMessage goes only to the parent
+                 (`to` is "main").
   session        every call of every window, from the project's settings file, so it holds whatever happens to a
                  skill's hooks (a compaction, a resume). A call with an `agent_type` gets the sub-agent rules, as
                  `subagent` gives them. Any other call of a kind the guard judges is placed by the seat lookup
@@ -38,7 +43,9 @@ Behaviour
   - Commands (Bash, PowerShell) are also scanned for the plain forms that write a file (a redirect, `tee`, `cp`,
     `mv`, `sed -i`, `Set-Content` and the like). A write to a `settings.local.json`, anywhere, is refused for every
     caller; a write to a governing or CEO-gated path is refused for a role and for a sub-agent whose `no_write`
-    names that class. That too reads text only; docs/atrio-guard.md lists the forms and the limits.
+    names that class, and so is removing or moving the repository root or a folder that holds it; a helper (an
+    entry with a `tools` list) writes nothing in the repository. That too reads text only; docs/atrio-guard.md lists
+    the forms and the limits.
   - Commands (Bash, PowerShell) are scanned for `git merge`, `git push` and the like. That is a drift guard: it
     reads the command text, and a determined agent gets past it.
   - Commands (Bash, PowerShell) of a role and of a sub-agent are also matched against the command forms the
@@ -665,9 +672,11 @@ def _join(base, name):
     return text
 
 
-def _write_rels(name, bases, root):
+def _write_rels(name, bases, root, destructive=False):
     """The repo-relative names a written file may be: one per base folder it could be read against (the hook's
-    `cwd` and each `cd` target). Outside the repository, or not a literal: nothing."""
+    `cwd` and each `cd` target). Outside the repository, or not a literal: nothing. A name the path rules cannot
+    place (outside the closed name set, such as `docs/a.`, which Windows writes as `docs/a`) gives None. A removed
+    or moved folder that holds the repository gives ".": the root goes with it."""
     rels = []
     for base in bases:
         text = _join(base, name)
@@ -676,8 +685,13 @@ def _write_rels(name, bases, root):
         try:
             rel = tp.to_repo_relative(text, root)
         except tp.PathError:
-            continue
-        if rel is not None and rel not in rels:
+            rel = None
+        else:
+            if rel is None:
+                if not (destructive and _inside(_real(root), _real(tp.from_git_bash(text)))):
+                    continue
+                rel = "."
+        if rel not in rels:
             rels.append(rel)
     return rels
 
@@ -707,7 +721,8 @@ def _is_relative(name):
 
 def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
     """Raise Refuse when a command line writes a settings.local.json (anywhere) or a path of one of `classes`. With
-    `whole_repo` (the name of an agent), any path the scanner places inside the repository is refused too."""
+    `whole_repo` (the name of an agent), any path the scanner places inside the repository is refused too, the root
+    and a worktree folder included, and so is a name the path rules cannot place."""
     names = written_names(command)
     for name, _ in names:
         if _names_settings_local(name):
@@ -730,12 +745,26 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
             note = (" [the name is relative, so it was read against the session folder %s and against any `cd` in "
                     "the line, because a `cd` may not run first; a full path outside the repository, such as in "
                     "scratch, passes]" % bases[0])
-        for rel in _write_rels(name, bases, root):
+        for rel in _write_rels(name, bases, root, destructive):
+            # The whole-repository rule comes first, so that neither the root's nor a worktree folder's branch below
+            # can skip it (consult atrio-20261217-7, the TL's challenge on the guard lane's round 3).
+            if whole_repo and rel is None:
+                raise Refuse("%s writes nothing inside the repository, and the guard cannot place %r, which a shell "
+                             "command writes (its name is outside the closed name set, or not a plain path): write by "
+                             "a plain full path outside the repository, such as in scratch (I9)%s"
+                             % (whole_repo, name, note))
+            if rel is None:
+                continue  # a role's or a worker's write the path rules cannot place: a named limit of this scan
+            if whole_repo:
+                raise Refuse("%s writes nothing inside the repository, and a shell command may not write, remove or "
+                             "move %s (%r), which is inside it (I9)%s"
+                             % (whole_repo, "the repository root" if rel == "." else rel, name, note))
             config = config or _config(root)
             if rel == ".":
                 if destructive:
-                    raise Refuse("a shell command may not remove or move %r: it is the repository root, which "
-                                 "holds governing and CEO-gated paths (I6)%s" % (name, note))
+                    raise Refuse("a shell command may not remove or move %r: it is the repository root, or a folder "
+                                 "that holds it, and the root holds governing and CEO-gated paths (I6)%s"
+                                 % (name, note))
                 continue
             if re.fullmatch(r"\.worktrees/[^/]+", tp.fold(rel)):
                 continue  # a worktree folder: removed with rm, though `git worktree remove` is the clean way
@@ -747,9 +776,6 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
                             if cls == "governing" else
                             "a CEO-gated path: it changes only on a branch with the CEO's recorded go (I6)")
                     raise Refuse("a shell command may not write %s (%r): it is %s%s" % (rel, name, what, note))
-            if whole_repo:
-                raise Refuse("%s writes nothing inside the repository, and a shell command may not write %s (%r), "
-                             "which is inside it (I9)%s" % (whole_repo, rel, name, note))
             if destructive:
                 for cls in classes:
                     if _leading_part(rel, config["paths"][cls]):
@@ -1409,18 +1435,21 @@ def _spawn_list(config, seatkind):
     """(label, list) for the sub-agent types a role may start, or None when the role is not limited. Where
     `spawn_agent_types` exists it must hold exactly the seat kinds, each with a list: a kind it lacks or a key that
     is no seat kind refuses. Where it is absent (v2.6), the CTO and the Architect read `readonly_agent_types` and the
-    TL has no limit. A list that is missing or malformed refuses."""
+    TL has no limit. A key that is present but not a table (null included) refuses, as a malformed sub_agents does;
+    only a missing key is absent. A list that is missing or malformed refuses."""
+    present = SPAWN_KEY in config
     table = config.get(SPAWN_KEY)
-    if table is not None:
+    if present:
         if not isinstance(table, dict):
-            raise Refuse("atrio.json %s must be a table of seat kind to list; the guard refuses" % SPAWN_KEY)
+            raise Refuse("atrio.json %s is present but is not a table of seat kind to list (it is %s); the guard "
+                         "refuses" % (SPAWN_KEY, json.dumps(table)[:40]))
         wrong = [k for k in table if k not in SEATS]
         if wrong or any(k not in table for k in SEATS):
             raise Refuse("atrio.json %s must hold one list for each of %s and no other key (it has %s); the guard "
                          "refuses" % (SPAWN_KEY, ", ".join(SEATS), ", ".join(sorted(map(str, table))) or "none"))
     if seatkind not in SEATS:
         return None
-    if table is not None:
+    if present:
         label, allowed = "%s.%s" % (SPAWN_KEY, seatkind), table[seatkind]
     elif seatkind in SPAWN_OLD_ROLES:
         label, allowed = SPAWN_KEY_OLD, config.get(SPAWN_KEY_OLD)
