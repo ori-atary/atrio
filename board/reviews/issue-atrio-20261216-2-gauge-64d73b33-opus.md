@@ -7,9 +7,9 @@ verdict: PASS-WITH-MINORS
 must_fix: []
 ceo_only: []
 ---
-# Review: issue/atrio-20261216-2-gauge at 64d73b33 (Opus)
+# Review: issue/atrio-20261216-2-gauge at 64d73b33
 
-The v2.7 gauge lane is high-assurance and gets two independent reviews. This is the strong tier's; the top tier's
+The strong tier's review of two (the file name says so). The v2.7 gauge lane is high-assurance; the top tier's
 is recorded beside it. The worker ran on the middle tier. Recorded by the TL from the reviewer's result.
 
 **What this change does.** The gauge now places its warning and hand-over lines in tokens, by the accepted rule:
