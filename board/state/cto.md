@@ -37,6 +37,10 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
      start, the rhythm; build granted 90M / 135M. **Brief `atrio-20261216-2`** sent to the TL as `/cto/1`: T first (after
      G2 merges: both change LOCAL.example.md), then S and K; drills on the assembled tree before the CEO's gos.
      v2.6.1 is G2 alone.
+  3b. **The CEO's report and what follows** (`2026-12-17-publish-report-then-bugs-and-benchmarks.md`): the private page
+     is updated (the CEO's roadmap artifact, renamed "ATRIO road to publication", 2026-12-17). Next: the benchmark epic
+     (item 42, P1) as an Architect consult on his plan (kept outside the repo; its four questions), beside the bugs.
+     Asked him whether "once all that finished" means after the report (my reading) or after v2.7.
   4. **Then the first adopting project's M2**, with the new intake (the CEO: "everything we talked about - before
      taffine adoption"; name it by placeholder in tracked files).
 - **The record's findings to rank:** 1 done (header pointer); 2 and 5 to the Architect (releases.md L86 and step 3,
