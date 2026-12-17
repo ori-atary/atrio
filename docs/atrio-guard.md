@@ -584,8 +584,8 @@ was a stub that echoes. The record is the lane file of brief `atrio-20261216-2`,
 - **L3b, inconclusive:** a helper whose definition lists ToolSearch was not handed it, so a deferred tool loaded by a
   sub-agent was not exercised ("Named limits").
 - **L4, pass:** the CTO starting the TL's helper was refused at the spawn (I1). Three of its own helpers ran at once.
-- **L4b, pass:** a spawn typed `Atrio-TL-Helper` resolved to `atrio-tl-helper`, the type the hooks saw, and the guard
-  refused it a `git stash` and a write in the repository.
+- **L4b, pass:** a spawn typed with the helper's type name in another letter case resolved to
+  `atrio-tl-helper`, the type the hooks saw, and the guard refused it a `git stash` and a write in the repository.
 
 The second pass runs in this repository after the CEO's `/atrio` window writes the helpers.
 
