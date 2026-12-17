@@ -37,16 +37,14 @@ one open brief.
     words, `/architect/3`). Full suite at ef9a3bc5: 3722 passed, 3 skipped. Waits for the CEO's go (`/cto/23`: the CTO
     takes S and K to him on one page). Not S's: should-fix 9 of 78030151 and `atrio_check.py:444` (a later T fold);
     `docs/facts.md:18` (the Architect at the tag).
-  - **Lane K** (`issue/atrio-20261216-2-k`, `.worktrees/atrio-20261216-2-k`): **final at ff229fc4**, PASS-WITH-MINORS
-    with no should-fix (records 25b24755, ff229fc4). Sizing by `/cto/21`'s rule: reviewers 400,000, workers 500,000.
-    Suite at 25b24755 passed 3717/3; the suite at ff229fc4 is **running** (scratchpad `k-ff22-suite.txt`). Then both
-    heads and results go to the CTO for the CEO's page.
-  - **The guard lane** (`issue/atrio-20261216-2-guard`, `.worktrees/atrio-20261216-2-guard`, head b410fe45):
-    **stopped, third FAIL** (FAILs at 42e39521, 4a2c5538, b410fe45; round 3 at 2ed63ee4 passed with minors). Round 4's
-    continuation join glues lines the shell keeps apart. Options sent to the CTO (about 18:10 UTC); `/cto/25` (acked): the CTO takes (a) to the CEO; hold until his answer: (a) revert the join, keep
-    round 3 plus its should-fixes, merge; (b) a monotone join (refuse if either reading refuses); (c) merge as is, CEO
-    as risk owner. I recommend (a), with (b) as item 83's first job. The Architect is challenging both. **No round
-    until the CTO, and the CEO, rule (`/cto/19`).**
+  - **Lane K** (`issue/atrio-20261216-2-k`, `.worktrees/atrio-20261216-2-k`): round 5 at 0d9df87f passed with minors
+    (records ff229fc4, 0d9df87f); its suite at ff229fc4 failed only the name check (fixed in r5). `/cto/26` then `/cto/28`
+    (acked): every sub-agent takes the roles' rule, 65 % of the window plus 34,000, so 684,000 for 1M. Round 6
+    **running** (Sonnet `a4c04c5849aa8c6d6`); then a delta review, the suite, and K's head to the CTO.
+  - **The guard lane** (`issue/atrio-20261216-2-guard`, `.worktrees/atrio-20261216-2-guard`): third FAIL at b410fe45;
+    the CEO chose (a) (`/cto/26`). Round 5 at 074f5693 drops the join, keeps round 3's should-fixes; its top-tier
+    review is **running** (Fable `a7b29cfda17e8979a`) and its suite too (scratchpad `guard-074f-suite.txt`). Then
+    the merge, the Architect's docs (nice 8), and L1 to L4.
   - **Item 83's lane** (before the tag, `/cto/22` (b), `/cto/23`): the scanner gaps listed in the lane file, plus (b)'s monotone join as its first job.
   - **Item 107's lane** (`/cto/24`, acked): the start-load audit, after K merges; design in consult `-17-10` (threshold
     10,000, chars / 2.7), `/architect/4`.
@@ -58,7 +56,7 @@ one open brief.
     4. The CEO's gos on S and K (each bound with `git log -1 -- <path>`).
     5. The release note (K's later round) and the tag.
     6. A later T fold: `LOCAL.example.md` :37 and the floor; `atrio_check.py:444`.
-  - **Spend:** about 218M at the gauge merge, measured by part in the lane file. Lines go to the CTO at 300M and 340M,
+  - **Spend:** about 301M at 18:45 UTC (82.6M since the 16:40 re-boot); 300M line sent; forecast by part sent to the CTO (about 450M central). Was 218M at the gauge merge, measured by part in the lane file. Lines go to the CTO at 300M and 340M,
     measured at every merge. The TL window is the largest single cost, about 200k a request: keep the reading in
     sub-agents and batch the bookkeeping.
 - **Merged worktrees left in place,** for a clean-up: `.worktrees/atrio-20261217-1-allowedtext`, `-5-logo`,
@@ -106,6 +104,7 @@ one open brief.
   - The first E150 ended at its first reply (in print mode a reply ends the run).
   - A cost guess was written before measuring (7.0M, not 1.5M).
   - I wrote local time as UTC; use `date -u`. Twice more at 17:00 and 17:20 (guessed times); run `date -u` first.
+  - A forecast to the tag (370M) left out the docs gate and the drills; forecast by part, from the lane file.
   - Guard round 3 went past `/cto/19`'s words unasked. Now a worker brief says a change past its words is reported,
     not made, and it goes to the CTO before the round (`/cto/22`).
 - **Older:** in git history.
