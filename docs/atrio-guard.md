@@ -222,6 +222,9 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
     outward tools and a message to any window but their parent are refused.
   - Their shell can still write elsewhere in the repository, held back by nothing but their brief, until an entry
     with a `tools` list names the type.
+  - Whether a sub-agent can load a deferred tool its list leaves out is open (live test L3b): a helper whose
+    definition listed ToolSearch was not handed it, so the path was not exercised. The guard's check of the entry's
+    list stands behind it.
 
   Found for consult `atrio-20261217-7`, part 1 and its addendum (A1).
 - A seat is judged at the call; a call already admitted completes (STANDARD section 2, I8).
@@ -567,6 +570,24 @@ results so far".
   Each holder's write to its own state file passed. The role skills' own hooks, the second line, were not seen
   that day: every refusal shown was the settings entry's. Whether those hooks were still loaded, or the harness
   shows one refusal of two, is not known (backlog item 58).
+
+### The helper rules, live (L1 to L4), 2026-12-17
+
+Run on the merged guard (`78395cb`) with Claude Code 2.1.346, in a scratch fixture outside the projects folder: a
+byte copy of the guard, this repository's hook wiring, three helpers and three planted probe types. The only connector
+was a stub that echoes. The record is the lane file of brief `atrio-20261216-2`, "live tests L1 to L4" (`9859674`).
+- **L1, pass:** a helper whose definition leaves out SendMessage holds no such tool and made no call.
+- **L2, pass:** a helper whose definition lists SendMessage by mistake was refused by the guard ("holds only the tools
+  its entry lists ... (I9)"). The settings hook sees a sub-agent's SendMessage with its `agent_type`.
+- **L3a, pass:** a helper whose definition lists the stub connector tool was refused by the guard (I9), and the stub
+  logged no call.
+- **L3b, inconclusive:** a helper whose definition lists ToolSearch was not handed it, so a deferred tool loaded by a
+  sub-agent was not exercised ("Named limits").
+- **L4, pass:** the CTO starting the TL's helper was refused at the spawn (I1). Three of its own helpers ran at once.
+- **L4b, pass:** a spawn typed `Atrio-TL-Helper` resolved to `atrio-tl-helper`, the type the hooks saw, and the guard
+  refused it a `git stash` and a write in the repository.
+
+The second pass runs in this repository after the CEO's `/atrio` window writes the helpers.
 
 Still not covered: the role guard after a compaction between turns or one started by `/compact`, the guard's hook in a
 window that was open before the patch, and Linux.

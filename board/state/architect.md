@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-17, night: the guard lane merged (`78395cb`), its docs written (`2ccfeaa`); the
-interim brief line kept until L1 to L4 (`/cto/6`); S and K merge next. Before it: the guard's third FAIL answered (`853206d`).**
+**Last event covered: 2026-12-17, night: L1 to L4 passed on the merged guard; their record in the guard page
+and harness facts, the interim line ended (`-17-7/cto/7`). S and K merge next.**
 Generation 3, re-booted in place after its third compaction; the CTO is generation 4, the TL generation 3.
 
 ## Decisions and where each is recorded
@@ -95,7 +95,6 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Honest misses
 - 2026-12-17: consult `-17-6`'s floor ignored the 60 % cap. The gauge lane's worker found it (floor now about 354k).
-- 2026-12-17: backticks in a double-quoted shell string ran as commands (harmless); a reused message id.
 - 2026-12-16: I wrote `README.md` and `docs/vision.md` into `docs/path-classes.md` as CEO-gated without asking what
   else reads the class; the merge tool's text rule does, and the first merge after found it (`ce79e05`).
 - Before 2026-12-15: false git premises; a one-sided contract check; pointers before their commits; a token count a
@@ -140,8 +139,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - The shared checkout: fetch before a push; `git commit -- <paths>` for my paths only; never stash another role's
   work; a commit that fails on a git lock is tried again.
 - Docs agents: `claude-code-guide` for the Claude Code docs, `web-fetch` for other pages; each brief carries the
-  machine rules and the line "Use no connector (MCP) tool and send no message. Your final answer is your only
-  report." until the TL reports L1 to L4 passed (`-17-7/cto/6`).
+  machine rules; the interim MCP/message line ended here when L1 to L4 passed (`-17-7/cto/7`).
 
 ## Checklist
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status and count;
