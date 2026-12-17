@@ -20,15 +20,18 @@ your machine forbids. Nothing else of release 2.6 changes, and everything it hol
   installation profile (`LOCAL.md`, in the `atrio` folder of your Claude configuration folder). It lists the command
   forms this machine forbids: the programs a command must never run, such as a launcher that picks the wrong
   interpreter. A form can also name a script word; `-` stands for the program read from standard input, which a
-  pipe or a here-document uses, and it also catches the program given no script at all.
+  pipe or a here-document uses, and it also catches the program given nothing to run (no script, no `-c` and no
+  `-m`), which reads standard input too.
 - The guard refuses a Bash or PowerShell call that runs a listed form, for every role and every sub-agent, and
-  says in its reason which form it matched. The example profile, `LOCAL.example.md`, shows the entry and the rules
-  of its grammar.
+  names in its reason the program, as typed, that it refused. The example profile, `LOCAL.example.md`, shows the
+  entry and the rules of its grammar.
 
 **What changed for a project.**
 - The forbidden forms live only in your private profile, never in a project's files. With no profile, no values
-  block or no `forbidden_commands` entry, nothing is refused, exactly as before. Release 2.6.1 does not write or
-  change your profile: you add the entry yourself, in any editor.
+  block or no `forbidden_commands` entry, nothing is refused, exactly as before. Release 2.6.1 never changes a
+  profile that already exists: you add the entry yourself, in any editor. On a machine with no profile, the
+  installer creates one from `LOCAL.example.md`, and that file now holds the entry with placeholder forms that match
+  nothing: replace them with your own forms.
 - The refusals work in a project whose guard is armed, with the release's copy of the guard. A project holds its own
   copy: run `/atrio` in it after you install this release, and it compares the copy with the release and replaces it
   only on your word. A project that keeps its old copy keeps its old behaviour.
@@ -36,20 +39,26 @@ your machine forbids. Nothing else of release 2.6 changes, and everything it hol
   a variable is refused only when that variable's spelling is in the form (`$PY` and `$env:PY` are two spellings).
   It reads a command's text, not what a script does: a command inside a script that a permitted command runs is not
   judged. A call that runs the program by a different spelling than any listed is not refused.
+- A known hole in PowerShell: a command inside a script block whose brace touches it is not seen, so
+  `if ($a) {python x.py}` and `try { & "<interpreter>"} catch {}` pass, while the same with spaced braces is
+  refused.
 - The entry is a safety net against slips, not a lock. Your profile is outside every repository, so a role that can
   write files can still edit it.
 - Take care with the entry. If it is malformed, or the values block does not parse, the guard refuses every shell
-  call in every project on the machine whose guard is armed, with a reason that names the profile, until you mend it
-  in any editor. File tools and reads still work. A values block that holds only this entry makes the context gauge
-  report that it has no values for a seat: write the whole block as the example does.
-- What still runs: with a matching entry, a command that runs the interpreter in its allowed forms, such as
-  `-m pytest`, passes. The guard's other rules are unchanged.
+  call of a role window or a sub-agent, in every project that runs this release's guard, with a reason that names
+  the profile, until you mend it in any editor. File tools and reads still work. A values block that holds only
+  this entry makes the context gauge report that it has no values for a seat: write the whole block as the example
+  does.
+- What still runs: a command that runs the interpreter in a form the entry does not list, such as `-m pytest`,
+  passes. A project that keeps a release 2.6 copy of the guard never reads the profile, and a window that holds no
+  role's seat is not judged. A known false refusal: in PowerShell, a bare `$env:PY` that only prints the variable
+  is refused when that spelling is listed. The guard's other rules are unchanged.
 
 **How to upgrade.**
 - On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. Run
   `<python> install.py --dry-run` first to read the plan. To go back, run `<python> install.py --release v2.6`.
-- In a project: run `/atrio` in it, as for any release. To get the refusals, also add the `forbidden_commands`
-  entry to your profile.
+- In a project: run `/atrio` in it, as for any release. To get the refusals, also add or fill in the
+  `forbidden_commands` entry in your profile.
 
 ## Release 2.6
 
