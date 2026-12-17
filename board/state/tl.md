@@ -16,9 +16,16 @@ unpushed board commits: 3bd945a (K review), 6a4ae96 (S review), 79e1dee (guard r
     to 14.
   - Should-fix 9 (`templates/brief.md` has no charter section), the `atrio_check.py:444` comment and the
     `docs/facts.md:18` line are the TL's to place: a later T fold, and the Architect at the tag.
-- **Lane K** (`issue/atrio-20261216-2-k`): round 1 FAIL at 574d9b5c (3bd945a). Round 2 is at af54e502.
-  - Reviewer `ac7f1fe70bee64718` is running, drained: its verdict is the next record.
-  - K's round 2 added `templates/helper.md` and `helper-note.md`, and changed `atrio_adopt.py`'s TEMPLATES.
+- **Lane K** (`issue/atrio-20261216-2-k`, head af54e502) has **stopped under §6**: two FAILs (3bd945a at 574d9b5c,
+  then the record at af54e502). Its worker `a0ce7095c13afd208` has ended.
+  - **The must-fix:** the `autoCompactWindow` start values, 100,000 for workers and 200,000 for reviewers, are below
+    this repository's measured sub-agent peaks. Reviewers reach up to 302k, 16 of 145 above 166k; 45 of 57 workers
+    exceed 66k. About 1 review in 9 would be void, and most workers would compact mid-lane.
+  - **The options sent to the CTO and the Architect:** (a) size from the measured peaks, for example a reviewer at
+    400k, a worker by the same rule, recorded in the lane file; (b) keep the smaller windows on purpose (the CTO's call).
+  - **Should-fixes:** a stray line at `SKILL.md:235`; the gap facts are 12k to 33k by `preTokens`; 34,000 is "the
+    largest gap measured".
+  - **Lane S must also drop S:415-416's "a gap the gauge learns"** (folded with S's round 2).
 - **The guard lane** (`issue/atrio-20261216-2-guard`, head 4a2c5538) has **stopped under STANDARD §6**: two FAILs
   (075bb73 and adf298d at 42e39521, then 79e1dee). Must-fix, ceo_only: a helper's shell copy to the repository root,
   into a worktree, or a removal of a worktree folder still passes. The reviewer gives a two-line fix.
