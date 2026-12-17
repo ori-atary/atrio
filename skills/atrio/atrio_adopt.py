@@ -68,6 +68,8 @@ TEMPLATES = (
     ("profile-section.md", None, None, False),
     ("charter.md", None, None, False),
     ("intake.md", None, None, False),
+    ("helper.md", None, None, False),
+    ("helper-note.md", None, None, False),
 )
 BOARD_FOLDERS = ("briefs", "reviews", "decisions")
 GIT_TIMEOUT = 30
