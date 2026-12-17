@@ -73,7 +73,7 @@ Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown b
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
 - **Next ids:** `20261215-1/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/31`, `20261217-1/cto/2`, `-17-2/cto/4`,
-  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/8`, `-17-7/cto/7`, `-17-8/cto/4`, `-17-9/cto/9`, `seat/cto/12`.
+  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/8`, `-17-7/cto/8`, `-17-8/cto/4`, `-17-9/cto/9`, `seat/cto/12`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
 ## Messages drafted, not sent
@@ -112,7 +112,7 @@ Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown b
 
 ## Local procedures
 - Write a ruling, scope or hold into the brief first, then send it.
-- Until v2.7's guard lane merges, every sub-agent brief (mine included) carries: "Use no connector (MCP) tool and send no message. Your final answer is your only report." (`-17-7/cto/5`).
+- Every brief for an agent outside this repository's guard (atrio-bench's lanes, any agent I start outside it) carries: "Use no connector (MCP) tool and send no message. Your final answer is your only report." In this repository it ended on L1-L4 (`-17-7/cto/7`).
 - Time: `date -u -d '+2 hours'` in the very command that writes a time; never type one.
 - Shared checkout: commit only own paths (`git add -- <path>` for new files), then
   `git fetch -q origin && git rebase -q --autostash origin/main`, then push.
