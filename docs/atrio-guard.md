@@ -63,7 +63,9 @@ directory.
   record folders: where a project's config sets the `records` key, the two folders under its path take their place
   (`docs/merge-tool.md`, "The three keys for an adopting project"). Held: I3, I6. Strength: enforced for the file
   tools.
-- A reviewer writes only outside the repository. Held: I4. Strength: enforced for the file tools.
+- A reviewer writes only outside the repository. Held: I4. Strength: enforced for the file tools. Its commands are
+  refused a write only on a governing or CEO-gated path ("Shell writes to a governing path"), a drift guard, by
+  the Architect's decision of 2026-12-17 (consult `atrio-20261217-7`, its forward lines).
 - A sub-agent type the config does not name (`general-purpose`, a made-up type) gets the strictest rules: no governing
   or CEO-gated write, no record folders, no merge, no push to the integration branch, and none to the records branch
   where the config's `records` key names one. A malformed `records` key denies such a type every shell call, with
@@ -158,6 +160,19 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
 - Bash and PowerShell can do anything the OS user can. The command scanner reads text: it misses a git alias, a script
   that runs git, a variable, an encoded command and backticks; an escaped quote in a commit message can hide a later
   line from it. The shell-write scan skips here-document bodies; the merge and push scan does not.
+  - A line continuation, a backslash (Bash) or a backtick (PowerShell) before a newline, splits one command in
+    two. A rule that would refuse a write, a merge or a push across one does not see it, for any window or agent.
+  - Forms the write scan does not read: `rd /s /q`, `rd -Recurse`, `clc`, an unquoted `cmd //c del x`,
+    `iex "Remove-Item x"`, `Copy-Item -Dest . <src>`, and a `<<WORD` inside double quotes, which hides the
+    lines after it.
+  - Git forms beyond the reviewer's list pass for it: `git worktree remove --force` (which removes a worker's
+    uncommitted work), `git apply`, `git pull`.
+  - Git Bash names read as outside the repository: `/proc/self/cwd/...`, `/proc/cygdrive/<d>/...`; a
+    `\\?\D:\...` name is read as a glob.
+
+  All four were found by the round-3 review of the v2.7 guard lane, "Findings outside the lane"
+  (`board/reviews/issue-atrio-20261216-2-guard-2ed63ee4.md`), the same on `main`; the first read in
+  `_split_lines` on 2026-12-17.
 - A role's write outside the repository (memory, scratch) is not refused. A worker's write outside the repository is
   not either.
 - An allowlist grant matches the name; a name such as `docs/.gitignore` matches `docs/**` although git reads it as
