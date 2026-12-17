@@ -938,3 +938,9 @@ def test_the_opening_gives_each_role_its_own_helper_and_not_the_team_lead():
     opening = flat(STANDARD.split("\n## ", 1)[0])
     assert "the Team lead's sub-agents (worker, reviewer) and each role's own helper" in opening
     assert "(worker, reviewer, helper)" not in opening
+
+
+def test_invariant_i4_states_what_the_guard_enforces_for_a_reviewer():
+    row = next(line for line in STANDARD.split("\n") if line.startswith("| I4 |"))
+    assert ("file tools: writes only outside the repository; commands: no write to a governing or CEO-gated path, "
+            "no commit or push") in row
