@@ -35,3 +35,20 @@ kind: decision
 
 **The budget:** the CEO's words let v2.7's grant rise past twice its first grant for the features he adds as core.
 The CTO still sets each raise on the TL's estimate, records it in the brief, and tells him.
+
+**Forward line, 11:21 local, the CEO's clarification** (in the CTO's window):
+> as a helper is not the go-to. It's not like always use a helper, but sometimes each role understand, is that
+> something the helper can help me with? Or maybe I can send like 3 helpers to check something, give me the gist,
+> I'll understand, or wait, let me do it myself, I'll do the check. So it's really, imagine a mature organization and
+> it's doing a lot of work and it's a very professional one, and I have 3 important key managers, CTO as the top
+> hierarchy, and then architect and a team leader that's doing the job. You know that trio standard. And to make
+> things more smooth and easy and efficient, every one of the important managers have a helper, and they wisely
+> determine if there's something a helper can help them do. Again, never communicate with the outer world.
+> Everything goes through the trio role managers.
+
+**What it adds:**
+- **Judgment, not a default.** A role weighs each piece of work: hand it to a helper, send several helpers at once
+  and take their gists, or do it itself. No threshold forces a helper. The text gives the role what it needs to
+  judge well (when a helper pays, when it does not), not a rule to obey.
+- **Several at once** is allowed, each with its own brief, each answering only its role.
+- **Nothing leaves through a helper.** Everything goes through the three roles.
