@@ -170,12 +170,14 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
   - None of those types is named under `sub_agents`, so each gets the strictest rules: no governing or CEO-gated
     file write, no merge, and no push to the integration branch.
   - `claude-code-guide` and `web-fetch` have no write tool and no shell.
-  - Explore and Plan have a shell. The source is the harness's own listing of their tools, seen on 2026-12-17 and not
-    tested. So a shell write elsewhere in the repository is held back by nothing but their brief.
-  - The sub-agent guard judges only file and command calls (`subagent_decide`). A sub-agent's message or spawn is
-    therefore not judged, and a message goes out under its parent's session.
+  - Explore and Plan have a shell and the MCP tools: this machine's connectors, such as mail and chat (the Claude
+    Code docs, sub-agents, the built-in agents, read 2026-12-17). So a shell write elsewhere in the repository is held
+    back by nothing but their brief, and so is a connector call.
+  - The sub-agent guard judges only file and command calls (`subagent_decide`). A sub-agent's message, spawn or
+    connector call is therefore not judged, although the settings hook sees it (its matcher is `*`). A message goes
+    out under its parent's session.
 
-  Found for consult `atrio-20261217-7`, part 1.
+  Found for consult `atrio-20261217-7`, part 1 and its addendum (A1), which proposes the fix for v2.7.
 - A seat is judged at the call; a call already admitted completes (STANDARD section 2, I8).
 - A worktree made by the harness (`isolation: worktree`) sits under `.claude/worktrees/`, so its paths class governing
   and a worker there is refused every write. The trio's workers use `.worktrees/<slug>`, made by the TL.

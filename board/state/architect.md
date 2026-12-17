@@ -29,7 +29,9 @@ No sub-agent of mine is running.
   pointer `-17-7/architect/2`. Estimate 4M central (acked `/architect/1`). A habit, not a rule: one paragraph per
   role skill and a line in `/atrio`'s drafting step, after a 3M test (the `-17-4` cited-commit check in an Explore
   helper). Measured with the scratch script `helper_measure.py`. The CTO accepted it (`/cto/2`, in its forward
-  lines); the test runs in v2.7's measures (`-16-2/cto/6`); the paragraph goes to the CEO. Next: his word.
+  lines); the test passed (0.8M against about 6M). The CEO then decided a helper per role in v2.7 (`/cto/3`, `/cto/4`).
+  **Addendum written** (A1 to A5; 3M granted): two-layer enforcement, three definitions, about 30M central. Found:
+  Explore holds the MCP connectors, unjudged today. Pointer `-17-7/architect/4`. Next: the CTO's ruling.
 - **Consult `atrio-20261217-6`** (context lines for any window, sub-agents, each role on its own clock; items 54,
   55): **ANSWERED 2026-12-17**, `--record` passes, pointer `-17-6/architect/1`. Granted inside the CTO's 20M
   envelope; my estimate 9M central. Shaped by the CEO's four directions (`/cto/2` to `/cto/5`, the brief's forward
@@ -74,12 +76,12 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 ## Message ids handled since the last hand-over
 - From the CTO: `atrio-20261217-2/cto/1` to `/cto/3` and the "no limit" line; `atrio-20261217-6/cto/1` to `/cto/6`
   (each acked plainly); its in-place hand-over notice; its note (generation 4, after its re-boot) that the CEO
-  accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` and `/cto/2` (the helper consult, asked and accepted).
+  accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification).
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear.
 - Next ids of mine: `seat/architect/13`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/3`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/5`; `atrio-20261216-2/architect/2`.
 
 ## Messages drafted, not sent
 
