@@ -24,27 +24,22 @@ one open brief.
   - `/cto/17`: five outward tools are refused to every sub-agent (a named limit is in the lane file);
   - `/cto/19`: the guard's round 3 runs on Opus; a third FAIL goes to the CTO, then the CEO;
   - `/cto/20`: L1 to L4 add a case-variant spawn check (item 102).
-- **Interim rule** (`-17-7/cto/5`, until the guard lane merges): every sub-agent brief says "Use no connector (MCP)
-  tool and send no message. Your final answer is your only report."
+- **The interim line ended** (`-17-7/cto/7`, on L1 to L4): sub-agent briefs no longer carry it.
 
 ## Work in flight (agent task ids, brief ids)
 - **`atrio-20261216-2` (v2.7)**, grant 450M / 675M (`/cto/29`; lines at 400M and 450M). The lane file holds every plan, measure and state.
-  - **Merged:**
-    - T at 26002e1 (22.6M);
-    - the gauge at 7fe93ef (55.0M, narrowed). This repository's live lines are 529,950 / 579,950 / 594,550.
-  - **Lane S** (`issue/atrio-20261216-2-s`, `.worktrees/atrio-20261216-2-s`): **final at ef9a3bc5**, five rounds, the
-    last four PASS-WITH-MINORS (records 93b38dd0, d8b20514, f58d08d0, ef9a3bc5; round 5 set I4's row in the Architect's
-    words, `/architect/3`). Full suite at ef9a3bc5: 3722 passed, 3 skipped. Waits for the CEO's go (`/cto/23`: the CTO
-    takes S and K to him on one page). Not S's: should-fix 9 of 78030151 and `atrio_check.py:444` (a later T fold);
-    `docs/facts.md:18` (the Architect at the tag).
-  - **Lane K** (`issue/atrio-20261216-2-k`, `.worktrees/atrio-20261216-2-k`): round 5 at 0d9df87f passed with minors
-    (records ff229fc4, 0d9df87f); its suite at ff229fc4 failed only the name check (fixed in r5). `/cto/26` then `/cto/28`
-    (acked): every sub-agent takes the roles' rule, 65 % of the window plus 34,000, so 684,000 for 1M. Round 6
-    **running** (Sonnet `a4c04c5849aa8c6d6`); then a delta review, the suite, and K's head to the CTO.
-  - **The guard lane** (`issue/atrio-20261216-2-guard`, `.worktrees/atrio-20261216-2-guard`): third FAIL at b410fe45;
-    the CEO chose (a) (`/cto/26`). Round 5 at 074f5693 drops the join, keeps round 3's should-fixes; its top-tier
-    review is **running** (Fable `a7b29cfda17e8979a`) and its suite too (scratchpad `guard-074f-suite.txt`). Then
-    the merge, the Architect's docs (nice 8), and L1 to L4.
+  - **Merged:** T at 26002e1; the gauge at 7fe93ef; **the guard lane at 78395cb** (20:00 UTC, required check 4681/3).
+    This repository's live lines are 529,950 / 579,950 / 594,550.
+  - **Live tests L1 to L4** on the merged guard: accepted (`-17-7/cto/7`), about 0.6M. L3b is a named open point (a
+    sub-agent got no ToolSearch). Fixture and results under `<scratch>/atrio-l14/`; record in the lane file. The
+    interim "no connector, no message" line **ends** in this repository's sub-agent briefs. Second pass after the
+    CEO's `/atrio` window (items 105, 109, the helpers' definitions).
+  - **Lane S** (`issue/atrio-20261216-2-s`): final at ef9a3bc5, the CEO's go recorded (`/cto/30`). Merge **re-running**
+    (the first was refused at the push: a docs commit landed during its check). The Architect holds docs pushes.
+  - **Lane K** (`issue/atrio-20261216-2-k`): final at e9f19560 (rounds 6 to 8: the roles' rule, 684,000 for 1M; the
+    standard's smaller-scope remedy). The CEO's go counts only if K's full suite passes at e9f19560: run it after S's
+    merge, then merge K (a conflict only in `skills/atrio/test_atrio_templates.py`; a changed head with byte-identical
+    gated files goes to the CTO to re-record the go).
   - **Item 83's lane** (before the tag, `/cto/22` (b), `/cto/23`): the scanner gaps listed in the lane file, plus (b)'s monotone join as its first job.
   - **Item 107's lane** (`/cto/24`, acked): the start-load audit, after K merges; design in consult `-17-10` (threshold
     10,000, chars / 2.7), `/architect/4`.
@@ -105,6 +100,8 @@ one open brief.
   - A cost guess was written before measuring (7.0M, not 1.5M).
   - I wrote local time as UTC; use `date -u`. Twice more at 17:00 and 17:20 (guessed times); run `date -u` first.
   - A forecast to the tag (370M) left out the docs gate and the drills; forecast by part, from the lane file.
+  - I told the Architect docs commits were fine between merges; the merge tool re-merges only over board-only
+    commits, so S's first merge was refused at the push. Docs pushes are held for the whole merge window now.
   - Guard round 3 went past `/cto/19`'s words unasked. Now a worker brief says a change past its words is reported,
     not made, and it goes to the CTO before the round (`/cto/22`).
 - **Older:** in git history.
