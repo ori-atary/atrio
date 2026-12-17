@@ -27,7 +27,8 @@ generation 3. Today merged: the allowed-text test fix `f975684`, G2 `e212cc8` (v
 No sub-agent of mine is running.
 - **Consult `atrio-20261217-8`** (v2.7's docs and a manual; the CEO's release gate): **ANSWERED 2026-12-17**,
   pointer `-17-8/architect/2`; estimate 5M (acked `/architect/1`). The manual `docs/manual.md` after the last
-  behaviour lane; the deep pages at each merge; a cold read and a walk-through; about 30M. Next: the CTO's ruling.
+  behaviour lane; the deep pages at each merge; a cold read and a walk-through; about 30M. Accepted (`/cto/2`); the
+  docs line binds every release (`docs/releases.md` step 1). Next: the deep pages at each merge, then the manual.
 - **Consult `atrio-20261217-7`** (a helper per role; item 100): answered, accepted; test passed (0.8M against
   about 6M). The CEO decided a helper per role in v2.7; my addendum (A1 to A5) accepted (`/cto/5`), guard lane
   `-16-2/cto/9`. Found: Explore holds the MCP connectors, unjudged. Next: A5's docs (about 2M) at that lane's merge.
@@ -75,7 +76,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 ## Message ids handled since the last hand-over
 - From the CTO: `atrio-20261217-2/cto/1` to `/cto/3` and the "no limit" line; `atrio-20261217-6/cto/1` to `/cto/6`
   (each acked plainly); its in-place hand-over notice; its note (generation 4, after its re-boot) that the CEO
-  accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification); `/cto/5`; `-17-8/cto/1`.
+  accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification); `/cto/5`; `-17-8/cto/1`, `/cto/2`.
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear.

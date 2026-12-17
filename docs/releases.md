@@ -38,6 +38,14 @@ before the tag.
 
 1. **The content is on `main`.** Everything the release should hold has merged through the merge road, with its
    verdicts. A release is never cut from a branch.
+
+   **The docs are true for it.** This holds for every release: the CEO set the gate for v2.7
+   (`board/decisions/2026-12-17-docs-ready-before-v2-7-tag.md`), and the CTO made it standing (consult
+   `atrio-20261217-8`, its forward lines).
+   - Before the cut, the Architect says in one line that `docs/**` and the manual (`docs/manual.md`) are true for this
+     release, naming the manual's sections it checked.
+   - The CTO cites that line when it brings the note (step 3).
+   - Until the manual exists (it comes with v2.7), the line covers the other pages under `docs/`.
 2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
    It is code-class (it lives under `skills/`), so it merges like any code, on a fresh reviewer's verdict.
 3. **The CTO brings the CEO the note** with the commit it would tag, and asks for the go. The note is the thing the

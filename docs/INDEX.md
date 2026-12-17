@@ -41,7 +41,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `merge-tool.md` | the merge tool: its conditions, every refusal, the record formats, what its real runs showed, and the three config keys that give it an adopting project's shape |
 | `diagrams/` | the README's three diagrams as images, light and dark, with their sources and a render script. **The CEO's:** no role moves, renames or edits a file there (`board/decisions/2026-12-14-ceo-duet-merges.md`) |
 | `atrio-check.md` | the setup check `/atrio` runs before it arms a project: what each line shows, what no line claims, the gate. Written by the lane that built it |
-| `releases.md` | releases: what one is, its note, how it is cut and tagged, how a machine installs one, how an upgrade goes, and the steps for moving this machine's own link, and what the move of 2026-12-16 to `v2.6` showed. Written by the lane that built it |
+| `releases.md` | releases: what one is, its note, how it is cut and tagged, how a machine installs one, how an upgrade goes, and the steps for moving this machine's own link, and what the move of 2026-12-16 to `v2.6` showed; since 2026-12-17 a cut waits for the Architect's line that the docs are true (step 1, consult `atrio-20261217-8`). Written by the lane that built it |
 | `path-classes.md` | how a path gets its class, and the named limits |
 | `seat-files.md` | the seat file: format, claim, lock, limits |
 | `gauge-failures.md` | the gauge: where its capacity comes from, and how a failure shows |
