@@ -4,9 +4,8 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-17 09:16 local, handing over in place at about 384k tokens (59 % of the 650k window; the
-gauge still reads a 967k capacity "from legacy", item 54). Seat generation 4, this window since 2026-12-16 23:16.
-`main` at e212cc8 (G2 merged). Releases: v2.6 tagged; v2.6.1 next (G2 alone, on the CEO's go after its live check).
+Last event covered: 2026-12-17 11:08 local, re-booted in place after the compaction (seat generation 4). `main` at
+42636c2. Releases: v2.6 tagged; v2.6.1 has the CEO's go and waits for its cut commit (the release note).
 
 ## Decisions and where each is recorded (`board/decisions/`)
 - Earlier ones stand (this file's git history, and `board/decisions/` by date).
@@ -23,29 +22,21 @@ gauge still reads a 967k capacity "from legacy", item 54). Seat generation 4, th
   - `-standing-token-envelope.md`: **the CTO grants and raises without asking**: up to 200M per item, up to twice an
     item's first grant, under 1B a week. A weekly line to the CEO. Lower by about a quarter each week until a stop
     signal. In the profile: b83037d. The §10 sentence is in v2.7's lane S.
+  - `-go-v2-6-1-tag.md` (the tag, on the cut commit) and `-compaction-rule-accepted.md` (all seven points of `-17-6`).
   - `-delete-replaced-branches.md`, `-keep-logo-change.md`, `-go-logo-and-quick-start.md` (go at 4efaa3b6).
 - `/atrio` window records: `.claude/atrio_record_2026-12-16.md`, `.claude/atrio_record_2026-12-17.md`.
 
 ## Work in flight (brief ids)
-- **`atrio-20261215-1` (G2, item 74, v2.6.1):** merged e212cc8 (3622 passed). The TL is running its live check: a worker
-  probes the guard's refusals, and the CTO's gauge reading was sent (`/cto/8`). Next:
-  - the TL's report;
-  - the CTO measures and accepts against the 56M ceiling;
-  - the CEO's go on the v2.6.1 tag;
-  - the CTO tags it, as for v2.6.
-- **`atrio-20261217-5` (the CEO's logo and quick-start, item 97):** merging under the TL's hold, go bound at 4efaa3b6.
-  Accept on the report.
-- **`atrio-20261216-2` (v2.7, item 89, the new start):** lane T opens now that G2 is merged; then S and K; drills on
-  the assembled tree; then the CEO's gos on S and K. S also carries the §10 envelope sentence (`/cto/2`). **Tell the
-  CEO when v2.7 is released and what it brings** (his ask).
-- **`atrio-20261217-4`:** the TL deletes 22 replaced branches after a check, after the merges.
+- **v2.6.1 (brief `atrio-20261215-1`, scope `/cto/9`):** the TL cuts the release note (G2 only) on a fresh review
+  and reports the merge commit. Then the CTO tags it (`docs/releases.md` step 4), proves it with a scratch-clone
+  install, and tells the CEO it is out.
+- **`atrio-20261216-2` (v2.7, item 89, the new start):** lane T open; then S and K; drills on the assembled tree; then
+  the CEO's gos on S and K. S also carries the §10 envelope sentence (`/cto/2`). The compaction rule is accepted
+  (`/cto/4`): measures, then T1 to T3, then the folds into S, K and a gauge lane. The TL re-estimates; the CTO sets the
+  grant, at most 180M central. **Tell the CEO when v2.7 is released and what it brings** (his ask).
+- **Brief `-17-4` (branches) and `-17-5` (logo):** accepted (15ca134, 3a594b3).
 - **Consults with the Architect:**
-  - `atrio-20261217-6`, context lines for any window: drafted, waiting to push. It carries:
-    - the CEO's rule: 55 / 60 / 65 %, plus fixed token minimums counted back from the real fire point;
-    - his principle: each role and sub-agent compacts on its own clock, announced and acknowledged;
-    - the TL's drain before its hand-over, which he accepted (the CTO's middle road).
-
-    Its tests, about 14M, are a later brief.
+  - `atrio-20261217-6`, context lines: answered (3664561), accepted by the CEO (42636c2).
   - `atrio-20261217-2`, benchmarks: answered (f56ef36) and accepted.
 - **Benchmark epic (item 42, P1):** gate 1 `atrio-20261217-3` accepted (a role can run headless, send, receive; the
   driver resumes it after a compaction). Next:
@@ -72,16 +63,15 @@ gauge still reads a 967k capacity "from legacy", item 54). Seat generation 4, th
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261215-1/cto/8`, the gauge reading to the TL. An ack is not needed; the report follows.
-- The hand-over line to the TL and the Architect.
+- To the TL: `atrio-20261215-1/cto/9` and `atrio-20261216-2/cto/4`, in one message with the check-in.
+- To the Architect: the check-in, with news of the acceptance (no ack needed).
 
 ## Message ids handled since the last hand-over
-- All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/2`, `20261217-1/cto/1`, `-17-2/cto/3`,
-  `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/2`, `-17-6/cto/5`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/9`, `20261216-1/cto/5`, `20261216-2/cto/4`, `20261217-1/cto/2`, `-17-2/cto/4`,
+- All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
+  `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
+- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/5`, `20261217-1/cto/2`, `-17-2/cto/4`,
   `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `seat/cto/12`.
-- Received last: `20261215-1/tl/3`, `20261217-3/tl/report`, `20261217-1/tl/report`, `-17-6` acks to `/architect` on
-  `/cto/5`.
+- Received last: `-17-4` report and cost, consult `-17-6` answer.
 
 ## Messages drafted, not sent
 
@@ -130,11 +120,9 @@ gauge still reads a 967k capacity "from legacy", item 54). Seat generation 4, th
 - Run `atrio_check.py --record` on every brief and decision before pointing to it.
 
 ## Checklist
-- [ ] Boot after the compaction: the guard test, the seat, reconcile, check in with the TL and the Architect.
-- [ ] G2's live-check report; measure and accept; ask the CEO for the v2.6.1 tag; tag it.
-- [ ] Accept `-17-5` (the logo) on its report.
-- [ ] The weekly envelope line to the CEO (first due about 2026-12-24); lower a step.
-- [ ] Consult `-17-6`'s answer to the CEO as one clear table, when it is pushed.
-- [ ] v2.7 carries the compaction rules (`2026-12-17-compaction-rules-in-v2-7.md`; `-16-2/cto/3`, `-17-6/cto/6`): the TL re-estimates, and the CTO sets the grant at no more than 180M.
+- [ ] v2.6.1: the TL's cut report; check the note says G2 only; tag the merge commit; scratch-clone install; tell the CEO.
+- [x] Brief `-17-4`'s overrun (3.5x) told to the CEO as news, 2026-12-17.
+- [ ] v2.7: the TL's re-estimate with the compaction parts; set the grant (at most 180M central).
 - [ ] v2.7: the drills, the CEO's gos on S and K, acceptance, and the release news to the CEO.
+- [ ] The weekly envelope line to the CEO (first due about 2026-12-24); lower a step.
 - [ ] The private item's discovery.
