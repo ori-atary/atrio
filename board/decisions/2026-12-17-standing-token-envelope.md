@@ -45,3 +45,7 @@ for fewer of them, with the CTO finding the right level by starting generous and
 **How it sits with the standard.** §10 lets the CTO raise a lane once per milestone by half its grant, and sends every
 other raise to the CEO. This direction is the CEO answering those raises in advance, inside the envelope. Writing the
 envelope into §10 itself is a governing change for his next `/atrio` window (backlog item 93).
+
+**Forward line, 2026-12-17 07:43 local:** the CEO: "Nice. Theres a live atrio window, can you hand him that task?". The CTO split it by home:
+- **His live `/atrio` window** writes the envelope into the project profile, `.claude/atrio/PROFILE.md` (governing): a short paragraph naming the envelope and pointing to this file for the current step.
+- **The standard's general sentence in §10** (CEO-gated) goes into brief `atrio-20261216-2` lane S, which is already editing the standard (`atrio-20261216-2/cto/2`), so the file keeps one writer.
