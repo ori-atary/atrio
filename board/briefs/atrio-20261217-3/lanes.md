@@ -76,3 +76,39 @@ P1 and P3 run first; P2 waits for the CTO's word on the figure.
 
 ## Lane states
 - 2026-12-17: planned. Estimate above the grant, sent to the CTO; P1 and P3 next, P2 held for the CTO's word.
+
+## Results
+Each run: Claude Code headless, Haiku, `bypassPermissions`, 2026-12-17. Tokens are from each run's `modelUsage`
+(all four fields), which counts the compaction calls too. The fixtures, transcripts and JSON results stay in scratch.
+
+**P3: yes, a print-mode session can send.** It ran 05:57:02 to 05:57:15 UTC and ended `success` after 8 turns.
+- `ListAgents` and `SendMessage` were not loaded at the start. Both loaded through ToolSearch (`tools.txt`).
+- `ListAgents` listed probe1 and probe2, two other print-mode runs, as "interactive · busy". It did not list P3
+  itself, as the tool says.
+- Both sends returned `success: true`. The TL window received its line at 05:57:14, `from-name="probe3"`,
+  `from-mode="bypass"`.
+- probe1 recorded its line at 06:04:36, the moment its first `sleep 540` ended (`received.txt`). That fits the docs:
+  a message reaches a busy session between tool calls, and with `--settings '{"crossSessionInbound":"accept"}'` the
+  bypass-mode print-mode run took it.
+- Tokens: 0.29M, against 0.15M estimated. The tool listing and two ToolSearch rounds cost more than planned.
+
+**P2: partly.** The turn goes on after an automatic compaction, and the gauge's line comes. The role did not run its
+boot again: it finished the task instead. It ran 05:56:56 to 05:57:55 UTC and ended `success` after 18 turns.
+- The boot ran: the guard refused `.claude/atrio/guard-test.txt` with `atrio guard: (role atrio-tl)`. The seat file
+  in the clone was claimed at generation 1 under the run's session id.
+- **Two automatic compactions in one print-mode turn,** at `--autocompact 120000`: 102,583 to 55,475 tokens at
+  05:57:28, and 107,710 to 19,041 at 05:57:45. Both fired below the flag's value, about 12k to 17k under it. The one
+  run seen on 2026-12-12 fired above it, at 137,126.
+- After each compaction, the SessionStart hook (matcher `compact|resume`) delivered "[roleopt atrio-tl] this window
+  was just compacted: boot again in place now ... Invoke the atrio-tl skill".
+- The model did not invoke the skill again. It did not repeat the guard test or the seat check. It went on with the
+  task's next step each time: `probe2 B`; then read `board/state/tl.md` (a task step, so not proof of a re-boot) and
+  wrote its line; then `probe2 C`.
+- The seat stayed at generation 1. The live seat file in the main checkout was untouched: generation 3, this window.
+- **What it means for the driver:** headless, a compaction does not end the turn. Within a busy turn, the role takes
+  the re-boot line as context and does not act on it. Whether an idle role, resumed after a compaction, boots again
+  is not tested here. The design's fallback is the one to plan for: the driver resumes the session with the role
+  command after a compaction.
+- Tokens: 0.71M, against 1.4M estimated. The boot stayed small, and the compactions came early.
+
+**P1:** running since 05:55:31 UTC. Seven sleeps of 540 s each; it should end near 07:00 UTC.
