@@ -3,10 +3,11 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-17, about 07:40 UTC (in-place re-boot after a compaction). Seat generation 3: a new window after the CEO's `/atrio` window of
-2026-12-16. The old window's sub-agents died with it. v2.6 is released (tag on a5a127c). Briefs `-1` to `-3`, `-5`, `-7`,
-`-8`, `-11` and `atrio-20261215-2` are merged. Open: lane G2 (v2.6.1), and the Architect's consult `atrio-20261216-1`
-(item 89, P0), whose part 7 (the build cost) may come to the TL.
+Last event covered: 2026-12-17, about 08:30 UTC. Seat generation 3 (an in-place re-boot after a compaction, about
+07:40 UTC). v2.6 is released (tag on a5a127c). Merged today: the test fix `atrio-20261217-1` (f975684), G2 of
+`atrio-20261215-1` (e212cc8, the live check passed, reported) and the logo `atrio-20261217-5` (74f5555, reported).
+The probes `atrio-20261217-3` are done and reported. Open: `atrio-20261217-4` (branch clean-up), and v2.7
+(`atrio-20261216-2`), whose re-estimate waits for consult `atrio-20261217-6`.
 
 ## Decisions and where each is recorded
 - Lane plans, rulings, lane state, figures, spend: `board/briefs/<id>/lanes.md`. Branch reviews:
@@ -38,36 +39,23 @@ Last event covered: 2026-12-17, about 07:40 UTC (in-place re-boot after a compac
   - item 82: every worker brief says to commit nothing under board/ or any other main-only path on its branch;
   - from v2.6, review records hold the review form: "What this change does", "Read", "Not checked" and a closing
     verdict line (the Architect, `-11/architect/2`).
-- **`atrio-20261215-1` (guard forms, P0, high-assurance; v2.6.1):** G2 at 5d3d2dad on
-  `issue/atrio-20261215-1-guardforms-r2`. Last verdict: PASS-WITH-MINORS at 0edcea7d. 5d3d2da folds its minors in
-  the guard, its copy and its tests (code paths), so a fresh delta review is owed. The Fable review
-  `a9a5bf5c0e28bb11e` died with the old window. Ruling `/cto/3` (eb76fc7): go, the ceiling raised once to 46M; a FAIL
-  stops the lane, a pass merges on my call. The fresh Fable review (`a0f07923031ad997a`, done) is **PASS-WITH-MINORS
-  at 5d3d2dad**, recorded at 7a1c3ae with the minors filed in the lane file. It measured 10.9M against 5M; the lane is
-  about 49M against 46M; the CTO takes the overrun to the CEO. Its minors are in item 83, now P1 (`/cto/4`). **The merge
-  was refused (exit 2), 2026-12-17:** the text rule reads `README.md` and `docs/vision.md`, CEO-gated since aa5c495,
-  and both hold characters outside `allowed_text`. Every merge is blocked until the CEO chooses: option A, a small
-  CEO-gated branch with `&middot;` and an ASCII tree (recommended, about 3M); or B, widening `allowed_text` in his
-  `/atrio` window (`tl/2`, ce79e05). Holds lifted. **The CEO chose B** (`/cto/5`, acked; decision 9d308f0): his
-  `/atrio` window adds U+00B7, U+2500, U+2502, U+2514 and U+251C to `allowed_text`. It pushed 1821d1c and ended
-  (9f895cd; hold ended by `/cto/7`, acked). One test still pinned the old set, so the suite went red: brief
-  `atrio-20261217-1` merges first, then G2 retries at 5d3d2dad. The CEO raised G2's ceiling to 56M, which
-  covers the merge, the live check and the TL window's share (`/cto/6`, acked; decision
-  `2026-12-17-grant-raise-atrio-20261215-1.md`, committed in ac75b64). After the merge, per `/cto/4`: the live check of the profile line,
-  then the report with spend by part. Brief `atrio-20261216-2`'s lane T waits for G2 too.
-  - **Stop rule** (`/cto/3`): on PASS or PASS-WITH-MINORS, hold, merge and file the minors; on FAIL, stop, with no
-    fourth round, and bring it to the CTO.
-  - **Spend:** about 38M at 05:00Z; forecast about 48M against 25M central and the 57M overnight ceiling.
-  - **The draft profile line** (the whole values section) is in its lanes.md, for the CEO's `/atrio` window.
-- **`atrio-20261217-1` (fast fix, grant 4M / 6M; `/cto/1` acked):** the CEO's window pushed 1821d1c (eleven chars in
-  `allowed_text`), but `test_allowed_text_is_the_rulings_set` pins the old six, so the suite is red and every merge
-  waits. Worker (Sonnet, background) on `issue/atrio-20261217-1-allowedtext` from 1821d1c; then a fresh Opus reviewer;
-  merge it first, then G2, both only after the CTO says the CEO's window has ended. Finding for the lane file:
-  `merge.py`'s `ALLOWED_TEXT_DEFAULT` (both copies) still holds the old six (the config key replaces it).
+- **Merged and reported on 2026-12-17** (details in each lane file):
+  - `atrio-20261215-1` G2 at e212cc8: 3622 passed. The live check passed (three forms refused, `-m pytest` ran, three
+    gauges OK). About 52M against 56M. The CTO accepted it (81d8efe); v2.6.1 waits for the CEO's go.
+  - `atrio-20261217-1` (the allowed-text test) at f975684: accepted, its minors are item 98.
+  - `atrio-20261217-5` (the CEO's logo) at 74f5555. The old branch is deleted; fedefdb is now reachable from no
+    branch.
+  - `atrio-20261217-3` (three headless probes): P1 yes, P2 partly, P3 yes. Six rows are with the Architect. The brief
+    was near 5.1M with the window share, against 3.5M / 5.2M.
+- **`atrio-20261217-4` (delete 22 replaced branches after a check, fast, 2M / 3M; `/cto/1` acked):** next. For the
+  two `vscode-cto-panel` branches, compare with the public extension repository (`ori-atary/atrio-vscode`, main at
+  eddde1f), cloned read-only into scratch, installing nothing.
 - **`atrio-20261216-2` (v2.7, the charter and its intake, P0, full form):** brief acked 2026-12-16 (`/cto/1`); grant
   90M / 135M. Planned in its lanes.md: T first (opens only when G2 merges or stops: both touch
   `LOCAL.example.md`), then S and K side by side, then drills 1 and 4 on the assembled tree, then the CEO's gos.
-  Drill 4's fixture is not in the repository: the drill agent rebuilds it from `-11`'s lane file.
+  Drill 4's fixture is not in the repository: the drill agent rebuilds it from `-11`'s lane file. G2 is merged, so T
+  may open. Scope added: `/cto/2` (the standing-envelope sentence in S) and `/cto/3` (the compaction rules: S, a
+  gauge code lane, K, the consult's tests first). Re-estimate after consult `atrio-20261217-6`, at most 180M central.
 - **`atrio-20261214-11` (v2.6): merged.** The record lane at f67dd8c, S at 31e8a07, T at a5a127c, all reported
   (`-11/tl/report`). The tag is the CTO's, on a5a127c; the CEO runs `/atrio` himself (the live run is dropped).
   About 113M against 67M. **Lesson:** a verdict must name the last commit on a non-docs path, not a docs-only tip.
@@ -88,11 +76,14 @@ Last event covered: 2026-12-17, about 07:40 UTC (in-place re-boot after a compac
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261215-1/tl/2` (blocked, with options) to the CTO; `atrio-20261216-2/tl/1` to the CTO. The holds are acked
-  and lifted (`tl/clear-hold`).
-- `atrio-20261214-8/tl/report` (acceptance is the CTO's). No ack is owed on the all-clears.
+- None owed: the reports `atrio-20261215-1/tl/report`, `atrio-20261217-3/tl/report` and `atrio-20261217-5/tl/report`
+  wait for the CTO's acceptance; the all-clear `atrio-20261217-1/tl/clear` needs no ack.
 
 ## Message ids handled since the last hand-over
+- 2026-12-17, generation 3: acked `atrio-20261215-1/cto/5` to `/cto/8`, `atrio-20261217-1/cto/1`, `seat/cto/11`,
+  `atrio-20261216-2/cto/2` and `/cto/3`, `atrio-20261217-3/cto/1` and `/cto/2`, `atrio-20261217-4/cto/1`,
+  `atrio-20261217-5/cto/1` and `/cto/2`. Read: `atrio-20261215-1/architect/2`. Holds `atrio-20261217-1/tl/hold-merge`
+  were acked by both and cleared by `/tl/clear`.
 - 2026-12-16, generation 3: acked `atrio-20261215-1/cto/3`, `seat/cto/10`, `atrio-20261216-1/architect/4`,
   `atrio-20261216-2/cto/1`, `atrio-20261215-1/cto/4`, `atrio-20261215-1/cto/5` to `/cto/7`, `atrio-20261217-1/cto/1` (2026-12-17, after an
   in-place re-boot). Read: `seat/architect/11`.
@@ -111,7 +102,8 @@ Last event covered: 2026-12-17, about 07:40 UTC (in-place re-boot after a compac
   `<scratch>/atrio-suite-measure/` (the `--durations` outputs).
 - This window's scratchpad (placeholder `<scratchpad>/`): `spend.py` (rewritten 2026-12-17 for generation 3:
   `[--since ISO] FILE...`; a sub-agent's transcript is under the session's folder, `subagents/agent-<id>.jsonl`, not
-  the task's output file), `g2-review/` (the reviewer's harness). The old window's scripts:
+  the task's output file), `g2-review/` (the reviewer's harness). The probe fixtures `<scratch>/atrio-probes/`
+  (p1 to p3, the clone p2 with its gauge state), and the live check's `<scratch>/atrio-g2-live/`. The old window's scripts:
   `dursum.py` (per-module durations), and a private pointers note for brief -3.
 
 ## Honest misses
