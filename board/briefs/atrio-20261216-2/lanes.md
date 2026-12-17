@@ -118,6 +118,7 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
 - 2026-12-17: scope `/cto/11` (3f2f684): v2.7 is the version the CEO adopts in his other projects, so item 83 (the guard's PowerShell reading) joins it. It runs as its own lane after the helper guard lane merges. The estimate is below.
 - 2026-12-17: scope `/cto/13` and `/cto/14` (b3e0cd6): the docs gate, per consult `atrio-20261217-8` part 5. Lane T takes `LOCAL.example.md` :8 to 10 and :26 to 28 (sent to its worker). The tie test is its own small code lane. The estimate is below.
 - 2026-12-17: lane T built at 663ce376 (a Sonnet worker, 7.83M). A fresh Opus review gave FAIL (one Must-fix: the charter form's record-path check reads the template's preamble). The worker's three open choices were upheld: an over-cap charter warns, `--caps` lists the charter only when it exists, and the Changes and Unknowns line rules. The Testing bullet that listed "an over-cap page" among failing faults is corrected below to a WARN. Round 2 is folding the Must-fix, the Should-fixes and two near-free Nice-to-haves. Later fold for T, after the gauge lane merges: `LOCAL.example.md` :37 (the 1,000,000-token window) and the floor. Docs made untrue, for the Architect at T's merge: `docs/atrio-check.md` (the form table and caps list) and `docs/adopting.md` :176 and :255-257 (the templates list).
+- 2026-12-17: part 5's headless runs and T1 and T2 are done; the results are below. Twelve runs on the cheapest tier, in scratch fixtures designed by a sub-agent and read by another. The TL's window only launched and judged them.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
@@ -347,3 +348,78 @@ The cost is time, not tokens: the second lane waits for the first merge.
 | **Total** | | **39.5M** | **59.25M** |
 
 **v2.7 with it:** 260M + 39.5M = **299.5M central, 449.25M buffered**.
+
+## Part 5's runs and T1, T2 (2026-12-17)
+
+**How.**
+- A sub-agent designed the fixtures and the command lines. The TL read every task, hook and agent file before
+  launching.
+- Each run was a plain print-mode run on the cheapest tier, capped at $0.15 to $1.00, in a scratch folder outside
+  the project.
+- A second sub-agent read the outputs and transcripts and returned the numbers with pointers.
+- One false start: the first E150 ended at its first reply, because in print mode a text reply ends the run. The
+  tasks were rewritten to reply only at the end.
+
+**Early fire** (one compaction each, automatic):
+
+| Run | Setting or window | Fired at (preTokens) | Threshold bracket | Below the setting |
+|---|---|---|---|---|
+| E150 | 150,000 | 119,610 | 115.3k to 119.6k | 30k to 35k |
+| E250 | 250,000 | 217,048 | 212.7k to 217.0k | 33k to 37k |
+| E200 | a 200,000 window | 165,050 | 160.7k to 165.1k | 35k to 39k |
+| E400 | 400,000 | 383,199 | 378.7k to 383.2k | 17k to 21k |
+| earlier, the role windows | 650,000 | 616k to 618k | | about 32k to 34k |
+
+- **Not a fixed percent:** the shares run from 77 % to 96 %.
+- **A gap of about 33k to 35k** fits every row but E400, which fired 17k to 21k below its setting, unexplained.
+  The brackets are about 4.4k wide. The gauge's default gap of 32,500 is near the common case, and its learning
+  covers a setting that differs.
+
+**The boot** (first request, no tools):
+- default: 52,968 tokens, with 11 connector servers and 237 deferred tool names;
+- lean (no connector servers, project settings only): 46,651 tokens;
+- the connectors' share is 6.3k (12 %).
+
+**A sub-agent's compaction** (S1, its definition set to 100,000):
+- **It compacts on its own:** five times, at 65.8k to 79.9k, all automatic. The points do not fit one threshold.
+- **The hooks:** PreCompact, SessionStart (source compact) and PostCompact fire for each compaction, carrying the
+  sub-agent's `agent_id` and type. Their `session_id` and transcript path are the parent's.
+- **It carries on:** each time within 3 seconds. It read all ten files, and its report began "CONTINUED FROM
+  SUMMARY" and kept the code word.
+- **Each compaction also ends a nameless agent** (a SubagentStop with no type, 0.1 to 0.3 s before its
+  SessionStart). It is inferred to be the summariser.
+
+**T1** (a parent with a background worker; the parent compacted twice in one turn):
+- **The drain line reached the worker mid-phase:** sent 11:05:24, delivered at the worker's next tool round at
+  11:05:39, phase ended 11:06:19.
+- **The worker ran on through the parent's first compaction.**
+- **The harness's completion notice reached the parent** after its first compaction and before its second, and the
+  second summary had to carry it.
+- **The parent rebuilt the worker's id and state from its files after each compaction** and remembered only the
+  start time. This is the state-file rule working.
+- **An ended worker resumed by id** after the compactions, and again from a later process in the same session
+  (`--continue`), with its history kept.
+- **Not isolated:** a notice arriving during one clean compaction, because of the double compaction.
+
+**T2** (a message to a session during its compaction; the receiver also compacted twice):
+- **m1,** sent inside the first compaction: held, not lost. It was delivered at the first tool round after it.
+- **m2 and m3,** sent between the two compactions: delivered at the next tool round. The second summary carried
+  all three.
+- **Nothing was lost.**
+- **Inconclusive:** no message was sent inside the second compaction, because the sender keyed on the first.
+
+**What it means for the lanes:**
+- **The state-file rule and the "I'm back" resend** rest on measured ground: the parent rebuilt from files, and
+  messages were held, not lost.
+- **The drain works mid-phase.**
+- **The gauge's default gap is near the common case,** and E400's early fire is the case its learning is for.
+- **Open questions for the Architect:** the E400 fire, and the sub-agent's uneven points.
+
+**Spend, measured** (the four usage fields; the harness's model usage includes the summariser calls):
+- the runs: about 9.6M tokens ($1.45 in technical caps' terms);
+- the design and reading sub-agents: about 1.0M;
+- the M and S measure: 3.08M;
+- the helper test: about 0.8M;
+- the TL window's share: about 3M.
+
+Part 5 and T1 and T2 come to about 17.5M, against 11M + 4.5M central (16M with the helper test), so 1.1x.
