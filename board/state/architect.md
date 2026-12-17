@@ -50,9 +50,8 @@ No sub-agent of mine is running.
 - **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waited for v2.6.1,
   whose content (G2) is merged; it runs when the CTO says, or with v2.7's. Both adoption pages follow the record of
   the CEO's first `/atrio` in an adopting project.
-- **G2 is merged (`e212cc8`); its docs are done** (`edda342`, facts `69b69f8`). The TL said "the profile docs" say
-  nothing reads `forbidden_commands` yet: no tracked doc says so; if it is the private profile, the CEO's window
-  mends it. Told the TL (`atrio-20261217-1/architect/1`).
+- **v2.6.1 is released** (merge `20219d8`, tagged; my docs line `-15-1/cto/11`): G2's docs `edda342`, `69b69f8`;
+  the release in `docs/facts.md` `c7ec94a` and `docs/adopting.md` `96cd355`. This machine's link is still `v2.6`.
 - **The step-5 check of "This machine"** (`docs/releases.md`): a new window running `/atrio` from the release. When
   it has run: that section, `docs/adopting.md`'s releases row, `docs/facts.md` if needed.
 - **Milestone M2, the first adoption** (after v2.7): the status rows of `docs/adopting.md`, two limitation lines of
