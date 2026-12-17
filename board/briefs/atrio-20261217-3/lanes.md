@@ -76,6 +76,8 @@ P1 and P3 run first; P2 waits for the CTO's word on the figure.
 
 ## Lane states
 - 2026-12-17: planned. Estimate above the grant, sent to the CTO; P1 and P3 next, P2 held for the CTO's word.
+- 2026-12-17: the grant raised to 3.5M / 5.2M (`/cto/2`). All three ran: P1 05:55 to 06:59, P2 05:57 to 05:58, P3
+  05:57 UTC. Done; the report is below.
 
 ## Results
 Each run: Claude Code headless, Haiku, `bypassPermissions`, 2026-12-17. Tokens are from each run's `modelUsage`
@@ -111,4 +113,51 @@ boot again: it finished the task instead. It ran 05:56:56 to 05:57:55 UTC and en
   command after a compaction.
 - Tokens: 0.71M, against 1.4M estimated. The boot stayed small, and the compactions came early.
 
-**P1:** running since 05:55:31 UTC. Seven sleeps of 540 s each; it should end near 07:00 UTC.
+**P1: yes, a print-mode run holds for more than an hour, and it ends normally.** It ran from 05:55:25 to 06:58:58 UTC
+and ended `success` (`is_error` false, exit 0) after 17 turns. `duration_ms` was 3,810,147 (63.5 minutes), of which
+`duration_api_ms` was 21,663.
+- All seven `sleep 540` calls ran in the foreground, nine minutes apart, each inside the ten-minute Bash limit. `DONE`
+  was written, and the result line was "FINISHED, 1 message received."
+- No time limit, idle timeout or stall showed. The run ended because its task did.
+- It also received P3's message (above), with `crossSessionInbound` set to `accept` through `--settings`.
+- Not tested: a run whose single call or whose silence lasts longer than ten minutes, and a run of several hours.
+- Tokens: 0.89M, against 0.3M estimated. Each of the 17 calls re-read a context of about 50k, mostly the system
+  prompt and the tool list, as cache reads (854k of the 0.89M).
+
+## For the Architect: rows for `docs/harness-facts.md`
+All are live tests, headless on Haiku, Claude Code in `bypassPermissions`, 2026-12-17, each seen once.
+1. A `-p` run held for 63.5 minutes of wall clock, made of seven foreground `sleep 540` calls, and ended `success`
+   when its task was done. No time limit showed.
+2. A `-p` session can send. `ListAgents` and `SendMessage` were deferred and loaded through ToolSearch. Both sends
+   returned success: one to an interactive window, which received it at once, and one to another `-p` run.
+3. A `-p` run started with `--settings '{"crossSessionInbound":"accept"}'` in `bypassPermissions` received a
+   message sent while a nine-minute Bash call was running. It took the message the moment the call ended.
+4. `ListAgents` listed other `-p` runs by their `--name`, as "interactive · busy".
+5. In one `-p` turn at `--autocompact 120000`, automatic compaction fired twice: at 102,583 and at 107,710 tokens,
+   12k to 17k below the value. The turn went on and finished its task.
+6. After each of those compactions, the SessionStart `compact` line ("boot again in place now ... Invoke the atrio-tl
+   skill") reached the model. Mid-turn, the role did not invoke its skill again; it went on with its task.
+
+## Report
+- **Definition of Done:**
+  - Each probe ran in a scratch fixture on this machine. Its prompt, its cap and its result (P1 yes, P2 partly, P3
+    yes) are above, with the evidence.
+  - The six rows above are handed to the Architect.
+  - The measured tokens per probe are below.
+- **Merged:** nothing; no code changed.
+- **Cost:**
+  - The runs: P1 0.89M, P2 0.71M, P3 0.29M, which makes 1.89M against 1.85M estimated.
+  - The docs agent: 0.65M (my estimate said 0.11M, from its own short count).
+  - So the measured parts come to 2.54M.
+  - The TL window used 13.0M from 05:30 to 07:00 UTC. That was shared across five briefs (the test fix, the probes,
+    G2's merge, briefs -4 and -5). An even share is about 2.6M, which puts the brief near 5.1M, against 3.5M central
+    and a 5.2M ceiling.
+  - Past 1.5x: P1 (3x its figure), the docs agent, and the window share.
+- **Docs made untrue:** none. Only new rows are owed.
+- **Findings outside the lanes:**
+  - For the driver: plan for P2's result. Headless, a compaction does not end the turn, but a busy role does not
+    re-boot on the gauge's line. Either the driver resumes the session with the role command after a compaction, or
+    the line must work differently for a role in a turn (the gauge's owner).
+  - Untested, and worth a probe before the driver: whether an idle role, resumed after a compaction, boots again.
+- **Not done:** the SDK variant of probe 3 (not needed, since print mode can send). P2's question of an idle resumed
+  role is open, above.
