@@ -215,3 +215,81 @@ def test_the_intakes_case_part_holds_the_team_and_empty_folder_questions():
     flat = " ".join(part.split())
     assert "Which stack do you wish for" in flat
     assert "constraint" in flat and "never as a decision" in flat
+
+
+# ------------------------------------------------------------ SKILL.md and the intake (brief atrio-20261216-2, lane K)
+
+def skill():
+    return (HERE / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def flat(text):
+    return " ".join(text.split())
+
+
+def skill_bullet(label):
+    """The text of the bullet in SKILL.md that opens with the bold `label`, to the next bullet or blank line."""
+    match = re.search(r"^\s*- \*\*%s[^*]*\*\*:?(.*?)(?=^\s*- \*\*|\n\n|\Z)" % re.escape(label), skill(), re.M | re.S)
+    assert match, "SKILL.md has no bullet %r" % label
+    return flat(match.group(1))
+
+
+def budgets():
+    """The budget table of SKILL.md: case -> the number in its row."""
+    rows = re.findall(r"^[ \t]*\| ([A-Za-z ]+?) \| \+?(\d+) \|\s*$", skill(), re.M)
+    return {case: int(n) for case, n in rows}
+
+
+def test_skills_order_is_the_intakes_six_questions_by_the_names_the_intake_gives():
+    found, _ = intake_questions()
+    names = [name for _n, name in found]
+    ordered = [part.strip().rstrip(".") for part in skill_bullet("Order").split(";")]
+    assert ordered == names
+
+
+def test_skills_budgets_are_the_ceos_five_numbers():
+    assert budgets() == {"Empty": 15, "Early": 8, "Mature": 6, "Mode A": 6, "Team": 2}
+
+
+def test_the_intakes_example_of_questions_remaining_is_a_budget_of_skill_md():
+    example = re.search(r"question \d+ of at most (\d+)", template("intake.md"))
+    assert example and int(example.group(1)) in budgets().values()
+
+
+def test_each_case_the_intake_adds_questions_for_has_its_row_in_the_budget_table():
+    part = template("intake.md").split("## Added by the case\n", 1)[1].split("\n## ", 1)[0]
+    added = {"A team repository": "Team", "The empty folder": "Empty"}
+    assert set(headings(part, "### ")) == set(added)
+    assert set(added.values()) <= set(budgets())
+
+
+def test_skills_marks_of_the_studys_guess_are_the_intakes_three_in_its_order():
+    marks = ["stated", "inferred", "absent"]
+    intake = template("intake.md").split("## The study's guess\n", 1)[1].split("\n## ", 1)[0]
+    assert re.findall(r"^- (stated|inferred|absent):", intake, re.M) == marks
+    assert re.search(r"`stated`, `inferred` or `absent`", skill())
+
+
+def test_skills_rhythm_is_the_intakes_rhythm():
+    for words in ("ask one question and wait", "up to three together", "never all at once"):
+        assert words in flat(skill_bullet("Rhythm")).lower()
+    assert "ask one question and wait" in flat(template("intake.md")).lower()
+    assert "ask up to three together" in flat(template("intake.md")).lower()
+
+
+def test_skills_stop_rule_names_the_three_ends_and_the_intakes_skip_words_make_an_unknown():
+    stop = flat(skill_bullet("Stop rule")).lower()
+    for words in ("explicit unknown", "budget is spent", '"enough"'):
+        assert words in stop
+    assert '"skip"' in template("intake.md").lower() and "unknown" in template("intake.md").lower()
+
+
+def test_skill_md_cites_the_two_templates_and_does_not_restate_an_ask_line():
+    text = skill()
+    assert "templates/intake.md" in text and "templates/charter.md" in text
+    asks = re.findall(r"^- Ask: (.+)$", template("intake.md"), re.M)
+    assert len(asks) >= 8
+    for ask in asks:
+        assert ask not in text
+    for field in ck.CHARTER_FIELDS:  # the nine fields live in the template; SKILL.md holds no list of them
+        assert "## %s" % field not in text
