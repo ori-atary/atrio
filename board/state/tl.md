@@ -48,8 +48,9 @@ one open brief.
     later T fold; `docs/facts.md:18` goes to the Architect at the tag.
   - **Lane K** (`issue/atrio-20261216-2-k`, `.worktrees/atrio-20261216-2-k`, head af54e502): **stopped under §6**
     (FAILs 3bd945a and fff2c96).
-    - Waiting on the CTO's ruling (`/tl/15`): (a) size `autoCompactWindow` from the measured sub-agent peaks
-      (reviewers up to 302k), or (b) keep the smaller windows on purpose.
+    - **Ruled `/cto/21` (acked): option (a).** Size `autoCompactWindow` by a rule: the largest measured peak plus
+      the 34,000 gap plus a margin. Write the rule in the lane file and the text (for example a reviewer at 400,000, a
+      worker by the same rule from its own peaks). The setting is a ceiling, not a cost. A third FAIL goes to the CTO.
     - Then one fold with should-fixes 2 and 3, and a delta review.
     - The worker was `a0ce7095c13afd208` (ended).
   - **The guard lane** (`issue/atrio-20261216-2-guard`, `.worktrees/atrio-20261216-2-guard`, head 4a2c5538):
@@ -77,7 +78,7 @@ one open brief.
 - `/cto/20` needs no ack until L1 to L4 are planned.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261216-2/tl/15` (K's options) to the CTO.
+- None.
 
 ## Message ids handled since the last hand-over
 - **2026-12-17, generation 3 (this window, after the 08:50 re-boot):**
@@ -144,5 +145,5 @@ one open brief.
   `/cto/20` and `-16-2/architect/2` as the last messages handled).
 - [ ] Start the guard's round 3 (Opus worker, the Architect's design), then its delta review, merge, and L1 to L4.
 - [ ] Start lane S's round 2 (the fold above), then a fresh review.
-- [ ] On the CTO's ruling `/tl/15`, fold K, then a delta review.
+- [ ] Fold K on `/cto/21` (the sizing rule, plus should-fixes 2 and 3), then a delta review.
 - [ ] Then the drills, the docs gate, the gos and the tag, measuring spend at every merge.
