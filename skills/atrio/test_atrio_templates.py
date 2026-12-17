@@ -740,7 +740,8 @@ def test_the_charter_rule_cites_its_template_and_holds_its_marks_cap_and_heading
 def test_the_charter_rule_gives_it_one_writer_and_no_restating_and_no_guess_as_a_fact():
     rule8 = rule13(8)
     assert "confirmed with the CEO before it is written" in rule8
-    assert "The CTO is its one writer" in rule8
+    assert "The `/atrio` window writes it once, after the CEO confirms it" in flat(rule8)
+    assert "from then on the CTO is its one writer" in flat(rule8)
     assert "cites a section of it and never restates it" in rule8
     assert "a guess is never written as a fact" in rule8
     files = section(STANDARD, "## 12.", "## 13.")
@@ -748,6 +749,7 @@ def test_the_charter_rule_gives_it_one_writer_and_no_restating_and_no_guess_as_a
     assert "§13 rule 8" in table_row(files, "<board>/CHARTER.md")
     assert "templates/charter.md" not in table_row(files, "<board>/CHARTER.md")  # one home: rule 8 holds the path
     assert "where the project has one" in flat(section(STANDARD, "## 4.", "## 5."))
+    assert "in its outcome and its grounding, the section of the project's charter" in flat(section(STANDARD, "## 4.", "## 5."))
     assert "where the project has one" in flat(section(STANDARD, "**The boot", "Sub-agents survive"))
 
 
@@ -757,7 +759,8 @@ def test_the_charter_is_read_at_the_boot_cited_by_the_brief_and_has_its_handoff_
     brief = section(STANDARD, "1. **Brief (CTO", "   **Grounding.**")
     assert "the section of the project's charter that it serves, where the project has one (§13 rule 8)" in flat(brief)
     row = table_row(section_15(), "| The charter |")
-    assert "§13 rules 3, 8" in row and "confirmed by the CEO before it is written" in row
+    assert "§13 rules 3, 8" in row and "written once after the CEO confirms it" in row
+    assert row.startswith("| The charter | `/atrio`:") and "later the CTO" in row
 
 
 # -- the standing token envelope
@@ -779,7 +782,8 @@ def test_the_lines_use_the_rule_with_m_and_s_as_measured_values_and_the_gap_as_a
     assert "Hand-over line H = the earlier of 60 % of W and C - M" in lines
     assert "Warning = the earlier of 55 % of W and H - S" in lines
     assert "compaction C is 65 % of W" in lines
-    assert "the largest gap measured, about 34,000 tokens (a default" in lines
+    assert "the largest gap measured, about 34,000 tokens, fixed (the gauge learns none)" in lines
+    assert "a default" not in lines and "longest step a role may start after the warning" in lines
     assert "learns" not in lines.replace("the gauge learns none", "")
     assert "is 14,600 tokens: 1.3 times the largest measured hand-over (11.2k)" in lines
     assert "is 50,000 tokens: the 99th percentile of 1,117 steps" in lines
@@ -813,6 +817,7 @@ def test_after_the_warning_a_role_starts_no_step_longer_than_s_and_splits_longer
 def test_each_party_keeps_its_own_clock_and_the_checkin_names_the_last_message_handled():
     clock = flat(section(STANDARD, "**Each party on its own clock.**", "**The TL's drain.**"))
     assert "nothing that matters lives only in a message or a memory" in clock
+    assert "never waits on another's compaction" in clock
     boot = flat(section(STANDARD, "**The boot", "Sub-agents survive"))
     assert "naming the last message id handled from that role" in boot
     assert "resends each pointer sent after that id and not yet acknowledged" in boot
@@ -823,18 +828,21 @@ def test_the_drain_has_its_five_steps_with_the_three_refinements():
     drain = section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`")
     steps = re.findall(r"^\d\. (.*?)(?=^\d\. |^\n|^After the boot)", drain, re.M | re.S)
     assert len(steps) == 5
-    one, two, three, four, five = [flat(s) for s in steps]
+    one, record, two, three, four = [flat(s) for s in steps]
     assert "starts no new sub-agent" in one
     assert "by its id" in two and "end your turn" in two and "put your report in your last commit message" in two
     bound = int(re.search(r"(\d+) minutes after the warning", three).group(1))
     assert bound < 55, "the bound stays under the 55 minutes at which the shortest idle compaction came"
-    assert "default" in three and "55 minutes" in three and "hand-over line" in three
-    assert "with no wake-up it may idle-compact before the bound" in three and "state file is then the record" in three
+    assert "default" not in three and "55 minutes" in three and "hand-over line" in three
+    assert "with no wake-up it may idle-compact before the bound" in three and "step 2's state file is then the record" in three
     assert "To a worker: finish your current phase, push" in two
     assert "To a reviewer or a helper: return your answer now, or end your turn" in two
     assert "a review cut short is run again fresh" in two
     assert "never stops a sub-agent from its own side" in four
-    assert "id, branch and phase" in five and "state file" in five
+    assert "id, branch and phase" in record and "state file" in record  # recorded before the wait
+    assert "each answer is also recorded in the TL's state file (§7)" in two
+    assert "Nothing waits on a sub-agent past the bound" in flat(drain)
+    assert "answer counts only if it arrived" in flat(drain)
     after = flat(drain.split("After the boot", 1)[1])
     assert "resumes each ended sub-agent by its id" in after and "fresh one from the branch" in after
 
@@ -843,7 +851,7 @@ def test_the_standards_numbers_are_the_gauges_and_the_charters_cap_is_the_checks
     lines = flat(section(STANDARD, "## 8.", "`/<p>-<role>-oldtonew`"))
     assert numbers_in(re.search(r"\*\*M\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1] == GAUGE.M_TOKENS
     assert numbers_in(re.search(r"\*\*S\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1] == GAUGE.S_TOKENS
-    assert int(re.search(r"about ([\d,]+) tokens \(a default", lines).group(1).replace(",", "")) == GAUGE.GAP_DEFAULT
+    assert int(re.search(r"about ([\d,]+) tokens, fixed", lines).group(1).replace(",", "")) == GAUGE.GAP_DEFAULT
     drain = flat(section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`"))
     assert int(re.search(r"(\d+) minutes after the warning", drain).group(1)) == GAUGE.DRAIN_MINUTES
     cap = int(re.search(r"about (\d+) lines", rule13(8)).group(1))
@@ -862,6 +870,8 @@ def test_a_sub_agents_work_counts_only_from_what_it_pushed_and_a_compacted_verdi
     assert "A reviewer or a helper pushes nothing: its final answer is its work" in worker
     assert "its last\ncommit message carries its report".replace("\n", " ") in worker
     assert "says so first in its report" in worker
+    assert "(a reviewer's counts only as the transcript check in §5 allows)" in worker
+    assert "A report that reaches a TL that is compacting is a pointer, never the record (§7)" in worker
     reviewer = flat(section(STANDARD, "The TL records the verdict", "## 6."))
     assert "A compacted reviewer's verdict does not count" in reviewer
     assert "reads the reviewer's transcript for a compaction entry" in reviewer
@@ -898,7 +908,10 @@ def test_invariant_i9_is_held_by_the_definition_and_the_guard_and_i1_i2_name_the
     assert "enforced for every tool but the shell" in i9 and "drift guard" in i9
     for name in ("| I1 |", "| I2 |"):
         assert "spawn list in `.claude/atrio.json`" in table_row(table, name) and "read-only" in table_row(table, name)
-        assert "fail closed" not in table_row(table, name)  # the guard's own table says what a missing entry gets
+        assert "fail closed" not in table_row(table, name)
+        assert "its own helper and read-only agents" in table_row(table, name)
+        assert "enforced for the file tools; for the Agent tool where the config holds the spawn table" in table_row(table, name)  # the guard's own table says what a missing entry gets
+    assert "worker, reviewer, its own helper and read-only agents" in table_row(table, "| I2 |")
     assert "No timer exists for delivery" in section(STANDARD, "## 7.", "## 8.")
     assert "drain bound (§8)" in flat(section(STANDARD, "## 7.", "## 8."))
 

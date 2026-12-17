@@ -1,8 +1,8 @@
 # The ATRIO standard (v2.7, in force from its release tag; the Architect's last word by scope, §2, §3; the work cycle, §14; handoffs, §15)
 
 An operating model for a persistent AI engineering organisation: one human CEO, three persistent role windows
-(CTO, Architect, Team lead) and the Team lead's sub-agents (worker, reviewer). `/atrio` sets a project up to this
-standard or audits a project against it; `/compaction-roleopt` keeps the role windows alive across compactions.
+(CTO, Architect, Team lead) and the Team lead's sub-agents (worker, reviewer, helper). `/atrio` sets a project up
+to this standard or audits a project against it; `/compaction-roleopt` keeps the role windows alive across compactions.
 
 Three layers, each fact in one home:
 - **This standard:** the organisation, its authority and its process. Generic; no project or machine facts.
@@ -93,8 +93,8 @@ records that per project. The guards are first-party hooks, not rulesets.
 
 | # | Invariant | Held by | Strength |
 |---|---|---|---|
-| I1 | The CTO and the Architect write no code and start no builder | role guard: file writes only on their allowlist (board, backlog, briefs, docs); sub-agents only from the role's spawn list in `.claude/atrio.json`: its own helper and read-only agents | enforced for the file and Agent tools |
-| I2 | The TL writes no code | role guard: file writes only on its allowlist; sub-agents only from its spawn list in `.claude/atrio.json`: worker, reviewer, its own helper and read-only agents | enforced for the file and Agent tools |
+| I1 | The CTO and the Architect write no code and start no builder | role guard: file writes only on their allowlist (board, backlog, briefs, docs); sub-agents only from the role's spawn list in `.claude/atrio.json`: its own helper and read-only agents | enforced for the file tools; for the Agent tool where the config holds the spawn table |
+| I2 | The TL writes no code | role guard: file writes only on its allowlist; sub-agents only from its spawn list in `.claude/atrio.json`: worker, reviewer, its own helper and read-only agents | enforced for the file tools; for the Agent tool where the config holds the spawn table |
 | I3 | A worker never merges, never pushes to the integration branch, never edits a governing file | sub-agent hook keyed on `agent_type` | file tools enforced; commands: drift guard |
 | I4 | A reviewer never changes what it reviews | sub-agent hook: its writes only outside the repo, no commit or push | file tools enforced; commands: drift guard |
 | I5 | Code merges only on the acceptance conditions of §6 | the merge tool and branch protection | drift guard; enforced only if protection binds to the head and covers admins |
@@ -400,8 +400,8 @@ session but carries no read receipt, and it can be lost when that session ends (
     checks for the ack and resends once. Still no ack: the sender records it in its state file and raises it at
     its next check-in.
   - If the receiver ended, its successor reads the file at boot.
-  - No timer exists for delivery: nothing waits on a clock to deliver or answer a message. The one clock in this
-    standard is the TL's drain bound (§8).
+  - No timer exists for delivery: nothing waits on a clock to deliver or answer a message. The one clock a role waits
+    on is the TL's drain bound (§8), beside §3's "within the hour".
   - All role windows run in the same permission mode; otherwise messages wait for the CEO's approval.
 - **Fencing (I8).** Before a consequential act, the role still holds its seat. Until the guard is live, the role
   checks its seat file itself, and that check races with a claim.
@@ -418,14 +418,14 @@ gauge (`/compaction-roleopt`) speaks at the warning ("start no long step") and a
 old-to-new in place").
 
 **The lines.** For a window of W tokens, compaction C is 65 % of W, where it really fires: the setting less a fixed
-gap, the largest gap measured, about 34,000 tokens (a default; the gauge learns none).
+gap, the largest gap measured, about 34,000 tokens, fixed (the gauge learns none).
 - Hand-over line H = the earlier of 60 % of W and C - M.
 - Warning = the earlier of 55 % of W and H - S.
 - **M**, the room a hand-over needs, is 14,600 tokens: 1.3 times the largest measured hand-over (11.2k), counted from
   the line's value to the `handed-off` command.
-- **S**, the longest step a role may start, is 50,000 tokens: the 99th percentile of 1,117 steps of the three roles,
-  rounded up to the next 5k. A step is the work between two records, and a record is a commit or push of the role's
-  own paths, or a sent message.
+- **S**, the longest step a role may start after the warning, is 50,000 tokens: the 99th percentile of 1,117 steps of the
+  three roles, rounded up to the next 5k. A step is the work between two records, and a record is a commit or push of
+  the role's own paths, or a sent message.
 - Both are measured values, from this standard's reference repository on 2026-12-17 (consult
   `atrio-20261217-6`). They are the same in every project.
 - **The floor:** a role needs one step of size S between its boot and its warning. So W is at least the largest of
@@ -441,15 +441,15 @@ memory (§7).
 
 **The TL's drain.** At its warning, the TL:
 1. starts no new sub-agent;
-2. sends each running sub-agent one line, by its id. To a worker: finish your current phase, push, put your report in
+2. writes each sub-agent's id, branch and phase into its state file;
+3. sends each running sub-agent one line, by its id. To a worker: finish your current phase, push, put your report in
    your last commit message, and end your turn. To a reviewer or a helper: return your answer now, or end your turn;
    a review cut short is run again fresh, and each answer is also recorded in the TL's state file (§7);
-3. hands over when all have ended, or at the hand-over line, or 40 minutes after the warning, whichever comes first.
-   The TL reads the clock at each wake-up, so with no wake-up it may idle-compact before the bound, and step 5's
-   state file is then the record. The bound is a default and stays under the 55 minutes at which the shortest idle
+4. hands over when all have ended, or at the hand-over line, or 40 minutes after the warning, whichever comes first.
+   The TL reads the clock at each wake-up, so with no wake-up it may idle-compact before the bound, and step 2's
+   state file is then the record. The bound stays under the 55 minutes at which the shortest idle
    compaction measured came;
-4. never stops a sub-agent from its own side, since a stopped sub-agent cannot be resumed or told;
-5. writes each sub-agent's id, branch and phase into its state file.
+5. never stops a sub-agent from its own side, since a stopped sub-agent cannot be resumed or told.
 
 After the boot, it resumes each ended sub-agent by its id. If the id is refused, it starts a fresh one from the
 branch. Nothing waits on a sub-agent past the bound: a worker's pushed work is the record (§5), and a reviewer's or helper's
@@ -490,7 +490,7 @@ Sub-agents survive a compaction.
 
 **To a new window** (only when the CEO or the CTO asks):
 - the same steps, plus `handed-off --retire`;
-- first stop your own sub-agents and verify their work is pushed, since they die with the window;
+- first stop your own sub-agents and verify each worker's work is pushed, since they die with the window;
 - the new window's claim raises the generation.
 
 ## 9. Learning and governance
@@ -510,7 +510,7 @@ the CEO as a decision in the CTO's next summary; a role never applies it. Lesson
 - **Spend is read from the harness,** never from an agent's estimate. The estimate, the measured spend, what running
   agents still commit, and the grant are four separate numbers.
 - **The CEO sets the milestones.** The CTO may raise a lane's grant once per milestone, by at most half the original
-  grant. Any other raise goes to the CEO in one line.
+  grant. Any other raise, outside a standing envelope, goes to the CEO in one line.
 - **A standing envelope.** The CEO may set one: tokens per item and per period. Inside it the CTO grants and raises
   without asking, records each in the brief and reports each period. It answers those raises in advance and does not
   replace the 1.5x alarm. The project profile names it and where its current figures live.
@@ -578,8 +578,9 @@ The records the roles keep, and who writes each, are the board contract of §13.
    time. It cites ids and restates nothing.
 7. **A cap is held by a check the project runs,** at each role's boot and in CI where there is one.
 8. **The charter** is the project's one page of intent, `<board>/CHARTER.md`, about 60 lines; its fields and form are
-   the template `skills/atrio/templates/charter.md`. It is confirmed with the CEO before it is written. The CTO is its
-   one writer, and rewrites it in place only on the CEO's recorded word (rule 3), with a dated line under Changes. Every
+   the template `skills/atrio/templates/charter.md`. It is confirmed with the CEO before it is written. The `/atrio` window
+   writes it once, after the CEO confirms it; from then on the CTO is its one writer, and rewrites it in place only on
+   the CEO's recorded word (rule 3), with a dated line under Changes. Every
    other role cites a section of it and never restates it. A role that finds it contradicted by reality tells the
    CTO. Each line carries its source, "the CEO's words" or "from the study, confirmed", or is an Unknown: a guess is
    never written as a fact (§4 step 1).
@@ -640,5 +641,5 @@ Work, a question or a result passes between seats as a request and its answer. E
 | A milestone | CTO: the CEO's page | the CEO's word, recorded by the CTO | §14 rule 5 |
 | A scope change, a ruling, a stop, a hold | its maker's own file | the ack by id | §7; §13 rule 3 |
 | A hand-over | the role's state file | the check-in | §8 |
-| The charter | CTO: the one page, confirmed by the CEO before it is written | the CEO's words, recorded by the CTO; the charter | §13 rules 3, 8 |
+| The charter | `/atrio`: the one page, written once after the CEO confirms it; later the CTO: a change on the CEO's recorded word | the CEO's words, recorded by the CTO; the charter | §13 rules 3, 8 |
 | A drain | TL: one line to each running sub-agent, by its id | a worker's pushed branch, its report in the last commit message; a reviewer's or helper's final answer; the TL's state file (§7) | §8; §5 |
