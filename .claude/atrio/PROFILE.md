@@ -50,6 +50,11 @@ says how a path gets its class. What each class means here:
 - Each role's state file: `board/state/<role>.md`, written only by its role. The seat files are
   `.claude/atrio/seats/<role>.json`, written only by the gauge hook and ignored by git.
 
+**Token envelope:** the CEO lets the CTO grant and raise tokens without asking, inside a standing envelope with one
+limit per item and one per week. The current figures, how they step down, what still needs the CEO's word, and the
+weekly line to the CEO are in `board/decisions/2026-12-17-standing-token-envelope.md`, their one home; no figure is
+copied here. Until STANDARD §10 carries the general rule, this rests on that decision.
+
 **Hard rules:**
 - Public repository: no personal data, machine paths, secrets or other projects' internals in tracked files or
   commits.
