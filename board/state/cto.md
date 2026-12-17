@@ -30,7 +30,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
      docs/vision.md, CEO-gated since aa5c495, hold five characters outside `allowed_text`. The CEO chose B (the
      Architect's view; `2026-12-17-allowed-text-five-characters.md`): his `/atrio` window adds them. Hold
      `/cto/5` on the G2 merge until that window pushes; then the CTO tells the TL to retry. Spend: about 49M against
-     the 46M raised ceiling; a 56M ceiling asked of the CEO, not yet answered. After the merge: the live check, then
+     the 46M raised ceiling; the CEO raised the ceiling to 56M (decision 2026-12-17; committed after his /atrio window). After the merge: the live check, then
      the v2.6.1 tag on his go. Minors: item 83 (P1). Item 92 filed (a class-time text check).
   3. **Item 89, the intake design (P0):** consult answered (`docs/consults/atrio-20261216-1.md`, e48129b; `/architect/5`).
      The CEO, about 23:34 local: "yes, yes" (`2026-12-16-charter-design-and-grant-v2-7.md`): charter, no stack at the
@@ -56,7 +56,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 
 ## Message ids handled since the last hand-over
 - 2026-12-15: -8 to `/cto/7`; -11 to `/cto/8`; 20261215-1 to `/cto/2`; 20261215-2 to `/cto/6`, all acked. Next ids:
-  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/6`, `20261215-2/cto/7`, `seat/cto/11`, `20261216-1/cto/5`, `20261216-2/cto/2`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
+  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/7`, `20261215-2/cto/7`, `seat/cto/11`, `20261216-1/cto/5`, `20261216-2/cto/2`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
 - 2026-12-14 and older: closed (see this file's history).
 
 ## Messages drafted, not sent
