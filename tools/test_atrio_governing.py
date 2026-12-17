@@ -476,8 +476,14 @@ def _allowed():
 def test_allowed_text_is_the_rulings_set():
     allowed = _allowed()
     assert CONFIG["allowed_text"]["ranges"] == [["0020", "007E"]]
-    assert sorted(CONFIG["allowed_text"]["chars"]) == sorted(["0009", "000A", "00A7", "2026", "2260", "2192"])
+    assert sorted(CONFIG["allowed_text"]["chars"]) == sorted(
+        ["0009", "000A", "00A7", "2026", "2260", "2192", "00B7", "2500", "2502", "2514", "251C"])
     assert 0x7F not in allowed and 0x0D not in allowed and 0x2014 not in allowed and 0xFEFF not in allowed
+    # exactly the five new characters: each one's neighbours stay refused
+    for added in (0x00B7, 0x2500, 0x2502, 0x2514, 0x251C):
+        assert added in allowed
+    for neighbour in (0x00B6, 0x00B8, 0x2501, 0x2503, 0x2513, 0x2515, 0x251B, 0x251D):
+        assert neighbour not in allowed
 
 
 def _governed_files():
