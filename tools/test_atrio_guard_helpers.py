@@ -51,7 +51,7 @@ def agent_call(role, kind, **extra):
     return call("Agent", session="s-" + role.split("-")[-1], subagent_type=kind, **extra)
 
 
-# -- spawn lists per role -----------------------------------------------------------------------------------------
+# -- spawn lists per role --------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("role", ["atrio-cto", "atrio-architect", "atrio-tl"])
 def test_each_role_starts_only_the_types_of_its_own_list(root, role):
@@ -103,11 +103,25 @@ def test_the_new_key_wins_over_the_old_one_per_role(root):
     put_config(root, helper_config(readonly_agent_types=["Explore"]))
     refused(tg.role_decide, "atrio-cto", agent_call("atrio-cto", "Explore"), str(root))
     tg.role_decide("atrio-cto", agent_call("atrio-cto", HELPER), str(root))
-    cfg = helper_config(readonly_agent_types=["Explore"])
-    cfg["spawn_agent_types"] = {"tl": SPAWN["tl"]}  # no cto entry: the old key stands for the cto
+
+
+@pytest.mark.parametrize("table", [
+    {"tl": SPAWN["tl"]}, {"cto": SPAWN["cto"], "architect": SPAWN["architect"]},
+    {**SPAWN, "TL": SPAWN["tl"]}, {**SPAWN, "team_lead": SPAWN["tl"]}, {**SPAWN, "tl-x": SPAWN["tl"]}, {},
+])
+def test_a_table_that_lacks_a_seat_kind_or_names_a_wrong_one_refuses(root, table):
+    put_config(root, helper_config(spawn_agent_types=table, readonly_agent_types=["Explore"]))
+    for role in ("atrio-cto", "atrio-architect", "atrio-tl"):
+        reason = refused(tg.role_decide, role, agent_call(role, "claude-code-guide"), str(root))
+        assert "spawn_agent_types" in reason
+
+
+def test_an_absent_table_keeps_the_v26_behaviour(root):
+    cfg = helper_config()
+    del cfg["spawn_agent_types"]
     put_config(root, cfg)
     tg.role_decide("atrio-cto", agent_call("atrio-cto", "Explore"), str(root))
-    refused(tg.role_decide, "atrio-cto", agent_call("atrio-cto", HELPER), str(root))
+    tg.role_decide("atrio-tl", agent_call("atrio-tl", "general-purpose"), str(root))
 
 
 @pytest.mark.parametrize("bad", ["Explore", ["Explore"], 3, {"cto": "Explore"}, {"cto": [1]}, {"cto": ["a/../b"]}])
@@ -129,7 +143,7 @@ def test_no_list_at_all_still_refuses_the_cto(root):
     refused(tg.role_decide, "atrio-cto", agent_call("atrio-cto", "claude-code-guide"), str(root))
 
 
-# -- a tools list judges every tool ---------------------------------------------------------------------------------
+# -- a tools list judges every tool ----------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("tool,fields", [
     ("SendMessage", {"to": "main", "message": "hi"}), ("SendMessage", {"to": "x", "message": "hi"}),
@@ -157,11 +171,26 @@ def test_helper_shell_refuses_commit_push_merge(root, command):
     refused(tg.subagent_decide, call("Bash", agent=HELPER, command=command), str(root))
 
 
-@pytest.mark.parametrize("command", ["echo x > .claude/atrio.json", "tee skills/atrio/STANDARD.md",
-                                     "cp a .claude/agents/b.md", "sed -i s/a/b/ CLAUDE.md"])
-def test_helper_shell_writes_to_protected_paths_are_refused(root, command):
-    # the shell is a drift guard: only the protected classes are read, as for a reviewer (docs/atrio-guard.md)
-    refused(tg.subagent_decide, call("Bash", agent=HELPER, command=command, cwd=str(root)), str(root))
+@pytest.mark.parametrize("command", [
+    "echo x > .claude/atrio.json", "tee skills/atrio/STANDARD.md", "cp a .claude/agents/b.md",
+    "sed -i s/a/b/ CLAUDE.md", "echo x >> board/state/cto.md", "echo x > docs/a.md", "tee tools/a.py",
+    "cp a tools/b.py", "sed -i s/a/b/ docs/x.md",
+    "echo x > board/reviews/r.md", "echo x > .worktrees/w1/tools/a.py", "cd docs && echo x > a.md"])
+def test_helper_shell_writes_anywhere_in_the_repository_are_refused(root, command):
+    # an entry with a tools list writes nothing in the repository (A1, I9): the scanner's drift guard, every path
+    reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command=command), str(root))
+    assert "inside the repository" in reason or "may not write" in reason
+
+
+def test_helper_shell_write_by_full_path_in_the_repository_is_refused(root):
+    target = p(root, "docs/a.md").replace("\\", "/")
+    refused(tg.subagent_decide, call("Bash", agent=HELPER, command="echo x > " + target), str(root))
+
+
+def test_reviewer_shell_rule_is_left_as_it_was(root):
+    # the reviewer's entry has no tools list: only the protected classes are read (named for the Architect)
+    tg.subagent_decide(call("Bash", agent=R, command="echo x > docs/a.md"), str(root))
+    refused(tg.subagent_decide, call("Bash", agent=R, command="echo x > .claude/a.md"), str(root))
 
 
 def test_helper_shell_may_write_outside_the_repository(root, tmp_path):
@@ -204,10 +233,11 @@ def test_an_entry_without_tools_judges_the_other_tools_as_before(root):
             tg.subagent_decide(call(tool, agent=agent), str(root))
 
 
-# -- a message only to the parent -------------------------------------------------------------------------------------
+# -- a message only to the parent ------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("agent", [W, R, "general-purpose", "Explore", "made-up"])
-@pytest.mark.parametrize("to", ["x", "tl", "cto", "pj-tl-helper", "*", "", None, "Main", ["main"], 3])
+@pytest.mark.parametrize("to", ["x", "tl", "cto", "pj-tl-helper", "*", "", None, "Main", ["main"], 3,
+                                "main2", "main ", "main/x"])
 def test_a_sub_agent_sends_a_message_only_to_its_parent(root, agent, to):
     hook = call("SendMessage", agent=agent, message="hi")
     if to is not None:
@@ -239,7 +269,7 @@ def test_the_main_window_may_still_message_anyone(root):
     tg.session_decide(call("SendMessage", session="s-cto", to="x"), str(root))
 
 
-# -- a connector only if the entry lists it ----------------------------------------------------------------------------
+# -- a connector only if the entry lists it --------------------------------------------------------------------------
 
 @pytest.mark.parametrize("agent", [W, R, "general-purpose", "Explore", "made-up"])
 def test_a_connector_tool_is_refused_for_an_entry_without_tools(root, agent):
@@ -263,7 +293,7 @@ def test_the_main_window_keeps_its_connectors(root):
     tg.session_decide(call("mcp__mail__send", session="s-cto"), str(root))
 
 
-# -- the refusal's form, through main() ---------------------------------------------------------------------------------
+# -- the refusal's form, through main() ------------------------------------------------------------------------------
 
 def test_refusals_name_their_entry_through_main(root):
     env = {"CLAUDE_PROJECT_DIR": str(root)}
@@ -291,3 +321,86 @@ def test_todays_config_changes_nothing_for_a_worker_or_a_reviewer(root):
     put_config(root, {k: v for k, v in CONFIG.items() if k != "sub_agents"})
     tg.subagent_decide(call("Read", agent=W, file_path="x"), str(root))  # no section: a read was never judged
     refused(tg.subagent_decide, call("Bash", agent=W, command="git status"), str(root))
+
+
+# -- B: a sub_agents section that is present but not a table ---------------------------------------------------------
+
+@pytest.mark.parametrize("bad", [[], "x", None, 3, [HELPER]])
+@pytest.mark.parametrize("tool,fields", [("Read", {"file_path": "x"}), ("Grep", {"pattern": "x"}),
+                                         ("Agent", {"subagent_type": "Explore"}), ("SendMessage", {"to": "main"}),
+                                         ("mcp__mail__send", {}), ("Bash", {"command": "git status"})])
+def test_a_sub_agents_section_that_is_not_a_table_refuses_every_sub_agent_call(root, bad, tool, fields):
+    cfg = helper_config()
+    cfg["sub_agents"] = bad
+    put_config(root, cfg)
+    for agent in (HELPER, W, "made-up"):
+        assert "sub_agents" in refused(tg.subagent_decide, call(tool, agent=agent, **fields), str(root))
+
+
+def test_an_absent_sub_agents_key_stays_lenient_for_other_tools(root):
+    cfg = helper_config()
+    del cfg["sub_agents"]
+    put_config(root, cfg)
+    tg.subagent_decide(call("Read", agent=W, file_path="x"), str(root))
+    tg.subagent_decide(call("SendMessage", agent=W, to="main"), str(root))
+    refused(tg.subagent_decide, call("SendMessage", agent=W, to="tl"), str(root))
+
+
+# -- D: tools that reach someone outside the session, refused to every sub-agent -------------------------------------
+
+OUTWARD = ["ListMcpResourcesTool", "ReadMcpResourceTool", "PushNotification", "SendUserFile", "RemoteTrigger"]
+
+
+@pytest.mark.parametrize("tool", OUTWARD)
+@pytest.mark.parametrize("agent", [W, R, "general-purpose", "Explore", "made-up"])
+def test_outward_tools_are_refused_for_an_entry_without_tools(root, agent, tool):
+    assert "outward" in refused(tg.subagent_decide, call(tool, agent=agent), str(root))
+
+
+@pytest.mark.parametrize("tool", OUTWARD)
+def test_outward_tools_are_refused_even_when_a_tools_list_names_them(root, tool):
+    cfg = helper_config()
+    cfg["sub_agents"][HELPER]["tools"] = READ_TOOLS + [tool]
+    put_config(root, cfg)
+    assert "outward" in refused(tg.subagent_decide, call(tool, agent=HELPER), str(root))
+
+
+@pytest.mark.parametrize("tool", OUTWARD)
+def test_outward_tools_are_not_the_main_windows_business(root, tool):
+    tg.subagent_decide(call(tool), str(root))
+    tg.session_decide(call(tool, session="s-cto"), str(root))
+
+
+# -- the nice ones ---------------------------------------------------------------------------------------------------
+
+def test_the_spawn_refusal_names_the_list_it_read(root):
+    assert "spawn_agent_types.tl" in refused(tg.role_decide, "atrio-tl", agent_call("atrio-tl", "Explore"), str(root))
+    assert "spawn_agent_types.cto" in refused(tg.role_decide, "atrio-cto", agent_call("atrio-cto", "Explore"),
+                                              str(root))
+    put_config(root, CONFIG)
+    assert "readonly_agent_types" in refused(tg.role_decide, "atrio-cto", agent_call("atrio-cto", "atrio-worker"),
+                                             str(root))
+
+
+@pytest.mark.parametrize("tools", [None, []])
+def test_an_empty_or_null_tools_value_is_named_in_the_refusal(root, tools):
+    cfg = helper_config()
+    cfg["sub_agents"][HELPER]["tools"] = tools
+    put_config(root, cfg)
+    reason = refused(tg.subagent_decide, call("Read", agent=HELPER, file_path="x"), str(root))
+    assert "empty or null" in reason
+
+
+def test_a_comma_string_for_tools_is_refused_as_malformed(root):
+    cfg = helper_config()
+    cfg["sub_agents"][HELPER]["tools"] = "Read,Grep"
+    put_config(root, cfg)
+    reason = refused(tg.subagent_decide, call("Read", agent=HELPER, file_path="x"), str(root))
+    assert "malformed" in reason and "comma" in reason
+
+
+def test_a_helpers_refused_commit_uses_the_helpers_own_sentence(root):
+    reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command="git commit -m x"), str(root))
+    assert "review" not in reason and "(I9)" in reason
+    reason = refused(tg.subagent_decide, call("Bash", agent=R, command="git commit -m x"), str(root))
+    assert "(I4)" in reason
