@@ -78,7 +78,7 @@ gauge still reads a 967k capacity "from legacy", item 54). Seat generation 4, th
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/2`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/2`, `-17-6/cto/5`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/9`, `20261216-1/cto/5`, `20261216-2/cto/3`, `20261217-1/cto/2`, `-17-2/cto/4`,
+- **Next ids:** `20261215-1/cto/9`, `20261216-1/cto/5`, `20261216-2/cto/4`, `20261217-1/cto/2`, `-17-2/cto/4`,
   `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/12`.
 - Received last: `20261215-1/tl/3`, `20261217-3/tl/report`, `20261217-1/tl/report`, `-17-6` acks to `/architect` on
   `/cto/5`.
