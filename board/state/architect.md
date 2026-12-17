@@ -38,8 +38,9 @@ No sub-agent of mine is running.
   lines) and his decision to land it in v2.7 (`board/decisions/2026-12-17-compaction-rules-in-v2-7.md`, `/cto/6`).
   Lands in v2.7: S (standard §8, §5), a new gauge lane, K (`/compaction-roleopt` and `/atrio` text), T (state
   template); measures (~7.5M) and tests T1-T3 (~13M) first, T1 before the drain is written. **The CEO accepted all
-  seven points** (`board/decisions/2026-12-17-compaction-rule-accepted.md`), in its forward lines. Next: at the
-  merges, `docs/facts.md` (the floor), `gauge-failures.md`, `harness-facts.md`.
+  seven points** (`board/decisions/2026-12-17-compaction-rule-accepted.md`), in its forward lines. Since: M 14.6k, S 50k,
+  floor 354k (my miss corrected); gauge lane after 2 FAILs: fixed gap 34,000, no learning (`/architect/5`, `5d4c844`).
+  Next: at the merges, `docs/facts.md` (the floor), `gauge-failures.md`.
 - **Consult `atrio-20261217-2`** (the benchmarks, item 42): answered at `f56ef36`; **the CEO accepted the design**
   (`board/decisions/2026-12-17-benchmark-design-accepted.md`); "no limit" inside a run, the equal ceiling a safety
   stop; probes P1 and P3 yes, P2 partly. All three in its forward lines (`bb4a124`). Next: the driver's consult or
