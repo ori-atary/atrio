@@ -54,14 +54,9 @@ main checkout; `<p>` is its folder name in lower case.
 ## 3. The skills
 Each role skill gets:
 - **a launch line:** the role's line from LOCAL.md (`--model` and `--autocompact`), then `/<p>-<role>`. The setting
-  is the seat's `autocompact`. Compaction fires below it by a gap, and STANDARD §8's lines count from where it really
-  fires. So write the setting as 65 % of the seat's `context_window` plus the learned gap, with no token count of
-  this skill's own:
-  - until one automatic compaction under the setting is seen, the gap is the largest measured, 34,000 tokens;
-  - after one, new setting = old setting + (65 % of the window - `pre_tokens`). `pre_tokens` is `preTokens` of the
-    compaction's `compact_boundary` record in the transcript: the harness's own count before the compaction, not the
-    gauge's stored gap. An idle compaction, far below the setting, does not count;
-  - show the CEO the value and write it to the seat's entry only on his word.
+  is the seat's `autocompact`: 65 % of the seat's `context_window` plus 34,000 tokens, the gap at which compaction
+  fires below its setting (STANDARD §8). This skill holds no setting of its own. The gauge keeps that gap fixed; it
+  learns none. Show the CEO the value, and write it to the seat's entry only on his word;
 - **an in-place re-boot in its boot:**
   - the gauge says this window was compacted or resumed, so run the boot again;
   - this window and its running sub-agents are its own;
@@ -90,8 +85,9 @@ Change only these parts. Keep everything else in the skill as it is.
 The cycle's facts, measured on 2026-12-10 with Claude Code 2.1.340:
 - PreCompact's plain stdout becomes the summary's instructions;
 - SessionStart(compact) fires after an automatic compaction, and the session continues on its own;
-- compaction fires below `--autocompact` by 17k to 39k in the runs of 2026-12-17 (about 32k to 34k in the role windows
-  at 650,000);
 - SessionStart with matcher `compact|resume` fires on a resume and not on a fresh start (2.1.346, 2026-12-13).
 
 Measure again before relying on them with a later Claude Code version.
+
+The gap: by the harness's own count (`preTokens`), compaction fired 17k to 34k below its setting in the runs of
+2026-12-17 and 32k to 34k below in the role windows at 650,000. The Claude Code version of the runs is not recorded.
