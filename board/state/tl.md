@@ -60,8 +60,9 @@ one open brief.
       - with `whole_repo` set, refuse as soon as an in-repo `rel` is found, before the `"."` and worktree branches;
       - a present non-table `spawn_agent_types` (null included) is malformed;
       - should-fix 3 (tests for a tools-only entry and for destructive forms) and nice-to-have 4 (the docstring).
-    - Round 3 built at 2ed63ee4 (TL force-pushed; a worker cannot). Top-tier (Fable) delta review **running**
-      (`a35d17f1a82f11d40`). Then the full suite (slot), merge, L1 to L4.
+    - Round 3 at 2ed63ee4: PASS-WITH-MINORS (Fable, record 436c56f). Round 4 **running** (Opus `a70d4e19f67254469`):
+      3 should-fixes plus the line-continuation fix (`/cto/22`, acked). Then a delta review, the suite, merge, L1 to L4.
+      Item 83's lane takes first: rd /s, cmd //c del, iex, git worktree remove --force (`/cto/22` (b)).
   - **Still to come, in order:**
     1. L1 to L4 at the guard lane's end (the TL's own capped headless runs, plus `/cto/20`'s case check).
     2. Drills 1 and 4 with T3 on the assembled tree.
@@ -116,10 +117,10 @@ one open brief.
   - Two test suites overlapped (45 s); the slot is now given explicitly.
   - The first E150 ended at its first reply (in print mode a reply ends the run).
   - A cost guess was written before measuring (7.0M, not 1.5M).
-  - I wrote local time as UTC; use `date -u`.
-- **Older** (history in git): a part 7 file pointed to before `--record` (12-16); board/ commits in a worker's brief,
-  now item 82 (12-15); "done" reported before a live drill ran (12-14); an interpreter started with `-` (12-14);
-  172M against 83M (12-13); review records without front matter (12-14).
+  - I wrote local time as UTC; use `date -u`. Twice more at 17:00 and 17:20 (guessed times); run `date -u` first.
+  - Guard round 3 went past `/cto/19`'s words unasked. Now a worker brief says a change past its words is reported,
+    not made, and it goes to the CTO before the round (`/cto/22`).
+- **Older:** in git history.
 
 ## Lessons
 - **The shared main checkout:** `git fetch -q origin && git rebase -q --autostash origin/main`, then push. Never
