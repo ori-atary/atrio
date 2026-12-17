@@ -28,3 +28,5 @@ the scripted CEO, a separate repository or this one, and the frozen version.
    recommendation each, and a token estimate before any grant.
 3. **Order:** the v2.7 build (brief `atrio-20261216-2`) and the guard's v2.6.1 continue. "Once all that finished" is
    read as after the report, not after v2.7. The CTO confirms this reading with the CEO.
+
+**Forward line, 2026-12-17 07:30 local:** the CEO, on the CTO's question about the order: "now, start the benchmark design". The benchmark design is consult `atrio-20261217-2`. His plan's private copy is in the installation folder's `private/requests/2026-12-16-benchmark-plan.md`.
