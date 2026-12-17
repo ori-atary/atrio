@@ -1,6 +1,6 @@
 # ATRIO releases
 
-version: 2.6
+version: 2.6.1
 
 This file says which ATRIO release this copy of the skills is, and what each release changed for a project that
 adopts ATRIO. The first line after the title, `version:`, is the release's number; the release's tag is `v` and that
@@ -8,6 +8,48 @@ number. The newest release is first. How a release is made: `docs/releases.md` i
 
 An upgrade is your choice, never automatic. A project runs the release it was set up with until you run `/atrio` in it
 again.
+
+## Release 2.6.1
+
+**What this release is.** A small step on release 2.6, with one change: the guard can now refuse command forms that
+your machine forbids. Nothing else of release 2.6 changes, and everything it holds stays as it was.
+
+**What you get.**
+- Everything release 2.6 gives, below.
+- A new optional entry, `forbidden_commands`, in the "Values the tools read" block of your machine's private
+  installation profile (`LOCAL.md`, in the `atrio` folder of your Claude configuration folder). It lists the command
+  forms this machine forbids: the programs a command must never run, such as a launcher that picks the wrong
+  interpreter. A form can also name a script word; `-` stands for the program read from standard input, which a
+  pipe or a here-document uses, and it also catches the program given no script at all.
+- The guard refuses a Bash or PowerShell call that runs a listed form, for every role and every sub-agent, and
+  says in its reason which form it matched. The example profile, `LOCAL.example.md`, shows the entry and the rules
+  of its grammar.
+
+**What changed for a project.**
+- The forbidden forms live only in your private profile, never in a project's files. With no profile, no values
+  block or no `forbidden_commands` entry, nothing is refused, exactly as before. Release 2.6.1 does not write or
+  change your profile: you add the entry yourself, in any editor.
+- The refusals work in a project whose guard is armed, with the release's copy of the guard. A project holds its own
+  copy: run `/atrio` in it after you install this release, and it compares the copy with the release and replaces it
+  only on your word. A project that keeps its old copy keeps its old behaviour.
+- A form matches the program as it is typed. The guard does not expand variables, so an interpreter started through
+  a variable is refused only when that variable's spelling is in the form (`$PY` and `$env:PY` are two spellings).
+  It reads a command's text, not what a script does: a command inside a script that a permitted command runs is not
+  judged. A call that runs the program by a different spelling than any listed is not refused.
+- The entry is a safety net against slips, not a lock. Your profile is outside every repository, so a role that can
+  write files can still edit it.
+- Take care with the entry. If it is malformed, or the values block does not parse, the guard refuses every shell
+  call in every project on the machine whose guard is armed, with a reason that names the profile, until you mend it
+  in any editor. File tools and reads still work. A values block that holds only this entry makes the context gauge
+  report that it has no values for a seat: write the whole block as the example does.
+- What still runs: with a matching entry, a command that runs the interpreter in its allowed forms, such as
+  `-m pytest`, passes. The guard's other rules are unchanged.
+
+**How to upgrade.**
+- On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. Run
+  `<python> install.py --dry-run` first to read the plan. To go back, run `<python> install.py --release v2.6`.
+- In a project: run `/atrio` in it, as for any release. To get the refusals, also add the `forbidden_commands`
+  entry to your profile.
 
 ## Release 2.6
 
