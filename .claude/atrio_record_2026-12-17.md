@@ -87,3 +87,26 @@ Nothing outside the repository was changed, so there is no backup. The way back 
   absent, for adopters too) and in `tools/test_merge.py` (a fixture) do not read this config and stay.
 - **Architect:** `docs/merge-tool.md`, "The allowed text": the set this repository uses is now eleven characters, the
   built-in default is still the first six, and `main` passes the text check again.
+
+## After the report: the token envelope in the project profile
+
+The window was still open when the CTO window sent it a second task: name the standing token envelope in
+`.claude/atrio/PROFILE.md`. The decision file quotes the CEO on it ("Theres a live atrio window, can you hand him that
+task?", `board/decisions/2026-12-17-standing-token-envelope.md`, `46f51bc`).
+
+- **The go.** A message from a role is not the CEO's word in this window, and this change widens the authority of the
+  seat that sent it. So the window wrote nothing, showed the CEO the limits, said that the CTO had chosen the figures,
+  and gave the exact paragraph. The CEO answered here:
+
+  > Yes
+
+- **The change:** one paragraph, "Token envelope", before "Hard rules", word for word as approved. Commit `b83037d`. It
+  copies no figure, because they step down each week; the decision file is their one home.
+- **Checks:** the profile holds no character outside the allowed text; the `real_checkout` tests give `32 passed`;
+  `test_atrio_governing.py` gives `1 failed, 396 passed`, the same pinned test as above, which brief
+  `atrio-20261217-1` is fixing.
+- **Its strength:** policy only. No mechanism measures or stops spend (STANDARD §2, I7).
+- **Not done here:** STANDARD §10's general sentence, which goes through brief `atrio-20261216-2`, lane S. Until it
+  merges, §10 as written still sends most raises to the CEO, and the decision is what answers them in advance.
+- **Next, the CTO:** the profile's half of backlog item 93 is done. When §10 carries the rule, the paragraph's last
+  sentence is out of date, and a later `/atrio` window removes it.
