@@ -4,10 +4,12 @@ Ranked by the CTO, in rank order. What P0 to P3 mean: `.claude/atrio/PROFILE.md`
 (`board/decisions/2026-12-12-tokens-and-org-shape.md`).
 
 **In flight:**
-- `ceo-trio-20261211-2`, public adoption readiness: lane T accepted; lanes P and V through the approved live sitting;
-  lane R after them.
-- `atrio-20261212-2`, the Architect's design of the next standard revision (items 13, 19, 30, 31, 32, the token
-  wording, the window-record sentence, and item 33's outcome).
+- `atrio-20261216-2`, v2.7, the working version (item 89 and the items it carries).
+- `atrio-20261217-9`, the benchmark's ground (item 42), in the `atrio-bench` repository.
+
+**Parked, to be re-ranked:** `ceo-trio-20261211-2` (public adoption readiness: lane T accepted; lanes P, V and R not
+run since 2026-12-12) and `atrio-20261212-2` (the Architect's design of the next standard revision, overtaken in part
+by v2.6 and v2.7). Neither has moved since 2026-12-12.
 
 **Accepted:** `atrio-20261214-11`, the protocols and standard v2.6 (merged f67dd8c, 31e8a07, a5a127c; **released as v2.6**, tagged on a5a127c, 2026-12-15); `atrio-20261215-2`, the CEO's new README (merged 2ebd654, item 78 done, 2026-12-15); `atrio-20261214-8`, the work mechanism (merged a289abd, 205d6db; its drill closed by -11's, 2026-12-15); `atrio-20261214-3`, the roadmap page skill (merged 0414898; item 61 part a done; accepted 2026-12-14); `atrio-20261214-1`, the guard and the merge tool for adopting projects (merged 5ee8642 and f5bf3ef; item 24 done; accepted 2026-12-14); `atrio-20261214-2`, numbered releases (merged 8d247d8 and 0a29c9b; item 39 built, its v2.3 tag waits for item 66 and the CEO's go; accepted 2026-12-14); `atrio-20261213-4`, faster merges (run lock and board-only re-merge, merged 92dc1ad; item 56 done; item 22 measured, its last lever with the CEO; accepted 2026-12-14); `atrio-20261212-4`, the role guard in the settings file (item 33 closed; applied 11704aa, accepted 2026-12-13, over its grant: see its acceptance); `atrio-20261213-3`, the flaky merge-tool test (merged 1591403, accepted 2026-12-13; item 36 done); `atrio-20261212-3`, the name map (merged ca41d9c, accepted 2026-12-12); `atrio-20261212-1`, the `/atrio`
 window's record rule (merged 90c4042, accepted 2026-12-12); `ceo-trio-20261211-4`, the ATRIO rename (2026-12-12); `ceo-trio-20261211-1`, the guards, items 1, 1b, 2

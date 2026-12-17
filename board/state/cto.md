@@ -86,6 +86,7 @@ Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown b
   records.
 
 ## Honest misses
+- 2026-12-17: no `board/BOARD.md` existed (§13 rule 6), and the backlog's "In flight" list was five days stale, so the CEO's VS Code panel showed nothing current. Fixed the same evening.
 - 2026-12-17: forward line `-16-2/cto/7` sent before it was written into the brief.
 - 2026-12-17: scope `-16-2/cto/20` sent before it was written into the brief; recorded minutes later.
 - 2026-12-17: four requests from the CEO's extension work sat unseen on `design/` branches since 2026-12-15 and 16
@@ -112,6 +113,7 @@ Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown b
 
 ## Local procedures
 - Write a ruling, scope or hold into the brief first, then send it.
+- Refresh `board/BOARD.md` (the CEO's front door, read by his VS Code panel) and the backlog's "In flight" list at every decision, go or grant that touches the CEO.
 - Every brief for an agent outside this repository's guard (atrio-bench's lanes, any agent I start outside it) carries: "Use no connector (MCP) tool and send no message. Your final answer is your only report." In this repository it ended on L1-L4 (`-17-7/cto/7`).
 - Time: `date -u -d '+2 hours'` in the very command that writes a time; never type one.
 - Shared checkout: commit only own paths (`git add -- <path>` for new files), then
