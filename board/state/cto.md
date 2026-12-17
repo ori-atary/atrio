@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8; the M1 audit's item 7
 ends, not only at the 60 % line); history is in git. This file is public: name a file outside the repository by a
 placeholder, never a machine path, and never another project's internals.
 
-Last event covered: 2026-12-16 23:28 local (the CEO granted consult `atrio-20261216-1` 20M / 30M, part 4 in). Seat generation 4 (this
+Last event covered: 2026-12-17 08:56 local (G2 merging; logo go bound; consults -17-2 answered, -17-6 running).
 window since 2026-12-16 23:16). Accepted so far: `atrio-20261213-4`, `-1`, `-2`, `-3`, `-5` (v2.5 merged), `-6`, `-7`. **The first tag is held by
 the CEO** until the work mechanism is in (`2026-12-14-hold-tag-for-work-mechanism.md`); the plan is the v2.6 tag after
 briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public launch track side by side.
@@ -44,6 +44,12 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
   3c. **The benchmark epic** (the CEO, 2026-12-17: "the next major epic of atrio"; design accepted,
      `2026-12-17-benchmark-design-accepted.md`): brief `atrio-20261217-3`, three probes, sent to the TL. **The CEO asks:**
      updates on the epic as it moves, and word when v2.7 is released and what it brings.
+  3d. **Housekeeping and the CEO's text:** brief `-17-4` deletes 22 replaced branches after a check (his word);
+     brief `-17-5` merges his logo and quick-start change, go record at 4efaa3b6 (d1fc491), after G2. Brief `-17-1`
+     (the pinned test) merged f975684 and accepted.
+  3e. **Consult `atrio-20261217-6`** (context lines for any window, and the CEO's principle that each role and
+     sub-agent compacts on its own clock, announced and acknowledged): estimate 9M / 13.5M inside the envelope; its
+     tests (about 14M) a later brief. The CEO wants clear fixed rules, "a core principle".
   4. **Then the first adopting project's M2**, with the new intake (the CEO: "everything we talked about - before
      taffine adoption"; name it by placeholder in tracked files).
 - **The record's findings to rank:** 1 done (header pointer); 2 and 5 to the Architect (releases.md L86 and step 3,
@@ -63,7 +69,7 @@ briefs `-8` and `-11`, on his go; then the first adopter's M2 and the public lau
 
 ## Message ids handled since the last hand-over
 - 2026-12-15: -8 to `/cto/7`; -11 to `/cto/8`; 20261215-1 to `/cto/2`; 20261215-2 to `/cto/6`, all acked. Next ids:
-  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/8`, `20261215-2/cto/7`, `20261217-1/cto/2`, `seat/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/3`, `20261217-2/cto/4`, `20261217-3/cto/3`, `20261217-4/cto/2`, `20261217-5/cto/2`, `20261217-6/cto/2`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
+  `-8/cto/8`, `-11/cto/9`, `20261215-1/cto/8`, `20261215-2/cto/7`, `20261217-1/cto/2`, `seat/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/3`, `20261217-2/cto/4`, `20261217-3/cto/3`, `20261217-4/cto/2`, `20261217-5/cto/2`, `20261217-6/cto/4`. Received: `seat/tl/3`, `seat/architect/10`, `20261216-1/architect/1` to `/3`.
 - 2026-12-14 and older: closed (see this file's history).
 
 ## Messages drafted, not sent
