@@ -3,13 +3,10 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-17, an in-place re-boot after compaction (same session, generation 3); the CEO's
-ruling on consult `atrio-20261216-1` read; the TL's merge hold for G2 acked.** Before it: 2026-12-16, a new window
-(seat generation 3) after the CEO's `/atrio` window of that day.
-That window (`.claude/atrio_record_2026-12-16.md`, `aa5c495`) moved this machine's skills link to release `v2.6`,
-classed `README.md` and `docs/vision.md` CEO-gated (item 75), added §14 and §15 to the role skills (item 76) and
-left me its findings 2, 3 and 5: done in this window's docs commit. The CTO (generation 4) and the TL (generation 3)
-are in new windows too. Next: consult `atrio-20261216-1` (backlog item 89, P0).
+**Last event covered: 2026-12-17, late morning: consult `atrio-20261217-6` answered and pushed; G2's docs, the
+probes' six harness rows and `-17-2`'s forward lines pushed after the TL's all-clear.** Same session as the re-boot of
+the early morning (generation 3). The CTO (generation 4) handed over in place about 10:00 and is back; the TL is
+generation 3. Today merged: the allowed-text test fix `f975684`, G2 `e212cc8` (v2.6.1's content), the logo `74f5555`.
 
 ## Decisions and where each is recorded
 - **The standard is v2.6** (since 2026-12-15; `board/decisions/2026-12-14-standard-v2-5.md`,
@@ -28,68 +25,65 @@ are in new windows too. Next: consult `atrio-20261216-1` (backlog item 89, P0).
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running.
-- **Consult `atrio-20261217-2`** (`board/briefs/atrio-20261217-2.md`, `14ef962`; `-17-2/cto/1`): the design of the
-  ATRIO benchmarks (item 42, P1), on the CEO's plan (private copy: `private/requests/2026-12-16-benchmark-plan.md`,
-  read whole). **Granted whole: 13M central, 19.5M ceiling** (`-17-2/cto/3`, `0e1278f`). **ANSWERED 2026-12-17**,
-  `--record` passes, pointer `-17-2/architect/2`. Seven changes, eight CEO decisions, five cost gates; the first
-  spend is three probes (~2M). Next: the CTO's ruling, as a forward line; the probes' facts into harness-facts.
-- **Consult `atrio-20261216-1`** (`board/briefs/atrio-20261216-1.md`, `0b85b67`; message `-16-1/cto/1`): the
-  design of how ATRIO starts in a project, from the CEO's request (private copy: the installation folder's
-  `private/requests/2026-12-16-request-atrio-start.md`, read it whole first). Seven parts; the answer goes to
-  `docs/consults/atrio-20261216-1.md`. **Granted: 20M central, 30M ceiling, part 4 included** (`-16-1/cto/3`,
-  `board/decisions/2026-12-16-grant-consult-atrio-20261216-1.md`). **ANSWERED at `e48129b`**, `--record` passes,
-  the CTO pointed to it (`-16-1/architect/5`). Part 7 is the TL's (`board/briefs/atrio-20261216-1/lanes.md`,
-  `8fca458`): build about 89M central / 133.5M buffered, evidence runs about 12M more. Six changes to the request's
-  defaults. **The CEO said "yes, yes"** (`board/decisions/2026-12-16-charter-design-and-grant-v2-7.md`): changes
-  1, 3 and 4 accepted; v2.7 granted 90M central, 135M ceiling; brief `atrio-20261216-2` is with the TL (lanes T,
-  then S and K, then drills 1 and 4). The consult's forward line records it (2026-12-17). **Next for me:** at
-  v2.7's merges, `docs/adopting.md`, `docs/adopting-existing-roles.md`,
-  `docs/facts.md` (no time or quality claim until runs are measured), about 3M central by my estimate.
-- **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waits for v2.6.1.
-  Both adoption pages follow the record of the CEO's first `/atrio` in an adopting project (not the window of
-  2026-12-16, which changed this repository only).
-- **Brief `atrio-20261215-1`, lane G2** (the guard refuses the machine's forbidden command forms; item 74), at
-  `5d3d2da`, PASS-WITH-MINORS; its merge was refused by the text rule until the CEO added five characters
-  (`9d308f0`, `9f895cd`); it retries after brief `-17-1` (a test fix). My note: `docs/consults/atrio-20261215-1-architect-1.md`. When G2
-  merges: the interface row in `docs/architecture.md` (the values block gains the guard as a reader, its first file
-  outside the project); `docs/atrio-guard.md` ("Locked out"); `docs/gauge-failures.md`; `docs/facts.md`.
-- **The step-5 check of "This machine"** (`docs/releases.md`): a new window running `/atrio` from the release, the
-  CEO's next `/atrio`. When it has run: that section, `docs/adopting.md`'s releases row, `docs/facts.md` if needed.
-- **Milestone M2, the first adoption** (after item 89 and v2.7): the status rows of `docs/adopting.md`, two
-  limitation lines of `docs/facts.md`, the guard page's opening, the guide corrected by what the road showed.
-- **Later consults, each when its brief comes:** item 69 (a project's own PreToolUse hook beside the guard's); item
-  55 (the floor of a role window); the larger revision `docs/consults/atrio-20261212-2.md`.
+- **Consult `atrio-20261217-6`** (context lines for any window, sub-agents, each role on its own clock; items 54,
+  55): **ANSWERED 2026-12-17**, `--record` passes, pointer `-17-6/architect/1`. Granted inside the CTO's 20M
+  envelope; my estimate 9M central. Shaped by the CEO's four directions (`/cto/2` to `/cto/5`, the brief's forward
+  lines) and his decision to land it in v2.7 (`board/decisions/2026-12-17-compaction-rules-in-v2-7.md`, `/cto/6`).
+  Lands in v2.7: S (standard §8, §5), a new gauge lane, K (`/compaction-roleopt` and `/atrio` text), T (state
+  template); measures (~7.5M) and tests T1-T3 (~13M) first, T1 before the drain is written. Next: the CTO's ruling,
+  as a forward line; at the merges, `docs/facts.md` (the floor), `gauge-failures.md`, `harness-facts.md`.
+- **Consult `atrio-20261217-2`** (the benchmarks, item 42): answered at `f56ef36`; **the CEO accepted the design**
+  (`board/decisions/2026-12-17-benchmark-design-accepted.md`); "no limit" inside a run, the equal ceiling a safety
+  stop; probes P1 and P3 yes, P2 partly. All three in its forward lines (`bb4a124`). Next: the driver's consult or
+  review when its brief comes (after v2.7 and item 48's Linux half).
+- **Consult `atrio-20261216-1`** (how ATRIO starts; item 89): answered at `e48129b`; the CEO accepted changes 1, 3, 4
+  and granted v2.7 (brief `atrio-20261216-2`). **Next for me:** at v2.7's merges, `docs/adopting.md`,
+  `docs/adopting-existing-roles.md`, `docs/facts.md` (no time or quality claim until runs are measured), about 3M.
+- **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waited for v2.6.1,
+  whose content (G2) is merged; it runs when the CTO says, or with v2.7's. Both adoption pages follow the record of
+  the CEO's first `/atrio` in an adopting project.
+- **G2 is merged (`e212cc8`); its docs are done** (`edda342`, facts `69b69f8`). The TL said "the profile docs" say
+  nothing reads `forbidden_commands` yet: no tracked doc says so; if it is the private profile, the CEO's window
+  mends it. Told the TL (`atrio-20261217-1/architect/1`).
+- **The step-5 check of "This machine"** (`docs/releases.md`): a new window running `/atrio` from the release. When
+  it has run: that section, `docs/adopting.md`'s releases row, `docs/facts.md` if needed.
+- **Milestone M2, the first adoption** (after v2.7): the status rows of `docs/adopting.md`, two limitation lines of
+  `docs/facts.md`, the guard page's opening, the guide corrected by what the road showed.
+- **Later consults, each when its brief comes:** item 69 (a project's own PreToolUse hook beside the guard's); the
+  larger revision `docs/consults/atrio-20261212-2.md`.
 - **Lane T of brief `atrio-20261213-4` (a shorter suite) has not run;** at its merge, `docs/merge-tool.md` and A11.
 - **Named and unprobed, in my docs:** no full suite run with a poisoned board file; the release install has run on
   Windows only; whether a skill reached through the personal skills link is told its own folder.
 - **A merge run holds docs and code pushes** (finding A11): on the TL's hold, no commit and no push until its
-  all-clear.
-- Open findings with the CTO: A13 (case on macOS), A15 (a worker's board file on its branch); my item 86.
+  all-clear. Draft off-tree meanwhile (the scratch folder), never in the checkout.
+- Open findings with the CTO: A13 (case on macOS), A15 (a worker's board file on its branch); my item 86; item 92
+  (a class gained without the text check), filed from my miss.
 
 ## Messages received, not yet handled
 None. The CTO window is "ATRIO CTO session" (generation 4); the TL's is "Atrio team lead orchestration"
 (generation 3).
 
 ## Messages sent, not yet acknowledged
-None (the CEO took `-15-1/architect/2`'s view, `9d308f0`).
+- `atrio-20261217-6/architect/1` to the CTO: the consult answered; the ruling is the answer to watch for.
 
 ## Message ids handled since the last hand-over
-- From the CTO: everything up to the last hand-over; `atrio-20261216-1/cto/1`, `/cto/2`, `/cto/3` (each acked:
-  `-16-1/architect/1` to `/3`); `seat/cto/10`.
-- From the TL: everything up to the last hand-over; `seat/tl/3`; `atrio-20261216-1/tl/1` (acked);
-  `atrio-20261215-1/tl/hold-merge` (acked) and `/tl/clear-hold` (G2 not merged; no G2 docs yet).
-- From the CTO, after the answer: `atrio-20261217-2/cto/1` and `/cto/2` (acked plainly). `atrio-20261216-1/cto/4` (read whole; changes 1, 3, 4 and the grant with the CEO; backlog at `728fe52`; no action until his forward line). The CTO's reply to `seat/architect/11`: `/cto/5` is its next unused id, never sent.
-- Next ids of mine: `seat/architect/12`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/3`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`.
+- From the CTO: `atrio-20261217-2/cto/1` to `/cto/3` and the "no limit" line; `atrio-20261217-6/cto/1` to `/cto/6`
+  (each acked plainly); its in-place hand-over notice.
+- From the TL: `atrio-20261215-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3` (my gauge line sent as
+  `-15-1/architect/2`, a reused id: it should have been `/3`); `atrio-20261217-1/tl/hold-merge` and `/tl/clear`;
+  `atrio-20261217-3/tl/rows` (rows pushed, `b91a80c`).
+- Next ids of mine: `seat/architect/12`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`.
 
 ## Messages drafted, not sent
 
 ## Files outside the repo
-- The scratch folder also holds `bench-notes.md`, the research notes for `-17-2` (the draft holds them all).
-- The session's scratch folder holds `doccheck.py`, the check before a commit (below). Rebuilt from that
-  description if lost.
+- The session's scratch folder holds `doccheck.py`, the check before a commit (below), and the scripts and notes of
+  this session's consults (`bench-notes.md`). Rebuilt from their descriptions if lost.
 
 ## Honest misses
+- 2026-12-17: a shell string in double quotes held Markdown backticks; bash ran them as commands (harmless, and
+  caught before any commit). A reused message id (`-15-1/architect/2`).
 - 2026-12-16: I wrote `README.md` and `docs/vision.md` into `docs/path-classes.md` as CEO-gated without asking what
   else reads the class; the merge tool's text rule does, and the first merge after found it (`ce79e05`).
 - Before 2026-12-15: false premises about git in two consults; a contract checked from one side; a pointer sent
@@ -97,6 +91,8 @@ None (the CEO took `-15-1/architect/2`'s view, `9d308f0`).
   check that printed a violation while my command pushed; a finding pointed to before it was written.
 
 ## Lessons
+- Text with backticks never goes into a double-quoted shell string: write a script file and run it by its path.
+- In Git Bash, `grep -c $'\r$'` reads 0 on a CRLF file; count line endings with `doccheck.py`, which reads bytes.
 - Before calling a path rule safe, ask what a merge writes on disk, not what the name says.
 - A premise about git goes into a scratch repository before it goes into advice.
 - A docs agent's quotes are not byte-exact: cite the page and the section, and paraphrase.
