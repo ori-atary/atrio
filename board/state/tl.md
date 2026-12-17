@@ -28,7 +28,7 @@ one open brief.
   tool and send no message. Your final answer is your only report."
 
 ## Work in flight (agent task ids, brief ids)
-- **`atrio-20261216-2` (v2.7)**, grant 360M / 540M (`/cto/18`). The lane file holds every plan, measure and state.
+- **`atrio-20261216-2` (v2.7)**, grant 450M / 675M (`/cto/29`; lines at 400M and 450M). The lane file holds every plan, measure and state.
   - **Merged:**
     - T at 26002e1 (22.6M);
     - the gauge at 7fe93ef (55.0M, narrowed). This repository's live lines are 529,950 / 579,950 / 594,550.
