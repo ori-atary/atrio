@@ -37,7 +37,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - **Brief `-17-4` (branches) and `-17-5` (logo):** accepted (15ca134, 3a594b3).
 - **Consults with the Architect:**
   - `atrio-20261217-6`, context lines: answered (3664561), accepted by the CEO (42636c2).
-  - `atrio-20261217-7`, a helper for each role (item 100): answered (fdb51c9), 4.3M. A habit: one paragraph per role skill and an `/atrio` line. Its test is in v2.7 (`-16-2/cto/6`). Asked the CEO: yes after the test, in v2.7.
+  - `atrio-20261217-7`, helpers (item 100): answered (fdb51c9). The CEO decided past it (`2026-12-17-role-helpers-in-v2-7.md`): a helper per trio role in v2.7, talking only to its role, enforced, fitted to the role. Addendum asked (`/cto/3`, 3M); then the TL estimates; the grant may pass 180M on his word.
   - `atrio-20261217-2`, benchmarks: answered (f56ef36) and accepted.
 - **Benchmark epic (item 42, P1):** gate 1 `atrio-20261217-3` accepted (a role can run headless, send, receive; the
   driver resumes it after a compaction). Next:
@@ -64,14 +64,14 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - None.
 
 ## Messages sent, not yet acknowledged
-- None to the TL: `/cto/6` acked; the helper test is running.
+- To the TL: `atrio-20261216-2/cto/7`. To the Architect: `atrio-20261217-7/cto/3`.
 - None to the Architect: `-17-7/cto/1` acked, 4M / 6M.
 
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/7`, `20261217-1/cto/2`, `-17-2/cto/4`,
-  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `-17-7/cto/3`, `seat/cto/12`.
+- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/8`, `20261217-1/cto/2`, `-17-2/cto/4`,
+  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `-17-7/cto/4`, `seat/cto/12`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
 ## Messages drafted, not sent
@@ -84,6 +84,7 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
   records.
 
 ## Honest misses
+- 2026-12-17: forward line `-16-2/cto/7` sent before it was written into the brief.
 - 2026-12-17: four requests from the CEO's extension work sat unseen on `design/` branches since 2026-12-15 and 16
   (now items 94 to 97). Cause: the boot read the board, never the open branches.
 - 2026-12-17: I pushed board records a minute after the CEO said his `/atrio` window was live.
@@ -124,6 +125,6 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - [ ] v2.6.1: the TL's cut report; check the note says G2 only; tag the merge commit; scratch-clone install; tell the CEO.
 - [x] Brief `-17-4`'s overrun (3.5x) told to the CEO as news, 2026-12-17.
 - [ ] v2.7: the drills, the CEO's gos on S and K, acceptance, and the release news to the CEO.
-- [ ] The CEO's answer on the helper paragraph; if yes and the test passes, lane K and his `/atrio` window.
+- [ ] Helpers: the Architect's addendum, the TL's estimate, the raise (tell the CEO), then the lanes and his `/atrio` window for this repo's definitions.
 - [ ] The weekly envelope line to the CEO (first due about 2026-12-24); lower a step.
 - [ ] The private item's discovery.
