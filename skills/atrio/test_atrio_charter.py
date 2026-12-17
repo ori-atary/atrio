@@ -313,40 +313,37 @@ def num(text):
 
 
 def sizing():
-    """The rule's parts and the two measured groups, all parsed from SKILL.md's text."""
+    """The set value and the two measured groups, all parsed from SKILL.md's text."""
     text = flat(skill())
-    margin = num(re.search(r"a margin of (\d+) % of that peak", text).group(1))
-    step = num(re.search(r"rounded up to the next ([\d,]+)\.", text).group(1))
+    value = num(re.search(r"set `autoCompactWindow` to \*\*([\d,]+)\*\*", text).group(1))
     gap = num(re.search(r"plus the ([\d,]+) gap", text).group(1))
     groups = {}
-    for role, peak, stated_gap, stated_margin, raw, value in re.findall(
-            r"(reviewers|workers), [\d,]+ transcripts, largest peak ([\d,]+), so [\d,]+ \+ ([\d,]+) \+ ([\d,]+) = "
-            r"([\d,]+), rounded up to \*\*([\d,]+)\*\*", text):
-        groups[role] = tuple(num(n) for n in (peak, stated_gap, stated_margin, raw, value))
-    return text, margin, step, gap, groups
+    for role, peak, stated_gap, total, stated_value in re.findall(
+            r"(reviewers|workers), [\d,]+ transcripts, largest peak ([\d,]+), so [\d,]+ \+ ([\d,]+) = "
+            r"([\d,]+), under \*\*([\d,]+)\*\*", text):
+        groups[role] = tuple(num(n) for n in (peak, stated_gap, total, stated_value))
+    return text, value, gap, groups
 
 
-def test_the_sizing_rule_is_computed_from_the_rule_and_the_peaks_the_text_states():
-    text, margin, step, gap, groups = sizing()
+def test_every_sub_agent_kind_gets_the_roles_window_and_each_measured_peak_plus_the_gap_is_under_it():
+    text, value, gap, groups = sizing()
+    assert value == 650000  # the CEO's ruling of 2026-12-17: the roles' value for a 1,000,000-token window
     assert gap == gauge().GAP_DEFAULT
     assert set(groups) == {"reviewers", "workers"}
-    for peak, stated_gap, stated_margin, raw, value in groups.values():
+    for peak, stated_gap, total, stated_value in groups.values():
         assert stated_gap == gap
-        assert stated_margin == peak * margin // 100  # the margin's share of the peak, to the whole token below
-        assert raw == peak + gap + stated_margin
-        assert value == -(-raw // step) * step
+        assert total == peak + gap
+        assert stated_value == value
+        assert total < value
+    assert "A helper is given the same value." in text
     assert "a ceiling and not a cost" in text
+    assert "rounded up" not in text and "a margin of 15 %" not in text
 
 
-def test_the_text_says_how_workers_are_selected_and_who_gets_which_value():
-    text, margin, step, _, groups = sizing()
-    # the CTO ruling /cto/21 fixes the margin and the step; both stated peaks round the same under a coarser step,
-    # so the computation above cannot see a step change and this pin does
-    assert (margin, step) == (15, 50000)
-    assert groups["reviewers"][-1] < groups["workers"][-1]
+def test_the_text_says_how_workers_are_selected():
+    text, _, _, _ = sizing()
     assert "`agentType` in the `agent-<id>.meta.json` beside its `agent-<id>.jsonl`" in text
     assert "and any names they had before a rename)" in text and "`atrio-worker`" in text
-    assert "A helper is given the worker's value." in text
     assert "the agent type is not recorded" not in text
 
 
