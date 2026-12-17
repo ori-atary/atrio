@@ -37,6 +37,11 @@ Behaviour
     names that class. That too reads text only; docs/atrio-guard.md lists the forms and the limits.
   - Commands (Bash, PowerShell) are scanned for `git merge`, `git push` and the like. That is a drift guard: it
     reads the command text, and a determined agent gets past it.
+  - Commands (Bash, PowerShell) of a role and of a sub-agent are also matched against the command forms the
+    machine forbids: the `forbidden_commands` entry of the private installation profile's values block
+    (atrio_paths.profile_path and profile_values; machine_forms here). No profile, no block or no entry: nothing is
+    refused. A profile that cannot be read, a broken block or a malformed entry: every shell call is refused, with a
+    reason that names the profile, which the CEO mends in any editor.
 
 Importing: the hook runs this file with `-I`, so the file adds its own folder to sys.path before importing
 atrio_paths. A test imports it as `import atrio_guard` after adding `tools/` to sys.path.
@@ -356,8 +361,21 @@ def _strip_wrapper(words):
     return words[i:]
 
 
+def _program_name(word):
+    """A program word as the command rules read it: its file name, lower case, without `.exe`."""
+    program = os.path.basename(word.replace("\\", "/")).lower()
+    return program[:-4] if program.endswith(".exe") else program
+
+
 def _parse(command, depth=0):
     """(the simple commands as (program, args), the files the line's redirects write). Reads text only."""
+    simple, redirects = _parse_words(command, depth)
+    return [(_program_name(words[0]), words[1:]) for words in simple], redirects
+
+
+def _parse_words(command, depth=0):
+    """(the simple commands as word lists, wrappers stripped and the program word as typed, the files the line's
+    redirects write). Reads text only."""
     # a digit glued to a redirect operator (`2>&1`) is a descriptor: mark it, so `--max-budget-usd 1 < f` keeps its 1
     lex = shlex.shlex(re.sub(r"(?<![^\s;&|()])(\d+)(?=[<>])", "\x01\\1", _split_lines(command)), posix=True,
                       punctuation_chars=True)
@@ -400,15 +418,11 @@ def _parse(command, depth=0):
             words = inner
         if not words:
             continue
-        program = os.path.basename(words[0].replace("\\", "/")).lower()
-        if program.endswith(".exe"):
-            program = program[:-4]
-        args = words[1:]
-        simple.append((program, args))
-        if program in SHELLS and depth < 3:  # `bash -c "git push origin main"`
-            for arg in args:
+        simple.append(words)
+        if _program_name(words[0]) in SHELLS and depth < 3:  # `bash -c "git push origin main"`
+            for arg in words[1:]:
                 if " " in arg:
-                    inner, inner_redirects = _parse(arg, depth + 1)
+                    inner, inner_redirects = _parse_words(arg, depth + 1)
                     simple.extend(inner)
                     redirects.extend(inner_redirects)
     return simple, redirects
@@ -579,10 +593,12 @@ def _feeds_shell(line):
     return False
 
 
-def _strip_heredocs(command):
+def _strip_heredocs(command, feeds_shell=None):
     """The command line without here-document bodies (`<<[-]'WORD'` up to the line that is only WORD): the body is
     data for the command, such as a note that quotes another command, not a command of this line. A body fed to
-    a shell (`bash <<EOF`, `cat <<EOF | sh`) is kept: that shell runs it."""
+    a shell (`bash <<EOF`, `cat <<EOF | sh`) is kept: that shell runs it. `feeds_shell(line)` tells that; the
+    default is _feeds_shell."""
+    feeds_shell = feeds_shell or _feeds_shell
     out, end, strip_tabs = [], None, False
     for line in command.split("\n"):
         if end is not None:
@@ -592,7 +608,7 @@ def _strip_heredocs(command):
         out.append(line)
         match = _HEREDOC.search(line)
         before = line[:match.start()] if match else ""
-        if match and before.count("((") <= before.count("))") and not _feeds_shell(line):
+        if match and before.count("((") <= before.count("))") and not feeds_shell(line):
             end, strip_tabs = match.group(3), bool(match.group(1))
     return "\n".join(out)
 
@@ -752,14 +768,22 @@ def _flat(command, depth=0):
     """(the simple commands of a line in order as (program, args), the files its redirects write): here-document
     bodies fed to a shell included, and a shell's `-c` / `/c` command read even when it is not one quoted word
     (`cmd /c claude -p`, `cmd /c ren a b`)."""
-    simple, redirects = _parse(_strip_heredocs(command) if depth == 0 else command)
+    simple, redirects = _flat_words(command, depth)
+    return [(_program_name(words[0]), words[1:]) for words in simple], redirects
+
+
+def _flat_words(command, depth=0, strip=True):
+    """_flat with each simple command as its word list, the program word as typed. `strip=False`: the caller has
+    already taken the here-document bodies out."""
+    simple, redirects = _parse_words(_strip_heredocs(command) if depth == 0 and strip else command)
     out = []
-    for program, args in simple:
-        out.append((program, args))
-        if program in SHELLS and depth < 3 and not any(" " in a for a in args):
+    for words in simple:
+        out.append(words)
+        args = words[1:]
+        if _program_name(words[0]) in SHELLS and depth < 3 and not any(" " in a for a in args):
             for i, arg in enumerate(args):
                 if arg.lower() in SHELL_COMMAND_FLAGS:
-                    inner, inner_redirects = _flat(" ".join(args[i + 1:]), depth + 1)
+                    inner, inner_redirects = _flat_words(" ".join(args[i + 1:]), depth + 1)
                     out.extend(inner)
                     redirects = redirects + inner_redirects
                     break
@@ -889,6 +913,322 @@ def refuse_claude_starts(command, hook, root, who):
                          "project, inside it or above it: %s" % (value, CLAUDE_RULE))
 
 
+# -- the machine's forbidden command forms (a drift guard) ----------------------------------------------------------
+
+# The forms are machine facts, so they live in the private installation profile's values block (atrio_paths reads
+# it), under this key: a list of forms, each {"program": [program words], "script": optional word}. A program word is
+# a bare name (`python`, matched only as typed bare, never as the last part of a path), a full path, or a variable
+# (`$PY`, `${PY}`, `$env:PY`): the parser does not expand variables, so an interpreter started through one has the
+# variable's text as its program word. `script` narrows the form to that word as the script argument.
+FORMS_KEY = "forbidden_commands"
+FORM_FIELDS = ("program", "script")
+NO_PROFILE = ((), None)  # (the forms, why the profile cannot be read): a caller with no profile refuses nothing
+_BRACED_VARIABLE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+
+
+def _form_word(word):
+    """A program word as the forms compare it: `\\` as `/`, a Git Bash drive path as a drive path, repeated slashes
+    after the first character as one, ASCII case folded, a trailing `.exe` dropped, `${NAME}` as `$NAME`."""
+    braced = _BRACED_VARIABLE.fullmatch(word)
+    if braced:
+        word = "$" + braced.group(1)
+    text = re.sub(r"(?<=[^/])/{2,}", "/", tp.from_git_bash(word.replace("\\", "/")))
+    text = tp.fold(text)
+    return text[:-4] if text.endswith(".exe") else text
+
+
+def _forms_of(entry):
+    """The forms of a well-formed entry as [(the program words compared, the script word or None)], or None."""
+    if not isinstance(entry, list):
+        return None
+    forms = []
+    for form in entry:
+        if not isinstance(form, dict) or not form or set(form) - set(FORM_FIELDS):
+            return None  # an unknown field (a typo of `script`) would widen the form to every run: refuse instead
+        programs, script = form.get("program"), form.get("script")
+        if (not isinstance(programs, list) or not programs
+                or not all(isinstance(p, str) and p.strip() for p in programs)):
+            return None
+        if "script" in form and not (isinstance(script, str) and script):
+            return None
+        forms.append((frozenset(_form_word(p.strip()) for p in programs), script))
+    return forms
+
+
+def machine_forms(env):
+    """(the forms the machine's installation profile forbids, None), or (None, the refusal's reason) when the
+    profile is there but cannot be read, its values block is broken, or its entry is malformed: then every shell
+    call is refused, because the guard cannot know that nothing is forbidden. No profile, no values block or no
+    entry: ([], None), and nothing is refused."""
+    path = tp.profile_path(env)
+    if path is None:
+        return [], None
+    try:
+        with open(path, "rb") as handle:
+            text = handle.read().decode("utf-8")
+    except (FileNotFoundError, NotADirectoryError):
+        return [], None
+    except (OSError, ValueError) as exc:
+        return None, _broken_profile(path, "cannot be read (%s)" % type(exc).__name__)
+    values, why = tp.profile_values(text)
+    if why:
+        return None, _broken_profile(path, "has a values block the guard cannot read: " + why)
+    if values is None or FORMS_KEY not in values:
+        return [], None
+    forms = _forms_of(values[FORMS_KEY])
+    if forms is None:
+        return None, _broken_profile(path, "has a malformed %s entry (it must be a list of objects, each with "
+                                           "\"program\", a list of program words, and optionally \"script\", one "
+                                           "word)" % FORMS_KEY)
+    return forms, None
+
+
+def _broken_profile(path, what):
+    return ("the machine's installation profile %s %s, so the guard refuses every shell call: it cannot tell which "
+            "command forms this machine forbids. The CEO mends that file in any editor; it is outside every "
+            "repository, so no guard stands in the way" % (path, what))
+
+
+PY_INFO_OPTIONS = ("--version", "--help", "--help-env", "--help-xoptions", "--help-all")  # print and exit
+NO_PROGRAM = object()  # _script_word's answer for an interpreter given no program: it reads stdin, as with `-`
+
+
+def _script_word(args):
+    """The script argument of a Python interpreter's command line: the first word after its options. NO_PROGRAM
+    when it is given no program at all (no script, no `-c`, no `-m`, and no `-V`, `-h` or their long forms, which
+    print and exit): then it reads its program from stdin, as with `-`. None when `-c` or `-m` ends the options
+    (the code or the module is what runs) or an option prints and exits. `-X` and `-W` take a value (the next word,
+    unless glued on), short options may be clustered (`-Ic`), and `--` ends the options."""
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--":
+            return args[i + 1] if i + 1 < len(args) else NO_PROGRAM
+        if arg == "-" or not arg.startswith("-"):
+            return arg
+        if arg.startswith("--"):
+            if arg in PY_INFO_OPTIONS:
+                return None
+            i += 2 if arg == "--check-hash-based-pycs" else 1
+            continue
+        for at, letter in enumerate(arg[1:], 1):
+            if letter in "cmVh?":
+                return None
+            if letter in "XW":
+                if at == len(arg) - 1:
+                    i += 1  # the value is the next word
+                break
+        i += 1
+    return NO_PROGRAM
+
+
+def _feeds_shell_after_substitution(line):
+    """_feeds_shell, for a here-document opened inside a `$(`: the line is read from the last `$(` before the `<<`,
+    so the open quote of `git commit -m "$(cat <<'EOF'` does not keep the body (the message) as commands."""
+    match = _HEREDOC.search(line)
+    at = line.rfind("$(", 0, match.start() if match else len(line))
+    return _feeds_shell(line[at + 2:] if at >= 0 else line)
+
+
+def _strip_comments(text):
+    """The text without its comments: a `#` that starts a word outside quotes, up to the end of its line."""
+    out, quote, i = [], None, 0
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+        elif ch == "#" and (i == 0 or text[i - 1] in " \t\r\n;&|()"):
+            end = text.find("\n", i)
+            i = len(text) if end < 0 else end
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _closing(text, start):
+    """The index of the `)` that closes a `(` opened just before `start`, quotes inside respected; the end of the
+    text when it is never closed."""
+    depth, quote = 1, None
+    for i in range(start, len(text)):
+        ch = text[i]
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return i
+    return len(text)
+
+
+def _substitutions(text, bash):
+    """The bodies of the line's command substitutions outside single quotes: `$(...)` (PowerShell's
+    subexpression too), and in Bash a backtick pair. An escaped `$` or backtick is none: a backslash escapes in
+    Bash, a backtick in PowerShell."""
+    bodies, quote, i = [], None, 0
+    while i < len(text):
+        ch = text[i]
+        if quote == "'":
+            if ch == "'":
+                quote = None
+        elif ch == ("\\" if bash else "`"):
+            i += 2
+            continue
+        elif ch == '"':
+            quote = None if quote else '"'
+        elif ch == "'" and not quote:
+            quote = "'"
+        elif ch == "$" and text.startswith("(", i + 1):
+            end = _closing(text, i + 2)
+            bodies.append(text[i + 2:end])
+            i = end + 1
+            continue
+        elif bash and ch == "`":
+            end = text.find("`", i + 1)
+            end = len(text) if end < 0 else end
+            bodies.append(text[i + 1:end])
+            i = end + 1
+            continue
+        i += 1
+    return bodies
+
+
+# A PowerShell here-string: `@'` or `@"` ending its line, up to the first `'@` or `"@` at the start of a line; the
+# body may be empty (`@'` on one line, `'@` on the next)
+_HERE_STRING = re.compile(r"@(['\"])[ \t]*\r?\n(?:.*?\n)??\1@", re.S)
+_PS_ASSIGNMENT = re.compile(r"^\$[A-Za-z_][A-Za-z0-9_:]*$")
+
+
+def _strip_here_strings(text):
+    """(the PowerShell text with each here-string's body taken out, an empty string in its place; the `$( )` bodies
+    of the `@"` kind). The body is data, such as a commit message, as a here-document's body is in Bash; but
+    PowerShell runs the subexpressions of an expandable here-string, so those are kept as commands."""
+    runs = []
+
+    def blank(match):
+        if match.group(1) == '"':
+            runs.extend(_subexpressions(match.group(0)))
+        return "''"
+    return _HERE_STRING.sub(blank, text), runs
+
+
+def _subexpressions(body):
+    """The `$( )` bodies in the text of an expandable here-string, where quotes are literal and a backtick escapes."""
+    found, i = [], 0
+    while i < len(body):
+        if body[i] == "`":
+            i += 2
+            continue
+        if body.startswith("$(", i):
+            end = _closing(body, i + 2)
+            found.append(body[i + 2:end])
+            i = end + 1
+            continue
+        i += 1
+    return found
+
+
+def _unquote(word):
+    return word[1:-1] if len(word) > 1 and word[0] == word[-1] and word[0] in "'\"" else word
+
+
+def _powershell_programs(text):
+    """The commands PowerShell runs that the shell parse does not put first in a simple command: the one after a
+    leading `$name =` (`$r = python x.py`), and the first one inside a script block `{ ... }` (`try { python x.py }`,
+    `ForEach-Object { python x.py }`). A word in quotes there is a string, not a command (`$x = "python"`), so the
+    text is read with its quotes kept; a word that starts with `$` is a value, and `@{` opens a hashtable."""
+    lex = shlex.shlex(_split_lines(text), posix=False, punctuation_chars=True)
+    lex.whitespace_split = True
+    lex.commenters = ""
+    try:
+        tokens = list(lex)
+    except ValueError:
+        return []
+    commands, current = [], []
+    for token in tokens + [";"]:
+        if token and all(c in ";&|()" for c in token):
+            if current:
+                commands.append(current)
+            current = []
+        else:
+            current.append(token)
+    found = []
+    for words in commands:
+        starts = [0] + [i + 1 for i, w in enumerate(words) if w == "{"]
+        for start in starts:
+            rest = words[start:]
+            if rest and "=" in rest[0] and _PS_ASSIGNMENT.match(rest[0].split("=", 1)[0]):
+                glued = rest[0].split("=", 1)[1]  # `$r=python`
+                rest = ([glued] if glued else []) + rest[1:]
+            elif len(rest) > 1 and _PS_ASSIGNMENT.match(rest[0]) and rest[1] == "=":
+                rest = rest[2:]
+            elif start == 0:
+                continue  # the shell parse reads it
+            if "}" in rest:
+                rest = rest[:rest.index("}")]
+            if rest and rest[0][:1] not in ("'", '"', "$", "@", "{"):
+                found.append([_unquote(w) for w in rest])
+    return found
+
+
+def _form_commands(command, bash):
+    """Every simple command of a line as a word list, the program word as typed, for the forms: here-document
+    bodies, PowerShell here-string bodies and comments taken out, wrappers skipped (_parse_words), a shell's `-c`
+    read (_flat_words), the bodies of command substitutions read as commands of their own, and in PowerShell the
+    command after `$name =` and inside `{ ... }`."""
+    text, runs = (command, []) if bash else _strip_here_strings(command)
+    text = _strip_comments(_strip_heredocs(text, _feeds_shell_after_substitution))
+    found, todo = [], [(text, 0)] + [(run, 1) for run in runs]
+    while todo:
+        part, depth = todo.pop()
+        found.extend(_flat_words(part, strip=False)[0])
+        if not bash:
+            found.extend(_powershell_programs(part))
+        if depth < 3:
+            todo.extend((body, depth + 1) for body in _substitutions(part, bash))
+    return found
+
+
+def refuse_machine_forms(command, tool, profile):
+    """Raise Refuse when the command runs a form the machine's installation profile forbids, or when the profile
+    cannot be read (`profile` is machine_forms's answer). A form matches the program word of a simple command, and
+    its script argument when the form names one; an argument elsewhere, or a word inside a path or a quoted
+    string, is not a program word."""
+    forms, problem = profile
+    if problem:
+        raise Refuse(problem)
+    if not forms:
+        return
+    bash = tool == "Bash"
+    for words in _form_commands(command, bash):
+        program = _form_word(words[0])
+        args = words[1:]
+        if not bash and "}" in args:
+            args = args[:args.index("}")]  # `try { & "<i>" } catch { }`: the block's end is not an argument
+        for programs, script in forms:
+            if program not in programs:
+                continue
+            if script is None:
+                raise Refuse("this command runs %s, a program the machine's installation profile forbids (its %s "
+                             "entry): run what the profile's machine rules name instead" % (words[0], FORMS_KEY))
+            given = _script_word(args)
+            if given == script or (script == "-" and given == NO_PROGRAM):
+                hint = (": `-`, or no program at all, makes it read its program from stdin, which can hang a tool "
+                        "shell; write the script to a file and run it by its path" if script == "-" else "")
+                what = "with no program, so it reads stdin as with -" if given == NO_PROGRAM else \
+                    "with %s as its script argument" % script
+                raise Refuse("this command runs %s %s, a form the machine's installation profile forbids (its %s "
+                             "entry)%s" % (words[0], what, FORMS_KEY, hint))
+
+
 def _git(args):
     """(subcommand, its arguments) of a git command line, skipping git's own options (`-C <folder>` included)."""
     i = 0
@@ -991,13 +1331,14 @@ def _tool_kind(tool):
     return None
 
 
-def role_decide(role, hook, root):
+def role_decide(role, hook, root, profile=NO_PROFILE):
     """Raise Refuse unless the main window of `role` may make this call."""
+    # `profile` is machine_forms's answer; the line above is a marker the merge tool's tests plant a crash after
     _role_rules(hook, root, seat_of(role), lambda config: role,
-                lambda key: _check_seat(role, hook.get("session_id"), root))
+                lambda key: _check_seat(role, hook.get("session_id"), root), profile)
 
 
-def _role_rules(hook, root, seatkind, key_of, check):
+def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
     """The rules of a role's main window (I1, I2, I6, I8), for both entries that give them. `seatkind` is the
     role's seat kind, or None; `key_of(config)` gives the role's key of write_allowlist; `check(key)` is the seat
     check (I8): it returns the name of the seat the window holds, or raises Refuse."""
@@ -1011,6 +1352,7 @@ def _role_rules(hook, root, seatkind, key_of, check):
         command = _command(tool_input)
         refuse_shell_writes(command, hook, root, SHELL_CLASSES)
         refuse_claude_starts(command, hook, root, seatkind or "unknown")
+        refuse_machine_forms(command, hook.get("tool_name"), profile)
         flags = _command_flags(command)
         if not (flags["merge"] or flags["pushes"]):
             return  # a plain command: nothing for a role guard to read
@@ -1069,8 +1411,9 @@ def _name_list(entry, key, agent):
     raise Refuse("atrio.json sub_agents.%s.%s is malformed; the guard refuses" % (agent, key))
 
 
-def subagent_decide(hook, root):
-    """Raise Refuse unless the sub-agent named by the hook's agent_type may make this call."""
+def subagent_decide(hook, root, profile=NO_PROFILE):
+    """Raise Refuse unless the sub-agent named by the hook's agent_type may make this call. `profile` is
+    machine_forms's answer."""
     agent = hook.get("agent_type")
     if not isinstance(agent, str) or not agent:
         return
@@ -1107,6 +1450,7 @@ def subagent_decide(hook, root):
             classes = list(SHELL_CLASSES)  # an agent that writes nowhere in the repository: no protected shell write
         refuse_shell_writes(command, hook, root, classes)
         refuse_claude_starts(command, hook, root, "subagent")
+        refuse_machine_forms(command, hook.get("tool_name"), profile)
         flags = _command_flags(command)
         if entry.get("no_merge") is True and flags["merge"]:
             raise Refuse("%s never merges (I3); the TL merges through the merge tool" % agent)
@@ -1132,7 +1476,7 @@ def subagent_decide(hook, root):
 
 # -- the session guard (the settings file's entry) -------------------------------------------------------------------
 
-def session_decide(hook, root):
+def session_decide(hook, root, profile=NO_PROFILE):
     """Raise Refuse unless a window's call with no agent_type may be made: placed by the seat lookup, then judged by
     that seat's role rules. Only a call of a kind the guard judges (_tool_kind) reads the seat files."""
     if _tool_kind(hook.get("tool_name")) is None:
@@ -1146,7 +1490,7 @@ def session_decide(hook, root):
         check = lambda key: name  # noqa: E731
     else:  # a replaced holder: the decision the skill's hook gives a non-holder, through the same code (I8)
         check = lambda key: _refuse_not_holder(name, key)  # noqa: E731
-    _role_rules(hook, root, kind, lambda config: _allowlist_key(config, kind), check)
+    _role_rules(hook, root, kind, lambda config: _allowlist_key(config, kind), check, profile)
 
 
 # -- entry ---------------------------------------------------------------------------------------------------------
@@ -1177,18 +1521,20 @@ def main(argv, stdin_text, env, out, err):
         root = env.get("CLAUDE_PROJECT_DIR")
         if not root:
             raise Refuse("CLAUDE_PROJECT_DIR is not set, so the guard cannot find the main checkout")
+        # the machine's forbidden forms, read only for a command: a file it cannot read refuses only the shell
+        profile = machine_forms(env) if hook.get("tool_name") in COMMAND_TOOLS else NO_PROFILE
         agent = hook.get("agent_type")
         if argv[0] == "session" and not (isinstance(agent, str) and agent):
             # no sub-agent name (a value that is not text included): placed by the lookup, so it gets one rule set
             if agent and not isinstance(agent, str):
                 _check_root(root)  # a type that is not text: refused on a non-main root, as the `subagent` entry does
-            session_decide(hook, root)  # it checks the root once the lookup places the window
+            session_decide(hook, root, profile)  # it checks the root once the lookup places the window
             return 0
         _check_root(root)
         if argv[0] == "role":
-            role_decide(argv[1], hook, root)
+            role_decide(argv[1], hook, root, profile)
         else:
-            subagent_decide(hook, root)  # `session` with an agent_type: the sub-agent rules, as `subagent`
+            subagent_decide(hook, root, profile)  # `session` with an agent_type: the sub-agent rules, as `subagent`
     except Refuse as refusal:
         out.write(_deny(str(refusal), entry) + "\n")
         return 0

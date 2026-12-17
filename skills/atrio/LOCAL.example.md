@@ -25,8 +25,8 @@ The roles copy these rules into every sub-agent brief.
 
 ## Values the tools read
 
-The tools that use values (the context gauge, once it adopts this block) read the one `json` block under this
-heading, and nothing else in this file. Keep the heading as it is.
+The tools that use values (the context gauge, once it adopts this block, and the trio's guard) read the one `json`
+block under this heading, and nothing else in this file. Keep the heading as it is.
 Keep the block valid JSON: no comments, no trailing commas.
 
 - `python`: the full path of the interpreter every hook command uses. The installer fills it in with the interpreter
@@ -40,6 +40,19 @@ Keep the block valid JSON: no comments, no trailing commas.
     on purpose.** Their reference values are set only after a live run confirms them. A placeholder is a string, not a
     number, so a tool that reads this block sees no value and falls back to the project's own numbers. Replace both
     with whole numbers, for each seat, only when you have confirmed them in a run of your own.
+- `forbidden_commands` (optional): the command forms this machine forbids. The trio's guard refuses a Bash or
+  PowerShell call that runs one, for every role and every sub-agent. It is a list of forms, each an object with:
+  - `program`: a list of program words. A word is a bare name (`python`: it matches only when the command types the
+    bare name, in any case, with or without `.exe`, never as the last part of a path), a full path (either slash, or
+    the Git Bash `/c/...` form; with or without `.exe`), or a variable the command may start the program through
+    (`$PY`, `${PY}`, `$env:PY`).
+  - `script` (optional): a word that must be the program's script argument for the form to match, read with Python's
+    option grammar (the first word after the options; `-c` and `-m` leave none). `"-"` is the program read from
+    stdin, and it also matches the program given no program at all (no script, no `-c` or `-m`, and no `-V`, `-h`
+    or their long forms), which reads stdin too. Without `script`, every run of the program matches.
+
+  Leave the key out, or give `[]`, and nothing is refused. A malformed entry, or a block that does not parse, makes
+  the guard refuse every shell call until you mend this file, in any editor.
 
 ```json
 {
@@ -48,7 +61,11 @@ Keep the block valid JSON: no comments, no trailing commas.
     "cto":       {"model": "<model id>", "context_window": "<tokens, set after a live run>", "autocompact": "<tokens, set after a live run>"},
     "architect": {"model": "<model id>", "context_window": "<tokens, set after a live run>", "autocompact": "<tokens, set after a live run>"},
     "tl":        {"model": "<model id>", "context_window": "<tokens, set after a live run>", "autocompact": "<tokens, set after a live run>"}
-  }
+  },
+  "forbidden_commands": [
+    {"program": ["<a launcher this machine must never run>"]},
+    {"program": ["<the interpreter's full path, as in python above>", "<a variable that may hold it, such as $PY>"], "script": "-"}
+  ]
 }
 ```
 
