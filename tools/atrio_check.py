@@ -1013,7 +1013,6 @@ def check_decision(text, path):
 CHARTER_FIELDS = ("What it is", "For whom", "What \"working\" means", "Off-limits", "What comes first", "People",
                   "Unknowns", "Changes")
 _CHARTER_MARKED = re.compile(r"\((?:the CEO's words|from the study, confirmed)\)\s*\.?\s*$")
-_CHARTER_UNKNOWN = re.compile(r"(?:[-*]\s+)?Unknown\b")
 _CHARTER_UNKNOWN_FULL = re.compile(r"(?:[-*]\s+)?Unknown: to be settled by \S.*, by \S.*\(\S[^()]*\)\s*\.?\s*$")
 _CHARTER_NONE = re.compile(r"(?:[-*]\s+)?None(?: yet)?\.?\s*$", re.I)
 _CHARTER_CHANGE = re.compile(r"(?:[-*]\s+)?(\d{4}-\d{2}-\d{2})\b.*\.md\b")
@@ -1071,9 +1070,9 @@ def check_charter(text, path):
                 if not _CHARTER_NONE.match(flat) and not _CHARTER_UNKNOWN_FULL.match(flat):
                     faults.append(("FAIL", "Unknowns: a line that is not \"Unknown: to be settled by <role>, by "
                                            "<milestone> (<backlog id>)\": %s" % flat[:60]))
-            elif not _CHARTER_MARKED.search(flat) and not _CHARTER_UNKNOWN.match(flat):
+            elif not _CHARTER_MARKED.search(flat) and not _CHARTER_UNKNOWN_FULL.match(flat):
                 faults.append(("FAIL", "%s: a line without its source mark, (the CEO's words), (from the study, "
-                                       "confirmed) or Unknown: %s" % (name, flat[:60])))
+                                       "confirmed) or an Unknown line: %s" % (name, flat[:60])))
     _placeholders(faults, text, "the charter")
     size = len(text.rstrip("\n").split("\n"))
     if size > CHARTER_CAP:

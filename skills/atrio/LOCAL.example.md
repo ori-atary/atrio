@@ -7,7 +7,7 @@ repository.
 
 Everything marked `<...>` is a placeholder for you to replace. The skills (`/atrio`, `/compaction-roleopt`) read the
 prose of this file before they act. The `json` block under "Values the tools read" is read today by two tools: the context
-gauge (the `seats` values) and the trio's guard (the `forbidden_commands` list).
+gauge (the `seats` values) and the trio's guard (the `forbidden_commands` list). The installer checks it too.
 
 ## Owner
 

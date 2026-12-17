@@ -200,3 +200,18 @@ def test_the_record_path_is_read_from_the_line_under_the_title_and_not_from_the_
 def test_a_change_line_with_an_impossible_date_fails():
     bad = filled().replace("- None yet.", "- 2026-13-45: moved (board/decisions/x.md)")
     assert any(m.startswith("Changes:") for m in failures(bad))
+
+
+def test_a_bare_unknown_under_a_content_field_fails():
+    bad = filled().replace("- text (the CEO's words)\n\n## For whom", "- Unknown\n\n## For whom")
+    assert any(m.startswith("What it is: a line without its source mark") and "an Unknown line" in m
+               for m in failures(bad))
+
+
+def test_the_intakes_case_part_holds_the_team_and_empty_folder_questions():
+    text = template("intake.md")
+    part = text.split("## Added by the case\n", 1)[1].split("\n## ", 1)[0]
+    assert "### A team repository" in part and "### The empty folder" in part
+    flat = " ".join(part.split())
+    assert "Which stack do you wish for" in flat
+    assert "constraint" in flat and "never as a decision" in flat
