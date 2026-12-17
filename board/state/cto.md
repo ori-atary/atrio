@@ -32,8 +32,8 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
   install, and tells the CEO it is out.
 - **`atrio-20261216-2` (v2.7, item 89, the new start):** lane T open; then S and K; drills on the assembled tree; then
   the CEO's gos on S and K. S also carries the §10 envelope sentence (`/cto/2`). The compaction rule is accepted
-  (`/cto/4`): measures, then T1 to T3, then the folds into S, K and a gauge lane. The TL re-estimates; the CTO sets the
-  grant, at most 180M central. **Tell the CEO when v2.7 is released and what it brings** (his ask).
+  (`/cto/4`): measures, then T1 to T3, then the folds into S, K and a gauge lane. Grant 176M / 264M (`/cto/5`, 0c34a18),
+  T3 inside drill 1; a line from the TL past 120M. **Tell the CEO when v2.7 is released and what it brings** (his ask).
 - **Brief `-17-4` (branches) and `-17-5` (logo):** accepted (15ca134, 3a594b3).
 - **Consults with the Architect:**
   - `atrio-20261217-6`, context lines: answered (3664561), accepted by the CEO (42636c2).
@@ -64,13 +64,13 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 - None.
 
 ## Messages sent, not yet acknowledged
-- None to the TL: `/cto/9` and `-16-2/cto/4` acked; the cut is running, the v2.7 re-estimate comes next.
-- To the Architect: `atrio-20261217-7/cto/1`, the consult (ack with the estimate).
+- To the TL: `atrio-20261216-2/cto/5`, the grant.
+- None to the Architect: `-17-7/cto/1` acked, 4M / 6M.
 
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/5`, `20261217-1/cto/2`, `-17-2/cto/4`,
+- **Next ids:** `20261215-1/cto/10`, `20261216-1/cto/5`, `20261216-2/cto/6`, `20261217-1/cto/2`, `-17-2/cto/4`,
   `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/7`, `-17-7/cto/2`, `seat/cto/12`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
@@ -123,7 +123,6 @@ Last event covered: 2026-12-17 11:08 local, re-booted in place after the compact
 ## Checklist
 - [ ] v2.6.1: the TL's cut report; check the note says G2 only; tag the merge commit; scratch-clone install; tell the CEO.
 - [x] Brief `-17-4`'s overrun (3.5x) told to the CEO as news, 2026-12-17.
-- [ ] v2.7: the TL's re-estimate with the compaction parts; set the grant (at most 180M central).
 - [ ] v2.7: the drills, the CEO's gos on S and K, acceptance, and the release news to the CEO.
 - [ ] The weekly envelope line to the CEO (first due about 2026-12-24); lower a step.
 - [ ] The private item's discovery.
