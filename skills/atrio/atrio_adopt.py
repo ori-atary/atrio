@@ -68,8 +68,8 @@ TEMPLATES = (
     ("profile-section.md", None, None, False),
     ("charter.md", None, None, False),
     ("intake.md", None, None, False),
-    ("helper.md", None, None, False),
-    ("helper-note.md", None, None, False),
+    ("helper.md", None, None, False),  # read by the window for the helper definitions, never copied
+    ("helper-note.md", None, None, False),  # read for the "Your helper" paragraph, never copied
 )
 BOARD_FOLDERS = ("briefs", "reviews", "decisions")
 GIT_TIMEOUT = 30

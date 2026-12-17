@@ -54,8 +54,8 @@ main checkout; `<p>` is its folder name in lower case.
 ## 3. The skills
 Each role skill gets:
 - **a launch line:** the role's line from LOCAL.md (`--model` and `--autocompact`), then `/<p>-<role>`. The setting
-  is the seat's `autocompact`: 65 % of the seat's `context_window` plus 34,000 tokens, the gap at which compaction
-  fires below its setting (STANDARD §8). This skill holds no setting of its own. The gauge keeps that gap fixed; it
+  is the seat's `autocompact`: 65 % of the seat's `context_window` plus 34,000 tokens, the largest gap measured between
+  a setting and the compaction below it (STANDARD §8). This skill holds no setting of its own. The gauge keeps that gap fixed; it
   learns none. Show the CEO the value, and write it to the seat's entry only on his word;
 - **an in-place re-boot in its boot:**
   - the gauge says this window was compacted or resumed, so run the boot again;
@@ -89,5 +89,6 @@ The cycle's facts, measured on 2026-12-10 with Claude Code 2.1.340:
 
 Measure again before relying on them with a later Claude Code version.
 
-The gap: by the harness's own count (`preTokens`), compaction fired 17k to 34k below its setting in the runs of
-2026-12-17 and 32k to 34k below in the role windows at 650,000. The Claude Code version of the runs is not recorded.
+The gap: by the harness's own count (`preTokens`) against a setting, compaction fired 12k to 33k below it in the runs
+of 2026-12-17 at small settings (the Claude Code version is not recorded), and 32k to 34k below it in the role windows at
+650,000 (2.1.345 and 2.1.346). 34,000 is the largest gap measured.

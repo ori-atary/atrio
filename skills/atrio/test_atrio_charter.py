@@ -303,12 +303,36 @@ def test_the_rule_of_what_is_asked_agrees_in_skill_md_and_the_intake():
     assert "`absent` one is asked" in asked and "absent: nothing says it. Ask it" in intake
 
 
-def test_the_spawn_lists_are_keyed_by_seat_kind_and_a_reviewer_starts_larger_than_a_worker():
+def test_the_spawn_lists_are_keyed_by_seat_kind_and_each_window_value_is_sized_by_the_rule():
     text = flat(skill())
     assert "keyed by seat kind (`cto`, `architect`, `tl`), never by the role skills' names" in text
-    worker, reviewer = (int(n.replace(",", "")) for n in re.search(
-        r"A worker gets ([\d,]+).*?A reviewer gets ([\d,]+)", text).groups())
-    assert 100000 <= worker < reviewer
+    reviewer, worker = (int(n.replace(",", "")) for n in re.search(
+        r"reviewers, .*?rounded up to \*\*([\d,]+)\*\*; workers, .*?rounded up to \*\*([\d,]+)\*\*", text).groups())
+    assert (reviewer, worker) == (400000, 500000)
+
+
+def gauge():
+    spec = importlib.util.spec_from_file_location(
+        "roleopt_gauge_tie", HERE.parent / "compaction-roleopt" / "roleopt_gauge.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_sizing_rule_gives_the_stated_values_and_the_text_names_them():
+    text = flat(skill())
+    gap = gauge().GAP_DEFAULT
+    assert f"{gap:,}" in text and "34,000 gap" in text
+    for peak, value in ((302074, 400000), (389188, 500000)):
+        margin = peak * 15 // 100  # 15 % of the peak, to the whole token below
+        raw = peak + gap + margin
+        assert -(-raw // 50000) * 50000 == value
+        assert f"{peak:,} + {gap:,} + {margin:,} = {raw:,}" in text and f"**{value:,}**" in text
+    assert "a ceiling and not a cost" in text
+
+
+def test_the_drain_bound_in_skill_md_is_the_gauges():
+    assert f"its bound of {gauge().DRAIN_MINUTES} minutes (STANDARD" in flat(skill())
 
 
 def test_the_helper_templates_hold_the_core_and_the_three_fitted_parts_and_skill_md_cites_them():

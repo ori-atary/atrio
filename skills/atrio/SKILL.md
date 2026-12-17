@@ -232,17 +232,24 @@ the human to confirm the case, with the guess as the recommended answer.
         check before a reviewer's verdict counts (§5). Also, in every brief the role writes, the interim line of the
         top of this file, quoted. A later upgrade (section 5) removes that line where the guard's I9 is verified
         live.
-        file, quoted. A later upgrade (section 5) removes that line where the guard's I9 is verified live.
 
      A role skill over the cap of about 80 lines loses item 6 first, down to its first two sentences.
-   - **The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow`, a token count of
-     100,000 or more, so a sub-agent's window is known and not a default. The start values are guesses, and the
-     report says so. A worker gets 100,000: it pushes at each phase's end, so a compaction costs it one phase. A
-     reviewer gets 200,000 and a helper 100,000. A sub-agent at 100,000 compacted at 65.8k to 79.9k, and a compacted
-     reviewer's verdict does not count (STANDARD §5); a review reads a diff and the code around it, so 200,000
-     leaves it room. The TL reads each reviewer's transcript for a compaction and raises the value when one shows.
-     A worker and a reviewer point to STANDARD §5. An agent file already in `.claude/agents/` is never replaced: list
-     it for the CEO.
+   - **The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow`, a token count, so a
+     sub-agent's window is known and not a default. The setting is a ceiling and not a cost: a request costs what the
+     context holds, so a larger window costs nothing until an agent grows into it, and a smaller one compacts the
+     agent early. A compacted reviewer's verdict does not count (STANDARD §5). One rule sizes each value: **the
+     largest measured peak, plus the 34,000 gap, plus a margin of 15 % of that peak, rounded up to the next
+     50,000.** A request's context is `input_tokens + cache_read_input_tokens + cache_creation_input_tokens` of an
+     assistant message's `usage`, and a peak is the largest over one transcript. Measured on this repository's
+     sub-agent transcripts on 2026-12-17: reviewers, 145 transcripts, largest peak 302,074, so 302,074 + 34,000 +
+     45,311 = 381,385, rounded up to **400,000**; workers, 58 transcripts (the first message starts with "Brief" or
+     "You are the worker" and names a worktree; the agent type is not recorded in a transcript), largest peak
+     389,188, so 389,188 + 34,000 + 58,378 = 481,566, rounded up to **500,000**. A helper is given the worker's
+     value. Both values are under the 1,000,000-token window of the models the agents run on (less the gap), so no
+     cap applies; where a model's window is smaller, the value is capped at that window minus the gap. A project
+     measures its own transcripts with the same rule and replaces the figures; these are this repository's. The TL
+     reads each reviewer's transcript for a compaction and raises the value when one shows. A worker and a reviewer
+     point to STANDARD §5. An agent file already in `.claude/agents/` is never replaced: list it for the CEO.
    - **The helper definitions** `.claude/agents/<p>-{cto,architect,tl}-helper.md` (STANDARD §1, §12): the economical
      tier in `model:`, and `tools:` Read, Grep, Glob and Bash, with WebFetch and WebSearch added for the Architect's;
      no tool that writes a file, starts an agent, sends a message, notifies the user or reaches a connector. The body
@@ -260,7 +267,7 @@ the human to confirm the case, with the guess as the recommended answer.
        Explore, Plan, general-purpose and a fork are on no list. An older `readonly_agent_types` stays as it is;
      - a worker entry under `sub_agents` with `no_write: governing`, `no_merge` and `no_push_to` naming the
        integration branch, a reviewer entry with `no_merge`, `write_only_outside_repo` and `no_commit_or_push`,
-       and for each helper an entry with `tools` (the list of its definition), `write_only_outside_repo`, `no_merge`
+       and for each helper an entry with `tools` (a JSON list, the tools of its definition, never a comma string), `write_only_outside_repo`, `no_merge`
        and `no_commit_or_push`;
      - the merge tool's three keys, each only where the project differs from its default: `required_check` (a JSON
        list of the command's words, `{python}` as the first word for the tool's own interpreter, for example
@@ -309,16 +316,17 @@ the human to confirm the case, with the guess as the recommended answer.
      stays unset, and the report lists the merge tool as Unavailable. The stack is a constraint or a wish, never a
      decision: the first Architect consult makes it.
 4. **A fresh Opus reviewer** reads the drafts, and the charter draft once the intake ends, against STANDARD.md,
-   PROFILE.md and the human's own words, and returns findings. Fold them.
+   PROFILE.md and the human's own words, and returns findings. Fold them. This review comes before the one page, whatever order a consult named.
 5. **The one page, then the writes.**
-   - **The one page** shows: the charter as drafted; the P0 to P3 words, marked as proposals where they are; who
+   - **The one page** shows: the project's root, as git resolves it (a folder inside another repository is shown, never
+     assumed); the charter as drafted; the P0 to P3 words, marked as proposals where they are; who
      decides merge, push and release; the first backlog (3 to 5 items, and one line for each Unknown); the files to
      be written; the README seed, where no README exists (at most about 10 lines, the first one marking it a seed,
      from the charter's "What it is" and "For whom" only, never over a README); and the three launch commands. The
      human confirms or edits it; "yes" accepts it. Nothing is written in the project before this. Keep each edit for
      the record.
-   - **The writes,** in this order: with no repository, `git init` and a first commit, listed on the page, so on the
-     human's yes; the charter from its template to `<board>/CHARTER.md`, with the date and the record's path on the
+   - **The writes,** in this order: with no repository, `git init` and an empty first commit (`git commit --allow-empty`: there are no files yet), listed on the
+     page, so on the human's yes; the charter from its template to `<board>/CHARTER.md`, with the date and the record's path on the
      line under its title, then `"<PY>" -I "<skill>/tools/atrio_check.py" --record <board>/CHARTER.md` must exit 0;
      the profile and its sections; the board, with `BACKLOG.md` filled from the first backlog; the README seed; the
      files of step 2. Then section 4, then the report (section 6). The drafts of step 2 sit in a scratch folder
