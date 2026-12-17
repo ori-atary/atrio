@@ -114,6 +114,7 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
 - 2026-12-17: the Explore helper test (scope `/cto/6`, consult `atrio-20261217-7` part 6) passed; the result is below. The Architect defined M and S (consult `atrio-20261217-6`, forward line at a74baf2); the measure is running again under those definitions.
 - 2026-12-17: M and S measured again under the Architect's definitions (below): M = 14.6k, S = 50k. The measure's three passes cost 3.08M in all.
 - 2026-12-17: scope `/cto/9` (8fc7b0b): v2.7 carries each role's own helper, per consult `atrio-20261217-7`'s addendum (5e76e3a, A1 to A5) and ruling `-17-7/cto/5`. Every sub-agent brief now says to use no connector tool and send no message; the three running sub-agents were told. The estimate is below.
+- 2026-12-17: grant `/cto/10`, 237M central / 355.5M buffered. The guard lane opened: a Sonnet worker on `issue/atrio-20261216-2-guard` from a054212, high-assurance, to be followed by a top-tier review and the live tests L1 to L4. The gauge lane is building on `issue/atrio-20261216-2-gauge`; lane T is in its full suite.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
