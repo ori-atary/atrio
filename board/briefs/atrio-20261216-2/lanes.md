@@ -108,3 +108,39 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
 - 2026-12-16: planned. T waits for G2 (brief `atrio-20261215-1`): its fresh delta review is running. Nothing is open.
 - 2026-12-17: scope `/cto/2` (46f51bc): lane S also adds one rule to STANDARD §10. The CEO may set a standing token envelope per item and per period. Inside it the CTO grants and raises without asking and reports each period. The current figures live in the project profile, and the 1.5x alarm stays. It is one sentence, inside S's estimate, and goes into S's worker brief.
 - 2026-12-17: scope `/cto/3`: v2.7 also carries the compaction rules (`board/decisions/2026-12-17-compaction-rules-in-v2-7.md`), once consult `atrio-20261217-6` is answered. The standard text goes in S, the gauge in a code lane the TL places, `/compaction-roleopt`'s skill in K, and the consult's tests come first. A re-estimate follows the consult. The grant may rise to at most 180M central inside the CTO's envelope.
+- 2026-12-17: scope `/cto/4`: the CEO accepted all seven points of consult `atrio-20261217-6` (`board/decisions/2026-12-17-compaction-rule-accepted.md`). The order is part 5's measures first, then the tests T1 to T3, then the folds into S, K, T and a new gauge lane. The re-estimate is below; the CTO sets the grant.
+
+## Re-estimate after consult atrio-20261217-6 (2026-12-17)
+
+**Basis.** The consult's own figures, scaled by what today measured:
+- The probes of brief `atrio-20261217-3` were a headless-run brief like part 5. They came to about 5.1M against 3.5M
+  with the window's share (1.45x), so the consult's figures for runs and tests are taken at 1.45x.
+- The gauge lane is high-assurance code with a top-tier review, like G2 of brief `atrio-20261215-1` (about 52M
+  measured, two review rounds). The consult's guess of 30M to 40M is taken at its top.
+- The headless runs are the TL's alone (no worker or reviewer starts one). This window reads about 250k tokens on
+  every request, so its share is its own line.
+
+| Part | What | Central | Buffered |
+|---|---|---|---|
+| v2.7 as planned | T, S, K, drills 1 and 4, the TL window (above) | 90M | 135M |
+| Part 5, the measures | M and S from the transcripts on disk (a sub-agent script, first), the early-fire runs at 150k, 250k and 400k plus one held to a 200k window, the sub-agent compaction test, the lean boot | 11M | 16.5M |
+| T1 to T3 | T1 (the drain, then a compacted TL) 3M, T2 (a message during a compaction) 1.5M, T3 (the drill with three forced compactions) 14.5M | 19M | 28.5M |
+| The gauge lane (new) | `skills/compaction-roleopt/roleopt_gauge.py` and its tests: the lines by the rule, the real compaction point, the floor at the boot's end, the drain on the TL's 55 % line. Sonnet worker, top-tier reviewer | 40M | 60M |
+| The folds into S and K | S: §8, §5 and a §15 row. K: `/compaction-roleopt`'s setting and `/atrio`'s generated text. A re-review of each | 13M | 19.5M |
+| The fold into T | the state template lists each running sub-agent's id, branch and phase | 1M | 1.5M |
+| The TL window, added | the headless runs of part 5 and T1 to T3, and a fourth lane to merge | 8M | 12M |
+| **Total** | | **182M** | **273M** |
+
+**Over the 180M line by 2M.** One saving fits it: T3 runs on the same assembled tree as drill 1 (S, K, T and the
+gauge lane), with its three forced compactions inside that drill, instead of a second drill on the same tree. That
+saves about 6M and gives **176M central, 264M buffered**. It is the CTO's to choose.
+
+**Risk.** The base of 90M is the consult's part 7 and has not been measured yet. v2.6 ran 1.7x over its estimate (113M
+against 67M). Each part is measured at its end, and a part past 1.5x goes to the CTO at once.
+
+**The order.**
+1. The M and S measure (a sub-agent script over the transcripts, no run), then the other measures of part 5.
+2. T1 and T2, before any lane merges.
+3. The lanes. T may open now, since it shares no file with the measures and G2 is merged. S and K wait for the
+   measured M and S, so their text names values rather than guesses. The gauge lane opens on the measured values.
+4. T3 on the assembled heads, then the folds, then the gos.
