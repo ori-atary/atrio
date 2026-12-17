@@ -26,10 +26,14 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
 
 ## Prerequisites
 
-- **Claude Code** 2.1.340 or later, with a model whose context window is at least 400,000 tokens for each of the
-  three role windows; the reference runs use 1,000,000. The roles warn at 55 %, hand over at 60 % and compact at
-  65 % of the window; a role's own start takes about 100,000 tokens, measured
-  (`docs/consults/atrio-20261213-2.md`, section 3).
+- **Claude Code** 2.1.340 or later, with a model whose context window is at least about 354,000 tokens for each of the
+  three role windows; the reference runs use 1,000,000.
+  - **The lines:** the roles warn at 55 %, hand over at 60 % and compact at 65 % of the window. A line moves earlier
+    when its minimum in tokens does not fit: 14,600 before the compaction and 50,000 before the hand-over. The
+    compaction is counted where it really fires, 34,000 below its setting.
+  - **The floor:** the 354,000 is the smallest window that leaves a role's start (up to 112,000 tokens, measured)
+    and one 50,000-token step before its warning. The gauge says when a window is below it.
+  - **Sources:** `docs/gauge-failures.md`, "The lines, by the rule"; consult `atrio-20261217-6`.
 - **Git.** On Windows, Git for Windows: the hooks run in its Git Bash.
 - **Python 3.13 or later.** The tools use the standard library only and are tested on Python 3.14. Many systems
   ship an older Python; the installer checks and stops with a plain message if yours is too old.
