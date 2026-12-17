@@ -24,9 +24,13 @@ it (STANDARD §2 I9) and the report names a live observation of it.
 usage limit could end the sitting early is the wrong pick, even when it is stronger. On another harness: not
 supported yet.
 
+**Every question to the CEO shows a recommended answer, and "yes" accepts it.** A go to write or to arm is a "yes",
+never silence.
+
 ## 0. Where you are, and what your authority is
 - **The project root** is the top of the git repository that holds the current directory. `<p>` is its folder name
-  in lower case, with hyphens for spaces.
+  in lower case, with hyphens for spaces. Where there is no repository, the current folder is the root: the writes
+  begin with `git init` and a first commit, on the human's yes (section 3 step 5).
 - **This skill's folder,** `<skill>` below, holds `STANDARD.md`, `RELEASE.md`, `atrio_adopt.py`, `templates/` and
   `tools/`. If the harness
   printed "Base directory for this skill", that is it. Otherwise it is where the installer links it:
@@ -81,6 +85,8 @@ the human to confirm the case, with the guess as the recommended answer.
 ## 2. Mode A: audit an existing trio
 1. **Check** the project against every section of STANDARD.md, with one Opus sub-agent per role for a large project.
    Each gets the standard, the role's files, and the instruction to return findings as text, never edits.
+   Where the project has no charter, one Sonnet sub-agent also runs section 3 step 1's study, its guess table only,
+   so the gap questions of step 6 skip every `stated` field.
 2. **Write** the deviations to `.claude/atrio_audit_<YYYY-MM-DD>.md`, in this window; a later audit of the same day
    adds `-2`, as the record does (section 6).
    - Number them, in plain English.
@@ -153,8 +159,8 @@ the human to confirm the case, with the guess as the recommended answer.
 6. **Show the CEO one page:** the counts per group, the five most important items, the mapping table,
    the imports, and the path to the full list. Where the project has no charter, the page also holds the charter
    as drafted from the gap questions (section 3 step 3, with the budget for mode A) and what step 7 adds: one
-   confirmation, not two. Where it has one, section 3 step 5's re-run rule applies. Each question to the CEO shows a
-   recommended answer, and "yes" accepts it. Wait for the go; the CEO may exclude items by number.
+   confirmation, not two. Where it has one, section 3 step 5's re-run rule applies.
+   Wait for the go; the CEO may exclude items by number.
 7. **On go, this window applies, in this order,** skipping every name step 3 holds back:
    1. renames and their sweep;
    2. sub-agent `model:`, `tools:` and `autoCompactWindow` lines;
@@ -220,52 +226,37 @@ the human to confirm the case, with the guess as the recommended answer.
         it in each brief's outcome and grounding (§4 step 1); the TL reads it for the challenge's first question;
         the Architect weighs a rule against its Off-limits; a sub-agent reads it only where its brief names a
         section;
-     6. the paragraph "Your helper", in the role's words: `<p>-<role>-helper` does research, checks, verification and
-        lookups, returns the gist with a pointer for each fact, and talks to no one but its role. Using it is the
-        role's judgment, piece by piece. It pays when the work is many reads and only the gist is needed, when the
-        output would fill the role's context, and when independent questions can run at once (send several). The role
-        does it itself when it is a few reads, when it must see the lines to decide (the code a rule rests on, a
-        verdict it signs), or when a good brief would take longer than the work. Its answer is inferred until the role
-        checks, at its pointer, each fact a decision rests on. A helper costs a start of its own, and each request of
-        the role re-reads the role's whole context;
-     7. the compaction text, each part in the role it concerns (STANDARD §5, §7, §8):
-        - every role's check-in names the last message it handled from each other role, and the sender resends what
-          came after it;
-        - the TL, at its warning, starts no new sub-agent and sends each running one a line by its id: finish the
-          phase, push, put the report in the last commit message, end the turn. It hands over when all have ended,
-          at its hand-over line, or after a wall-clock bound under the idle-compaction hour, whichever comes
-          first. It never stops a sub-agent. It writes each one's id, branch and phase in its state file, and after
-          its boot resumes each by id, else starts a fresh one from the branch;
-        - the TL counts a worker's result from its pushed branch, and a reviewer's verdict only after reading the
-          reviewer's transcript for a compaction entry: a compacted reviewer's verdict does not count, and a fresh
-          reviewer reads a smaller scope;
-        - every brief the role writes carries the interim line of the top of this file.
-   - **The worker, reviewer and three helper definitions** name `model:` and set `autoCompactWindow` (STANDARD §5),
-     so a sub-agent's window is known and not a default. The value is a token count of 100,000 or more, sized by the
-     TL's phases; start from 100,000, the one value tested, and say in the report that it is a start. A worker and a
-     reviewer point to STANDARD §5. An agent file already in `.claude/agents/` is never replaced: list it for the CEO.
+     6. the paragraph "Your helper": `<skill>/templates/helper-note.md`, in the role's words;
+     7. the compaction text, by citation and never copied, each in the role it concerns: every check-in's resume
+        point; the TL's drain at its warning, with its bound of 40 minutes (STANDARD §8); and the TL's transcript
+        check before a reviewer's verdict counts (§5). Also, in every brief the role writes, the interim line of the
+        top of this file, quoted. A later upgrade (section 5) removes that line where the guard's I9 is verified
+        live.
+        file, quoted. A later upgrade (section 5) removes that line where the guard's I9 is verified live.
+
+     A role skill over the cap of about 80 lines loses item 6 first, down to its first two sentences.
+   - **The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow`, a token count of
+     100,000 or more, so a sub-agent's window is known and not a default. The start values are guesses, and the
+     report says so. A worker gets 100,000: it pushes at each phase's end, so a compaction costs it one phase. A
+     reviewer gets 200,000 and a helper 100,000. A sub-agent at 100,000 compacted at 65.8k to 79.9k, and a compacted
+     reviewer's verdict does not count (STANDARD §5); a review reads a diff and the code around it, so 200,000
+     leaves it room. The TL reads each reviewer's transcript for a compaction and raises the value when one shows.
+     A worker and a reviewer point to STANDARD §5. An agent file already in `.claude/agents/` is never replaced: list
+     it for the CEO.
    - **The helper definitions** `.claude/agents/<p>-{cto,architect,tl}-helper.md` (STANDARD §1, §12): the economical
      tier in `model:`, and `tools:` Read, Grep, Glob and Bash, with WebFetch and WebSearch added for the Architect's;
-     no tool that writes a file, starts an agent, sends a message or reaches a connector. The body is its system
-     prompt, about 40 lines:
-     - a core, in the same words in all three: whom it serves; that it talks to no one but its role, and never
-       messages, spawns, writes in the repository, commits or pushes; that its final answer is its only output; that
-       the answer comes first, then each fact with its pointer (file and line, a commit or a URL) and its mark (read
-       at the source, inferred, or a guess), then what it did not read; that it decides nothing and its answer is no
-       verdict;
-     - a part fitted to the role. The CTO's: the board's layout, how a brief marks its grounding, spend from the
-       transcripts (four usage fields per message id) in tokens, and plain words. The Architect's: the docs map, the
-       harness-facts rule (no behaviour without a test or a doc, with the version), reading code at the line, and
-       primary sources with their notices. The TL's: lane files and reviews, the test command from the profile, the
-       merge tool's checks (read, never run), bulk git commands, and transcript measures.
-
-     The machine rules come in the role's brief, never in the file. Keep the three cores word for word the same.
+     no tool that writes a file, starts an agent, sends a message, notifies the user or reaches a connector. The body
+     is `<skill>/templates/helper.md`: its core, word for word the same in all three, then the one part fitted to
+     the role.
    - **`.claude/atrio.json`** holds:
      - the write allowlists per role, and the code, docs, CEO-gated and governing paths,
        with the seven patterns the merge tool requires: `**/.claude/**`, `**/.mcp.json`, `**/.worktreeinclude`
        and `**/.gitattributes` governing; `**/CLAUDE.md`, `**/CLAUDE.local.md` and `**/AGENTS.md` CEO-gated;
-     - the spawn lists, `spawn_agent_types`, one per role: the CTO's and the Architect's hold its own helper, `claude-code-guide`
-       and `web-fetch`; the TL's holds the worker, the reviewer, its own helper, `claude-code-guide` and `web-fetch`.
+     - the spawn lists: `spawn_agent_types`, a table keyed by seat kind (`cto`, `architect`, `tl`), never by the
+       role skills' names, with all three keys present. `cto` and `architect` hold their own helper,
+       `claude-code-guide` and `web-fetch`; `tl` holds `<p>-worker`, `<p>-reviewer`, `<p>-tl-helper`,
+       `claude-code-guide` and `web-fetch`. For example `{"cto": ["<p>-cto-helper", "claude-code-guide",
+       "web-fetch"], "architect": [...], "tl": [...]}`.
        Explore, Plan, general-purpose and a fork are on no list. An older `readonly_agent_types` stays as it is;
      - a worker entry under `sub_agents` with `no_write: governing`, `no_merge` and `no_push_to` naming the
        integration branch, a reviewer entry with `no_merge`, `write_only_outside_repo` and `no_commit_or_push`,
@@ -326,13 +317,15 @@ the human to confirm the case, with the guess as the recommended answer.
      from the charter's "What it is" and "For whom" only, never over a README); and the three launch commands. The
      human confirms or edits it; "yes" accepts it. Nothing is written in the project before this. Keep each edit for
      the record.
-   - **The writes,** in this order: the charter from its template to `<board>/CHARTER.md`, with the date and the
-     record's path on the line under its title, then `"<PY>" -I "<skill>/tools/atrio_check.py" --record
-     <board>/CHARTER.md` must exit 0; the profile and its sections; the board, with `BACKLOG.md` filled from the
-     first backlog; the README seed; the files of step 2. Then section 4, then the report (section 6).
+   - **The writes,** in this order: with no repository, `git init` and a first commit, listed on the page, so on the
+     human's yes; the charter from its template to `<board>/CHARTER.md`, with the date and the record's path on the
+     line under its title, then `"<PY>" -I "<skill>/tools/atrio_check.py" --record <board>/CHARTER.md` must exit 0;
+     the profile and its sections; the board, with `BACKLOG.md` filled from the first backlog; the README seed; the
+     files of step 2. Then section 4, then the report (section 6). The drafts of step 2 sit in a scratch folder
+     outside the project until then.
    - **A re-run,** where `<board>/CHARTER.md` exists: show it and ask one question, "what changed?". Record the
      answer and hand it to the CTO in one line of the report. Ask no field again unless the answer touches it, and
-     never edit the charter: only the CTO changes it, on the CEO's recorded word (STANDARD §13).
+     never edit the charter: only the CTO changes it, on the CEO's recorded word (STANDARD §13 rule 8).
 
 ## 4. The guard and the merge tool: copy, check, arm
 First run `/compaction-roleopt` for the project's three roles: the check reads its config and its prompt hook. Then,

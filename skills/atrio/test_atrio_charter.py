@@ -293,3 +293,27 @@ def test_skill_md_cites_the_two_templates_and_does_not_restate_an_ask_line():
         assert ask not in text
     for field in ck.CHARTER_FIELDS:  # the nine fields live in the template; SKILL.md holds no list of them
         assert "## %s" % field not in text
+
+
+def test_the_rule_of_what_is_asked_agrees_in_skill_md_and_the_intake():
+    asked, intake = skill_bullet("What is asked"), flat(template("intake.md"))
+    assert "`stated` is not asked" in asked and "A field the study marks stated is not asked" in intake
+    assert "`inferred` field is asked with the guess as the recommended answer" in asked
+    assert "inferred: it follows from what is there. Ask it, with the guess as the recommended answer" in intake
+    assert "`absent` one is asked" in asked and "absent: nothing says it. Ask it" in intake
+
+
+def test_the_spawn_lists_are_keyed_by_seat_kind_and_a_reviewer_starts_larger_than_a_worker():
+    text = flat(skill())
+    assert "keyed by seat kind (`cto`, `architect`, `tl`), never by the role skills' names" in text
+    worker, reviewer = (int(n.replace(",", "")) for n in re.search(
+        r"A worker gets ([\d,]+).*?A reviewer gets ([\d,]+)", text).groups())
+    assert 100000 <= worker < reviewer
+
+
+def test_the_helper_templates_hold_the_core_and_the_three_fitted_parts_and_skill_md_cites_them():
+    assert headings(template("helper.md")) == ["The core", "Fitted to the CTO", "Fitted to the Architect", "Fitted to the TL"]
+    assert "never send a message" in flat(template("helper.md"))
+    text = skill()
+    assert "templates/helper.md" in text and "templates/helper-note.md" in text
+    assert "<p>-<role>-helper" in template("helper-note.md")
