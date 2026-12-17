@@ -165,6 +165,17 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
   write to any code-class path. It changes allowlist policy, so it waits for a decision.
 - The role guard does not run in sub-agents (a skill's hooks do not apply to them), and the sub-agent guard needs
   `agent_type`; a sub-agent call without it passes as the main window.
+- **A read-only helper is read-only by its type's tools, not by a guard.**
+  - The CTO and the Architect may start only the types in `readonly_agent_types`, enforced at the spawn.
+  - None of those types is named under `sub_agents`, so each gets the strictest rules: no governing or CEO-gated
+    file write, no merge, and no push to the integration branch.
+  - `claude-code-guide` and `web-fetch` have no write tool and no shell.
+  - Explore and Plan have a shell. The source is the harness's own listing of their tools, seen on 2026-12-17 and not
+    tested. So a shell write elsewhere in the repository is held back by nothing but their brief.
+  - The sub-agent guard judges only file and command calls (`subagent_decide`). A sub-agent's message or spawn is
+    therefore not judged, and a message goes out under its parent's session.
+
+  Found for consult `atrio-20261217-7`, part 1.
 - A seat is judged at the call; a call already admitted completes (STANDARD section 2, I8).
 - A worktree made by the harness (`isolation: worktree`) sits under `.claude/worktrees/`, so its paths class governing
   and a worker there is refused every write. The trio's workers use `.worktrees/<slug>`, made by the TL.
