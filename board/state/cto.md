@@ -56,7 +56,7 @@ Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown b
 - **The CEO's page:** "ATRIO road to publication", his roadmap artifact, updated 2026-12-17 (slug in the artifact
   host). Refresh at big moments, from a plan rebuilt from the records with the `roadmap-page` skill.
 - **Item 83 in v2.7** (`-16-2/cto/11`, `/cto/12`): 23M, its own lane after the helper guard lane.
-- **v2.7's tag waits for its documents** (`2026-12-17-docs-ready-before-v2-7-tag.md`): a manual for working with a trio; consult `-17-8` answered (2adf9f3): `docs/manual.md`, outsider test both parts, docs line every release (`-17-8/cto/2`); scope `-16-2/cto/14`, TL to estimate (about 30M). CEO asked: README/vision proposal, a human read in v3.0's gate.
+- **v2.7's tag waits for its documents** (`2026-12-17-docs-ready-before-v2-7-tag.md`): a manual for working with a trio; consult `-17-8` answered (2adf9f3): `docs/manual.md`, outsider test both parts, docs line every release (`-17-8/cto/2`); scope `-16-2/cto/14`, TL to estimate (about 30M). The CEO said yes to both (`2026-12-17-readme-vision-direction-and-human-read.md`): part 3's direction, final wording back to him on one go with the manual; the human read is item 103 (v3.0 gate).
 - **v2.7 is the working version** (benchmarks, his other projects, his own use); **v3.0 the public one**, in a few weeks, after his use, the benchmarks and feedback (`2026-12-17-v2-7-the-working-version-v3-0-public.md`). Day-one adopter issues (item 83, lane T) rank above polish; keep a v3.0 list in the backlog.
 - **Directions to carry:** strategic items, no side quests; other projects by placeholder; README.md,
   docs/vision.md and docs/diagrams/ are his; tokens only; few questions to him (the envelope).
