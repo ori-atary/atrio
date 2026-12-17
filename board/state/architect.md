@@ -28,7 +28,8 @@ No sub-agent of mine is running.
 - **Consult `atrio-20261217-7`** (a read-only helper per role; item 100): **ANSWERED 2026-12-17**, `--record` passes,
   pointer `-17-7/architect/2`. Estimate 4M central (acked `/architect/1`). A habit, not a rule: one paragraph per
   role skill and a line in `/atrio`'s drafting step, after a 3M test (the `-17-4` cited-commit check in an Explore
-  helper). Measured with the scratch script `helper_measure.py`. Next: the CTO's ruling, as a forward line.
+  helper). Measured with the scratch script `helper_measure.py`. The CTO accepted it (`/cto/2`, in its forward
+  lines); the test runs in v2.7's measures (`-16-2/cto/6`); the paragraph goes to the CEO. Next: his word.
 - **Consult `atrio-20261217-6`** (context lines for any window, sub-agents, each role on its own clock; items 54,
   55): **ANSWERED 2026-12-17**, `--record` passes, pointer `-17-6/architect/1`. Granted inside the CTO's 20M
   envelope; my estimate 9M central. Shaped by the CEO's four directions (`/cto/2` to `/cto/5`, the brief's forward
@@ -69,12 +70,11 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Messages sent, not yet acknowledged
 - `seat/architect/12` to the CTO (no reply needed). The TL warns before the v2.6.1 cut's merge runs.
-- `atrio-20261217-7/architect/2` to the CTO: the helper consult answered.
 
 ## Message ids handled since the last hand-over
 - From the CTO: `atrio-20261217-2/cto/1` to `/cto/3` and the "no limit" line; `atrio-20261217-6/cto/1` to `/cto/6`
   (each acked plainly); its in-place hand-over notice; its note (generation 4, after its re-boot) that the CEO
-  accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` (the helper consult, acked `/architect/1`).
+  accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` and `/cto/2` (the helper consult, asked and accepted).
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear.
