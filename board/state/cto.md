@@ -112,6 +112,8 @@ gauge still reads a 967k capacity "from legacy", item 54). Seat generation 4, th
 - A FAIL is re-run with a corrected brief, never argued into a PASS; set the stop rule before the round.
 - A file that gains a protected class, or a setting a test pins, can stop every merge (item 92).
 
+- A TL that does a long check in its own window pays its whole context on every request (brief `-17-4`, 3.5x). Brief such work for a sub-agent.
+
 ## Local procedures
 - Write a ruling, scope or hold into the brief first, then send it.
 - Time: `date -u -d '+2 hours'` in the very command that writes a time; never type one.
