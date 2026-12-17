@@ -330,26 +330,30 @@ instruction files at any depth and in any case), the tool refuses the merge when
   not UTF-8 is already reported by the instruction-file check), or
 - has an index entry that is not a blob, so there is no text to check, or
 - holds any character outside the allowed set: printable ASCII U+0020 to U+007E, TAB, LF, CR directly before LF (so
-  CRLF files pass; a lone CR can overwrite a line on a terminal), and `§` U+00A7, `…` U+2026, `≠` U+2260 and
-  `→` U+2192. Everything else is refused, including NUL, ESC, DEL, the byte-order mark, an em dash, an accented
-  letter and an emoji.
+  CRLF files pass; a lone CR can overwrite a line on a terminal), `§` U+00A7, `…` U+2026, `≠` U+2260, `→` U+2192,
+  and since 2026-12-17 the middle dot U+00B7 and four box-drawing characters, U+2500, U+2502, U+2514 and U+251C.
+  Everything else is refused, including NUL, ESC, DEL, the byte-order mark, an em dash, an accented letter and an
+  emoji.
 
 The set is the `allowed_text` key of the config on `origin/main`:
-`{"ranges": [["0020", "007E"]], "chars": ["0009", "000A", "00A7", "2026", "2260", "2192"], "cr_before_lf": true}`.
-Code points are 4 to 6 hex digits; the keys are exactly these three. With no key the built-in default
-(`ALLOWED_TEXT_DEFAULT` in `tools/merge.py`) is exactly that set. A malformed key refuses every merge, checked next to
+`{"ranges": [["0020", "007E"]], "chars": ["0009", "000A", "00A7", "2026", "2260", "2192", "00B7", "2500", "2502",
+"2514", "251C"], "cr_before_lf": true}`. The last five came in the CEO's window of 2026-12-17
+(`board/decisions/2026-12-17-allowed-text-five-characters.md`): they all show on a terminal and in `git diff`, and
+`README.md` and `docs/vision.md` use them. Code points are 4 to 6 hex digits; the keys are exactly these three. With
+no key the built-in default (`ALLOWED_TEXT_DEFAULT` in `tools/merge.py`) applies, and it still holds only the first
+six characters. A project whose config has no key gets the narrower set. A malformed key refuses every merge, checked next to
 the config gate. The config is governing, so a branch that changes `allowed_text` is refused like any governing
 change: the set grows only in the CEO's window.
 
 A refusal names the file, the first three offending characters with their code point, name, line and column, and the
 count. Strict UTF-8 never decodes to a surrogate, so a surrogate can only arrive as bytes `ED A0 80` to `ED BF BF`,
 which the first rule refuses; the tests cover that end to end and the scan on a lone surrogate given as text. The
-tests also run main's rename script on a clone and check that the converted tree stays inside the set. `main` passed
-when the check was built. **It does not pass now** (read 2026-12-17 with `disallowed_characters`): since `aa5c495`
-classed `README.md` and `docs/vision.md` CEO-gated, the scan reaches them, and they hold 6 middle dots (U+00B7) and
-72 box-drawing characters (U+2500, U+2502, U+2514, U+251C). Every merge is refused until the set or those files
-change, which is the CEO's choice (brief `atrio-20261215-1`'s lane file, 2026-12-17). A class change reaches this
-check too: nothing yet checks a file's text when it gains a class.
+tests also run main's rename script on a clone and check that the converted tree stays inside the set. `main` passes
+(read 2026-12-17 with `check_invisible_text` on the config above: no reason).
+
+A class change reaches this check too. When `aa5c495` classed `README.md` and `docs/vision.md` CEO-gated, the scan
+began to read them. They held 6 middle dots and 72 box-drawing characters, so every merge was refused until the
+CEO's window widened the set. Nothing yet checks a file's text when it gains a class (backlog item 92).
 
 ## The guard must start
 
