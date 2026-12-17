@@ -27,6 +27,7 @@ Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown b
 - `/atrio` window records: `.claude/atrio_record_2026-12-16.md`, `.claude/atrio_record_2026-12-17.md`.
 
 ## Work in flight (brief ids)
+- **`atrio-20261217-9` (the benchmark's ground; item 42):** the CEO handed the epic to the CTO with a bench TL of its own (`2026-12-17-benchmark-quest-to-the-cto.md`). The bench TL is a session the CEO opens in the `atrio-bench` repository; it writes nothing here and reports to the CTO only (`-17-9/tl/<n>`). Phases: A the WSL machine and its isolation check, B the study, C the drafts, checkpoint, D the driver and a dry run. 95M / 142.5M, told the CEO. Waiting: the CEO creates the repository and opens the session.
 - **v2.6.1 (brief `atrio-20261215-1`): released.** Tagged on 20219d8 (`/cto/10`, `/cto/11`: the Architect's docs line), scratch install verified, about 9.3M against 12M. The Architect trues up the release rows in `docs/facts.md` and `docs/adopting.md`.
 - **`atrio-20261216-2` (v2.7, item 89, the new start):** lane T merged at 26002e1 (22.6M against 21M, tl/7); S and K open; about 108M measured at tl/7; gauge merged at 7fe93ef (55.0M against 40M; learning to item 101); grant 360M/540M (`/cto/18`, told the CEO), about 218M measured at tl/12; lines at 300M and 340M; guard lane in its suite; drills on the assembled tree; then
   the CEO's gos on S and K. S also carries the §10 envelope sentence (`/cto/2`). The compaction rule is accepted
@@ -72,7 +73,7 @@ Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown b
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
 - **Next ids:** `20261215-1/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/22`, `20261217-1/cto/2`, `-17-2/cto/4`,
-  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/8`, `-17-7/cto/6`, `-17-8/cto/3`, `seat/cto/12`.
+  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/8`, `-17-7/cto/6`, `-17-8/cto/4`, `-17-9/cto/2`, `seat/cto/12`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
 ## Messages drafted, not sent
