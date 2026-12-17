@@ -52,3 +52,5 @@ The CTO still sets each raise on the TL's estimate, records it in the brief, and
   judge well (when a helper pays, when it does not), not a rule to obey.
 - **Several at once** is allowed, each with its own brief, each answering only its role.
 - **Nothing leaves through a helper.** Everything goes through the three roles.
+
+**Forward line, 11:31 local:** told of the raise to 237M central (`atrio-20261216-2/cto/10`) and the interim sub-agent line (`atrio-20261217-7/cto/5`), the CEO answered: "Great, I generally approve your decisions". The CTO reads it as approving these decisions, not as a wider envelope. Raises past 200M per item still come to him as news the same hour, as here.
