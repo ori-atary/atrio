@@ -16,8 +16,12 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
 ## Version
 
 - **The standard:** v2.6, in force since 2026-12-15.
-- **Releases:** `v2.6`, the first, tagged on 2026-12-15. The installer installs the newest release tag
-  (`docs/releases.md`).
+- **Releases:**
+  - `v2.6`, the first, tagged on 2026-12-15;
+  - `v2.6.1`, the newest, tagged on 2026-12-17. Its one change: the guard refuses the command forms that the
+    machine's private profile forbids.
+
+  The installer installs the newest release tag (`docs/releases.md`).
 - **Claude Code:** the reference runs were on versions 2.1.340 to 2.1.346.
 
 ## Prerequisites
@@ -51,7 +55,7 @@ pytest is needed only to run ATRIO's own tests.
    On Windows, `.\install.ps1 -Python <python>` does the same. The installer installs a numbered release, the
    newest tag in the clone, and says which one; it checks first, prints its plan, then acts; a failed check changes
    nothing. `--dry-run` shows the plan only. `--uninstall` removes its links. The first release, `v2.6`,
-   is tagged since 2026-12-15 (`docs/releases.md`).
+   is tagged since 2026-12-15, and the newest, `v2.6.1`, since 2026-12-17 (`docs/releases.md`).
 3. Complete the private installation profile the installer created, `atrio/LOCAL.md` in your Claude Code config
    folder.
 4. In your project, open Claude Code and type `/atrio`.
