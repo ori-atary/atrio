@@ -84,7 +84,7 @@ ceiling (`board/decisions/2026-12-16-charter-design-and-grant-v2-7.md`).
   worker before the push and by the merge tool at each merge. One test process at a time on this machine.
 - **Lane T:**
   - the `charter` form passes the filled template;
-  - planted faults fail: a missing field, a line with no source mark, a placeholder, an over-cap page;
+  - planted faults fail: a missing field, a line with no source mark, a placeholder; an over-cap page WARNs (corrected 2026-12-17, the review at 663ce376);
   - a record with `id:`, `kind:` or `verdict:` and a `# Charter:` title keeps its old form;
   - `--caps` warns over 60 and exits 0;
   - `board` lists the two templates and copies neither;
@@ -117,6 +117,7 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
 - 2026-12-17: grant `/cto/10`, 237M central / 355.5M buffered. The guard lane opened: a Sonnet worker on `issue/atrio-20261216-2-guard` from a054212, high-assurance, to be followed by a top-tier review and the live tests L1 to L4. The gauge lane is building on `issue/atrio-20261216-2-gauge`; lane T is in its full suite.
 - 2026-12-17: scope `/cto/11` (3f2f684): v2.7 is the version the CEO adopts in his other projects, so item 83 (the guard's PowerShell reading) joins it. It runs as its own lane after the helper guard lane merges. The estimate is below.
 - 2026-12-17: scope `/cto/13` and `/cto/14` (b3e0cd6): the docs gate, per consult `atrio-20261217-8` part 5. Lane T takes `LOCAL.example.md` :8 to 10 and :26 to 28 (sent to its worker). The tie test is its own small code lane. The estimate is below.
+- 2026-12-17: lane T built at 663ce376 (a Sonnet worker, 7.83M). A fresh Opus review gave FAIL (one Must-fix: the charter form's record-path check reads the template's preamble). The worker's three open choices were upheld: an over-cap charter warns, `--caps` lists the charter only when it exists, and the Changes and Unknowns line rules. The Testing bullet that listed "an over-cap page" among failing faults is corrected below to a WARN. Round 2 is folding the Must-fix, the Should-fixes and two near-free Nice-to-haves. Later fold for T, after the gauge lane merges: `LOCAL.example.md` :37 (the 1,000,000-token window) and the floor. Docs made untrue, for the Architect at T's merge: `docs/atrio-check.md` (the form table and caps list) and `docs/adopting.md` :176 and :255-257 (the templates list).
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
