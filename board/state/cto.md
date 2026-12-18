@@ -86,6 +86,7 @@ fa18254. Releases: v2.6 and v2.6.1 tagged. The CEO woke the TL and the Architect
   records.
 
 ## Honest misses
+- 2026-12-18: the CTO gave the CEO an ETA (00:40) with nothing in place to warn him if it slipped; all role windows had stopped at about 23:10, and the delay reached him at about 04:00. Item 110.
 - 2026-12-17: no `board/BOARD.md` existed (§13 rule 6), and the backlog's "In flight" list was five days stale, so the CEO's VS Code panel showed nothing current. Fixed the same evening.
 - 2026-12-17: forward line `-16-2/cto/7` sent before it was written into the brief.
 - 2026-12-17: scope `-16-2/cto/20` sent before it was written into the brief; recorded minutes later.
