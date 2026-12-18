@@ -27,18 +27,17 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
 
 ## Prerequisites
 
-- **Claude Code** 2.1.340 or later, with a model whose context window is at least about 354,000 tokens for each of the
-  three role windows; the reference runs use 1,000,000.
-  - **The lines:** the roles warn at 55 %, hand over at 60 % and compact at 65 % of the window. A line moves earlier
-    when its minimum in tokens does not fit: 14,600 before the compaction and 50,000 before the hand-over. The
-    compaction is counted where it really fires, 34,000 below its setting.
-  - **The floor:** the 354,000 is the smallest window that leaves a role's start (up to 112,000 tokens, measured)
-    and one 50,000-token step before its warning. The gauge says when a window is below it.
-  - **Sources:** `docs/gauge-failures.md`, "The lines, by the rule"; consult `atrio-20261217-6`.
-  - **Changing in v2.7:** the standard's v2.7 text, on `main` since 2026-12-18 and in force from its release tag,
-    gives these as a context plan in tokens, with a floor of 293,000 tokens for the auto-compact setting
-    (STANDARD §8). The gauge follows in a lane that was not merged when this was written; until it is, the numbers
-    above are the ones the gauge acts on.
+- **Claude Code** 2.1.340 or later, with a model whose context window lies above an auto-compact setting of at
+  least 293,000 tokens for each of the three role windows; the reference runs use a 1,000,000-token window with
+  the setting at 400,000. These are v2.7's numbers, on `main` since 2026-12-18 and not released.
+  - **The lines** are token amounts set down from the auto-compact setting, with no percent: Claude Code compacts
+    34,000 tokens under the setting; a role hands over 36,000 under that; and 50,000 under the hand-over line it
+    starts no long step. At 400,000 that is 366,000, 330,000 and 280,000.
+  - **The floor:** a role's start (123,000 tokens, from measured boots) and two 50,000-token steps must fit under
+    the hand-over line, which gives 223,000 there and 293,000 for the setting. The gauge says when a setting is
+    below it.
+  - **Sources:** STANDARD §8, "The context plan"; `docs/gauge-failures.md`, "The lines, by the rule"; consult
+    `atrio-20261218-3`. The numbers are this repository's measurements on one model, not a claim about another.
 - **Git.** On Windows, Git for Windows: the hooks run in its Git Bash.
 - **Python 3.13 or later.** The tools use the standard library only and are tested on Python 3.14. Many systems
   ship an older Python; the installer checks and stops with a plain message if yours is too old.
