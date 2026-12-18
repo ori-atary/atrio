@@ -207,6 +207,8 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 03:54 UTC Lane 107: round 1 at 5dfa2d79 FAILED its Opus review (one must-fix: the measure sits only in mode
   A, and `/cto/24` says every mode; record `board/reviews/issue-atrio-20261216-2-107-5dfa2d79.md`). Round 2 folds it
   with the should-fixes on a fresh Sonnet worker.
+- 2026-12-18 03:57 UTC Lane Drills: drill 4 now, drill 1 after the tag (`/cto/37`); the fixture design is running.
+- 2026-12-18 03:57 UTC Lane Tie: folds into Lane Docs (`/cto/37`).
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
