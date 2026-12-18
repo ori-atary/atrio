@@ -198,6 +198,9 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
   touches `skills/atrio/SKILL.md`), then the merge.
 - 2026-12-18 03:34 UTC Lane 83: built at 1574e7ef (Opus); its top-tier review is running.
 - 2026-12-18 03:34 UTC Lane Records: built at 8170a12b (Sonnet, with item 112 by `/cto/34`); its Opus review is running.
+- 2026-12-18 03:40 UTC Lane Records: round 1 at 8170a12b FAILED its Opus review (three must-fixes; record
+  `board/reviews/issue-atrio-20261216-2-records-8170a12b.md`). Round 2 folds them, with must-fix 2 by `/cto/35`: the
+  brief template gains `items:`, a brief without it warns in every project, and the date cutoff goes.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
