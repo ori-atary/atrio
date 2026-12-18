@@ -968,9 +968,9 @@ def _compaction(st: Json, sid: str, role: str, hook: Json) -> None:
     """The pre-compact hook's event: the kind, the trigger as given, the reading. Silent: its stdout is the
     summary's brief, so a log fault is kept in the state, and the session-start hook's own event says it. It never
     raises: the summary's brief must not depend on it."""
-    if st.get('cycle') != 'compacting':  # a second try keeps the first's: the state the compaction left
-        st['compact_from'] = cycle_of(st)
     try:
+        if st.get('cycle') != 'compacting':  # a second try keeps the first's: the state the compaction left
+            st['compact_from'] = cycle_of(st)
         used: Any = None
         with contextlib.suppress(Exception):  # the last reading the state holds then stands
             transcript = str(hook.get('transcript_path') or '')
@@ -1249,7 +1249,10 @@ def _check(args: list[str]) -> None:
     seat = next((e.get('seat') for e in reversed(evs) if e.get('seat')), None)
     print(f'roleopt check: session {sid[:8]}' + (f' ({seat} seat)' if seat else '') + f', {len(evs)} events'
           + (f', {bad} unreadable lines skipped' if bad else ''))
-    boots = [i for i, e in enumerate(evs) if e.get('to') == 'booting' and e.get('event') in ('boot', 'session-start')]
+    # a cycle starts at a typed role command or at a compaction's session-start; a resume compacts nothing, so it
+    # starts no cycle
+    boots = [i for i, e in enumerate(evs) if e.get('to') == 'booting' and e.get('event') in ('boot', 'session-start')
+             and cast(Json, e.get('detail') or {}).get('source') != 'resume']
     comps = [i for i, e in enumerate(evs) if e.get('event') == 'compaction']
     # the last cycle: from the last boot before the newest compaction, through that compaction, to the next boot
     end_c = comps[-1] if comps else None
@@ -1258,8 +1261,12 @@ def _check(args: list[str]) -> None:
     s = next((i for i in boots if c is not None and i > c), None)
     stop = s if s is not None else len(evs)
     span = evs[(b if b is not None else -1) + 1:(c if c is not None else len(evs))]
-    kind = str(cast(Json, evs[c].get('detail') or {}).get('kind')) if c is not None else None
+    hook_kind = str(cast(Json, evs[c].get('detail') or {}).get('kind')) if c is not None else None
+    # the transcript's own record of the compaction tells its kind where there is one; the hook's age rule otherwise
+    size, rec_kind = boundary(evs[c].get('transcript'), evs[c].get('at')) if c is not None else (None, None)
+    kind = rec_kind or hook_kind
     idle = kind == 'idle'
+    unconfirmed = 'boot not confirmed (a note: roles do not run booted while gate 6 is off)'
 
     def first(name: str, seq: list[Json]) -> Json | None:
         return next((e for e in seq if e.get('event') == name), None)
@@ -1279,8 +1286,10 @@ def _check(args: list[str]) -> None:
         show('1', 'the boot', 'before the log')
     else:
         booted_e = first('booted', span)
+        implied = first('boot implied', span)
         show('1', 'the boot', f'{_mark(evs[b])} ({evs[b].get("event")}); booted '
-             + (f'at {booted_e.get("at")}' if booted_e else 'not run'))
+             + (f'at {booted_e.get("at")}' if booted_e else 'not run' if GATE6 else
+                (f'not run, boot implied at {implied.get("at")}; ' if implied else 'not run; ') + unconfirmed))
     show('', "the boot's checks", GATES)
     for n, label, name in (('2', 'the warning', 'warning'), ('3', 'the hand-over line', 'hand-over line'),
                            ('4', 'the hand-over', 'handed-off')):
@@ -1301,7 +1310,6 @@ def _check(args: list[str]) -> None:
         ce = evs[c]
         d = cast(Json, ce.get('detail') or {})
         tries = sum(1 for e in evs[c:stop] if e.get('event') == 'compaction')
-        size = boundary(ce.get('transcript'), ce.get('at'))[0]
         size_s = f'size {size} (the harness\'s count)' if size else f'size {ce.get("reading")} (the last reading)'
         ln: Any = ce.get('lines')
         setting: Any = cast(Json, ln).get('setting') if isinstance(ln, dict) else None
@@ -1321,12 +1329,17 @@ def _check(args: list[str]) -> None:
             text += ("; below the hand-over line during a turn, with no hand-over: a manual compaction, or the "
                      "harness's point sits below the gauge's lines")
         show('5', 'the compaction', text)
+        if rec_kind and rec_kind != hook_kind:
+            print(f"  note: the transcript's record says {rec_kind}, the pre-compact hook said {hook_kind}: "
+                  "the record's kind is used")
         show('6', 'the session-start line', 'missing' if s is None else
              f'present {evs[s].get("at")} (source {cast(Json, evs[s].get("detail") or {}).get("source")}, '
              f'{cast(Json, evs[s].get("detail") or {}).get("chars")} characters)')
         nxt = next((i for i in comps if i > c and (s is None or i > s)), len(evs))
         again = first('booted', evs[s + 1:nxt]) if s is not None else None
-        show('7', 'the boot again', f'booted at {again.get("at")}' if again else 'missing')
+        implied = first('boot implied', evs[s + 1:nxt]) if s is not None else None
+        show('7', 'the boot again', f'booted at {again.get("at")}' if again else 'missing' if GATE6 else
+             (f'boot implied at {implied.get("at")}; ' if implied else '') + unconfirmed)
     odd = [e for e in evs[(b if b is not None else 0):stop + 1] if e.get('event') == 'unexpected']
     for e in odd:
         print(f'  unexpected: {e.get("from")} -> {e.get("to")} by {cast(Json, e.get("detail") or {}).get("by")} '
