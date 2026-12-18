@@ -1,11 +1,12 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 19:37 local.
+Refreshed: 2026-12-18 20:03 local.
 
 ## Decisions waiting
 
 - Cycle-Text review S4: should a new project get a starting number for its effective range (this repository's 330,000, ending at the hand-over line), or none? The CTO recommends the starting number (`atrio-20261216-2/cto/65` point 4).
+- Go on Lane Gates' one CEO-gated file, `skills/compaction-roleopt/SKILL.md` (head 62e46e93, 15 lines added, 4 removed): setup now adds seven hooks, not four, so the gauge can stop a turn's end, a spawn or a huge read while a hand-over is overdue, and hold an automatic compaction until the hand-over is written; the setup check lists the seven. Reviews passed with minors. The CTO recommends yes.
 
 ## Next for the CEO
 
