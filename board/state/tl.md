@@ -33,8 +33,9 @@ Last event covered: 2026-12-18, 09:00 UTC. Seat generation 3; re-booted in place
   The Architect wrote the docs for 83, 107 and Records; it pushes `docs/atrio-check.md`'s three lines and the `-18-1`
   consult line after Docs' code merge (released 09:00).
 - **Lane Log** (`issue/atrio-20261216-2-log`, `.worktrees/atrio-20261216-2-log`): c64cbec1 PASSED WITH MINORS (top-tier;
-  record pushed). **Its fold runs:** worker `a68d821a5aaa4d86b` (Opus), sent the drain line at 08:59 (finish the
-  phase, push, report in the last commit message). The fold: the review's S1 (a resume keeps the state it left and
+  record pushed). **Its fold:** worker `a68d821a5aaa4d86b` stopped on the drain at d3ad0cd2 (the gauge code done;
+  the checker, the tests, the mutations and the byte check not done; 3 old tests fail on purpose); a fresh Opus worker
+  finishes it from 09:05. The fold: the review's S1 (a resume keeps the state it left and
   returns to it; `check` does not start a cycle at a resume), S2 (a way out of `compacting` with no session-start), S3
   (three fail-open tests), S4 and the Architect's (2) ("boot implied" while gate 6 is off; `check` notes "boot not
   confirmed"), nice 5-7, the transcript's compaction record as the checker's second source of the kind
@@ -76,7 +77,7 @@ Last event covered: 2026-12-18, 09:00 UTC. Seat generation 3; re-booted in place
 ## Message ids handled since the last hand-over
 - 2026-12-18 after the 05:50 re-boot: `-16-2/cto/39` to `/cto/58`, `seat/cto/14`; the Architect's `-16-2/architect/10`,
   `/11`, `-18-1/architect/5`, `/6`, `-18-2/architect/1`, `-17-10/architect/2`.
-- The last handled: from the CTO `/cto/58`; from the Architect `-18-1/architect/6`.
+- The last handled: from the CTO `/cto/58`; from the Architect `-16-2/architect/14`.
 
 ## Messages drafted, not sent
 - None.
