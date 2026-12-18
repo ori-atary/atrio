@@ -225,6 +225,7 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 06:08 UTC Lane Drills: drill 4's stranger check PASSED (a fresh Sonnet reader of the charter and the human's words only: users, an observable bar and "a booking is never lost", each quoted). Its one fault (`CLAUDE.md` line 3 past the go) goes to the CTO for the fold.
 - 2026-12-18 06:09 UTC Lane 107: round 3 at 884feeda FAILED its Opus delta review (must-fix 1: the rewrap joined mode A's step 2 onto step 1 in CEO-gated text; record `board/reviews/issue-atrio-20261216-2-107-884feeda.md`). The second failed round: options to the CTO, challenged with the Architect, before round 4.
 - 2026-12-18 06:09 UTC Lane Drills: `/cto/43`: DoD 4 now allows every change the one page lists and the human approves; drill 4's line-3 fault folds into Lane 107; drill 4 runs once more on the final v2.7 main before the tag (about 7M).
+- 2026-12-18 06:10 UTC Lane 107: round 4 opened on `/cto/45` (SKILL.md rebuilt from main with only the lane's lines and `/cto/43`'s fold, no rewrap; files reached only through `CLAUDE.local.md` unmovable; the second importer pinned); a fresh Sonnet worker runs.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 

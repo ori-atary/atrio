@@ -37,7 +37,7 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
   - **Merged:** T 26002e1; Gauge 7fe93ef; Guard 78395cb; **S 3f2df79** (02:34); **K 75c393c** (03:34, required check
     4719/3). The Architect has written S's and K's docs (6dbf854, fb9b887).
   - **Running now** (each pushes its branch; its report is in its last commit message):
-    - Lane 107 round 3 at 884feeda FAILED (mode A step 2 joined onto step 1; record in `board/reviews/`); options to the CTO and the Architect, round 4 waits. Was, on `/cto/39`: drop the import propagation, `CLAUDE.local.md`
+    - `abaa73656f9d470eb`: Lane 107 round 4 (Sonnet) on `/cto/45` (round 3 at 884feeda FAILED: step 2 joined onto step 1); SKILL.md rebuilt from main, no rewrap, plus `/cto/43`'s fold; a third fail goes to the CTO. Round 3 was, on `/cto/39`: drop the import propagation, `CLAUDE.local.md`
       never movable, §1's phrase "except `CLAUDE.local.md`", rewrap, two fixtures. Next: a fresh Opus delta review, the
       head with its CEO-gated lines to the CTO for the CEO's one go, the suite, the merge.
     - `ab320f70c3eb8a5d4`: the Opus delta review of 83's fold at c2015133 (worker `a67a0da5f7599ebca` ended), on `/cto/40`: the arithmetic depth with three rows, the `/architect/8`
@@ -81,9 +81,9 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
 ## Message ids handled since the last hand-over
 - **2026-12-17 (gen 3, after 16:43):** `-16-2/cto/22` to `/cto/30`, `-17-7/cto/6` and `/cto/7`; the Architect's
   `-16-2/architect/3` to `/7`.
-- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/44`, `seat/cto/14`; the Architect's `-18-2/architect/1`; the Architect's `seat/architect/14` and `/15`,
+- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/45`, `seat/cto/14`; the Architect's `-18-2/architect/1`; the Architect's `seat/architect/14` and `/15`,
   `-16-2/architect/8` and `/9`.
-- The last message handled from the CTO is `/cto/44`; from the Architect, `-16-2/architect/9`.
+- The last message handled from the CTO is `/cto/45`; from the Architect, `-16-2/architect/9`.
 
 ## Messages drafted, not sent
 - None.
