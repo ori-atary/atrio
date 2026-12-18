@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 23:17 local.
+Refreshed: 2026-12-18 23:55 local.
 
 ## Decisions waiting
 
@@ -26,7 +26,7 @@ None right now.
   - Merged: S and K, on the CEO's go.
   - Merged: item 83's guard hardening (dc71a84).
   - Merged: the start-load check (item 107, 0c57a1b), the record checks (Lane Records, 0fe9553) and Lane Docs' code part (76c5c45). The helpers are live in all three role windows (48914db; L1 and L4 passed).
-  - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes done; the event log (Lane Log) merged at 357814f; item 120 (git calls made safe) merged at 7c11ace; the spend measure (item 122) at 290fe6d; the signing harness at 0a3f746; Gates at 2bf5064; Lines and Cycle-Text's fix round open; then the signing run. Spend: 1,661.1M since 12-16, every window; about 1.9B forecast at the tag (`/cto/65`).
+  - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes done; the event log (Lane Log) merged at 357814f; item 120 (git calls made safe) merged at 7c11ace; the spend measure (item 122) at 290fe6d; the signing harness at 0a3f746; Gates at 2bf5064; the standard's new wording at 63beb2d; Lines at 6d5dff9; then item 128, the CEO's `/atrio` window and the signing run. Spend: 1,817.7M since 12-16, every window; about 1.9B forecast at the tag (`/cto/65`).
   - Then drill 4, the docs gate, the release note and the tag.
 - The benchmark: brief `atrio-20261217-9` is closed, accepted in part. Brief `atrio-20261218-5` (the bench TL): the plan, the environment, the configurations and the runbooks, no paid run, so the next benchmark brief is ready for the CEO's grant at the v2.7 tag.
 
