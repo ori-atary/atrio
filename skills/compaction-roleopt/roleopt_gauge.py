@@ -1228,7 +1228,9 @@ def _mark(e: Json | None) -> str:
 
 def check_cmd(args: list[str]) -> int:
     """Print the marks of one session's last cycle, from its event log. It reports and judges nothing that blocks:
-    it always exits 0."""
+    it always exits 0. A resume starts no cycle. A compaction's kind is the one its transcript record tells, where
+    there is one, with a note when the pre-compact hook told another. While gate 6 is off, a boot with no `booted`
+    is a note ("boot not confirmed"), never a missing mark."""
     try:
         _check(args)
     except Exception as e:  # noqa: BLE001 - a report, never a failure
