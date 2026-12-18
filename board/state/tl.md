@@ -25,7 +25,7 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
   wait idle for the compaction); `/cto/43` (drill 4 runs once more on the final main before the tag, about 7M; DoD 4
   allows what the one page lists and the human approves); `/cto/50` (`/atrio` step 6 naming step 7's files waits for
   after the tag unless drill 4's final run shows its false fault). Drill 1 after the tag (`/cto/37`). `/cto/61`: Lane Cycle-Text waits
-  for the CEO's acceptance of consult `atrio-20261218-2` (named context lines, item 124, now in v2.7); its scope, the
+  for the CEO's acceptance of consult `atrio-20261218-3` (named context lines, item 124, now in v2.7; answered at e696a1f, three points for the CEO, its part 3 says which lane takes which file); its scope, the
   gauge's top line and Docs' text part then take the change; role windows are 550,000/400,000.
 - **Standing brief rule** (`/cto/57`): every worker and reviewer brief says git work happens only in a detached
   worktree or a clone outside the repository, git is never pointed at another checkout, and `GIT_DIR`/`GIT_WORK_TREE`
