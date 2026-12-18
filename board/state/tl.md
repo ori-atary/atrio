@@ -33,7 +33,8 @@ at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-
 
 ## Work in flight (agent task ids, brief ids)
 - **Running after `handed-off`:** Cycle-Text fix round 2 BUILT at a1f5f0a (worker `a01769b7feec5d4a5`, ended); its Fable delta
-  review FAILED on one clause (record `...-a1f5f0ab.md`; my wording); one-clause fix `ac83fe95c59f98658` runs (19:45). (NEXT 1; it pushed its
+  review FAILED on one clause (my wording); round 3 at **af10dc7d PASSED** (record `...-af10dc7d.md`); **the ping went to the CTO
+  at 19:44**; waiting for the CEO's go. Lines' full review (Fable) `a43f2342dcce66698` runs (19:45). (NEXT 1; it pushed its
   own head). Lines' worker `abe2ebd5b75cef503` ended (branch pushed).
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, GitEnv 7c11ace, Spend
   290fe6d, Harness 0a3f746 (45.0M vs 15M/22M), Gates 2bf5064 (62.6M vs 27M/40M; live checks PASSED, lane line 18:55).
@@ -75,7 +76,7 @@ at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-
   `spend` holds an untracked `scratch_nl/` copy of the Architect's script.
 
 ## Messages received, not yet handled
-- The CTO (17:45): ping when Cycle-Text passes its delta review (NEXT 1 says what to send).
+- None (the CTO's ping request of 17:45 was answered at 19:44).
 
 ## Messages sent, not yet acknowledged
 - "TL handing over in place" to the CTO and the Architect at 19:16 (no ack needed).
