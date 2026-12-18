@@ -32,6 +32,7 @@ Architect's findings keep their own facts; this file only gathers them.
 | Consult `atrio-20261218-3` (named lines) | 7M / 10M granted; the Architect's 5M / 8M | | 1 | `docs/consults/atrio-20261218-3.md` |
 | Consult `atrio-20261218-4` (names with meaning) | 5M / 8M granted; the Architect's 4M / 6M | | | `board/briefs/atrio-20261218-4.md` |
 | The CEO's `/atrio` windows, smaller role windows | no figure given | about 14M (`-18-2`), about 3.5M (`-18-3`) | 1 each | their records |
+| The CEO's `/atrio` window, the gates live (`-19`) | 12M / 18M, on a plan the TL trialled first (`/cto/72`) | about 4.0M (0.33x): Edit by Edit, read only what it wrote | 1 | `.claude/atrio_record_2026-12-19.md` |
 | Lane GitEnv (item 120) | 6M / 9M | 17.8M at its merge (2.96x central), 7c11ace: build 13.0M, review 4.8M, the TL window not in it | build, review | `lanes.md` |
 | Lane Gates | 27M / 40M | 57.7M (2.1x) at its second review (PASS WITH MINORS), with a fix round (4M/6M) and a delta review (3M/5M) to come | | `lanes.md` |
 | Lane Harness | 15M / 22M | 45.0M at its merge (3.0x central), 0a3f746: build 26.6M, review 5.0M, fix round 10.5M, delta review 2.1M, the two-call fix and the rebase check 0.8M | build, review (FAIL), fix, delta review, two refused merges | `lanes.md` |
