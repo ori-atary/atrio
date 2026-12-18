@@ -4,8 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-18 04:02 local, re-booted in place after a resume (seat generation 4). The TL's and Architect's windows ended about 23:10 on 2026-12-17 (no longer listed); S and K are not merged; a merge lock from 23:07 is left. `main` at
-fa18254. Releases: v2.6 and v2.6.1 tagged. The CEO woke the TL and the Architect at about 04:15; check-ins sent (`seat/cto/12`).
+Last event covered: 2026-12-18 07:56 local. Re-booted in place after an idle compaction (seat generation 4, last ruling `-16-2/cto/38`). The CEO's `/atrio` window is open (helpers, items 105 and 109, the Sub-projects paragraph): expect its record line. The TL re-booted and runs Lane 83's verdict, the delta reviews of Records and 107, and drill 4. Item 114 (P0, idle compaction) is with the Architect for design. On every re-boot: re-tell the CEO what `board/BOARD.md` "Next for the CEO" holds.
 
 ## Decisions and where each is recorded (`board/decisions/`)
 - Earlier ones stand (this file's git history, and `board/decisions/` by date).
