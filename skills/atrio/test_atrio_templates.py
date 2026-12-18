@@ -781,43 +781,150 @@ def test_the_standing_envelope_sits_in_section_10_beside_the_alarm_it_does_not_r
     assert "The project profile names it and where its current figures live" in spend
 
 
-# -- the compaction rules
+# -- the compaction rules: the context plan (brief atrio-20261216-2, Lane Cycle-Text; consults atrio-20261218-3 and
+# atrio-20261218-4, the names the CEO picked)
 
-def test_the_lines_use_the_rule_with_m_and_s_as_measured_values_and_the_gap_as_a_default():
-    lines = flat(section(STANDARD, "## 8.", "`/<p>-<role>-oldtonew`"))
-    assert "Hand-over line H = the earlier of 60 % of W and C - M" in lines
-    assert "Warning = the earlier of 55 % of W and H - S" in lines
-    assert "compaction C is 65 % of W" in lines
-    assert "the largest gap measured, about 34,000 tokens, fixed (the gauge learns none)" in lines
-    assert "a default" not in lines and "longest step a role may start after the warning" in lines
-    assert "learns" not in lines.replace("the gauge learns none", "")
-    assert "is 14,600 tokens: 1.3 times the largest measured hand-over (11.2k)" in lines
-    assert "is 50,000 tokens: the 99th percentile of 1,117 steps" in lines
-    assert "rounded up to the next 5k" in lines
-    assert "Both are measured values" in lines and "consult `atrio-20261217-6`" in lines
-    assert "They are the same in every project" in lines and "sets its own" not in lines
-    m = numbers_in(re.search(r"\*\*M\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1]
-    largest = float(re.search(r"hand-over \(([\d.]+)k\)", lines).group(1)) * 1000
-    assert m >= 1.3 * largest  # M keeps the 1.3x margin over the largest measured hand-over
+PLAN_NAMES = ("The boot load", "The working room", "The short-step line", "The step limit", "The hand-over line",
+              "The hand-over room", "The reserve", "The compaction point", "The harness gap",
+              "The auto-compact setting")
 
 
-def test_the_floor_is_the_largest_of_three_bounds_computed_again_from_the_stated_values():
-    lines = flat(section(STANDARD, "## 8.", "`/<p>-<role>-oldtonew`"))
-    m = numbers_in(re.search(r"\*\*M\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1]
-    s = numbers_in(re.search(r"\*\*S\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1]
-    boot = int(re.search(r"re-boot measured, (\d+)k tokens", lines).group(1)) * 1000
-    for bound in ("(boot + 2 S) / 0.60", "(boot + M + 2 S) / 0.65", "(boot + S) / 0.55"):
-        assert bound in lines
-    floor = max((boot + 2 * s) / 0.60, (boot + m + 2 * s) / 0.65, (boot + s) / 0.55)
-    stated = int(re.search(r"that is ([\d,]+) tokens", lines).group(1).replace(",", ""))
-    assert stated == math.ceil(floor), "the floor the standard states must follow from its own M, S and boot"
+def section_8():
+    return section(STANDARD, "## 8.", "## 9.")
 
 
-def test_after_the_warning_a_role_starts_no_step_longer_than_s_and_splits_longer_work():
+def plan_rows():
+    """The context plan's table in section 8: name to (what it is, value), in the table's order."""
+    rows = {}
+    for line in section(STANDARD, "**The context plan,**", "- **The effective range**").splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if line.startswith("| The "):
+            rows[cells[0]] = (cells[1], cells[2])
+    return rows
+
+
+def plan_value(name):
+    return numbers_in(plan_rows()[name][1])[0]
+
+
+PERSISTENCE_PARAGRAPH = (
+    "## 8. Hand-over in place Every long session fills its context, and Claude Code then compacts it: the context "
+    "resets. ATRIO's rule is that a role never meets that reset unprepared. Each role works to a context plan, fixed "
+    "before it starts. It begins every cycle already carrying its boot load, and what lies between that and the "
+    "hand-over line is its working room. One step limit before the hand-over line it crosses the short-step line, and "
+    "from there it starts nothing longer than the step limit, so no piece of work is caught half-done. At the "
+    "hand-over line it stops work and writes what it knows into its state file. The hand-over room pays for that "
+    "writing, and the reserve above it is never planned for. Only then comes the compaction point, where Claude Code "
+    "compacts the window, a harness gap under the auto-compact setting. The same window boots again as the same role "
+    "and reads its file. The context resets; the role's knowledge persists.")
+
+
+def test_section_8_names_no_percent_and_opens_with_the_persistence_principle():
+    text = section_8()
+    assert "%" not in text, "a line of the context plan is a named amount of tokens, never a percent"
+    principle = flat(section(STANDARD, "## 8.", "Every role window is launched"))
+    assert principle.startswith("## 8. Hand-over in place Every long session fills its context, and Claude Code "
+                                "then compacts it: the context resets.")
+    assert principle.endswith("The context resets; the role's knowledge persists.")
+    assert principle == PERSISTENCE_PARAGRAPH, "the paragraph is consult atrio-20261218-4, part 4, word for word"
+    for name in PLAN_NAMES + ("The context plan",):  # the effective range belongs to the plan's sizing, not here
+        assert name[len("The "):] in principle, name
+    assert "warning line" not in flat(text) and "safety buffer" not in flat(text)
+
+
+def test_the_context_plan_holds_the_names_the_ceo_picked_bottom_up_with_a_kind_for_each_value():
+    rows = plan_rows()
+    assert tuple(rows) == PLAN_NAMES
+    kinds = {name: value.split(": ", 1)[1] for name, (_, value) in rows.items() if ": " in value}
+    assert kinds == {"The boot load": "a load", "The step limit": "a limit", "The hand-over room": "an allowance",
+                     "The reserve": "chosen", "The harness gap": "the harness's, measured"}
+    assert rows["The hand-over line"][1] == "the end of the effective range"
+    assert "a hand-over that uses it is a finding" in rows["The reserve"][0]
+    assert "from the start of the old-to-new to `handed-off`" in rows["The hand-over room"][0]
+    assert "the sum of everything below it" in rows["The auto-compact setting"][0]
+    text = flat(section_8())
+    assert "It runs from zero to the hand-over line" in text
+    assert ("The auto-compact setting is the effective range plus the hand-over room, the reserve and the harness "
+            "gap") in text
+    assert "The gauge warns when a role crosses the short-step line" in text
+
+
+def test_each_value_follows_its_kind_from_the_measures_the_standard_cites():
+    text = flat(section_8())
+    assert "A load is 1.3 times its measured average" in text
+    assert "An allowance is 1.3 times its measured average, and never below the largest measured" in text
+    assert "A limit is a percentile" in text and "consult `atrio-20261218-3`" in text
+    boot_avg = float(re.search(r"boot load from \d+ boots after a compaction, average ([\d.]+)k", text).group(1))
+    assert plan_value("The boot load") == math.ceil(1.3 * boot_avg) * 1000
+    avg, largest = re.search(r"hand-over room from \d+ hand-overs, average ([\d.]+)k, largest ([\d.]+)k", text).groups()
+    room = plan_value("The hand-over room")
+    assert room >= 1.3 * float(avg) * 1000 and room >= float(largest) * 1000
+    p99, later = re.search(r"99th percentile of the three roles' steps, rounded up to the next 5k: ([\d.]+)k over "
+                           r"[\d,]+ steps .*?; [\d,]+ steps to [\d-]+ give ([\d.]+)k, under it", text).groups()
+    assert plan_value("The step limit") == math.ceil(float(p99) / 5) * 5000 >= float(later) * 1000
+    assert "One set of values serves every project and every model" in text and "sets its own" not in text
+
+
+def test_the_lines_are_placed_down_from_the_setting_and_the_floor_is_a_sum_of_the_stated_values():
+    text = flat(section_8())
+    assert ("the compaction point is the setting less the harness gap; the hand-over line is the compaction point "
+            "less the reserve and the hand-over room; the short-step line is the hand-over line less the step "
+            "limit") in text
+    floor = re.search(r"the effective range is at least the boot load plus two step limits, ([\d,]+) tokens, and "
+                      r"the auto-compact setting at least ([\d,]+) tokens", text)
+    assert floor, "the floor names its two amounts"
+    least_range, least_setting = (int(n.replace(",", "")) for n in floor.groups())
+    assert least_range == plan_value("The boot load") + 2 * plan_value("The step limit")
+    assert least_setting == least_range + sum(plan_value(n) for n in ("The hand-over room", "The reserve",
+                                                                       "The harness gap"))
+
+
+def test_past_the_short_step_line_and_after_handed_off_a_role_starts_no_step_longer_than_the_step_limit():
     step = flat(section(STANDARD, "**The step rule.**", "**Each party"))
-    assert "After the warning, a role starts no step longer than S" in step
+    assert "Past the short-step line, a role starts no step longer than the step limit" in step
     assert "split, with a record between the parts" in step
     assert "spawning a lane is a step" in step
+    assert ("After `handed-off`, the role works on from its state file in steps no longer than the step limit, "
+            "keeps the file current, and does not wait for the compaction") in step  # atrio-20261216-2/cto/58
+
+
+def test_the_cycle_has_its_six_states_and_the_two_commands_are_its_only_doors():
+    cycle = section(STANDARD, "**The cycle, held by code.**", "**The gates.**")
+    rows = re.findall(r"^\| ([a-z, ]+) \| ([a-z ]+) \|", cycle, re.M)
+    assert [to for _, to in rows] == ["warned", "at the line", "handed off", "compacting", "booting", "working"]
+    pairs = {(a.strip(), to) for froms, to in rows for a in froms.split(",") if a.strip() != "any"}
+    assert pairs == set(GAUGE.ALLOWED), "the table is the gauge's own"
+    assert {s for pair in pairs for s in pair} == set(GAUGE.CYCLE)
+    row = table_row(cycle, "| warned, at the line | handed off |")
+    assert "`handed-off`" in row and "the one door (gate 3)" in row
+    row = table_row(cycle, "| booting | working |")
+    assert "`booted`" in row and "which ends every boot (gate 6)" in row
+    assert "a resume goes to booting from any state" in flat(cycle)
+    assert "it stops drift, not an attack" in flat(cycle).lower()
+
+
+def test_the_gates_are_six_each_at_a_tool_and_each_fails_open():
+    gates = section(STANDARD, "**The gates.**", "**The session-start text.**")
+    names = re.findall(r"^\d\. \*\*(.+?)\*\*", gates, re.M)
+    assert names == ["The turn's end", "The compaction", "The hand-over", "The spawn", "The big read", "The boot"]
+    text = flat(gates)
+    assert "never by reading a shell command" in text
+    assert "Every gate fails open" in text and "never that it is true" in text
+    assert "missing, written before the warning, without the template's headings, far over its cap, or not committed" in text
+    start = flat(section(STANDARD, "**The session-start text.**", "**The step rule.**"))
+    assert "within the harness's cap on a hook's output" in start and "dropped first" in start
+    assert "\"Next for the CEO\"" in start and "naming the line to read on from" in start
+
+
+def test_the_hand_over_ends_with_handed_off_and_the_boot_with_booted():
+    oldtonew = flat(section(STANDARD, "`/<p>-<role>-oldtonew`", "**Between hand-overs,**"))
+    assert oldtonew.endswith("4. Run the gauge's `handed-off` command. On a refusal, fix what it names and run it again.")
+    boot = section(STANDARD, "**The boot", "Sub-agents survive")
+    steps = re.findall(r"^\d\. ", boot, re.M)
+    assert len(steps) == 4 and flat(boot).endswith("4. Run the gauge's `booted` command. It ends the boot. On a refusal, "
+                                                   "fix what it names and run it again.")
+    assert "Read the installation profile, the state file" in flat(boot)
+    assert "on from the line the session-start text names" in flat(boot)
 
 
 def test_each_party_keeps_its_own_clock_and_the_checkin_names_the_last_message_handled():
@@ -832,7 +939,7 @@ def test_each_party_keeps_its_own_clock_and_the_checkin_names_the_last_message_h
 
 def test_the_drain_has_its_five_steps_with_the_three_refinements():
     drain = section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`")
-    steps = re.findall(r"^\d\. (.*?)(?=^\d\. |^\n|^After the boot)", drain, re.M | re.S)
+    steps = re.findall(r"^\d\. (.*?)(?=^\d\. |^\n|^After its hand-over)", drain, re.M | re.S)
     assert len(steps) == 5
     start, record, send, bound, never_stop = [flat(s) for s in steps]
     assert "starts no new sub-agent" in start
@@ -851,19 +958,33 @@ def test_the_drain_has_its_five_steps_with_the_three_refinements():
     retire = flat(section(STANDARD, "**To a new window**", "## 9."))
     assert "verify each worker's work is pushed" in retire
     assert "answer counts only if it arrived" in flat(drain)
-    after = flat(drain.split("After the boot", 1)[1])
-    assert "resumes each ended sub-agent by its id" in after and "fresh one from the branch" in after
+    after = flat(drain.split("After its hand-over", 1)[1])
+    assert ", it resumes each ended sub-agent by its id" in after and "fresh one from the branch" in after
+    assert "After the boot" not in flat(drain) and "back after the compaction" not in flat(section_8())
+    assert ("Tell the other two roles, in one line: \"<role> handed over in place; working on\"") in flat(
+        section(STANDARD, "`/<p>-<role>-oldtonew`", "**Between hand-overs"))  # consult atrio-20261218-1, (d)
 
 
-def test_the_standards_numbers_are_the_gauges_and_the_charters_cap_is_the_checks():
-    lines = flat(section(STANDARD, "## 8.", "`/<p>-<role>-oldtonew`"))
-    assert numbers_in(re.search(r"\*\*M\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1] == GAUGE.M_TOKENS
-    assert numbers_in(re.search(r"\*\*S\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1] == GAUGE.S_TOKENS
-    assert int(re.search(r"about ([\d,]+) tokens, fixed", lines).group(1).replace(",", "")) == GAUGE.GAP_DEFAULT
+# The gauge places the lines from these values. Until Lane Lines (item 124's gauge part) gives it the context plan's
+# values, it still places them by percents with the older measures: the check below is then expected to fail, and
+# strict, so it turns into a plain check the moment the gauge's arithmetic has no percent.
+GAUGE_BY_PERCENT = "hand_pct" in __import__("inspect").signature(GAUGE.place_lines).parameters
+
+
+def test_the_standards_unchanged_numbers_are_the_gauges_and_the_charters_cap_is_the_checks():
+    assert plan_value("The step limit") == GAUGE.S_TOKENS
+    assert plan_value("The harness gap") == GAUGE.GAP_DEFAULT
     drain = flat(section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`"))
     assert int(re.search(r"(\d+) minutes after the warning", drain).group(1)) == GAUGE.DRAIN_MINUTES
     cap = int(re.search(r"about (\d+) lines", rule13(8)).group(1))
     assert cap == CHECK.CHARTER_CAP
+
+
+@pytest.mark.xfail(GAUGE_BY_PERCENT, reason="Lane Lines gives the gauge the context plan's values", strict=True)
+def test_the_context_plans_values_are_the_gauges():
+    assert plan_value("The hand-over room") == GAUGE.M_TOKENS
+    assert plan_value("The boot load") == GAUGE.BOOT_TOKENS
+    assert plan_value("The reserve") == GAUGE.RESERVE_TOKENS
 
 
 def test_the_drain_names_what_the_state_template_asks_for_each_running_sub_agent():
@@ -949,3 +1070,44 @@ def test_invariant_i4_states_what_the_guard_enforces_for_a_reviewer():
     row = next(line for line in STANDARD.split("\n") if line.startswith("| I4 |"))
     assert ("file tools: writes only outside the repository; commands: no write to a governing or CEO-gated path, "
             "no commit or push") in row
+
+
+def test_the_gate_sentences_say_what_the_merged_gauge_does_and_no_more():
+    gates = flat(section(STANDARD, "**The gates.**", "Every gate fails open"))
+    assert ("Gates 1, 2, 4 and 5 act on the state file, and only where the role has a `state_file` key; during a "
+            "boot, gates 1 and 4 hold with `boot_gate` alone (gate 6).") in gates
+    assert ("The gate notes a sent message, a spawn, or a tool write of a project file; a commit or push made in a "
+            "shell is not seen.") in gates
+    assert ("It blocks at most once for each record, and never while the turn already goes on after a block: a second "
+            "stop for the same record is let through and logged as a miss.") in gates
+    assert "an automatic compaction past the short-step line waits for `handed-off`" in gates
+    assert "the check-in is asked for once" in gates
+    assert f"held at most {GAUGE.GATE2_HOLDS} times in a cycle" in gates
+    assert ("held at most 10 times in a cycle; after that the rest of the cycle is let through, each try logged as a "
+            "miss") in gates
+    assert ("between the short-step line and the hand-over line, a read larger than the room left before the "
+            "hand-over line is refused, except of the state file") in gates
+    assert "bounded time" not in gates and "the turn does not end" not in gates
+
+
+def test_a_new_project_gets_this_repositorys_lines_as_its_starting_point_and_the_tl_sizes_its_lanes():
+    plan = flat(section(STANDARD, "- **The effective range**", "- **The gauge places"))
+    assert ("starts from this standard's reference repository's measurements, made on a model with a 1,000,000-token "
+            "window: the auto-compact setting 400,000, which puts the hand-over line, the end of the effective range, "
+            "at 330,000, the short-step line at 280,000 and the compaction point near 366,000") in plan
+    assert "A model with a smaller window derives its own, by the named lines." in plan
+    assert "The project changes them after its own retro." in plan
+    assert ("A project whose model window lies close above its auto-compact setting does not switch the compaction "
+            "gate (gate 2) on as it is: gate 2 is bounded by ten tries, not by tokens, and ten holds grew the context "
+            "by about 44,000 tokens, to past the setting.") in plan  # ruling /cto/69
+    assert GAUGE.GATE2_HOLDS == 10
+    gap, reserve, room, step = (plan_value(n) for n in ("The harness gap", "The reserve", "The hand-over room",
+                                                        "The step limit"))
+    assert 400000 - gap - reserve - room == 330000 and 330000 - step == 280000 and 400000 - gap == 366000
+    skill = flat((ROOT / "skills" / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8"))
+    assert "400,000" in skill and "330,000" in skill  # the roleopt skill's starting numbers
+    assert "During a boot, gates 1 and 4 hold with `boot_gate` alone (gate 6)." in skill
+    assert "**Each entry** has `\"shell\": \"bash\"` and `\"timeout\": 15`. **Each but `PreCompact`** has this" in skill
+    assert "and each role has `state_file` and `boot_gate`;" in skill
+    assert ("The TL sizes each lane so that its sub-agent ends under the roles' hand-over line, for a sub-agent has no "
+            "hand-over line.") in flat(section(STANDARD, "**Each party on its own clock.**", "**The TL's drain.**"))
