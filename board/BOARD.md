@@ -19,6 +19,7 @@ None right now.
   - Merged: T, the gauge, and the helpers' guard (L1-L4 passed).
   - Merged: S and K, on the CEO's go.
   - In review: item 83's lane, Lane Records and item 107 (107 needs the CEO's go at its head).
+  - Item 114, persistence across idle compactions (the CEO, `2026-12-18-persistence-into-v2-7.md`): the Architect designs it first.
   - Then drill 4, the docs gate, the release note and the tag.
 - The benchmark: brief `atrio-20261217-9` is closed, accepted in part. The next benchmark brief follows the v2.7 tag, and its grant is the CEO's.
 
