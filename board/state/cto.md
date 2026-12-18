@@ -11,7 +11,9 @@ Last event covered: 2026-12-19 01:28 local. CTO handed over in place (this windo
 - **This window:** past the short-step line (285k at 01:16; hand-over line 330k). Hand over in place at the next quiet
   step with `/atrio-cto-oldtonew`.
 
-## v2.7 (brief `atrio-20261216-2`): the road to the tag
+## Work in flight
+
+### v2.7 (brief `atrio-20261216-2`): the road to the tag
 - **Merged on 12-18:** GitEnv 7c11ace (item 120), Spend 290fe6d (item 122), Harness 0a3f746, Gates 2bf5064 (go
   `2026-12-18-go-v2-7-gates-skill.md`), Cycle-Text 63beb2d (go `2026-12-18-go-v2-7-cycle-text.md`), Lines 6d5dff9,
   item 128 cca0ce9. Live: gates 1, 2, 4, 5 (`/cto/68`), boot_gate with a resume (item 128's lane line).
@@ -29,7 +31,7 @@ Last event covered: 2026-12-19 01:28 local. CTO handed over in place (this windo
 - **The 400k lines, live:** TL two clean cycles (warning 280,433 / 286,535; handed-off 312k / 308k; compaction "at the
   line" 365,897 / 366,283; re-boot). Architect: warning 280,129, handed-off 309k. Four idle compactions re-booted.
 
-## Benchmark (item 42)
+### Benchmark (item 42)
 - Brief `atrio-20261218-5` ACCEPTED (26.6M): the plan for the next brief, the configurations, ChainSWE's runbook, the
   environment script (83 PASS on a clean run). Grant raise `2026-12-18-grant-raise-atrio-20261218-5.md`.
 - Next benchmark brief about 145M central, 216M buffered, plus the smoke run 110M/165M: to the CEO at the tag. It
