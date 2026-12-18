@@ -103,7 +103,10 @@ NOMINAL_COMPACTION_PCT = 65
 DRAIN_MINUTES = 40
 BOARD_CHECKS = ('.claude/atrio/tools/atrio_check.py', 'tools/atrio_check.py')  # an adopting project's copy, then this repository's
 BOARD_EVERY_S = 1800   # on a prompt that is not the boot: the board is looked at again after this long
-BOARD_TIMEOUT_S = 15
+# The check's own git calls may each take 30 s, but the hook that runs the gauge is killed by the harness at 15 s, and
+# then the gauge's core line is lost with it. The check's normal run is about half a second, so 5 s is generous, and
+# a slow one is dropped (no note) long before the hook is at risk.
+BOARD_TIMEOUT_S = 5
 BOARD_LINES = 5        # stale records printed; the rest are counted
 BOARD_LINE_MAX = 220   # characters of one record's line
 AUTO_COMPACT_ENV = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW'

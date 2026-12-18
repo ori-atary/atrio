@@ -30,13 +30,15 @@ check's own folder.
                     (no such file, or a wrong command line).
 
   --board           the board's own records, kept by their owners (brief atrio-20261216-2, Lane Records, backlog
-                    item 111): BOARD.md's refresh time against the newest decision, go or grant in
-                    <board>/decisions/ (dated by its `date:` line, else its file name; on the same day, by git: the
-                    decision's newest commit later than the page's), every brief dated 2026-12-18 or later has an
-                    `items:` line, and every lane in a lane file's "## Lanes" list has a state line. One `STALE` line
-                    per fault: file, line, what is stale, and its owner (the CTO for the page, the backlog and the
-                    briefs; the TL for lane files). It reads and writes nothing else. Exit 0 nothing is stale, 1 a
-                    record is stale. The gauge's boot line and prompt hook run it and print what it finds.
+                    item 111): BOARD.md's refresh time (its `Refreshed:` line, else the first dated line under
+                    `## Refresh time`) against the newest decision, go or grant in <board>/decisions/ (dated by its
+                    `date:` line, else its file name; on the page's own day, against the latest git time of every
+                    decision dated that day, so a later commit of the page is no refresh), every brief has an
+                    `items:` line (a warning under --record), and every lane in a lane file's "## Lanes" list has a
+                    state line. One `STALE` line per fault: file, line, what is stale, and its owner (the CTO for the
+                    page, the backlog and the briefs; the TL for lane files). It reads and writes nothing else. Exit
+                    0 nothing is stale, 1 a record is stale. The gauge's boot line and prompt hook run it and print
+                    what it finds.
 
 The modes that print their own lines and stand beside the hook checks sit in one table, `SIDE_MODES`: flag name ->
 (the flag's argparse keywords, a function(project, value) returning the exit code). A later mode, one that takes an
@@ -198,12 +200,13 @@ def _has_hooks(front):
     return bool(re.search("\\bhooks[\"']?\\s*:", front))  # also a quoted key: "hooks": or 'hooks':
 
 
-def _find_agent(agents, marks):
-    """The name of the first sub_agents entry (sorted) that holds one of the `marks` fields; None when none does."""
-    for name in sorted(agents):
-        if isinstance(agents[name], dict) and any(mark in agents[name] for mark in marks):
-            return name
-    return None
+def _find_agent(agents, marks, suffix=""):
+    """The name of the sub_agents entry that holds one of the `marks` fields; None when none does. A helper (an entry
+    with a `tools` list) is never the one: it carries the reviewer's fields too, and would otherwise stand in for the
+    reviewer. An entry whose name ends in `suffix` comes first; else the first by name."""
+    found = [n for n in sorted(agents) if isinstance(agents[n], dict) and "tools" not in agents[n]
+             and any(mark in agents[n] for mark in marks)]
+    return next((n for n in found if suffix and n.endswith(suffix)), found[0] if found else None)
 
 
 def _concrete(patterns, klass, config):
@@ -364,7 +367,7 @@ def check(project, scratch, before=False):
         governing = _concrete(config["paths"].get("governing", []), "governing", config)
         gated = _concrete(config["paths"].get("ceo_gated", []), "ceo_gated", config)
         inside = lambda path: os.path.join(probe, *path.split("/"))  # noqa: E731
-        worker, reviewer = _find_agent(agents, WORKER_MARK), _find_agent(agents, REVIEWER_MARK)
+        worker, reviewer = _find_agent(agents, WORKER_MARK), _find_agent(agents, REVIEWER_MARK, "-reviewer")
         probes = [("sub-agent %s: a governing write", worker, governing, "the config has no entry with no_write"),
                   ("sub-agent %s: a write inside the repository", reviewer, "atrio-check-probe.md",
                    "the config has no entry with the reviewer's fields"),
@@ -431,7 +434,7 @@ def check(project, scratch, before=False):
             why = ""
         rep.add_flag("config: main_only, allowed_text and the merge tool's three keys parse", settings is not None,
                      PRESENT, ABSENT, extra=why)
-        entry = agents.get(_find_agent(agents, REVIEWER_MARK))
+        entry = agents.get(_find_agent(agents, REVIEWER_MARK, "-reviewer"))
         full = isinstance(entry, dict) and all(entry.get(k) is True for k in REVIEWER_FIELDS)
         rep.add_flag("config: the reviewer's entry with its three fields", full, PRESENT, ABSENT)
         if settings is not None and settings.records_branch is not None:
@@ -778,23 +781,21 @@ def _brief_acceptance(faults, lines):
         faults.append(("FAIL", "the acceptance's Spend line: two numbers (measured against estimated) and a unit"))
 
 
-ITEMS_FROM = "2026-12-18"  # the first date of a brief that names its backlog items (decision 2026-12-18, item 111)
 OWNER_CTO, OWNER_TL = "owner: CTO", "owner: TL"
 
 
 def _items_fault(keys, front):
-    """(line, message) when a brief dated ITEMS_FROM or later has no `items: [..]` line in its front matter, else
-    None. A consult's request is not a brief of backlog items; an older brief is never failed for it. The line is
-    the front matter's closing `---`."""
-    date = keys.get("date") or ""
-    if keys.get("kind") == "consult" or not _DATE.match(date) or _bad_date(date) or date < ITEMS_FROM:
+    """(line, message) when a brief has no `items: [..]` line in its front matter, else None. A consult's request is
+    not a brief of backlog items. It is a warning, never a failure, in every project (the CTO's /cto/35). The line
+    is the front matter's closing `---`."""
+    if keys.get("kind") == "consult":
         return None
     value = keys.get("items")
     if value is not None and re.fullmatch(r"\[[^\[\]]*\]", value):
         return None
     at = len(front or []) + 2
-    return at, ("front matter: items: %s; a brief dated %s or later names the backlog items it carries, as a list "
-                "like items: [89, 83]" % ("absent" if value is None else "is not a list", ITEMS_FROM))
+    return at, ("front matter: items: %s; a brief names the backlog items it carries, as a list like items: [89, 83]"
+                % ("absent" if value is None else "is not a list"))
 
 
 def _lane_gaps(text):
@@ -831,7 +832,7 @@ def check_brief(text, path):
     _placeholders(faults, "\n".join(front), "the front matter", front=True)
     missing = _items_fault(keys, front)
     if missing:
-        faults.append(("FAIL", "line %d, %s (%s)" % (missing + (OWNER_CTO,))))
+        faults.append(("WARN", "line %d, %s (%s)" % (missing + (OWNER_CTO,))))
     title = next((e for e in rest if e.strip()), "")
     word = "Consult" if kind == "consult" else "Brief"
     if not re.match(r"# %s %s(?=[: ]|$)" % (word, re.escape(keys["id"]) if keys.get("id") else r"\S+"), title):
@@ -1195,6 +1196,8 @@ def run_record(project, value):
 # ----------------------------------------------------------------------------------------------- --board mode
 
 REFRESHED = re.compile(r"^\s*Refreshed:\s*(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?")
+REFRESH_HEADING = re.compile(r"^##\s+Refresh time\s*$", re.I)
+DATED = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?")
 MAX_STALE_SHOWN = 50
 
 
@@ -1215,6 +1218,31 @@ def _stamp(project, rel):
         return int(text) if out.returncode == 0 and text.isdigit() else None
     except (OSError, subprocess.SubprocessError):
         return None
+
+
+def _refresh_of(page):
+    """(line number, date, time or None) of the page's refresh time: its first `Refreshed: <date> [<time>]` line,
+    else the first dated line under the shipped template's `## Refresh time` heading; None when it has neither."""
+    lines = page.split("\n")
+    for at, entry in enumerate(lines):
+        match = REFRESHED.match(entry)
+        if match:
+            return at + 1, match.group(1), match.group(2)
+    for at, entry in enumerate(lines):
+        if REFRESH_HEADING.match(entry):
+            for later in range(at + 1, len(lines)):
+                if lines[later].startswith("## "):
+                    break
+                match = DATED.search(lines[later])
+                if match and not _bad_date(match.group(1)):
+                    return later + 1, match.group(1), match.group(2)
+            break
+    return None
+
+
+def _local_minute(stamp):
+    """The page's own clock for a commit time: local, to the minute, as "yyyy-mm-dd hh:mm"."""
+    return datetime.datetime.fromtimestamp(stamp).strftime("%Y-%m-%d %H:%M")
 
 
 def _read_text(path):
@@ -1248,7 +1276,7 @@ def board_faults(project):
             os.path.join(project, PAGE_NAME)):
         page_rel = PAGE_NAME  # the front page left at the root, as --caps reads it
     page = _read_text(os.path.join(project, *page_rel.split("/")))
-    newest = None
+    dated = []  # (date, name) of every decision, go or grant
     folder = os.path.join(base, "decisions")
     try:
         names = sorted(n for n in os.listdir(folder) if n.endswith(".md") and os.path.isfile(os.path.join(folder, n)))
@@ -1256,26 +1284,40 @@ def board_faults(project):
         names = []
     for name in names:
         date = _decision_date(name, _read_text(os.path.join(folder, name)))
-        if date and (newest is None or (date, name) > (newest[0], newest[1])):
-            newest = (date, name)
-    if page is not None and newest is not None:
-        refreshed = next(((at + 1, REFRESHED.match(e)) for at, e in enumerate(page.split("\n"))
-                          if REFRESHED.match(e)), None)
-        decision_rel = "%s/decisions/%s" % (board, newest[1])
+        if date:
+            dated.append((date, name))
+    if page is not None and dated:
+        newest = max(dated)
+        refreshed = _refresh_of(page)
         if refreshed is None:
-            out.append((page_rel, 1, 'no "Refreshed: <yyyy-mm-dd> <hh:mm>" line, so it cannot be told whether it is '
-                                     'current', OWNER_CTO))
+            out.append((page_rel, 1, 'no "Refreshed: <yyyy-mm-dd> <hh:mm>" line (or dated line under "## Refresh '
+                                     'time"), so it cannot be told whether it is current', OWNER_CTO))
         else:
-            at, match = refreshed
-            stale = match.group(1) < newest[0]
-            if match.group(1) == newest[0]:  # the same day: git says which was written last
-                page_at, decision_at = _stamp(project, page_rel), _stamp(project, decision_rel)
-                stale = page_at is not None and decision_at is not None and decision_at > page_at
-            if stale:
-                out.append((page_rel, at, "refreshed %s%s, older than %s (dated %s), the newest decision, go or "
-                                          "grant" % (match.group(1), " " + match.group(2) if match.group(2) else "",
-                                                     decision_rel, newest[0]), OWNER_CTO))
-    # the briefs: from ITEMS_FROM on, `items:` is in the front matter; and each lane file's lanes have state lines
+            at, day, clock = refreshed
+            shown = day + (" " + clock if clock else "")
+            culprit = None
+            if day < newest[0]:
+                culprit = newest
+            elif day == newest[0]:
+                # the page's day: every decision dated that day, by its latest git stamp, against the page's own
+                # refresh time (a later commit of the page is no refresh); a page with no time is dated by git
+                page_at = None if clock else _stamp(project, page_rel)
+                latest = None
+                for date, name in dated:
+                    if date != day:
+                        continue
+                    stamp = _stamp(project, "%s/decisions/%s" % (board, name))
+                    if stamp is None:
+                        continue
+                    late = (_local_minute(stamp) > shown) if clock else (page_at is not None and stamp > page_at)
+                    if late and (latest is None or stamp > latest[0]):
+                        latest = (stamp, date, name)
+                if latest:
+                    culprit = (latest[1], latest[2])
+            if culprit:
+                out.append((page_rel, at, "refreshed %s, older than %s/decisions/%s (dated %s), a decision, go or "
+                                          "grant newer than it" % (shown, board, culprit[1], culprit[0]), OWNER_CTO))
+    # the briefs: `items:` is in the front matter; and each lane file's lanes have state lines
     briefs = os.path.join(base, "briefs")
     try:
         entries = sorted(os.listdir(briefs))

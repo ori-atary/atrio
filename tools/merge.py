@@ -918,10 +918,11 @@ def check_lane_line(repo, commit, folder, branch, verdict_file, brief, place="th
     """Refuse a lane merge whose lane's newest state line is older than the verdict record it merges on. The lane file
     is `<folder>/briefs/<brief>/lanes.md` at `commit` (the commit the records were read from); the lane is the entry of
     its `## Lanes` list that names `branch`; the verdict's time is the time of the newest commit that touched the
-    verdict file, to the minute (a state line has no seconds). Nothing is refused, and nothing said, when the branch
-    has no verdict file (a docs-only branch), when the brief has no lane file, when the lane file has no
-    `## Lanes` list, or when no entry of it names the branch: an older brief, or a branch that is no lane, is never
-    refused for it."""
+    verdict file by its author time (a rebase rewrites the committer time, never the author time), to the minute (a
+    state line has no seconds), and a state line one minute older than that still holds (a line and a verdict
+    committed together). Nothing is refused, and nothing said, when the branch has no verdict file (a docs-only
+    branch), when the brief has no lane file, or when the lane file has no `## Lanes` list that names a branch (an
+    older form). A list that names branches, but not this one, is refused: the lane is to be added to it."""
     if verdict_file is None or not brief:
         return
     path = "%s/briefs/%s/lanes.md" % (folder, brief)
@@ -935,14 +936,18 @@ def check_lane_line(repo, commit, folder, branch, verdict_file, brief, place="th
     lanes = lane_list(text)
     name = next((n for n, b, _ in lanes or [] if b == branch), None)
     if name is None:
+        if any(b for _, b, _ in lanes or []):  # a new-form list that leaves this branch out
+            raise Refusal("%s is in no entry of the \"## Lanes\" list of %s on %s: add its lane, with the branch in "
+                          "backticks, and its state line under \"## Lane states\", and run again" % (
+                              branch, path, place))
         return
-    stamp = git_text(["log", "-1", "--format=%ct", commit, "--", verdict_file], repo)
+    stamp = git_text(["log", "-1", "--format=%at", commit, "--", verdict_file], repo)
     if not stamp.isdigit():
         return
     recorded = datetime.datetime.fromtimestamp(int(stamp), datetime.timezone.utc).replace(second=0, microsecond=0)
     mine = lane_states(text).get(name)
     newest = max(w for w, _ in mine) if mine else None
-    if newest is not None and newest >= recorded:
+    if newest is not None and newest >= recorded - datetime.timedelta(minutes=1):
         return
     shown = recorded.strftime("%Y-%m-%d %H:%M UTC")
     had = ("its newest state line there is %s" % newest.strftime("%Y-%m-%d %H:%M UTC")) if newest else (

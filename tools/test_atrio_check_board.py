@@ -4,6 +4,7 @@
 has no state line and a new brief with no `items:` line. Each test builds a small board in a temp folder; the
 same-day tests use a temp git repository and fixed commit times.
 """
+import datetime
 import os
 import subprocess
 import sys
@@ -92,6 +93,30 @@ def test_board_a_decision_is_dated_by_its_date_line_else_by_its_name(tmp_path, c
     assert code == 1 and "dated 2026-12-19" in out, out
 
 
+def template_page(line):
+    text = (TOOLS.parent / "skills" / "atrio" / "templates" / "BOARD.md").read_text(encoding="utf-8")
+    return text.replace("\r\n", "\n").rstrip("\n") + "\n" + line + "\n"
+
+
+def test_board_the_shipped_templates_refresh_time_form_is_read(tmp_path, capsys):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    put(tmp_path, "board/BOARD.md", template_page("2026-12-18 09:00 local."))
+    code, out = board_run(tmp_path, capsys)
+    assert code == 0 and "none stale" in out, out
+    put(tmp_path, "board/decisions/2026-12-19-d.md", decision("2026-12-19"))
+    code, out = board_run(tmp_path, capsys)
+    stale = [e for e in out.splitlines() if e.startswith("STALE")]
+    assert code == 1 and len(stale) == 1 and "refreshed 2026-12-18 09:00" in stale[0], out
+    assert "board/BOARD.md:%d:" % (len(template_page("").split("\n")) - 1) in stale[0], out
+
+
+def test_board_the_template_with_no_dated_line_is_still_stale_for_want_of_one(tmp_path, capsys):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    put(tmp_path, "board/BOARD.md", template_page(""))
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and "no \"Refreshed:" in out, out
+
+
 def test_board_a_page_with_no_refresh_line_is_stale(tmp_path, capsys):
     put(tmp_path, "board/BOARD.md", "# Board\n\nNo date here.\n")
     put(tmp_path, "board/decisions/2026-12-18-new.md", decision(NEW))
@@ -111,25 +136,61 @@ def test_board_no_board_folder_is_nothing_to_report(tmp_path, capsys):
     assert code == 0 and "none stale" in out, out
 
 
-@pytest.mark.parametrize("order, stale", [(("page", "decision"), True), (("decision", "page"), False),
-                                         (("both",), False)])
-def test_board_on_the_same_day_git_says_which_was_written_last(tmp_path, capsys, order, stale):
-    init(tmp_path)
-    times = {"first": "2026-12-18T09:00:00+00:00", "second": "2026-12-18T09:05:00+00:00"}
-    files = {"page": ("board/BOARD.md", page("2026-12-18 08:00")), "decision": (
-        "board/decisions/2026-12-18-new.md", decision(NEW))}
-    if order == ("both",):
-        for rel, text in files.values():
-            put(tmp_path, rel, text)
-        commit(tmp_path, "both", times["first"])
-    else:
-        for when, key in zip(("first", "second"), order):
-            put(tmp_path, *files[key])
-            commit(tmp_path, key, times[when])
+def local_at(hhmm, day=NEW):
+    """A commit time written in the machine's own clock, as the page's "Refreshed:" line is."""
+    stamp = datetime.datetime.fromisoformat("%sT%s:00" % (day, hhmm)).astimezone()
+    return stamp.isoformat()
+
+
+def commit_decisions(root, times, page_clock, page_commit):
+    """Decisions committed at `times` ({name: hh:mm}), the page saying it was refreshed at `page_clock`, committed at
+    `page_commit`."""
+    init(root)
+    for name, clock in times.items():
+        put(root, "board/decisions/%s.md" % name, decision(NEW))
+        commit(root, name, local_at(clock))
+    put(root, "board/BOARD.md", page("%s %s" % (NEW, page_clock)))
+    commit(root, "page", local_at(page_commit))
+
+
+def test_board_a_decision_committed_after_the_pages_time_makes_it_stale(tmp_path, capsys):
+    # the record's fixture 1: two decisions on the page's day, committed 04:20 and 04:51, the page refreshed 04:40;
+    # the alphabetically first is the later one, so a pick by name would miss it
+    commit_decisions(tmp_path, {"2026-12-18-b-early": "04:20", "2026-12-18-a-late": "04:51"}, "04:40", "04:55")
     code, out = board_run(tmp_path, capsys)
-    assert (code == 1) == stale, out
-    if stale:
-        assert "STALE  board/BOARD.md:4:" in out and "(owner: CTO)" in out
+    stale = [e for e in out.splitlines() if e.startswith("STALE")]
+    assert code == 1 and len(stale) == 1 and "2026-12-18-a-late.md" in stale[0], out
+    assert "board/BOARD.md:4:" in stale[0] and "(owner: CTO)" in stale[0], out
+
+
+def test_board_the_latest_decision_of_the_day_is_the_one_named_whatever_its_name(tmp_path, capsys):
+    commit_decisions(tmp_path, {"2026-12-18-a-early": "04:20", "2026-12-18-z-late": "04:51"}, "04:40", "04:55")
+    out = board_run(tmp_path, capsys)[1]
+    assert "2026-12-18-z-late.md" in out and "2026-12-18-a-early.md" not in out, out
+
+
+def test_board_a_later_commit_of_the_page_is_no_refresh_when_its_own_time_is_old(tmp_path, capsys):
+    # the record's fixture 2: the page commits (a typo) after the decision, but says it was refreshed before it
+    commit_decisions(tmp_path, {"2026-12-18-d": "04:51"}, "04:40", "05:30")
+    assert board_run(tmp_path, capsys)[0] == 1
+
+
+def test_board_a_page_refreshed_after_every_decision_of_the_day_holds(tmp_path, capsys):
+    commit_decisions(tmp_path, {"2026-12-18-a": "04:20", "2026-12-18-b": "04:51"}, "05:00", "05:01")
+    code, out = board_run(tmp_path, capsys)
+    assert code == 0, out
+
+
+def test_board_a_page_with_a_date_and_no_time_is_dated_by_its_commit(tmp_path, capsys):
+    init(tmp_path)
+    put(tmp_path, "board/decisions/2026-12-18-d.md", decision(NEW))
+    commit(tmp_path, "decision", local_at("09:00"))
+    put(tmp_path, "board/BOARD.md", page(NEW))
+    commit(tmp_path, "page", local_at("08:00"))
+    assert board_run(tmp_path, capsys)[0] == 1
+    put(tmp_path, "board/BOARD.md", page(NEW + " "))
+    commit(tmp_path, "page again", local_at("10:00"))
+    assert board_run(tmp_path, capsys)[0] == 0
 
 
 def test_board_a_page_edited_and_not_yet_committed_counts_as_newest(tmp_path, capsys):
@@ -152,17 +213,22 @@ def brief_text(date, items=None, kind=None):
     return head + "---\n# Brief atrio-20261299-1: x\n"
 
 
-def test_board_a_new_brief_without_items_is_stale_and_older_ones_are_not(tmp_path, capsys):
+def test_board_a_brief_without_items_is_stale_whatever_its_date(tmp_path, capsys):
     put(tmp_path, "board/briefs/atrio-20261299-1.md", brief_text(NEW))
-    put(tmp_path, "board/briefs/atrio-20261299-2.md", brief_text("2026-12-17"))  # before the rule
+    put(tmp_path, "board/briefs/atrio-20261299-2.md", brief_text("2026-12-17"))  # no date logic: stale as well
     put(tmp_path, "board/briefs/atrio-20261299-4.md", brief_text(NEW, items="[1, 2]"))
     put(tmp_path, "board/briefs/atrio-20261299-5.md", brief_text(NEW, items="[]"))  # a brief of no backlog item
     put(tmp_path, "board/briefs/atrio-20261299-6.md", brief_text(NEW, kind="consult"))  # a request, not a brief
     code, out = board_run(tmp_path, capsys)
     stale = [e for e in out.splitlines() if e.startswith("STALE")]
-    assert code == 1 and len(stale) == 1, out
+    assert code == 1 and len(stale) == 2, out
     assert "board/briefs/atrio-20261299-1.md:8:" in stale[0] and "items: absent" in stale[0]
-    assert "(owner: CTO)" in stale[0]
+    assert "atrio-20261299-2.md" in stale[1] and "(owner: CTO)" in stale[0] + stale[1]
+
+
+def test_no_date_logic_remains_for_items():
+    text = (TOOLS / "atrio_check.py").read_text(encoding="utf-8")
+    assert "ITEMS_FROM" not in text and not hasattr(ck, "ITEMS_FROM")
 
 
 def lane_file(entries, states):
@@ -218,15 +284,20 @@ def test_record_a_lane_file_without_a_lanes_list_passes_as_before(tmp_path, caps
     assert tc._lanes_file(tmp_path, capsys, tc._lanes())[0] == 0
 
 
-@pytest.mark.parametrize("items, ok", [(None, False), ("[89, 83]", True), ("[]", True), ("89, 83", False)])
-def test_record_a_new_brief_needs_an_items_list(tmp_path, capsys, items, ok):
-    code, out = tc._brief_file(tmp_path, capsys, tc._brief().replace("date: 2026-12-15", "date: " + NEW)
-                               .replace("class: standard\n", "class: standard\n%s" % (
-                                   "items: %s\n" % items if items is not None else "")))
-    assert (code == 0) == ok, out
-    if not ok:
-        assert "items:" in out and "(owner: CTO)" in out and "line " in out, out
+@pytest.mark.parametrize("items, warned", [(None, True), ("[89, 83]", False), ("[]", False), ("89, 83", True)])
+def test_record_a_brief_without_an_items_list_warns_and_does_not_fail(tmp_path, capsys, items, warned):
+    for date in (NEW, "2026-12-15"):  # no cutoff: either date
+        code, out = tc._brief_file(tmp_path, capsys, tc._brief().replace("date: 2026-12-15", "date: " + date)
+                                   .replace("class: standard\n", "class: standard\n%s" % (
+                                       "items: %s\n" % items if items is not None else "")))
+        assert code == 0 and "holds the form of a brief" in out, out
+        assert ("WARN" in out and "items:" in out and "(owner: CTO)" in out and "line " in out) == warned, out
+        assert "FAIL" not in out
 
 
-def test_record_an_older_brief_is_not_failed_for_its_items(tmp_path, capsys):
-    assert tc._brief_file(tmp_path, capsys, tc._brief())[0] == 0  # dated 2026-12-15
+def test_record_the_filled_brief_template_passes_with_its_items_line(tmp_path, capsys):
+    template = (TOOLS.parent / "skills" / "atrio" / "templates" / "brief.md").read_text(encoding="utf-8")
+    assert "items: [<backlog item ids>]" in template.replace("\r\n", "\n").split("---")[1]
+    filled = tc._brief().replace("class: standard\n", "class: standard\nitems: [1]\n")
+    code, out = tc._brief_file(tmp_path, capsys, filled)
+    assert code == 0 and "WARN" not in out, out

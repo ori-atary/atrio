@@ -6,6 +6,7 @@ to: TL
 date: <yyyy-mm-dd>
 form: short
 class: standard
+items: [<backlog item ids>]
 ---
 # Brief <id>: <the outcome in one line>
 

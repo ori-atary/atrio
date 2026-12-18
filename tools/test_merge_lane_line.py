@@ -3,7 +3,7 @@
 A lane merge is refused when the lane's newest state line in the brief's lane file is older than the verdict record it
 merges on: the TL writes "Lane <name>: merging on its verdict <record>" first. The lane is the entry of the lane
 file's "## Lanes" list that names the branch. Each test builds a project in a temp folder with a local bare remote,
-and fixes the verdict commit's time through GIT_COMMITTER_DATE.
+and fixes the verdict commit's time through GIT_AUTHOR_DATE and GIT_COMMITTER_DATE.
 """
 import sys
 from pathlib import Path
@@ -34,8 +34,10 @@ def setup(fx, monkeypatch, states, **kw):
     head = fx.branch("issue/code", {"tools/thing.py": "X = 1\n"})
     verdict = "board/reviews/issue-code-%s.md" % head[:8]
     monkeypatch.setenv("GIT_COMMITTER_DATE", VERDICT_AT)
+    monkeypatch.setenv("GIT_AUTHOR_DATE", VERDICT_AT)
     fx.records({verdict: tm.verdict_text("issue/code", head), LANES: lane_file(states, **kw)})
     monkeypatch.delenv("GIT_COMMITTER_DATE")
+    monkeypatch.delenv("GIT_AUTHOR_DATE")
     return head, verdict
 
 
@@ -44,8 +46,8 @@ def state(at, lane="A", text="merging on its verdict"):
 
 
 def test_a_state_line_older_than_the_verdict_refuses_and_names_the_line_to_write(fx, monkeypatch):
-    head, verdict = setup(fx, monkeypatch, [state("2026-12-18 09:59", text="opened")])
-    out = tm.refused(fx.run("issue/code", head), fx, fx.origin_main(), "Lane A", "2026-12-18 09:59 UTC",
+    head, verdict = setup(fx, monkeypatch, [state("2026-12-18 09:58", text="opened")])
+    out = tm.refused(fx.run("issue/code", head), fx, fx.origin_main(), "Lane A", "2026-12-18 09:58 UTC",
                      "2026-12-18 10:00 UTC", 'Lane A: merging on its verdict %s' % verdict, LANES)
     assert "REFUSED" in out
 
@@ -90,8 +92,33 @@ def test_a_lane_file_with_no_lanes_list_does_not_refuse(fx, monkeypatch):
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
-def test_a_branch_the_lanes_list_does_not_name_does_not_refuse(fx, monkeypatch):
+def test_a_branch_a_new_form_lanes_list_does_not_name_is_refused_with_the_line_to_add(fx, monkeypatch):
     head, _ = setup(fx, monkeypatch, [], entries=("- **Lane B**: `issue/other`.",))
+    proc = fx.run("issue/code", head)
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    tm.refused(proc, fx, fx.origin_main(), "issue/code is in no entry", "add its lane", LANES)
+
+
+def test_a_lanes_list_that_names_no_branch_does_not_refuse(fx, monkeypatch):
+    head, _ = setup(fx, monkeypatch, [], entries=("- **Lane B**: the other one.",))
+    proc = fx.run("issue/code", head)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_a_state_line_one_minute_before_the_verdicts_minute_holds(fx, monkeypatch):
+    head, _ = setup(fx, monkeypatch, [state("2026-12-18 09:59")])
+    proc = fx.run("issue/code", head)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_the_verdict_is_dated_by_its_author_time_not_its_committer_time(fx, monkeypatch):
+    head = fx.branch("issue/code", {"tools/thing.py": "X = 1\n"})
+    verdict = "board/reviews/issue-code-%s.md" % head[:8]
+    monkeypatch.setenv("GIT_COMMITTER_DATE", "2026-12-18T15:00:00+00:00")  # a rebase's time
+    monkeypatch.setenv("GIT_AUTHOR_DATE", VERDICT_AT)
+    fx.records({verdict: tm.verdict_text("issue/code", head), LANES: lane_file([state("2026-12-18 10:00")])})
+    monkeypatch.delenv("GIT_COMMITTER_DATE")
+    monkeypatch.delenv("GIT_AUTHOR_DATE")
     proc = fx.run("issue/code", head)
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
@@ -142,9 +169,11 @@ def test_a_lane_line_is_read_from_the_records_branch_too(tmp_path, monkeypatch):
     records = tmc.Records(fx)
     head = fx.branch("issue/code", {"src/thing.py": "X = 1\n"})
     monkeypatch.setenv("GIT_COMMITTER_DATE", VERDICT_AT)
+    monkeypatch.setenv("GIT_AUTHOR_DATE", VERDICT_AT)
     records.write({"ops/reviews/v.md": tm.verdict_text("issue/code", head),
                    RLANES: lane_file([state("2026-12-18 09:00", text="opened")])})
     monkeypatch.delenv("GIT_COMMITTER_DATE")
+    monkeypatch.delenv("GIT_AUTHOR_DATE")
     tm.refused(fx.run("issue/code", head), fx, fx.origin_main(), "Lane A", "ops/briefs", "origin/" + tmc.RECORDS_BRANCH)
     records.write({RLANES: lane_file([state("2026-12-18 10:30")])})
     proc = fx.run("issue/code", head)
@@ -162,9 +191,11 @@ def test_a_lane_line_taken_away_on_the_records_branch_during_the_suite_stops_the
     head, run = tm.in_process_merge(fx, monkeypatch, check, {"src/thing.py": "X = 1\n"})
     holder["head"] = head
     monkeypatch.setenv("GIT_COMMITTER_DATE", VERDICT_AT)
+    monkeypatch.setenv("GIT_AUTHOR_DATE", VERDICT_AT)
     records.write({"ops/reviews/v.md": tm.verdict_text("issue/tree", head),
                    RLANES: lane_file([state("2026-12-18 10:30")], entries=TREE)})
     monkeypatch.delenv("GIT_COMMITTER_DATE")
+    monkeypatch.delenv("GIT_AUTHOR_DATE")
     origin = fx.origin_main()
     with pytest.raises(mt.Refusal) as caught:
         run()

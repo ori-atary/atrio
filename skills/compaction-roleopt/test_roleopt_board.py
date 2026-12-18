@@ -15,13 +15,13 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_roleopt_gauge import G  # noqa: E402
+from test_roleopt_gauge import G, tokens  # noqa: E402
 
 FAKE = """import sys
 print(open(sys.argv[0] + '.out', encoding='utf-8').read(), end='')
 sys.exit(1)
 """
-REAL_TOOLS = Path(__file__).resolve().parents[2] / 'tools'
+REAL_TOOLS = Path(__file__).resolve().parents[1] / 'atrio' / 'tools'  # beside this skill, installed or not
 
 
 def stale(n: int) -> str:
@@ -141,3 +141,29 @@ def test_a_check_that_times_out_adds_nothing_and_raises_nothing(tmp_path: Path) 
     script.write_text('import time\ntime.sleep(30)\n', 'utf-8')
     mod.BOARD_TIMEOUT_S = 1
     assert mod.board_note(str(tmp_path), '[x]') is None
+
+
+def test_a_check_slower_than_the_limit_adds_nothing_and_the_hook_still_succeeds(g: G) -> None:
+    script = fake_check(g, '')
+    script.write_text('import time\ntime.sleep(60)\n', 'utf-8')
+    started = time.time()
+    code, out = g.call('prompt', 'B11', 100, prompt='/demo-tl')
+    assert code == 0 and 'stale board records' not in out
+    assert time.time() - started < 15
+
+
+def test_the_check_limit_stays_well_inside_the_hooks_fifteen_seconds() -> None:
+    import roleopt_gauge
+    assert roleopt_gauge.BOARD_TIMEOUT_S <= 5
+
+
+def test_a_fault_in_the_boards_own_step_never_fails_the_hook(g: G) -> None:
+    fake_check(g, stale(1))
+    g.said('prompt', 'B12', 100, prompt='/demo-tl')
+    state = next((g.tmp / 'state').glob('*B12*'))
+    data = json.loads(state.read_text('utf-8'))
+    data['board_at'] = 'not a number'  # the board step's own read of it raises outside the check's call
+    state.write_text(json.dumps(data), 'utf-8')
+    code, out = g.call('prompt', 'B12', tokens(62), prompt='go on')  # past the hand-over line: the core speaks
+    assert code == 0 and 'stale board records' not in out
+    assert 'monitoring failed' not in out, out  # the board's own guard holds it; the gauge's outer guard is not reached
