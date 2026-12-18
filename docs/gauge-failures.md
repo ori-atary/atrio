@@ -89,6 +89,37 @@ A missing profile, a missing block or a broken block is a fault (below) when one
 
 In every fault the gauge goes on with the legacy numbers and says so.
 
+## The cycle's states and the event log
+
+Since `357814f` (brief `atrio-20261216-2`, backlog item 114; the design is `docs/consults/atrio-20261218-1.md`, part 1)
+the gauge keeps the hand-over cycle as one explicit state and writes down every step of it. In this version the
+states record and block nothing: the gates come in a later lane.
+
+- **Six states,** one field in the session's state: working, warned, at the line, handed off, compacting, booting.
+- **The event log** is `<session id>.events.jsonl` in the gauge's state folder, beside the session's state file.
+  Each change of state, each reading that crosses a line and each compaction is one JSON line. Lines are appended
+  and never rewritten. Each line carries the session's id and its transcript's path, and a field for the state
+  file's write time, which stays empty until the gates give the gauge that file's path.
+- **A resume** goes to booting from any state. It compacts nothing, so the state it left is kept and the boot ends
+  there: a warning, the line or a hand-over survives a resume. A boot after a compaction ends in working.
+- **A compaction that did not happen:** a tool call seen while the state is compacting means it did not, and the
+  state goes back to the one it left.
+- **`booted`,** run in the role's shell at the end of its boot, ends the boot. It is refused in a window that holds
+  no role. No role skill runs it yet: until the boot gate exists, the first reading over the warning while booting
+  ends the boot by itself, logged as "boot implied".
+- **A compaction's kind,** idle or at the line, is decided by the pre-compact hook: idle when the newest prompt or
+  post-tool hook is 30 minutes old or more (the idle compactions measured came 54 minutes after the last request,
+  `docs/harness-facts.md`).
+- **`check`** reads one session's event log and its transcript, and prints the marks of its last cycle. It reads
+  one cycle, from a boot to the next, of either kind. A log that starts in the middle of a cycle is "incomplete",
+  never a failure. While the boot gate is off, a boot with no `booted` is a note, "boot not confirmed". It takes
+  the kind from the transcript's own compaction record where there is one, and says so when the hook's differs. It
+  changes nothing and always exits 0.
+- **`status`** shows the state.
+
+**Named limits.** The log is outside every repository, so a role's shell can change it: it stops drift, not an
+attack. It records what the hooks saw; a window whose hooks did not run has no log.
+
 ## The board note
 
 Since `0fe9553` the gauge also runs the project's board check (`atrio_check.py --board`, `docs/atrio-check.md`) and puts
