@@ -462,10 +462,27 @@ def test_a_roles_old_hand_off_at_is_said_once_per_boot_in_the_window_and_kept_in
 def test_the_alarm_names_both_places_and_waits_for_growth_after_a_late_hand_over(tmp_path: Path) -> None:
     w = W(tmp_path, 1_000_000, 400_000)
     w.start('S')
-    w.said('post-tool', 'S', 400_000)  # gate 2 held the hand-over until the context stood at the setting
+    w.said('post-tool', 'S', 401_000)
+    w.said('post-tool', 'S', 404_000)  # gate 2 held the hand-over until the context stood at the setting
     subprocess.run([sys.executable, SCRIPT, 'handed-off', 'S'], env=dict(w.env, CLAUDE_CODE_SESSION_ID='S'),
                    capture_output=True, check=False)
-    assert 'no compaction came' not in w.said('post-tool', 'S', 400_000)
-    alarm = w.said('post-tool', 'S', 400_001)
+    # `handed-off` saved no reading; its own post-tool hook is the first reading after it: the baseline, no alarm
+    assert 'no compaction came' not in w.said('post-tool', 'S', 405_500)
+    assert w.state('S')['handed_off_used'] == 405_500
+    alarm = w.said('post-tool', 'S', 405_501)
     assert '--autocompact' in alarm and 'autoCompactWindow' in alarm and 'probably not in force' in alarm
     assert 'likely launched' not in alarm and '%' not in alarm
+
+
+def test_status_and_the_alarm_name_the_environment_variable_when_it_sets_the_setting(tmp_path: Path) -> None:
+    w = W(tmp_path, 1_000_000, 684_000)
+    w.env['CLAUDE_CODE_AUTO_COMPACT_WINDOW'] = '400000'
+    w.start('S')
+    w.said('post-tool', 'S', 10_000)
+    assert 'setting from the environment variable CLAUDE_CODE_AUTO_COMPACT_WINDOW' in status_line(w, 'S')
+    w.said('post-tool', 'S', 404_000)
+    subprocess.run([sys.executable, SCRIPT, 'handed-off', 'S'], env=dict(w.env, CLAUDE_CODE_SESSION_ID='S'),
+                   capture_output=True, check=False)
+    w.said('post-tool', 'S', 405_000)
+    alarm = w.said('post-tool', 'S', 406_000)
+    assert '--autocompact' in alarm and 'autoCompactWindow' in alarm and 'CLAUDE_CODE_AUTO_COMPACT_WINDOW' in alarm

@@ -129,6 +129,35 @@ def test_a_record_newer_than_the_state_file_blocks_the_stop_once(g: G) -> None:
     assert len(g.named('T1', 'gate miss')) == 1
 
 
+def test_a_stop_blocked_for_the_boot_logs_no_miss_for_the_record(tmp_path: Path) -> None:
+    """Item 128: a stop that is blocked has let nothing through, so it logs no `gate miss`. The boot's block is once
+    for each boot, so the second boot of this window stands in for a stop that finds both reasons open."""
+    g = gated(tmp_path)
+    g.boot('B20')
+    g.tool('B20', 'Write', file_path=str(g.proj / 'notes.md'))
+    first = stop(g, 'B20')
+    assert 'the boot is not done' in first and 'is older than this turn' in first
+    assert not g.named('B20', 'gate miss')
+    g.put('B20', dict(g.state('B20'), boot_blocked=False))  # a later boot: its own first stop
+    again = stop(g, 'B20')
+    assert 'the boot is not done' in again and 'older than this turn' not in again
+    assert not g.named('B20', 'gate miss'), 'blocked for the boot: the record was not let through'
+
+
+def test_the_boot_reason_blocks_once_per_boot_then_the_let_throughs_are_logged(tmp_path: Path) -> None:
+    g = gated(tmp_path)
+    g.boot('B21')
+    outs = [stop(g, 'B21') for _ in range(6)]
+    assert 'the boot is not done' in outs[0] and 'said once for each reason' in outs[0]
+    assert outs[1:] == [''] * 5, 'one block for the boot, then the turn ends'
+    miss = g.named('B21', 'gate miss')
+    assert len(miss) == 5 and all(m['detail']['gate'] == 1 and m['detail']['boot'] is True for m in miss)
+    assert g.state('B21')['cycle'] == 'booting', 'only `booted` clears the boot'
+    g.said('pre-compact', 'B21')
+    g.said('session-start', 'B21', source='compact')  # a new boot: gate 1 may block it once more
+    assert 'the boot is not done' in stop(g, 'B21') and stop(g, 'B21') == ''
+
+
 def test_stops_without_the_flag_block_once_for_a_record_then_log_a_miss(g: G) -> None:
     """The gauge keeps the record a block was given for: with no `stop_hook_active` and no write of the state file,
     several stops in a row give one block, and the let-through after it is a miss that `check` shows."""

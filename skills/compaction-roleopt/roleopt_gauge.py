@@ -152,7 +152,8 @@ LEGACY_COMPACTS_AT = 65
 OLD_KEYS_NOTE = ('the setting comes from the old keys usable_tokens and compacts_at (or their built-in defaults), '
                  'read for this release only: write it as "autocompact" in .claude/roleopt.json')
 HAND_OFF_AT_NOTE = 'hand_off_at places no line now: the lines come from the auto-compact setting; delete it'
-SETTING_SOURCE = {'profile': 'profile', 'project': 'the project autocompact', 'legacy': 'the old keys'}  # in `status`
+SETTING_SOURCE = {'profile': 'profile', 'project': 'the project autocompact', 'legacy': 'the old keys',
+                  'env': 'the environment variable CLAUDE_CODE_AUTO_COMPACT_WINDOW'}  # in `status`
 WHY_MAX = 200
 
 # The context plan (STANDARD section 8; consult atrio-20261218-3, part 2, in the names the CEO picked from consult
@@ -384,18 +385,16 @@ def capacity(cfg: Json, role: str) -> tuple[int, int, str, str | None, str | Non
     elif not _posint(own):
         raise ValueError(f'the autocompact of .claude/roleopt.json is not a number of tokens: {own!r}'[:WHY_MAX])
 
-    def project(win: int, source: str, fault: str | None = None, note: str | None = None) \
+    def project(win: int, fault: str | None = None, note: str | None = None) \
             -> tuple[int, int, str, str | None, str | None]:
         """The project's own setting on a window: its `autocompact`, else the one the old keys imply."""
-        # `source` names where the setting itself comes from, not the window: the project's key or the old keys.
         if own is not None:
             return max(win, own), own, 'project', fault, note
         return win, win * at // 100, 'legacy', fault, joined(note, OLD_KEYS_NOTE)
 
-    legacy = 'project' if own is not None else 'legacy'
     seat = seat_of(role)
     if seat is None:
-        return project(window, legacy)
+        return project(window)
     path = profile_path()
     try:
         with open(path, 'rb') as f:
@@ -403,30 +402,30 @@ def capacity(cfg: Json, role: str) -> tuple[int, int, str, str | None, str | Non
     except FileNotFoundError:
         text = None
     except (OSError, ValueError) as e:
-        return project(window, legacy, f'the installation profile cannot be read ({type(e).__name__})')
+        return project(window, f'the installation profile cannot be read ({type(e).__name__})')
     expected = not (cfg.get('usable_tokens') or own)  # a project with no number of its own relies on the profile
     if text is None:
-        return project(window, legacy, 'the installation profile is missing' if expected else None)
+        return project(window, 'the installation profile is missing' if expected else None)
     values, why = profile_block(text)
     if values is None:
         if why == 'no block':
-            return project(window, legacy, 'the installation profile has no values block' if expected else None)
-        return project(window, legacy, why)
+            return project(window, 'the installation profile has no values block' if expected else None)
+        return project(window, why)
     seats: Any = values.get('seats')
     entry: Any = cast(Json, seats).get(seat) if isinstance(seats, dict) else None
     if not isinstance(entry, dict):
-        return project(window, legacy, f'the installation profile has no values for the {seat} seat')
+        return project(window, f'the installation profile has no values for the {seat} seat')
     entry = cast(Json, entry)
     win: Any = entry.get('context_window')
     if _unset(win):
-        return project(window, legacy, None, 'profile value not set')
+        return project(window, None, 'profile value not set')
     if not _posint(win):
-        return project(window, legacy, f'the {seat} seat has no valid context_window in the installation profile')
+        return project(window, f'the {seat} seat has no valid context_window in the installation profile')
     ac: Any = entry.get('autocompact')
     if _unset(ac):
-        return project(win, 'profile')
+        return project(win)
     if not _posint(ac) or ac > win:
-        return project(window, legacy, f'the {seat} seat has an invalid autocompact in the installation profile')
+        return project(window, f'the {seat} seat has an invalid autocompact in the installation profile')
     return win, ac, 'profile', None, None
 
 
@@ -1172,13 +1171,19 @@ def clock(t: Any) -> str:
 def gate1(st: Json, sid: str, role: str, spec: Json, root: str, again: bool = False) -> list[str]:
     """Gate 1, the turn's end: why the turn may not end yet. While booting with the boot gate on, the boot's checks
     (gate 6); for a role with a state file, a state file older than this turn's newest record. `again` is the
-    harness's `stop_hook_active`: no block at all then. A record blocks once (`blocked_for` keeps its time, so this
-    holds with or without the flag): a stop that finds it still newer than the state file after its block, or under
-    the flag, lets the turn end and logs a miss. Raises on a fault."""
+    harness's `stop_hook_active`: no block at all then. Each reason blocks once. The boot's reason blocks once for each
+    boot (`boot_blocked`, cleared by the next session-start); a later stop in that boot lets the turn end and logs a
+    miss. A record blocks once (`blocked_for` keeps its time, so this holds with or without the flag): a stop that
+    finds it still newer than the state file after its block, or under the flag, lets the turn end and logs a miss,
+    when nothing else blocks that stop. Raises on a fault."""
     why: list[str] = []
-    if not again and spec.get('boot_gate') is True and st.get('cycle') == 'booting':
+    if spec.get('boot_gate') is True and st.get('cycle') == 'booting':
         miss = boot_missing(st, sid, role)  # a log that cannot answer raises: the gate's fault lets the turn end
-        if miss:
+        if miss and (again or st.get('boot_blocked')):
+            say_later(st, log_event(st, sid, role, 'gate miss', {'gate': 1, 'call': 'stop', 'boot': True,
+                                                                 'missing': len(miss)}, say=False))
+        elif miss:
+            st['boot_blocked'] = True
             why.append('the boot is not done: ' + '; '.join(miss) + '; then run booted')
     sfile = state_file_of(root, spec)
     rec = record_after(st, sfile, float(st.get('stop_at') or 0)) if sfile else None
@@ -1186,8 +1191,10 @@ def gate1(st: Json, sid: str, role: str, spec: Json, root: str, again: bool = Fa
         done: Any = st.get('blocked_for')
         blocked = isinstance(done, (int, float)) and rec['at'] <= done
         if again or blocked:
-            say_later(st, log_event(st, sid, role, 'gate miss', {'gate': 1, 'call': 'stop', 'record': rec.get('what'),
-                                                                 'blocked': blocked}, say=False))
+            if not why:  # a stop that is blocked for another reason has not let the record through
+                say_later(st, log_event(st, sid, role, 'gate miss',
+                                        {'gate': 1, 'call': 'stop', 'record': rec.get('what'), 'blocked': blocked},
+                                        say=False))
         else:
             st['blocked_for'] = rec['at']
             why.append(f'your state file {spec["state_file"]} is older than this turn\'s newest record '
@@ -1198,7 +1205,8 @@ def gate1(st: Json, sid: str, role: str, spec: Json, root: str, again: bool = Fa
 def stop_hook(hook: Json, sid: str) -> str | None:
     """The Stop hook: gate 1. Returns the reason that keeps the turn going, or None to let it end. One block for each
     record, kept by the gauge itself, and none while the turn already goes on because of a stop hook
-    (`stop_hook_active`), so it never loops; a let-through with that record still open is logged as a miss (gate1()).
+    (`stop_hook_active`), so it never loops. The boot's reason blocks once for each boot. A let-through with a reason
+    still open is logged as a miss (gate1()).
     A turn that ends closes its records: the next turn's gate 1 looks only at records made after it."""
     roles: Any = project_config(hook).get('roles')
     if not isinstance(roles, dict):
@@ -1220,7 +1228,7 @@ def stop_hook(hook: Json, sid: str) -> str | None:
     else:
         st['stop_at'] = time.time()
     write_json(path, st)
-    return (f'[roleopt {role}] the turn does not end yet (gate 1, said once for this stop): ' + '; '.join(why)
+    return (f'[roleopt {role}] the turn does not end yet (gate 1, said once for each reason): ' + '; '.join(why)
             + '. Then end the turn.') if why else None
 
 
@@ -1745,9 +1753,11 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         if board[0]:
             st['board_at'] = time.time()
         st.update(handed_off=False, fired=[], alarm=False)
+        st.pop('handed_off_used', None)
         st.pop('warned_at', None)  # a new cycle: gate 3 measures the state file against its own warning
         st.pop('warned_booting', None)
         st.pop('floor_said', None)  # the re-boot is a new boot: the floor is checked again
+        st.pop('boot_blocked', None)  # and gate 1 may block its boot once more
         st.pop('hoa_said', None)  # and so is the note on a role's old hand_off_at
         st.pop('resume_from', None)  # a compaction ends the cycle: its boot ends in working
         st.pop('compact_from', None)
@@ -1778,6 +1788,8 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     window, setting, source, why, note = capacity(cfg, role)
     if old_line is not None:
         note = joined(note, HAND_OFF_AT_NOTE)
+    if env_setting():
+        source = 'env'  # the variable beats every file: `status` says so
     setting = effective_setting(window, setting)
     warn_at, hand_at, compaction = place_lines(setting)
     st.pop('pct', None)  # a percent kept by an older gauge: no line reads one now
@@ -1819,15 +1831,20 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     fired = [str(x) for x in cast(list[Any], st.get('fired') or [])]
     if st.get('handed_off'):
         # Claude Code compacts a harness gap under its setting: a reading at the setting itself most likely means it
-        # did not. Gate 2 can delay a hand-over until the context already stands at the setting, so the alarm waits
-        # for the context to grow past the reading taken at `handed-off`.
-        grown = used > int(st.get('handed_off_used') or 0)
+        # did not. Gate 2 can delay a hand-over until the context already stands at the setting, and `handed-off`
+        # saves no reading of its own: the first reading after it is the baseline and never alarms; a later one
+        # must grow past it.
+        base: Any = st.get('handed_off_used')
+        grown = isinstance(base, int) and used > base
+        if not isinstance(base, int):
+            st['handed_off_used'] = used
         if used >= setting and grown and not st.get('alarm'):
             st['alarm'] = True
             text = (f'{head} handed over in place, but no compaction came by {used} tokens, past '
                     f'{NAMES["compaction"]} ({compaction} tokens) and {NAMES["setting"]} itself ({setting} tokens): '
                     f'the setting is probably not in force for this window. It comes from the launch flag '
-                    f'`--autocompact`, or, for a panel window, from `autoCompactWindow` in the settings files. '
+                    f'`--autocompact`, from `autoCompactWindow` in the settings files for a panel window, or '
+                    f'from the variable {AUTO_COMPACT_ENV}, which beats both. '
                     f'Tell the owner.')
     elif used >= hand_at and ('line' not in fired or used >= int(st.get('nag') or 0) + AGAIN_TOKENS
                               or mode == 'prompt'):
@@ -1919,8 +1936,8 @@ def handed_off(args: list[str]) -> int:
                 print(f'roleopt: handed-off refused (gate 3), nothing was marked. The state file {rel}: '
                       + '; '.join(why) + '. Then run handed-off again.', file=sys.stderr)
                 return 1
-        st.update(handed_off=True, handed_off_at=time.time(),
-                  handed_off_used=cast(Json, st.get('reading') or {}).get('used'))
+        st.update(handed_off=True, handed_off_at=time.time())
+        st.pop('handed_off_used', None)  # the first reading after it is the baseline of the no-compaction alarm
         st.pop('holds', None)  # gate 2 lets the next compaction through
         back = None
         if st.get('cycle') == 'compacting':  # a try with no post-tool hook since: it did not happen, logged first
