@@ -24,9 +24,12 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
   tag); `/cto/58` (after `handed-off`, work on from this file in steps no longer than S, keeping it current; never
   wait idle for the compaction); `/cto/43` (drill 4 runs once more on the final main before the tag, about 7M; DoD 4
   allows what the one page lists and the human approves); `/cto/50` (`/atrio` step 6 naming step 7's files waits for
-  after the tag unless drill 4's final run shows its false fault). Drill 1 after the tag (`/cto/37`). `/cto/61`: Lane Cycle-Text waits
-  for the CEO's acceptance of consult `atrio-20261218-3` (named context lines, item 124, now in v2.7; answered at e696a1f, three points for the CEO, its part 3 says which lane takes which file); its scope, the
-  gauge's top line and Docs' text part then take the change; role windows are 550,000/400,000.
+  after the tag unless drill 4's final run shows its false fault). Drill 1 after the tag (`/cto/37`). `/cto/61`: role windows 550,000/400,000.
+  `/cto/62`: the CEO accepted consult `atrio-20261218-3`; item 124 is scoped by its parts 3 and 6 (10M/15M, no new
+  lane): the gauge's change (`place_lines` without percents, token keys, old keys read one release as a fallback) in
+  Gates or a lane right after it, my call, one gauge owner at a time, before the signing run; the standard and two
+  skills in Cycle-Text (may open on its predecessor's report); README, vision, picture in Docs' text part; the
+  Architect's measure script folds into item 122's tool.
 - **Standing brief rule** (`/cto/57`): every worker and reviewer brief says git work happens only in a detached
   worktree or a clone outside the repository, git is never pointed at another checkout, and `GIT_DIR`/`GIT_WORK_TREE`
   are never set. Plus LOCAL.md's machine rules, "not even to print a version" for py/python/python3.
@@ -82,7 +85,7 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 ## Message ids handled since the last hand-over
 - 2026-12-18 after the 05:50 re-boot: `-16-2/cto/39` to `/cto/58`, `seat/cto/14`; the Architect's `-16-2/architect/10`,
   `/11`, `-18-1/architect/5`, `/6`, `-18-2/architect/1`, `-17-10/architect/2`.
-- The last handled: from the CTO `/cto/61` (acked); from the Architect `-16-2/architect/14`.
+- The last handled: from the CTO `/cto/62` (acked); from the Architect `-16-2/architect/14`.
 
 ## Messages drafted, not sent
 - None.
