@@ -214,6 +214,8 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 05:52 UTC Lane 107: round 2 built at 9743633d; a fresh Opus delta review is running; the CEO's go on `SKILL.md`'s lines follows its verdict.
 - 2026-12-18 05:55 UTC Lane Drills: drill 4 launched by the TL (one capped start, $7 under `/cto/38`, about 6M tokens central), on main's text at 47219d6 (`skills/` and `tools/` unchanged on main since); it predates Lanes 107 and Records.
 - 2026-12-18 05:57 UTC Lane 107: round 2 at 9743633d PASSED WITH MINORS its Opus delta review (no must-fix; record `board/reviews/issue-atrio-20261216-2-107-9743633d.md`). Should fix 1: outside imports and `CLAUDE.local.md` can be proposed for a tracked doc. Waits for the CTO on a narrow fix round and for the CEO's go on the SKILL.md lines.
+- 2026-12-18 05:59 UTC Lane 83: its top-tier review at 1574e7ef PASSED WITH MINORS (no must-fix; record `board/reviews/issue-atrio-20261216-2-83-1574e7ef.md`). Waits for the CTO on a fold (the arithmetic depth, the Architect's unseen-variable test) and the glued-brace scope call.
+- 2026-12-18 05:59 UTC Lane 107: round 3 opened on `/cto/39` (narrow: drop the import propagation, keep `CLAUDE.local.md` unmovable, rewrap, two fixtures); a fresh Sonnet worker runs.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
