@@ -56,7 +56,7 @@ No sub-agent of mine is running.
   whose content (G2) is merged; it runs when the CTO says, or with v2.7's. Both adoption pages follow the record of
   the CEO's first `/atrio` in an adopting project.
 - **Merges:** GitEnv (item 120) at `7c11ace`, Spend at `290fe6d`, Harness (`tools/signing/`) at `0a3f746`, Gates at `2bf5064` (on the CEO's go): docs of all four written.
-  No gate is on anywhere; owed before a project sets a key: the TL's live boot (its rows into `docs/harness-facts.md`) and the delta review's two should-fixes. Open now: Lane Lines and Cycle-Text's fix round; the gauge page moves to the picked names at Lines' merge.
+  No gate is on anywhere; gates 1, 2, 4, 5 seen live in print mode (rows in `docs/harness-facts.md`); owed before a project sets `boot_gate`: its live boot (rows mine) and the delta review's two should-fixes. Open now: Lane Lines and Cycle-Text's fix round; the gauge page moves to the picked names at Lines' merge.
 - **Later:** item 69; the revision `-12-2`; lane T of `-13-4`. Unprobed: a poisoned board file, the install off Windows.
   A merge run holds pushes (A11): from the TL's hold to its all-clear; draft off-tree. Open with the CTO: findings A13, A15; items 86, 92.
 

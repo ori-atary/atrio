@@ -127,7 +127,8 @@ Since `2bf5064` (brief `atrio-20261216-2`, Lane Gates, backlog item 114; the des
 cycle at six points. **No gate is on anywhere yet.** A gate acts only for a role whose entry in `.claude/roleopt.json`
 carries its key, and four of them also need hook entries that only `/compaction-roleopt`'s setup writes. This
 repository's config holds neither key and its settings hold none of the new entries (read on 2026-12-18): here the
-gauge still only records. The gates have run in the suite only, never in a live window.
+gauge still only records. The gates have run in the suite and in two print-mode runs in a scratch fixture, never
+in a role window.
 
 A word on names: since this merge the gauge's printed lines use the names the CEO picked
 (`board/decisions/2026-12-18-named-context-lines.md`). The short-step line is what the rest of this page still
@@ -177,9 +178,19 @@ open boot was in fact blocking, so `check` can report let-throughs that did not 
 open boot rests on the harness's `stop_hook_active` flag alone: where the flag is missing, the block repeats until
 `booted` passes.
 
-**Not seen live:** the Stop block in a role window, the held compaction, and the pre-tool refusals. `boot_gate`
-stays off in every project until one live boot with it on has been seen (`docs/consults/atrio-20261218-1.md`, the
-forward lines of 2026-12-18).
+**Seen live, in print mode only** (the TL's two capped runs of 2026-12-18 in a scratch fixture, with the merged
+entries; `docs/harness-facts.md`, the rows of that day): gate 4 refused a spawn and gate 5 a large read, each
+naming its act; gate 1 blocked a turn's end once, the role brought its state file up to date and committed it,
+and the turn ended; gate 2 held a compaction ten times, each hold's line reached the role, and the eleventh try
+was let through and logged as a miss. **Not seen:** any gate in a role window; gate 1 in the VS Code panel or
+after a turn that a peer's message started; gate 6. `boot_gate` stays off in every project until one live boot
+with it on has been seen (`docs/consults/atrio-20261218-1.md`, the forward lines of 2026-12-18).
+
+**A named limit of gate 2:** its bound is a count of tries, not of tokens. A hold buys time and no room: in that
+run the context grew from about 82,000 to about 126,000 tokens across the ten holds, past a setting of 100,000.
+On a model whose window is a million tokens that is harmless. On a model whose window lies close above the
+setting, ten held requests could reach the window's end, so such a project needs a smaller bound or none of this
+gate; nothing checks that today.
 
 ## The board note
 
