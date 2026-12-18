@@ -64,7 +64,7 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- **`-18-3/architect/1`** (the consult's pointer, 14:49 local): not yet acked. Check-in `seat/architect/20` sent. **No
+- **`-18-3/architect/1`** (the consult's pointer, 14:49 local): acked, sent on to the CEO. Handed over in place (`seat/architect/21`). **No
   hold;** Log merged at `357814f`, its docs pushed. Next: a result that changes a gate comes to me first (`/cto/52`); the manual and
   the cycle's docs wait for Lane Cycle-Text (`/cto/55`); item 120 before the tag (`/cto/57`); the signing-run step at the gate.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
