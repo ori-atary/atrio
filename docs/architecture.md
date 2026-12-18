@@ -40,7 +40,7 @@ The boundaries:
    `path-classes.md`. Since 2026-12-18 (`7c11ace`) the same module holds `run_git`: every git call of the tools,
    the skills' scripts and their tests goes through it, so no inherited variable can point git at another
    repository than the one the call names. A script that must run alone (`install.py`, the roadmap page's
-   `git_hours.py`) holds a copy. Held by: `tools/test_git_env.py`, with the scan's limits it names. Decided: the
+   `git_hours.py`, and since `2bf5064` the gauge, for the one git call of its `handed-off` command) holds a copy. Held by: `tools/test_git_env.py`, with the scan's limits it names. Decided: the
    CTO, `atrio-20261216-2/cto/57`, on finding A16 (`architect-findings.md`).
 2. **The guard's unit is four files that move together,** and `tools/` is their home. `skills/atrio/tools/` is a
    delivered copy, held byte-equal by a test; a change is made in `tools/` and copied, never the other way.
@@ -57,8 +57,10 @@ The boundaries:
    compaction, a hand-over, a spawn, a large read and a boot. Four limits bind every gate: it acts at the level
    of a tool or of the role's own command, never by reading a shell command; a fault inside it is logged, said
    once and lets the call through; it is cleared by the act it asks for, or it is bounded; and it never decides
-   who may write, spawn, message, merge or push, which stays the guard's and the merge tool's. The change binds
-   from Lane Gates' merge. On `main` at `bf2f882` the gauge still blocks nothing: it records the cycle's states.
+   who may write, spawn, message, merge or push, which stays the guard's and the merge tool's. The gates merged
+   on 2026-12-18 (`2bf5064`), and the lane's second review held them to the four limits
+   (`board/reviews/issue-atrio-20261216-2-gates-e87ad4d2.md`). No gate is switched on in any project yet
+   (`gauge-failures.md`, "The gates").
 5. **Only the gauge's prompt hook writes a seat file; the guard only reads it,** through one reader and a contract
    of two fields. Held by: the gauge's lock and its tests, the guard's tests. Decided: STANDARD §1;
    `consults/atrio-20261212-4-tl-2.md`, section 2; `seat-files.md`.

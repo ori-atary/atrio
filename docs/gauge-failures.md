@@ -92,8 +92,8 @@ In every fault the gauge goes on with the legacy numbers and says so.
 ## The cycle's states and the event log
 
 Since `357814f` (brief `atrio-20261216-2`, backlog item 114; the design is `docs/consults/atrio-20261218-1.md`, part 1)
-the gauge keeps the hand-over cycle as one explicit state and writes down every step of it. In this version the
-states record and block nothing: the gates come in a later lane.
+the gauge keeps the hand-over cycle as one explicit state and writes down every step of it. The states themselves
+record and block nothing; the gates that can hold a step are the next section.
 
 - **Six states,** one field in the session's state: working, warned, at the line, handed off, compacting, booting.
 - **The event log** is `<session id>.events.jsonl` in the gauge's state folder, beside the session's state file.
@@ -105,8 +105,8 @@ states record and block nothing: the gates come in a later lane.
 - **A compaction that did not happen:** a tool call seen while the state is compacting means it did not, and the
   state goes back to the one it left.
 - **`booted`,** run in the role's shell at the end of its boot, ends the boot. It is refused in a window that holds
-  no role. No role skill runs it yet: until the boot gate exists, the first reading over the warning while booting
-  ends the boot by itself, logged as "boot implied".
+  no role. No role skill runs it yet: while the boot gate is off, the first reading over the short-step line while
+  booting ends the boot by itself, logged as "boot implied".
 - **A compaction's kind,** idle or at the line, is decided by the pre-compact hook: idle when the newest prompt or
   post-tool hook is 30 minutes old or more (the idle compactions measured came 54 minutes after the last request,
   `docs/harness-facts.md`).
@@ -119,6 +119,67 @@ states record and block nothing: the gates come in a later lane.
 
 **Named limits.** The log is outside every repository, so a role's shell can change it: it stops drift, not an
 attack. It records what the hooks saw; a window whose hooks did not run has no log.
+
+## The gates
+
+Since `2bf5064` (brief `atrio-20261216-2`, Lane Gates, backlog item 114; the design is
+`docs/consults/atrio-20261218-1.md`, part 1, with its forward lines) the gauge can hold a role to its own hand-over
+cycle at six points. **No gate is on anywhere yet.** A gate acts only for a role whose entry in `.claude/roleopt.json`
+carries its key, and four of them also need hook entries that only `/compaction-roleopt`'s setup writes. This
+repository's config holds neither key and its settings hold none of the new entries (read on 2026-12-18): here the
+gauge still only records. The gates have run in the suite only, never in a live window.
+
+A word on names: since this merge the gauge's printed lines use the names the CEO picked
+(`board/decisions/2026-12-18-named-context-lines.md`). The short-step line is what the rest of this page still
+calls the warning; the page moves to the picked names when the lines themselves do (Lane Lines).
+
+| # | Gate | Where it acts | What it holds | How it is cleared |
+|---|---|---|---|---|
+| 1 | The turn's end | the Stop hook | a turn does not end while the state file is older than the turn's newest record (a sent message, a spawn, a write of a project file) | write the state file. It blocks once for each record; a second stop on the same record ends the turn and is logged as a miss |
+| 2 | The compaction | the pre-compact hook, run with `--may-hold` | an automatic compaction during a turn, past the short-step line and before `handed-off`, is held | run the hand-over. After 10 holds every try of that cycle passes and is logged as a miss. An idle compaction is never held |
+| 3 | The hand-over | the `handed-off` command | it refuses a state file that is missing, written before the short-step line, without the template's headings, over 1.5 times its cap, or not committed | mend the file and run the command again |
+| 4 | The spawn | the pre-tool hook, on the agent tool only | from the short-step line to `handed-off`: no spawn for a TL, and none for another seat while its state file is older than that line | `handed-off`; for the other seats, a current state file |
+| 5 | The big read | the pre-tool hook, on the read tool only | between the short-step line and the hand-over line, a Read larger than the room left before the hand-over line. The state file is always let through | read the file in parts |
+| 6 | The boot | the `booted` command, with gates 1 and 4 | a boot does not end until the records show its steps; while it is open no spawn passes and the turn does not end | do the steps, then run `booted` |
+
+- **The keys.** `state_file`, a path from the project folder, switches on gates 1 to 5 and the step measure for
+  that role. `boot_gate: true` switches on gate 6. A role with neither behaves as before the gates.
+- **The hook entries.** Gate 1 needs a Stop entry; gates 4 and 5 need two PreToolUse entries, on the agent tool
+  and the read tool and never on `*`; gate 2 needs the PreCompact entry in its new form. `/compaction-roleopt`
+  writes them (`skills/compaction-roleopt/SKILL.md`, step 2), and `roleopt_gauge.py hooks` lists what a project's
+  settings hold and what is wrong with each. A project set up before keeps its old entries until it is set up
+  again.
+- **Gate 6's steps** are the ones code can see: the seat file names this session; the state file was read with the
+  Read tool to its end, from the line the session-start hook named; the installation profile was read, where that
+  file exists. The check-in is asked for once: the first `booted` of a boot with fewer recipients than the project
+  has other roles is refused and names the count; the next passes, and `check` shows a short count as a note. What
+  a shell command read is not seen. A log that cannot answer for the boot is the gate's own fault, and `booted`
+  passes.
+- **The step limit is measured after the fact.** Past the short-step line, context added since the last record
+  beyond the step limit (50,000 tokens) is logged as `step over` and said once for that step. Nothing is refused:
+  a step's size is known only when it has run.
+- **Every gate fails open.** A fault inside one is logged, said once, and lets the call through. The Stop and
+  pre-tool hooks refuse by their JSON answer and exit 0. A gauge that cannot run exits 1, which the harness shows
+  and which blocks nothing.
+- **Only the gauge's own hold can hold a compaction.** The gauge leaves with 75 for a hold, and the PreCompact
+  entry turns 75, and nothing else, into the harness's block. No exit status that Windows, the C runtime or Python
+  gives by itself was found to arrive as 75 (`docs/harness-facts.md`, "The exit status a hook command sees on
+  Windows").
+- **The session-start text** after a compaction or a resume carries, within 9,000 characters: the boot line, for
+  the CTO's seat the front page's "Next for the CEO" (the `front_page` key), and the head of the state file cut at
+  a line's end, with the line the role reads on from.
+- **What a gate never does:** decide who may write, spawn, message, merge or push. That stays the guard's and the
+  merge tool's (`docs/architecture.md`, boundary 4).
+
+**Known faults, open at the merge** (the two should-fixes of `board/reviews/issue-atrio-20261216-2-gates-62e46e93.md`;
+both act only with `boot_gate` on and are owed before any project sets it). A miss is logged for a stop that the
+open boot was in fact blocking, so `check` can report let-throughs that did not happen. And gate 1's block for an
+open boot rests on the harness's `stop_hook_active` flag alone: where the flag is missing, the block repeats until
+`booted` passes.
+
+**Not seen live:** the Stop block in a role window, the held compaction, and the pre-tool refusals. `boot_gate`
+stays off in every project until one live boot with it on has been seen (`docs/consults/atrio-20261218-1.md`, the
+forward lines of 2026-12-18).
 
 ## The board note
 
@@ -135,8 +196,9 @@ its lines into the role's context, so that a stale record is seen without anyone
 
 ## Failure channels
 
-The gauge only watches. It fails open and says so. An authority guard fails closed; the gauge is not one, and every
-line it writes says that.
+The gauge fails open and says so: a fault of its own never stops work. An authority guard fails closed; the gauge
+is not one, and every fault line it writes says that. Its gates, where a project has switched them on, can hold a
+step of the role's own cycle ("The gates", above); a fault inside a gate lets the call through like any other.
 
 1. **A fault the gauge catches: one line in the window.** The line says context monitoring failed, why, that work
    continues, and that this is the gauge and not an authority guard. It comes once per fault per session (the state

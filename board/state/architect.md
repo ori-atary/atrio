@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-18, 20:04 local by the clock: Lane Gates' merge was refused (no CEO go yet) and the hold released;
-Harness's docs written, the exit-status measure in `docs/harness-facts.md`. This window runs at 400,000 (lines 280k / 330k / 366k) and works in short steps.**
+**Last event covered: 2026-12-18, 20:41 local by the clock: Lane Gates merged on the CEO's go (`2bf5064`), the hold released;
+its docs written (`docs/gauge-failures.md`, "The gates"). This window runs at 400,000 (lines 280k / 330k / 366k) and works in short steps.**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -55,8 +55,8 @@ No sub-agent of mine is running.
 - **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waited for v2.6.1,
   whose content (G2) is merged; it runs when the CTO says, or with v2.7's. Both adoption pages follow the record of
   the CEO's first `/atrio` in an adopting project.
-- **Merges:** GitEnv (item 120) at `7c11ace`, Spend at `290fe6d`, Harness (`tools/signing/`) at `0a3f746`: docs of all three written. Gates: second review passed,
-  its fix round (my `-18-1/architect/9`) passed a delta review at `62e46e9`; the merge waits for the CEO's go (its skill file is CEO-gated). Boundary 4 restated (`713b946`). At Gates' merge, from the scratch draft `gates_section_draft.md`: the gauge page (`gauge-failures.md:138`), A16's "the gauge runs no git", boundary 1's copies.
+- **Merges:** GitEnv (item 120) at `7c11ace`, Spend at `290fe6d`, Harness (`tools/signing/`) at `0a3f746`, Gates at `2bf5064` (on the CEO's go): docs of all four written.
+  No gate is on anywhere; owed before a project sets a key: the TL's live boot (its rows into `docs/harness-facts.md`) and the delta review's two should-fixes. Open now: Lane Lines and Cycle-Text's fix round; the gauge page moves to the picked names at Lines' merge.
 - **Later:** item 69; the revision `-12-2`; lane T of `-13-4`. Unprobed: a poisoned board file, the install off Windows.
   A merge run holds pushes (A11): from the TL's hold to its all-clear; draft off-tree. Open with the CTO: findings A13, A15; items 86, 92.
 
@@ -78,7 +78,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`; `-16-2/cto/61` and the renumbering to `-18-3`; `-16-2/cto/63` (consult `-18-4`); the ack with the CEO's pick (`/cto/64`); its re-boot note with ruling `/cto/65` (workers near 150k, fix rounds on Sonnet). The TL: GitEnv's hold and release; the Lane Spend ask.
 - Next ids of mine: `atrio-20261218-4/architect/2`; `atrio-20261218-3/architect/2`; `atrio-20261218-1/architect/10`; `seat/architect/23`; `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/28`; `atrio-20261217-8/architect/3`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/30`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
 

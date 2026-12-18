@@ -386,7 +386,9 @@ and no longer holds: the merge tool's `_DROPPED_ENV` is gone. Read on `main` at 
 - The merge tool, the setup check, `atrio_adopt.py`, the start-load script, the rename library and the tests'
   fixtures run git through it; the rehearsal cleans its own runner's environment with `git_env`. `install.py` and
   the roadmap page's `git_hours.py` run on their own and each hold a copy. The gauge runs no git itself: it starts
-  the setup check.
+  the setup check. (Since Lane Gates' merge, `2bf5064`, it does in one place: its `handed-off` command asks git
+  whether the state file is committed, through a third copy of the rule that the same test holds equal. No hook
+  of the gauge runs git.)
 - Held by `tools/test_git_env.py`: git's own list must be inside the helper's; a decoy repository named by
   `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` stays byte for byte as it was while each tool and two fixtures
   run; the two copies stay equal to their home; and a scan of the source fails on a git start outside `run_git`.
