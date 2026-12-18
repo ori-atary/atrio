@@ -34,24 +34,15 @@ compaction near 21:10 (setting 400,000, hand-over line 330,000). v2.7 (`atrio-20
 ## Work in flight (agent task ids, brief ids)
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, GitEnv 7c11ace, Spend
   290fe6d, Harness 0a3f746, Gates 2bf5064, **Cycle-Text 63beb2d** (47.6M; the CEO's go `/cto/70`; lane line 20:53).
-- **NOW 1, Lane Lines** (`.worktrees/atrio-20261216-2-lines`, head **35928d7**, on e6b1ce3; CEO-gated paths none):
-  full review PASS-WITH-MINORS at 22b6ea64 (record `...-lines-22b6ea64.md`); rebase and fix round 1 by Sonnet
-  `a6f60e1046ae1f8e7` (ended; 590 targeted tests pass); I rebased once more onto e6b1ce3 (docs only, no conflict) and
-  pushed with a lease (lane line 21:15). **Its capped Opus delta review `a18c620eaf069f26e` runs.** Then: the record,
-  the verdict line on origin/main, holds from the CTO and the Architect, `<scratchpad>/merge-ct.sh` copied with the new
-  branch and head, the merge line with spend, "released". Nice 4 (the signing files' old percent arithmetic) goes to
-  the Harness follow-up.
-- **NOW 2, `/cto/72`** (acked): the plan for the CEO's next `/atrio` window, `board/briefs/atrio-20261216-2/atrio-window-plan.md`,
-  drafted and trialled on a scratch copy of `.claude/` by Opus worker `ae2d84034b2b5d056` (writes to
-  `<scratchpad>/atrio-window/`; I read it, then commit the plan). One window: the hooks, roleopt.json after Lines, the
-  role skills with `booted` and `boot_gate` together, the agents' wording, the profile's paragraphs; a token figure.
-  It opens after Lines and item 128 merge and my live boot with `boot_gate` on passes: **state that order and its
-  hours in my next report to the CTO.**
-- **Item 128** (`/cto/66`, `/cto/68`; P1, before the tag, Sonnet, about 2M/3M; after Lines): the Gates delta review's
-  two should-fix (a miss logged for a blocked stop; gate 1's boot reason on `stop_hook_active` alone), and with it my
-  live boot with `boot_gate` on (fixture `<scratch>/atrio-livegates/` as a model); `boot_gate` stays off in every
-  shipped default until that passes; its record to the Architect. `/cto/68`: gate 1 in interactive windows is a
-  signing mark.
+- **Lines MERGED at 6d5dff9** (21:56 line; 37.1M vs 20M/30M). **`/cto/72` plan** committed (`atrio-window-plan.md`,
+  with `/cto/73`'s answers at 4861b99); the window opens after item 128 merges and my live boot passes: then one line
+  to the CTO, who brings the CEO the prompt.
+- **NOW, item 128** (Lane 128, opened 21:56; `.worktrees/atrio-20261216-2-item128`, branch `issue/atrio-20261216-2-item128`
+  from b026a50; Sonnet worker `a207154335f3cfbf6`, brief `<scratchpad>/item128-brief.md`, 3M/4.5M; it pushes its new
+  branch). Then a fresh delta review, and **my live boot** in `<scratch>/atrio-liveboot/` (built by a helper, dry run
+  passed; hooks installed and first commit made; run A then run B, never at once; `CC` set to the launch command;
+  `read.sh a|b`; EXPECT.md; the gauge is the item-128 worktree's, so re-run `dry/dry.py` if its hash changed from
+  a11efef72db4fb2c). Then the merge, then the line to the CTO.
 - **Harness follow-up** (after Lines; before the signing run; 6M/9M): its delta review's S1 (mark 9 accepts a wrong
   cut the hook logs) and nices 1-4, the real gate names in `GATE_EVENTS`, the line keys, `TEXT_MARKERS`, `NAMES`; the
   signing config's window values; a signing mark for gate 1 in the real role windows (panel, after a peer's turn;
