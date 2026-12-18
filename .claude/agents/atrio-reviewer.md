@@ -5,6 +5,7 @@ description: >
   connects to, judges value and placement first and then the code, and returns PASS, PASS-WITH-MINORS or FAIL with the
   head commit it read. It never changes what it reviews. Spawned by the TL only.
 model: opus
+autoCompactWindow: 684000
 tools: Read, Grep, Glob, Bash, Write
 ---
 

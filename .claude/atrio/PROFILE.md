@@ -50,6 +50,16 @@ says how a path gets its class. What each class means here:
 - Each role's state file: `board/state/<role>.md`, written only by its role. The seat files are
   `.claude/atrio/seats/<role>.json`, written only by the gauge hook and ignored by git.
 
+**Sub-projects:** ATRIO has two sub-projects, each in its own repository with its own TL under this repository's
+CTO: the benchmark (`atrio-bench`, its TL `bench-tl`) and the VS Code extension (`atrio-vscode`, its TL
+`atrio-vscode-tl`).
+- Their briefs live on this board (`board/briefs/`, ids `atrio-<date>-<n>`). The CTO sends them messages, and they
+  report to the CTO.
+- They are not seats here, and they talk to neither this repository's Architect nor its TL.
+- They are named only in this project's own records, never in `skills/**`, the templates, the installer or the docs
+  written for adopters. The gate for that is backlog item 112: a test on what ATRIO ships.
+- Source: `board/decisions/2026-12-18-sub-project-tls-under-the-cto.md`.
+
 **Token envelope:** the CEO lets the CTO grant and raise tokens without asking, inside a standing envelope with one
 limit per item and one per week. The current figures, how they step down, what still needs the CEO's word, and the
 weekly line to the CEO are in `board/decisions/2026-12-17-standing-token-envelope.md`, their one home; no figure is

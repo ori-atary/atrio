@@ -44,6 +44,7 @@
   "write_allowlist": {
     "atrio-cto": [
       "board/BACKLOG.md",
+      "board/CHARTER.md",
       "board/briefs/**",
       "board/decisions/**",
       "board/state/cto.md",
@@ -66,6 +67,11 @@
     "claude-code-guide",
     "web-fetch"
   ],
+  "spawn_agent_types": {
+    "cto": ["atrio-cto-helper", "claude-code-guide", "web-fetch"],
+    "architect": ["atrio-architect-helper", "claude-code-guide", "web-fetch"],
+    "tl": ["atrio-worker", "atrio-reviewer", "atrio-tl-helper", "claude-code-guide", "web-fetch"]
+  },
   "sub_agents": {
     "atrio-worker": {
       "no_merge": true,
@@ -77,6 +83,24 @@
     "atrio-reviewer": {
       "no_merge": true,
       "write_only_outside_repo": true,
+      "no_commit_or_push": true
+    },
+    "atrio-cto-helper": {
+      "tools": ["Read", "Grep", "Glob", "Bash"],
+      "write_only_outside_repo": true,
+      "no_merge": true,
+      "no_commit_or_push": true
+    },
+    "atrio-architect-helper": {
+      "tools": ["Read", "Grep", "Glob", "Bash", "WebFetch", "WebSearch"],
+      "write_only_outside_repo": true,
+      "no_merge": true,
+      "no_commit_or_push": true
+    },
+    "atrio-tl-helper": {
+      "tools": ["Read", "Grep", "Glob", "Bash"],
+      "write_only_outside_repo": true,
+      "no_merge": true,
       "no_commit_or_push": true
     }
   },

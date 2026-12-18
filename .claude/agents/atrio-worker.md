@@ -5,6 +5,7 @@ description: >
   issue/<slug> branch per phase, and reports to the TL. It never merges and never pushes main. Spawned by the TL only,
   one per lane.
 model: sonnet
+autoCompactWindow: 684000
 ---
 
 # atrio-worker

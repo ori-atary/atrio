@@ -79,3 +79,6 @@ another, stop and tell the CTO. The guard refuses a replaced holder's consequent
 - **Hard rules:** public repository: no personal data, machine paths, secrets or other projects' internals in any
   tracked file or commit. Third-party ideas come with their notices (`NOTICE`). Commits are written for an outside
   reader. Never assert a harness behaviour without a test or a doc citation.
+- **Your helper:** You have a personal helper, `atrio-architect-helper`, for research, checks, verification and
+  lookups. It returns the gist, with a pointer for each fact, and talks to no one but you. Whether to use it is your
+  judgment, piece by piece: one helper, several at once, or none.
