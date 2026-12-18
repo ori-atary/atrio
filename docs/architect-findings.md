@@ -343,3 +343,35 @@ main-only path, read from the same list the merge tool reads, so the worker is t
 merge tool stays the last line. Until then, one line in the worker's brief: the lane's report is the worker's
 return to the TL, never a file under the board (STANDARD §13 rule 1: the TL writes the lane file). Small; it
 touches the guard, so it is a high-assurance lane.
+
+## A16 (2026-12-18): a tool that runs git writes to whatever repository the environment names
+
+What happened. On 2026-12-18, from 10:37 to 10:55 local, the main checkout's index was empty: 520 deletions staged,
+nothing committed. A reviewer of brief `atrio-20261216-2` had run tests in an export outside the repository with
+`GIT_DIR` set to the main repository, so that tests which need git would find one. A fixture in
+`tools/rename/test_name_check.py` then ran `git init` and `git add -A` in its own scratch folder, and git obeyed the
+variable, not the folder. The TL reset the index to `HEAD`; the commit, the tree, the refs and the config were
+untouched (the CTO's account, `seat/cto` message of that hour, and the TL's heads-up).
+
+Where it is. Read on `main` that day: the merge tool drops the inherited git variables before every git call
+(`_DROPPED_ENV` in `tools/merge.py`), and the start-load script does the same since the same day. The setup check,
+the gauge, `atrio_adopt.py`, `install.py` and five test files that run `git init` do not. A test or a tool that
+runs git with the caller's environment can be pointed at any repository on the machine by one variable.
+
+What it costs. Nothing was lost this time, because nothing was committed in those eighteen minutes: every role
+here commits by path and none staged. A commit made from that index would have deleted every tracked file. The
+same can happen in an adopting project, to its own repository, whenever its reviewer reaches for the same trick.
+
+**Recommended,** three layers, the first the cure:
+1. Every place under `tools/` and `skills/` that runs git drops the inherited git variables first, through one
+   shared way of running it. Backlog item 120 names the fixture; this is its wider form.
+2. The reviewer's brief and definition: a reviewer that needs git works in a detached worktree or a clone outside
+   the repository, and never points git at another checkout.
+3. The guard refuses, for every caller it judges, a command that assigns `GIT_DIR`, `GIT_WORK_TREE`,
+   `GIT_INDEX_FILE` or `GIT_COMMON_DIR`, whatever the value, with the way in its reason (`git -C`, or a worktree).
+   It is one name test where the guard already finds an assignment at a command's start, not a new reading of
+   commands. Its limits: a script that sets the variable, and `git --git-dir=` on a single command.
+
+**Ruled the same day** (`atrio-20261216-2/cto/57`): layer 1 is backlog item 120, widened to every git caller
+through one shared helper, before the v2.7 tag; layer 2 is a standing rule in the TL's briefs; layer 3 is backlog
+item 121, after the tag, with its two limits named.
