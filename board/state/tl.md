@@ -33,8 +33,8 @@ Last event covered: 2026-12-18, 18:44 UTC. Seat generation 3; re-booted in place
 ## Work in flight (agent task ids, brief ids)
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, GitEnv 7c11ace, Spend
   290fe6d, Harness 0a3f746 (45.0M vs 15M/22M), **Gates 2bf5064** (62.6M vs 27M/40M; merge line 18:42, released).
-- **Owed for Gates (mine):** live checks, capped and announced with their cost: gate 1's first block (panel and after
-  a peer's turn), gate 2 holding by exit 2 through the new PreCompact entry, the Agent and Read refusals; `boot_gate`
+- **Gates live checks PASSED** (lane line 18:55; fixture `<scratch>/atrio-livegates/`). **Still owed:** gate 1 in the panel and after a
+  peer's turn (interactive windows, not mine to start); `boot_gate`
   stays off everywhere until my live boot with it on (record to the Architect for harness-facts rows). Hook entries
   for the CEO's `/atrio` window: SKILL.md §2 as merged (seven entries; PreCompact maps 75 to 2) and `state_file`
   per role. **Item 128** (`/cto/66`; P1, before the tag, Sonnet, small, about 2M/3M): the delta review's two
