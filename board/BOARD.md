@@ -1,15 +1,15 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 11:57 local.
+Refreshed: 2026-12-18 12:26 local.
 
 ## Decisions waiting
 
-- Smaller role windows, to cut the windows' own cost (the Architect, `seat/architect/18`): yes or no.
-- v2.7 is about 1.1B measured with the role windows counted, past its 680M grant and the 1B-a-week envelope: carry on (the grant re-based to count the windows) or slow down.
+None right now.
 
 ## Next for the CEO
 
+- Now: the short `/atrio` window for smaller role windows (its text is in the CTO's message), then `/autocompact 294000` typed in each role window, the TL's last (`2026-12-18-smaller-role-windows-and-carry-on.md`).
 - A second `/atrio` window, when the CTO says it is ready: the hooks of items 114 and 115 for this repository, and the profile's "Token envelope" and "Not read" paragraphs (`atrio-20261216-2/cto/56`). The first one landed at 48914db.
 - His go on the README, `docs/vision.md` and the manual's wording (`2026-12-17-readme-vision-direction-and-human-read.md`), from the docs gate.
 - His go on the v2.7 release note, before the tag (`docs/releases.md`, step 3).
@@ -21,7 +21,7 @@ Refreshed: 2026-12-18 11:57 local.
   - Merged: S and K, on the CEO's go.
   - Merged: item 83's guard hardening (dc71a84).
   - Merged: the start-load check (item 107, 0c57a1b), the record checks (Lane Records, 0fe9553) and Lane Docs' code part (76c5c45). The helpers are live in all three role windows (48914db; L1 and L4 passed).
-  - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes done; the event log (Lane Log) passed its review and is in its fold; then Gates, item 120 (git calls made safe), Cycle-Text, the harness and the signing run.
+  - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes done; the event log (Lane Log) merged at 357814f; then Gates, item 120 (git calls made safe), Cycle-Text, the harness and the signing run.
   - Then drill 4, the docs gate, the release note and the tag.
 - The benchmark: brief `atrio-20261217-9` is closed, accepted in part. The next benchmark brief follows the v2.7 tag, and its grant is the CEO's.
 
@@ -47,7 +47,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 
 | Brief | Measured | Grant | Ceiling |
 |---|---|---|---|
-| `atrio-20261216-2` (v2.7) | about 1.1B with the role windows (all sessions since 12-16 less the benchmark: about 1.2B) | 680M | 800M |
+| `atrio-20261216-2` (v2.7) | all sessions since 12-16: 1,408.7M at Lane Log's merge, less the benchmark (187M): about 1.22B | re-based to count the role windows; forecast 1.4B to 1.55B at the tag | |
 | `atrio-20261217-9` (benchmark) | 182.7M, closed | 175M | 187.5M |
 
 ## The CEO's page
