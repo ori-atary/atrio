@@ -25,7 +25,7 @@ Architect's findings keep their own facts; this file only gathers them.
 | Drill 4 | 6M | 6.92M | 1 | `lanes.md` |
 | Consult `atrio-20261218-1` (items 114, 115) | 7M / 10M | 9.27M with the Records challenge | 1 and a revision | `seat/architect/3` |
 | Lane Probes | 5M / 8M | 7.0M (designer 5.3M against 1.5M; P5 1.18M against 0.55M) | 1 | `lanes.md` |
-| Lane Log | 15M / 22M | 17.2M before its merge | 2 | `lanes.md` |
+| Lane Log | 15M / 22M | 17.6M at its merge (1.17x), 357814f | 2 and a fold | `lanes.md` |
 | Lane Records | (`lanes.md`) | rounds 2 to 4 with their reviews: 14.7M | 4 | `lanes.md` |
 | Lane 107 (start load) | (`lanes.md`) | (`lanes.md`) | 5 and a fold | `lanes.md` |
 | Lane 83 (guard) | (`lanes.md`) | its last three agents: 20.8M | 2 and a fold | `lanes.md` |
