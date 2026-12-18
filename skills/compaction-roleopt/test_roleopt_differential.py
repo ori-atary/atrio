@@ -8,6 +8,7 @@ and every key the base gauge kept in its state must be the same. Only the new ke
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
@@ -20,11 +21,6 @@ from typing import Any
 import pytest
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / 'atrio' / 'tools'))
-try:
-    import atrio_paths  # the ATRIO unit's module: its run_git is how a test runs git
-finally:
-    sys.path.pop(0)
 HEAD = HERE / 'roleopt_gauge.py'
 BASE = '7fae2b2'
 BASE_PATH = 'skills/compaction-roleopt/roleopt_gauge.py'
@@ -49,8 +45,17 @@ DRAIN = re.compile(r' Drain your sub-agents now:[^"]*?ids, not names\.')
 BRIEF = re.compile(r'handed over at its (?:\d+% |hand-over )line')
 
 
+def run_git(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+    """The gauge's own run_git (its copy of tools/atrio_paths.py's): no inherited GIT_ variable points it elsewhere."""
+    spec = importlib.util.spec_from_file_location('roleopt_gauge_differential_git', HEAD)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.run_git(args, **kwargs)
+
+
 def base_script(tmp: Path) -> Path:
-    r = atrio_paths.run_git(['-C', str(HERE), 'show', f'{BASE}:{BASE_PATH}'], capture_output=True, check=False)
+    r = run_git(['-C', str(HERE), 'show', f'{BASE}:{BASE_PATH}'], capture_output=True, check=False)
     if r.returncode:
         pytest.skip(f'differential test skipped: base commit {BASE} is not in this clone (no git history); fetch it to run')
     p = tmp / 'base' / 'roleopt_gauge.py'

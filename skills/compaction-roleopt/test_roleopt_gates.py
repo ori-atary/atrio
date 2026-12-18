@@ -47,9 +47,19 @@ def state_text(lines: int = 40, width: int = 60, headings: list[str] | None = No
     return '\n'.join(out[:lines]) + '\n'
 
 
+_GAUGE: list[Any] = []
+
+
+def _gauge() -> Any:
+    """The gauge loaded once, for its run_git."""
+    if not _GAUGE:
+        _GAUGE.append(load())
+    return _GAUGE[0]
+
+
 def git(cwd: Path, *args: str) -> str:
-    env = {k: v for k, v in os.environ.items() if k not in GIT_VARS}
-    r = subprocess.run(['git', *args], cwd=str(cwd), env={**env, **IDENT}, capture_output=True, text=True,
+    """Git in the fixture's folder, through the gauge's own run_git (its copy of tools/atrio_paths.py's)."""
+    r = _gauge().run_git(list(args), cwd=str(cwd), env={**os.environ, **IDENT}, capture_output=True, text=True,
                        encoding='utf-8', check=False)
     assert r.returncode == 0, r.stderr
     return r.stdout

@@ -228,11 +228,13 @@ TEXT_MAX = 9000
 LOG_ROOM = 500
 NEXT_HEADING = 'Next for the CEO'  # the front page's section the CTO's seat is given at its re-boot
 READ_DEFAULT_LINES = 2000  # the Read tool's default line limit: the lines one Read returns when no limit is given
-# Inherited GIT_ variables would point git at another repository than the state file's: the gate's git call drops
-# them, as tools/merge.py's _DROPPED_ENV does. The gauge is installed as a skill on its own and imports nothing from
-# tools/, so run_git() is the one place a shared helper (Lane GitEnv) replaces this, in one line.
-GIT_DROPPED = ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_PREFIX', 'GIT_OBJECT_DIRECTORY',
-               'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_NAMESPACE')
+# Inherited GIT_ variables would point git at another repository than the state file's. The rule's home is
+# tools/atrio_paths.py ("running git": GIT_DROPPED_ENV, git_env, run_git); the gauge is installed as a skill on its
+# own and imports nothing from tools/, so it holds a copy, which tools/test_git_env.py keeps equal to the home.
+GIT_DROPPED_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+                   "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_GRAFT_FILE",
+                   "GIT_NO_REPLACE_OBJECTS", "GIT_REPLACE_REF_BASE", "GIT_SHALLOW_FILE", "GIT_PREFIX",
+                   "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT", "GIT_NAMESPACE")
 GIT_TIMEOUT_S = 10
 # Gates 1, 2, 4 and 5 (phase 2 of Lane Gates; consult atrio-20261218-1, part 1 and its forward lines) are on for a role
 # with a `state_file` key, as gate 3 is: a role with no state file behaves as before.
@@ -897,19 +899,30 @@ def text_lines(path: str) -> list[str]:
     return [x + '\n' for x in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
 
 
-def run_git(args: list[str], cwd: str) -> subprocess.CompletedProcess[bytes]:
-    """Git with the inherited GIT_ variables dropped (GIT_DROPPED); the one place the gauge runs git."""
-    env = {k: v for k, v in os.environ.items() if k not in GIT_DROPPED}
-    env['GIT_TERMINAL_PROMPT'] = '0'
-    return subprocess.run(['git', *args], cwd=cwd, env=env, capture_output=True, timeout=GIT_TIMEOUT_S, check=False)
+# git_env and run_git: a copy of tools/atrio_paths.py's, line for line (tools/test_git_env.py holds them equal)
+def git_env(env=None):  # type: ignore[no-untyped-def]
+    """A copy of `env` (default os.environ) without the variables of GIT_DROPPED_ENV, in any letter case."""
+    return {k: v for k, v in (os.environ if env is None else env).items() if k.upper() not in GIT_DROPPED_ENV}
+
+
+def run_git(args, cwd=None, env=None, **kwargs):  # type: ignore[no-untyped-def]
+    """Run `git *args` in `cwd` (or with `-C` in args) with git_env(env); other keywords go to subprocess.run."""
+    import subprocess  # here, not at the top: the guard imports this module on every tool call and runs no git
+    return subprocess.run(["git"] + list(args), cwd=cwd, env=git_env(env), **kwargs)
+
+
+def gauge_git(args: list[str], cwd: str) -> subprocess.CompletedProcess[bytes]:
+    """The gauge's one git call: run_git, never prompting, its output captured, within GIT_TIMEOUT_S."""
+    return run_git(args, cwd=cwd, env=dict(os.environ, GIT_TERMINAL_PROMPT='0'), capture_output=True,
+                   timeout=GIT_TIMEOUT_S, check=False)
 
 
 def committed(path: str) -> bool:
     """Whether the file is committed as it stands: tracked, with no change staged or not. Raises when git cannot say."""
     # --ignored: an ignored file is not committed; --untracked-files=all: an untracked file is listed even where the
     # repository's status.showUntrackedFiles is no
-    r = run_git(['status', '--porcelain', '--ignored', '--untracked-files=all', '--', os.path.basename(path)],
-                os.path.dirname(path))
+    r = gauge_git(['status', '--porcelain', '--ignored', '--untracked-files=all', '--', os.path.basename(path)],
+                  os.path.dirname(path))
     if r.returncode:
         err = r.stderr.decode('utf-8', 'replace').strip().splitlines()
         raise OSError(f'git status exited {r.returncode}' + (f': {err[0][:120]}' if err else ''))
