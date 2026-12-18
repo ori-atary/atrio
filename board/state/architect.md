@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-18, about 10:20 local: Lane 83 merged (`dc71a84`) and its guard docs pushed; Lanes
-107 and Records challenged at their third FAILs (`/cto/47` ruled for 107; Records with the CTO).**
+**Last event covered: 2026-12-18, about 11:55 local: Lanes 107 and Records merged and their docs pushed; no hold.
+The CEO decided the full build of items 114 and 115 before the tag (`/cto/51`).**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -65,8 +65,8 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- **No hold now** (Lane 83 merged at `dc71a84`; the guard page, the count and both third-FAIL records are pushed).
-  Next: Lane 107's merge (`docs/adopting.md`); Lane Records' (`docs/atrio-check.md`, `docs/merge-tool.md`: both zones).
+- **No hold now.** Lanes 107 (`0c57a1b`) and Records (`0fe9553`) are merged and their docs pushed: the adoption pages,
+  the board mode, the lane's state line, the gauge's board note, the payload gate. Next: item 114's lanes (`/cto/51`).
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
 
