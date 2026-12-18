@@ -35,7 +35,8 @@ for an in-place hand-over (the gauge's warning at 54 %). v2.7 is the one open br
     - `ab7d669b548b7f21f`: the top-tier (Fable) review of Lane 83 at 1574e7ef (`issue/atrio-20261216-2-83`).
     - `a9bf0aec3c77da2ff`: Lane Records round 2 worker (`issue/atrio-20261216-2-records`, from 8170a12b), with items
       113 and `/cto/35`'s `items:` ruling.
-    - `aaf677581acf18c55`: Lane 107 round 2 worker (`issue/atrio-20261216-2-107`, from 5dfa2d79).
+    - `aaf677581acf18c55`: Lane 107 round 2 worker, **ended**: head 9743633d, pushed (report in its last commit
+      message). Next: an Opus delta review, the suite, the CEO's go, the merge.
     - `a382b068f73b6ba67`: the Drills designer, **ended**: drill 4 ready (`<scratch>/atrio-drills/`, README and
       `runs/LAUNCH-LINES.txt`; read with `read_drills.py drill4`). Asked the CTO for a $7 technical cap (about 6M
       tokens) and a ruling: DoD 4's "every hash unchanged" against SKILL.md §2 step 7.7's one appended queue line.
