@@ -24,7 +24,9 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
   tag); `/cto/58` (after `handed-off`, work on from this file in steps no longer than S, keeping it current; never
   wait idle for the compaction); `/cto/43` (drill 4 runs once more on the final main before the tag, about 7M; DoD 4
   allows what the one page lists and the human approves); `/cto/50` (`/atrio` step 6 naming step 7's files waits for
-  after the tag unless drill 4's final run shows its false fault). Drill 1 after the tag (`/cto/37`).
+  after the tag unless drill 4's final run shows its false fault). Drill 1 after the tag (`/cto/37`). `/cto/61`: Lane Cycle-Text waits
+  for the CEO's acceptance of consult `atrio-20261218-2` (named context lines, item 124, now in v2.7); its scope, the
+  gauge's top line and Docs' text part then take the change; role windows are 550,000/400,000.
 - **Standing brief rule** (`/cto/57`): every worker and reviewer brief says git work happens only in a detached
   worktree or a clone outside the repository, git is never pointed at another checkout, and `GIT_DIR`/`GIT_WORK_TREE`
   are never set. Plus LOCAL.md's machine rules, "not even to print a version" for py/python/python3.
@@ -36,11 +38,9 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
   consult line after Docs' code merge (released 09:00).
 - **Lane Log MERGED** at 357814f (head 420aecc9; 5197 passed, 4 skipped; merge line in the lane file with its spend,
   17.6M against 15M/22M). Its delta review's S1 and nice 2-3 go into Lane Gates' first step.
-- **The switch to smaller windows** (the CEO, `2026-12-18-smaller-role-windows-and-carry-on.md`): after Log merges, his
-  `/atrio` window sets the seats to 400,000 with setting 294,000 (warning about 190k, hand-over 240k, compaction about
-  260k), then he types `/autocompact 294000` in each role window, mine last, at the safe step I name. Mine is past
-  the line, so it compacts at its next request. **Before it:** Log merged, its records and this file pushed, the holds
-  released, nothing of mine running; then tell the CTO "safe step". **After the re-boot:** open item 120 and Gates
+- **The switch to smaller windows** (the CEO, `2026-12-18-smaller-role-windows-and-carry-on.md`, its second
+  addendum; `/cto/61`): role windows 550,000/400,000; after his `/atrio` window reports, he types `/autocompact 400000`
+  in each role window, mine last. **Done before it:** Log merged, records pushed, holds released, "safe step" sent. **After the re-boot:** open item 120 and Gates
   from the fresh window (cheaper requests), one line to the CTO each.
 - **Then, on Log's merge:** open **item 120's lane** (6M/9M, Opus worker + Opus review: one shared helper drops
   inherited `GIT_*` for every git call in tools/ and skills/: atrio_check, the gauge's existing calls, atrio_adopt,
@@ -82,7 +82,7 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 ## Message ids handled since the last hand-over
 - 2026-12-18 after the 05:50 re-boot: `-16-2/cto/39` to `/cto/58`, `seat/cto/14`; the Architect's `-16-2/architect/10`,
   `/11`, `-18-1/architect/5`, `/6`, `-18-2/architect/1`, `-17-10/architect/2`.
-- The last handled: from the CTO `/cto/60`; from the Architect `-16-2/architect/14`.
+- The last handled: from the CTO `/cto/61` (acked); from the Architect `-16-2/architect/14`.
 
 ## Messages drafted, not sent
 - None.
@@ -135,6 +135,7 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Checklist
 - [x] Log merged at 357814f; spend measured.
-- [x] Holds released, "safe step" sent to the CTO at 10:27. Waiting: the CEO's `/autocompact 294000` here last.
+- [x] Holds released, "safe step" sent to the CTO at 10:27. Waiting: the CEO's `/autocompact 400000` here last, after his `/atrio` window
+  reports (`/cto/61`).
 - [ ] Item 120 and Gates open on Log's merge; Cycle-Text and Harness beside Gates; one line to the CTO at each.
 - [ ] Docs' text part after Cycle-Text; Signing after Gates and Harness; drill 4's final run; the tag; drill 1 after it.
