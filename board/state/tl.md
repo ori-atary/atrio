@@ -38,13 +38,13 @@ Last event covered: 2026-12-18, 18:44 UTC. Seat generation 3; re-booted in place
   stays off everywhere until my live boot with it on (record to the Architect for harness-facts rows). Hook entries
   for the CEO's `/atrio` window: SKILL.md §2 as merged (seven entries; PreCompact maps 75 to 2) and `state_file`
   per role. **Item 128** (`/cto/66`; P1, before the tag, Sonnet, small, about 2M/3M): the delta review's two
-  should-fix (a miss logged for a blocked stop; gate 1's boot reason on `stop_hook_active` alone), after Lines.
+  should-fix (a miss logged for a blocked stop; gate 1's boot reason on `stop_hook_active` alone), after Lines; with it my live boot with `boot_gate` on (`/cto/68`); the gate stays off in every shipped default until that passes.
 - **Lane Lines RUNNING** (`.worktrees/atrio-20261216-2-lines`, from df1872f; Opus worker `abe2ebd5b75cef503`, brief
   `<scratchpad>/lines-brief.md`; 20M/30M; CEO-gated paths none): the lines in tokens down from `autocompact`, old
   keys one release, printed lines in the names. Then one full review, the merge.
 - **Harness follow-up** (after Gates' and Lines' merges, before the signing run; 6M/9M): its delta review's S1 (mark
   9 accepts a wrong cut the hook logs) and nices 1-4, the real gate names for gates 1, 2, 4, 5 in `GATE_EVENTS`, the
-  line keys, `TEXT_MARKERS` and `NAMES`; the signing config's window values set at the run.
+  line keys, `TEXT_MARKERS` and `NAMES`; the signing config's window values set at the run; a signing mark for gate 1 in the real role windows (panel, and after a peer's turn; `/cto/68`); `check`'s band for a compaction held by gate 2; the signing run records its Claude Code version (the command line ran 2.1.346 while the panel ran 2.1.348 on 12-18).
 - **Lane Cycle-Text fix round 1 BUILT at 62a8b84** (pushed with a lease; delta review `a2b596505cec183cb` runs) (was worker
   `ad7b1e6e5bcef08b7`, brief `<scratchpad>/cycletext-fix-brief.md`; 9M/13M): rebases onto main keeping Gates'
   entries, then M1, S1-S8, S4 by `/cto/67`, the nices; commits WITHOUT pushing: **I push the rebased head with
@@ -64,7 +64,9 @@ Last event covered: 2026-12-18, 18:44 UTC. Seat generation 3; re-booted in place
   `spend` holds an untracked `scratch_nl/` copy of the Architect's script.
 
 ## Messages received, not yet handled
-- The CTO (17:45): ping when Cycle-Text's fix round passes its delta review (what to send: above).
+- The CTO (17:45): ping when Cycle-Text's fix round passes its delta review (what to send: above). Before the ping, a narrow
+  step adds `/cto/69`'s line (beside the smaller-window sentence: a project whose model window lies close above its
+  setting does not switch gate 2 on as it is; bounded by tries, not tokens; item 129 after the tag), with a small delta review.
 
 ## Messages sent, not yet acknowledged
 - None ("released" sent to both at 17:37).
