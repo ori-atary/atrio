@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 10:26 UTC. Seat generation 3; re-booted in place 05:50 and 10:24 (after the hand-over
+Last event covered: 2026-12-18, 13:20 UTC. Seat generation 3; re-booted in place 05:50 and 10:24 (after the hand-over
 of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -41,16 +41,17 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
   consult line after Docs' code merge (released 09:00).
 - **Lane Log MERGED** at 357814f (head 420aecc9; 5197 passed, 4 skipped; merge line in the lane file with its spend,
   17.6M against 15M/22M). Its delta review's S1 and nice 2-3 go into Lane Gates' first step.
-- **The switch to smaller windows** (the CEO, `2026-12-18-smaller-role-windows-and-carry-on.md`, its second
-  addendum; `/cto/61`): role windows 550,000/400,000; after his `/atrio` window reports, he types `/autocompact 400000`
-  in each role window, mine last. **Done before it:** Log merged, records pushed, holds released, "safe step" sent. **After the re-boot:** open item 120 and Gates
-  from the fresh window (cheaper requests), one line to the CTO each.
-- **Then, on Log's merge:** open **item 120's lane** (6M/9M, Opus worker + Opus review: one shared helper drops
-  inherited `GIT_*` for every git call in tools/ and skills/: atrio_check, the gauge's existing calls, atrio_adopt,
-  install.py, the five test files that run `git init`; as merge.py's `_DROPPED_ENV`) and **Lane Gates** (25M/38M, Opus
-  worker, top-tier reviews; uses the helper for its own git calls), with **Lane Cycle-Text** (8M/12M, CEO-gated, plus
-  finding 4) and **Lane Harness** (15M/22M, on Log's checker) beside Gates. Then **Lane Signing** (my runs: two
-  rehearsals 6M/9M, the signing run 28M/42M).
+- **Switched** to the 400,000 setting at 13:15 (the CEO's `/autocompact 400000`; `/cto/61`, `/cto/63` acked).
+- **Running (opened 13:16-13:19 from main e41ec8e/2e0c2d6; one line to the CTO):**
+  - **Lane GitEnv** (item 120, 6M/9M), `.worktrees/atrio-20261216-2-gitenv`: Opus worker `a31e8e08de0963865`. Then an
+    Opus review. Spend (item 122, 3M/5M + the Architect's script) opens after its merge.
+  - **Lane Gates** (27M/40M), `.worktrees/atrio-20261216-2-gates`: phase 1 Opus worker `a6cd4aab73df6f0a5` (Log's S1
+    + nice 2-3, gate 3, gate 6 + `booted`, session-start text; stops at phase end). Phase 2 a fresh Opus worker:
+    gates 1, 2 (line only), 4, 5, `/compaction-roleopt`'s registration. Top-tier reviews.
+  - **Lane Harness** (15M/22M), `.worktrees/atrio-20261216-2-harness`: Opus worker `aa868dd4ac92c03a6`; marks from the
+    gauge's own lines; gate-event names through one table to fill at Gates' merge. Then an Opus review.
+  - **Lane Lines** (item 124's gauge part, 5M/8M): its own lane right after Gates (my call under `/cto/62`).
+  - **Cycle-Text** waits for the CEO's pick of names (consult `atrio-20261218-4`, `/cto/63`); Docs' text part after it.
 - **For Gates' brief:** the session-start hook's whole output within 9,000 characters (boot line; the CTO's "Next for
   the CEO"; the state file's head with what is left; the board note dropped first; log the sizes); gate 2 for the line
   only (P1), no idle half; gate 1 fails open, its first block in a panel window is the live check; gate 6 on per role
@@ -85,7 +86,7 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 ## Message ids handled since the last hand-over
 - 2026-12-18 after the 05:50 re-boot: `-16-2/cto/39` to `/cto/58`, `seat/cto/14`; the Architect's `-16-2/architect/10`,
   `/11`, `-18-1/architect/5`, `/6`, `-18-2/architect/1`, `-17-10/architect/2`.
-- The last handled: from the CTO `/cto/62` (acked); from the Architect `-16-2/architect/14`.
+- The last handled: from the CTO `/cto/63` (acked); from the Architect `-16-2/architect/14`.
 
 ## Messages drafted, not sent
 - None.
@@ -138,7 +139,8 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Checklist
 - [x] Log merged at 357814f; spend measured.
-- [x] Holds released, "safe step" sent to the CTO at 10:27. Waiting: the CEO's `/autocompact 400000` here last, after his `/atrio` window
+- [x] Holds released, "safe step" sent at 10:27; switched at 13:15.
   reports (`/cto/61`).
-- [ ] Item 120 and Gates open on Log's merge; Cycle-Text and Harness beside Gates; one line to the CTO at each.
+- [x] GitEnv, Gates, Harness opened 13:16-13:19.
+- [ ] Reviews and merges of GitEnv, Gates (2 phases), Harness; then Lines, Spend; Cycle-Text on the CEO's pick.
 - [ ] Docs' text part after Cycle-Text; Signing after Gates and Harness; drill 4's final run; the tag; drill 1 after it.
