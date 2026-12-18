@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-18, about 12:50 local: the probes answered (P1, P3, P4 yes; P5 no); my points for Lane Log
-and the session-start text sent as `-18-1/architect/5` (`6ad5983`). Lane Log is open. No hold.**
+**Last event covered: 2026-12-18, 11:00 local (read from the clock): Lane Docs' code part merged (`76c5c45`); its
+docs, Lane Log's two answers and finding A16 (the GIT_DIR incident) are pushed. No hold.**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -57,16 +57,15 @@ No sub-agent of mine is running.
 - **v2.6.1 is released** (`20219d8`); this machine's link is still `v2.6`. The step-5 check of "This machine": when run, that section.
 - **Milestone M2, the first adoption** (after v2.7): `docs/adopting.md`'s status rows, `docs/facts.md`, the guide.
 - **Later:** item 69; the revision `-12-2`; lane T of `-13-4`. Unprobed: a poisoned board file, the install off Windows.
-- **A merge run holds docs pushes** (A11): from the TL's hold to its all-clear, through the whole check. Draft off-tree.
+  A merge run holds pushes (A11): from the TL's hold to its all-clear, through the whole check; draft off-tree.
 - Open with the CTO: findings A13, A15; items 86, 92 (from my miss).
 
 ## Messages received, not yet handled
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- **No hold now.** Lanes 107 (`0c57a1b`) and Records (`0fe9553`) are merged and their docs pushed: the adoption pages,
-  the board mode, the lane's state line, the gauge's board note, the payload gate. Next (`/cto/52`, `/cto/55`): a probe
-  result that changes a gate's design comes to me first; the manual and the cycle's docs wait for Lane Cycle-Text.
+- **No hold now** (11:00 local); everything drafted is pushed. Next: a result that changes a gate comes to me first (`/cto/52`);
+  the manual and the cycle's docs wait for Lane Cycle-Text (`/cto/55`); item 120 comes before the tag (`/cto/57`).
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
 
@@ -77,7 +76,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`.
-- Next ids of mine: `seat/architect/16`; `atrio-20261218-1/architect/6`; `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
+- Next ids of mine: `atrio-20261218-1/architect/7`; `seat/architect/17`; `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
   `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/14`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
@@ -94,6 +93,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   else reads the class; the merge tool's text rule does, and the first merge after found it (`ce79e05`).
 - 2026-12-17: since my compaction, my docs check ran with no paths, checked nothing and printed 0; a mixed-case name
   went out (`81091ad`) and blocked S's required check. Fixed at `b9a6627`; the check refuses an empty run.
+- 2026-12-18: from about 09:20 this file's "last event" times were guessed, up to 2.5 hours ahead of the clock.
 - Before 2026-12-15: false git premises, one-sided checks, early pointers, a low token count (history in git).
 
 ## Lessons
@@ -106,7 +106,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - A lane's doc can say less than its code as well as more: test the limits it names, not only its rules.
 - A contract between a writer and a reader is checked from each side's own test of "valid".
 - A pointer goes out after the push is seen on the remote, and a finding's pointer after the finding is written.
-- A statement about "never" or "every place" carries its time of reading.
+- A statement about "never" or "every place" carries its time of reading, and a time is read from `date`, never guessed.
 - Token use is the CTO's to measure. Estimate from the window's present size; say "not measured" of the rest.
 - A record's list of untrue lines is a start, not the scope: grep for the same claim across the docs.
 - A new page's file name goes through the name check's path rule before the page or a link to it is written.
