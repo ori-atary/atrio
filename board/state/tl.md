@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 16:35 UTC. Seat generation 3; handed over in place at 16:35 (the gauge's warning at
+Last event covered: 2026-12-18, 17:05 UTC. Seat generation 3; handed over in place at 16:35 (the gauge's warning at
 15:59; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -34,15 +34,14 @@ Last event covered: 2026-12-18, 16:35 UTC. Seat generation 3; handed over in pla
 ## Work in flight (agent task ids, brief ids)
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, **GitEnv 7c11ace**
   (17.8M vs 6M/9M), **Spend 290fe6d** (3.0M vs 3M/5M; `tools/atrio_spend.py`).
-- **Lane Harness MERGING** at 287c2a7dbf9891f7b9dea953e74e91b42fa7a3b0 (my background merge started 16:32; output
-  `<scratchpad>/harness-merge.txt`; holds asked of the CTO and the Architect). **First after the re-boot:** read that
-  output (merged on origin? the main checkout advanced? if "not advanced", `git fetch` and rebase with autostash);
-  then Harness's merge line (spend: worker 26.6M, review 5.0M, fix 10.5M, delta review 2.1M = 44.2M vs 15M/22M,
-  2.9x; total by `tools/atrio_spend.py spend --since 2026-12-16T00:00:00Z`; the forecast re-stated); push;
-  "released" to the CTO and the Architect.
-- **Running:** Gates phase-1 fold worker `abdd4bafb6cb8341a` (Opus, started 16:37 after `handed-off`, `/cto/58`):
-  merges origin/main into the branch, the equality test, then the fold below. Its report: record a lane line, then the
-  second top-tier review.
+- **Lane Harness:** its merge at 287c2a7d was REFUSED (17:00; GitEnv's raw-git scan finds `tools/signing/sign_fixture.py:70`,
+  `test_signing_marks.py:208`); holds released. I merged origin/main into the branch (b72539c, clean). **Running:** a
+  Sonnet fix worker `a37f9d17ba6ecf474` moves the two calls onto `atrio_paths.run_git`. Then a small delta review
+  (Opus), its record, the merge again (holds). Spend so far 44.2M vs 15M/22M.
+- **Running, Gates:** fold built at d27f2a8b by worker `abdd4bafb6cb8341a` (ended); I merged origin/main into the branch
+  (3b58454; one conflict in the differential test, resolved to the branch's side: its own `run_git` replaces
+  GitEnv's import from the other skill). A Sonnet worker `ab8544771644ebcbf` registers the gauge's copy in
+  `tools/test_git_env.py`. Then Gates' second top-tier review (Fable) of the whole branch from e41ec8e.
 - **Lane Gates** (`.worktrees/atrio-20261216-2-gates`, head 2e304076; 27M/40M, about 41M spent): phase 1 FAILED its
   first top-tier review (record `...-gates-597d0297.md`; M1 gate 6 fails closed when the log cannot answer); phase 2
   built (gates 1, 2, 4, 5, the registration, the CEO's names; the review's should-fix 4 and gates 1, 4 failing open
