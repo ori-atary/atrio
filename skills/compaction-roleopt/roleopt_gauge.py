@@ -1177,12 +1177,13 @@ def _when(ts: Any) -> float | None:
         return None
 
 
-def boundary(transcript: Any, after: Any) -> tuple[int | None, str | None]:
+def boundary(transcript: Any, after: Any, before: Any = None) -> tuple[int | None, str | None]:
     """The transcript's record of a compaction: the first compact_boundary record at or after the compaction's
-    event. Returns the harness's own count before it (`preTokens`) and the kind the record tells: `precomputed` true
-    is idle, no `precomputed` is at the line (18 real records, consult atrio-20261218-1, the Architect's answer 6).
-    (None, None) when there is no such record."""
+    event, and no later than `before` when it is given. Returns the harness's own count before it (`preTokens`) and
+    the kind the record tells: `precomputed` true is idle, no `precomputed` is at the line (18 real records, consult
+    atrio-20261218-1, the Architect's answer 6). (None, None) when there is no such record."""
     t0 = _when(after)
+    t1 = _when(before) if before is not None else None
     if not transcript or t0 is None or not os.path.isfile(str(transcript)):
         return None, None
     with open(str(transcript), 'rb') as f:
@@ -1198,7 +1199,7 @@ def boundary(transcript: Any, after: Any) -> tuple[int | None, str | None]:
             ts = _when(cast(Json, o).get('timestamp'))
             meta: Any = cast(Json, o).get('compactMetadata')
             pre: Any = cast(Json, meta).get('preTokens') if isinstance(meta, dict) else None
-            if ts is not None and ts >= t0 - 5 and _posint(pre):
+            if ts is not None and ts >= t0 - 5 and (t1 is None or ts <= t1) and _posint(pre):
                 return int(pre), 'idle' if cast(Json, meta).get('precomputed') is True else 'at the line'
     return None, None
 
@@ -1238,6 +1239,17 @@ def check_cmd(args: list[str]) -> int:
     return 0
 
 
+def happened(evs: list[Json], i: int) -> bool:
+    """Whether the compaction at evs[i] happened: the next of `no compaction` or a session-start after it is a
+    compaction's session-start, or there is none yet. A `no compaction` or a resume first means it did not, unless the
+    transcript holds a compaction record from before that sign (a compaction whose session-start hook was lost)."""
+    j = next((k for k in range(i + 1, len(evs)) if evs[k].get('event') in ('no compaction', 'session-start')), None)
+    if j is None or (evs[j].get('event') == 'session-start'
+                     and cast(Json, evs[j].get('detail') or {}).get('source') == 'compact'):
+        return True
+    return boundary(evs[i].get('transcript'), evs[i].get('at'), evs[j].get('at'))[0] is not None
+
+
 def _check(args: list[str]) -> None:
     sid, why = find_events(args)
     if not sid:
@@ -1256,10 +1268,12 @@ def _check(args: list[str]) -> None:
     boots = [i for i, e in enumerate(evs) if e.get('to') == 'booting' and e.get('event') in ('boot', 'session-start')
              and cast(Json, e.get('detail') or {}).get('source') != 'resume']
     comps = [i for i, e in enumerate(evs) if e.get('event') == 'compaction']
-    # the last cycle: from the last boot before the newest compaction, through that compaction, to the next boot
-    end_c = comps[-1] if comps else None
-    b = max((i for i in boots if end_c is None or i < end_c), default=None)
-    c = next((i for i in comps if b is None or i > b), None)
+    missed = {i for i in comps if not happened(evs, i)}
+    # the last cycle: from the last boot before the newest compaction that happened, through it, to the next boot.
+    # A try that did not happen is no cycle's compaction: the marks after it still count.
+    real = [i for i in comps if i not in missed]
+    c = real[-1] if real else None
+    b = max((i for i in boots if c is None or i < c), default=None)
     s = next((i for i in boots if c is not None and i > c), None)
     stop = s if s is not None else len(evs)
     span = evs[(b if b is not None else -1) + 1:(c if c is not None else len(evs))]
@@ -1311,7 +1325,7 @@ def _check(args: list[str]) -> None:
     else:
         ce = evs[c]
         d = cast(Json, ce.get('detail') or {})
-        tries = sum(1 for e in evs[c:stop] if e.get('event') == 'compaction')
+        tries = [i for i in comps if (b is None or i > b) and i < stop]
         size_s = f'size {size} (the harness\'s count)' if size else f'size {ce.get("reading")} (the last reading)'
         ln: Any = ce.get('lines')
         setting: Any = cast(Json, ln).get('setting') if isinstance(ln, dict) else None
@@ -1325,8 +1339,9 @@ def _check(args: list[str]) -> None:
             band = 'band unknown (no setting logged)'
         text = (f'present {ce.get("at")}, kind {kind}, trigger {d.get("trigger")}, {size_s}, {band}; '
                 f'newest hook {d.get("hook_age_s")}s before')
-        if tries > 1:
-            text += f'; {tries} tries'
+        if len(tries) > 1:
+            k = sum(1 for i in tries if i in missed)
+            text += f'; {len(tries)} tries' + (f', {k} did not happen' if k else '')
         if not idle and not d.get('over_line') and not d.get('handed_off'):
             text += ("; below the hand-over line during a turn, with no hand-over: a manual compaction, or the "
                      "harness's point sits below the gauge's lines")
