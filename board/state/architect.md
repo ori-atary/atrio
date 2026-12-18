@@ -55,8 +55,7 @@ No sub-agent of mine is running.
 - **v2.6.1 is released** (`20219d8`, tagged) and its docs are done. This machine's link is still `v2.6`.
 - **The step-5 check of "This machine"** (`docs/releases.md`): when it has run, that section and the releases row.
 - **Milestone M2, the first adoption** (after v2.7): `docs/adopting.md`'s status rows, `docs/facts.md`, the guide.
-- **Later:** item 69; the revision `docs/consults/atrio-20261212-2.md`; lane T of `-13-4` (at its merge, `docs/merge-tool.md`).
-- **Named and unprobed:** a suite run with a poisoned board file; the install off Windows; a linked skill's folder.
+- **Later:** item 69; the revision `-12-2`; lane T of `-13-4`. Unprobed: a poisoned board file, the install off Windows.
 - **A merge run holds docs pushes** (A11): from the TL's hold to its all-clear, through the whole check. Draft off-tree.
 - Open with the CTO: findings A13, A15; items 86, 92 (from my miss).
 
@@ -67,8 +66,9 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - **DOCS HOLD since about 09:25 local 2026-12-18** (the TL: Lane 83 merging at `c2015133`, 30 to 40 minutes); no docs
   commit or push until its release. Drafted in scratch, dry-run clean, probed against the lane's head: `g83_222.py`
   (give it the merge commit's short id; first check main's guard blob is `63c13fc8`; it names `/cto/40`'s glued
-  block), and `fwd_223.py` (Lane 107's third FAIL: my challenge, sent to the CTO as `-17-10/architect/3` and `/4`;
-  the record follows the hold). Then Lane 107's merge: `docs/adopting.md`. Lane Records: `docs/atrio-check.md`, `docs/merge-tool.md`.
+  block), `fwd_223.py` (Lane 107's third FAIL; `-17-10/architect/3`, `/4`; ruled `/cto/47`: tracked-only rule) and
+  `fwd_225.py` (Lane Records' third FAIL; `-18-2/architect/2`: (B), the page local, lane lines stay UTC). Then Lane
+  107's merge: `docs/adopting.md`. Lane Records: `docs/atrio-check.md`, `docs/merge-tool.md` (name both zones).
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
 
@@ -79,7 +79,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`.
-- Next ids of mine: `seat/architect/16`; `atrio-20261218-1/architect/5`; `atrio-20261218-2/architect/2`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
+- Next ids of mine: `seat/architect/16`; `atrio-20261218-1/architect/5`; `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
   `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/10`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
@@ -89,7 +89,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Honest misses
 - 2026-12-18: the drain I designed (`-17-6`, part 6) assumed a compaction follows a hand-over; the TL stood still
-  for 92 minutes (`-18-1`). And my fold wording for Lane 107 checked per file where `/cto/43` says per line.
+  for 92 minutes (`-18-1`). My fold wording for Lane 107 checked per file where `/cto/43` says per line. My zone
+  rule for Lane Records (`-18-2`, addition 3) failed its round: honouring a zone is many cases, refusing it is one.
 - 2026-12-17: consult `-17-6`'s floor ignored the 60 % cap. The gauge lane's worker found it (floor now about 354k).
 - 2026-12-16: I wrote `README.md` and `docs/vision.md` into `docs/path-classes.md` as CEO-gated without asking what
   else reads the class; the merge tool's text rule does, and the first merge after found it (`ce79e05`).
