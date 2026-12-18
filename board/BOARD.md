@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 08:49 local.
+Refreshed: 2026-12-18 08:50 local.
 
 ## Decisions waiting
 
@@ -19,7 +19,8 @@ Refreshed: 2026-12-18 08:49 local.
 - `atrio-20261216-2`: v2.7, the working version.
   - Merged: T, the gauge, and the helpers' guard (L1-L4 passed).
   - Merged: S and K, on the CEO's go.
-  - In review: item 83's lane, Lane Records and item 107 (107 needs the CEO's go at its head).
+  - Merged: item 83's guard hardening (dc71a84).
+  - In review: Lane Records (its last round). Item 107 waits for the CEO's go at fe2870af.
   - Item 114, persistence across idle compactions (the CEO, `2026-12-18-persistence-into-v2-7.md`): the Architect designs it first.
   - Then drill 4, the docs gate, the release note and the tag.
 - The benchmark: brief `atrio-20261217-9` is closed, accepted in part. The next benchmark brief follows the v2.7 tag, and its grant is the CEO's.
