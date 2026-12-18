@@ -843,3 +843,19 @@ def test_honest_commands_pass_every_reading(root, tmp_path, command, tool):
     command = command.replace("{out}", (tmp_path / "outside").as_posix())
     tg.role_decide("atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
     tg.subagent_decide(call(tool, agent=W, command=command, cwd=root), str(root))
+
+
+def test_rd_takes_cmds_switches_as_switches():
+    # `/s` and `/q` are no files; read as Git Bash drive paths they would name the root of a drive S: or Q:
+    assert tg._program_targets("rd", ["/s", "/q", ".claude"]) == [(".claude", True)]
+    assert tg._program_targets("rd", ["-Recurse", ".claude"]) == [(".claude", True)]
+
+
+@pytest.mark.parametrize("command,tool", [("git \\\nmerge x", "Bash"), ("eval git merge x", "Bash"),
+                                          ("$r = git merge x", "PowerShell"), ("git push `\n  origin issue/x",
+                                                                                "PowerShell")])
+def test_a_role_window_that_does_not_hold_its_seat_is_refused_a_merge_any_reading_finds(root, command, tool):
+    # a role's merge or push needs the seat (I8), whichever reading finds it
+    reason = refused(tg.role_decide, "atrio-tl", call(tool, session="s-gone", command=command), str(root))
+    assert "no longer holds the tl seat" in reason, reason
+    tg.role_decide("atrio-tl", call(tool, session="s-gone", command="git status"), str(root))
