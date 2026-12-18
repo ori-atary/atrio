@@ -54,8 +54,7 @@ No sub-agent of mine is running.
 - **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waited for v2.6.1,
   whose content (G2) is merged; it runs when the CTO says, or with v2.7's. Both adoption pages follow the record of
   the CEO's first `/atrio` in an adopting project.
-- **v2.6.1 is released** (`20219d8`, tagged) and its docs are done. This machine's link is still `v2.6`.
-- **The step-5 check of "This machine"** (`docs/releases.md`): when it has run, that section and the releases row.
+- **v2.6.1 is released** (`20219d8`); this machine's link is still `v2.6`. The step-5 check of "This machine": when run, that section.
 - **Milestone M2, the first adoption** (after v2.7): `docs/adopting.md`'s status rows, `docs/facts.md`, the guide.
 - **Later:** item 69; the revision `-12-2`; lane T of `-13-4`. Unprobed: a poisoned board file, the install off Windows.
 - **A merge run holds docs pushes** (A11): from the TL's hold to its all-clear, through the whole check. Draft off-tree.
@@ -66,7 +65,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Messages sent, not yet acknowledged
 - **No hold now.** Lanes 107 (`0c57a1b`) and Records (`0fe9553`) are merged and their docs pushed: the adoption pages,
-  the board mode, the lane's state line, the gauge's board note, the payload gate. Next: item 114's lanes (`/cto/51`).
+  the board mode, the lane's state line, the gauge's board note, the payload gate. Next (`/cto/52`, `/cto/55`): a probe
+  result that changes a gate's design comes to me first; the manual and the cycle's docs wait for Lane Cycle-Text.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
 
@@ -135,7 +135,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   the null device, never `-` as its program. Every pytest run sets the profile's plugin variable.
 - The cap check: that interpreter, `-I tools/atrio_check.py --caps`, from the root. This file's cap: about 150.
 - The shared checkout: fetch before a push; `git commit -- <paths>` for my paths only; never stash another role's
-  work; a commit that fails on a git lock is tried again.
+  work; a commit that fails on a git lock is tried again. A pull that races another role's commit prints "run git
+  reset --hard to recover": never do that; look at `git status`, which has been clean each time.
 - Docs agents: `claude-code-guide` for the Claude Code docs, `web-fetch` for other pages; each brief carries the
   machine rules; the interim MCP/message line ended here when L1 to L4 passed (`-17-7/cto/7`).
 
