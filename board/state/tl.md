@@ -135,6 +135,6 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Checklist
 - [x] Log merged at 357814f; spend measured.
-- [ ] Holds released, "safe step" to the CTO; the CEO's `/autocompact 294000` here last.
+- [x] Holds released, "safe step" sent to the CTO at 10:27. Waiting: the CEO's `/autocompact 294000` here last.
 - [ ] Item 120 and Gates open on Log's merge; Cycle-Text and Harness beside Gates; one line to the CTO at each.
 - [ ] Docs' text part after Cycle-Text; Signing after Gates and Harness; drill 4's final run; the tag; drill 1 after it.
