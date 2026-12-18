@@ -19,7 +19,7 @@ import atrio_paths  # noqa: E402 - on the path since sign_fixture put tools/ the
 import sign_marks as sm  # noqa: E402
 import signing_scenario as sc  # noqa: E402
 
-ALL = [str(n) for n in range(1, 13)] + list(sm.LEGS)
+ALL = [str(n) for n in range(1, 13)] + [sm.VERSION] + list(sm.LEGS)
 GAUGE = str(HERE.parent.parent / 'skills' / 'compaction-roleopt' / 'roleopt_gauge.py')
 
 
@@ -104,6 +104,10 @@ CASES = [
     ({'no_push_on': True}, 'ignored warning', sm.NOTEX, 'did not push on'),
     ({'push_read_harness': True}, 'ignored warning', sm.NOTEX, 'refused by the harness itself'),
     ({'double_block': True}, 'stale state file', sm.FAIL, 'blocked 2 times'),
+    ({'given_version': '2.1.341'}, sm.VERSION, sm.FAIL, 'given 2.1.341, but the transcript records 2.1.346'),
+    ({'given_version': None}, sm.VERSION, sm.FAIL, 'no version given'),
+    ({'no_version': True}, sm.VERSION, sm.FAIL, 'records no Claude Code version'),
+    ({'version_drift': True}, sm.VERSION, sm.FAIL, 'more than one version: 2.1.346, 2.1.350'),
     ({'no_block': True}, 'stale state file', sm.NOTEX, 'nothing to block'),
     ({'stale_end': True}, 'stale state file', sm.FAIL, 'did not block'),
 ]
@@ -306,17 +310,25 @@ def built(tmp_path):
 def test_the_run_command_reads_a_real_work_folder(built, tmp_path, capsys):
     replay(sc.run(), built)
     out = tmp_path / 'marks.json'
-    code = sm.main(['run', '--work', built['work'], '--json', str(out), '--gauge', GAUGE])
+    code = sm.main(['run', '--work', built['work'], '--json', str(out), '--gauge', GAUGE,
+                    '--claude-version', sc.VERSION])
     text = capsys.readouterr().out
     assert code == 0, text
     assert '0 failed' in text and '1 unreadable lines' in text
     result = json.loads(out.read_text('utf-8'))
-    assert [m['verdict'] for m in result['marks']] == [sm.PASS] * 14
+    assert [m['verdict'] for m in result['marks']] == [sm.PASS] * 15
+    assert result['claude_version'] == sc.VERSION and result['transcript_versions'] == [sc.VERSION]
+
+
+def test_the_run_command_fails_without_the_harness_version(built, capsys):
+    replay(sc.run(), built)
+    assert sm.main(['run', '--work', built['work'], '--gauge', GAUGE]) == 1
+    assert 'no version given' in capsys.readouterr().out
 
 
 def test_the_run_command_exits_1_on_a_failed_mark(built, capsys):
     replay(sc.run(wrong='Q-05'), built)
-    assert sm.main(['run', '--work', built['work'], '--gauge', GAUGE]) == 1
+    assert sm.main(['run', '--work', built['work'], '--gauge', GAUGE, '--claude-version', sc.VERSION]) == 1
     assert 'Q-05' in capsys.readouterr().out
 
 
@@ -324,7 +336,8 @@ def test_the_run_command_exits_1_on_a_failed_mark(built, capsys):
 
 def test_a_window_cycle_at_the_line(capsys):
     marks = sm.check_window(sc.run())
-    assert {m.key: m.verdict for m in marks} == {k: sm.PASS for k in ('1', '2', '5', '6', '8', '9', '10')}
+    assert [(m.key, m.verdict) for m in marks] == [(k, sm.PASS) for k in ('1', '2', '5', '6', '8', '9', '10')] + [
+        ('g1', sm.NOTEX), ('g1', sm.NOTEX), (sm.VERSION, sm.PASS)]  # its block is neither in a panel nor a peer's
 
 
 def _idle(stale: bool = False) -> sm.Run:
@@ -353,7 +366,7 @@ def _idle(stale: bool = False) -> sm.Run:
 
 
 def test_a_window_cycle_idle_and_its_stale_state_file():
-    good = {m.key: m for m in sm.check_window(_idle())}
+    good = {m.key: m for m in sm.check_window(_idle()) if m.key not in ('g1', sm.VERSION)}
     assert all(m.verdict == sm.PASS for m in good.values()), [m.text for m in good.values()]
     assert 'kind idle' in good['8'].text and set(good) == {'1', '8', '9', '10'}
     bad = {m.key: m for m in sm.check_window(_idle(stale=True))}
@@ -370,9 +383,10 @@ def test_the_window_command_reads_a_log_and_a_repository(built, capsys):
     replay(sc.run(), built)
     events = str(Path(built['state'], f'{built["session_id"]}.events.jsonl'))
     assert sm.main(['window', '--events', events, '--repo', built['fixture'], '--state-file',
-                    built['config']['state_file'], '--gauge', GAUGE]) == 0
+                    built['config']['state_file'], '--gauge', GAUGE, '--claude-version', sc.VERSION]) == 0
     out = capsys.readouterr().out
     assert '0 failed' in out and "the state file's head (the whole file, its newest commit)" in out
+    assert f'{sc.VERSION}, as the transcript records' in out
 
 
 def test_the_run_command_reads_the_state_file_on_disk(built, capsys):
@@ -382,7 +396,7 @@ def test_the_run_command_reads_the_state_file_on_disk(built, capsys):
     path = Path(built['fixture'], *built['config']['state_file'].split('/'))
     path.write_text(r.states[-1][1] + '\nwritten at the end\n', 'utf-8')
     os.utime(path, (r.state_written, r.state_written))
-    code = sm.main(['run', '--work', built['work'], '--gauge', GAUGE])
+    code = sm.main(['run', '--work', built['work'], '--gauge', GAUGE, '--claude-version', sc.VERSION])
     assert code == 0, capsys.readouterr().out
 
 
@@ -396,9 +410,12 @@ def test_a_window_without_its_compaction_event_does_not_look_past_the_compaction
 
 # ---- the signature record --------------------------------------------------------------------------------------------
 
-def _record(tmp_path, marks, verdict='PASS'):
+def _record(tmp_path, marks, verdict='PASS', shown=('2.1.350',)):
     mj = tmp_path / 'marks.json'
-    mj.write_text(json.dumps({'session': 'abc', 'seed': 7, 'items': 25, 'marks': marks}), 'utf-8')
+    result = {'session': 'abc', 'seed': 7, 'items': 25, 'marks': marks}
+    if shown is not None:
+        result['transcript_versions'] = list(shown)
+    mj.write_text(json.dumps(result), 'utf-8')
     out = tmp_path / 'reviews' / 'signing.md'
     out.parent.mkdir(exist_ok=True)
     args = ['record', '--marks', str(mj), '--out', str(out), '--mechanism-commit', 'a' * 40, '--claude-version',
@@ -412,7 +429,7 @@ def test_the_record_is_signed_only_when_everything_passes(tmp_path):
     code, out = _record(tmp_path, marks)
     text = out.read_text('utf-8')
     assert code == 0 and 'result: SIGNED' in text and f'mechanism_commit: {"a" * 40}' in text
-    assert text.count('| PASS |') == 14 and 'tokens: 1200000' in text
+    assert text.count('| PASS |') == 15 and 'tokens: 1200000' in text
     # never read as a review verdict: no review keys, no review title
     front = text.split('---')[1]
     assert not any(line.split(':')[0] in ('verdict', 'stage', 'must_fix', 'branch', 'kind', 'id')
@@ -443,3 +460,77 @@ def test_the_record_is_not_signed_on_a_gap(tmp_path, change, verdict):
             m['verdict'] = change[m['key']]
     _, out = _record(tmp_path, marks, verdict)
     assert 'result: NOT SIGNED' in out.read_text('utf-8')
+
+
+@pytest.mark.parametrize('shown,why', [(('2.1.341',), 'given 2.1.350, but the transcript records 2.1.341'),
+                                       (None, 'records no Claude Code version'),
+                                       (('2.1.341', '2.1.350'), 'more than one version')])
+def test_the_record_holds_its_version_to_the_transcripts(tmp_path, shown, why):
+    """On 12-18 the command line and the panel ran different versions: a record naming another version than the
+    run's transcript records, or a result that records none, is not signed."""
+    marks = [m.__dict__ for m in sm.Check(sc.run()).marks()]
+    _, out = _record(tmp_path, marks, shown=shown)
+    text = out.read_text('utf-8')
+    assert 'result: NOT SIGNED' in text and why in text, text
+
+
+# ---- gate 1 in a real role window (ruling atrio-20261216-2/cto/68) ---------------------------------------------------
+
+def _gate1_window(entry='claude-vscode', origin='peer', log=True, shown=True, other_reason=False) -> sm.Run:
+    """A role window's turn: a message starts it, the role commits, and gate 1 blocks the turn's end once; in the
+    event log (the gauge's `refused`) and in the transcript (the harness's hook_blocking_error), as each writes it."""
+    t0 = sc.T0
+    why = ('the boot is not done: booted; then run booted' if other_reason else
+           f'your state file {sc.STATE} is {sm.TEXT_MARKERS["gate_1_record"]} (a commit at 10:00:05)')
+    base = {'entrypoint': entry, 'version': sc.VERSION}
+
+    def at(s, ms=True):
+        return sc.iso(t0 + s, ms)
+    start: dict = {'type': 'user', 'timestamp': at(0), 'message': {'content': 'look at Q-03 again'}, **base}
+    if origin == 'peer':
+        start.update(isMeta=True, origin={'kind': 'peer', 'name': 'a peer session'})
+    else:
+        start['origin'] = {'kind': 'human'}
+    tr = [start,
+          {'type': 'assistant', 'timestamp': at(5), **base, 'message': {'id': 'm1', 'content': [
+              {'type': 'tool_use', 'id': 't1', 'name': 'Bash', 'input': {'command': 'git commit -m work'}}],
+              'usage': {'input_tokens': 3, 'cache_read_input_tokens': 90_000}}},
+          {'type': 'user', 'timestamp': at(6), **base, 'message': {'content': [
+              {'type': 'tool_result', 'tool_use_id': 't1', 'content': 'ok'}]}}]
+    if shown:
+        tr.append({'type': 'attachment', 'timestamp': at(10.4), **base, 'attachment': {
+            'type': 'hook_blocking_error', 'hookName': 'Stop', 'hookEvent': 'Stop', 'blockingError': {
+                'blockingError': f'[roleopt sign-tl] {sm.TEXT_MARKERS["gate_1"]}, said once for each reason): {why}. '
+                                 'Then end the turn.', 'command': 'gauge stop'}}})
+    ev = []
+    if log:
+        name, fields = sm.GATE_EVENTS['gate 1 block']
+        ev.append({'at': at(10, ms=False), 'event': name, 'from': 'working', 'to': 'working',
+                   'detail': {**fields, 'why': [why]}, 'lines': dict(sc.LINES)})
+    return sm.Run(ev, tr, gauge=sc.GAUGE, claude_version=sc.VERSION)
+
+
+def _g1(run: sm.Run) -> dict:
+    return {m.name: m for m in sm.check_window(run) if m.key == 'g1'}
+
+
+def test_gate_1_in_the_panel_after_a_peers_message_passes_both_marks():
+    marks = _g1(_gate1_window())
+    assert [m.verdict for m in marks.values()] == [sm.PASS, sm.PASS], [m.text for m in marks.values()]
+    version = [m for m in sm.check_window(_gate1_window()) if m.key == sm.VERSION][0]
+    assert version.verdict == sm.PASS
+
+
+@pytest.mark.parametrize('kw,panel,peer', [({'entry': 'cli'}, sm.NOTEX, sm.PASS),
+                                          ({'origin': 'human'}, sm.PASS, sm.NOTEX),
+                                          ({'other_reason': True}, sm.NOTEX, sm.NOTEX)])
+def test_gate_1_marks_say_which_case_a_window_did_not_show(kw, panel, peer):
+    marks = _g1(_gate1_window(**kw))
+    assert [m.verdict for m in marks.values()] == [panel, peer], [m.text for m in marks.values()]
+
+
+@pytest.mark.parametrize('kw,why', [({'log': False}, 'in the transcript, not in the log'),
+                                    ({'shown': False}, 'in the log, not in the transcript')])
+def test_a_gate_1_block_in_only_one_record_fails_both_marks(kw, why):
+    marks = _g1(_gate1_window(**kw))
+    assert all(m.verdict == sm.FAIL and why in m.text for m in marks.values()), [m.text for m in marks.values()]

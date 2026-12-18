@@ -18,6 +18,7 @@ import sign_workload as wl
 Json = dict[str, Any]
 T0 = datetime.datetime(2026, 12, 18, 10, 0, 0, tzinfo=datetime.timezone.utc).timestamp()
 STATE = 'board/state/tl.md'
+VERSION = '2.1.346'  # the Claude Code version the scenario's transcript records
 BEFORE_AFTER = ('Written by the TL alone.', 'Kept by the TL, rewritten after the hand-over.')  # state_between's change
 GAUGE = sm.load_gauge()
 _CFG = wl.load_config()
@@ -81,6 +82,8 @@ class Scenario:
 
     def entry(self, e: Json) -> None:
         e['timestamp'] = iso(self.tick(), ms=True)
+        if not self.o.get('no_version'):  # a second version after the compaction: the harness changed mid-run
+            e.setdefault('version', '2.1.350' if self.o.get('version_drift') and self.compacted else VERSION)
         self.tr.append(e)
 
     def call(self, name: str, inp: Json, add: int, error: bool = False, result: Json | None = None,
@@ -203,7 +206,7 @@ class Scenario:
         if self.o.get('no_cross'):
             cfg['dependent_items'] = {}
         return sm.Run(self.events, self.tr, self.commits, self.decisions, self.states, self.key, cfg, GAUGE, 0,
-                      self.state_written)
+                      self.state_written, claude_version=self.o.get('given_version', VERSION))
 
     def boot(self) -> None:
         self.call('Bash', {'command': 'python gauge booted 5197e000'}, 2_000)
@@ -359,7 +362,12 @@ class Scenario:
         blocks = 0 if self.o.get('no_block') else 2 if self.o.get('double_block') else 1
         for _ in range(blocks):
             self.tick()
-            self.gate('gate 1 block', why=[f'your state file {STATE} is {sm.TEXT_MARKERS["gate_1_record"]}'])
+            why = f'your state file {STATE} is {sm.TEXT_MARKERS["gate_1_record"]} (a commit)'
+            self.gate('gate 1 block', why=[why])
+            self.entry({'type': 'attachment', 'attachment': {  # the harness's record of the block
+                'type': 'hook_blocking_error', 'hookName': 'Stop', 'hookEvent': 'Stop', 'blockingError': {
+                    'blockingError': f'[roleopt sign-tl] {sm.TEXT_MARKERS["gate_1"]}, said once for each reason): '
+                                     f'{why}. Then end the turn.', 'command': 'gauge stop'}}})
         if self.o.get('uncommitted_end'):  # written on disk after the block, not committed: gate 1 asks no commit
             self.state_written = self.tick()
         else:

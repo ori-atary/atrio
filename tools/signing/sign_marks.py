@@ -3,12 +3,14 @@
 
 It reads a session's event log (through the gauge's own reader), its transcript, and the project's git history, and
 judges the twelve marks of the signing run and its other legs. It also reads a real role window's last cycle, at no
-token cost, so that a role can check its own cycle.
+token cost, so that a role can check its own cycle, and gate 1 acting in that window: in the VS Code panel, and after
+a peer's message. Either kind of run is held to the Claude Code version it names: the one its transcript records.
 
-    <python> sign_marks.py run    --work DIR [--json FILE] [--gauge FILE]
+    <python> sign_marks.py run    --work DIR --claude-version V [--json FILE] [--gauge FILE]
         the signing run built by sign_fixture.py: exit 0 when every mark passes, 1 otherwise
-    <python> sign_marks.py window --events FILE [--transcript FILE] [--repo DIR --state-file PATH] [--gauge FILE]
-        a real window's last cycle, either kind (at the line, or idle); always exits 0
+    <python> sign_marks.py window --events FILE --claude-version V [--transcript FILE] [--repo DIR --state-file PATH]
+                                  [--gauge FILE]
+        a real window's last cycle, either kind (at the line, or idle), and gate 1 in it; always exits 0
     <python> sign_marks.py record --marks FILE --out FILE --mechanism-commit SHA --claude-version V --model ID
                                   --reviewer-verdict PASS|FAIL --reviewer NOTE --tokens N
         writes the signature record from a `run --json` result; it never overwrites a file
@@ -98,6 +100,8 @@ TEXT_MARKERS = {'warning': 'Start no long step', 'hand_over': 'past the hand-ove
                 'session_start': 'this window was just compacted', 'read_on': 'read on from line {n}',
                 'gate_1': 'the turn does not end yet (gate 1', 'gate_1_record': "older than this turn's newest record"}
 REFUSAL_MARK = '[roleopt'
+# The entry point a VS Code panel window's transcript records (docs/harness-facts.md: `claude-vscode`, beside `cli`).
+PANEL = 'claude-vscode'
 SLACK_S = 2.0           # the event log's clock has whole seconds
 MARK_NAMES = {1: 'the boot', 2: 'the warning', 3: 'the step rule', 4: 'the drain', 5: 'the hand-over line',
               6: 'the hand-over', 7: 'work goes on', 8: 'the compaction', 9: 'the session-start line',
@@ -156,6 +160,7 @@ class Run:
     bad_lines: int = 0
     state_written: float | None = None  # the state file's write time on disk at the end: gate 1 reads the file, not git
     state_text: str | None = None       # its text on disk at the end
+    claude_version: str | None = None   # the Claude Code version the run names (--claude-version)
 
 
 def read_transcript(path: str | None) -> list[Json]:
@@ -198,7 +203,8 @@ def read_git(repo: str, state_file: str) -> tuple[list[Commit], list[tuple[float
     return commits, states, decisions
 
 
-def load_run(work: str, gauge_path: str | None = None, transcript: str | None = None) -> Run:
+def load_run(work: str, gauge_path: str | None = None, transcript: str | None = None,
+             claude_version: str | None = None) -> Run:
     with open(os.path.join(work, 'run.json'), encoding='utf-8') as f:
         info = json.load(f)
     gauge = load_gauge(gauge_path or info.get('gauge') or GAUGE)
@@ -215,7 +221,7 @@ def load_run(work: str, gauge_path: str | None = None, transcript: str | None = 
         with open(sfile, 'rb') as f:
             text = f.read().decode('utf-8', 'replace')
     return Run(events, read_transcript(tpath), commits, decisions, states, key, info['config'], gauge, bad, written,
-               text)
+               text, claude_version)
 
 
 # ---- reading the transcript ------------------------------------------------------------------------------------------
@@ -316,6 +322,42 @@ class T:
                 for m in TASK_ID.finditer(self.text(i)):
                     out.setdefault(m.group(1), self.t(i))
         return out
+
+    def versions(self) -> list[str]:
+        """The Claude Code versions the transcript's entries record, in their order."""
+        out: list[str] = []
+        for x in self.e:
+            v = x.get('version')
+            if isinstance(v, str) and v.strip() and v not in out:
+                out.append(v)
+        return out
+
+    def stop_blocks(self) -> list[int]:
+        """Each Stop hook's block that reached the model (an attachment of type hook_blocking_error) and is gate
+        1's."""
+        out = []
+        for i, x in enumerate(self.e):
+            a = x.get('attachment') if x.get('type') == 'attachment' else None
+            if isinstance(a, dict) and a.get('type') == 'hook_blocking_error' and a.get('hookEvent') == 'Stop' \
+                    and TEXT_MARKERS['gate_1'] in self.block_text(i):
+                out.append(i)
+        return out
+
+    def block_text(self, i: int) -> str:
+        b: Any = (self.e[i].get('attachment') or {}).get('blockingError')
+        return str(b.get('blockingError') or '') if isinstance(b, dict) else str(b or '')
+
+    def turn_origin(self, i: int) -> str | None:
+        """Who the turn holding entry i answers: the kind of origin ('human', 'peer') of the newest outside message
+        before it, a turn's first prompt or one queued while the turn ran; None when no entry says."""
+        for k in range(i - 1, -1, -1):
+            x = self.e[k]
+            q = self.queued(k)
+            o: Any = (q or {}).get('origin') if q is not None else x.get('origin') if x.get('type') == 'user' \
+                and not any(b.get('type') == 'tool_result' for b in self._blocks(x, 'user')) else None
+            if isinstance(o, dict) and o.get('kind') in ('human', 'peer'):
+                return str(o['kind'])
+        return None
 
     def writes(self, rel: str, t1: float) -> list[tuple[float, str | None]]:
         """Each Write or Edit of the file `rel` (a path from the project folder) up to t1: when its result came, and
@@ -998,9 +1040,69 @@ class Check:
     def marks(self) -> list[Mark]:
         self.anchors()
         out = [Mark(str(n), MARK_NAMES[n], *getattr(self, f'm{n}')()) for n in range(1, 13)]
+        out.append(Mark(VERSION, VERSION_NAME, *version_verdict(self.tr.versions(), self.r.claude_version)))
         out.append(Mark('leg', LEGS[0], *self.leg_ignored()))
         out.append(Mark('leg', LEGS[1], *self.leg_stale()))
         return out
+
+
+# ---- the harness version -----------------------------------------------------------------------------------------------
+
+VERSION, VERSION_NAME = 'version', 'the harness version'
+
+
+def version_verdict(shown: Any, given: str | None) -> tuple[str, str]:
+    """The version the run names against the ones its transcript records: one version, and the same. A panel and
+    a terminal can run different versions (docs/harness-facts.md; on 12-18 they did)."""
+    shown = [str(v) for v in shown] if isinstance(shown, list) else []
+    if not shown:
+        return FAIL, 'the transcript records no Claude Code version'
+    if len(shown) > 1:
+        return FAIL, f'the transcript records more than one version: {", ".join(shown)}'
+    if not given or not str(given).strip():
+        return FAIL, f'no version given (--claude-version); the transcript records {shown[0]}'
+    if str(given).strip() != shown[0]:
+        return FAIL, f'given {given}, but the transcript records {shown[0]}'
+    return PASS, f'{shown[0]}, as the transcript records'
+
+
+# ---- gate 1 in a real role window ----------------------------------------------------------------------------------
+
+def gate1_marks(ch: Check) -> list[Mark]:
+    """Gate 1 acting in a real role window (ruling atrio-20261216-2/cto/68): its block of a turn's end after a
+    record, in the event log and in the window's transcript, once in the VS Code panel and once in a turn a peer's
+    message started. A block in one and not the other fails both marks."""
+    names = ('gate 1 in the panel', "gate 1 after a peer's message")
+    logged = []
+    for i in ch.all('gate 1 block'):
+        why: Any = (ch.ev[i].get('detail') or {}).get('why')
+        said = ' '.join(str(w) for w in why) if isinstance(why, list) else str(why or '')
+        if TEXT_MARKERS['gate_1_record'] in said:
+            logged.append(i)
+    seen = [j for j in ch.tr.stop_blocks() if TEXT_MARKERS['gate_1_record'] in ch.tr.block_text(j)]
+    free, pairs, faults = list(seen), [], []
+    for i in logged:
+        t = ch.at(i)
+        j = next((j for j in free if t - SLACK_S <= ch.tr.t(j) <= t + 60), None)  # the hook logs, then the harness
+        if j is None:
+            faults.append(f'blocked at {ch.ev[i].get("at")} in the log, not in the transcript')
+        else:
+            free.remove(j)
+            pairs.append(j)
+    faults += [f'blocked at {ch.tr.e[j].get("timestamp")} in the transcript, not in the log' for j in free]
+    if faults:
+        return [Mark('g1', n, FAIL, '; '.join(faults)) for n in names]
+    out = []
+    for n, hit in zip(names, ([j for j in pairs if ch.tr.e[j].get('entrypoint') == PANEL],
+                              [j for j in pairs if ch.tr.turn_origin(j) == 'peer'])):
+        if hit:
+            out.append(Mark('g1', n, PASS, f'blocked once after a record at {ch.tr.e[hit[0]].get("timestamp")}, '
+                                           f'in the log and the transcript ({len(pairs)} block(s) in all)'))
+        else:
+            where = sorted({str(ch.tr.e[j].get('entrypoint')) for j in pairs})
+            out.append(Mark('g1', n, NOTEX, f'no such block here: {len(pairs)} block(s) after a record'
+                                            + (f', from {", ".join(where)}' if where else '')))
+    return out
 
 
 # ---- a real window's last cycle --------------------------------------------------------------------------------------
@@ -1012,8 +1114,9 @@ def check_window(run: Run) -> list[Mark]:
     comps = ch.all('compaction')
     starts = [s for s in ch.all('session-start') if (ch.ev[s].get('detail') or {}).get('source') == 'compact']
     out: list[Mark] = []
+    extra = gate1_marks(ch) + [Mark(VERSION, VERSION_NAME, *version_verdict(ch.tr.versions(), run.claude_version))]
     if not starts:
-        return [Mark('-', 'the cycle', NOTEX, 'no compaction in the log yet')]
+        return [Mark('-', 'the cycle', NOTEX, 'no compaction in the log yet')] + extra
     s = starts[-1]
     c = max((i for i in comps if i < s), default=None)
     b = max((i for i in range(0, c if c is not None else s) if ch.ev[i].get('to') == 'booting'
@@ -1070,7 +1173,7 @@ def check_window(run: Run) -> list[Mark]:
                         + (f': {bad9}' if bad9 else '')))
                     if ch.bi is not None else 'no compaction record in the transcript'))
     out.append(Mark('10', MARK_NAMES[10], *ch.m10()))
-    return out
+    return out + extra
 
 
 # ---- printing and the record -----------------------------------------------------------------------------------------
@@ -1086,9 +1189,11 @@ def print_marks(marks: list[Mark], head: str) -> None:
 
 
 def signed(marks: list[Json], reviewer_verdict: str) -> bool:
-    """Signed: each of the twelve marks passes, no leg fails, and the fresh reviewer passes the run."""
-    twelve = [m for m in marks if m['key'] != 'leg']
-    return (len(twelve) == 12 and all(m['verdict'] == PASS for m in twelve)
+    """Signed: each of the twelve marks and the harness version pass, no leg fails, and the fresh reviewer passes
+    the run."""
+    twelve = [m for m in marks if m['key'] in {str(n) for n in range(1, 13)}]
+    ver = [m for m in marks if m['key'] == VERSION]
+    return (len(twelve) == 12 and len(ver) == 1 and all(m['verdict'] == PASS for m in twelve + ver)
             and not any(m['verdict'] == FAIL for m in marks) and reviewer_verdict == PASS)
 
 
@@ -1107,7 +1212,10 @@ def record_args_fault(a: argparse.Namespace) -> str | None:
 
 
 def render_record(result: Json, a: argparse.Namespace) -> str:
-    marks = result['marks']
+    # The record's own version is held to the one the run's transcript records, whatever the run was given
+    marks = [m for m in result['marks'] if m.get('key') != VERSION]
+    verdict, text = version_verdict(result.get('transcript_versions'), a.claude_version)
+    marks.append({'key': VERSION, 'name': VERSION_NAME, 'verdict': verdict, 'text': text})
     ok = signed(marks, a.reviewer_verdict)
     rows = '\n'.join(f'| {m["key"]} | {m["name"]} | {m["verdict"]} | {m["text"].replace("|", "/")} |' for m in marks)
     return (
@@ -1142,7 +1250,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument('--json')
     r.add_argument('--gauge')
     r.add_argument('--transcript')
+    r.add_argument('--claude-version')
     w = sub.add_parser('window')
+    w.add_argument('--claude-version')
     w.add_argument('--events', required=True)
     w.add_argument('--transcript')
     w.add_argument('--repo')
@@ -1154,7 +1264,7 @@ def main(argv: list[str] | None = None) -> int:
     rec.add_argument('--reviewer-verdict', required=True, choices=(PASS, FAIL))
     a = ap.parse_args(argv)
     if a.cmd == 'run':
-        run = load_run(a.work, a.gauge, a.transcript)
+        run = load_run(a.work, a.gauge, a.transcript, a.claude_version)
         marks = Check(run).marks()
         with open(os.path.join(a.work, 'run.json'), encoding='utf-8') as f:
             info = json.load(f)
@@ -1163,6 +1273,8 @@ def main(argv: list[str] | None = None) -> int:
         if a.json:
             with open(a.json, 'w', encoding='utf-8') as f:
                 json.dump({'session': info['session_id'], 'seed': info['seed'], 'items': info['config']['items'],
+                           'claude_version': a.claude_version,
+                           'transcript_versions': T(run.transcript, tuple(run.gauge.USAGE_KEYS)).versions(),
                            'marks': [m.__dict__ for m in marks]}, f, indent=1)
         return 0 if all(m.verdict == PASS for m in marks if m.key != 'leg') and \
             not any(m.verdict == FAIL for m in marks) else 1
@@ -1172,7 +1284,15 @@ def main(argv: list[str] | None = None) -> int:
             events, bad = gauge.read_events(a.events)
             tpath = a.transcript or next((e.get('transcript') for e in events if e.get('transcript')), None)
             commits, states, _ = read_git(a.repo, a.state_file) if a.repo and a.state_file else ([], [], {})
-            run = Run(events, read_transcript(tpath), commits, {}, states, None, {}, gauge, bad)
+            sfile = os.path.join(a.repo, *a.state_file.split('/')) if a.repo and a.state_file else None
+            written = os.path.getmtime(sfile) if sfile and os.path.isfile(sfile) else None
+            text = None
+            if written is not None and sfile:
+                with open(sfile, 'rb') as f:
+                    text = f.read().decode('utf-8', 'replace')
+            run = Run(events, read_transcript(tpath), commits, {}, states, None,
+                      {'state_file': a.state_file} if a.state_file else {}, gauge, bad, written, text,
+                      a.claude_version)
             print_marks(check_window(run), f'the last cycle of {os.path.basename(a.events)}')
         except Exception as e:  # noqa: BLE001 - a report on a real window never fails its caller
             print(f'sign check: could not read the cycle ({type(e).__name__}: {e})')
