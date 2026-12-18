@@ -59,8 +59,8 @@ The boundaries:
    once and lets the call through; it is cleared by the act it asks for, or it is bounded; and it never decides
    who may write, spawn, message, merge or push, which stays the guard's and the merge tool's. The gates merged
    on 2026-12-18 (`2bf5064`), and the lane's second review held them to the four limits
-   (`board/reviews/issue-atrio-20261216-2-gates-e87ad4d2.md`). No gate is switched on in any project yet
-   (`gauge-failures.md`, "The gates").
+   (`board/reviews/issue-atrio-20261216-2-gates-e87ad4d2.md`). They are switched on in this repository's role windows since
+   2026-12-19 (`c08b12a`), and in no other project (`gauge-failures.md`, "The gates").
 5. **Only the gauge's prompt hook writes a seat file; the guard only reads it,** through one reader and a contract
    of two fields. Held by: the gauge's lock and its tests, the guard's tests. Decided: STANDARD §1;
    `consults/atrio-20261212-4-tl-2.md`, section 2; `seat-files.md`.

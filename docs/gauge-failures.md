@@ -141,11 +141,13 @@ attack. It records what the hooks saw; a window whose hooks did not run has no l
 
 Since `2bf5064` (brief `atrio-20261216-2`, Lane Gates, backlog item 114; the design is
 `docs/consults/atrio-20261218-1.md`, part 1, with its forward lines) the gauge can hold a role to its own hand-over
-cycle at six points. **No gate is on anywhere yet.** A gate acts only for a role whose entry in `.claude/roleopt.json`
-carries its key, and four of them also need hook entries that only `/compaction-roleopt`'s setup writes. This
-repository's config holds neither key and its settings hold none of the new entries (read on 2026-12-18): here the
-gauge still only records. The gates have run in the suite and in two print-mode runs in a scratch fixture, never
-in a role window.
+cycle at six points. A gate acts only for a role whose entry in `.claude/roleopt.json` carries its key, and four of them also need
+hook entries that only `/compaction-roleopt`'s setup writes. **In this repository all six are on since
+2026-12-19** (`c08b12a`, written by the CEO's `/atrio` window): each of the three roles has its `state_file` and
+`boot_gate: true`, and the settings hold the Stop entry, the two pre-tool entries and the PreCompact entry in its
+new form (read that night). The TL's and the CTO's windows booted under them within the hour and ran `booted`
+(their check-ins). In no other project is a gate on. Before that the gates had run in the suite and in print-mode
+runs in scratch fixtures only.
 
 A word on names: the gauge's printed lines use the names the CEO picked
 (`board/decisions/2026-12-18-named-context-lines.md`). The short-step line is what earlier records call the
@@ -203,8 +205,9 @@ a turn's end once, the role brought its state file up to date and committed it, 
 compaction ten times, each hold's line reached the role, and the eleventh try was let through and logged as a
 miss. With `boot_gate` on: `booted` before the reads was refused, naming both; a spawn while booting was refused;
 after the two reads `booted` passed; a turn ended during an open boot was blocked once, then let through and
-logged; and a resumed session started a new boot whose first stop was blocked. **Not seen:** any gate in a role
-window; gate 1 in the VS Code panel or after a turn that a peer's message started; the check-in step of gate 6
+logged; and a resumed session started a new boot whose first stop was blocked. **Not yet read for this page:** what the
+gates have done in this repository's role windows since they were switched on (each window's event log holds it);
+gate 1 in the VS Code panel or after a turn that a peer's message started; the check-in step of gate 6
 (the lane lines name none). The live boot that `docs/consults/atrio-20261218-1.md` asked for before any project
 sets `boot_gate` has now been seen, in print mode.
 
