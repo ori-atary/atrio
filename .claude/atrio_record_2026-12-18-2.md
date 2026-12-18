@@ -122,3 +122,21 @@ addendum ("Why not all on 300"). The window checked the plan, found two gaps, an
   "one model at a time, together with effortLevel". `docs/gauge-failures.md` if finding 4 changes the fallback.
 - **TL:** your window compacts at its next request after the CEO's command; your state file is the one from your
   safe step. Then item 120, Gates and item 122, as planned.
+
+## After the report: the CEO pasted the prepared text, and kept what was written
+
+After the report, the CEO pasted the CTO's prepared text into this window. It names the two writes of the plan, says
+"What not to change: ... The launch lines and the models", and ends:
+
+> If this text and what you find disagree, stop and tell me before writing anything.
+
+They disagreed, so the window wrote nothing and told him where: the launch lines already say 300000 (fix B), the
+local settings hold the per-model entries beside the plain key (fix A), and this record was already pushed. It also
+named the two claims of the text it could not confirm (findings 1 and 3). It gave three choices: keep it, match the
+text exactly, or undo everything from the backups. His answer:
+
+> Keep it as it is
+
+So the two files stay as the table above says, and nothing else was written. The prepared text's "the launch lines
+stay" is superseded by this answer, for the terminal lines of the installation profile only; the models are as they
+were.
