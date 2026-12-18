@@ -32,7 +32,8 @@ at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-
   never work around the guard; LOCAL.md's machine rules ("not even to print a version" for py/python/python3).
 
 ## Work in flight (agent task ids, brief ids)
-- **No sub-agent running** at the hand-over. Lines' worker `abe2ebd5b75cef503` ended (branch pushed).
+- **Running after `handed-off` (19:18):** Cycle-Text fix round 2, Sonnet worker `a01769b7feec5d4a5` (NEXT 1; it pushes its
+  own head). Lines' worker `abe2ebd5b75cef503` ended (branch pushed).
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, GitEnv 7c11ace, Spend
   290fe6d, Harness 0a3f746 (45.0M vs 15M/22M), Gates 2bf5064 (62.6M vs 27M/40M; live checks PASSED, lane line 18:55).
 - **NEXT 1, Lane Cycle-Text fix round 2** (`.worktrees/atrio-20261216-2-cycle-text`, head **62a8b84**, rebased on
@@ -117,6 +118,8 @@ at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-
 - **A live start** is one plain start command with `-p ... --max-budget-usd N`, written out in the shell command;
   the guard scans for the program's name itself, so no heredoc or shell-written text may contain it (use the
   Write tool).
+- **Before a push from the shared checkout,** if `git log origin/main..main` lists a commit that is not mine, stop and
+  push only after its owner has (19:17: I pushed the CTO's a8ba2e0 by not stopping).
 - **Check each lane's paths against `ceo_gated`** at its opening and before its merge; name them in the opening line.
 - **Fix rounds go to fresh narrow agents;** a Sonnet worker with a narrow brief and no full suite hit its estimate.
 - **Order the test slot:** a merge's required check first (it holds two roles' pushes); tell workers to wait for its
