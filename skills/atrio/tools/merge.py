@@ -4,7 +4,8 @@
 
 `<branch>` is `issue/<slug>` and `<head>` its full 40-character sha. The tool takes the run lock (one run at a time
 per main checkout), fetches, refuses unless `origin`'s branch is at that head, checks STANDARD section 6's four
-acceptance conditions at that exact head, merges in a scratch worktree, runs the required check on the merge result,
+acceptance conditions at that exact head (and that the lane's state line in the brief's lane file is not older
+than the verdict it merges on), merges in a scratch worktree, runs the required check on the merge result,
 pushes that exact commit to `origin`'s integration branch with a plain push, then fast-forwards the main checkout.
 When the push is rejected because that branch moved on the board only, it merges again on the new base, runs every
 check but the suite again there, and pushes that (at most three times). The contract, every refusal and the record formats are in

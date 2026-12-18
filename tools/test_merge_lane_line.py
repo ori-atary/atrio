@@ -127,3 +127,47 @@ def test_the_parsers_read_the_lane_files_form():
 def test_a_lane_name_is_the_word_after_lane(name):
     text = lane_file([state("2026-12-18 09:00", lane=name)], entries=("- **Lane %s**: `issue/x`." % name,))
     assert list(mt.lane_states(text)) == [name]
+
+
+# ------------------------------------------------------------------------- records on a branch of their own
+
+import test_merge_config as tmc  # noqa: E402
+
+RLANES = "ops/briefs/%s/lanes.md" % BRIEF
+TREE = ("- **Lane A**: `issue/tree`.",)
+
+
+def test_a_lane_line_is_read_from_the_records_branch_too(tmp_path, monkeypatch):
+    fx = tmc.adopter(tmp_path, records={"branch": tmc.RECORDS_BRANCH, "path": "ops"})
+    records = tmc.Records(fx)
+    head = fx.branch("issue/code", {"src/thing.py": "X = 1\n"})
+    monkeypatch.setenv("GIT_COMMITTER_DATE", VERDICT_AT)
+    records.write({"ops/reviews/v.md": tm.verdict_text("issue/code", head),
+                   RLANES: lane_file([state("2026-12-18 09:00", text="opened")])})
+    monkeypatch.delenv("GIT_COMMITTER_DATE")
+    tm.refused(fx.run("issue/code", head), fx, fx.origin_main(), "Lane A", "ops/briefs", "origin/" + tmc.RECORDS_BRANCH)
+    records.write({RLANES: lane_file([state("2026-12-18 10:30")])})
+    proc = fx.run("issue/code", head)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_a_lane_line_taken_away_on_the_records_branch_during_the_suite_stops_the_push(tmp_path, monkeypatch):
+    fx = tmc.adopter(tmp_path, records={"branch": tmc.RECORDS_BRANCH, "path": "ops"})
+    records = tmc.Records(fx)
+    holder = {}
+
+    def check(path):
+        records.write({RLANES: lane_file([state("2026-12-18 09:00", text="older again")], entries=TREE)})
+        return "1 passed in 0.01s"
+    head, run = tm.in_process_merge(fx, monkeypatch, check, {"src/thing.py": "X = 1\n"})
+    holder["head"] = head
+    monkeypatch.setenv("GIT_COMMITTER_DATE", VERDICT_AT)
+    records.write({"ops/reviews/v.md": tm.verdict_text("issue/tree", head),
+                   RLANES: lane_file([state("2026-12-18 10:30")], entries=TREE)})
+    monkeypatch.delenv("GIT_COMMITTER_DATE")
+    origin = fx.origin_main()
+    with pytest.raises(mt.Refusal) as caught:
+        run()
+    reasons = " | ".join(caught.value.reasons)
+    assert "moved during the run" in reasons and "Lane A" in reasons, reasons
+    assert fx.origin_main() == origin

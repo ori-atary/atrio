@@ -618,12 +618,17 @@ def run(mode: str, hook: Json) -> str | None:
     return '\n'.join(t for t in (text, note) if t) or None
 
 
+def board_script(root: str) -> str | None:
+    """The project's board check: an adopting project's copy, else this repository's own; None when it has neither."""
+    return next((os.path.join(root, *rel.split('/')) for rel in BOARD_CHECKS
+                 if os.path.isfile(os.path.join(root, *rel.split('/')))), None)
+
+
 def board_note(root: str, head: str) -> str | None:
     """One line per stale board record, with its owner, from the project's `atrio_check.py --board`; None when nothing
     is stale or when the check is absent, fails or is slow. It never raises."""
     try:
-        script = next((os.path.join(root, *rel.split('/')) for rel in BOARD_CHECKS
-                       if os.path.isfile(os.path.join(root, *rel.split('/')))), None)
+        script = board_script(root)
         if not script:
             return None
         done = subprocess.run([sys.executable, '-I', script, '--board', '--project', root], capture_output=True,
@@ -657,7 +662,9 @@ def _run(mode: str, hook: Json, sid: str, seat: str | None = None, refused: bool
         if not boot and now - float(st.get('board_at') or 0) < BOARD_EVERY_S:
             return text
         root = os.environ.get('CLAUDE_PROJECT_DIR') or str(hook.get('cwd') or '')
-        note = board_note(root, f'[roleopt {role}]') if root else None
+        if not root or not board_script(root):
+            return text  # no board check here: the state is left exactly as it was
+        note = board_note(root, f'[roleopt {role}]')
         st = read_json(path)  # the core's own write is in it; ours adds one key
         st['board_at'] = now
         write_json(path, st)

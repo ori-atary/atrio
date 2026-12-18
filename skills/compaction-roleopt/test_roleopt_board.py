@@ -122,3 +122,22 @@ def test_the_real_check_reports_a_stale_page_through_the_gauge(g: G) -> None:
     out = g.said('prompt', 'B11', 100, prompt='/demo-tl')
     assert 'board/BOARD.md:2:' in out and '(owner: CTO)' in out, out
     assert os.path.isdir(board)
+
+
+def test_a_fresh_start_is_not_a_re_boot_and_hears_nothing_of_the_board(g: G) -> None:
+    g.said('prompt', 'B12', 100, prompt='/demo-tl')
+    fake_check(g, stale(1))
+    assert g.said('session-start', 'B12', source='startup') == ''
+
+
+def test_a_check_that_times_out_adds_nothing_and_raises_nothing(tmp_path: Path) -> None:
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('gauge_board_timeout', str(Path(__file__).parent / 'roleopt_gauge.py'))
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    script = tmp_path / 'tools' / 'atrio_check.py'
+    script.parent.mkdir()
+    script.write_text('import time\ntime.sleep(30)\n', 'utf-8')
+    mod.BOARD_TIMEOUT_S = 1
+    assert mod.board_note(str(tmp_path), '[x]') is None
