@@ -28,6 +28,11 @@ Capacity: the denominator of the percentage is the context window of the window'
 installation profile (docs/gauge-failures.md). When the profile gives no value, the project's own
 `usable_tokens` and `compacts_at` apply, as before.
 
+The board's records (brief atrio-20261216-2, Lane Records): with a role's boot line (the typed `/<role>`, and the
+re-boot after a compaction or a resume) and again at most every 30 minutes on a prompt, the gauge runs the project's
+`atrio_check.py --board` and prints each stale record it reports, with its owner, one line each, at most five. It
+adds a line and nothing else: a check that is absent, slow or broken adds nothing and never fails the hook.
+
 A hook run never gets in the way (monitoring fails open) and never goes quiet about it: a fault the
 gauge catches adds one line of context to the window and is kept in the session's state, and a gauge
 that cannot run exits 1 so that the harness shows its own notice. It never exits 2, which would reject
@@ -51,6 +56,7 @@ import datetime
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from typing import Any, cast
@@ -95,6 +101,14 @@ NOMINAL_COMPACTION_PCT = 65
 # The TL's drain must end before an idle compaction can come: the shortest one measured came 55.2 minutes after the
 # last request (lanes.md, same section). The Architect's ruling: 40 in the standard and here, 15 minutes under it.
 DRAIN_MINUTES = 40
+BOARD_CHECKS = ('.claude/atrio/tools/atrio_check.py', 'tools/atrio_check.py')  # an adopting project's copy, then this repository's
+BOARD_EVERY_S = 1800   # on a prompt that is not the boot: the board is looked at again after this long
+# The check's own git calls may each take 30 s, but the hook that runs the gauge is killed by the harness at 15 s, and
+# then the gauge's core line is lost with it. The check's normal run is about half a second, so 5 s is generous, and
+# a slow one is dropped (no note) long before the hook is at risk.
+BOARD_TIMEOUT_S = 5
+BOARD_LINES = 5        # stale records printed; the rest are counted
+BOARD_LINE_MAX = 220   # characters of one record's line
 AUTO_COMPACT_ENV = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW'
 # The TL's drain (consult atrio-20261217-6, part 6, the middle road): said with the warning, or with the hand-over
 # line when one reading jumps past the warning.
@@ -607,7 +621,72 @@ def run(mode: str, hook: Json) -> str | None:
     return '\n'.join(t for t in (text, note) if t) or None
 
 
+def board_script(root: str) -> str | None:
+    """The project's board check: an adopting project's copy, else this repository's own; None when it has neither."""
+    return next((os.path.join(root, *rel.split('/')) for rel in BOARD_CHECKS
+                 if os.path.isfile(os.path.join(root, *rel.split('/')))), None)
+
+
+def board_note(root: str, head: str) -> str | None:
+    """The note on the project's `atrio_check.py --board`: one line per stale record with its owner (at most
+    BOARD_LINES, the rest counted), then a line counting the warnings. The count is read from the check's closing
+    line, which carries "(N warnings)" with or without faults. None when there is neither a stale record nor a
+    warning, or when the check is absent, fails or is slow. It never raises."""
+    try:
+        script = board_script(root)
+        if not script:
+            return None
+        done = subprocess.run([sys.executable, '-I', script, '--board', '--project', root], capture_output=True,
+                              timeout=BOARD_TIMEOUT_S, check=False)
+        out = done.stdout.decode('utf-8', 'replace').splitlines()
+        found = [x.strip()[len('STALE'):].strip() for x in out if x.startswith('STALE')]
+        closing = next((x for x in reversed(out) if x.startswith(('FAIL  board records', 'ok    board records'))), '')
+        counted = re.search(r'\((\d+) warnings?\)', closing)
+        warned = int(counted.group(1)) if counted else 0
+        if not found and not warned:
+            return None
+        lines = [x if len(x) <= BOARD_LINE_MAX else x[:BOARD_LINE_MAX - 3] + '...' for x in found[:BOARD_LINES]]
+        if len(found) > BOARD_LINES:
+            lines.append(f'and {len(found) - BOARD_LINES} more: run atrio_check.py --board')
+        if warned:  # a warning is counted after the faults, so it never crowds one out
+            lines.append(f'{warned} board warning{"s" if warned != 1 else ""} (a brief with no items: line): '
+                         'run atrio_check.py --board to see them')
+        title = 'stale board records, each with its owner; fix the ones you own at your next step' if found \
+            else 'board warnings, none of them a fault'
+        return f'{head} {title}:\n' + '\n'.join(lines)
+    except Exception:  # noqa: BLE001 - a note about the board never fails a hook
+        return None
+
+
 def _run(mode: str, hook: Json, sid: str, seat: str | None = None, refused: bool = False) -> str | None:
+    text = _run_core(mode, hook, sid, seat, refused)
+    if mode not in ('prompt', 'session-start') or (mode == 'session-start' and hook.get('source') not in ('compact', 'resume')):
+        return text
+    try:
+        path = state_path(sid)
+        st = read_json(path)
+        role = str(st.get('role') or '')
+        roles: Any = project_config(hook).get('roles')
+        if not role or not isinstance(roles, dict) or not isinstance(roles.get(role), dict):
+            return text
+        words = str(hook.get('prompt') or '').split() if mode == 'prompt' else []
+        boot = mode == 'session-start' or bool(words and words[0] == '/' + role)
+        now = time.time()
+        if not boot and now - float(st.get('board_at') or 0) < BOARD_EVERY_S:
+            return text
+        root = os.environ.get('CLAUDE_PROJECT_DIR') or str(hook.get('cwd') or '')
+        if not root or not board_script(root):
+            return text  # no board check here: the state is left exactly as it was
+        note = board_note(root, f'[roleopt {role}]')
+        st = read_json(path)  # the core's own write is in it; ours adds one key
+        st['board_at'] = now
+        write_json(path, st)
+        return '\n'.join(t for t in (text, note) if t) or None
+    except Exception:  # noqa: BLE001 - never fail the hook for the board's sake
+        return text
+
+
+def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused: bool = False) -> str | None:
     cfg = project_config(hook)
     roles: Any = cfg.get('roles')
     if not isinstance(roles, dict):

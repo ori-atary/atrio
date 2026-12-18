@@ -15,3 +15,5 @@ restates nothing (STANDARD §13 rule 6). The backlog is `BACKLOG.md`; each brief
 ## Spend against grant
 
 ## Refresh time
+
+<yyyy-mm-dd hh:mm in local time (this machine's clock); write no zone, or "local">

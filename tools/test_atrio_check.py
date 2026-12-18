@@ -407,6 +407,21 @@ def test_the_reviewer_entry_needs_all_three_fields(project, capsys):
     assert line(run(project, capsys)[1], "the reviewer's entry").startswith("FAIL")
 
 
+def test_helper_entries_never_stand_in_for_the_reviewers_entry(project, capsys):
+    config = json.loads(json.dumps(CONFIG))
+    helper = {"no_merge": True, "write_only_outside_repo": True, "no_commit_or_push": True, "tools": ["Read"]}
+    for name in ("atrio-architect-helper", "atrio-cto-helper", "atrio-tl-helper"):
+        config["sub_agents"][name] = dict(helper)
+    del config["sub_agents"]["atrio-reviewer"]["no_merge"]  # the reviewer's own entry is the one that is short
+    put_config(project, config)
+    assert line(run(project, capsys)[1], "the reviewer's entry").startswith("FAIL")
+    config["sub_agents"]["atrio-reviewer"]["no_merge"] = True
+    put_config(project, config)
+    assert line(run(project, capsys)[1], "the reviewer's entry").endswith("present")
+    assert ck._find_agent(config["sub_agents"], ck.REVIEWER_MARK, "-reviewer") == "atrio-reviewer"
+    assert ck._find_agent({"x-helper": dict(helper)}, ck.REVIEWER_MARK, "-reviewer") is None
+
+
 def test_the_gauge_hook_roleopt_and_ignore_rule_present_and_absent(project, capsys):
     _code, out = run(project, capsys)
     for needle in ("prompt hook of the gauge", "roleopt.json names", "ignore rule for"):
