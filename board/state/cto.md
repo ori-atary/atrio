@@ -29,7 +29,7 @@ fa18254. Releases: v2.6 and v2.6.1 tagged. The CEO woke the TL and the Architect
 ## Work in flight (brief ids)
 - **`atrio-20261217-9` (the benchmark's ground; item 42): closed, accepted in part** (182.7M; final report in atrio-bench at 563ac8b). Carried to the next benchmark brief after the v2.7 tag: item 48's Linux half, D3, the dry run, D-b, then the smoke run; its grant is the CEO's. The bench TL session is idle and may be closed.
 - **v2.6.1 (brief `atrio-20261215-1`): released.** Tagged on 20219d8 (`/cto/10`, `/cto/11`: the Architect's docs line), scratch install verified, about 9.3M against 12M. The Architect trues up the release rows in `docs/facts.md` and `docs/adopting.md`.
-- **`atrio-20261216-2` (v2.7, item 89, the new start):** lane T merged at 26002e1 (22.6M against 21M, tl/7); S and K open; about 108M measured at tl/7; gauge merged at 7fe93ef (55.0M against 40M; learning to item 101); grant 450M/675M (`/cto/29`, told the CEO), about 301M measured; lines at 400M and 450M; guard lane in its suite; drills on the assembled tree; then
+- **`atrio-20261216-2` (v2.7, item 89, the new start):** lane T merged at 26002e1 (22.6M against 21M, tl/7); S and K open; about 108M measured at tl/7; gauge merged at 7fe93ef (55.0M against 40M; learning to item 101); grant 585M/675M (`/cto/37`, told the CEO), about 465M measured at 2026-12-18; drill 1 after the tag, Tie into docs; guard lane in its suite; drills on the assembled tree; then
   the CEO's gos on S and K. S also carries the §10 envelope sentence (`/cto/2`). The compaction rule is accepted
   (`/cto/4`): measures, then T1 to T3, then the folds into S, K and a gauge lane. Grant 299.5M / 449.25M (`/cto/15`, helpers, item 83 and the docs gate included, past 200M on the CEO's word; told him),
   T3 inside drill 1; lines from the TL past 150M and 200M. M = 14.6k, S = 50k, floor about 354k (353,334; the Architect corrected it at 40ef571; first measured at 95bd14b; 3.08M against 0.5M, told the CEO); fire at 616k-618k on 650k. Gauge lane open; S and K wait for T. Part 5 and T1/T2 done (tl/5, lane file 929152f; 17.5M against 16M, 1.1x): fire a fixed 33-35k below the setting (400k: 17-21k, unexplained); boot 53.0k, 46.7k without connectors. The Architect: no change to the lines or the floor (`-17-6/architect/3`, 8f2f35a); the gauge fold takes GAP_DEFAULT 34,000. **Tell the CEO when v2.7 is released and what it brings** (his ask).
@@ -72,7 +72,7 @@ fa18254. Releases: v2.6 and v2.6.1 tagged. The CEO woke the TL and the Architect
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/37`, `20261217-1/cto/2`, `-17-2/cto/4`,
+- **Next ids:** `20261215-1/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/38`, `20261217-1/cto/2`, `-17-2/cto/4`,
   `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/8`, `-17-7/cto/8`, `-17-8/cto/4`, `-17-9/cto/13`, `seat/cto/13`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
