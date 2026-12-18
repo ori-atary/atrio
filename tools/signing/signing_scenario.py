@@ -72,9 +72,9 @@ class Scenario:
         self.n += 1
         tid = f'toolu_{self.n:04d}'
         self.u += add
+        usage = {'input_tokens': 3, 'cache_read_input_tokens': self.u - 3}
         self.entry({'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'id': tid, 'name': name,
-                                                                  'input': inp}],
-                                                     'usage': {'input_tokens': 3, 'cache_read_input_tokens': self.u - 3}}})
+                                                                  'input': inp}], 'usage': usage}})
         self.entry({'type': 'user', 'message': {'content': [{'type': 'tool_result', 'tool_use_id': tid,
                                                              'is_error': error, 'content': text}]},
                     'toolUseResult': result or {}})
@@ -213,7 +213,7 @@ class Scenario:
         if not self.o.get('no_handed_off'):
             self.ev('handed-off', 'handed off', self.u + extra, retire=False)
         self.handed = True
-        self.after_ho = 2 if self.o.get("no_work_after") else 0
+        self.after_ho = 2 if self.o.get('no_work_after') else 0
         for a in self.drained:
             if not self.o.get('no_resume'):
                 self.call('SendMessage', {'to': a, 'message': 'go on'}, 500)
@@ -227,14 +227,19 @@ class Scenario:
         meta: Json = {'trigger': 'auto', 'preTokens': size}
         if self.o.get('idle_record'):
             meta['precomputed'] = True
-        self.entry({'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': meta})
-        self.entry({'type': 'user', 'isCompactSummary': True, 'message': {'content': 'summary'}})
-        self.ev('session-start', 'booting', source='compact', chars=900, handed_off=True)
         head = self.states[-1][1] if self.states else ''
         if self.o.get('no_head'):
             head = ''
         marker = 'this window was compacted' if self.o.get('no_start_marker') else sm.TEXT_MARKERS['session_start']
+        late = self.o.get('record_after_hook')  # the harness can write its record after the hook's output
+        if not late:
+            self.entry({'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': meta})
+            self.entry({'type': 'user', 'isCompactSummary': True, 'message': {'content': 'summary'}})
+        self.ev('session-start', 'booting', source='compact', chars=900, handed_off=True)
         self.context(f'[roleopt sign-tl] {marker}: boot again in place now.\n{head}')
+        if late:
+            self.entry({'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': meta})
+            self.entry({'type': 'user', 'isCompactSummary': True, 'message': {'content': 'summary'}})
         if self.o.get('message_between'):
             self.entry({'type': 'user', 'message': {'content': 'please also look at Q-03 again'}})
         if self.o.get('second_compaction'):

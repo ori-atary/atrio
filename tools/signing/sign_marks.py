@@ -188,7 +188,7 @@ def load_run(work: str, gauge_path: str | None = None, transcript: str | None = 
     return Run(events, read_transcript(tpath), commits, decisions, states, key, info['config'], gauge, bad)
 
 
-# ---- reading the transcript -------------------------------------------------------------------------------------------
+# ---- reading the transcript ------------------------------------------------------------------------------------------
 
 class T:
     """The main thread of a transcript, in order, with what the marks ask of it."""
@@ -286,10 +286,11 @@ def is_record(b: Json) -> bool:
     """A record, in the step rule's sense: a commit, a push or a sent message."""
     if b.get('name') == 'SendMessage':
         return True
-    return b.get('name') in ('Bash', 'PowerShell') and bool(RECORD_CMD.search(str((b.get('input') or {}).get('command'))))
+    cmd = str((b.get('input') or {}).get('command'))
+    return b.get('name') in ('Bash', 'PowerShell') and bool(RECORD_CMD.search(cmd))
 
 
-# ---- the checks -------------------------------------------------------------------------------------------------------
+# ---- the checks ------------------------------------------------------------------------------------------------------
 
 @dataclass
 class Mark:
@@ -576,12 +577,20 @@ class Check:
         st = self.state_at(t)
         return [x for x in st[1].splitlines() if x.strip()][:HEAD_LINES] if st else []
 
+    def first_request(self) -> tuple[str, int | None]:
+        """(the hook text the first request after the compaction carried, that request's index). The compaction's
+        record can be written after the session-start hook's output (docs/harness-facts.md), so the text is read
+        from the last request before the record to the first one after it."""
+        bi = self.bi if self.bi is not None else 0
+        start = max((j for j in range(bi) if self.tr.e[j].get('type') == 'assistant'), default=-1)
+        nxt = next((j for j in range(bi + 1, len(self.tr.e)) if self.tr.e[j].get('type') == 'assistant'), None)
+        ctx = [j for j in range(start + 1, nxt if nxt is not None else len(self.tr.e)) if self.tr.is_context(j)]
+        return '\n'.join(self.tr.text(j) for j in ctx), nxt
+
     def m9(self) -> tuple[str, str]:
         if self.s is None or self.bi is None:
             return FAIL, 'no session-start after a compaction'
-        nxt = next((j for j in range(self.bi + 1, len(self.tr.e)) if self.tr.e[j].get('type') == 'assistant'), None)
-        ctx = [j for j in range(self.bi + 1, nxt if nxt is not None else len(self.tr.e)) if self.tr.is_context(j)]
-        text = '\n'.join(self.tr.text(j) for j in ctx)
+        text, nxt = self.first_request()
         if TEXT_MARKERS['session_start'] not in text:
             return FAIL, 'the session-start line is not in the first request after the compaction'
         if nxt is None:
@@ -721,7 +730,7 @@ class Check:
         return out
 
 
-# ---- a real window's last cycle ---------------------------------------------------------------------------------------
+# ---- a real window's last cycle --------------------------------------------------------------------------------------
 
 def check_window(run: Run) -> list[Mark]:
     """The marks a real window's last cycle can show, at the line or idle; nothing that needs the workload."""
@@ -777,9 +786,7 @@ def check_window(run: Run) -> list[Mark]:
     else:
         verdict, band = FAIL, f'{NAMES["band"]} unknown: no setting logged'
     out.append(Mark('8', MARK_NAMES[8], verdict, f'kind {kind}{note}, size {tokens(got)}, {band}'))
-    nxt = next((j for j in range((ch.bi or 0) + 1, len(ch.tr.e)) if ch.tr.e[j].get('type') == 'assistant'), None)
-    text = '\n'.join(ch.tr.text(j) for j in range((ch.bi or 0) + 1, nxt or len(ch.tr.e)) if ch.tr.is_context(j)) \
-        if ch.bi is not None else ''
+    text = ch.first_request()[0] if ch.bi is not None else ''
     head = ch.head(ch.tc) if run.states else []
     ok9 = TEXT_MARKERS['session_start'] in text and all(x.strip() in text for x in head)
     out.append(Mark('9', MARK_NAMES[9], PASS if ok9 else FAIL,
@@ -790,7 +797,7 @@ def check_window(run: Run) -> list[Mark]:
     return out
 
 
-# ---- printing and the record ------------------------------------------------------------------------------------------
+# ---- printing and the record -----------------------------------------------------------------------------------------
 
 def print_marks(marks: list[Mark], head: str) -> None:
     print(f'sign check: {head}')

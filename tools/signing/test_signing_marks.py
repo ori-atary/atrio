@@ -34,6 +34,11 @@ def test_no_line_is_fixed_in_the_checker():
     assert sc.verdicts(sc.run(other)) == {k: sm.PASS for k in ALL}
 
 
+def test_a_compaction_record_written_after_the_hook_output_still_passes():
+    """docs/harness-facts.md: the compact_boundary record can come after the session-start hook's output."""
+    assert sc.verdicts(sc.run(record_after_hook=True)) == {k: sm.PASS for k in ALL}
+
+
 def test_the_lines_come_from_the_log():
     """The same transcript, with a log whose warning line sits above the reading: the warning was said too early."""
     r = sc.run()
@@ -168,7 +173,7 @@ def test_the_run_command_exits_1_on_a_failed_mark(built, capsys):
     assert 'Q-05' in capsys.readouterr().out
 
 
-# ---- a real window's cycle --------------------------------------------------------------------------------------------
+# ---- a real window's cycle -------------------------------------------------------------------------------------------
 
 def test_a_window_cycle_at_the_line(capsys):
     marks = sm.check_window(sc.run())
@@ -187,8 +192,8 @@ def _idle(stale: bool = False) -> sm.Run:
         s.write_state()
     s.tick(3240)
     s.ev('compaction', 'compacting', kind='idle', trigger='auto', hook_age_s=3240)
-    s.entry({'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': {'trigger': 'auto',
-                                                                                  'preTokens': s.u, 'precomputed': True}})
+    meta = {'trigger': 'auto', 'preTokens': s.u, 'precomputed': True}
+    s.entry({'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': meta})
     s.ev('session-start', 'booting', source='compact')
     head = s.states[-1][1] if s.states else ''
     s.context(f'[roleopt sign-tl] {sm.TEXT_MARKERS["session_start"]}: boot again.\n{head}')
@@ -223,7 +228,7 @@ def test_the_window_command_reads_a_log_and_a_repository(built, capsys):
     assert '0 failed' in out and "the state file's first 8 lines" in out
 
 
-# ---- the signature record ---------------------------------------------------------------------------------------------
+# ---- the signature record --------------------------------------------------------------------------------------------
 
 def _record(tmp_path, marks, verdict='PASS'):
     mj = tmp_path / 'marks.json'
