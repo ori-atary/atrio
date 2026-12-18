@@ -414,34 +414,107 @@ session but carries no read receipt, and it can be lost when that session ends (
 
 ## 8. Hand-over in place
 
-Every role window is launched with the model and `--autocompact` value from `LOCAL.md`, then runs `/<p>-<role>`. The
-gauge (`/compaction-roleopt`) speaks at the warning ("start no long step") and at the hand-over line ("run your
-old-to-new in place").
+Every long session fills its context, and Claude Code then compacts it: the context resets. ATRIO's rule is that a
+role never meets that reset unprepared. Each role works to a context plan, fixed before it starts. It begins every
+cycle already carrying its boot load, and what lies between that and the hand-over line is its working room. One step
+limit before the hand-over line it crosses the short-step line, and from there it starts nothing longer than the step
+limit, so no piece of work is caught half-done. At the hand-over line it stops work and writes what it knows into its
+state file. The hand-over room pays for that writing, and the reserve above it is never planned for. Only then comes
+the compaction point, where Claude Code compacts the window, a harness gap under the auto-compact setting. The same
+window boots again as the same role and reads its file. The context resets; the role's knowledge persists.
 
-**The lines.** For a window of W tokens, compaction C is 65 % of W, where it really fires: the setting less a fixed
-gap, the largest gap measured, about 34,000 tokens, fixed (the gauge learns none).
-- Hand-over line H = the earlier of 60 % of W and C - M.
-- Warning = the earlier of 55 % of W and H - S.
-- **M**, the room a hand-over needs, is 14,600 tokens: 1.3 times the largest measured hand-over (11.2k), counted from
-  the line's value to the `handed-off` command.
-- **S**, the longest step a role may start after the warning, is 50,000 tokens: the 99th percentile of 1,117 steps of
-  the three roles, rounded up to the next 5k. A step is the work between two records, and a record is a commit or push
-  of the role's own paths, or a sent message.
-- Both are measured values, from this standard's reference repository on 2026-12-17 (consult
-  `atrio-20261217-6`). They are the same in every project.
-- **The floor:** a role needs one step of size S between its boot and its warning. So W is at least the largest of
-  (boot + 2 S) / 0.60, (boot + M + 2 S) / 0.65 and (boot + S) / 0.55. With the largest re-boot measured, 112k tokens,
-  that is 353,334 tokens.
+Every role window is launched with the model and the auto-compact setting from `LOCAL.md` (`--autocompact`), then
+runs `/<p>-<role>`. The gauge (`/compaction-roleopt`) reads the context at each prompt and tool call, keeps the
+cycle's state and holds its gates.
 
-**The step rule.** After the warning, a role starts no step longer than S. Longer work is split, with a record between
-the parts, and spawning a lane is a step.
+**The context plan,** in tokens, from the bottom up:
+
+| Name | What it is | Value |
+|---|---|---|
+| The boot load | what a role already carries when its boot ends | 123,000: a load |
+| The working room | from the boot load to the hand-over line: where the work happens | derived |
+| The short-step line | one step limit below the hand-over line: past it, start nothing longer | derived |
+| The step limit | the longest step a role may start past the short-step line | 50,000: a limit |
+| The hand-over line | stop work and hand over | the end of the effective range |
+| The hand-over room | what the hand-over itself needs, from the start of the old-to-new to `handed-off` | 16,000: an allowance |
+| The reserve | never planned for; a hand-over that uses it is a finding | 20,000: chosen |
+| The compaction point | where Claude Code compacts the window | derived |
+| The harness gap | how far under its setting Claude Code compacts | 34,000: the harness's, measured |
+| The auto-compact setting | the number Claude Code is given: the sum of everything below it | derived |
+
+- **The effective range** is how far a model works well and at a fair cost. It runs from zero to the hand-over line.
+  The CEO chooses it per model, by a measure where one exists. The auto-compact setting is the effective range plus
+  the hand-over room, the reserve and the harness gap, and the installation profile holds it per seat.
+- **The gauge places the lines down from the setting:** the compaction point is the setting less the harness gap; the
+  hand-over line is the compaction point less the reserve and the hand-over room; the short-step line is the
+  hand-over line less the step limit. The gauge warns when a role crosses the short-step line.
+- **Three kinds of value.** A load is 1.3 times its measured average. An allowance is 1.3 times its measured average,
+  and never below the largest measured. A limit is a percentile: it is a rule a role keeps, not a size it needs.
+- **The sources,** from this standard's reference repository, 2026-12-10 to 2026-12-18 (consult
+  `atrio-20261218-3`): the boot load from 29 boots after a compaction, average 94.5k; the hand-over room from 10
+  hand-overs, average 9.6k, largest 15.7k; the harness gap is the largest measured in role windows. The step limit is
+  the 99th percentile of the three roles' steps, rounded up to the next 5k: 46.0k over 1,117 steps (consult
+  `atrio-20261217-6`); 2,377 steps to 2026-12-18 give 44.7k, under it. The reserve is chosen to cover the request
+  that crosses a line, a gap 5k larger than assumed and a hand-over larger than any seen. A step is the work between
+  two records, and a record is a commit or push of the role's own paths, or a sent message. One set of values serves
+  every project and every model until values per model are measured.
+- **The floor:** the working room holds two step limits, one before the short-step line and one past it. So the
+  effective range is at least the boot load plus two step limits, 223,000 tokens, and the auto-compact setting at
+  least 293,000 tokens.
+
+**The cycle, held by code.** The gauge keeps one state per role window and appends each change to the window's event
+log:
+
+| From | To | Made by |
+|---|---|---|
+| working | warned | the first reading at or past the short-step line |
+| warned | at the line | the first reading at or past the hand-over line |
+| warned, at the line | handed off | the gauge's `handed-off` command, the one door (gate 3) |
+| any | compacting | the compaction; the gauge records its kind, idle or at the line |
+| compacting | booting | the session's start after it; a resume goes to booting from any state |
+| booting | working | the gauge's `booted` command, which ends every boot (gate 6); after a resume, the state it left |
+
+- The log holds one line for each change of state, line crossed, compaction, refusal and boot step, with the reading
+  in tokens. Hooks write it, and a session cannot skip a hook. A change follows a reading or a command, never a
+  role's say-so.
+- **A named limit:** the log lies outside the repository, so a role's shell can change it. It stops drift, not an
+  attack.
+
+**The gates.** Each holds one door at the level of a tool, never by reading a shell command. A project switches each
+on per role in the gauge's config.
+1. **The turn's end** (a hook at the end of each turn): a turn does not end while the role's state file is older than
+   the turn's newest record. It blocks once per stop.
+2. **The compaction** (the pre-compact hook): a compaction at the line waits for `handed-off`, for a bounded time,
+   then goes through and is logged as a miss. An idle compaction is not held.
+3. **The hand-over** (`handed-off`): it refuses a state file that is missing, written before the warning, without the
+   template's headings, far over its cap, or not committed. A refusal names every reason and marks nothing.
+4. **The spawn** (a hook before the agent tool): from the warning to `handed-off`, a TL starts no sub-agent, and
+   another role starts none while its state file is older than the warning.
+5. **The big read** (a hook before the read tool): past the short-step line, a read larger than the room left before
+   the hand-over line is refused. Read it in parts.
+6. **The boot** (`booted`): it ends a boot only when the records show the boot's steps. The seat file names the
+   session, the state file was read to its end, the installation profile was read, and a line went to each other
+   role. Until then, with gates 1 and 4, no sub-agent starts and the turn does not end.
+
+Every gate fails open: a fault inside one is logged, said once, and lets the call through. Code checks that a record
+is fresh and has its form, never that it is true. Reaching a safe step, what the state file says and how a long job
+is split stay the role's.
+
+**The session-start text.** After a compaction or a resume the gauge gives the window, within the harness's cap on a
+hook's output: the line that says to boot again; for the CTO, the front page's "Next for the CEO", where it has one;
+the head of the role's state file, cut at a line's end, naming the line to read on from; and the board note, dropped
+first. The state file is the record; the compaction's summary is only a pointer.
+
+**The step rule.** Past the short-step line, a role starts no step longer than the step limit. Longer work is split,
+with a record between the parts, and spawning a lane is a step. After `handed-off`, the role works on from its state
+file in steps no longer than the step limit, and does not wait for the compaction.
 
 **Each party on its own clock.** A role or sub-agent compacts when its own context fills, and never waits on another's
 compaction. An absent party loses nothing that matters, because nothing that matters lives only in a message or a
 memory (§7).
 
-**The TL's drain.** At its warning, the TL:
-1. starts no new sub-agent;
+**The TL's drain.** At the warning, the TL:
+1. starts no new sub-agent (gate 4 holds it);
 2. writes each sub-agent's id, branch and phase into its state file;
 3. sends each running sub-agent one line, by its id. To a worker: finish your current phase, push, put your report in
    your last commit message, and end your turn. To a reviewer or a helper: return your answer now, or end your turn;
@@ -471,10 +544,10 @@ answer counts only if it arrived.
    - lessons;
    - local procedures;
    - a checklist.
-4. Run the gauge's `handed-off` command.
+4. Run the gauge's `handed-off` command. On a refusal, fix what it names and run it again.
 
 **Between hand-overs,** a role brings its state file up to date, in place, whenever a piece of work ends and a
-wait begins. A compaction can come with no hand-over, and the window then boots from the file as it was last
+wait begins (gate 1). A compaction can come with no hand-over, and the window then boots from the file as it was last
 written.
 
 **The boot (also after a compaction):**
@@ -483,9 +556,11 @@ written.
    - if nothing is refused, work read-only and tell the CTO.
 
    Where no guard is recorded, skip the test and say so in the check-in.
-2. Read the state file and, where the project has one, its charter (§13 rule 8), and reconcile (§7).
+2. Read the installation profile, the state file (after a compaction or a resume, on from the line the session-start
+   text names) and, where the project has one, its charter (§13 rule 8), and reconcile (§7).
 3. Check in with one line to each other role, naming the last message id handled from that role. That role resends
    each pointer sent after that id and not yet acknowledged; a pointer seen twice is handled once (§7).
+4. Run the gauge's `booted` command. It ends the boot.
 
 Sub-agents survive a compaction.
 
