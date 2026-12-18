@@ -38,7 +38,7 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     - `a00038c0a8efc866a`: the Opus delta review of 107 at 884feeda (round 3, Sonnet worker `a52faab8f35371bc4` ended), on `/cto/39`: drop the import propagation, `CLAUDE.local.md`
       never movable, §1's phrase "except `CLAUDE.local.md`", rewrap, two fixtures. Next: a fresh Opus delta review, the
       head with its CEO-gated lines to the CTO for the CEO's one go, the suite, the merge.
-    - `a67a0da5f7599ebca`: Lane 83's fold (Opus), on `/cto/40`: the arithmetic depth with three rows, the `/architect/8`
+    - `ab320f70c3eb8a5d4`: the Opus delta review of 83's fold at c2015133 (worker `a67a0da5f7599ebca` ended), on `/cto/40`: the arithmetic depth with three rows, the `/architect/8`
       test (consult `atrio-20261217-7`, 2026-12-18 line), the refusal's way out for a reviewer's or helper's scratch
       removal or apply. Next: a fresh Opus delta review, the suite, the merge. Glued braces stay out; row 83 stays open.
     - `ae6d5f566e6880a73`: the Opus delta review of Records at 6bfd58c8. Next: its record, the suite, the merge.

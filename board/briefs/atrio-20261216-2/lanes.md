@@ -218,6 +218,7 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 05:59 UTC Lane 107: round 3 opened on `/cto/39` (narrow: drop the import propagation, keep `CLAUDE.local.md` unmovable, rewrap, two fixtures); a fresh Sonnet worker runs.
 - 2026-12-18 06:00 UTC Lane 83: fold opened on `/cto/40` (the arithmetic depth with three rows, the `/architect/8` test, the refusal's way out for a reviewer's or helper's scratch removal or apply); a fresh Opus worker runs. Glued braces stay out; row 83 stays open after the tag.
 - 2026-12-18 06:03 UTC Lane 107: round 3 built at 884feeda (Sonnet; the import propagation dropped, `CLAUDE.local.md` unmovable, §1's phrase, rewrap, two tests); a fresh Opus delta review is running.
+- 2026-12-18 06:04 UTC Lane 83: fold built at c2015133 (Opus; arithmetic frames closed at `))`, the `/architect/8` test, the way named in two refusals; 2925 targeted tests pass); a fresh Opus delta review is running.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
