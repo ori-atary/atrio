@@ -1169,7 +1169,8 @@ def find_events(args: list[str]) -> tuple[str, str]:
 def _mark(e: Json | None) -> str:
     if e is None:
         return 'missing'
-    return f'present {e.get("at")} reading {e.get("reading")}'
+    r = e.get('reading')
+    return f'present {e.get("at")} ' + (f'reading {r}' if r is not None else 'no reading yet')
 
 
 def check_cmd(args: list[str]) -> int:
@@ -1231,7 +1232,12 @@ def _check(args: list[str]) -> None:
     for n, label, name in (('2', 'the warning', 'warning'), ('3', 'the hand-over line', 'hand-over line'),
                            ('4', 'the hand-over', 'handed-off')):
         e = first(name, span)
-        show(n, label, 'not expected in an idle cycle' if e is None and idle else _mark(e))
+        if e is None and idle:
+            show(n, label, 'not expected in an idle cycle')
+        elif e is None and b is None:
+            show(n, label, 'not in the log, which began mid-cycle')
+        else:
+            show(n, label, _mark(e))
         if n == '2':
             show('', 'the step rule', GATES)
     show('', 'gate refusals', GATES)
