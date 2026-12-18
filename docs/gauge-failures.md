@@ -5,6 +5,12 @@
 
 ## The lines, by the rule
 
+**Read this first (2026-12-18):** this section says what the gauge on `main` does. The standard's v2.7 text, merged
+that day (`63beb2d`; STANDARD §8, "The context plan"), gives the lines another way: in tokens, down from the
+auto-compact setting, under the names the CEO picked, with a floor of 293,000 tokens for the setting. The gauge
+follows in Lane Lines, which was built and not merged when this was written. Until it merges the two differ, and
+the numbers below are the ones the gauge acts on.
+
 Since `7fe93ef` (brief `atrio-20261216-2`, the gauge lane; the rule is consult `atrio-20261217-6`, accepted by the CEO
 in `board/decisions/2026-12-17-compaction-rule-accepted.md`), the gauge places three lines in tokens:
 - **The compaction, C:** the setting less a fixed gap of 34,000 (`GAP_DEFAULT`).

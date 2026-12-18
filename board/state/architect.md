@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-18, 21:16 local by the clock: past the short-step line (280k); Gates' docs and live-check rows pushed;
-Lines is built (`22b6ea6`), not merged; the TL is compacting. This window runs at 400,000 (lines 280k / 330k / 366k) and works in short steps.**
+**Last event covered: 2026-12-18, 22:54 local by the clock: Lane Cycle-Text merged (`63beb2d`), its first docs written (convention 16,
+the side-by-side notes); past the short-step line; Lines is built, not merged. Owed lists: the scratch note `after_cycle_text_and_lines.md`. This window runs at 400,000 (lines 280k / 330k / 366k) and works in short steps.**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded

@@ -125,6 +125,18 @@ The boundaries:
     by itself: a copy that differs stops it (replacing it is an upgrade, asked for by name), an existing hook is
     left as it is, and the board step writes only what is absent. Held by: its tests. Decided: `board/decisions/2026-12-12-guard-delivery-road.md`; briefs
     `atrio-20261214-1` and `atrio-20261214-8`.
+16. **The context plan has one vocabulary, and it lives in one place:** the table in STANDARD §8, "The context
+    plan". Every tracked text, every line the gauge prints and every page here uses those names: the boot load,
+    the working room, the short-step line, the step limit, the hand-over line, the hand-over room, the reserve,
+    the compaction point, the harness gap, the auto-compact setting; the effective range for zero to the
+    hand-over line; the context plan for the whole. The earlier working names (the warning, M, S, C) stay only in
+    records, which are not rewritten. Each value is sorted as one of three kinds, and the kind fixes how it is
+    set: a load is 1.3 times its measured average; an allowance is the same and never below the largest measured;
+    a limit is a percentile, a rule a role keeps and not a size it needs. A value that is none of these says what
+    it is: chosen, derived, or the harness's. Decided: the CEO, `board/decisions/2026-12-18-named-context-lines.md`
+    (consults `atrio-20261218-3` and `atrio-20261218-4`); in the standard since `63beb2d`. Not yet true of the
+    gauge's rule for placing the lines, nor of `gauge-failures.md` outside its section on the gates: both follow
+    at Lane Lines' merge.
 
 ## 3. The interfaces between modules
 
