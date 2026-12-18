@@ -83,7 +83,7 @@ def test_t1_threshold_is_above_not_at(world):
 
 def test_t2_imports_four_hops_and_not_in_code(world):
     p = world.project
-    world.write(p / "CLAUDE.md", "root @a.md\n```\n@fenced.md\n```\nand `@span.md` here\n")
+    world.write(p / "CLAUDE.md", "root @a.md\n```\n@fenced.md\n```\nand `see @span.md here` and `x` @@bad\n")
     for here, there in (("a", "b"), ("b", "c"), ("c", "d"), ("d", "e")):
         world.write(p / (here + ".md"), "x @%s.md\n" % there)
     world.write(p / "e.md", "end")
@@ -140,7 +140,8 @@ def test_t6_rules_with_paths_are_not_counted(world):
 
 def test_t7_start_hooks_from_the_transcript(world):
     big = json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "z" * 12000}})
-    world.transcript([hook("SessionStart:startup", big), hook("SessionStart:clear", "plain text"), USER,
+    world.transcript([hook("SessionStart:startup", big), hook("SessionStart:clear", "plain text"),
+                      hook("SessionStart:compact", "c" * 70), hook("SessionStart:resume", "r" * 70), USER,
                       hook("SessionStart:compact", "q" * 500),
                       hook("UserPromptSubmit", "prompt line", event="UserPromptSubmit"),
                       hook("UserPromptSubmit", "second", event="UserPromptSubmit")])
@@ -148,9 +149,19 @@ def test_t7_start_hooks_from_the_transcript(world):
     assert [h[1] for h in data["starts"]] == [2000, 10]
     assert data["prompt"][1] == len("prompt line")
     assert data["chars"] == 2000 + 10 + len("prompt line")
-    exact = json.dumps({"hookSpecificOutput": {"additionalContext": "e" * 10000}})
-    world.transcript([hook("SessionStart:startup", exact), USER])
-    assert world.measure()["starts"][0][1] == 10000  # at the cap, loaded whole
+    for size, loaded in ((10000, 10000), (10001, 2000)):  # at the cap loaded whole, one over it a preview
+        exact = json.dumps({"hookSpecificOutput": {"additionalContext": "e" * size}})
+        world.transcript([hook("SessionStart:startup", exact), USER])
+        assert world.measure()["starts"][0][1] == loaded
+
+
+def test_the_total_is_the_sum_of_files_memory_and_hooks(world):
+    world.write(world.project / "CLAUDE.md", "a" * 100)
+    world.memory("m" * 50)
+    world.transcript([hook("SessionStart:startup", "h" * 20), USER,
+                      hook("UserPromptSubmit", "p" * 7, event="UserPromptSubmit")])
+    data = world.measure()
+    assert data["chars"] == 177 and data["tokens"] == sl.tokens(177)
 
 
 def test_t7_no_transcript_reads_not_measured(world):
