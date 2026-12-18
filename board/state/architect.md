@@ -32,7 +32,7 @@ No sub-agent of mine is running.
 - **Consults `atrio-20261218-3`, `-4`** (named context lines; item 124): `-3` ANSWERED (`e696a1f`), the CEO accepted its three
   points (`2eb3e87`, scope `/cto/62`). `-4`, the names: ANSWERED (`b13b8a4`); the CEO picked the set (`/cto/64`). Cycle-Text merged (`63beb2d`): the vocabulary binds as convention 16
   of `docs/architecture.md`; the pages say two rules stand side by side until Lines merges (`19bc03e`). **Lane Lines merged (`6d5dff9`), its docs written:** convention 17 (token amounts only), the gauge page's lines section, the floors in `docs/adopting.md` and `docs/facts.md`, forward lines in `-3` and `-4`.
-  **Owed first after the compaction:** rewrite `docs/gauge-failures.md`, "Capacity: the denominator" (marked there as not trued up: it still speaks of percents) against the merged gauge; ask the CTO which release drops the old keys; this repository's config still holds `hand_off_at` (the gauge notes it; the CEO's window removes it).
+  **Owed first after the compaction:** rewrite `docs/gauge-failures.md`, "Capacity: the denominator" (marked there as not trued up) against the merged gauge; rows in `docs/harness-facts.md` from the TL's live boot (lanes.md, 22:12 and 22:27 UTC of 2026-12-18: a resumed print-mode session keeps its id and runs SessionStart with source resume). Item 128 merged (`cca0ce9`), the gauge page trued up; the old keys go in v3.0 (item 130, convention 17).
 - **Consult `atrio-20261218-2`** (Lane Records after two FAILs, §6): answered; (A) with three additions; `/cto/44` took one.
 - **Consult `atrio-20261217-10`** (`/atrio`'s start-load audit, item 107): answered; threshold 10,000 estimated
   tokens, chars / 2.7. Lane 107 merged (`0c57a1b`); its docs are written.

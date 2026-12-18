@@ -23,8 +23,10 @@ deleted.
 
 **Past the hand-over line** the order to hand over is said at every prompt, and on a tool call again after each
 further 10,000 tokens. **After `handed-off`,** a reading at the setting itself means no compaction came, since the
-compaction point lies a harness gap under it: the gauge says so once. One fault is open here (backlog item 128): a
-hand-over that the compaction gate delayed can raise that alarm falsely.
+compaction point lies a harness gap under it: the gauge says so once, naming `CLAUDE_CODE_AUTO_COMPACT_WINDOW` as
+one way the setting is given. The alarm counts from the first reading after `handed-off` (since `cca0ce9`): that is
+item 128's mend for a false alarm after a hand-over that the compaction gate had delayed (the TL's report of the
+merge; not read in the code by the Architect).
 
 **The gap is fixed, and is not learned** in v2.7 (the CTO's ruling `atrio-20261216-2/cto/16`). Learning the real gap
 from each compaction is backlog item 101, because the harness writes a compaction's record after the SessionStart
@@ -187,19 +189,24 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
 - **What a gate never does:** decide who may write, spawn, message, merge or push. That stays the guard's and the
   merge tool's (`docs/architecture.md`, boundary 4).
 
-**Known faults, open at the merge** (the two should-fixes of `board/reviews/issue-atrio-20261216-2-gates-62e46e93.md`;
-both act only with `boot_gate` on and are owed before any project sets it). A miss is logged for a stop that the
-open boot was in fact blocking, so `check` can report let-throughs that did not happen. And gate 1's block for an
-open boot rests on the harness's `stop_hook_active` flag alone: where the flag is missing, the block repeats until
-`booted` passes.
+**The two faults of the boot gate are mended** (backlog item 128, merged at `cca0ce9`; they were the should-fixes
+of `board/reviews/issue-atrio-20261216-2-gates-62e46e93.md`). Gate 1 blocks a turn's end for an open boot once per
+boot, whatever the harness's `stop_hook_active` says; the mark clears wherever a boot starts (a compaction, a
+resume) and when `booted` passes. And a let-through is logged only when no other reason blocks that stop, so
+`check` no longer reports let-throughs that did not happen. Open from that lane's review: two missing tests
+(`board/reviews/issue-atrio-20261216-2-item128-02070156.md`).
 
-**Seen live, in print mode only** (the TL's two capped runs of 2026-12-18 in a scratch fixture, with the merged
-entries; `docs/harness-facts.md`, the rows of that day): gate 4 refused a spawn and gate 5 a large read, each
-naming its act; gate 1 blocked a turn's end once, the role brought its state file up to date and committed it,
-and the turn ended; gate 2 held a compaction ten times, each hold's line reached the role, and the eleventh try
-was let through and logged as a miss. **Not seen:** any gate in a role window; gate 1 in the VS Code panel or
-after a turn that a peer's message started; gate 6. `boot_gate` stays off in every project until one live boot
-with it on has been seen (`docs/consults/atrio-20261218-1.md`, the forward lines of 2026-12-18).
+**Seen live, in print mode only** (the TL's capped runs of 2026-12-18 in scratch fixtures, with the merged
+entries; `docs/harness-facts.md`, the rows of that day; `board/briefs/atrio-20261216-2/lanes.md`, the lines of
+18:55, 22:12 and 22:27 UTC): gate 4 refused a spawn and gate 5 a large read, each naming its act; gate 1 blocked
+a turn's end once, the role brought its state file up to date and committed it, and the turn ended; gate 2 held a
+compaction ten times, each hold's line reached the role, and the eleventh try was let through and logged as a
+miss. With `boot_gate` on: `booted` before the reads was refused, naming both; a spawn while booting was refused;
+after the two reads `booted` passed; a turn ended during an open boot was blocked once, then let through and
+logged; and a resumed session started a new boot whose first stop was blocked. **Not seen:** any gate in a role
+window; gate 1 in the VS Code panel or after a turn that a peer's message started; the check-in step of gate 6
+(the lane lines name none). The live boot that `docs/consults/atrio-20261218-1.md` asked for before any project
+sets `boot_gate` has now been seen, in print mode.
 
 **A named limit of gate 2:** its bound is a count of tries, not of tokens. A hold buys time and no room: in that
 run the context grew from about 82,000 to about 126,000 tokens across the ten holds, past a setting of 100,000.
