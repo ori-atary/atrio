@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 01:27 local.
+Last event covered: 2026-12-19 01:28 local. CTO handed over in place (this window works on). GaugeFU FAILED its review at ec1c038 (check's held-compaction rule would pass a wrong setting); one-line fix round after the TL's boot. HarnessFU finishing its phase. The TL is handing over in place.
 
 ## Now
 - **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
