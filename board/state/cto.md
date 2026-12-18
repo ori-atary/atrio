@@ -72,7 +72,7 @@ fa18254. Releases: v2.6 and v2.6.1 tagged. The CEO woke the TL and the Architect
 ## Message ids handled since the last hand-over
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
-- **Next ids:** `20261215-1/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/36`, `20261217-1/cto/2`, `-17-2/cto/4`,
+- **Next ids:** `20261215-1/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/37`, `20261217-1/cto/2`, `-17-2/cto/4`,
   `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/8`, `-17-7/cto/8`, `-17-8/cto/4`, `-17-9/cto/13`, `seat/cto/13`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
