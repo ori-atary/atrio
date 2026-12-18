@@ -16,7 +16,7 @@ gauge places three lines in tokens, down from the auto-compact setting, with no 
 
 **Where the setting comes from,** first found wins: `CLAUDE_CODE_AUTO_COMPACT_WINDOW` when set, clamped to between
 100,000 and the window; the seat's `autocompact` in the installation profile; the project's own `autocompact` in
-`.claude/roleopt.json`. The settings files are not read. **The old keys are read for one release:** where none of
+`.claude/roleopt.json`. The settings files are not read. **The old keys are read through the v2.7 releases only, and v3.0 drops them** (backlog item 130): where none of
 those gives a setting, `usable_tokens` and `compacts_at` imply one (that percent of the window), and `status` says
 to write `autocompact`. A role's old `hand_off_at` places no line any more; the gauge notes it and asks for it to be
 deleted.

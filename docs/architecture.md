@@ -142,7 +142,8 @@ The boundaries:
     and then go: the first two still imply a setting where no `autocompact` is given, the third places no line and
     is noted. Held by: the gauge's tests. Decided: the CEO,
     `board/decisions/2026-12-18-named-context-lines.md` (consult `atrio-20261218-3`); built in Lane Lines
-    (`6d5dff9`). The release that drops the old keys is not named yet: a question for the CTO.
+    (`6d5dff9`). The old keys are read through the v2.7 releases only; v3.0 drops them, and
+    its release note says so (the CTO, `atrio-20261218-3/cto`, 2026-12-18; backlog item 130).
 
 ## 3. The interfaces between modules
 
