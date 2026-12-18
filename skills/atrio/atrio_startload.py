@@ -18,8 +18,8 @@ It measures the part of a session's start a project can move, as consult atrio-2
      hook's output on its own line, since every prompt pays it.
 Tokens are characters divided by 2.7, rounded up: an estimate that errs high. Above 10,000 estimated tokens in total
 (never at it) the report also proposes which sections of the files to move to a doc read on demand, behind a short
-index with a pointer to each, drawn only from files under the project root and their imports (the others are listed
-as not this project's to move). The script reads and prints. It changes nothing; the move is the CEO's to allow.
+index with a pointer to each, drawn only from files under the project root, except CLAUDE.local.md (the others are
+listed as not this project's to move). The script reads and prints. It changes nothing; the move is the CEO's to allow.
 
 Options: --home DIR (the user's folder, default the real one), --managed DIR (the managed policy folder, default the
 platform's), --walk-top DIR (stop the upward walk at this folder, for tests). Exit codes: 0 done, 2 usage error.
@@ -185,7 +185,8 @@ class Item:
         self.path = path
         self.text = text
         self.hops = hops
-        self.movable = False  # set by load_files: under the project root, or imported from such a file
+        self.movable = False  # set by load_files: under the project root, and not CLAUDE.local.md
+        self.importers = []  # the files that import this one
         self.chars = len(text)
         self.lines = len(text.splitlines())
 
@@ -200,22 +201,23 @@ def load_files(project, home, managed, top):
     items = []
     on_demand = []
     queue = []
-    edges = []  # (importing item, imported item)
     root = key(project)
 
     def add(label, path, hops, parent=None):
         k = key(path)
         if k in seen:
-            if parent is not None:
-                edges.append((parent, seen[k]))
+            if parent is not None and parent.path not in seen[k].importers:
+                seen[k].importers.append(parent.path)
             return
         item = Item(label, path, read_text(path), hops)
-        item.movable = k == root or k.startswith(root.rstrip(os.sep) + os.sep)
+        under = k == root or k.startswith(root.rstrip(os.sep) + os.sep)
+        # a personal file never moves into tracked docs, though it sits under the root
+        item.movable = under and os.path.basename(path).lower() != "claude.local.md"
         seen[k] = item
         items.append(item)
         queue.append(item)
         if parent is not None:
-            edges.append((parent, item))
+            item.importers.append(parent.path)
 
     for label, path in instruction_roots(project, home, managed, top):
         add(label, path, 0)
@@ -233,13 +235,6 @@ def load_files(project, home, managed, top):
             continue
         for path in imports_of(item.text, os.path.dirname(item.path), home):
             add("import", path, item.hops + 1, item)
-    changed = True
-    while changed:  # an import of a movable file is movable: the project can move the rule that holds it
-        changed = False
-        for parent, child in edges:
-            if parent.movable and not child.movable:
-                child.movable = True
-                changed = True
     return items, on_demand
 
 
@@ -504,7 +499,10 @@ def report(project, home, managed=None, top=None, out=print):
         projected, "" if projected <= THRESHOLD_TOKENS else " (still over: %d candidates in all)" % available))
     for item in data["files"]:
         if not item.movable:
-            out("  not this project's to move: %s (%s, %d tokens)" % (item.path, item.label, item.tokens))
+            hint = ""
+            if item.importers:
+                hint = "; drop or narrow the import in %s" % ", ".join(item.importers)
+            out("  not this project's to move: %s (%s, %d tokens%s)" % (item.path, item.label, item.tokens, hint))
     out("Applies only on the CEO's word: instruction files are CEO-gated.")
     return data
 

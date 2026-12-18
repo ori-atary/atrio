@@ -342,3 +342,39 @@ def test_two_sections_with_one_title_get_two_pointers(world):
     chosen, _, _ = sl.proposal(data["files"], data["tokens"])
     pointers = sorted(c[5].split(": ")[1] for c in chosen)
     assert pointers == ["docs/start-rules/same-2.md", "docs/start-rules/same.md"]
+
+
+def _big(title):
+    return "# %s\n" % title + "".join("## S%d\n%s\n" % (n, "x " * 3000) for n in range(3))
+
+
+def _proposal_lines(text):
+    return [line for line in text[text.index("PROPOSAL"):].splitlines()]
+
+
+def test_an_import_from_outside_the_project_is_never_proposed(world):
+    """A per-user file the project imports is not the project's to move, even though the project file holds the
+    import; a shared import (also imported by the user's own file) is the same."""
+    personal = world.write(world.home / "personal" / "prefs.md", _big("Prefs"))
+    shared = world.write(world.home / "personal" / "shared.md", _big("Shared"))
+    world.write(world.home / ".claude" / "CLAUDE.md", "@%s\n" % shared.as_posix())
+    world.write(world.project / "CLAUDE.md", "# Mine\n## Own\n" + "y " * 3000 + "\n@%s\n@%s\n" % (
+        personal.as_posix(), shared.as_posix()))
+    text = world.report()
+    lines = _proposal_lines(text)
+    moves = [line for line in lines if line.startswith("  - '")]
+    assert moves and not any("prefs.md" in line or "shared.md" in line for line in moves)
+    foreign = [line for line in lines if "not this project's to move" in line]
+    named = [line for line in foreign if "prefs.md" in line]
+    assert len(named) == 1 and "drop or narrow the import in" in named[0]
+    assert str(world.project / "CLAUDE.md") in named[0]
+    assert any("shared.md" in line for line in foreign)
+
+
+def test_claude_local_md_is_never_proposed(world):
+    world.write(world.project / "CLAUDE.md", "# Mine\n## Own\n" + "y " * 5000 + "\n")
+    world.write(world.project / "CLAUDE.local.md", _big("Local"))
+    text = world.report()
+    lines = _proposal_lines(text)
+    assert not any(line.startswith("  - '") and "CLAUDE.local.md" in line for line in lines)
+    assert any("not this project's to move" in line and "CLAUDE.local.md" in line for line in lines)
