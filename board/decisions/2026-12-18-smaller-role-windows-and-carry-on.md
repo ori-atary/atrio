@@ -1,0 +1,26 @@
+---
+date: 2026-12-18
+kind: grant
+---
+# Smaller role windows; v2.7 carries on with the role windows counted
+
+**The CEO's words** (2026-12-18, about 12:03 local, in the CTO's window), answering the CTO's two questions:
+> yes to smaller windows, carry on
+
+**The facts it answers** (the TL's helper, all sessions in this repository's transcript folder since 2026-12-16,
+each message once, the four usage fields): about 1,390M tokens in all; less the first benchmark TL session (187M,
+brief `atrio-20261217-9`), about 1.2B, nearly all v2.7. The three role windows are over half of each day's spend,
+because every request re-sends the window's whole context (the TL's about 22M an hour at 550k). Every earlier v2.7
+figure (465M to 613M) counted the TL's side only, and the 1B-a-week envelope was passed without news: the CTO's miss.
+
+**What it decides:**
+1. **Smaller role windows** (the Architect, `seat/architect/18` and `/19`): each role window is gauged as a
+   400,000-token window that compacts at the setting 294,000: warning about 190,000, hand-over 240,000, compaction
+   about 260,000. If the TL's first two cycles show its drain eating the hour, the TL alone moves to 500,000 (warning
+   250,000, hand-over 300,000, compaction 325,000, setting 359,000) until Lane Cycle-Text lands. It starts after Lane
+   Log merges, so each cycle is in the event log. The profile's seat values and this project's local settings change
+   in a CEO `/atrio` window; the running windows take `/autocompact 294000`, typed by the CEO.
+2. **v2.7 carries on to its tag.** Its grant is re-based to count the role windows: measured to date about 1.1B;
+   forecast to the tag about 1.4B to 1.55B with the smaller windows. The CTO reports the measured total, windows
+   included, at every merge.
+3. **Fewer messages between roles:** only those that change a decision or carry a record.
