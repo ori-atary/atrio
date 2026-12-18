@@ -8,6 +8,7 @@ import textwrap
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import atrio_paths  # noqa: E402
 import rehearsal  # noqa: E402
 
 PY = sys.executable
@@ -87,8 +88,8 @@ RENAME = textwrap.dedent('''
 
 
 def git(cwd, *a):
-    subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false'] + list(a),
-                   cwd=cwd, check=True, capture_output=True)
+    atrio_paths.run_git(['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false']
+                        + list(a), cwd=cwd, check=True, capture_output=True)
 
 
 @pytest.fixture
@@ -136,13 +137,13 @@ def test_full_rehearsal_passes_and_undo_restores_baseline(tmp_path, src, files):
 
 
 def test_fixture_has_no_origin_and_source_is_untouched(tmp_path, src, files):
-    before = subprocess.run(['git', 'status', '--porcelain'], cwd=src, capture_output=True, text=True).stdout
-    head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=src, capture_output=True, text=True).stdout
+    before = atrio_paths.run_git(['status', '--porcelain'], cwd=src, capture_output=True, text=True).stdout
+    head = atrio_paths.run_git(['rev-parse', 'HEAD'], cwd=src, capture_output=True, text=True).stdout
     code, log = go(tmp_path, src, files)
     repo = tmp_path / 'work' / 'local' / 'repo'
-    assert subprocess.run(['git', 'remote'], cwd=repo, capture_output=True, text=True).stdout.strip() == ''
-    assert subprocess.run(['git', 'status', '--porcelain'], cwd=src, capture_output=True, text=True).stdout == before
-    assert subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=src, capture_output=True, text=True).stdout == head
+    assert atrio_paths.run_git(['remote'], cwd=repo, capture_output=True, text=True).stdout.strip() == ''
+    assert atrio_paths.run_git(['status', '--porcelain'], cwd=src, capture_output=True, text=True).stdout == before
+    assert atrio_paths.run_git(['rev-parse', 'HEAD'], cwd=src, capture_output=True, text=True).stdout == head
     assert (tmp_path / 'work' / 'local' / 'config' / 'skills' / 'trio').exists()  # back to the old state
 
 
@@ -308,7 +309,7 @@ def test_a_seat_folder_with_its_own_ignore_file_stays_ignored_and_is_not_warned_
     assert 'WARN' not in log
     repo = tmp_path / 'work' / 'local' / 'repo'
     assert (repo / '.claude' / 'trio' / 'seats' / '.gitignore').read_text() == '*\n'
-    tracked = subprocess.run(['git', 'ls-files'], cwd=repo, capture_output=True, text=True).stdout
+    tracked = atrio_paths.run_git(['ls-files'], cwd=repo, capture_output=True, text=True).stdout
     assert 'synthetic-seat' not in tracked and 'PASS local:undo-check-untracked' in log
 
 
@@ -320,7 +321,7 @@ def test_a_seat_folder_without_an_ignore_file_is_warned_about_and_never_committe
     assert code == 0, log
     assert 'WARN local:untracked-after-rename' in log and 'synthetic-seat' in log
     repo = tmp_path / 'work' / 'local' / 'repo'
-    tracked = subprocess.run(['git', 'ls-files'], cwd=repo, capture_output=True, text=True).stdout
+    tracked = atrio_paths.run_git(['ls-files'], cwd=repo, capture_output=True, text=True).stdout
     assert 'synthetic-seat' not in tracked and 'PASS local:undo-check-untracked' in log
 
 

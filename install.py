@@ -530,9 +530,30 @@ class ReleaseError(Exception):
     pass
 
 
+# Running git: a copy of the tools' rule (tools/atrio_paths.py, "running git"). The installer is one file that runs
+# on its own (the rehearsal copies it alone into a checkout of another commit), so it imports nothing from tools/.
+# No inherited variable may point git at another repository than the one named by `-C`. tools/test_git_env.py holds
+# this copy equal to its home.
+GIT_DROPPED_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+                   "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_GRAFT_FILE",
+                   "GIT_NO_REPLACE_OBJECTS", "GIT_REPLACE_REF_BASE", "GIT_SHALLOW_FILE", "GIT_PREFIX",
+                   "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT", "GIT_NAMESPACE")
+
+
+def git_env(env=None):
+    """A copy of `env` (default os.environ) without the variables of GIT_DROPPED_ENV, in any letter case."""
+    return {k: v for k, v in (os.environ if env is None else env).items() if k.upper() not in GIT_DROPPED_ENV}
+
+
+def run_git(args, cwd=None, env=None, **kwargs):
+    """Run `git *args` in `cwd` (or with `-C` in args) with git_env(env); other keywords go to subprocess.run."""
+    import subprocess  # as in the home copy, so the two read the same
+    return subprocess.run(["git"] + list(args), cwd=cwd, env=git_env(env), **kwargs)
+
+
 def _git(checkout, *args):
     try:
-        r = subprocess.run(['git', '-C', checkout] + list(args), capture_output=True)
+        r = run_git(['-C', checkout] + list(args), capture_output=True)
     except OSError as e:
         raise ReleaseError('git could not be run: %s' % e)
     if r.returncode != 0:

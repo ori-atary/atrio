@@ -412,9 +412,9 @@ def check(project, scratch, before=False):
     rep.add_flag(".claude/roleopt.json names the config's roles", bool(roles) and set(roles) <= set(listed), PRESENT,
                  ABSENT)
     try:
-        ignored = subprocess.run(["git", "check-ignore", "-q", ".claude/atrio/seats/probe.json"], cwd=project,
-                                 env=merge._env(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                 timeout=GIT_TIMEOUT).returncode == 0
+        ignored = atrio_paths.run_git(["check-ignore", "-q", ".claude/atrio/seats/probe.json"], cwd=project,
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                      timeout=GIT_TIMEOUT).returncode == 0
     except (subprocess.TimeoutExpired, OSError):
         ignored = False
     rep.add_flag("ignore rule for .claude/atrio/seats/", ignored, PRESENT, ABSENT)
@@ -1231,14 +1231,14 @@ def _stamp(project, rel):
     changes git has not committed yet. None when git cannot say (not a repository, no git, an untracked file's
     commit)."""
     try:
-        out = subprocess.run(["git", "status", "--porcelain", "--", rel], cwd=project, capture_output=True,
-                             timeout=GIT_TIMEOUT)
+        out = atrio_paths.run_git(["status", "--porcelain", "--", rel], cwd=project, capture_output=True,
+                                  timeout=GIT_TIMEOUT)
         if out.returncode != 0:
             return None
         if out.stdout.strip():
             return int(os.path.getmtime(os.path.join(project, *rel.split("/"))))
-        out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", rel], cwd=project, capture_output=True,
-                             timeout=GIT_TIMEOUT)
+        out = atrio_paths.run_git(["log", "-1", "--format=%ct", "--", rel], cwd=project, capture_output=True,
+                                  timeout=GIT_TIMEOUT)
         text = out.stdout.decode("ascii", "replace").strip()
         return int(text) if out.returncode == 0 and text.isdigit() else None
     except (OSError, subprocess.SubprocessError):

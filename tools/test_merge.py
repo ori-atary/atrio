@@ -17,6 +17,7 @@ import pytest
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
+import atrio_paths  # noqa: E402
 import merge as mt  # noqa: E402
 
 # a fixture copy of the config's shape, not the repository's own .claude/atrio.json: a change to that file cannot break a test
@@ -33,11 +34,8 @@ IDENT = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
 
 
 def git(cwd, *args, input_text=None):
-    env = dict(os.environ, **IDENT)
-    for var in mt._DROPPED_ENV:
-        env.pop(var, None)
-    proc = subprocess.run(["git"] + list(args), cwd=str(cwd), env=env, input=input_text, text=True,
-                          encoding="utf-8", stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    proc = atrio_paths.run_git(args, cwd=str(cwd), env=dict(os.environ, **IDENT), input=input_text, text=True,
+                               encoding="utf-8", stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert proc.returncode == 0, "git %s: %s" % (" ".join(args), proc.stderr)
     return proc.stdout.strip()
 
@@ -76,7 +74,7 @@ class Fixture:
         self.remote = self.root / "remote.git"
         self.main = self.root / "main-checkout"
         self.work = self.root / "work"
-        subprocess.run(["git", "init", "--bare", "-q", "-b", base, str(self.remote)], check=True)
+        atrio_paths.run_git(["init", "--bare", "-q", "-b", base, str(self.remote)], check=True)
         git(self.root, "clone", "-q", str(self.remote), str(self.main))
         (self.main / ".claude").mkdir()
         (self.main / ".claude" / "atrio.json").write_text(json.dumps(config or REAL_CONFIG), encoding="utf-8")
@@ -476,8 +474,8 @@ def test_a_crafted_name_never_merges(fx, path, needle):
     head = fx.branch("issue/odd", {})
     git(fx.work, "checkout", "-q", "-B", "issue/odd", "origin/main")
     blob = git(fx.work, "hash-object", "-w", "--stdin", input_text="x\n")
-    proc = subprocess.run(["git", "update-index", "--add", "--cacheinfo", "100644,%s,%s" % (blob, path)],
-                          cwd=str(fx.work), env=dict(os.environ, **IDENT), stderr=subprocess.PIPE, text=True)
+    proc = atrio_paths.run_git(["update-index", "--add", "--cacheinfo", "100644,%s,%s" % (blob, path)],
+                               cwd=str(fx.work), env=dict(os.environ, **IDENT), stderr=subprocess.PIPE, text=True)
     if proc.returncode != 0:
         pytest.skip("git itself refuses this name here: " + proc.stderr.strip())
     git(fx.work, "commit", "-q", "-m", "crafted")
@@ -1574,8 +1572,8 @@ class Holder:
             self.kill()
         finally:  # a killed holder never removes its own scratch: no test leaves an atrio-merge- folder behind
             if self.scratch:
-                subprocess.run(["git", "worktree", "remove", "--force", os.path.join(self.scratch, "wt")],
-                               cwd=str(self.main), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                atrio_paths.run_git(["worktree", "remove", "--force", os.path.join(self.scratch, "wt")],
+                                    cwd=str(self.main), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 shutil.rmtree(self.scratch, ignore_errors=True)
 
 

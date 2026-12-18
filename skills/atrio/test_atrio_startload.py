@@ -416,7 +416,7 @@ def test_claude_local_md_is_never_proposed(world):
 
 
 def _git(world, *args):
-    return subprocess.run(["git", "-C", str(world.project)] + list(args), capture_output=True, check=True)
+    return sl.atrio_paths.run_git(["-C", str(world.project)] + list(args), capture_output=True, check=True)
 
 
 def _repository(world):
@@ -501,7 +501,7 @@ def test_a_git_variable_in_the_environment_does_not_change_what_is_tracked(world
     _repository(world)
     other = world.top / "other"
     other.mkdir()
-    subprocess.run(["git", "-C", str(other), "init", "-q"], capture_output=True, check=True)
+    sl.atrio_paths.run_git(["-C", str(other), "init", "-q"], capture_output=True, check=True)
     world.write(world.project / "CLAUDE.md", _big("Mine") + _big("More"))
     _git(world, "add", "CLAUDE.md")
     monkeypatch.setenv("GIT_DIR", str(other / ".git"))  # another repository, which tracks nothing
@@ -574,7 +574,7 @@ def test_only_paths_under_the_root_reach_git(world, monkeypatch):
     args, kwargs = calls[0]
     assert args == ["git", "ls-files", "-z"] and kwargs["cwd"] == str(world.project)
     assert kwargs["timeout"] == 20 and kwargs["env"]["LC_ALL"] == "C"
-    assert not [name for name in kwargs["env"] if name.upper().startswith("GIT_")]
+    assert not set(kwargs["env"]) & set(sl.atrio_paths.GIT_DROPPED_ENV)
     assert any("kept.md" in line for line in _moves(lines))
     assert any("prefs.md" in line for line in _kept(lines))
 

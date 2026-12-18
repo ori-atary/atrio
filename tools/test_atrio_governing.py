@@ -23,6 +23,7 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parent
 CLAUDE = REPO / ".claude"
 sys.path.insert(0, str(TOOLS))
+import atrio_paths  # noqa: E402
 
 CONFIG_FILE = CLAUDE / "atrio.json"
 try:
@@ -220,8 +221,8 @@ def test_a_each_role_skill_arms_its_role_guard(role):
 def _tracked_claude_files(repo=REPO):
     """The files git tracks under `.claude/`: never an untracked one such as `.claude/settings.local.json`, which
     holds the machine's interpreter path on purpose."""
-    done = subprocess.run(["git", "ls-files", "-z", "--", ".claude"], cwd=str(repo), capture_output=True, timeout=60,
-                          stdin=subprocess.DEVNULL)
+    done = atrio_paths.run_git(["ls-files", "-z", "--", ".claude"], cwd=str(repo), capture_output=True, timeout=60,
+                               stdin=subprocess.DEVNULL)
     assert done.returncode == 0, done.stderr
     return [Path(repo) / name for name in done.stdout.decode("utf-8").split("\0") if name]
 
@@ -242,14 +243,14 @@ def test_a_no_tracked_claude_file_holds_an_interpreter_path():
 
 
 def test_a_an_untracked_claude_file_may_hold_the_interpreter_path_and_a_tracked_one_may_not(tmp_path):
-    subprocess.run(["git", "init", "-q"], cwd=str(tmp_path), check=True, timeout=60, stdin=subprocess.DEVNULL)
+    atrio_paths.run_git(["init", "-q"], cwd=str(tmp_path), check=True, timeout=60, stdin=subprocess.DEVNULL)
     (tmp_path / ".claude").mkdir()
     line = '{"env": {"ATRIO_PY": "C:/Users/someone/AppData/Local/Python/python.exe"}}'
     (tmp_path / ".claude" / "settings.local.json").write_text(line, encoding="utf-8")
     assert _interpreter_path_hits(tmp_path) == []  # untracked: the machine's own file
     (tmp_path / ".claude" / "settings.json").write_text(line, encoding="utf-8")
-    subprocess.run(["git", "add", "--", ".claude/settings.json"], cwd=str(tmp_path), check=True, timeout=60,
-                   stdin=subprocess.DEVNULL)
+    atrio_paths.run_git(["add", "--", ".claude/settings.json"], cwd=str(tmp_path), check=True, timeout=60,
+                        stdin=subprocess.DEVNULL)
     assert _interpreter_path_hits(tmp_path) == ["settings.json"]  # tracked: refused
 
 
@@ -367,7 +368,7 @@ def test_governing_wording_is_not_the_old_one_alone():
 # -- the seat folder stays ignored ------------------------------------------------------------------------------------------
 
 def _git(cwd, *args):
-    return subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, timeout=60)
+    return atrio_paths.run_git(args, cwd=str(cwd), capture_output=True, timeout=60)
 
 
 def _gauge():
@@ -488,7 +489,7 @@ def test_allowed_text_is_the_rulings_set():
 
 def _governed_files():
     import fnmatch
-    listing = subprocess.run(["git", "ls-files", "-z"], cwd=str(REPO), capture_output=True, timeout=60).stdout
+    listing = atrio_paths.run_git(["ls-files", "-z"], cwd=str(REPO), capture_output=True, timeout=60).stdout
     for name in listing.decode("utf-8").split("\0"):
         parts = name.split("/")
         if not name:

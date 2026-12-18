@@ -10,9 +10,29 @@ runs: commits closer together than the gap belong to one run, and a run lasts fr
 from timestamps: say so on the page and give the gap and the lead beside the number.
 Standard library only.
 """
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
+
+# Running git: a copy of the ATRIO unit's rule (tools/atrio_paths.py, "running git"), which this skill cannot import
+# because it is installed on its own. No inherited variable may point git at another repository than the one named
+# by `-C`. tools/test_git_env.py in the ATRIO repository holds this copy equal to its home.
+GIT_DROPPED_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+                   "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_GRAFT_FILE",
+                   "GIT_NO_REPLACE_OBJECTS", "GIT_REPLACE_REF_BASE", "GIT_SHALLOW_FILE", "GIT_PREFIX",
+                   "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT", "GIT_NAMESPACE")
+
+
+def git_env(env=None):
+    """A copy of `env` (default os.environ) without the variables of GIT_DROPPED_ENV, in any letter case."""
+    return {k: v for k, v in (os.environ if env is None else env).items() if k.upper() not in GIT_DROPPED_ENV}
+
+
+def run_git(args, cwd=None, env=None, **kwargs):
+    """Run `git *args` in `cwd` (or with `-C` in args) with git_env(env); other keywords go to subprocess.run."""
+    import subprocess  # as in the home copy, so the two read the same
+    return subprocess.run(["git"] + list(args), cwd=cwd, env=git_env(env), **kwargs)
 
 
 def run_hours(timestamps, gap_s=7200, lead_s=1800):
@@ -36,10 +56,10 @@ def by_day(runs):
 
 
 def commit_times(repo, since=None):
-    cmd = ["git", "-C", repo, "log", "--all", "--format=%ct"]
+    cmd = ["-C", repo, "log", "--all", "--format=%ct"]
     if since:
         cmd.append("--since=%s" % since)
-    out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+    out = run_git(cmd, capture_output=True, text=True, check=True).stdout
     return [int(x) for x in out.split()]
 
 

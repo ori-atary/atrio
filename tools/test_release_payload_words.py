@@ -6,12 +6,15 @@ name too, and fails the test when it holds a word of FORBIDDEN, whatever its cas
 `skills/`: this file is outside the payload, so the list cannot trip the test it feeds. Add a word to the list to
 close another leak.
 """
-import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "tools"))
+import atrio_paths  # noqa: E402
+
 FORBIDDEN = ("atrio-bench", "atrio-vscode", "bench TL", "vscode TL")
 
 
@@ -26,7 +29,7 @@ def scan(root, files):
 
 
 def tracked(root):
-    out = subprocess.run(["git", "ls-files", "-z", "--", "skills"], cwd=str(root), capture_output=True, check=True)
+    out = atrio_paths.run_git(["ls-files", "-z", "--", "skills"], cwd=str(root), capture_output=True, check=True)
     return [n for n in out.stdout.decode("utf-8").split("\0") if n]
 
 

@@ -1,5 +1,4 @@
 """Tests for the rename script and the transform on a small fixture repository (brief ceo-trio-20261211-4, N2a)."""
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -47,7 +46,7 @@ FILES = {
 
 
 def git(repo, *a):
-    return subprocess.run(["git"] + list(a), cwd=str(repo), check=True, capture_output=True, text=True).stdout
+    return lib.run_git(a, cwd=str(repo), check=True, capture_output=True, text=True).stdout
 
 
 @pytest.fixture

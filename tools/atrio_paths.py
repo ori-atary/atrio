@@ -1,7 +1,8 @@
 """Path classes for ATRIO: the one home of "which class is this path".
 
 Callers: the role guard (lane A2, `tools/atrio_guard.py`) and the merge tool (lane C, `tools/merge.py`). It also
-reads the installation profile's values block for the guard (brief atrio-20261215-1).
+reads the installation profile's values block for the guard (brief atrio-20261215-1). And it is the one way the
+tools, the skills' scripts and their tests run git (backlog item 120): see "running git" at the end.
 
 Contract
   parse_config(text)         -> dict   validate `.claude/atrio.json` text; raise ConfigError, never a default
@@ -19,6 +20,9 @@ Contract
   profile_values(text)       -> (dict | None, str | None)
                                        its values block: (values, None), (None, None) when it has none, or
                                        (None, why) when the block is broken
+  git_env(env=None)          -> dict   a copy of env (default os.environ) without the GIT_DROPPED_ENV variables
+  run_git(args, cwd=None, env=None, **kw)
+                                       subprocess.run(["git", *args], cwd=cwd, env=git_env(env), **kw)
 
 The guard calls to_repo_relative first and then classify. The merge tool calls classify directly on raw git
 names; classify takes every name literally, so `.worktrees/x/docs/a.md` in a git tree is a path in no list,
@@ -336,4 +340,34 @@ def classify(rel, config):
         elif any(posix.full_match(p.translate(_FOLD), case_sensitive=True) for p in config["paths"][name]):
             return name
     return "code"
+
+
+# ---------------------------------------------------------------------------------------------------- running git
+# On 2026-12-18 a test fixture ran `git init` and `git add -A` in its own temp folder while the caller's GIT_DIR named
+# the main checkout, and git emptied that checkout's index (docs/architect-findings.md, A16). So no git call of the
+# tools, the skills' scripts or their tests takes these variables from its caller: each names its repository by
+# `cwd` or `-C`. The list is the one git itself clears when it moves into another repository (`git rev-parse
+# --local-env-vars`, git 2.51: the repository, work tree, index, object store, grafts and replacements, the shallow
+# file, the prefix, and the config a parent git passes down), plus GIT_NAMESPACE, which narrows the refs a command
+# sees. Identity, dates, GIT_CONFIG_GLOBAL, GIT_CONFIG_NOSYSTEM and GIT_TERMINAL_PROMPT stay: tests and the merge
+# tool set them on purpose. GIT_CEILING_DIRECTORIES stays too: it can only stop git's search, never redirect it.
+# tools/test_git_env.py fails when the git on the machine names a variable that is not here, and when a git call
+# bypasses run_git. A skill that cannot import this module (the roadmap page's git_hours.py) holds a copy of these
+# lines, and that test keeps the copy equal.
+
+GIT_DROPPED_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+                   "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_GRAFT_FILE",
+                   "GIT_NO_REPLACE_OBJECTS", "GIT_REPLACE_REF_BASE", "GIT_SHALLOW_FILE", "GIT_PREFIX",
+                   "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT", "GIT_NAMESPACE")
+
+
+def git_env(env=None):
+    """A copy of `env` (default os.environ) without the variables of GIT_DROPPED_ENV, in any letter case."""
+    return {k: v for k, v in (os.environ if env is None else env).items() if k.upper() not in GIT_DROPPED_ENV}
+
+
+def run_git(args, cwd=None, env=None, **kwargs):
+    """Run `git *args` in `cwd` (or with `-C` in args) with git_env(env); other keywords go to subprocess.run."""
+    import subprocess  # here, not at the top: the guard imports this module on every tool call and runs no git
+    return subprocess.run(["git"] + list(args), cwd=cwd, env=git_env(env), **kwargs)
 

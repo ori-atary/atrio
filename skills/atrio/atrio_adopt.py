@@ -86,10 +86,20 @@ def folded_sha256(path):
         return hashlib.sha256(handle.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def _paths():
+    """The unit's atrio_paths, from `tools/` beside this script: it classes paths and runs git. Imported when first
+    needed, so a skill folder that lacks it still reaches copy's own message."""
+    sys.path.insert(0, os.path.join(HERE, "tools"))
+    try:
+        import atrio_paths
+    finally:
+        sys.path.pop(0)
+    return atrio_paths
+
+
 def _git(args, cwd):
     try:
-        done = subprocess.run(["git"] + args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                              timeout=GIT_TIMEOUT)
+        done = _paths().run_git(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=GIT_TIMEOUT)
     except (OSError, subprocess.TimeoutExpired):
         return None
     return done.stdout.decode("utf-8", "replace").strip() if done.returncode == 0 else None
@@ -220,11 +230,7 @@ def board_folder(project, board_dir=None):
     """The board's folder: `--board`, else the `records` path of `.claude/atrio.json`, else `board`. Both go through
     atrio_paths.records_place, as the guard and the merge tool read it, so a path outside the project, a glob or a
     malformed `records` stops here. Records kept on another branch stop too: the window writes them there by hand."""
-    sys.path.insert(0, os.path.join(HERE, "tools"))
-    try:
-        import atrio_paths
-    finally:
-        sys.path.pop(0)
+    atrio_paths = _paths()
     config = None
     path = os.path.join(project, ".claude", "atrio.json")
     if os.path.isfile(path):

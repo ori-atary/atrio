@@ -36,6 +36,11 @@ import sys
 from fractions import Fraction
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(os.path.abspath(__file__))), "tools"))
+try:
+    import atrio_paths  # the unit's module beside this script, the one way the skill runs git
+finally:
+    sys.path.pop(0)
 
 THRESHOLD_TOKENS = 10000  # the proposal comes above this, never at it
 CHARS_PER_TOKEN = Fraction("2.7")  # measured on one machine; rounded down from the median, so the count errs high
@@ -256,11 +261,10 @@ def tracked_files(project):
     GIT_FAILED where git cannot answer (missing, a timeout, any other refusal). Git is asked once, from the root and
     with no path, so it is asked only about files under the root."""
     try:
-        # no GIT_* variable (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and the rest) reaches git: they could point it at
-        # another repository, and then "tracked" would mean something else than the project's own index
-        env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
-        env["LC_ALL"] = "C"
-        done = subprocess.run(["git", "ls-files", "-z"], cwd=project, capture_output=True, timeout=20, env=env)
+        # run_git drops GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and the rest: they could point git at another
+        # repository, and then "tracked" would mean something else than the project's own index
+        done = atrio_paths.run_git(["ls-files", "-z"], cwd=project, capture_output=True, timeout=20,
+                                   env=dict(os.environ, LC_ALL="C"))
     except (OSError, subprocess.SubprocessError):
         return GIT_FAILED
     if done.returncode == 0:
