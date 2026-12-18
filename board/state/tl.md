@@ -77,7 +77,7 @@ Last event covered: 2026-12-18, 09:00 UTC. Seat generation 3; re-booted in place
 ## Message ids handled since the last hand-over
 - 2026-12-18 after the 05:50 re-boot: `-16-2/cto/39` to `/cto/58`, `seat/cto/14`; the Architect's `-16-2/architect/10`,
   `/11`, `-18-1/architect/5`, `/6`, `-18-2/architect/1`, `-17-10/architect/2`.
-- The last handled: from the CTO `/cto/58`; from the Architect `-16-2/architect/14`.
+- The last handled: from the CTO `/cto/59`; from the Architect `-16-2/architect/14`.
 
 ## Messages drafted, not sent
 - None.
