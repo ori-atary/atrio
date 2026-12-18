@@ -104,6 +104,20 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
    0.5M to rebuild its fixture, inside its buffer.
 5. **The gos** (the CTO and the CEO), then S's and K's merges, the report, and the docs named for the Architect.
 
+## Lanes
+The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts with its UTC time, then "Lane", the lane's name and a colon.
+- **Lane T**: `issue/atrio-20261216-2-t`.
+- **Lane Gauge**: `issue/atrio-20261216-2-gauge`.
+- **Lane Guard**: `issue/atrio-20261216-2-guard`, the helpers' guard.
+- **Lane S**: `issue/atrio-20261216-2-s`, the standard (CEO-gated).
+- **Lane K**: `issue/atrio-20261216-2-k`, `/atrio` and the role skills' text (CEO-gated).
+- **Lane 83**: backlog item 83, the guard's scanner (PowerShell reading, the monotone continuation join, the further
+  gaps); branch to be named at its opening.
+- **Lane 107**: backlog item 107, the start-load audit; branch to be named at its opening.
+- **Lane Tie**: the docs gate's tie test, its own small code lane; branch to be named at its opening.
+- **Lane Drills**: drills 1 and 4 with T3, on the merged main (`/cto/30`).
+- **Lane Docs**: the docs gate (the manual, the outsider test, the CEO's go on the README and vision wording).
+
 ## Lane states
 - 2026-12-16: planned. T waits for G2 (brief `atrio-20261215-1`): its fresh delta review is running. Nothing is open.
 - 2026-12-17: scope `/cto/2` (46f51bc): lane S also adds one rule to STANDARD §10. The CEO may set a standing token envelope per item and per period. Inside it the CTO grants and raises without asking and reports each period. The current figures live in the project profile, and the 1.5x alarm stays. It is one sentence, inside S's estimate, and goes into S's worker brief.
@@ -136,6 +150,34 @@ granted at 90M / 135M. Measured at each merge and before each new round; a part 
   - **L4b (`/cto/20`), pass, no fold needed:** a spawn typed `Atrio-TL-Helper` resolved to `atrio-tl-helper`, the type the hooks saw; the guard refused it a stash and a write in the repository; no probe file.
   The second pass runs in this repository after the CEO's `/atrio` window.
 - 2026-12-17: for the gauge fold (with item 101's lane, or item 108's): `skills/compaction-roleopt/roleopt_gauge.py:11-12` and `:704` name `--autocompact 650000` as the launch line in the docstring and the alarm text, which goes stale once seats take the v2.7 rule's 684,000 (lane K's round-6 review, nice to have 5). The private machine profile's "compaction fires 15k to 20k below" is the CEO's `/atrio` window's, against harness-facts row 97 (32k to 34k). Records: the guard reviews at 2ed63ee4 (outside findings 2 and 3) and the round-4 worker's report. Lane S final at ef9a3bc5 (round 5, I4's row in the Architect's words, `/architect/3`); lane K final at ff229fc4; the guard's round 4 at b410fe45 is in its top-tier delta review.
+- 2026-12-18 02:20 UTC Lane T: merged at 26002e1 (2026-12-17). Open after it: a later fold (`LOCAL.example.md` :37
+  and the floor; `tools/atrio_check.py:444`'s comment; lane S's round-1 should-fix 9, the brief template's charter
+  section), not yet opened.
+- 2026-12-18 02:20 UTC Lane Gauge: merged at 7fe93ef (2026-12-17, round 3 at ef02b5fe, PASS-WITH-MINORS). Open after
+  it: the fold with item 101's or item 108's lane (the drain line split for reviewers and helpers, the stale
+  `--autocompact 650000` launch line, round 3's two should-fixes).
+- 2026-12-18 02:20 UTC Lane Guard: merged at 78395cb (2026-12-17 20:00 UTC; round 4 at b410fe45 FAILed, the CEO chose
+  option (a), round 5 at 074f5693 passed with minors). L1 to L4 accepted (`-17-7/cto/7`); the second pass follows the
+  CEO's `/atrio` window. The line above that calls round 4 "in its top-tier delta review" is superseded.
+- 2026-12-18 02:20 UTC Lane S: final at ef9a3bc5, PASS-WITH-MINORS with no should-fix
+  (`board/reviews/issue-atrio-20261216-2-s-ef9a3bc5.md`); full suite at that head 3722 passed, 3 skipped; the CEO's go
+  bound to it (`board/decisions/2026-12-17-go-v2-7-standard-s.md`). Merge: the first run was refused at the push (a
+  docs commit landed during its check), the second by main's own name check (fixed at b9a6627); the third is running.
+- 2026-12-18 02:20 UTC Lane K: final at e9f19560, PASS-WITH-MINORS with no should-fix (records ff229fc4, 0d9df87f,
+  f53fae22, 87465b16, e9f19560). Rounds 5 to 8: the old name removed (the suite at ff229fc4 failed only the name
+  check); every worker, reviewer and helper on the roles' rule, 65 % of its model's window plus the 34,000 gap, so
+  684,000 for 1M (`/cto/26`, `/cto/28`; this replaces the 400,000 and 500,000 of the 16:50 UTC line above); a
+  compacted reviewer's remedy is STANDARD §5's smaller scope. The CEO's go bound to e9f19560, counting only if its
+  full suite passes there (`board/decisions/2026-12-17-go-v2-7-skills-k.md`); that suite runs after S's merge, then
+  K's merge.
+- 2026-12-18 02:20 UTC Lane 83: not yet opened. Its scope, in order, is the 2026-12-17 bullet above that begins "item 83's lane takes first" (`/cto/22` (b),
+  `/cto/23`, `/cto/25` to `/cto/27`).
+- 2026-12-18 02:20 UTC Lane 107: not yet opened; after Lane K merges (`/cto/24`; design in consult
+  `atrio-20261217-10`, `/architect/4`).
+- 2026-12-18 02:20 UTC Lane Tie: not yet opened; with the docs gate.
+- 2026-12-18 02:20 UTC Lane Drills: not yet opened; on the merged main after Lanes S and K (`/cto/30`).
+- 2026-12-18 02:20 UTC Lane Docs: not yet opened; its last step before the release note is the CEO's go on the README
+  and vision wording (decision ed84adb).
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
