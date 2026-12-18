@@ -99,7 +99,7 @@ The setting: the auto-compact setting of the window's seat, in tokens, read from
 (docs/gauge-failures.md). Where the profile gives the seat none, the project's own `autocompact` applies. The old
 keys `usable_tokens` and `compacts_at` are read for one release where neither gives one: the setting they imply is
 `compacts_at` % of the window, the profile's window when it gives one, else `usable_tokens`. `status` then says to
-write `autocompact`. A role's `hand_off_at` is no longer read.
+write `autocompact`. A role's old `hand_off_at` places no line: for one release it is still checked, and noted.
 
 The board's records (brief atrio-20261216-2, Lane Records): with a role's boot line (the typed `/<role>`, and the
 re-boot after a compaction or a resume) and again at most every 30 minutes on a prompt, the gauge runs the project's
@@ -151,7 +151,7 @@ LEGACY_USABLE = 967_000
 LEGACY_COMPACTS_AT = 65
 OLD_KEYS_NOTE = ('the setting comes from the old keys usable_tokens and compacts_at, read for this release only: '
                  'write it as "autocompact" in .claude/roleopt.json')
-HAND_OFF_AT_NOTE = 'hand_off_at is no longer read: the lines come from the auto-compact setting'
+HAND_OFF_AT_NOTE = 'hand_off_at places no line now: the lines come from the auto-compact setting; delete it'
 WHY_MAX = 200
 
 # The context plan (STANDARD section 8; consult atrio-20261218-3, part 2, in the names the CEO picked from consult
@@ -1668,12 +1668,15 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         st['transcript'] = str(hook.get('transcript_path'))
     facts = _compaction(st, sid, role, hook, sfile) if mode == 'pre-compact' else {}  # told from the hooks before
     st.setdefault('seen', {})[mode] = time.time()
+    # An old key, read for one release: a value that is no number is still a fault, and `status` notes the key. It
+    # places no line.
+    old_line = None if spec.get('hand_off_at') is None else int(spec['hand_off_at'])
     oldtonew = str(spec.get('oldtonew') or f'{role}-oldtonew')
     head = f'[roleopt {role}]'
     if mode in ('prompt', 'post-tool'):  # the lines the gates' own hooks could not say
         logs.extend(str(x) for x in cast(list[Any], st.pop('pending', None) or []))
         if (held := st.pop('held', None)) is not None:
-            logs.append(f'{head} a compaction came past {NAMES["warning"]} before your hand-over and was held for it '
+            logs.append(f'{head} a compaction came past {NAMES["warning"]} and was held for your hand-over '
                         f'(gate 2, hold {held} '
                         f'of {GATE2_HOLDS}): run /{oldtonew} in place now. It ends by running: '
                         f'{handed_off_cmd(sid)}. After {GATE2_HOLDS} holds the compaction is let through without '
@@ -1770,7 +1773,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         write_json(path, st)  # keeps the note that this hook ran
         return '\n'.join(logs) or None
     window, setting, source, why, note = capacity(cfg, role)
-    if 'hand_off_at' in spec:
+    if old_line is not None:
         note = joined(note, HAND_OFF_AT_NOTE)
     setting = effective_setting(window, setting)
     warn_at, hand_at, compaction = place_lines(setting)

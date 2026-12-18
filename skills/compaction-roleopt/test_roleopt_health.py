@@ -36,8 +36,7 @@ def profile(block: str) -> str:
 class H:
     def __init__(self, tmp: Path, usable: int | None = 967_000) -> None:
         (tmp / 'proj' / '.claude').mkdir(parents=True)
-        cfg: dict[str, Any] = {'roles': {'demo-tl': {'hand_off_at': 60, 'oldtonew': 'demo-tl-oldtonew'},
-                                         'other': {'hand_off_at': 60}}}
+        cfg: dict[str, Any] = {'roles': {'demo-tl': {'oldtonew': 'demo-tl-oldtonew'}, 'other': {}}}
         if usable:
             cfg['usable_tokens'] = usable
         (tmp / 'proj' / '.claude' / 'roleopt.json').write_text(json.dumps(cfg), 'utf-8')
@@ -86,41 +85,43 @@ def boot(h: H, sid: str = 'S') -> None:
 
 # ---- capacity ----
 
-def test_the_profile_window_is_the_denominator(h: H) -> None:
-    h.set_profile(profile(values(window=1_000_000)))
+def test_the_profiles_setting_places_the_lines(h: H) -> None:
+    h.set_profile(profile(values(window=1_000_000)))  # 650,000: compaction 616,000, hand-over 580,000
     boot(h)
-    assert h.said('post-tool', 'S', 545_000) == ''  # 54.5 % of 1M; 56 % of the legacy 967000
-    assert 'Start no long step' in h.said('post-tool', 'S', 551_000)
+    assert h.said('post-tool', 'S', 529_999) == ''  # past the short-step line of the old keys' setting, 508,550
+    assert 'Start no long step' in h.said('post-tool', 'S', 530_000)
     st = h.state('S')
-    assert st['capacity'] == {'window': 1_000_000, 'compacts_at': 65, 'source': 'profile'}
-    assert 'hand-over line' in h.said('post-tool', 'S', 601_000)
+    assert st['capacity'] == {'window': 1_000_000, 'source': 'profile'}
+    assert 'hand-over line' in h.said('post-tool', 'S', 580_000)
 
 
 def test_a_smaller_window_moves_every_line(h: H) -> None:
     h.set_profile(profile(values(window=500_000, autocompact=250_000)))
     boot(h)
-    # compaction at 250,000 less the default gap of 34,000 is 216,000; the hand-over is that less M: 201,400
-    first = h.said('post-tool', 'S', 201_399)
+    # compaction at 250,000 less the gap of 34,000 is 216,000; the hand-over that less the reserve and the room: 180,000
+    first = h.said('post-tool', 'S', 179_999)
     assert 'Start no long step' in first and 'run /demo-tl-oldtonew' not in first
-    assert 'run /demo-tl-oldtonew' in h.said('post-tool', 'S', 201_400)
-    assert h.state('S')['capacity']['compacts_at'] == 50
+    assert 'run /demo-tl-oldtonew' in h.said('post-tool', 'S', 180_000)
+    assert h.state('S')['lines']['setting'] == 250_000
 
 
 def test_the_compaction_point_comes_from_the_profile(h: H) -> None:
     h.set_profile(profile(values(autocompact=700_000)))
     boot(h)
-    h.said('post-tool', 'S', 601_000)
+    h.said('post-tool', 'S', 631_000)
     subprocess.run([sys.executable, SCRIPT, 'handed-off', 'S'], env=dict(h.env, CLAUDE_CODE_SESSION_ID='S'),
                    capture_output=True, check=False)
-    assert h.said('post-tool', 'S', 710_000) == ''  # 71 %: under 70 + 3
-    assert 'no compaction came' in h.said('post-tool', 'S', 731_000)
+    assert h.said('post-tool', 'S', 699_999) == ''  # past the compaction point, 666,000, but under the setting
+    assert 'no compaction came' in h.said('post-tool', 'S', 700_000)
 
 
 def test_no_autocompact_in_the_profile_keeps_the_project_point(h: H) -> None:
     h.set_profile(profile(values(autocompact=None)))
     boot(h)
     h.said('post-tool', 'S', 10)
-    assert h.state('S')['capacity'] == {'window': 1_000_000, 'compacts_at': 65, 'source': 'profile'}
+    cap = h.state('S')['capacity']
+    assert (cap['window'], cap['source']) == (1_000_000, 'profile') and 'old keys' in cap['note']
+    assert h.state('S')['lines']['setting'] == 650_000  # the project's compacts_at, 65 % by default, of the window
 
 
 @pytest.mark.parametrize('prose', [None, '# Local\n\nOnly prose, no values block.\n'])
@@ -128,8 +129,8 @@ def test_legacy_numbers_run_unchanged_without_a_profile_value(h: H, prose: str |
     if prose:
         h.set_profile(prose)
     boot(h)
-    assert 'Start no long step' in h.said('post-tool', 'S', 545_000)  # 56 % of 967000
-    assert h.state('S')['pct'] == 56
+    assert 'Start no long step' in h.said('post-tool', 'S', 545_000)
+    assert h.state('S')['lines']['warning'] == 508_550 and 'pct' not in h.state('S')
     assert h.state('S')['capacity']['source'] == 'legacy'
     assert 'last_fault' not in h.state('S')
 
@@ -311,7 +312,7 @@ def test_status_is_one_line_with_the_facts_and_exits_zero_when_healthy(h: H) -> 
     h.said('prompt', 'SESSION01', 123_456, prompt='/demo-tl')
     r = h.status('SESSION01')
     assert r.returncode == 0 and len(r.stdout.strip().splitlines()) == 1
-    for need in ('OK', 'prompt', 'post-tool', '123456 tokens', 'capacity 1000000 tokens from profile',
+    for need in ('OK', 'prompt', 'post-tool', '123456 tokens', 'window 1000000 tokens, setting from profile',
                  'no fault', 'role demo-tl'):
         assert need in r.stdout
 
@@ -319,7 +320,8 @@ def test_status_is_one_line_with_the_facts_and_exits_zero_when_healthy(h: H) -> 
 def test_status_says_legacy_when_it_runs_on_the_project_numbers(h: H) -> None:
     boot(h)
     h.said('post-tool', 'S', 10)
-    assert 'capacity 967000 tokens from legacy' in h.status('S').stdout
+    out = h.status('S').stdout
+    assert 'window 967000 tokens, setting from legacy' in out and '"autocompact"' in out
 
 
 def test_status_is_unhealthy_when_no_hook_has_run(h: H) -> None:
@@ -388,7 +390,8 @@ def test_the_public_example_profile_section_is_read(h: H) -> None:
     h.set_profile('# Local profile\n\nOwner and rules.\n\n' + EXAMPLE_SECTION)
     boot(h)
     assert h.said('post-tool', 'S', 10) == ''
-    assert h.state('S')['capacity'] == {'window': 1_000_000, 'compacts_at': 65, 'source': 'profile'}
+    assert h.state('S')['capacity'] == {'window': 1_000_000, 'source': 'profile'}
+    assert h.state('S')['lines']['setting'] == 650_000
 
 
 def _string_values(window: str, autocompact: str) -> str:
@@ -402,7 +405,7 @@ def test_placeholders_in_the_profile_are_not_a_fault_and_use_the_legacy_numbers(
     boot(h)
     assert 'Start no long step' in h.said('post-tool', 'S', 545_000)  # 56 % of the legacy 967000
     st = h.state('S')
-    assert st['capacity']['source'] == 'legacy' and st['capacity']['note'] == 'profile value not set'
+    assert st['capacity']['source'] == 'legacy' and st['capacity']['note'].startswith('profile value not set; ')
     assert 'last_fault' not in st
     r = h.status('S')
     assert 'profile value not set' in r.stdout and 'last fault' not in r.stdout.split('no fault')[0]

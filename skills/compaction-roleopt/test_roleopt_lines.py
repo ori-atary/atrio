@@ -421,7 +421,7 @@ def test_only_the_old_keys_still_work_by_the_new_arithmetic_and_status_names_the
     assert 'Start no long step' in w.said('post-tool', 'S', 210_000)
     out = status_line(w, 'S')
     assert 'old keys usable_tokens and compacts_at' in out and '"autocompact"' in out
-    assert 'hand_off_at is no longer read' in out and out.startswith('roleopt status: OK')
+    assert 'hand_off_at places no line' in out and out.startswith('roleopt status: OK')
 
 
 def test_a_project_autocompact_that_is_no_number_is_a_fault_said_once(tmp_path: Path) -> None:

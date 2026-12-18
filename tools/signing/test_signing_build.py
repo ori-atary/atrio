@@ -152,7 +152,7 @@ def test_the_gauge_reads_the_config_window_and_setting_from_the_fixture_profile(
     gauge = sm.load_gauge(GAUGE)
     monkeypatch.setenv('CLAUDE_CONFIG_DIR', built['profile'])
     monkeypatch.delenv(gauge.AUTO_COMPACT_ENV, raising=False)
-    window, _, source, fault, _, setting = gauge.capacity({'usable_tokens': 1}, CFG['role'])
+    window, setting, source, fault, _ = gauge.capacity({'usable_tokens': 1}, CFG['role'])
     assert (window, source, fault, setting) == (CFG['window'], 'profile', None, CFG['autocompact'])
 
 

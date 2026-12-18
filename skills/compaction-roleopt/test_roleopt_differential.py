@@ -29,7 +29,9 @@ NEW_KEYS = {'seen', 'reading', 'capacity', 'last_fault', 'fault_sig', 'seat', 'l
             'cycle', 'transcript', 'log_fault_said', 'resume_from', 'compact_from',  # Lane Log, brief atrio-20261216-2
             'project', 'state_file', 'warned_at', 'gate_fault_said'}  # Lane Gates, same brief
 SEAT_NOTE = re.compile(r' It holds the [a-z-]+ seat\.')  # the re-boot line names the seat: new in lane B
-VOLATILE = {'handed_off_at'}
+# Lane Lines (same brief): the lines are tokens down from the setting, so the state keeps no percent (`pct`), and the
+# mark for saying the hand-over line again (`nag`) is a reading in tokens.
+VOLATILE = {'handed_off_at', 'pct', 'nag'}
 # v2.7 (brief atrio-20261216-2, gauge lane): the warning line's text names the line in tokens, the step rule and, for
 # the TL, the drain. Its place and its opening words stay the base's; only its body after "the hand-over is at" differs.
 # Lane Gates, phase 2 (same brief): no printed line names a percent, and the lines carry the names the CEO picked
@@ -38,7 +40,11 @@ VOLATILE = {'handed_off_at'}
 WARNING = re.compile(r'(context )\d+(?:% used: the hand-over is at | tokens used, past the short-step line: )'
                      r'[^"]*?(?=\\n|"\}\})')
 LINE = re.compile(r'context \d+(?:% used, the hand-over line| tokens used, past the hand-over line \(\d+ tokens\)):')
-ALARM = re.compile(r'no compaction came by \d+(?:%| tokens, past the compaction point \(\d+ tokens\)):')
+# Lane Lines (same brief): the alarm also names the auto-compact setting, and the launch line it gives carries the
+# setting in force, no longer a fixed 650000.
+ALARM = re.compile(r'no compaction came by \d+(?:%| tokens, past the compaction point \(\d+ tokens\) and the '
+                   r'auto-compact setting itself \(\d+ tokens\)): this window was likely launched without '
+                   r'`claude --autocompact \d+`\.')
 # The TL's drain, also said with the hand-over line when one reading jumps past the warning; the pre-compact brief no
 # longer names a percent ("its 60% line" became "its hand-over line", true wherever the line sits).
 DRAIN = re.compile(r' Drain your sub-agents now:[^"]*?ids, not names\.')
@@ -142,9 +148,12 @@ def s(mode: str, used: int | None = None, **kw: Any) -> dict[str, Any]:
 
 
 ROLE = {'prompt': '/demo-tl'}
+# Lane Lines (same brief) places every line in tokens down from the setting: the base's 55 % and 60 % of 967,000
+# (531,850 and 580,200) are 508,550 and 558,550 now, and the alarm comes at the setting (628,550) instead of 68 %. A
+# role's own hand_off_at places no line, so no role has one of its own here. The readings sit where both agree.
 CFG = {'usable_tokens': USABLE, 'compacts_at': 65,
        'roles': {'demo-tl': {'hand_off_at': 60, 'oldtonew': 'demo-tl-oldtonew'},
-                 'demo-cto': {'hand_off_at': 50}, 'other': {'hand_off_at': 60}}}
+                 'demo-cto': {'hand_off_at': 60}, 'other': {'hand_off_at': 60}}}
 
 SCRIPTS: dict[str, list[dict[str, Any]]] = {
     'the full cycle': [
@@ -152,7 +161,7 @@ SCRIPTS: dict[str, list[dict[str, Any]]] = {
         s('post-tool', tokens(56)), s('post-tool', tokens(61)), s('prompt', tokens(61), hook=ROLE),
         s('post-tool', tokens(64)), s('post-tool', tokens(66)),
         s('pre-compact'), {'mode': 'handed-off', 'sid': 'S', 'args': ['S']},
-        s('pre-compact'), s('post-tool', tokens(66)), s('post-tool', tokens(69)),
+        s('pre-compact'), s('post-tool', tokens(64)), s('post-tool', tokens(69)),
         s('session-start', hook={'source': 'compact'}), s('post-tool', tokens(10)),
         s('session-start', hook={'source': 'startup'})],
     'a jump past the line, then a compaction before any hand-over': [
@@ -170,7 +179,7 @@ SCRIPTS: dict[str, list[dict[str, Any]]] = {
         s('post-tool', None, no_transcript=True)],
     'a seat role, a non-seat role and a retire': [
         s('prompt', tokens(61), hook={'prompt': '/demo-cto now'}, sid='C'), s('post-tool', tokens(52), sid='C'),
-        s('prompt', tokens(58), hook={'prompt': '/other'}, sid='O'), s('post-tool', tokens(61), sid='O'),
+        s('prompt', tokens(57), hook={'prompt': '/other'}, sid='O'), s('post-tool', tokens(61), sid='O'),
         s('prompt', tokens(1), hook=ROLE, sid='R'), s('post-tool', tokens(61), sid='R'),
         {'mode': 'handed-off', 'sid': 'R', 'args': ['R', '--retire']},
         s('session-start', hook={'source': 'compact'}, sid='R')],
