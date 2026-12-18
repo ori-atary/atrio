@@ -36,8 +36,9 @@ Keep the block valid JSON: no comments, no trailing commas.
 - `seats`: one entry per seat of the trio.
   - `model` is the model id for that seat. It must be a model with a 1,000,000-token context window, run on Claude
     Code 2.1.340 or later (the lowest version the harness facts were verified on). Nothing else is claimed.
-  - `context_window` is that model's context window in tokens, and `autocompact` is the token count at which Claude
-    Code compacts the window; it goes into the launch line as `--autocompact`. **Both are left as placeholders here
+  - `context_window` is that model's context window in tokens, and `autocompact` is the auto-compact setting: the
+    effective range plus the hand-over room, the reserve and the harness gap (STANDARD §8), so Claude Code compacts
+    the window one harness gap under it. It goes into the launch line as `--autocompact`. **Both are left as placeholders here
     on purpose.** Their reference values are set only after a live run confirms them. A placeholder is a string, not a
     number, so a tool that reads this block sees no value and falls back to the project's own numbers. Replace both
     with whole numbers, for each seat, only when you have confirmed them in a run of your own.

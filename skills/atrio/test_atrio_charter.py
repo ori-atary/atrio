@@ -313,33 +313,32 @@ def num(text):
 
 
 def sizing():
-    """The rule's numbers, the set value and the two measured groups, all parsed from SKILL.md's text."""
+    """The backstop, the models' window, the harness gap and the two measured groups, parsed from SKILL.md's text."""
     text = flat(skill())
-    rule = re.search(r"(\d+) % of the model's context window plus the ([\d,]+) gap, which is ([\d,]+) for a "
-                     r"([\d,]+)-token window", text)
-    percent, gap, value, window = int(rule.group(1)), num(rule.group(2)), num(rule.group(3)), num(rule.group(4))
+    rule = re.search(r"set `autoCompactWindow` to a declared backstop: ([\d,]+) for the ([\d,]+)-token models", text)
+    value, window = num(rule.group(1)), num(rule.group(2))
+    gap = num(re.search(r"a peak plus the ([\d,]+) harness gap must be under it", text).group(1))
     groups = {}
     for role, peak, first, stated_gap, total, stated_value in re.findall(
             r"(reviewers|workers), [\d,]+ transcripts, largest peak ([\d,]+), so ([\d,]+) \+ ([\d,]+) = "
             r"([\d,]+), under \*\*([\d,]+)\*\*", text):
         groups[role] = tuple(num(n) for n in (peak, first, stated_gap, total, stated_value))
-    return text, (percent, gap, value, window), groups
+    return text, (gap, value, window), groups
 
 
-def test_every_sub_agent_kind_gets_the_roles_rule_and_each_measured_peak_plus_the_gap_is_under_it():
-    text, (percent, gap, value, window), groups = sizing()
+def test_every_sub_agent_kind_gets_the_declared_backstop_and_each_measured_peak_plus_the_gap_is_under_it():
+    text, (gap, value, window), groups = sizing()
     assert gap == gauge().GAP_DEFAULT
-    assert value == window * percent // 100 + gap  # the roles' rule, skills/compaction-roleopt/SKILL.md
-    assert "65 % of the seat's `context_window` plus 34,000 tokens" in flat(
-        (HERE.parent / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8"))
-    assert (percent, window, value) == (65, 1000000, 684000)
-    assert ("The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow` by the same rule "
-            "as the roles' (`skills/compaction-roleopt/SKILL.md`, \"The skills\")") in text
-    assert "one gap below the setting" in text
-    assert ("A helper takes the same rule for its own model's window. 684,000 is the value for the 1,000,000-token "
-            "models the agents run on here; for a smaller window the rule gives less "
-            f"({200000 * percent // 100 + gap:,} for 200,000), and the harness caps any value at the model's "
-            "window.") in text
+    assert (window, value) == (1000000, 684000) and value < window  # consult atrio-20261218-3, part 4: kept in v2.7
+    assert ("the effective range the CEO chose for the seat's model, plus the hand-over room, the reserve and the "
+            "harness gap of 34,000 tokens (STANDARD §8)") in flat(
+        (HERE.parent / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8"))  # the roles' own setting
+    paragraph = text[text.index("The worker, reviewer and helper definitions**"):text.index("**The helper definitions**")]
+    assert "%" not in paragraph and "the same rule" not in paragraph
+    assert "A sub-agent has no hand-over line: its record is its pushed branch or its final answer (STANDARD §5)" in text
+    assert ("The TL sizes each lane so that its sub-agent ends under the roles' hand-over line (STANDARD §8), and the "
+            "backstop sits above that; the agent compacts one harness gap below it.") in text
+    assert "A helper takes the same backstop, and the harness caps any value at the model's window." in text
     assert ("when one shows, a fresh reviewer reads a smaller scope (STANDARD §5), the TL tells the CTO, and nothing "
             "raises the value") in text
     assert "raises the value when one shows" not in text and "of round " not in text
@@ -352,7 +351,7 @@ def test_every_sub_agent_kind_gets_the_roles_rule_and_each_measured_peak_plus_th
         assert stated_value == value
         assert total < value
     assert "650,000" not in text
-    assert "a ceiling and not a cost" in text and "compacts near 65 %" in text
+    assert "a ceiling and not a cost" in text
     assert "rounded up" not in text and "a margin of 15 %" not in text
 
 
@@ -393,3 +392,35 @@ def test_the_helper_templates_hold_the_core_and_the_three_fitted_parts_and_skill
     text = skill()
     assert "templates/helper.md" in text and "templates/helper-note.md" in text
     assert "<p>-<role>-helper" in template("helper-note.md")
+
+
+# Brief atrio-20261216-2, Lane Cycle-Text (finding 4 of the CEO's /atrio window of 2026-12-18, scope /cto/56): a role
+# skill the template writes stays short and cites the charter and STANDARD §8, its boot ends with `booted`, and its
+# old-to-new ends with `handed-off`.
+
+def test_the_role_skill_template_ends_the_boot_with_booted_and_cites_the_charter_and_section_8():
+    text = flat(skill())
+    template_ = text[text.index("**Each role skill stays under about 80 lines**"):text.index("**The worker, reviewer")]
+    assert 'the boot, in the order of STANDARD §8 "The boot", which it cites for the steps' in template_
+    assert "and last run the gauge's `booted`" in template_
+    assert "the compaction text, by citation of STANDARD §8 and never copied" in template_
+    assert "the context plan's lines by their names (the short-step line, the step limit, the hand-over line)" in template_
+    assert ("A role skill that cites neither the charter (item 5) nor STANDARD §8 (items 4 and 7) is not "
+            "finished.") in template_
+    assert "its in-place steps end with the gauge's `handed-off`" in template_
+    assert "%" not in template_ and "warning line" not in template_
+
+
+def test_the_compaction_skill_writes_booted_and_handed_off_and_a_config_with_no_percent():
+    text = (HERE.parent / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8")
+    assert "%" not in text, "the context plan's lines are named amounts of tokens (STANDARD §8)"
+    config = re.search(r"Write `\.claude/roleopt\.json`:\n\s*```json\n(.*?)```", text, re.S).group(1)
+    for key in ('"autocompact"', '"state_file"', '"boot_gate": true'):
+        assert key in config
+    for old in ("usable_tokens", "compacts_at", "hand_off_at"):
+        assert old not in config and old in text  # named only as the old keys, read for one release
+    skills = flat(text[text.index("## 3. The skills"):text.index("## 4. Verify")])
+    assert "last, run the gauge's `booted` command" in skills
+    assert "ending with the `handed-off` command its gauge line gives" in skills
+    assert ("after `handed-off`: work on from the state file in steps no longer than the step limit, and do not wait "
+            "for the compaction") in skills

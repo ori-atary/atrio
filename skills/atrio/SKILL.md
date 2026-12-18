@@ -229,7 +229,9 @@ the human to confirm the case, with the guess as the recommended answer.
      2. one line on who the role serves, then "Your rules: STANDARD §0, §2, §3 <role>, and §n…": the sections it
         must read at boot, never copied;
      3. the launch line from LOCAL.md;
-     4. the boot (STANDARD §8): test the guard, run the cap check, read the state section, reconcile, check in.
+     4. the boot, in the order of STANDARD §8 "The boot", which it cites for the steps, giving only this project's
+        commands: test the guard, run the cap check, read the installation profile, the state file and the charter,
+        reconcile, check in, and last run the gauge's `booted` (`skills/compaction-roleopt/SKILL.md`, "The skills").
         Where no guard is recorded, it skips the test and says so in the check-in (STANDARD §8). The cap check is
         `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py --caps`, run from the project folder after arming the
         guard, or at once where none is armed: it runs either way. It warns and never blocks. A WARN on the role's own
@@ -242,31 +244,35 @@ the human to confirm the case, with the guess as the recommended answer.
         the Architect weighs a rule against its Off-limits; a sub-agent reads it only where its brief names a
         section;
      6. the paragraph "Your helper": `<skill>/templates/helper-note.md`, in the role's words;
-     7. the compaction text, by citation and never copied, each in the role it concerns: every check-in's resume
-        point; the TL's drain at its warning, with its bound of 40 minutes (STANDARD §8); and the TL's transcript
-        check before a reviewer's verdict counts (§5). Also, in every brief the role writes, the interim line of the
-        top of this file, quoted. A later upgrade (section 5) removes that line where the guard's I9 is verified
-        live.
+     7. the compaction text, by citation of STANDARD §8 and never copied, each in the role it concerns: the context
+        plan's lines by their names (the short-step line, the step limit, the hand-over line); every check-in's
+        resume point; the TL's drain at the warning, with its bound of 40 minutes (STANDARD §8); and the TL's
+        transcript check before a reviewer's verdict counts (§5). Also, in every brief the role writes, the interim
+        line of the top of this file, quoted. A later upgrade (section 5) removes that line where the guard's I9 is
+        verified live.
 
-     A role skill over the cap of about 80 lines loses item 6 first, down to its first two sentences.
-   - **The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow` by the same rule as
-     the roles' (`skills/compaction-roleopt/SKILL.md`, "The skills"): 65 % of the model's context window plus the
-     34,000 gap, which is 684,000 for a 1,000,000-token window (the CEO's ruling of 2026-12-17 and the CTO's
-     correction of the same day). The window is known and not a default, and the agent compacts near 65 %, one gap
-     below the setting. The setting is a ceiling and not a cost: a request costs what the context holds, so a
-     larger window costs nothing until an agent grows into it, and a smaller one compacts the agent early. A
-     compacted reviewer's verdict does not count (STANDARD §5). The measured peaks are the evidence that 684,000 is
-     enough: **a peak plus the 34,000 gap must be under it.** A request's context is `input_tokens +
+     A role skill over the cap of about 80 lines loses item 6 first, down to its first two sentences, then the
+     detail of item 4 that STANDARD §8 already holds. A role skill that cites neither the charter (item 5) nor
+     STANDARD §8 (items 4 and 7) is not finished.
+   - **Each `-oldtonew` skill** holds what `skills/compaction-roleopt/SKILL.md` ("The skills") gives it, under about
+     30 lines: its in-place steps end with the gauge's `handed-off`.
+   - **The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow` to a declared
+     backstop: 684,000 for the 1,000,000-token models the agents run on here (the CEO's decision of 2026-12-18 on
+     consult `atrio-20261218-3`, part 4). A sub-agent has no hand-over line: its record is its pushed branch or its
+     final answer (STANDARD §5), so for it a compaction is an accident the plan avoids. The TL sizes each lane so
+     that its sub-agent ends under the roles' hand-over line (STANDARD §8), and the backstop sits above that; the
+     agent compacts one harness gap below it. The setting is a ceiling and not a cost: a request costs what the
+     context holds, so a larger window costs nothing until an agent grows into it, and a smaller one compacts the
+     agent early. A compacted reviewer's verdict does not count (STANDARD §5). The measured peaks are the evidence that 684,000 is
+     enough: **a peak plus the 34,000 harness gap must be under it.** A request's context is `input_tokens +
      cache_read_input_tokens + cache_creation_input_tokens` of an assistant message's `usage`, and a peak is the
      largest over one transcript. Measured on this repository's sub-agent transcripts on 2026-12-17, each selected
      by the `agentType` in the `agent-<id>.meta.json` beside its `agent-<id>.jsonl` (the project's reviewer and
      worker agent types, here `atrio-reviewer` and `atrio-worker` and any names they had before a rename):
      reviewers, 147 transcripts, largest peak 302,074, so 302,074 + 34,000 = 336,074, under **684,000**; workers,
      62 transcripts, largest peak 389,188, so 389,188 + 34,000 = 423,188, under **684,000**. A helper takes the
-     same rule for its own model's window. 684,000 is the value for the 1,000,000-token models the agents run on
-     here; for a smaller window the rule gives less (164,000 for 200,000), and the harness caps any value at the
-     model's window. A project measures its own transcripts the same way and replaces the figures; these are this
-     repository's. The TL reads each reviewer's transcript for a compaction; when one shows, a fresh reviewer reads
+     same backstop, and the harness caps any value at the model's window. A project measures its own transcripts
+     the same way and replaces the figures; these are this repository's. The TL reads each reviewer's transcript for a compaction; when one shows, a fresh reviewer reads
      a smaller scope (STANDARD §5), the TL tells the CTO, and nothing raises the value. A worker and a reviewer
      point to STANDARD §5. An agent file already in `.claude/agents/` is never replaced: list it for the CEO.
    - **The helper definitions** `.claude/agents/<p>-{cto,architect,tl}-helper.md` (STANDARD §1, §12): the economical
@@ -389,8 +395,8 @@ file, a skill or an agent, and never replaces a settings file. Hooks of other ev
 `SessionStart`, `UserPromptSubmit` and `PostToolUse`, stay as they are and do not stop the gate. A `PreToolUse` hook
 already in the settings file, or a hook already in any skill or agent, fails the gate: the guard is not armed, and
 the report names that hook and says that how a project's own hooks sit beside the guard's is the CEO's decision.
-- **The gauge's hooks** are the four that `/compaction-roleopt` writes to `.claude/settings.local.json`. They are
-  not guard hooks and they stay.
+- **The gauge's hooks** are the ones `/compaction-roleopt` writes to `.claude/settings.local.json`, its `Stop` and
+  `PreToolUse` entries for the gates among them. They are not guard hooks and they stay.
 - **What the project ships:** a copy under `.claude/` can end up in a package or an image the project builds. Say so
   in one line of the report.
 - **A refused write:** if a write of this session is refused, quote the reason on its own line. Count it as a live
