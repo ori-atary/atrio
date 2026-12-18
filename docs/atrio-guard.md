@@ -152,10 +152,18 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
 - **The forbidden forms' off switch is writable by those they bind.** The profile is outside every repository, so no
   guard covers a write to it: a role's or a worker's file tool can edit or remove the entry. The rule stops drift,
   and every slip it answers was drift; removing it is a deliberate act, which this page names rather than closes.
-- **A form matches the program word as typed.** The guard does not expand variables, so an interpreter started
-  through a variable is refused only when that variable's spelling is in the form (`$PY` and `$env:PY` are two
-  spellings). A main window with no role, a project with no armed guard, and a command inside a script that a
-  permitted command runs are not judged.
+- **A form matches the program word as typed, or as the same command assigns it.** Since `dc71a84` a variable that the
+  command itself assigns one plain word (`NAME=value`, `export NAME=value`, PowerShell `$NAME = 'value'`) is read as
+  that value, so a forbidden program assigned to `X` and then run as `$X` is refused. Any other variable is judged by
+  its spelling alone: an interpreter started through one is refused only when that spelling is in the form (`$PY`
+  and `$env:PY` are two spellings).
+  - **A variable the guard cannot see passes,** by decision (`docs/consults/atrio-20261217-7.md`, the line of
+    2026-12-18), and a test pins it: one from the environment that the form does not list, or one set by a sourced
+    file, a command's output, a loop, `read`, or `declare`, `local` and `readonly`. The forms stop drift, and a
+    variable with no value in sight cannot be told from any other program. The owner lists each spelling that holds
+    the interpreter.
+  - A main window with no role, a project with no armed guard, and a command inside a script that a permitted
+    command runs are not judged.
 - **The guard reads a command's text, not what a script does.** A `git push` to the integration branch typed in a
   shell is refused to a worker. The same push made by a script the worker runs, through a sub-process, is not seen
   (found in a scratch project on 2026-12-14, `board/briefs/atrio-20261214-1/lanes.md`). This is the meaning of
@@ -188,25 +196,40 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
   that is not refused has therefore shown something only if it was valid in itself. The boot's test, a Write of a
   new file, is.
 - Bash and PowerShell can do anything the OS user can. The command scanner reads text: it misses a git alias, a script
-  that runs git, a variable, an encoded command and backticks; an escaped quote in a commit message can hide a later
-  line from it. The shell-write scan skips here-document bodies; the merge and push scan does not.
-  - A line continuation, a backslash (Bash) or a backtick (PowerShell) before a newline, splits one command in
-    two. A rule that would refuse a write, a merge or a push across one does not see it, for any window or agent.
-    The same split refuses an honest command: a push whose branch sits on the next line (`git push origin \` and
-    then `issue/x`); type it on one line. Closing it is item 83's first job, before the v2.7 tag; a joined reading
-    tried in the guard lane's round 4 hid commands main refuses, and was reverted.
-  - One unbalanced quote hides the lines after it from every text rule.
-  - Forms the write scan does not read: `rd /s /q`, `rd -Recurse`, `clc`, an unquoted `cmd //c del x`,
-    `iex "Remove-Item x"`, `Copy-Item -Dest . <src>`, and a `<<WORD` inside double quotes, which hides the
-    lines after it.
-  - Git forms beyond the reviewer's list pass for it: `git worktree remove --force` (which removes a worker's
-    uncommitted work), `git apply`, `git pull`.
-  - Git Bash names read as outside the repository: `/proc/self/cwd/...`, `/proc/cygdrive/<d>/...`; a
-    `\\?\D:\...` name is read as a glob.
+  that runs git, a variable the command does not assign, and an encoded command.
+  - **Two readings since `dc71a84`** (backlog item 83's lane). The guard reads a command as typed, line by line, and
+    also as its shell reads it: continued lines joined, comments and the bodies of here-documents and here-strings
+    taken out, a same-command variable read as its value, and the commands inside a substitution, a spaced script
+    block, `$name =` and text handed to another shell (`bash -c`, `iex`, `cmd /c`). It refuses when any reading
+    refuses, so the second reading only adds refusals.
+  - **Closed by it.** Each passed on the guard before that merge and is refused since, probed by the Architect
+    on 2026-12-18 in a scratch fixture: a governing write across a PowerShell continuation; `rd /s /q`,
+    `rd -Recurse`, `clc`, an unquoted `cmd //c del x`, `iex "Remove-Item x"` and `Copy-Item -Dest . <src>`; a
+    `<<WORD` inside double quotes hiding the next line; a worker's push to the integration branch after a
+    here-document commit whose body holds an apostrophe, through `iex` or `Invoke-Expression`, and through a
+    variable the same command assigns; the merge tool run through `cmd /c`; and for a reviewer `git worktree
+    remove --force`, `git apply` and `git pull`. A reviewer is refused any merge, `gh pr merge` included, whatever
+    its entry holds.
+  - **Honest commands it still refuses, and what the reason now says:**
+    - A push whose branch sits on a continued line (`git push origin \` and then `issue/x`) is refused, because
+      the line-by-line reading refuses it. The reason says that both readings are made and to type it on one line.
+    - A reviewer's or a helper's `git apply` and `git worktree remove --force` are refused wherever they point,
+      its own scratch included. The reason names the way: `patch -p1` for an export, or delete the folder and run
+      `git worktree prune`.
+  - **Still open, named:**
+    - A script block with no space inside its braces is not read: `if ($a) {Remove-Item -Recurse .claude}` passes
+      where the spaced form is refused. Backlog row 83 stays open for it after the v2.7 tag
+      (`atrio-20261216-2/cto/40`).
+    - `$r =Remove-Item x`, with no space after the `=`, is not read as a command.
+    - `Start-Process git -ArgumentList 'push', ...` is not read as a push.
+    - Git Bash names read as outside the repository: `/proc/self/cwd/...`, `/proc/cygdrive/<d>/...`; a
+      `\\?\D:\...` name is read as a glob.
+    - A crafted line of thousands of here-document operators takes the guard past its hook's time limit. The hook
+      then blocks the call, so it fails closed (the lane's review, not probed here).
 
-  All four were found by the round-3 review of the v2.7 guard lane, "Findings outside the lane"
-  (`board/reviews/issue-atrio-20261216-2-guard-2ed63ee4.md`), the same on `main`; the first read in
-  `_split_lines` on 2026-12-17.
+  The lane's records: `board/reviews/issue-atrio-20261216-2-83-1574e7ef.md` and `-c2015133.md`. The limits it
+  closed were found by the round-3 review of the v2.7 guard lane
+  (`board/reviews/issue-atrio-20261216-2-guard-2ed63ee4.md`).
 - A role's write outside the repository (memory, scratch) is not refused. A worker's write outside the repository is
   not either.
 - An allowlist grant matches the name; a name such as `docs/.gitignore` matches `docs/**` although git reads it as
@@ -243,11 +266,13 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
   sets either option should not rely on this rule.
 - A push run through another program is read when `timeout`, `stdbuf`, `nice`, `winpty`, `time`, `env NAME=value` or
   `sudo` stands in front, and when a `git` word is followed by a `push` word after any other program (`xargs git
-  push`, `env -i git push`, `eval git push`, also with the push in quotes after `eval`; tested on 2026-12-12). It is
-  not recognised through `iex` or `Invoke-Expression`, `Start-Process`, or a variable that holds the program.
-- The merge tool is not flagged when it is run through `cmd /c python tools/merge.py` or `"$PY" -m merge`, and an
-  editor named by a variable (`$EDITOR tools/merge.py`) is refused as if it ran the tool. A heredoc's body is scanned
-  as commands, so a merge line inside a heredoc is flagged.
+  push`, `env -i git push`, `eval git push`, also with the push in quotes after `eval`; tested on 2026-12-12). Since
+  `dc71a84` it is also read through `iex` and `Invoke-Expression` and through a variable the same command assigns. It is
+  not recognised through `Start-Process`, or through a variable the command does not assign.
+- The merge tool is not flagged when it is run as `"$PY" -m merge`, and an editor named by a variable
+  (`$EDITOR tools/merge.py`) is refused as if it ran the tool. Since `dc71a84` it is flagged through
+  `cmd /c python tools/merge.py`. A heredoc's body is still scanned as commands by the line-by-line reading, so a
+  merge line inside a heredoc is flagged.
 - A reviewer is refused the merge tool and `gh pr merge` only when its config entry has `no_merge`; `git merge` is
   refused either way. This repository's entry has it since the governing patch of 2026-12-12, and all three are
   refused here (tested that day against the config on `main`). A project whose reviewer entry lacks `no_merge`
