@@ -6,11 +6,11 @@ Refreshed: 2026-12-18 20:03 local.
 ## Decisions waiting
 
 - Cycle-Text review S4: should a new project get a starting number for its effective range (this repository's 330,000, ending at the hand-over line), or none? The CTO recommends the starting number (`atrio-20261216-2/cto/65` point 4).
-- Go on Lane Gates' one CEO-gated file, `skills/compaction-roleopt/SKILL.md` (head 62e46e93, 15 lines added, 4 removed): setup now adds seven hooks, not four, so the gauge can stop a turn's end, a spawn or a huge read while a hand-over is overdue, and hold an automatic compaction until the hand-over is written; the setup check lists the seven. Reviews passed with minors. The CTO recommends yes.
 
 ## Next for the CEO
 
 - Done: the named context lines consult accepted (`2026-12-18-named-context-lines.md`); the role windows moved to 400,000 (typed in all three).
+- Done: the go on Lane Gates' setup instructions (`2026-12-18-go-v2-7-gates-skill.md`).
 - Done: the names for the context lines picked (`2026-12-18-named-context-lines.md`).
 - A second `/atrio` window, when the CTO says it is ready: the hooks of items 114 and 115 for this repository, and the profile's "Token envelope" and "Not read" paragraphs (`atrio-20261216-2/cto/56`); `.claude/roleopt.json`'s fallback numbers to 550000 and 72, and the profile's notes that still say 300,000 (records `-18-2` and `-18-3`). The first one landed at 48914db.
 - His go on the README, `docs/vision.md` and the manual's wording (`2026-12-17-readme-vision-direction-and-human-read.md`), from the docs gate.
