@@ -96,7 +96,7 @@ def test_a_typed_role_command_starts_the_cycle_booting_and_booted_ends_it(c: C) 
     assert c.state('S1')['cycle'] == 'booting'
     assert c.moves('S1') == [('boot', None, 'booting')]
     r = c.cli('booted', 'S1', sid='S1')
-    assert r.returncode == 0 and 'marked booted' in r.stdout and 'gates' in r.stdout
+    assert r.returncode == 0 and 'marked booted' in r.stdout and 'the boot gate is off' in r.stdout
     assert c.state('S1')['cycle'] == 'working'
     assert c.moves('S1')[-1] == ('booted', 'booting', 'working')
     c.boot('S1')  # a role command typed again mid-cycle is no new entry
@@ -476,18 +476,19 @@ def test_the_checker_reads_a_full_cycle_in_order(c: C) -> None:
     assert 'session cafe0001 (tl seat), 8 events, 1 unreadable lines skipped' in out
     assert 'the last cycle, kind at the line' in out and 'incomplete' not in out
     assert 'present 2026-12-18T08:00:00Z' in mark(out, 'the boot') and 'booted at 2026-12-18T08:01:00Z' in out
-    assert f'reading {WARN}' in mark(out, 'the warning') and f'reading {HAND}' in mark(out, 'the hand-over line')
+    assert f'reading {WARN}' in mark(out, 'the short-step line') and f'reading {HAND}' in mark(out, 'the hand-over line')
     assert 'present 2026-12-18T08:22:00Z' in mark(out, 'the hand-over')
-    comp = mark(out, 'the compaction')
+    comp = mark(out, 'the compaction point')
     assert 'kind at the line, trigger auto, size 600000 (the last reading)' in comp
     assert f'in the band {SETTING - 39_000} to {SETTING - 15_000}' in comp
     assert 'source compact, 300 characters' in mark(out, 'the session-start line')
     assert 'booted at 2026-12-18T08:26:00Z' in mark(out, 'the boot again')
-    for label in ("the boot's checks", 'the step rule', 'gate refusals'):
-        assert mark(out, label).endswith('not available until gates')
+    assert mark(out, 'the step limit').endswith('off: no state file for this role, so it is not measured')
+    assert mark(out, "the boot's checks").endswith('off: the boot gate is off for this role')
+    assert mark(out, 'gate refusals').endswith('none')
     assert out.strip().splitlines()[-1] == 'roleopt check: 0 marks missing'
     labels = [x[5:29].strip() for x in out.splitlines() if x.startswith('  ') and x[2:4].strip().isdigit()]
-    assert labels == ['the boot', 'the warning', 'the hand-over line', 'the hand-over', 'the compaction',
+    assert labels == ['the boot', 'the short-step line', 'the hand-over line', 'the hand-over', 'the compaction point',
                       'the session-start line', 'the boot again']
 
 
@@ -507,9 +508,9 @@ def test_the_checker_reads_an_idle_cycle(c: C) -> None:
     write_log(c, idle)
     out = check(c, 'cafe0001')
     assert 'the last cycle, kind idle' in out
-    for label in ('the warning', 'the hand-over line', 'the hand-over'):
+    for label in ('the short-step line', 'the hand-over line', 'the hand-over'):
         assert mark(out, label).endswith('not expected in an idle cycle')
-    assert 'no band' in mark(out, 'the compaction') and 'newest hook 3240s before' in mark(out, 'the compaction')
+    assert 'no band' in mark(out, 'the compaction point') and 'newest hook 3240s before' in mark(out, 'the compaction point')
     assert out.strip().splitlines()[-1] == 'roleopt check: 0 marks missing'  # the boot again: a note
 
 
@@ -518,10 +519,10 @@ def test_a_log_that_starts_mid_cycle_is_incomplete_not_a_failure(c: C) -> None:
     out = check(c, 'cafe0001')
     assert 'incomplete: the log starts in the middle of this cycle' in out
     assert mark(out, 'the boot').endswith('before the log')
-    assert mark(out, 'the warning').endswith('not in the log, which began mid-cycle')
+    assert mark(out, 'the short-step line').endswith('not in the log, which began mid-cycle')
     assert out.strip().splitlines()[-1] == 'roleopt check: 0 marks missing (the cycle is incomplete in the log)'
     write_log(c, FULL[3:5] + FULL[6:])  # no compaction logged: the cycle is in progress
-    assert mark(check(c, 'cafe0001'), 'the compaction').endswith('not yet')
+    assert mark(check(c, 'cafe0001'), 'the compaction point').endswith('not yet')
 
 
 def test_the_checker_takes_the_last_cycle_and_names_unexpected_changes(c: C) -> None:
@@ -532,7 +533,7 @@ def test_the_checker_takes_the_last_cycle_and_names_unexpected_changes(c: C) -> 
     write_log(c, FULL[:-1] + later)
     out = check(c, 'cafe0001')
     assert 'present 2026-12-18T08:24:00Z' in mark(out, 'the boot')  # the session-start began this cycle
-    assert 'below the hand-over line during a turn' in mark(out, 'the compaction')
+    assert 'below the hand-over line during a turn' in mark(out, 'the compaction point')
     assert 'unexpected: booting -> warned by warning at 2026-12-18T08:40:00Z' in out
     assert mark(out, 'the session-start line').endswith('missing')
 
@@ -544,7 +545,7 @@ def test_the_checker_reads_the_harness_count_from_the_transcript(c: C) -> None:
          'compactMetadata': {'trigger': 'auto', 'preTokens': 617_538}})]) + '\n', 'utf-8')
     events = [dict(e, transcript=str(t)) for e in FULL]
     write_log(c, events)
-    comp = mark(check(c, 'cafe0001'), 'the compaction')
+    comp = mark(check(c, 'cafe0001'), 'the compaction point')
     assert "size 617538 (the harness's count)" in comp and 'OUT OF the band' in comp
 
 
@@ -552,7 +553,7 @@ def test_a_cycle_in_progress_has_marks_not_yet_come(c: C) -> None:
     write_log(c, FULL[:3])
     out = check(c, 'cafe0001')
     assert 'the cycle in progress: no compaction yet' in out
-    assert mark(out, 'the compaction').endswith('not yet') and mark(out, 'the hand-over').endswith('missing')
+    assert mark(out, 'the compaction point').endswith('not yet') and mark(out, 'the hand-over').endswith('missing')
 
 
 def test_the_checker_finds_a_session_by_its_seat_or_its_shell_and_always_exits_zero(c: C) -> None:
@@ -591,7 +592,7 @@ def test_the_checker_starts_no_cycle_at_a_resume(c: C) -> None:
     write_log(c, resumed)
     out = check(c, 'cafe0001')
     assert 'present 2026-12-18T08:00:00Z' in mark(out, 'the boot')  # the typed command, not the resume
-    assert f'reading {WARN}' in mark(out, 'the warning') and 'present' in mark(out, 'the hand-over')
+    assert f'reading {WARN}' in mark(out, 'the short-step line') and 'present' in mark(out, 'the hand-over')
     assert out.strip().splitlines()[-1] == 'roleopt check: 0 marks missing'
 
 
@@ -608,10 +609,10 @@ def record_log(c: C, precomputed: bool | None) -> None:
 def test_the_checker_takes_the_kind_from_the_transcripts_record_and_notes_a_disagreement(c: C) -> None:
     record_log(c, True)  # the hook said at the line; the record says idle
     out = check(c, 'cafe0001')
-    assert 'the last cycle, kind idle' in out and 'kind idle, trigger auto' in mark(out, 'the compaction')
+    assert 'the last cycle, kind idle' in out and 'kind idle, trigger auto' in mark(out, 'the compaction point')
     assert ("  note: the transcript's record says idle, the pre-compact hook said at the line: the record's kind "
             'is used') in out.splitlines()
-    assert 'no band' in mark(out, 'the compaction')
+    assert 'no band' in mark(out, 'the compaction point')
     record_log(c, None)  # the record agrees: no note
     out = check(c, 'cafe0001')
     assert 'the last cycle, kind at the line' in out and 'note:' not in out
@@ -637,14 +638,10 @@ def gauge() -> Any:
     return mod
 
 
-def test_with_gate_6_on_a_boot_again_with_no_booted_is_missing(c: C, monkeypatch: pytest.MonkeyPatch,
-                                                                capsys: pytest.CaptureFixture[str]) -> None:
-    write_log(c, FULL[:-1])
-    g = gauge()
-    monkeypatch.setattr(g, 'GATE6', True)
-    monkeypatch.setenv('ROLEOPT_STATE_DIR', str(c.states))
-    assert g.check_cmd(['cafe0001']) == 0
-    out = capsys.readouterr().out
+def test_with_gate_6_on_a_boot_again_with_no_booted_is_missing(c: C) -> None:
+    gated = [dict(e, detail=dict(e['detail'], boot_gate=True)) if e['to'] == 'booting' else e for e in FULL[:-1]]
+    write_log(c, gated)  # the boot events of a role whose gate is on say so
+    out = check(c, 'cafe0001')
     assert mark(out, 'the boot again').endswith('missing') and 'boot not confirmed' not in out
     assert out.strip().splitlines()[-1] == 'roleopt check: 1 mark missing'
 
@@ -690,3 +687,88 @@ def test_the_kind_ignores_the_pre_compact_and_session_start_times(c: C) -> None:
     c.said('pre-compact', 'G2', trigger='auto')
     d = compaction(c, 'G2')['detail']
     assert d['kind'] == 'idle' and d['hook_age_s'] >= 3600
+
+
+# ---- a compaction that did not happen (the Log lane's delta review: S1, nice 2 and 3) ----
+
+def test_a_second_try_keeps_the_state_the_first_try_left(c: C) -> None:
+    to_state(c, 'N2', 'at the line')
+    c.said('pre-compact', 'N2', trigger='auto')
+    c.said('pre-compact', 'N2', trigger='auto')  # tried again with no tool call between
+    assert c.state('N2')['compact_from'] == 'at the line'
+    c.said('post-tool', 'N2', HAND + 10)
+    assert c.state('N2')['cycle'] == 'at the line'
+    assert c.moves('N2')[-1] == ('no compaction', 'compacting', 'at the line')
+
+
+def test_a_compaction_that_did_not_happen_during_a_boot_returns_to_booting(c: C) -> None:
+    c.boot('N3')
+    c.said('pre-compact', 'N3', trigger='manual')
+    c.said('post-tool', 'N3', 90_000)
+    assert c.state('N3')['cycle'] == 'booting'
+    assert c.moves('N3')[-1] == ('no compaction', 'compacting', 'booting')
+
+
+def test_the_checker_skips_a_held_try_and_reads_the_compaction_that_happened(c: C) -> None:
+    sid = 'heldtry1-a'  # review case A: at the line, a held try, the hand-over, then the real compaction
+    to_state(c, sid, 'at the line')
+    c.said('pre-compact', sid, HAND + 1000, trigger='auto')
+    c.said('post-tool', sid, HAND + 3000)  # the held try did not happen
+    c.cli('handed-off', sid[:8], sid=sid)
+    c.said('pre-compact', sid, HAND + 9000, trigger='auto')
+    c.said('session-start', sid, source='compact')
+    out = check(c, sid[:8])
+    assert 'present' in mark(out, 'the hand-over')
+    comp = mark(out, 'the compaction point')
+    assert f'size {HAND + 9000} (the last reading)' in comp and '2 tries, 1 did not happen' in comp
+    assert 'source compact' in mark(out, 'the session-start line')
+    assert out.strip().splitlines()[-1] == 'roleopt check: 0 marks missing', out
+
+
+def test_the_checker_skips_a_cancelled_compaction_before_the_cycle(c: C) -> None:
+    cancelled = FULL[:2] + [  # review case B: a cancelled /compact at 300k, then a full cycle
+        ev('compaction', 'working', 'compacting', 5, 300_000, kind='at the line', trigger='manual', hook_age_s=3,
+           over_line=False, handed_off=False),
+        ev('no compaction', 'compacting', 'working', 6, by='post-tool')] + FULL[2:]
+    t = c.tmp / 'real.jsonl'  # the real compaction's record, later than the cancelled try's sign: no tie-breaker
+    t.write_text(json.dumps({'type': 'system', 'subtype': 'compact_boundary', 'timestamp': '2026-12-18T08:23:05Z',
+                             'compactMetadata': {'trigger': 'auto', 'preTokens': 600_500}}) + '\n', 'utf-8')
+    write_log(c, [dict(e, transcript=str(t)) for e in cancelled])
+    out = check(c, 'cafe0001')
+    for label in ('the short-step line', 'the hand-over line', 'the hand-over'):
+        assert 'present' in mark(out, label), out
+    comp = mark(out, 'the compaction point')
+    assert "trigger auto, size 600500 (the harness's count)" in comp and 'in the band' in comp
+    assert '2 tries, 1 did not happen' in comp
+    assert 'below the hand-over line' not in comp
+    assert out.strip().splitlines()[-1] == 'roleopt check: 0 marks missing', out
+
+
+def test_the_checker_skips_a_compaction_a_resume_cut_off(c: C) -> None:
+    cut = FULL[:4] + [  # review case E: a resume cuts a compaction off; the cycle goes on
+        ev('compaction', 'at the line', 'compacting', 21, HAND + 500, kind='at the line', trigger='auto',
+           hook_age_s=5, over_line=True, handed_off=False),
+        ev('session-start', 'compacting', 'booting', 21, None, source='resume', chars=200, left='at the line'),
+        ev('boot implied', 'booting', 'at the line', 21, HAND + 800, by='warning')]
+    write_log(c, cut)
+    out = check(c, 'cafe0001')
+    assert 'the cycle in progress: no compaction yet' in out and mark(out, 'the compaction point').endswith('not yet')
+    write_log(c, cut + FULL[4:])
+    out = check(c, 'cafe0001')
+    assert 'present 2026-12-18T08:23:00Z' in mark(out, 'the compaction point') and '2 tries' in mark(out, 'the compaction point')
+    assert 'present 2026-12-18T08:24:00Z' in mark(out, 'the session-start line')
+    assert out.strip().splitlines()[-1] == 'roleopt check: 0 marks missing', out
+
+
+def test_the_transcripts_record_shows_a_compaction_whose_session_start_was_lost(c: C) -> None:
+    t = c.tmp / 'lost.jsonl'
+    t.write_text(json.dumps({'type': 'system', 'subtype': 'compact_boundary', 'timestamp': '2026-12-18T08:23:30Z',
+                             'compactMetadata': {'trigger': 'auto', 'preTokens': 600_400}}) + '\n', 'utf-8')
+    lost = [dict(e, transcript=str(t)) for e in FULL[:6]] + [  # no session-start: a false `no compaction` follows
+        ev('no compaction', 'compacting', 'handed off', 30, by='post-tool')]
+    write_log(c, lost)
+    out = check(c, 'cafe0001')
+    comp = mark(out, 'the compaction point')
+    assert "present 2026-12-18T08:23:00Z" in comp and "size 600400 (the harness's count)" in comp
+    assert 'did not happen' not in comp
+    assert mark(out, 'the session-start line').endswith('missing')
