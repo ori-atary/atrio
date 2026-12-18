@@ -54,6 +54,12 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
   - **Gates** (27M/40M; 36.5M so far): phase 1 at 597d0297, its Fable review `a8d6aa91252e32abc` runs; phase 2 Opus
     worker `adeb50a2b5b205f79` builds on it (told: hook entries must pass gate 2's exit 2 through; Lines' identifiers
     `M_TOKENS`, `BOOT_TOKENS`, `RESERVE_TOKENS`). Then Lines (5M/8M) right after Gates merges.
+  - **Gates phase-1 fold (next, after phase 2 reports):** a fresh Opus worker: review `...-gates-597d0297.md` M1,
+    should-fix 1-3, 5 and nices 7-10 (4 and 11 are phase 2's); the check-in rule per `-18-1/architect/7` (944b194):
+    the first `booted` of a boot with fewer recipients than other roles is refused once, naming the count and the act;
+    a later `booted` passes whatever the count, its line carrying the count, `check` a note only; the profile's read
+    only where the file exists. `boot_gate` stays off until my live boot with the gate on; its record to the Architect
+    for the harness-facts rows.
   - **Harness** (15M/22M; 41.5M so far): FAILED at 4fe4548f (4 must-fix); fix worker `a108b5034c23a02e3` (Opus) waits
     for the slot to run its full suite (told to start after the merge's EXIT). Then a delta review.
   - **Cycle-Text** (9.5M/14.5M; 30.7M so far): FAILED at 30ca76a7 (M1: two §8 sentences wait for the compaction).
