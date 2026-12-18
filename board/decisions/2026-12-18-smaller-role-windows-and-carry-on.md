@@ -45,3 +45,22 @@ by a typed command or by the CTO alone. The project's local settings now set the
 typed `/autocompact`, and the CTO and the TL share one model. Applying it takes a CEO `/atrio` window (the `tl` seat
 values) and a TL window launched from a terminal with the setting as a flag. The CTO reads the four checks and brings
 the result to the CEO.
+
+**Second addendum: 400,000, and one `/atrio` window kept open** (2026-12-18, about 14:40 local, the CEO in the CTO's
+window, before the role windows were switched):
+> I have a bit cold legs on that, as I will feel that it is too small. So I'd rather go on 400 and perhaps see good
+> results and consider if I tighten it a bit more. [...] And also remember that we still have context that we give
+> for each role. So it start operating from plus 50 or 60K at least of system prompt.
+
+> I can always go to the Atria window and just run /clear after he told me he finished everything he needs, and then
+> you handing me a prompt. That's how we can do it from now on
+
+1. **All three role windows take the setting 400,000**, gauged as a 550,000 window: warning 280,000, hand-over
+   330,000, compaction about 366,000 (`place_lines`, gap 34,000, M 14,600, S 50,000). This replaces 300,000. A role
+   boots at about 50k to 60k, so it works about 275k between a boot and its hand-over (about 185k at 300,000). Its
+   average cost per step is about 190k, against about 145k at 300,000 and about 315k at the old 650,000. Tightening
+   later is the CEO's call, on the measured cost per merged lane.
+2. **One `/atrio` window stays open.** The CEO runs `/clear` in it after it reports a job done (its record committed
+   and pushed), then pastes the CTO's next prompt. No new window per job.
+3. The window-size principles the CTO proposed (sizes planned per phase, not by reaction) are recorded on the CEO's
+   answer, separately.

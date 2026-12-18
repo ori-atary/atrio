@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 14:17 local.
+Refreshed: 2026-12-18 14:28 local.
 
 ## Decisions waiting
 
@@ -9,7 +9,7 @@ None right now.
 
 ## Next for the CEO
 
-- Now: `/autocompact 300000` typed in each role window, the TL's last; the short `/atrio` window landed (`.claude/atrio_record_2026-12-18-2.md`). Note its finding 2: the typed value is saved for the whole machine, per model.
+- Now: `/autocompact 400000` typed in each role window, after the open `/atrio` window (cleared) moves the seats to 550000/400000, the TL's last; the short `/atrio` window landed (`.claude/atrio_record_2026-12-18-2.md`). Note its finding 2: the typed value is saved for the whole machine, per model.
 - A second `/atrio` window, when the CTO says it is ready: the hooks of items 114 and 115 for this repository, and the profile's "Token envelope" and "Not read" paragraphs (`atrio-20261216-2/cto/56`); `.claude/roleopt.json`'s fallback numbers to 400000 and 75 (record `-18-2`, finding 4). The first one landed at 48914db.
 - His go on the README, `docs/vision.md` and the manual's wording (`2026-12-17-readme-vision-direction-and-human-read.md`), from the docs gate.
 - His go on the v2.7 release note, before the tag (`docs/releases.md`, step 3).
