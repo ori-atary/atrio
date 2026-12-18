@@ -86,6 +86,7 @@ fa18254. Releases: v2.6 and v2.6.1 tagged. The CEO woke the TL and the Architect
   records.
 
 ## Honest misses
+- 2026-12-17: the benchmark brief's acceptance went in without its form check and failed it; put into the form on 2026-12-18.
 - 2026-12-18: the CTO gave the CEO an ETA (00:40) with nothing in place to warn him if it slipped; all role windows had stopped at about 23:10, and the delay reached him at about 04:00. Item 110.
 - 2026-12-17: no `board/BOARD.md` existed (§13 rule 6), and the backlog's "In flight" list was five days stale, so the CEO's VS Code panel showed nothing current. Fixed the same evening.
 - 2026-12-17: forward line `-16-2/cto/7` sent before it was written into the brief.
@@ -115,6 +116,7 @@ fa18254. Releases: v2.6 and v2.6.1 tagged. The CEO woke the TL and the Architect
 
 ## Local procedures
 - Write a ruling, scope or hold into the brief first, then send it.
+- Every brief carries `items: [...]` in its frontmatter, and each carried backlog row carries `(brief <id>)`. The roadmap plan lives at `board/roadmap/plan.json` (public: no personal data, no other project's name); fill the page from it. Views adapt to what ATRIO keeps (`2026-12-18-tools-read-what-atrio-keeps.md`).
 - Refresh `board/BOARD.md` (the CEO's front door, read by his VS Code panel) and the backlog's "In flight" list at every decision, go or grant that touches the CEO.
 - Every brief for an agent outside this repository's guard (atrio-bench's lanes, any agent I start outside it) carries: "Use no connector (MCP) tool and send no message. Your final answer is your only report." In this repository it ended on L1-L4 (`-17-7/cto/7`).
 - Time: `date -u -d '+2 hours'` in the very command that writes a time; never type one.
