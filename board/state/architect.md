@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-18, about 11:55 local: Lanes 107 and Records merged and their docs pushed; no hold.
-The CEO decided the full build of items 114 and 115 before the tag (`/cto/51`).**
+**Last event covered: 2026-12-18, about 12:25 local: this repository's helpers exist (`48914db`); their docs and a
+harness fact are pushed (`8c91bc6`, `-16-2/architect/12`). My helper runs in this window; no reopen needed.**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -137,8 +137,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - The shared checkout: fetch before a push; `git commit -- <paths>` for my paths only; never stash another role's
   work; a commit that fails on a git lock is tried again. A pull that races another role's commit prints "run git
   reset --hard to recover": never do that; look at `git status`, which has been clean each time.
-- Docs agents: `claude-code-guide` for the Claude Code docs, `web-fetch` for other pages; each brief carries the
-  machine rules; the interim MCP/message line ended here when L1 to L4 passed (`-17-7/cto/7`).
+- Sub-agents, since `48914db`: only `atrio-architect-helper` (lookups and checks; check each pointer it gives),
+  `claude-code-guide` (the Claude Code docs) and `web-fetch`; Explore and Plan are refused. Each brief carries the machine rules.
 
 ## Checklist
 - [ ] After each merge: the lane's doc read against the merged code; `docs/adopting.md`'s status and count;
