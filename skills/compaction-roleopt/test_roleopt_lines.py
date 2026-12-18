@@ -32,58 +32,45 @@ G = load()
 
 # ---- the arithmetic ----
 
-def test_m_and_s_are_the_measured_values() -> None:
-    assert (G.M_TOKENS, G.S_TOKENS, G.GAP_DEFAULT) == (14_600, 50_000, 34_000)
-    assert G.floor_need() == 112_000 + 14_600 + 100_000
+def test_the_context_plans_values() -> None:
+    assert (G.M_TOKENS, G.S_TOKENS, G.GAP_DEFAULT) == (16_000, 50_000, 34_000)
+    assert (G.BOOT_TOKENS, G.RESERVE_TOKENS) == (123_000, 20_000)
+    assert G.FLOOR_RANGE == 123_000 + 2 * 50_000 == 223_000
+    assert G.FLOOR_SETTING == 223_000 + 16_000 + 20_000 + 34_000 == 293_000
 
 
-def lines(window: int, pct: int = 65, gap: int = GAP) -> tuple[int, int, int]:
-    return G.place_lines(window, window * pct // 100 + gap, gap, 60, 55)
+def test_place_lines_takes_no_percent() -> None:
+    import inspect
+    assert list(inspect.signature(G.place_lines).parameters) == ['setting', 'gap']
 
 
-def test_at_one_million_the_lines_are_the_percents() -> None:
-    assert lines(1_000_000) == (550_000, 600_000, 650_000)
+def test_at_300k_the_lines_come_down_from_the_setting() -> None:
+    # compaction = setting - gap; hand-over = compaction - reserve - room; short-step = hand-over - step limit
+    assert G.place_lines(300_000) == (180_000, 230_000, 266_000)
+    assert not G.below_floor(300_000)
 
 
-def test_at_600k_the_step_minimum_moves_the_warning_only() -> None:
-    assert lines(600_000) == (310_000, 360_000, 390_000)
+def test_at_330k_the_live_seats_lines() -> None:
+    assert G.place_lines(330_000) == (210_000, 260_000, 296_000)
 
 
-def test_at_400k_the_hand_over_keeps_60_and_the_warning_moves() -> None:
-    assert lines(400_000) == (190_000, 240_000, 260_000)
+def test_at_the_floor_the_working_room_holds_exactly_two_step_limits() -> None:
+    warn, hand, comp = G.place_lines(293_000)
+    assert (warn, hand, comp) == (173_000, 223_000, 259_000)
+    assert hand == G.FLOOR_RANGE and warn - G.BOOT_TOKENS == hand - warn == G.S_TOKENS
+    assert not G.below_floor(293_000) and G.below_floor(292_999)
 
 
-def test_at_250k_the_minimum_m_moves_the_hand_over_too() -> None:
-    warn, hand, comp = lines(250_000)
-    assert comp == 162_500 and hand == 162_500 - 14_600 == 147_900 and warn == hand - 50_000 == 97_900
+def test_below_the_floor_the_lines_keep_their_order_and_never_go_under_one() -> None:
+    warn, hand, comp = G.place_lines(250_000)
+    assert (warn, hand, comp) == (130_000, 180_000, 216_000) and G.below_floor(250_000)
+    assert warn - G.BOOT_TOKENS < G.S_TOKENS, 'less than one step limit between the boot load and the short-step line'
+    assert G.place_lines(100_000) == (1, 30_000, 66_000)
+    assert G.place_lines(10_000) == (1, 1, 1)  # a setting below the gap
 
 
-def test_the_floor_is_the_largest_of_three_bounds() -> None:
-    # (boot + S) / 0.55, (boot + 2 S) / 0.60, (boot + M + 2 S) / 0.65 with boot 112,000: 294,546, 353,334 and
-    # 348,616; the Architect's ruling is the largest
-    assert G.floor_window() == 353_334
-    assert G.below_floor(353_333) and not G.below_floor(353_334)
-    assert not G.below_floor(1_000_000) and G.below_floor(300_000) and G.below_floor(348_616)
-
-
-def test_at_the_floor_the_warning_leaves_exactly_one_step_after_the_boot() -> None:
-    warn, hand, comp = lines(353_334)
-    assert (warn, hand, comp) == (162_000, 212_000, 229_667)
-    assert warn - 112_000 == 50_000 and hand - warn == 50_000 and comp - hand >= 14_600
-
-
-def test_below_the_floor_the_lines_leave_less_than_one_step() -> None:
-    assert lines(348_616)[0] - 112_000 < 50_000
-    assert lines(353_333)[0] - 112_000 < 50_000
-
-
-def test_a_minimum_that_does_not_fit_never_gives_a_line_below_one() -> None:
-    assert G.place_lines(1_000_000, 10_000, GAP, 60, 55) == (1, 1, 1)  # a setting below the gap
-    assert G.place_lines(1_000_000, 100_000, GAP, 60, 55) == (1_400, 51_400, 66_000)
-
-
-def test_a_role_with_its_own_percent_keeps_five_points_for_the_warning() -> None:
-    assert G.place_lines(1_000_000, 682_500, GAP, 50, 45) == (450_000, 500_000, 648_500)
+def test_the_gap_is_a_parameter_for_the_rule_not_a_percent() -> None:
+    assert G.place_lines(684_000, 50_000) == (548_000, 598_000, 634_000)
 
 
 def test_the_environment_value_is_ascii_digits_clamped_to_the_floor_and_the_window(
@@ -159,29 +146,31 @@ class W:
 def test_the_lines_at_one_million_from_the_hook(tmp_path: Path) -> None:
     w = W(tmp_path, 1_000_000, 650_000)  # a setting of 650,000: the compaction really fires near 616,000
     w.start('S')
-    assert w.said('post-tool', 'S', 549_000) == ''
-    assert 'Start no long step' in w.said('post-tool', 'S', 551_000)
-    assert w.state('S')['lines'] == {'warning': 550_000, 'hand_over': 600_000, 'compaction': 616_000,
+    assert w.said('post-tool', 'S', 529_999) == ''
+    assert 'Start no long step' in w.said('post-tool', 'S', 530_000)
+    assert w.state('S')['lines'] == {'warning': 530_000, 'hand_over': 580_000, 'compaction': 616_000,
                                      'setting': 650_000, 'gap': GAP, 'below_floor': False}
-    assert 'run /demo-tl-oldtonew' in w.said('post-tool', 'S', 600_000)
+    assert 'run /demo-tl-oldtonew' in w.said('post-tool', 'S', 580_000)
 
 
-def test_at_600k_the_warning_comes_at_310k_and_the_hand_over_at_360k(tmp_path: Path) -> None:
-    w = W(tmp_path, 600_000, 424_000)  # 65 % plus the default gap
+def test_at_a_setting_of_300k_the_hook_says_each_line_at_its_token(tmp_path: Path) -> None:
+    w = W(tmp_path, 400_000, 300_000)  # compaction 266,000, hand-over 230,000, short-step 180,000
     w.start('S')
-    assert w.said('post-tool', 'S', 309_000) == ''
-    assert 'Start no long step' in w.said('post-tool', 'S', 311_000)
-    assert w.said('post-tool', 'S', 359_000) == ''
-    assert 'run /demo-tl-oldtonew' in w.said('post-tool', 'S', 360_000)
+    assert w.said('post-tool', 'S', 179_999) == ''
+    assert 'Start no long step' in w.said('post-tool', 'S', 180_000)
+    assert w.said('post-tool', 'S', 229_999) == ''
+    assert 'run /demo-tl-oldtonew' in w.said('post-tool', 'S', 230_000)
+    ln = w.state('S')['lines']
+    assert (ln['warning'], ln['hand_over'], ln['compaction'], ln['setting']) == (180_000, 230_000, 266_000, 300_000)
 
 
-def test_the_hand_over_order_comes_at_c_minus_m_not_at_the_percent(tmp_path: Path) -> None:
-    w = W(tmp_path, 500_000, 340_000)  # compaction 306,000; C - M = 291,400; 60 % would be 300,000
+def test_the_hand_over_line_is_the_compaction_point_less_the_reserve_and_the_room(tmp_path: Path) -> None:
+    w = W(tmp_path, 500_000, 340_000)  # compaction 306,000; less 20,000 and 16,000: 270,000
     w.start('S')
-    first = w.said('post-tool', 'S', 291_399)
+    first = w.said('post-tool', 'S', 269_999)
     assert 'Start no long step' in first and 'run /demo-tl-oldtonew' not in first
-    assert 'run /demo-tl-oldtonew' in w.said('post-tool', 'S', 291_400)
-    assert w.state('S')['lines']['hand_over'] == 291_400
+    assert 'run /demo-tl-oldtonew' in w.said('post-tool', 'S', 270_000)
+    assert w.state('S')['lines']['hand_over'] == 270_000
 
 
 def test_the_live_configuration_967000_at_65_with_no_profile_value(tmp_path: Path) -> None:
@@ -189,13 +178,12 @@ def test_the_live_configuration_967000_at_65_with_no_profile_value(tmp_path: Pat
     w.start('S')
     w.said('post-tool', 'S', 100_000)
     ln = w.state('S')['lines']
+    # the old keys imply a setting of 65 % of 967,000, 628,550; the lines come down from it by the context plan
     assert (ln['warning'], ln['hand_over'], ln['compaction'], ln['setting']) == \
-        (529_950, 579_950, 594_550, 628_550)
-    # the plain 60 % of 967,000 is 580,200: the default gap of 34,000 moves the hand-over 250 tokens earlier, and the
-    # warning from 531,850 (the base gauge's 55 %) to 529,950
-    assert w.said('post-tool', 'S', 529_949) == ''
-    assert 'Start no long step' in w.said('post-tool', 'S', 529_950)
-    assert 'run /demo-tl-oldtonew' in w.said('post-tool', 'S', 579_950)
+        (508_550, 558_550, 594_550, 628_550)
+    assert w.said('post-tool', 'S', 508_549) == ''
+    assert 'Start no long step' in w.said('post-tool', 'S', 508_550)
+    assert 'run /demo-tl-oldtonew' in w.said('post-tool', 'S', 558_550)
 
 
 def test_a_window_only_profile_uses_the_percent_of_the_window_as_its_setting(tmp_path: Path) -> None:
@@ -209,8 +197,8 @@ def test_a_window_only_profile_uses_the_percent_of_the_window_as_its_setting(tmp
 def test_the_warning_names_the_step_rule_with_s_as_given(tmp_path: Path) -> None:
     w = W(tmp_path, 1_000_000, 684_000)
     w.start('S', 'demo-cto')
-    text = w.said('post-tool', 'S', 551_000)
-    assert 'more than the step limit, 50000 tokens of context' in text and 'the hand-over line is at 600000 tokens' in text
+    text = w.said('post-tool', 'S', 565_000)  # compaction 650,000, hand-over 614,000, short-step 564,000
+    assert 'more than the step limit, 50000 tokens of context' in text and 'the hand-over line is at 614000 tokens' in text
     assert 'Drain' not in text, 'only the TL drains'
 
 
@@ -222,7 +210,7 @@ DRAIN_PARTS = ('Drain your sub-agents', 'start no new sub-agent', 'by its id', '
 def test_the_tls_warning_names_the_drain(tmp_path: Path) -> None:
     w = W(tmp_path, 1_000_000, 684_000)
     w.start('S')
-    text = w.said('post-tool', 'S', 551_000)
+    text = w.said('post-tool', 'S', 565_000)
     for part in DRAIN_PARTS:
         assert part in text, part
     assert G.DRAIN_MINUTES < 55, 'under the shortest idle compaction measured, 55.2 minutes'
@@ -231,16 +219,16 @@ def test_the_tls_warning_names_the_drain(tmp_path: Path) -> None:
 def test_the_drain_is_said_once_with_the_warning(tmp_path: Path) -> None:
     w = W(tmp_path, 1_000_000, 684_000)
     w.start('S')
-    assert 'Drain' in w.said('post-tool', 'S', 551_000)
-    assert w.said('post-tool', 'S', 560_000) == ''
-    assert 'Drain' not in w.said('post-tool', 'S', 600_000), 'the warning came: the hand-over line is the old text'
+    assert 'Drain' in w.said('post-tool', 'S', 565_000)
+    assert w.said('post-tool', 'S', 570_000) == ''
+    assert 'Drain' not in w.said('post-tool', 'S', 614_000), 'the warning came: the hand-over line is the old text'
 
 
 def test_the_tl_hears_the_drain_when_one_reading_jumps_past_the_warning(tmp_path: Path) -> None:
     w = W(tmp_path, 1_000_000, 684_000)
     w.start('S')
     assert w.said('post-tool', 'S', 540_000) == ''
-    text = w.said('post-tool', 'S', 601_000)
+    text = w.said('post-tool', 'S', 615_000)
     assert 'run /demo-tl-oldtonew' in text
     for part in DRAIN_PARTS:
         assert part in text, part
@@ -250,7 +238,7 @@ def test_the_tl_hears_the_drain_when_one_reading_jumps_past_the_warning(tmp_path
 def test_a_jump_in_another_seat_carries_no_drain(tmp_path: Path) -> None:
     w = W(tmp_path, 1_000_000, 684_000)
     w.start('S', 'demo-cto')
-    text = w.said('post-tool', 'S', 601_000)
+    text = w.said('post-tool', 'S', 615_000)
     assert 'run /demo-cto-oldtonew' in text and 'Drain' not in text
 
 
@@ -260,7 +248,7 @@ def test_the_environment_value_beats_the_profile(tmp_path: Path) -> None:
     w.start('S')
     w.said('post-tool', 'S', 10_000)
     ln = w.state('S')['lines']
-    assert ln['setting'] == 400_000 and ln['compaction'] == 366_000 and ln['hand_over'] == 351_400
+    assert ln['setting'] == 400_000 and ln['compaction'] == 366_000 and ln['hand_over'] == 330_000
 
 
 def test_an_odd_environment_value_never_stops_the_gauge(tmp_path: Path) -> None:
@@ -314,18 +302,19 @@ def test_a_window_below_the_floor_is_told_once_per_boot(tmp_path: Path) -> None:
     w = W(tmp_path, 300_000, 229_500)
     w.start('S')
     text = w.said('post-tool', 'S', 60_000)
-    assert 'below the floor' in text and 'at least 353334 tokens' in text and 'Work continues' in text
+    assert 'below the floor' in text and 'at least 293000 tokens' in text and 'Work continues' in text
+    assert 'at least 223000 tokens' in text and 'the hand-over line at 159500 tokens' in text and '%' not in text
     assert 'below the floor' not in w.said('post-tool', 'S', 61_000)
     assert w.state('S')['lines']['below_floor'] is True
     w.said('session-start', 'S', 150_000, tail=boundary(None) + '\n', source='compact')
     assert 'below the floor' in w.said('post-tool', 'S', 70_000), 'a re-boot checks the floor again'
 
 
-def test_a_window_just_under_the_floor_is_told_and_one_at_it_is_not(tmp_path: Path) -> None:
-    w = W(tmp_path, 353_333, 263_700)
+def test_a_setting_just_under_the_floor_is_told_and_one_at_it_is_not(tmp_path: Path) -> None:
+    w = W(tmp_path, 400_000, 292_999)
     w.start('S')
     assert 'below the floor' in w.said('post-tool', 'S', 100_000)
-    x = W(tmp_path / 'x', 353_334, 263_700)
+    x = W(tmp_path / 'x', 400_000, 293_000)
     x.start('S')
     assert x.said('post-tool', 'S', 100_000) == ''
     assert x.state('S')['lines']['below_floor'] is False
@@ -347,7 +336,9 @@ def test_status_shows_the_lines_and_the_floor(tmp_path: Path) -> None:
     w.said('post-tool', 'S', 60_000)
     r = subprocess.run([sys.executable, SCRIPT, 'status'], capture_output=True, text=True, check=False,
                        env=dict(w.env, CLAUDE_CODE_SESSION_ID='S'))
-    assert 'lines warning' in r.stdout and 'BELOW THE FLOOR' in r.stdout and 'gap 34000' in r.stdout
+    assert 'the short-step line 109500, the hand-over line 159500, the compaction point 195500' in r.stdout
+    assert 'the auto-compact setting 229500 (the harness gap 34000)' in r.stdout and 'BELOW THE FLOOR' in r.stdout
+    assert 'warning' not in r.stdout and '%' not in r.stdout
 
 
 def test_a_compaction_moves_no_line(tmp_path: Path) -> None:
@@ -375,3 +366,68 @@ def test_the_skill_text_names_the_gauges_gap() -> None:
     text = ' '.join((Path(__file__).resolve().parent / 'SKILL.md').read_text(encoding='utf-8').split())
     assert f'the harness gap of {G.GAP_DEFAULT:,} tokens' in text
     assert f'{G.GAP_DEFAULT:,} is the largest gap measured' in text
+
+
+# ---- the setting from a token key, and the old keys for one release ----
+
+def project(w: W, **keys: Any) -> None:
+    cfg = {'roles': {'demo-tl': {'oldtonew': 'demo-tl-oldtonew'}}, **keys}
+    (w.tmp / 'proj' / '.claude' / 'roleopt.json').write_text(json.dumps(cfg), 'utf-8')
+
+
+def status_line(w: W, sid: str) -> str:
+    return subprocess.run([sys.executable, SCRIPT, 'status'], capture_output=True, text=True, check=False,
+                          env=dict(w.env, CLAUDE_CODE_SESSION_ID=sid)).stdout
+
+
+def test_the_projects_autocompact_is_the_setting_where_the_profile_gives_none(tmp_path: Path) -> None:
+    w = W(tmp_path, None, None)
+    project(w, autocompact=300_000)
+    w.start('S')
+    w.said('post-tool', 'S', 10_000)
+    ln = w.state('S')['lines']
+    assert (ln['warning'], ln['hand_over'], ln['compaction'], ln['setting']) == (180_000, 230_000, 266_000, 300_000)
+    assert w.state('S')['capacity']['source'] == 'project' and 'note' not in w.state('S')['capacity']
+    assert 'old keys' not in status_line(w, 'S')
+
+
+def test_the_projects_autocompact_fills_a_seat_whose_profile_gives_a_window_only(tmp_path: Path) -> None:
+    w = W(tmp_path, 1_000_000, None)
+    project(w, autocompact=330_000, usable_tokens=967_000, compacts_at=65)
+    w.start('S')
+    w.said('post-tool', 'S', 10_000)
+    assert w.state('S')['lines']['setting'] == 330_000 and w.state('S')['lines']['hand_over'] == 260_000
+
+
+def test_the_seats_profile_setting_wins_over_the_projects(tmp_path: Path) -> None:
+    w = W(tmp_path, 1_000_000, 400_000)
+    project(w, autocompact=300_000)
+    w.start('S')
+    w.said('post-tool', 'S', 10_000)
+    assert w.state('S')['lines']['setting'] == 400_000 and w.state('S')['capacity']['source'] == 'profile'
+
+
+def test_only_the_old_keys_still_work_by_the_new_arithmetic_and_status_names_the_new_key(tmp_path: Path) -> None:
+    w = W(tmp_path, None, None)
+    project(w, usable_tokens=500_000, compacts_at=66)
+    spec = json.loads((w.tmp / 'proj' / '.claude' / 'roleopt.json').read_text('utf-8'))
+    spec['roles']['demo-tl']['hand_off_at'] = 60
+    (w.tmp / 'proj' / '.claude' / 'roleopt.json').write_text(json.dumps(spec), 'utf-8')
+    w.start('S')
+    assert w.said('post-tool', 'S', 10_000) == ''
+    ln = w.state('S')['lines']
+    # the setting the old keys imply: 66 % of 500,000; hand_off_at moves no line
+    assert (ln['warning'], ln['hand_over'], ln['compaction'], ln['setting']) == (210_000, 260_000, 296_000, 330_000)
+    assert 'Start no long step' in w.said('post-tool', 'S', 210_000)
+    out = status_line(w, 'S')
+    assert 'old keys usable_tokens and compacts_at' in out and '"autocompact"' in out
+    assert 'hand_off_at is no longer read' in out and out.startswith('roleopt status: OK')
+
+
+def test_a_project_autocompact_that_is_no_number_is_a_fault_said_once(tmp_path: Path) -> None:
+    w = W(tmp_path, None, None)
+    project(w, autocompact='three hundred thousand')
+    w.start('S')
+    text = w.said('post-tool', 'S', 10_000)
+    assert 'context monitoring failed' in text and 'autocompact' in text and 'not an authority guard' in text
+    assert 'only watches' not in text
