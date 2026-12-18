@@ -432,7 +432,7 @@ def test_hours_by_day_counts_a_run_on_the_day_it_ends():
 
 
 def _git(repo, *args, env=None):
-    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env=env)
+    git_hours.run_git(["-C", str(repo), *args], check=True, capture_output=True, env=env)
 
 
 def test_git_hours_reads_a_real_history(tmp_path, capsys):

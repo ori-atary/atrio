@@ -20,6 +20,11 @@ from typing import Any
 import pytest
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / 'atrio' / 'tools'))
+try:
+    import atrio_paths  # the ATRIO unit's module: its run_git is how a test runs git
+finally:
+    sys.path.pop(0)
 HEAD = HERE / 'roleopt_gauge.py'
 BASE = '7fae2b2'
 BASE_PATH = 'skills/compaction-roleopt/roleopt_gauge.py'
@@ -38,7 +43,7 @@ BRIEF = re.compile(r'handed over at its (?:\d+% |hand-over )line')
 
 
 def base_script(tmp: Path) -> Path:
-    r = subprocess.run(['git', '-C', str(HERE), 'show', f'{BASE}:{BASE_PATH}'], capture_output=True, check=False)
+    r = atrio_paths.run_git(['-C', str(HERE), 'show', f'{BASE}:{BASE_PATH}'], capture_output=True, check=False)
     if r.returncode:
         pytest.skip(f'differential test skipped: base commit {BASE} is not in this clone (no git history); fetch it to run')
     p = tmp / 'base' / 'roleopt_gauge.py'

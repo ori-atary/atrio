@@ -12,7 +12,6 @@ import datetime
 import difflib
 import os
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -112,7 +111,7 @@ def make_patch(changes):
 
 
 def _git(repo, *args):
-    subprocess.run(["git"] + list(args), cwd=str(repo), check=True, capture_output=True)
+    lib.run_git(args, cwd=str(repo), check=True, capture_output=True)
 
 
 def apply_changes(repo, changes):

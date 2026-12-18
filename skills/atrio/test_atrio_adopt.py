@@ -15,6 +15,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import atrio_adopt as ad  # noqa: E402
 
+atrio_paths = ad._paths()  # the unit's module: its run_git is how a test runs git
+
 ROLES = ("harbor-architect", "harbor-cto", "harbor-tl")
 COPY = ".claude/atrio/tools/"
 CONFIG = {
@@ -80,7 +82,7 @@ def project(tmp_path, monkeypatch):
     monkeypatch.setenv("ATRIO_PY", sys.executable)
     root = tmp_path / "harbor"
     root.mkdir()
-    subprocess.run(["git", "init", "-q"], cwd=str(root), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    atrio_paths.run_git(["init", "-q"], cwd=str(root), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     put(root, ".claude/atrio.json", json.dumps(CONFIG, indent=2))
     put(root, ".claude/settings.json", OWN_SETTINGS)
     put(root, ".claude/settings.local.json", json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [

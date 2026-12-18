@@ -112,7 +112,7 @@ def test_flags_paths():
 
 
 def git(r, *a):
-    subprocess.run(["git"] + list(a), cwd=str(r), check=True, capture_output=True)
+    lib.run_git(a, cwd=str(r), check=True, capture_output=True)
 
 
 def make(tmp_path, files):

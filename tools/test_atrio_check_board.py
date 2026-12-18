@@ -6,7 +6,6 @@ same-day tests use a temp git repository and fixed commit times.
 """
 import datetime
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -15,6 +14,7 @@ import pytest
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import atrio_check as ck  # noqa: E402
+import atrio_paths  # noqa: E402
 import test_atrio_check as tc  # noqa: E402  (its record builders)
 
 NEW = "2026-12-18"
@@ -49,12 +49,12 @@ def snap(root):
 def commit(root, message, when):
     env = dict(os.environ, **GIT, GIT_COMMITTER_DATE=when, GIT_AUTHOR_DATE=when)
     for args in (["add", "-A"], ["commit", "-q", "-m", message]):
-        proc = subprocess.run(["git"] + args, cwd=str(root), env=env, capture_output=True, text=True)
+        proc = atrio_paths.run_git(args, cwd=str(root), env=env, capture_output=True, text=True)
         assert proc.returncode == 0, proc.stderr
 
 
 def init(root):
-    subprocess.run(["git", "init", "-q"], cwd=str(root), check=True, env=dict(os.environ, **GIT))
+    atrio_paths.run_git(["init", "-q"], cwd=str(root), check=True, env=dict(os.environ, **GIT))
 
 
 # ------------------------------------------------------------------------------------------------ --board: the page

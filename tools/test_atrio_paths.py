@@ -422,11 +422,11 @@ def test_every_tracked_path_classes_as_a_plain_match():
     """An independent reading of the config: plain case-insensitive full_match, most protective first."""
     from pathlib import PurePosixPath
     config = tp.load_config(REAL_CONFIG)
-    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=str(TOOLS.parent),
-                         capture_output=True, text=True, timeout=60)
+    top = tp.run_git(["rev-parse", "--show-toplevel"], cwd=str(TOOLS.parent), capture_output=True, text=True,
+                     timeout=60)
     if top.returncode != 0 or os.path.realpath(top.stdout.strip()) != os.path.realpath(str(TOOLS.parent)):
         pytest.skip("not this repository's own checkout")
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=str(TOOLS.parent), capture_output=True, timeout=60)
+    out = tp.run_git(["ls-files", "-z"], cwd=str(TOOLS.parent), capture_output=True, timeout=60)
     assert out.returncode == 0
     names = [n.decode("utf-8") for n in out.stdout.split(b"\0") if n]
     assert names

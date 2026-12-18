@@ -698,8 +698,7 @@ GIT_ID = ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c',
 
 
 def git(repo, *args):
-    import subprocess
-    r = subprocess.run(['git', '-C', repo] + GIT_ID + list(args), capture_output=True, text=True)
+    r = install.run_git(['-C', repo] + GIT_ID + list(args), capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     return r.stdout.strip()
 

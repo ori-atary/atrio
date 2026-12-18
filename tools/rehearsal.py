@@ -33,6 +33,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import atrio_paths  # noqa: E402  (git_env: no inherited GIT_DIR or kin reaches a command run here)
+
 ALLOWED_DISTRO = 'ceo-trio-test'
 # The only lines the installer's plan may hold when nothing is to change; any other plan line (link, move, create,
 # remove, rename, remake, ...) announces a change. A plan that cannot be found fails loudly.
@@ -167,9 +170,9 @@ class Target:
             if cwd:
                 full += ['--cd', cwd]
             full += ['-e', 'env'] + ['%s=%s' % kv for kv in env.items()] + list(argv)
-            kw = {}
+            kw = {'env': atrio_paths.git_env()}  # WSLENV could forward a variable to the distribution
         else:
-            full, kw = list(argv), {'cwd': cwd, 'env': dict(os.environ, **env)}
+            full, kw = list(argv), {'cwd': cwd, 'env': atrio_paths.git_env(dict(os.environ, **env))}
         try:
             r = subprocess.run(full, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout, **kw)
         except subprocess.TimeoutExpired:

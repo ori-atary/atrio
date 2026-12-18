@@ -135,12 +135,10 @@ def show(text):
 # ---------------------------------------------------------------------------------------------------- git
 
 
-_DROPPED_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX",
-                "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE")
-
-
 def _env(extra=None):
-    env = {k: v for k, v in os.environ.items() if k not in _DROPPED_ENV}
+    """The environment of every process the tool starts: without the inherited git variables that could point
+    git at another repository (atrio_paths.GIT_DROPPED_ENV), and never waiting on a password prompt."""
+    env = atrio_paths.git_env()
     env["GIT_TERMINAL_PROMPT"] = "0"
     env.update(extra or {})
     return env
@@ -148,8 +146,8 @@ def _env(extra=None):
 
 def git(args, cwd, input_bytes=None, check=True):
     """Run git; return the CompletedProcess (bytes). With check, a non-zero exit raises GitError."""
-    proc = subprocess.run(["git"] + list(args), cwd=cwd, env=_env(), input=input_bytes,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    proc = atrio_paths.run_git(args, cwd=cwd, env=_env(), input=input_bytes, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE)
     if check and proc.returncode != 0:
         raise GitError("git %s failed (%d): %s" % (" ".join(args[:3]), proc.returncode,
                                                    proc.stderr.decode("utf-8", "replace").strip()))

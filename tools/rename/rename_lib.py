@@ -6,10 +6,15 @@ import fnmatch
 import unicodedata
 import json
 import re
-import subprocess
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+try:
+    from atrio_paths import run_git  # tools/: the one way the tools run git, with no inherited GIT_DIR or kin
+finally:
+    sys.path.pop(0)
 DEFAULT_MAP = HERE / "name_map.json"
 
 _FLAGS = {"i": re.I, "m": re.M}
@@ -302,7 +307,7 @@ def transform_path(path, nm):
 
 
 def tracked_files(repo):
-    r = subprocess.run(["git", "ls-files", "-z"], cwd=str(repo), capture_output=True, check=True)
+    r = run_git(["ls-files", "-z"], cwd=str(repo), capture_output=True, check=True)
     return [p for p in r.stdout.decode("utf-8").split("\0") if p]
 
 

@@ -20,6 +20,7 @@ import pytest
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import atrio_check as ck  # noqa: E402
+import atrio_paths  # noqa: E402
 import merge  # noqa: E402
 
 CONFIG = json.loads((TOOLS / "fixtures" / "atrio_config.json").read_text(encoding="utf-8"))
@@ -55,7 +56,7 @@ def project(tmp_path, monkeypatch):
     monkeypatch.setenv("ATRIO_PY", sys.executable)
     root = tmp_path / "proj"
     root.mkdir()
-    subprocess.run(["git", "init", "-q"], cwd=str(root), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    atrio_paths.run_git(["init", "-q"], cwd=str(root), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     for name in ck.UNIT:
         put(root, COPY + name, (TOOLS / name).read_text(encoding="utf-8"))
     put_config(root, CONFIG)
