@@ -438,6 +438,22 @@ CTO's note after the decision's second addendum.
 +    are a decision, not yet a measurement: the first compaction of each role window near 366k confirms them.
 ```
 
+### 1.6 `CLAUDE.md` (CEO-gated): only on the CEO's go (`/cto/73` point 3)
+
+Its "The main checkout is live" bullet says that a run of `/compaction-roleopt` here keeps the gauge hooks "as they
+are". After this window, three entries are new and one has changed, so the sentence would be false. The change, one
+sentence:
+
+```diff
+-  This repository's role windows run the gauge from the main checkout itself, not through the link, and a run of
+-  `/compaction-roleopt` here keeps those hooks as they are (the profile, "The gauge", says why). Keep it on
++  This repository's role windows run the gauge from the main checkout itself, not through the link, and a run of
++  `/compaction-roleopt` here keeps every gauge entry on that path (the profile, "The gauge", says why). Keep it on
+```
+
+**The record:** 1.1 (every entry, old and new, runs the main checkout's gauge, `<GAUGE>`), and the profile's "The
+gauge". The window commits it with the other tracked paths in step 8, and only if the CEO's go came with the prompt.
+
 ## 2. The window: order and hours
 
 1. **Prompt and reads** (about 15 minutes). The CEO runs `/clear` in the open `/atrio` window and pastes the CTO's
@@ -460,8 +476,8 @@ CTO's note after the decision's second addendum.
 7. **The profiles** (1.5): the project profile and the installation profile.
 8. **Record, commit, push:**
    - the record is `.claude/atrio_record_<date>.md`;
-   - commit only the tracked paths: the six `SKILL.md`, `.claude/roleopt.json`, `.claude/atrio/PROFILE.md` and the
-     record;
+   - commit only the tracked paths: the six `SKILL.md`, `.claude/roleopt.json`, `.claude/atrio/PROFILE.md`, the
+     record, and `CLAUDE.md` only on the CEO's go (1.6);
    - `settings.local.json` and the installation profile are not tracked.
 9. **The running role windows** (about 10 minutes of the CEO's time). From step 5 on, gates 1, 2, 4 and 5 act on the
    three running windows at once.
@@ -496,26 +512,20 @@ is near 266,000.
   (record `-18`, finding 6). The buffered figure is the one to grant.
 - Applying the tracked changes as one patch would take about 30 fewer calls, about 7M central (open question 4).
 
-## 4. Open questions (not settled by the records)
+## 4. The questions, settled by `/cto/73`
 
-1. **Which settings file?** The brief says `.claude/settings.json`. `/compaction-roleopt` §2 and the profile's "The
-   gauge" say `.claude/settings.local.json`, and the plan follows them. The tracked file would need a gauge path
-   without a machine path, `$CLAUDE_PROJECT_DIR/skills/...` as the guard does. A session opened in a worktree would
-   then run that worktree's gauge.
-2. **The TL fallback.** The brief asks for 500,000 / 359,000. The decision file's CTO note after the second addendum
-   says it is void and that no fallback size stands. The plan writes none and corrects the installation profile's
-   line. The CTO confirms, or names a size for the CEO.
-3. **`CLAUDE.md`** (CEO-gated) says a run of `/compaction-roleopt` here "keeps those hooks as they are". After this
-   window, three entries are new and one has changed. Its wording is a lane, with the CEO's go, not this window's.
-4. **How the window applies the tracked changes:** Edit by Edit, from this plan's diffs (priced above), or one
-   `git apply` of a patch committed beside this plan. Whether the guard lets an `/atrio` window run `git apply` on
-   governing paths was not tried.
-5. **The agent definitions' `autoCompactWindow` 684000.** `/cto/65` keeps workers near 150k by sizing, not by a
-   setting. No record says whether the definitions should change.
-6. **Finding 4 of record `-18`** (role skills over about 80 lines). The window adds 4 lines to each. Trimming the
-   guard paragraph is outside "change only these parts" (§3).
-7. **Running windows at step 5.** The plan re-boots any window still `booting` by its typed role command. Whether the
-   CTO prefers the window to send the roles that line itself is not recorded.
+The CTO's ruling `atrio-20261216-2/cto/73` (in the brief at be1698d) answers the seven questions this plan raised:
+
+1. **The settings file:** the gauge entries go in `.claude/settings.local.json`, as 1.1 says. `.claude/settings.json`
+   keeps its one guard entry.
+2. **The TL fallback:** none is written.
+3. **`CLAUDE.md`:** the window changes it only on the CEO's go, which the CTO asks with the prompt. The exact change is
+   in 1.6. Without that go, the window leaves `CLAUDE.md` as it is.
+4. **How:** Edit by Edit, from this plan's diffs. No `git apply`.
+5. **The agent definitions' `autoCompactWindow` 684000** stays as a backstop, so 1.4 stands: no change.
+6. **The four added lines** in each role skill are fine.
+7. **The window sends no message.** The CTO sends the re-boot lines to the roles after the window's record is
+   pushed (step 9).
 
 ## 5. The trial
 
