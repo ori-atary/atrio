@@ -35,6 +35,10 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
   - **The floor:** the 354,000 is the smallest window that leaves a role's start (up to 112,000 tokens, measured)
     and one 50,000-token step before its warning. The gauge says when a window is below it.
   - **Sources:** `docs/gauge-failures.md`, "The lines, by the rule"; consult `atrio-20261217-6`.
+  - **Changing in v2.7:** the standard's v2.7 text, on `main` since 2026-12-18 and in force from its release tag,
+    gives these as a context plan in tokens, with a floor of 293,000 tokens for the auto-compact setting
+    (STANDARD §8). The gauge follows in a lane that was not merged when this was written; until it is, the numbers
+    above are the ones the gauge acts on.
 - **Git.** On Windows, Git for Windows: the hooks run in its Git Bash.
 - **Python 3.13 or later.** The tools use the standard library only and are tested on Python 3.14. Many systems
   ship an older Python; the installer checks and stops with a plain message if yours is too old.
