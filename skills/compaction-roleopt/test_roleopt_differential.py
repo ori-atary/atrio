@@ -45,15 +45,20 @@ LINE = re.compile(r'context \d+(?:% used, the hand-over line| tokens used, past 
 ALARM = re.compile(r'no compaction came by \d+(?:%| tokens, past the compaction point \(\d+ tokens\) and the '
                    r'auto-compact setting itself \(\d+ tokens\)): (?:this window was likely launched without '
                    r'`claude --autocompact \d+`\.|the setting is probably not in force for this window\. It comes '
-                   r'from the launch flag `--autocompact`, or, for a panel window, from `autoCompactWindow` in the '
-                   r'settings files\.)')
+                   r'from the launch flag `--autocompact`, from `autoCompactWindow` in the settings files for a panel '
+                   r'window, or from the variable CLAUDE_CODE_AUTO_COMPACT_WINDOW, which beats both\.)')
 # The TL's drain, also said with the hand-over line when one reading jumps past the warning; the pre-compact brief no
 # longer names a percent ("its 60% line" became "its hand-over line", true wherever the line sits).
 # The new note on a role's old hand_off_at, said once per boot: the old gauge has none.
-HOA_NOTE = re.compile(r'(?:\\n)?\[roleopt [^\]]+\] hand_off_at places no line now[^"\\\n]*?delete it\.(?:\\n|\n)?')
+HOA_NOTE = re.compile(r'((?:\\n)?)\[roleopt [^\]]+\] hand_off_at places no line now[^"\\\n]*?delete it\.((?:\\n|\n)?)')
 EMPTY = re.compile(r'\{"hookSpecificOutput": \{"hookEventName": "\w+", "additionalContext": ""\}\}')
 DRAIN = re.compile(r' Drain your sub-agents now:[^"]*?ids, not names\.')
 BRIEF = re.compile(r'handed over at its (?:\d+% |hand-over )line')
+
+
+def strip_hoa(text: str) -> str:
+    """Remove the note and the one newline that set it apart: the one before it, else the one after it."""
+    return HOA_NOTE.sub(lambda m: m.group(2) if m.group(1) and m.group(2) else '', text)
 
 
 def run_git(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
@@ -122,7 +127,7 @@ class Side:
             r = subprocess.run([sys.executable, str(self.script), step['mode'], *more], input=raw,
                                capture_output=True, env=self.env, check=False, timeout=60)
         shown = r.stdout.decode('utf-8') + '|' + r.stderr.decode('utf-8')
-        shown = BRIEF.sub('handed over at its LINE', WARNING.sub(r'\1<WARNING>', DRAIN.sub('', SEAT_NOTE.sub('', HOA_NOTE.sub('', shown)))))
+        shown = BRIEF.sub('handed over at its LINE', WARNING.sub(r'\1<WARNING>', DRAIN.sub('', SEAT_NOTE.sub('', strip_hoa(shown)))))
         shown = EMPTY.sub('', ALARM.sub('<ALARM>:', LINE.sub('<LINE>:', shown)))
         return r.returncode, shown.replace(str(self.script).replace(os.sep, '/'), '<GAUGE>')
 

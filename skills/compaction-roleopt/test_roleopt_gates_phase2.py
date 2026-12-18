@@ -129,6 +129,77 @@ def test_a_record_newer_than_the_state_file_blocks_the_stop_once(g: G) -> None:
     assert len(g.named('T1', 'gate miss')) == 1
 
 
+def test_a_stop_blocked_for_the_boot_logs_no_miss_for_the_record(tmp_path: Path) -> None:
+    """Item 128: a stop that is blocked has let nothing through, so it logs no `gate miss`. A second, real boot (the
+    first one ended by `booted`, the second begun by a resume) is blocked once again, with no miss logged."""
+    g = gated(tmp_path)
+    g.boot('B20')
+    g.tool('B20', 'Write', file_path=str(g.proj / 'notes.md'))
+    first = stop(g, 'B20')
+    assert 'the boot is not done' in first and 'is older than this turn' in first
+    assert not g.named('B20', 'gate miss')
+    boot_steps(g, 'B20')
+    assert g.cli('booted', 'B20', sid='B20').returncode == 0
+    g.said('session-start', 'B20', source='resume')
+    again = stop(g, 'B20')
+    assert 'the boot is not done' in again  # the first boot's steps were records too: this stop is blocked for both
+    assert not g.named('B20', 'gate miss'), 'blocked for the boot: nothing was let through'
+
+
+def test_a_resumed_boot_gets_its_one_block_too(tmp_path: Path) -> None:
+    """Item 128: `boot_blocked` is cleared whenever a boot starts, a resume included, and when `booted` ends one."""
+    g = gated(tmp_path)
+    g.boot('B22')
+    assert 'the boot is not done' in stop(g, 'B22')
+    assert stop(g, 'B22') == ''
+    boot_steps(g, 'B22')
+    assert g.cli('booted', 'B22', sid='B22').returncode == 0
+    assert 'boot_blocked' not in g.state('B22'), '`booted` ends the boot: the flag goes with it'
+    g.said('session-start', 'B22', source='resume')
+    assert g.state('B22')['cycle'] == 'booting'
+    boot_misses = lambda: [m for m in g.named('B22', 'gate miss') if m['detail'].get('boot')]  # noqa: E731
+    before = len(boot_misses())
+    assert 'the boot is not done' in stop(g, 'B22'), 'the resumed boot is blocked once'
+    assert len(boot_misses()) == before, 'a blocked stop logs no miss'
+    assert stop(g, 'B22') == '' and len(boot_misses()) == before + 1
+
+
+def test_a_stop_blocked_for_the_record_after_the_boots_block_logs_no_boot_miss(tmp_path: Path) -> None:
+    """Item 128: the boot's let-through is logged only when nothing else blocks that stop."""
+    g = gated(tmp_path)
+    g.boot('B23')
+    assert 'the boot is not done' in stop(g, 'B23')  # the boot's one block
+    g.tool('B23', 'Write', file_path=str(g.proj / 'notes.md'))
+    second = stop(g, 'B23')
+    assert 'older than this turn' in second and 'the boot is not done' not in second
+    assert not g.named('B23', 'gate miss'), 'a blocked stop logged a gate miss'
+    assert stop(g, 'B23') == ''
+    assert len([m for m in g.named('B23', 'gate miss') if m['detail'].get('boot')]) == 1
+
+
+def test_check_says_a_boot_miss_as_one_not_as_a_record_miss(tmp_path: Path) -> None:
+    g = gated(tmp_path)
+    g.boot('B24')
+    stop(g, 'B24')
+    stop(g, 'B24')
+    line = [x for x in g.cli('check', 'B24').stdout.splitlines() if 'gate refusals' in x]
+    assert line and 'a turn let end during an open boot' in line[0] and 'older than its record' not in line[0]
+
+
+def test_the_boot_reason_blocks_once_per_boot_then_the_let_throughs_are_logged(tmp_path: Path) -> None:
+    g = gated(tmp_path)
+    g.boot('B21')
+    outs = [stop(g, 'B21') for _ in range(6)]
+    assert 'the boot is not done' in outs[0] and 'said once for each reason' in outs[0]
+    assert outs[1:] == [''] * 5, 'one block for the boot, then the turn ends'
+    miss = g.named('B21', 'gate miss')
+    assert len(miss) == 5 and all(m['detail']['gate'] == 1 and m['detail']['boot'] is True for m in miss)
+    assert g.state('B21')['cycle'] == 'booting', 'only `booted` clears the boot'
+    g.said('pre-compact', 'B21')
+    g.said('session-start', 'B21', source='compact')  # a new boot: gate 1 may block it once more
+    assert 'the boot is not done' in stop(g, 'B21') and stop(g, 'B21') == ''
+
+
 def test_stops_without_the_flag_block_once_for_a_record_then_log_a_miss(g: G) -> None:
     """The gauge keeps the record a block was given for: with no `stop_hook_active` and no write of the state file,
     several stops in a row give one block, and the let-through after it is a miss that `check` shows."""
@@ -578,7 +649,8 @@ def test_no_printed_line_names_a_percent(tmp_path: Path) -> None:
     outs += [stop(g, 'N1'), spawn(g, 'N1')]
     fresh(g)
     outs.append(g.cli('handed-off', 'N1', sid='N1').stdout)
-    outs.append(g.said('post-tool', 'N1', 299_000))
+    outs.append(g.said('post-tool', 'N1', 298_000))  # the first reading after handed-off: the baseline
+    outs.append(g.said('post-tool', 'N1', 299_000))  # a later, larger one with no compaction: the alarm
     outs.append(g.said('session-start', 'N1', source='compact'))
     outs.append(g.cli('check', 'N1').stdout)
     text = '\n'.join(outs)
