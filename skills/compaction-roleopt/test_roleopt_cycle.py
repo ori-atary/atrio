@@ -774,3 +774,38 @@ def test_the_transcripts_record_shows_a_compaction_whose_session_start_was_lost(
     assert "present 2026-12-18T08:23:00Z" in comp and "size 600400 (the harness's count)" in comp
     assert 'did not happen' not in comp
     assert mark(out, 'the session-start line').endswith('missing')
+
+
+def held_cycle(first_hold_reading: int, comp_reading: int, holds: int = 3) -> list[dict[str, Any]]:
+    """A cycle whose compaction gate 2 held `holds` times: the readings grow from the first hold to the compaction."""
+    hold_evs = [ev('refused', 'at the line', 'at the line', 20 + i, first_hold_reading + i * 1000,
+                   gate=2, call='compaction', hold=i + 1, of=10) for i in range(holds)]
+    return FULL[:4] + hold_evs + [ev('compaction', 'handed off', 'compacting', 30, comp_reading, kind='at the line',
+                                     trigger='auto', hook_age_s=12, over_line=True, handed_off=True)] + FULL[6:]
+
+
+def test_a_compaction_gate_2_held_is_judged_by_the_growth_across_its_holds(c: C) -> None:
+    hi = SETTING - 15_000
+    write_log(c, held_cycle(hi - 5_000, hi + 8_000))  # first hold in the band, the compaction past it by 8000
+    comp = mark(check(c, 'cafe0001'), 'the compaction point')
+    assert 'OUT OF' not in comp
+    assert f'past the band {SETTING - 39_000} to {hi} by 8000, within the 13000 it grew across 3 holds of gate 2' in comp
+
+
+def test_a_compaction_past_the_band_with_no_holds_logged_stays_out_of_the_band(c: C) -> None:
+    write_log(c, held_cycle(0, SETTING - 15_000 + 8_000, holds=0))
+    comp = mark(check(c, 'cafe0001'), 'the compaction point')
+    assert 'OUT OF the band' in comp and 'holds of gate 2' not in comp
+
+
+def test_a_held_compaction_whose_first_hold_was_already_past_the_band_stays_out(c: C) -> None:
+    hi = SETTING - 15_000
+    write_log(c, held_cycle(hi + 2_000, hi + 8_000))
+    assert 'OUT OF the band' in mark(check(c, 'cafe0001'), 'the compaction point')
+
+
+def test_one_check_missing_is_singular(c: C) -> None:
+    miss = ev('gate miss', 'booting', 'booting', 5, 90_000, gate=1, boot=True, missing=1)
+    write_log(c, FULL[:2] + [miss] + FULL[2:])
+    line = mark(check(c, 'cafe0001'), 'gate refusals')
+    assert '(1 check missing, gate 1)' in line

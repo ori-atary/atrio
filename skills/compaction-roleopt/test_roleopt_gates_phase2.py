@@ -751,3 +751,36 @@ def test_a_booting_window_whose_log_cannot_be_written_is_not_held(tmp_path: Path
     assert stop(g, 'L1') == ''
     pending = ' '.join(g.state('L1').get('pending', []))
     assert 'gate 4 failed' in pending and 'gate 1 failed' in pending
+
+
+def boot_misses(g: Any, sid: str) -> list[Any]:
+    return [m for m in g.named(sid, 'gate miss') if m['detail'].get('boot')]
+
+
+def test_a_second_boot_by_compaction_with_the_record_already_blocked_logs_no_record_miss(tmp_path: Path) -> None:
+    """Item 128: the stop that the boot blocks lets nothing through, so the record's miss waits behind `if not why`.
+    The second boot here is a compaction with no boot steps: the record that blocked once is still older than the
+    turn, and the stop says only that the boot is not done."""
+    g = gated(tmp_path)
+    g.boot('B21')
+    g.tool('B21', 'Write', file_path=str(g.proj / 'notes.md'))
+    first = stop(g, 'B21')
+    assert 'the boot is not done' in first and 'older than this turn' in first
+    g.said('pre-compact', 'B21')
+    g.said('session-start', 'B21', source='compact')
+    again = stop(g, 'B21')
+    assert 'the boot is not done' in again and 'older than this turn' not in again
+    assert not g.named('B21', 'gate miss'), 'the record was not let through: the boot blocked this stop'
+
+
+def test_a_resume_during_an_open_boot_blocks_the_stop_again(tmp_path: Path) -> None:
+    """Item 128: a resume starts a boot, so it clears `boot_blocked`: the stop after it is blocked for the boot
+    with no miss logged, and the next stop lets the turn end with one boot miss."""
+    g = gated(tmp_path)
+    g.boot('B22')
+    assert 'the boot is not done' in stop(g, 'B22')
+    g.said('session-start', 'B22', source='resume')
+    assert g.state('B22')['cycle'] == 'booting'
+    assert 'the boot is not done' in stop(g, 'B22')
+    assert not boot_misses(g, 'B22')
+    assert stop(g, 'B22') == '' and len(boot_misses(g, 'B22')) == 1
