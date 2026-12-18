@@ -158,7 +158,7 @@ the human to confirm the case, with the guess as the recommended answer.
    with the CEO's options. The merge tool refuses a merge while an instruction file holds one.
    **Measure the start load** with `"<PY>" -I "<skill>/atrio_startload.py" --project <the project>`: what a
    session loads before its first word (instruction files and their imports, rules without `paths`, the memory index,
-   the start hooks' output), in estimated tokens (characters divided by 2.7, rounded up). Put its total on the page.
+   the start hooks' output), in estimated tokens (characters divided by 2.7, to the next whole number). Put its total on the page.
    Above 10,000 estimated tokens (not at it) it proposes moving rule bodies to a doc read on demand, behind a short
    index with a pointer to each rule (STANDARD §11). The script changes nothing, and the move applies only on the
    CEO's word, item by item, since instruction files are CEO-gated.

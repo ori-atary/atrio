@@ -149,6 +149,8 @@ def test_t7_start_hooks_from_the_transcript(world):
     assert [h[1] for h in data["starts"]] == [2000, 10]
     assert data["prompt"][1] == len("prompt line")
     assert data["chars"] == 2000 + 10 + len("prompt line")
+    world.transcript([hook("SessionStart:startup", "s" * 40), USER, hook("SessionStart:clear", "late" * 10)])
+    assert [h[1] for h in world.measure()["starts"]] == [40]  # a start hook after the first prompt is not a start load
     for size, loaded in ((10000, 10000), (10001, 2000)):  # at the cap loaded whole, one over it a preview
         exact = json.dumps({"hookSpecificOutput": {"additionalContext": "e" * size}})
         world.transcript([hook("SessionStart:startup", exact), USER])
@@ -233,6 +235,6 @@ def test_the_audit_text_ties_to_the_script():
     assert "atrio_startload.py" in flat
     threshold = re.search(r"Above ([\d,]+) estimated tokens \(not at it\)", flat)
     assert threshold and int(threshold.group(1).replace(",", "")) == sl.THRESHOLD_TOKENS
-    ratio = re.search(r"characters divided by ([\d.]+), rounded up", flat)
+    ratio = re.search(r"characters divided by ([\d.]+), to the next whole number", flat)
     assert ratio and sl.Fraction(ratio.group(1)) == sl.CHARS_PER_TOKEN
     assert "only on the CEO's word" in flat
