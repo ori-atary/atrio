@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 17:05 UTC. Seat generation 3; handed over in place at 16:35 (the gauge's warning at
+Last event covered: 2026-12-18, 17:08 UTC. Seat generation 3; handed over in place at 16:35 (the gauge's warning at
 15:59; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -34,15 +34,12 @@ Last event covered: 2026-12-18, 17:05 UTC. Seat generation 3; handed over in pla
 ## Work in flight (agent task ids, brief ids)
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, **GitEnv 7c11ace**
   (17.8M vs 6M/9M), **Spend 290fe6d** (3.0M vs 3M/5M; `tools/atrio_spend.py`).
-- **Lane Harness:** refused twice: at 287c2a7d (GitEnv's scan; fixed at b63058c0, delta review PASS-WITH-MINORS) and at
-  b63058c0 (my merge of main into the branch: the tool demands a linear branch). Rebased onto origin/main and pushed
-  with a lease: **58c35c44** (`tools/signing` identical to b63058c0). **Running:** a rebase check (Sonnet reviewer
-  `a2ab86a431eea2479`). On PASS: its record at 58c35c44, holds, the merge again (`<scratchpad>/merge-harness2.sh` with
-  the head changed), then its merge line (44.2M + the two small rounds vs 15M/22M) and "released".
-- **Running, Gates:** fold built at d27f2a8b by worker `abdd4bafb6cb8341a` (ended); I merged origin/main into the branch
-  (3b58454, WRONG: the merge tool demands a linear branch; when the worker below ends, rebase the branch onto
-  origin/main, which drops 3b58454; the differential test's conflict resolves to the branch's side, its own `run_git`). A Sonnet worker `ab8544771644ebcbf` registers the gauge's copy in
-  `tools/test_git_env.py`. Then Gates' second top-tier review (Fable) of the whole branch from e41ec8e.
+- **Lane Harness MERGING** at 58c35c44b77f8e3eb695c089221ae1d57e97c9f3 (rebased; rebase check PASS, record pushed;
+  started 17:07, output `<scratchpad>/harness-merge3.txt`; holds asked). After it: the merge line (spend: 44.2M + the
+  small rounds, vs 15M/22M; total by `tools/atrio_spend.py`; forecast), push, "released" to both.
+- **Running, Gates:** rebased to **e87ad4d2** (linear; code identical to 16baa60e, which registered the gauge's git copy
+  in `tools/test_git_env.py`); its second top-tier review (Fable) `ae46a391987289c21`, held to the Architect's
+  boundary 4 (713b946). On PASS: record, holds, merge, then my live checks and Lines.
 - **Lane Gates** (`.worktrees/atrio-20261216-2-gates`, head 2e304076; 27M/40M, about 41M spent): phase 1 FAILED its
   first top-tier review (record `...-gates-597d0297.md`; M1 gate 6 fails closed when the log cannot answer); phase 2
   built (gates 1, 2, 4, 5, the registration, the CEO's names; the review's should-fix 4 and gates 1, 4 failing open
