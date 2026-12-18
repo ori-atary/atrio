@@ -255,9 +255,9 @@ def test_board_the_faults_sort_before_the_warnings(tmp_path):
 
 
 class _Zone:
-    """A refresh line written in UTC, a commit at 03:45 UTC the same day, read east and west of UTC."""
+    """A decision committed at 03:45 UTC, read on a machine east and west of UTC."""
 
-    STAMP = int(datetime.datetime(2026, 12, 18, 3, 45, tzinfo=datetime.timezone.utc).timestamp())
+    STAMP = int(datetime.datetime(2026, 12, 18, 3, 45, 30, tzinfo=datetime.timezone.utc).timestamp())
 
 
 def _machine_at(monkeypatch, hours):
@@ -275,33 +275,62 @@ def _machine_at(monkeypatch, hours):
     monkeypatch.setattr(ck.datetime, "datetime", Shifted)
 
 
-@pytest.mark.parametrize("hours", [10, -8])  # 10 hours east, 8 hours west of UTC
-@pytest.mark.parametrize("suffix, heading", [(" UTC", False), (" UTC", True), ("Z", False)])
-def test_board_a_utc_refresh_time_is_compared_in_utc(tmp_path, capsys, monkeypatch, hours, suffix, heading):
-    put(tmp_path, "board/decisions/2026-12-18-d.md", decision(NEW))
-    monkeypatch.setattr(ck, "_stamp", lambda project, rel: _Zone.STAMP)  # the decision, 03:45 UTC
+def _page(tmp_path, heading, text):
+    put(tmp_path, "board/BOARD.md", template_page(text) if heading else "# B\nRefreshed: %s\n" % text)
+
+
+def _local_clock(offset, seconds=False):
+    """The commit's local clock, moved by `offset` seconds, as the page would write it."""
+    moment = datetime.datetime.fromtimestamp(_Zone.STAMP) + datetime.timedelta(seconds=offset)
+    return moment.strftime("%Y-%m-%d %H:%M" + (":%S" if seconds else ""))
+
+
+@pytest.mark.parametrize("hours", [10, -8])  # a machine 10 hours east, 8 hours west of UTC
+@pytest.mark.parametrize("heading", [False, True])
+@pytest.mark.parametrize("tail", ["", " local", " Local.", " (local)", " (LOCAL)", " local, after the merge"])
+@pytest.mark.parametrize("seconds", [False, True])
+def test_board_a_local_refresh_time_is_compared_in_local_time(tmp_path, capsys, monkeypatch, hours, heading, tail,
+                                                              seconds):
+    monkeypatch.setattr(ck, "_stamp", lambda project, rel: _Zone.STAMP)
     _machine_at(monkeypatch, hours)
-
-    def write(clock):
-        text = "2026-12-18 %s%s" % (clock, suffix)
-        put(tmp_path, "board/BOARD.md", template_page(text) if heading else "# B\nRefreshed: %s\n" % text)
-
-    write("03:50")
+    day = datetime.datetime.fromtimestamp(_Zone.STAMP).strftime("%Y-%m-%d")  # the decision's local day
+    put(tmp_path, "board/decisions/%s-d.md" % day, decision(day))
+    gap = 15 if seconds else 300  # with seconds the page is told apart from the decision inside one minute
+    _page(tmp_path, heading, _local_clock(gap, seconds) + tail)
     code, out = board_run(tmp_path, capsys)
-    assert code == 0 and "none stale" in out, out  # 03:50 UTC is after 03:45 UTC, in either zone
-    write("03:40")
+    assert code == 0 and "none stale" in out, out  # after the decision, on the local clock
+    _page(tmp_path, heading, _local_clock(-gap, seconds) + tail)
     code, out = board_run(tmp_path, capsys)
-    assert code == 1 and "STALE" in out, out
+    assert code == 1 and "older than" in out and "names a zone" not in out, out
 
 
-def test_board_a_refresh_time_with_no_zone_stays_the_machines_clock(tmp_path, capsys, monkeypatch):
+@pytest.mark.parametrize("heading", [False, True])
+@pytest.mark.parametrize("zone", ["Z", " Z", " UTC", " utc", " +02:00", " -8", " UTC+2", " (UTC)", " GMT", " CET"])
+def test_board_a_zone_after_the_refresh_time_is_stale_whatever_the_clock(tmp_path, capsys, monkeypatch, heading,
+                                                                         zone):
     put(tmp_path, "board/decisions/2026-12-18-d.md", decision(NEW))
-    monkeypatch.setattr(ck, "_stamp", lambda project, rel: _Zone.STAMP)  # 03:45 UTC is 13:45 ten hours east
-    _machine_at(monkeypatch, 10)
-    put(tmp_path, "board/BOARD.md", "# B\nRefreshed: 2026-12-18 13:50 local\n")
-    assert board_run(tmp_path, capsys)[0] == 0
-    put(tmp_path, "board/BOARD.md", "# B\nRefreshed: 2026-12-18 03:50\n")
-    assert board_run(tmp_path, capsys)[0] == 1
+    monkeypatch.setattr(ck, "_stamp", lambda project, rel: _Zone.STAMP)
+    _machine_at(monkeypatch, -8)
+    text = _local_clock(300) + zone  # a time that would pass if it were local
+    _page(tmp_path, heading, text)
+    code, out = board_run(tmp_path, capsys)
+    stale = [line for line in out.splitlines() if line.startswith("STALE")]
+    assert code == 1 and len(stale) == 1, out
+    assert 'the refresh time "%s" names a zone; write local time' % text in stale[0], out
+    assert "(owner: CTO)" in stale[0] and "BOARD.md" in stale[0], out
+
+
+def test_board_the_minus_eight_fixture_is_stale_for_the_utc_page_and_right_for_the_local_one(tmp_path, capsys,
+                                                                                            monkeypatch):
+    put(tmp_path, "board/decisions/2026-12-18-d.md", decision(NEW))
+    monkeypatch.setattr(ck, "_stamp", lambda project, rel: _Zone.STAMP)  # 03:45 UTC is 19:45 the day before, local
+    _machine_at(monkeypatch, -8)
+    put(tmp_path, "board/BOARD.md", "# B\nRefreshed: 2026-12-18 03:50 UTC\n")
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and "names a zone" in out, out
+    put(tmp_path, "board/BOARD.md", "# B\nRefreshed: 2026-12-18 03:50 local\n")
+    code, out = board_run(tmp_path, capsys)
+    assert code == 0 and "none stale" in out, out  # the decision's local day is the 17th: older than the page
 
 
 def test_no_date_logic_remains_for_items():

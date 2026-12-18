@@ -36,7 +36,8 @@ check's own folder.
                     decision dated that day, so a later commit of the page is no refresh), every brief has an
                     `items:` line (a WARN line, as under --record, never a failure), and every lane in a lane file's "## Lanes" list has a
                     state line. One `STALE` line per fault: file, line, what is stale, and its owner (the CTO for the
-                    page; the TL for lane files), then the WARN lines. A time with a `UTC` or `Z` suffix is read as UTC, else as local. Exit
+                    page; the TL for lane files), then the WARN lines. A refresh time is local time; a zone
+                    after it is a STALE line. Exit
                     0 nothing is stale, 1 a record is stale. The gauge's boot line and prompt hook run it and print
                     what it finds.
 
@@ -1195,9 +1196,12 @@ def run_record(project, value):
 
 # ----------------------------------------------------------------------------------------------- --board mode
 
-REFRESHED = re.compile(r"^\s*Refreshed:\s*(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(\s*(?:UTC|Z)\b)?)?")
+# the clock is hh:mm or hh:mm:ss; the token directly after it is read as a zone unless it is nothing or `local`
+CLOCK = r"(\d{2}:\d{2}(?::\d{2})?)(?:([ \t]*)(\S+))?"
+REFRESHED = re.compile(r"^\s*Refreshed:\s*(\d{4}-\d{2}-\d{2})(?:[ T]" + CLOCK + ")?")
+LOCAL_WORD = re.compile(r"^(?:[.,;:]*|\(?local(?![\w+\-:]).*)$", re.I)
 REFRESH_HEADING = re.compile(r"^##\s+Refresh time\s*$", re.I)
-DATED = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(\s*(?:UTC|Z)\b)?)?")
+DATED = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[ T]" + CLOCK + ")?")
 MAX_STALE_SHOWN = 50
 
 
@@ -1220,15 +1224,22 @@ def _stamp(project, rel):
         return None
 
 
+def _zone_of(match):
+    """The token after the clock when it names a zone (anything but nothing or `local`), else None."""
+    token = match.group(4)
+    return None if token is None or LOCAL_WORD.match(token) else match.group(3) + token
+
+
 def _refresh_of(page):
-    """(line number, date, time or None, whether the time says UTC) of the page's refresh time: its first
-    `Refreshed: <date> [<time> [UTC]]` line,
-    else the first line under the shipped template's `## Refresh time` heading that begins with a date; None when it has neither."""
+    """(line number, date, time or None, the zone as written or None) of the page's refresh time: its first
+    `Refreshed: <date> [<time> [local]]` line, else the first line under the shipped template's `## Refresh time`
+    heading that begins with a date; None when it has neither. The zone is the token directly after the time when it
+    is anything but `local` (`Z`, `UTC`, `+02:00`, ...): only the machine's local clock can be read."""
     lines = page.split("\n")
     for at, entry in enumerate(lines):
         match = REFRESHED.match(entry)
         if match:
-            return at + 1, match.group(1), match.group(2), bool(match.group(3))
+            return at + 1, match.group(1), match.group(2), _zone_of(match)
     for at, entry in enumerate(lines):
         if REFRESH_HEADING.match(entry):
             for later in range(at + 1, len(lines)):
@@ -1236,16 +1247,15 @@ def _refresh_of(page):
                     break
                 match = DATED.match(re.sub(r"^\s*(?:[-*]\s+)?", "", lines[later]))
                 if match and not _bad_date(match.group(1)):
-                    return later + 1, match.group(1), match.group(2), bool(match.group(3))
+                    return later + 1, match.group(1), match.group(2), _zone_of(match)
             break
     return None
 
 
-def _local_minute(stamp, utc=False):
-    """The page's own clock for a commit time: local (UTC when the page says UTC), to the minute, as
-    "yyyy-mm-dd hh:mm"."""
-    moment = datetime.datetime.fromtimestamp(stamp, datetime.timezone.utc if utc else None)
-    return moment.strftime("%Y-%m-%d %H:%M")
+def _local_minute(stamp, seconds=False):
+    """The page's own clock for a commit time: the machine's local time, as "yyyy-mm-dd hh:mm" (with ":ss" when
+    the page's time has seconds)."""
+    return datetime.datetime.fromtimestamp(stamp).strftime("%Y-%m-%d %H:%M" + (":%S" if seconds else ""))
 
 
 def _read_text(path):
@@ -1298,10 +1308,13 @@ def board_faults(project):
             out.append((page_rel, 1, 'no "Refreshed: <yyyy-mm-dd> <hh:mm>" line (or dated line under "## Refresh '
                                      'time"), so it cannot be told whether it is current', OWNER_CTO, "STALE"))
         else:
-            at, day, clock, utc = refreshed
+            at, day, clock, zone = refreshed
             shown = day + (" " + clock if clock else "")
             culprit = None
-            if day < newest[0]:
+            if zone:
+                out.append((page_rel, at, 'the refresh time "%s" names a zone; write local time (yyyy-mm-dd '
+                                          'hh:mm, or hh:mm:ss)' % (shown + zone), OWNER_CTO, "STALE"))
+            elif day < newest[0]:
                 culprit = newest
             elif day == newest[0]:
                 # the page's day: every decision dated that day, by its latest git stamp, against the page's own
@@ -1314,7 +1327,8 @@ def board_faults(project):
                     stamp = _stamp(project, "%s/decisions/%s" % (board, name))
                     if stamp is None:
                         continue
-                    late = (_local_minute(stamp, utc) > shown) if clock else (page_at is not None and stamp > page_at)
+                    late = (_local_minute(stamp, len(clock) > 5) > shown) if clock \
+                        else (page_at is not None and stamp > page_at)
                     if late and (latest is None or stamp > latest[0]):
                         latest = (stamp, date, name)
                 if latest:
@@ -1366,10 +1380,11 @@ def run_board(project, _value=True):
         return 1
     for entry in lines:
         _say(entry)
+    extra = " (%d warning%s)" % (warned, "s"[:warned != 1]) if warned else ""
     if count:
-        _say("FAIL  board records: %d stale" % count)
+        _say("FAIL  board records: %d stale%s" % (count, extra))
     else:
-        _say("ok    board records: none stale" + (" (%d warning%s)" % (warned, "s"[:warned != 1]) if warned else ""))
+        _say("ok    board records: none stale" + extra)
     return 1 if count else 0
 
 

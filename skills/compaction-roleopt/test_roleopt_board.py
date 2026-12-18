@@ -174,6 +174,16 @@ def warned(n: int) -> str:
         f'ok    board records: none stale ({n} warnings)\n')
 
 
+@pytest.mark.parametrize('faults, warnings', [(10, 100), (60, 30)])
+def test_the_warning_count_comes_from_the_closing_line_past_the_fifty_line_cap(g: G, faults: int,
+                                                                               warnings: int) -> None:
+    shown = ''.join(f'STALE  board/briefs/b{i}.md:8: items: absent (owner: CTO)\n' for i in range(min(faults, 50)))
+    shown += ''.join(f'WARN  board/briefs/w{i}.md:8: items: absent (owner: CTO)\n' for i in range(50 - min(faults, 50)))
+    fake_check(g, shown + f'FAIL  board records: {faults} stale ({warnings} warnings)\n')
+    out = g.said('prompt', 'B23', 100, prompt='/demo-tl')
+    assert f'{warnings} board warnings' in out and 'stale board records' in out, out
+
+
 def test_the_note_with_warnings_only_counts_them_and_names_the_command(g: G) -> None:
     fake_check(g, warned(3))
     out = g.said('prompt', 'B20', 100, prompt='/demo-tl')

@@ -628,8 +628,10 @@ def board_script(root: str) -> str | None:
 
 
 def board_note(root: str, head: str) -> str | None:
-    """One line per stale board record, with its owner, from the project's `atrio_check.py --board`; None when nothing
-    is stale or when the check is absent, fails or is slow. It never raises."""
+    """The note on the project's `atrio_check.py --board`: one line per stale record with its owner (at most
+    BOARD_LINES, the rest counted), then a line counting the warnings. The count is read from the check's closing
+    line, which carries "(N warnings)" with or without faults. None when there is neither a stale record nor a
+    warning, or when the check is absent, fails or is slow. It never raises."""
     try:
         script = board_script(root)
         if not script:
@@ -638,7 +640,9 @@ def board_note(root: str, head: str) -> str | None:
                               timeout=BOARD_TIMEOUT_S, check=False)
         out = done.stdout.decode('utf-8', 'replace').splitlines()
         found = [x.strip()[len('STALE'):].strip() for x in out if x.startswith('STALE')]
-        warned = sum(1 for x in out if x.startswith('WARN '))
+        closing = next((x for x in reversed(out) if x.startswith(('FAIL  board records', 'ok    board records'))), '')
+        counted = re.search(r'\((\d+) warnings?\)', closing)
+        warned = int(counted.group(1)) if counted else 0
         if not found and not warned:
             return None
         lines = [x if len(x) <= BOARD_LINE_MAX else x[:BOARD_LINE_MAX - 3] + '...' for x in found[:BOARD_LINES]]
