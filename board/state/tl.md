@@ -43,7 +43,7 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
   17.6M against 15M/22M). Its delta review's S1 and nice 2-3 go into Lane Gates' first step.
 - **Switched** to the 400,000 setting at 13:15 (the CEO's `/autocompact 400000`; `/cto/61`, `/cto/63` acked).
 - **Running (opened 13:16-13:19 from main e41ec8e/2e0c2d6; one line to the CTO):**
-  - **Lane GitEnv** (item 120, 6M/9M), `.worktrees/atrio-20261216-2-gitenv`: Opus worker `a31e8e08de0963865`. Then an
+  - **Lane GitEnv** (item 120, 6M/9M): built at cf8c5c90 (worker `a31e8e08de0963865`, 0.22M), guard 14/14; Opus review `a91eb54f892ed778a`. Then an
     Opus review. Spend (item 122, 3M/5M + the Architect's script) opens after its merge.
   - **Lane Gates** (27M/40M), `.worktrees/atrio-20261216-2-gates`: phase 1 Opus worker `a6cd4aab73df6f0a5` (Log's S1
     + nice 2-3, gate 3, gate 6 + `booted`, session-start text; stops at phase end). Phase 2 a fresh Opus worker:
