@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-18, 13:32 local by the clock: re-booted in place after an idle compaction (guard and seat
-checked, both peers told). The CEO has not yet typed `/autocompact 294000` here (400,000-token role windows).**
+**Last event covered: 2026-12-18, 14:49 local by the clock: consult `atrio-20261218-3` answered and pointed to; past my
+warning. This window's lines are 190k / 240k / 266k (profile 400,000 / 300,000); the switch to 550,000 / 400,000 is pending.**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -29,18 +29,18 @@ No sub-agent of mine is running.
   54 minutes; a state machine, an event log, six gates, five probes; the golden test. **The CEO decided: the full build
   before the tag** (`/cto/51`, probes first; grant 680M). Mine: advise the TL's lane plan when asked; the signing-run step
   into `docs/releases.md` at the docs gate; the gauge page and the manual at the merges.
+- **Consult `atrio-20261218-3`** (named context lines, the CEO's directive; item 124): ANSWERED (`e696a1f`, pointer
+  `-18-3/architect/1`). Three points wait for the CEO; then Cycle-Text, the gauge, Docs' text part. Mine: a rule in
+  `docs/architecture.md` (token keys only, old keys read one release) at the gauge's merge; my docs at each merge.
 - **Consult `atrio-20261218-2`** (Lane Records after two FAILs, §6): answered; (A) with three additions; `/cto/44` took one.
 - **Consult `atrio-20261217-10`** (`/atrio`'s start-load audit, item 107): answered; threshold 10,000 estimated
-  tokens, chars / 2.7. Challenged after its second FAIL (forward line, `/architect/2`, acked): (A), git-ignored files
-  personal, the fold's wording. At that lane's merge: `docs/adopting.md` gains the threshold and the count.
+  tokens, chars / 2.7. Lane 107 merged (`0c57a1b`); its docs are written.
 - **Consult `atrio-20261217-8`** (v2.7's docs and a manual; the CEO's release gate): **ANSWERED 2026-12-17**,
   accepted (`/cto/2`). The manual `docs/manual.md` after the last behaviour lane; a cold read and a walk-through;
   about 30M; the docs line binds every release (`docs/releases.md` step 1). The CEO said yes to part 3 (`ed84adb`):
   README and vision wording with the manual, one go, floor 354k. Next: deep pages per merge, the manual.
-- **Consult `atrio-20261217-7`** (a helper per role; item 100): answered, accepted; test passed (0.8M against
-  about 6M). The CEO decided a helper per role in v2.7; my addendum (A1 to A5) accepted (`/cto/5`), guard lane
-  `-16-2/cto/9`. A5's docs are written. **Decided 2026-12-18** (forward line, `541eba7`; `-16-2/architect/8`, acked):
-  a variable the guard cannot see is not refused, a named limit; Lane 83 folds one test that pins it.
+- **Consult `atrio-20261217-7`** (a helper per role; item 100): answered, accepted, built; A5's docs written. Decided
+  2026-12-18 (`541eba7`): a variable the guard cannot see is not refused, a named limit (Lane 83's test pins it).
 - **Consult `atrio-20261217-6`** (context lines for any window, sub-agents, each role on its own clock; items 54,
   55): **ANSWERED 2026-12-17**, pointer `-17-6/architect/1`. Shaped by the CEO's four directions and his decision
   to land it in v2.7 (`board/decisions/2026-12-17-compaction-rules-in-v2-7.md`). **The CEO accepted all seven
@@ -64,7 +64,7 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- **Check-in `seat/architect/20`** to both peers (13:31 local; last handled `-16-2/cto/57`, Log's hold release). **No
+- **`-18-3/architect/1`** (the consult's pointer, 14:49 local): not yet acked. Check-in `seat/architect/20` sent. **No
   hold;** Log merged at `357814f`, its docs pushed. Next: a result that changes a gate comes to me first (`/cto/52`); the manual and
   the cycle's docs wait for Lane Cycle-Text (`/cto/55`); item 120 before the tag (`/cto/57`); the signing-run step at the gate.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
@@ -76,19 +76,20 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification); `/cto/5`; `-17-8/cto/1` to `/cto/3`; item 102 filed (`aa81890`).
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
-  open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`.
-- Next ids of mine: `atrio-20261218-1/architect/7`; `seat/architect/21`; `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/15`; `atrio-20261217-8/architect/3`.
+  open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`; `-16-2/cto/61` and the renumbering to `-18-3`.
+- Next ids of mine: `atrio-20261218-3/architect/2`; `atrio-20261218-1/architect/7`; `seat/architect/21`; `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/16`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
 
 ## Files outside the repo
-- The scratch folder: `doccheck.py` (below), `helper_measure.py`, the consults' scripts and notes; rebuilt if lost.
+- The scratch folder: `doccheck.py` (below), `helper_measure.py`, `nl_250.py` (the named-lines measure), the consults' scripts and notes; rebuilt if lost.
 
 ## Honest misses
 - 2026-12-18: the drain I designed (`-17-6`, part 6) assumed a compaction follows a hand-over; the TL stood still
   for 92 minutes (`-18-1`). My fold wording for Lane 107 checked per file where `/cto/43` says per line. My zone
   rule for Lane Records (`-18-2`) failed its round. This file's times were guessed, up to 2.5 hours off, three times.
+  I gave the TL's Records consult an id of my own (`-18-2`); the CTO's next brief collided. An id is the CTO's to issue.
 - 2026-12-17: consult `-17-6`'s floor ignored the 60 % cap. The gauge lane's worker found it (floor now about 354k).
 - 2026-12-16: I wrote `README.md` and `docs/vision.md` into `docs/path-classes.md` as CEO-gated without asking what
   else reads the class; the merge tool's text rule does, and the first merge after found it (`ce79e05`).
@@ -112,7 +113,6 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - A new page's file name goes through the name check's path rule before the page or a link to it is written.
 - Several edits of one file go one after another; sent in one step, the last one written wins.
 - A guard's refusal is not worked around by another command that does the same thing: say what was refused, ask.
-- A request's reference is read at its source before advice rests on it: grill-me's rhythm had changed.
 - A check stops the commit by its exit code, in the same command chain, never by my reading of what it printed.
 - Before acking a hold, look at what the checkout holds unpushed, another role's commit included, and say it.
 
