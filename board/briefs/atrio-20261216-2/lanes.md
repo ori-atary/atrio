@@ -134,6 +134,9 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
   percents, token keys, the old keys read one release as a fallback; opens when Lane Gates merges.
 - **Lane Spend**: `issue/atrio-20261216-2-spend`, backlog item 122 (`/cto/60`): the spend measure as a tool, with the
   Architect's measure script folded in (`/cto/62`).
+- **Lane 128**: `issue/atrio-20261216-2-item128`, backlog item 128 (`/cto/66`, `/cto/68`): the Gates delta review's two
+  should-fix for the boot gate and Lines' delta review's should-fix 1 and nices 1-3, with the TL's live boot with
+  `boot_gate` on; opens when Lane Lines merges.
 
 ## Lane states
 - 2026-12-16: planned. T waits for G2 (brief `atrio-20261215-1`): its fresh delta review is running. Nothing is open.
