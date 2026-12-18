@@ -36,7 +36,7 @@ Architect's findings keep their own facts; this file only gathers them.
 | Lane Gates | 27M / 40M | 36.5M at phase 1 built, phase 2 building | | `lanes.md` |
 | Lane Harness | 15M / 22M | 41.5M at its first review (FAIL, four must-fix), fix round running | build, review | `lanes.md` |
 | Lane Cycle-Text | 8M / 12M (`/cto/52`); 9.5M / 14.5M with item 124's text | 30.7M at its first review (FAIL, one small must-fix) | draft, review | `lanes.md` |
-| All sessions since 12-16, every window | the forecast 1.4B to 1.55B | 1,592.4M at GitEnv's merge; 170M to 210M more forecast to the tag by the TL | | `/cto/65` |
+| All sessions since 12-16, every window | the forecast 1.4B to 1.55B | 1,592.4M at GitEnv's merge. Re-priced by `/cto/65` (calls times context carried): sub-agents 157M / 230M to the tag (Spend 12.5M/18M, Lines 20M/30M, Harness fix 6M/9M, Cycle-Text fix 9M/13M, Gates' rest 36M/50M, Docs' text 13.5M/20M, Signing 50M/75M, drill 4 10M/14M); the TL window 80M to 120M; the CTO and Architect windows about 60M to 100M (the CTO's guess). Total at the tag about 1.9B, up to 2.05B | | `/cto/65`, the TL's ack |
 | Lane Lines (item 124's gauge part) | 5M / 8M | | | `lanes.md` |
 | The CEO's `/atrio` window (helpers) | (its brief) | four times its figure | 1 | `.claude/atrio_record_2026-12-18.md`, finding 6 |
 
