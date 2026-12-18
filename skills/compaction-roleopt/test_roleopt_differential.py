@@ -36,7 +36,13 @@ SEAT_NOTE = re.compile(r' It holds the [a-z-]+ seat\.')  # the re-boot line name
 VOLATILE = {'handed_off_at'}
 # v2.7 (brief atrio-20261216-2, gauge lane): the warning line's text names the line in tokens, the step rule and, for
 # the TL, the drain. Its place and its opening words stay the base's; only its body after "the hand-over is at" differs.
-WARNING = re.compile(r'(context \d+% used: the hand-over is at )[^"]*?(?=\\n|"\}\})')
+# Lane Gates, phase 2 (same brief): no printed line names a percent, and the lines carry the names the CEO picked
+# (consult atrio-20261218-4): the warning, the hand-over line and the alarm of a missing compaction name tokens. Each
+# keeps its place; the base's percent form and the head's token form are read as one.
+WARNING = re.compile(r'(context )\d+(?:% used: the hand-over is at | tokens used, past the short-step line: )'
+                     r'[^"]*?(?=\\n|"\}\})')
+LINE = re.compile(r'context \d+(?:% used, the hand-over line| tokens used, past the hand-over line \(\d+ tokens\)):')
+ALARM = re.compile(r'no compaction came by \d+(?:%| tokens, past the compaction point \(\d+ tokens\)):')
 # The TL's drain, also said with the hand-over line when one reading jumps past the warning; the pre-compact brief no
 # longer names a percent ("its 60% line" became "its hand-over line", true wherever the line sits).
 DRAIN = re.compile(r' Drain your sub-agents now:[^"]*?ids, not names\.')
@@ -66,8 +72,10 @@ BOUNDARY = json.dumps({'type': 'system', 'subtype': 'compact_boundary'})
 
 
 class Side:
-    def __init__(self, tmp: Path, name: str, script: Path, cfg: dict[str, Any], prose: bool) -> None:
+    def __init__(self, tmp: Path, name: str, script: Path, cfg: dict[str, Any], prose: bool,
+                 flags: tuple[str, ...] = ()) -> None:
         self.root = tmp / name
+        self.flags = flags  # the pre-compact entry's own arguments
         (self.root / 'proj' / '.claude').mkdir(parents=True)
         (self.root / 'proj' / '.claude' / 'roleopt.json').write_text(json.dumps(cfg), 'utf-8')
         cfgdir = self.root / 'cfg'
@@ -94,10 +102,12 @@ class Side:
                                check=False)
         else:
             raw = step.get('stdin', json.dumps(hook).encode())
-            r = subprocess.run([sys.executable, str(self.script), step['mode']], input=raw,
+            more = self.flags if step['mode'] == 'pre-compact' else ()
+            r = subprocess.run([sys.executable, str(self.script), step['mode'], *more], input=raw,
                                capture_output=True, env=self.env, check=False, timeout=60)
         shown = r.stdout.decode('utf-8') + '|' + r.stderr.decode('utf-8')
         shown = BRIEF.sub('handed over at its LINE', WARNING.sub(r'\1<WARNING>', DRAIN.sub('', SEAT_NOTE.sub('', shown))))
+        shown = ALARM.sub('<ALARM>:', LINE.sub('<LINE>:', shown))
         return r.returncode, shown.replace(str(self.script).replace(os.sep, '/'), '<GAUGE>')
 
     def seats(self) -> dict[str, Any]:
@@ -164,13 +174,17 @@ SCRIPTS: dict[str, list[dict[str, Any]]] = {
 }
 
 
+# The head also runs as the pre-compact entry that can hold (gate 2) is written: with no state file no gate applies,
+# so its output must be the base's too.
+@pytest.mark.parametrize('hold', [False, True], ids=['entry-before-gate-2', 'entry-that-may-hold'])
 @pytest.mark.parametrize('prose', [False, True], ids=['no-profile', 'prose-only-profile'])
 @pytest.mark.parametrize('name', list(SCRIPTS))
-def test_old_behaviour_is_unchanged_where_the_spec_does_not_change_it(tmp_path: Path, name: str, prose: bool) -> None:
+def test_old_behaviour_is_unchanged_where_the_spec_does_not_change_it(tmp_path: Path, name: str, prose: bool,
+                                                                      hold: bool) -> None:
     base = base_script(tmp_path)
     cfg = {'roles': {}} if name.startswith('the config') else CFG
     a = Side(tmp_path, 'a', base, cfg, prose)
-    b = Side(tmp_path, 'b', HEAD, cfg, prose)
+    b = Side(tmp_path, 'b', HEAD, cfg, prose, ('--may-hold',) if hold else ())
     for step in SCRIPTS[name]:
         ra, rb = a.run(step), b.run(step)
         assert ra == rb, f'{step["mode"]}: base {ra} != head {rb}'

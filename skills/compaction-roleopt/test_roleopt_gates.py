@@ -178,7 +178,7 @@ def test_a_missing_state_file_is_refused_and_logged_and_nothing_is_marked(g: G) 
 def test_a_state_file_older_than_the_warning_is_refused_until_it_is_written_again(g: G) -> None:
     at_the_line(g, 'H2')  # the state file was written and committed before the warning
     r = handed(g, 'H2')
-    assert r.returncode == 1 and 'it was last written before the warning: bring it up to date in place' in r.stderr
+    assert r.returncode == 1 and 'it was last written before the short-step line: bring it up to date in place' in r.stderr
     fresh(g)
     r = handed(g, 'H2')
     assert r.returncode == 0, r.stderr
@@ -248,7 +248,7 @@ def test_every_reason_is_said_in_one_refusal_with_no_percent(g: G) -> None:
     r = handed(g, 'H8')
     assert r.returncode == 1 and not PERCENT.search(r.stderr)
     why = g.named('H8', 'refused')[-1]['detail']['why']
-    assert [w.split(':')[0] for w in why] == ['it was last written before the warning',
+    assert [w.split(':')[0] for w in why] == ['it was last written before the short-step line',
                                               "it lacks the template's headings \"Decisions\"",
                                               'it has 300 lines, far over its cap of about 150',
                                               'it is not committed']
@@ -320,7 +320,7 @@ def boot_steps(g: G, sid: str, offset: int | None = None) -> None:
 def test_with_the_boot_gate_on_booted_is_refused_until_the_boot_is_in_the_log(tmp_path: Path) -> None:
     g = gated(tmp_path)
     g.boot('B1')
-    assert g.events('B1')[0]['detail'] == {'by': 'the typed command', 'boot_gate': True}
+    assert g.events('B1')[0]['detail'] == {'by': 'the typed command', 'boot_gate': True, 'state_file': True}
     r = g.cli('booted', 'B1', sid='B1')
     assert r.returncode == 1 and 'booted refused (gate 6)' in r.stderr and not PERCENT.search(r.stderr)
     why = g.named('B1', 'refused')[-1]['detail']

@@ -31,15 +31,18 @@ main checkout; `<p>` is its folder name in lower case.
      ```
      `usable_tokens` is the window in tokens that the gauge falls back to where a seat in the profile has no valid
      `context_window` (use the seats' own number). The setting is section 3's, not this file's.
-  2. Add four hook entries to the project's `.claude/settings.local.json`. It is machine-local, so it may hold the
+  2. Add seven hook entries to the project's `.claude/settings.local.json`. It is machine-local, so it may hold the
      machine's paths.
      - **The events:**
        - `UserPromptSubmit`, mode `prompt`;
        - `PostToolUse`, matcher `*`, mode `post-tool`. It must be synchronous, never `"async"`, or a line read
          before a compaction lands after it.
-       - `PreCompact`, mode `pre-compact`;
+       - `PreCompact`, mode `pre-compact --may-hold`, with the command below that maps its hold to exit 2 (gate 2);
        - `SessionStart`, matcher `compact|resume`, mode `session-start`. It fires on a compaction and on a resume; a
          resume drops the role skill's own hooks, so the gauge's line on it tells the window to boot again.
+       - `Stop`, mode `stop` (gate 1, the turn's end);
+       - `PreToolUse`, matcher `Agent`, mode `pre-tool` (gate 4, the spawn);
+       - `PreToolUse`, matcher `Read`, mode `pre-tool` (gate 5, the big read). These two tools only, never `*`.
      - **Each entry** has `"shell": "bash"`, `"timeout": 15`, and this command:
        ```
        p="<PY>"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; "$p" -I "<absolute path of roleopt_gauge.py>" <mode> || exit 1
@@ -47,7 +50,13 @@ main checkout; `<p>` is its folder name in lower case.
        A failure leaves as exit 1, never 2 (an exit 2 from `UserPromptSubmit` rejects the prompt), so the harness shows
        its own hook-failed notice and the work goes on. The gauge itself says a caught fault in the window
        (`docs/gauge-failures.md`).
-     - Merge them into the hooks already there; never replace any.
+     - **The `PreCompact` entry's command** maps the gauge's hold (exit 3) to the harness's block (exit 2), and every
+       other failure to exit 1, so nothing but the gate can hold a compaction:
+       ```
+       p="<PY>"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; "$p" -I "<absolute path of roleopt_gauge.py>" pre-compact --may-hold; c=$?; [ $c -eq 3 ] && exit 2; [ $c -eq 0 ] || exit 1
+       ```
+     - Merge them into the hooks already there; never replace any. A project set up before keeps its entries as they
+       are until it is set up again.
   3. Confirm with `git check-ignore` that `settings.local.json` is ignored by git. If it is not, tell the CEO before
      writing.
 
@@ -72,7 +81,8 @@ Change only these parts. Keep everything else in the skill as it is.
 ## 4. Verify, then report
 1. Run the gauge's tests: `"<PY>" -m pytest <this folder>/test_roleopt_gauge.py -q -p no:cacheprovider`. For a
    project's own gauge, run its own suite instead.
-2. Feed each hook one sample JSON on stdin and check its effect. Set each sample's `"cwd"` to a scratch folder that holds
+2. Run `"<PY>" -I "<gauge>" hooks "<project folder>"`: it lists the seven entries and exits 0 when each is present
+   and right. Then feed each hook one sample JSON on stdin and check its effect. Set each sample's `"cwd"` to a scratch folder that holds
    only a copy of `.claude/roleopt.json`, leave `CLAUDE_PROJECT_DIR` unset and set `ROLEOPT_STATE_DIR` to a scratch
    folder: a `prompt` sample fed in the project claims the project's real seat file and locks the live role out.
    - `prompt` with `"prompt": "/<p>-tl"` records the role in the gauge's state;

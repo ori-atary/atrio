@@ -210,7 +210,7 @@ def test_the_warning_names_the_step_rule_with_s_as_given(tmp_path: Path) -> None
     w = W(tmp_path, 1_000_000, 684_000)
     w.start('S', 'demo-cto')
     text = w.said('post-tool', 'S', 551_000)
-    assert 'more than 50000 tokens of context' in text and 'the hand-over is at 600000 tokens (60%)' in text
+    assert 'more than the step limit, 50000 tokens of context' in text and 'the hand-over line is at 600000 tokens' in text
     assert 'Drain' not in text, 'only the TL drains'
 
 
