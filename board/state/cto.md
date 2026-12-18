@@ -5,7 +5,7 @@ file is public: name a file outside the repository by a placeholder, never a mac
 project's internals.
 
 Last event covered: 2026-12-18 04:02 local, re-booted in place after a resume (seat generation 4). The TL's and Architect's windows ended about 23:10 on 2026-12-17 (no longer listed); S and K are not merged; a merge lock from 23:07 is left. `main` at
-fa18254. Releases: v2.6 and v2.6.1 tagged. Waiting: the CEO reopens the TL and the Architect.
+fa18254. Releases: v2.6 and v2.6.1 tagged. The CEO woke the TL and the Architect at about 04:15; check-ins sent (`seat/cto/12`).
 
 ## Decisions and where each is recorded (`board/decisions/`)
 - Earlier ones stand (this file's git history, and `board/decisions/` by date).
@@ -73,7 +73,7 @@ fa18254. Releases: v2.6 and v2.6.1 tagged. Waiting: the CEO reopens the TL and t
 - All acked through: `20261215-1/cto/7`, `20261216-1/cto/4`, `20261216-2/cto/3`, `20261217-1/cto/1`, `-17-2/cto/3`,
   `-17-3/cto/2`, `-17-4/cto/1`, `-17-5/cto/3`, `-17-6/cto/6`, `seat/cto/11`.
 - **Next ids:** `20261215-1/cto/12`, `20261216-1/cto/5`, `20261216-2/cto/31`, `20261217-1/cto/2`, `-17-2/cto/4`,
-  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/8`, `-17-7/cto/8`, `-17-8/cto/4`, `-17-9/cto/13`, `seat/cto/12`.
+  `-17-3/cto/3`, `-17-4/cto/2`, `-17-5/cto/4`, `-17-6/cto/8`, `-17-7/cto/8`, `-17-8/cto/4`, `-17-9/cto/13`, `seat/cto/13`.
 - Received last: `-17-4` report and cost, consult `-17-6` answer.
 
 ## Messages drafted, not sent

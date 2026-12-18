@@ -1,11 +1,11 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 04:02 local.
+Refreshed: 2026-12-18 04:05 local.
 
 ## Decisions waiting
 
-- Reopen the TL and the Architect windows: both ended about 23:10 on 2026-12-17, before S and K merged. The TL with `/model claude-opus-5-5`, then `/atrio-tl`; the Architect with `/model claude-fable-5-2`, then `/atrio-architect`.
+None right now.
 
 ## Next for the CEO
 
