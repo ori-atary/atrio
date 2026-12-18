@@ -283,6 +283,7 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 13:16 UTC Lane Lines: not yet opened; item 124's gauge part goes in its own lane right after Lane Gates (the TL's call under `/cto/62`: one owner of the gauge at a time; by then the CEO's names from consult `atrio-20261218-4` are expected, so no rename step). Estimate 5M central, 8M buffered.
 - 2026-12-18 13:16 UTC Lane Spend: not yet opened; opens after Lane GitEnv merges. Estimate 3M central, 5M buffered, plus the Architect's script folded in.
 - 2026-12-18 13:16 UTC Lane Cycle-Text: waits for the CEO's pick of the names (`/cto/63`).
+- 2026-12-18 13:18 UTC Lane Harness: opened beside Lane Gates from main at 2e0c2d6, worktree `.worktrees/atrio-20261216-2-harness`; an Opus worker (its checker signs the mechanism, `/cto/51` point 4), then an Opus review. The fixture, workload with its answer key, runner and the marks checker with tests; no live run (the runs are Lane Signing's). The marks' numbers come from the gauge's own lines, not fixed values (`/cto/61`'s windows; Lane Lines follows). Gate events are read through one table filled when Lane Gates fixes their names. Estimate 15M central, 22M buffered.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
