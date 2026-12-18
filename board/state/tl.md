@@ -38,8 +38,10 @@ for an in-place hand-over (the gauge's warning at 54 %). v2.7 is the one open br
       so far; should-fixes: arithmetic in double quotes reopens gaps; a helper's or reviewer's own scratch worktree
       removal and `git apply` refused without a way; glued-brace script blocks unread (item 83's own hole: a scope
       decision for the CTO); three tests. Also: the Architect's unseen-variable test is not in the head.
-    - `a9bf0aec3c77da2ff`: Lane Records round 2 worker (`issue/atrio-20261216-2-records`, from 8170a12b), with items
-      113 and `/cto/35`'s `items:` ruling.
+    - `a9bf0aec3c77da2ff`: Lane Records round 2, **ended**: head 6bfd58c8, pushed (report in its last commit
+      message; items 113 and `/cto/35` folded). Next: an Opus delta review, the suite, the merge. Behaviour changes for
+      the Architect's docs: a page is judged by its own refresh time; a merge is refused when the Lanes list names
+      branches but not this one; `items:` warns.
     - `aaf677581acf18c55`: Lane 107 round 2 worker, **ended**: head 9743633d, pushed (report in its last commit
       message). Next: an Opus delta review, the suite, the CEO's go, the merge.
     - `a382b068f73b6ba67`: the Drills designer, **ended**: drill 4 ready (`<scratch>/atrio-drills/`, README and
