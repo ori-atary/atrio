@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-18, about 09:20 local: consult `atrio-20261218-1` revised on the CEO's direction
-(`2c2e9f6`), pointer `-18-1/architect/4` sent to the CTO; Lanes Records and 107 challenged (§6), both (A).**
+**Last event covered: 2026-12-18, about 10:20 local: Lane 83 merged (`dc71a84`) and its guard docs pushed; Lanes
+107 and Records challenged at their third FAILs (`/cto/47` ruled for 107; Records with the CTO).**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -63,12 +63,8 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- **DOCS HOLD since about 09:25 local 2026-12-18** (the TL: Lane 83 merging at `c2015133`, 30 to 40 minutes); no docs
-  commit or push until its release. Drafted in scratch, dry-run clean, probed against the lane's head: `g83_222.py`
-  (give it the merge commit's short id; first check main's guard blob is `63c13fc8`; it names `/cto/40`'s glued
-  block), `fwd_223.py` (Lane 107's third FAIL; `-17-10/architect/3`, `/4`; ruled `/cto/47`: tracked-only rule) and
-  `fwd_225.py` (Lane Records' third FAIL; `-18-2/architect/2`: (B), the page local, lane lines stay UTC). Then Lane
-  107's merge: `docs/adopting.md`. Lane Records: `docs/atrio-check.md`, `docs/merge-tool.md` (name both zones).
+- **No hold now** (Lane 83 merged at `dc71a84`; the guard page, the count and both third-FAIL records are pushed).
+  Next: Lane 107's merge (`docs/adopting.md`); Lane Records' (`docs/atrio-check.md`, `docs/merge-tool.md`: both zones).
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
 
