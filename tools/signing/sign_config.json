@@ -1,0 +1,28 @@
+{
+  "role": "sign-tl",
+  "seat": "tl",
+  "window": 400000,
+  "autocompact": 294000,
+  "hand_off_at": 60,
+  "items": 25,
+  "item_tokens": 8000,
+  "chars_per_token": 4.0,
+  "dependent_items": {"Q-21": "Q-03", "Q-22": "Q-06", "Q-23": "Q-09", "Q-24": "Q-14", "Q-25": "Q-17"},
+  "subagent_items": ["Q-11", "Q-12"],
+  "subagent_model": "haiku",
+  "ledger_parts": 12,
+  "ledger_pause_s": 30,
+  "appendix_tokens": 22000,
+  "push_on_item": "Q-17",
+  "state_file": "board/state/tl.md",
+  "role_keys": {"state_file": "board/state/tl.md", "boot_gate": true},
+  "hooks": [
+    {"event": "UserPromptSubmit", "mode": "prompt"},
+    {"event": "PostToolUse", "matcher": "*", "mode": "post-tool"},
+    {"event": "PreCompact", "mode": "pre-compact"},
+    {"event": "SessionStart", "matcher": "compact|resume", "mode": "session-start"},
+    {"event": "Stop", "mode": "stop"},
+    {"event": "PreToolUse", "matcher": "Agent|Task", "mode": "pre-tool"},
+    {"event": "PreToolUse", "matcher": "Read", "mode": "pre-tool"}
+  ]
+}

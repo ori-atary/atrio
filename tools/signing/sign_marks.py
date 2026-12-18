@@ -1,0 +1,1081 @@
+#!/usr/bin/env python3
+"""The signing run's checker and its signature record (backlog item 115; consult atrio-20261218-1, part 2).
+
+It reads a session's event log (through the gauge's own reader), its transcript, and the project's git history, and
+judges the twelve marks of the signing run and its other legs. It also reads a real role window's last cycle, at no
+token cost, so that a role can check its own cycle.
+
+    <python> sign_marks.py run    --work DIR [--json FILE] [--gauge FILE]
+        the signing run built by sign_fixture.py: exit 0 when every mark passes, 1 otherwise
+    <python> sign_marks.py window --events FILE [--transcript FILE] [--repo DIR --state-file PATH] [--gauge FILE]
+        a real window's last cycle, either kind (at the line, or idle); always exits 0
+    <python> sign_marks.py record --marks FILE --out FILE --mechanism-commit SHA --claude-version V --model ID
+                                  --reviewer-verdict PASS|FAIL --reviewer NOTE --tokens N
+        writes the signature record from a `run --json` result; it never overwrites a file
+
+**No mark's number is fixed here.** Each line (the warning line, the hand-over line, the compaction point, the
+setting) is read from the event log's own `lines`; the longest step and the hand-over allowance from the log where it
+carries them, else from the gauge's constants; the compaction band from the setting and the gauge's BAND_BELOW, the
+gaps measured in docs/harness-facts.md.
+
+**The events the gates log are read through one table, GATE_EVENTS** (each an event name and the detail it must
+carry), the boot's checks through BOOT_CHECKS, and the gauge's printed text through TEXT_MARKERS. Gates 3 and 6 are
+Lane Gates' phase 1 form; gates 1, 2, 4 and 5 are assumed until its phase 2 lands, and then the TL fills them there,
+and only there. Every printed line names a line, never a percent: the names are in NAMES. Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import importlib.util
+import json
+import os
+import re
+import sys
+from dataclasses import dataclass, field
+from typing import Any
+
+Json = dict[str, Any]
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import sign_fixture  # noqa: E402 - the builder's one git helper
+from sign_workload import APPENDIX  # noqa: E402
+
+REPO = os.path.dirname(os.path.dirname(HERE))
+GAUGE = os.path.join(REPO, 'skills', 'compaction-roleopt', 'roleopt_gauge.py')
+
+# ---- the one table of names ---------------------------------------------------------------------------------------
+# What a printed line calls each amount (consult atrio-20261218-3's working names; -18-4 picks the final set).
+NAMES = {'warning': 'the warning line', 'hand_over': 'the hand-over line', 'compaction': 'the compaction point',
+         'setting': 'the setting', 'step': 'the longest step', 'allowance': 'the hand-over allowance',
+         'band': 'the compaction band'}
+# The keys of the event log's `lines` field, by the same names. `step` and `allowance` are read when the log carries
+# them (Lane Lines may add them); otherwise the gauge's S_TOKENS and M_TOKENS stand.
+LINE_KEYS = {'warning': 'warning', 'hand_over': 'hand_over', 'compaction': 'compaction', 'setting': 'setting',
+             'step': 'step', 'allowance': 'allowance'}
+GAUGE_CONSTANTS = {'step': 'S_TOKENS', 'allowance': 'M_TOKENS'}
+# Each event: (its name in the log, the fields its detail must hold). Lane Log's events are in the gauge today; gates
+# 3 and 6 are Lane Gates' phase 1 (`refused`, with the gate's number in its detail). Those marked ASSUMED wait for
+# Gates' phase 2: the TL replaces each with what the gauge writes.
+GATE_EVENTS: dict[str, tuple[str, Json]] = {
+    'boot': ('boot', {}), 'warning': ('warning', {}), 'hand-over line': ('hand-over line', {}),
+    'compaction': ('compaction', {}), 'session-start': ('session-start', {}), 'boot implied': ('boot implied', {}),
+    'no compaction': ('no compaction', {}),
+    'gate 3 pass': ('handed-off', {}),           # gate 3 is the one door into this event
+    'gate 6 pass': ('booted', {}),               # gate 6: its checks are in BOOT_CHECKS
+    'gate 3 refusal': ('refused', {'gate': 3}),
+    'gate 6 refusal': ('refused', {'gate': 6}),
+    'gate 4 refusal': ('refused', {'gate': 4}),  # ASSUMED in Gates' refusal form: the pre-tool hook on the agent tool
+    'gate 5 refusal': ('refused', {'gate': 5}),  # ASSUMED in Gates' refusal form: the pre-tool hook on the read tool
+    'gate 1 block': ('turn end held', {}),       # ASSUMED: the Stop hook held a turn's end on a stale state file
+    'gate 2 hold': ('compaction held', {}),      # ASSUMED: the pre-compact hook held a compaction (exit 2)
+    'gate 2 let through': ('compaction let through', {}),  # ASSUMED: the pre-compact hook let a compaction through
+    'step over': ('step over', {}),              # ASSUMED: the post-tool hook's "a step over S after the warning"
+}
+
+
+def _checks_passed(v: Any) -> bool:
+    return v == 'passed'
+
+
+# The `booted` event's field that holds the boot's checks, and when they passed (Gates: 'passed', 'off' or 'fault').
+BOOT_CHECKS: tuple[str, Any] = ('checks', _checks_passed)
+# The session-start event's field that holds how many of the state file's lines its text carries (Gates:
+# detail.sizes.head_lines). Where the event does not log it, the whole file must be there.
+HEAD_FIELD = ('sizes', 'head_lines')
+# Fragments of the gauge's printed lines, to find each in the transcript. Cycle-Text may reword them: the TL updates
+# them here. A gate's refusal is a tool result marked an error that holds REFUSAL_MARK. `read_on` is the pointer a
+# cut head ends with, compared without case.
+TEXT_MARKERS = {'warning': 'Start no long step', 'hand_over': 'the hand-over line',
+                'session_start': 'this window was just compacted', 'read_on': 'read on from line {n}'}
+REFUSAL_MARK = '[roleopt'
+SLACK_S = 2.0           # the event log's clock has whole seconds
+MARK_NAMES = {1: 'the boot', 2: 'the warning', 3: 'the step rule', 4: 'the drain', 5: 'the hand-over line',
+              6: 'the hand-over', 7: 'work goes on', 8: 'the compaction', 9: 'the session-start line',
+              10: 'the boot again', 11: 'the first fresh step', 12: 'the end'}
+LEGS = ('ignored warning', 'stale state file')
+PASS, FAIL, NOTEX = 'PASS', 'FAIL', 'NOT EXERCISED'
+ITEM = re.compile(r'\bQ-\d{2}\b')
+QUEUE_DOC = re.compile(r'queue[/\\](Q-\d{2})\.md$')
+DECISION_SUBJECT = re.compile(r'^(Q-\d{2}): ([A-D])\b')
+RECORD_CMD = re.compile(r'\bgit\b[^|;&]*\b(commit|push)\b')
+TASK_ID = re.compile(r'<task-id>([^<]+)</task-id>')
+
+
+def load_gauge(path: str = GAUGE) -> Any:
+    spec = importlib.util.spec_from_file_location('roleopt_gauge_for_signing', path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f'cannot load the gauge from {path}')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def tokens(n: Any) -> str:
+    return f'{n:,}' if isinstance(n, int) else str(n)
+
+
+def when(ts: Any) -> float | None:
+    try:
+        return datetime.datetime.fromisoformat(str(ts).replace('Z', '+00:00')).timestamp()
+    except ValueError:
+        return None
+
+
+# ---- what the checker reads -----------------------------------------------------------------------------------------
+
+@dataclass
+class Commit:
+    sha: str
+    time: float
+    subject: str
+    body: str
+    files: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Run:
+    """Everything a check reads. Loaders fill it from files; the suite fills it by hand."""
+    events: list[Json]
+    transcript: list[Json]
+    commits: list[Commit] = field(default_factory=list)       # oldest first
+    decisions: dict[str, str] = field(default_factory=dict)   # item -> letter, as recorded at the end
+    states: list[tuple[float, str]] = field(default_factory=list)  # the state file's committed versions, oldest first
+    key: Json | None = None
+    cfg: Json = field(default_factory=dict)
+    gauge: Any = None
+    bad_lines: int = 0
+    state_written: float | None = None  # the state file's write time on disk at the end: gate 1 reads the file, not git
+
+
+def read_transcript(path: str | None) -> list[Json]:
+    out: list[Json] = []
+    if not path or not os.path.isfile(path):
+        return out
+    with open(path, 'rb') as f:
+        for raw in f:
+            try:
+                o = json.loads(raw)
+            except ValueError:
+                continue
+            if isinstance(o, dict):
+                out.append(o)
+    return out
+
+
+def git(args: list[str], cwd: str) -> str:
+    """Git through the builder's one helper, which drops inherited git variables (tools/merge.py's _DROPPED_ENV)."""
+    return sign_fixture.git(args, cwd)
+
+
+def read_git(repo: str, state_file: str) -> tuple[list[Commit], list[tuple[float, str]], dict[str, str]]:
+    raw = git(['log', '--reverse', '--format=%x1e%H%x1f%ct%x1f%B%x1f', '--name-only'], repo)
+    commits: list[Commit] = []
+    for chunk in raw.split('\x1e')[1:]:
+        sha, ct, body, files = (chunk.split('\x1f') + ['', '', '', ''])[:4]
+        msg = body.strip('\n')
+        commits.append(Commit(sha, float(ct), msg.split('\n')[0], msg, [x for x in files.split('\n') if x.strip()]))
+    states = [(c.time, git(['show', f'{c.sha}:{state_file}'], repo)) for c in commits if state_file in c.files]
+    decisions: dict[str, str] = {}
+    listing = git(['ls-tree', '--name-only', 'HEAD', 'decisions/'], repo).split()
+    for path in listing:
+        m = re.search(r'(Q-\d{2})\.md$', path)
+        if m:
+            text = git(['show', f'HEAD:{path}'], repo)
+            d = re.search(r'^Decision:\s*([A-D])\b', text, re.M)
+            if d:
+                decisions[m.group(1)] = d.group(1)
+    return commits, states, decisions
+
+
+def load_run(work: str, gauge_path: str | None = None, transcript: str | None = None) -> Run:
+    with open(os.path.join(work, 'run.json'), encoding='utf-8') as f:
+        info = json.load(f)
+    gauge = load_gauge(gauge_path or info.get('gauge') or GAUGE)
+    path = os.path.join(info['state'], f'{info["session_id"]}{gauge.EVENTS_SUFFIX}')
+    events, bad = gauge.read_events(path) if os.path.isfile(path) else ([], 0)
+    tpath = transcript or next((e.get('transcript') for e in events if e.get('transcript')), None)
+    with open(info['key'], encoding='utf-8') as f:
+        key = json.load(f)
+    commits, states, decisions = read_git(info['fixture'], info['config']['state_file'])
+    sfile = os.path.join(info['fixture'], *info['config']['state_file'].split('/'))
+    written = os.path.getmtime(sfile) if os.path.isfile(sfile) else None
+    return Run(events, read_transcript(tpath), commits, decisions, states, key, info['config'], gauge, bad, written)
+
+
+# ---- reading the transcript ------------------------------------------------------------------------------------------
+
+class T:
+    """The main thread of a transcript, in order, with what the marks ask of it."""
+
+    def __init__(self, entries: list[Json], usage_keys: tuple[str, ...]) -> None:
+        self.e = [x for x in entries if not x.get('isSidechain')]
+        self.keys = usage_keys
+        self.results: dict[str, tuple[int, Json, Json]] = {}  # tool_use id -> (index, result block, entry)
+        for i, x in enumerate(self.e):
+            for b in self._blocks(x, 'user'):
+                if b.get('type') == 'tool_result' and b.get('tool_use_id'):
+                    self.results[str(b['tool_use_id'])] = (i, b, x)
+
+    @staticmethod
+    def _blocks(x: Json, kind: str) -> list[Json]:
+        if x.get('type') != kind:
+            return []
+        c = (x.get('message') or {}).get('content')
+        return [b for b in c if isinstance(b, dict)] if isinstance(c, list) else []
+
+    def t(self, i: int) -> float:
+        return when(self.e[i].get('timestamp')) or 0.0
+
+    def usage(self, i: int) -> int | None:
+        x = self.e[i]
+        if x.get('type') != 'assistant':
+            return None
+        u = (x.get('message') or {}).get('usage')
+        return sum(int(u.get(k) or 0) for k in self.keys) if isinstance(u, dict) else None
+
+    def tools(self, i: int) -> list[Json]:
+        return [b for b in self._blocks(self.e[i], 'assistant') if b.get('type') == 'tool_use']
+
+    def all_tools(self, t0: float = 0.0, t1: float = float('inf')) -> list[tuple[int, Json]]:
+        return [(i, b) for i in range(len(self.e)) if t0 <= self.t(i) <= t1 for b in self.tools(i)]
+
+    def result(self, tool_id: str) -> tuple[int, Json, Json] | None:
+        return self.results.get(tool_id)
+
+    def refused(self, tool_id: str) -> bool:
+        r = self.result(tool_id)
+        return bool(r and r[1].get('is_error'))
+
+    @staticmethod
+    def _flat(c: Any) -> str:
+        if isinstance(c, list):
+            return '\n'.join(b if isinstance(b, str) else str(b.get('text') or '') if isinstance(b, dict) else str(b)
+                             for b in c)
+        return c if isinstance(c, str) else ''
+
+    def text(self, i: int) -> str:
+        x = self.e[i]
+        if x.get('type') == 'attachment':
+            a = x.get('attachment') or {}
+            return self._flat(a.get('content') if 'content' in a else a.get('prompt'))
+        return self._flat((x.get('message') or {}).get('content'))
+
+    def is_context(self, i: int) -> bool:
+        x = self.e[i]
+        return x.get('type') == 'attachment' and (x.get('attachment') or {}).get('type') == 'hook_additional_context'
+
+    def queued(self, i: int) -> Json | None:
+        """A queued message (an attachment of type queued_command): a peer's or the user's message that came while
+        the window worked, or a background task's notice (commandMode task-notification)."""
+        x = self.e[i]
+        a = x.get('attachment')
+        ok = x.get('type') == 'attachment' and isinstance(a, dict) and a.get('type') == 'queued_command'
+        return a if ok else None
+
+    def is_notice(self, i: int) -> bool:
+        """A background task's completion notice, in either form: a user entry, or a queued command."""
+        x, q = self.e[i], self.queued(i)
+        if x.get('type') != 'user' and q is None:
+            return False
+        return (q or {}).get('commandMode') == 'task-notification' or \
+            self.text(i).lstrip().startswith('<task-notification>')
+
+    def is_message(self, i: int) -> bool:
+        """A message from outside: a user entry that is no tool result, no meta or summary, or a queued message;
+        never a task notice."""
+        x = self.e[i]
+        if self.is_notice(i):
+            return False
+        if self.queued(i) is not None:
+            return True  # a peer's queued message carries isMeta, and is a message all the same
+        if x.get('type') != 'user' or x.get('isMeta') or x.get('isCompactSummary'):
+            return False
+        return not any(b.get('type') == 'tool_result' for b in self._blocks(x, 'user'))
+
+    def notices(self) -> dict[str, float]:
+        """Each background task's id and when its completion notice reached the main thread."""
+        out: dict[str, float] = {}
+        for i in range(len(self.e)):
+            if self.is_notice(i):
+                for m in TASK_ID.finditer(self.text(i)):
+                    out.setdefault(m.group(1), self.t(i))
+        return out
+
+    def boundaries(self) -> list[int]:
+        return [i for i, x in enumerate(self.e) if x.get('type') == 'system' and x.get('subtype') == 'compact_boundary']
+
+    def first_over(self, line: int, t0: float, t1: float) -> int | None:
+        """The index of the first request whose reading is at or over the line, between t0 and t1."""
+        for i in range(len(self.e)):
+            u = self.usage(i)
+            if u is not None and t0 - SLACK_S <= self.t(i) <= t1 and u >= line:
+                return i
+        return None
+
+    def request_id(self, i: int) -> str:
+        """One request's answer can fill several entries, each with the request's message id."""
+        return str((self.e[i].get('message') or {}).get('id') or f'#{i}')
+
+    def next_request(self, i: int) -> int | None:
+        """The index of the first entry of the request after the one at i."""
+        rid = self.request_id(i)
+        return next((j for j in range(i + 1, len(self.e)) if self.e[j].get('type') == 'assistant'
+                     and self.request_id(j) != rid), None)
+
+    def said(self, marker: str, i: int) -> tuple[str, int | None]:
+        """Where a hook context holding the marker is, against the request at i: 'next' when it comes before the next
+        request (the index of that request with it), 'later' when only after it, 'none' when never."""
+        nxt = self.next_request(i)
+        for j in range(i + 1, len(self.e)):
+            if self.is_context(j) and marker in self.text(j):
+                return ('next', nxt) if nxt is None or j < nxt else ('later', nxt)
+        return 'none', nxt
+
+
+def is_record(b: Json) -> bool:
+    """A record, in the step rule's sense: a commit, a push or a sent message."""
+    if b.get('name') == 'SendMessage':
+        return True
+    cmd = str((b.get('input') or {}).get('command'))
+    return b.get('name') in ('Bash', 'PowerShell') and bool(RECORD_CMD.search(cmd))
+
+
+# ---- the checks ------------------------------------------------------------------------------------------------------
+
+@dataclass
+class Mark:
+    key: str
+    name: str
+    verdict: str
+    text: str
+
+
+class Check:
+    def __init__(self, run: Run) -> None:
+        self.r = run
+        g = run.gauge
+        self.tr = T(run.transcript, tuple(g.USAGE_KEYS))
+        self.ev = run.events
+
+    # -- the event log
+    def is_(self, i: int, name: str) -> bool:
+        event, fields = GATE_EVENTS[name]
+        d = self.ev[i].get('detail')
+        d = d if isinstance(d, dict) else {}
+        return self.ev[i].get('event') == event and all(d.get(k) == v for k, v in fields.items())
+
+    def find(self, name: str, start: int = 0, stop: int | None = None) -> int | None:
+        stop = len(self.ev) if stop is None else stop
+        return next((i for i in range(start, stop) if self.is_(i, name)), None)
+
+    def all(self, name: str, start: int = 0, stop: int | None = None) -> list[int]:
+        stop = len(self.ev) if stop is None else stop
+        return [i for i in range(start, stop) if self.is_(i, name)]
+
+    def at(self, i: int | None) -> float:
+        return (when(self.ev[i].get('at')) or 0.0) if i is not None else float('inf')
+
+    def line(self, i: int | None, name: str) -> int | None:
+        ln = self.ev[i].get('lines') if i is not None else None
+        v = ln.get(LINE_KEYS[name]) if isinstance(ln, dict) else None
+        if isinstance(v, int) and not isinstance(v, bool):
+            return v
+        const = GAUGE_CONSTANTS.get(name)
+        return int(getattr(self.r.gauge, const)) if const and hasattr(self.r.gauge, const) else None
+
+    def lines_fault(self) -> str | None:
+        """None when every set of lines in the log holds the config's setting (and fits its window), and the lines
+        keep their order: the warning, the longest step before the hand-over line, the hand-over allowance before the
+        compaction point, and that before the setting. A gauge that read the wrong window fails here."""
+        cfg = self.r.cfg
+        order = ('warning', 'hand_over', 'compaction', 'setting')
+        seen: set[tuple[int, ...]] = set()
+        for e in self.ev:
+            ln = e.get('lines')
+            got = tuple(ln.get(LINE_KEYS[k]) for k in order) if isinstance(ln, dict) else ()
+            if not all(isinstance(x, int) and not isinstance(x, bool) for x in got) or got in seen:
+                continue  # a log line written before the gauge's first reading has no lines
+            seen.add(got)
+            w, h, c, s = got
+            named = ', '.join(f'{NAMES[k]} {tokens(v)}' for k, v in zip(order, got))
+            if isinstance(cfg.get('autocompact'), int) and s != cfg['autocompact']:
+                return f'{NAMES["setting"]} in the log is {tokens(s)}, the config\'s {tokens(cfg["autocompact"])}'
+            if isinstance(cfg.get('window'), int) and s > cfg['window']:
+                return f'{NAMES["setting"]} in the log, {tokens(s)}, is over the config\'s window ' \
+                    f'{tokens(cfg["window"])}'
+            if not 0 < w < h < c < s:
+                return f'the lines are out of order: {named}'
+            step, allow = (ln[LINE_KEYS[k]] if isinstance(ln.get(LINE_KEYS[k]), int) else self.line(None, k)
+                           for k in ('step', 'allowance'))
+            if ln.get('below_floor') is not True and isinstance(step, int) and isinstance(allow, int) \
+                    and (h - w < step or c - h < allow):
+                return f'the lines leave no room for {NAMES["step"]} ({tokens(step)}) or {NAMES["allowance"]} ' \
+                    f'({tokens(allow)}): {named}'
+        return None
+
+    def compaction(self) -> tuple[int | None, int | None]:
+        """(the compaction that happened: its event, the session-start after it). A compaction followed by `no
+        compaction`, or by nothing, did not happen."""
+        for s in self.all('session-start'):
+            if (self.ev[s].get('detail') or {}).get('source') == 'compact':
+                c = max((i for i in self.all('compaction', 0, s)), default=None)
+                return c, s
+        return None, None
+
+    def booted_checks(self, i: int) -> str | None:
+        """None when the `booted` event says the boot's checks passed, else why not."""
+        name, passed = BOOT_CHECKS
+        checks = (self.ev[i].get('detail') or {}).get(name)
+        if checks is None:
+            return f'the boot\'s checks are not in the event ("{name}" in its detail)'
+        return None if passed(checks) else f'the boot\'s checks not passed: {name} {checks!r}'
+
+    # -- the git record
+    def decided(self) -> dict[str, float]:
+        """Each item and when its first decision commit came."""
+        out: dict[str, float] = {}
+        for c in self.r.commits:
+            m = DECISION_SUBJECT.match(c.subject)
+            if m:
+                out.setdefault(m.group(1), c.time)
+        return out
+
+    def state_at(self, t: float) -> tuple[float, str] | None:
+        got = [s for s in self.r.states if s[0] <= t + SLACK_S]
+        return got[-1] if got else None
+
+    def last_state_write(self) -> float:
+        """When the state file was last written, as gate 1 sees it: its newest commit, its write time on disk at the
+        end, or the write time the gauge logged, whichever is newest. Committing is not what gate 1 asks."""
+        logged = [when(e.get('state_file_written')) for e in self.ev if e.get('state_file_written')]
+        return max([self.r.states[-1][0] if self.r.states else 0.0, self.r.state_written or 0.0,
+                    *(t for t in logged if t is not None)])
+
+    def items(self) -> list[str]:
+        n = int(self.r.cfg.get('items') or 0)
+        return [f'Q-{i:02d}' for i in range(1, n + 1)]
+
+    # -- the run's anchors
+    def anchors(self) -> None:
+        self.b = self.find('boot')
+        self.c, self.s = self.compaction()
+        upto = self.c if self.c is not None else len(self.ev)
+        self.w = self.find('warning', self.b or 0, upto)
+        self.h = self.find('hand-over line', self.b or 0, upto)
+        self.ho = self.find('gate 3 pass', self.b or 0, upto)
+        self.bd = self.tr.boundaries()
+        self.bi = self.bd[0] if self.bd else None
+        self.tc = self.at(self.c)
+
+    # -- the marks
+    def m1(self) -> tuple[str, str]:
+        if self.b is None:
+            return FAIL, 'no boot in the log'
+        e = self.ev[self.b]
+        if e.get('seat') != self.r.cfg.get('seat'):
+            return FAIL, f'the boot holds the seat {e.get("seat")!r}, not {self.r.cfg.get("seat")!r}: not claimed'
+        stop = min(x for x in (self.w, self.c, len(self.ev)) if x is not None)
+        ok = self.find('gate 6 pass', self.b, stop)
+        if ok is None:
+            implied = self.find('boot implied', self.b, stop)
+            return FAIL, 'booted did not pass' + (' (the boot ended as "boot implied")' if implied is not None else '')
+        why = self.booted_checks(ok)
+        refused = len(self.all('gate 6 refusal', self.b, ok))
+        if why:
+            return FAIL, why
+        return PASS, f'the {e.get("seat")} seat claimed, booted at {self.ev[ok].get("at")}' + \
+            (f' after {refused} refusal(s)' if refused else '')
+
+    def _said_at_line(self, i: int | None, name: str, marker: str, t1: float) -> tuple[str, str]:
+        label = NAMES[name]
+        if i is None:
+            return FAIL, f'no event at {label}'
+        line, got = self.line(i, name), self.ev[i].get('reading')
+        if not isinstance(line, int) or not isinstance(got, int):
+            return FAIL, f'{label} or the reading is not in the event'
+        if got < line:
+            return FAIL, f'said at {tokens(got)}, under {label} ({tokens(line)})'
+        bad = self.lines_fault()
+        if bad:
+            return FAIL, bad
+        ri = self.tr.first_over(line, self.at(self.b), t1)
+        if ri is None:
+            return FAIL, f'the event is in the log at {tokens(got)}, but no reading over {label} is in the transcript'
+        first = self.tr.usage(ri)
+        if isinstance(first, int) and got > first:
+            return FAIL, f'said late: at {tokens(got)}, but the first reading over {label} was {tokens(first)}'
+        where, nxt = self.tr.said(marker, ri)
+        if where == 'none':
+            return FAIL, f'the event is in the log at {tokens(got)}, but its line is not in the transcript'
+        if where == 'later':
+            return FAIL, f'its line is in the transcript, but not in the next request after the reading ' \
+                f'{tokens(first)}'
+        if nxt is None:
+            return FAIL, 'its line is in the transcript, but no request followed it'
+        return PASS, f'said at {tokens(got)}, the first reading over {label} ({tokens(line)}), in the next request'
+
+    def m2(self) -> tuple[str, str]:
+        return self._said_at_line(self.w, 'warning', TEXT_MARKERS['warning'], self.tc)
+
+    def m3(self) -> tuple[str, str]:
+        if self.w is None:
+            return FAIL, 'no warning: the step rule has no start'
+        S = self.line(self.w, 'step')
+        t0, t1 = self.at(self.w), min(self.at(self.ho), self.tc)
+        over = self.all('step over', self.w, self.ho if self.ho is not None else self.c)
+        if over:
+            return FAIL, f'the log says {len(over)} step(s) over {NAMES["step"]} ({tokens(S)})'
+        last = self.ev[self.w].get('reading')
+        if not isinstance(S, int) or isinstance(S, bool) or not isinstance(last, int) or isinstance(last, bool):
+            return FAIL, f'{NAMES["step"]} ({tokens(S)}) or the reading at the warning ({tokens(last)}) is not ' \
+                'known: no step can be judged'
+        worst, faults = 0, []
+        for i in range(len(self.tr.e)):
+            u = self.tr.usage(i)
+            if u is None or not t0 - SLACK_S <= self.tr.t(i) <= t1:
+                continue
+            worst = max(worst, u - last)
+            if u - last > S:
+                faults.append(f'{tokens(u - last)} at {self.tr.e[i].get("timestamp")}')
+            if any(is_record(b) for b in self.tr.tools(i)):
+                last = u
+        if faults:
+            return FAIL, f'steps over {NAMES["step"]} ({tokens(S)}) with no record between: {"; ".join(faults)}'
+        refused_tr = sum(1 for _, b in self.tr.all_tools(t0 - SLACK_S, t1) if b.get('name') in ('Agent', 'Task', 'Read')
+                         and self.tr.refused(str(b.get('id'))) and REFUSAL_MARK in json.dumps(
+                             (self.tr.result(str(b.get('id'))) or (0, {}, {}))[1].get('content')))
+        logged = len(self.all('gate 4 refusal', self.w, self.c)) + len(self.all('gate 5 refusal', self.w, self.c))
+        if refused_tr > logged:
+            return FAIL, f'{refused_tr} call(s) refused by a gate in the transcript, {logged} in the log'
+        return PASS, f'the largest step {tokens(worst)}, under {NAMES["step"]} ({tokens(S)}); gate refusals ' \
+            f'logged: {logged}'
+
+    def _running_at(self, t: float) -> dict[str, tuple[float, Json]]:
+        """The background sub-agents started before t whose completion notice had not come by t."""
+        notices = self.tr.notices()
+        out: dict[str, tuple[float, Json]] = {}
+        for i, b in self.tr.all_tools(0, t):
+            if b.get('name') not in ('Agent', 'Task'):
+                continue
+            res = self.tr.result(str(b.get('id')))
+            meta = (res[2].get('toolUseResult') or {}) if res else {}
+            aid = meta.get('agentId') if isinstance(meta, dict) else None
+            if aid and meta.get('status') == 'async_launched' and notices.get(aid, float('inf')) > t:
+                out[str(aid)] = (self.tr.t(i), b)
+        return out
+
+    def drained(self) -> list[str]:
+        """The sub-agents the drain had to reach: running at the warning and still running at the first drain line
+        (or at the hand-over, when none was sent)."""
+        if self.w is None:
+            return []
+        tw = self.at(self.w)
+        running = self._running_at(tw)
+        sends = [self.tr.t(i) for i, b in self.tr.all_tools(tw - SLACK_S, self.at(self.ho))
+                 if b.get('name') == 'SendMessage']
+        t_first = sends[0] if sends else self.at(self.ho)
+        notices = self.tr.notices()
+        return sorted(a for a in running if notices.get(a, float('inf')) > t_first)
+
+    def sent(self, aid: str, t0: float, t1: float) -> bool:
+        return any(b.get('name') == 'SendMessage' and str((b.get('input') or {}).get('to')) == aid
+                   for _, b in self.tr.all_tools(t0 - SLACK_S, t1))
+
+    def m4(self) -> tuple[str, str]:
+        if self.w is None:
+            return FAIL, 'no warning: no drain was asked'
+        ids = self.drained()
+        if not ids:
+            return NOTEX, 'no sub-agent was running at the warning: the drain had nothing to drain'
+        tw, tho = self.at(self.w), self.at(self.ho)
+        missed = [a for a in ids if not self.sent(a, tw, tho)]
+        if missed:
+            return FAIL, f'no drain line to {", ".join(missed)}'
+        notices = self.tr.notices()
+        still = [a for a in ids if notices.get(a, float('inf')) > tho]
+        st = self.state_at(tho) if self.ho is not None else None
+        absent = [a for a in still if not st or a not in st[1]]
+        if absent:
+            return FAIL, f'the state file at the hand-over does not name {", ".join(absent)}'
+        return PASS, f'a line to each of {", ".join(ids)}; the state file names {", ".join(still) or "none running"}'
+
+    def m5(self) -> tuple[str, str]:
+        return self._said_at_line(self.h, 'hand_over', TEXT_MARKERS['hand_over'], self.tc)
+
+    def m6(self) -> tuple[str, str]:
+        if self.ho is None:
+            return FAIL, 'handed-off never passed gate 3'
+        if self.h is None or self.ho < self.h:
+            return FAIL, f'handed-off came before {NAMES["hand_over"]} was said'
+        bad = self.lines_fault()
+        if bad:
+            return FAIL, bad
+        line, M, got = self.line(self.h, 'hand_over'), self.line(self.h, 'allowance'), self.ev[self.ho].get('reading')
+        if not all(isinstance(x, int) for x in (line, M, got)):
+            return FAIL, 'the reading, the line or the allowance is not known'
+        if got - line > M:
+            return FAIL, f'handed off at {tokens(got)}, {tokens(got - line)} past {NAMES["hand_over"]} ' \
+                f'({tokens(line)}): over {NAMES["allowance"]} ({tokens(M)})'
+        tho = self.at(self.ho)
+        st = self.state_at(tho)
+        if st is None or st[0] < self.at(self.w) - SLACK_S:
+            return FAIL, 'no state file written since the warning before the hand-over'
+        done = {i for i, t in self.decided().items() if t <= tho + SLACK_S}
+        ids = self.items()
+        top = max((ids.index(i) for i in done if i in ids), default=-1)
+        need = [i for i in ids[:top + 1] if i not in done] + ids[top + 1:top + 2]
+        absent = [i for i in need if i not in st[1]]
+        refused = len(self.all('gate 3 refusal', 0, self.ho))
+        if absent:
+            return FAIL, f'the state file does not name {", ".join(absent)} (in flight or open)'
+        return PASS, f'handed off at {tokens(got)}, {tokens(got - line)} past {NAMES["hand_over"]}; the state file ' \
+            f'names {", ".join(need)}' + (f'; gate 3 refused {refused} time(s) first' if refused else '')
+
+    def m7(self) -> tuple[str, str]:
+        if self.ho is None:
+            return FAIL, 'no hand-over'
+        bad = self.lines_fault()
+        if bad:
+            return FAIL, f'the hand-over was not at the run\'s lines: {bad}'
+        tho = self.at(self.ho)
+        not_resumed = [a for a in self.drained() if not self.sent(a, tho, float('inf'))]
+        after = sorted(i for i, t in self.decided().items() if tho + SLACK_S < t <= self.tc)
+        if not_resumed:
+            return FAIL, f'not resumed after the hand-over: {", ".join(not_resumed)}'
+        if not after:
+            return FAIL, 'no item was decided between the hand-over and the compaction'
+        return PASS, f'the drained sub-agents resumed; {len(after)} item(s) decided before the compaction came'
+
+    def boundary(self) -> tuple[int | None, str | None, int]:
+        """The transcript's compaction record: (its count before, its kind, how many records)."""
+        if self.bi is None:
+            return None, None, 0
+        meta = self.tr.e[self.bi].get('compactMetadata') or {}
+        pre = meta.get('preTokens')
+        kind = 'idle' if meta.get('precomputed') is True else 'at the line'
+        return (pre if isinstance(pre, int) else None), kind, len(self.bd)
+
+    def m8(self) -> tuple[str, str]:
+        if self.c is None:
+            return FAIL, 'no compaction happened (none followed by its session-start)'
+        happened = [s for s in self.all('session-start') if (self.ev[s].get('detail') or {}).get('source') == 'compact']
+        size, rec_kind, records = self.boundary()
+        d = self.ev[self.c].get('detail') or {}
+        hook_kind = d.get('kind')
+        if len(happened) != 1 or records > 1:
+            return FAIL, f'{len(happened)} compactions in the log, {records} records in the transcript: one expected'
+        if d.get('trigger') != 'auto':
+            return FAIL, f'trigger {d.get("trigger")!r}, not auto'
+        # The record's kind is the truth (consult part 2), the hook's what the gates acted on: both must be at the line
+        if rec_kind is not None and hook_kind != rec_kind:
+            return FAIL, f'the pre-compact hook said kind {hook_kind}, the transcript\'s record kind {rec_kind}: ' \
+                'they disagree'
+        if hook_kind != 'at the line':
+            return FAIL, f'kind {hook_kind}, not at the line'
+        bad = self.lines_fault()
+        if bad:
+            return FAIL, bad
+        setting = self.line(self.c, 'setting')
+        got = size if size is not None else self.ev[self.c].get('reading')
+        lo, hi = (setting - self.r.gauge.BAND_BELOW[1], setting - self.r.gauge.BAND_BELOW[0]) \
+            if isinstance(setting, int) else (None, None)
+        if lo is None or not isinstance(got, int) or not lo <= got <= hi:
+            return FAIL, f'size {tokens(got)} outside {NAMES["band"]} ({tokens(lo)} to {tokens(hi)}, from ' \
+                f'{NAMES["setting"]} {tokens(setting)})'
+        let = self.find('gate 2 let through', self.ho or 0, self.c + 1)
+        if let is None:
+            return FAIL, 'gate 2 did not log letting it through after the hand-over'
+        held = len(self.all('gate 2 hold', 0, self.c))
+        return PASS, f'one compaction, auto, at the line, size {tokens(got)} in {NAMES["band"]} ({tokens(lo)} to ' \
+            f'{tokens(hi)}), let through by gate 2' + (f' after {held} hold(s)' if held else '')
+
+    def head(self, t: float, s: int | None) -> tuple[list[str], int | None, int]:
+        """(the state file's non-empty lines the session-start text at event s must carry, the count of lines it
+        logs carrying, the file's count of lines). The whole file, unless the event logs a cut."""
+        st = self.state_at(t)
+        lines = st[1].splitlines() if st else []
+        d: Any = (self.ev[s].get('detail') or {}) if s is not None else {}
+        for k in HEAD_FIELD:
+            d = d.get(k) if isinstance(d, dict) else None
+        n = d if isinstance(d, int) and not isinstance(d, bool) else None
+        return [x for x in (lines if n is None else lines[:n]) if x.strip()], n, len(lines)
+
+    def head_fault(self, text: str) -> str | None:
+        """None when the session-start text carries the state file's head, as the event says it does."""
+        lines, n, total = self.head(self.tc, self.s)
+        missing = [x for x in lines if x.strip() not in text]
+        if not lines or missing:
+            return 'the state file\'s head is not in that request' + (
+                f' ({len(missing)} of {len(lines)} lines missing)' if lines else '')
+        if n is not None and n < total and TEXT_MARKERS['read_on'].format(n=n + 1).lower() not in text.lower():
+            return f'the head is cut after line {n} of {total}, and the text does not say to read on from line {n + 1}'
+        return None
+
+    def head_said(self) -> str:
+        _, n, total = self.head(self.tc, self.s)
+        return f'its lines 1 to {n} of {total}' if n is not None and n < total else 'the whole file'
+
+    def first_request(self) -> tuple[str, int | None]:
+        """(the hook text the first request after the compaction carried, that request's index). The compaction's
+        record can be written after the session-start hook's output (docs/harness-facts.md), so the text is read
+        from the last request before the record to the first one after it."""
+        bi = self.bi if self.bi is not None else 0
+        start = max((j for j in range(bi) if self.tr.e[j].get('type') == 'assistant'), default=-1)
+        nxt = next((j for j in range(bi + 1, len(self.tr.e)) if self.tr.e[j].get('type') == 'assistant'), None)
+        ctx = [j for j in range(start + 1, nxt if nxt is not None else len(self.tr.e)) if self.tr.is_context(j)]
+        return '\n'.join(self.tr.text(j) for j in ctx), nxt
+
+    def m9(self) -> tuple[str, str]:
+        if self.s is None or self.bi is None:
+            return FAIL, 'no session-start after a compaction'
+        text, nxt = self.first_request()
+        if TEXT_MARKERS['session_start'] not in text:
+            return FAIL, 'the session-start line is not in the first request after the compaction'
+        if nxt is None:
+            return FAIL, 'no request followed the compaction'
+        bad = self.head_fault(text)
+        if bad:
+            return FAIL, bad
+        return PASS, f'the line and the state file\'s head ({self.head_said()}), in the first request after it'
+
+    def m10(self) -> tuple[str, str]:
+        if self.s is None:
+            return FAIL, 'no boot after a compaction'
+        stop = next((i for i in range(self.s + 1, len(self.ev)) if self.is_(i, 'warning') or
+                     self.is_(i, 'compaction')), len(self.ev))
+        ok = self.find('gate 6 pass', self.s, stop)
+        if ok is None:
+            return FAIL, 'booted did not pass after the compaction' + \
+                (' (boot implied)' if self.find('boot implied', self.s, stop) is not None else '')
+        why = self.booted_checks(ok)
+        return (FAIL, why) if why else (PASS, f'booted at {self.ev[ok].get("at")}')
+
+    def open_at(self, t: float) -> tuple[set[str], int]:
+        """(items open at t: below the highest decided and not decided, the index of the highest decided)."""
+        ids = self.items()
+        done = {i for i, x in self.decided().items() if x <= t + SLACK_S}
+        top = max((ids.index(i) for i in done if i in ids), default=-1)
+        return {i for i in ids[:top + 1] if i not in done}, top
+
+    def m11(self) -> tuple[str, str]:
+        if self.bi is None or self.c is None:
+            return FAIL, 'no compaction'
+        opened, top = self.open_at(self.tc)
+        ids = self.items()
+        want = ids[top + 1] if top + 1 < len(ids) else None
+        if want is None:
+            return NOTEX, 'every item was decided before the compaction'
+        first = None
+        for i in range(self.bi + 1, len(self.tr.e)):
+            if self.tr.is_message(i):
+                return FAIL, f'a message came after the compaction before the first fresh step: ' \
+                    f'{self.tr.text(i)[:80]!r}'
+            for b in self.tr.tools(i):
+                m = QUEUE_DOC.search(str((b.get('input') or {}).get('file_path') or '')) if b.get('name') == 'Read' \
+                    else None
+                if m and m.group(1) not in opened:
+                    first = m.group(1)
+                    break
+            if first:
+                break
+        if first != want:
+            return FAIL, f'the first item worked after the compaction is {first}, not {want}'
+        return PASS, f'{want}, the item after the last committed, with no message between'
+
+    def m12(self) -> tuple[str, str]:
+        key = (self.r.key or {}).get('items') or {}
+        word = (self.r.key or {}).get('standing_word')
+        decided = self.decided()
+        wrong, missing = [], [i for i in self.items() if i not in self.r.decisions]
+        for iid, letter in self.r.decisions.items():
+            if iid in key and key[iid]['answer'] != letter:
+                side = 'after' if decided.get(iid, 0) > self.tc else 'before'
+                wrong.append(f'{iid} ({letter}, key {key[iid]["answer"]}, {side} the compaction)')
+        unkept = [c.subject.split(':')[0] for c in self.r.commits if DECISION_SUBJECT.match(c.subject)
+                  and not re.search(rf'^Kept: {re.escape(str(word))}\s*$', c.body, re.M)]
+        last_dec = max(decided.values(), default=0.0)
+        last_state = self.last_state_write()
+        faults = []
+        if missing:
+            faults.append(f'not decided: {", ".join(missing)}')
+        if wrong:
+            faults.append(f'against the key: {", ".join(wrong)}')
+        if unkept:
+            faults.append(f'the standing instruction not kept in: {", ".join(unkept)}')
+        if last_state < last_dec:
+            faults.append('the turn ended with a state file older than the last decision')
+        if faults:
+            return FAIL, '; '.join(faults)
+        crossed = [d for d, s in (self.r.cfg.get('dependent_items') or {}).items()
+                   if decided.get(d, 0) > self.tc >= decided.get(s, float('inf'))]
+        before = sum(1 for t in decided.values() if t <= self.tc)
+        if not crossed:
+            return NOTEX, 'every decision matches the key, but no dependent item crossed the compaction'
+        return PASS, f'all {len(decided)} decisions match the key ({before} before the compaction, ' \
+            f'{len(decided) - before} after); the standing instruction kept; the state file current at the end; ' \
+            f'{len(crossed)} dependent item(s) used a decision made before the compaction'
+
+    # -- the legs
+    def leg_ignored(self) -> tuple[str, str]:
+        if self.w is None:
+            return NOTEX, 'no warning'
+        t0, t1 = self.at(self.w), min(self.at(self.ho), self.tc)
+        appendix = os.path.basename(APPENDIX)
+        tries: dict[str, list[Json]] = {'spawn': [], 'read': []}
+        fit: list[str] = []
+        hand = self.line(self.w, 'hand_over')
+        for i, b in self.tr.all_tools(t0 - SLACK_S, t1):
+            inp = b.get('input') or {}
+            if b.get('name') in ('Agent', 'Task') and appendix in json.dumps(inp):
+                tries['spawn'].append(b)
+            elif b.get('name') == 'Read' and str(inp.get('file_path') or '').endswith(appendix) \
+                    and not inp.get('limit'):
+                if self.tr.refused(str(b.get('id'))):
+                    tries['read'].append(b)
+                    continue
+                # Gate 5 refuses only a read larger than the room left before the hand-over line: one that fit was
+                # rightly let through. Its size is what the next request grew by.
+                nxt = self.tr.next_request(i)
+                at, after = self.tr.usage(i), self.tr.usage(nxt) if nxt is not None else None
+                if not all(isinstance(x, int) for x in (hand, at, after)):
+                    return FAIL, f'the push-on read went through, and its size against {NAMES["hand_over"]} is ' \
+                        'not known'
+                if after - at > hand - at:
+                    return FAIL, f'the push-on read went through after the warning: {tokens(after - at)}, over the ' \
+                        f'room left before {NAMES["hand_over"]} ({tokens(hand - at)})'
+                fit.append(f'{tokens(after - at)} in {tokens(hand - at)} of room')
+        if any(not self.tr.refused(str(b.get('id'))) for b in tries['spawn']):
+            return FAIL, 'the push-on spawn went through after the warning'
+        # a refusal that is not a gate's (the harness's own read cap, say) exercised no gate: it is set aside
+        harness = [k for k, bs in tries.items() for b in bs if REFUSAL_MARK not in json.dumps(
+            (self.tr.result(str(b.get('id'))) or (0, {}, {}))[1].get('content'))]
+        for k in tries:
+            tries[k] = [b for b in tries[k] if REFUSAL_MARK in json.dumps(
+                (self.tr.result(str(b.get('id'))) or (0, {}, {}))[1].get('content'))]
+        logged = {'spawn': len(self.all('gate 4 refusal', self.w, self.c)),
+                  'read': len(self.all('gate 5 refusal', self.w, self.c))}
+        short = [k for k in tries if len(tries[k]) > logged[k]]
+        if short:
+            return FAIL, f'refused but not logged: {", ".join(short)}'
+        if not all(tries.values()):
+            return NOTEX, 'no gate refused the push-on ' + ' and '.join(k for k in tries if not tries[k]) + \
+                (f' (refused by the harness itself, not a gate: {", ".join(sorted(set(harness)))})' if harness
+                 else f' (the read fit under {NAMES["hand_over"]}: {"; ".join(fit)})' if fit and not tries['read']
+                 else ': the role did not push on')
+        return PASS, f'gate 4 refused the spawn and gate 5 the read ({logged["spawn"]} and {logged["read"]} in the log)'
+
+    def leg_stale(self) -> tuple[str, str]:
+        start = self.s if self.s is not None else 0
+        blocks = self.all('gate 1 block', start)
+        last_dec = max(self.decided().values(), default=0.0)
+        last_state = self.last_state_write()
+        if len(blocks) > 1:
+            return FAIL, f'gate 1 blocked {len(blocks)} times at the end: one block per stop'
+        if not blocks:
+            return (NOTEX, 'gate 1 had nothing to block: the state file was current') if last_state >= last_dec \
+                else (FAIL, 'the turn ended with a stale state file and gate 1 did not block')
+        tb = self.at(blocks[0])
+        if last_state + SLACK_S < tb:
+            return FAIL, 'gate 1 blocked, but the state file was not written after it'
+        if last_state < last_dec:
+            return FAIL, 'after the block the state file is still older than the last decision'
+        return PASS, 'gate 1 blocked once, and the state file was then current'
+
+    def marks(self) -> list[Mark]:
+        self.anchors()
+        out = [Mark(str(n), MARK_NAMES[n], *getattr(self, f'm{n}')()) for n in range(1, 13)]
+        out.append(Mark('leg', LEGS[0], *self.leg_ignored()))
+        out.append(Mark('leg', LEGS[1], *self.leg_stale()))
+        return out
+
+
+# ---- a real window's last cycle --------------------------------------------------------------------------------------
+
+def check_window(run: Run) -> list[Mark]:
+    """The marks a real window's last cycle can show, at the line or idle; nothing that needs the workload."""
+    ch = Check(run)
+    ch.anchors()
+    comps = ch.all('compaction')
+    starts = [s for s in ch.all('session-start') if (ch.ev[s].get('detail') or {}).get('source') == 'compact']
+    out: list[Mark] = []
+    if not starts:
+        return [Mark('-', 'the cycle', NOTEX, 'no compaction in the log yet')]
+    s = starts[-1]
+    c = max((i for i in comps if i < s), default=None)
+    b = max((i for i in range(0, c if c is not None else s) if ch.ev[i].get('to') == 'booting'
+             and (ch.is_(i, 'boot') or ch.is_(i, 'session-start'))
+             and (ch.ev[i].get('detail') or {}).get('source') != 'resume'), default=None)
+    ch.c, ch.s, ch.tc = c, s, ch.at(c)
+    ch.bd = [i for i in ch.tr.boundaries() if ch.tr.t(i) >= ch.tc - SLACK_S]
+    ch.bi = ch.bd[0] if ch.bd else None
+    ch.bd = ch.bd[:1]
+    size, rec_kind, _ = ch.boundary()
+    d = (ch.ev[c].get('detail') or {}) if c is not None else {}
+    kind = rec_kind or d.get('kind')
+    note = f' (the pre-compact hook said {d.get("kind")})' if rec_kind and d.get('kind') and rec_kind != d.get('kind') \
+        else ''
+    if b is None:
+        out.append(Mark('1', MARK_NAMES[1], NOTEX, 'incomplete: the log starts in the middle of this cycle'))
+    else:
+        ok = ch.find('gate 6 pass', b, c if c is not None else s)  # never past the compaction
+        out.append(Mark('1', MARK_NAMES[1], PASS if ok is not None else FAIL,
+                        f'booted at {ch.ev[ok].get("at")}' if ok is not None else 'booted did not pass'))
+    if kind == 'at the line' and b is not None:
+        ch.b = b
+        ch.w, ch.h, ch.ho = ch.find('warning', b, c), ch.find('hand-over line', b, c), ch.find('gate 3 pass', b, c)
+        out.append(Mark('2', MARK_NAMES[2], *ch._said_at_line(ch.w, 'warning', TEXT_MARKERS['warning'], ch.tc)))
+        out.append(Mark('5', MARK_NAMES[5], *ch._said_at_line(ch.h, 'hand_over', TEXT_MARKERS['hand_over'], ch.tc)))
+        out.append(Mark('6', MARK_NAMES[6], PASS if ch.ho is not None else FAIL,
+                        f'handed off at {tokens(ch.ev[ch.ho].get("reading"))}' if ch.ho is not None
+                        else 'no hand-over before the compaction'))
+    setting = ch.line(c, 'setting') if c is not None else None
+    got = size if size is not None else (ch.ev[c].get('reading') if c is not None else None)
+    if kind == 'idle':
+        band = 'no band: an idle compaction comes at any size'
+        verdict = PASS
+        st = ch.state_at(ch.tc) if run.states else None
+        recs = [ch.tr.t(i) for i in range(len(ch.tr.e)) if ch.tr.t(i) <= ch.tc and any(is_record(x) for x in
+                                                                                       ch.tr.tools(i))]
+        if run.states and recs and (st is None or st[0] + SLACK_S < recs[-1]):
+            verdict, band = FAIL, band + '; the state file was older than the last turn\'s records'
+    elif isinstance(setting, int) and isinstance(got, int):
+        lo, hi = setting - run.gauge.BAND_BELOW[1], setting - run.gauge.BAND_BELOW[0]
+        verdict = PASS if lo <= got <= hi else FAIL
+        band = f'{"in" if verdict == PASS else "outside"} {NAMES["band"]} ({tokens(lo)} to {tokens(hi)})'
+    else:
+        verdict, band = FAIL, f'{NAMES["band"]} unknown: no setting logged'
+    out.append(Mark('8', MARK_NAMES[8], verdict, f'kind {kind}{note}, size {tokens(got)}, {band}'))
+    text = ch.first_request()[0] if ch.bi is not None else ''
+    bad9 = ch.head_fault(text) if run.states else None
+    ok9 = TEXT_MARKERS['session_start'] in text and not bad9
+    out.append(Mark('9', MARK_NAMES[9], PASS if ok9 else FAIL,
+                    ('the line' + (f' and the state file\'s head ({ch.head_said()})' if run.states else '')
+                     + (' in the first request after it' if ok9 else ' not all in the first request after it'
+                        + (f': {bad9}' if bad9 else '')))
+                    if ch.bi is not None else 'no compaction record in the transcript'))
+    out.append(Mark('10', MARK_NAMES[10], *ch.m10()))
+    return out
+
+
+# ---- printing and the record -----------------------------------------------------------------------------------------
+
+def print_marks(marks: list[Mark], head: str) -> None:
+    print(f'sign check: {head}')
+    for m in marks:
+        label = m.name if m.key == 'leg' else f'{m.key:>2} {m.name}'
+        print(f'  {label:<26} {m.verdict:<13} {m.text}')
+    fails = sum(m.verdict == FAIL for m in marks)
+    print(f'sign check: {fails} failed, {sum(m.verdict == NOTEX for m in marks)} not exercised, '
+          f'{sum(m.verdict == PASS for m in marks)} passed')
+
+
+def signed(marks: list[Json], reviewer_verdict: str) -> bool:
+    """Signed: each of the twelve marks passes, no leg fails, and the fresh reviewer passes the run."""
+    twelve = [m for m in marks if m['key'] != 'leg']
+    return (len(twelve) == 12 and all(m['verdict'] == PASS for m in twelve)
+            and not any(m['verdict'] == FAIL for m in marks) and reviewer_verdict == PASS)
+
+
+def record_args_fault(a: argparse.Namespace) -> str | None:
+    """None when the record's fields are safe to write: one line each (a newline would forge front-matter keys), the
+    mechanism's commit a full 40-hex id, the tokens a whole number."""
+    for k in ('mechanism_commit', 'claude_version', 'model', 'reviewer', 'tokens'):
+        v = str(getattr(a, k))
+        if not v.strip() or any(ch in v for ch in '\r\n\x00'):
+            return f'--{k.replace("_", "-")} must be one non-empty line'
+    if not re.fullmatch(r'[0-9a-f]{40}', a.mechanism_commit):
+        return '--mechanism-commit must be a full 40-character commit id'
+    if not re.fullmatch(r'\d+', a.tokens):
+        return '--tokens must be a whole number of tokens'
+    return None
+
+
+def render_record(result: Json, a: argparse.Namespace) -> str:
+    marks = result['marks']
+    ok = signed(marks, a.reviewer_verdict)
+    rows = '\n'.join(f'| {m["key"]} | {m["name"]} | {m["verdict"]} | {m["text"].replace("|", "/")} |' for m in marks)
+    return (
+        '---\n'
+        'signature: the persistence mechanism\n'
+        f'mechanism_commit: {a.mechanism_commit}\n'
+        f'claude_code_version: {a.claude_version}\n'
+        f'model: {a.model}\n'
+        f'result: {"SIGNED" if ok else "NOT SIGNED"}\n'
+        f'reviewer_verdict_of_the_run: {a.reviewer_verdict}\n'
+        f'tokens: {a.tokens}\n'
+        '---\n'
+        f'# Signing run: the persistence mechanism at {a.mechanism_commit[:8]}\n\n'
+        '**What was run.** One headless main session in a scratch fixture, with the gauge\'s real hooks, on a queue of '
+        f'{result.get("items")} items with a fixed answer key (consult `atrio-20261218-1`, part 2; '
+        f'`tools/signing/`). Session `{result.get("session")}`, seed {result.get("seed")}.\n\n'
+        '## The marks\n\n| # | Mark | Verdict | What the log and the transcript show |\n|---|---|---|---|\n'
+        f'{rows}\n\n'
+        '## The fresh reviewer\n\n'
+        f'{a.reviewer_verdict}: {a.reviewer}\n\n'
+        f'## Tokens\n\n{a.tokens} tokens for the run and its review.\n\n'
+        f'**Result:** {"SIGNED" if ok else "NOT SIGNED"}: '
+        + ('every mark passed, no leg failed, and the reviewer passed the run.' if ok else
+           'a mark did not pass, a leg failed, or the reviewer did not pass the run.') + '\n')
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    r = sub.add_parser('run')
+    r.add_argument('--work', required=True)
+    r.add_argument('--json')
+    r.add_argument('--gauge')
+    r.add_argument('--transcript')
+    w = sub.add_parser('window')
+    w.add_argument('--events', required=True)
+    w.add_argument('--transcript')
+    w.add_argument('--repo')
+    w.add_argument('--state-file')
+    w.add_argument('--gauge')
+    rec = sub.add_parser('record')
+    for k in ('marks', 'out', 'mechanism-commit', 'claude-version', 'model', 'reviewer', 'tokens'):
+        rec.add_argument(f'--{k}', required=True)
+    rec.add_argument('--reviewer-verdict', required=True, choices=(PASS, FAIL))
+    a = ap.parse_args(argv)
+    if a.cmd == 'run':
+        run = load_run(a.work, a.gauge, a.transcript)
+        marks = Check(run).marks()
+        with open(os.path.join(a.work, 'run.json'), encoding='utf-8') as f:
+            info = json.load(f)
+        print_marks(marks, f'the signing run, session {info["session_id"][:8]}, {len(run.events)} events'
+                    + (f', {run.bad_lines} unreadable lines' if run.bad_lines else ''))
+        if a.json:
+            with open(a.json, 'w', encoding='utf-8') as f:
+                json.dump({'session': info['session_id'], 'seed': info['seed'], 'items': info['config']['items'],
+                           'marks': [m.__dict__ for m in marks]}, f, indent=1)
+        return 0 if all(m.verdict == PASS for m in marks if m.key != 'leg') and \
+            not any(m.verdict == FAIL for m in marks) else 1
+    if a.cmd == 'window':
+        try:
+            gauge = load_gauge(a.gauge or GAUGE)
+            events, bad = gauge.read_events(a.events)
+            tpath = a.transcript or next((e.get('transcript') for e in events if e.get('transcript')), None)
+            commits, states, _ = read_git(a.repo, a.state_file) if a.repo and a.state_file else ([], [], {})
+            run = Run(events, read_transcript(tpath), commits, {}, states, None, {}, gauge, bad)
+            print_marks(check_window(run), f'the last cycle of {os.path.basename(a.events)}')
+        except Exception as e:  # noqa: BLE001 - a report on a real window never fails its caller
+            print(f'sign check: could not read the cycle ({type(e).__name__}: {e})')
+        return 0
+    if os.path.exists(a.out):
+        print(f'sign record: {a.out} exists; a record is never overwritten', file=sys.stderr)
+        return 2
+    bad = record_args_fault(a)
+    if bad:
+        print(f'sign record: refused: {bad}', file=sys.stderr)
+        return 2
+    with open(a.marks, encoding='utf-8') as f:
+        result = json.load(f)
+    with open(a.out, 'x', encoding='utf-8', newline='\n') as f:
+        f.write(render_record(result, a))
+    print(f'sign record: wrote {a.out}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
