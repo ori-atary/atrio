@@ -32,7 +32,12 @@ for an in-place hand-over (the gauge's warning at 54 %). v2.7 is the one open br
   - **Merged:** T 26002e1; Gauge 7fe93ef; Guard 78395cb; **S 3f2df79** (02:34); **K 75c393c** (03:34, required check
     4719/3). The Architect has written S's and K's docs (6dbf854, fb9b887).
   - **Running sub-agents at the drain (03:58 UTC), each sent the drain line:**
-    - `ab7d669b548b7f21f`: the top-tier (Fable) review of Lane 83 at 1574e7ef (`issue/atrio-20261216-2-83`).
+    - `ab7d669b548b7f21f`: the top-tier (Fable) review of Lane 83 at 1574e7ef, **drained without a verdict**. Its two
+      background jobs (a crafted comparison and fuzz; a mutation run that starts pytest processes) may still run:
+      check for them before any full suite. Resume it by id after the re-boot for the verdict. Provisional, no must-fix
+      so far; should-fixes: arithmetic in double quotes reopens gaps; a helper's or reviewer's own scratch worktree
+      removal and `git apply` refused without a way; glued-brace script blocks unread (item 83's own hole: a scope
+      decision for the CTO); three tests. Also: the Architect's unseen-variable test is not in the head.
     - `a9bf0aec3c77da2ff`: Lane Records round 2 worker (`issue/atrio-20261216-2-records`, from 8170a12b), with items
       113 and `/cto/35`'s `items:` ruling.
     - `aaf677581acf18c55`: Lane 107 round 2 worker, **ended**: head 9743633d, pushed (report in its last commit
