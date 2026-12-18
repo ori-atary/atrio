@@ -48,10 +48,17 @@ The boundaries:
 3. **A release delivers `skills/` and nothing else.** Every folder there that holds a `SKILL.md` is a skill and is
    linked; anything a project needs from this repository travels inside a skill folder. Decided: brief
    `atrio-20261214-2`; `releases.md`.
-4. **The gauge watches and never blocks; the guard, the merge tool and the setup check refuse and never guess.**
-   A watcher fails open and says so; an authority mechanism fails closed. The two kinds are not put in one
-   script, and a check that can refuse is not added to the gauge. Decided: `consults/ceo-trio-20261211-2-2.md`
-   (the gauge); the Architect, 2026-12-14, for the second sentence (`consults/atrio-20261214-9.md`, section 5).
+4. **The gauge holds a role's own cycle and fails open; the guard, the merge tool and the setup check hold
+   authority, refuse and never guess, and fail closed.** The two kinds are not put in one script. Until
+   2026-12-18 the rule was that the gauge only watches and that no check that can refuse is added to it
+   (`consults/ceo-trio-20261211-2-2.md`; the Architect, 2026-12-14, `consults/atrio-20261214-9.md`, section 5).
+   Changed on 2026-12-18 by `consults/atrio-20261218-1.md` (the revision's six gates; the CEO's go for the full
+   build, `atrio-20261216-2/cto/51`): the gauge may hold a role to its own hand-over cycle, at a turn's end, a
+   compaction, a hand-over, a spawn, a large read and a boot. Four limits bind every gate: it acts at the level
+   of a tool or of the role's own command, never by reading a shell command; a fault inside it is logged, said
+   once and lets the call through; it is cleared by the act it asks for, or it is bounded; and it never decides
+   who may write, spawn, message, merge or push, which stays the guard's and the merge tool's. The change binds
+   from Lane Gates' merge. On `main` at `bf2f882` the gauge still blocks nothing: it records the cycle's states.
 5. **Only the gauge's prompt hook writes a seat file; the guard only reads it,** through one reader and a contract
    of two fields. Held by: the gauge's lock and its tests, the guard's tests. Decided: STANDARD §1;
    `consults/atrio-20261212-4-tl-2.md`, section 2; `seat-files.md`.
