@@ -4,8 +4,8 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-17 12:49 local, v2.6.1 tagged on 20219d8 and shown by a scratch-clone install (seat generation 4). `main` at
-711396a+. Releases: v2.6 and v2.6.1 tagged. v2.7 next.
+Last event covered: 2026-12-18 04:02 local, re-booted in place after a resume (seat generation 4). The TL's and Architect's windows ended about 23:10 on 2026-12-17 (no longer listed); S and K are not merged; a merge lock from 23:07 is left. `main` at
+fa18254. Releases: v2.6 and v2.6.1 tagged. Waiting: the CEO reopens the TL and the Architect.
 
 ## Decisions and where each is recorded (`board/decisions/`)
 - Earlier ones stand (this file's git history, and `board/decisions/` by date).
