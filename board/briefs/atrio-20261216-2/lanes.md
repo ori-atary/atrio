@@ -204,6 +204,9 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 03:44 UTC Lane 107: built at 5dfa2d79 (Sonnet; `skills/atrio/atrio_startload.py`, its tests, and a
   paragraph in `skills/atrio/SKILL.md`'s mode A step 5); its Opus review is running. Docs it makes untrue, for the
   Architect at the merge: `docs/adopting.md` (the file list, the threshold), `docs/architecture.md` (the script's row).
+- 2026-12-18 03:54 UTC Lane 107: round 1 at 5dfa2d79 FAILED its Opus review (one must-fix: the measure sits only in mode
+  A, and `/cto/24` says every mode; record `board/reviews/issue-atrio-20261216-2-107-5dfa2d79.md`). Round 2 folds it
+  with the should-fixes on a fresh Sonnet worker.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
