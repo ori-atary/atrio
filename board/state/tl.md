@@ -81,7 +81,7 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
 ## Message ids handled since the last hand-over
 - **2026-12-17 (gen 3, after 16:43):** `-16-2/cto/22` to `/cto/30`, `-17-7/cto/6` and `/cto/7`; the Architect's
   `-16-2/architect/3` to `/7`.
-- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/45`, `seat/cto/14`; the Architect's `-18-2/architect/1`; the Architect's `seat/architect/14` and `/15`,
+- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/45`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
   `-16-2/architect/8` and `/9`.
 - The last message handled from the CTO is `/cto/45`; from the Architect, `-16-2/architect/9`.
 
