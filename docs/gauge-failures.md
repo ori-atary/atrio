@@ -43,7 +43,8 @@ The gauge's percentage is `used tokens * 100 / context window`.
 - **Used tokens:** input, cache-read and cache-creation tokens of the newest main-thread reply, the three counts the
   harness sums as `total_input_tokens`.
 - **Context window:** the `context_window` of the window's seat in the installation profile. It is the model's own
-  window, `context_window_size` in the harness. `--autocompact 650000` is 65 % of a 1,000,000 window.
+  window, `context_window_size` in the harness. A setting of 650,000 is 65 % of a 1,000,000 window; from v2.7 the setting that
+  `/compaction-roleopt` gives is that plus the 34,000 gap, 684,000 for such a window.
 - **It is not the status line's `used_percentage`.** Since Claude Code 2.1.336 that number is a percentage of the
   auto-compact window, so it reads higher than the gauge at the same moment. Neither is wrong.
 - A hook's input carries no context size, so the gauge cannot read the window itself. The profile is the only source.

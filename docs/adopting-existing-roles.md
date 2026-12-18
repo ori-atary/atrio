@@ -54,6 +54,9 @@ It checks the project against every section of the standard and writes the diffe
 says, the fix, its size and the risk of skipping it. They are grouped: names and seats; authority and guards;
 roles and flow; models; hand-over; review and integration; hygiene and size.
 
+From v2.7, where your project has no charter (its one page of intent, STANDARD §13 rule 8), a sub-agent also
+studies the project for the charter's fields, so that the questions skip what your files already say.
+
 Five things in the audit are specific to a project with history:
 - **Your ids stay.** Task ids, brief ids and their schemes are kept and mapped onto the standard's board, never
   renumbered. A long-running lane becomes a standing brief with its own lane file; a list kept per lane is that
@@ -84,20 +87,26 @@ point 7]. Who may merge, push and deploy beyond the standard's floor is taken fr
 ### 3. It shows you one page, and waits [§2 step 6]
 
 The counts per group, the five most important items, the mapping table, the imports, and the path to the full
-list. **This is your decision point.** You say go, and you may leave items out by number. Nothing governing has changed before this.
+list. From v2.7, where your project has no charter, the page also holds the charter as drafted from the questions
+on its gaps (six at most, eight in a team's repository), so one confirmation covers both; where it has one, you
+are asked only what changed.
+**This is your decision point.** You say go, and you may leave items out by number. Nothing governing has changed before this.
 
 ### 4. On your go, it applies, in a fixed order [§2 step 7]
 
 1. the renames and their sweep, without the held-back names;
-2. the sub-agents' model and tool lines;
+2. the sub-agents' model and tool lines, and from v2.7 their compaction setting, `autoCompactWindow`: 65 % of the
+   model's window plus 34,000 tokens, which is 684,000 for a 1,000,000-token model;
 3. the project's profile, `.claude/atrio/PROFILE.md`, from the audit's findings. One already there is kept, and
    only its missing sections are added. What P0 to P3 mean in your project, and the line that names the page of
-   standing rules, are written on your word;
+   standing rules, are written on your word; then, from v2.7, the charter, where your project has none;
 4. the guard's config, `.claude/atrio.json`: who may write where, which paths are code, docs, yours alone, or
    governing, and the merge tool's three settings where your project differs from the defaults (its test command,
-   its integration branch, where review records live);
+   its integration branch, where review records live), and from v2.7 the list of agents each role may start
+   and each helper's tool list;
 5. each role skill, written where there is none or rewritten small, pointing to the standard for its rules; and
-   the worker and reviewer definitions where there are none (one already there is never replaced). Every hook
+   the worker, reviewer and, from v2.7, helper definitions where there are none (one already there is never
+   replaced). Every hook
    line any of them already holds is kept as it is, and none is added here;
 6. the hand-over skills;
 7. the board's missing files, and the rule that keeps seat files out of git. One step writes the board from
