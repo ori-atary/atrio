@@ -60,10 +60,12 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     :155-157, :191-207, :247, :251 become untrue (the review's list); the unseen-variable limit named.
   - **Next, on each report:** a record per review; the full suite and merge per lane, measuring spend at each merge,
     holding the Architect's docs pushes for each merge's whole check.
-  - **Item 114** (persistence across idle compactions, `/cto/41`): the Architect designs it
-    (`docs/consults/atrio-20261218-1.md`); the CTO scopes a lane after the CEO sees it. **Standing rule:** never end a
-    turn with nothing running while this file is stale; write it current and push first (an idle window is compacted
-    after about an hour, at any size).
+  - **Items 114 and 115, full build before the tag** (`/cto/51`; grant v2.7 680M central, 800M ceiling; consult
+    `atrio-20261218-1`, "Revision" parts 1 and 2 and "estimates and order"). My plan sent, waiting for the CTO's word:
+    Probes 5M/8M (designer, then my capped runs: P1+P4, P5 then P2 with about 60 min idle, P3 print-mode); Log 15M/22M;
+    Gates 25M/38M (top-tier review); Cycle-Text 8M/12M (CEO-gated) and Harness 15M/22M beside Gates; Signing 6M/9M
+    rehearsals and 28M/42M the run. Total 102M/153M; v2.7 about 655M central, 720M buffered. **Standing rule
+    (`/cto/41`):** never end a turn with nothing running while this file is stale.
   - **The CEO's `/atrio` window:** the brief is with the CTO (accepted, `/cto/36`). After it lands: L4 and L1 live in
     the real windows, plus the guard's hand checks.
   - **Not yet opened:** Lane Docs (Lane Tie folds into it, `/cto/37`). Lane Drills: drill 4 now, drill 1 after the
@@ -84,9 +86,9 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
 ## Message ids handled since the last hand-over
 - **2026-12-17 (gen 3, after 16:43):** `-16-2/cto/22` to `/cto/30`, `-17-7/cto/6` and `/cto/7`; the Architect's
   `-16-2/architect/3` to `/7`.
-- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/49`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
+- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/51`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
   `-16-2/architect/8` and `/9`.
-- The last message handled from the CTO is `/cto/50`; from the Architect, `-16-2/architect/10`.
+- The last message handled from the CTO is `/cto/51`; from the Architect, `-16-2/architect/10`.
 
 ## Messages drafted, not sent
 - None.
