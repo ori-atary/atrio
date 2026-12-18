@@ -3,8 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 19:16 UTC. Seat generation 3; handed over in place at 19:16 (past the short-step line
-at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-2`) is the one open brief.
+Last event covered: 2026-12-18, 21:20 UTC. Seat generation 3; handed over in place at 19:16 and re-booted after the
+compaction near 21:10 (setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
 - **Records:** lane plans, rulings, lane states, figures and spend in `board/briefs/atrio-20261216-2/lanes.md` ("## Lanes"
@@ -32,60 +32,51 @@ at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-
   never work around the guard; LOCAL.md's machine rules ("not even to print a version" for py/python/python3).
 
 ## Work in flight (agent task ids, brief ids)
-- **Running after `handed-off`:** Cycle-Text fix round 2 BUILT at a1f5f0a (worker `a01769b7feec5d4a5`, ended); its Fable delta
-  review FAILED on one clause (my wording); round 3 at **af10dc7d PASSED** (record `...-af10dc7d.md`); **the ping went to the CTO
-  at 19:44**; waiting for the CEO's go. Lines' full review (Fable) `a43f2342dcce66698` runs (19:45). (NEXT 1; it pushed its
-  own head). Lines' worker `abe2ebd5b75cef503` ended (branch pushed).
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, GitEnv 7c11ace, Spend
-  290fe6d, Harness 0a3f746 (45.0M vs 15M/22M), Gates 2bf5064 (62.6M vs 27M/40M; live checks PASSED, lane line 18:55).
-- **NEXT 1, Lane Cycle-Text fix round 2** (`.worktrees/atrio-20261216-2-cycle-text`, head **62a8b84**, rebased on
-  df1872f; it FAILED its delta review, record `...-cycle-text-62a8b84c.md`). One narrow Sonnet worker, about 2M/3M:
-  M1 gate 1's record (the gauge sees a sent message, a spawn or a tool write of a project file; a commit or push made
-  in a shell is not seen; pin it), M2 `/cto/69`'s line beside the smaller-window sentence (a project whose model
-  window lies close above its setting does not switch gate 2 on as it is), should-fix 1-7 and nice 1 (all in the
-  record), every other line byte for byte. The branch is pushed, so a plain push works now. Then a Fable delta review
-  of that diff only; then **the ping to the CTO** (head; CEO-gated paths `skills/atrio/STANDARD.md`,
-  `skills/atrio/SKILL.md`, `skills/compaction-roleopt/SKILL.md`; the changed STANDARD sentences: the record's list
-  plus round 2's); the CEO's go; the merge, **first** (see Lines).
-- **NEXT 2, Lane Lines** (review PASS-WITH-MINORS at 22b6ea64, record `...-lines-22b6ea64.md`; rebase and fix round 1, Sonnet
-  `a6f60e1046ae1f8e7`, commits without pushing: I push with a lease, then a capped Opus delta review, then the merge) (`.worktrees/atrio-20261216-2-lines`, head **22b6ea6**, from df1872f; 16.7M vs 20M/30M;
-  CEO-gated paths none; lane line 19:15): one full review (Fable; the Architect (`-16-2/architect/32`) has no objection to
-  the alarm at the setting and the 10,000-token repeat; the reviewer checks that the alarm text names both ways a window
-  gets its setting (the launch flag, or the settings files for a panel window); it judges the alarm at the setting and the
-  10,000-token repeat, both past the brief). **Merge order:** Cycle-Text first; then Lines rebased onto main with
-  Cycle-Text's strict xfail marker (`test_atrio_templates.py`, "Lane Lines gives the gauge...") removed, since a strict
-  xfail that passes fails; a rebase check; then the merge.
+  290fe6d, Harness 0a3f746, Gates 2bf5064, **Cycle-Text 63beb2d** (47.6M; the CEO's go `/cto/70`; lane line 20:53).
+- **NOW 1, Lane Lines** (`.worktrees/atrio-20261216-2-lines`, head **35928d7**, on e6b1ce3; CEO-gated paths none):
+  full review PASS-WITH-MINORS at 22b6ea64 (record `...-lines-22b6ea64.md`); rebase and fix round 1 by Sonnet
+  `a6f60e1046ae1f8e7` (ended; 590 targeted tests pass); I rebased once more onto e6b1ce3 (docs only, no conflict) and
+  pushed with a lease (lane line 21:15). **Its capped Opus delta review `a18c620eaf069f26e` runs.** Then: the record,
+  the verdict line on origin/main, holds from the CTO and the Architect, `<scratchpad>/merge-ct.sh` copied with the new
+  branch and head, the merge line with spend, "released". Nice 4 (the signing files' old percent arithmetic) goes to
+  the Harness follow-up.
+- **NOW 2, `/cto/72`** (acked): the plan for the CEO's next `/atrio` window, `board/briefs/atrio-20261216-2/atrio-window-plan.md`,
+  drafted and trialled on a scratch copy of `.claude/` by Opus worker `ae2d84034b2b5d056` (writes to
+  `<scratchpad>/atrio-window/`; I read it, then commit the plan). One window: the hooks, roleopt.json after Lines, the
+  role skills with `booted` and `boot_gate` together, the agents' wording, the profile's paragraphs; a token figure.
+  It opens after Lines and item 128 merge and my live boot with `boot_gate` on passes: **state that order and its
+  hours in my next report to the CTO.**
 - **Item 128** (`/cto/66`, `/cto/68`; P1, before the tag, Sonnet, about 2M/3M; after Lines): the Gates delta review's
   two should-fix (a miss logged for a blocked stop; gate 1's boot reason on `stop_hook_active` alone), and with it my
   live boot with `boot_gate` on (fixture `<scratch>/atrio-livegates/` as a model); `boot_gate` stays off in every
-  shipped default until that passes; its record to the Architect.
+  shipped default until that passes; its record to the Architect. `/cto/68`: gate 1 in interactive windows is a
+  signing mark.
 - **Harness follow-up** (after Lines; before the signing run; 6M/9M): its delta review's S1 (mark 9 accepts a wrong
   cut the hook logs) and nices 1-4, the real gate names in `GATE_EVENTS`, the line keys, `TEXT_MARKERS`, `NAMES`; the
   signing config's window values; a signing mark for gate 1 in the real role windows (panel, after a peer's turn;
-  `/cto/68`); `check`'s band for a compaction held by gate 2; the run records its harness version (the command line
-  ran 2.1.346, the panel 2.1.348 on 12-18).
-- **Docs' text part** after Cycle-Text, with the second picture (13.5M/20M); holds `--board` help text (S1 of
+  `/cto/68`); `check`'s band for a compaction held by gate 2; the run records its harness version; Lines' nice 4.
+- **Docs' text part** with the second picture (13.5M/20M, re-priced by `/cto/71`); holds `--board` help text (S1 of
   `docs-88a5c6ef`) and two zone spellings.
-- **Signing** (50M/75M): after Lines, item 128 and the Harness follow-up. **Drill 4's final run** (10M/14M) on the
-  final main (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID). **The tag waits for:** the
-  signing run, the docs gate, drill 4's final run. Drill 1 after the tag.
-- **Spend:** 1,741.7M every window since 12-16 at 19:15. Forecast to the tag: sub-agents about 100M central, 150M
-  buffered (Cycle-Text round 2 and its review, Lines' review and rebase check, item 128 and the live boot, the Harness
-  follow-up, Docs' text part, Signing, drill 4), plus my window (about 10M an hour).
+- **Signing** (50M/75M, reviews re-priced by `/cto/71`): after Lines, item 128 and the Harness follow-up. **Drill 4's
+  final run** (10M/14M) on the final main (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID).
+  **The tag waits for:** the signing run, the docs gate, drill 4's final run. Drill 1 after the tag.
+- **Spend:** 1,780.6M every window since 12-16 at 19:15 (at Cycle-Text's merge). Forecast to the tag: sub-agents about
+  90M central, 135M buffered, plus the `/cto/72` plan (about 6M/9M), plus my window (about 10M an hour).
 - **Merged worktrees for a clean-up:** `.worktrees/atrio-20261217-1-allowedtext`, `-5-logo`, `-15-1-release`, and
-  `-16-2-` `t`, `gauge`, `guard`, `s`, `k`, `83`, `107`, `records`, `docs`, `log`, `gitenv`, `spend`, `harness`, `gates`;
-  `spend` holds an untracked `scratch_nl/` copy of the Architect's script.
+  `-16-2-` `t`, `gauge`, `guard`, `s`, `k`, `83`, `107`, `records`, `docs`, `log`, `gitenv`, `spend`, `harness`, `gates`,
+  `cycle-text`; `spend` holds an untracked `scratch_nl/` copy of the Architect's script.
 
 ## Messages received, not yet handled
-- None (the CTO's ping request of 17:45 was answered at 19:44).
+- None.
 
 ## Messages sent, not yet acknowledged
-- "TL handing over in place" to the CTO and the Architect at 19:16 (no ack needed).
+- None (the re-boot check-ins went to the CTO and the Architect near 21:13; no ack needed).
 
 ## Message ids handled since the last hand-over
 - 2026-12-18 since the 10:24 re-boot: the CTO's `/cto/61` to `/cto/65` (each acked); the Architect's `seat/architect/20`,
   `/21`, `-16-2/architect/17`, `/18`, `/19`, `-18-1/architect/7`, `atrio-20261218-1/architect/9`, `-16-2/architect/25`-`/32`; the
-  CTO's `/cto/66`-`/cto/69` (each acked).
+  CTO's `/cto/66`-`/cto/72` (each acked).
 
 ## Messages drafted, not sent
 - None.
@@ -97,7 +88,8 @@ at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-
   sub-agent's total since a time (set inside); `tools/atrio_spend.py agents` does the same now.
 - **`<scratch>/atrio-probes/`**, **`<scratch>/atrio-drills/`**, **`<scratch>/atrio-livelog/`**, **`<scratch>/atrio-livegates/`**
   (fixtures; livegates: run A gates 1, 4, 5; run B gate 2; `read.sh a|b`). **`<scratchpad>/*-brief.md`**: the briefs
-  of this session (gates-fix2, lines, cycletext-fix).
+  of this session (gates-fix2, lines, cycletext-fix). **`<scratchpad>/atrio-window/`**: the `/cto/72` plan's draft
+  and its trial copy of `.claude/`.
 
 ## Honest misses
 - 2026-12-18:
@@ -110,6 +102,8 @@ at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-
     was refused for want of a go. At each lane's opening and before each merge, check its paths against the CEO-gated list.
   - I merged origin/main into two issue branches; the merge tool refuses any merge commit in a branch. Rebase, and
     push with `--force-with-lease`.
+  - 21:15: I pushed the CTO's b0517c4 (`/cto/72`) with my lane line: it was committed in the same second, after my
+    check and before my push (reported). The check runs last, right before the push, and stops on any commit not mine.
   - Earlier: the 400M spend line not sent; guessed times; a backtick in a double-quoted script; a relayed wording past
     a ruling; lanes listed without state lines; a reviewer brief without the `GIT_DIR` rule (the index incident).
 
@@ -143,7 +137,8 @@ at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-
 
 ## Checklist
 - [x] Log, GitEnv, Spend, Harness, Gates merged; Gates' live checks passed.
-- [ ] Cycle-Text: fix round 2, delta review, the ping, the CEO's go, the merge (first).
-- [ ] Lines: review, rebase onto Cycle-Text without the xfail, rebase check, merge.
+- [x] Cycle-Text merged at 63beb2d.
+- [ ] Lines: delta review of fix round 1 at 35928d7, record, merge.
+- [ ] `/cto/72`: the window plan drafted, trialled, committed; order and hours to the CTO.
 - [ ] Item 128 with the live boot; the Harness follow-up; Docs' text part.
 - [ ] Signing; drill 4's final run; the tag; drill 1 after it.
