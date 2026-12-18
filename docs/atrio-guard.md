@@ -93,8 +93,9 @@ directory.
   This repository's config names three helpers since `48914db` (2026-12-18), written by the CEO's `/atrio` window
   (its record, `.claude/atrio_record_2026-12-18.md`; consult `atrio-20261217-7`, A5). Each entry lists Read, Grep,
   Glob and Bash, the Architect's also WebFetch and WebSearch, with `write_only_outside_repo`, `no_merge` and
-  `no_commit_or_push`. Seen live that day: the CTO's helper and the Architect's each started and answered. Not yet
-  seen in a real window: a helper's refusals. Held: I9. Strength: enforced for the tool list; commands: drift guard.
+  `no_commit_or_push`. Seen live that day: each role's helper started and answered, and the TL's helper was
+  refused a `git stash list`, the reason naming I9 ("The helper rules, live"). Held: I9. Strength: enforced for the
+  tool list; commands: drift guard.
 - A reviewer writes only outside the repository. Held: I4. Strength: enforced for the file tools. Its commands are
   refused a write only on a governing or CEO-gated path ("Shell writes to a governing path"), a drift guard, by
   the Architect's decision of 2026-12-17 (consult `atrio-20261217-7`, its forward lines).
@@ -621,8 +622,19 @@ was a stub that echoes. The record is the lane file of brief `atrio-20261216-2`,
 The helpers were written in this repository on 2026-12-18 at `48914db`. Seen in the real windows that day: the
 CTO's helper and the Architect's each started from a window opened before the definitions existed
 (`docs/harness-facts.md`), the Architect's ran a lookup with its Read, Grep and Bash tools, and the Architect's
-spawn of a type off its list was refused. The rest of the second pass, a helper's refusals in the real windows (L1
-and L4), is the TL's and had not run when this was written.
+spawn of a type off its list was refused.
+
+**The second pass, in the real windows, 2026-12-18** (the lane file of brief `atrio-20261216-2`, `696dd05`):
+- **L1, pass:** in the TL's window its helper ran on Sonnet and held Read, Grep, Glob and Bash only, so no message
+  tool and no tool search. Its `git log` ran, and its `git stash list` was refused: "makes no commit, push or change
+  of the repository: no stash (I9)".
+- **L4, pass:** the CTO starting the TL's helper was refused at the spawn, the reason naming `spawn_agent_types.cto`
+  and I1. Three of the CTO's own helpers started in one message and all ran.
+- **The guard's hand checks on the real config and seat files, 14 of 14 as expected:** one hook input each, fed to
+  the real hook's command, with nothing run. Each seat starts only its list's types, and a helper is refused a
+  write, a message, a push, a commit, a spawn and a connector call, each with its I9 reason, and allowed a read.
+- **Not exercised in a real window:** a helper's connector call and its message to another window. The hand checks
+  stand for them.
 
 Still not covered: the role guard after a compaction between turns or one started by `/compact`, the guard's hook in a
 window that was open before the patch, and Linux.
