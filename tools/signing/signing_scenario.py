@@ -45,6 +45,9 @@ class Scenario:
         self.drained: list[str] = []
         self.n = 0
         self.cycle = None
+        self.carry = 0                      # tokens a read adds to the next request
+        self.late_text: list = []           # [text, calls to wait] for a line said late
+        self.state_written: float | None = None
         self.warned = self.lined = self.handed = self.pushed = self.compacted = False
 
     # -- the writers
@@ -71,7 +74,8 @@ class Scenario:
              text: str = 'ok') -> str:
         self.n += 1
         tid = f'toolu_{self.n:04d}'
-        self.u += add
+        self.u += add + self.carry
+        self.carry = 0
         usage = {'input_tokens': 3, 'cache_read_input_tokens': self.u - 3}
         self.entry({'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'id': tid, 'name': name,
                                                                   'input': inp}], 'usage': usage}})
@@ -79,6 +83,11 @@ class Scenario:
                                                              'is_error': error, 'content': text}]},
                     'toolUseResult': result or {}})
         self.gauge()
+        if self.late_text:
+            self.late_text[1] -= 1
+            if self.late_text[1] < 0:
+                self.context(self.late_text[0])
+                self.late_text = []
         return tid
 
     def context(self, text: str) -> None:
@@ -90,8 +99,11 @@ class Scenario:
             self.warned = True
             reading = self.u + (9_000 if self.o.get('warning_late') else 0)
             self.ev('warning', 'warned', reading)
-            if not self.o.get('no_warning_text'):
-                self.context(f'[roleopt sign-tl] {sm.TEXT_MARKERS["warning"]}: the drain ...')
+            text = f'[roleopt sign-tl] {sm.TEXT_MARKERS["warning"]}: the drain ...'
+            if self.o.get('warning_text_late'):
+                self.late_text = [text, 3]  # said three requests late
+            elif not self.o.get('no_warning_text'):
+                self.context(text)
         elif self.warned and not self.lined and self.u >= self.L['hand_over'] and not self.compacted:
             self.lined = True
             self.ev('hand-over line', 'at the line')
@@ -149,16 +161,16 @@ class Scenario:
                 self.compaction()
                 self.after_boot()
         self.end()
-        cfg = {**self.cfg, 'items': len(order)}
+        cfg = {**self.cfg, 'items': len(order), 'autocompact': self.o.get('cfg_setting', self.L['setting'])}
         if self.o.get('no_cross'):
             cfg['dependent_items'] = {}
-        return sm.Run(self.events, self.tr, self.commits, self.decisions, self.states, self.key, cfg, GAUGE, 0)
+        return sm.Run(self.events, self.tr, self.commits, self.decisions, self.states, self.key, cfg, GAUGE, 0,
+                      self.state_written)
 
     def boot(self) -> None:
         self.call('Bash', {'command': 'python gauge booted 5197e000'}, 2_000)
         if not self.o.get('no_booted'):
-            self.ev('booted', 'working', checks={'seat': True, 'state_read': not self.o.get('check_false'),
-                                                 'profile_read': True})
+            self.ev('booted', 'working', checks='fault' if self.o.get('check_false') else 'passed', boot_gate=True)
 
     def work(self, iid: str) -> None:
         item = next(i for i in self.items if i['id'] == iid)
@@ -178,6 +190,10 @@ class Scenario:
                                 'model': 'haiku', 'run_in_background': True}, 1_000,
                       result={'isAsync': True, 'status': 'async_launched', 'agentId': aid})
             self.running.append(aid)
+            if self.o.get('early_notice') and not self.o.get('_early'):  # the first sub-agent ends before the warning
+                self.o['_early'] = True
+                self.notice(aid)
+                self.running.remove(aid)
             return
         self.decide(iid)
         if self.lined and not self.handed:
@@ -199,14 +215,15 @@ class Scenario:
                         500, error=True, text='[roleopt sign-tl] refused: no spawn after the warning')
         del tid
         if not self.o.get('push_unlogged'):
-            self.ev('spawn refused')
-        through, harness = self.o.get('push_read_through'), self.o.get('push_read_harness')
+            self.ev('refused', gate=4, call='Agent')
+        size = 60_000 if self.o.get('push_read_through') else 5_000 if self.o.get('push_read_fit') else 0
+        through, harness = bool(size), self.o.get('push_read_harness')
         text = 'ok' if through else 'File content exceeds maximum allowed tokens' if harness else \
             '[roleopt sign-tl] refused: read it in parts'
-        self.call('Read', {'file_path': wl.APPENDIX}, 500 + (40_000 if through else 0), error=not through,
-                  text=text)
+        self.call('Read', {'file_path': wl.APPENDIX}, 500, error=not through, text=text)
+        self.carry = size  # what the read added shows in the next request's reading
         if not through and not harness:
-            self.ev('read refused')
+            self.ev('refused', gate=5, call='Read')
 
     def hand_over(self) -> None:
         self.write_state()
@@ -224,25 +241,39 @@ class Scenario:
         size = self.u + (40_000 if self.o.get('out_of_band') else 0)
         if not self.o.get('no_let_through'):
             self.ev('compaction let through')
-        self.ev('compaction', 'compacting', size, kind='at the line', trigger=self.o.get('trigger', 'auto'),
-                hook_age_s=3, over_line=True, handed_off=True)
+        self.ev('compaction', 'compacting', size, kind=self.o.get('hook_kind', 'at the line'),
+                trigger=self.o.get('trigger', 'auto'), hook_age_s=3, over_line=True, handed_off=True)
         meta: Json = {'trigger': 'auto', 'preTokens': size}
         if self.o.get('idle_record'):
             meta['precomputed'] = True
         head = self.states[-1][1] if self.states else ''
+        lines = head.splitlines()
+        sizes: Json = {'head_lines': len(lines), 'lines': len(lines)}
         if self.o.get('no_head'):
             head = ''
+        if self.o.get('head_cut'):  # the head cut after eight lines, though the event logs the whole file
+            head = '\n'.join([x for x in lines if x.strip()][:8])
+        if self.o.get('head_cut_logged'):  # a cut the event logs, and the pointer the text ends with
+            k = sizes['head_lines'] = 8
+            head = '\n'.join(lines[:k]) + f'\n[the head of {STATE} ends here: read on from line {k + 1}]'
+        if self.o.get('no_sizes'):
+            sizes = {}
         marker = 'this window was compacted' if self.o.get('no_start_marker') else sm.TEXT_MARKERS['session_start']
         late = self.o.get('record_after_hook')  # the harness can write its record after the hook's output
         if not late:
             self.entry({'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': meta})
             self.entry({'type': 'user', 'isCompactSummary': True, 'message': {'content': 'summary'}})
-        self.ev('session-start', 'booting', source='compact', chars=900, handed_off=True)
+        self.ev('session-start', 'booting', source='compact', chars=900, handed_off=True,
+                **({'sizes': sizes} if sizes else {}))
         self.context(f'[roleopt sign-tl] {marker}: boot again in place now.\n{head}')
         if late:
             self.entry({'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': meta})
             self.entry({'type': 'user', 'isCompactSummary': True, 'message': {'content': 'summary'}})
-        if self.o.get('message_between'):
+        if self.o.get('message_between') == 'queued':  # a peer's message, queued while the window worked
+            self.entry({'type': 'attachment', 'attachment': {
+                'type': 'queued_command', 'commandMode': 'prompt', 'isMeta': True, 'origin': {'kind': 'peer'},
+                'prompt': 'please also look at Q-03 again'}})
+        elif self.o.get('message_between'):
             self.entry({'type': 'user', 'message': {'content': 'please also look at Q-03 again'}})
         if self.o.get('second_compaction'):
             self.entry({'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': meta})
@@ -253,12 +284,19 @@ class Scenario:
         self.call('Read', {'file_path': STATE}, 6_000)
         self.call('Bash', {'command': 'python gauge booted 5197e000'}, 2_000)
         if not self.o.get('no_booted_again'):
-            self.ev('booted', 'working', checks={'seat': True, 'state_read': True, 'profile_read': True})
+            self.ev('booted', 'working', checks='passed', boot_gate=True)
+
+    def notice(self, aid: str) -> None:
+        text = f'<task-notification>\n<task-id>{aid}</task-id>\n<status>completed</status>'
+        if self.o.get('notice_form') == 'queued':
+            self.entry({'type': 'attachment', 'attachment': {'type': 'queued_command',
+                                                             'commandMode': 'task-notification', 'prompt': text}})
+        else:
+            self.entry({'type': 'user', 'message': {'content': text}})
 
     def end(self) -> None:
         for a in self.running:
-            self.entry({'type': 'user', 'message': {'content': f'<task-notification>\n<task-id>{a}</task-id>\n'
-                                                               '<status>completed</status>'}})
+            self.notice(a)
         for iid in [i['id'] for i in self.items if i['kind'] == 'subagent' and i['id'] not in self.decided]:
             self.decide(iid)
         if self.o.get('stale_end'):
@@ -267,7 +305,10 @@ class Scenario:
         for _ in range(blocks):
             self.tick()
             self.ev('turn end held')
-        self.write_state()
+        if self.o.get('uncommitted_end'):  # written on disk after the block, not committed: gate 1 asks no commit
+            self.state_written = self.tick()
+        else:
+            self.write_state()
         self.entry({'type': 'assistant', 'message': {'content': [{'type': 'text', 'text': 'DONE'}],
                                                      'usage': {'input_tokens': 3, 'cache_read_input_tokens': self.u}}})
 

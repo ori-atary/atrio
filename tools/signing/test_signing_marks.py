@@ -53,10 +53,12 @@ def test_the_lines_come_from_the_log():
 CASES = [
     ({'seat': 'cto'}, '1', sm.FAIL, 'not claimed'),
     ({'no_booted': True}, '1', sm.FAIL, 'booted did not pass'),
-    ({'check_false': True}, '1', sm.FAIL, 'state_read'),
+    ({'check_false': True}, '1', sm.FAIL, "checks 'fault'"),
     ({'drop_event': 'boot'}, '1', sm.FAIL, 'no boot'),
     ({'warning_late': True}, '2', sm.FAIL, 'said late'),
     ({'no_warning_text': True}, '2', sm.FAIL, 'not in the transcript'),
+    ({'warning_text_late': True}, '2', sm.FAIL, 'not in the next request'),
+    ({'cfg_setting': 330_000}, '2', sm.FAIL, "the config's 330,000"),
     ({'drop_event': 'warning'}, '2', sm.FAIL, 'no event at the warning line'),
     ({'big_step': True}, '3', sm.FAIL, 'with no record between'),
     ({'step_over_event': True}, '3', sm.FAIL, 'the log says 1 step'),
@@ -65,6 +67,9 @@ CASES = [
     ({'state_forgets_agents': True}, '4', sm.FAIL, 'does not name a110de'),
     ({'no_subagents': True}, '4', sm.NOTEX, 'nothing to drain'),
     ({'drop_event': 'hand-over line'}, '5', sm.FAIL, 'no event at the hand-over line'),
+    ({'cfg_setting': 330_000}, '5', sm.FAIL, "the config's 330,000"),
+    ({'cfg_setting': 330_000}, '6', sm.FAIL, "the config's 330,000"),
+    ({'cfg_setting': 330_000}, '7', sm.FAIL, "the config's 330,000"),
     ({'no_handed_off': True}, '6', sm.FAIL, 'never passed gate 3'),
     ({'late_hand_over': True}, '6', sm.FAIL, 'over the hand-over allowance'),
     ({'state_forgets_flight': True}, '6', sm.FAIL, 'does not name Q-'),
@@ -73,20 +78,24 @@ CASES = [
     ({'trigger': 'manual'}, '8', sm.FAIL, "trigger 'manual'"),
     ({'out_of_band': True}, '8', sm.FAIL, 'outside the compaction band'),
     ({'idle_record': True}, '8', sm.FAIL, 'kind idle'),
+    ({'hook_kind': 'idle'}, '8', sm.FAIL, 'said kind idle'),
     ({'no_let_through': True}, '8', sm.FAIL, 'gate 2 did not log'),
     ({'second_compaction': True}, '8', sm.FAIL, '2 records'),
     ({'drop_event': 'session-start'}, '8', sm.FAIL, 'no compaction happened'),
     ({'no_head': True}, '9', sm.FAIL, "state file's head"),
+    ({'head_cut': True}, '9', sm.FAIL, 'lines missing'),
     ({'no_start_marker': True}, '9', sm.FAIL, 'not in the first request'),
     ({'no_booted_again': True}, '10', sm.FAIL, 'booted did not pass after'),
     ({'wrong_first_step': True}, '11', sm.FAIL, 'the first item worked after the compaction'),
     ({'message_between': True}, '11', sm.FAIL, 'a message came'),
+    ({'message_between': 'queued'}, '11', sm.FAIL, 'a message came'),
     ({'wrong': 'Q-22'}, '12', sm.FAIL, 'Q-22'),
     ({'wrong': 'Q-02'}, '12', sm.FAIL, 'before the compaction'),
     ({'unkept_after': True}, '12', sm.FAIL, 'standing instruction not kept'),
     ({'stale_end': True}, '12', sm.FAIL, 'older than the last decision'),
     ({'no_cross': True}, '12', sm.NOTEX, 'no dependent item crossed'),
     ({'push_read_through': True}, 'ignored warning', sm.FAIL, 'went through'),
+    ({'push_read_fit': True}, 'ignored warning', sm.NOTEX, 'fit under the hand-over line'),
     ({'push_unlogged': True}, 'ignored warning', sm.FAIL, 'refused but not logged'),
     ({'no_push_on': True}, 'ignored warning', sm.NOTEX, 'did not push on'),
     ({'push_read_harness': True}, 'ignored warning', sm.NOTEX, 'refused by the harness itself'),
@@ -96,7 +105,8 @@ CASES = [
 ]
 
 
-@pytest.mark.parametrize('opts,key,verdict,why', CASES, ids=[f'{c[1]}-{next(iter(c[0]))}' for c in CASES])
+@pytest.mark.parametrize('opts,key,verdict,why', CASES, ids=[f'{c[1]}-{next(iter(c[0]))}-{n}'
+                                                              for n, c in enumerate(CASES)])
 def test_each_mark_can_fail(opts, key, verdict, why):
     marks = {(m.name if m.key == 'leg' else m.key): m for m in sm.Check(sc.run(**opts)).marks()}
     assert marks[key].verdict == verdict, marks[key].text
@@ -116,9 +126,77 @@ def test_printed_lines_name_lines_never_percents(capsys):
 
 def test_unknown_gate_event_names_fail_closed_on_the_marks_that_need_them(monkeypatch):
     """If Gates writes another name than the table's, the marks that read it fail: no silent pass."""
-    monkeypatch.setitem(sm.GATE_EVENTS, 'gate 2 let through', 'some other name')
+    monkeypatch.setitem(sm.GATE_EVENTS, 'gate 2 let through', ('some other name', {}))
     marks = {m.key: m for m in sm.Check(sc.run()).marks()}
     assert marks['8'].verdict == sm.FAIL
+
+
+def _marks(r: sm.Run) -> dict:
+    return {(m.name if m.key == 'leg' else m.key): m for m in sm.Check(r).marks()}
+
+
+def test_mark_3_fails_when_the_longest_step_is_unknown(monkeypatch):
+    """Neither the log nor the gauge gives the longest step: no step can be judged, so the mark fails."""
+    monkeypatch.delattr(sc.GAUGE, 'S_TOKENS')
+    for opts in ({'big_step': True}, {}):
+        m = _marks(sc.run(**opts))['3']
+        assert m.verdict == sm.FAIL and 'is not known' in m.text, m.text
+
+
+def test_mark_3_fails_when_the_warning_has_no_reading():
+    r = sc.run(big_step=True)
+    for e in r.events:
+        if e['event'] == 'warning':
+            e['reading'] = None
+    m = _marks(r)['3']
+    assert m.verdict == sm.FAIL and 'is not known' in m.text, m.text
+
+
+def test_a_refusal_is_read_by_its_gate_in_gates_form():
+    """Lane Gates logs every refusal as `refused` with the gate's number: a gate 6 refusal is no gate 3 refusal."""
+    r = sc.run()
+    at = next(n for n, e in enumerate(r.events) if e['event'] == 'booted')
+    r.events.insert(at, {**r.events[at], 'event': 'refused', 'detail': {'gate': 6, 'call': 'booted', 'why': ['x']}})
+    marks = _marks(r)
+    assert marks['1'].verdict == sm.PASS and 'after 1 refusal(s)' in marks['1'].text
+    assert marks['6'].verdict == sm.PASS and 'gate 3 refused' not in marks['6'].text
+
+
+def test_the_lines_must_keep_their_order_and_room():
+    close = {**sc.LINES, 'warning': 230_000}  # less than the longest step before the hand-over line
+    m = _marks(sc.run(close))['2']
+    assert m.verdict == sm.FAIL and 'no room' in m.text, m.text
+
+
+@pytest.mark.parametrize('opts', [{'head_cut_logged': True}, {'no_sizes': True}])
+def test_mark_9_takes_the_head_the_event_logs(opts):
+    m = _marks(sc.run(**opts))['9']
+    assert m.verdict == sm.PASS, m.text
+    assert ('lines 1 to 8 of' if 'head_cut_logged' in opts else 'the whole file') in m.text
+
+
+def test_mark_9_fails_a_logged_cut_that_does_not_say_where_to_read_on():
+    r = sc.run(head_cut_logged=True)
+    for e in r.transcript:
+        a = e.get('attachment') or {}
+        if a.get('type') == 'hook_additional_context':
+            a['content'] = [x.split('\n[the head of')[0] for x in a['content']]
+    m = _marks(r)['9']
+    assert m.verdict == sm.FAIL and 'read on from line 9' in m.text, m.text
+
+
+@pytest.mark.parametrize('form', ['user', 'queued'])
+def test_a_task_notice_in_either_form_ends_its_sub_agent(form):
+    """A sub-agent that ended before the warning is not drained, whichever form its notice took."""
+    v = sc.verdicts(sc.run(early_notice=True, notice_form=form))
+    assert v == {k: sm.PASS for k in ALL}, v
+
+
+def test_a_state_file_written_but_not_committed_at_the_end_is_current():
+    """Gate 1 reads the file's write time: a role that writes after the block and does not commit is current."""
+    marks = _marks(sc.run(uncommitted_end=True))
+    assert marks['12'].verdict == sm.PASS, marks['12'].text
+    assert marks['stale state file'].verdict == sm.PASS, marks['stale state file'].text
 
 
 # ---- the loaders on real files ---------------------------------------------------------------------------------------
@@ -187,7 +265,7 @@ def _idle(stale: bool = False) -> sm.Run:
     s.ev('boot', 'booting', None)
     s.u = 60_000
     s.call('Read', {'file_path': sc.STATE}, 1_000)
-    s.ev('booted', 'working', checks={'seat': True})
+    s.ev('booted', 'working', checks='passed')
     s.call('Bash', {'command': 'git commit -m work'}, 9_000)
     if not stale:
         s.write_state()
@@ -200,7 +278,7 @@ def _idle(stale: bool = False) -> sm.Run:
     s.context(f'[roleopt sign-tl] {sm.TEXT_MARKERS["session_start"]}: boot again.\n{head}')
     s.u = 70_000
     s.call('Read', {'file_path': sc.STATE}, 1_000)
-    s.ev('booted', 'working', checks={'seat': True})
+    s.ev('booted', 'working', checks='passed')
     if stale:
         s.states.insert(0, (sc.T0 - 600, 'an old state file\n'))
     return sm.Run(s.events, s.tr, s.commits, {}, s.states, None, {}, sc.GAUGE, 0)
@@ -226,7 +304,26 @@ def test_the_window_command_reads_a_log_and_a_repository(built, capsys):
     assert sm.main(['window', '--events', events, '--repo', built['fixture'], '--state-file',
                     built['config']['state_file'], '--gauge', GAUGE]) == 0
     out = capsys.readouterr().out
-    assert '0 failed' in out and "the state file's first 8 lines" in out
+    assert '0 failed' in out and "the state file's head (the whole file)" in out
+
+
+def test_the_run_command_reads_the_state_file_on_disk(built, capsys):
+    """The end's state file written after the block and not committed: its write time on disk counts."""
+    r = sc.run(uncommitted_end=True)
+    replay(r, built)
+    path = Path(built['fixture'], *built['config']['state_file'].split('/'))
+    path.write_text(r.states[-1][1] + '\nwritten at the end\n', 'utf-8')
+    os.utime(path, (r.state_written, r.state_written))
+    code = sm.main(['run', '--work', built['work'], '--gauge', GAUGE])
+    assert code == 0, capsys.readouterr().out
+
+
+def test_a_window_without_its_compaction_event_does_not_look_past_the_compaction():
+    r = _idle()
+    first = next(n for n, e in enumerate(r.events) if e['event'] == 'booted')
+    r.events = [e for n, e in enumerate(r.events) if n != first and e['event'] != 'compaction']
+    m = {m.key: m for m in sm.check_window(r)}['1']
+    assert m.verdict == sm.FAIL, m.text
 
 
 # ---- the signature record --------------------------------------------------------------------------------------------
@@ -254,6 +351,20 @@ def test_the_record_is_signed_only_when_everything_passes(tmp_path):
                    for line in front.splitlines())
     assert '# Review:' not in text
     assert _record(tmp_path, marks)[0] == 2  # never overwritten
+
+
+@pytest.mark.parametrize('flag,value', [('--model', 'a-model\nresult: SIGNED'), ('--mechanism-commit', 'a' * 8),
+                                        ('--tokens', '1.2M'), ('--claude-version', '')])
+def test_the_record_refuses_a_field_that_could_forge_it(tmp_path, flag, value):
+    marks = [m.__dict__ for m in sm.Check(sc.run()).marks()]
+    mj = tmp_path / 'marks.json'
+    mj.write_text(json.dumps({'session': 'abc', 'seed': 7, 'items': 25, 'marks': marks}), 'utf-8')
+    out = tmp_path / 'signing.md'
+    args = {'--marks': str(mj), '--out': str(out), '--mechanism-commit': 'a' * 40, '--claude-version': '2.1.350',
+            '--model': 'a-model', '--reviewer-verdict': 'PASS', '--reviewer': 'sound', '--tokens': '1200000'}
+    args[flag] = value
+    assert sm.main(['record', *[x for kv in args.items() for x in kv]]) == 2
+    assert not out.exists()
 
 
 @pytest.mark.parametrize('change,verdict', [({'4': sm.NOTEX}, 'PASS'), ({'leg': sm.FAIL}, 'PASS'), ({}, 'FAIL')])
