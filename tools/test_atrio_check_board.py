@@ -246,6 +246,13 @@ def test_board_a_real_fault_with_warnings_exits_1_and_counts_only_the_fault(tmp_
     assert lines[0].startswith("STALE") and all(e.startswith("WARN") for e in lines[1:4]), out
 
 
+def test_board_the_closing_line_counts_a_fault_and_a_warning_apart(tmp_path, capsys):
+    put(tmp_path, "board/briefs/atrio-20261299-10.md", brief_text(NEW))  # one warning: no items: line
+    put(tmp_path, LANES, lane_file(["- **Lane S**: `issue/s`."], []))  # one fault: a lane with no state line
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and "FAIL  board records: 1 stale (1 warning)" in out, out
+
+
 def test_board_the_faults_sort_before_the_warnings(tmp_path):
     for n in range(6):
         put(tmp_path, "board/briefs/atrio-20261299-%d.md" % (10 + n), brief_text(NEW))
@@ -318,6 +325,42 @@ def test_board_a_zone_after_the_refresh_time_is_stale_whatever_the_clock(tmp_pat
     assert code == 1 and len(stale) == 1, out
     assert 'the refresh time "%s" names a zone; write local time' % text in stale[0], out
     assert "(owner: CTO)" in stale[0] and "BOARD.md" in stale[0], out
+
+
+# review of 349bafda, Should fix 1: a zone written anywhere but directly after a readable clock was not seen
+@pytest.mark.parametrize("heading", [False, True])
+@pytest.mark.parametrize("text", ["2026-12-18 UTC", "2026-12-18 3:00 UTC", "2026-12-18  03:00 UTC",
+                                  "2026-12-18 at 03:00 UTC", "2026-12-18, 03:00 UTC", "2026-12-18 03:00, UTC",
+                                  "2026-12-18 03:00 local UTC"])
+def test_board_a_zone_anywhere_on_the_refresh_line_is_stale(tmp_path, capsys, heading, text):
+    put(tmp_path, "board/decisions/2026-12-18-d.md", decision(NEW))
+    _page(tmp_path, heading, text)
+    code, out = board_run(tmp_path, capsys)
+    stale = [line for line in out.splitlines() if line.startswith("STALE")]
+    assert code == 1 and len(stale) == 1 and "BOARD.md" in stale[0] and "(owner: CTO)" in stale[0], out
+    assert "names a zone; write local time" in stale[0] or "write yyyy-mm-dd hh:mm local time" in stale[0], out
+
+
+@pytest.mark.parametrize("heading", [False, True])
+@pytest.mark.parametrize("text", ["2026-12-18 08:30", "2026-12-18 08:30 local", "2026-12-18 08:30 local.",
+                                  "2026-12-18 08:30:15 (local)", "2026-12-18 08:30 local, after the merge",
+                                  "2026-12-18 08:30 local time", "2026-12-18", "2026-12-18 08:30, local"])
+def test_board_a_local_or_bare_refresh_time_still_reads(tmp_path, capsys, monkeypatch, heading, text):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))  # older than the page's day
+    _page(tmp_path, heading, text)
+    code, out = board_run(tmp_path, capsys)
+    assert code == 0 and "none stale" in out, out
+
+
+@pytest.mark.parametrize("heading", [False, True])
+@pytest.mark.parametrize("text", ["2026-12-18 24:00", "2026-12-18 99:99", "2026-12-18 08:30:61", "2026-12-18 08:60"])
+def test_board_a_clock_out_of_range_cannot_be_read(tmp_path, capsys, heading, text):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    _page(tmp_path, heading, text)
+    code, out = board_run(tmp_path, capsys)
+    stale = [line for line in out.splitlines() if line.startswith("STALE")]
+    assert code == 1 and len(stale) == 1, out
+    assert "the refresh time" in stale[0] and "cannot be read; write local time" in stale[0], out
 
 
 def test_board_the_minus_eight_fixture_is_stale_for_the_utc_page_and_right_for_the_local_one(tmp_path, capsys,
