@@ -45,7 +45,7 @@ Last event covered: 2026-12-18, 18:44 UTC. Seat generation 3; re-booted in place
 - **Harness follow-up** (after Gates' and Lines' merges, before the signing run; 6M/9M): its delta review's S1 (mark
   9 accepts a wrong cut the hook logs) and nices 1-4, the real gate names for gates 1, 2, 4, 5 in `GATE_EVENTS`, the
   line keys, `TEXT_MARKERS` and `NAMES`; the signing config's window values set at the run.
-- **Lane Cycle-Text fix round 1 RUNNING** (`.worktrees/atrio-20261216-2-cycle-text`, was 30ca76a7; Sonnet worker
+- **Lane Cycle-Text fix round 1 BUILT at 62a8b84** (pushed with a lease; delta review `a2b596505cec183cb` runs) (was worker
   `ad7b1e6e5bcef08b7`, brief `<scratchpad>/cycletext-fix-brief.md`; 9M/13M): rebases onto main keeping Gates'
   entries, then M1, S1-S8, S4 by `/cto/67`, the nices; commits WITHOUT pushing: **I push the rebased head with
   `--force-with-lease`**. Then a delta review (3M/5M), then the ping to the CTO (head, the CEO-gated paths
