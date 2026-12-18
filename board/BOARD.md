@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 14:54 local.
+Refreshed: 2026-12-18 14:56 local.
 
 ## Decisions waiting
 
@@ -10,7 +10,7 @@ None right now.
 ## Next for the CEO
 
 - Now: `/autocompact 400000` typed in each role window, after the open `/atrio` window (cleared) moves the seats to 550000/400000, the TL's last; the short `/atrio` window landed (`.claude/atrio_record_2026-12-18-2.md`). Note its finding 2: the typed value is saved for the whole machine, per model.
-- Next: your answer on the Architect's consult `atrio-20261218-3`, named context lines instead of percents (`2026-12-18-named-context-lines.md`); Lane Cycle-Text waits for it.
+- Done: the named context lines consult accepted (`2026-12-18-named-context-lines.md`); now `/autocompact 400000` in each role window: the Architect's, the CTO's, the TL's.
 - A second `/atrio` window, when the CTO says it is ready: the hooks of items 114 and 115 for this repository, and the profile's "Token envelope" and "Not read" paragraphs (`atrio-20261216-2/cto/56`); `.claude/roleopt.json`'s fallback numbers to 550000 and 72, and the profile's notes that still say 300,000 (records `-18-2` and `-18-3`). The first one landed at 48914db.
 - His go on the README, `docs/vision.md` and the manual's wording (`2026-12-17-readme-vision-direction-and-human-read.md`), from the docs gate.
 - His go on the v2.7 release note, before the tag (`docs/releases.md`, step 3).

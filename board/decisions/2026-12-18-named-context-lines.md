@@ -29,3 +29,16 @@ And, on the CTO's plan (a consult first, then the change folded into v2.7's open
 4. **A consult first** (`atrio-20261218-3`, the Architect), then the change goes into v2.7's open lanes: Cycle-Text
    (the standard), the gauge, and Lane Docs' text part (README, docs, pictures). Nothing is rewritten before the CEO
    accepts the consult's answer.
+
+**The consult's three points, accepted** (2026-12-18, about 15:20 local; the CEO: "Yes", to the CTO's "Yes to all
+three?" on `docs/consults/atrio-20261218-3.md`):
+1. The effective range ends at the hand-over line; everything above it (allowance, buffer, harness gap) is overhead
+   the tools add, and the setting is the effective range plus those.
+2. Three kinds of value: a load (30 % over the average: the boot load 123,000), an allowance (30 % over the average,
+   never below the largest measured: the hand-over allowance 16,000), a limit (a percentile: the longest step
+   50,000). The safety buffer is chosen: 20,000.
+3. Workers, reviewers and helpers keep 684,000 in v2.7 as a declared backstop; the TL sizes a lane to end under the
+   hand-over line; their peaks are measured at the retro.
+
+The lane work (about 10M central, 15M buffered) goes into Lane Gates or the lane after it (the gauge), Cycle-Text
+(the standard and the two skills) and Lane Docs' text part (README, vision, the picture), by `atrio-20261216-2/cto/62`.
