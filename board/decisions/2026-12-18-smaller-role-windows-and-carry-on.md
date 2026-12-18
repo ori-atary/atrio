@@ -39,3 +39,9 @@ the CTO reads the event log and item 122's measure, with the Architect's advice,
 359,000) if any holds: (1) a hand-over cut a merge or a lane mid-step; (2) the stretch from warning to handed-off ate
 much of the TL's working time; (3) the re-booted TL missed something its state file should have carried; (4) the cost
 per merged lane is not below the big-window days. The CTO applies it and tells the CEO in one line, with the numbers.
+
+**Correction** (the CTO, after `.claude/atrio_record_2026-12-18-2.md`, finding 1): the TL's fallback cannot be applied
+by a typed command or by the CTO alone. The project's local settings now set the window per model, which outranks a
+typed `/autocompact`, and the CTO and the TL share one model. Applying it takes a CEO `/atrio` window (the `tl` seat
+values) and a TL window launched from a terminal with the setting as a flag. The CTO reads the four checks and brings
+the result to the CEO.
