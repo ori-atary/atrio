@@ -99,6 +99,7 @@ Last event covered: 2026-12-18 08:00 local. Re-booted in place after an idle com
 - Older: this file's history.
 
 ## Lessons
+- **"Passed" is not "works" (2026-12-18, the CEO's red flag on item 114):** the suite proves code matches its design, not that the design matches the harness. Every report of a pass to the CEO carries one line of what was not checked live. A core feature is called working only after it is seen in the real role windows over real time (an idle hour included); that check costs time, not tokens.
 - Read the Definition of Done line by line against the report before accepting.
 - Measure a brief's use at each merge, the TL window included.
 - A Fable review costs about 11M, not 5M. A long headless run re-reads its system prompt on every call.
