@@ -5,6 +5,7 @@ Refreshed: 2026-12-18 08:58 local.
 
 ## Decisions waiting
 
+None right now.
 
 ## Next for the CEO
 
