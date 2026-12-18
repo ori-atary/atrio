@@ -35,7 +35,7 @@ Last event covered: 2026-12-18, 09:00 UTC. Seat generation 3; re-booted in place
 - **Lane Log** (`issue/atrio-20261216-2-log`, `.worktrees/atrio-20261216-2-log`): c64cbec1 PASSED WITH MINORS (top-tier;
   record pushed). **Its fold:** worker `a68d821a5aaa4d86b` stopped on the drain at d3ad0cd2 (the gauge code done;
   the checker, the tests, the mutations and the byte check not done; 3 old tests fail on purpose); a fresh Opus worker
-  finished it at 420aecc9 (386 pass, 23/23 mutations, pre-compact equal on 768 inputs); delta review PASSED WITH MINORS (record `...-log-420aecc9.md`; S1 and nice 2-3 proposed for Gates' first step). Live-test fixture: worker `a480b325751fcffae` (Sonnet) builds `<scratch>/atrio-livelog/`; I launch `run.sh` (cap $1.5), read `read.sh`, then merge. The fold: the review's S1 (a resume keeps the state it left and
+  finished it at 420aecc9 (386 pass, 23/23 mutations, pre-compact equal on 768 inputs); delta review PASSED WITH MINORS (record `...-log-420aecc9.md`; S1 and nice 2-3 proposed for Gates' first step). Live-test fixture: worker `a480b325751fcffae` (Sonnet) builds `<scratch>/atrio-livelog/`; live test PASSED ($1.31); **MERGING at 420aecc9** (output `<scratchpad>/log-merge.txt`; holds asked; re-check if interrupted). The fold: the review's S1 (a resume keeps the state it left and
   returns to it; `check` does not start a cycle at a resume), S2 (a way out of `compacting` with no session-start), S3
   (three fail-open tests), S4 and the Architect's (2) ("boot implied" while gate 6 is off; `check` notes "boot not
   confirmed"), nice 5-7, the transcript's compaction record as the checker's second source of the kind
