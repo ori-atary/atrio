@@ -69,8 +69,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Messages sent, not yet acknowledged
 - None open.
-- **Docs hold** (the TL, about 1.5 h, through S and K): no docs commit or push. Drafted off-tree: K's adopting pages
-  (scratch `k_210.py`, dry-run clean); S makes no docs line untrue beyond K's (vocabulary, I9 now real). Then item 107. Item 83's merge: the continuation limit and the smaller scanner gaps closed.
+- **Docs hold** (the TL, through S and K, to about 03:45 UTC on 2026-12-18). Drafted in scratch, apply at the release:
+  `k_210.py` (K's adopting pages; check against merged K), `hf_211.py` (item 110's row). Then items 107, 83.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
 
