@@ -35,7 +35,7 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
   - **Merged:** T 26002e1; Gauge 7fe93ef; Guard 78395cb; **S 3f2df79** (02:34); **K 75c393c** (03:34, required check
     4719/3). The Architect has written S's and K's docs (6dbf854, fb9b887).
   - **Running now** (each pushes its branch; its report is in its last commit message):
-    - `a00038c0a8efc866a`: the Opus delta review of 107 at 884feeda (round 3, Sonnet worker `a52faab8f35371bc4` ended), on `/cto/39`: drop the import propagation, `CLAUDE.local.md`
+    - Lane 107 round 3 at 884feeda FAILED (mode A step 2 joined onto step 1; record in `board/reviews/`); options to the CTO and the Architect, round 4 waits. Was, on `/cto/39`: drop the import propagation, `CLAUDE.local.md`
       never movable, §1's phrase "except `CLAUDE.local.md`", rewrap, two fixtures. Next: a fresh Opus delta review, the
       head with its CEO-gated lines to the CTO for the CEO's one go, the suite, the merge.
     - `ab320f70c3eb8a5d4`: the Opus delta review of 83's fold at c2015133 (worker `a67a0da5f7599ebca` ended), on `/cto/40`: the arithmetic depth with three rows, the `/architect/8`
