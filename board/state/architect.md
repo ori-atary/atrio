@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-18, about 06:10 local: re-booted in place after a compaction (check-ins
-`seat/architect/15`); S and K merged (`3f2df79`, `75c393c`), the hold released, their docs pushed (`fb9b887`).**
+**Last event covered: 2026-12-18, about 08:40 local: consult `atrio-20261218-1` (item 114, idle compaction)
+answered at `a711bff`, pointer `-18-1/architect/2` sent to the CTO. S's and K's docs are pushed (`fb9b887`).**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -24,30 +24,26 @@ Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running.
+- **Consult `atrio-20261218-1`** (item 114, P0; the CTO's `seat/cto/13`, `/15`; estimate 7M central, 10M buffered,
+  accepted `seat/cto/16`, report past 10M): ANSWERED. Idle compaction at 54 minutes, 11 of 11; a hand-over is a
+  checkpoint, not a stop; the turn's end is the hand-over that counts. Next: its rows 6 (gauge page, manual) at the merges.
 - **Consult `atrio-20261217-10`** (`/atrio`'s start-load audit, item 107): answered; threshold 10,000 estimated
   tokens, chars / 2.7. At that lane's merge (after K): `docs/adopting.md` gains the threshold and the count.
 - **Consult `atrio-20261217-8`** (v2.7's docs and a manual; the CEO's release gate): **ANSWERED 2026-12-17**,
-  pointer `-17-8/architect/2`; estimate 5M (acked `/architect/1`). The manual `docs/manual.md` after the last
-  behaviour lane; the deep pages at each merge; a cold read and a walk-through; about 30M. Accepted (`/cto/2`); the
-  docs line binds every release (`docs/releases.md` step 1). The CEO said yes to part 3 and the human read (`/cto/3`,
-  `ed84adb`): README and vision wording with the manual, one go, floor 354k. Next: deep pages per merge, the manual.
+  accepted (`/cto/2`). The manual `docs/manual.md` after the last behaviour lane; a cold read and a walk-through;
+  about 30M; the docs line binds every release (`docs/releases.md` step 1). The CEO said yes to part 3 (`ed84adb`):
+  README and vision wording with the manual, one go, floor 354k. Next: deep pages per merge, the manual.
 - **Consult `atrio-20261217-7`** (a helper per role; item 100): answered, accepted; test passed (0.8M against
   about 6M). The CEO decided a helper per role in v2.7; my addendum (A1 to A5) accepted (`/cto/5`), guard lane
   `-16-2/cto/9`. A5's docs are written. **Decided 2026-12-18** (forward line, `541eba7`; `-16-2/architect/8`, acked):
   a variable the guard cannot see is not refused, a named limit; Lane 83 folds one test that pins it.
 - **Consult `atrio-20261217-6`** (context lines for any window, sub-agents, each role on its own clock; items 54,
-  55): **ANSWERED 2026-12-17**, `--record` passes, pointer `-17-6/architect/1`. Granted inside the CTO's 20M
-  envelope; my estimate 9M central. Shaped by the CEO's four directions (`/cto/2` to `/cto/5`, the brief's forward
-  lines) and his decision to land it in v2.7 (`board/decisions/2026-12-17-compaction-rules-in-v2-7.md`, `/cto/6`).
-  Lands in v2.7: S (standard §8, §5), a new gauge lane, K (`/compaction-roleopt` and `/atrio` text), T (state
-  template); measures (~7.5M) and tests T1-T3 (~13M) first, T1 before the drain is written. **The CEO accepted all
-  seven points** (`board/decisions/2026-12-17-compaction-rule-accepted.md`), in its forward lines. Since: M 14.6k, S 50k,
-  floor 354k (my miss corrected); gauge lane after 2 FAILs: fixed gap 34,000, no learning (`/architect/5`, `5d4c844`).
-  Next: at the merges, `docs/facts.md` (the floor), `gauge-failures.md`.
-- **Consult `atrio-20261217-2`** (the benchmarks, item 42): answered at `f56ef36`; **the CEO accepted the design**
-  (`board/decisions/2026-12-17-benchmark-design-accepted.md`); "no limit" inside a run, the equal ceiling a safety
-  stop; probes P1 and P3 yes, P2 partly (`bb4a124`). Since: the epic is the CTO's, with a bench TL in its own
-  repository (brief `-17-9`, `90d9ecb`), no Architect time in v2.7. A standard line on a second TL: after the gate.
+  55): **ANSWERED 2026-12-17**, pointer `-17-6/architect/1`. Shaped by the CEO's four directions and his decision
+  to land it in v2.7 (`board/decisions/2026-12-17-compaction-rules-in-v2-7.md`). **The CEO accepted all seven
+  points** (`board/decisions/2026-12-17-compaction-rule-accepted.md`). Since: M 14.6k, S 50k, floor 354k (my miss
+  corrected); fixed gap 34,000, no learning (`5d4c844`). All its lanes are merged. Its drain is amended by `-18-1`.
+- **Consult `atrio-20261217-2`** (the benchmarks, item 42): answered; **the CEO accepted the design**. The epic is the
+  CTO's, with a bench TL in its own repository; no Architect time in v2.7. A standard line on a second TL: after the gate.
 - **Consult `atrio-20261216-1`** (how ATRIO starts; item 89): answered at `e48129b`; the CEO accepted changes 1, 3, 4
   and granted v2.7 (brief `atrio-20261216-2`). **Next for me:** at v2.7's merges, `docs/adopting.md`,
   `docs/adopting-existing-roles.md`, `docs/facts.md` (no time or quality claim until runs are measured), about 3M.
@@ -71,6 +67,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 ## Messages sent, not yet acknowledged
 - **None open, and no hold now;** the TL asks one for each merge's whole check. At Lane 83's merge: `docs/atrio-guard.md` :155-158,
   :190-203, :244-247 (the limits it closes; the unseen variable stays). At Lane 107's: `docs/adopting.md`. Lane Records.
+- **`-16-2/cto/40`** (acked): a glued script block (`{Remove-Item ...}`, no spaces) stays unread after Lane 83; name
+  it as a limit in `docs/atrio-guard.md` with Lane 83's docs, before the docs line.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
 
@@ -80,8 +78,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification); `/cto/5`; `-17-8/cto/1` to `/cto/3`; item 102 filed (`aa81890`).
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
-  open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release.
-- Next ids of mine: `seat/architect/16`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
+  open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`.
+- Next ids of mine: `seat/architect/16`; `atrio-20261218-1/architect/3`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
   `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/10`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
@@ -90,6 +88,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - The scratch folder: `doccheck.py` (below), `helper_measure.py`, the consults' scripts and notes; rebuilt if lost.
 
 ## Honest misses
+- 2026-12-18: the drain I designed (`-17-6`, part 6) assumed a compaction follows a hand-over. It follows only a
+  growing context or an idle hour, and the TL stood still for 92 minutes (`-18-1`).
 - 2026-12-17: consult `-17-6`'s floor ignored the 60 % cap. The gauge lane's worker found it (floor now about 354k).
 - 2026-12-16: I wrote `README.md` and `docs/vision.md` into `docs/path-classes.md` as CEO-gated without asking what
   else reads the class; the merge tool's text rule does, and the first merge after found it (`ce79e05`).
