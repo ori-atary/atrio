@@ -270,9 +270,10 @@ def check_the_fold_words(flat):
     for words in ("each line it will change", "as it is and as it will be"):
         assert words in a6
     for words in ("git status --porcelain --ignored", "git diff", "the backup below aside",
-                  "any other changed line or file"):
+                  "the backup aside, as a fault", "any other changed line or file"):
         assert words in a7
-    for words in ("each line it will change", "git status --porcelain --ignored", "any other changed line or file"):
+    for words in ("each line it will change", "git status --porcelain --ignored", "git diff",
+                  "any other changed line or file"):
         assert words in b5
 
 
