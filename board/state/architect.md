@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-18, about 08:40 local: consult `atrio-20261218-1` (item 114, idle compaction)
-answered at `a711bff`, pointer `-18-1/architect/2` sent to the CTO. S's and K's docs are pushed (`fb9b887`).**
+**Last event covered: 2026-12-18, about 09:20 local: consult `atrio-20261218-1` revised on the CEO's direction
+(`2c2e9f6`), pointer `-18-1/architect/4` sent to the CTO; Lanes Records and 107 challenged (§6), both (A).**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -24,11 +24,13 @@ Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine is running.
-- **Consult `atrio-20261218-1`** (item 114, P0; the CTO's `seat/cto/13`, `/15`; estimate 7M central, 10M buffered,
-  accepted `seat/cto/16`, report past 10M): ANSWERED. Idle compaction at 54 minutes, 11 of 11; a hand-over is a
-  checkpoint, not a stop; the turn's end is the hand-over that counts. Next: its rows 6 (gauge page, manual) at the merges.
+- **Consult `atrio-20261218-1`** (items 114, 115; P0): ANSWERED and REVISED (`-18-1/cto/1`; 6M central, 9M buffered,
+  accepted `/cto/2`, report past 9M; the first answer measured 9.27M with the Records challenge). Idle compaction at
+  54 minutes; a state machine, an event log, six gates, five probes; the golden test. Next: the CTO takes it to the CEO.
+- **Consult `atrio-20261218-2`** (Lane Records after two FAILs, §6): answered; (A) with three additions; `/cto/44` took one.
 - **Consult `atrio-20261217-10`** (`/atrio`'s start-load audit, item 107): answered; threshold 10,000 estimated
-  tokens, chars / 2.7. At that lane's merge (after K): `docs/adopting.md` gains the threshold and the count.
+  tokens, chars / 2.7. Challenged after its second FAIL (forward line, `/architect/2`, acked): (A), git-ignored files
+  personal, the fold's wording. At that lane's merge: `docs/adopting.md` gains the threshold and the count.
 - **Consult `atrio-20261217-8`** (v2.7's docs and a manual; the CEO's release gate): **ANSWERED 2026-12-17**,
   accepted (`/cto/2`). The manual `docs/manual.md` after the last behaviour lane; a cold read and a walk-through;
   about 30M; the docs line binds every release (`docs/releases.md` step 1). The CEO said yes to part 3 (`ed84adb`):
@@ -51,10 +53,8 @@ No sub-agent of mine is running.
   whose content (G2) is merged; it runs when the CTO says, or with v2.7's. Both adoption pages follow the record of
   the CEO's first `/atrio` in an adopting project.
 - **v2.6.1 is released** (`20219d8`, tagged) and its docs are done. This machine's link is still `v2.6`.
-- **The step-5 check of "This machine"** (`docs/releases.md`): a new window running `/atrio` from the release. When
-  it has run: that section, `docs/adopting.md`'s releases row, `docs/facts.md` if needed.
-- **Milestone M2, the first adoption** (after v2.7): the status rows of `docs/adopting.md`, two limitation lines of
-  `docs/facts.md`, the guard page's opening, the guide corrected by what the road showed.
+- **The step-5 check of "This machine"** (`docs/releases.md`): when it has run, that section and the releases row.
+- **Milestone M2, the first adoption** (after v2.7): `docs/adopting.md`'s status rows, `docs/facts.md`, the guide.
 - **Later consults, each when its brief comes:** item 69; the larger revision `docs/consults/atrio-20261212-2.md`.
 - **Lane T of `atrio-20261213-4`** (a shorter suite) has not run; at its merge, `docs/merge-tool.md`, A11.
 - **Named and unprobed:** a suite run with a poisoned board file; the install off Windows; a linked skill's folder.
@@ -78,8 +78,8 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification); `/cto/5`; `-17-8/cto/1` to `/cto/3`; item 102 filed (`aa81890`).
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
-  open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`.
-- Next ids of mine: `seat/architect/16`; `atrio-20261218-1/architect/3`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
+  open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`.
+- Next ids of mine: `seat/architect/16`; `atrio-20261218-1/architect/5`; `atrio-20261218-2/architect/2`; `atrio-20261217-10/architect/3`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
   `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/10`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
