@@ -126,7 +126,8 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 - **The three role windows run in the same permission mode,** or messages between them wait for approval
   (`docs/adopting.md`, "One rule for the windows").
 - **No continuous integration yet.** The tests run on the reference machine at each merge (`docs/merge-tool.md`).
-- **The spend gate and measurement tools are not built** (`docs/adopting.md`, "Status").
+- **The spend gate is not built, and the one measurement tool is this repository's own:** `tools/atrio_spend.py`
+  reports tokens from a project's transcripts and no release delivers it (`docs/adopting.md`, "Status").
 
 ## As of
 
