@@ -4,7 +4,9 @@ A template is a mechanism only if a test holds it to the standard's text. Every 
 atrio_adopt.py, so a later template is one more entry there, plus its own tie. The `board` step is tested at the end
 on scratch projects with invented names.
 """
+import importlib.util
 import json
+import math
 import re
 import subprocess
 import sys
@@ -664,3 +666,281 @@ def test_board_step_adds_the_rule_when_the_only_one_ends_in_a_tab(tmp_path):
     (project / ".gitignore").write_bytes((SEATS + "\t\n").encode())  # git keeps the tab in the pattern
     assert run_board(project)[0] == 0
     assert (project / ".gitignore").read_bytes() == (SEATS + "\t\n" + SEATS + "\n").encode()
+
+
+# ------------------------------------------------------------------------------------------------ v2.7, lane S
+# Brief atrio-20261216-2, lane S: the charter's rule, the standing envelope, the compaction lines and the role
+# helpers. Each test holds a word of the standard to its twin (the charter template, the state template, or a
+# number the test computes again), so a changed word fails it.
+
+def flat(text):
+    return " ".join(text.split())
+
+
+def rule13(number):
+    """The text of one numbered rule of section 13."""
+    body = section(STANDARD, "## 13.", "## 14.")
+    found = re.search(r"^%d\. (.*?)(?=^\d+\. |\Z)" % number, body, re.M | re.S)
+    assert found, "section 13 has no rule %d" % number
+    return flat(found.group(1))
+
+
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, str(path))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+ROOT = HERE.parent.parent
+GAUGE = load(ROOT / "skills" / "compaction-roleopt" / "roleopt_gauge.py", "roleopt_gauge_for_standard_tests")
+CHECK = load(ROOT / "tools" / "atrio_check.py", "atrio_check_for_standard_tests")
+
+
+def section_15():
+    return STANDARD[STANDARD.index("## 15. Handoffs"):]
+
+
+def table_row(text, start):
+    found = [line for line in text.splitlines() if line.startswith(start)]
+    assert len(found) == 1, "expected exactly one table row that starts %r, found %d" % (start, len(found))
+    return flat(found[0])
+
+
+def numbers_in(text):
+    return [int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", text)]
+
+
+def test_the_standard_names_v2_7_and_keeps_to_its_character_set_and_words():
+    assert STANDARD.splitlines()[0].startswith("# The ATRIO standard (v2.7,")
+    allowed = set("\n\t§…≠→·─│└├")
+    for char in STANDARD:
+        assert char in allowed or 0x20 <= ord(char) <= 0x7E, "the standard holds %r" % char
+    assert not re.search(r"\bsecure\b|cross-platform", STANDARD, re.I)
+
+
+# -- the charter
+
+def test_the_charter_rule_cites_its_template_and_holds_its_marks_cap_and_headings():
+    rule8 = rule13(8)
+    charter = template("charter.md")
+    assert "skills/atrio/templates/charter.md" in rule8
+    for mark in ("the CEO's words", "from the study, confirmed"):
+        assert mark in charter and mark in rule8
+    assert "Unknown" in rule8 and "Unknown: to be settled by" in charter
+    assert "about 60 lines" in rule8 and "about 60 lines" in flat(charter)
+    assert "<board>/CHARTER.md" in rule8
+    for heading in ("Unknowns", "Changes"):
+        assert heading in headings(charter)
+    assert "dated line under Changes" in rule8
+    assert "only on the CEO's recorded word" in rule8 and "only on the CEO's recorded word" in flat(charter)
+
+
+def test_the_charter_rule_gives_it_one_writer_and_no_restating_and_no_guess_as_a_fact():
+    rule8 = rule13(8)
+    assert "confirmed with the CEO before it is written" in rule8
+    assert "The `/atrio` window writes it once, after the CEO confirms it" in flat(rule8)
+    assert "from then on the CTO is its one writer" in flat(rule8)
+    assert "cites a section of it and never restates it" in rule8
+    assert "a guess is never written as a fact" in rule8
+    files = section(STANDARD, "## 12.", "## 13.")
+    assert "(written once by `/atrio`, then one writer: the CTO)" in table_row(files, "<board>/CHARTER.md")
+    assert "§13 rule 8" in table_row(files, "<board>/CHARTER.md")
+    assert "templates/charter.md" not in table_row(files, "<board>/CHARTER.md")  # one home: rule 8 holds the path
+    assert "where the project has one" in flat(section(STANDARD, "## 4.", "## 5."))
+    assert "in its outcome and its grounding, the section of the project's charter" in flat(section(STANDARD, "## 4.", "## 5."))
+    assert "where the project has one" in flat(section(STANDARD, "**The boot", "Sub-agents survive"))
+
+
+def test_the_charter_is_read_at_the_boot_cited_by_the_brief_and_has_its_handoff_row():
+    boot = section(STANDARD, "**The boot", "Sub-agents survive")
+    assert "where the project has one, its charter (§13 rule 8)" in flat(boot)
+    brief = section(STANDARD, "1. **Brief (CTO", "   **Grounding.**")
+    assert "the section of the project's charter that it serves, where the project has one (§13 rule 8)" in flat(brief)
+    row = table_row(section_15(), "| The charter |")
+    assert "§13 rules 3, 8" in row and "written once after the CEO confirms it" in row
+    assert row.startswith("| The charter | `/atrio`:") and "later the CTO" in row
+
+
+# -- the standing token envelope
+
+def test_the_standing_envelope_sits_in_section_10_beside_the_alarm_it_does_not_replace():
+    spend = flat(section(STANDARD, "## 10.", "## 11.")).replace("**", "")
+    assert "raise an alarm at 1.5x" in spend
+    assert "A standing envelope. The CEO may set one: tokens per item and per period." in spend
+    assert "Inside it the CTO grants and raises without asking" in spend
+    assert "Any other raise, outside a standing envelope, goes to the CEO in one line" in spend
+    assert "reports each period" in spend
+    assert "does not replace the 1.5x alarm" in spend
+    assert "The project profile names it and where its current figures live" in spend
+
+
+# -- the compaction rules
+
+def test_the_lines_use_the_rule_with_m_and_s_as_measured_values_and_the_gap_as_a_default():
+    lines = flat(section(STANDARD, "## 8.", "`/<p>-<role>-oldtonew`"))
+    assert "Hand-over line H = the earlier of 60 % of W and C - M" in lines
+    assert "Warning = the earlier of 55 % of W and H - S" in lines
+    assert "compaction C is 65 % of W" in lines
+    assert "the largest gap measured, about 34,000 tokens, fixed (the gauge learns none)" in lines
+    assert "a default" not in lines and "longest step a role may start after the warning" in lines
+    assert "learns" not in lines.replace("the gauge learns none", "")
+    assert "is 14,600 tokens: 1.3 times the largest measured hand-over (11.2k)" in lines
+    assert "is 50,000 tokens: the 99th percentile of 1,117 steps" in lines
+    assert "rounded up to the next 5k" in lines
+    assert "Both are measured values" in lines and "consult `atrio-20261217-6`" in lines
+    assert "They are the same in every project" in lines and "sets its own" not in lines
+    m = numbers_in(re.search(r"\*\*M\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1]
+    largest = float(re.search(r"hand-over \(([\d.]+)k\)", lines).group(1)) * 1000
+    assert m >= 1.3 * largest  # M keeps the 1.3x margin over the largest measured hand-over
+
+
+def test_the_floor_is_the_largest_of_three_bounds_computed_again_from_the_stated_values():
+    lines = flat(section(STANDARD, "## 8.", "`/<p>-<role>-oldtonew`"))
+    m = numbers_in(re.search(r"\*\*M\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1]
+    s = numbers_in(re.search(r"\*\*S\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1]
+    boot = int(re.search(r"re-boot measured, (\d+)k tokens", lines).group(1)) * 1000
+    for bound in ("(boot + 2 S) / 0.60", "(boot + M + 2 S) / 0.65", "(boot + S) / 0.55"):
+        assert bound in lines
+    floor = max((boot + 2 * s) / 0.60, (boot + m + 2 * s) / 0.65, (boot + s) / 0.55)
+    stated = int(re.search(r"that is ([\d,]+) tokens", lines).group(1).replace(",", ""))
+    assert stated == math.ceil(floor), "the floor the standard states must follow from its own M, S and boot"
+
+
+def test_after_the_warning_a_role_starts_no_step_longer_than_s_and_splits_longer_work():
+    step = flat(section(STANDARD, "**The step rule.**", "**Each party"))
+    assert "After the warning, a role starts no step longer than S" in step
+    assert "split, with a record between the parts" in step
+    assert "spawning a lane is a step" in step
+
+
+def test_each_party_keeps_its_own_clock_and_the_checkin_names_the_last_message_handled():
+    clock = flat(section(STANDARD, "**Each party on its own clock.**", "**The TL's drain.**"))
+    assert "nothing that matters lives only in a message or a memory" in clock
+    assert "never waits on another's compaction" in clock
+    boot = flat(section(STANDARD, "**The boot", "Sub-agents survive"))
+    assert "naming the last message id handled from that role" in boot
+    assert "resends each pointer sent after that id and not yet acknowledged" in boot
+    assert "a pointer seen twice is handled once" in boot
+
+
+def test_the_drain_has_its_five_steps_with_the_three_refinements():
+    drain = section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`")
+    steps = re.findall(r"^\d\. (.*?)(?=^\d\. |^\n|^After the boot)", drain, re.M | re.S)
+    assert len(steps) == 5
+    start, record, send, bound, never_stop = [flat(s) for s in steps]
+    assert "starts no new sub-agent" in start
+    assert "by its id" in send and "end your turn" in send and "put your report in your last commit message" in send
+    minutes = int(re.search(r"(\d+) minutes after the warning", bound).group(1))
+    assert minutes < 55, "the bound stays under the 55 minutes at which the shortest idle compaction came"
+    assert "default" not in bound and "55 minutes" in bound and "hand-over line" in bound
+    assert "with no wake-up it may idle-compact before the bound" in bound and "step 2's state file is then the record" in bound
+    assert "To a worker: finish your current phase, push" in send
+    assert "To a reviewer or a helper: return your answer now, or end your turn" in send
+    assert "a review cut short is run again fresh" in send
+    assert "never stops a sub-agent from its own side" in never_stop
+    assert "id, branch and phase" in record and "state file" in record  # recorded before the wait
+    assert "each answer is also recorded in the TL's state file (§7)" in send
+    assert "Nothing waits on a sub-agent past the bound" in flat(drain)
+    retire = flat(section(STANDARD, "**To a new window**", "## 9."))
+    assert "verify each worker's work is pushed" in retire
+    assert "answer counts only if it arrived" in flat(drain)
+    after = flat(drain.split("After the boot", 1)[1])
+    assert "resumes each ended sub-agent by its id" in after and "fresh one from the branch" in after
+
+
+def test_the_standards_numbers_are_the_gauges_and_the_charters_cap_is_the_checks():
+    lines = flat(section(STANDARD, "## 8.", "`/<p>-<role>-oldtonew`"))
+    assert numbers_in(re.search(r"\*\*M\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1] == GAUGE.M_TOKENS
+    assert numbers_in(re.search(r"\*\*S\*\*, .*? is ([\d,]+) tokens", lines).group(0))[-1] == GAUGE.S_TOKENS
+    assert int(re.search(r"about ([\d,]+) tokens, fixed", lines).group(1).replace(",", "")) == GAUGE.GAP_DEFAULT
+    drain = flat(section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`"))
+    assert int(re.search(r"(\d+) minutes after the warning", drain).group(1)) == GAUGE.DRAIN_MINUTES
+    cap = int(re.search(r"about (\d+) lines", rule13(8)).group(1))
+    assert cap == CHECK.CHARTER_CAP
+
+
+def test_the_drain_names_what_the_state_template_asks_for_each_running_sub_agent():
+    state = flat(template("state.md"))
+    assert "its id, its branch and its phase" in state
+    assert "id, branch and phase" in flat(section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`"))
+
+
+def test_a_sub_agents_work_counts_only_from_what_it_pushed_and_a_compacted_verdict_does_not_count():
+    worker = flat(section(STANDARD, "**Commits and the report:**", "### The reviewer"))
+    assert "A sub-agent's work counts only from what it hands over" in worker
+    assert "A reviewer or a helper pushes nothing: its final answer is its work" in worker
+    assert "its last\ncommit message carries its report".replace("\n", " ") in worker
+    assert "says so first in its report" in worker
+    assert "(a reviewer's counts only as the transcript check in §5 allows)" in worker
+    assert "A report that reaches a TL that is compacting is a pointer, never the record (§7)" in worker
+    reviewer = flat(section(STANDARD, "The TL records the verdict", "## 6."))
+    assert "A compacted reviewer's verdict does not count" in reviewer
+    assert "reads the reviewer's transcript for a compaction entry" in reviewer
+    assert "a fresh reviewer reads a smaller scope" in reviewer
+
+
+def test_the_drain_has_its_handoff_row_citing_section_8_and_5():
+    row = table_row(section_15(), "| A drain |")
+    assert "by its id" in row and "last commit message" in row and row.endswith("§8; §5 |")
+    assert "a worker's pushed branch" in row and "a reviewer's or helper's final answer" in row
+
+
+# -- the role helpers
+
+def test_the_helper_has_its_row_its_tier_and_its_limits_in_section_1():
+    org = section(STANDARD, "## 1.", "## 2.")
+    row = table_row(org, "| Helper |")
+    assert "`<p>-<role>-helper`" in row and "economical (Sonnet)" in row and row.endswith("| its role only |")
+    text = flat(org)
+    assert "neither a worker nor a reviewer" in text
+    assert "its final answer is its only output" in text
+    assert "never a verdict, a review or evidence for acceptance (§5, §6)" in text
+    assert "Each role starts its own helper, never another role's; its spawn list is in §2 (I1, I2)" in text
+    assert "writes nothing" in text and "inferred until the role checks" in text
+
+
+def test_invariant_i9_is_held_by_the_definition_and_the_guard_and_i1_i2_name_the_spawn_lists():
+    table = section(STANDARD, "| # | Invariant", "**What no guard covers.**")
+    assert re.findall(r"^\| (I\d) \|", table, re.M) == ["I%d" % n for n in range(1, 10)]
+    i9 = table_row(table, "| I9 |")
+    assert "| A helper talks only to the role it serves |" in i9
+    assert "the definition's tools" in i9 and "and the guard" in i9
+    assert "every sub-agent to messaging only its parent" in i9 and "the connectors its entry lists" in i9
+    assert "enforced for every tool but the shell" in i9 and "drift guard" in i9
+    for name in ("| I1 |", "| I2 |"):
+        assert "spawn list in `.claude/atrio.json`" in table_row(table, name) and "read-only" in table_row(table, name)
+        assert "fail closed" not in table_row(table, name)  # the guard's own table says what a missing entry gets
+        assert "its own helper and read-only agents" in table_row(table, name)
+        assert "enforced for the file tools; for the Agent tool where the config holds the spawn list" in table_row(table, name)
+    assert "worker, reviewer, its own helper and read-only agents" in table_row(table, "| I2 |")
+    assert "No timer exists for delivery" in section(STANDARD, "## 7.", "## 8.")
+    assert "§3's \"within the hour\" is a deadline, not a wait" in flat(section(STANDARD, "## 7.", "## 8."))
+    assert "drain bound (§8)" in flat(section(STANDARD, "## 7.", "## 8."))
+
+
+def test_section_12_lists_the_three_helper_definitions_on_the_economical_tier():
+    files = section(STANDARD, "## 12.", "## 13.")
+    row = table_row(files, ".claude/agents/<p>-{cto,architect,tl}-helper.md")
+    assert "(model: sonnet)" in row and "leave out every tool that reaches anyone" in row
+    assert "a spawn list per role" in flat(files) and "each helper's tool list" in flat(files)
+
+
+def test_the_ctos_and_architects_talks_to_cells_and_the_vocabulary_name_the_helper():
+    org = section(STANDARD, "## 1.", "## 2.")
+    assert "the Architect, its helper |" in table_row(org, "| CTO |")
+    assert "the TL, its helper;" in table_row(org, "| Architect |")
+    assert "CEO, CTO, Architect, TL, worker, reviewer, helper." in STANDARD
+
+
+def test_the_opening_gives_each_role_its_own_helper_and_not_the_team_lead():
+    opening = flat(STANDARD.split("\n## ", 1)[0])
+    assert "the Team lead's sub-agents (worker, reviewer) and each role's own helper" in opening
+    assert "(worker, reviewer, helper)" not in opening
+
+
+def test_invariant_i4_states_what_the_guard_enforces_for_a_reviewer():
+    row = next(line for line in STANDARD.split("\n") if line.startswith("| I4 |"))
+    assert ("file tools: writes only outside the repository; commands: no write to a governing or CEO-gated path, "
+            "no commit or push") in row
