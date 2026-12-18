@@ -190,8 +190,9 @@ the human to confirm the case, with the guess as the recommended answer.
    8. nothing else: section 4 copies and arms the guard, on the CEO's go for it.
 
    Before these writes the window records `git status --porcelain --ignored`. It changes no other line and no file
-   the page does not list. After the writes it compares `git status --porcelain --ignored` with that record and
-   `git diff` with the page, and reports any other changed line or file as a fault.
+   the page does not list, the backup below aside. After the writes it compares `git status --porcelain --ignored`
+   with that record and `git diff` with the page, and reports any other changed line or file, the backup aside, as
+   a fault.
 
    Before editing ignored `.claude/` files in place, copy them to `.claude/atrio_backup_<date>/`. Tracked files go
    by the project's own road: governing files (everything under `.claude/`) by its road for those, and where the

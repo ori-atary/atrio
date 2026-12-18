@@ -253,6 +253,34 @@ def test_the_audit_text_ties_to_the_script():
         assert "start load's total and any proposal" in page
 
 
+def _skill_flat(path=None):
+    text = (path or HERE / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    return re.sub(r"\s+", " ", text)
+
+
+def _fold_slices(flat):
+    a6 = flat[flat.index("6. **Show the CEO one page:**"):flat.index("7. **On go, this window applies")]
+    a7 = flat[flat.index("7. **On go, this window applies"):flat.index("8. **A fresh Opus reviewer")]
+    b5 = flat[flat.index("5. **The one page, then the writes.**"):flat.index("- **A re-run,**")]
+    return a6, a7, b5
+
+
+def check_the_fold_words(flat):
+    a6, a7, b5 = _fold_slices(flat)
+    for words in ("each line it will change", "as it is and as it will be"):
+        assert words in a6
+    for words in ("git status --porcelain --ignored", "git diff", "the backup below aside",
+                  "any other changed line or file"):
+        assert words in a7
+    for words in ("each line it will change", "git status --porcelain --ignored", "any other changed line or file"):
+        assert words in b5
+
+
+def test_the_fold_words_are_pinned_in_modes_a_and_b():
+    """The per-line page, the record-and-compare and the backup exception stay in the steps that state them."""
+    check_the_fold_words(_skill_flat())
+
+
 def test_the_user_and_the_managed_file_are_counted(world):
     world.write(world.project / "CLAUDE.md", "p" * 10)
     world.write(world.home / ".claude" / "CLAUDE.md", "u" * 20)
