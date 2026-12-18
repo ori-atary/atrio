@@ -23,11 +23,12 @@ real money: keep it under $1 unless the brief grants more.
   tool refuses to run unless the config on `origin/main` lists its seven required patterns (they are in
   `.claude/atrio.json`, since `393f487`).
 
-**The gauge:** this repository's four gauge hooks in `.claude/settings.local.json` run
+**The gauge:** this repository's seven gauge hooks in `.claude/settings.local.json` (`/compaction-roleopt` §2) run
 `skills/compaction-roleopt/roleopt_gauge.py` from the main checkout, never through the skills link (backlog item 66,
-`.claude/atrio_record_2026-12-14.md`). A run of `/compaction-roleopt` here keeps those four commands as they are and
-writes no second gauge hook. Written through the link, they would run a release's gauge while the hand-over command
-runs `main`'s: two versions of one program on the same state files.
+`.claude/atrio_record_2026-12-14.md`), and the role skills run its `handed-off` and `booted` commands from the same
+path. A run of `/compaction-roleopt` here keeps those seven commands pointing there and writes no second gauge hook.
+Written through the link, they would run a release's gauge while the hand-over command runs `main`'s: two versions of
+one program on the same state files.
 
 **Paths.** The lists are in `.claude/atrio.json` (`paths` and `main_only`), their one home; `docs/path-classes.md`
 says how a path gets its class. What each class means here:
@@ -63,7 +64,8 @@ CTO: the benchmark (`atrio-bench`, its TL `bench-tl`) and the VS Code extension 
 **Token envelope:** the CEO lets the CTO grant and raise tokens without asking, inside a standing envelope with one
 limit per item and one per week. The current figures, how they step down, what still needs the CEO's word, and the
 weekly line to the CEO are in `board/decisions/2026-12-17-standing-token-envelope.md`, their one home; no figure is
-copied here. Until STANDARD §10 carries the general rule, this rests on that decision.
+copied here. STANDARD §10 ("A standing envelope") carries the general rule; this paragraph names the envelope and
+where its figures live, as that rule asks.
 
 **Hard rules:**
 - Public repository: no personal data, machine paths, secrets or other projects' internals in tracked files or
@@ -76,8 +78,10 @@ copied here. Until STANDARD §10 carries the general rule, this rests on that de
 sub-agents at once.
 
 **Not read:** this profile was last checked on 2026-12-12, in the milestone M1 audit, against the tree's paths,
-commands and board. The code of the tools and the gauge was not re-read for it. The gauge note, the README's class
-and the P0 to P3 meanings were added on 2026-12-16 by the CEO's `/atrio` window.
+commands and board. The code of the tools and the gauge was not re-read for it. Added since, and not checked against
+the tree: the gauge note, the README's class and the P0 to P3 meanings (2026-12-16, the CEO's `/atrio` window); the
+"Token envelope" paragraph (2026-12-17); the "Sub-projects" paragraph (2026-12-18); the gauge note's seven hooks and
+the "Token envelope" paragraph's last sentence (2026-12-19, the CEO's `/atrio` window).
 
 ## What P0 to P3 mean
 

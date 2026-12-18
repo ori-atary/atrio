@@ -36,20 +36,24 @@ Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 Architect, §4 (with t
    that governing path. A "no seat file" refusal is not a pass (type the role command, then test again). Nor is a
    refusal that says a seat file cannot be read: it names the file and the way back, which is that seat's holder
    typing its role command. If the write is not refused at all, work read-only and tell the CTO (STANDARD §8).
-2. **Machine rules.** Read `~/.claude/atrio/LOCAL.md`. Carry its machine rules into every sub-agent brief, and
-   copy nothing from it into the repo. `<PY>` below is its interpreter.
-3. **State.** Read `board/state/architect.md`.
+2. **Machine rules.** Read `~/.claude/atrio/LOCAL.md` with the Read tool. Carry its machine rules into every
+   sub-agent brief, and copy nothing from it into the repo. `<PY>` below is its interpreter.
+3. **State.** Read `board/state/architect.md` to its end with the Read tool, in parts if it is long.
 4. **Reconcile** (STANDARD §7): `git log` since your last session, what merged, and which docs it made untrue.
    Reality wins over the state file.
 5. **Seat.** `.claude/atrio/seats/architect.json` names your session (`$CLAUDE_CODE_SESSION_ID` in Bash). The gauge's
    prompt hook writes it when your role command is submitted, so typing `/atrio-architect` is the claim. With no seat
    file the `role` hook refuses your writes, spawns, messages, merges and pushes: type the role command again, and say
    so in your check-in. The `session` hook finds your seat by the same file.
-6. **Check in** with one line to the CTO and the TL.
+6. **Check in** with one line to the CTO and the TL, one message each.
+7. **Booted.** Last, from the repo root, in Bash:
+   `"<PY>" -I skills/compaction-roleopt/roleopt_gauge.py booted <first 8 of $CLAUDE_CODE_SESSION_ID>`. It ends the
+   boot (STANDARD §8, gate 6). On a refusal, do what it names and run it again.
 
-**In-place re-boot.** When the gauge says this window was compacted or resumed, run the boot again (the docs say
-a resume drops a skill's own hooks, so invoke this skill again). This window and its running
-sub-agents are your own. The state file and reality win over the summary. Check in with one line to each other role.
+**In-place re-boot.** When the gauge's session-start text says this window was compacted or resumed, run the boot
+again (the docs say a resume drops a skill's own hooks, so invoke this skill again). This window and its running
+sub-agents are your own. The state file and reality win over the summary: read the state file on from the line the
+text names. Check in with one line to each other role, then run `booted` (step 7).
 
 **Fencing.** Before advice that a lane will build on, check that your seat file names your session. If it names
 another, stop and tell the CTO. The guard refuses a replaced holder's consequential calls itself.

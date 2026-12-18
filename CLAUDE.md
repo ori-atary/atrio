@@ -14,7 +14,7 @@ never resolved by a role.
   own `skills/` instead, and then the main checkout's files run in every project on the machine. Once a tag exists, a
   plain installer run moves such a link to the release: move it only as `docs/releases.md` says ("This machine").
   This repository's role windows run the gauge from the main checkout itself, not through the link, and a run of
-  `/compaction-roleopt` here keeps those hooks as they are (the profile, "The gauge", says why). Keep it on
+  `/compaction-roleopt` here keeps every gauge entry on that path (the profile, "The gauge", says why). Keep it on
   `main`. Build in worktrees (`.worktrees/<slug>`, branch `issue/<slug>`), and land work through review and the merge
   road in `.claude/atrio.json`.
 - **The repository is public.** No personal data, no machine paths, no secrets, no other project's internals in any

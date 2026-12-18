@@ -1,9 +1,10 @@
 ---
 name: atrio-tl-oldtonew
 description: >
-  Hands the Team lead seat of the ATRIO repository over: in place at the gauge's 60 % line, so the same window
-  boots again as /atrio-tl after the compaction; or to a new window, only when the CEO or the CTO asks. Use when the
-  gauge says to run /atrio-tl-oldtonew, when the CEO runs it, or when the CEO or the CTO asks to hand the TL over.
+  Hands the Team lead seat of the ATRIO repository over: in place at the gauge's hand-over line, so the same window
+  works on and boots again as /atrio-tl after the compaction; or to a new window, only when the CEO or the CTO asks.
+  Use when the gauge says to run /atrio-tl-oldtonew, when the CEO runs it, or when the CEO or the CTO asks to hand the
+  TL over.
 ---
 
 # /atrio-tl-oldtonew
@@ -12,14 +13,16 @@ The rules: `skills/atrio/STANDARD.md` §8.
 
 ## In place (the default)
 1. Reach a safe step: no merge half-done, no brief unacknowledged, no review verdict unrecorded.
-2. Tell the CTO and the Architect, in one line: "TL handing over in place; back after the compaction".
+2. Tell the CTO and the Architect, in one line: "TL handed over in place; working on".
 3. Rewrite `board/state/tl.md` in place, under its headings, at most about 150 lines. Never append; history
    goes to git. Write pointers (brief ids, agent task ids, branches, worktrees, heads), not copies. The file is
    public: name a file outside the repo by a placeholder, never a machine path.
-4. Run the `handed-off` command that the gauge's 60 % line gives. If no line gave one, run from the repo root, in
-   Bash: `"<PY>" -I skills/compaction-roleopt/roleopt_gauge.py handed-off <first 8 of $CLAUDE_CODE_SESSION_ID>`.
+4. Run the `handed-off` command that the gauge's hand-over line gives. If no line gave one, run from the repo root, in
+   Bash: `"<PY>" -I skills/compaction-roleopt/roleopt_gauge.py handed-off <first 8 of $CLAUDE_CODE_SESSION_ID>`. On a
+   refusal, fix what it names and run it again.
 
-The compaction follows, and this window boots again as `/atrio-tl`. Your sub-agents keep running through it.
+Then work on from the state file in steps no longer than the step limit, keep it current, and do not wait
+for the compaction. When it comes, this window boots again as `/atrio-tl`. Your sub-agents keep running through it.
 
 ## To a new window (only when the CEO or the CTO asks)
 1. Stop your own sub-agents and verify each one's branch is pushed: they die with this window.
