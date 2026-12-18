@@ -29,6 +29,12 @@ Architect's findings keep their own facts; this file only gathers them.
 | Lane Records | (`lanes.md`) | rounds 2 to 4 with their reviews: 14.7M | 4 | `lanes.md` |
 | Lane 107 (start load) | (`lanes.md`) | (`lanes.md`) | 5 and a fold | `lanes.md` |
 | Lane 83 (guard) | (`lanes.md`) | its last three agents: 20.8M | 2 and a fold | `lanes.md` |
+| Consult `atrio-20261218-3` (named lines) | 7M / 10M granted; the Architect's 5M / 8M | | 1 | `docs/consults/atrio-20261218-3.md` |
+| Consult `atrio-20261218-4` (names with meaning) | 5M / 8M granted; the Architect's 4M / 6M | | | `board/briefs/atrio-20261218-4.md` |
+| The CEO's `/atrio` windows, smaller role windows | no figure given | about 14M (`-18-2`), about 3.5M (`-18-3`) | 1 each | their records |
+| Lane GitEnv (item 120) | 6M / 9M | | | `lanes.md` |
+| Lane Gates | 27M / 40M | | | `lanes.md` |
+| Lane Lines (item 124's gauge part) | 5M / 8M | | | `lanes.md` |
 | The CEO's `/atrio` window (helpers) | (its brief) | four times its figure | 1 | `.claude/atrio_record_2026-12-18.md`, finding 6 |
 
 ## Findings: what happened, why, now what
