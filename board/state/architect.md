@@ -69,8 +69,7 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- None open.
-- **No hold now;** the TL asks one for each merge's whole check. At Lane 83's merge: `docs/atrio-guard.md` :155-158,
+- **None open, and no hold now;** the TL asks one for each merge's whole check. At Lane 83's merge: `docs/atrio-guard.md` :155-158,
   :190-203, :244-247 (the limits it closes; the unseen variable stays). At Lane 107's: `docs/adopting.md`. Lane Records.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
