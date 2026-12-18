@@ -4,19 +4,10 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 01:17 local.
+Last event covered: 2026-12-19 01:27 local.
 
 ## Now
-- **The CEO's `/atrio` window is running** (started about 01:05 local) on the TL's trialled plan
-  `board/briefs/atrio-20261216-2/atrio-window-plan.md` (`/cto/72`, `/cto/73`), with the CEO's go on CLAUDE.md's
-  sentence (`2026-12-19-go-claude-md-gauge-sentence.md`). The gates are already on: the TL and the CTO booted under the
-  new skills and ran `booted` (passed). The Architect is `handed off` (309k at 22:57) and boots under the new skill at
-  its next compaction.
-- **Held:** the TL starts no merge until the CTO says the window's record is pushed. The CTO pushes nothing to `main`
-  while the window runs (commits stay local).
-- **OWED when the window reports:** read its record (`.claude/atrio_record_2026-12-19.md`); tell the TL "released";
-  send re-boot lines if any window is still `booting`; tell the CEO which window, if any, needs its role command typed;
-  report the window's tokens against 12M central, 18M buffered to `retro.md`.
+- **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
 - **This window:** past the short-step line (285k at 01:16; hand-over line 330k). Hand over in place at the next quiet
   step with `/atrio-cto-oldtonew`.
 
