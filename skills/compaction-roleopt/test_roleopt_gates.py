@@ -305,8 +305,13 @@ def test_each_log_line_carries_the_state_files_write_time(g: G) -> None:
 
 # ---- gate 6: the boot ----
 
-def gated(tmp: Path) -> G:
-    return G(tmp, boot_gate=True)
+def gated(tmp: Path, profile: bool = True) -> G:
+    """A project whose TL has the boot gate on; the installation profile exists unless `profile` is false."""
+    g = G(tmp, boot_gate=True)
+    if profile:
+        g.profile.parent.mkdir(parents=True, exist_ok=True)
+        g.profile.write_text('# the installation profile\n', 'utf-8')
+    return g
 
 
 def boot_steps(g: G, sid: str, offset: int | None = None) -> None:
@@ -334,7 +339,7 @@ def test_with_the_boot_gate_on_booted_is_refused_until_the_boot_is_in_the_log(tm
     r = g.cli('booted', 'B1', sid='B1')
     assert r.returncode == 0 and "the boot's checks passed" in r.stdout
     assert g.state('B1')['cycle'] == 'working'
-    assert g.events('B1')[-1]['detail'] == {'checks': 'passed'}
+    assert g.events('B1')[-1]['detail'] == {'checks': 'passed', 'sent': 2, 'others': 2}
 
 
 def test_the_seat_file_must_name_this_session(tmp_path: Path) -> None:
@@ -412,7 +417,7 @@ def test_a_fault_in_gate_6s_checks_is_logged_said_once_and_ends_the_boot(tmp_pat
     mod = load()
     for k, v in g.env.items():
         monkeypatch.setenv(k, v)
-    monkeypatch.setattr(mod, 'boot_missing', lambda st, sid, role: [][1])
+    monkeypatch.setattr(mod, 'boot_missing', lambda st, sid, role, counts=None: [][1])
     monkeypatch.setenv('CLAUDE_CODE_SESSION_ID', 'B7')
     assert mod.booted(['B7']) == 0
     out = capsys.readouterr()
@@ -486,7 +491,7 @@ def test_a_long_state_file_is_cut_at_a_lines_end_and_names_the_line_to_read_on_f
     assert d['sizes']['head_lines'] == k - 1 and 50 < k < 400
     assert f'lines 1 to {k - 1} of 400' in text and f'Read on from line {k} with the Read tool' in text
     assert text.endswith(f'[the head of board/state/tl.md ends here: read on from line {k}]')
-    body = text.split('booted.\n', 1)[1].rsplit('\n[the head', 1)[0]
+    body = text.split('Read tool.\n', 1)[1].rsplit('\n[the head', 1)[0]
     assert body == ''.join(state_text(400, width=70).splitlines(keepends=True)[:k - 1]).rstrip('\n')
 
 
