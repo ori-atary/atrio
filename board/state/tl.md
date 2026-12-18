@@ -3,8 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 09:00 UTC. Seat generation 3; re-booted in place 05:50; handed over in place at 09:01
-(the gauge's warning at 54 %). v2.7 (`atrio-20261216-2`) is the one open brief.
+Last event covered: 2026-12-18, 10:26 UTC. Seat generation 3; re-booted in place 05:50 and 10:24 (after the hand-over
+of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
 - **Records:** lane plans, rulings, lane states, figures and spend in `board/briefs/atrio-20261216-2/lanes.md` (its
@@ -13,6 +13,8 @@ Last event covered: 2026-12-18, 09:00 UTC. Seat generation 3; re-booted in place
   ->-<head8>.md`, with the merge tool's front matter.
 - **Tokens** to the CEO central and buffered, never dollars; `--max-budget-usd` is a technical cap only.
 - **Other projects** by placeholder only; sub-project TLs get no action, one line to the CTO (`/cto/34`).
+- **Messages to the CTO only for events that change a decision** (the CTO, 10:00 UTC): each exchange costs both windows a
+  full context read. Merges, openings, verdicts, rulings needed, overruns; no acks of acks.
 - **The CEO's rule while away** (`atrio-20261214-1/cto/5`): build only the DoD; no polish round; measure at each merge.
 - **v2.7 rulings steering now** (all in the brief): `/cto/51` (items 114 and 115 full build before the tag; grant 680M
   central, 800M ceiling); `/cto/52` (my plan 102M/153M; each lane opens on its predecessor's report, one line to the
@@ -32,17 +34,14 @@ Last event covered: 2026-12-18, 09:00 UTC. Seat generation 3; re-booted in place
   (on the CEO's go); **Records 0fe9553**; **Docs' code part 76c5c45** (required check 5150 passed, 4 skipped).
   The Architect wrote the docs for 83, 107 and Records; it pushes `docs/atrio-check.md`'s three lines and the `-18-1`
   consult line after Docs' code merge (released 09:00).
-- **Lane Log** (`issue/atrio-20261216-2-log`, `.worktrees/atrio-20261216-2-log`): c64cbec1 PASSED WITH MINORS (top-tier;
-  record pushed). **Its fold:** worker `a68d821a5aaa4d86b` stopped on the drain at d3ad0cd2 (the gauge code done;
-  the checker, the tests, the mutations and the byte check not done; 3 old tests fail on purpose); a fresh Opus worker
-  finished it at 420aecc9 (386 pass, 23/23 mutations, pre-compact equal on 768 inputs); delta review PASSED WITH MINORS (record `...-log-420aecc9.md`; S1 and nice 2-3 proposed for Gates' first step). Live-test fixture: worker `a480b325751fcffae` (Sonnet) builds `<scratch>/atrio-livelog/`; live test PASSED ($1.31); **MERGING at 420aecc9** (output `<scratchpad>/log-merge.txt`; holds asked; re-check if interrupted). The fold: the review's S1 (a resume keeps the state it left and
-  returns to it; `check` does not start a cycle at a resume), S2 (a way out of `compacting` with no session-start), S3
-  (three fail-open tests), S4 and the Architect's (2) ("boot implied" while gate 6 is off; `check` notes "boot not
-  confirmed"), nice 5-7, the transcript's compaction record as the checker's second source of the kind
-  (`precomputed: true` = idle), a reserved null field for the state file's write time (`-18-1/architect/6`).
-  **Next:** read its head and report; an Opus delta review (git rule in the brief); my live hook test (capped, a
-  P1-like fixture from `<scratch>/atrio-probes/` with the branch's gauge, announced); the merge (holds from the CTO and
-  the Architect for the whole check).
+- **Lane Log MERGED** at 357814f (head 420aecc9; 5197 passed, 4 skipped; merge line in the lane file with its spend,
+  17.6M against 15M/22M). Its delta review's S1 and nice 2-3 go into Lane Gates' first step.
+- **The switch to smaller windows** (the CEO, `2026-12-18-smaller-role-windows-and-carry-on.md`): after Log merges, his
+  `/atrio` window sets the seats to 400,000 with setting 294,000 (warning about 190k, hand-over 240k, compaction about
+  260k), then he types `/autocompact 294000` in each role window, mine last, at the safe step I name. Mine is past
+  the line, so it compacts at its next request. **Before it:** Log merged, its records and this file pushed, the holds
+  released, nothing of mine running; then tell the CTO "safe step". **After the re-boot:** open item 120 and Gates
+  from the fresh window (cheaper requests), one line to the CTO each.
 - **Then, on Log's merge:** open **item 120's lane** (6M/9M, Opus worker + Opus review: one shared helper drops
   inherited `GIT_*` for every git call in tools/ and skills/: atrio_check, the gauge's existing calls, atrio_adopt,
   install.py, the five test files that run `git init`; as merge.py's `_DROPPED_ENV`) and **Lane Gates** (25M/38M, Opus
@@ -62,8 +61,14 @@ Last event covered: 2026-12-18, 09:00 UTC. Seat generation 3; re-booted in place
 - **Drill 4** ran on 47219d6 (6.92M; stranger check PASS; its line-3 fault folded into 107). Its final run comes on
   the final main before the tag (`/cto/43`): `<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID.
 - **The tag waits for:** the signing run, the docs gate (Docs' text part), drill 4's final run, item 120.
-- **Spend:** v2.7 about 593M on my side at 09:00 (550M at 07:57, plus 42.8M since: my window is now near 0.5M a
-  request); my plan forecasts about 655M central against 680M and 800M. Measure at every merge.
+- **Spend:** at 10:25 every session since 2026-12-16 came to 1,408.7M (CTO 236.3M, Architect 196.8M, TL 754.9M,
+  non-seat 220.6M). Earlier: v2.7 about 613M on my side at 09:54 (my window, my sub-agents and my runs added since 03:55's 465M;
+  measured at 09:58 by helper: since 2026-12-16 every session here came to 1,386.5M: CTO 228.1M, Architect 190.8M,
+  TL 747.0M (main 313.9M, sub-agents 433.1M), non-seat 220.4M (three `/atrio` windows; 478ea6fa 187.5M is the bench TL, brief -17-9, not v2.7);
+  since 12-18 00:00 450.3M; sent to the CTO, who splits it by brief; method `<scratchpad>/helper/w.py`). **My window is the
+  biggest single cost and no lane estimate counted it:** 130.5M since 00:00 UTC, 89.2M since 05:50 (about 22M an hour
+  at about 550k context). Remaining lanes 112M/166M plus my window (one to two days, 100M to 200M). Lever sent to the
+  CTO: hand over in place at about 300k (a seat value in the profile: the CEO's).
 - **Merged worktrees left for a clean-up:** `.worktrees/atrio-20261217-1-allowedtext`, `-5-logo`, `-15-1-release`,
   `-16-2-t`, `-16-2-gauge`, `-16-2-guard`, `-16-2-s`, `-16-2-k`, `-16-2-83`, `-16-2-107`, `-16-2-records`,
   `-16-2-docs`.
@@ -77,7 +82,7 @@ Last event covered: 2026-12-18, 09:00 UTC. Seat generation 3; re-booted in place
 ## Message ids handled since the last hand-over
 - 2026-12-18 after the 05:50 re-boot: `-16-2/cto/39` to `/cto/58`, `seat/cto/14`; the Architect's `-16-2/architect/10`,
   `/11`, `-18-1/architect/5`, `/6`, `-18-2/architect/1`, `-17-10/architect/2`.
-- The last handled: from the CTO `/cto/59`; from the Architect `-16-2/architect/14`.
+- The last handled: from the CTO `/cto/60`; from the Architect `-16-2/architect/14`.
 
 ## Messages drafted, not sent
 - None.
@@ -113,7 +118,10 @@ Last event covered: 2026-12-18, 09:00 UTC. Seat generation 3; re-booted in place
 - **CEO-gated text:** I write the sentences, the worker pastes them by script, I diff the pasted lines myself.
 
 ## Local procedures
-- **Spend:** at each merge and before each round, measure the lane's sub-agents and my window; tell the CTO.
+- **Spend** (`/cto/60`, for the CTO's `retro.md`): at every merge the lane file's line gives the lane's estimate
+  (central and buffered), its measured spend, its rounds, and the measured total with the role windows counted
+  (`<scratchpad>/helper/w.py`, all sessions, by seat; until item 122's tool lands). Item 122 (the script as a tool in
+  tools/) is a small lane before the tag: 3M/5M, Sonnet worker plus an Opus review.
 - **Merge road:** `tools/merge.py <branch> <full head> --brief <id>`, in the background, behind a wait loop for no
   pytest. The verdict and the lane's "merging on its verdict" line go on `origin/main` first. The CTO and the
   Architect hold every push for the whole check (pushes during 83's check forced a rebuild); my own board commits
@@ -126,6 +134,7 @@ Last event covered: 2026-12-18, 09:00 UTC. Seat generation 3; re-booted in place
   options to the CTO, challenged with the Architect. A change past a ruling's words goes to the CTO first.
 
 ## Checklist
-- [ ] Log fold: its report, the delta review, my live hook test, the merge (measure spend).
+- [x] Log merged at 357814f; spend measured.
+- [ ] Holds released, "safe step" to the CTO; the CEO's `/autocompact 294000` here last.
 - [ ] Item 120 and Gates open on Log's merge; Cycle-Text and Harness beside Gates; one line to the CTO at each.
 - [ ] Docs' text part after Cycle-Text; Signing after Gates and Harness; drill 4's final run; the tag; drill 1 after it.
