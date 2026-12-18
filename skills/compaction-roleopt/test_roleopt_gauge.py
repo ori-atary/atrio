@@ -16,6 +16,9 @@ import pytest
 
 SCRIPT = str(Path(__file__).resolve().parent / 'roleopt_gauge.py')
 USABLE = 967_000
+# no profile and no autocompact: the setting the old keys imply, 65 % of the window, and the lines down from it
+SETTING = USABLE * 65 // 100
+WARN, HAND = SETTING - 34_000 - 20_000 - 16_000 - 50_000, SETTING - 34_000 - 20_000 - 16_000
 
 
 def tokens(pct: float) -> int:
@@ -34,7 +37,7 @@ class G:
     def __init__(self, tmp: Path) -> None:
         (tmp / 'proj' / '.claude').mkdir(parents=True)
         cfg = {'usable_tokens': USABLE,
-               'roles': {'demo-tl': {'hand_off_at': 60, 'oldtonew': 'demo-tl-oldtonew'}}}
+               'roles': {'demo-tl': {'oldtonew': 'demo-tl-oldtonew'}}}
         (tmp / 'proj' / '.claude' / 'roleopt.json').write_text(json.dumps(cfg), 'utf-8')
         self.tmp, self.transcript = tmp, tmp / 't.jsonl'
         self.env = dict(os.environ, CLAUDE_PROJECT_DIR=str(tmp / 'proj'),
@@ -89,15 +92,15 @@ def test_the_role_comes_from_the_first_typed_word(g: G) -> None:
 
 def test_the_lines_then_the_hand_over_command(g: G) -> None:
     g.said('prompt', 'L', tokens(5), prompt='/demo-tl')
-    assert g.said('post-tool', 'L', tokens(54)) == ''
-    assert 'Start no long step' in g.said('post-tool', 'L', tokens(56))
-    assert g.said('post-tool', 'L', tokens(57)) == '', 'said once'
-    line = g.said('post-tool', 'L', tokens(60))
+    assert g.said('post-tool', 'L', WARN - 1) == ''
+    assert 'Start no long step' in g.said('post-tool', 'L', WARN)
+    assert g.said('post-tool', 'L', WARN + 10_000) == '', 'said once'
+    line = g.said('post-tool', 'L', HAND)
     assert 'run /demo-tl-oldtonew in place' in line
     assert f'{sys.executable.replace(os.sep, "/")} ' in line, 'full-path interpreter, unquoted'
-    assert g.said('post-tool', 'L', tokens(61)) == '', 'repeats every 2 points'
-    assert 'hand-over line' in g.said('post-tool', 'L', tokens(62))
-    assert 'hand-over line' in g.said('prompt', 'L', tokens(62), prompt='go on'), 'every prompt'
+    assert g.said('post-tool', 'L', HAND + 9_999) == '', 'said again after 10,000 tokens more'
+    assert 'hand-over line' in g.said('post-tool', 'L', HAND + 10_000)
+    assert 'hand-over line' in g.said('prompt', 'L', HAND + 10_000, prompt='go on'), 'every prompt'
 
 
 def test_a_sidechain_reply_and_a_sub_agent_call_are_not_the_window(g: G) -> None:
@@ -131,9 +134,11 @@ def test_a_compaction_before_the_hand_over_reconciles(g: G) -> None:
 def test_no_compaction_after_the_hand_over_is_said_once(g: G) -> None:
     g.said('prompt', 'A', tokens(5), prompt='/demo-tl')
     assert g.cli('handed-off', 'A', sid='A') == 0
-    assert g.said('post-tool', 'A', tokens(67)) == ''
-    assert '--autocompact' in g.said('post-tool', 'A', tokens(68))
-    assert g.said('post-tool', 'A', tokens(75)) == ''
+    assert g.said('post-tool', 'A', SETTING - 1) == '', 'a harness gap under the setting is still its own'
+    alarm = g.said('post-tool', 'A', SETTING)
+    assert '--autocompact' in alarm and 'autoCompactWindow' in alarm and 'the auto-compact setting itself' in alarm
+    assert '%' not in alarm and f'--autocompact {SETTING}' not in alarm
+    assert g.said('post-tool', 'A', SETTING + 70_000) == ''
 
 
 def test_handed_off_refuses_another_sessions_id_and_retire_clears_the_role(g: G) -> None:

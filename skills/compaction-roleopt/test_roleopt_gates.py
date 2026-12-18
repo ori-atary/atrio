@@ -21,7 +21,7 @@ import pytest
 
 SCRIPT = str(Path(__file__).resolve().parent / 'roleopt_gauge.py')
 USABLE = 967_000
-WARN, HAND = 529_950, 579_950
+WARN, HAND = 508_550, 558_550  # the short-step and hand-over lines down from the old keys' setting, 628,550
 TEMPLATE = Path(__file__).resolve().parents[1] / 'atrio' / 'templates' / 'state.md'
 HEADINGS = ['Decisions and where each is recorded', 'Work in flight (agent task ids, brief ids)',
             'Messages received, not yet handled', 'Messages sent, not yet acknowledged',

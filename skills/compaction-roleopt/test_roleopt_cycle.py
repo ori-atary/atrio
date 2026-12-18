@@ -21,7 +21,9 @@ SCRIPT = str(Path(__file__).resolve().parent / 'roleopt_gauge.py')
 USABLE = 967_000
 # the lines with no profile value: the setting is 65 % of the window, the compaction that less the gap of 34,000
 SETTING = USABLE * 65 // 100
-WARN, HAND, COMP = 529_950, 579_950, SETTING - 34_000
+# the context plan down from the setting: less the gap (34,000), the reserve (20,000), the room (16,000), the step
+# limit (50,000)
+WARN, HAND, COMP = 508_550, 558_550, SETTING - 34_000
 FIELDS = {'at', 'session', 'session_id', 'seat', 'role', 'transcript', 'event', 'from', 'to', 'reading', 'lines',
           'detail', 'state_file_written'}
 
