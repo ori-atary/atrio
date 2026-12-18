@@ -34,6 +34,7 @@ checked in. v2.7 is the one open brief; Lanes S and K are merged.
   - **Running at 05:52 UTC:** `ab7d669b548b7f21f` resumed for Lane 83's verdict (context about 345k, about 5M to
     finish); `ae6d5f566e6880a73` the Opus delta review of Records at 6bfd58c8; `aa53ed1ad4127af78` the Opus delta
     review of 107 at 9743633d. Spend at the re-boot: these three lanes' sub-agents 23.4M so far.
+    Drill 4 launched 05:55 (`runs/drill4.sh`, session `d4d4d4d4-...-04`, cap $7); then `read_drills.py drill4`.
   - **At the drain (03:58 UTC):**
     - `ab7d669b548b7f21f`: the top-tier (Fable) review of Lane 83 at 1574e7ef, **drained without a verdict**. Its crafted
       comparison (682,024 decisions: none main refuses allowed) and its mutation run (49: 40 caught, 9 survived, 8

@@ -212,6 +212,7 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 05:52 UTC Lane 83: its top-tier review at 1574e7ef resumed after the TL's in-place re-boot, to re-run 10 mutants and give its verdict.
 - 2026-12-18 05:52 UTC Lane Records: round 2 built at 6bfd58c8 (items 113 and `/cto/35` folded); a fresh Opus delta review is running.
 - 2026-12-18 05:52 UTC Lane 107: round 2 built at 9743633d; a fresh Opus delta review is running; the CEO's go on `SKILL.md`'s lines follows its verdict.
+- 2026-12-18 05:55 UTC Lane Drills: drill 4 launched by the TL (one capped start, $7 under `/cto/38`, about 6M tokens central), on main's text at 47219d6 (`skills/` and `tools/` unchanged on main since); it predates Lanes 107 and Records.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
