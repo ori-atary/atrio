@@ -65,10 +65,10 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- **None open, and no hold now;** the TL asks one for each merge's whole check. At Lane 83's merge: `docs/atrio-guard.md` :155-158,
-  :190-203, :244-247 (the limits it closes; the unseen variable stays). At Lane 107's: `docs/adopting.md`. Lane Records.
-- **`-16-2/cto/40`** (acked): a glued script block (`{Remove-Item ...}`, no spaces) stays unread after Lane 83; name
-  it as a limit in `docs/atrio-guard.md` with Lane 83's docs, before the docs line.
+- **DOCS HOLD since about 09:25 local 2026-12-18** (the TL: Lane 83 merging at `c2015133`, 30 to 40 minutes); no docs
+  commit or push until its release. Drafted in scratch, dry-run clean, probed against the lane's head: `g83_222.py`
+  (give it the merge commit's short id; first check main's guard blob is `63c13fc8`). It also names `/cto/40`'s
+  glued script block. Then at Lane 107's merge: `docs/adopting.md`. Lane Records: `docs/atrio-check.md`, `docs/merge-tool.md`.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
 
