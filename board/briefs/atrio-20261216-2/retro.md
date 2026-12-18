@@ -33,8 +33,8 @@ Architect's findings keep their own facts; this file only gathers them.
 | Consult `atrio-20261218-4` (names with meaning) | 5M / 8M granted; the Architect's 4M / 6M | | | `board/briefs/atrio-20261218-4.md` |
 | The CEO's `/atrio` windows, smaller role windows | no figure given | about 14M (`-18-2`), about 3.5M (`-18-3`) | 1 each | their records |
 | Lane GitEnv (item 120) | 6M / 9M | 17.8M at its merge (2.96x central), 7c11ace: build 13.0M, review 4.8M, the TL window not in it | build, review | `lanes.md` |
-| Lane Gates | 27M / 40M | 36.5M at phase 1 built, phase 2 building | | `lanes.md` |
-| Lane Harness | 15M / 22M | 41.5M at its first review (FAIL, four must-fix); the fix round passed its delta review; its first merge refused by GitEnv's raw-git scan (two calls in `tools/signing`), about 3M to fix | build, review | `lanes.md` |
+| Lane Gates | 27M / 40M | 57.7M (2.1x) at its second review (PASS WITH MINORS), with a fix round (4M/6M) and a delta review (3M/5M) to come | | `lanes.md` |
+| Lane Harness | 15M / 22M | 45.0M at its merge (3.0x central), 0a3f746: build 26.6M, review 5.0M, fix round 10.5M, delta review 2.1M, the two-call fix and the rebase check 0.8M | build, review (FAIL), fix, delta review, two refused merges | `lanes.md` |
 | Lane Spend (item 122) | 3M / 5M (re-priced 12.5M / 18M under `/cto/65`) | 3.0M at its merge (1.0x central), 290fe6d: Sonnet build 1.8M, review 1.25M, no full suite | build, review | `lanes.md` |
 | Lane Cycle-Text | 8M / 12M (`/cto/52`); 9.5M / 14.5M with item 124's text | 30.7M at its first review (FAIL, one small must-fix) | draft, review | `lanes.md` |
 | All sessions since 12-16, every window | the forecast 1.4B to 1.55B | 1,592.4M at GitEnv's merge. Re-priced by `/cto/65` (calls times context carried): sub-agents 157M / 230M to the tag (Spend 12.5M/18M, Lines 20M/30M, Harness fix 6M/9M, Cycle-Text fix 9M/13M, Gates' rest 36M/50M, Docs' text 13.5M/20M, Signing 50M/75M, drill 4 10M/14M); the TL window 80M to 120M; the CTO and Architect windows about 60M to 100M (the CTO's guess). Total at the tag about 1.9B, up to 2.05B | | `/cto/65`, the TL's ack |
