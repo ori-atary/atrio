@@ -1,11 +1,11 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 16:11 local.
+Refreshed: 2026-12-18 17:52 local.
 
 ## Decisions waiting
 
-None right now.
+- Cycle-Text review S4: should a new project get a starting number for its effective range (this repository's 330,000, ending at the hand-over line), or none? The CTO recommends the starting number (`atrio-20261216-2/cto/65` point 4).
 
 ## Next for the CEO
 
@@ -22,7 +22,7 @@ None right now.
   - Merged: S and K, on the CEO's go.
   - Merged: item 83's guard hardening (dc71a84).
   - Merged: the start-load check (item 107, 0c57a1b), the record checks (Lane Records, 0fe9553) and Lane Docs' code part (76c5c45). The helpers are live in all three role windows (48914db; L1 and L4 passed).
-  - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes done; the event log (Lane Log) merged at 357814f; then Gates, item 120 (git calls made safe), Cycle-Text, the harness and the signing run.
+  - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes done; the event log (Lane Log) merged at 357814f; item 120 (git calls made safe) merged at 7c11ace; Gates, the harness and Cycle-Text building; then Lines, Spend and the signing run. Spend: 1,592.4M since 12-16, every window; 170M to 210M more forecast to the tag (`/cto/65`).
   - Then drill 4, the docs gate, the release note and the tag.
 - The benchmark: brief `atrio-20261217-9` is closed, accepted in part. The next benchmark brief follows the v2.7 tag, and its grant is the CEO's.
 

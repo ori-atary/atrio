@@ -32,9 +32,11 @@ Architect's findings keep their own facts; this file only gathers them.
 | Consult `atrio-20261218-3` (named lines) | 7M / 10M granted; the Architect's 5M / 8M | | 1 | `docs/consults/atrio-20261218-3.md` |
 | Consult `atrio-20261218-4` (names with meaning) | 5M / 8M granted; the Architect's 4M / 6M | | | `board/briefs/atrio-20261218-4.md` |
 | The CEO's `/atrio` windows, smaller role windows | no figure given | about 14M (`-18-2`), about 3.5M (`-18-3`) | 1 each | their records |
-| Lane GitEnv (item 120) | 6M / 9M | | | `lanes.md` |
-| Lane Gates | 27M / 40M | | | `lanes.md` |
-| Lane Cycle-Text | 8M / 12M (`/cto/52`); 9.5M / 14.5M with item 124's text | | | `lanes.md` |
+| Lane GitEnv (item 120) | 6M / 9M | 17.8M at its merge (2.96x central), 7c11ace: build 13.0M, review 4.8M, the TL window not in it | build, review | `lanes.md` |
+| Lane Gates | 27M / 40M | 36.5M at phase 1 built, phase 2 building | | `lanes.md` |
+| Lane Harness | 15M / 22M | 41.5M at its first review (FAIL, four must-fix), fix round running | build, review | `lanes.md` |
+| Lane Cycle-Text | 8M / 12M (`/cto/52`); 9.5M / 14.5M with item 124's text | 30.7M at its first review (FAIL, one small must-fix) | draft, review | `lanes.md` |
+| All sessions since 12-16, every window | the forecast 1.4B to 1.55B | 1,592.4M at GitEnv's merge; 170M to 210M more forecast to the tag by the TL | | `/cto/65` |
 | Lane Lines (item 124's gauge part) | 5M / 8M | | | `lanes.md` |
 | The CEO's `/atrio` window (helpers) | (its brief) | four times its figure | 1 | `.claude/atrio_record_2026-12-18.md`, finding 6 |
 
@@ -55,6 +57,7 @@ tool, a coded gate), not a one-off patch. A "now what" marked *proposed* is for 
 | 8 | A test run emptied the main checkout's index (`GIT_DIR` inherited). `docs/architect-findings.md` A16 | Tools inherit the caller's git environment; only the merge tool dropped it. | One shared git helper drops inherited `GIT_` variables (item 120); the guard refuses setting them (item 121); worker rule `/cto/57`. |
 | 9 | Design and reading steps overran most (probes' designer 3.5x, the `/atrio` window 4x, the benchmark's phases 4x to 6.5x); runs stayed near figure. | Reading cost scales with what is read and how often, and estimates priced only the output. | *Proposed:* estimates price reading separately; a brief names what may be read. |
 | 10 | The CTO's prepared text for the CEO's second `/atrio` window (smaller windows) was wrong in two places: it missed the per-model value in the user settings and the launch lines' flag, and the CTO told the CEO the launch lines stay as they are. The window cost about 14M for two small writes, against no figure. `.claude/atrio_record_2026-12-18-2.md`, findings 5 and 6 | The plan was written from the gauge's view, without the harness-facts rows on how the setting is resolved; and no figure was given because it looked small. | *Proposed:* a plan for a window that changes harness settings cites the harness-facts rows it rests on; every window gets a token figure, however small it looks. |
+| 11 | Four lanes opened on 12-18 ran 2x to 3.2x their central figures at the same time (GitEnv 17.8M against 6M, Harness 41.5M against 15M, Cycle-Text 30.7M against 9.5M; Gates near its buffer at phase 1). The total passed the midday forecast within hours. `/cto/65` | Each Opus worker ended at 200k to 300k context over 100 to 150 calls, and every call re-reads that context; the estimates priced the work and the rounds, not the context carried. Workers also ran the full suite each time. | *Proposed:* an estimate is calls times the average context carried, plus reading and rounds; a worker's context is capped per step (a fresh narrow worker), and the model is matched to the step. The window-size principle the CEO is weighing (size follows the largest unbroken unit of work) applies to workers too. |
 
 ## Questions for the retro
 
