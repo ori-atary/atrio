@@ -25,7 +25,7 @@ BASE = '7fae2b2'
 BASE_PATH = 'skills/compaction-roleopt/roleopt_gauge.py'
 USABLE = 967_000
 NEW_KEYS = {'seen', 'reading', 'capacity', 'last_fault', 'fault_sig', 'seat', 'lines', 'floor_said',
-            'cycle', 'transcript', 'log_fault_said'}  # the cycle's state and its log: Lane Log, brief atrio-20261216-2
+            'cycle', 'transcript', 'log_fault_said', 'resume_from', 'compact_from'}  # Lane Log, brief atrio-20261216-2
 SEAT_NOTE = re.compile(r' It holds the [a-z-]+ seat\.')  # the re-boot line names the seat: new in lane B
 VOLATILE = {'handed_off_at'}
 # v2.7 (brief atrio-20261216-2, gauge lane): the warning line's text names the line in tokens, the step rule and, for
