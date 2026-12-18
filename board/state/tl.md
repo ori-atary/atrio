@@ -60,6 +60,10 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     :155-157, :191-207, :247, :251 become untrue (the review's list); the unseen-variable limit named.
   - **Next, on each report:** a record per review; the full suite and merge per lane, measuring spend at each merge,
     holding the Architect's docs pushes for each merge's whole check.
+  - **Lane Docs' code part OPEN** 07:58 (`/cto/55`; `.worktrees/atrio-20261216-2-docs`, branch
+    `issue/atrio-20261216-2-docs` from 09775a2): worker `a599e39959f18d091` (Sonnet) on 83's `:1497` row, 107's fold
+    strings and nice 4-6, Records' S1, S2, nice 4, and accepted briefs not warning about `items:`. Next: an Opus
+    review, the merge. Its text part waits for Lane Cycle-Text. Estimate 4M/6M.
   - **Items 114 and 115, full build before the tag** (`/cto/51`; grant v2.7 680M central, 800M ceiling; consult
     `atrio-20261218-1`, "Revision" parts 1 and 2 and "estimates and order"). Plan accepted (`/cto/52`): **Lane Probes OPEN** 07:00; designer `a6e46d74788e8ea02` ended (`<scratch>/atrio-probes/`, README, `runs/LAUNCH-LINES.txt`, `read_probes.py <p>`). **Answered:** P3 yes (0.11M), P1 retried at the next request (0.48M), P4 whole (same run). **P5 running** from 07:13: `p5s` long-lived in the background (message 2 about 08:12), `p5r-1` done; launch `bash runs/p5r-2.sh` from 08:16 (it refuses earlier), then `read_probes.py p5`; P2 only if P5 shows a compaction (`/cto/54`, caps $2.5); tell the CTO P5's answer either way. Then my capped runs (P1+P4 $2, P5 and P2 $1.5 each, P3 under $1; report any run past twice its figure); each later lane opens on its predecessor's report, one line to the CTO at each opening; a probe result that changes a gate's design goes to the Architect first:
     Probes 5M/8M (designer, then my capped runs: P1+P4, P5 then P2 with about 60 min idle, P3 print-mode); Log 15M/22M;
@@ -86,9 +90,9 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
 ## Message ids handled since the last hand-over
 - **2026-12-17 (gen 3, after 16:43):** `-16-2/cto/22` to `/cto/30`, `-17-7/cto/6` and `/cto/7`; the Architect's
   `-16-2/architect/3` to `/7`.
-- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/54`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
+- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/55`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
   `-16-2/architect/8` and `/9`.
-- The last message handled from the CTO is `/cto/54`; from the Architect, `-16-2/architect/10`.
+- The last message handled from the CTO is `/cto/55`; from the Architect, `-16-2/architect/11`.
 
 ## Messages drafted, not sent
 - None.
