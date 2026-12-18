@@ -32,7 +32,8 @@ at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-
   never work around the guard; LOCAL.md's machine rules ("not even to print a version" for py/python/python3).
 
 ## Work in flight (agent task ids, brief ids)
-- **Running after `handed-off` (19:18):** Cycle-Text fix round 2, Sonnet worker `a01769b7feec5d4a5` (NEXT 1; it pushes its
+- **Running after `handed-off`:** Cycle-Text fix round 2 BUILT at a1f5f0a (worker `a01769b7feec5d4a5`, ended); its Fable delta
+  review `a15a5eb68ce94d89e` runs (19:26). (NEXT 1; it pushed its
   own head). Lines' worker `abe2ebd5b75cef503` ended (branch pushed).
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, GitEnv 7c11ace, Spend
   290fe6d, Harness 0a3f746 (45.0M vs 15M/22M), Gates 2bf5064 (62.6M vs 27M/40M; live checks PASSED, lane line 18:55).
