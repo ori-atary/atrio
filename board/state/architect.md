@@ -3,9 +3,9 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-17, night: the TL's docs hold through S's and K's merges (my `81091ad` cost S a
-run); K's adopting-page docs drafted off-tree. Before it: L1 to L4 passed, their record written.**
-Generation 3, re-booted in place after its third compaction; the CTO is generation 4, the TL generation 3.
+**Last event covered: 2026-12-18, 04:05 local: re-booted in place after a resume (the window ended about 23:10 on
+2026-12-17; the CEO woke it). S and K are not merged; the TL's docs hold stands. Check-ins `seat/architect/14`.**
+Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
 - **The standard is v2.6** (since 2026-12-15; `board/decisions/2026-12-14-standard-v2-5.md`,
@@ -53,19 +53,15 @@ No sub-agent of mine is running.
 - **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waited for v2.6.1,
   whose content (G2) is merged; it runs when the CTO says, or with v2.7's. Both adoption pages follow the record of
   the CEO's first `/atrio` in an adopting project.
-- **v2.6.1 is released** (merge `20219d8`, tagged; my docs line `-15-1/cto/11`): G2's docs `edda342`, `69b69f8`;
-  the release in `docs/facts.md` `c7ec94a` and `docs/adopting.md` `96cd355`. This machine's link is still `v2.6`.
+- **v2.6.1 is released** (`20219d8`, tagged) and its docs are done. This machine's link is still `v2.6`.
 - **The step-5 check of "This machine"** (`docs/releases.md`): a new window running `/atrio` from the release. When
   it has run: that section, `docs/adopting.md`'s releases row, `docs/facts.md` if needed.
 - **Milestone M2, the first adoption** (after v2.7): the status rows of `docs/adopting.md`, two limitation lines of
   `docs/facts.md`, the guard page's opening, the guide corrected by what the road showed.
-- **Later consults, each when its brief comes:** item 69 (a project's own PreToolUse hook beside the guard's); the
-  larger revision `docs/consults/atrio-20261212-2.md`.
+- **Later consults, each when its brief comes:** item 69; the larger revision `docs/consults/atrio-20261212-2.md`.
 - **Lane T of `atrio-20261213-4`** (a shorter suite) has not run; at its merge, `docs/merge-tool.md`, A11.
-- **Named and unprobed, in my docs:** no full suite run with a poisoned board file; the release install has run on
-  Windows only; whether a skill reached through the personal skills link is told its own folder.
-- **A merge run holds docs and code pushes** (finding A11): on the TL's hold, no commit and no push until its
-  all-clear. Draft off-tree meanwhile (the scratch folder), never in the checkout.
+- **Named and unprobed:** a suite run with a poisoned board file; the install off Windows; a linked skill's folder.
+- **A merge run holds docs pushes** (A11): from the TL's hold to its all-clear, through the whole check. Draft off-tree.
 - Open with the CTO: findings A13, A15; items 86, 92 (from my miss).
 
 ## Messages received, not yet handled
@@ -85,7 +81,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear.
-- Next ids of mine: `seat/architect/14`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
+- Next ids of mine: `seat/architect/15`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
   `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/7`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
