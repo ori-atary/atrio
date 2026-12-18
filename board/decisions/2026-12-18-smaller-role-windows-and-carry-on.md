@@ -33,3 +33,9 @@ All three role windows take the setting **300,000** in a 400,000 window, the TL 
 lines (`place_lines`, gap 34,000): compaction about 266,000, hand-over 240,000, warning 190,000; the hand-over keeps
 26,000 of room before the compaction (20,000 at 294,000). The TL's fallback in point 1 stays, should its first two
 cycles show its drain eating the hour. Each running window takes `/autocompact 300000`.
+
+**How the TL's fallback is decided** (the CTO, 2026-12-18, told the CEO): after the TL's first two cycles at 300,000
+the CTO reads the event log and item 122's measure, with the Architect's advice, and moves the TL to 500,000 (setting
+359,000) if any holds: (1) a hand-over cut a merge or a lane mid-step; (2) the stretch from warning to handed-off ate
+much of the TL's working time; (3) the re-booted TL missed something its state file should have carried; (4) the cost
+per merged lane is not below the big-window days. The CTO applies it and tells the CEO in one line, with the numbers.
