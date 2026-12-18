@@ -24,6 +24,18 @@ docs/seat-files.md.
 
     <python> roleopt_gauge.py seats [<first 8 of the session id>]   (the role's shell: this window's seat and every seat file)
 
+    <python> roleopt_gauge.py booted <first 8 of the session id>   (the role's shell, at the end of its boot)
+In this version `booted` only moves the cycle's state from booting to working: the boot's checks (gate 6) come with
+the gates.
+
+    <python> roleopt_gauge.py check [<first 8 of the session id> | <seat>]   (read-only; always exits 0)
+It prints the marks of the session's last cycle from its event log (below).
+
+The cycle's states and its event log (brief atrio-20261216-2, Lane Log; consult atrio-20261218-1, part 1): the
+session's state holds one field, `cycle`, changed only by set_cycle(): working, warned, at the line, handed off,
+compacting, booting. Each change, each reading that crosses a line and each compaction is one JSON line, appended to
+<state folder>/<session id>.events.jsonl and never rewritten. The states record; they block nothing.
+
 Capacity: the denominator of the percentage is the context window of the window's seat, read from the
 installation profile (docs/gauge-failures.md). When the profile gives no value, the project's own
 `usable_tokens` and `compacts_at` apply, as before.
@@ -118,6 +130,19 @@ DRAIN = ('Drain your sub-agents now: start no new sub-agent; send each running o
          'resumed. Hand over when all have ended, or at the hand-over line, or '
          f'{DRAIN_MINUTES} minutes after this warning, whichever comes first. Write each '
          "sub-agent's id, branch and phase in your state file: ids, not names.")
+# The cycle's states, and the changes the consult's table lists (atrio-20261218-1, part 1). Any state may go to
+# compacting. A change the table does not list is logged as `unexpected`, and the state still follows.
+CYCLE = ('working', 'warned', 'at the line', 'handed off', 'compacting', 'booting')
+ALLOWED = {('working', 'warned'), ('warned', 'at the line'), ('warned', 'handed off'), ('at the line', 'handed off'),
+           ('compacting', 'booting'), ('booting', 'working')}
+EVENTS_SUFFIX = '.events.jsonl'
+# The kind of a compaction, from the age of the newest prompt or post-tool hook (consult atrio-20261218-1, direction
+# (c)): an idle compaction's hook runs about 54 minutes after the last request, one during a turn under two minutes
+# after its last hook. 30 minutes separates them with room on both sides.
+IDLE_AFTER_S = 1800
+# Measured compactions came this far below their setting (docs/harness-facts.md): the checker's band.
+BAND_BELOW = (15_000, 39_000)
+GATES = 'not available until gates'
 
 
 def read_json(path: str) -> Json:
@@ -606,6 +631,75 @@ def report_fault(mode: str, hook: Json, exc: Exception) -> str | None:
         return None
 
 
+def events_path(sid: str) -> str:
+    """The session's event log, beside its state file. One file per session, not per seat: a session is the one
+    writer, under its state lock, and the hook always knows its session but not always a seat."""
+    return os.path.join(state_dir(), f'{sid}{EVENTS_SUFFIX}')
+
+
+def utc_now() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def cycle_of(st: Json) -> str:
+    """The cycle's state; a session the log began in the middle of counts as working, or handed off."""
+    c = st.get('cycle')
+    return c if c in CYCLE else ('handed off' if st.get('handed_off') else 'working')
+
+
+def set_cycle(st: Json, sid: str, role: str, to: str, event: str, reading: int | None = None,
+              detail: Json | None = None, say: bool = True) -> str | None:
+    """The one place the cycle's state changes. It appends the event, and an `unexpected` line when the table does
+    not list the change; the state follows either way. Returns a fault line once per session when the log cannot
+    be written (never with say=False, the pre-compact hook's case), and never raises."""
+    known = st.get('cycle') in CYCLE
+    frm = cycle_of(st)
+    st['cycle'] = to
+    try:
+        if reading is None:
+            rd: Any = st.get('reading')
+            reading = cast(Json, rd).get('used') if isinstance(rd, dict) else None
+        ln: Any = st.get('lines')
+        lines = {k: cast(Json, ln).get(k) for k in ('warning', 'hand_over', 'compaction', 'setting')} \
+            if isinstance(ln, dict) else None
+        base: Json = {'at': utc_now(), 'session': sid[:8], 'session_id': sid, 'seat': st.get('seat') or None,
+                      'role': role or None, 'transcript': st.get('transcript') or None, 'reading': reading,
+                      'lines': lines}
+        start = event == 'boot' and not known  # a role's first boot in this session: the cycle's entry
+        recs = [{**base, 'event': event, 'from': frm if known else None, 'to': to, 'detail': detail or {}}]
+        if frm != to and to != 'compacting' and not start and (frm, to) not in ALLOWED:
+            recs.append({**base, 'event': 'unexpected', 'from': frm, 'to': to, 'detail': {'by': event}})
+        with open(events_path(sid), 'ab') as f:  # append only: the log is never rewritten
+            f.write(''.join(json.dumps(r, sort_keys=True) + '\n' for r in recs).encode('utf-8'))
+        return None
+    except Exception as e:  # noqa: BLE001 - the log never stops work
+        why = f'the event log cannot be written ({type(e).__name__}: {e})'[:WHY_MAX]
+        st['last_fault'] = {'at': time.time(), 'why': why}
+        sig = f'log:{type(e).__name__}'
+        if not say or st.get('log_fault_said') == sig:
+            return None
+        st['log_fault_said'] = sig
+        return fault_line(role or 'gauge', why, 'The cycle is not being logged in this window.')
+
+
+def compaction_kind(st: Json, used: int | None, now: float) -> tuple[str, Json]:
+    """The kind of a compaction (idle, or at the line) and the facts it was told from. The age of the newest prompt
+    or post-tool hook decides; without one, the reading against the hand-over line, or a hand-over, does."""
+    seen: Any = st.get('seen')
+    times = [float(t) for m, t in cast(Json, seen).items() if m in ('prompt', 'post-tool')
+             and isinstance(t, (int, float))] if isinstance(seen, dict) else []
+    age = int(now - max(times)) if times else None
+    ln: Any = st.get('lines')
+    hand: Any = cast(Json, ln).get('hand_over') if isinstance(ln, dict) else None
+    over = isinstance(used, int) and _posint(hand) and used >= hand
+    handed = cycle_of(st) == 'handed off' or bool(st.get('handed_off'))
+    if age is not None:
+        kind = 'idle' if age >= IDLE_AFTER_S else 'at the line'
+    else:
+        kind = 'at the line' if over or handed else 'idle'
+    return kind, {'kind': kind, 'hook_age_s': age, 'over_line': over, 'handed_off': handed}
+
+
 def handed_off_cmd(sid: str) -> str:
     cmd = f'{EXE} {SELF}' if ' ' not in EXE + SELF else f'(in Bash) "{EXE}" "{SELF}"'
     return f'{cmd} handed-off {sid[:8]}'
@@ -696,18 +790,27 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     st = read_json(path)
     if seat:
         st['seat'] = seat
+    logs: list[str] = []  # an event log fault, said once
     words = str(hook.get('prompt') or '').split() if mode == 'prompt' else []
     if words and words[0].startswith('/') and isinstance(roles.get(words[0][1:]), dict):
         typed = words[0][1:]
         other = bool(seat) and seat_kind(str(seat)) != seat_of(typed)  # the window holds another kind of seat
         if not (refused or other):  # a refused command takes no role
             st['role'] = typed
+            if 'cycle' not in st:  # the role's first boot in this session
+                st['transcript'] = str(hook.get('transcript_path') or '') or None
+                if (said := set_cycle(st, sid, typed, 'booting', 'boot', detail={'by': 'the typed command'})):
+                    logs.append(said)
         write_json(path, st)
     role = str(st.get('role') or '')
     spec: Any = roles.get(role)
     if not role or not isinstance(spec, dict):
         return None
     spec = cast(Json, spec)
+    if hook.get('transcript_path'):
+        st['transcript'] = str(hook.get('transcript_path'))
+    if mode == 'pre-compact':  # the kind is told from the hooks seen before this one
+        _compaction(st, sid, role, hook)
     st.setdefault('seen', {})[mode] = time.time()
     line = int(spec.get('hand_off_at') or 60)
     oldtonew = str(spec.get('oldtonew') or f'{role}-oldtonew')
@@ -735,26 +838,32 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
             mine = last  # its file cannot be read: the state's note is all there is
         seat_s = f' It holds the {mine} seat.' if mine else ''
         if source == 'resume':  # no compaction: the state of the hand-over is left as it is
-            write_json(path, st)
-            return (f'{head} this window was just resumed: boot again in place now, since a resume drops '
+            text = (f'{head} this window was just resumed: boot again in place now, since a resume drops '
                     f'the skill\'s hooks.{seat_s} Invoke the {role} skill and follow its boot as an '
                     'in-place re-boot; this window and its running agents are its own.')
+            logs.append(set_cycle(st, sid, role, 'booting', 'session-start',
+                                  detail={'source': source, 'chars': len(text)}) or '')
+            write_json(path, st)
+            return '\n'.join(t for t in (text, *logs) if t)
         text = (f'{head} this window was just compacted: boot again in place now.{seat_s} Invoke the '
                 f'{role} skill and follow its boot as an in-place re-boot; this window and its '
                 'running agents are its own.')
         text += (' The newest hand-over is the record, the summary only a pointer.'
                  if st.get('handed_off') else
                  ' No hand-over was written before this compaction: reconcile with reality first.')
+        logs.append(set_cycle(st, sid, role, 'booting', 'session-start',
+                              detail={'source': source, 'chars': len(text),
+                                      'handed_off': bool(st.get('handed_off'))}) or '')
         st.update(handed_off=False, fired=[], alarm=False, pct=None)
         st.pop('floor_said', None)  # the re-boot is a new boot: the floor is checked again
         write_json(path, st)
-        return text
+        return '\n'.join(t for t in (text, *logs) if t)
 
     transcript = str(hook.get('transcript_path') or '')
     used = used_tokens(transcript) if transcript and os.path.isfile(transcript) else None
     if used is None:
         write_json(path, st)  # keeps the note that this hook ran
-        return None
+        return '\n'.join(logs) or None
     window, compacts_at, source, why, note, setting = capacity(cfg, role)
     if env_setting():
         setting = effective_setting(window, setting)
@@ -768,6 +877,11 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         st['capacity']['note'] = note  # not a fault: `status` shows it
     st['lines'] = {'warning': warn_at, 'hand_over': hand_at, 'compaction': compaction, 'setting': setting,
                    'gap': GAP_DEFAULT, 'below_floor': below_floor(window)}
+    cyc = cycle_of(st)
+    if used >= warn_at and cyc in ('working', 'booting'):
+        logs.append(set_cycle(st, sid, role, 'warned', 'warning', used) or '')
+    if used >= hand_at and cycle_of(st) == 'warned':
+        logs.append(set_cycle(st, sid, role, 'at the line', 'hand-over line', used) or '')
     text = None
     ftext = None
     if why:
@@ -807,7 +921,28 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
                   f'It cannot finish one step between its boot and its warning. Use a window of at least '
                   f'{floor_window()} tokens. Work continues.')
     write_json(path, st)
-    return '\n'.join(t for t in (ftext, ftext2, text) if t) or None
+    return '\n'.join(t for t in (ftext, ftext2, text, *logs) if t) or None
+
+
+def _compaction(st: Json, sid: str, role: str, hook: Json) -> None:
+    """The pre-compact hook's event: the kind, the trigger as given, the reading. Silent: its stdout is the
+    summary's brief, so a log fault is kept in the state, and the session-start hook's own event says it. It never
+    raises: the summary's brief must not depend on it."""
+    try:
+        used: Any = None
+        with contextlib.suppress(Exception):  # the last reading the state holds then stands
+            transcript = str(hook.get('transcript_path') or '')
+            used = used_tokens(transcript) if transcript and os.path.isfile(transcript) else None
+        if used is None:
+            rd: Any = st.get('reading')
+            used = cast(Json, rd).get('used') if isinstance(rd, dict) else None
+        facts = compaction_kind(st, used if isinstance(used, int) else None, time.time())[1]
+        set_cycle(st, sid, role, 'compacting', 'compaction', used, {**facts, 'trigger': hook.get('trigger')},
+                  say=False)
+    except Exception as e:  # noqa: BLE001
+        st['cycle'] = 'compacting'
+        st['last_fault'] = {'at': time.time(),
+                            'why': f'the compaction event failed ({type(e).__name__}: {e})'[:WHY_MAX]}
 
 
 def handed_off(args: list[str]) -> int:
@@ -824,9 +959,13 @@ def handed_off(args: list[str]) -> int:
             return 1
         st = read_json(path)
         st.update(handed_off=True, handed_off_at=time.time())
+        said = set_cycle(st, sid, str(st.get('role') or ''), 'handed off', 'handed-off',
+                         detail={'retire': '--retire' in args})
         if '--retire' in args:  # handed to a new window: this one never boots the role again
             st['role'] = None
         write_json(path, st)
+    if said:
+        print(said, file=sys.stderr)
     print(f'roleopt: session {sid[:8]} marked handed off' + (' and retired' if st['role'] is None
                                                             else ''))
     return 0
@@ -933,8 +1072,208 @@ def status(args: list[str]) -> int:
                    f'{ln.get("compaction")} (gap {ln.get("gap")})'
                    + (' | BELOW THE FLOOR' if ln.get('below_floor') else ''))
     print(f'roleopt status: {"UNHEALTHY " + "; ".join(bad) if bad else "OK"} | session {sid[:8]} '
-          f'role {st.get("role")} | hooks {modes} | {reading} | {capacity_s} | {fault_s}{lines_s}')
+          f'role {st.get("role")} | state {st.get("cycle") or "not yet logged"} | hooks {modes} | {reading} | '
+          f'{capacity_s} | {fault_s}{lines_s}')
     return 1 if bad else 0
+
+
+def booted(args: list[str]) -> int:
+    """The end of a role's boot: booting -> working. In this version the transition only; the boot's checks (gate 6)
+    come with the gates."""
+    sid = os.environ.get('CLAUDE_CODE_SESSION_ID') or ''
+    given = next((a for a in args if not a.startswith('--')), '')
+    if not sid or given != sid[:8]:
+        print("roleopt: run this from the session's own shell with its first 8 id characters", file=sys.stderr)
+        return 2
+    path = state_path(sid)
+    with Lock(path + '.lock') as held:
+        if not held:
+            print('roleopt: the state is busy; run it again', file=sys.stderr)
+            return 1
+        st = read_json(path)
+        said = set_cycle(st, sid, str(st.get('role') or ''), 'working', 'booted')
+        write_json(path, st)
+    if said:
+        print(said, file=sys.stderr)
+    print(f'roleopt: session {sid[:8]} marked booted (the state only; the boot\'s checks come with the gates)')
+    return 0
+
+
+def read_events(path: str) -> tuple[list[Json], int]:
+    """The log's events in order, and the count of lines that are not one (a write cut short)."""
+    out: list[Json] = []
+    bad = 0
+    with open(path, 'rb') as f:
+        for raw in f:
+            if not raw.strip():
+                continue
+            try:
+                o: Any = json.loads(raw)
+            except ValueError:
+                bad += 1
+                continue
+            if isinstance(o, dict) and isinstance(cast(Json, o).get('event'), str):
+                out.append(cast(Json, o))
+            else:
+                bad += 1
+    return out, bad
+
+
+def _when(ts: Any) -> float | None:
+    try:
+        return datetime.datetime.fromisoformat(str(ts).replace('Z', '+00:00')).timestamp()
+    except ValueError:
+        return None
+
+
+def boundary_size(transcript: Any, after: Any) -> int | None:
+    """The harness's own count before the compaction (`preTokens`), from the first compact_boundary record in the
+    transcript at or after the compaction's event; None when there is no such record."""
+    t0 = _when(after)
+    if not transcript or t0 is None or not os.path.isfile(str(transcript)):
+        return None
+    with open(str(transcript), 'rb') as f:
+        for raw in f:
+            if b'compact_boundary' not in raw:
+                continue
+            try:
+                o: Any = json.loads(raw)
+            except ValueError:
+                continue
+            if not isinstance(o, dict) or cast(Json, o).get('subtype') != 'compact_boundary':
+                continue
+            ts = _when(cast(Json, o).get('timestamp'))
+            meta: Any = cast(Json, o).get('compactMetadata')
+            pre: Any = cast(Json, meta).get('preTokens') if isinstance(meta, dict) else None
+            if ts is not None and ts >= t0 - 5 and _posint(pre):
+                return int(pre)
+    return None
+
+
+def find_events(args: list[str]) -> tuple[str, str]:
+    """(session id, why not) for `check`: a seat's holder, a session found by its first characters, or this shell's
+    own session."""
+    given = next((a for a in args if not a.startswith('--')), '')
+    if given and seat_name_ok(given):
+        sid = seat_holder(os.path.join(seats_dir(find_seats_root()), f'{given}.json'))
+        return (sid, '') if sid else ('', f'no readable seat file for the {given} seat')
+    if given:
+        d = state_dir()
+        hits = sorted(n for n in (os.listdir(d) if os.path.isdir(d) else [])
+                      if n.startswith(given) and n.endswith(EVENTS_SUFFIX))
+        return (hits[-1][:-len(EVENTS_SUFFIX)], '') if hits else ('', f'no event log for session {given}')
+    sid = os.environ.get('CLAUDE_CODE_SESSION_ID') or ''
+    return (sid, '') if sid else ('', "no session id (name one, or run it from the role window's own shell)")
+
+
+def _mark(e: Json | None) -> str:
+    if e is None:
+        return 'missing'
+    return f'present {e.get("at")} reading {e.get("reading")}'
+
+
+def check_cmd(args: list[str]) -> int:
+    """Print the marks of one session's last cycle, from its event log. It reports and judges nothing that blocks:
+    it always exits 0."""
+    try:
+        _check(args)
+    except Exception as e:  # noqa: BLE001 - a report, never a failure
+        print(f'roleopt check: could not read the log ({type(e).__name__}: {e})')
+    return 0
+
+
+def _check(args: list[str]) -> None:
+    sid, why = find_events(args)
+    if not sid:
+        print(f'roleopt check: {why}')
+        return
+    path = events_path(sid)
+    if not os.path.isfile(path):
+        print(f'roleopt check: session {sid[:8]} has no event log yet')
+        return
+    evs, bad = read_events(path)
+    seat = next((e.get('seat') for e in reversed(evs) if e.get('seat')), None)
+    print(f'roleopt check: session {sid[:8]}' + (f' ({seat} seat)' if seat else '') + f', {len(evs)} events'
+          + (f', {bad} unreadable lines skipped' if bad else ''))
+    boots = [i for i, e in enumerate(evs) if e.get('to') == 'booting' and e.get('event') in ('boot', 'session-start')]
+    comps = [i for i, e in enumerate(evs) if e.get('event') == 'compaction']
+    # the last cycle: from the last boot before the newest compaction, through that compaction, to the next boot
+    end_c = comps[-1] if comps else None
+    b = max((i for i in boots if end_c is None or i < end_c), default=None)
+    c = next((i for i in comps if b is None or i > b), None)
+    s = next((i for i in boots if c is not None and i > c), None)
+    stop = s if s is not None else len(evs)
+    span = evs[(b if b is not None else -1) + 1:(c if c is not None else len(evs))]
+    kind = str(cast(Json, evs[c].get('detail') or {}).get('kind')) if c is not None else None
+    idle = kind == 'idle'
+
+    def first(name: str, seq: list[Json]) -> Json | None:
+        return next((e for e in seq if e.get('event') == name), None)
+
+    head = f'the last cycle, kind {kind}' if kind else 'the cycle in progress: no compaction yet'
+    if b is None:
+        head += '; incomplete: the log starts in the middle of this cycle (no failure: the window ran before its log)'
+    print(f'roleopt check: {head}')
+    missing = 0
+
+    def show(n: str, name: str, text: str) -> None:
+        nonlocal missing
+        missing += text == 'missing'
+        print(f'  {n:>2} {name:<24} {text}')
+
+    if b is None:
+        show('1', 'the boot', 'before the log')
+    else:
+        booted_e = first('booted', span)
+        show('1', 'the boot', f'{_mark(evs[b])} ({evs[b].get("event")}); booted '
+             + (f'at {booted_e.get("at")}' if booted_e else 'not run'))
+    show('', "the boot's checks", GATES)
+    for n, label, name in (('2', 'the warning', 'warning'), ('3', 'the hand-over line', 'hand-over line'),
+                           ('4', 'the hand-over', 'handed-off')):
+        e = first(name, span)
+        show(n, label, 'not expected in an idle cycle' if e is None and idle else _mark(e))
+        if n == '2':
+            show('', 'the step rule', GATES)
+    show('', 'gate refusals', GATES)
+    if c is None:
+        for n, label in (('5', 'the compaction'), ('6', 'the session-start line'), ('7', 'the boot again')):
+            show(n, label, 'not yet')
+    else:
+        ce = evs[c]
+        d = cast(Json, ce.get('detail') or {})
+        tries = sum(1 for e in evs[c:stop] if e.get('event') == 'compaction')
+        size = boundary_size(ce.get('transcript'), ce.get('at'))
+        size_s = f'size {size} (the harness\'s count)' if size else f'size {ce.get("reading")} (the last reading)'
+        ln: Any = ce.get('lines')
+        setting: Any = cast(Json, ln).get('setting') if isinstance(ln, dict) else None
+        got = size or ce.get('reading')
+        if idle:
+            band = 'no band: an idle compaction comes at any size'
+        elif _posint(setting) and isinstance(got, int):
+            lo, hi = setting - BAND_BELOW[1], setting - BAND_BELOW[0]
+            band = f'{"in" if lo <= got <= hi else "OUT OF"} the band {lo} to {hi}'
+        else:
+            band = 'band unknown (no setting logged)'
+        text = (f'present {ce.get("at")}, kind {kind}, trigger {d.get("trigger")}, {size_s}, {band}; '
+                f'newest hook {d.get("hook_age_s")}s before')
+        if tries > 1:
+            text += f'; {tries} tries'
+        if not idle and not d.get('over_line') and not d.get('handed_off'):
+            text += ("; below the hand-over line during a turn, with no hand-over: a manual compaction, or the "
+                     "harness's point sits below the gauge's lines")
+        show('5', 'the compaction', text)
+        show('6', 'the session-start line', 'missing' if s is None else
+             f'present {evs[s].get("at")} (source {cast(Json, evs[s].get("detail") or {}).get("source")}, '
+             f'{cast(Json, evs[s].get("detail") or {}).get("chars")} characters)')
+        nxt = next((i for i in comps if i > c and (s is None or i > s)), len(evs))
+        again = first('booted', evs[s + 1:nxt]) if s is not None else None
+        show('7', 'the boot again', f'booted at {again.get("at")}' if again else 'missing')
+    odd = [e for e in evs[(b if b is not None else 0):stop + 1] if e.get('event') == 'unexpected']
+    for e in odd:
+        print(f'  unexpected: {e.get("from")} -> {e.get("to")} by {cast(Json, e.get("detail") or {}).get("by")} '
+              f'at {e.get("at")}')
+    print(f'roleopt check: {missing} mark{"s" if missing != 1 else ""} missing'
+          + ('' if b is not None else ' (the cycle is incomplete in the log)'))
 
 
 def main(argv: list[str]) -> int:
@@ -953,6 +1292,10 @@ def _main(mode: str, argv: list[str]) -> int:
         return status(argv[2:])
     if mode == 'seats':
         return seats_cmd(argv[2:])
+    if mode == 'booted':
+        return booted(argv[2:])
+    if mode == 'check':
+        return check_cmd(argv[2:])
     if mode not in EVENT and mode != 'pre-compact':
         return 0
     try:

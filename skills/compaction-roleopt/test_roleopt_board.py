@@ -74,7 +74,7 @@ def test_a_later_prompt_says_it_again_only_after_the_interval(g: G) -> None:
     fake_check(g, stale(1))
     assert 'stale board records' in g.said('prompt', 'B5', 100, prompt='/demo-tl')
     assert g.said('prompt', 'B5', 100, prompt='go on') == ''  # just looked
-    state = next((g.tmp / 'state').glob('*B5*'))
+    state = next((g.tmp / 'state').glob('*B5*.json'))  # the state file, not the event log beside it
     data = json.loads(state.read_text('utf-8'))
     data['board_at'] = time.time() - 3600
     state.write_text(json.dumps(data), 'utf-8')
@@ -160,7 +160,7 @@ def test_the_check_limit_stays_well_inside_the_hooks_fifteen_seconds() -> None:
 def test_a_fault_in_the_boards_own_step_never_fails_the_hook(g: G) -> None:
     fake_check(g, stale(1))
     g.said('prompt', 'B12', 100, prompt='/demo-tl')
-    state = next((g.tmp / 'state').glob('*B12*'))
+    state = next((g.tmp / 'state').glob('*B12*.json'))
     data = json.loads(state.read_text('utf-8'))
     data['board_at'] = 'not a number'  # the board step's own read of it raises outside the check's call
     state.write_text(json.dumps(data), 'utf-8')
