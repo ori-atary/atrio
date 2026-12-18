@@ -269,6 +269,7 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 08:59 UTC Lane Docs: its code part MERGED at 76c5c45 (from 88a5c6ef; required check 5150 passed, 4 skipped). The gauge now shows 9 board warnings.
 - 2026-12-18 08:59 UTC Lane Log: built at c64cbec1, PASSED WITH MINORS its top-tier review (no must-fix; record `board/reviews/issue-atrio-20261216-2-log-c64cbec1.md`, with the index incident of 08:37 to 08:55 UTC and its repair). Its fold runs (Opus): the review's S1 to S4 and nice 5 to 7, and the Architect's resume rule, "boot implied", the transcript's kind and a reserved field (`-18-1/architect/6`).
 - 2026-12-18 09:19 UTC Lane Log: its fold built at 420aecc9 (two Opus workers; the first stopped on the TL's drain at d3ad0cd2, a fresh one finished: 386 targeted pass, 23 of 23 mutations caught, the pre-compact output equal to main's on 768 inputs); an Opus delta review runs.
+- 2026-12-18 09:51 UTC Lane Log: the fold at 420aecc9 PASSED WITH MINORS its Opus delta review (no must-fix; record `board/reviews/issue-atrio-20261216-2-log-420aecc9.md`). S1 (`check` takes a compaction that did not happen as the cycle's) and nice 2-3 proposed for Lane Gates' first step; the TL's live hook test next (a Sonnet worker builds its fixture), then the merge.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
