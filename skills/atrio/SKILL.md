@@ -68,6 +68,13 @@ List, with paths:
 - **the guard's files:** the copy in `.claude/atrio/tools/` and its record `upstream.json`; where the record exists,
   `"<PY>" -I "<skill>/atrio_adopt.py" drift` says whether each file still equals it. Also an older copy in `tools/`
   (`atrio_guard.py`, `atrio_paths.py`, `merge.py`).
+- **the start load,** in every mode: `"<PY>" -I "<skill>/atrio_startload.py" --project <the project>` measures the
+  project's main checkout (not a worktree): what a session loads before its first word (instruction files and their
+  imports, rules without `paths`, the memory index, the start hooks' output), in estimated tokens (characters divided
+  by 2.7, to the next whole number). Above 10,000 estimated tokens (not at it) it proposes moving rule bodies, from
+  files under the project root and their imports only, to a doc read on demand, behind a short index with a pointer
+  to each rule (STANDARD §11); files outside the project it lists as not this project's to move. The script changes
+  nothing, and a move applies only on the CEO's word, item by item, since instruction files are CEO-gated.
 
 **No role skill and no board of its own (a front page, queue, briefs or reviews):** mode B. **Otherwise:** mode A. **A project with an upstream record** whose `version` is
 older than `<skill>/RELEASE.md`'s: mode A, with section 5.
@@ -156,15 +163,9 @@ the human to confirm the case, with the guess as the recommended answer.
    - nothing for a row -> the template: `atrio_adopt.py board` writes it where absent and keeps what is there.
 5. **List the `@` imports** in the instruction files (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, nested ones),
    with the CEO's options. The merge tool refuses a merge while an instruction file holds one.
-   **Measure the start load** with `"<PY>" -I "<skill>/atrio_startload.py" --project <the project>`: what a
-   session loads before its first word (instruction files and their imports, rules without `paths`, the memory index,
-   the start hooks' output), in estimated tokens (characters divided by 2.7, to the next whole number). Put its total on the page.
-   Above 10,000 estimated tokens (not at it) it proposes moving rule bodies to a doc read on demand, behind a short
-   index with a pointer to each rule (STANDARD §11). The script changes nothing, and the move applies only on the
-   CEO's word, item by item, since instruction files are CEO-gated.
-6. **Show the CEO one page:** the counts per group, the five most important items, the mapping table,
-   the imports, and the path to the full list. Where the project has no charter, the page also holds the charter
-   as drafted from the gap questions (section 3 step 3, with the budget for mode A) and what step 7 adds: one
+6. **Show the CEO one page:** the counts per group, the start load's total and any proposal (section 1), the five
+   most important items, the mapping table, the imports, and the path to the full list.
+   Where the project has no charter, the page also holds the charter as drafted from the gap questions (section 3 step 3, with the budget for mode A) and what step 7 adds: one
    confirmation, not two. Where it has one, section 3 step 5's re-run rule applies.
    Wait for the go; the CEO may exclude items by number.
 7. **On go, this window applies, in this order,** skipping every name step 3 holds back:
@@ -330,9 +331,9 @@ the human to confirm the case, with the guess as the recommended answer.
    PROFILE.md and the human's own words, and returns findings. Fold them. This review comes before the one page.
 5. **The one page, then the writes.**
    - **The one page** shows: the project's root, as git resolves it (a folder inside another repository is shown, never
-     assumed); the charter as drafted; the P0 to P3 words, marked as proposals where they are; who
-     decides merge, push and release; the first backlog (3 to 5 items, and one line for each Unknown); the files to
-     be written; the README seed, where no README exists (at most about 10 lines, the first one marking it a seed,
+     assumed); the start load's total and any proposal (section 1); the charter as drafted; the P0 to P3 words, marked as
+     proposals where they are; who decides merge, push and release; the first backlog (3 to 5 items, and one line for each Unknown);
+     the files to be written; the README seed, where no README exists (at most about 10 lines, the first one marking it a seed,
      from the charter's "What it is" and "For whom" only, never over a README); and the three launch commands. The
      human confirms or edits it; "yes" accepts it. Nothing is written in the project before this. Keep each edit for
      the record.

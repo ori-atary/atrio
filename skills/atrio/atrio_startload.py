@@ -18,7 +18,8 @@ It measures the part of a session's start a project can move, as consult atrio-2
      hook's output on its own line, since every prompt pays it.
 Tokens are characters divided by 2.7, rounded up: an estimate that errs high. Above 10,000 estimated tokens in total
 (never at it) the report also proposes which sections of the files to move to a doc read on demand, behind a short
-index with a pointer to each. The script reads and prints. It changes nothing; the move is the CEO's to allow.
+index with a pointer to each, drawn only from files under the project root and their imports (the others are listed
+as not this project's to move). The script reads and prints. It changes nothing; the move is the CEO's to allow.
 
 Options: --home DIR (the user's folder, default the real one), --managed DIR (the managed policy folder, default the
 platform's), --walk-top DIR (stop the upward walk at this folder, for tests). Exit codes: 0 done, 2 usage error.
@@ -184,6 +185,7 @@ class Item:
         self.path = path
         self.text = text
         self.hops = hops
+        self.movable = False  # set by load_files: under the project root, or imported from such a file
         self.chars = len(text)
         self.lines = len(text.splitlines())
 
@@ -194,19 +196,26 @@ class Item:
 
 def load_files(project, home, managed, top):
     """The counted files: instruction files, rules without `paths`, and their imports. Also the on-demand notes."""
-    seen = set()
+    seen = {}
     items = []
     on_demand = []
     queue = []
+    edges = []  # (importing item, imported item)
+    root = key(project)
 
-    def add(label, path, hops):
+    def add(label, path, hops, parent=None):
         k = key(path)
         if k in seen:
+            if parent is not None:
+                edges.append((parent, seen[k]))
             return
-        seen.add(k)
         item = Item(label, path, read_text(path), hops)
+        item.movable = k == root or k.startswith(root.rstrip(os.sep) + os.sep)
+        seen[k] = item
         items.append(item)
         queue.append(item)
+        if parent is not None:
+            edges.append((parent, item))
 
     for label, path in instruction_roots(project, home, managed, top):
         add(label, path, 0)
@@ -223,7 +232,14 @@ def load_files(project, home, managed, top):
         if item.hops >= IMPORT_HOPS:
             continue
         for path in imports_of(item.text, os.path.dirname(item.path), home):
-            add("import", path, item.hops + 1)
+            add("import", path, item.hops + 1, item)
+    changed = True
+    while changed:  # an import of a movable file is movable: the project can move the rule that holds it
+        changed = False
+        for parent, child in edges:
+            if parent.movable and not child.movable:
+                child.movable = True
+                changed = True
     return items, on_demand
 
 
@@ -232,16 +248,10 @@ def project_folder_name(project):
 
 
 def memory_folder(project, home):
-    """The project's folder under `<home>/.claude/projects/`: the exact name, else the same name in another case."""
-    base = os.path.join(home, ".claude", "projects")
-    name = project_folder_name(project)
-    if os.path.isdir(os.path.join(base, name)):
-        return os.path.join(base, name)
-    if os.path.isdir(base):
-        for entry in sorted(os.listdir(base)):
-            if entry.lower() == name.lower() and os.path.isdir(os.path.join(base, entry)):
-                return os.path.join(base, entry)
-    return None
+    """The project's folder under `<home>/.claude/projects/`, by its exact name only: a name matched in another case
+    could be another project's folder on a case-sensitive disk, and on Windows the disk already ignores case."""
+    path = os.path.join(home, ".claude", "projects", project_folder_name(project))
+    return path if os.path.isdir(path) else None
 
 
 def memory_item(folder):
@@ -370,12 +380,19 @@ def slug(title):
 def proposal(files, total_tokens):
     """Which sections to move to a doc read on demand, largest first, until the projected total is at the threshold."""
     candidates = []
+    used = {}
     for item in files:
+        if not item.movable:
+            continue
         parts = sections(item)
         if not parts and item.label.endswith("rule"):
             parts = [(os.path.splitext(os.path.basename(item.path))[0], item.lines, item.chars)]
         for title, count, chars in parts:
-            pointer = "- %s: docs/start-rules/%s.md" % (title, slug(title))
+            name = slug(title)
+            used[name] = used.get(name, 0) + 1
+            if used[name] > 1:
+                name = "%s-%d" % (name, used[name])
+            pointer = "- %s: docs/start-rules/%s.md" % (title, name)
             gain = tokens(chars) - tokens(len(pointer) + 1)
             if tokens(chars) >= MIN_SECTION_TOKENS and gain > 0:
                 candidates.append((gain, item, title, count, chars, pointer))
@@ -404,7 +421,7 @@ def measure(project, home, managed=None, top=None):
             "starts": starts, "prompt": prompt, "notes": notes, "chars": chars, "tokens": tokens(chars)}
 
 
-def subfolder_notes(project):
+def subfolder_notes(project, counted=()):
     """Instruction files in subfolders of the project: loaded on demand, so only listed."""
     found = []
     scanned = 0
@@ -416,16 +433,35 @@ def subfolder_notes(project):
         if os.path.abspath(folder) == os.path.abspath(project):
             continue
         for name in ("CLAUDE.md", "AGENTS.md"):
-            if name in files:
+            if name in files and key(os.path.join(folder, name)) not in counted:
                 found.append("subfolder instruction file: %s" % os.path.join(folder, name))
+    return found
+
+
+def definition_notes(project):
+    """Skill and agent definitions of the project: listed, not counted."""
+    found = []
+    base = os.path.join(project, ".claude")
+    skills = os.path.join(base, "skills")
+    if os.path.isdir(skills):
+        for name in sorted(os.listdir(skills)):
+            path = os.path.join(skills, name, "SKILL.md")
+            if _is_file(path):
+                found.append("skill definition: %s" % path)
+    agents = os.path.join(base, "agents")
+    if os.path.isdir(agents):
+        for name in sorted(os.listdir(agents)):
+            if name.lower().endswith(".md") and _is_file(os.path.join(agents, name)):
+                found.append("agent definition: %s" % os.path.join(agents, name))
     return found
 
 
 def report(project, home, managed=None, top=None, out=print):
     data = measure(project, home, managed, top)
-    rows = [(i.tokens, "%s%s" % (i.label, " (import, hop %d)" % i.hops if i.hops else ""), i.path, i.lines,
+    rows = [(i.tokens, "import, hop %d" % i.hops if i.hops else i.label, i.path, i.lines,
              " past the docs' guidance of %d lines" % GUIDANCE_LINES
-             if i.label == "instruction file" and i.lines > GUIDANCE_LINES else "") for i in data["files"]]
+             if i.label in ("instruction file", "user instruction file") and i.lines > GUIDANCE_LINES else "")
+            for i in data["files"]]
     if data["memory"]:
         m = data["memory"]
         rows.append((m.tokens, "memory index", m.path, m.lines, ""))
@@ -446,7 +482,10 @@ def report(project, home, managed=None, top=None, out=print):
         out("  hooks read from the transcript: %s" % os.path.basename(data["transcript"]))
     else:
         out("  hooks: not measured (no transcript begins with a SessionStart startup or clear attachment)")
-    for note in data["notes"] + subfolder_notes(project):
+    if not data["memory_folder"]:
+        out("  memory: no folder found for this project under the user's projects folder")
+    counted = set(key(i.path) for i in data["files"])
+    for note in data["notes"] + subfolder_notes(project, counted) + definition_notes(project):
         out("  on demand, not counted: %s" % note)
     out("TOTAL  %d estimated tokens (threshold %d, an estimate that errs high)" % (data["tokens"], THRESHOLD_TOKENS))
     if data["tokens"] <= THRESHOLD_TOKENS:
@@ -463,6 +502,9 @@ def report(project, home, managed=None, top=None, out=print):
             "or files without headings)")
     out("  projected total after the moves: about %d tokens%s" % (
         projected, "" if projected <= THRESHOLD_TOKENS else " (still over: %d candidates in all)" % available))
+    for item in data["files"]:
+        if not item.movable:
+            out("  not this project's to move: %s (%s, %d tokens)" % (item.path, item.label, item.tokens))
     out("Applies only on the CEO's word: instruction files are CEO-gated.")
     return data
 

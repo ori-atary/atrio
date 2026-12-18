@@ -32,12 +32,14 @@ class World:
         path.write_bytes(text.encode("utf-8"))
         return path
 
+    managed = None  # a folder holding the managed policy CLAUDE.md, when a test sets one
+
     def measure(self):
-        return sl.measure(str(self.project), str(self.home), None, str(self.top))
+        return sl.measure(str(self.project), str(self.home), self.managed, str(self.top))
 
     def report(self):
         lines = []
-        sl.report(str(self.project), str(self.home), None, str(self.top), out=lines.append)
+        sl.report(str(self.project), str(self.home), self.managed, str(self.top), out=lines.append)
         return "\n".join(lines)
 
     def transcript(self, entries, name="a.jsonl"):
@@ -237,4 +239,106 @@ def test_the_audit_text_ties_to_the_script():
     assert threshold and int(threshold.group(1).replace(",", "")) == sl.THRESHOLD_TOKENS
     ratio = re.search(r"characters divided by ([\d.]+), to the next whole number", flat)
     assert ratio and sl.Fraction(ratio.group(1)) == sl.CHARS_PER_TOKEN
-    assert "only on the CEO's word" in flat
+    start = flat.index("**the start load,**")
+    paragraph = flat[start:flat.index("**No role skill", start)]  # the paragraph of section 1, run in every mode
+    assert "in every mode" in paragraph and "atrio_startload.py" in paragraph
+    assert "only on the CEO's word" in paragraph or "applies only on the CEO's word" in paragraph
+    assert "the project's main checkout" in paragraph
+    for heading in ("6. **Show the CEO one page:**", "5. **The one page, then the writes.**"):  # modes A and B
+        page = flat[flat.index(heading):][:900]
+        assert "start load's total and any proposal" in page
+
+
+def test_the_user_and_the_managed_file_are_counted(world):
+    world.write(world.project / "CLAUDE.md", "p" * 10)
+    world.write(world.home / ".claude" / "CLAUDE.md", "u" * 20)
+    world.write(world.top / "managed" / "CLAUDE.md", "m" * 30)
+    world.managed = str(world.top / "managed")
+    data = world.measure()
+    by_label = {i.label: i.chars for i in data["files"]}
+    assert by_label == {"instruction file": 10, "user instruction file": 20, "managed policy file": 30}
+    assert data["chars"] == 60
+
+
+def test_rules_imports_are_followed(world):
+    world.write(world.project / ".claude" / "rules" / "r.md", "see @../../extra.md\n")
+    world.write(world.project / "extra.md", "e" * 40)
+    names = [(Path(i.path).name, i.label) for i in world.measure()["files"]]
+    assert ("extra.md", "import") in names
+
+
+def test_the_proposal_stops_at_the_threshold_and_not_before(world):
+    body = "".join("## Rule %d\n%s\n" % (n, ("rule body %d " % n) * 700) for n in range(6))
+    world.write(world.project / "CLAUDE.md", "# Top\nopening\n" + body)
+    data = world.measure()
+    chosen, projected, available = sl.proposal(data["files"], data["tokens"])
+    assert projected <= sl.THRESHOLD_TOKENS and 0 < len(chosen) < available
+    assert projected + chosen[-1][0] > sl.THRESHOLD_TOKENS  # the last move was needed
+
+
+def test_the_guidance_mark_is_past_200_lines_not_at_it(world):
+    world.write(world.project / "CLAUDE.md", "l\n" * 200)
+    world.write(world.home / ".claude" / "CLAUDE.md", "l\n" * 201)
+    text = world.report()
+    marks = [line for line in text.splitlines() if "past the docs' guidance" in line]
+    assert len(marks) == 1 and "user instruction file" in marks[0]
+
+
+def test_the_proposal_draws_only_from_the_project(world):
+    big = "# Big\n" + "".join("## S%d\n%s\n" % (n, "x " * 3000) for n in range(3))
+    world.write(world.top / "work" / "CLAUDE.md", big)  # an ancestor folder's file
+    world.write(world.home / ".claude" / "CLAUDE.md", big)
+    world.write(world.top / "managed" / "CLAUDE.md", big)
+    world.managed = str(world.top / "managed")
+    world.write(world.project / "CLAUDE.md", "# Mine\n## Own\n" + "y " * 3000 + "\n@imp.md\n")
+    world.write(world.project / "imp.md", "# Imported\n" + "z " * 3000)
+    text = world.report()
+    proposal = text[text.index("PROPOSAL"):]
+    moves = [line for line in proposal.splitlines() if line.startswith("  - '")]
+    assert moves and all(str(world.project) in line for line in moves)
+    assert any("imp.md" in line for line in moves)  # an import of a project file is the project's to move
+    foreign = [line for line in proposal.splitlines() if "not this project's to move" in line]
+    assert len(foreign) == 3
+    assert any("managed policy file" in line for line in foreign)
+
+
+def test_a_counted_file_is_not_also_listed_on_demand(world):
+    world.write(world.project / ".claude" / "CLAUDE.md", "nested")
+    world.write(world.project / "sub" / "CLAUDE.md", "sub")
+    text = world.report()
+    assert "on demand, not counted: subfolder instruction file: %s" % (world.project / "sub" / "CLAUDE.md") in text
+    assert "on demand, not counted: subfolder instruction file: %s" % (world.project / ".claude" / "CLAUDE.md") \
+        not in text
+    assert sum(1 for i in world.measure()["files"] if i.path.endswith("CLAUDE.md")) == 1
+
+
+def test_the_memory_folder_is_found_by_its_exact_name_only(world):
+    other = world.home / ".claude" / "projects" / sl.project_folder_name(str(world.project)).swapcase() / "memory"
+    world.write(other / "MEMORY.md", "not mine")
+    if os.path.isdir(world.home / ".claude" / "projects" / sl.project_folder_name(str(world.project))):
+        pytest.skip("a case-insensitive disk resolves both names to one folder")
+    assert world.measure()["memory"] is None
+    assert "memory: no folder found" in world.report()
+
+
+def test_an_import_is_labelled_plainly(world):
+    world.write(world.project / "CLAUDE.md", "@a.md\n")
+    world.write(world.project / "a.md", "a")
+    text = world.report()
+    assert "import, hop 1:" in text and "(import, hop" not in text
+
+
+def test_skill_and_agent_definitions_are_listed_not_counted(world):
+    world.write(world.project / ".claude" / "skills" / "x" / "SKILL.md", "s" * 500)
+    world.write(world.project / ".claude" / "agents" / "w.md", "a" * 500)
+    assert world.measure()["tokens"] == 0
+    text = world.report()
+    assert "on demand, not counted: skill definition:" in text and "on demand, not counted: agent definition:" in text
+
+
+def test_two_sections_with_one_title_get_two_pointers(world):
+    world.write(world.project / "CLAUDE.md", "# Top\n" + "".join("## Same\n%s\n" % ("w " * 3000) for _ in range(6)))
+    data = world.measure()
+    chosen, _, _ = sl.proposal(data["files"], data["tokens"])
+    pointers = sorted(c[5].split(": ")[1] for c in chosen)
+    assert pointers == ["docs/start-rules/same-2.md", "docs/start-rules/same.md"]
