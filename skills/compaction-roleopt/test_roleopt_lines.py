@@ -407,6 +407,16 @@ def test_the_seats_profile_setting_wins_over_the_projects(tmp_path: Path) -> Non
     assert w.state('S')['lines']['setting'] == 400_000 and w.state('S')['capacity']['source'] == 'profile'
 
 
+def test_status_drops_the_old_keys_note_where_the_environment_variable_sets_the_line(tmp_path: Path) -> None:
+    w = W(tmp_path, None, None)
+    project(w, usable_tokens=500_000, compacts_at=66)
+    w.env['CLAUDE_CODE_AUTO_COMPACT_WINDOW'] = '400000'
+    w.start('S')
+    w.said('post-tool', 'S', 10_000)
+    out = status_line(w, 'S')
+    assert w.state('S')['capacity']['source'] == 'env' and 'old keys' not in out
+
+
 def test_only_the_old_keys_still_work_by_the_new_arithmetic_and_status_names_the_new_key(tmp_path: Path) -> None:
     w = W(tmp_path, None, None)
     project(w, usable_tokens=500_000, compacts_at=66)

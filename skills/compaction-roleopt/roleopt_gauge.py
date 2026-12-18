@@ -61,7 +61,8 @@ a key of the role in .claude/roleopt.json; with no key a role behaves as before:
   as a note (consult atrio-20261218-1, forward line atrio-20261218-1/architect/7). An event log that cannot answer
   for the boot (missing, unwritable, failed during the boot, or with no start of it) is the gate's fault: said once,
   and `booted` passes with `checks: fault`. The post-tool hook logs those calls while booting. No boot is implied
-  while it is on. While booting with it on, gate 1 holds the turn's end and gate 4 every spawn until `booted` passes.
+  while it is on. While booting with it on, gate 1 holds the turn's end once for each boot, and gate 4 every spawn until `booted`
+  passes.
 - `front_page` (a path; default none): the CTO's seat is given that page's "Next for the CEO" at its re-boot.
 The session-start hook's text after a compaction or a resume stays within TEXT_MAX characters, in this order: the boot
 line, "Next for the CEO", the head of the state file cut at a line's end, the board note (dropped first). Its sizes go
@@ -1172,16 +1173,16 @@ def gate1(st: Json, sid: str, role: str, spec: Json, root: str, again: bool = Fa
     """Gate 1, the turn's end: why the turn may not end yet. While booting with the boot gate on, the boot's checks
     (gate 6); for a role with a state file, a state file older than this turn's newest record. `again` is the
     harness's `stop_hook_active`: no block at all then. Each reason blocks once. The boot's reason blocks once for each
-    boot (`boot_blocked`, cleared by the next session-start); a later stop in that boot lets the turn end and logs a
+    boot (`boot_blocked`, cleared when a boot starts); a later stop in that boot lets the turn end and logs a
     miss. A record blocks once (`blocked_for` keeps its time, so this holds with or without the flag): a stop that
     finds it still newer than the state file after its block, or under the flag, lets the turn end and logs a miss,
     when nothing else blocks that stop. Raises on a fault."""
     why: list[str] = []
+    boot_let = 0
     if spec.get('boot_gate') is True and st.get('cycle') == 'booting':
         miss = boot_missing(st, sid, role)  # a log that cannot answer raises: the gate's fault lets the turn end
         if miss and (again or st.get('boot_blocked')):
-            say_later(st, log_event(st, sid, role, 'gate miss', {'gate': 1, 'call': 'stop', 'boot': True,
-                                                                 'missing': len(miss)}, say=False))
+            boot_let = len(miss)  # logged below, once the record check has said nothing blocks this stop
         elif miss:
             st['boot_blocked'] = True
             why.append('the boot is not done: ' + '; '.join(miss) + '; then run booted')
@@ -1199,6 +1200,9 @@ def gate1(st: Json, sid: str, role: str, spec: Json, root: str, again: bool = Fa
             st['blocked_for'] = rec['at']
             why.append(f'your state file {spec["state_file"]} is older than this turn\'s newest record '
                        f'({rec.get("what")} at {clock(rec["at"])}): bring it up to date in place, commit and push it')
+    if boot_let and not why:  # a stop that is blocked for the record has let nothing through
+        say_later(st, log_event(st, sid, role, 'gate miss', {'gate': 1, 'call': 'stop', 'boot': True,
+                                                             'missing': boot_let}, say=False))
     return why
 
 
@@ -1728,6 +1732,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
             left = left_state(st, 'compact_from') if cur == 'compacting' else cur
             if left != 'booting':  # a resume during a boot: that boot's own end stands
                 st['resume_from'] = left
+            st.pop('boot_blocked', None)  # a boot starts: gate 1 may block it once
             text, sizes = boot_body(text, role, spec, root, sfile, board[1], sid)
             logs.append(set_cycle(st, sid, role, 'booting', 'session-start', listed=True,
                                   detail=boot_detail(spec, start_detail(sizes, {'source': source, 'chars': len(text),
@@ -1790,6 +1795,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         note = joined(note, HAND_OFF_AT_NOTE)
     if env_setting():
         source = 'env'  # the variable beats every file: `status` says so
+        note = joined(*(n for n in (note or '').split('; ') if n != OLD_KEYS_NOTE))  # no old key is read
     setting = effective_setting(window, setting)
     warn_at, hand_at, compaction = place_lines(setting)
     st.pop('pct', None)  # a percent kept by an older gauge: no line reads one now
@@ -2106,6 +2112,7 @@ def booted(args: list[str]) -> int:
                       'is. ' + '; '.join(miss) + '. Then run booted again.', file=sys.stderr)
                 return 1
         to = end_boot(st) if booting else cycle_of(st)
+        st.pop('boot_blocked', None)  # the boot is over: the next one may be blocked once
         said = set_cycle(st, sid, role, to, 'booted', listed=True, detail=detail)
         said = '\n'.join(x for x in (fault, said) if x) or None
         write_json(path, st)
@@ -2323,6 +2330,9 @@ def _check(args: list[str]) -> None:
 
     def miss_text(m: Json) -> str:
         d = cast(Json, m.get('detail') or {})
+        if d.get('gate') == 1 and d.get('boot'):
+            return (f'; a turn let end during an open boot ({d.get("missing")} checks missing, gate 1) '
+                    f'at {m.get("at")}')
         if d.get('gate') == 1:
             return (f'; a turn let end with its state file older than its record ({d.get("record")}), '
                     f'{"after its block" if d.get("blocked") else "unblocked: a stop hook kept the turn going"} '

@@ -51,14 +51,14 @@ ALARM = re.compile(r'no compaction came by \d+(?:%| tokens, past the compaction 
 # longer names a percent ("its 60% line" became "its hand-over line", true wherever the line sits).
 # The new note on a role's old hand_off_at, said once per boot: the old gauge has none.
 HOA_NOTE = re.compile(r'((?:\\n)?)\[roleopt [^\]]+\] hand_off_at places no line now[^"\\\n]*?delete it\.((?:\\n|\n)?)')
+EMPTY = re.compile(r'\{"hookSpecificOutput": \{"hookEventName": "\w+", "additionalContext": ""\}\}')
+DRAIN = re.compile(r' Drain your sub-agents now:[^"]*?ids, not names\.')
+BRIEF = re.compile(r'handed over at its (?:\d+% |hand-over )line')
 
 
 def strip_hoa(text: str) -> str:
     """Remove the note and the one newline that set it apart: the one before it, else the one after it."""
     return HOA_NOTE.sub(lambda m: m.group(2) if m.group(1) and m.group(2) else '', text)
-EMPTY = re.compile(r'\{"hookSpecificOutput": \{"hookEventName": "\w+", "additionalContext": ""\}\}')
-DRAIN = re.compile(r' Drain your sub-agents now:[^"]*?ids, not names\.')
-BRIEF = re.compile(r'handed over at its (?:\d+% |hand-over )line')
 
 
 def run_git(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
