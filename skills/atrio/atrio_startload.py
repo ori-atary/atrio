@@ -18,8 +18,9 @@ It measures the part of a session's start a project can move, as consult atrio-2
      hook's output on its own line, since every prompt pays it.
 Tokens are characters divided by 2.7, rounded up: an estimate that errs high. Above 10,000 estimated tokens in total
 (never at it) the report also proposes which sections of the files to move to a doc read on demand, behind a short
-index with a pointer to each, drawn only from files under the project root, except CLAUDE.local.md (the others are
-listed as not this project's to move). The script reads and prints. It changes nothing; the move is the CEO's to allow.
+index with a pointer to each, drawn only from files under the project root that git tracks (any file under the root
+where there is no repository), never from CLAUDE.local.md, and from none when git cannot answer (the others are listed
+as not this project's to move). The script reads and prints. It changes nothing; the move is the CEO's to allow.
 
 Options: --home DIR (the user's folder, default the real one), --managed DIR (the managed policy folder, default the
 platform's), --walk-top DIR (stop the upward walk at this folder, for tests). Exit codes: 0 done, 2 usage error.
@@ -48,6 +49,7 @@ HEAD_ENTRIES = 200  # how far into a transcript the SessionStart attachments are
 MIN_SECTION_TOKENS = 60  # a section smaller than this costs about as much as its index line saves
 SKIP_DIRS = {".git", "node_modules", ".worktrees", ".venv", "__pycache__"}
 SCAN_DIRS = 5000
+GIT_FAILED = "git could not answer"  # tracked_files' answer when git is missing, times out or refuses
 
 FENCE = re.compile(r"^\s*(```|~~~)")
 CODE_SPAN = re.compile(r"`[^`\n]*`")
@@ -186,7 +188,7 @@ class Item:
         self.path = path
         self.text = text
         self.hops = hops
-        self.movable = False  # set by load_files: under the project root, and not CLAUDE.local.md
+        self.movable = False  # set by load_files: under the project root, tracked by git, and not CLAUDE.local.md
         self.importers = []  # the files that import this one
         self.chars = len(text)
         self.lines = len(text.splitlines())
@@ -212,7 +214,7 @@ def load_files(project, home, managed, top):
             return
         item = Item(label, path, read_text(path), hops)
         under = k == root or k.startswith(root.rstrip(os.sep) + os.sep)
-        # a personal file never moves into tracked docs, though it sits under the root (load_files marks its imports too)
+        # a personal file never moves into tracked docs, by name, even where a project tracks it by mistake
         item.movable = under and os.path.basename(path).lower() != "claude.local.md"
         seen[k] = item
         items.append(item)
@@ -236,39 +238,35 @@ def load_files(project, home, managed, top):
             continue
         for path in imports_of(item.text, os.path.dirname(item.path), home):
             add("import", path, item.hops + 1, item)
-    _mark_personal_imports(items, project)
-    return items, on_demand
-
-
-def _git_ignores(project, path):
-    """True when git says `path` is ignored in `project`; no repository, no git, or any error: not ignored."""
-    try:
-        done = subprocess.run(["git", "-C", project, "check-ignore", "-q", "--", path], capture_output=True,
-                              timeout=20)
-    except (OSError, subprocess.SubprocessError):
-        return False
-    return done.returncode == 0
-
-
-def _mark_personal_imports(items, project):
-    """A file reached only through CLAUDE.local.md's imports, directly or by further hops, is personal too: it stays
-    unmovable. A file a user file outside the project imports is not, so a project file stays movable then."""
-    for item in items:
-        if item.movable and _git_ignores(project, item.path):
-            item.movable = False  # a file git ignores under the root is a person's own
-    by_key = {key(item.path): item for item in items}
-    personal = {id(i) for i in items if os.path.basename(i.path).lower() == "claude.local.md"}
-    grew = True
-    while grew:
-        grew = False
+    git = None
+    if any(item.movable for item in items):  # git is asked only when a file under the root could move
+        git = tracked_files(project)
         for item in items:
-            if id(item) in personal or not item.importers:
-                continue
-            parents = [by_key.get(key(path)) for path in item.importers]
-            if all(parent is not None and id(parent) in personal for parent in parents):
-                personal.add(id(item))
-                item.movable = False
-                grew = True
+            if git == GIT_FAILED or (git is not None and key(item.path) not in git):
+                item.movable = False  # only a file git tracks is the project's to move
+    return items, on_demand, git
+
+
+def _repository_at_or_above(project):
+    return any(os.path.exists(os.path.join(folder, ".git")) for folder in walk_dirs(project))
+
+
+def tracked_files(project):
+    """The files git tracks under the project root, as keys; None where there is no repository at or above the root;
+    GIT_FAILED where git cannot answer (missing, a timeout, any other refusal). Git is asked once, from the root and
+    with no path, so it is asked only about files under the root."""
+    try:
+        done = subprocess.run(["git", "ls-files", "-z"], cwd=project, capture_output=True, timeout=20,
+                              env=dict(os.environ, LC_ALL="C"))
+    except (OSError, subprocess.SubprocessError):
+        return GIT_FAILED
+    if done.returncode == 0:
+        names = done.stdout.decode("utf-8", errors="replace").split("\0")
+        real = os.path.realpath(project)  # the same form key() gives, without a realpath call per tracked file
+        return {os.path.normcase(os.path.normpath(os.path.join(real, name))) for name in names if name}
+    if b"not a git repository" in (done.stderr or b"").lower() and not _repository_at_or_above(project):
+        return None
+    return GIT_FAILED
 
 
 def project_folder_name(project):
@@ -437,7 +435,7 @@ def proposal(files, total_tokens):
 
 def measure(project, home, managed=None, top=None):
     """Everything the report holds: the files, the memory item, the hook lines, the notes, the total."""
-    files, notes = load_files(project, home, managed, top)
+    files, notes, git = load_files(project, home, managed, top)
     folder = memory_folder(project, home)
     memory, memory_notes = memory_item(folder)
     notes += memory_notes
@@ -446,7 +444,7 @@ def measure(project, home, managed=None, top=None):
     chars = sum(i.chars for i in files) + (memory.chars if memory else 0)
     chars += sum(h[1] for h in starts) + (prompt[1] if prompt else 0)
     return {"files": files, "memory": memory, "memory_folder": folder, "transcript": transcript,
-            "starts": starts, "prompt": prompt, "notes": notes, "chars": chars, "tokens": tokens(chars)}
+            "starts": starts, "prompt": prompt, "notes": notes, "chars": chars, "tokens": tokens(chars), "git": git}
 
 
 def subfolder_notes(project, counted=()):
@@ -525,7 +523,9 @@ def report(project, home, managed=None, top=None, out=print):
     for gain, item, title, count, chars, pointer in chosen:
         out("  - '%s' in %s (%d lines, %d tokens, saves about %d): index line  %s" % (
             title, item.path, count, tokens(chars), gain, pointer))
-    if not chosen:
+    if data["git"] == GIT_FAILED:
+        out("  git could not answer, so nothing is proposed: only a file git tracks is the project's to move")
+    elif not chosen:
         out("  (no section of a counted file is large enough to move; the weight is in the hooks, the memory index "
             "or files without headings)")
     out("  projected total after the moves: about %d tokens%s" % (

@@ -246,6 +246,8 @@ def test_the_audit_text_ties_to_the_script():
     assert "in every mode" in paragraph and "atrio_startload.py" in paragraph
     assert "only on the CEO's word" in paragraph or "applies only on the CEO's word" in paragraph
     assert "the project's main checkout" in paragraph
+    assert "that git tracks" in paragraph and "when git cannot answer" in paragraph  # the script's privacy rule
+    assert "never from `CLAUDE.local.md`" in paragraph
     for heading in ("6. **Show the CEO one page:**", "5. **The one page, then the writes.**"):  # modes A and B
         page = flat[flat.index(heading):][:900]
         assert "start load's total and any proposal" in page
@@ -384,48 +386,150 @@ def test_claude_local_md_is_never_proposed(world):
     assert any("not this project's to move" in line and "CLAUDE.local.md" in line for line in lines)
 
 
-def test_a_file_only_claude_local_md_imports_is_never_proposed(world):
-    """A personal note under the root, reached only through CLAUDE.local.md (directly or by a further hop), is not
-    moved into a tracked doc; a file the project's own file also imports stays movable."""
-    world.write(world.project / "CLAUDE.local.md", "@.claude/me/notes.md\n@.claude/me/shared.md\n")
-    world.write(world.project / ".claude" / "me" / "notes.md", _big("Notes") + "@deeper.md\n")
-    world.write(world.project / ".claude" / "me" / "deeper.md", _big("Deeper"))
-    world.write(world.project / ".claude" / "me" / "shared.md", _big("Shared"))
-    world.write(world.project / "CLAUDE.md", "# Mine\n@.claude/me/shared.md\n")
-    lines = _proposal_lines(world.report())
-    moves = [line for line in lines if line.startswith("  - '")]
-    assert moves
-    assert not any("notes.md" in line or "deeper.md" in line for line in moves)
-    foreign = [line for line in lines if "not this project's to move" in line]
-    assert any("notes.md" in line for line in foreign) and any("deeper.md" in line for line in foreign)
-    assert any("shared.md" in line for line in moves)
-
-
 def _git(world, *args):
     return subprocess.run(["git", "-C", str(world.project)] + list(args), capture_output=True, check=True)
 
 
-def test_a_file_git_ignores_under_the_root_is_never_proposed(world):
+def _repository(world):
     if shutil.which("git") is None:
         pytest.skip("git is not installed")
     _git(world, "init", "-q")
+
+
+def _moves(lines):
+    return [line for line in lines if line.startswith("  - '")]
+
+
+def _kept(lines):
+    return [line for line in lines if "not this project's to move" in line]
+
+
+def test_a_tracked_file_over_the_threshold_is_proposed(world):
+    _repository(world)
+    world.write(world.project / "CLAUDE.md", "# Mine\n@docs/kept.md\n@docs/more.md\n")
+    world.write(world.project / "docs" / "kept.md", _big("Kept"))
+    world.write(world.project / "docs" / "more.md", _big("More"))
+    _git(world, "add", "CLAUDE.md", "docs/kept.md", "docs/more.md")
+    data = world.measure()
+    assert data["tokens"] > sl.THRESHOLD_TOKENS and isinstance(data["git"], set)
+    moves = _moves(_proposal_lines(world.report()))
+    assert any("kept.md" in line for line in moves)
+
+
+def test_an_untracked_file_the_tracked_claude_md_imports_is_not_proposed(world):
+    _repository(world)
+    world.write(world.project / "CLAUDE.md", _big("Mine") + "@notes.md\n")
+    world.write(world.project / "notes.md", _big("Notes"))
+    _git(world, "add", "CLAUDE.md")
+    lines = _proposal_lines(world.report())
+    assert _moves(lines) and not any("notes.md" in line for line in _moves(lines))
+    assert any("notes.md" in line for line in _kept(lines))
+
+
+def test_a_file_git_ignores_under_the_root_is_never_proposed(world):
+    _repository(world)
     world.write(world.project / ".gitignore", "mine/\n")
     world.write(world.project / "mine" / "notes.md", _big("Notes"))
     world.write(world.project / "docs" / "kept.md", _big("Kept"))
     world.write(world.project / "CLAUDE.md", "# Mine\n@mine/notes.md\n@docs/kept.md\n")
+    _git(world, "add", ".gitignore", "CLAUDE.md", "docs/kept.md")
     lines = _proposal_lines(world.report())
-    moves = [line for line in lines if line.startswith("  - '")]
-    assert any("kept.md" in line for line in moves)
-    assert not any("notes.md" in line for line in moves)
-    assert any("notes.md" in line and "not this project's to move" in line for line in lines)
+    assert any("kept.md" in line for line in _moves(lines))
+    assert not any("notes.md" in line for line in _moves(lines))
+    assert any("notes.md" in line for line in _kept(lines))
 
 
-def test_with_no_git_repository_nothing_counts_as_ignored(world):
+def test_a_cycle_and_a_self_import_reached_from_claude_local_md_are_not_proposed(world):
+    """Two untracked files importing each other and one importing itself, all reached only through CLAUDE.local.md,
+    stay put: a file git does not track is never the project's to move, however it is reached."""
+    _repository(world)
+    world.write(world.project / "CLAUDE.md", _big("Mine"))
+    world.write(world.project / "CLAUDE.local.md", "@me/ring_one.md\n@me/selfie.md\n")
+    world.write(world.project / "me" / "ring_one.md", _big("One") + "@ring_two.md\n")
+    world.write(world.project / "me" / "ring_two.md", _big("Two") + "@ring_one.md\n")
+    world.write(world.project / "me" / "selfie.md", _big("Self") + "@selfie.md\n")
+    _git(world, "add", "CLAUDE.md")
+    lines = _proposal_lines(world.report())
+    assert _moves(lines)
+    for name in ("ring_one.md", "ring_two.md", "selfie.md"):
+        assert not any(name in line for line in _moves(lines)), name
+        assert any(name in line for line in _kept(lines)), name
+
+
+def test_a_tracked_claude_local_md_is_not_proposed(world):
+    _repository(world)
+    world.write(world.project / "CLAUDE.md", _big("Mine"))
+    world.write(world.project / "CLAUDE.local.md", _big("Local"))
+    _git(world, "add", "CLAUDE.md", "CLAUDE.local.md")
+    lines = _proposal_lines(world.report())
+    assert _moves(lines) and not any("CLAUDE.local.md" in line for line in _moves(lines))
+    assert any("CLAUDE.local.md" in line for line in _kept(lines))
+
+
+def test_with_no_repository_a_file_under_the_root_is_proposed_but_not_claude_local_md(world):
+    if sl._repository_at_or_above(str(world.project)):
+        pytest.skip("the test folder sits inside a repository")
     world.write(world.project / "mine" / "notes.md", _big("Notes"))
+    world.write(world.project / "CLAUDE.md", "# Mine\n@mine/notes.md\n")
+    world.write(world.project / "CLAUDE.local.md", _big("Local"))
+    assert world.measure()["git"] is None
+    lines = _proposal_lines(world.report())
+    assert any("notes.md" in line for line in _moves(lines))
+    assert not any("CLAUDE.local.md" in line for line in _moves(lines))
+    assert any("CLAUDE.local.md" in line for line in _kept(lines))
+
+
+def _raises(error):
+    def run(*args, **kwargs):
+        raise error
+    return run
+
+
+def _exits(code, stderr):
+    def run(args, **kwargs):
+        return subprocess.CompletedProcess(args, code, b"", stderr)
+    return run
+
+
+@pytest.mark.parametrize("stub", [
+    _raises(FileNotFoundError("git")),
+    _raises(subprocess.TimeoutExpired(["git"], 20)),
+    _exits(128, b"fatal: detected dubious ownership in repository"),
+    _exits(128, b"fatal: not a git repository (or any of the parent directories): .git"),  # yet a .git is there
+])
+def test_when_git_cannot_answer_nothing_is_proposed(world, monkeypatch, stub):
+    (world.project / ".git").mkdir()
+    world.write(world.project / "CLAUDE.md", _big("Mine") + "@docs/kept.md\n")
     world.write(world.project / "docs" / "kept.md", _big("Kept"))
-    world.write(world.project / "CLAUDE.md", "# Mine\n@mine/notes.md\n@docs/kept.md\n")
-    moves = [line for line in _proposal_lines(world.report()) if line.startswith("  - '")]
-    assert any("notes.md" in line for line in moves)
+    monkeypatch.setattr(sl.subprocess, "run", stub)
+    assert world.measure()["git"] == sl.GIT_FAILED
+    lines = _proposal_lines(world.report())
+    assert not _moves(lines)
+    assert "  git could not answer, so nothing is proposed: only a file git tracks is the project's to move" in lines
+    assert any("kept.md" in line for line in _kept(lines)) and any("CLAUDE.md" in line for line in _kept(lines))
+
+
+def test_only_paths_under_the_root_reach_git(world, monkeypatch):
+    """Git is asked once, from the root, with no path at all: so a file outside the root (an ancestor folder's
+    CLAUDE.md, a user's import) never reaches it and cannot turn into a git error for the rest."""
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append((list(args), kwargs))
+        return subprocess.CompletedProcess(args, 0, b"CLAUDE.md\0docs/kept.md\0docs/more.md\0", b"")
+
+    outside = world.write(world.home / "personal" / "prefs.md", "p" * 100)
+    world.write(world.top / "work" / "CLAUDE.md", "an ancestor folder's file")
+    world.write(world.project / "CLAUDE.md", "# Mine\n@docs/kept.md\n@docs/more.md\n@%s\n" % outside.as_posix())
+    world.write(world.project / "docs" / "kept.md", _big("Kept"))
+    world.write(world.project / "docs" / "more.md", _big("More"))
+    monkeypatch.setattr(sl.subprocess, "run", run)
+    lines = _proposal_lines(world.report())
+    assert len(calls) == 1
+    args, kwargs = calls[0]
+    assert args == ["git", "ls-files", "-z"] and kwargs["cwd"] == str(world.project)
+    assert any("kept.md" in line for line in _moves(lines))
+    assert any("prefs.md" in line for line in _kept(lines))
 
 
 def test_each_numbered_step_of_mode_a_begins_its_own_line():
