@@ -69,7 +69,7 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     stale state file); gate 1 fails open, its first block in a panel window is the live check; the Stop and pre-tool
     entries here land through the CEO's `/atrio` window. **Lane Probes DONE** (P1, P3, P4 yes; P5 no;
     7.0M). L1 and L4 PASS, hand checks 14/14.
-  - **Lane Docs' code part built at 88a5c6e**; review `add761014c59028d4` (Opus) runs. Was: OPEN 07:58 (`/cto/55`; `.worktrees/atrio-20261216-2-docs`, branch
+  - **Lane Docs' code part MERGING at 88a5c6ef** (PASS-WITH-MINORS; output `<scratchpad>/docs-merge.txt`; holds asked; re-check if interrupted). S1, nice 2, nice 3 into its text part. Was: OPEN 07:58 (`/cto/55`; `.worktrees/atrio-20261216-2-docs`, branch
     `issue/atrio-20261216-2-docs` from 09775a2): worker `a599e39959f18d091` (Sonnet) on 83's `:1497` row, 107's fold
     strings and nice 4-6, Records' S1, S2, nice 4, and accepted briefs not warning about `items:`. Next: an Opus
     review, the merge. Its text part waits for Lane Cycle-Text. Estimate 4M/6M.
