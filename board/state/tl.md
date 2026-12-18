@@ -51,7 +51,9 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
   - **Lane Harness** (15M/22M), `.worktrees/atrio-20261216-2-harness`: Opus worker `aa868dd4ac92c03a6`; marks from the
     gauge's own lines; gate-event names through one table to fill at Gates' merge. Then an Opus review.
   - **Lane Lines** (item 124's gauge part, 5M/8M): its own lane right after Gates (my call under `/cto/62`).
-  - **Cycle-Text** waits for the CEO's pick of names (consult `atrio-20261218-4`, `/cto/63`); Docs' text part after it.
+  - **Lane Cycle-Text** (9.5M/14.5M), `.worktrees/atrio-20261216-2-cycle-text`: opened 14:11 on `/cto/64` (the CEO's
+    names, consult `-18-4` part 4, short-step line); Opus worker `aa92906b73b249692` drafts; CEO-gated at its head; its
+    sentences on Gates' phase 2 are checked at Gates' merge. Docs' text part after it, with the second picture (+1M/1.5M).
 - **For Gates' brief:** the session-start hook's whole output within 9,000 characters (boot line; the CTO's "Next for
   the CEO"; the state file's head with what is left; the board note dropped first; log the sizes); gate 2 for the line
   only (P1), no idle half; gate 1 fails open, its first block in a panel window is the live check; gate 6 on per role
@@ -86,7 +88,7 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 ## Message ids handled since the last hand-over
 - 2026-12-18 after the 05:50 re-boot: `-16-2/cto/39` to `/cto/58`, `seat/cto/14`; the Architect's `-16-2/architect/10`,
   `/11`, `-18-1/architect/5`, `/6`, `-18-2/architect/1`, `-17-10/architect/2`.
-- The last handled: from the CTO `/cto/63` (acked); from the Architect `-16-2/architect/14`.
+- The last handled: from the CTO `/cto/64` (acked); from the Architect `-16-2/architect/14`.
 
 ## Messages drafted, not sent
 - None.
