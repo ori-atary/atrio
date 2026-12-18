@@ -42,3 +42,10 @@ three?" on `docs/consults/atrio-20261218-3.md`):
 
 The lane work (about 10M central, 15M buffered) goes into Lane Gates or the lane after it (the gauge), Cycle-Text
 (the standard and the two skills) and Lane Docs' text part (README, vision, the picture), by `atrio-20261216-2/cto/62`.
+
+**The names get their own study** (2026-12-18, about 15:35 local, the CEO):
+> Don't forget the task for change from percentage to actual reasonable name, doing high quality research and effort
+> on naming with meaning as it will be the base for explaining the persistence principle of ATRIO
+
+Consult `atrio-20261218-4` (the Architect) researches and proposes the names; the CEO picks the set before the
+standard's text is written (`atrio-20261216-2/cto/63`).

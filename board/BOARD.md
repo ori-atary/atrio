@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 14:58 local.
+Refreshed: 2026-12-18 15:15 local.
 
 ## Decisions waiting
 
@@ -10,6 +10,7 @@ None right now.
 ## Next for the CEO
 
 - Done: the named context lines consult accepted (`2026-12-18-named-context-lines.md`); the role windows moved to 400,000 (typed in all three).
+- Next: your pick of the names for the context lines, from the Architect's naming consult `atrio-20261218-4`; the standard's text waits for it.
 - A second `/atrio` window, when the CTO says it is ready: the hooks of items 114 and 115 for this repository, and the profile's "Token envelope" and "Not read" paragraphs (`atrio-20261216-2/cto/56`); `.claude/roleopt.json`'s fallback numbers to 550000 and 72, and the profile's notes that still say 300,000 (records `-18-2` and `-18-3`). The first one landed at 48914db.
 - His go on the README, `docs/vision.md` and the manual's wording (`2026-12-17-readme-vision-direction-and-human-read.md`), from the docs gate.
 - His go on the v2.7 release note, before the tag (`docs/releases.md`, step 3).
