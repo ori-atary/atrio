@@ -5,44 +5,53 @@
 
 ## The lines, by the rule
 
-**Read this first (2026-12-18):** this section says what the gauge on `main` does. The standard's v2.7 text, merged
-that day (`63beb2d`; STANDARD §8, "The context plan"), gives the lines another way: in tokens, down from the
-auto-compact setting, under the names the CEO picked, with a floor of 293,000 tokens for the setting. The gauge
-follows in Lane Lines, which was built and not merged when this was written. Until it merges the two differ, and
-the numbers below are the ones the gauge acts on.
+Since `6d5dff9` (brief `atrio-20261216-2`, Lane Lines; the plan is STANDARD §8, "The context plan", from consults
+`atrio-20261218-3` and `atrio-20261218-4` and the CEO's `board/decisions/2026-12-18-named-context-lines.md`) the
+gauge places three lines in tokens, down from the auto-compact setting, with no percent:
+- **The compaction point:** the setting less the harness gap, 34,000 (`GAP_DEFAULT`).
+- **The hand-over line:** the compaction point less the reserve (20,000) and the hand-over room (16,000).
+- **The short-step line:** the hand-over line less the step limit (50,000). Earlier text and records call it the
+  warning.
+- With the setting at 400,000 that is 366,000, 330,000 and 280,000.
 
-Since `7fe93ef` (brief `atrio-20261216-2`, the gauge lane; the rule is consult `atrio-20261217-6`, accepted by the CEO
-in `board/decisions/2026-12-17-compaction-rule-accepted.md`), the gauge places three lines in tokens:
-- **The compaction, C:** the setting less a fixed gap of 34,000 (`GAP_DEFAULT`).
-  - The setting is `CLAUDE_CODE_AUTO_COMPACT_WINDOW` when set, clamped to between 100,000 and the window. Else it is
-    the profile's `autocompact`, and else `compacts_at` percent of the window.
-  - With only a percent known, the setting is that percent, so the lines sit earlier than the rule's, which is safe.
-  - The settings files are not read.
-- **The hand-over:** the earlier of 60 % of the window and C - M, with M at 14,600.
-- **The warning:** the earlier of 55 % of the window and the hand-over - S, with S at 50,000.
-- A percent rounds down.
+**Where the setting comes from,** first found wins: `CLAUDE_CODE_AUTO_COMPACT_WINDOW` when set, clamped to between
+100,000 and the window; the seat's `autocompact` in the installation profile; the project's own `autocompact` in
+`.claude/roleopt.json`. The settings files are not read. **The old keys are read for one release:** where none of
+those gives a setting, `usable_tokens` and `compacts_at` imply one (that percent of the window), and `status` says
+to write `autocompact`. A role's old `hand_off_at` places no line any more; the gauge notes it and asks for it to be
+deleted.
+
+**Past the hand-over line** the order to hand over is said at every prompt, and on a tool call again after each
+further 10,000 tokens. **After `handed-off`,** a reading at the setting itself means no compaction came, since the
+compaction point lies a harness gap under it: the gauge says so once. One fault is open here (backlog item 128): a
+hand-over that the compaction gate delayed can raise that alarm falsely.
 
 **The gap is fixed, and is not learned** in v2.7 (the CTO's ruling `atrio-20261216-2/cto/16`). Learning the real gap
 from each compaction is backlog item 101, because the harness writes a compaction's record after the SessionStart
-hook (`docs/harness-facts.md`). 34,000 is the largest measured for a window launched with a setting. Where C - M
-binds, M covers a real gap up to about 37.4k, and the largest measured with a setting is 37k (consult `-17-6`, its
-forward lines).
+hook (`docs/harness-facts.md`). 34,000 is the largest measured in role windows, rounded up. A real gap larger than
+that eats into the reserve, which is what the reserve is for (STANDARD §8).
 
-**The floor** is the smallest window that leaves the boot (112,000) and one step S before the warning, two before
-the hand-over, and the boot, M and two steps before the compaction: 353,334 tokens. Under it the gauge says once,
-"this window ... is below the floor", and work goes on. `status` shows "BELOW THE FLOOR".
+**The floor:** the working room holds two step limits, one before the short-step line and one past it. So the
+effective range, zero to the hand-over line, is at least the boot load (123,000) plus two step limits: 223,000
+tokens. With the hand-over room, the reserve and the harness gap above it, the auto-compact setting is at least
+293,000. Under it the gauge says once that the setting is below the floor, keeps the lines as far as the setting
+allows, and work goes on.
 
-**The drain:** in the TL's window, the warning carries the drain line. So does the hand-over line, when one reading
-jumps past the warning. The line asks the TL to start no new sub-agent, to ask each running one by its id to finish
+**The drain:** in the TL's window, the notice at the short-step line carries the drain line. So does the hand-over
+line, when one reading jumps past the short-step line. The line asks the TL to start no new sub-agent, to ask each running one by its id to finish
 its phase, push and end its turn, never to stop one, and to hand over when all have ended, at the hand-over line, or
 after 40 minutes. The 40 minutes stay under the shortest idle compaction measured, 55.2 minutes.
 
 **Sub-agents:** a hook call that carries an `agent_id` gets no line.
 
-**This repository's live lines** at the merge: warning 529,950, hand-over 579,950 and compaction 594,550. They are
-from the legacy numbers, 967,000 at 65 %.
+**This repository's lines:** the seats' setting is 400,000, so the short-step line is at 280,000, the hand-over line
+at 330,000 and the compaction point at 366,000 (the gauge's own notice in the Architect's window, 2026-12-18).
 
 ## Capacity: the denominator
+
+**Not yet trued up after Lane Lines (`6d5dff9`).** This section was written for the percent rule. The lines no
+longer use a percent ("The lines, by the rule", above); what it says of where a seat's setting is read, the
+profile block, still holds. The Architect rewrites it next.
 
 The gauge's percentage is `used tokens * 100 / context window`.
 
@@ -136,9 +145,9 @@ repository's config holds neither key and its settings hold none of the new entr
 gauge still only records. The gates have run in the suite and in two print-mode runs in a scratch fixture, never
 in a role window.
 
-A word on names: since this merge the gauge's printed lines use the names the CEO picked
-(`board/decisions/2026-12-18-named-context-lines.md`). The short-step line is what the rest of this page still
-calls the warning; the page moves to the picked names when the lines themselves do (Lane Lines).
+A word on names: the gauge's printed lines use the names the CEO picked
+(`board/decisions/2026-12-18-named-context-lines.md`). The short-step line is what earlier records call the
+warning, and the gauge's state and event for it are still spelled `warned` and `warning`.
 
 | # | Gate | Where it acts | What it holds | How it is cleared |
 |---|---|---|---|---|
