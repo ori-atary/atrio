@@ -252,6 +252,12 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
   - **L4 PASS** (the CTO window, reported by the CTO): starting `atrio-tl-helper` was refused "atrio guard: (session) atrio-cto starts only the sub-agent types of its spawn list, atrio.json spawn_agent_types.cto: type 'atrio-tl-helper' is not one (allowed: atrio-cto-helper, claude-code-guide, web-fetch) (I1)"; three `atrio-cto-helper` started in one message all ran, none refused, each read README.md, ran `git log` and answered HARBOUR-SEVEN (about 14.5k tokens each).
   - **The guard's hand checks on the real config and seat files: 14 of 14 as expected** (one PreToolUse input each, fed to the real hook's command; nothing ran): each seat starts only its spawn list's types (the TL refused `atrio-cto-helper` and the case variant `Atrio-TL-Helper`; the CTO refused `atrio-tl-helper`; the Architect refused `atrio-worker`); a helper is refused Write, SendMessage, a push, a commit, a spawn and a connector, each with its I9 reason, and allowed a read.
   - L2, L3a and L3b stay fixture-only (`/cto/36`).
+- 2026-12-18 08:18 UTC Lane Probes: DONE (records in the TL's scratch, `atrio-probes/out/p1.record.md`, `p3.record.md`, `p5.record.md`):
+  - P1 yes: a PreCompact exit 2 on an automatic compaction is tried again at the next request (two blocks, then a pass). Gate 2 can hold a compaction at the line until `handed-off`.
+  - P4 yes: a 9,000-character session-start body after a compaction reaches the model whole (markers at its start, middle and end quoted).
+  - P3 yes (print-mode part): a Stop block by exit 2 and by the JSON decision both reach the model, and the run ends at the next stop. The panel and peer-message parts wait for a real window.
+  - P5 no, in both forms: a headless session at about 161,000 tokens, fed its next message about an hour later, long-lived (stream-json) or resumed (`--resume`), got no idle compaction (no PreCompact, the full history sent). P2 skipped (`/cto/54`): gate 2's idle half falls back to the log, and the signing run's idle leg reads a real window's next idle compaction.
+  - Tokens: P3 0.11M, P1 0.48M, P5 1.18M (past twice its 0.55M figure: about 123k Haiku input tokens per leg, and the resumed leg rewrote its whole cache), the designer 5.3M; the lane 7.0M against 5M central, 8M buffered.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
