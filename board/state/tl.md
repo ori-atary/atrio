@@ -41,7 +41,7 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     - `ab320f70c3eb8a5d4`: the Opus delta review of 83's fold at c2015133 (worker `a67a0da5f7599ebca` ended), on `/cto/40`: the arithmetic depth with three rows, the `/architect/8`
       test (consult `atrio-20261217-7`, 2026-12-18 line), the refusal's way out for a reviewer's or helper's scratch
       removal or apply. Next: a fresh Opus delta review, the suite, the merge. Glued braces stay out; row 83 stays open.
-    - `ae6d5f566e6880a73`: the Opus delta review of Records at 6bfd58c8. Next: its record, the suite, the merge.
+    - Records: round 2 at 6bfd58c8 FAILED (record in `board/reviews/`; review `ae6d5f566e6880a73` ended). Two failed rounds: options sent to the CTO and the Architect; round 3 waits for the ruling.
     - Drill 4, launched 05:55 (`runs/drill4.sh`, session `d4d4d4d4-...-04`, cap $7, `/cto/38`). Next:
       `read_drills.py drill4`, its record, the spend against 6M (report if past 12M).
   - **Reviews recorded today:** 107 at 9743633d PASS-WITH-MINORS; 83 at 1574e7ef PASS-WITH-MINORS (both
