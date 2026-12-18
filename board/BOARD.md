@@ -1,11 +1,11 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 07:51 local.
+Refreshed: 2026-12-18 08:01 local.
 
 ## Decisions waiting
 
-None right now.
+- Item 114, persistence (`docs/consults/atrio-20261218-1.md`, "Who decides what"): (1) the STANDARD §8 change, a hand-over is a checkpoint and the role works on (the Architect and the CTO recommend yes); (2) the harness's idle compaction stays on (recommended: on).
 
 ## Next for the CEO
 
