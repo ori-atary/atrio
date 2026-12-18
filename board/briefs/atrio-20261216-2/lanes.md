@@ -185,6 +185,10 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
   suite, the merge. Its scope is the bullet above that begins "item 83's lane takes first", in that order.
 - 2026-12-18 02:31 UTC Lane Records: opened from main at 8c49307, worktree `.worktrees/atrio-20261216-2-records`
   (`/cto/33`). A Sonnet worker, code class; then an Opus review, the full suite, the merge. About 12M central.
+- 2026-12-18 02:34 UTC Lane S: merged at 3f2df79 through the merge tool, on its verdict at ef9a3bc5 and the CEO's go
+  (required check 4701 passed, 3 skipped; one re-merge over board-only commits). Docs it made untrue: for the
+  Architect, after Lane K merges.
+- 2026-12-18 02:34 UTC Lane K: its full suite at e9f19560 is running; the merge follows if it passes.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
