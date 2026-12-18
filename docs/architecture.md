@@ -27,16 +27,21 @@ here changes only together with the template, on a branch, and never in a docs-o
 | `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script, the board's templates and the delivered copy of the guard's unit | `adopting.md`, `releases.md` |
 | `skills/compaction-roleopt/` | the context gauge and the skill that installs it | `gauge-failures.md`, `seat-files.md` |
 | `skills/roadmap-page/` | the roadmap page: a template, a fill script, a check | its own `SKILL.md` |
-| `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `atrio_check.py`), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md` |
+| `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `atrio_check.py`; the path module is also the one way the tools run git), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md` |
 | `install.py`, `install.ps1` | the installer | `adopting.md`, `releases.md` |
 | `docs/`, `board/` | the architecture's record; the organisation's records | `INDEX.md`; STANDARD §13 |
 | `.claude/` | this repository's own trio: role skills, agent definitions, the guard's config, the profile | STANDARD §12 |
 
 The boundaries:
 
-1. **One place decides a path's class.** `tools/atrio_paths.py` is imported by the guard, the merge tool and the
-   setup check; none of them classes a path itself. The lists live only in `.claude/atrio.json`. Held by: the
-   module's tests. Decided: `consults/ceo-trio-20261211-1-20.md`; `path-classes.md`.
+1. **One place decides a path's class, and one place runs git.** `tools/atrio_paths.py` is imported by the guard,
+   the merge tool and the setup check; none of them classes a path itself. The lists live only in
+   `.claude/atrio.json`. Held by: the module's tests. Decided: `consults/ceo-trio-20261211-1-20.md`;
+   `path-classes.md`. Since 2026-12-18 (`7c11ace`) the same module holds `run_git`: every git call of the tools,
+   the skills' scripts and their tests goes through it, so no inherited variable can point git at another
+   repository than the one the call names. A script that must run alone (`install.py`, the roadmap page's
+   `git_hours.py`) holds a copy. Held by: `tools/test_git_env.py`, with the scan's limits it names. Decided: the
+   CTO, `atrio-20261216-2/cto/57`, on finding A16 (`architect-findings.md`).
 2. **The guard's unit is four files that move together,** and `tools/` is their home. `skills/atrio/tools/` is a
    delivered copy, held byte-equal by a test; a change is made in `tools/` and copied, never the other way.
    Decided: `consults/atrio-20261214-1-tl-1.md` (forward line of 2026-12-14); the CTO's brief `atrio-20261214-1`.

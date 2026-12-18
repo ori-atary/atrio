@@ -203,10 +203,10 @@ Nothing here is called built before it is merged and its tests pass.
 | A guide for a project with an older trio | Written on 2026-12-14: `docs/adopting-existing-roles.md`, each step read from the `/atrio` skill's text. No such project has been through the road yet, and the page says so. |
 
 **Tests:** run `<python> -m pytest skills tools`; `tools/` holds the tools' and the installer's tests. There is no
-CI. The count on `main` changes with every merge; the Architect records it after each: 5197 passed and 4 skipped at
-`357814f`, on the reference machine, on 2026-12-18 (the merge tool's own required check, in that commit's message;
+CI. The count on `main` changes with every merge; the Architect records it after each: 5226 passed and 4 skipped at
+`7c11ace`, on the reference machine, on 2026-12-18 (the merge tool's own required check, in that commit's message;
 three are file names Windows refuses, the fourth a start-load test that Windows skips). That run took
-twenty-nine minutes there; at `a5a127c` on 2026-12-15 it
+thirty-two minutes there; at `a5a127c` on 2026-12-15 it
 was 3102 tests in twenty. One test that failed now and then
 by itself cost four merge runs that night and was fixed at its cause (`docs/merge-tool.md`, "The first refusal
 outside the tests"). The merge tool's tests alone take about seven minutes: each builds its own
@@ -283,12 +283,13 @@ skills/                      what a release delivers: install.py links every ski
     roleopt_gauge.py         the context gauge and the seat claim: one hook script for every project
     test_roleopt_*.py        its tests
 tools/                       the repository's own tools
-  atrio_paths.py             path classes, for the guards and the merge tool
+  atrio_paths.py             path classes, for the guards and the merge tool; the one way the tools run git
   atrio_guard.py             the role guard and the sub-agent guard, called from hooks
   merge.py                   the merge tool: accepts a branch into main on the standard's conditions
   atrio_check.py             the setup check: what a project holds of the guards, the gate before arming, the caps
   test_atrio_*.py            their tests
   test_merge.py              the merge tool's tests
+  test_git_env.py            holds every git call of the tools, the skills and their tests to that one way
   rename/                    the one-time rename to ATRIO: the name map, the script, the name check, their tests
   rehearsal.py               rehearses the cut-over's mechanical steps in a fixture, and undoes them
   test_rehearsal.py          its tests

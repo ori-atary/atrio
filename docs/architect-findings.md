@@ -375,3 +375,23 @@ same can happen in an adopting project, to its own repository, whenever its revi
 **Ruled the same day** (`atrio-20261216-2/cto/57`): layer 1 is backlog item 120, widened to every git caller
 through one shared helper, before the v2.7 tag; layer 2 is a standing rule in the TL's briefs; layer 3 is backlog
 item 121, after the tag, with its two limits named.
+
+**Layer 1 is merged** (2026-12-18, `7c11ace`, Lane GitEnv of brief `atrio-20261216-2`; review record
+`board/reviews/issue-atrio-20261216-2-gitenv-cf8c5c90.md`). "Where it is" above is the reading before that merge
+and no longer holds: the merge tool's `_DROPPED_ENV` is gone. Read on `main` at `c493c9e`:
+- The one way is in `tools/atrio_paths.py`, under "running git": `GIT_DROPPED_ENV`, `git_env` and `run_git`. The
+  list is the fifteen variables git itself clears when it moves into another repository (`git rev-parse
+  --local-env-vars`, git 2.51) and `GIT_NAMESPACE`, matched in any letter case. What a caller sets on purpose
+  stays: identity, dates, `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_NOSYSTEM`, `GIT_TERMINAL_PROMPT`.
+- The merge tool, the setup check, `atrio_adopt.py`, the start-load script, the rename library and the tests'
+  fixtures run git through it; the rehearsal cleans its own runner's environment with `git_env`. `install.py` and
+  the roadmap page's `git_hours.py` run on their own and each hold a copy. The gauge runs no git itself: it starts
+  the setup check.
+- Held by `tools/test_git_env.py`: git's own list must be inside the helper's; a decoy repository named by
+  `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` stays byte for byte as it was while each tool and two fixtures
+  run; the two copies stay equal to their home; and a scan of the source fails on a git start outside `run_git`.
+- The limits, as the test and the review name them: the scan sees a command written in the call or assigned in
+  the same function, not one built elsewhere or with `+=`, an annotated assignment or at module level (the
+  review's should-fix, for the backlog). And the helper covers the tools' own git calls only: a command a role
+  or a reviewer types with `GIT_DIR` set still obeys it, which is what layers 2 and 3 are for. Layer 3 is not
+  built.

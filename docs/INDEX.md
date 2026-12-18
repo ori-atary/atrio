@@ -69,7 +69,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | A13 | off Windows the guard decides "inside the repository" with a comparison that minds case, which a macOS volume does not | new on 2026-12-13, read not run; pointed to the CTO for ranking with backlog item 48 |
 | A14 | the setup check stops with a traceback on a name its piped output cannot encode; it fails closed | done the same day: fixed with the cap check's last round, merged at `a289abd` |
 | A15 | a worker can commit a file under the board on its branch; only the merge tool refuses it, at the end, when the branch already has its review and its go | new on 2026-12-15, seen on one lane; pointed to the CTO for ranking |
-| A16 | a tool or a test that runs git obeys the caller's `GIT_DIR`, so one variable pointed a test fixture at the main repository and emptied its index for eighteen minutes | new on 2026-12-18, seen once, nothing lost; accepted the same day (`atrio-20261216-2/cto/57`): every git caller runs with a clean environment before the v2.7 tag (backlog item 120), the guard's rule after it (item 121) |
+| A16 | a tool or a test that runs git obeys the caller's `GIT_DIR`, so one variable pointed a test fixture at the main repository and emptied its index for eighteen minutes | new on 2026-12-18, seen once, nothing lost; accepted the same day (`atrio-20261216-2/cto/57`); layer 1 merged that day at `7c11ace`: every git call of the tools, the skills and their tests runs through `run_git` in `tools/atrio_paths.py`, held by `tools/test_git_env.py`; the guard's rule (item 121) is not built, so a command typed with `GIT_DIR` set still obeys it |
 
 **Consults,** in `consults/`, named by the message that asked:
 
