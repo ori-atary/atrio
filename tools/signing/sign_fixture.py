@@ -46,13 +46,12 @@ from typing import Any, Callable
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sign_workload as wl  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)) + os.sep + 'tools')
+import atrio_paths  # noqa: E402
 
 Json = dict[str, Any]
 REPO = os.path.dirname(os.path.dirname(HERE))
 STATE_TEMPLATE = os.path.join(REPO, 'skills', 'atrio', 'templates', 'state.md')
-# Inherited git variables would point git at another repository: every git call drops them (as tools/merge.py does).
-_DROPPED_ENV = ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_PREFIX',
-                'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_NAMESPACE')
 FIXTURE_AUTHOR = ('Signing fixture', 'fixture@example.invalid')
 EXE = 'claude'
 STREAM, STDERR = 'run.stream.jsonl', 'run.err.txt'
@@ -64,10 +63,8 @@ class Refused(Exception):
 
 def git(args: list[str], cwd: str, extra: Json | None = None) -> str:
     """The one place this tool runs git."""
-    env = {k: v for k, v in os.environ.items() if k not in _DROPPED_ENV}
-    env['GIT_TERMINAL_PROMPT'] = '0'
-    env.update(extra or {})
-    proc = subprocess.run(['git', *args], cwd=cwd, env=env, capture_output=True, text=True, encoding='utf-8')
+    env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0', **(extra or {})}
+    proc = atrio_paths.run_git(args, cwd=cwd, env=env, capture_output=True, text=True, encoding='utf-8')
     if proc.returncode != 0:
         raise Refused(f'git {" ".join(args[:2])} failed in {cwd}: {proc.stderr.strip()[:300]}')
     return proc.stdout

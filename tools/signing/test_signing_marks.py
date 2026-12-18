@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -16,6 +15,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import sign_fixture as sf  # noqa: E402
+import atrio_paths  # noqa: E402 - on the path since sign_fixture put tools/ there
 import sign_marks as sm  # noqa: E402
 import signing_scenario as sc  # noqa: E402
 
@@ -205,7 +205,7 @@ def _git(args, cwd, when=None):
     env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
     if when:
         env.update(GIT_AUTHOR_DATE=when, GIT_COMMITTER_DATE=when)
-    subprocess.run(['git', *args], cwd=cwd, env=env, check=True, capture_output=True)
+    atrio_paths.run_git(args, cwd=cwd, env=env, check=True, capture_output=True)
 
 
 def replay(run: sm.Run, info: dict) -> None:
