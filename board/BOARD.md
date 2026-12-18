@@ -1,11 +1,12 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 11:00 local.
+Refreshed: 2026-12-18 11:57 local.
 
 ## Decisions waiting
 
-None right now.
+- Smaller role windows, to cut the windows' own cost (the Architect, `seat/architect/18`): yes or no.
+- v2.7 is about 1.1B measured with the role windows counted, past its 680M grant and the 1B-a-week envelope: carry on (the grant re-based to count the windows) or slow down.
 
 ## Next for the CEO
 
@@ -46,7 +47,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 
 | Brief | Measured | Grant | Ceiling |
 |---|---|---|---|
-| `atrio-20261216-2` (v2.7) | about 550M (at Lane Records' merge) | 680M | 800M |
+| `atrio-20261216-2` (v2.7) | about 1.1B with the role windows (all sessions since 12-16 less the benchmark: about 1.2B) | 680M | 800M |
 | `atrio-20261217-9` (benchmark) | 182.7M, closed | 175M | 187.5M |
 
 ## The CEO's page
