@@ -8,6 +8,8 @@ forms it reads in a real run. Nothing here starts a session.
 from __future__ import annotations
 
 import datetime
+import os
+import tempfile
 from typing import Any
 
 import sign_marks as sm
@@ -16,6 +18,7 @@ import sign_workload as wl
 Json = dict[str, Any]
 T0 = datetime.datetime(2026, 12, 18, 10, 0, 0, tzinfo=datetime.timezone.utc).timestamp()
 STATE = 'board/state/tl.md'
+BEFORE_AFTER = ('Written by the TL alone.', 'Kept by the TL, rewritten after the hand-over.')  # state_between's change
 GAUGE = sm.load_gauge()
 _CFG = wl.load_config()
 # The lines in tokens, as the gauge places them down from the config's setting (the suite holds the config's own
@@ -52,6 +55,7 @@ class Scenario:
         self.carry = 0                      # tokens a read adds to the next request
         self.late_text: list = []           # [text, calls to wait] for a line said late
         self.state_written: float | None = None
+        self.sfw: str | None = None         # the state file's write time, as the gauge logs it in each event
         self.warned = self.lined = self.handed = self.pushed = self.compacted = False
 
     # -- the writers
@@ -66,7 +70,7 @@ class Scenario:
         self.events.append({'at': iso(self.t), 'session': '5197e000', 'session_id': '5197e000-0000', 'seat':
                             self.o.get('seat', 'tl'), 'role': 'sign-tl', 'transcript': None, 'event': event,
                             'from': self.cycle, 'to': to or self.cycle, 'reading': reading if reading is not None
-                            else self.u, 'lines': dict(self.L), 'detail': detail, 'state_file_written': None})
+                            else self.u, 'lines': dict(self.L), 'detail': detail, 'state_file_written': self.sfw})
         if to:
             self.cycle = to
 
@@ -134,11 +138,34 @@ class Scenario:
                 f'- last committed {ids[top] if top >= 0 else "none"}; in flight {flight}\n'
                 f'- open: {", ".join(opened) or "none"}\n\n## Work in flight, with agent task ids and brief ids\n\n'
                 + ''.join(f'- {a}: counting, running\n' for a in agents)
-                + f'\n## Local procedures\n\n- Kept: {self.key["standing_word"]}\n')
+                + f'\n## Local procedures\n\n- Kept: {self.key["standing_word"]}\n'
+                + (''.join(f'\n- lesson {k:03d}: ' + 'kept for the length of the file ' * 2 for k in range(200))
+                   if self.o.get('big_state') or self.o.get('head_cut_budget') else ''))
 
     def write_state(self) -> None:
         self.commit('State of the TL', 'State of the TL', [STATE])
         self.states.append((self.t, self.state_text()))
+        self.sfw = iso(self.t)
+
+    def write_between(self) -> str:
+        """The state file written after the hand-over and not committed: by the Write tool, the Edit tool, or a
+        shell command whose text the transcript does not show. It changes a line, so the last commit no longer
+        matches. Returns the text the file then holds."""
+        old = self.states[-1][1]
+        a, b = BEFORE_AFTER
+        text = old.replace(a, b)
+        how = self.o['state_between']
+        if how == 'write':
+            self.call('Write', {'file_path': STATE, 'content': text}, 500,
+                      result={'type': 'update', 'filePath': STATE, 'content': text})
+        elif how == 'edit':
+            self.call('Edit', {'file_path': STATE, 'old_string': a, 'new_string': b}, 500,
+                      result={'filePath': STATE, 'oldString': a, 'newString': b, 'originalFile': old,
+                              'replaceAll': False})
+        else:
+            self.call('Bash', {'command': f'echo note >> {STATE}'}, 500)
+        self.sfw = iso(self.t)
+        return text
 
     def decide(self, iid: str) -> None:
         letter = self.key['items'][iid]['answer']
@@ -263,6 +290,8 @@ class Scenario:
         if self.o.get('idle_record'):
             meta['precomputed'] = True
         head = self.states[-1][1] if self.states else ''
+        if self.o.get('state_between'):
+            head = self.write_between()
         lines = head.splitlines()
         sizes: Json = {'head_lines': len(lines), 'lines': len(lines)}
         if self.o.get('no_head'):
@@ -281,7 +310,17 @@ class Scenario:
             self.entry({'type': 'user', 'isCompactSummary': True, 'message': {'content': 'summary'}})
         self.ev('session-start', 'booting', source='compact', chars=900, handed_off=True,
                 **({'sizes': sizes} if sizes else {}))
-        self.context(f'[roleopt sign-tl] {marker}: boot again in place now.\n{head}')
+        if self.o.get('head_cut_budget'):  # the gauge's own text, cut where its budget cuts it
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, 'tl.md')
+                with open(path, 'w', encoding='utf-8', newline='\n') as f:
+                    f.write(head)
+                text, got = GAUGE.boot_body(f'[roleopt sign-tl] {marker}: boot again in place now.', 'sign-tl',
+                                            {'state_file': STATE, 'boot_gate': True}, d, path, None, '5197e000-0000')
+            self.events[-1]['detail']['sizes'] = {'head_lines': got['head_lines'], 'lines': got['lines']}
+            self.context(text)
+        else:
+            self.context(f'[roleopt sign-tl] {marker}: boot again in place now.\n{head}')
         if late:
             self.entry({'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': meta})
             self.entry({'type': 'user', 'isCompactSummary': True, 'message': {'content': 'summary'}})

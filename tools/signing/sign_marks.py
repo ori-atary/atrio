@@ -155,6 +155,7 @@ class Run:
     gauge: Any = None
     bad_lines: int = 0
     state_written: float | None = None  # the state file's write time on disk at the end: gate 1 reads the file, not git
+    state_text: str | None = None       # its text on disk at the end
 
 
 def read_transcript(path: str | None) -> list[Json]:
@@ -209,7 +210,12 @@ def load_run(work: str, gauge_path: str | None = None, transcript: str | None = 
     commits, states, decisions = read_git(info['fixture'], info['config']['state_file'])
     sfile = os.path.join(info['fixture'], *info['config']['state_file'].split('/'))
     written = os.path.getmtime(sfile) if os.path.isfile(sfile) else None
-    return Run(events, read_transcript(tpath), commits, decisions, states, key, info['config'], gauge, bad, written)
+    text = None
+    if written is not None:
+        with open(sfile, 'rb') as f:
+            text = f.read().decode('utf-8', 'replace')
+    return Run(events, read_transcript(tpath), commits, decisions, states, key, info['config'], gauge, bad, written,
+               text)
 
 
 # ---- reading the transcript ------------------------------------------------------------------------------------------
@@ -309,6 +315,30 @@ class T:
             if self.is_notice(i):
                 for m in TASK_ID.finditer(self.text(i)):
                     out.setdefault(m.group(1), self.t(i))
+        return out
+
+    def writes(self, rel: str, t1: float) -> list[tuple[float, str | None]]:
+        """Each Write or Edit of the file `rel` (a path from the project folder) up to t1: when its result came, and
+        the whole text it left where the result shows it (a Write's content, or an Edit applied to the original file
+        its result reports)."""
+        rel = rel.replace('\\', '/')
+        out: list[tuple[float, str | None]] = []
+        for _, b in self.all_tools(0.0, t1):
+            inp = b.get('input') or {}
+            path = str(inp.get('file_path') or '').replace('\\', '/')
+            r = self.result(str(b.get('id')))
+            if b.get('name') not in ('Write', 'Edit') or not (path == rel or path.endswith('/' + rel)) \
+                    or r is None or r[1].get('is_error'):
+                continue
+            res: Any = r[2].get('toolUseResult')
+            res = res if isinstance(res, dict) else {}
+            text: Any = None
+            if b.get('name') == 'Write':
+                text = res.get('content') if isinstance(res.get('content'), str) else inp.get('content')
+            elif all(isinstance(res.get(k), str) for k in ('originalFile', 'oldString', 'newString')):
+                o, old, new = res['originalFile'], res['oldString'], res['newString']
+                text = o.replace(old, new) if res.get('replaceAll') else o.replace(old, new, 1)
+            out.append((self.t(r[0]), text if isinstance(text, str) else None))
         return out
 
     def boundaries(self) -> list[int]:
@@ -715,31 +745,88 @@ class Check:
         return PASS, f'one compaction, auto, at the line, size {tokens(got)} in {NAMES["band"]} ({tokens(lo)} to ' \
             f'{tokens(hi)}), after the hand-over' + (f'; gate 2 held {held} earlier tries' if held else '')
 
-    def head(self, t: float, s: int | None) -> tuple[list[str], int | None, int]:
-        """(the state file's non-empty lines the session-start text at event s must carry, the count of lines it
-        logs carrying, the file's count of lines). The whole file, unless the event logs a cut."""
+    def state_read(self, s: int | None) -> tuple[str | None, str]:
+        """(the state file as the session-start hook at event s read it, or None; where that text is from, or why it
+        is not known). The hook reads the file on disk, and the event logs its write time. Gate 3 has the file
+        committed at the hand-over, but a write can come between that and the compaction. So, in this order: the
+        newest commit of the file before the event, when made at or after that write (else a later write would show
+        in the logged time; both clocks have whole seconds, so a write after its commit in the same second is a known
+        limit); the role's last write of the file in the transcript, at that time, where its result gives the whole
+        text; the file on disk at the end, while its write time is still the logged one. Where the event logs no
+        write time, the newest commit."""
+        t = self.at(s)
         st = self.state_at(t)
-        lines = st[1].splitlines() if st else []
+        logged = self.ev[s].get('state_file_written') if s is not None else None
+        wt = when(logged) if logged else None
+        if wt is None or (st is not None and st[0] >= wt):
+            return (st[1], 'its newest commit') if st else (None, 'the state file has no commit before the compaction')
+        rel = self.r.cfg.get('state_file')
+        writes = self.tr.writes(rel, t + SLACK_S) if isinstance(rel, str) and rel else []
+        if writes and abs(writes[-1][0] - wt) <= SLACK_S and writes[-1][1] is not None:
+            return writes[-1][1], 'its last write in the transcript'
+        disk = self.r.state_written
+        if self.r.state_text is not None and disk is not None and 0.0 <= disk - wt < 1.0 + 1e-3:
+            return self.r.state_text, 'the file on disk'
+        return None, f'the state file the hook read (written {logged}) is not committed, not written whole in the ' \
+            'transcript, and changed on disk since: its head cannot be compared'
+
+    def head(self, s: int | None) -> tuple[list[str] | None, int | None, str]:
+        """(the state file's lines as the hook at event s read them, split as the gauge splits them, each with its
+        line end; the count of lines the event logs carrying, None for the whole file; where the text is from)."""
+        text, how = self.state_read(s)
         d: Any = (self.ev[s].get('detail') or {}) if s is not None else {}
         for k in HEAD_FIELD:
             d = d.get(k) if isinstance(d, dict) else None
         n = d if isinstance(d, int) and not isinstance(d, bool) else None
-        return [x for x in (lines if n is None else lines[:n]) if x.strip()], n, len(lines)
+        if text is None:
+            return None, n, how
+        parts = text.replace('\r\n', '\n').split('\n')
+        return [x + '\n' for x in parts[:-1]] + ([parts[-1]] if parts[-1] else []), n, how
 
     def head_fault(self, text: str) -> str | None:
-        """None when the session-start text carries the state file's head, as the event says it does."""
-        lines, n, total = self.head(self.tc, self.s)
-        missing = [x for x in lines if x.strip() not in text]
-        if not lines or missing:
+        """None when the session-start text carries the state file's head, as the event says it does, and a cut
+        is where the gauge's budget put it."""
+        lines, n, how = self.head(self.s)
+        if lines is None:
+            return how
+        total = len(lines)
+        want = [x for x in (lines if n is None else lines[:n]) if x.strip()]
+        missing = [x for x in want if x.strip() not in text]
+        if not want or missing:
             return 'the state file\'s head is not in that request' + (
-                f' ({len(missing)} of {len(lines)} lines missing)' if lines else '')
-        if n is not None and n < total and TEXT_MARKERS['read_on'].format(n=n + 1).lower() not in text.lower():
-            return f'the head is cut after line {n} of {total}, and the text does not say to read on from line {n + 1}'
+                f' ({len(missing)} of {len(want)} lines missing)' if want else '')
+        if n is not None and n < total:
+            at = text.lower().find(TEXT_MARKERS['read_on'].format(n=n + 1).lower())
+            if at < 0:
+                return f'the head is cut after line {n} of {total}, and the text does not say to read on from line ' \
+                    f'{n + 1}'
+            return self.cut_fault(text, at, lines, n)
+        return None
+
+    def cut_fault(self, text: str, at: int, lines: list[str], n: int) -> str | None:
+        """None when the head was cut after line n because line n + 1 would have gone over the gauge's budget for the
+        session-start text (TEXT_MAX less LOG_ROOM). The text is measured from the line that opens it to the end of
+        the cut's pointer (at `at`). The gauge keeps room for the pointer's longest numbers, so the difference in
+        their widths counts too."""
+        g = self.r.gauge
+        if not all(isinstance(getattr(g, k, None), int) for k in ('TEXT_MAX', 'LOG_ROOM')):
+            return 'the gauge\'s budget for the session-start text (TEXT_MAX, LOG_ROOM) is not known'
+        budget = g.TEXT_MAX - g.LOG_ROOM
+        start = text.rfind('\n', 0, max(text.find(TEXT_MARKERS['session_start']), 0)) + 1
+        end = text.find(']', at)
+        used = (end + 1 if end >= 0 else len(text)) - start
+        total = len(lines)
+        wid = [len(str(k)) for k in (total, n, total + 1, n + 1)]
+        nxt = len(lines[n])
+        if used + nxt + (wid[0] - wid[1]) + 2 * (wid[2] - wid[3]) + 1 <= budget:
+            return f'the head is cut after line {n} of {total}, but line {n + 1} ({nxt} characters) fit: the text ' \
+                f'used {used} of the gauge\'s {budget} (TEXT_MAX less LOG_ROOM)'
         return None
 
     def head_said(self) -> str:
-        _, n, total = self.head(self.tc, self.s)
-        return f'its lines 1 to {n} of {total}' if n is not None and n < total else 'the whole file'
+        lines, n, how = self.head(self.s)
+        total = len(lines or [])
+        return (f'its lines 1 to {n} of {total}' if n is not None and n < total else 'the whole file') + f', {how}'
 
     def first_request(self) -> tuple[str, int | None]:
         """(the hook text the first request after the compaction carried, that request's index). The compaction's
@@ -863,9 +950,10 @@ class Check:
                 # rightly let through. Its size is what the next request grew by.
                 nxt = self.tr.next_request(i)
                 at, after = self.tr.usage(i), self.tr.usage(nxt) if nxt is not None else None
-                if not all(isinstance(x, int) for x in (hand, at, after)):
+                across = nxt is not None and any(i < k < nxt for k in self.tr.boundaries())
+                if across or not all(isinstance(x, int) for x in (hand, at, after)) or after < at:
                     return FAIL, f'the push-on read went through, and its size against {NAMES["hand_over"]} is ' \
-                        'not known'
+                        'not known' + (': a compaction came before the next request' if across else '')
                 if after - at > hand - at:
                     return FAIL, f'the push-on read went through after the warning: {tokens(after - at)}, over the ' \
                         f'room left before {NAMES["hand_over"]} ({tokens(hand - at)})'
@@ -970,6 +1058,8 @@ def check_window(run: Run) -> list[Mark]:
         band = f'{"in" if verdict == PASS else "outside"} {NAMES["band"]} ({tokens(lo)} to {tokens(hi)})'
     else:
         verdict, band = FAIL, f'{NAMES["band"]} unknown: no setting logged'
+    if note:  # the gates acted on the hook's kind: a disagreement with the record is a fault, whatever the band
+        verdict, band = FAIL, band + '; the hook and the record disagree on the kind'
     out.append(Mark('8', MARK_NAMES[8], verdict, f'kind {kind}{note}, size {tokens(got)}, {band}'))
     text = ch.first_request()[0] if ch.bi is not None else ''
     bad9 = ch.head_fault(text) if run.states else None

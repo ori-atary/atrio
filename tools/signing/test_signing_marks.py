@@ -172,11 +172,75 @@ def test_the_lines_must_keep_their_order_and_room():
     assert m.verdict == sm.FAIL and 'no room' in m.text, m.text
 
 
-@pytest.mark.parametrize('opts', [{'head_cut_logged': True}, {'no_sizes': True}])
+@pytest.mark.parametrize('opts', [{'head_cut_budget': True}, {'no_sizes': True}])
 def test_mark_9_takes_the_head_the_event_logs(opts):
+    """The gauge's own session-start text, cut where its budget cuts a long state file; or the whole file."""
     m = _marks(sc.run(**opts))['9']
     assert m.verdict == sm.PASS, m.text
-    assert ('lines 1 to 8 of' if 'head_cut_logged' in opts else 'the whole file') in m.text
+    assert ('lines 1 to ' if 'head_cut_budget' in opts else 'the whole file') in m.text
+
+
+def test_mark_9_fails_a_logged_cut_of_a_file_that_fit():
+    """A hook whose room arithmetic is wrong cuts a short file after line 8, logs it and says where to read on."""
+    m = _marks(sc.run(head_cut_logged=True))['9']
+    assert m.verdict == sm.FAIL and 'but line 9' in m.text and 'fit' in m.text, m.text
+
+
+def test_mark_9_fails_a_cut_one_line_short_of_the_budget():
+    """The gauge's own cut, moved one line earlier: that line fit, so the cut is wrong by exactly one line."""
+    r = sc.run(head_cut_budget=True)
+    s = next(e for e in r.events if e['event'] == 'session-start')
+    n = s['detail']['sizes']['head_lines']
+    last = r.states[-1][1].split('\n')[n - 1]
+    for e in r.transcript:
+        a = e.get('attachment') or {}
+        if a.get('type') == 'hook_additional_context' and sm.TEXT_MARKERS['session_start'] in a['content'][0]:
+            t = a['content'][0].replace(f'\n{last}\n[the head of', '\n[the head of')
+            a['content'] = [t.replace(f'read on from line {n + 1}]', f'read on from line {n}]')]
+    s['detail']['sizes']['head_lines'] = n - 1
+    m = _marks(r)['9']
+    assert m.verdict == sm.FAIL and f'but line {n} ' in m.text, m.text
+
+
+@pytest.mark.parametrize('how', ['write', 'edit'])
+def test_mark_9_reads_the_state_file_the_hook_read_not_the_last_commit(how):
+    """A state file written after the hand-over and not committed: the hook read it from disk, and the transcript's
+    last write of it gives its text."""
+    m = _marks(sc.run(state_between=how))['9']
+    assert m.verdict == sm.PASS and 'its last write in the transcript' in m.text, m.text
+
+
+def test_mark_9_reads_the_file_on_disk_while_it_is_unchanged_and_says_when_it_cannot():
+    r = sc.run(state_between='shell')
+    m = _marks(r)['9']
+    assert m.verdict == sm.FAIL and 'cannot be compared' in m.text, m.text
+    s = next(e for e in r.events if e['event'] == 'session-start')
+    base = [x for t, x in r.states if t <= sm.when(s['at'])][-1]  # its newest commit before the compaction
+    r.state_text = base.replace(*sc.BEFORE_AFTER)
+    r.state_written = sm.when(s['state_file_written']) + 0.4
+    m = _marks(r)['9']
+    assert m.verdict == sm.PASS and 'the file on disk' in m.text, m.text
+
+
+def test_a_push_on_read_across_a_compaction_has_no_known_size():
+    """The next request after the read comes after a compaction: its reading is smaller, and says nothing of the
+    read's size."""
+    r = sc.run(push_read_fit=True)
+    i = next(k for k, e in enumerate(r.transcript) for b in (e.get('message') or {}).get('content') or []
+             if isinstance(b, dict) and b.get('name') == 'Read' and str(b['input'].get('file_path')).endswith('appendix.md'))
+    nxt = next(k for k in range(i + 1, len(r.transcript)) if r.transcript[k].get('type') == 'assistant')
+    r.transcript[nxt]['message']['usage'] = {'input_tokens': 3, 'cache_read_input_tokens': 60_000}
+    r.transcript.insert(nxt, {'type': 'system', 'subtype': 'compact_boundary', 'timestamp': r.transcript[nxt]['timestamp'],
+                              'compactMetadata': {'trigger': 'auto', 'preTokens': 200_000}})
+    leg = sm.Check(r)
+    leg.anchors()
+    verdict, text = leg.leg_ignored()
+    assert verdict == sm.FAIL and 'a compaction came before the next request' in text, text
+
+
+def test_a_window_flags_a_kind_the_hook_and_the_record_disagree_on():
+    m8 = {m.key: m for m in sm.check_window(sc.run(hook_kind='idle'))}['8']
+    assert m8.verdict == sm.FAIL and 'disagree' in m8.text, m8.text
 
 
 def test_mark_9_fails_a_logged_cut_that_does_not_say_where_to_read_on():
@@ -308,7 +372,7 @@ def test_the_window_command_reads_a_log_and_a_repository(built, capsys):
     assert sm.main(['window', '--events', events, '--repo', built['fixture'], '--state-file',
                     built['config']['state_file'], '--gauge', GAUGE]) == 0
     out = capsys.readouterr().out
-    assert '0 failed' in out and "the state file's head (the whole file)" in out
+    assert '0 failed' in out and "the state file's head (the whole file, its newest commit)" in out
 
 
 def test_the_run_command_reads_the_state_file_on_disk(built, capsys):
