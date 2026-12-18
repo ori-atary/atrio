@@ -64,3 +64,8 @@ window, before the role windows were switched):
    and pushed), then pastes the CTO's next prompt. No new window per job.
 3. The window-size principles the CTO proposed (sizes planned per phase, not by reaction) are recorded on the CEO's
    answer, separately.
+
+**The TL's fallback after the second addendum** (the CTO, on `.claude/atrio_record_2026-12-18-3.md`, finding 2, and
+consult `atrio-20261218-3`, part 5): the 500,000 / 359,000 fallback is void, since it is now below the standing size.
+No fallback size stands. A larger range for the TL is a value for one seat and needs its own evidence: if the four
+checks above show it, the CTO brings a size, with the numbers, to the CEO, and a CEO `/atrio` window applies it.
