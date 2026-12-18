@@ -62,7 +62,12 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     holding the Architect's docs pushes for each merge's whole check.
   - **Lane Log OPEN** 08:20 (`.worktrees/atrio-20261216-2-log`, from efb161e): worker `a974a7b87b115d3a6` (Opus,
     high-assurance). Next: a top-tier (Fable) review, my live hook test (capped, a P1-like fixture with the branch's
-    gauge), the merge; then Gates, with Cycle-Text and Harness beside it. **Lane Probes DONE** (P1, P3, P4 yes; P5 no;
+    gauge), the merge; then Gates, with Cycle-Text and Harness beside it. **For Gates' brief** (`-18-1/architect/5`, consult forward line
+    6ad5983): the session-start hook's whole output within 9,000 characters (boot line, the CTO's "Next for the CEO",
+    the state file's head with what is left, the board note dropped first; log the sizes); gate 2 for the line only,
+    no idle half (the pre-compact line records the kind; the session-start line says when an idle compaction found a
+    stale state file); gate 1 fails open, its first block in a panel window is the live check; the Stop and pre-tool
+    entries here land through the CEO's `/atrio` window. **Lane Probes DONE** (P1, P3, P4 yes; P5 no;
     7.0M). L1 and L4 PASS, hand checks 14/14.
   - **Lane Docs' code part built at 88a5c6e**; review `add761014c59028d4` (Opus) runs. Was: OPEN 07:58 (`/cto/55`; `.worktrees/atrio-20261216-2-docs`, branch
     `issue/atrio-20261216-2-docs` from 09775a2): worker `a599e39959f18d091` (Sonnet) on 83's `:1497` row, 107's fold
@@ -96,7 +101,7 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
   `-16-2/architect/3` to `/7`.
 - **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/56`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
   `-16-2/architect/8` and `/9`.
-- The last message handled from the CTO is `/cto/56`; from the Architect, `-16-2/architect/11`.
+- The last message handled from the CTO is `/cto/56`; from the Architect, `-18-1/architect/5`.
 
 ## Messages drafted, not sent
 - None.
