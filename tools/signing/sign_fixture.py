@@ -74,14 +74,31 @@ def git(args: list[str], cwd: str, extra: Json | None = None) -> str:
 
 
 def _inside(path: str, root: str) -> bool:
-    p, r = os.path.normcase(os.path.abspath(path)), os.path.normcase(os.path.abspath(root))
+    p, r = os.path.normcase(os.path.realpath(path)), os.path.normcase(os.path.realpath(root))
     return p == r or p.startswith(r.rstrip('\\/') + os.sep)
 
 
+def main_checkout(project: str) -> str | None:
+    """The main checkout of the repository `project` belongs to: itself, or for a worktree the checkout that holds
+    it. None when `project` is no git checkout (an exported tree, a folder not made yet)."""
+    try:
+        common = git(['rev-parse', '--git-common-dir'], project).strip()
+    except (Refused, OSError):
+        return None
+    common = os.path.abspath(os.path.join(project, common))
+    return os.path.dirname(common) if os.path.basename(common).lower() == '.git' else common
+
+
 def check_work_is_safe(work: str, project: str = REPO) -> None:
-    """The work folder is outside the project and outside its parent (where the project's siblings live)."""
-    parent = os.path.dirname(os.path.abspath(project))
-    for root, what in ((project, 'this repository'), (parent, "this repository's parent folder")):
+    """The work folder is outside the project and outside its parent (where the project's siblings live). Run from
+    a worktree, the main checkout and its parent count too: a worktree's own parent is only the worktrees' folder."""
+    roots = [(project, 'this repository'), (os.path.dirname(os.path.abspath(project)),
+                                            "this repository's parent folder")]
+    main = main_checkout(project)
+    if main:
+        roots += [(main, "this repository's main checkout"), (os.path.dirname(main),
+                                                              "the main checkout's parent folder")]
+    for root, what in roots:
         if _inside(work, root):
             raise Refused(f'the work folder {work} is inside {what}: use a scratch folder elsewhere')
 

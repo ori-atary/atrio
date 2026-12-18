@@ -221,6 +221,25 @@ def test_the_work_folder_must_be_a_new_scratch_folder_outside_the_project(tmp_pa
         sf.check_work_is_safe(sf.REPO + '/scratch')
 
 
+def test_run_from_a_worktree_the_main_checkout_and_its_siblings_are_refused_too(tmp_path):
+    """From a worktree, its own parent is only the worktrees' folder: the main checkout and its parent count."""
+    main = tmp_path / 'projects' / 'main'
+    main.mkdir(parents=True)
+    sf.git(['init', '--quiet', '--initial-branch=main'], str(main))
+    (main / 'f').write_text('x')
+    sf.git(['add', '-A'], str(main))
+    sf.git(['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '--quiet', '-m', 'one'], str(main))
+    tree = main / '.worktrees' / 'lane'
+    sf.git(['worktree', 'add', '--quiet', '-b', 'lane', str(tree)], str(main))
+    for work in (main / 'scratch', tmp_path / 'projects' / 'sibling'):
+        with pytest.raises(sf.Refused, match='main checkout'):
+            sf.check_work_is_safe(str(work), str(tree))
+    sf.check_work_is_safe(str(tmp_path / 'elsewhere'), str(tree))  # outside both: allowed
+    def real(p):
+        return os.path.normcase(os.path.realpath(p))
+    assert real(sf.main_checkout(str(tree)) or '') == real(main)
+
+
 # ---- the runner -----------------------------------------------------------------------------------------------------
 
 def test_the_command_is_capped_and_runs_in_the_fixture(built):
