@@ -1099,7 +1099,7 @@ def test_a_new_project_gets_this_repositorys_lines_as_its_starting_point_and_the
     assert "The project changes them after its own retro." in plan
     assert ("A project whose model window lies close above its auto-compact setting does not switch the compaction "
             "gate (gate 2) on as it is: gate 2 is bounded by ten tries, not by tokens, and ten holds grew the context "
-            "about 44,000 tokens past the setting.") in plan  # ruling /cto/69
+            "by about 44,000 tokens, to past the setting.") in plan  # ruling /cto/69
     assert GAUGE.GATE2_HOLDS == 10
     gap, reserve, room, step = (plan_value(n) for n in ("The harness gap", "The reserve", "The hand-over room",
                                                         "The step limit"))

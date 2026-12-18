@@ -450,8 +450,8 @@ cycle's state and holds its gates.
   range, at 330,000, the short-step line at 280,000 and the compaction point near 366,000. The project changes them
   after its own retro. A model with a smaller window derives its own, by the named lines.
   A project whose model window lies close above its auto-compact setting does not switch the compaction gate (gate 2)
-  on as it is: gate 2 is bounded by ten tries, not by tokens, and ten holds grew the context about 44,000 tokens past
-  the setting.
+  on as it is: gate 2 is bounded by ten tries, not by tokens, and ten holds grew the context by about 44,000 tokens, to
+  past the setting.
 - **The gauge places the lines down from the setting:** the compaction point is the setting less the harness gap; the
   hand-over line is the compaction point less the reserve and the hand-over room; the short-step line is the
   hand-over line less the step limit. The gauge warns when a role crosses the short-step line.
