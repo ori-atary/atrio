@@ -89,7 +89,10 @@ point 7]. Who may merge, push and deploy beyond the standard's floor is taken fr
 The counts per group, the five most important items, the mapping table, the imports, and the path to the full
 list. From v2.7, where your project has no charter, the page also holds the charter as drafted from the questions
 on its gaps (six at most, eight in a team's repository), so one confirmation covers both; where it has one, you
-are asked only what changed.
+are asked only what changed. The page also shows the start load's total and any proposal to move rule bodies
+(only from files git tracks, above 10,000 estimated tokens), and for each file of yours that the window will
+change, each line as it is and as it will be. After its writes the window compares what changed with the page and
+reports any other changed line or file as a fault.
 **This is your decision point.** You say go, and you may leave items out by number. Nothing governing has changed before this.
 
 ### 4. On your go, it applies, in a fixed order [§2 step 7]
