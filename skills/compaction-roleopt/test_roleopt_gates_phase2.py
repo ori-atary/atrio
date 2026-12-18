@@ -585,3 +585,33 @@ def test_the_verify_names_each_wrong_entry(g: G, fault: str, want: str) -> None:
 def test_the_verify_with_no_settings_says_every_entry_missing(g: G) -> None:
     r = g.cli('hooks', str(g.proj))
     assert r.returncode == 1 and r.stdout.count(' missing') == 7 and 'roleopt hooks: 7 entries to fix' in r.stdout
+
+
+# ---- the phase 1 review's items that touch these gates ----
+
+def test_handed_off_after_a_compaction_try_logs_the_return_first(g: G) -> None:
+    """A compaction try (let through, or by an entry that cannot hold) with no post-tool hook before `handed-off`:
+    the try did not happen, and the log says so before the hand-over, with no `unexpected`."""
+    at_the_line(g, 'H1')
+    assert compact(g, 'H1').returncode == 0 and g.state('H1')['cycle'] == 'compacting'
+    fresh(g)
+    assert g.cli('handed-off', 'H1', sid='H1').returncode == 0
+    evs = g.events('H1')
+    assert [(e['event'], e['from'], e['to']) for e in evs[-2:]] == [
+        ('no compaction', 'compacting', 'at the line'), ('handed-off', 'at the line', 'handed off')]
+    assert evs[-2]['detail'] == {'by': 'handed-off'}
+    assert not g.named('H1', 'unexpected')
+
+
+def test_a_booting_window_whose_log_cannot_be_written_is_not_held(tmp_path: Path) -> None:
+    """Gates 1 and 4 read the boot's checks from the event log: a log that cannot be written is their fault, and
+    the turn ends and the spawn runs."""
+    g = gated(tmp_path)
+    g.boot('L1')
+    log = g.states / 'L1.events.jsonl'
+    log.unlink()
+    log.mkdir()  # a folder where the log should be: it cannot be written
+    assert spawn(g, 'L1') == ''
+    assert stop(g, 'L1') == ''
+    pending = ' '.join(g.state('L1').get('pending', []))
+    assert 'gate 4 failed' in pending and 'gate 1 failed' in pending

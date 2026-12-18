@@ -1094,6 +1094,7 @@ def gate1(st: Json, sid: str, role: str, spec: Json, root: str) -> list[str]:
     (gate 6); for a role with a state file, a state file older than this turn's newest record. Raises on a fault."""
     why: list[str] = []
     if spec.get('boot_gate') is True and st.get('cycle') == 'booting':
+        log_writable(sid)
         miss = boot_missing(st, sid, role)
         if miss:
             why.append('the boot is not done: ' + '; '.join(miss) + '; then run booted')
@@ -1156,11 +1157,20 @@ def gate2(st: Json, sid: str, role: str, facts: Json, trigger: Any, oldtonew: st
             f'run /{oldtonew} in place now; it ends with handed-off.')
 
 
-def gate4(st: Json, role: str, spec: Json, sfile: str | None) -> str | None:
+def log_writable(sid: str) -> None:
+    """Raises when the session's event log cannot be written. The boot's checks are read from that log, and `booted`
+    can only be passed through it: a gate that holds a booting window on them first asks this, so that a log that
+    cannot answer is the gate's fault, which lets the call through, never a hold with no way out."""
+    with open(events_path(sid), 'ab'):
+        pass
+
+
+def gate4(st: Json, sid: str, role: str, spec: Json, sfile: str | None) -> str | None:
     """Gate 4, the spawn: no spawn while booting with the boot gate on; for a role with a state file, from the
     short-step line to `handed-off` none for a TL (the drain), and none for the others while the state file is older
     than the short-step line. Raises on a fault."""
     if spec.get('boot_gate') is True and st.get('cycle') == 'booting':
+        log_writable(sid)
         return 'no spawn while booting (gate 4): end the boot first, with booted once its checks are in the records'
     if not sfile or cycle_of(st) not in ('warned', 'at the line'):
         return None
@@ -1240,7 +1250,7 @@ def pre_tool_hook(hook: Json, sid: str) -> str | None:
         return None
     gate, why = (4 if name in SPAWN_TOOLS else 5), None
     try:
-        why = gate4(st, role, spec, sfile) if gate == 4 else gate5(st, sfile, hook) if sfile else None
+        why = gate4(st, sid, role, spec, sfile) if gate == 4 else gate5(st, sfile, hook) if sfile else None
     except Exception as e:  # noqa: BLE001 - a gate fails open
         say_later(st, gate_fault(st, sid, role, gate, e))
     if why:
@@ -1789,8 +1799,12 @@ def handed_off(args: list[str]) -> int:
                 return 1
         st.update(handed_off=True, handed_off_at=time.time())
         st.pop('holds', None)  # gate 2 lets the next compaction through
+        back = None
+        if st.get('cycle') == 'compacting':  # a try with no post-tool hook since: it did not happen, logged first
+            back = set_cycle(st, sid, role, left_state(st, 'compact_from'), 'no compaction', listed=True,
+                             detail={'by': 'handed-off'})
         said = set_cycle(st, sid, role, 'handed off', 'handed-off', detail={'retire': '--retire' in args})
-        said = '\n'.join(x for x in (fault, said) if x) or None
+        said = '\n'.join(x for x in (fault, back, said) if x) or None
         if '--retire' in args:  # handed to a new window: this one never boots the role again
             st['role'] = None
         write_json(path, st)
