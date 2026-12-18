@@ -96,7 +96,7 @@ def test_a_typed_role_command_starts_the_cycle_booting_and_booted_ends_it(c: C) 
     assert c.state('S1')['cycle'] == 'booting'
     assert c.moves('S1') == [('boot', None, 'booting')]
     r = c.cli('booted', 'S1', sid='S1')
-    assert r.returncode == 0 and 'marked booted' in r.stdout and 'gates' in r.stdout
+    assert r.returncode == 0 and 'marked booted' in r.stdout and 'the boot gate is off' in r.stdout
     assert c.state('S1')['cycle'] == 'working'
     assert c.moves('S1')[-1] == ('booted', 'booting', 'working')
     c.boot('S1')  # a role command typed again mid-cycle is no new entry
@@ -483,8 +483,9 @@ def test_the_checker_reads_a_full_cycle_in_order(c: C) -> None:
     assert f'in the band {SETTING - 39_000} to {SETTING - 15_000}' in comp
     assert 'source compact, 300 characters' in mark(out, 'the session-start line')
     assert 'booted at 2026-12-18T08:26:00Z' in mark(out, 'the boot again')
-    for label in ("the boot's checks", 'the step rule', 'gate refusals'):
-        assert mark(out, label).endswith('not available until gates')
+    assert mark(out, 'the step rule').endswith('not available until gates')
+    assert mark(out, "the boot's checks").endswith('off: the boot gate is off for this role')
+    assert mark(out, 'gate refusals').endswith('none')
     assert out.strip().splitlines()[-1] == 'roleopt check: 0 marks missing'
     labels = [x[5:29].strip() for x in out.splitlines() if x.startswith('  ') and x[2:4].strip().isdigit()]
     assert labels == ['the boot', 'the warning', 'the hand-over line', 'the hand-over', 'the compaction',
@@ -637,14 +638,10 @@ def gauge() -> Any:
     return mod
 
 
-def test_with_gate_6_on_a_boot_again_with_no_booted_is_missing(c: C, monkeypatch: pytest.MonkeyPatch,
-                                                                capsys: pytest.CaptureFixture[str]) -> None:
-    write_log(c, FULL[:-1])
-    g = gauge()
-    monkeypatch.setattr(g, 'GATE6', True)
-    monkeypatch.setenv('ROLEOPT_STATE_DIR', str(c.states))
-    assert g.check_cmd(['cafe0001']) == 0
-    out = capsys.readouterr().out
+def test_with_gate_6_on_a_boot_again_with_no_booted_is_missing(c: C) -> None:
+    gated = [dict(e, detail=dict(e['detail'], boot_gate=True)) if e['to'] == 'booting' else e for e in FULL[:-1]]
+    write_log(c, gated)  # the boot events of a role whose gate is on say so
+    out = check(c, 'cafe0001')
     assert mark(out, 'the boot again').endswith('missing') and 'boot not confirmed' not in out
     assert out.strip().splitlines()[-1] == 'roleopt check: 1 mark missing'
 
@@ -741,7 +738,8 @@ def test_the_checker_skips_a_cancelled_compaction_before_the_cycle(c: C) -> None
     for label in ('the warning', 'the hand-over line', 'the hand-over'):
         assert 'present' in mark(out, label), out
     comp = mark(out, 'the compaction')
-    assert "trigger auto, size 600500 (the harness's count)" in comp and 'in the band' in comp and '2 tries, 1 did not happen' in comp
+    assert "trigger auto, size 600500 (the harness's count)" in comp and 'in the band' in comp
+    assert '2 tries, 1 did not happen' in comp
     assert 'below the hand-over line' not in comp
     assert out.strip().splitlines()[-1] == 'roleopt check: 0 marks missing', out
 
