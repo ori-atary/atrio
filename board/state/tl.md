@@ -40,11 +40,13 @@ Last event covered: 2026-12-18, 16:35 UTC. Seat generation 3; handed over in pla
   then Harness's merge line (spend: worker 26.6M, review 5.0M, fix 10.5M, delta review 2.1M = 44.2M vs 15M/22M,
   2.9x; total by `tools/atrio_spend.py spend --since 2026-12-16T00:00:00Z`; the forecast re-stated); push;
   "released" to the CTO and the Architect.
-- **No sub-agent running.** All ended at the drain.
+- **Running:** Gates phase-1 fold worker `abdd4bafb6cb8341a` (Opus, started 16:37 after `handed-off`, `/cto/58`):
+  merges origin/main into the branch, the equality test, then the fold below. Its report: record a lane line, then the
+  second top-tier review.
 - **Lane Gates** (`.worktrees/atrio-20261216-2-gates`, head 2e304076; 27M/40M, about 41M spent): phase 1 FAILED its
   first top-tier review (record `...-gates-597d0297.md`; M1 gate 6 fails closed when the log cannot answer); phase 2
   built (gates 1, 2, 4, 5, the registration, the CEO's names; the review's should-fix 4 and gates 1, 4 failing open
-  done). **Next step, a fresh Opus worker:** `git merge origin/main` into the branch (no rebase: pushed), add the
+  done). **Now (worker above):** `git merge origin/main` into the branch (no rebase: pushed), add the
   gauge's `run_git` copy to `tools/test_git_env.py`'s equality test; the phase-1 fold: M1, should-fix 1-3 and 5,
   nices 7-10; the check-in rule `-18-1/architect/7` (944b194): the first `booted` of a boot with fewer recipients
   than other roles is refused once, naming the count and the act; a later `booted` passes, its line carrying the
