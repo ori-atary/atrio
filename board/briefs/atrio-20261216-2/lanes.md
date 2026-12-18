@@ -227,6 +227,7 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 06:09 UTC Lane Drills: `/cto/43`: DoD 4 now allows every change the one page lists and the human approves; drill 4's line-3 fault folds into Lane 107; drill 4 runs once more on the final v2.7 main before the tag (about 7M).
 - 2026-12-18 06:10 UTC Lane 107: round 4 opened on `/cto/45` (SKILL.md rebuilt from main with only the lane's lines and `/cto/43`'s fold, no rewrap; files reached only through `CLAUDE.local.md` unmovable; the second importer pinned); a fresh Sonnet worker runs.
 - 2026-12-18 06:15 UTC Lane 107: round 4 built at 8478a3e0 (Sonnet; SKILL.md against main +21 -5 lines, only the lane's lines and the fold; files reached only through `CLAUDE.local.md` and files git ignores unmovable; four new tests; 236 targeted pass); a fresh Opus delta review is running.
+- 2026-12-18 06:17 UTC Lane 83: the fold at c2015133 PASSED WITH MINORS its Opus delta review (no must-fix; nothing main or 1574e7ef refuses is allowed, 860 decisions; record `board/reviews/issue-atrio-20261216-2-83-c2015133.md`). Merging on its verdict. Spend: Lane 83's last three sub-agents 20.8M; the TL's window and sub-agents since 05:50 29.6M, drill 4 6.9M; v2.7 about 502M on the TL's side.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
