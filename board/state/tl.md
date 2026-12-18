@@ -37,7 +37,7 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
   - **Merged:** T 26002e1; Gauge 7fe93ef; Guard 78395cb; **S 3f2df79** (02:34); **K 75c393c** (03:34, required check
     4719/3). The Architect has written S's and K's docs (6dbf854, fb9b887).
   - **Running now** (each pushes its branch; its report is in its last commit message):
-    - `abaa73656f9d470eb`: Lane 107 round 4 (Sonnet) on `/cto/45` (round 3 at 884feeda FAILED: step 2 joined onto step 1); SKILL.md rebuilt from main, no rewrap, plus `/cto/43`'s fold; a third fail goes to the CTO. Round 3 was, on `/cto/39`: drop the import propagation, `CLAUDE.local.md`
+    - `a9bed7c5d76f6a982`: the Opus delta review of 107 round 4 at 8478a3e0 (worker `abaa73656f9d470eb` ended) on `/cto/45` (round 3 at 884feeda FAILED: step 2 joined onto step 1); SKILL.md rebuilt from main, no rewrap, plus `/cto/43`'s fold; a third fail goes to the CTO. Round 3 was, on `/cto/39`: drop the import propagation, `CLAUDE.local.md`
       never movable, §1's phrase "except `CLAUDE.local.md`", rewrap, two fixtures. Next: a fresh Opus delta review, the
       head with its CEO-gated lines to the CTO for the CEO's one go, the suite, the merge.
     - `ab320f70c3eb8a5d4`: the Opus delta review of 83's fold at c2015133 (worker `a67a0da5f7599ebca` ended), on `/cto/40`: the arithmetic depth with three rows, the `/architect/8`
