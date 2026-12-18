@@ -60,7 +60,11 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     :155-157, :191-207, :247, :251 become untrue (the review's list); the unseen-variable limit named.
   - **Next, on each report:** a record per review; the full suite and merge per lane, measuring spend at each merge,
     holding the Architect's docs pushes for each merge's whole check.
-  - **Lane Docs' code part OPEN** 07:58 (`/cto/55`; `.worktrees/atrio-20261216-2-docs`, branch
+  - **Lane Log OPEN** 08:20 (`.worktrees/atrio-20261216-2-log`, from efb161e): worker `a974a7b87b115d3a6` (Opus,
+    high-assurance). Next: a top-tier (Fable) review, my live hook test (capped, a P1-like fixture with the branch's
+    gauge), the merge; then Gates, with Cycle-Text and Harness beside it. **Lane Probes DONE** (P1, P3, P4 yes; P5 no;
+    7.0M). L1 and L4 PASS, hand checks 14/14.
+  - **Lane Docs' code part built at 88a5c6e**; review `add761014c59028d4` (Opus) runs. Was: OPEN 07:58 (`/cto/55`; `.worktrees/atrio-20261216-2-docs`, branch
     `issue/atrio-20261216-2-docs` from 09775a2): worker `a599e39959f18d091` (Sonnet) on 83's `:1497` row, 107's fold
     strings and nice 4-6, Records' S1, S2, nice 4, and accepted briefs not warning about `items:`. Next: an Opus
     review, the merge. Its text part waits for Lane Cycle-Text. Estimate 4M/6M.

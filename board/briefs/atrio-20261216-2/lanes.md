@@ -258,6 +258,13 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
   - P3 yes (print-mode part): a Stop block by exit 2 and by the JSON decision both reach the model, and the run ends at the next stop. The panel and peer-message parts wait for a real window.
   - P5 no, in both forms: a headless session at about 161,000 tokens, fed its next message about an hour later, long-lived (stream-json) or resumed (`--resume`), got no idle compaction (no PreCompact, the full history sent). P2 skipped (`/cto/54`): gate 2's idle half falls back to the log, and the signing run's idle leg reads a real window's next idle compaction.
   - Tokens: P3 0.11M, P1 0.48M, P5 1.18M (past twice its 0.55M figure: about 123k Haiku input tokens per leg, and the resumed leg rewrote its whole cache), the designer 5.3M; the lane 7.0M against 5M central, 8M buffered.
+- 2026-12-18 08:19 UTC Lane Docs: its code part built at 88a5c6e (Sonnet; the five items, 1510 targeted tests pass; accepted briefs no longer warn, 9 of the 24 warnings remain); an Opus review runs. The worker's first command was a `python3 --version` probe, refused by the guard (nothing ran).
+- 2026-12-18 08:19 UTC Lane Log: opened on the probes' report from main at efb161e, worktree `.worktrees/atrio-20261216-2-log`; an Opus worker (high-assurance: the states, the event log, the checker); then a top-tier review and the TL's live hook test. Estimate 15M central, 22M buffered.
+- 2026-12-18 08:19 UTC Lane Tie: folded into Lane Docs (`/cto/37`); no work of its own.
+- 2026-12-18 08:19 UTC Lane Gates: not yet opened; opens when Lane Log merges.
+- 2026-12-18 08:19 UTC Lane Cycle-Text: not yet opened; opens beside Lane Gates (finding 4 of the CEO's `/atrio` window folds in, `/cto/56`).
+- 2026-12-18 08:19 UTC Lane Harness: not yet opened; opens beside Lane Gates, on Lane Log's checker.
+- 2026-12-18 08:19 UTC Lane Signing: not yet opened; the TL's runs after Gates and Harness.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
