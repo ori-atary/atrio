@@ -57,8 +57,10 @@ directory.
 - A role starts only the sub-agent types of its own list, `spawn_agent_types.<seat kind>` (Agent and Task). Where that
   key is present it must be a table that holds exactly `cto`, `architect` and `tl`, each with a list, or every spawn
   is refused, `null` included. Where it is missing, the v2.6 reading holds: the CTO and the Architect start only
-  `readonly_agent_types`, and the TL has no limit. This repository's config has no `spawn_agent_types` yet. Held: I1.
-  Strength: enforced for the Agent tool.
+  `readonly_agent_types`, and the TL has no limit. This repository's config holds the table since `48914db`
+  (2026-12-18): each role's own helper and the two docs agents, and for the TL also the worker and the reviewer.
+  Seen live that day: the Architect's spawn of an Explore agent was refused, the reason naming
+  `spawn_agent_types.architect`, the three types allowed and I1. Held: I1. Strength: enforced for the Agent tool.
 - The call's `session_id` must equal `.claude/atrio/seats/<seat>.json`; a missing, invalid or other-session seat file
   refuses, and the reason tells the window to type its role command. Held: I8. Strength: enforced for file tools,
   Agent and SendMessage.
@@ -88,9 +90,11 @@ directory.
     names.
   - Its file tools follow its other keys. A helper that lists a write tool also needs `write_only_outside_repo`.
 
-  This repository's config names no helper yet: the three definitions and their entries come from the CEO's
-  `/atrio` window (consult `atrio-20261217-7`, A5). Held: I9. Strength: enforced for the tool list; commands: drift
-  guard.
+  This repository's config names three helpers since `48914db` (2026-12-18), written by the CEO's `/atrio` window
+  (its record, `.claude/atrio_record_2026-12-18.md`; consult `atrio-20261217-7`, A5). Each entry lists Read, Grep,
+  Glob and Bash, the Architect's also WebFetch and WebSearch, with `write_only_outside_repo`, `no_merge` and
+  `no_commit_or_push`. Seen live that day: the CTO's helper and the Architect's each started and answered. Not yet
+  seen in a real window: a helper's refusals. Held: I9. Strength: enforced for the tool list; commands: drift guard.
 - A reviewer writes only outside the repository. Held: I4. Strength: enforced for the file tools. Its commands are
   refused a write only on a governing or CEO-gated path ("Shell writes to a governing path"), a drift guard, by
   the Architect's decision of 2026-12-17 (consult `atrio-20261217-7`, its forward lines).
@@ -238,13 +242,15 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
 - The role guard does not run in sub-agents (a skill's hooks do not apply to them), and the sub-agent guard needs
   `agent_type`; a sub-agent call without it passes as the main window.
 - **A read-only type the config does not name as a helper is read-only by its tools, not by a guard.**
-  - Here the CTO and the Architect may start only the types in `readonly_agent_types`, enforced at the spawn. None
-    of them is named under `sub_agents`, so each gets the strictest rules: no governing or CEO-gated file write, no
-    merge, and no push to the integration branch.
-  - Since `78395cb` every sub-agent call is judged ("What each rule is"). So Explore's and Plan's connector calls, their
-    outward tools and a message to any window but their parent are refused.
-  - Their shell can still write elsewhere in the repository, held back by nothing but their brief, until an entry
-    with a `tools` list names the type.
+  - Here, since `48914db`, the only such types a role may start are the two docs agents, `claude-code-guide` and
+    `web-fetch`. They are on every spawn list and under no `sub_agents` entry, so each gets the strictest rules: no
+    governing or CEO-gated file write, no merge, and no push to the integration branch. Neither definition holds a
+    shell or a write tool.
+  - Explore and Plan are on no spawn list here, and are refused at the spawn for every role.
+  - In a project whose spawn list names such a type: since `78395cb` every sub-agent call is judged ("What each
+    rule is"), so its connector calls, its outward tools and a message to any window but its parent are refused.
+    Its shell can still write elsewhere in the repository, held back by nothing but its brief, until an entry with
+    a `tools` list names the type.
   - Whether a sub-agent can load a deferred tool its list leaves out is open (live test L3b): a helper whose
     definition listed ToolSearch was not handed it, so the path was not exercised. The guard's check of the entry's
     list stands behind it.
@@ -612,7 +618,11 @@ was a stub that echoes. The record is the lane file of brief `atrio-20261216-2`,
 - **L4b, pass:** a spawn typed with the helper's type name in another letter case resolved to
   `atrio-tl-helper`, the type the hooks saw, and the guard refused it a `git stash` and a write in the repository.
 
-The second pass runs in this repository after the CEO's `/atrio` window writes the helpers.
+The helpers were written in this repository on 2026-12-18 at `48914db`. Seen in the real windows that day: the
+CTO's helper and the Architect's each started from a window opened before the definitions existed
+(`docs/harness-facts.md`), the Architect's ran a lookup with its Read, Grep and Bash tools, and the Architect's
+spawn of a type off its list was refused. The rest of the second pass, a helper's refusals in the real windows (L1
+and L4), is the TL's and had not run when this was written.
 
 Still not covered: the role guard after a compaction between turns or one started by `/compact`, the guard's hook in a
 window that was open before the patch, and Linux.
