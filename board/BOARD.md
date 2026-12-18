@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 04:18 local.
+Refreshed: 2026-12-18 04:51 local.
 
 ## Decisions waiting
 
@@ -20,6 +20,15 @@ None right now.
   - S and K are merging on the CEO's go.
   - Then item 83's lane, item 107, the drills and the docs gate.
 - The benchmark: brief `atrio-20261217-9` is closed, accepted in part. The next benchmark brief follows the v2.7 tag, and its grant is the CEO's.
+
+## Sub-projects (this project only; never shipped to adopters)
+
+Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-under-the-cto.md`). Its briefs are on this board, and the CTO hands it messages.
+
+| Sub-project | Repository | TL command, in its own folder | Messages begin |
+|---|---|---|---|
+| The benchmark | `atrio-bench` | `/bench-tl` | "bench TL:" |
+| The VS Code extension | `atrio-vscode` | `/atrio-vscode-tl` | "vscode TL:" |
 
 ## Blocked
 
