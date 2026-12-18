@@ -26,6 +26,6 @@ And, on the CTO's plan (a consult first, then the change folded into v2.7's open
    No line is a percent of the window in the standard, the docs or the pictures.
 2. **The values are empirical:** each comes from a measure, with its source. A measured average gets a 30 % buffer.
 3. **For now one set of values for every model** this project's windows use (Sonnet, Fable, Opus).
-4. **A consult first** (`atrio-20261218-2`, the Architect), then the change goes into v2.7's open lanes: Cycle-Text
+4. **A consult first** (`atrio-20261218-3`, the Architect), then the change goes into v2.7's open lanes: Cycle-Text
    (the standard), the gauge, and Lane Docs' text part (README, docs, pictures). Nothing is rewritten before the CEO
    accepts the consult's answer.
