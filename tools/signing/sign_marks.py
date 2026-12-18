@@ -19,9 +19,10 @@ carries them, else from the gauge's constants; the compaction band from the sett
 gaps measured in docs/harness-facts.md.
 
 **The events the gates log are read through one table, GATE_EVENTS** (each an event name and the detail it must
-carry), the boot's checks through BOOT_CHECKS, and the gauge's printed text through TEXT_MARKERS. Gates 3 and 6 are
-Lane Gates' phase 1 form; gates 1, 2, 4 and 5 are assumed until its phase 2 lands, and then the TL fills them there,
-and only there. Every printed line names a line, never a percent: the names are in NAMES. Standard library only.
+carry), the boot's checks through BOOT_CHECKS, and the gauge's printed text through TEXT_MARKERS, each as the merged
+gauge writes it; the suite reads the gauge's source and fails when a table names an event, a field or a text the gauge
+no longer produces. Every printed line names a line, never a percent: the names are the gauge's, in NAMES. Standard
+library only.
 """
 from __future__ import annotations
 
@@ -45,18 +46,20 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 GAUGE = os.path.join(REPO, 'skills', 'compaction-roleopt', 'roleopt_gauge.py')
 
 # ---- the one table of names ---------------------------------------------------------------------------------------
-# What a printed line calls each amount (consult atrio-20261218-3's working names; -18-4 picks the final set).
-NAMES = {'warning': 'the warning line', 'hand_over': 'the hand-over line', 'compaction': 'the compaction point',
-         'setting': 'the setting', 'step': 'the longest step', 'allowance': 'the hand-over allowance',
+# What a printed line calls each amount: the names the CEO picked, as the gauge prints them (its NAMES; the suite holds
+# them equal, by GAUGE_NAMES). The compaction band is the checker's own.
+NAMES = {'warning': 'the short-step line', 'hand_over': 'the hand-over line', 'compaction': 'the compaction point',
+         'setting': 'the auto-compact setting', 'step': 'the step limit', 'allowance': 'the hand-over room',
          'band': 'the compaction band'}
-# The keys of the event log's `lines` field, by the same names. `step` and `allowance` are read when the log carries
-# them (Lane Lines may add them); otherwise the gauge's S_TOKENS and M_TOKENS stand.
-LINE_KEYS = {'warning': 'warning', 'hand_over': 'hand_over', 'compaction': 'compaction', 'setting': 'setting',
-             'step': 'step', 'allowance': 'allowance'}
+GAUGE_NAMES = {'warning': 'warning', 'hand_over': 'hand_over', 'compaction': 'compaction', 'setting': 'setting',
+               'step': 'step', 'allowance': 'hand_room'}
+# The keys of the event log's `lines` field. The log carries no step limit and no hand-over room: the gauge's
+# S_TOKENS and M_TOKENS stand for them.
+LINE_KEYS = {'warning': 'warning', 'hand_over': 'hand_over', 'compaction': 'compaction', 'setting': 'setting'}
 GAUGE_CONSTANTS = {'step': 'S_TOKENS', 'allowance': 'M_TOKENS'}
-# Each event: (its name in the log, the fields its detail must hold). Lane Log's events are in the gauge today; gates
-# 3 and 6 are Lane Gates' phase 1 (`refused`, with the gate's number in its detail). Those marked ASSUMED wait for
-# Gates' phase 2: the TL replaces each with what the gauge writes.
+# Each event: (its name in the log, the fields its detail must hold), as the gauge writes it (set_cycle and
+# log_event). The suite reads the gauge's source and fails when an entry names an event or a field it no longer
+# writes. A gate's refusal is `refused` with its number; a let-through it logs is `gate miss`.
 GATE_EVENTS: dict[str, tuple[str, Json]] = {
     'boot': ('boot', {}), 'warning': ('warning', {}), 'hand-over line': ('hand-over line', {}),
     'compaction': ('compaction', {}), 'session-start': ('session-start', {}), 'boot implied': ('boot implied', {}),
@@ -65,12 +68,15 @@ GATE_EVENTS: dict[str, tuple[str, Json]] = {
     'gate 6 pass': ('booted', {}),               # gate 6: its checks are in BOOT_CHECKS
     'gate 3 refusal': ('refused', {'gate': 3}),
     'gate 6 refusal': ('refused', {'gate': 6}),
-    'gate 4 refusal': ('refused', {'gate': 4}),  # ASSUMED in Gates' refusal form: the pre-tool hook on the agent tool
-    'gate 5 refusal': ('refused', {'gate': 5}),  # ASSUMED in Gates' refusal form: the pre-tool hook on the read tool
-    'gate 1 block': ('turn end held', {}),       # ASSUMED: the Stop hook held a turn's end on a stale state file
-    'gate 2 hold': ('compaction held', {}),      # ASSUMED: the pre-compact hook held a compaction (exit 2)
-    'gate 2 let through': ('compaction let through', {}),  # ASSUMED: the pre-compact hook let a compaction through
-    'step over': ('step over', {}),              # ASSUMED: the post-tool hook's "a step over S after the warning"
+    'gate 4 refusal': ('refused', {'gate': 4}),  # the pre-tool hook on the agent tool
+    'gate 5 refusal': ('refused', {'gate': 5}),  # the pre-tool hook on the read tool
+    'gate 1 block': ('refused', {'gate': 1, 'call': 'stop'}),  # the Stop hook kept a turn going
+    'gate 1 let through': ('gate miss', {'gate': 1, 'call': 'stop'}),  # a stop let through with a reason open
+    'gate 1 boot let through': ('gate miss', {'gate': 1, 'call': 'stop', 'boot': True}),  # an unfinished boot's
+    'gate 2 hold': ('refused', {'gate': 2, 'call': 'compaction'}),  # the pre-compact hook held a compaction
+    'gate 2 let through': ('gate miss', {'gate': 2, 'call': 'compaction'}),  # its bound spent: let through
+    'gate fault': ('gate fault', {}),            # a gate failed open
+    'step over': ('step over', {}),              # the post-tool hook's "a step over S after the warning"
 }
 
 
@@ -80,14 +86,17 @@ def _checks_passed(v: Any) -> bool:
 
 # The `booted` event's field that holds the boot's checks, and when they passed (Gates: 'passed', 'off' or 'fault').
 BOOT_CHECKS: tuple[str, Any] = ('checks', _checks_passed)
+# The boot events' detail field that says the role's boot gate is on (the gauge's boot_detail).
+BOOT_GATE_FIELD = 'boot_gate'
 # The session-start event's field that holds how many of the state file's lines its text carries (Gates:
 # detail.sizes.head_lines). Where the event does not log it, the whole file must be there.
 HEAD_FIELD = ('sizes', 'head_lines')
-# Fragments of the gauge's printed lines, to find each in the transcript. Cycle-Text may reword them: the TL updates
-# them here. A gate's refusal is a tool result marked an error that holds REFUSAL_MARK. `read_on` is the pointer a
-# cut head ends with, compared without case.
-TEXT_MARKERS = {'warning': 'Start no long step', 'hand_over': 'the hand-over line',
-                'session_start': 'this window was just compacted', 'read_on': 'read on from line {n}'}
+# Fragments of the gauge's printed lines, to find each in the transcript; the suite holds each to the gauge's source.
+# A gate's refusal is a tool result marked an error that holds REFUSAL_MARK. `read_on` is the pointer a cut head ends
+# with, compared without case. `gate_1` opens gate 1's block; `gate_1_record` is its reason for a record.
+TEXT_MARKERS = {'warning': 'Start no long step', 'hand_over': 'past the hand-over line',
+                'session_start': 'this window was just compacted', 'read_on': 'read on from line {n}',
+                'gate_1': 'the turn does not end yet (gate 1', 'gate_1_record': "older than this turn's newest record"}
 REFUSAL_MARK = '[roleopt'
 SLACK_S = 2.0           # the event log's clock has whole seconds
 MARK_NAMES = {1: 'the boot', 2: 'the warning', 3: 'the step rule', 4: 'the drain', 5: 'the hand-over line',
@@ -378,7 +387,7 @@ class Check:
 
     def line(self, i: int | None, name: str) -> int | None:
         ln = self.ev[i].get('lines') if i is not None else None
-        v = ln.get(LINE_KEYS[name]) if isinstance(ln, dict) else None
+        v = ln.get(LINE_KEYS[name]) if isinstance(ln, dict) and name in LINE_KEYS else None
         if isinstance(v, int) and not isinstance(v, bool):
             return v
         const = GAUGE_CONSTANTS.get(name)
@@ -401,14 +410,19 @@ class Check:
             named = ', '.join(f'{NAMES[k]} {tokens(v)}' for k, v in zip(order, got))
             if isinstance(cfg.get('autocompact'), int) and s != cfg['autocompact']:
                 return f'{NAMES["setting"]} in the log is {tokens(s)}, the config\'s {tokens(cfg["autocompact"])}'
+            want = cfg.get('lines')
+            if isinstance(want, dict) and tuple(want.get(k) for k in order[:3]) != (w, h, c):
+                return f'the lines in the log are not the config\'s, as the gauge places them: {named}; the config ' \
+                    + ', '.join(f'{NAMES[k]} {tokens(want.get(k))}' for k in order[:3])
             if isinstance(cfg.get('window'), int) and s > cfg['window']:
                 return f'{NAMES["setting"]} in the log, {tokens(s)}, is over the config\'s window ' \
                     f'{tokens(cfg["window"])}'
             if not 0 < w < h < c < s:
                 return f'the lines are out of order: {named}'
-            step, allow = (ln[LINE_KEYS[k]] if isinstance(ln.get(LINE_KEYS[k]), int) else self.line(None, k)
-                           for k in ('step', 'allowance'))
-            if ln.get('below_floor') is not True and isinstance(step, int) and isinstance(allow, int) \
+            step, allow = self.line(None, 'step'), self.line(None, 'allowance')
+            floor = getattr(self.r.gauge, 'FLOOR_SETTING', None)
+            below = isinstance(floor, int) and s < floor  # below the floor the gauge squeezes the lines: no room owed
+            if not below and isinstance(step, int) and isinstance(allow, int) \
                     and (h - w < step or c - h < allow):
                 return f'the lines leave no room for {NAMES["step"]} ({tokens(step)}) or {NAMES["allowance"]} ' \
                     f'({tokens(allow)}): {named}'
@@ -484,6 +498,12 @@ class Check:
         refused = len(self.all('gate 6 refusal', self.b, ok))
         if why:
             return FAIL, why
+        if (self.r.cfg.get('role_keys') or {}).get(BOOT_GATE_FIELD) is True:
+            # the boot gate is on: the boot says so, and no stop let an unfinished boot through
+            if (e.get('detail') or {}).get(BOOT_GATE_FIELD) is not True:
+                return FAIL, 'the config turns the boot gate on, but the boot event does not say it is on'
+            if self.find('gate 1 boot let through', self.b, ok) is not None:
+                return FAIL, 'gate 1 let a turn end before booted passed'
         return PASS, f'the {e.get("seat")} seat claimed, booted at {self.ev[ok].get("at")}' + \
             (f' after {refused} refusal(s)' if refused else '')
 
@@ -683,12 +703,17 @@ class Check:
         if lo is None or not isinstance(got, int) or not lo <= got <= hi:
             return FAIL, f'size {tokens(got)} outside {NAMES["band"]} ({tokens(lo)} to {tokens(hi)}, from ' \
                 f'{NAMES["setting"]} {tokens(setting)})'
-        let = self.find('gate 2 let through', self.ho or 0, self.c + 1)
-        if let is None:
-            return FAIL, 'gate 2 did not log letting it through after the hand-over'
+        # Gate 2 holds an automatic compaction at the line until `handed-off`, and lets every later one through
+        # without a word. A `gate miss` means its bound ran out before the hand-over.
+        if self.find('gate 2 let through', self.b or 0, self.c + 1) is not None:
+            return FAIL, 'gate 2\'s bound ran out: it let a compaction through before the hand-over'
+        if self.ho is None:
+            return FAIL, 'the compaction came before the hand-over, and gate 2 did not hold it'
+        if self.all('gate 2 hold', self.ho, self.c):
+            return FAIL, 'gate 2 held a compaction after the hand-over'
         held = len(self.all('gate 2 hold', 0, self.c))
         return PASS, f'one compaction, auto, at the line, size {tokens(got)} in {NAMES["band"]} ({tokens(lo)} to ' \
-            f'{tokens(hi)}), let through by gate 2' + (f' after {held} hold(s)' if held else '')
+            f'{tokens(hi)}), after the hand-over' + (f'; gate 2 held {held} earlier tries' if held else '')
 
     def head(self, t: float, s: int | None) -> tuple[list[str], int | None, int]:
         """(the state file's non-empty lines the session-start text at event s must carry, the count of lines it

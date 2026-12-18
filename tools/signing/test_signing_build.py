@@ -115,6 +115,8 @@ def test_the_prompt_starts_with_the_role_and_carries_the_legs():
     ({'hooks': [{'event': 'Stop'}]}, 'an event and a mode'),
     ({'push_on_item': 'Q-99'}, 'push_on_item'),
     ({'window': 'big'}, 'window is missing'),
+    ({'lines': {'warning': 230_000, 'hand_over': 224_000, 'compaction': 260_000}}, 'in order'),
+    ({'lines': None}, 'lines is missing'),
 ])
 def test_a_bad_config_is_refused(tmp_path, change, why):
     path = tmp_path / 'c.json'
@@ -141,7 +143,10 @@ def test_the_fixture_has_the_gauge_hooks_of_the_config(built):
         cmd = hook['command']
         assert cmd.endswith(f' {h["mode"]} || exit 1') and built['gauge'] in cmd and built['py'] in cmd
         assert f'CLAUDE_CONFIG_DIR="{sf._slash(built["profile"])}"' in cmd
-    role = json.loads((fx / '.claude' / 'roleopt.json').read_text('utf-8'))['roles'][CFG['role']]
+    roleopt = json.loads((fx / '.claude' / 'roleopt.json').read_text('utf-8'))
+    assert roleopt['autocompact'] == CFG['autocompact']  # the token key; none of the old percent keys
+    assert not {'usable_tokens', 'compacts_at'} & set(roleopt) and 'hand_off_at' not in roleopt['roles'][CFG['role']]
+    role = roleopt['roles'][CFG['role']]
     assert role['oldtonew'] == f'{CFG["role"]}-oldtonew' and role['state_file'] == CFG['state_file']
     for skill in (CFG['role'], f'{CFG["role"]}-oldtonew'):
         assert (fx / '.claude' / 'skills' / skill / 'SKILL.md').is_file()
@@ -238,6 +243,16 @@ def test_run_from_a_worktree_the_main_checkout_and_its_siblings_are_refused_too(
     def real(p):
         return os.path.normcase(os.path.realpath(p))
     assert real(sf.main_checkout(str(tree)) or '') == real(main)
+
+
+def test_a_worktree_git_cannot_answer_for_is_refused(tmp_path):
+    """A `.git` file names a worktree; when git fails there, the main checkout is unknown: refused, never skipped."""
+    tree = tmp_path / 'tree'
+    tree.mkdir()
+    (tree / '.git').write_text('gitdir: ' + str(tmp_path / 'gone' / '.git' / 'worktrees' / 'tree') + '\n')
+    with pytest.raises(sf.Refused, match='is a worktree'):
+        sf.check_work_is_safe(str(tmp_path / 'elsewhere'), str(tree))
+    assert sf.main_checkout(str(tmp_path / 'plain')) is None  # no .git at all: an exported tree, not refused
 
 
 # ---- the runner -----------------------------------------------------------------------------------------------------

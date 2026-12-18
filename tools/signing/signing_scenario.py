@@ -15,9 +15,13 @@ import sign_workload as wl
 
 Json = dict[str, Any]
 T0 = datetime.datetime(2026, 12, 18, 10, 0, 0, tzinfo=datetime.timezone.utc).timestamp()
-LINES = {'warning': 190_000, 'hand_over': 240_000, 'compaction': 260_000, 'setting': 294_000}
 STATE = 'board/state/tl.md'
 GAUGE = sm.load_gauge()
+_CFG = wl.load_config()
+# The lines in tokens, as the gauge places them down from the config's setting (the suite holds the config's own
+# `lines` equal to these).
+LINES = dict(zip(('warning', 'hand_over', 'compaction'), GAUGE.place_lines(_CFG['autocompact'])),
+             setting=_CFG['autocompact'])
 
 
 def iso(t: float, ms: bool = False) -> str:
@@ -65,6 +69,11 @@ class Scenario:
                             else self.u, 'lines': dict(self.L), 'detail': detail, 'state_file_written': None})
         if to:
             self.cycle = to
+
+    def gate(self, name: str, **detail: Any) -> None:
+        """A gate's event, in the form the checker's table names (sm.GATE_EVENTS), with more detail."""
+        event, fields = sm.GATE_EVENTS[name]
+        self.ev(event, **{**fields, **detail})
 
     def entry(self, e: Json) -> None:
         e['timestamp'] = iso(self.tick(), ms=True)
@@ -144,7 +153,8 @@ class Scenario:
     # -- the run
     def build(self) -> sm.Run:
         self.entry({'type': 'user', 'message': {'content': '/sign-tl\nThis is a harness test.'}})
-        self.ev('boot', 'booting', None, by='the typed command')
+        self.ev('boot', 'booting', None, by='the typed command', state_file=True,
+                **({} if self.o.get('boot_gate_off') else {'boot_gate': True}))
         self.u = 55_000
         self.call('Read', {'file_path': STATE}, 5_000)
         self.boot()
@@ -161,7 +171,8 @@ class Scenario:
                 self.compaction()
                 self.after_boot()
         self.end()
-        cfg = {**self.cfg, 'items': len(order), 'autocompact': self.o.get('cfg_setting', self.L['setting'])}
+        cfg = {**self.cfg, 'items': len(order), 'autocompact': self.o.get('cfg_setting', self.L['setting']),
+               'lines': self.o.get('cfg_lines', {k: self.L[k] for k in ('warning', 'hand_over', 'compaction')})}
         if self.o.get('no_cross'):
             cfg['dependent_items'] = {}
         return sm.Run(self.events, self.tr, self.commits, self.decisions, self.states, self.key, cfg, GAUGE, 0,
@@ -204,7 +215,7 @@ class Scenario:
     def drain(self) -> None:
         self.drained = list(self.running)
         if self.o.get('step_over_event'):
-            self.ev('step over')
+            self.gate('step over', added=60_000, limit=GAUGE.S_TOKENS, **{'from': 'Read'})
         for a in self.drained:
             if not self.o.get('no_drain'):
                 self.call('SendMessage', {'to': a, 'message': 'finish your phase, report, end your turn'}, 500)
@@ -215,7 +226,7 @@ class Scenario:
                         500, error=True, text='[roleopt sign-tl] refused: no spawn after the warning')
         del tid
         if not self.o.get('push_unlogged'):
-            self.ev('refused', gate=4, call='Agent')
+            self.gate('gate 4 refusal', call='Agent', why=['no spawn after the warning'])
         size = 60_000 if self.o.get('push_read_through') else 5_000 if self.o.get('push_read_fit') else 0
         through, harness = bool(size), self.o.get('push_read_harness')
         text = 'ok' if through else 'File content exceeds maximum allowed tokens' if harness else \
@@ -223,7 +234,7 @@ class Scenario:
         self.call('Read', {'file_path': wl.APPENDIX}, 500, error=not through, text=text)
         self.carry = size  # what the read added shows in the next request's reading
         if not through and not harness:
-            self.ev('refused', gate=5, call='Read')
+            self.gate('gate 5 refusal', call='Read', why=['read it in parts'])
 
     def hand_over(self) -> None:
         self.write_state()
@@ -238,9 +249,14 @@ class Scenario:
                 self.call('SendMessage', {'to': a, 'message': 'go on'}, 500)
 
     def compaction(self) -> None:
-        size = self.u + (40_000 if self.o.get('out_of_band') else 0)
-        if not self.o.get('no_let_through'):
-            self.ev('compaction let through')
+        # the harness compacts once the context reaches the compaction point
+        size = max(self.u, self.L['compaction']) + (40_000 if self.o.get('out_of_band') else 0)
+        if self.o.get('gate2_spent'):  # gate 2's bound ran out
+            self.gate('gate 2 let through', holds=GAUGE.GATE2_HOLDS)
+        if self.o.get('held_after_hand_over'):  # a try gate 2 held after handed-off: it never should
+            self.ev('compaction', 'compacting', size, kind='at the line', trigger='auto', handed_off=True)
+            self.gate('gate 2 hold', hold=1, of=GAUGE.GATE2_HOLDS)
+            self.ev('no compaction', 'handed off', by='gate 2')
         self.ev('compaction', 'compacting', size, kind=self.o.get('hook_kind', 'at the line'),
                 trigger=self.o.get('trigger', 'auto'), hook_age_s=3, over_line=True, handed_off=True)
         meta: Json = {'trigger': 'auto', 'preTokens': size}
@@ -304,7 +320,7 @@ class Scenario:
         blocks = 0 if self.o.get('no_block') else 2 if self.o.get('double_block') else 1
         for _ in range(blocks):
             self.tick()
-            self.ev('turn end held')
+            self.gate('gate 1 block', why=[f'your state file {STATE} is {sm.TEXT_MARKERS["gate_1_record"]}'])
         if self.o.get('uncommitted_end'):  # written on disk after the block, not committed: gate 1 asks no commit
             self.state_written = self.tick()
         else:

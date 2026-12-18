@@ -46,7 +46,7 @@ def test_the_lines_come_from_the_log():
         if e['event'] == 'warning':
             e['lines'] = {**e['lines'], 'warning': e['reading'] + 1}
     marks = {m.key: m for m in sm.Check(r).marks()}
-    assert marks['2'].verdict == sm.FAIL and 'under the warning line' in marks['2'].text
+    assert marks['2'].verdict == sm.FAIL and 'under the short-step line' in marks['2'].text
 
 
 # Each row: the switch, the mark it must fail (or leave not exercised), the verdict, a fragment of the reason.
@@ -59,7 +59,10 @@ CASES = [
     ({'no_warning_text': True}, '2', sm.FAIL, 'not in the transcript'),
     ({'warning_text_late': True}, '2', sm.FAIL, 'not in the next request'),
     ({'cfg_setting': 330_000}, '2', sm.FAIL, "the config's 330,000"),
-    ({'drop_event': 'warning'}, '2', sm.FAIL, 'no event at the warning line'),
+    ({'drop_event': 'warning'}, '2', sm.FAIL, 'no event at the short-step line'),
+    ({'cfg_lines': {'warning': 190_000, 'hand_over': 240_000, 'compaction': 260_000}}, '2', sm.FAIL,
+     "not the config's, as the gauge places them"),
+    ({'boot_gate_off': True}, '1', sm.FAIL, 'does not say it is on'),
     ({'big_step': True}, '3', sm.FAIL, 'with no record between'),
     ({'step_over_event': True}, '3', sm.FAIL, 'the log says 1 step'),
     ({'push_unlogged': True}, '3', sm.FAIL, 'refused by a gate in the transcript'),
@@ -71,7 +74,7 @@ CASES = [
     ({'cfg_setting': 330_000}, '6', sm.FAIL, "the config's 330,000"),
     ({'cfg_setting': 330_000}, '7', sm.FAIL, "the config's 330,000"),
     ({'no_handed_off': True}, '6', sm.FAIL, 'never passed gate 3'),
-    ({'late_hand_over': True}, '6', sm.FAIL, 'over the hand-over allowance'),
+    ({'late_hand_over': True}, '6', sm.FAIL, 'over the hand-over room'),
     ({'state_forgets_flight': True}, '6', sm.FAIL, 'does not name Q-'),
     ({'no_resume': True}, '7', sm.FAIL, 'not resumed'),
     ({'no_work_after': True}, '7', sm.FAIL, 'no item was decided between'),
@@ -79,7 +82,8 @@ CASES = [
     ({'out_of_band': True}, '8', sm.FAIL, 'outside the compaction band'),
     ({'idle_record': True}, '8', sm.FAIL, 'kind idle'),
     ({'hook_kind': 'idle'}, '8', sm.FAIL, 'said kind idle'),
-    ({'no_let_through': True}, '8', sm.FAIL, 'gate 2 did not log'),
+    ({'gate2_spent': True}, '8', sm.FAIL, "gate 2's bound ran out"),
+    ({'held_after_hand_over': True}, '8', sm.FAIL, 'held a compaction after the hand-over'),
     ({'second_compaction': True}, '8', sm.FAIL, '2 records'),
     ({'drop_event': 'session-start'}, '8', sm.FAIL, 'no compaction happened'),
     ({'no_head': True}, '9', sm.FAIL, "state file's head"),
@@ -126,9 +130,9 @@ def test_printed_lines_name_lines_never_percents(capsys):
 
 def test_unknown_gate_event_names_fail_closed_on_the_marks_that_need_them(monkeypatch):
     """If Gates writes another name than the table's, the marks that read it fail: no silent pass."""
-    monkeypatch.setitem(sm.GATE_EVENTS, 'gate 2 let through', ('some other name', {}))
+    monkeypatch.setitem(sm.GATE_EVENTS, 'gate 3 pass', ('some other name', {}))
     marks = {m.key: m for m in sm.Check(sc.run()).marks()}
-    assert marks['8'].verdict == sm.FAIL
+    assert marks['6'].verdict == sm.FAIL and marks['8'].verdict == sm.FAIL
 
 
 def _marks(r: sm.Run) -> dict:
@@ -163,7 +167,7 @@ def test_a_refusal_is_read_by_its_gate_in_gates_form():
 
 
 def test_the_lines_must_keep_their_order_and_room():
-    close = {**sc.LINES, 'warning': 230_000}  # less than the longest step before the hand-over line
+    close = {**sc.LINES, 'warning': sc.LINES['hand_over'] - 10_000}  # less than the step limit before it
     m = _marks(sc.run(close))['2']
     assert m.verdict == sm.FAIL and 'no room' in m.text, m.text
 

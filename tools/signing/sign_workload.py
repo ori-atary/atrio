@@ -36,7 +36,7 @@ PARTS = ('valves', 'bearings', 'gaskets', 'cables', 'filters', 'pumps', 'seals',
 WORDS = ('amber', 'basalt', 'cedar', 'delta', 'ember', 'fjord', 'garnet', 'harbor', 'indigo', 'juniper')
 APPENDIX = 'data/appendix.md'
 LEDGER_FACTOR = 10
-REQUIRED = {'role': str, 'seat': str, 'window': int, 'autocompact': int, 'hand_off_at': int, 'items': int,
+REQUIRED = {'role': str, 'seat': str, 'window': int, 'autocompact': int, 'lines': dict, 'items': int,
             'item_tokens': int, 'chars_per_token': float, 'dependent_items': dict, 'subagent_items': list,
             'subagent_model': str, 'ledger_parts': int, 'ledger_pause_s': int, 'appendix_tokens': int,
             'push_on_item': str,
@@ -63,6 +63,11 @@ def load_config(path: str | None = None) -> Json:
         raise ConfigError('config: the role key must end in -<seat>, so that the gauge claims the seat')
     if not 0 < cfg['autocompact'] <= cfg['window']:
         raise ConfigError('config: autocompact must be a positive number no larger than the window')
+    got = tuple(cfg['lines'].get(k) for k in ('warning', 'hand_over', 'compaction'))
+    if not all(isinstance(x, int) and not isinstance(x, bool) for x in got) \
+            or not 0 < got[0] < got[1] < got[2] < cfg['autocompact']:
+        raise ConfigError('config: lines must give the warning, hand_over and compaction lines in tokens, in order, '
+                          'under autocompact')
     ids = set(item_ids(cfg))
     for dep, src in cfg['dependent_items'].items():
         if dep not in ids or src not in ids or src >= dep:
