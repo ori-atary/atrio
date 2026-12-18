@@ -92,6 +92,11 @@ def test_charter_and_intake_are_listed_with_no_placement():
     assert placed["charter.md"] == (None, None, False) and placed["intake.md"] == (None, None, False)
 
 
+def test_the_helper_templates_are_listed_with_no_placement():
+    placed = {t[0]: t[1:] for t in ad.TEMPLATES}
+    assert placed["helper.md"] == (None, None, False) and placed["helper-note.md"] == (None, None, False)
+
+
 def test_state_file_keeps_inside_its_cap_and_names_the_role():
     text = template("state.md")
     assert len(text.splitlines()) <= 150

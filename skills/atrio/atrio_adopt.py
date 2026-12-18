@@ -23,10 +23,10 @@
          reviews and decisions. The
          board's folder is `--board`, else the `records` path in `.claude/atrio.json`, else `board`. A file already
          there is kept as it is, never replaced, so a project's own board is safe: a front page at the project root
-         stays there and no second one is written. It copies no profile section, no charter and no intake: the window
-         pastes the profile's levels when the setup or the audit says (see TEMPLATES below), and writes the charter
-         from its template after the human confirms it. It also appends the seat files' ignore rule to `.gitignore`
-         when that is missing. It lists what it wrote and kept.
+         stays there and no second one is written. It copies no profile section, no charter, no intake and no helper
+         template: the window pastes the profile's levels when the setup or the audit says (see TEMPLATES
+         below), and writes the charter from its template after the human confirms it. It also appends the
+         seat files' ignore rule to `.gitignore` when that is missing. It lists what it wrote and kept.
 
 Exit codes: 0 done, 1 stopped (each reason printed), 2 usage error. Standard library only.
 """
@@ -68,6 +68,8 @@ TEMPLATES = (
     ("profile-section.md", None, None, False),
     ("charter.md", None, None, False),
     ("intake.md", None, None, False),
+    ("helper.md", None, None, False),  # read by the window for the helper definitions, never copied
+    ("helper-note.md", None, None, False),  # read for the "Your helper" paragraph, never copied
 )
 BOARD_FOLDERS = ("briefs", "reviews", "decisions")
 GIT_TIMEOUT = 30

@@ -215,3 +215,181 @@ def test_the_intakes_case_part_holds_the_team_and_empty_folder_questions():
     flat = " ".join(part.split())
     assert "Which stack do you wish for" in flat
     assert "constraint" in flat and "never as a decision" in flat
+
+
+# ------------------------------------------------------------ SKILL.md and the intake (brief atrio-20261216-2, lane K)
+
+def skill():
+    return (HERE / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def flat(text):
+    return " ".join(text.split())
+
+
+def skill_bullet(label):
+    """The text of the bullet in SKILL.md that opens with the bold `label`, to the next bullet or blank line."""
+    match = re.search(r"^\s*- \*\*%s[^*]*\*\*:?(.*?)(?=^\s*- \*\*|\n\n|\Z)" % re.escape(label), skill(), re.M | re.S)
+    assert match, "SKILL.md has no bullet %r" % label
+    return flat(match.group(1))
+
+
+def budgets():
+    """The budget table of SKILL.md: case -> the number in its row."""
+    rows = re.findall(r"^[ \t]*\| ([A-Za-z ]+?) \| \+?(\d+) \|\s*$", skill(), re.M)
+    return {case: int(n) for case, n in rows}
+
+
+def test_skills_order_is_the_intakes_six_questions_by_the_names_the_intake_gives():
+    found, _ = intake_questions()
+    names = [name for _n, name in found]
+    ordered = [part.strip().rstrip(".") for part in skill_bullet("Order").split(";")]
+    assert ordered == names
+
+
+def test_skills_budgets_are_the_ceos_five_numbers():
+    assert budgets() == {"Empty": 15, "Early": 8, "Mature": 6, "Mode A": 6, "Team": 2}
+
+
+def test_the_intakes_example_of_questions_remaining_is_a_budget_of_skill_md():
+    example = re.search(r"question \d+ of at most (\d+)", template("intake.md"))
+    assert example and int(example.group(1)) in budgets().values()
+
+
+def test_each_case_the_intake_adds_questions_for_has_its_row_in_the_budget_table():
+    part = template("intake.md").split("## Added by the case\n", 1)[1].split("\n## ", 1)[0]
+    added = {"A team repository": "Team", "The empty folder": "Empty"}
+    assert set(headings(part, "### ")) == set(added)
+    assert set(added.values()) <= set(budgets())
+
+
+def test_skills_marks_of_the_studys_guess_are_the_intakes_three_in_its_order():
+    marks = ["stated", "inferred", "absent"]
+    intake = template("intake.md").split("## The study's guess\n", 1)[1].split("\n## ", 1)[0]
+    assert re.findall(r"^- (stated|inferred|absent):", intake, re.M) == marks
+    assert re.search(r"`stated`, `inferred` or `absent`", skill())
+
+
+def test_skills_rhythm_is_the_intakes_rhythm():
+    for words in ("ask one question and wait", "up to three together", "never all at once"):
+        assert words in flat(skill_bullet("Rhythm")).lower()
+    assert "ask one question and wait" in flat(template("intake.md")).lower()
+    assert "ask up to three together" in flat(template("intake.md")).lower()
+
+
+def test_skills_stop_rule_names_the_three_ends_and_the_intakes_skip_words_make_an_unknown():
+    stop = flat(skill_bullet("Stop rule")).lower()
+    for words in ("explicit unknown", "budget is spent", '"enough"'):
+        assert words in stop
+    assert '"skip"' in template("intake.md").lower() and "unknown" in template("intake.md").lower()
+
+
+def test_skill_md_cites_the_two_templates_and_does_not_restate_an_ask_line():
+    text = skill()
+    assert "templates/intake.md" in text and "templates/charter.md" in text
+    asks = re.findall(r"^- Ask: (.+)$", template("intake.md"), re.M)
+    assert len(asks) >= 8
+    for ask in asks:
+        assert ask not in text
+    for field in ck.CHARTER_FIELDS:  # the nine fields live in the template; SKILL.md holds no list of them
+        assert "## %s" % field not in text
+
+
+def test_the_rule_of_what_is_asked_agrees_in_skill_md_and_the_intake():
+    asked, intake = skill_bullet("What is asked"), flat(template("intake.md"))
+    assert "`stated` is not asked" in asked and "A field the study marks stated is not asked" in intake
+    assert "`inferred` field is asked with the guess as the recommended answer" in asked
+    assert "inferred: it follows from what is there. Ask it, with the guess as the recommended answer" in intake
+    assert "`absent` one is asked" in asked and "absent: nothing says it. Ask it" in intake
+
+
+def test_the_spawn_lists_are_keyed_by_seat_kind():
+    text = flat(skill())
+    assert "keyed by seat kind (`cto`, `architect`, `tl`), never by the role skills' names" in text
+
+
+def num(text):
+    return int(text.replace(",", ""))
+
+
+def sizing():
+    """The rule's numbers, the set value and the two measured groups, all parsed from SKILL.md's text."""
+    text = flat(skill())
+    rule = re.search(r"(\d+) % of the model's context window plus the ([\d,]+) gap, which is ([\d,]+) for a "
+                     r"([\d,]+)-token window", text)
+    percent, gap, value, window = int(rule.group(1)), num(rule.group(2)), num(rule.group(3)), num(rule.group(4))
+    groups = {}
+    for role, peak, first, stated_gap, total, stated_value in re.findall(
+            r"(reviewers|workers), [\d,]+ transcripts, largest peak ([\d,]+), so ([\d,]+) \+ ([\d,]+) = "
+            r"([\d,]+), under \*\*([\d,]+)\*\*", text):
+        groups[role] = tuple(num(n) for n in (peak, first, stated_gap, total, stated_value))
+    return text, (percent, gap, value, window), groups
+
+
+def test_every_sub_agent_kind_gets_the_roles_rule_and_each_measured_peak_plus_the_gap_is_under_it():
+    text, (percent, gap, value, window), groups = sizing()
+    assert gap == gauge().GAP_DEFAULT
+    assert value == window * percent // 100 + gap  # the roles' rule, skills/compaction-roleopt/SKILL.md
+    assert "65 % of the seat's `context_window` plus 34,000 tokens" in flat(
+        (HERE.parent / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8"))
+    assert (percent, window, value) == (65, 1000000, 684000)
+    assert ("The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow` by the same rule "
+            "as the roles' (`skills/compaction-roleopt/SKILL.md`, \"The skills\")") in text
+    assert "one gap below the setting" in text
+    assert ("A helper takes the same rule for its own model's window. 684,000 is the value for the 1,000,000-token "
+            "models the agents run on here; for a smaller window the rule gives less "
+            f"({200000 * percent // 100 + gap:,} for 200,000), and the harness caps any value at the model's "
+            "window.") in text
+    assert ("when one shows, a fresh reviewer reads a smaller scope (STANDARD §5), the TL tells the CTO, and nothing "
+            "raises the value") in text
+    assert "raises the value when one shows" not in text and "of round " not in text
+    assert "A helper is given the same value" not in text
+    assert set(groups) == {"reviewers", "workers"}
+    for peak, first, stated_gap, total, stated_value in groups.values():
+        assert first == peak  # the first term of the sum is the stated peak
+        assert stated_gap == gap
+        assert total == peak + gap
+        assert stated_value == value
+        assert total < value
+    assert "650,000" not in text
+    assert "a ceiling and not a cost" in text and "compacts near 65 %" in text
+    assert "rounded up" not in text and "a margin of 15 %" not in text
+
+
+def test_the_text_says_how_workers_are_selected():
+    text, _, _ = sizing()
+    assert "`agentType` in the `agent-<id>.meta.json` beside its `agent-<id>.jsonl`" in text
+    assert "and any names they had before a rename)" in text and "`atrio-worker`" in text
+    assert "the agent type is not recorded" not in text
+
+
+def test_the_cap_clause_is_the_harness_cap_at_the_window_not_the_window_less_the_gap():
+    text = flat(skill())
+    assert "the harness caps any value at the model's window." in text
+    assert "minus the gap" not in text and "less the gap" not in text
+
+
+def test_the_adopt_text_gives_the_cto_the_charter_in_its_write_allowlist():
+    text = flat(skill())
+    assert "the write allowlists per role (the CTO's holds `<board>/CHARTER.md`" in text
+    assert "the CTO is the charter's one writer after `/atrio` writes it once, STANDARD §13 rule 8" in text
+
+
+def gauge():
+    spec = importlib.util.spec_from_file_location(
+        "roleopt_gauge_tie", HERE.parent / "compaction-roleopt" / "roleopt_gauge.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_drain_bound_in_skill_md_is_the_gauges():
+    assert f"its bound of {gauge().DRAIN_MINUTES} minutes (STANDARD" in flat(skill())
+
+
+def test_the_helper_templates_hold_the_core_and_the_three_fitted_parts_and_skill_md_cites_them():
+    assert headings(template("helper.md")) == ["The core", "Fitted to the CTO", "Fitted to the Architect", "Fitted to the TL"]
+    assert "never send a message" in flat(template("helper.md"))
+    text = skill()
+    assert "templates/helper.md" in text and "templates/helper-note.md" in text
+    assert "<p>-<role>-helper" in template("helper-note.md")

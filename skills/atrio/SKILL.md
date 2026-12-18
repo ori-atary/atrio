@@ -3,10 +3,11 @@ name: atrio
 description: >
   The CEO's own command for the trio. Type it yourself in a window of the project; it is set so the model does not
   start it (`disable-model-invocation`). It sets up a CTO, an Architect and a Team lead with their hand-over skills
-  (or audits an existing trio against the ATRIO standard, or upgrades a project to the installed release), copies
-  the guard and the merge tool into the project and arms them only after their check passes, and ends with a
-  report of what is installed and verified, installed but unverified, unavailable, or policy only. Close the
-  window when it is done.
+  (or audits an existing trio against the ATRIO standard, or upgrades a project to the installed release). It asks
+  the human only what the repository cannot say, writes the one-page charter and a first backlog, copies the guard
+  and the merge tool into the project and arms them only after their check passes, and ends with a report of what is
+  installed and verified, installed but unverified, unavailable, or policy only, and the first request for the CTO.
+  Close the window when it is done.
 disable-model-invocation: true
 ---
 
@@ -14,11 +15,22 @@ disable-model-invocation: true
 
 Read `STANDARD.md` beside this file in full first. It is the bar; this file only says how to apply it. Then read the
 installation profile, `~/.claude/atrio/LOCAL.md`: the machine's rules (for example which Python interpreter to use,
-called `<PY>` below), the model ids and the launch lines. Carry the machine rules into every sub-agent brief.
+called `<PY>` below), the model ids and the launch lines. Carry the machine rules into every sub-agent brief, with
+this line: "Use no connector (MCP) tool and send no message. Your final answer is your only report." It stays in
+every brief, and in what this window writes into the role skills (section 3), until the project's armed guard holds
+it (STANDARD §2 I9) and the report names a live observation of it.
+
+**This window's model:** the most capable tier the user can keep for the whole sitting, at high effort. A tier whose
+usage limit could end the sitting early is the wrong pick, even when it is stronger. On another harness: not
+supported yet.
+
+**Every question to the CEO shows a recommended answer, and "yes" accepts it.** A go to write or to arm is a "yes",
+never silence.
 
 ## 0. Where you are, and what your authority is
 - **The project root** is the top of the git repository that holds the current directory. `<p>` is its folder name
-  in lower case, with hyphens for spaces.
+  in lower case, with hyphens for spaces. Where there is no repository, the current folder is the root: the writes
+  begin with `git init` and a first commit, on the human's yes (section 3 step 5).
 - **This skill's folder,** `<skill>` below, holds `STANDARD.md`, `RELEASE.md`, `atrio_adopt.py`, `templates/` and
   `tools/`. If the harness
   printed "Base directory for this skill", that is it. Otherwise it is where the installer links it:
@@ -60,10 +72,23 @@ List, with paths:
 **No role skill and no board of its own (a front page, queue, briefs or reviews):** mode B. **Otherwise:** mode A. **A project with an upstream record** whose `version` is
 older than `<skill>/RELEASE.md`'s: mode A, with section 5.
 
+**The case, guessed from the inventory.** These signals are guesses for the first runs; the intake's first step asks
+the human to confirm the case, with the guess as the recommended answer.
+- **Mode A:** the test above.
+- **Empty (mode B):** no git repository, no commit, or only the files a new repository holds (a README, a licence, an
+  ignore file) and no source.
+- **Early (mode B):** source present; under about 50 commits or 3 months of history; no tag and no CI.
+- **Mature (mode B):** every other project.
+- **Team, added to any case:** more than one human author in the last 90 days (bots left out), or a `CODEOWNERS`
+  file.
+
 ## 2. Mode A: audit an existing trio
 1. **Check** the project against every section of STANDARD.md, with one Opus sub-agent per role for a large project.
    Each gets the standard, the role's files, and the instruction to return findings as text, never edits.
-2. **Write** the deviations to `.claude/atrio_audit_<YYYY-MM-DD>.md`, in this window.
+   Where the project has no charter, one Sonnet sub-agent also runs section 3 step 1's study, its guess table only,
+   so the gap questions of step 6 skip every `stated` field.
+2. **Write** the deviations to `.claude/atrio_audit_<YYYY-MM-DD>.md`, in this window; a later audit of the same day
+   adds `-2`, as the record does (section 6).
    - Number them, in plain English.
    - Each has: what deviates (file:line), what the standard says, the fix, its size (S, M or L), and the risk if
      skipped.
@@ -99,8 +124,8 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
    - a roadmap or phases -> the CEO's page, `<board>/BOARD.md` (§13 rule 6), and the milestones (§14 rule 5): a
      milestone names the backlog items that make it; the roadmap file stays where it is and the page cites its ids.
    - a front page already named `BOARD.md`, in the board's folder or at the project root -> kept where it is: never
-     write a second front door (`atrio_adopt.py board` writes none beside a root page, and the check's cap reads only
-     `<board>/BOARD.md`); list its gaps against §13 rule 6.
+     write a second front door (`atrio_adopt.py board` writes none beside a root page, and the check's cap reads a
+     root page too); list its gaps against §13 rule 6.
    - a long-lived lane -> a standing brief with its own lane file; the lane keeps its name.
    - a per-lane task list -> that lane's findings file, pointed to by a backlog line; never a second backlog.
    - a decision log, notes or ADRs -> `<board>/decisions/` or its own place, named in the profile: one file per
@@ -132,18 +157,21 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
 5. **List the `@` imports** in the instruction files (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, nested ones),
    with the CEO's options. The merge tool refuses a merge while an instruction file holds one.
 6. **Show the CEO one page:** the counts per group, the five most important items, the mapping table,
-   the imports, and the path to the full list. Wait for the go; the CEO may exclude items by number.
+   the imports, and the path to the full list. Where the project has no charter, the page also holds the charter
+   as drafted from the gap questions (section 3 step 3, with the budget for mode A) and what step 7 adds: one
+   confirmation, not two. Where it has one, section 3 step 5's re-run rule applies.
+   Wait for the go; the CEO may exclude items by number.
 7. **On go, this window applies, in this order,** skipping every name step 3 holds back:
    1. renames and their sweep;
-   2. sub-agent `model:` and `tools:` lines;
+   2. sub-agent `model:`, `tools:` and `autoCompactWindow` lines;
    3. the profile, `.claude/atrio/PROFILE.md`, written as mode B step 1 writes it, from this audit's findings and
       `<skill>/templates/profile-section.md`; a profile already there is kept and only its missing sections are
       appended. Its P0 to P3 section and its architecture line are read from the project's board, or the CEO is
-      asked, and written on the CEO's word;
+      asked, and written on the CEO's word; then the charter, where the project has none, as section 3 step 5 says;
    4. `.claude/atrio.json`, as mode B step 2 describes it;
-   5. each role skill written where absent, or rewritten small (mode B step 2), and the worker and reviewer
-      definitions written where absent (one already there is never replaced), keeping every hook line any of them
-      already holds, unchanged, and adding none;
+   5. each role skill written where absent, or rewritten small (mode B step 2), and the worker, reviewer and
+      helper definitions written where absent (one already there is never replaced), keeping every hook line any of
+      them already holds, unchanged, and adding none;
    6. the `-oldtonew` skills;
    7. the board's missing files (the four forms in `<board>/templates/` among them) and the seat files' ignore rule:
       `"<PY>" -I "<skill>/atrio_adopt.py" board` writes only what is absent, and never replaces a file. Run it only
@@ -159,7 +187,8 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
    findings. Fold them, then section 4, then report (section 6).
 
 ## 3. Mode B: set up a new trio
-1. **Study the project** with one Sonnet sub-agent, read-only. It maps the project before judging it:
+1. **Study the project** with one Sonnet sub-agent, read-only, in every case but the empty one (nothing to read). It
+   maps the project before judging it:
    - the README and the docs;
    - the build, deploy and release config;
    - the dependencies, the entry points, the tests and how to run them, CI;
@@ -167,14 +196,18 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
    - any board or issue folder;
    - the hard rules: secrets, production, licences.
 
-   It returns its findings, at most about 120 lines, saying what it did not read. This window writes them to
-   `.claude/atrio/PROFILE.md`, and then appends `<skill>/templates/profile-section.md` to it:
+   It returns its findings, at most about 120 lines, saying what it did not read, and for each field of
+   `<skill>/templates/charter.md` one row of the guess table in the shape of `<skill>/templates/intake.md`: the guess,
+   its evidence (file and line) and how it knows, `stated`, `inferred` or `absent`. This window keeps the table for
+   the intake and the record (section 6), and keeps the findings to write, at step 5, to `.claude/atrio/PROFILE.md`,
+   followed by `<skill>/templates/profile-section.md`:
    - **What P0 to P3 mean:** the study proposes, from the project's issue labels, its risks and its release rhythm,
      what puts an item at each level in this project; the window writes the proposal in, marked as a proposal, and
-     the CEO confirms or changes it on the setup's one page (step 4);
+     the CEO confirms or changes it on the one page (step 5). `atrio_adopt.py board` never pastes the levels: this
+     window does, at step 5;
    - **Standing rules:** one line naming `docs/architecture.md` as the home of the project's standing rules.
-2. **Draft the files of STANDARD §12** with one Opus sub-agent, from STANDARD.md, LOCAL.md and PROFILE.md. It
-   returns the text; this window writes the files.
+2. **Draft the files of STANDARD §12** with one Opus sub-agent, from STANDARD.md, LOCAL.md and PROFILE.md, while step
+   3 runs: no draft needs the answers. It returns the text; this window writes the files, at step 5.
    - **Each role skill stays under about 80 lines**, in this order:
      1. frontmatter: `name:` and a folded `description: >` with its triggers, and nothing else. The guard's check
         holds a role skill's frontmatter to exactly that before arming, and section 4 adds the hook;
@@ -188,32 +221,126 @@ older than `<skill>/RELEASE.md`'s: mode A, with section 5.
         state file: rewrite it at the next hand-over, or at once if idle, and say so in the check-in. A WARN on
         another role's file or on the CEO's page goes to its owner (the CTO owns the page). A `--` line (file not
         found) is normal before the board is written;
-     5. the project profile the role needs: commands, paths, the merge tool, the project's hard rules.
-   - **The worker and reviewer definitions** name `model:` and point to STANDARD §5. An agent file already in
-     `.claude/agents/` is never replaced: list it for the CEO.
+     5. the project profile the role needs: commands, paths, the merge tool, the project's hard rules, and one line
+        citing the charter: its path, `<board>/CHARTER.md`, read at boot (STANDARD §8). The CTO cites a section of
+        it in each brief's outcome and grounding (§4 step 1); the TL reads it for the challenge's first question;
+        the Architect weighs a rule against its Off-limits; a sub-agent reads it only where its brief names a
+        section;
+     6. the paragraph "Your helper": `<skill>/templates/helper-note.md`, in the role's words;
+     7. the compaction text, by citation and never copied, each in the role it concerns: every check-in's resume
+        point; the TL's drain at its warning, with its bound of 40 minutes (STANDARD §8); and the TL's transcript
+        check before a reviewer's verdict counts (§5). Also, in every brief the role writes, the interim line of the
+        top of this file, quoted. A later upgrade (section 5) removes that line where the guard's I9 is verified
+        live.
+
+     A role skill over the cap of about 80 lines loses item 6 first, down to its first two sentences.
+   - **The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow` by the same rule as
+     the roles' (`skills/compaction-roleopt/SKILL.md`, "The skills"): 65 % of the model's context window plus the
+     34,000 gap, which is 684,000 for a 1,000,000-token window (the CEO's ruling of 2026-12-17 and the CTO's
+     correction of the same day). The window is known and not a default, and the agent compacts near 65 %, one gap
+     below the setting. The setting is a ceiling and not a cost: a request costs what the context holds, so a
+     larger window costs nothing until an agent grows into it, and a smaller one compacts the agent early. A
+     compacted reviewer's verdict does not count (STANDARD §5). The measured peaks are the evidence that 684,000 is
+     enough: **a peak plus the 34,000 gap must be under it.** A request's context is `input_tokens +
+     cache_read_input_tokens + cache_creation_input_tokens` of an assistant message's `usage`, and a peak is the
+     largest over one transcript. Measured on this repository's sub-agent transcripts on 2026-12-17, each selected
+     by the `agentType` in the `agent-<id>.meta.json` beside its `agent-<id>.jsonl` (the project's reviewer and
+     worker agent types, here `atrio-reviewer` and `atrio-worker` and any names they had before a rename):
+     reviewers, 147 transcripts, largest peak 302,074, so 302,074 + 34,000 = 336,074, under **684,000**; workers,
+     62 transcripts, largest peak 389,188, so 389,188 + 34,000 = 423,188, under **684,000**. A helper takes the
+     same rule for its own model's window. 684,000 is the value for the 1,000,000-token models the agents run on
+     here; for a smaller window the rule gives less (164,000 for 200,000), and the harness caps any value at the
+     model's window. A project measures its own transcripts the same way and replaces the figures; these are this
+     repository's. The TL reads each reviewer's transcript for a compaction; when one shows, a fresh reviewer reads
+     a smaller scope (STANDARD §5), the TL tells the CTO, and nothing raises the value. A worker and a reviewer
+     point to STANDARD §5. An agent file already in `.claude/agents/` is never replaced: list it for the CEO.
+   - **The helper definitions** `.claude/agents/<p>-{cto,architect,tl}-helper.md` (STANDARD §1, §12): the economical
+     tier in `model:`, and `tools:` Read, Grep, Glob and Bash, with WebFetch and WebSearch added for the Architect's;
+     no tool that writes a file, starts an agent, sends a message, notifies the user or reaches a connector. The body
+     is `<skill>/templates/helper.md`: its core, word for word the same in all three, then the one part fitted to
+     the role.
    - **`.claude/atrio.json`** holds:
-     - the write allowlists per role, the read-only agent types, and the code, docs, CEO-gated and governing paths,
+     - the write allowlists per role (the CTO's holds `<board>/CHARTER.md`: the CTO is the charter's one writer
+       after `/atrio` writes it once, STANDARD §13 rule 8), and the code, docs, CEO-gated and governing paths,
        with the seven patterns the merge tool requires: `**/.claude/**`, `**/.mcp.json`, `**/.worktreeinclude`
        and `**/.gitattributes` governing; `**/CLAUDE.md`, `**/CLAUDE.local.md` and `**/AGENTS.md` CEO-gated;
+     - the spawn lists: `spawn_agent_types`, a table keyed by seat kind (`cto`, `architect`, `tl`), never by the
+       role skills' names, with all three keys present. `cto` and `architect` hold their own helper,
+       `claude-code-guide` and `web-fetch`; `tl` holds `<p>-worker`, `<p>-reviewer`, `<p>-tl-helper`,
+       `claude-code-guide` and `web-fetch`. For example `{"cto": ["<p>-cto-helper", "claude-code-guide",
+       "web-fetch"], "architect": [...], "tl": [...]}`.
+       Explore, Plan, general-purpose and a fork are on no list. An older `readonly_agent_types` stays as it is;
      - a worker entry under `sub_agents` with `no_write: governing`, `no_merge` and `no_push_to` naming the
-       integration branch, and a reviewer entry with `no_merge`, `write_only_outside_repo` and `no_commit_or_push`;
-     - the merge tool's three keys, each only where the project differs from its default: `required_check` (the
-       command's words, `{python}` as the first word for the tool's own interpreter), `integration_branch` (else
-       `main`), and `records` (`{"path": folder}` on the integration branch, else `board`; or
-       `{"branch": name, "path": folder}`, and then that branch is in the worker's `no_push_to` too).
+       integration branch, a reviewer entry with `no_merge`, `write_only_outside_repo` and `no_commit_or_push`,
+       and for each helper an entry with `tools` (a JSON list, the tools of its definition, never a comma
+       string), `write_only_outside_repo`, `no_merge` and `no_commit_or_push`;
+     - the merge tool's three keys, each only where the project differs from its default: `required_check` (a JSON
+       list of the command's words, `{python}` as the first word for the tool's own interpreter, for example
+       `["{python}", "-m", "pytest", "-q"]`), `integration_branch` (else `main`), and `records` (`{"path": folder}`
+       on the integration branch, else `board`; or `{"branch": name, "path": folder}`, and then that branch is in
+       the worker's `no_push_to` too).
    - **The board** is written by `"<PY>" -I "<skill>/atrio_adopt.py" board` from `<skill>/templates/`, not by a
      sub-agent: `<board>/BACKLOG.md` (the four levels, an item's fields), `<board>/BOARD.md` (the CEO's page, STANDARD
      §13 rule 6), `<board>/briefs/`, `reviews/` and `decisions/`, `<board>/state/{cto,architect,tl}.md` (each born
      with §8's eleven headings), `<board>/templates/` (the four forms of the handoffs, STANDARD §15: `brief.md`,
      `lanes.md`, `consult.md` and `review.md`, kept out of `reviews/` and `decisions/` because the merge tool reads
-     those), and `docs/architecture.md` (the five headings of the standing rules). No roadmap plan is seeded. `.claude/atrio/seats/`, and nothing wider under `.claude/`, is in `.gitignore`: the board step appends that rule
-     when it is missing.
+     those), and `docs/architecture.md` (the five headings of the standing rules). No roadmap plan is seeded.
+     `.claude/atrio/seats/`, and nothing wider under `.claude/`, is in `.gitignore`: the board step appends that rule
+     when it is missing. It copies no charter, no intake and no helper template.
    - **No hook** in any role skill, and `.claude/settings.json` is not written here: section 4 does both.
 
    Fit every command, path and convention to PROFILE.md, never to another project.
-3. **A fresh Opus reviewer** reads the files against STANDARD.md and PROFILE.md and returns findings. Fold them.
-4. **Show the CEO** the list of files, the proposed meaning of P0 to P3, which the CEO confirms or changes (the window
-   then writes those words into the profile), and the three launch commands. Then section 4.
+3. **The intake,** in this window. Read `<skill>/templates/intake.md`: it holds the questions, their words, their
+   recommended answers and the rules of asking. The charter's fields are `<skill>/templates/charter.md`'s. This step
+   holds the rest. First confirm the case with the human, with the guess of section 1 as the recommended answer; that
+   confirmation is no question of the budget.
+   - **Order:** Purpose and users; What "working" means; What is off-limits; What comes first; The meaning of P0 to P3;
+     Who decides merge, push and release.
+   - **Added by the case:** a team repository, and the empty folder, add the questions the intake names.
+   - **Rhythm:** where an answer changes the next question, ask one question and wait; where it does not, ask up to
+     three together; never all at once. Each question says how many remain.
+   - **What is asked:** a field the study marks `stated` is not asked: it shows on the one page for the human to
+     strike or edit. An `inferred` field is asked with the guess as the recommended answer, and an `absent` one is
+     asked. In mode A only the gaps are asked, and what the project's own files answer is read, not asked.
+   - **Budgets,** the CEO's caps for the first runs, in questions; a team repository adds 2:
+
+     | Case | Budget |
+     |---|---|
+     | Empty | 15 |
+     | Early | 8 |
+     | Mature | 6 |
+     | Mode A | 6 |
+     | Team | +2 |
+
+   - **Stop rule:** the intake ends at the first of these: every field has an answer or an explicit Unknown; the
+     budget is spent; the human says "enough". Nothing goes over the budget unless the human asks for more.
+   - **Unknowns:** a field with no answer is written as the intake gives it, and each Unknown becomes one backlog
+     line, outside the 3 to 5 first items. A guess is never written as a fact.
+   - **The empty folder** also needs a git repository and a remote, which the intake asks for. With no remote, "a
+     remote and a required check" is the first backlog item, the profile's Tests reads "none yet", `required_check`
+     stays unset, and the report lists the merge tool as Unavailable. The stack is a constraint or a wish, never a
+     decision: the first Architect consult makes it.
+4. **A fresh Opus reviewer** reads the drafts, and the charter draft once the intake ends, against STANDARD.md,
+   PROFILE.md and the human's own words, and returns findings. Fold them. This review comes before the one page.
+5. **The one page, then the writes.**
+   - **The one page** shows: the project's root, as git resolves it (a folder inside another repository is shown, never
+     assumed); the charter as drafted; the P0 to P3 words, marked as proposals where they are; who
+     decides merge, push and release; the first backlog (3 to 5 items, and one line for each Unknown); the files to
+     be written; the README seed, where no README exists (at most about 10 lines, the first one marking it a seed,
+     from the charter's "What it is" and "For whom" only, never over a README); and the three launch commands. The
+     human confirms or edits it; "yes" accepts it. Nothing is written in the project before this. Keep each edit for
+     the record.
+   - **The writes,** in this order: with no repository, `git init` and an empty first commit
+     (`git commit --allow-empty -m "<message>"`: there are no files yet, and a bare commit opens an editor),
+     listed on the page, so on the human's yes; the charter from its template to `<board>/CHARTER.md`, with the
+     date and the record's path on the line under its title, then
+     `"<PY>" -I "<skill>/tools/atrio_check.py" --record <board>/CHARTER.md` must exit 0;
+     the profile and its sections; the board, with `BACKLOG.md` filled from the first backlog; the README seed; the
+     files of step 2. Then section 4, then the report (section 6). The drafts of step 2 sit in a scratch folder
+     outside the project until then.
+   - **A re-run,** where `<board>/CHARTER.md` exists: show it and ask one question, "what changed?". Record the
+     answer and hand it to the CTO in one line of the report. Ask no field again unless the answer touches it, and
+     never edit the charter: only the CTO changes it, on the CEO's recorded word (STANDARD §13 rule 8).
 
 ## 4. The guard and the merge tool: copy, check, arm
 First run `/compaction-roleopt` for the project's three roles: the check reads its config and its prompt hook. Then,
@@ -258,6 +385,9 @@ A machine that installs a newer release changes no project: the upgrade is the C
    name the copy's folder, so they stay. If the check then fails on a hook line, the new release's hooks differ:
    report it, and never rewrite the hook.
 5. `copy` writes the new version, commit and date into the record; commit it with the copy (section 4 step 5).
+6. List the charter fields the installed `templates/charter.md` adds to the project's charter. Ask the CEO for those
+   only, while he is in the window, and record the answers for the CTO as a re-run does (section 3 step 5). The
+   charter itself is not edited here.
 
 ## 6. The report
 Tell the CEO, in these four parts:
@@ -269,8 +399,17 @@ Tell the CEO, in these four parts:
   writes the role's seat file), the first merge through the merge tool, the first review that tries a reviewer's
   write, a seat changing hands.
 - **Unavailable:** the guards, the merge tool and seat fencing where they are not armed, with the reason (the gate's
-  FAIL lines, the CEO's word, no skill folder found); branch protection where there is no host for it.
-- **Policy only:** spend (I7), the permission-mode rule, and every rule a main window keeps by itself.
+  FAIL lines, the CEO's word, no skill folder found); the merge tool where the project has no remote; branch
+  protection where there is no host for it.
+- **Policy only:** spend (I7), the permission-mode rule, and every rule a main window keeps by itself. In a team
+  repository, say that other people's commits do not go through the merge tool, and only the host's branch
+  protection covers them, where it exists.
+
+**The first request,** in the report beside the four parts: written from the first backlog item and naming the CTO
+window as its target (STANDARD §7). The CEO sends it. It is also that item's backlog line, so a CTO that boots
+without it finds it. Add one line on what the human sees next: the CTO's ack, then its brief. How long a first loop
+usually takes reads "not measured yet" until a measured run of an adopter exists; never give this repository's
+numbers as an adopter's.
 
 **The record, before the window closes.** Write `.claude/atrio_record_<YYYY-MM-DD>.md` (a later window of the same
 day adds `-2`), in this window, and commit it by the road section 2 step 7 gives for governing files. It holds:
@@ -278,6 +417,10 @@ day adds `-2`), in this window, and commit it by the road section 2 step 7 gives
 - each file this window wrote or changed, with its commit, and each change outside the repository (machine settings,
   the installation profile) with where its backup is;
 - the report's four parts;
+- what the record measures, so that "it asked nothing the repository says" can be checked: the case guessed and the
+  case confirmed; the study's guess table with its marks; every question asked, with the recommended answer shown
+  and the answer given, or skipped; the count against the budget; the human's minutes (from the transcript's
+  times); the Unknowns; each edit to the one page; the tokens spent; and, on a re-run, the answer to "what changed?";
 - what was left undone, and why;
 - what each role must do next, for example type its role command again.
 

@@ -26,9 +26,11 @@ main checkout; `<p>` is its folder name in lower case.
 - **Otherwise, install the shared gauge** (`roleopt_gauge.py` beside this file):
   1. Write `.claude/roleopt.json`:
      ```json
-     {"usable_tokens": 967000, "compacts_at": 65,
+     {"usable_tokens": <the seats' context window>, "compacts_at": 65,
       "roles": {"<p>-cto": {"hand_off_at": 60}, "<p>-architect": {"hand_off_at": 60}, "<p>-tl": {"hand_off_at": 60}}}
      ```
+     `usable_tokens` is the window in tokens that the gauge falls back to where a seat in the profile has no valid
+     `context_window` (use the seats' own number). The setting is section 3's, not this file's.
   2. Add four hook entries to the project's `.claude/settings.local.json`. It is machine-local, so it may hold the
      machine's paths.
      - **The events:**
@@ -51,7 +53,10 @@ main checkout; `<p>` is its folder name in lower case.
 
 ## 3. The skills
 Each role skill gets:
-- **a launch line:** the role's line from LOCAL.md (`--model` and `--autocompact`), then `/<p>-<role>`;
+- **a launch line:** the role's line from LOCAL.md (`--model` and `--autocompact`), then `/<p>-<role>`. The setting
+  is the seat's `autocompact`: 65 % of the seat's `context_window` plus 34,000 tokens, the largest gap measured between
+  a setting and the compaction below it (STANDARD §8). This skill holds no setting of its own. The gauge keeps
+  that gap fixed; it learns none. Show the CEO the value, and write it to the seat's entry only on his word;
 - **an in-place re-boot in its boot:**
   - the gauge says this window was compacted or resumed, so run the boot again;
   - this window and its running sub-agents are its own;
@@ -80,7 +85,10 @@ Change only these parts. Keep everything else in the skill as it is.
 The cycle's facts, measured on 2026-12-10 with Claude Code 2.1.340:
 - PreCompact's plain stdout becomes the summary's instructions;
 - SessionStart(compact) fires after an automatic compaction, and the session continues on its own;
-- compaction fires 15k to 20k tokens below `--autocompact`;
 - SessionStart with matcher `compact|resume` fires on a resume and not on a fresh start (2.1.346, 2026-12-13).
 
 Measure again before relying on them with a later Claude Code version.
+
+The gap: by the harness's own count (`preTokens`) against a setting, compaction fired 12k to 33k below it in the runs
+of 2026-12-17 at small settings (the Claude Code version is not recorded), and 32k to 34k below it in the role
+windows at 650,000 (2.1.345 and 2.1.346). 34,000 is the largest gap measured.

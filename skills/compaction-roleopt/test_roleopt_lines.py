@@ -369,3 +369,9 @@ def test_a_huge_digit_string_in_the_environment_never_stops_the_gauge(tmp_path: 
     w.start('S')
     assert 'monitoring failed' not in w.said('post-tool', 'S', 10_000)
     assert w.state('S')['lines']['setting'] == 684_000
+
+
+def test_the_skill_text_names_the_gauges_gap() -> None:
+    text = ' '.join((Path(__file__).resolve().parent / 'SKILL.md').read_text(encoding='utf-8').split())
+    assert f'plus {G.GAP_DEFAULT:,} tokens' in text
+    assert f'{G.GAP_DEFAULT:,} is the largest gap measured' in text
