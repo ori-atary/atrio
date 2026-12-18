@@ -40,7 +40,8 @@ Work from the project's main checkout; `<p>` is its folder name in lower case.
        `booted` (section 3).
      - `front_page`, for the CTO only, where the project's front page has a "Next for the CEO" section: its path.
        That section goes into the CTO's session-start text.
-     - Gates 1, 2, 4 and 5 act only where the role has `state_file`: they have no key of their own.
+     - Gates 1, 2, 4 and 5 act only where the role has `state_file`: they have no key of their own. During a boot,
+       gates 1 and 4 hold with `boot_gate` alone (gate 6).
      - Write no percent key: `usable_tokens`, `compacts_at` and `hand_off_at` are the old keys, read for one release.
   2. Add seven hook entries to the project's `.claude/settings.local.json`. It is machine-local, so it may hold the
      machine's paths.
@@ -54,7 +55,7 @@ Work from the project's main checkout; `<p>` is its folder name in lower case.
        - `Stop`, mode `stop` (gate 1, the turn's end);
        - `PreToolUse`, matcher `Agent`, mode `pre-tool` (gate 4, the spawn);
        - `PreToolUse`, matcher `Read`, mode `pre-tool` (gate 5, the big read). These two tools only, never `*`.
-     - **Each entry but `PreCompact`** has `"shell": "bash"`, `"timeout": 15`, and this command:
+     - **Each entry** has `"shell": "bash"` and `"timeout": 15`. **Each but `PreCompact`** has this command:
        ```
        p="<PY>"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; "$p" -I "<absolute path of roleopt_gauge.py>" <mode> || exit 1
        ```
@@ -109,7 +110,7 @@ Change only these parts. Keep everything else in the skill as it is.
    - `prompt` with `"prompt": "/<p>-tl"` records the role in the gauge's state;
    - `pre-compact` without a hand-over prints nothing;
    - `session-start` with `"source": "resume"`, for a window that holds a role, prints a line that says to boot again;
-   - each gate's entry is present in `settings.local.json` with its mode, and each gate's key in `roleopt.json`;
+   - each gate's entry is present in `settings.local.json` with its mode, and each role has `state_file` and `boot_gate`;
    - `"<PY>" -I "<gauge>" status`, run without those settings from a role window's own shell, prints one line and exits 0
      when healthy.
 3. Tell the CEO, in plain words, the three launch commands, where each role's hand-over line and short-step line fall

@@ -449,6 +449,9 @@ cycle's state and holds its gates.
   1,000,000-token window: the auto-compact setting 400,000, which puts the hand-over line, the end of the effective
   range, at 330,000, the short-step line at 280,000 and the compaction point near 366,000. The project changes them
   after its own retro. A model with a smaller window derives its own, by the named lines.
+  A project whose model window lies close above its auto-compact setting does not switch the compaction gate (gate 2)
+  on as it is: gate 2 is bounded by ten tries, not by tokens, and ten holds grew the context about 44,000 tokens past
+  the setting.
 - **The gauge places the lines down from the setting:** the compaction point is the setting less the harness gap; the
   hand-over line is the compaction point less the reserve and the hand-over room; the short-step line is the
   hand-over line less the step limit. The gauge warns when a role crosses the short-step line.
@@ -487,11 +490,12 @@ log:
 
 **The gates.** Each holds one door at the level of a tool, never by reading a shell command. A project switches each
 on per role in the gauge's config. Gates 1, 2, 4 and 5 act on the state file, and only where the role has a
-`state_file` key.
+`state_file` key; during a boot, gates 1 and 4 hold with `boot_gate` alone (gate 6).
 1. **The turn's end** (a hook at the end of each turn): a turn does not end while the role's state file is older than
-   the turn's newest record. It blocks once for each record: a second stop for the same record is let through and
-   logged as a miss.
-2. **The compaction** (the pre-compact hook): a compaction past the short-step line waits for `handed-off`. It is held
+   the turn's newest record. The gate notes a sent message, a spawn, or a tool write of a project file; a commit or
+   push made in a shell is not seen. It blocks at most once for each record, and never while the turn already goes on
+   after a block: a second stop for the same record is let through and logged as a miss.
+2. **The compaction** (the pre-compact hook): an automatic compaction past the short-step line waits for `handed-off`. It is held
    at most 10 times in a cycle; after that the rest of the cycle is let through, each try logged as a miss. An idle
    compaction is not held.
 3. **The hand-over** (`handed-off`): it refuses a state file that is missing, written before the warning, without the
@@ -502,7 +506,8 @@ on per role in the gauge's config. Gates 1, 2, 4 and 5 act on the state file, an
    than the room left before the hand-over line is refused, except of the state file. Read it in parts.
 6. **The boot** (`booted`): it ends a boot only when the records show the boot's steps. The seat file names the
    session, the state file was read to its end, the installation profile was read, and a line went to each other
-   role. Until then, with gates 1 and 4, no sub-agent starts and the turn's end is blocked.
+   role; the check-in is asked for once. Until then, with gates 1 and 4, no sub-agent starts and the turn's end is
+   blocked.
 
 Every gate fails open: a fault inside one is logged, said once, and lets the call through. Code checks that a record
 is fresh and has its form, never that it is true. Reaching a safe step, what the state file says and how a long job
@@ -535,7 +540,7 @@ line.
    compaction measured came;
 5. never stops a sub-agent from its own side, since a stopped sub-agent cannot be resumed or told.
 
-As the drain allows, it resumes each ended sub-agent by its id. If the id is refused, it starts a fresh one from the
+After its hand-over, it resumes each ended sub-agent by its id. If the id is refused, it starts a fresh one from the
 branch. Nothing waits on a sub-agent past the bound: a worker's pushed work is the record (§5), and a reviewer's or helper's
 answer counts only if it arrived.
 

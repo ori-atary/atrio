@@ -939,7 +939,7 @@ def test_each_party_keeps_its_own_clock_and_the_checkin_names_the_last_message_h
 
 def test_the_drain_has_its_five_steps_with_the_three_refinements():
     drain = section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`")
-    steps = re.findall(r"^\d\. (.*?)(?=^\d\. |^\n|^As the drain allows)", drain, re.M | re.S)
+    steps = re.findall(r"^\d\. (.*?)(?=^\d\. |^\n|^After its hand-over)", drain, re.M | re.S)
     assert len(steps) == 5
     start, record, send, bound, never_stop = [flat(s) for s in steps]
     assert "starts no new sub-agent" in start
@@ -958,8 +958,8 @@ def test_the_drain_has_its_five_steps_with_the_three_refinements():
     retire = flat(section(STANDARD, "**To a new window**", "## 9."))
     assert "verify each worker's work is pushed" in retire
     assert "answer counts only if it arrived" in flat(drain)
-    after = flat(drain.split("As the drain allows", 1)[1])
-    assert "resumes each ended sub-agent by its id" in after and "fresh one from the branch" in after
+    after = flat(drain.split("After its hand-over", 1)[1])
+    assert ", it resumes each ended sub-agent by its id" in after and "fresh one from the branch" in after
     assert "After the boot" not in flat(drain) and "back after the compaction" not in flat(section_8())
     assert ("Tell the other two roles, in one line: \"<role> handed over in place; working on\"") in flat(
         section(STANDARD, "`/<p>-<role>-oldtonew`", "**Between hand-overs"))  # consult atrio-20261218-1, (d)
@@ -1074,9 +1074,15 @@ def test_invariant_i4_states_what_the_guard_enforces_for_a_reviewer():
 
 def test_the_gate_sentences_say_what_the_merged_gauge_does_and_no_more():
     gates = flat(section(STANDARD, "**The gates.**", "Every gate fails open"))
-    assert "Gates 1, 2, 4 and 5 act on the state file, and only where the role has a `state_file` key." in gates
-    assert ("It blocks once for each record: a second stop for the same record is let through and logged as a miss."
-            ) in gates
+    assert ("Gates 1, 2, 4 and 5 act on the state file, and only where the role has a `state_file` key; during a "
+            "boot, gates 1 and 4 hold with `boot_gate` alone (gate 6).") in gates
+    assert ("The gate notes a sent message, a spawn, or a tool write of a project file; a commit or push made in a "
+            "shell is not seen.") in gates
+    assert ("It blocks at most once for each record, and never while the turn already goes on after a block: a second "
+            "stop for the same record is let through and logged as a miss.") in gates
+    assert "an automatic compaction past the short-step line waits for `handed-off`" in gates
+    assert "the check-in is asked for once" in gates
+    assert f"held at most {GAUGE.GATE2_HOLDS} times in a cycle" in gates
     assert ("held at most 10 times in a cycle; after that the rest of the cycle is let through, each try logged as a "
             "miss") in gates
     assert ("between the short-step line and the hand-over line, a read larger than the room left before the "
@@ -1090,6 +1096,18 @@ def test_a_new_project_gets_this_repositorys_lines_as_its_starting_point_and_the
             "window: the auto-compact setting 400,000, which puts the hand-over line, the end of the effective range, "
             "at 330,000, the short-step line at 280,000 and the compaction point near 366,000") in plan
     assert "A model with a smaller window derives its own, by the named lines." in plan
-    assert 400000 - 34000 - 20000 - 16000 == 330000 and 330000 - 50000 == 280000 and 400000 - 34000 == 366000
+    assert "The project changes them after its own retro." in plan
+    assert ("A project whose model window lies close above its auto-compact setting does not switch the compaction "
+            "gate (gate 2) on as it is: gate 2 is bounded by ten tries, not by tokens, and ten holds grew the context "
+            "about 44,000 tokens past the setting.") in plan  # ruling /cto/69
+    assert GAUGE.GATE2_HOLDS == 10
+    gap, reserve, room, step = (plan_value(n) for n in ("The harness gap", "The reserve", "The hand-over room",
+                                                        "The step limit"))
+    assert 400000 - gap - reserve - room == 330000 and 330000 - step == 280000 and 400000 - gap == 366000
+    skill = flat((ROOT / "skills" / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8"))
+    assert "400,000" in skill and "330,000" in skill  # the roleopt skill's starting numbers
+    assert "During a boot, gates 1 and 4 hold with `boot_gate` alone (gate 6)." in skill
+    assert "**Each entry** has `\"shell\": \"bash\"` and `\"timeout\": 15`. **Each but `PreCompact`** has this" in skill
+    assert "and each role has `state_file` and `boot_gate`;" in skill
     assert ("The TL sizes each lane so that its sub-agent ends under the roles' hand-over line, for a sub-agent has no "
             "hand-over line.") in flat(section(STANDARD, "**Each party on its own clock.**", "**The TL's drain.**"))
