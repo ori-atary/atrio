@@ -807,6 +807,18 @@ def plan_value(name):
     return numbers_in(plan_rows()[name][1])[0]
 
 
+PERSISTENCE_PARAGRAPH = (
+    "## 8. Hand-over in place Every long session fills its context, and Claude Code then compacts it: the context "
+    "resets. ATRIO's rule is that a role never meets that reset unprepared. Each role works to a context plan, fixed "
+    "before it starts. It begins every cycle already carrying its boot load, and what lies between that and the "
+    "hand-over line is its working room. One step limit before the hand-over line it crosses the short-step line, and "
+    "from there it starts nothing longer than the step limit, so no piece of work is caught half-done. At the "
+    "hand-over line it stops work and writes what it knows into its state file. The hand-over room pays for that "
+    "writing, and the reserve above it is never planned for. Only then comes the compaction point, where Claude Code "
+    "compacts the window, a harness gap under the auto-compact setting. The same window boots again as the same role "
+    "and reads its file. The context resets; the role's knowledge persists.")
+
+
 def test_section_8_names_no_percent_and_opens_with_the_persistence_principle():
     text = section_8()
     assert "%" not in text, "a line of the context plan is a named amount of tokens, never a percent"
@@ -814,6 +826,7 @@ def test_section_8_names_no_percent_and_opens_with_the_persistence_principle():
     assert principle.startswith("## 8. Hand-over in place Every long session fills its context, and Claude Code "
                                 "then compacts it: the context resets.")
     assert principle.endswith("The context resets; the role's knowledge persists.")
+    assert principle == PERSISTENCE_PARAGRAPH, "the paragraph is consult atrio-20261218-4, part 4, word for word"
     for name in PLAN_NAMES + ("The context plan",):  # the effective range belongs to the plan's sizing, not here
         assert name[len("The "):] in principle, name
     assert "warning line" not in flat(text) and "safety buffer" not in flat(text)
@@ -871,8 +884,8 @@ def test_past_the_short_step_line_and_after_handed_off_a_role_starts_no_step_lon
     assert "Past the short-step line, a role starts no step longer than the step limit" in step
     assert "split, with a record between the parts" in step
     assert "spawning a lane is a step" in step
-    assert ("After `handed-off`, the role works on from its state file in steps no longer than the step limit, and "
-            "does not wait for the compaction") in step  # atrio-20261216-2/cto/58
+    assert ("After `handed-off`, the role works on from its state file in steps no longer than the step limit, "
+            "keeps the file current, and does not wait for the compaction") in step  # atrio-20261216-2/cto/58
 
 
 def test_the_cycle_has_its_six_states_and_the_two_commands_are_its_only_doors():
@@ -908,7 +921,8 @@ def test_the_hand_over_ends_with_handed_off_and_the_boot_with_booted():
     assert oldtonew.endswith("4. Run the gauge's `handed-off` command. On a refusal, fix what it names and run it again.")
     boot = section(STANDARD, "**The boot", "Sub-agents survive")
     steps = re.findall(r"^\d\. ", boot, re.M)
-    assert len(steps) == 4 and flat(boot).endswith("4. Run the gauge's `booted` command. It ends the boot.")
+    assert len(steps) == 4 and flat(boot).endswith("4. Run the gauge's `booted` command. It ends the boot. On a refusal, "
+                                                   "fix what it names and run it again.")
     assert "Read the installation profile, the state file" in flat(boot)
     assert "on from the line the session-start text names" in flat(boot)
 
@@ -925,7 +939,7 @@ def test_each_party_keeps_its_own_clock_and_the_checkin_names_the_last_message_h
 
 def test_the_drain_has_its_five_steps_with_the_three_refinements():
     drain = section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`")
-    steps = re.findall(r"^\d\. (.*?)(?=^\d\. |^\n|^After the boot)", drain, re.M | re.S)
+    steps = re.findall(r"^\d\. (.*?)(?=^\d\. |^\n|^As the drain allows)", drain, re.M | re.S)
     assert len(steps) == 5
     start, record, send, bound, never_stop = [flat(s) for s in steps]
     assert "starts no new sub-agent" in start
@@ -944,8 +958,11 @@ def test_the_drain_has_its_five_steps_with_the_three_refinements():
     retire = flat(section(STANDARD, "**To a new window**", "## 9."))
     assert "verify each worker's work is pushed" in retire
     assert "answer counts only if it arrived" in flat(drain)
-    after = flat(drain.split("After the boot", 1)[1])
+    after = flat(drain.split("As the drain allows", 1)[1])
     assert "resumes each ended sub-agent by its id" in after and "fresh one from the branch" in after
+    assert "After the boot" not in flat(drain) and "back after the compaction" not in flat(section_8())
+    assert ("Tell the other two roles, in one line: \"<role> handed over in place; working on\"") in flat(
+        section(STANDARD, "`/<p>-<role>-oldtonew`", "**Between hand-overs"))  # consult atrio-20261218-1, (d)
 
 
 # The gauge places the lines from these values. Until Lane Lines (item 124's gauge part) gives it the context plan's
@@ -1053,3 +1070,26 @@ def test_invariant_i4_states_what_the_guard_enforces_for_a_reviewer():
     row = next(line for line in STANDARD.split("\n") if line.startswith("| I4 |"))
     assert ("file tools: writes only outside the repository; commands: no write to a governing or CEO-gated path, "
             "no commit or push") in row
+
+
+def test_the_gate_sentences_say_what_the_merged_gauge_does_and_no_more():
+    gates = flat(section(STANDARD, "**The gates.**", "Every gate fails open"))
+    assert "Gates 1, 2, 4 and 5 act on the state file, and only where the role has a `state_file` key." in gates
+    assert ("It blocks once for each record: a second stop for the same record is let through and logged as a miss."
+            ) in gates
+    assert ("held at most 10 times in a cycle; after that the rest of the cycle is let through, each try logged as a "
+            "miss") in gates
+    assert ("between the short-step line and the hand-over line, a read larger than the room left before the "
+            "hand-over line is refused, except of the state file") in gates
+    assert "bounded time" not in gates and "the turn does not end" not in gates
+
+
+def test_a_new_project_gets_this_repositorys_lines_as_its_starting_point_and_the_tl_sizes_its_lanes():
+    plan = flat(section(STANDARD, "- **The effective range**", "- **The gauge places"))
+    assert ("starts from this standard's reference repository's measurements, made on a model with a 1,000,000-token "
+            "window: the auto-compact setting 400,000, which puts the hand-over line, the end of the effective range, "
+            "at 330,000, the short-step line at 280,000 and the compaction point near 366,000") in plan
+    assert "A model with a smaller window derives its own, by the named lines." in plan
+    assert 400000 - 34000 - 20000 - 16000 == 330000 and 330000 - 50000 == 280000 and 400000 - 34000 == 366000
+    assert ("The TL sizes each lane so that its sub-agent ends under the roles' hand-over line, for a sub-agent has no "
+            "hand-over line.") in flat(section(STANDARD, "**Each party on its own clock.**", "**The TL's drain.**"))

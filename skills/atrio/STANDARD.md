@@ -445,6 +445,10 @@ cycle's state and holds its gates.
 - **The effective range** is how far a model works well and at a fair cost. It runs from zero to the hand-over line.
   The CEO chooses it per model, by a measure where one exists. The auto-compact setting is the effective range plus
   the hand-over room, the reserve and the harness gap, and the installation profile holds it per seat.
+  A new project starts from this standard's reference repository's measurements, made on a model with a
+  1,000,000-token window: the auto-compact setting 400,000, which puts the hand-over line, the end of the effective
+  range, at 330,000, the short-step line at 280,000 and the compaction point near 366,000. The project changes them
+  after its own retro. A model with a smaller window derives its own, by the named lines.
 - **The gauge places the lines down from the setting:** the compaction point is the setting less the harness gap; the
   hand-over line is the compaction point less the reserve and the hand-over room; the short-step line is the
   hand-over line less the step limit. The gauge warns when a role crosses the short-step line.
@@ -453,8 +457,9 @@ cycle's state and holds its gates.
 - **The sources,** from this standard's reference repository, 2026-12-10 to 2026-12-18 (consult
   `atrio-20261218-3`): the boot load from 29 boots after a compaction, average 94.5k; the hand-over room from 10
   hand-overs, average 9.6k, largest 15.7k; the harness gap is the largest measured in role windows. The step limit is
-  the 99th percentile of the three roles' steps, rounded up to the next 5k: 46.0k over 1,117 steps (consult
-  `atrio-20261217-6`); 2,377 steps to 2026-12-18 give 44.7k, under it. The reserve is chosen to cover the request
+  the 99th percentile of the three roles' steps, rounded up to the next 5k: 46.0k over 1,117 steps (the rule
+  and the 50k: consult `atrio-20261217-6`; the steps: the lane file `board/briefs/atrio-20261216-2/lanes.md`);
+  2,377 steps to 2026-12-18 give 44.7k, under it. The reserve is chosen to cover the request
   that crosses a line, a gap 5k larger than assumed and a hand-over larger than any seen. A step is the work between
   two records, and a record is a commit or push of the role's own paths, or a sent message. One set of values serves
   every project and every model until values per model are measured.
@@ -481,20 +486,23 @@ log:
   attack.
 
 **The gates.** Each holds one door at the level of a tool, never by reading a shell command. A project switches each
-on per role in the gauge's config.
+on per role in the gauge's config. Gates 1, 2, 4 and 5 act on the state file, and only where the role has a
+`state_file` key.
 1. **The turn's end** (a hook at the end of each turn): a turn does not end while the role's state file is older than
-   the turn's newest record. It blocks once per stop.
-2. **The compaction** (the pre-compact hook): a compaction at the line waits for `handed-off`, for a bounded time,
-   then goes through and is logged as a miss. An idle compaction is not held.
+   the turn's newest record. It blocks once for each record: a second stop for the same record is let through and
+   logged as a miss.
+2. **The compaction** (the pre-compact hook): a compaction past the short-step line waits for `handed-off`. It is held
+   at most 10 times in a cycle; after that the rest of the cycle is let through, each try logged as a miss. An idle
+   compaction is not held.
 3. **The hand-over** (`handed-off`): it refuses a state file that is missing, written before the warning, without the
    template's headings, far over its cap, or not committed. A refusal names every reason and marks nothing.
 4. **The spawn** (a hook before the agent tool): from the warning to `handed-off`, a TL starts no sub-agent, and
    another role starts none while its state file is older than the warning.
-5. **The big read** (a hook before the read tool): past the short-step line, a read larger than the room left before
-   the hand-over line is refused. Read it in parts.
+5. **The big read** (a hook before the read tool): between the short-step line and the hand-over line, a read larger
+   than the room left before the hand-over line is refused, except of the state file. Read it in parts.
 6. **The boot** (`booted`): it ends a boot only when the records show the boot's steps. The seat file names the
    session, the state file was read to its end, the installation profile was read, and a line went to each other
-   role. Until then, with gates 1 and 4, no sub-agent starts and the turn does not end.
+   role. Until then, with gates 1 and 4, no sub-agent starts and the turn's end is blocked.
 
 Every gate fails open: a fault inside one is logged, said once, and lets the call through. Code checks that a record
 is fresh and has its form, never that it is true. Reaching a safe step, what the state file says and how a long job
@@ -507,11 +515,13 @@ first. The state file is the record; the compaction's summary is only a pointer.
 
 **The step rule.** Past the short-step line, a role starts no step longer than the step limit. Longer work is split,
 with a record between the parts, and spawning a lane is a step. After `handed-off`, the role works on from its state
-file in steps no longer than the step limit, and does not wait for the compaction.
+file in steps no longer than the step limit, keeps the file current, and does not wait for the compaction.
 
 **Each party on its own clock.** A role or sub-agent compacts when its own context fills, and never waits on another's
 compaction. An absent party loses nothing that matters, because nothing that matters lives only in a message or a
 memory (§7).
+The TL sizes each lane so that its sub-agent ends under the roles' hand-over line, for a sub-agent has no hand-over
+line.
 
 **The TL's drain.** At the warning, the TL:
 1. starts no new sub-agent (gate 4 holds it);
@@ -525,13 +535,13 @@ memory (§7).
    compaction measured came;
 5. never stops a sub-agent from its own side, since a stopped sub-agent cannot be resumed or told.
 
-After the boot, it resumes each ended sub-agent by its id. If the id is refused, it starts a fresh one from the
+As the drain allows, it resumes each ended sub-agent by its id. If the id is refused, it starts a fresh one from the
 branch. Nothing waits on a sub-agent past the bound: a worker's pushed work is the record (§5), and a reviewer's or helper's
 answer counts only if it arrived.
 
 `/<p>-<role>-oldtonew`, in place:
 1. Reach a safe step: no merge half-done, no brief unacknowledged.
-2. Tell the other two roles, in one line: "<role> handing over in place; back after the compaction".
+2. Tell the other two roles, in one line: "<role> handed over in place; working on".
 3. Rewrite the role's state file in place, at most about 150 lines. Never append; history goes to git. It holds:
    - decisions and where each is recorded;
    - work in flight, with agent task ids and brief ids;
@@ -560,7 +570,7 @@ written.
    text names) and, where the project has one, its charter (§13 rule 8), and reconcile (§7).
 3. Check in with one line to each other role, naming the last message id handled from that role. That role resends
    each pointer sent after that id and not yet acknowledged; a pointer seen twice is handled once (§7).
-4. Run the gauge's `booted` command. It ends the boot.
+4. Run the gauge's `booted` command. It ends the boot. On a refusal, fix what it names and run it again.
 
 Sub-agents survive a compaction.
 

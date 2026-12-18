@@ -40,7 +40,7 @@ Work from the project's main checkout; `<p>` is its folder name in lower case.
        `booted` (section 3).
      - `front_page`, for the CTO only, where the project's front page has a "Next for the CEO" section: its path.
        That section goes into the CTO's session-start text.
-     - The keys of gates 1, 2, 4 and 5 are listed in the gauge's head (`roleopt_gauge.py`): set each one on.
+     - Gates 1, 2, 4 and 5 act only where the role has `state_file`: they have no key of their own.
      - Write no percent key: `usable_tokens`, `compacts_at` and `hand_off_at` are the old keys, read for one release.
   2. Add seven hook entries to the project's `.claude/settings.local.json`. It is machine-local, so it may hold the
      machine's paths.
@@ -54,7 +54,7 @@ Work from the project's main checkout; `<p>` is its folder name in lower case.
        - `Stop`, mode `stop` (gate 1, the turn's end);
        - `PreToolUse`, matcher `Agent`, mode `pre-tool` (gate 4, the spawn);
        - `PreToolUse`, matcher `Read`, mode `pre-tool` (gate 5, the big read). These two tools only, never `*`.
-     - **Each entry** has `"shell": "bash"`, `"timeout": 15`, and this command:
+     - **Each entry but `PreCompact`** has `"shell": "bash"`, `"timeout": 15`, and this command:
        ```
        p="<PY>"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; "$p" -I "<absolute path of roleopt_gauge.py>" <mode> || exit 1
        ```
@@ -77,7 +77,9 @@ Each role skill gets, by citation of STANDARD §8 and never a copy of it:
 - **a launch line:** the role's line from LOCAL.md (`--model` and `--autocompact`), then `/<p>-<role>`. The setting
   is the seat's `autocompact`: the effective range the CEO chose for the seat's model, plus the hand-over room, the
   reserve and the harness gap of 34,000 tokens (STANDARD §8). This skill holds no setting of its own, and the gauge
-  learns no gap. Show the CEO the value, and write it to the seat's entry only on his word;
+  learns no gap. Show the CEO the value, and write it to the seat's entry only on his word.
+  A new project's starting point is 400,000, this repository's reference measurement on a
+  1,000,000-token model, which puts the hand-over line at 330,000 (STANDARD §8);
 - **an in-place re-boot in its boot:**
   - the gauge's session-start text says this window was compacted or resumed, so run the boot again;
   - this window and its running sub-agents are its own;

@@ -405,8 +405,8 @@ def test_the_role_skill_template_ends_the_boot_with_booted_and_cites_the_charter
     assert "and last run the gauge's `booted`" in template_
     assert "the compaction text, by citation of STANDARD §8 and never copied" in template_
     assert "the context plan's lines by their names (the short-step line, the step limit, the hand-over line)" in template_
-    assert ("A role skill that cites neither the charter (item 5) nor STANDARD §8 (items 4 and 7) is not "
-            "finished.") in template_
+    assert ("A role skill is not finished unless it cites both the charter (item 5) and STANDARD §8 (items 4 and 7)."
+            ) in template_
     assert "its in-place steps end with the gauge's `handed-off`" in template_
     assert "%" not in template_ and "warning line" not in template_
 
