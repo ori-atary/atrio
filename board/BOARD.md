@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 10:05 local.
+Refreshed: 2026-12-18 11:00 local.
 
 ## Decisions waiting
 
@@ -19,8 +19,8 @@ None right now.
   - Merged: T, the gauge, and the helpers' guard (L1-L4 passed).
   - Merged: S and K, on the CEO's go.
   - Merged: item 83's guard hardening (dc71a84).
-  - Merged: the start-load check (item 107, 0c57a1b) and the record checks (Lane Records, 0fe9553).
-  - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes first.
+  - Merged: the start-load check (item 107, 0c57a1b), the record checks (Lane Records, 0fe9553) and Lane Docs' code part (76c5c45). The helpers are live in all three role windows (48914db; L1 and L4 passed).
+  - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes done; the event log (Lane Log) passed its review and is in its fold; then Gates, item 120 (git calls made safe), Cycle-Text, the harness and the signing run.
   - Then drill 4, the docs gate, the release note and the tag.
 - The benchmark: brief `atrio-20261217-9` is closed, accepted in part. The next benchmark brief follows the v2.7 tag, and its grant is the CEO's.
 
