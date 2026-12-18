@@ -3,8 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 17:08 UTC. Seat generation 3; handed over in place at 16:35 (the gauge's warning at
-15:59; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-2`) is the one open brief.
+Last event covered: 2026-12-18, 17:38 UTC. Seat generation 3; re-booted in place at 17:25 after the hand-over of 16:35. v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
 - **Records:** lane plans, rulings, lane states, figures and spend in `board/briefs/atrio-20261216-2/lanes.md` ("## Lanes"
@@ -32,27 +31,20 @@ Last event covered: 2026-12-18, 17:08 UTC. Seat generation 3; handed over in pla
   never work around the guard; LOCAL.md's machine rules ("not even to print a version" for py/python/python3).
 
 ## Work in flight (agent task ids, brief ids)
-- **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, **GitEnv 7c11ace**
-  (17.8M vs 6M/9M), **Spend 290fe6d** (3.0M vs 3M/5M; `tools/atrio_spend.py`).
-- **Lane Harness MERGING** at 58c35c44b77f8e3eb695c089221ae1d57e97c9f3 (rebased; rebase check PASS, record pushed;
-  started 17:07, output `<scratchpad>/harness-merge3.txt`; holds asked). After it: the merge line (spend: 44.2M + the
-  small rounds, vs 15M/22M; total by `tools/atrio_spend.py`; forecast), push, "released" to both.
-- **Running, Gates:** rebased to **e87ad4d2** (linear; code identical to 16baa60e, which registered the gauge's git copy
-  in `tools/test_git_env.py`); its second top-tier review (Fable) `ae46a391987289c21`, held to the Architect's
-  boundary 4 (713b946). On PASS: record, holds, merge, then my live checks and Lines.
-- **Lane Gates** (`.worktrees/atrio-20261216-2-gates`, head 2e304076; 27M/40M, about 41M spent): phase 1 FAILED its
-  first top-tier review (record `...-gates-597d0297.md`; M1 gate 6 fails closed when the log cannot answer); phase 2
-  built (gates 1, 2, 4, 5, the registration, the CEO's names; the review's should-fix 4 and gates 1, 4 failing open
-  done). **Now (worker above):** `git merge origin/main` into the branch (no rebase: pushed), add the
-  gauge's `run_git` copy to `tools/test_git_env.py`'s equality test; the phase-1 fold: M1, should-fix 1-3 and 5,
-  nices 7-10; the check-in rule `-18-1/architect/7` (944b194): the first `booted` of a boot with fewer recipients
-  than other roles is refused once, naming the count and the act; a later `booted` passes, its line carrying the
-  count, `check` a note only; the profile's read only where the file exists. Then the second top-tier review of the
-  whole branch (Fable), then the merge. `boot_gate` stays off everywhere until my live boot with the gate on; its
-  record goes to the Architect for the harness-facts rows. Live checks after the merge (mine, capped): gate 1's
-  first block (panel and after a peer's turn), gate 2 holding by exit 2 through the new PreCompact entry, the Agent
-  and Read refusals. Hook entries for the CEO's `/atrio` window (Stop, PreToolUse Agent and Read, the new PreCompact
-  command, `state_file` per role) and the text for Cycle-Text are in the lane line of 16:04 and the phase-2 commit.
+- **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, GitEnv 7c11ace (17.8M vs
+  6M/9M), Spend 290fe6d (3.0M vs 3M/5M), **Harness 0a3f746** (45.0M vs 15M/22M; merge line 17:36, released to both).
+- **Lane Gates** (`.worktrees/atrio-20261216-2-gates`, head e87ad4d2; 57.7M vs 27M/40M, overrun told the CTO at 17:37):
+  second top-tier review PASS-WITH-MINORS (record `...-gates-e87ad4d2.md`). **Running:** fix round 2 (Opus)
+  `a35d8538dc69b32a1`, brief `<scratchpad>/gates-fix2-brief.md`: S1 hold number 75 (stub 0-255 through the entry),
+  S2 gate 1 never twice for one record (let-through logged as a miss), S3 gate 2's count clears only where the cycle
+  moves on, S4 gate 4 boot-hold negative test; by `atrio-20261218-1/architect/9` (the Architect writes a forward line
+  in consult -18-1). Then a Fable delta review of its diff, the record, holds, the merge. `boot_gate` stays off
+  everywhere until my live boot with the gate on; its record goes to the Architect for the harness-facts rows. Live
+  checks after the merge (mine, capped): gate 1's first block (panel and after a peer's turn), gate 2 holding by exit 2
+  through the new PreCompact entry, the Agent and Read refusals. Hook entries for the CEO's `/atrio` window (Stop,
+  PreToolUse Agent and Read, the new PreCompact command, `state_file` per role) and the text for Cycle-Text are in the
+  lane line of 16:04 and the phase-2 commit; the hold number changes to 75 with this round. Nices 5-9 of the review
+  are not built (the CEO's rule while away); nice 9's wording may ride with Lines.
 - **Lane Lines** (item 124's gauge arithmetic; 20M/30M re-priced): opens when Gates merges; Opus worker, one review.
   The identifiers `M_TOKENS`, `BOOT_TOKENS`, `RESERVE_TOKENS` are pinned by Cycle-Text's tests.
 - **Harness follow-up** (after Gates' and Lines' merges, before the signing run; 6M/9M): its delta review's S1 (mark
@@ -69,22 +61,22 @@ Last event covered: 2026-12-18, 17:08 UTC. Seat generation 3; handed over in pla
 - **Signing** (re-priced 50M/75M): after Gates, Lines and the Harness follow-up. **Drill 4's final run** (10M/14M)
   on the final main (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID). **The tag waits for:**
   the signing run, the docs gate, drill 4's final run. Drill 1 after the tag.
-- **Spend:** 1,621.2M every window since 12-16 at 16:31 (CTO 254.8M, Architect 217.0M, TL 919.1M with sub-agents
-  571.3M, other 230.3M). Forecast to the tag: sub-agents about 133M central, 195M buffered, plus my window (about
+- **Spend:** 1,661.1M every window since 12-16 at 17:36 (CTO 256.6M, Architect 222.9M, TL 951.3M with sub-agents
+  587.3M, other 230.3M). Forecast to the tag: sub-agents about 116M central, 172M buffered, plus my window (about
   10M an hour). Lanes ran about 3x their estimates until `/cto/65`'s levers; Spend under them came in on estimate.
 - **Merged worktrees for a clean-up:** `.worktrees/atrio-20261217-1-allowedtext`, `-5-logo`, `-15-1-release`, and
-  `-16-2-` `t`, `gauge`, `guard`, `s`, `k`, `83`, `107`, `records`, `docs`, `log`, `gitenv`, `spend` (and `harness` once
-  merged); `spend` holds an untracked `scratch_nl/` copy of the Architect's script.
+  `-16-2-` `t`, `gauge`, `guard`, `s`, `k`, `83`, `107`, `records`, `docs`, `log`, `gitenv`, `spend`, `harness`;
+  `spend` holds an untracked `scratch_nl/` copy of the Architect's script.
 
 ## Messages received, not yet handled
 - None.
 
 ## Messages sent, not yet acknowledged
-- To the CTO and the Architect at 16:32: "keep holding" for Harness's merge; owed: "released" after it.
+- None ("released" sent to both at 17:37).
 
 ## Message ids handled since the last hand-over
 - 2026-12-18 since the 10:24 re-boot: the CTO's `/cto/61` to `/cto/65` (each acked); the Architect's `seat/architect/20`,
-  `/21`, `-16-2/architect/17`, `/18`, `/19`, `-18-1/architect/7`.
+  `/21`, `-16-2/architect/17`, `/18`, `/19`, `-18-1/architect/7`, `atrio-20261218-1/architect/9`.
 
 ## Messages drafted, not sent
 - None.
@@ -128,8 +120,7 @@ Last event covered: 2026-12-18, 17:08 UTC. Seat generation 3; handed over in pla
   After two failed rounds: options to the CTO, challenged with the Architect.
 
 ## Checklist
-- [x] Log, GitEnv, Spend merged; Gates phase 2 built; Harness passed.
-- [ ] Harness's merge line, "released".
-- [ ] Gates: phase-1 fold, second top-tier review, merge, live checks; then Lines; the Harness follow-up.
+- [x] Log, GitEnv, Spend, Harness merged; Gates' second top-tier review passed.
+- [ ] Gates: fix round 2, delta review, merge, live checks; then Lines; the Harness follow-up.
 - [ ] Cycle-Text's fix round, delta review, the CEO's read; merge after Gates and Lines; then Docs' text part.
 - [ ] Signing; drill 4's final run; the tag; drill 1 after it.
