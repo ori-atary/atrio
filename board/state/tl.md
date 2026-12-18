@@ -69,7 +69,9 @@ Last event covered: 2026-12-18, 17:38 UTC. Seat generation 3; re-booted in place
   `spend` holds an untracked `scratch_nl/` copy of the Architect's script.
 
 ## Messages received, not yet handled
-- None.
+- The CTO (17:45): ping when Cycle-Text's fix round passes its delta review, with the head, the changed CEO-gated
+  paths and a short list of the standard's changes, for the CEO's go. Told: the round starts after Gates' merge (a
+  rebase onto main first, since both change `SKILL.md` §2); S4's answer asked for before then.
 
 ## Messages sent, not yet acknowledged
 - None ("released" sent to both at 17:37).
