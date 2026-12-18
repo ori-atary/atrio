@@ -799,6 +799,22 @@ def _items_fault(keys, front):
                 % ("absent" if value is None else "is not a list"))
 
 
+ACCEPTANCE_HEADING = re.compile(r"^## Product acceptance \(CTO\)(?:\W.*)?$")
+
+
+def _accepted(text):
+    """True when a brief records its product acceptance: a `## Product acceptance (CTO)` heading (the template's
+    form, a date may follow) whose first paragraph begins `**Accepted`. The last such heading counts. A brief sent
+    back, or with no such part, is not accepted. An accepted brief is history, not a brief to be given `items:`."""
+    lines = (text or "").split("\n")
+    verdict = None
+    for at, entry in enumerate(lines):
+        if ACCEPTANCE_HEADING.match(entry):
+            first = next((e for e in lines[at + 1:] if e.strip()), "")
+            verdict = first.startswith("**Accepted")
+    return bool(verdict)
+
+
 def _lane_gaps(text):
     """[(line, message)] for each lane in the lane file's "## Lanes" list that has no state line under "## Lane
     states". A lane file with no such list has none to check (an older form)."""
@@ -1196,12 +1212,17 @@ def run_record(project, value):
 
 # ----------------------------------------------------------------------------------------------- --board mode
 
-# the clock is hh:mm or hh:mm:ss; the token directly after it is read as a zone unless it is nothing or `local`
-CLOCK = r"(\d{2}:\d{2}(?::\d{2})?)(?:([ \t]*)(\S+))?"
-REFRESHED = re.compile(r"^\s*Refreshed:\s*(\d{4}-\d{2}-\d{2})(?:[ T]" + CLOCK + ")?")
-LOCAL_WORD = re.compile(r"^(?:[.,;:]*|\(?local(?![\w+\-:]).*)$", re.I)
+# the clock is hh:mm or hh:mm:ss, directly after the date and one space (or `T`) from it; what follows the clock is
+# read word by word (_zone_in): a word made only of punctuation ends the time, and the next word is judged
+CLOCK = r"\d{2}:\d{2}(?::\d{2})?"
+REFRESHED = re.compile(r"^\s*Refreshed:\s*(\d{4}-\d{2}-\d{2})(.*)$")
+READABLE = re.compile(r"[ T](" + CLOCK + r")(.*)$")
+LOCAL_WORD = re.compile(r"^\(?local(?![\w+\-:])", re.I)
+PUNCT_WORD = re.compile(r"^[.,;:]+$")
+ZONE_WORD = re.compile(r"^\(?(?:z|ut|utc|gmt|[ecmp][sd]t|cest|eest|bst|ist|jst|[+\-]\d.*|(?:utc|gmt)[+\-].*)"
+                       r"\)?[.,;:]*$", re.I)
 REFRESH_HEADING = re.compile(r"^##\s+Refresh time\s*$", re.I)
-DATED = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[ T]" + CLOCK + ")?")
+DATED = re.compile(r"(\d{4}-\d{2}-\d{2})(.*)$")
 MAX_STALE_SHOWN = 50
 
 
@@ -1224,22 +1245,52 @@ def _stamp(project, rel):
         return None
 
 
-def _zone_of(match):
-    """The token after the clock when it names a zone (anything but nothing or `local`), else None."""
-    token = match.group(4)
-    return None if token is None or LOCAL_WORD.match(token) else match.group(3) + token
+def _zone_in(tail):
+    """What follows a date or its clock, read as words: None when it is nothing or `local` (alone, with punctuation
+    or a parenthesis, or before other words that are no zone). A word made only of punctuation ends the time, and
+    the next word is judged the same way. Anything else is returned as the zone as written: `Z`, `UTC`, `+02:00`,
+    `at`, and a zone word after a bare `local` (`local UTC`)."""
+    words = tail.split()
+    skip = 0
+    while skip < len(words) and PUNCT_WORD.match(words[skip]):
+        skip += 1
+    if skip == len(words):
+        return None
+    word = words[skip]
+    if LOCAL_WORD.match(word):
+        if word.lower() == "local" and skip + 1 < len(words) and ZONE_WORD.match(words[skip + 1]):
+            return " " + words[skip + 1]
+        return None
+    return (tail[:len(tail) - len(tail.lstrip())] if skip == 0 else " ") + word
+
+
+def _read_tail(day, rest):
+    """(clock or None, zone or None, the fault text or None) for what follows a date. Nothing after the date is the
+    date alone. Text that is not `<one space or T>hh:mm[:ss]` is unreadable, and so is a clock out of range."""
+    match = READABLE.match(rest)
+    if not match and _zone_in(rest) is None:
+        return None, None, None  # nothing after the date, or only `local` (the template's `<date> local.`)
+    if not match:
+        return None, None, ('the refresh time "%s" cannot be read; write yyyy-mm-dd hh:mm local time'
+                            % (day + rest.rstrip()))
+    clock = match.group(1)
+    seconds = int(clock[6:8]) if len(clock) > 5 else 0
+    if int(clock[:2]) > 23 or int(clock[3:5]) > 59 or seconds > 59:
+        return clock, None, ('the refresh time "%s %s" cannot be read; write local time (hh:mm, or hh:mm:ss: hours '
+                             'up to 23, minutes and seconds up to 59)' % (day, clock))
+    return clock, _zone_in(match.group(2)), None
 
 
 def _refresh_of(page):
-    """(line number, date, time or None, the zone as written or None) of the page's refresh time: its first
-    `Refreshed: <date> [<time> [local]]` line, else the first line under the shipped template's `## Refresh time`
-    heading that begins with a date; None when it has neither. The zone is the token directly after the time when it
-    is anything but `local` (`Z`, `UTC`, `+02:00`, ...): only the machine's local clock can be read."""
+    """(line number, date, time or None, the zone as written or None, the fault text or None) of the page's refresh
+    time: its first `Refreshed: <date> [<time> [local]]` line, else the first line under the shipped template's
+    `## Refresh time` heading that begins with a date; None when it has neither. The zone is the word after the time
+    when it is anything but `local` (`Z`, `UTC`, `+02:00`, ...): only the machine's local clock can be read."""
     lines = page.split("\n")
     for at, entry in enumerate(lines):
         match = REFRESHED.match(entry)
         if match:
-            return at + 1, match.group(1), match.group(2), _zone_of(match)
+            return (at + 1, match.group(1)) + _read_tail(match.group(1), match.group(2))
     for at, entry in enumerate(lines):
         if REFRESH_HEADING.match(entry):
             for later in range(at + 1, len(lines)):
@@ -1247,7 +1298,7 @@ def _refresh_of(page):
                     break
                 match = DATED.match(re.sub(r"^\s*(?:[-*]\s+)?", "", lines[later]))
                 if match and not _bad_date(match.group(1)):
-                    return later + 1, match.group(1), match.group(2), _zone_of(match)
+                    return (later + 1, match.group(1)) + _read_tail(match.group(1), match.group(2))
             break
     return None
 
@@ -1308,10 +1359,12 @@ def board_faults(project):
             out.append((page_rel, 1, 'no "Refreshed: <yyyy-mm-dd> <hh:mm>" line (or dated line under "## Refresh '
                                      'time"), so it cannot be told whether it is current', OWNER_CTO, "STALE"))
         else:
-            at, day, clock, zone = refreshed
+            at, day, clock, zone, unreadable = refreshed
             shown = day + (" " + clock if clock else "")
             culprit = None
-            if zone:
+            if unreadable:
+                out.append((page_rel, at, unreadable, OWNER_CTO, "STALE"))
+            elif zone:
                 out.append((page_rel, at, 'the refresh time "%s" names a zone; write local time (yyyy-mm-dd '
                                           'hh:mm, or hh:mm:ss)' % (shown + zone), OWNER_CTO, "STALE"))
             elif day < newest[0]:
@@ -1350,7 +1403,7 @@ def board_faults(project):
             text = _read_text(full)
             front, _ = _split_front(text or "")
             missing = _items_fault(_keys(front), front) if front is not None else None
-            if missing:
+            if missing and not _accepted(text):  # an accepted brief is history; its missing items: is not a warning
                 out.append((rel, missing[0], missing[1], OWNER_CTO, "WARN"))
         elif os.path.isfile(os.path.join(full, "lanes.md")):
             text = _read_text(os.path.join(full, "lanes.md"))

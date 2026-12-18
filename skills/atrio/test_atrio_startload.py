@@ -270,9 +270,10 @@ def check_the_fold_words(flat):
     for words in ("each line it will change", "as it is and as it will be"):
         assert words in a6
     for words in ("git status --porcelain --ignored", "git diff", "the backup below aside",
-                  "any other changed line or file"):
+                  "the backup aside, as a fault", "any other changed line or file"):
         assert words in a7
-    for words in ("each line it will change", "git status --porcelain --ignored", "any other changed line or file"):
+    for words in ("each line it will change", "git status --porcelain --ignored", "git diff",
+                  "any other changed line or file"):
         assert words in b5
 
 
@@ -486,12 +487,27 @@ def test_a_cycle_and_a_self_import_reached_from_claude_local_md_are_not_proposed
 
 def test_a_tracked_claude_local_md_is_not_proposed(world):
     _repository(world)
-    world.write(world.project / "CLAUDE.md", _big("Mine"))
+    world.write(world.project / "CLAUDE.md", _big("Mine") + "@docs/claude.LOCAL.md\n")  # the name rule ignores case
     world.write(world.project / "CLAUDE.local.md", _big("Local"))
-    _git(world, "add", "CLAUDE.md", "CLAUDE.local.md")
+    world.write(world.project / "docs" / "claude.LOCAL.md", _big("Cased"))
+    _git(world, "add", "CLAUDE.md", "CLAUDE.local.md", "docs/claude.LOCAL.md")
     lines = _proposal_lines(world.report())
-    assert _moves(lines) and not any("CLAUDE.local.md" in line for line in _moves(lines))
+    assert _moves(lines) and not any("claude.local.md" in line.lower() for line in _moves(lines))
     assert any("CLAUDE.local.md" in line for line in _kept(lines))
+    assert any("claude.LOCAL.md" in line for line in _kept(lines))
+
+
+def test_a_git_variable_in_the_environment_does_not_change_what_is_tracked(world, monkeypatch):
+    _repository(world)
+    other = world.top / "other"
+    other.mkdir()
+    subprocess.run(["git", "-C", str(other), "init", "-q"], capture_output=True, check=True)
+    world.write(world.project / "CLAUDE.md", _big("Mine") + _big("More"))
+    _git(world, "add", "CLAUDE.md")
+    monkeypatch.setenv("GIT_DIR", str(other / ".git"))  # another repository, which tracks nothing
+    monkeypatch.setenv("GIT_WORK_TREE", str(other))
+    monkeypatch.setenv("GIT_INDEX_FILE", str(other / "index"))
+    assert _moves(_proposal_lines(world.report()))  # the project's own index still answers
 
 
 def test_with_no_repository_a_file_under_the_root_is_proposed_but_not_claude_local_md(world):
@@ -551,11 +567,14 @@ def test_only_paths_under_the_root_reach_git(world, monkeypatch):
     world.write(world.project / "CLAUDE.md", "# Mine\n@docs/kept.md\n@docs/more.md\n@%s\n" % outside.as_posix())
     world.write(world.project / "docs" / "kept.md", _big("Kept"))
     world.write(world.project / "docs" / "more.md", _big("More"))
+    monkeypatch.setenv("GIT_DIR", "elsewhere")
     monkeypatch.setattr(sl.subprocess, "run", run)
     lines = _proposal_lines(world.report())
     assert len(calls) == 1
     args, kwargs = calls[0]
     assert args == ["git", "ls-files", "-z"] and kwargs["cwd"] == str(world.project)
+    assert kwargs["timeout"] == 20 and kwargs["env"]["LC_ALL"] == "C"
+    assert not [name for name in kwargs["env"] if name.upper().startswith("GIT_")]
     assert any("kept.md" in line for line in _moves(lines))
     assert any("prefs.md" in line for line in _kept(lines))
 

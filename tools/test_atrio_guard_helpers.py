@@ -775,7 +775,9 @@ def test_the_scanners_gaps_are_read(root, tmp_path, command, tool):
     ("git commit -m @'\nit's a note\n'@\ngit push origin main", "PowerShell"),
     ("git commit -m \"$(cat <<'EOF'\nSubject \"odd\nEOF\n)\"\ngit merge x", "Bash"),
     # review of 1574e7ef, Should fix 1: a double-quoted `$((...))` left the reading in arithmetic context
-    ("echo \"$((1+2))\"\ngit commit -q -F - <<'EOF'\nit's the body\nEOF\ngit push -q origin main", "Bash")])
+    ("echo \"$((1+2))\"\ngit commit -q -F - <<'EOF'\nit's the body\nEOF\ngit push -q origin main", "Bash"),
+    # review of 83-c2015133, Should fix 1: the same, with an arithmetic expansion nested in a command substitution
+    ("echo \"$(echo $((1+2)))\"\ngit commit -q -F - <<'EOF'\nit's the body\nEOF\ngit push -q origin main", "Bash")])
 def test_a_hidden_merge_or_push_is_read(root, command, tool):
     # round 4's outside findings 2 to 4: one unbalanced quote, `eval` with unquoted words, `$name = <command>`
     assert "(I3)" in refused(tg.subagent_decide, call(tool, agent=W, command=command), str(root))
