@@ -36,7 +36,9 @@ for an in-place hand-over (the gauge's warning at 54 %). v2.7 is the one open br
     - `a9bf0aec3c77da2ff`: Lane Records round 2 worker (`issue/atrio-20261216-2-records`, from 8170a12b), with items
       113 and `/cto/35`'s `items:` ruling.
     - `aaf677581acf18c55`: Lane 107 round 2 worker (`issue/atrio-20261216-2-107`, from 5dfa2d79).
-    - `a382b068f73b6ba67`: the Drills fixture designer (writes under `<scratch>/atrio-drills/`; starts nothing).
+    - `a382b068f73b6ba67`: the Drills designer, **ended**: drill 4 ready (`<scratch>/atrio-drills/`, README and
+      `runs/LAUNCH-LINES.txt`; read with `read_drills.py drill4`). Asked the CTO for a $7 technical cap (about 6M
+      tokens) and a ruling: DoD 4's "every hash unchanged" against SKILL.md §2 step 7.7's one appended queue line.
   - **Next, on each report:** a record per review; a fresh delta review per worker head (Opus for Records and 107);
     the full suite and merge per lane, holding the Architect's docs pushes for each merge's whole check; Lane 107
     needs the CEO's go at its reviewed head. Lane 83's fold adds the Architect's test that an unseen variable passes
