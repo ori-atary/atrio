@@ -116,9 +116,18 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - **Lane 107**: `issue/atrio-20261216-2-107`, backlog item 107, the start-load audit.
 - **Lane Records**: `issue/atrio-20261216-2-records`, backlog item 111, the board checks (`/cto/33`); code class,
   beside Lanes 83 and 107, not holding the tag.
-- **Lane Tie**: the docs gate's tie test, its own small code lane; branch to be named at its opening.
+- **Lane Tie**: folded into Lane Docs (`/cto/37`); no branch of its own.
 - **Lane Drills**: drills 1 and 4 with T3, on the merged main (`/cto/30`).
 - **Lane Docs**: the docs gate (the manual, the outsider test, the CEO's go on the README and vision wording).
+  Its code part: `issue/atrio-20261216-2-docs` (`/cto/46`, `/cto/50`, `/cto/53`, `/cto/55`); its text part, after Lane
+  Cycle-Text: `issue/atrio-20261216-2-docs-text`.
+- **Lane Probes**: items 114 and 115's five harness probes (`/cto/52`); scratch fixtures and the TL's runs, no branch.
+- **Lane Log**: `issue/atrio-20261216-2-log`, item 114: the states, the event log and the checker in the gauge.
+- **Lane Gates**: `issue/atrio-20261216-2-gates`, item 114: gates 1 to 6, the session-start text, `booted`.
+- **Lane Cycle-Text**: `issue/atrio-20261216-2-cycle-text`, item 114's text: STANDARD §8, the role skills and their
+  template, `/compaction-roleopt`; CEO-gated.
+- **Lane Harness**: `issue/atrio-20261216-2-harness`, item 115: the fixture, workload, key, runner and checker tests.
+- **Lane Signing**: item 115's rehearsals and signing run, the TL's capped runs; no branch.
 
 ## Lane states
 - 2026-12-16: planned. T waits for G2 (brief `atrio-20261215-1`): its fresh delta review is running. Nothing is open.
@@ -237,6 +246,7 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 07:27 UTC Lane Probes: opened 07:00 on `/cto/52` (designer, then the TL's capped runs in a scratch fixture). P3 yes (a Stop block holds in print mode; 0.11M); P1 yes (a blocked automatic compaction is tried again at the next request; 0.48M); P4 yes (a 9,000-character session-start body reaches the model whole). P5 running (two forms, about an hour idle); P2 only if P5 shows an idle compaction (`/cto/54`).
 - 2026-12-18 07:57 UTC Lane Records: MERGED at 0fe9553 (from 349bafda; required check 5108 passed, 4 skipped). The gauge's prompt hook on main already prints the new form ("24 board warnings … none of them a fault"). Spend: Records' rounds 2 to 4 and their reviews 14.7M; the TL's window and sub-agents since 06:59 18.5M; v2.7 about 550M on the TL's side.
 - 2026-12-18 07:57 UTC Lane Probes: the designer took 5.3M against the TL's 1.5M figure (past twice; reported to the CTO); the lane closes near 6.5M against 5M central, 8M buffered.
+- 2026-12-18 07:58 UTC Lane Docs: its code part opened on `/cto/55` from main at 09775a2, worktree `.worktrees/atrio-20261216-2-docs`, beside Lane Log (different files); a Sonnet worker, then an Opus review; TL estimate 4M central, 6M buffered. Its text part waits for Lane Cycle-Text.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
