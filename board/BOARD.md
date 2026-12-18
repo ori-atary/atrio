@@ -9,7 +9,7 @@ None right now.
 
 ## Next for the CEO
 
-- One `/atrio` window, when the CTO says it is ready: the three helpers (`2026-12-17-role-helpers-in-v2-7.md`), the CTO's charter path (item 105), and the sub-agents' window (item 109).
+- One `/atrio` window, when the CTO says it is ready: the three helpers (`2026-12-17-role-helpers-in-v2-7.md`), the CTO's charter path (item 105), the sub-agents' window (item 109), and a "Sub-projects" paragraph in this repository's profile (`2026-12-18-sub-project-tls-under-the-cto.md`).
 - His go on the README, `docs/vision.md` and the manual's wording (`2026-12-17-readme-vision-direction-and-human-read.md`), from the docs gate.
 - His go on the v2.7 release note, before the tag (`docs/releases.md`, step 3).
 
