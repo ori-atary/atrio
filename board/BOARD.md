@@ -1,11 +1,10 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 08:57 local.
+Refreshed: 2026-12-18 08:58 local.
 
 ## Decisions waiting
 
-- The go on `skills/atrio/SKILL.md` at Lane 107's head fe2870af (the start-load check and the per-line approval page; `atrio-20261216-2/cto/50`).
 
 ## Next for the CEO
 
@@ -19,7 +18,7 @@ Refreshed: 2026-12-18 08:57 local.
   - Merged: T, the gauge, and the helpers' guard (L1-L4 passed).
   - Merged: S and K, on the CEO's go.
   - Merged: item 83's guard hardening (dc71a84).
-  - In review: Lane Records (its last round). Item 107 waits for the CEO's go at fe2870af.
+  - In review: Lane Records (its last round). Item 107 merging on the CEO's go (`2026-12-18-go-v2-7-startload-107.md`).
   - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes first.
   - Then drill 4, the docs gate, the release note and the tag.
 - The benchmark: brief `atrio-20261217-9` is closed, accepted in part. The next benchmark brief follows the v2.7 tag, and its grant is the CEO's.
