@@ -387,7 +387,7 @@ class Check:
         ok = self.find('gate 6 pass', self.b, stop)
         if ok is None:
             implied = self.find('boot implied', self.b, stop)
-            return FAIL, 'booted did not pass' + (' (the boot ended as "boot implied")' if implied else '')
+            return FAIL, 'booted did not pass' + (' (the boot ended as "boot implied")' if implied is not None else '')
         why = self.booted_checks(ok)
         refused = len(self.all('gate 6 refusal', self.b, ok))
         if why:
