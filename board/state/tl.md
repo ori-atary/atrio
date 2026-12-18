@@ -50,16 +50,19 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
   answer or keeps the sentence. GitEnv's S1 and nice 1 are item 125, after the tag.
 - **GitEnv MERGED** at 7c11ace (17.8M vs 6M/9M, 3.0x; overrun sent to the CTO 15:50 with levers: workers capped
   near 150k, Sonnet for fix rounds and text, workers run no full suite; one review per lane is the CTO's call).
-- **DRAIN since 15:59 UTC** (the gauge's warning at 50 %, hand-over line 330,000): no new sub-agent. Told to finish
-  and report: Gates phase 2 worker `adeb50a2b5b205f79` (`issue/atrio-20261216-2-gates`, phase 2: gates 1, 2, 4, 5,
-  the registration, the CEO's names; plus phase 1's should-fix 4); Harness delta reviewer `a2ceb1f23bc8fc4f5`
-  (`issue/atrio-20261216-2-harness` 4fe4548f..287c2a7d). **Lane Spend MERGING** at 0e828ac3 (my background merge,
-  output `<scratchpad>/spend-merge.txt`; holds asked of the CTO and the Architect; re-check if interrupted: then its
-  merge line with spend, the forecast re-stated (`/cto/65`), "released" to both).
+- **DRAIN since 15:59 UTC done:** every sub-agent ended (Gates phase 2 `adeb50a2b5b205f79`, Harness delta reviewer
+  `a2ceb1f23bc8fc4f5`). **Lane Spend MERGING** at 0e828ac3 (my background merge, output `<scratchpad>/spend-merge.txt`;
+  holds asked of the CTO and the Architect). Then at once **Harness's merge** at
+  287c2a7dbf9891f7b9dea953e74e91b42fa7a3b0 under the same holds (script: copy `<scratchpad>/merge-spend.sh` with the
+  branch and head changed). Re-check either if interrupted. At each: the merge line with spend and the forecast
+  (`/cto/65`), then "released" to both.
 - **Running** (state lines in the lane file):
-  - **Gates** (27M/40M; 36.5M at 15:48): phase 1 at 597d0297 FAILED its first top-tier review (M1 gate 6 fails
-    closed; record `...-gates-597d0297.md`); phase 2 as above. Then Lines (5M/8M) right after Gates merges.
-  - **Gates phase-1 fold (next, after phase 2 reports):** a fresh Opus worker: review `...-gates-597d0297.md` M1,
+  - **Gates** (27M/40M; 36.5M at 15:48 before phase 2's end): phase 1 at 597d0297 FAILED its first top-tier review
+    (M1 gate 6 fails closed; record `...-gates-597d0297.md`); phase 2 built at 2e304076 (see the lane file). Hook
+    entries for the CEO's `/atrio` window and text for Cycle-Text are in that worker's report (lane line 16:0x).
+    Then Lines (re-priced 20M/30M) right after Gates merges.
+  - **Gates phase-1 fold (NEXT, after the re-boot):** a fresh Opus worker; first `git merge origin/main` into the
+    branch (no rebase: pushed) and add the gauge's `run_git` copy to `tools/test_git_env.py`'s equality test; then review `...-gates-597d0297.md` M1,
     should-fix 1-3, 5 and nices 7-10 (4 and 11 are phase 2's); the check-in rule per `-18-1/architect/7` (944b194):
     the first `booted` of a boot with fewer recipients than other roles is refused once, naming the count and the act;
     a later `booted` passes whatever the count, its line carrying the count, `check` a note only; the profile's read
