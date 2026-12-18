@@ -31,8 +31,8 @@ No sub-agent of mine is running.
   page and the manual at the merges. Gate 6 ruled (`944b194`): the check-in is refused once per boot, then logged; `boot_gate` off until the TL's live boot, whose rows I owe `docs/harness-facts.md`.
 - **Consults `atrio-20261218-3`, `-4`** (named context lines; item 124): `-3` ANSWERED (`e696a1f`), the CEO accepted its three
   points (`2eb3e87`, scope `/cto/62`). `-4`, the names: ANSWERED (`b13b8a4`); the CEO picked the set (`/cto/64`). Cycle-Text merged (`63beb2d`): the vocabulary binds as convention 16
-  of `docs/architecture.md`; the pages say two rules stand side by side until Lines merges (`19bc03e`). **Owed at Lane Lines' merge:** the rule "the gauge's settings carry token amounts only, old keys read one release" into `docs/architecture.md`;
-  `docs/gauge-failures.md` wholly in the picked names (drop its two interim notes), the alarm at the setting, the order repeated each 10,000 tokens; the floors (223,000 range, 293,000 setting) in `docs/adopting.md` and `docs/facts.md`; forward lines in `-3` and `-4`.
+  of `docs/architecture.md`; the pages say two rules stand side by side until Lines merges (`19bc03e`). **Lane Lines merged (`6d5dff9`), its docs written:** convention 17 (token amounts only), the gauge page's lines section, the floors in `docs/adopting.md` and `docs/facts.md`, forward lines in `-3` and `-4`.
+  **Owed first after the compaction:** rewrite `docs/gauge-failures.md`, "Capacity: the denominator" (marked there as not trued up: it still speaks of percents) against the merged gauge; ask the CTO which release drops the old keys; this repository's config still holds `hand_off_at` (the gauge notes it; the CEO's window removes it).
 - **Consult `atrio-20261218-2`** (Lane Records after two FAILs, §6): answered; (A) with three additions; `/cto/44` took one.
 - **Consult `atrio-20261217-10`** (`/atrio`'s start-load audit, item 107): answered; threshold 10,000 estimated
   tokens, chars / 2.7. Lane 107 merged (`0c57a1b`); its docs are written.
@@ -78,7 +78,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`; `-16-2/cto/61` and the renumbering to `-18-3`; `-16-2/cto/63` (consult `-18-4`); the ack with the CEO's pick (`/cto/64`); its re-boot note with ruling `/cto/65` (workers near 150k, fix rounds on Sonnet). The TL: every hold and release from GitEnv's to Cycle-Text's (22:53); the Lane Spend ask; its two gate questions; its live-check report and the 2.1.346 correction; its notice on Lines. The CTO: the "boot implied" observation; `/cto/69` (items 128, 129).
 - Next ids of mine: `atrio-20261218-4/architect/2`; `atrio-20261218-3/architect/2`; `atrio-20261218-1/architect/12`; `seat/architect/24` (the in-place hand-over notice was `/23`, 22:57 local; the gauge marks this window handed off); `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/35`; `atrio-20261217-8/architect/3`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/37`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
 
