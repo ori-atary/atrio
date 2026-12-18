@@ -27,7 +27,9 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     guard's hand checks, after that window lands.
   - `/cto/37`: Tie into Docs, drill 1 after the tag, central 585M; `/cto/38`: drill 4's $7 cap and DoD 4's pointer
     line; `/cto/39`: 107 round 3; `/cto/40`: 83's fold, glued braces out; `/cto/41`: item 114 in v2.7, the stale-state
-    rule.
+    rule; `/cto/42`: Records round 3 (A), a third fail back to the CTO; `/cto/43`: DoD 4 allows what the one page lists
+    and the human approves, drill 4's line-3 fold goes into Lane 107, drill 4 runs again on the final main before the
+    tag (about 7M); `/cto/44`: the dated-line rule into Records' round 3.
 - **The interim brief line ended** (`-17-7/cto/7`).
 
 ## Work in flight (agent task ids, brief ids)
@@ -79,9 +81,9 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
 ## Message ids handled since the last hand-over
 - **2026-12-17 (gen 3, after 16:43):** `-16-2/cto/22` to `/cto/30`, `-17-7/cto/6` and `/cto/7`; the Architect's
   `-16-2/architect/3` to `/7`.
-- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/41`, `seat/cto/14`; the Architect's `seat/architect/14` and `/15`,
+- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/44`, `seat/cto/14`; the Architect's `-18-2/architect/1`; the Architect's `seat/architect/14` and `/15`,
   `-16-2/architect/8` and `/9`.
-- The last message handled from the CTO is `/cto/41`; from the Architect, `-16-2/architect/9`.
+- The last message handled from the CTO is `/cto/44`; from the Architect, `-16-2/architect/9`.
 
 ## Messages drafted, not sent
 - None.
