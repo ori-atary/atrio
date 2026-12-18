@@ -34,7 +34,7 @@ for an in-place hand-over (the gauge's warning at 54 %). v2.7 is the one open br
   - **Running sub-agents at the drain (03:58 UTC), each sent the drain line:**
     - `ab7d669b548b7f21f`: the top-tier (Fable) review of Lane 83 at 1574e7ef, **drained without a verdict**. Its crafted
       comparison (682,024 decisions: none main refuses allowed) and its mutation run (49: 40 caught, 9 survived, 8
-      checks unpinned) finished; only a fuzz (no pytest) may still run. It waits for the resume to re-run 10 mutants. Resume it by id after the re-boot for the verdict. Provisional, no must-fix
+      checks unpinned) and fuzz (360,000) finished; nothing of it runs. It waits for the resume to re-run 10 mutants. Resume it by id after the re-boot for the verdict. Provisional, no must-fix
       so far; should-fixes: arithmetic in double quotes reopens gaps; a helper's or reviewer's own scratch worktree
       removal and `git apply` refused without a way; glued-brace script blocks unread (item 83's own hole: a scope
       decision for the CTO); three tests. Also: the Architect's unseen-variable test is not in the head.
