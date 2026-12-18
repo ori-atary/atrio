@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 08:58 local.
+Refreshed: 2026-12-18 09:58 local.
 
 ## Decisions waiting
 
@@ -19,7 +19,7 @@ None right now.
   - Merged: T, the gauge, and the helpers' guard (L1-L4 passed).
   - Merged: S and K, on the CEO's go.
   - Merged: item 83's guard hardening (dc71a84).
-  - In review: Lane Records (its last round). Item 107 merging on the CEO's go (`2026-12-18-go-v2-7-startload-107.md`).
+  - Merged: the start-load check (item 107, 0c57a1b) and the record checks (Lane Records, 0fe9553).
   - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes first.
   - Then drill 4, the docs gate, the release note and the tag.
 - The benchmark: brief `atrio-20261217-9` is closed, accepted in part. The next benchmark brief follows the v2.7 tag, and its grant is the CEO's.
@@ -46,7 +46,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 
 | Brief | Measured | Grant | Ceiling |
 |---|---|---|---|
-| `atrio-20261216-2` (v2.7) | about 502M (at Lane 83's merge) | 680M | 800M |
+| `atrio-20261216-2` (v2.7) | about 550M (at Lane Records' merge) | 680M | 800M |
 | `atrio-20261217-9` (benchmark) | 182.7M, closed | 175M | 187.5M |
 
 ## The CEO's page
