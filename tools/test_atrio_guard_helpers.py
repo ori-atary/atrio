@@ -714,6 +714,8 @@ def test_the_bash_reading_joins_where_bash_does_and_nowhere_else():
     assert read("bash <<'EOF'\ngit \\\nmerge x\nEOF") == "bash  \ngit merge x\n"  # fed to a shell: its commands
     assert read("echo \"<<EOF\"\nrm x") == "echo \"< <EOF\"\nrm x"  # a `<<` in quotes opens no here-document
     assert read("echo $((1<<2)) $((x << y))\nrm x") == "echo $((1<<2)) $((x << y))\nrm x"
+    # `))` closes the arithmetic frame, in double quotes too: the next line's quotes are read as quotes
+    assert read("echo \"$((1+2))\"\necho \"<<EOF\"\nrm x") == "echo \"$((1+2))\"\necho \"< <EOF\"\nrm x"
 
 
 def test_the_powershell_reading_joins_a_backtick_that_starts_a_token_only():
@@ -741,6 +743,7 @@ GAP_WRITES = [
     ("Copy-Item -Destin .claude/atrio.json {out}/r.md", "PowerShell"),
     ("Set-Content -Val x .claude/atrio.json", "PowerShell"),
     ("echo \"<<EOF\"\nrm -rf .claude", "Bash"), ("git log --format=\"<<EOF\"\nrm -rf .claude", "Bash"),
+    ("echo \"$((1+2))\"\necho \"<<EOF\"\nrm -rf .claude", "Bash"),  # review of 1574e7ef, Should fix 1
     ("Write-Output \"<<EOF\"\nRemove-Item -Recurse .claude", "PowerShell"),
     ("cp {out}/r.md .claude/atrio.json # note", "Bash"), ("rsync {out}/r.md .claude/atrio.json # note", "Bash"),
     ("echo done # it's ok\nrm -rf .claude", "Bash"), ("# don't forget\ncp {out}/r.md .claude/atrio.json", "Bash"),
@@ -770,7 +773,9 @@ def test_the_scanners_gaps_are_read(root, tmp_path, command, tool):
     ("Write-Output \"$(git merge x)\"", "PowerShell"), ("echo `git merge x`", "Bash"),
     ("<# a\nnote #> git merge x", "PowerShell"), ("Write-Output done # it's ok\ngit merge x", "PowerShell"),
     ("git commit -m @'\nit's a note\n'@\ngit push origin main", "PowerShell"),
-    ("git commit -m \"$(cat <<'EOF'\nSubject \"odd\nEOF\n)\"\ngit merge x", "Bash")])
+    ("git commit -m \"$(cat <<'EOF'\nSubject \"odd\nEOF\n)\"\ngit merge x", "Bash"),
+    # review of 1574e7ef, Should fix 1: a double-quoted `$((...))` left the reading in arithmetic context
+    ("echo \"$((1+2))\"\ngit commit -q -F - <<'EOF'\nit's the body\nEOF\ngit push -q origin main", "Bash")])
 def test_a_hidden_merge_or_push_is_read(root, command, tool):
     # round 4's outside findings 2 to 4: one unbalanced quote, `eval` with unquoted words, `$name = <command>`
     assert "(I3)" in refused(tg.subagent_decide, call(tool, agent=W, command=command), str(root))
@@ -788,6 +793,22 @@ def test_a_helper_and_a_reviewer_may_not_force_a_worktree_away_apply_or_pull(roo
         tg.subagent_decide(call(tool, agent=W, command=command), str(root))  # a worker's own worktree is its own
     for command in ("git worktree remove .worktrees/x", "git worktree list"):
         tg.subagent_decide(call("Bash", agent=R, command=command), str(root))
+
+
+def test_the_refusal_names_the_way_for_a_scratch_worktree_and_an_export(root):
+    # review of 1574e7ef, Should fix 2: both forms stay refused wherever they point, and the reason says what passes
+    shell_config(root)
+    for agent in (HELPER, R):
+        for tool in ("Bash", "PowerShell"):
+            reason = refused(tg.subagent_decide, call(tool, agent=agent, command="git worktree remove --force "
+                                                      "../scratch/wt"), str(root))
+            assert "delete its folder, then run `git worktree prune`" in reason, reason
+            assert "patch -p1" not in reason, reason
+            reason = refused(tg.subagent_decide, call(tool, agent=agent, command="git apply --check e.diff"),
+                             str(root))
+            assert "apply it with `patch -p1`" in reason and "worktree prune" not in reason, reason
+        reason = refused(tg.subagent_decide, call("Bash", agent=agent, command="git commit -m x"), str(root))
+        assert "The way" not in reason, reason
 
 
 def test_a_reviewer_never_merges_by_gh_whether_or_not_its_entry_names_no_merge(root):
@@ -834,7 +855,7 @@ HONEST = [
     ("Get-ChildItem `\n  -Recurse -Filter *.py tools", "PowerShell"), ("echo \"<<EOF\" && git status", "Bash"),
     ("X={out}/a.txt; echo hi > \"$X\"", "Bash"), ("$o = '{out}/a.txt'; Set-Content -Path $o -Value x", "PowerShell"),
     ("try { git status } catch { Write-Output 'no' }", "PowerShell"), ("eval \"git status\"", "Bash"),
-    ("cmd //c dir", "Bash"), ("echo $((1<<2))\ngit status", "Bash"),
+    ("cmd //c dir", "Bash"), ("echo $((1<<2))\ngit status", "Bash"), ("echo \"n=$((n+1))\"\ngit status", "Bash"),
 ]
 
 

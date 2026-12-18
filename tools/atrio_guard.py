@@ -1446,6 +1446,8 @@ def _bash_reading(text, join, depth=0):
     and so is one in the body of a here-document whose delimiter is not quoted, before its end line is looked for."""
     out, joins, pending = [], 0, []
     stack = [["cmd", 0]]  # contexts: cmd (with its open parentheses), dq, sq, ansi ($'...'), bq (`...`), arith
+    # an arith frame opens at depth 0 on `$(`: the second `(` is counted as an open parenthesis, so `))` closes the
+    # frame; opened at 1, the frame outlived its `))` and a quote after it flipped the quoting of every later line
     i, n, line_out = 0, len(text), 0
     while i < n:
         ch, kind = text[i], stack[-1][0]
@@ -1476,7 +1478,7 @@ def _bash_reading(text, join, depth=0):
             elif ch == "`":
                 stack.append(["bq", 0])
             elif text.startswith("$(", i):
-                stack.append(["arith", 1] if text.startswith("$((", i) else ["cmd", 0])
+                stack.append(["arith", 0] if text.startswith("$((", i) else ["cmd", 0])
                 out.append(text[i:i + 2])
                 i += 2
                 continue
@@ -1492,7 +1494,7 @@ def _bash_reading(text, join, depth=0):
         elif ch == "`":
             stack.append(["bq", 0])
         elif text.startswith("$(", i):
-            stack.append(["arith", 1] if text.startswith("$((", i) else ["cmd", 0])
+            stack.append(["arith", 0] if text.startswith("$((", i) else ["cmd", 0])
             out.append(text[i:i + 2])
             i += 2
             continue
@@ -2074,6 +2076,20 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
         _each_reading(command, hook.get("tool_name"), judge)
 
 
+def _scratch_way(subs):
+    """The way to do in one's own scratch what a refused `git worktree remove --force` or `git apply` does there.
+
+    The two forms are refused by their text wherever they point, so a reviewer or a helper cleaning up its own
+    scratch worktree, or checking an export in its own copy, is told the form that passes; nothing refused changes.
+    """
+    ways = []
+    if "worktree remove --force" in subs:
+        ways.append("for a scratch worktree of your own, delete its folder, then run `git worktree prune`")
+    if "apply" in subs:
+        ways.append("for an export in a scratch copy of your own, apply it with `patch -p1`")
+    return ". The way: " + "; ".join(ways) if ways else ""
+
+
 def _refuse_agent_git(agent, entry, config, flags):
     """The merge, commit and push rules of a sub-agent's command, read from its flags (_command_flags)."""
     # a helper (an entry with a `tools` list) carries no_merge and no_commit_or_push whether or not it names them:
@@ -2087,9 +2103,10 @@ def _refuse_agent_git(agent, entry, config, flags):
     # the git rule before the push form, so a helper is told it pushes nothing rather than how a worker pushes
     if (helper or reviewer) and flags["git"] & set(REVIEWER_GIT_REFUSED):
         named = ", ".join(sorted(flags["git"] & set(REVIEWER_GIT_REFUSED)))
+        way = _scratch_way(flags["git"])
         if helper:
-            raise Refuse("%s makes no commit, push or change of the repository: no %s (I9)" % (agent, named))
-        raise Refuse("%s changes nothing it reviews: no %s (I4)" % (agent, named))
+            raise Refuse("%s makes no commit, push or change of the repository: no %s (I9)%s" % (agent, named, way))
+        raise Refuse("%s changes nothing it reviews: no %s (I4)%s" % (agent, named, way))
     branches = _name_list(entry, "no_push_to", agent)
     if branches:
         integration = config.get("integration_branch", "main")
