@@ -9,7 +9,7 @@ None right now.
 
 ## Next for the CEO
 
-- Now: the short `/atrio` window for smaller role windows (its text is in the CTO's message), then `/autocompact 294000` typed in each role window, the TL's last (`2026-12-18-smaller-role-windows-and-carry-on.md`).
+- Now: the short `/atrio` window for smaller role windows (its text is in the CTO's message), then `/autocompact 300000` typed in each role window, the TL's last (`2026-12-18-smaller-role-windows-and-carry-on.md`).
 - A second `/atrio` window, when the CTO says it is ready: the hooks of items 114 and 115 for this repository, and the profile's "Token envelope" and "Not read" paragraphs (`atrio-20261216-2/cto/56`). The first one landed at 48914db.
 - His go on the README, `docs/vision.md` and the manual's wording (`2026-12-17-readme-vision-direction-and-human-read.md`), from the docs gate.
 - His go on the v2.7 release note, before the tag (`docs/releases.md`, step 3).

@@ -24,3 +24,12 @@ figure (465M to 613M) counted the TL's side only, and the 1B-a-week envelope was
    forecast to the tag about 1.4B to 1.55B with the smaller windows. The CTO reports the measured total, windows
    included, at every merge.
 3. **Fewer messages between roles:** only those that change a decision or carry a record.
+
+**Addendum** (2026-12-18, about 13:45 local, the CEO in the CTO's window, after the CTO advised the TL at 500,000
+until the signing run passes):
+> Why tl is unique? Why not all on 300 (i rather rounding up)
+
+All three role windows take the setting **300,000** in a 400,000 window, the TL included, from the start. The gauge's
+lines (`place_lines`, gap 34,000): compaction about 266,000, hand-over 240,000, warning 190,000; the hand-over keeps
+26,000 of room before the compaction (20,000 at 294,000). The TL's fallback in point 1 stays, should its first two
+cycles show its drain eating the hour. Each running window takes `/autocompact 300000`.
