@@ -1,11 +1,11 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 23:55 local.
+Refreshed: 2026-12-19 01:03 local.
 
 ## Decisions waiting
 
-None right now.
+- Go on CLAUDE.md's one sentence for the `/atrio` window (`atrio-window-plan.md` 1.6): "keeps those hooks as they are" becomes "keeps every gauge entry on that path". The CTO recommends yes.
 
 ## Next for the CEO
 
@@ -15,7 +15,7 @@ None right now.
 - Done: a new project starts from this repository's context lines (A, `2026-12-18-starting-effective-range.md`).
 - Done: the go on Lane Gates' setup instructions (`2026-12-18-go-v2-7-gates-skill.md`).
 - Done: the names for the context lines picked (`2026-12-18-named-context-lines.md`).
-- A second `/atrio` window, when the CTO says it is ready: the hooks of items 114 and 115 for this repository, and the profile's "Token envelope" and "Not read" paragraphs (`atrio-20261216-2/cto/56`); `.claude/roleopt.json`'s fallback numbers to 550000 and 72, and the profile's notes that still say 300,000 (records `-18-2` and `-18-3`). The first one landed at 48914db.
+- The `/atrio` window is READY (the CTO gave the prompt, 2026-12-19 about 00:50; the CEO starts it in the morning, after `/clear`): the plan `board/briefs/atrio-20261216-2/atrio-window-plan.md`. Was: the hooks of items 114 and 115 for this repository, and the profile's "Token envelope" and "Not read" paragraphs (`atrio-20261216-2/cto/56`); `.claude/roleopt.json`'s fallback numbers to 550000 and 72, and the profile's notes that still say 300,000 (records `-18-2` and `-18-3`). The first one landed at 48914db.
 - His go on the README, `docs/vision.md` and the manual's wording (`2026-12-17-readme-vision-direction-and-human-read.md`), from the docs gate.
 - His go on the v2.7 release note, before the tag (`docs/releases.md`, step 3).
 
