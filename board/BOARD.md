@@ -1,15 +1,16 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 20:03 local.
+Refreshed: 2026-12-18 20:08 local.
 
 ## Decisions waiting
 
-- Cycle-Text review S4: should a new project get a starting number for its effective range (this repository's 330,000, ending at the hand-over line), or none? The CTO recommends the starting number (`atrio-20261216-2/cto/65` point 4).
+None right now.
 
 ## Next for the CEO
 
 - Done: the named context lines consult accepted (`2026-12-18-named-context-lines.md`); the role windows moved to 400,000 (typed in all three).
+- Done: a new project starts from this repository's context lines (A, `2026-12-18-starting-effective-range.md`).
 - Done: the go on Lane Gates' setup instructions (`2026-12-18-go-v2-7-gates-skill.md`).
 - Done: the names for the context lines picked (`2026-12-18-named-context-lines.md`).
 - A second `/atrio` window, when the CTO says it is ready: the hooks of items 114 and 115 for this repository, and the profile's "Token envelope" and "Not read" paragraphs (`atrio-20261216-2/cto/56`); `.claude/roleopt.json`'s fallback numbers to 550000 and 72, and the profile's notes that still say 300,000 (records `-18-2` and `-18-3`). The first one landed at 48914db.
