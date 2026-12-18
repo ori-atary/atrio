@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 21:20 UTC. Seat generation 3; handed over in place at 19:16 and re-booted after the
+Last event covered: 2026-12-18, 23:05 UTC. Seat generation 3; handed over in place at 19:16 and re-booted after the
 compaction near 21:10 (setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -34,26 +34,23 @@ compaction near 21:10 (setting 400,000, hand-over line 330,000). v2.7 (`atrio-20
 ## Work in flight (agent task ids, brief ids)
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, GitEnv 7c11ace, Spend
   290fe6d, Harness 0a3f746, Gates 2bf5064, **Cycle-Text 63beb2d** (47.6M; the CEO's go `/cto/70`; lane line 20:53).
-- **Lines MERGED at 6d5dff9** (21:56 line; 37.1M vs 20M/30M). **`/cto/72` plan** committed (`atrio-window-plan.md`,
-  with `/cto/73`'s answers at 4861b99); the window opens after item 128 merges and my live boot passes: then one line
-  to the CTO, who brings the CEO the prompt.
-- **NOW, item 128** (Lane 128, opened 21:56; `.worktrees/atrio-20261216-2-item128`, branch `issue/atrio-20261216-2-item128`
-  from b026a50; Sonnet worker `a207154335f3cfbf6`, brief `<scratchpad>/item128-brief.md`, 3M/4.5M; it pushes its new
-  branch). Then a fresh delta review, and **my live boot** in `<scratch>/atrio-liveboot/` (built by a helper, dry run
-  passed; hooks installed and first commit made; run A then run B, never at once; `CC` set to the launch command;
-  `read.sh a|b`; EXPECT.md; the gauge is the item-128 worktree's, so re-run `dry/dry.py` if its hash changed from
-  a11efef72db4fb2c). Then the merge, then the line to the CTO.
-- **Harness follow-up** (after Lines; before the signing run; 6M/9M): its delta review's S1 (mark 9 accepts a wrong
-  cut the hook logs) and nices 1-4, the real gate names in `GATE_EVENTS`, the line keys, `TEXT_MARKERS`, `NAMES`; the
-  signing config's window values; a signing mark for gate 1 in the real role windows (panel, after a peer's turn;
-  `/cto/68`); `check`'s band for a compaction held by gate 2; the run records its harness version; Lines' nice 4.
+- **Merged since the re-boot:** Lines 6d5dff9 (37.1M), **Lane 128 cca0ce9** (7.6M vs 3M/4.5M, 2.5x: its first delta review
+  FAILED on a resumed boot failing open; overrun reported). My live boot with `boot_gate` on PASSED at 0207015, with a
+  resume (`<scratch>/atrio-liveboot/`, runs A, B, C; `read.sh a|b`; out/ and state/ hold each run). **`/cto/72`:** the
+  window plan is `board/briefs/atrio-20261216-2/atrio-window-plan.md` with `/cto/73`'s answers; its conditions are met
+  and the CTO brings the CEO the prompt (set for the CEO's morning).
+- **NOW, Lane HarnessFU** (`.worktrees/atrio-20261216-2-harnessfu`, from fb6aef2; Opus worker `a258d8a23b10bcba3`, brief
+  `<scratchpad>/harnessfu-brief.md`, 6M/9M; it pushes its new branch) and **Lane GaugeFU** (`.worktrees/atrio-20261216-2-gaugefu`,
+  from fb6aef2; Sonnet worker `ac15da194d3ea799c`, brief `<scratchpad>/gaugefu-brief.md`, 2M/3M). Lane lines 23:03. Then
+  one delta-sized review each (capped, `/cto/71`), records, holds, merges serially (`<scratchpad>/merge-128.sh` as model).
 - **Docs' text part** with the second picture (13.5M/20M, re-priced by `/cto/71`); holds `--board` help text (S1 of
   `docs-88a5c6ef`) and two zone spellings.
 - **Signing** (50M/75M, reviews re-priced by `/cto/71`): after Lines, item 128 and the Harness follow-up. **Drill 4's
   final run** (10M/14M) on the final main (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID).
   **The tag waits for:** the signing run, the docs gate, drill 4's final run. Drill 1 after the tag.
-- **Spend:** 1,780.6M every window since 12-16 at 19:15 (at Cycle-Text's merge). Forecast to the tag: sub-agents about
-  90M central, 135M buffered, plus the `/cto/72` plan (about 6M/9M), plus my window (about 10M an hour).
+- **Spend:** 1,856.1M every window since 12-16 at 19:15 (at item 128's merge). Forecast to the tag: sub-agents about
+  85M central, 128M buffered (HarnessFU 6M and GaugeFU 2M with a review each, Docs' text part 13.5M, Signing 50M, drill 4
+  10M), plus my window (about 10M an hour).
 - **Merged worktrees for a clean-up:** `.worktrees/atrio-20261217-1-allowedtext`, `-5-logo`, `-15-1-release`, and
   `-16-2-` `t`, `gauge`, `guard`, `s`, `k`, `83`, `107`, `records`, `docs`, `log`, `gitenv`, `spend`, `harness`, `gates`,
   `cycle-text`; `spend` holds an untracked `scratch_nl/` copy of the Architect's script.
@@ -67,14 +64,15 @@ compaction near 21:10 (setting 400,000, hand-over line 330,000). v2.7 (`atrio-20
 ## Message ids handled since the last hand-over
 - 2026-12-18 since the 10:24 re-boot: the CTO's `/cto/61` to `/cto/65` (each acked); the Architect's `seat/architect/20`,
   `/21`, `-16-2/architect/17`, `/18`, `/19`, `-18-1/architect/7`, `atrio-20261218-1/architect/9`, `-16-2/architect/25`-`/32`; the
-  CTO's `/cto/66`-`/cto/72` (each acked).
+  CTO's `/cto/66`-`/cto/73` (each acked); the Architect's `-16-2/architect/35`-`/38` (no ack needed).
 
 ## Messages drafted, not sent
 - None.
 
 ## Files outside the repo
 - **The installation profile** (private): the machine rules for every sub-agent brief.
-- **`<scratchpad>/add_state.py LANES TEXTFILE`** appends state bullets (`{T}` is HH:MM UTC). **`<scratchpad>/merge-*.sh`**
+- **`<scratchpad>/add_state.py LANES TEXTFILE`** appends state bullets (`{T}` is HH:MM UTC; write each bullet as `- 2026-12-18 {T} UTC Lane <name>: ...`, or the merge tool
+  does not see it). **`<scratchpad>/merge-*.sh`**
   run `tools/merge.py` for a lane (copy one, change branch and head). **`<scratchpad>/helper/logspend.py`**: each
   sub-agent's total since a time (set inside); `tools/atrio_spend.py agents` does the same now.
 - **`<scratch>/atrio-probes/`**, **`<scratch>/atrio-drills/`**, **`<scratch>/atrio-livelog/`**, **`<scratch>/atrio-livegates/`**
@@ -129,7 +127,7 @@ compaction near 21:10 (setting 400,000, hand-over line 330,000). v2.7 (`atrio-20
 ## Checklist
 - [x] Log, GitEnv, Spend, Harness, Gates merged; Gates' live checks passed.
 - [x] Cycle-Text merged at 63beb2d.
-- [ ] Lines: delta review of fix round 1 at 35928d7, record, merge.
-- [ ] `/cto/72`: the window plan drafted, trialled, committed; order and hours to the CTO.
-- [ ] Item 128 with the live boot; the Harness follow-up; Docs' text part.
+- [x] Lines merged at 6d5dff9; item 128 merged at cca0ce9 with the live boot.
+- [x] `/cto/72`: the window plan committed; `/cto/73` answered; conditions met.
+- [ ] HarnessFU and GaugeFU; Docs' text part.
 - [ ] Signing; drill 4's final run; the tag; drill 1 after it.
