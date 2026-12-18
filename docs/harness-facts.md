@@ -259,3 +259,23 @@ settles it.
 This one is Git Bash, not Claude Code. Git Bash rewrites an argument that starts with `/`, such as a typed
 `/<role key>`, into a Windows path under its own install folder. A test that passes a slash command to `claude -p`
 from Git Bash sets `MSYS_NO_PATHCONV=1` first (seen in a live test, 2026-12-11).
+
+## The exit status a hook command sees on Windows
+
+This one is Git Bash too. A hook's command runs under Git Bash on Windows, so a rule written on `$?` sees what that
+shell reports, not the Windows status itself. Measured by the Architect on 2026-12-18 (bash 5.2.37 msys, from Git
+for Windows 2.51.1; Python 3.14.2), with a script that leaves by a plain exit with the given status. Nothing was
+aborted.
+
+| The process's status | What `$?` holds | Seen |
+|---|---|---|
+| 0 to 255 | the status | 3, 75, 120 |
+| above 255, below `0xC0000000` | its low byte | `0x24B` gives 75; `0x40010004` gives 4; `0x80000003` gives 3; `0x8000004B` and `0xBFFFFF4B` give 75 |
+| `0xC0000000` or above | 127, or 128 plus a signal's number; never the low byte | `0xC0000005` gives 139 and the shell prints "Segmentation fault"; `0xC000013A` gives 130; `0xC000014B`, `0xC0000409`, `0xC000004B`, `0xC00000FD` and `0xFFFFFFFF` give 127 |
+
+**What rests on it:** the number with which the gauge holds a compaction (75, in the gates lane of brief
+`atrio-20261216-2`, not merged when this was written; `docs/consults/atrio-20261218-1.md`, forward lines). The
+lane's delta review measured the same through the PreCompact entry line
+(`board/reviews/issue-atrio-20261216-2-gates-62e46e93.md`). **Not claimed:** that no program leaves with a status
+below `0xC0000000` that ends in `0x4B`. That review found none that Windows, the C runtime or Python gives by
+itself. Not measured: another shell, or a later Git for Windows.
