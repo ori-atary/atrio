@@ -111,9 +111,11 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - **Lane Guard**: `issue/atrio-20261216-2-guard`, the helpers' guard.
 - **Lane S**: `issue/atrio-20261216-2-s`, the standard (CEO-gated).
 - **Lane K**: `issue/atrio-20261216-2-k`, `/atrio` and the role skills' text (CEO-gated).
-- **Lane 83**: backlog item 83, the guard's scanner (PowerShell reading, the monotone continuation join, the further
-  gaps); branch to be named at its opening.
+- **Lane 83**: `issue/atrio-20261216-2-83`, backlog item 83, the guard's scanner (the monotone continuation join,
+  the further gaps, assignment-following).
 - **Lane 107**: backlog item 107, the start-load audit; branch to be named at its opening.
+- **Lane Records**: `issue/atrio-20261216-2-records`, backlog item 111, the board checks (`/cto/33`); code class,
+  beside Lanes 83 and 107, not holding the tag.
 - **Lane Tie**: the docs gate's tie test, its own small code lane; branch to be named at its opening.
 - **Lane Drills**: drills 1 and 4 with T3, on the merged main (`/cto/30`).
 - **Lane Docs**: the docs gate (the manual, the outsider test, the CEO's go on the README and vision wording).
@@ -178,6 +180,11 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 02:20 UTC Lane Drills: not yet opened; on the merged main after Lanes S and K (`/cto/30`).
 - 2026-12-18 02:20 UTC Lane Docs: not yet opened; its last step before the release note is the CEO's go on the README
   and vision wording (decision ed84adb).
+- 2026-12-18 02:31 UTC Lane 83: opened from main at 8c49307, worktree `.worktrees/atrio-20261216-2-83`. An Opus
+  worker, high-assurance (STANDARD §1: the same guard file failed twice on Sonnet); then a top-tier review, the full
+  suite, the merge. Its scope is the bullet above that begins "item 83's lane takes first", in that order.
+- 2026-12-18 02:31 UTC Lane Records: opened from main at 8c49307, worktree `.worktrees/atrio-20261216-2-records`
+  (`/cto/33`). A Sonnet worker, code class; then an Opus review, the full suite, the merge. About 12M central.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
