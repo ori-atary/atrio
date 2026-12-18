@@ -9,7 +9,7 @@ Architect's findings keep their own facts; this file only gathers them.
 
 - **At every merge:** the TL's lane file gives the lane's estimate (central, buffered) and its measured spend; the CTO
   copies the pair into the table below, with the rounds it took.
-- **At every miss:** the CTO adds one line under "Misses": what was said, what happened, the cause, the record.
+- **At every miss:** the CTO adds one row under "Findings": what happened, why, now what, with its record.
 - **At every milestone:** the forecast against the measured total, role windows included.
 - **Measured the same way each time:** every session of this repository's transcript folder, each message once, the
   four usage fields (backlog item 122 makes this a tool; until then the TL's helper script).
@@ -31,27 +31,22 @@ Architect's findings keep their own facts; this file only gathers them.
 | Lane 83 (guard) | (`lanes.md`) | its last three agents: 20.8M | 2 and a fold | `lanes.md` |
 | The CEO's `/atrio` window (helpers) | (its brief) | four times its figure | 1 | `.claude/atrio_record_2026-12-18.md`, finding 6 |
 
-## Misses, and their causes
+## Findings: what happened, why, now what
 
-1. **The role windows were never counted.** Every grant and estimate counted the TL's lanes only. The three role
-   windows were over half of each day's spend, and the 1B-a-week envelope passed without news. Cause: the measure
-   read the TL's side only. Record: `2026-12-18-smaller-role-windows-and-carry-on.md`.
-2. **A window's cost grows with its size.** Each request re-sends the whole context (about 0.5M at 550k), so a big
-   window is a cost, not only room. Cause: the gauge's lines were set for room, not for cost. Record: the same.
-3. **"Passed" was reported as "works".** The compaction cycle passed its tests and failed live on idle compaction,
-   which no test had sat through. Record: item 114; the CTO's state, "Lessons".
-4. **An ETA was given with no warning in place** (00:40 on 12-18, missed by five hours when the windows ended).
-   Record: item 110; the CTO's state.
-5. **A ready step was buried.** The `/atrio` window was ready at 05:42 and stayed "when the CTO says it is ready" on
-   the board. Record: the CTO's state.
-6. **CEO-gated wording composed away from the ruling** cost Lane 107 three rounds: a rewrap that joined two steps,
-   and per file where the ruling said per line. The fix adopted: the TL writes the sentences, the worker pastes them
-   (`/cto/47`).
-7. **Time zones cost Lane Records two rounds** before the simplest rule was chosen (`/cto/48`).
-8. **A test run emptied the main checkout's index** (`GIT_DIR` inherited). Record: `docs/architect-findings.md` A16;
-   items 120 and 121.
-9. **Design and reading steps overran most:** the probes' designer 3.5x, the `/atrio` window 4x, the benchmark's
-   phases 4x to 6.5x. The runs themselves stayed near their figures.
+The form is the CEO's (`2026-12-18-retro-skill.md`). "Now what" names a principle or a system fix (a rule, a check, a
+tool, a coded gate), not a one-off patch. A "now what" marked *proposed* is for the retro to accept or change.
+
+| # | What happened (gap, facts, record) | Why (reason, conclusion) | Now what (lesson, action) |
+|---|---|---|---|
+| 1 | The role windows were never counted. Every grant counted the TL's lanes; the role windows were over half of each day, and the 1B-a-week envelope passed without news. `2026-12-18-smaller-role-windows-and-carry-on.md` | The measure read the TL's side only, and no one checked the measure against the whole. | Spend is measured over every session, by a tool, at every merge (item 122). *Proposed:* an estimate states the role windows as its own line. |
+| 2 | A big window costs more per request, not only room: about 0.5M per request at 550k. Same record. | The gauge's lines were set for room, never for cost. | Window size is a cost setting; it is chosen from measured cost per merged lane (400k now, read again after a day). |
+| 3 | "Passed" was reported as "works": the compaction cycle passed its tests and failed live on idle compaction. Item 114; the CTO's state, "Lessons". | No test sat through the event that happens most in real use (idle). Tests checked the parts, not the live cycle. | Every pass report carries a "not checked live" line; a core mechanism is signed by a live run (item 115) on each release that touches it. |
+| 4 | An ETA (00:40 on 12-18) was missed by five hours with no warning. Item 110. | The ETA assumed windows keep running; nothing watched it. | *Proposed:* an ETA is given with what it assumes, and a miss is told when it happens, not when asked. |
+| 5 | A ready step was buried: the `/atrio` window was ready at 05:42 and the board still said "when the CTO says". The CTO's state. | The board was updated by memory, not on the event. | The board's "Next for the CEO" is refreshed at every event that changes it (records rule, `/cto/42`); *proposed:* a check that flags a stale "Next" line. |
+| 6 | Lane 107 lost three rounds to CEO-gated wording composed away from the ruling. `/cto/47` | The worker reworded what the ruling fixed; the ruling was a meaning, not the words. | For CEO-gated text the TL writes the sentences and the worker pastes them (adopted, `/cto/47`). |
+| 7 | Lane Records lost two rounds to time zones. `/cto/48` | The simplest rule was not chosen first. | *Proposed:* a lane's design names the simplest rule first and justifies any step past it. |
+| 8 | A test run emptied the main checkout's index (`GIT_DIR` inherited). `docs/architect-findings.md` A16 | Tools inherit the caller's git environment; only the merge tool dropped it. | One shared git helper drops inherited `GIT_` variables (item 120); the guard refuses setting them (item 121); worker rule `/cto/57`. |
+| 9 | Design and reading steps overran most (probes' designer 3.5x, the `/atrio` window 4x, the benchmark's phases 4x to 6.5x); runs stayed near figure. | Reading cost scales with what is read and how often, and estimates priced only the output. | *Proposed:* estimates price reading separately; a brief names what may be read. |
 
 ## Questions for the retro
 
