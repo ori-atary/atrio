@@ -92,9 +92,9 @@ the human to confirm the case, with the guess as the recommended answer.
 ## 2. Mode A: audit an existing trio
 1. **Check** the project against every section of STANDARD.md, with one Opus sub-agent per role for a large project.
    Each gets the standard, the role's files, and the instruction to return findings as text, never edits.
-   Where the project has no charter, one Sonnet sub-agent also runs section 3 step 1's study, its guess table only, so
-   the gap questions of step 6 skip every `stated` field. 2. **Write** the deviations to
-   `.claude/atrio_audit_<YYYY-MM-DD>.md`, in this window; a later audit of the same day
+   Where the project has no charter, one Sonnet sub-agent also runs section 3 step 1's study, its guess table only,
+   so the gap questions of step 6 skip every `stated` field.
+2. **Write** the deviations to `.claude/atrio_audit_<YYYY-MM-DD>.md`, in this window; a later audit of the same day
    adds `-2`, as the record does (section 6).
    - Number them, in plain English.
    - Each has: what deviates (file:line), what the standard says, the fix, its size (S, M or L), and the risk if
@@ -163,12 +163,13 @@ the human to confirm the case, with the guess as the recommended answer.
    - nothing for a row -> the template: `atrio_adopt.py board` writes it where absent and keeps what is there.
 5. **List the `@` imports** in the instruction files (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, nested ones),
    with the CEO's options. The merge tool refuses a merge while an instruction file holds one.
-6. **Show the CEO one page:** the counts per group, the start load's total and any proposal (section 1), the five
-   most important items, the mapping table, the imports, and the path to the full list.
-   Where the project has no charter, the page also holds the charter as drafted from the gap questions (section 3 step
-   3, with the budget for mode A) and what step 7 adds: one
+6. **Show the CEO one page:** the counts per group, the start load's total and any proposal (section 1), the
+   five most important items, the mapping table,
+   the imports, and the path to the full list. Where the project has no charter, the page also holds the charter
+   as drafted from the gap questions (section 3 step 3, with the budget for mode A) and what step 7 adds: one
    confirmation, not two. Where it has one, section 3 step 5's re-run rule applies.
-   Wait for the go; the CEO may exclude items by number.
+   Wait for the go; the CEO may exclude items by number. For each file that already exists, the page shows the
+   file and each line as it is and as it will be; a move shows as the move.
 7. **On go, this window applies, in this order,** skipping every name step 3 holds back:
    1. renames and their sweep;
    2. sub-agent `model:`, `tools:` and `autoCompactWindow` lines;
@@ -186,6 +187,9 @@ the human to confirm the case, with the guess as the recommended answer.
       after the mapping table is approved, then fill the new `BACKLOG.md` from the project's queue with its own ids,
       so the project never holds two backlogs; the old queue file stays, with one line saying where its items went;
    8. nothing else: section 4 copies and arms the guard, on the CEO's go for it.
+
+   A file the page does not list is not touched. After the writes the window compares `git status` with the page and
+   reports any other changed file as a fault.
 
    Before editing ignored `.claude/` files in place, copy them to `.claude/atrio_backup_<date>/`. Tracked files go
    by the project's own road: governing files (everything under `.claude/`) by its road for those, and where the
@@ -331,12 +335,13 @@ the human to confirm the case, with the guess as the recommended answer.
 4. **A fresh Opus reviewer** reads the drafts, and the charter draft once the intake ends, against STANDARD.md,
    PROFILE.md and the human's own words, and returns findings. Fold them. This review comes before the one page.
 5. **The one page, then the writes.**
-   - **The one page** shows: the project's root, as git resolves it (a folder inside another repository is shown,
-     never assumed); the start load's total and any proposal (section 1); the charter as drafted; the P0 to P3 words,
-     marked as proposals where they are; who decides merge, push and release; the first backlog (3 to 5 items, and one
-     line for each Unknown); the files to be written; the README seed, where no README exists (at most about 10 lines,
-     the first one marking it a seed, from the charter's "What it is" and "For whom" only, never over a README); and the
-     three launch commands. The
+   - **The one page** shows: the project's root, as git resolves it (a folder inside another repository is shown, never
+     assumed); the start load's total and any proposal (section 1); the charter as drafted;
+     the P0 to P3 words, marked as proposals where they are; who
+     decides merge, push and release; the first backlog (3 to 5 items, and one line for each Unknown); the files to
+     be written (for a file that already exists, each line as it is and as it will be); the README seed,
+     where no README exists (at most about 10 lines, the first one marking it a seed,
+     from the charter's "What it is" and "For whom" only, never over a README); and the three launch commands. The
      human confirms or edits it; "yes" accepts it. Nothing is written in the project before this. Keep each edit for
      the record.
    - **The writes,** in this order: with no repository, `git init` and an empty first commit
@@ -345,7 +350,9 @@ the human to confirm the case, with the guess as the recommended answer.
      date and the record's path on the line under its title, then
      `"<PY>" -I "<skill>/tools/atrio_check.py" --record <board>/CHARTER.md` must exit 0;
      the profile and its sections; the board, with `BACKLOG.md` filled from the first backlog; the README seed; the
-     files of step 2. Then section 4, then the report (section 6). The drafts of step 2 sit in a scratch folder
+     files of step 2. A file the page does not list is not touched; after the writes `git status` is compared with the
+     page, and any other changed file is reported as a fault. Then section 4, then the report (section 6).
+     The drafts of step 2 sit in a scratch folder
      outside the project until then.
    - **A re-run,** where `<board>/CHARTER.md` exists: show it and ask one question, "what changed?". Record the
      answer and hand it to the CTO in one line of the report. Ask no field again unless the answer touches it, and

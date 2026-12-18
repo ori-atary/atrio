@@ -30,6 +30,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 from fractions import Fraction
 
@@ -211,7 +212,7 @@ def load_files(project, home, managed, top):
             return
         item = Item(label, path, read_text(path), hops)
         under = k == root or k.startswith(root.rstrip(os.sep) + os.sep)
-        # a personal file never moves into tracked docs, though it sits under the root
+        # a personal file never moves into tracked docs, though it sits under the root (load_files marks its imports too)
         item.movable = under and os.path.basename(path).lower() != "claude.local.md"
         seen[k] = item
         items.append(item)
@@ -235,7 +236,39 @@ def load_files(project, home, managed, top):
             continue
         for path in imports_of(item.text, os.path.dirname(item.path), home):
             add("import", path, item.hops + 1, item)
+    _mark_personal_imports(items, project)
     return items, on_demand
+
+
+def _git_ignores(project, path):
+    """True when git says `path` is ignored in `project`; no repository, no git, or any error: not ignored."""
+    try:
+        done = subprocess.run(["git", "-C", project, "check-ignore", "-q", "--", path], capture_output=True,
+                              timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return done.returncode == 0
+
+
+def _mark_personal_imports(items, project):
+    """A file reached only through CLAUDE.local.md's imports, directly or by further hops, is personal too: it stays
+    unmovable. A file a user file outside the project imports is not, so a project file stays movable then."""
+    for item in items:
+        if item.movable and _git_ignores(project, item.path):
+            item.movable = False  # a file git ignores under the root is a person's own
+    by_key = {key(item.path): item for item in items}
+    personal = {id(i) for i in items if os.path.basename(i.path).lower() == "claude.local.md"}
+    grew = True
+    while grew:
+        grew = False
+        for item in items:
+            if id(item) in personal or not item.importers:
+                continue
+            parents = [by_key.get(key(path)) for path in item.importers]
+            if all(parent is not None and id(parent) in personal for parent in parents):
+                personal.add(id(item))
+                item.movable = False
+                grew = True
 
 
 def project_folder_name(project):

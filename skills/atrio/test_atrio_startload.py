@@ -8,6 +8,8 @@ import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -368,7 +370,9 @@ def test_an_import_from_outside_the_project_is_never_proposed(world):
     named = [line for line in foreign if "prefs.md" in line]
     assert len(named) == 1 and "drop or narrow the import in" in named[0]
     assert str(world.project / "CLAUDE.md") in named[0]
-    assert any("shared.md" in line for line in foreign)
+    shared_lines = [line for line in foreign if "shared.md" in line]
+    assert shared_lines and str(world.project / "CLAUDE.md") in shared_lines[0]
+    assert str(world.home / ".claude" / "CLAUDE.md") in shared_lines[0]
 
 
 def test_claude_local_md_is_never_proposed(world):
@@ -378,3 +382,56 @@ def test_claude_local_md_is_never_proposed(world):
     lines = _proposal_lines(text)
     assert not any(line.startswith("  - '") and "CLAUDE.local.md" in line for line in lines)
     assert any("not this project's to move" in line and "CLAUDE.local.md" in line for line in lines)
+
+
+def test_a_file_only_claude_local_md_imports_is_never_proposed(world):
+    """A personal note under the root, reached only through CLAUDE.local.md (directly or by a further hop), is not
+    moved into a tracked doc; a file the project's own file also imports stays movable."""
+    world.write(world.project / "CLAUDE.local.md", "@.claude/me/notes.md\n@.claude/me/shared.md\n")
+    world.write(world.project / ".claude" / "me" / "notes.md", _big("Notes") + "@deeper.md\n")
+    world.write(world.project / ".claude" / "me" / "deeper.md", _big("Deeper"))
+    world.write(world.project / ".claude" / "me" / "shared.md", _big("Shared"))
+    world.write(world.project / "CLAUDE.md", "# Mine\n@.claude/me/shared.md\n")
+    lines = _proposal_lines(world.report())
+    moves = [line for line in lines if line.startswith("  - '")]
+    assert moves
+    assert not any("notes.md" in line or "deeper.md" in line for line in moves)
+    foreign = [line for line in lines if "not this project's to move" in line]
+    assert any("notes.md" in line for line in foreign) and any("deeper.md" in line for line in foreign)
+    assert any("shared.md" in line for line in moves)
+
+
+def _git(world, *args):
+    return subprocess.run(["git", "-C", str(world.project)] + list(args), capture_output=True, check=True)
+
+
+def test_a_file_git_ignores_under_the_root_is_never_proposed(world):
+    if shutil.which("git") is None:
+        pytest.skip("git is not installed")
+    _git(world, "init", "-q")
+    world.write(world.project / ".gitignore", "mine/\n")
+    world.write(world.project / "mine" / "notes.md", _big("Notes"))
+    world.write(world.project / "docs" / "kept.md", _big("Kept"))
+    world.write(world.project / "CLAUDE.md", "# Mine\n@mine/notes.md\n@docs/kept.md\n")
+    lines = _proposal_lines(world.report())
+    moves = [line for line in lines if line.startswith("  - '")]
+    assert any("kept.md" in line for line in moves)
+    assert not any("notes.md" in line for line in moves)
+    assert any("notes.md" in line and "not this project's to move" in line for line in lines)
+
+
+def test_with_no_git_repository_nothing_counts_as_ignored(world):
+    world.write(world.project / "mine" / "notes.md", _big("Notes"))
+    world.write(world.project / "docs" / "kept.md", _big("Kept"))
+    world.write(world.project / "CLAUDE.md", "# Mine\n@mine/notes.md\n@docs/kept.md\n")
+    moves = [line for line in _proposal_lines(world.report()) if line.startswith("  - '")]
+    assert any("notes.md" in line for line in moves)
+
+
+def test_each_numbered_step_of_mode_a_begins_its_own_line():
+    text = (HERE / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    start = text.index("## 2. Mode A")
+    body = text[start:text.index("\n## 3.", start)]
+    steps = [int(m.group(1)) for m in re.finditer(r"^(\d+)\. \*\*", body, re.M)]
+    assert steps == list(range(1, len(steps) + 1)) and len(steps) >= 7
+    assert not re.search(r"\S[ ]+\d+\. \*\*", body), "a step marker sits mid-line"
