@@ -70,7 +70,7 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     Gates 25M/38M (top-tier review); Cycle-Text 8M/12M (CEO-gated) and Harness 15M/22M beside Gates; Signing 6M/9M
     rehearsals and 28M/42M the run. Total 102M/153M; v2.7 about 655M central, 720M buffered. **Standing rule
     (`/cto/41`):** never end a turn with nothing running while this file is stale.
-  - **The CEO's `/atrio` window:** the CEO said yes at about 07:30 (helpers, items 105 and 109, the Sub-projects paragraph); it pushes `.claude/` files to main. After it lands: L4 and L1 live in
+  - **The CEO's `/atrio` window landed** at 48914db (`/cto/56`). **The second live pass is done:** L1 PASS (mine), L4 PASS (the CTO's), hand checks 14 of 14 on the real config (`<scratchpad>/real_hand_checks.py`); recorded in the lane file. After it lands: L4 and L1 live in
     the real windows, plus the guard's hand checks.
   - **Not yet opened:** Lane Docs (Lane Tie folds into it, `/cto/37`). Lane Drills: drill 4 now, drill 1 after the
     tag (`/cto/37`); the design is running; I launch its runs, capped.
@@ -90,9 +90,9 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
 ## Message ids handled since the last hand-over
 - **2026-12-17 (gen 3, after 16:43):** `-16-2/cto/22` to `/cto/30`, `-17-7/cto/6` and `/cto/7`; the Architect's
   `-16-2/architect/3` to `/7`.
-- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/55`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
+- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/56`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
   `-16-2/architect/8` and `/9`.
-- The last message handled from the CTO is `/cto/55`; from the Architect, `-16-2/architect/11`.
+- The last message handled from the CTO is `/cto/56`; from the Architect, `-16-2/architect/11`.
 
 ## Messages drafted, not sent
 - None.
