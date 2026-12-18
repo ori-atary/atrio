@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 20:41 local.
+Refreshed: 2026-12-18 21:51 local.
 
 ## Decisions waiting
 
@@ -10,6 +10,7 @@ Refreshed: 2026-12-18 20:41 local.
 ## Next for the CEO
 
 - Done: the named context lines consult accepted (`2026-12-18-named-context-lines.md`); the role windows moved to 400,000 (typed in all three).
+- Done: the go on the standard's new wording (`2026-12-18-go-v2-7-cycle-text.md`).
 - Done: a new project starts from this repository's context lines (A, `2026-12-18-starting-effective-range.md`).
 - Done: the go on Lane Gates' setup instructions (`2026-12-18-go-v2-7-gates-skill.md`).
 - Done: the names for the context lines picked (`2026-12-18-named-context-lines.md`).
