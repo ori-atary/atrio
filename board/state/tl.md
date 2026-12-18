@@ -3,8 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, about 03:58 UTC. Seat generation 3; the window was resumed about 02:00 and is draining
-for an in-place hand-over (the gauge's warning at 54 %). v2.7 is the one open brief; Lanes S and K are merged.
+Last event covered: 2026-12-18, 05:52 UTC. Seat generation 3; re-booted in place at 05:50 after the compaction and
+checked in. v2.7 is the one open brief; Lanes S and K are merged.
 
 ## Decisions and where each is recorded
 - **Where things are recorded:**
@@ -31,7 +31,10 @@ for an in-place hand-over (the gauge's warning at 54 %). v2.7 is the one open br
 - **`atrio-20261216-2` (v2.7).** The lane file holds every lane's state.
   - **Merged:** T 26002e1; Gauge 7fe93ef; Guard 78395cb; **S 3f2df79** (02:34); **K 75c393c** (03:34, required check
     4719/3). The Architect has written S's and K's docs (6dbf854, fb9b887).
-  - **Running sub-agents at the drain (03:58 UTC), each sent the drain line:**
+  - **Running at 05:52 UTC:** `ab7d669b548b7f21f` resumed for Lane 83's verdict (context about 345k, about 5M to
+    finish); `ae6d5f566e6880a73` the Opus delta review of Records at 6bfd58c8; `aa53ed1ad4127af78` the Opus delta
+    review of 107 at 9743633d. Spend at the re-boot: these three lanes' sub-agents 23.4M so far.
+  - **At the drain (03:58 UTC):**
     - `ab7d669b548b7f21f`: the top-tier (Fable) review of Lane 83 at 1574e7ef, **drained without a verdict**. Its crafted
       comparison (682,024 decisions: none main refuses allowed) and its mutation run (49: 40 caught, 9 survived, 8
       checks unpinned) and fuzz (360,000) finished; nothing of it runs. It waits for the resume to re-run 10 mutants. Resume it by id after the re-boot for the verdict. Provisional, no must-fix
@@ -116,7 +119,6 @@ for an in-place hand-over (the gauge's warning at 54 %). v2.7 is the one open br
   options to the CTO, challenged with the Architect. A change past a ruling's words goes to the CTO before the round.
 
 ## Checklist
-- [ ] Boot again as `/atrio-tl` after the compaction: the guard test, LOCAL.md, this file, reconcile, the seat, the
-  check-in (the last messages handled: `/cto/38`, `-16-2/architect/9`).
+- [x] Boot again as `/atrio-tl` after the compaction (05:50; `seat/cto/14` handled).
 - [ ] Take each drained sub-agent's report: records, delta reviews, suites, merges (Lanes 83, Records, 107).
 - [ ] Drill 4's runs; Lane Docs (with Tie); the release note and the tag; drill 1 after it.

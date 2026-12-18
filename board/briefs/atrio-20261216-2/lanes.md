@@ -209,6 +209,9 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
   with the should-fixes on a fresh Sonnet worker.
 - 2026-12-18 03:57 UTC Lane Drills: drill 4 now, drill 1 after the tag (`/cto/37`); the fixture design is running.
 - 2026-12-18 03:57 UTC Lane Tie: folds into Lane Docs (`/cto/37`).
+- 2026-12-18 05:52 UTC Lane 83: its top-tier review at 1574e7ef resumed after the TL's in-place re-boot, to re-run 10 mutants and give its verdict.
+- 2026-12-18 05:52 UTC Lane Records: round 2 built at 6bfd58c8 (items 113 and `/cto/35` folded); a fresh Opus delta review is running.
+- 2026-12-18 05:52 UTC Lane 107: round 2 built at 9743633d; a fresh Opus delta review is running; the CEO's go on `SKILL.md`'s lines follows its verdict.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
