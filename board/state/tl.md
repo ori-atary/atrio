@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 15:55 UTC. Seat generation 3; re-booted in place 05:50 and 10:24 (after the hand-over
+Last event covered: 2026-12-18, 16:00 UTC. Seat generation 3; re-booted in place 05:50 and 10:24 (after the hand-over
 of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -50,24 +50,28 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
   answer or keeps the sentence. GitEnv's S1 and nice 1 are item 125, after the tag.
 - **GitEnv MERGED** at 7c11ace (17.8M vs 6M/9M, 3.0x; overrun sent to the CTO 15:50 with levers: workers capped
   near 150k, Sonnet for fix rounds and text, workers run no full suite; one review per lane is the CTO's call).
+- **DRAIN since 15:59 UTC** (the gauge's warning at 50 %, hand-over line 330,000): no new sub-agent. Told to finish
+  and report: Gates phase 2 worker `adeb50a2b5b205f79` (`issue/atrio-20261216-2-gates`, phase 2: gates 1, 2, 4, 5,
+  the registration, the CEO's names; plus phase 1's should-fix 4); Harness delta reviewer `a2ceb1f23bc8fc4f5`
+  (`issue/atrio-20261216-2-harness` 4fe4548f..287c2a7d). **Lane Spend MERGING** at 0e828ac3 (my background merge,
+  output `<scratchpad>/spend-merge.txt`; holds asked of the CTO and the Architect; re-check if interrupted: then its
+  merge line with spend, the forecast re-stated (`/cto/65`), "released" to both).
 - **Running** (state lines in the lane file):
-  - **Gates** (27M/40M; 36.5M so far): phase 1 at 597d0297, its Fable review `a8d6aa91252e32abc` runs; phase 2 Opus
-    worker `adeb50a2b5b205f79` builds on it (told: hook entries must pass gate 2's exit 2 through; Lines' identifiers
-    `M_TOKENS`, `BOOT_TOKENS`, `RESERVE_TOKENS`). Then Lines (5M/8M) right after Gates merges.
+  - **Gates** (27M/40M; 36.5M at 15:48): phase 1 at 597d0297 FAILED its first top-tier review (M1 gate 6 fails
+    closed; record `...-gates-597d0297.md`); phase 2 as above. Then Lines (5M/8M) right after Gates merges.
   - **Gates phase-1 fold (next, after phase 2 reports):** a fresh Opus worker: review `...-gates-597d0297.md` M1,
     should-fix 1-3, 5 and nices 7-10 (4 and 11 are phase 2's); the check-in rule per `-18-1/architect/7` (944b194):
     the first `booted` of a boot with fewer recipients than other roles is refused once, naming the count and the act;
     a later `booted` passes whatever the count, its line carrying the count, `check` a note only; the profile's read
     only where the file exists. `boot_gate` stays off until my live boot with the gate on; its record to the Architect
     for the harness-facts rows.
-  - **Harness** (15M/22M; 41.5M so far): FAILED at 4fe4548f (4 must-fix); fix worker `a108b5034c23a02e3` (Opus) waits
-    for the slot to run its full suite (told to start after the merge's EXIT). Then a delta review.
+  - **Harness** (15M/22M; 41.5M at 15:48): FAILED at 4fe4548f; fix round done at 287c2a7d (worker
+    `a108b5034c23a02e3`, ended); delta review `a2ceb1f23bc8fc4f5` (draining). On PASS: merge.
+  - **Spend:** merging (above); its S1/S2 and nices for the backlog.
   - **Cycle-Text** (9.5M/14.5M; 30.7M so far): FAILED at 30ca76a7 (M1: two §8 sentences wait for the compaction).
     Plan: one fix round after Gates phase 2 is built (M1, S2-S8, nices), delta review, the CEO at its head; merge
     after Gates and Lines. S4 (an adopter's starting effective range) asked of the CEO via the CTO. Its first worker
     `aa92906b73b249692` stopped; do not resume it (no full suite: the merge runs it).
-  - **Spend** (item 122, 3M/5M + the Architect's script `nl_250.py`, path sent to the worker by message): Sonnet
-    worker `a1534ea49c2633780`, then an Opus review.
   - Docs' text part after Cycle-Text, with the second picture (+1M/1.5M).
 - **For Gates' brief:** the session-start hook's whole output within 9,000 characters (boot line; the CTO's "Next for
   the CEO"; the state file's head with what is left; the board note dropped first; log the sizes); gate 2 for the line
