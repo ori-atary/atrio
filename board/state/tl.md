@@ -65,8 +65,8 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
     a later `booted` passes whatever the count, its line carrying the count, `check` a note only; the profile's read
     only where the file exists. `boot_gate` stays off until my live boot with the gate on; its record to the Architect
     for the harness-facts rows.
-  - **Harness** (15M/22M; 41.5M at 15:48): FAILED at 4fe4548f; fix round done at 287c2a7d (worker
-    `a108b5034c23a02e3`, ended); delta review `a2ceb1f23bc8fc4f5` (draining). On PASS: merge.
+  - **Harness:** 287c2a7d PASSED WITH MINORS its delta review (record committed); merges after Spend. A follow-up
+    step at Gates' and Lines' merges: its S1 (mark 9 accepts a wrong cut), nices 1-4, the gate names, the line keys.
   - **Spend:** merging (above); its S1/S2 and nices for the backlog.
   - **Cycle-Text** (9.5M/14.5M; 30.7M so far): FAILED at 30ca76a7 (M1: two §8 sentences wait for the compaction).
     Plan: one fix round after Gates phase 2 is built (M1, S2-S8, nices), delta review, the CEO at its head; merge
