@@ -120,7 +120,7 @@ def test_no_autocompact_in_the_profile_keeps_the_project_point(h: H) -> None:
     boot(h)
     h.said('post-tool', 'S', 10)
     cap = h.state('S')['capacity']
-    assert (cap['window'], cap['source']) == (1_000_000, 'profile') and 'old keys' in cap['note']
+    assert (cap['window'], cap['source']) == (1_000_000, 'legacy') and 'old keys' in cap['note']
     assert h.state('S')['lines']['setting'] == 650_000  # the project's compacts_at, 65 % by default, of the window
 
 
@@ -321,7 +321,7 @@ def test_status_says_legacy_when_it_runs_on_the_project_numbers(h: H) -> None:
     boot(h)
     h.said('post-tool', 'S', 10)
     out = h.status('S').stdout
-    assert 'window 967000 tokens, setting from legacy' in out and '"autocompact"' in out
+    assert 'window 967000 tokens, setting from the old keys' in out and '"autocompact"' in out
 
 
 def test_status_is_unhealthy_when_no_hook_has_run(h: H) -> None:

@@ -37,7 +37,7 @@ class G:
     def __init__(self, tmp: Path) -> None:
         (tmp / 'proj' / '.claude').mkdir(parents=True)
         cfg = {'usable_tokens': USABLE,
-               'roles': {'demo-tl': {'hand_off_at': 60, 'oldtonew': 'demo-tl-oldtonew'}}}
+               'roles': {'demo-tl': {'oldtonew': 'demo-tl-oldtonew'}}}
         (tmp / 'proj' / '.claude' / 'roleopt.json').write_text(json.dumps(cfg), 'utf-8')
         self.tmp, self.transcript = tmp, tmp / 't.jsonl'
         self.env = dict(os.environ, CLAUDE_PROJECT_DIR=str(tmp / 'proj'),
@@ -136,7 +136,8 @@ def test_no_compaction_after_the_hand_over_is_said_once(g: G) -> None:
     assert g.cli('handed-off', 'A', sid='A') == 0
     assert g.said('post-tool', 'A', SETTING - 1) == '', 'a harness gap under the setting is still its own'
     alarm = g.said('post-tool', 'A', SETTING)
-    assert f'--autocompact {SETTING}`' in alarm and 'the auto-compact setting itself' in alarm and '%' not in alarm
+    assert '--autocompact' in alarm and 'autoCompactWindow' in alarm and 'the auto-compact setting itself' in alarm
+    assert '%' not in alarm and f'--autocompact {SETTING}' not in alarm
     assert g.said('post-tool', 'A', SETTING + 70_000) == ''
 
 

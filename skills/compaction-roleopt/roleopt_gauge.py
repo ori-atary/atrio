@@ -3,7 +3,7 @@
 One Claude Code hook script for UserPromptSubmit, PostToolUse, PreCompact, SessionStart, Stop and PreToolUse (the
 agent and read tools only), shared by every project on the machine. A project opts in with .claude/roleopt.json:
 
-    {"autocompact": 330000,
+    {"autocompact": 400000,
      "roles": {"<project>-tl": {"oldtonew": "<project>-tl-oldtonew"}, ...}}
 
 A window whose first typed word is /<role> is that role. At the short-step line it is told to start
@@ -149,9 +149,10 @@ PROFILE_HEADING = 'Values the tools read'
 # The old keys' defaults (`usable_tokens`, `compacts_at`), read for one release where no `autocompact` is given.
 LEGACY_USABLE = 967_000
 LEGACY_COMPACTS_AT = 65
-OLD_KEYS_NOTE = ('the setting comes from the old keys usable_tokens and compacts_at, read for this release only: '
-                 'write it as "autocompact" in .claude/roleopt.json')
+OLD_KEYS_NOTE = ('the setting comes from the old keys usable_tokens and compacts_at (or their built-in defaults), '
+                 'read for this release only: write it as "autocompact" in .claude/roleopt.json')
 HAND_OFF_AT_NOTE = 'hand_off_at places no line now: the lines come from the auto-compact setting; delete it'
+SETTING_SOURCE = {'profile': 'profile', 'project': 'the project autocompact', 'legacy': 'the old keys'}  # in `status`
 WHY_MAX = 200
 
 # The context plan (STANDARD section 8; consult atrio-20261218-3, part 2, in the names the CEO picked from consult
@@ -386,9 +387,10 @@ def capacity(cfg: Json, role: str) -> tuple[int, int, str, str | None, str | Non
     def project(win: int, source: str, fault: str | None = None, note: str | None = None) \
             -> tuple[int, int, str, str | None, str | None]:
         """The project's own setting on a window: its `autocompact`, else the one the old keys imply."""
+        # `source` names where the setting itself comes from, not the window: the project's key or the old keys.
         if own is not None:
-            return max(win, own), own, source, fault, note
-        return win, win * at // 100, source, fault, joined(note, OLD_KEYS_NOTE)
+            return max(win, own), own, 'project', fault, note
+        return win, win * at // 100, 'legacy', fault, joined(note, OLD_KEYS_NOTE)
 
     legacy = 'project' if own is not None else 'legacy'
     seat = seat_of(role)
@@ -1746,6 +1748,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         st.pop('warned_at', None)  # a new cycle: gate 3 measures the state file against its own warning
         st.pop('warned_booting', None)
         st.pop('floor_said', None)  # the re-boot is a new boot: the floor is checked again
+        st.pop('hoa_said', None)  # and so is the note on a role's old hand_off_at
         st.pop('resume_from', None)  # a compaction ends the cycle: its boot ends in working
         st.pop('compact_from', None)
         for k in ('holds', 'held', 'step_from', 'step_over'):  # a new context: gate 2 and the step limit start again
@@ -1809,17 +1812,23 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     ftext = None
     if why:
         ftext = note_fault(st, role, f'cap:{why}', why,
-                          f'It is using the project\'s own setting ({setting} tokens) meanwhile.')
+                           f'It is using the setting the project\'s own keys or the built-in defaults give '
+                           f'({setting} tokens) meanwhile.')
     else:
         st.pop('fault_sig', None)
     fired = [str(x) for x in cast(list[Any], st.get('fired') or [])]
     if st.get('handed_off'):
-        # Claude Code compacts a harness gap under its setting: a reading at the setting itself means it did not.
-        if used >= setting and not st.get('alarm'):
+        # Claude Code compacts a harness gap under its setting: a reading at the setting itself most likely means it
+        # did not. Gate 2 can delay a hand-over until the context already stands at the setting, so the alarm waits
+        # for the context to grow past the reading taken at `handed-off`.
+        grown = used > int(st.get('handed_off_used') or 0)
+        if used >= setting and grown and not st.get('alarm'):
             st['alarm'] = True
             text = (f'{head} handed over in place, but no compaction came by {used} tokens, past '
                     f'{NAMES["compaction"]} ({compaction} tokens) and {NAMES["setting"]} itself ({setting} tokens): '
-                    f'this window was likely launched without `claude --autocompact {setting}`. Tell the owner.')
+                    f'the setting is probably not in force for this window. It comes from the launch flag '
+                    f'`--autocompact`, or, for a panel window, from `autoCompactWindow` in the settings files. '
+                    f'Tell the owner.')
     elif used >= hand_at and ('line' not in fired or used >= int(st.get('nag') or 0) + AGAIN_TOKENS
                               or mode == 'prompt'):
         jumped = 'soon' not in fired  # one reading went from below the warning to past the hand-over
@@ -1846,6 +1855,9 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
                   f'is at least {FLOOR_RANGE} tokens; with {NAMES["hand_room"]} ({M_TOKENS}), {NAMES["reserve"]} '
                   f'({RESERVE_TOKENS}) and {NAMES["gap"]} ({GAP_DEFAULT}) above it, {NAMES["setting"]} is at least '
                   f'{FLOOR_SETTING} tokens. The lines are kept as far as the setting allows. Work continues.')
+    if old_line is not None and not st.get('hoa_said'):  # said once per boot, as the floor is; `status` keeps it
+        st['hoa_said'] = True
+        ftext2 = '\n'.join(x for x in (ftext2, f'{head} {HAND_OFF_AT_NOTE}.') if x)
     write_json(path, st)
     return '\n'.join(t for t in (ftext, ftext2, text, *logs) if t) or None
 
@@ -1907,7 +1919,8 @@ def handed_off(args: list[str]) -> int:
                 print(f'roleopt: handed-off refused (gate 3), nothing was marked. The state file {rel}: '
                       + '; '.join(why) + '. Then run handed-off again.', file=sys.stderr)
                 return 1
-        st.update(handed_off=True, handed_off_at=time.time())
+        st.update(handed_off=True, handed_off_at=time.time(),
+                  handed_off_used=cast(Json, st.get('reading') or {}).get('used'))
         st.pop('holds', None)  # gate 2 lets the next compaction through
         back = None
         if st.get('cycle') == 'compacting':  # a try with no post-tool hook since: it did not happen, logged first
@@ -2005,9 +2018,10 @@ def status(args: list[str]) -> int:
     ft: Any = st.get('last_fault')
     reading = (f'last reading {cast(Json, rd).get("used")} tokens {ago(cast(Json, rd).get("at"))}'
                if isinstance(rd, dict) else 'no reading yet')
-    capacity_s = (f'window {cast(Json, cap).get("window")} tokens, setting from {cast(Json, cap).get("source")}'
+    src = cast(Json, cap).get('source') if isinstance(cap, dict) else None
+    capacity_s = (f'window {cast(Json, cap).get("window")} tokens, setting from {SETTING_SOURCE.get(str(src), src)}'
                   + (f' ({cast(Json, cap).get("note")})' if isinstance(cap, dict) and cast(Json, cap).get('note') else '')
-                  if isinstance(cap, dict) else 'capacity not yet known')
+                  if isinstance(cap, dict) else 'no reading yet, so no capacity')
     bad: list[str] = []
     if 'prompt' not in seen:
         bad.append('no prompt hook seen: the hooks are not installed')

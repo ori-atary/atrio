@@ -50,8 +50,8 @@ def test_at_300k_the_lines_come_down_from_the_setting() -> None:
     assert not G.below_floor(300_000)
 
 
-def test_at_330k_the_live_seats_lines() -> None:
-    assert G.place_lines(330_000) == (210_000, 260_000, 296_000)
+def test_at_400k_the_reference_settings_lines() -> None:
+    assert G.place_lines(400_000) == (280_000, 330_000, 366_000)
 
 
 def test_at_the_floor_the_working_room_holds_exactly_two_step_limits() -> None:
@@ -107,8 +107,8 @@ def asst(used: int) -> str:
 class W:
     def __init__(self, tmp: Path, window: int | None, autocompact: int | None, legacy: bool = False) -> None:
         (tmp / 'proj' / '.claude').mkdir(parents=True)
-        cfg: dict[str, Any] = {'roles': {'demo-tl': {'hand_off_at': 60, 'oldtonew': 'demo-tl-oldtonew'},
-                                         'demo-cto': {'hand_off_at': 60, 'oldtonew': 'demo-cto-oldtonew'}}}
+        cfg: dict[str, Any] = {'roles': {'demo-tl': {'oldtonew': 'demo-tl-oldtonew'},
+                                         'demo-cto': {'oldtonew': 'demo-cto-oldtonew'}}}
         if legacy:  # this repository's live configuration: no profile value
             cfg.update(usable_tokens=967_000, compacts_at=65)
         (tmp / 'proj' / '.claude' / 'roleopt.json').write_text(json.dumps(cfg), 'utf-8')
@@ -414,7 +414,7 @@ def test_only_the_old_keys_still_work_by_the_new_arithmetic_and_status_names_the
     spec['roles']['demo-tl']['hand_off_at'] = 60
     (w.tmp / 'proj' / '.claude' / 'roleopt.json').write_text(json.dumps(spec), 'utf-8')
     w.start('S')
-    assert w.said('post-tool', 'S', 10_000) == ''
+    assert w.said('post-tool', 'S', 10_000).count('hand_off_at places no line now') == 1
     ln = w.state('S')['lines']
     # the setting the old keys imply: 66 % of 500,000; hand_off_at moves no line
     assert (ln['warning'], ln['hand_over'], ln['compaction'], ln['setting']) == (210_000, 260_000, 296_000, 330_000)
@@ -431,3 +431,41 @@ def test_a_project_autocompact_that_is_no_number_is_a_fault_said_once(tmp_path: 
     text = w.said('post-tool', 'S', 10_000)
     assert 'context monitoring failed' in text and 'autocompact' in text and 'not an authority guard' in text
     assert 'only watches' not in text
+
+
+def test_status_names_the_settings_own_source_not_the_windows(tmp_path: Path) -> None:
+    w = W(tmp_path, 1_000_000, None)  # the profile gives the window only
+    project(w, autocompact=330_000)
+    w.start('S')
+    w.said('post-tool', 'S', 10_000)
+    out = status_line(w, 'S')
+    assert 'window 1000000 tokens, setting from the project autocompact' in out and 'profile' not in out
+
+
+def test_a_roles_old_hand_off_at_is_said_once_per_boot_in_the_window_and_kept_in_status(tmp_path: Path) -> None:
+    w = W(tmp_path, 1_000_000, 400_000)
+    project(w, autocompact=400_000)
+    cfg_path = w.tmp / 'proj' / '.claude' / 'roleopt.json'
+    cfg = json.loads(cfg_path.read_text('utf-8'))
+    cfg['roles']['demo-tl']['hand_off_at'] = 40
+    cfg_path.write_text(json.dumps(cfg), 'utf-8')
+    w.start('S')
+    first = w.said('post-tool', 'S', 10_000)
+    assert 'hand_off_at places no line now' in first
+    assert w.said('post-tool', 'S', 11_000) == ''
+    assert 'hand_off_at places no line now' in status_line(w, 'S')
+    w.said('pre-compact', 'S')
+    w.said('session-start', 'S', source='compact')  # a new boot: said again
+    assert 'hand_off_at places no line now' in w.said('post-tool', 'S', 12_000)
+
+
+def test_the_alarm_names_both_places_and_waits_for_growth_after_a_late_hand_over(tmp_path: Path) -> None:
+    w = W(tmp_path, 1_000_000, 400_000)
+    w.start('S')
+    w.said('post-tool', 'S', 400_000)  # gate 2 held the hand-over until the context stood at the setting
+    subprocess.run([sys.executable, SCRIPT, 'handed-off', 'S'], env=dict(w.env, CLAUDE_CODE_SESSION_ID='S'),
+                   capture_output=True, check=False)
+    assert 'no compaction came' not in w.said('post-tool', 'S', 400_000)
+    alarm = w.said('post-tool', 'S', 400_001)
+    assert '--autocompact' in alarm and 'autoCompactWindow' in alarm and 'probably not in force' in alarm
+    assert 'likely launched' not in alarm and '%' not in alarm

@@ -25,7 +25,7 @@ HEAD = HERE / 'roleopt_gauge.py'
 BASE = '7fae2b2'
 BASE_PATH = 'skills/compaction-roleopt/roleopt_gauge.py'
 USABLE = 967_000
-NEW_KEYS = {'seen', 'reading', 'capacity', 'last_fault', 'fault_sig', 'seat', 'lines', 'floor_said',
+NEW_KEYS = {'seen', 'reading', 'capacity', 'last_fault', 'fault_sig', 'seat', 'lines', 'floor_said', 'hoa_said', 'handed_off_used',
             'cycle', 'transcript', 'log_fault_said', 'resume_from', 'compact_from',  # Lane Log, brief atrio-20261216-2
             'project', 'state_file', 'warned_at', 'gate_fault_said'}  # Lane Gates, same brief
 SEAT_NOTE = re.compile(r' It holds the [a-z-]+ seat\.')  # the re-boot line names the seat: new in lane B
@@ -40,13 +40,18 @@ VOLATILE = {'handed_off_at', 'pct', 'nag'}
 WARNING = re.compile(r'(context )\d+(?:% used: the hand-over is at | tokens used, past the short-step line: )'
                      r'[^"]*?(?=\\n|"\}\})')
 LINE = re.compile(r'context \d+(?:% used, the hand-over line| tokens used, past the hand-over line \(\d+ tokens\)):')
-# Lane Lines (same brief): the alarm also names the auto-compact setting, and the launch line it gives carries the
-# setting in force, no longer a fixed 650000.
+# Lane Lines (same brief): the alarm also names the auto-compact setting, and says where a setting comes from (the
+# launch flag, or `autoCompactWindow` for a panel window) instead of a launch line of a fixed 650000.
 ALARM = re.compile(r'no compaction came by \d+(?:%| tokens, past the compaction point \(\d+ tokens\) and the '
-                   r'auto-compact setting itself \(\d+ tokens\)): this window was likely launched without '
-                   r'`claude --autocompact \d+`\.')
+                   r'auto-compact setting itself \(\d+ tokens\)): (?:this window was likely launched without '
+                   r'`claude --autocompact \d+`\.|the setting is probably not in force for this window\. It comes '
+                   r'from the launch flag `--autocompact`, or, for a panel window, from `autoCompactWindow` in the '
+                   r'settings files\.)')
 # The TL's drain, also said with the hand-over line when one reading jumps past the warning; the pre-compact brief no
 # longer names a percent ("its 60% line" became "its hand-over line", true wherever the line sits).
+# The new note on a role's old hand_off_at, said once per boot: the old gauge has none.
+HOA_NOTE = re.compile(r'(?:\\n)?\[roleopt [^\]]+\] hand_off_at places no line now[^"\\\n]*?delete it\.(?:\\n|\n)?')
+EMPTY = re.compile(r'\{"hookSpecificOutput": \{"hookEventName": "\w+", "additionalContext": ""\}\}')
 DRAIN = re.compile(r' Drain your sub-agents now:[^"]*?ids, not names\.')
 BRIEF = re.compile(r'handed over at its (?:\d+% |hand-over )line')
 
@@ -117,8 +122,8 @@ class Side:
             r = subprocess.run([sys.executable, str(self.script), step['mode'], *more], input=raw,
                                capture_output=True, env=self.env, check=False, timeout=60)
         shown = r.stdout.decode('utf-8') + '|' + r.stderr.decode('utf-8')
-        shown = BRIEF.sub('handed over at its LINE', WARNING.sub(r'\1<WARNING>', DRAIN.sub('', SEAT_NOTE.sub('', shown))))
-        shown = ALARM.sub('<ALARM>:', LINE.sub('<LINE>:', shown))
+        shown = BRIEF.sub('handed over at its LINE', WARNING.sub(r'\1<WARNING>', DRAIN.sub('', SEAT_NOTE.sub('', HOA_NOTE.sub('', shown)))))
+        shown = EMPTY.sub('', ALARM.sub('<ALARM>:', LINE.sub('<LINE>:', shown)))
         return r.returncode, shown.replace(str(self.script).replace(os.sep, '/'), '<GAUGE>')
 
     def seats(self) -> dict[str, Any]:

@@ -964,13 +964,6 @@ def test_the_drain_has_its_five_steps_with_the_three_refinements():
     assert ("Tell the other two roles, in one line: \"<role> handed over in place; working on\"") in flat(
         section(STANDARD, "`/<p>-<role>-oldtonew`", "**Between hand-overs"))  # consult atrio-20261218-1, (d)
 
-
-# The gauge places the lines from these values. Until Lane Lines (item 124's gauge part) gives it the context plan's
-# values, it still places them by percents with the older measures: the check below is then expected to fail, and
-# strict, so it turns into a plain check the moment the gauge's arithmetic has no percent.
-GAUGE_BY_PERCENT = "hand_pct" in __import__("inspect").signature(GAUGE.place_lines).parameters
-
-
 def test_the_standards_unchanged_numbers_are_the_gauges_and_the_charters_cap_is_the_checks():
     assert plan_value("The step limit") == GAUGE.S_TOKENS
     assert plan_value("The harness gap") == GAUGE.GAP_DEFAULT
@@ -980,7 +973,6 @@ def test_the_standards_unchanged_numbers_are_the_gauges_and_the_charters_cap_is_
     assert cap == CHECK.CHARTER_CAP
 
 
-@pytest.mark.xfail(GAUGE_BY_PERCENT, reason="Lane Lines gives the gauge the context plan's values", strict=True)
 def test_the_context_plans_values_are_the_gauges():
     assert plan_value("The hand-over room") == GAUGE.M_TOKENS
     assert plan_value("The boot load") == GAUGE.BOOT_TOKENS
