@@ -42,6 +42,12 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 - **Lane Log MERGED** at 357814f (head 420aecc9; 5197 passed, 4 skipped; merge line in the lane file with its spend,
   17.6M against 15M/22M). Its delta review's S1 and nice 2-3 go into Lane Gates' first step.
 - **Switched** to the 400,000 setting at 13:15 (the CEO's `/autocompact 400000`; `/cto/61`, `/cto/63` acked).
+- **`/cto/65`** (acked): levers accepted (workers near 150k, a fresh narrow worker per step; Sonnet for fix rounds and
+  text; Opus for gate logic and the signing harness's checks; workers run targeted tests only, the merge check is the
+  one full run). Gates keeps two top-tier reviews; every other lane one full review; a fix round a delta review of
+  its own diff. Re-state the forecast at each merge: sub-agents to the tag 157M central / 230M buffered (sent 16:00),
+  plus my window 80M-120M. S4 went to the CEO (CTO recommends the starting number); Cycle-Text's fix carries his
+  answer or keeps the sentence. GitEnv's S1 and nice 1 are item 125, after the tag.
 - **GitEnv MERGED** at 7c11ace (17.8M vs 6M/9M, 3.0x; overrun sent to the CTO 15:50 with levers: workers capped
   near 150k, Sonnet for fix rounds and text, workers run no full suite; one review per lane is the CTO's call).
 - **Running** (state lines in the lane file):
@@ -91,7 +97,7 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 ## Message ids handled since the last hand-over
 - 2026-12-18 after the 05:50 re-boot: `-16-2/cto/39` to `/cto/58`, `seat/cto/14`; the Architect's `-16-2/architect/10`,
   `/11`, `-18-1/architect/5`, `/6`, `-18-2/architect/1`, `-17-10/architect/2`.
-- The last handled: from the CTO `/cto/64` (acked); from the Architect `-16-2/architect/14`.
+- The last handled: from the CTO `/cto/65` (acked); from the Architect `-16-2/architect/14`.
 
 ## Messages drafted, not sent
 - None.
