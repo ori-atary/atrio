@@ -55,9 +55,8 @@ No sub-agent of mine is running.
 - **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waited for v2.6.1,
   whose content (G2) is merged; it runs when the CTO says, or with v2.7's. Both adoption pages follow the record of
   the CEO's first `/atrio` in an adopting project.
-- **At the re-boot:** nothing is queued. v2.6.1 is released; M2 follows v2.7. Lane GitEnv (item 120, finding A16's layer 1)
-  merged at `7c11ace` and Lane Spend at `290fe6d`: the docs of both are written. Lane Harness (`tools/signing/`) was refused at its merge
-  by GitEnv's scan (two raw git calls): its docs wait for its merge and the TL's list (notes in the scratch folder, `after_release_spend_harness.md`).
+- **Merges:** GitEnv (item 120, A16's layer 1) at `7c11ace` and Spend at `290fe6d`, docs of both written. Harness (`tools/signing/`) was refused
+  by GitEnv's scan (two raw git calls): its docs wait for its merge and the TL's list (scratch notes: `after_release_spend_harness.md`).
 - **Later:** item 69; the revision `-12-2`; lane T of `-13-4`. Unprobed: a poisoned board file, the install off Windows.
   A merge run holds pushes (A11): from the TL's hold to its all-clear; draft off-tree. Open with the CTO: findings A13, A15; items 86, 92.
 
