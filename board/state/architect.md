@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-18, 12:26 local by the clock: Lane Log's docs pushed; handed over in place. The CEO types
-`/autocompact 294000` here (400,000-token role windows), so this window compacts at its next request after that.**
+**Last event covered: 2026-12-18, 13:32 local by the clock: re-booted in place after an idle compaction (guard and seat
+checked, both peers told). The CEO has not yet typed `/autocompact 294000` here (400,000-token role windows).**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -54,8 +54,8 @@ No sub-agent of mine is running.
 - **Held, on the CTO's word (`-11/architect/4`):** the v2.6 pass of `docs/standard-vs-readme.md` waited for v2.6.1,
   whose content (G2) is merged; it runs when the CTO says, or with v2.7's. Both adoption pages follow the record of
   the CEO's first `/atrio` in an adopting project.
-- **At the re-boot:** nothing is queued or unpushed. v2.6.1 is released; M2 follows v2.7. The gauge's `check` runs here: it
-  called this cycle "incomplete" (the log began mid-cycle), as designed.
+- **At the re-boot:** nothing is queued or unpushed. v2.6.1 is released; M2 follows v2.7. The gauge's `check` here shows
+  an idle cycle with 0 marks missing: compacted 3,240 s after the hand-over, size 556,490; the log began mid-cycle.
 - **Later:** item 69; the revision `-12-2`; lane T of `-13-4`. Unprobed: a poisoned board file, the install off Windows.
   A merge run holds pushes (A11): from the TL's hold to its all-clear, through the whole check; draft off-tree.
 - Open with the CTO: findings A13, A15; items 86, 92 (from my miss).
@@ -64,8 +64,8 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- **No hold** (12:26 local by the clock). Lane Log merged at `357814f`; the gauge page's states section, consult -18-1's and
-  -17-6's lines and the count are pushed. Next: a result that changes a gate comes to me first (`/cto/52`); the manual and
+- **Check-in `seat/architect/20`** to both peers (13:31 local; last handled `-16-2/cto/57`, Log's hold release). **No
+  hold;** Log merged at `357814f`, its docs pushed. Next: a result that changes a gate comes to me first (`/cto/52`); the manual and
   the cycle's docs wait for Lane Cycle-Text (`/cto/55`); item 120 before the tag (`/cto/57`); the signing-run step at the gate.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
@@ -77,7 +77,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`.
-- Next ids of mine: `atrio-20261218-1/architect/7`; `seat/architect/20`; `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
+- Next ids of mine: `atrio-20261218-1/architect/7`; `seat/architect/21`; `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
   `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/15`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
