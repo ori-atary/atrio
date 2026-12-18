@@ -14,6 +14,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import atrio_guard as tg  # noqa: E402
 from test_atrio_guard import CONFIG, R, W, call, p, put_config, refused, run, seat  # noqa: E402
+from test_atrio_guard_forms import cfg, env_for, interp, machine_entry, profile_text, put_profile  # noqa: E402,F401
 
 HELPER = "pj-cto-helper"
 READ_TOOLS = ["Read", "Grep", "Glob", "Bash"]
@@ -592,12 +593,38 @@ def test_an_entry_without_tools_keeps_the_keys_it_names(root):
         assert "(I3)" in refused(tg.subagent_decide, call("Bash", agent="made-up", command=command), str(root))
 
 
-# -- a line that ends in a continuation mark is read on its own (a known limit until item 83) ----------------------
+# -- a line that only looks continued is read on its own: round 4's five forms among them (item 83) ----------------
+#
+# Each row is refused by main and by this guard, and was let through by round 4's join (record b410fe45, must fix 1),
+# which glued lines the shell keeps apart. `<i>` is the interpreter the profile fixture forbids with `-`.
 
-@pytest.mark.parametrize("command,tool", [
-    ("# a note \\\nrm -rf .claude", "Bash"), ("# a note `\nrm -rf .claude", "PowerShell"),
-    ("echo \\\\\nrm -rf .claude", "Bash"), ("cat <<'EOF' > n.md\nfoo \\\nEOF\nrm -rf .claude", "Bash"),
-    ("dir C:\\\nRemove-Item -Recurse .claude", "PowerShell"), ("echo `date`\nrm -rf .claude", "Bash")])
-def test_a_line_that_only_looks_continued_is_still_read_on_its_own(root, command, tool):
-    refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
-    refused(tg.subagent_decide, call(tool, agent=W, command=command, cwd=root), str(root))
+BOTH = (("role", "atrio-tl"), None)  # the TL's role entry and a worker
+WORKER = (None,)
+LOOKS_CONTINUED = [
+    ("# a note \\\nrm -rf .claude", "Bash", BOTH), ("# a note `\nrm -rf .claude", "PowerShell", BOTH),
+    ("echo \\\\\nrm -rf .claude", "Bash", BOTH), ("cat <<'EOF' > n.md\nfoo \\\nEOF\nrm -rf .claude", "Bash", BOTH),
+    ("dir C:\\\nRemove-Item -Recurse .claude", "PowerShell", BOTH), ("echo `date`\nrm -rf .claude", "Bash", BOTH),
+    # round 4's form 1: a backtick glued to a parameter; PowerShell runs the next line on its own
+    ("Get-ChildItem -Recurse`\nRemove-Item -Recurse .claude", "PowerShell", BOTH),
+    ("Write-Output -a`\ngit merge x", "PowerShell", WORKER),
+    # form 2: a glued backtick before CR-LF escapes the CR, and the LF ends the line
+    ("Write-Output a`\r\nRemove-Item -Recurse .claude", "PowerShell", BOTH),
+    # form 3: a comment right after `{` ends at its line, backtick and all
+    ("if ($true) {# note `\nRemove-Item -Recurse .claude\n}", "PowerShell", BOTH),
+    # form 4: a here-string with an apostrophe whose last line ends in a backtick; the body stays data
+    ("git commit -m @'\nit's a note `\n'@\n& \"<i>\" -", "PowerShell", BOTH),
+    # form 5: the commit idiom with an odd number of double quotes and a body line that ends in a backslash
+    ("git commit -m \"$(cat <<'EOF'\nSubject \"odd\nbody \\\nEOF\n)\"\n\"<i>\" - < f", "Bash", BOTH),
+]
+
+
+@pytest.mark.parametrize("command,tool,who", LOOKS_CONTINUED)
+def test_a_line_that_only_looks_continued_is_still_read_on_its_own(root, cfg, interp, command, tool, who):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    command = command.replace("<i>", interp)
+    for caller in who:
+        argv, agent, session = (list(caller), None, "s-tl") if caller else (["subagent"], W, "s1")
+        code, out, err = run(argv, call(tool, session=session, agent=agent, command=command, cwd=root),
+                             env_for(root, cfg))
+        assert code == 0 and err == "" and "permissionDecision" in out, (caller, out, err)
+        assert "type it on one line" not in out, out  # nothing here is continued, so no reading joins it
