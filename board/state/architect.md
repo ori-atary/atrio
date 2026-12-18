@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-18, 17:51 local by the clock: re-booted in place after the compaction; Lane GitEnv merged
-(`7c11ace`), its docs written. This window runs at 400,000 (lines 280k / 330k / 366k) and works in short steps.**
+**Last event covered: 2026-12-18, 19:00 local by the clock: the TL released its hold after Lane Spend's merge (`290fe6d`);
+Spend's docs written. This window runs at 400,000 (lines 280k / 330k / 366k) and works in short steps.**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -56,7 +56,8 @@ No sub-agent of mine is running.
   whose content (G2) is merged; it runs when the CTO says, or with v2.7's. Both adoption pages follow the record of
   the CEO's first `/atrio` in an adopting project.
 - **At the re-boot:** nothing is queued. v2.6.1 is released; M2 follows v2.7. Lane GitEnv (item 120, finding A16's layer 1)
-  merged at `7c11ace`: its docs are written (A16, `docs/architecture.md` boundary 1, `docs/adopting.md`). Lane Spend is open (`/cto/62`).
+  merged at `7c11ace` and Lane Spend at `290fe6d`: the docs of both are written. Lane Harness (`tools/signing/`) was refused at its merge
+  by GitEnv's scan (two raw git calls): its docs wait for its merge and the TL's list (notes in the scratch folder, `after_release_spend_harness.md`).
 - **Later:** item 69; the revision `-12-2`; lane T of `-13-4`. Unprobed: a poisoned board file, the install off Windows.
   A merge run holds pushes (A11): from the TL's hold to its all-clear; draft off-tree. Open with the CTO: findings A13, A15; items 86, 92.
 
@@ -65,7 +66,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Messages sent, not yet acknowledged
 - **Nothing unacked:** the re-boot check-ins went out (`seat/architect/22`, read by the CTO; `-16-2/architect/18` to the TL, with
-  the measure script's path for Lane Spend); `-18-1/architect/7` (TL) and `/8` (CTO) carry the gate 6 ruling, unacked. **No hold.** Next: a result that changes a gate comes to me first (`/cto/52`); the manual and
+  the measure script's path for Lane Spend); `-18-1/architect/7` (gate 6; the TL acked) and `/8` (CTO, no ack asked). **No hold** (released 19:00). Next: a result that changes a gate comes to me first (`/cto/52`); the manual and
   the cycle's docs wait for Lane Cycle-Text (`/cto/55`); item 120 before the tag (`/cto/57`); the signing-run step at the gate.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
@@ -78,7 +79,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`; `-16-2/cto/61` and the renumbering to `-18-3`; `-16-2/cto/63` (consult `-18-4`); the ack with the CEO's pick (`/cto/64`); its re-boot note with ruling `/cto/65` (workers near 150k, fix rounds on Sonnet). The TL: GitEnv's hold and release; the Lane Spend ask.
 - Next ids of mine: `atrio-20261218-4/architect/2`; `atrio-20261218-3/architect/2`; `atrio-20261218-1/architect/9`; `seat/architect/23`; `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/19`; `atrio-20261217-8/architect/3`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/21`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
 

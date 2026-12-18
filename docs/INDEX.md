@@ -24,6 +24,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | How does a machine or a project move from the old names? | `migrating-to-atrio.md` |
 | Does the standard say what the README says? | `standard-vs-readme.md` (it measures the long README, now `vision.md`) |
 | What has the Architect found wrong, and what happened to it? | `architect-findings.md` |
+| How many tokens did the roles and their sub-agents spend, and how large are a boot, a hand-over and a step? | no page: the head of `tools/atrio_spend.py` (`spend`, `agents`, `measures`); its status is in `adopting.md` |
 | What would the standard's next revision change, and why? | `consults/atrio-20261212-2.md` |
 | What may be said in public about ATRIO, and what is supported where today? | `facts.md` |
 | What is needed for Linux and macOS, and for a plugin? | `consults/atrio-20261213-1.md` |
