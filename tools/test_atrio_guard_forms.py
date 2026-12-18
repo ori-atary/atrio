@@ -591,3 +591,59 @@ def test_each_branch_the_delta_review_named(root, cfg, interp, name, tool, comma
         assert_passes(result)
     else:
         assert_form_refused(result, CALLERS[0])
+
+
+# -- a variable the same command assigns is read as its value (item 83, ruling atrio-20261216-2/cto/27) -------------
+
+def assigned_forms(i):
+    forward = i.replace("\\", "/")
+    return [
+        ("Bash", "python3_=%s\n$python3_ -" % forward), ("Bash", "python3_=%s; \"$python3_\" - < f" % forward),
+        ("Bash", "export P=%s && $P -" % forward), ("Bash", "P=\"%s\"; ${P} -" % i), ("Bash", "P='%s'\ncat f | $P" % i),
+        ("Bash", "A=%s; B=$A; \"$B\" -" % forward), ("Bash", "P=%s \\\n; $P -" % forward),
+        ("PowerShell", "$python3_ = '%s'; & $python3_ -" % i), ("PowerShell", "$P='%s'\n& \"$P\" -" % i),
+        ("PowerShell", "$env:P = \"%s\"; & $env:P -" % i), ("PowerShell", "$p = '%s'; & $P -" % i),
+    ]
+
+
+@pytest.mark.parametrize("caller", CALLERS, ids=CALLER_IDS)
+@pytest.mark.parametrize("n", range(11))
+def test_an_interpreter_run_through_a_variable_assigned_in_the_command_is_refused(root, cfg, interp, caller, n):
+    # lane K's round-5 worker ran `python3_=<the interpreter>` then `$python3_ -`, and the forms matched only the
+    # variable names the profile lists
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    tool, command = assigned_forms(interp)[n]
+    assert_form_refused(hook_run(env_for(root, cfg), caller, tool, command), caller)
+
+
+@pytest.mark.parametrize("tool,command", [
+    ("Bash", "P=<i>; \"$P\" -m pytest tools -q"), ("Bash", "P=/tmp/other.exe; $P -"), ("Bash", "echo P=<i>; $P -"),
+    ("Bash", "P=<i>; P=$(pick); $P -"), ("Bash", "P='<i>'; echo '$P -'"),
+    ("PowerShell", "$p = '<i>'; & $p -m pytest tools -q"), ("PowerShell", "$p = '<i>'; Write-Output '$p -'"),
+    ("PowerShell", "$p = '<i>' + 'x'; & $p -")])
+def test_a_variable_that_does_not_give_the_forbidden_form_passes(root, cfg, interp, tool, command):
+    # the assigned value read: an allowed run, another program, an `echo` that only prints the text, a value the
+    # guard cannot read as one word, and a variable inside single quotes, which the shell does not expand
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    command = command.replace("<i>", interp.replace("\\", "/") if tool == "Bash" else interp)
+    assert_passes(hook_run(env_for(root, cfg), HONEST_CALLERS[0], tool, command))
+
+
+# -- a variable the guard cannot see passes: a named limit (ruling atrio-20261216-2/architect/8) --------------------
+
+def test_an_interpreter_run_through_a_variable_the_guard_cannot_see_passes(root, cfg, interp):
+    """The named limit in docs/consults/atrio-20261217-7.md, its 2026-12-18 line ("an interpreter run through a
+    variable the guard cannot see is not refused", `atrio-20261216-2/architect/8`).
+
+    A variable used as a program word is judged by its spelling, when the profile lists it, and by its value, when
+    the same command assigns it one plain word. Any other variable has no reading to judge and passes. This test
+    pins that limit beside the cases refused, so a later change to it is deliberate and changes this test too.
+    """
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    env, forward = env_for(root, cfg), interp.replace("\\", "/")
+    for tool, command in [("Bash", "$X -"), ("Bash", "cat f | $X"), ("Bash", ". ./env.sh; $X -"),
+                          ("Bash", "X=$(pick); $X -"), ("PowerShell", "& $X -")]:
+        assert hook_run(env, CALLERS[0], tool, command) == (0, "", ""), (tool, command)
+    for tool, command in [("Bash", "X=%s; $X -" % forward), ("Bash", "X=python; $X script.py"), ("Bash", "$PY -"),
+                          ("Bash", "PY=/tmp/other.exe; $PY -")]:
+        assert_form_refused(hook_run(env, CALLERS[0], tool, command), CALLERS[0])

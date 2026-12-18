@@ -13,7 +13,8 @@ import pytest
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import atrio_guard as tg  # noqa: E402
-from test_atrio_guard import CONFIG, R, W, call, p, put_config, refused, run, seat  # noqa: E402
+from test_atrio_guard import CONFIG, R, W, call, p, put_config, refused, run, scratch, seat  # noqa: E402,F401
+from test_atrio_guard_forms import cfg, env_for, interp, machine_entry, profile_text, put_profile  # noqa: E402,F401
 
 HELPER = "pj-cto-helper"
 READ_TOOLS = ["Read", "Grep", "Glob", "Bash"]
@@ -212,6 +213,7 @@ def test_helper_shell_may_write_outside_the_repository(root, tmp_path):
 # -- round 3: no shell write of a helper anywhere in the repository, the root and the worktrees included -------------
 
 TOOLS_ONLY = "pj-tools-only"  # an entry with a tools list and none of the three keys (should-fix 3)
+FALSE_KEYS = "pj-false-keys"  # an entry with a tools list that sets the two keys to false: a helper all the same
 # `{x}` is the place written, `{out}` a folder outside the repository
 INTO = ["cp {out}/r.md {x}", "cp -r {out}/d {x}", "mv {out}/r.md {x}", "mv -f {out}/r.md {x}", "cp -t {x} {out}/r.md",
         "rsync -a {out}/ {x}", "install {out}/r.md {x}", "Copy-Item {out}/r.md {x}",
@@ -233,6 +235,8 @@ def shell_config(root):
     cfg = helper_config()
     cfg["sub_agents"][HELPER]["tools"] = READ_TOOLS + ["PowerShell"]
     cfg["sub_agents"][TOOLS_ONLY] = {"tools": READ_TOOLS + ["PowerShell"]}
+    cfg["sub_agents"][FALSE_KEYS] = {"tools": READ_TOOLS + ["PowerShell"], "no_merge": False,
+                                     "no_commit_or_push": False}
     put_config(root, cfg)
 
 
@@ -560,7 +564,7 @@ def test_a_tools_only_entry_is_refused_commit_push_merge_and_the_checkout_change
     # should-fix 3: an entry with a tools list is a helper and carries no_commit_or_push and no_merge whether or not
     # it names them (I9's shell clause has no condition)
     shell_config(root)
-    for agent in (TOOLS_ONLY, HELPER):
+    for agent in (TOOLS_ONLY, HELPER, FALSE_KEYS):  # round 5's nice-to-have 2: an explicit false changes nothing
         for tool in ("Bash", "PowerShell"):
             reason = refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
             assert "(I9)" in reason and "review" not in reason, (agent, command, reason)
@@ -569,9 +573,10 @@ def test_a_tools_only_entry_is_refused_commit_push_merge_and_the_checkout_change
 def test_a_tools_only_entry_never_merges_by_gh_either(root):
     # `git merge` is refused by the commit rule too; `gh pr merge` only by the merge rule
     shell_config(root)
-    for tool in ("Bash", "PowerShell"):
-        reason = refused(tg.subagent_decide, call(tool, agent=TOOLS_ONLY, command="gh pr merge 3", cwd=root), str(root))
-        assert "never merges (I9)" in reason
+    for agent in (TOOLS_ONLY, FALSE_KEYS):
+        for tool in ("Bash", "PowerShell"):
+            reason = refused(tg.subagent_decide, call(tool, agent=agent, command="gh pr merge 3", cwd=root), str(root))
+            assert "never merges (I9)" in reason
 
 
 def test_an_entry_without_tools_keeps_the_keys_it_names(root):
@@ -592,12 +597,286 @@ def test_an_entry_without_tools_keeps_the_keys_it_names(root):
         assert "(I3)" in refused(tg.subagent_decide, call("Bash", agent="made-up", command=command), str(root))
 
 
-# -- a line that ends in a continuation mark is read on its own (a known limit until item 83) ----------------------
+# -- a line that only looks continued is read on its own: round 4's five forms among them (item 83) ----------------
+#
+# Each row is refused by main and by this guard, and was let through by round 4's join (record b410fe45, must fix 1),
+# which glued lines the shell keeps apart. `<i>` is the interpreter the profile fixture forbids with `-`.
+
+BOTH = (("role", "atrio-tl"), None)  # the TL's role entry and a worker
+WORKER = (None,)
+LOOKS_CONTINUED = [
+    ("# a note \\\nrm -rf .claude", "Bash", BOTH), ("# a note `\nrm -rf .claude", "PowerShell", BOTH),
+    ("echo \\\\\nrm -rf .claude", "Bash", BOTH), ("cat <<'EOF' > n.md\nfoo \\\nEOF\nrm -rf .claude", "Bash", BOTH),
+    ("dir C:\\\nRemove-Item -Recurse .claude", "PowerShell", BOTH), ("echo `date`\nrm -rf .claude", "Bash", BOTH),
+    # round 4's form 1: a backtick glued to a parameter; PowerShell runs the next line on its own
+    ("Get-ChildItem -Recurse`\nRemove-Item -Recurse .claude", "PowerShell", BOTH),
+    ("Write-Output -a`\ngit merge x", "PowerShell", WORKER),
+    # form 2: a glued backtick before CR-LF escapes the CR, and the LF ends the line
+    ("Write-Output a`\r\nRemove-Item -Recurse .claude", "PowerShell", BOTH),
+    # form 3: a comment right after `{` ends at its line, backtick and all
+    ("if ($true) {# note `\nRemove-Item -Recurse .claude\n}", "PowerShell", BOTH),
+    # form 4: a here-string with an apostrophe whose last line ends in a backtick; the body stays data
+    ("git commit -m @'\nit's a note `\n'@\n& \"<i>\" -", "PowerShell", BOTH),
+    # form 5: the commit idiom with an odd number of double quotes and a body line that ends in a backslash
+    ("git commit -m \"$(cat <<'EOF'\nSubject \"odd\nbody \\\nEOF\n)\"\n\"<i>\" - < f", "Bash", BOTH),
+]
+
+
+@pytest.mark.parametrize("command,tool,who", LOOKS_CONTINUED)
+def test_a_line_that_only_looks_continued_is_still_read_on_its_own(root, cfg, interp, command, tool, who):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    command = command.replace("<i>", interp)
+    for caller in who:
+        argv, agent, session = (list(caller), None, "s-tl") if caller else (["subagent"], W, "s1")
+        code, out, err = run(argv, call(tool, session=session, agent=agent, command=command, cwd=root),
+                             env_for(root, cfg))
+        assert code == 0 and err == "" and "permissionDecision" in out, (caller, out, err)
+        assert "type it on one line" not in out, out  # nothing here is continued, so no reading joins it
+
+
+# -- the monotone join (item 83, `/cto/25` and `/cto/26`): the joined reading and the typed one, refused if either ---
+
+JOINED = [
+    ("rm -rf \\\n.claude", "Bash"), ("rm -rf .cla\\\nude", "Bash"), ("cp {out}/r.md \\\n  .claude/atrio.json", "Bash"),
+    ("rm -rf \\\r\n.claude", "Bash"),  # backslash-CR-LF: Git Bash joins it
+    ("Remove-Item `\n-Recurse .claude", "PowerShell"), ("Remove-Item -Recurse `\r\n.claude", "PowerShell"),
+    ("Copy-Item {out}/r.md `\n  .claude/atrio.json", "PowerShell"), ("cp o.md\\\n#\\\n .claude/atrio.json", "Bash"),
+]
+
+
+@pytest.mark.parametrize("command,tool", JOINED)
+def test_a_continued_write_is_read_joined(root, tmp_path, command, tool):
+    # round 3's outside finding 1: a continuation hid the rest of a command from every text rule
+    command = command.replace("{out}", (tmp_path / "outside").as_posix())
+    assert "(I6)" in refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root),
+                             str(root))
+    for agent in (W, R):
+        reason = refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
+        assert ".claude" in reason, reason
+
 
 @pytest.mark.parametrize("command,tool", [
-    ("# a note \\\nrm -rf .claude", "Bash"), ("# a note `\nrm -rf .claude", "PowerShell"),
-    ("echo \\\\\nrm -rf .claude", "Bash"), ("cat <<'EOF' > n.md\nfoo \\\nEOF\nrm -rf .claude", "Bash"),
-    ("dir C:\\\nRemove-Item -Recurse .claude", "PowerShell"), ("echo `date`\nrm -rf .claude", "Bash")])
-def test_a_line_that_only_looks_continued_is_still_read_on_its_own(root, command, tool):
-    refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
-    refused(tg.subagent_decide, call(tool, agent=W, command=command, cwd=root), str(root))
+    ("git \\\nmerge x", "Bash"), ("git mer\\\nge x", "Bash"), ("git \\\r\nmerge x", "Bash"),
+    ("git push origin \\\n  main", "Bash"), ("git `\nmerge x", "PowerShell"), ("git `\r\nmerge x", "PowerShell"),
+    ("git push `\n  origin main", "PowerShell")])
+def test_a_continued_merge_or_push_is_read_joined(root, command, tool):
+    for agent in (W, "made-up"):
+        assert "(I3)" in refused(tg.subagent_decide, call(tool, agent=agent, command=command), str(root))
+
+
+@pytest.mark.parametrize("command,tool", [
+    ("bash -c \"cp {out}/r.md \\\n.claude/atrio.json\"", "Bash"), ("bash -c 'rm -rf \\\n.claude'", "Bash"),
+    ("eval \"rm -rf \\\n.claude\"", "Bash"), ("bash <<'EOF'\nrm -rf \\\n.claude\nEOF", "Bash"),
+    ("cat <<'EOF' | sh\nrm -rf \\\n.claude\nEOF", "Bash"), ("pwsh -c 'Remove-Item -Recurse `\n.claude'", "PowerShell"),
+    ("powershell -Command 'Remove-Item -Recurse `\n.claude'", "PowerShell"),
+    ("bash -c 'rm -rf \\\n.claude'", "PowerShell")])
+def test_a_continuation_in_text_another_shell_runs_is_joined_by_that_shell(root, tmp_path, command, tool):
+    # round 4's should-fix 2 and `/cto/23` item 2: the text of `bash -c`, `eval` and `powershell -Command`, and a
+    # here-document body fed to a shell, are joined with that shell's mark before they are read
+    command = command.replace("{out}", (tmp_path / "outside").as_posix())
+    for agent in (W, R):
+        assert ".claude" in refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
+
+
+@pytest.mark.parametrize("command,tool", [
+    ("bash -c 'git \\\nmerge x'", "Bash"), ("bash <<'EOF'\ngit \\\nmerge x\nEOF", "Bash"),
+    ("powershell -Command \"git `\nmerge x\"", "PowerShell"), ("powershell -Command 'git `\nmerge x'", "PowerShell")])
+def test_a_merge_in_text_another_shell_runs_is_read_joined(root, command, tool):
+    assert "(I3)" in refused(tg.subagent_decide, call(tool, agent=W, command=command), str(root))
+
+
+def test_a_refusal_of_the_line_by_line_reading_says_to_type_it_on_one_line(root):
+    # the Architect's forward line on the third FAIL: a real continuation refused only line by line is told the way
+    for command, tool in (("git push origin \\\n  issue/x", "Bash"), ("git push origin `\n  issue/x", "PowerShell"),
+                          ("git push origin \\\r\n  issue/x", "Bash")):
+        reason = refused(tg.subagent_decide, call(tool, agent=W, command=command), str(root))
+        assert "type it on one line" in reason, reason
+        tg.subagent_decide(call(tool, agent=W, command=command.replace(" \\\r\n ", "").replace(" \\\n ", "")
+                                .replace(" `\n ", "")), str(root))
+    # what is refused as the shell joins it, or what only looks continued, gets no such hint
+    for command, tool in (("rm -rf \\\n.claude", "Bash"), ("# a note \\\nrm -rf .claude", "Bash"),
+                          ("Get-ChildItem -Recurse`\nRemove-Item -Recurse .claude", "PowerShell"),
+                          ("echo 'a \\\n' && rm -rf .claude", "Bash")):
+        assert "type it on one line" not in refused(tg.subagent_decide, call(tool, agent=W, command=command),
+                                                    str(root)), command
+
+
+def test_the_bash_reading_joins_where_bash_does_and_nowhere_else():
+    read = lambda text: tg._bash_reading(text, True)[0]  # noqa: E731
+    assert read("rm -rf .cla\\\nude") == "rm -rf .claude"
+    assert read("rm -rf .cla\\\r\nude") == "rm -rf .claude"
+    assert read("echo 'a \\\nb'") == "echo 'a \\\nb'"  # single quotes keep it
+    assert read("echo a # c \\\necho b") == "echo a \necho b"  # a comment ends at its line, backslash and all
+    assert read("cat <<'EOF' > n.md\nfoo \\\nEOF\necho b") == "cat   > n.md\necho b"  # a quoted body stays data
+    # a delimiter that is not quoted: Bash joins the body's lines first, so the first EOF is not the end
+    assert "rm" not in read("cat <<EOF > n.md\na \\\nEOF\nrm -rf .claude\nEOF\necho b")
+    assert "rm" in tg._bash_reading("cat <<EOF > n.md\na \\\nEOF\nrm -rf .claude\nEOF\necho b", False)[0]
+    assert read("bash <<'EOF'\ngit \\\nmerge x\nEOF") == "bash  \ngit merge x\n"  # fed to a shell: its commands
+    assert read("echo \"<<EOF\"\nrm x") == "echo \"< <EOF\"\nrm x"  # a `<<` in quotes opens no here-document
+    assert read("echo $((1<<2)) $((x << y))\nrm x") == "echo $((1<<2)) $((x << y))\nrm x"
+    # `))` closes the arithmetic frame, in double quotes too: the next line's quotes are read as quotes
+    assert read("echo \"$((1+2))\"\necho \"<<EOF\"\nrm x") == "echo \"$((1+2))\"\necho \"< <EOF\"\nrm x"
+
+
+def test_the_powershell_reading_joins_a_backtick_that_starts_a_token_only():
+    read = lambda text: tg._powershell_reading(text, True)[0]  # noqa: E731
+    assert read("Remove-Item `\n-Recurse .claude") == "Remove-Item  -Recurse .claude"
+    assert read("Remove-Item `\r\n-Recurse .claude") == "Remove-Item  -Recurse .claude"
+    assert read("Write-Output \"a\"`\nb") == "Write-Output \"a\" b"  # after a closed quote, a token starts
+    assert read("Get-ChildItem -Recurse`\nRemove-Item x") == "Get-ChildItem -Recurse`\nRemove-Item x"  # glued
+    assert read("Write-Output 'a `\nb'") == "Write-Output 'a `\nb'"  # quotes keep it
+    assert read("Write-Output a # c `\nb") == "Write-Output a \nb"
+    assert read("<# a\nnote #> git status") == "  git status"
+    assert read("git commit -m @'\nit's `\n'@\ngit push") == "git commit -m ''\ngit push"
+    assert read("Write-Output \"<<EOF\"") == "Write-Output \"< <EOF\""
+
+
+# -- the scanner's gaps (item 83, `/cto/22` (b), `/cto/23`, round 4's findings outside the lane) -------------------
+
+GAP_WRITES = [
+    ("rd /s /q .claude", "PowerShell"), ("rd -Recurse .claude", "PowerShell"), ("rd .claude -Recurse", "PowerShell"),
+    ("clc .claude/atrio.json", "PowerShell"), ("cmd /c rd /s /q .claude", "Bash"),
+    ("cmd //c del .claude\\atrio.json", "Bash"), ("cmd //c rd /s /q .claude", "Bash"),
+    ("iex \"Remove-Item -Recurse .claude\"", "PowerShell"), ("Invoke-Expression 'Remove-Item .claude'", "PowerShell"),
+    ("iex -Command 'Remove-Item -Recurse .claude'", "PowerShell"),
+    ("Copy-Item -Dest .claude/atrio.json {out}/r.md", "PowerShell"),
+    ("Copy-Item -Destin .claude/atrio.json {out}/r.md", "PowerShell"),
+    ("Set-Content -Val x .claude/atrio.json", "PowerShell"),
+    ("echo \"<<EOF\"\nrm -rf .claude", "Bash"), ("git log --format=\"<<EOF\"\nrm -rf .claude", "Bash"),
+    ("echo \"$((1+2))\"\necho \"<<EOF\"\nrm -rf .claude", "Bash"),  # review of 1574e7ef, Should fix 1
+    ("Write-Output \"<<EOF\"\nRemove-Item -Recurse .claude", "PowerShell"),
+    ("cp {out}/r.md .claude/atrio.json # note", "Bash"), ("rsync {out}/r.md .claude/atrio.json # note", "Bash"),
+    ("echo done # it's ok\nrm -rf .claude", "Bash"), ("# don't forget\ncp {out}/r.md .claude/atrio.json", "Bash"),
+    ("eval rm -rf .claude", "Bash"), ("$null = Remove-Item -Recurse .claude", "PowerShell"),
+    ("$r = Copy-Item {out}/r.md .claude/atrio.json", "PowerShell"),
+    ("try { Remove-Item -Recurse .claude } catch { }", "PowerShell"),
+    ("<# note #> Remove-Item -Recurse .claude", "PowerShell"),
+    ("git commit -m \"$(cat <<'EOF'\nSubject \"odd\nEOF\n)\"\ncp {out}/r.md .claude/atrio.json", "Bash"),
+    ("D=.claude; rm -rf $D", "Bash"), ("$D = '.claude'; Remove-Item -Recurse $D", "PowerShell"),
+]
+
+
+@pytest.mark.parametrize("command,tool", GAP_WRITES)
+def test_the_scanners_gaps_are_read(root, tmp_path, command, tool):
+    command = command.replace("{out}", (tmp_path / "outside").as_posix())
+    assert "(I6)" in refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root),
+                             str(root))
+    refused(tg.subagent_decide, call(tool, agent=R, command=command, cwd=root), str(root))
+    for agent in (W, "made-up"):
+        reason = refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
+        assert ".claude" in reason, reason
+
+
+@pytest.mark.parametrize("command,tool", [
+    ("eval git merge x", "Bash"), ("echo done # it's ok\ngit merge x", "Bash"), ("$r = git merge x", "PowerShell"),
+    ("iex 'git merge x'", "PowerShell"), ("Get-ChildItem | ForEach-Object { git merge x }", "PowerShell"),
+    ("Write-Output \"$(git merge x)\"", "PowerShell"), ("echo `git merge x`", "Bash"),
+    ("<# a\nnote #> git merge x", "PowerShell"), ("Write-Output done # it's ok\ngit merge x", "PowerShell"),
+    ("git commit -m @'\nit's a note\n'@\ngit push origin main", "PowerShell"),
+    ("git commit -m \"$(cat <<'EOF'\nSubject \"odd\nEOF\n)\"\ngit merge x", "Bash"),
+    # review of 1574e7ef, Should fix 1: a double-quoted `$((...))` left the reading in arithmetic context
+    ("echo \"$((1+2))\"\ngit commit -q -F - <<'EOF'\nit's the body\nEOF\ngit push -q origin main", "Bash")])
+def test_a_hidden_merge_or_push_is_read(root, command, tool):
+    # round 4's outside findings 2 to 4: one unbalanced quote, `eval` with unquoted words, `$name = <command>`
+    assert "(I3)" in refused(tg.subagent_decide, call(tool, agent=W, command=command), str(root))
+
+
+@pytest.mark.parametrize("command", ["git worktree remove --force .worktrees/x", "git worktree remove -f .worktrees/x",
+                                     "git apply p.diff", "git pull", "git pull --rebase origin main"])
+def test_a_helper_and_a_reviewer_may_not_force_a_worktree_away_apply_or_pull(root, command):
+    shell_config(root)
+    for tool in ("Bash", "PowerShell"):
+        for agent in (HELPER, TOOLS_ONLY):
+            assert "(I9)" in refused(tg.subagent_decide, call(tool, agent=agent, command=command), str(root))
+        assert "changes nothing it reviews" in refused(tg.subagent_decide, call(tool, agent=R, command=command),
+                                                       str(root))
+        tg.subagent_decide(call(tool, agent=W, command=command), str(root))  # a worker's own worktree is its own
+    for command in ("git worktree remove .worktrees/x", "git worktree list"):
+        tg.subagent_decide(call("Bash", agent=R, command=command), str(root))
+
+
+def test_the_refusal_names_the_way_for_a_scratch_worktree_and_an_export(root):
+    # review of 1574e7ef, Should fix 2: both forms stay refused wherever they point, and the reason says what passes
+    shell_config(root)
+    for agent in (HELPER, R):
+        for tool in ("Bash", "PowerShell"):
+            reason = refused(tg.subagent_decide, call(tool, agent=agent, command="git worktree remove --force "
+                                                      "../scratch/wt"), str(root))
+            assert "delete its folder, then run `git worktree prune`" in reason, reason
+            assert "patch -p1" not in reason, reason
+            reason = refused(tg.subagent_decide, call(tool, agent=agent, command="git apply --check e.diff"),
+                             str(root))
+            assert "apply it with `patch -p1`" in reason and "worktree prune" not in reason, reason
+        reason = refused(tg.subagent_decide, call("Bash", agent=agent, command="git commit -m x"), str(root))
+        assert "The way" not in reason, reason
+
+
+def test_a_reviewer_never_merges_by_gh_whether_or_not_its_entry_names_no_merge(root):
+    # `/cto/23` item 1: this config's reviewer has no no_merge, and `gh` is not `git`; I4, not the worker's I3
+    for entry in ({"write_only_outside_repo": True, "no_commit_or_push": True},
+                  {"write_only_outside_repo": True, "no_commit_or_push": True, "no_merge": True}):
+        cfg = helper_config()
+        cfg["sub_agents"][R] = entry
+        put_config(root, cfg)
+        for command in ("gh pr merge 3", "gh pr merge --squash 3", "git merge x"):
+            reason = refused(tg.subagent_decide, call("Bash", agent=R, command=command), str(root))
+            assert "never merges (I4)" in reason, reason
+    assert "never merges (I3)" in refused(tg.subagent_decide, call("Bash", agent=W, command="gh pr merge 3"),
+                                          str(root))
+
+
+def test_a_helper_that_names_a_push_rule_is_told_it_pushes_nothing(root):
+    # round 5's nice-to-have 3: the helper's git rule comes before the worker's push form
+    cfg = helper_config()
+    cfg["sub_agents"][HELPER]["no_push_to"] = ["main"]
+    put_config(root, cfg)
+    for command in ("git push origin main", "git push origin issue/x"):
+        reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command=command), str(root))
+        assert "makes no commit, push or change of the repository: no push (I9)" in reason, reason
+
+
+def test_the_tls_start_is_not_hidden_by_a_continuation_or_another_shell(root, scratch):
+    start = STARTER + " -p x --max-budget-usd 1"
+    tg.role_decide("atrio-tl", call("Bash", session="s-tl", command=start, cwd=scratch), str(root))
+    for command in ("cl" + "a\\\nude -p x", "bash -c 'cl" + "a\\\nude -p x'"):  # the name split by a continuation
+        refused(tg.role_decide, "atrio-tl", call("Bash", session="s-tl", command=command, cwd=scratch), str(root))
+    # read joined, the TL's own start continued over two lines passes that reading; line by line it does not
+    reason = refused(tg.role_decide, "atrio-tl", call("Bash", session="s-tl", command=STARTER + " -p x \\\n"
+                                                      "  --max-budget-usd 1", cwd=scratch), str(root))
+    assert "type it on one line" in reason
+
+
+HONEST = [
+    ("git commit -m \"$(cat <<'EOF'\nLane 83: it's \"read\" twice \\\n# not a comment\nEOF\n)\"", "Bash"),
+    ("git add -A && git commit -q -F - <<'EOF'\nA body that quotes rm -rf .claude\nEOF", "Bash"),
+    ("git commit -m @'\nLane 83: it's the readings `\ngit merge x\n'@", "PowerShell"),
+    ("git push -u origin issue/x\n# push the lane", "Bash"), ("ls # it's a list\ngit status", "Bash"),
+    ("\"$DESK_PY\" -m pytest \\\n  tools/test_atrio_guard.py \\\n  -q -p no:cacheprovider", "Bash"),
+    ("Get-ChildItem `\n  -Recurse -Filter *.py tools", "PowerShell"), ("echo \"<<EOF\" && git status", "Bash"),
+    ("X={out}/a.txt; echo hi > \"$X\"", "Bash"), ("$o = '{out}/a.txt'; Set-Content -Path $o -Value x", "PowerShell"),
+    ("try { git status } catch { Write-Output 'no' }", "PowerShell"), ("eval \"git status\"", "Bash"),
+    ("cmd //c dir", "Bash"), ("echo $((1<<2))\ngit status", "Bash"), ("echo \"n=$((n+1))\"\ngit status", "Bash"),
+]
+
+
+@pytest.mark.parametrize("command,tool", HONEST)
+def test_honest_commands_pass_every_reading(root, tmp_path, command, tool):
+    command = command.replace("{out}", (tmp_path / "outside").as_posix())
+    tg.role_decide("atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
+    tg.subagent_decide(call(tool, agent=W, command=command, cwd=root), str(root))
+
+
+def test_rd_takes_cmds_switches_as_switches():
+    # `/s` and `/q` are no files; read as Git Bash drive paths they would name the root of a drive S: or Q:
+    assert tg._program_targets("rd", ["/s", "/q", ".claude"]) == [(".claude", True)]
+    assert tg._program_targets("rd", ["-Recurse", ".claude"]) == [(".claude", True)]
+
+
+@pytest.mark.parametrize("command,tool", [("git \\\nmerge x", "Bash"), ("eval git merge x", "Bash"),
+                                          ("$r = git merge x", "PowerShell"), ("git push `\n  origin issue/x",
+                                                                                "PowerShell")])
+def test_a_role_window_that_does_not_hold_its_seat_is_refused_a_merge_any_reading_finds(root, command, tool):
+    # a role's merge or push needs the seat (I8), whichever reading finds it
+    reason = refused(tg.role_decide, "atrio-tl", call(tool, session="s-gone", command=command), str(root))
+    assert "no longer holds the tl seat" in reason, reason
+    tg.role_decide("atrio-tl", call(tool, session="s-gone", command="git status"), str(root))
