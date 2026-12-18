@@ -1,11 +1,11 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-19 01:03 local.
+Refreshed: 2026-12-19 01:11 local.
 
 ## Decisions waiting
 
-- Go on CLAUDE.md's one sentence for the `/atrio` window (`atrio-window-plan.md` 1.6): "keeps those hooks as they are" becomes "keeps every gauge entry on that path". The CTO recommends yes.
+None right now.
 
 ## Next for the CEO
 
