@@ -236,6 +236,25 @@ def test_board_a_brief_without_items_is_a_warning_whatever_its_date(tmp_path, ca
     assert "ok    board records: none stale (2 warnings)" in out
 
 
+ACCEPTED = ("\n## Product acceptance (CTO), 2026-12-14 02:41\n"
+          "**Accepted,** on the TL's report and its evidence.\n- **Met:** x\n")
+
+
+def test_board_a_brief_with_its_acceptance_recorded_is_history_and_not_warned(tmp_path, capsys):
+    put(tmp_path, "board/briefs/atrio-20261299-1.md", brief_text(NEW) + ACCEPTED)  # accepted, no items: line
+    put(tmp_path, "board/briefs/atrio-20261299-2.md", brief_text(NEW) + ACCEPTED.replace(", 2026-12-14 02:41", ""))
+    put(tmp_path, "board/briefs/atrio-20261299-3.md", brief_text(NEW) + ACCEPTED.replace("Accepted,", "Sent back,"))
+    put(tmp_path, "board/briefs/atrio-20261299-4.md", brief_text(NEW))  # no acceptance part at all
+    put(tmp_path, "board/briefs/atrio-20261299-5.md", brief_text(NEW) + "\nProduct acceptance is due.\n"
+        + "**Accepted,** said in passing\n")  # no heading: not accepted
+    code, out = board_run(tmp_path, capsys)
+    warned = [e for e in out.splitlines() if e.startswith("WARN")]
+    assert code == 0 and len(warned) == 3, out
+    assert [n for n in "345" if "atrio-20261299-%s.md" % n in out] == ["3", "4", "5"], out
+    assert "atrio-20261299-1.md" not in out and "atrio-20261299-2.md" not in out, out
+    assert "ok    board records: none stale (3 warnings)" in out
+
+
 def test_board_a_real_fault_with_warnings_exits_1_and_counts_only_the_fault(tmp_path, capsys):
     for n in range(3):
         put(tmp_path, "board/briefs/atrio-20261299-%d.md" % (10 + n), brief_text(NEW))

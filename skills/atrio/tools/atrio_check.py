@@ -799,6 +799,22 @@ def _items_fault(keys, front):
                 % ("absent" if value is None else "is not a list"))
 
 
+ACCEPTANCE_HEADING = re.compile(r"^## Product acceptance \(CTO\)(?:\W.*)?$")
+
+
+def _accepted(text):
+    """True when a brief records its product acceptance: a `## Product acceptance (CTO)` heading (the template's
+    form, a date may follow) whose first paragraph begins `**Accepted`. The last such heading counts. A brief sent
+    back, or with no such part, is not accepted. An accepted brief is history, not a brief to be given `items:`."""
+    lines = (text or "").split("\n")
+    verdict = None
+    for at, entry in enumerate(lines):
+        if ACCEPTANCE_HEADING.match(entry):
+            first = next((e for e in lines[at + 1:] if e.strip()), "")
+            verdict = first.startswith("**Accepted")
+    return bool(verdict)
+
+
 def _lane_gaps(text):
     """[(line, message)] for each lane in the lane file's "## Lanes" list that has no state line under "## Lane
     states". A lane file with no such list has none to check (an older form)."""
@@ -1387,7 +1403,7 @@ def board_faults(project):
             text = _read_text(full)
             front, _ = _split_front(text or "")
             missing = _items_fault(_keys(front), front) if front is not None else None
-            if missing:
+            if missing and not _accepted(text):  # an accepted brief is history; its missing items: is not a warning
                 out.append((rel, missing[0], missing[1], OWNER_CTO, "WARN"))
         elif os.path.isfile(os.path.join(full, "lanes.md")):
             text = _read_text(os.path.join(full, "lanes.md"))
