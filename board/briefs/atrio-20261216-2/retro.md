@@ -34,6 +34,7 @@ Architect's findings keep their own facts; this file only gathers them.
 | The CEO's `/atrio` windows, smaller role windows | no figure given | about 14M (`-18-2`), about 3.5M (`-18-3`) | 1 each | their records |
 | Lane GitEnv (item 120) | 6M / 9M | | | `lanes.md` |
 | Lane Gates | 27M / 40M | | | `lanes.md` |
+| Lane Cycle-Text | 8M / 12M (`/cto/52`); 9.5M / 14.5M with item 124's text | | | `lanes.md` |
 | Lane Lines (item 124's gauge part) | 5M / 8M | | | `lanes.md` |
 | The CEO's `/atrio` window (helpers) | (its brief) | four times its figure | 1 | `.claude/atrio_record_2026-12-18.md`, finding 6 |
 
