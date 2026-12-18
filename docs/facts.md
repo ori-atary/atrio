@@ -15,7 +15,8 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
 
 ## Version
 
-- **The standard:** v2.6, in force since 2026-12-15.
+- **The standard:** v2.6, in force since 2026-12-15. The text on `main` is v2.7 since 2026-12-18 (`3f2df79`),
+  in force from its release tag, which is not cut yet.
 - **Releases:**
   - `v2.6`, the first, tagged on 2026-12-15;
   - `v2.6.1`, the newest, tagged on 2026-12-17. Its one change: the guard refuses the command forms that the
