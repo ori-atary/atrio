@@ -110,6 +110,15 @@ def test_board_the_shipped_templates_refresh_time_form_is_read(tmp_path, capsys)
     assert "board/BOARD.md:%d:" % (len(template_page("").split("\n")) - 1) in stale[0], out
 
 
+def test_board_under_the_heading_only_a_line_that_begins_with_a_date_is_the_refresh(tmp_path, capsys):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    put(tmp_path, "board/decisions/2026-12-18-d.md", decision("2026-12-18"))
+    put(tmp_path, "board/BOARD.md", "# Board\n\n## Refresh time\n\nNext refresh due 2026-12-30 09:00.\n"
+                                    "2026-12-17 09:00 local.\n")
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and "refreshed 2026-12-17 09:00" in out and "BOARD.md:6:" in out, out
+
+
 def test_board_the_template_with_no_dated_line_is_still_stale_for_want_of_one(tmp_path, capsys):
     put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
     put(tmp_path, "board/BOARD.md", template_page(""))
@@ -213,17 +222,86 @@ def brief_text(date, items=None, kind=None):
     return head + "---\n# Brief atrio-20261299-1: x\n"
 
 
-def test_board_a_brief_without_items_is_stale_whatever_its_date(tmp_path, capsys):
+def test_board_a_brief_without_items_is_a_warning_whatever_its_date(tmp_path, capsys):
     put(tmp_path, "board/briefs/atrio-20261299-1.md", brief_text(NEW))
     put(tmp_path, "board/briefs/atrio-20261299-2.md", brief_text("2026-12-17"))  # no date logic: stale as well
     put(tmp_path, "board/briefs/atrio-20261299-4.md", brief_text(NEW, items="[1, 2]"))
     put(tmp_path, "board/briefs/atrio-20261299-5.md", brief_text(NEW, items="[]"))  # a brief of no backlog item
     put(tmp_path, "board/briefs/atrio-20261299-6.md", brief_text(NEW, kind="consult"))  # a request, not a brief
     code, out = board_run(tmp_path, capsys)
-    stale = [e for e in out.splitlines() if e.startswith("STALE")]
-    assert code == 1 and len(stale) == 2, out
-    assert "board/briefs/atrio-20261299-1.md:8:" in stale[0] and "items: absent" in stale[0]
-    assert "atrio-20261299-2.md" in stale[1] and "(owner: CTO)" in stale[0] + stale[1]
+    warned = [e for e in out.splitlines() if e.startswith("WARN")]
+    assert code == 0 and len(warned) == 2 and "STALE" not in out, out
+    assert "board/briefs/atrio-20261299-1.md:8:" in warned[0] and "items: absent" in warned[0]
+    assert "atrio-20261299-2.md" in warned[1] and "(owner: CTO)" in warned[0] + warned[1]
+    assert "ok    board records: none stale (2 warnings)" in out
+
+
+def test_board_a_real_fault_with_warnings_exits_1_and_counts_only_the_fault(tmp_path, capsys):
+    for n in range(3):
+        put(tmp_path, "board/briefs/atrio-20261299-%d.md" % (10 + n), brief_text(NEW))
+    put(tmp_path, LANES, lane_file(["- **Lane S**: `issue/s`."], []))
+    code, out = board_run(tmp_path, capsys)
+    lines = out.splitlines()
+    assert code == 1 and "FAIL  board records: 1 stale" in out, out
+    assert lines[0].startswith("STALE") and all(e.startswith("WARN") for e in lines[1:4]), out
+
+
+def test_board_the_faults_sort_before_the_warnings(tmp_path):
+    for n in range(6):
+        put(tmp_path, "board/briefs/atrio-20261299-%d.md" % (10 + n), brief_text(NEW))
+    put(tmp_path, LANES, lane_file(["- **Lane S**: `issue/s`."], []))
+    levels = [fault[4] for fault in ck.board_faults(str(tmp_path))]
+    assert levels == ["STALE"] + ["WARN"] * 6
+
+
+class _Zone:
+    """A refresh line written in UTC, a commit at 03:45 UTC the same day, read east and west of UTC."""
+
+    STAMP = int(datetime.datetime(2026, 12, 18, 3, 45, tzinfo=datetime.timezone.utc).timestamp())
+
+
+def _machine_at(monkeypatch, hours):
+    """The machine's local clock `hours` east of UTC, with no TZ database: a naive time reads the shifted clock."""
+    real = datetime.datetime
+
+    class Shifted(real):
+        @classmethod
+        def fromtimestamp(cls, stamp, tz=None):
+            if tz is None:
+                return real.fromtimestamp(stamp, datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(
+                    hours=hours)
+            return real.fromtimestamp(stamp, tz)
+
+    monkeypatch.setattr(ck.datetime, "datetime", Shifted)
+
+
+@pytest.mark.parametrize("hours", [10, -8])  # 10 hours east, 8 hours west of UTC
+@pytest.mark.parametrize("suffix, heading", [(" UTC", False), (" UTC", True), ("Z", False)])
+def test_board_a_utc_refresh_time_is_compared_in_utc(tmp_path, capsys, monkeypatch, hours, suffix, heading):
+    put(tmp_path, "board/decisions/2026-12-18-d.md", decision(NEW))
+    monkeypatch.setattr(ck, "_stamp", lambda project, rel: _Zone.STAMP)  # the decision, 03:45 UTC
+    _machine_at(monkeypatch, hours)
+
+    def write(clock):
+        text = "2026-12-18 %s%s" % (clock, suffix)
+        put(tmp_path, "board/BOARD.md", template_page(text) if heading else "# B\nRefreshed: %s\n" % text)
+
+    write("03:50")
+    code, out = board_run(tmp_path, capsys)
+    assert code == 0 and "none stale" in out, out  # 03:50 UTC is after 03:45 UTC, in either zone
+    write("03:40")
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and "STALE" in out, out
+
+
+def test_board_a_refresh_time_with_no_zone_stays_the_machines_clock(tmp_path, capsys, monkeypatch):
+    put(tmp_path, "board/decisions/2026-12-18-d.md", decision(NEW))
+    monkeypatch.setattr(ck, "_stamp", lambda project, rel: _Zone.STAMP)  # 03:45 UTC is 13:45 ten hours east
+    _machine_at(monkeypatch, 10)
+    put(tmp_path, "board/BOARD.md", "# B\nRefreshed: 2026-12-18 13:50 local\n")
+    assert board_run(tmp_path, capsys)[0] == 0
+    put(tmp_path, "board/BOARD.md", "# B\nRefreshed: 2026-12-18 03:50\n")
+    assert board_run(tmp_path, capsys)[0] == 1
 
 
 def test_no_date_logic_remains_for_items():
@@ -254,7 +332,7 @@ def test_board_the_output_is_capped(tmp_path, capsys):
     for n in range(ck.MAX_STALE_SHOWN + 5):
         put(tmp_path, "board/briefs/atrio-20261299-%d.md" % (100 + n), brief_text(NEW))
     code, out = board_run(tmp_path, capsys)
-    assert code == 1 and out.count("STALE") == ck.MAX_STALE_SHOWN + 1 and "and 5 more" in out, out
+    assert code == 0 and out.count("WARN") == ck.MAX_STALE_SHOWN + 1 and "and 5 more" in out, out
 
 
 def test_board_is_a_mode_of_the_check_and_documented_in_its_help(capsys):

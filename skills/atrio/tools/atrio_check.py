@@ -34,9 +34,9 @@ check's own folder.
                     `## Refresh time`) against the newest decision, go or grant in <board>/decisions/ (dated by its
                     `date:` line, else its file name; on the page's own day, against the latest git time of every
                     decision dated that day, so a later commit of the page is no refresh), every brief has an
-                    `items:` line (a warning under --record), and every lane in a lane file's "## Lanes" list has a
+                    `items:` line (a WARN line, as under --record, never a failure), and every lane in a lane file's "## Lanes" list has a
                     state line. One `STALE` line per fault: file, line, what is stale, and its owner (the CTO for the
-                    page, the backlog and the briefs; the TL for lane files). It reads and writes nothing else. Exit
+                    page; the TL for lane files), then the WARN lines. A time with a `UTC` or `Z` suffix is read as UTC, else as local. Exit
                     0 nothing is stale, 1 a record is stale. The gauge's boot line and prompt hook run it and print
                     what it finds.
 
@@ -1195,9 +1195,9 @@ def run_record(project, value):
 
 # ----------------------------------------------------------------------------------------------- --board mode
 
-REFRESHED = re.compile(r"^\s*Refreshed:\s*(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?")
+REFRESHED = re.compile(r"^\s*Refreshed:\s*(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(\s*(?:UTC|Z)\b)?)?")
 REFRESH_HEADING = re.compile(r"^##\s+Refresh time\s*$", re.I)
-DATED = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?")
+DATED = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(\s*(?:UTC|Z)\b)?)?")
 MAX_STALE_SHOWN = 50
 
 
@@ -1221,28 +1221,31 @@ def _stamp(project, rel):
 
 
 def _refresh_of(page):
-    """(line number, date, time or None) of the page's refresh time: its first `Refreshed: <date> [<time>]` line,
-    else the first dated line under the shipped template's `## Refresh time` heading; None when it has neither."""
+    """(line number, date, time or None, whether the time says UTC) of the page's refresh time: its first
+    `Refreshed: <date> [<time> [UTC]]` line,
+    else the first line under the shipped template's `## Refresh time` heading that begins with a date; None when it has neither."""
     lines = page.split("\n")
     for at, entry in enumerate(lines):
         match = REFRESHED.match(entry)
         if match:
-            return at + 1, match.group(1), match.group(2)
+            return at + 1, match.group(1), match.group(2), bool(match.group(3))
     for at, entry in enumerate(lines):
         if REFRESH_HEADING.match(entry):
             for later in range(at + 1, len(lines)):
                 if lines[later].startswith("## "):
                     break
-                match = DATED.search(lines[later])
+                match = DATED.match(re.sub(r"^\s*(?:[-*]\s+)?", "", lines[later]))
                 if match and not _bad_date(match.group(1)):
-                    return later + 1, match.group(1), match.group(2)
+                    return later + 1, match.group(1), match.group(2), bool(match.group(3))
             break
     return None
 
 
-def _local_minute(stamp):
-    """The page's own clock for a commit time: local, to the minute, as "yyyy-mm-dd hh:mm"."""
-    return datetime.datetime.fromtimestamp(stamp).strftime("%Y-%m-%d %H:%M")
+def _local_minute(stamp, utc=False):
+    """The page's own clock for a commit time: local (UTC when the page says UTC), to the minute, as
+    "yyyy-mm-dd hh:mm"."""
+    moment = datetime.datetime.fromtimestamp(stamp, datetime.timezone.utc if utc else None)
+    return moment.strftime("%Y-%m-%d %H:%M")
 
 
 def _read_text(path):
@@ -1264,7 +1267,9 @@ def _decision_date(name, text):
 
 
 def board_faults(project):
-    """[(file, line, message, owner)]: one per stale record. Every record is read from the project's own files."""
+    """[(file, line, message, owner, level)]: one per stale record, level "STALE" or "WARN" (a brief with no `items:`
+    line is a warning). The faults come first, the warnings after, each group in the order found. Every record is
+    read from the project's own files."""
     board = board_folder(project)
     base = os.path.join(project, *board.split("/"))
     out = []
@@ -1291,9 +1296,9 @@ def board_faults(project):
         refreshed = _refresh_of(page)
         if refreshed is None:
             out.append((page_rel, 1, 'no "Refreshed: <yyyy-mm-dd> <hh:mm>" line (or dated line under "## Refresh '
-                                     'time"), so it cannot be told whether it is current', OWNER_CTO))
+                                     'time"), so it cannot be told whether it is current', OWNER_CTO, "STALE"))
         else:
-            at, day, clock = refreshed
+            at, day, clock, utc = refreshed
             shown = day + (" " + clock if clock else "")
             culprit = None
             if day < newest[0]:
@@ -1309,14 +1314,15 @@ def board_faults(project):
                     stamp = _stamp(project, "%s/decisions/%s" % (board, name))
                     if stamp is None:
                         continue
-                    late = (_local_minute(stamp) > shown) if clock else (page_at is not None and stamp > page_at)
+                    late = (_local_minute(stamp, utc) > shown) if clock else (page_at is not None and stamp > page_at)
                     if late and (latest is None or stamp > latest[0]):
                         latest = (stamp, date, name)
                 if latest:
                     culprit = (latest[1], latest[2])
             if culprit:
                 out.append((page_rel, at, "refreshed %s, older than %s/decisions/%s (dated %s), a decision, go or "
-                                          "grant newer than it" % (shown, board, culprit[1], culprit[0]), OWNER_CTO))
+                                          "grant newer than it" % (shown, board, culprit[1], culprit[0]), OWNER_CTO,
+                            "STALE"))
     # the briefs: `items:` is in the front matter; and each lane file's lanes have state lines
     briefs = os.path.join(base, "briefs")
     try:
@@ -1331,34 +1337,39 @@ def board_faults(project):
             front, _ = _split_front(text or "")
             missing = _items_fault(_keys(front), front) if front is not None else None
             if missing:
-                out.append((rel, missing[0], missing[1], OWNER_CTO))
+                out.append((rel, missing[0], missing[1], OWNER_CTO, "WARN"))
         elif os.path.isfile(os.path.join(full, "lanes.md")):
             text = _read_text(os.path.join(full, "lanes.md"))
             for at, message in _lane_gaps(text or ""):
-                out.append((rel + "/lanes.md", at, message, OWNER_TL))
-    return out
+                out.append((rel + "/lanes.md", at, message, OWNER_TL, "STALE"))
+    return sorted(out, key=lambda fault: fault[4] == "WARN")
 
 
 def board_lines(project):
-    """The `STALE` lines of --board, owner last in each, as printed, and the count."""
+    """The `STALE` lines of --board, then its `WARN` lines, owner last in each, as printed; the count of faults and
+    the count of warnings."""
     faults = board_faults(project)
-    lines = ["STALE  %s:%d: %s (%s)" % (f, at, message, owner) for f, at, message, owner in faults[:MAX_STALE_SHOWN]]
+    lines = ["%s  %s:%d: %s (%s)" % (level, f, at, message, owner)
+             for f, at, message, owner, level in faults[:MAX_STALE_SHOWN]]
     if len(faults) > MAX_STALE_SHOWN:
-        lines.append("STALE  and %d more" % (len(faults) - MAX_STALE_SHOWN))
-    return lines, len(faults)
+        lines.append("%s  and %d more" % (faults[MAX_STALE_SHOWN][4], len(faults) - MAX_STALE_SHOWN))
+    return lines, sum(1 for fault in faults if fault[4] == "STALE"), sum(1 for fault in faults if fault[4] == "WARN")
 
 
 def run_board(project, _value=True):
-    """--board: print one line per stale record, and one closing line. Exit 0 nothing is stale, 1 a record is stale.
-    A fault inside it is one line and exit 1, never a traceback."""
+    """--board: print one line per stale record, then the warnings, and one closing line. Exit 0 nothing is stale (a
+    WARN line is not a fault), 1 a record is stale. A fault inside it is one line and exit 1, never a traceback."""
     try:
-        lines, count = board_lines(project)
+        lines, count, warned = board_lines(project)
     except Exception as exc:  # noqa: BLE001 - a record check must never stop a role's boot
         _say("FAIL  board records: could not be checked (%s)" % type(exc).__name__)
         return 1
     for entry in lines:
         _say(entry)
-    _say("FAIL  board records: %d stale" % count if count else "ok    board records: none stale")
+    if count:
+        _say("FAIL  board records: %d stale" % count)
+    else:
+        _say("ok    board records: none stale" + (" (%d warning%s)" % (warned, "s"[:warned != 1]) if warned else ""))
     return 1 if count else 0
 
 

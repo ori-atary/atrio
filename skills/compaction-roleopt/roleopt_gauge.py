@@ -636,14 +636,20 @@ def board_note(root: str, head: str) -> str | None:
             return None
         done = subprocess.run([sys.executable, '-I', script, '--board', '--project', root], capture_output=True,
                               timeout=BOARD_TIMEOUT_S, check=False)
-        found = [x.strip()[len('STALE'):].strip() for x in done.stdout.decode('utf-8', 'replace').splitlines()
-                 if x.startswith('STALE')]
-        if not found:
+        out = done.stdout.decode('utf-8', 'replace').splitlines()
+        found = [x.strip()[len('STALE'):].strip() for x in out if x.startswith('STALE')]
+        warned = sum(1 for x in out if x.startswith('WARN '))
+        if not found and not warned:
             return None
         lines = [x if len(x) <= BOARD_LINE_MAX else x[:BOARD_LINE_MAX - 3] + '...' for x in found[:BOARD_LINES]]
         if len(found) > BOARD_LINES:
             lines.append(f'and {len(found) - BOARD_LINES} more: run atrio_check.py --board')
-        return f'{head} stale board records, each with its owner; fix the ones you own at your next step:\n' + '\n'.join(lines)
+        if warned:  # a warning is counted after the faults, so it never crowds one out
+            lines.append(f'{warned} board warning{"s" if warned != 1 else ""} (a brief with no items: line): '
+                         'run atrio_check.py --board to see them')
+        title = 'stale board records, each with its owner; fix the ones you own at your next step' if found \
+            else 'board warnings, none of them a fault'
+        return f'{head} {title}:\n' + '\n'.join(lines)
     except Exception:  # noqa: BLE001 - a note about the board never fails a hook
         return None
 

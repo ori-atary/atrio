@@ -167,3 +167,39 @@ def test_a_fault_in_the_boards_own_step_never_fails_the_hook(g: G) -> None:
     code, out = g.call('prompt', 'B12', tokens(62), prompt='go on')  # past the hand-over line: the core speaks
     assert code == 0 and 'stale board records' not in out
     assert 'monitoring failed' not in out, out  # the board's own guard holds it; the gauge's outer guard is not reached
+
+
+def warned(n: int) -> str:
+    return ''.join(f'WARN  board/briefs/w{i}.md:8: front matter: items: absent (owner: CTO)\n' for i in range(n)) + (
+        f'ok    board records: none stale ({n} warnings)\n')
+
+
+def test_the_note_with_warnings_only_counts_them_and_names_the_command(g: G) -> None:
+    fake_check(g, warned(3))
+    out = g.said('prompt', 'B20', 100, prompt='/demo-tl')
+    assert '3 board warnings' in out and 'atrio_check.py --board' in out and 'board/briefs/w0.md' not in out, out
+    assert 'stale board records' not in out
+
+
+def test_the_note_with_one_fault_and_warnings_lists_the_fault_then_counts_the_warnings(g: G) -> None:
+    fake_check(g, 'STALE  board/briefs/x/lanes.md:8: Lane S has no state line (owner: TL)\n' + warned(6))
+    out = g.said('prompt', 'B21', 100, prompt='/demo-tl')
+    assert out.count('(owner: TL)') == 1 and '6 board warnings' in out, out
+    assert out.index('lanes.md:8') < out.index('6 board warnings')
+
+
+def test_a_lane_gap_behind_six_warning_briefs_is_in_the_notes_first_lines(g: G) -> None:
+    dest = g.tmp / 'proj' / 'tools'
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in ('atrio_check.py', 'atrio_paths.py', 'merge.py'):
+        shutil.copy(REAL_TOOLS / name, dest / name)
+    briefs = g.tmp / 'proj' / 'board' / 'briefs'
+    (briefs / 'atrio-20261299-9').mkdir(parents=True)
+    for n in range(6):
+        (briefs / f'atrio-20261299-{n}.md').write_text(
+            '---\nid: atrio-20261299-1\nfrom: CTO\nto: TL\ndate: 2026-12-18\nform: short\nclass: standard\n---\n# B\n',
+            'utf-8')
+    (briefs / 'atrio-20261299-9' / 'lanes.md').write_text(
+        '# Lanes\n\n## Lanes\n\n- **Lane S**: `issue/s`.\n\n## Lane states\n', 'utf-8')
+    out = g.said('prompt', 'B22', 100, prompt='/demo-tl')
+    assert 'Lane S' in out and '(owner: TL)' in out and '6 board warnings' in out, out
