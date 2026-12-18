@@ -3,8 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 05:52 UTC. Seat generation 3; re-booted in place at 05:50 after the compaction and
-checked in. v2.7 is the one open brief; Lanes S and K are merged.
+Last event covered: 2026-12-18, 06:01 UTC (`/cto/41`). Seat generation 3; re-booted in place at 05:50.
+v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for item 114 (`/cto/41`).
 
 ## Decisions and where each is recorded
 - **Where things are recorded:**
@@ -25,38 +25,36 @@ checked in. v2.7 is the one open brief; Lanes S and K are merged.
     Lane Records (items 111, 112, 113; `items:` in the brief template, a missing key warns);
   - `/cto/36`: the `/atrio` window brief accepted; the second live pass is L4 and L1 in the real windows plus the
     guard's hand checks, after that window lands.
+  - `/cto/37`: Tie into Docs, drill 1 after the tag, central 585M; `/cto/38`: drill 4's $7 cap and DoD 4's pointer
+    line; `/cto/39`: 107 round 3; `/cto/40`: 83's fold, glued braces out; `/cto/41`: item 114 in v2.7, the stale-state
+    rule.
 - **The interim brief line ended** (`-17-7/cto/7`).
 
 ## Work in flight (agent task ids, brief ids)
 - **`atrio-20261216-2` (v2.7).** The lane file holds every lane's state.
   - **Merged:** T 26002e1; Gauge 7fe93ef; Guard 78395cb; **S 3f2df79** (02:34); **K 75c393c** (03:34, required check
     4719/3). The Architect has written S's and K's docs (6dbf854, fb9b887).
-  - **Running at 05:52 UTC:** `ab7d669b548b7f21f` resumed for Lane 83's verdict (context about 345k, about 5M to
-    finish); `ae6d5f566e6880a73` the Opus delta review of Records at 6bfd58c8; `aa53ed1ad4127af78` the Opus delta
-    review of 107 at 9743633d. Spend at the re-boot: these three lanes' sub-agents 23.4M so far.
-    Drill 4 launched 05:55 (`runs/drill4.sh`, session `d4d4d4d4-...-04`, cap $7); then `read_drills.py drill4`.
-  - **At the drain (03:58 UTC):**
-    - `ab7d669b548b7f21f`: the top-tier (Fable) review of Lane 83 at 1574e7ef, **drained without a verdict**. Its crafted
-      comparison (682,024 decisions: none main refuses allowed) and its mutation run (49: 40 caught, 9 survived, 8
-      checks unpinned) and fuzz (360,000) finished; nothing of it runs. It waits for the resume to re-run 10 mutants. Resume it by id after the re-boot for the verdict. Provisional, no must-fix
-      so far; should-fixes: arithmetic in double quotes reopens gaps; a helper's or reviewer's own scratch worktree
-      removal and `git apply` refused without a way; glued-brace script blocks unread (item 83's own hole: a scope
-      decision for the CTO); three tests. Also: the Architect's unseen-variable test is not in the head.
-    - `a9bf0aec3c77da2ff`: Lane Records round 2, **ended**: head 6bfd58c8, pushed (report in its last commit
-      message; items 113 and `/cto/35` folded). Next: an Opus delta review, the suite, the merge. Behaviour changes for
-      the Architect's docs: a page is judged by its own refresh time; a merge is refused when the Lanes list names
-      branches but not this one; `items:` warns.
-    - `aaf677581acf18c55`: Lane 107 round 2 worker, **ended**: head 9743633d, pushed (report in its last commit
-      message). Next: an Opus delta review, the suite, the CEO's go, the merge.
-    - `a382b068f73b6ba67`: the Drills designer, **ended**: drill 4 ready (`<scratch>/atrio-drills/`, README and
-      `runs/LAUNCH-LINES.txt`; read with `read_drills.py drill4`). Asked the CTO for a $7 technical cap (about 6M
-      tokens) and a ruling. **Ruled `/cto/38` (acked):** the cap granted inside the drills' 25M, a report before
-      anything follows if it passes 12M; DoD 4 now: every hash unchanged except the approved page's pointer line in
-      the old queue file; any other change is a fault. Launch after the re-boot.
-  - **Next, on each report:** a record per review; a fresh delta review per worker head (Opus for Records and 107);
-    the full suite and merge per lane, holding the Architect's docs pushes for each merge's whole check; Lane 107
-    needs the CEO's go at its reviewed head. Lane 83's fold adds the Architect's test that an unseen variable passes
-    (`/architect/8`).
+  - **Running now** (each pushes its branch; its report is in its last commit message):
+    - `a52faab8f35371bc4`: Lane 107 round 3 (Sonnet), on `/cto/39`: drop the import propagation, `CLAUDE.local.md`
+      never movable, §1's phrase "except `CLAUDE.local.md`", rewrap, two fixtures. Next: a fresh Opus delta review, the
+      head with its CEO-gated lines to the CTO for the CEO's one go, the suite, the merge.
+    - `a67a0da5f7599ebca`: Lane 83's fold (Opus), on `/cto/40`: the arithmetic depth with three rows, the `/architect/8`
+      test (consult `atrio-20261217-7`, 2026-12-18 line), the refusal's way out for a reviewer's or helper's scratch
+      removal or apply. Next: a fresh Opus delta review, the suite, the merge. Glued braces stay out; row 83 stays open.
+    - `ae6d5f566e6880a73`: the Opus delta review of Records at 6bfd58c8. Next: its record, the suite, the merge.
+    - Drill 4, launched 05:55 (`runs/drill4.sh`, session `d4d4d4d4-...-04`, cap $7, `/cto/38`). Next:
+      `read_drills.py drill4`, its record, the spend against 6M (report if past 12M).
+  - **Reviews recorded today:** 107 at 9743633d PASS-WITH-MINORS; 83 at 1574e7ef PASS-WITH-MINORS (both
+    `board/reviews/`). Spend at the re-boot: Lanes 83, Records and 107's sub-agents 23.4M so far.
+  - **Behaviour changes for the Architect's docs at the merges:** Records: a page judged by its own refresh time; a
+    merge refused when the Lanes list names branches but not this one; `items:` warns. 83: `docs/atrio-guard.md`
+    :155-157, :191-207, :247, :251 become untrue (the review's list); the unseen-variable limit named.
+  - **Next, on each report:** a record per review; the full suite and merge per lane, measuring spend at each merge,
+    holding the Architect's docs pushes for each merge's whole check.
+  - **Item 114** (persistence across idle compactions, `/cto/41`): the Architect designs it
+    (`docs/consults/atrio-20261218-1.md`); the CTO scopes a lane after the CEO sees it. **Standing rule:** never end a
+    turn with nothing running while this file is stale; write it current and push first (an idle window is compacted
+    after about an hour, at any size).
   - **The CEO's `/atrio` window:** the brief is with the CTO (accepted, `/cto/36`). After it lands: L4 and L1 live in
     the real windows, plus the guard's hand checks.
   - **Not yet opened:** Lane Docs (Lane Tie folds into it, `/cto/37`). Lane Drills: drill 4 now, drill 1 after the
@@ -77,9 +75,9 @@ checked in. v2.7 is the one open brief; Lanes S and K are merged.
 ## Message ids handled since the last hand-over
 - **2026-12-17 (gen 3, after 16:43):** `-16-2/cto/22` to `/cto/30`, `-17-7/cto/6` and `/cto/7`; the Architect's
   `-16-2/architect/3` to `/7`.
-- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/36`; the Architect's `seat/architect/14` and `/15`,
+- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/41`, `seat/cto/14`; the Architect's `seat/architect/14` and `/15`,
   `-16-2/architect/8` and `/9`.
-- The last message handled from the CTO is `/cto/38`; from the Architect, `-16-2/architect/9`.
+- The last message handled from the CTO is `/cto/41`; from the Architect, `-16-2/architect/9`.
 
 ## Messages drafted, not sent
 - None.
