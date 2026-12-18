@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 17:38 UTC. Seat generation 3; re-booted in place at 17:25 after the hand-over of 16:35. v2.7 (`atrio-20261216-2`) is the one open brief.
+Last event covered: 2026-12-18, 18:06 UTC. Seat generation 3; re-booted in place at 17:25 after the hand-over of 16:35. v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
 - **Records:** lane plans, rulings, lane states, figures and spend in `board/briefs/atrio-20261216-2/lanes.md` ("## Lanes"
@@ -33,12 +33,12 @@ Last event covered: 2026-12-18, 17:38 UTC. Seat generation 3; re-booted in place
 ## Work in flight (agent task ids, brief ids)
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, GitEnv 7c11ace (17.8M vs
   6M/9M), Spend 290fe6d (3.0M vs 3M/5M), **Harness 0a3f746** (45.0M vs 15M/22M; merge line 17:36, released to both).
-- **Lane Gates** (`.worktrees/atrio-20261216-2-gates`, head e87ad4d2; 57.7M vs 27M/40M, overrun told the CTO at 17:37):
-  second top-tier review PASS-WITH-MINORS (record `...-gates-e87ad4d2.md`). **Running:** fix round 2 (Opus)
-  `a35d8538dc69b32a1`, brief `<scratchpad>/gates-fix2-brief.md`: S1 hold number 75 (stub 0-255 through the entry),
-  S2 gate 1 never twice for one record (let-through logged as a miss), S3 gate 2's count clears only where the cycle
-  moves on, S4 gate 4 boot-hold negative test; by `atrio-20261218-1/architect/9` (the Architect writes a forward line
-  in consult -18-1). Then a Fable delta review of its diff, the record, holds, the merge. `boot_gate` stays off
+- **Lane Gates** (`.worktrees/atrio-20261216-2-gates`, head **62e46e93**; about 62M vs 27M/40M, overrun told the CTO):
+  fix round 2 PASSED WITH MINORS its delta review (record `...-gates-62e46e93.md`; hold exit 75). **The merge was
+  REFUSED at 18:03:** `skills/compaction-roleopt/SKILL.md` is CEO-gated; the CTO takes the go to the CEO (asked
+  18:05, the diff and plain words sent). On the go: holds, `<scratchpad>/merge-gates.sh`, merge line, released. The
+  delta review's two should-fix act only with `boot_gate` on: owed before any project sets it, with my live boot.
+  `boot_gate` stays off
   everywhere until my live boot with the gate on; its record goes to the Architect for the harness-facts rows. Live
   checks after the merge (mine, capped): gate 1's first block (panel and after a peer's turn), gate 2 holding by exit 2
   through the new PreCompact entry, the Agent and Read refusals. Hook entries for the CEO's `/atrio` window (Stop,
@@ -97,6 +97,8 @@ Last event covered: 2026-12-18, 17:38 UTC. Seat generation 3; re-booted in place
     `Get-CimInstance Win32_Process` command lines.
   - The Harness worker passed a stray `-` to the interpreter twice (refused) and built a path past the guard's word
     check; briefs now forbid working around the guard.
+  - Gates touched a CEO-gated path (`compaction-roleopt/SKILL.md`) and I did not flag it at the opening: the merge
+    was refused for want of a go. At each lane's opening and before each merge, check its paths against the CEO-gated list.
   - I merged origin/main into two issue branches; the merge tool refuses any merge commit in a branch. Rebase, and
     push with `--force-with-lease`.
   - Earlier: the 400M spend line not sent; guessed times; a backtick in a double-quoted script; a relayed wording past
@@ -123,6 +125,7 @@ Last event covered: 2026-12-18, 17:38 UTC. Seat generation 3; re-booted in place
 
 ## Checklist
 - [x] Log, GitEnv, Spend, Harness merged; Gates' second top-tier review passed.
-- [ ] Gates: fix round 2, delta review, merge, live checks; then Lines; the Harness follow-up.
+- [x] Gates: fix round 2 and its delta review passed.
+- [ ] Gates: the CEO's go, merge, live checks; then Lines; the Harness follow-up.
 - [ ] Cycle-Text's fix round, delta review, the CEO's read; merge after Gates and Lines; then Docs' text part.
 - [ ] Signing; drill 4's final run; the tag; drill 1 after it.
