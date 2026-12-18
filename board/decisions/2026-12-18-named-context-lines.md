@@ -49,3 +49,14 @@ The lane work (about 10M central, 15M buffered) goes into Lane Gates or the lane
 
 Consult `atrio-20261218-4` (the Architect) researches and proposes the names; the CEO picks the set before the
 standard's text is written (`atrio-20261216-2/cto/63`).
+
+**The names picked** (16:11 local; the CEO: "yes to all three, short-step line and the picture", on
+`docs/consults/atrio-20261218-4.md`):
+1. **The set:** the context plan; the effective range; the boot load; the working room; the step limit; the
+   short-step line; the hand-over line; the hand-over room; the reserve; the compaction point; the harness gap; the
+   auto-compact setting. The sorting rule: what the harness owns keeps the harness's words; what the role does is
+   named for the act.
+2. **The short-step line,** not the warning line. The gauge still warns when a role crosses it; its state "warned"
+   and its event names stay.
+3. **The second picture,** the context plan as one column, the role's lines and the harness's in two colours, in
+   Lane Docs' text part (about 1M central, 1.5M buffered). Item 124's lane work is about 11M central, 16.5M buffered.
