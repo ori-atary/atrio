@@ -123,7 +123,35 @@ def test_a_record_newer_than_the_state_file_blocks_the_stop_once(g: G) -> None:
     assert not PERCENT.search(why)
     assert g.named('T1', 'refused')[-1]['detail']['gate'] == 1
     assert stop(g, 'T1', active=True) == '', 'one block per stop: never while a stop hook keeps the turn going'
+    assert g.named('T1', 'gate miss')[-1]['detail'] == {'gate': 1, 'call': 'stop', 'record': 'a sent message',
+                                                        'blocked': True}, 'the let-through is logged, never silent'
     assert stop(g, 'T1') == '', 'the next turn looks only at its own records'
+    assert len(g.named('T1', 'gate miss')) == 1
+
+
+def test_stops_without_the_flag_block_once_for_a_record_then_log_a_miss(g: G) -> None:
+    """The gauge keeps the record a block was given for: with no `stop_hook_active` and no write of the state file,
+    several stops in a row give one block, and the let-through after it is a miss that `check` shows."""
+    working(g, 'T10')
+    g.tool('T10', 'SendMessage', to='x', message='y')
+    whys = [stop(g, 'T10') for _ in range(4)]
+    assert whys[0] and whys[1:] == ['', '', '']
+    assert [e['detail']['gate'] for e in g.named('T10', 'refused')] == [1]
+    miss = g.named('T10', 'gate miss')
+    assert len(miss) == 1 and miss[0]['detail'] == {'gate': 1, 'call': 'stop', 'record': 'a sent message',
+                                                    'blocked': True}
+    out = g.cli('check', 'T10').stdout
+    assert 'a turn let end with its state file older than its record (a sent message), after its block (gate 1)' in out
+    g.tool('T10', 'Agent', prompt='work')
+    assert 'a spawn' in stop(g, 'T10'), 'a new record has its own block'
+
+
+def test_a_stop_under_the_flag_with_a_record_never_blocked_is_a_miss(g: G) -> None:
+    """Another stop hook kept the turn going: gate 1 does not block under the flag, and says so in the log."""
+    working(g, 'T11')
+    g.tool('T11', 'SendMessage', to='x', message='y')
+    assert stop(g, 'T11', active=True) == ''
+    assert g.named('T11', 'gate miss')[-1]['detail']['blocked'] is False and not g.named('T11', 'refused')
 
 
 def test_a_state_file_written_after_the_record_lets_the_turn_end(g: G) -> None:
@@ -219,7 +247,7 @@ def test_a_crash_in_the_stop_hook_is_no_block(g: G, monkeypatch: pytest.MonkeyPa
 def test_a_compaction_at_the_line_is_held_until_the_hand_over(g: G) -> None:
     at_the_line(g, 'C1')
     r = compact(g, 'C1', '--may-hold')
-    assert r.returncode == 3 and r.stdout == '' and 'held for the hand-over (gate 2, hold 1 of 10)' in r.stderr
+    assert r.returncode == 75 and r.stdout == '' and 'held for the hand-over (gate 2, hold 1 of 10)' in r.stderr
     assert g.state('C1')['cycle'] == 'at the line', 'a held try did not happen'
     assert [e['event'] for e in g.events('C1')[-3:]] == ['compaction', 'refused', 'no compaction']
     said = g.said('post-tool', 'C1', HAND + 10)
@@ -234,7 +262,7 @@ def test_a_compaction_at_the_line_is_held_until_the_hand_over(g: G) -> None:
 def test_the_holds_are_bounded_then_the_compaction_goes_through_as_a_miss(g: G) -> None:
     at_the_line(g, 'C2')
     for _ in range(10):
-        assert compact(g, 'C2', '--may-hold').returncode == 3
+        assert compact(g, 'C2', '--may-hold').returncode == 75
     r = compact(g, 'C2', '--may-hold')
     assert r.returncode == 0 and r.stdout == ''
     miss = g.named('C2', 'gate miss')
@@ -242,6 +270,23 @@ def test_the_holds_are_bounded_then_the_compaction_goes_through_as_a_miss(g: G) 
     assert g.state('C2')['cycle'] == 'compacting'
     out = g.cli('check', 'C2').stdout
     assert 'gate 2: 10' in out and 'a compaction let through after 10 holds (gate 2)' in out
+
+
+def test_after_a_miss_the_holds_do_not_start_again_until_the_cycle_moves_on(g: G) -> None:
+    """A let-through that did not compact leaves the count as it is: every later try of the cycle goes through and
+    is logged. The count clears at the compaction's session-start."""
+    at_the_line(g, 'C6')
+    for _ in range(10):
+        assert compact(g, 'C6', '--may-hold').returncode == 75
+    for n in (1, 2, 3):
+        r = compact(g, 'C6', '--may-hold')
+        assert r.returncode == 0 and 'held for the hand-over' not in r.stderr
+        assert len(g.named('C6', 'gate miss')) == n
+        g.said('post-tool', 'C6', HAND + 10)  # the let-through did not compact: the cycle goes back
+        assert g.state('C6')['cycle'] == 'at the line'
+    assert compact(g, 'C6', '--may-hold').returncode == 0
+    g.said('session-start', 'C6', source='compact')
+    assert 'holds' not in g.state('C6'), 'the compaction moved the cycle on: the bound starts again'
 
 
 @pytest.mark.parametrize('case', ['manual', 'idle', 'below the warning', 'no flag', 'no state file'])
@@ -290,20 +335,28 @@ def test_a_fault_in_gate_2_lets_the_compaction_through(g: G, monkeypatch: pytest
 
 
 def test_the_pre_compact_entry_maps_only_the_hold_to_exit_2(tmp_path: Path) -> None:
-    """The command the skill writes: exit 3 (the hold) becomes 2, the block; 2 from Python itself (a script it cannot
-    open) and any other failure become 1, so only the gate holds a compaction."""
+    """The command the skill writes, exactly: exit 75 (the hold) becomes 2, the block; every other failure becomes 1,
+    so only the gate holds a compaction. A stub stands in for the interpreter and exits with each code from 0 to 255:
+    3 (an aborted interpreter), 120, 126, 127 and the signals' numbers among them. No real interpreter is aborted."""
     bash = shutil.which('bash')
     if not bash:
         pytest.skip('no bash on this machine')
     line = next(x.strip() for x in SKILL.read_text('utf-8').splitlines() if 'pre-compact --may-hold; c=$?' in x)
-    fake = tmp_path / 'roleopt_gauge.py'
+    stub = tmp_path / 'stub-python'
+    stub.write_bytes(b'#!/bin/sh\nexit "$ROLEOPT_STUB_EXIT"\n')
+    stub.chmod(0o755)
+    cmd = line.replace('<PY>', stub.as_posix()).replace('<absolute path of roleopt_gauge.py>', '/x/roleopt_gauge.py')
+    loop = f'for n in $(seq 0 255); do export ROLEOPT_STUB_EXIT=$n; ( {cmd} ); echo "$n $?"; done'
+    r = subprocess.run([bash, '-c', loop], capture_output=True, text=True, timeout=300, check=False)
+    got = dict(tuple(map(int, x.split())) for x in r.stdout.splitlines())
+    assert got == {n: 0 if n == 0 else 2 if n == 75 else 1 for n in range(256)}, r.stderr
+    # the real interpreter's own exits: 2 for a script it cannot open, and an interpreter that is not there
     py = Path(sys.executable).as_posix()
-    cmd = line.replace('<PY>', py).replace('<absolute path of roleopt_gauge.py>', fake.as_posix())
-    for code, want in ((3, 2), (0, 0), (1, 1), (2, 1), (5, 1)):
-        fake.write_text(f'import sys\nsys.exit({code})\n', 'utf-8')
-        assert subprocess.run([bash, '-c', cmd], capture_output=True, timeout=60, check=False).returncode == want
-    fake.unlink()
-    assert subprocess.run([bash, '-c', cmd], capture_output=True, timeout=60, check=False).returncode == 1
+    real = line.replace('<PY>', py).replace('<absolute path of roleopt_gauge.py>', (tmp_path / 'nowhere.py').as_posix())
+    assert subprocess.run([bash, '-c', real], capture_output=True, timeout=60, check=False).returncode == 1
+    gone = line.replace('<PY>', (tmp_path / 'no-python').as_posix()).replace('<absolute path of roleopt_gauge.py>',
+                                                                              '/x/roleopt_gauge.py')
+    assert subprocess.run([bash, '-c', gone], capture_output=True, timeout=60, check=False).returncode == 1
 
 
 # ---- gate 4: the spawn ----
@@ -341,6 +394,14 @@ def test_no_spawn_while_booting_with_the_boot_gate_on(tmp_path: Path) -> None:
     boot_steps(g, 'S3')
     assert g.cli('booted', 'S3', sid='S3').returncode == 0
     assert spawn(g, 'S3') == ''
+
+
+def test_with_the_boot_gate_off_a_booting_window_with_a_state_file_spawns(g: G) -> None:
+    """The boot hold is the boot gate's alone: a role with a state file but no boot gate spawns while booting."""
+    g.boot('S8')
+    assert g.state('S8')['cycle'] == 'booting'
+    assert spawn(g, 'S8') == ''
+    assert not g.named('S8', 'refused')
 
 
 def test_a_role_with_no_gate_and_other_tools_and_sub_agents_are_never_refused(tmp_path: Path) -> None:
@@ -559,7 +620,7 @@ def test_the_skills_seven_entries_pass_the_verify(g: G) -> None:
 @pytest.mark.parametrize('fault,want', [
     ('no stop', 'missing'), ('every tool', 'runs on every tool: set its matcher to Agent'),
     ('async', 'async: it must run synchronously'), ('old pre-compact', 'it cannot hold a compaction (gate 2 is off)'),
-    ('before phase 2', 'missing')])
+    ('old exit map', 'it cannot hold a compaction (gate 2 is off)'), ('before phase 2', 'missing')])
 def test_the_verify_names_each_wrong_entry(g: G, fault: str, want: str) -> None:
     s = skill_settings()
     h = s['hooks']
@@ -572,6 +633,9 @@ def test_the_verify_names_each_wrong_entry(g: G, fault: str, want: str) -> None:
     elif fault == 'old pre-compact':
         c = h['PreCompact'][0]['hooks'][0]
         c['command'] = c['command'].split(' pre-compact')[0] + ' pre-compact || exit 1'
+    elif fault == 'old exit map':  # an entry that maps another number than the gauge's hold: it never holds
+        c = h['PreCompact'][0]['hooks'][0]
+        c['command'] = c['command'].replace('-eq 75 ]', '-eq 3 ]')
     else:  # a project set up before: its four entries, as they were
         for k in ('Stop', 'PreToolUse'):
             del h[k]

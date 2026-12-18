@@ -37,12 +37,14 @@ a key of the role in .claude/roleopt.json; with no key a role behaves as before:
   refusal is logged and says what to do. The session-start hook also gives the file's head (below).
   The same key switches on gates 1, 2, 4 and 5 and the step limit's measure (Lane Gates, phase 2):
   - gate 1, the Stop hook: a turn does not end while the state file is older than the turn's newest record (a sent
-    message, a spawn, or a write of a project file, each noted by the post-tool hook); one block per stop, never
-    while `stop_hook_active`. A stop that ends the turn closes its records.
+    message, a spawn, or a write of a project file, each noted by the post-tool hook); one block for each record, and
+    none while `stop_hook_active`. A later stop with that record still newer than the state file lets the turn end
+    and is logged as `gate miss`, which `check` shows. A stop that ends the turn closes its records.
   - gate 2, the pre-compact hook run with --may-hold: an automatic compaction during a turn, past the short-step line
     and before `handed-off`, is held (exit HOLD_EXIT, which the entry maps to the harness's exit 2) at most
-    GATE2_HOLDS times, then let through and logged as `gate miss`. An idle compaction is never held: its event says
-    whether the state file was older than the newest record, and the re-boot line says so.
+    GATE2_HOLDS times; then each try of that cycle is let through and logged as `gate miss`, until the count clears
+    where the cycle moves on (the compaction's session-start, or `handed-off`). An idle compaction is never held: its
+    event says whether the state file was older than the newest record, and the re-boot line says so.
   - gate 4, the pre-tool hook on the agent tool: from the short-step line to `handed-off`, no spawn for a TL (the
     drain), and none for another seat while the state file is older than the short-step line.
   - gate 5, the pre-tool hook on the read tool: between the short-step line and the hand-over line, a Read larger
@@ -71,9 +73,9 @@ How each hook entry blocks, and why a fault never does (the rule /compaction-rol
   gauge exits 0 always; Stop blocks by its JSON `{"decision": "block", "reason": ...}` and PreToolUse refuses by its
   JSON `permissionDecision: "deny"`, both on stdout with exit 0, so `|| exit 1` passes them through. A gauge that
   cannot run exits 1 (never 2), a non-blocking error: the harness says so and the work goes on.
-- PreCompact: the command runs `pre-compact --may-hold` and ends `c=$?; [ $c -eq 3 ] && exit 2; [ $c -eq 0 ] || exit 1`.
-  Only the gauge's own hold (exit HOLD_EXIT) becomes the harness's block (exit 2); Python's own exit 2 (a script it
-  cannot open) and every other failure become 1, so a fault never holds a compaction.
+- PreCompact: the command runs `pre-compact --may-hold` and ends `c=$?; [ $c -eq 75 ] && exit 2; [ $c -eq 0 ] || exit 1`.
+  Only the gauge's own hold (exit HOLD_EXIT, 75) becomes the harness's block (exit 2); Python's own exit 2 (a script
+  it cannot open), an aborted interpreter's 3 and every other failure become 1, so a fault never holds a compaction.
 
     <python> roleopt_gauge.py hooks [<project folder>]   (/compaction-roleopt's verify; exit 1 = an entry to fix)
 It lists the hook entries the gauge needs (HOOK_ENTRIES) in the project's settings files, and what is wrong with each.
@@ -244,9 +246,11 @@ GATE2_HOLDS = 10
 # A pre-compact hook entry that can hold passes HOLD_FLAG; the gauge then exits HOLD_EXIT to hold, which the entry's
 # command maps to exit 2, the harness's block. Any other failure of the command stays exit 1, so an interpreter or a
 # gauge that cannot start (Python's own exit 2 for a missing script) never holds a compaction. An entry without the
-# flag (written before this gate) never holds.
+# flag (written before this gate) never holds. HOLD_EXIT is a number nothing exits with on its own: not 0 to 2
+# (Python), 3 (an aborted interpreter on Windows), 120 (Python's failed flush at exit), 126 or 127 (a shell that cannot
+# run or find the program) or 128 and above (a signal). 75 is sysexits' EX_TEMPFAIL, "try again later".
 HOLD_FLAG = '--may-hold'
-HOLD_EXIT = 3
+HOLD_EXIT = 75
 # Gate 1: the calls whose post-tool hook marks a record that the state file must be newer than. A call is told by its
 # tool, never by reading a shell command: a commit or a push made in a shell is not seen here.
 SPAWN_TOOLS = ('Agent', 'Task')  # the sub-agent tool, and its name before 2.1.63
@@ -1150,25 +1154,36 @@ def clock(t: Any) -> str:
     return datetime.datetime.fromtimestamp(float(t), datetime.timezone.utc).strftime('%H:%M:%S UTC')
 
 
-def gate1(st: Json, sid: str, role: str, spec: Json, root: str) -> list[str]:
+def gate1(st: Json, sid: str, role: str, spec: Json, root: str, again: bool = False) -> list[str]:
     """Gate 1, the turn's end: why the turn may not end yet. While booting with the boot gate on, the boot's checks
-    (gate 6); for a role with a state file, a state file older than this turn's newest record. Raises on a fault."""
+    (gate 6); for a role with a state file, a state file older than this turn's newest record. `again` is the
+    harness's `stop_hook_active`: no block at all then. A record blocks once (`blocked_for` keeps its time, so this
+    holds with or without the flag): a stop that finds it still newer than the state file after its block, or under
+    the flag, lets the turn end and logs a miss. Raises on a fault."""
     why: list[str] = []
-    if spec.get('boot_gate') is True and st.get('cycle') == 'booting':
+    if not again and spec.get('boot_gate') is True and st.get('cycle') == 'booting':
         miss = boot_missing(st, sid, role)  # a log that cannot answer raises: the gate's fault lets the turn end
         if miss:
             why.append('the boot is not done: ' + '; '.join(miss) + '; then run booted')
     sfile = state_file_of(root, spec)
     rec = record_after(st, sfile, float(st.get('stop_at') or 0)) if sfile else None
     if rec:
-        why.append(f'your state file {spec["state_file"]} is older than this turn\'s newest record ({rec.get("what")} '
-                   f'at {clock(rec["at"])}): bring it up to date in place, commit and push it')
+        done: Any = st.get('blocked_for')
+        blocked = isinstance(done, (int, float)) and rec['at'] <= done
+        if again or blocked:
+            say_later(st, log_event(st, sid, role, 'gate miss', {'gate': 1, 'call': 'stop', 'record': rec.get('what'),
+                                                                 'blocked': blocked}, say=False))
+        else:
+            st['blocked_for'] = rec['at']
+            why.append(f'your state file {spec["state_file"]} is older than this turn\'s newest record '
+                       f'({rec.get("what")} at {clock(rec["at"])}): bring it up to date in place, commit and push it')
     return why
 
 
 def stop_hook(hook: Json, sid: str) -> str | None:
-    """The Stop hook: gate 1. Returns the reason that keeps the turn going, or None to let it end. One block per stop:
-    while the turn already goes on because of a stop hook (`stop_hook_active`) it lets the turn end, so it never loops.
+    """The Stop hook: gate 1. Returns the reason that keeps the turn going, or None to let it end. One block for each
+    record, kept by the gauge itself, and none while the turn already goes on because of a stop hook
+    (`stop_hook_active`), so it never loops; a let-through with that record still open is logged as a miss (gate1()).
     A turn that ends closes its records: the next turn's gate 1 looks only at records made after it."""
     roles: Any = project_config(hook).get('roles')
     if not isinstance(roles, dict):
@@ -1181,11 +1196,10 @@ def stop_hook(hook: Json, sid: str) -> str | None:
         return None
     st.setdefault('seen', {})['stop'] = time.time()
     why: list[str] = []
-    if not hook.get('stop_hook_active'):
-        try:
-            why = gate1(st, sid, role, cast(Json, spec), hook_root(hook))
-        except Exception as e:  # noqa: BLE001 - a gate fails open
-            say_later(st, gate_fault(st, sid, role, 1, e))
+    try:
+        why = gate1(st, sid, role, cast(Json, spec), hook_root(hook), bool(hook.get('stop_hook_active')))
+    except Exception as e:  # noqa: BLE001 - a gate fails open
+        say_later(st, gate_fault(st, sid, role, 1, e))
     if why:
         say_later(st, log_event(st, sid, role, 'refused', {'gate': 1, 'call': 'stop', 'why': why}))
     else:
@@ -1197,16 +1211,17 @@ def stop_hook(hook: Json, sid: str) -> str | None:
 
 def gate2(st: Json, sid: str, role: str, facts: Json, trigger: Any, oldtonew: str) -> str | None:
     """Gate 2, the compaction, at the line only: an automatic compaction during a turn, past the short-step line and
-    before `handed-off`, is held (the hold's text returned) at most GATE2_HOLDS times; the next try is let through
-    and logged as a miss. An idle compaction is never held (probe P5: it cannot be tested headless), nor a manual one.
-    A held try did not happen: the state goes back at once. Raises on a fault."""
+    before `handed-off`, is held (the hold's text returned) at most GATE2_HOLDS times; every later try is let through
+    and logged as a miss. The count is not cleared here: only where the cycle moves on (the compaction's
+    session-start, or `handed-off`), so a miss never starts the bound again. An idle compaction is never held (probe
+    P5: it cannot be tested headless), nor a manual one. A held try did not happen: the state goes back at once.
+    Raises on a fault."""
     left = st.get('compact_from')
     if trigger != 'auto' or facts.get('kind') != 'at the line' or st.get('handed_off') \
             or left not in ('warned', 'at the line'):
         return None
     n = int(st.get('holds') or 0)
     if n >= GATE2_HOLDS:
-        st.pop('holds', None)
         say_later(st, log_event(st, sid, role, 'gate miss', {'gate': 2, 'call': 'compaction', 'holds': n}, say=False))
         return None
     st['holds'] = st['held'] = n + 1
@@ -2256,10 +2271,18 @@ def _check(args: list[str]) -> None:
     refused = [cast(Json, e.get('detail') or {}).get('gate') for e in evs[(b if b is not None else -1) + 1:stop]
                if e.get('event') == 'refused']
     misses = [e for e in evs[(b if b is not None else -1) + 1:stop] if e.get('event') == 'gate miss']
+
+    def miss_text(m: Json) -> str:
+        d = cast(Json, m.get('detail') or {})
+        if d.get('gate') == 1:
+            return (f'; a turn let end with its state file older than its record ({d.get("record")}), '
+                    f'{"after its block" if d.get("blocked") else "unblocked: a stop hook kept the turn going"} '
+                    f'(gate 1) at {m.get("at")}')
+        return f'; a compaction let through after {d.get("holds")} holds (gate 2) at {m.get("at")}'
+
     show('', 'gate refusals', ('none' if not refused else f'{len(refused)} (' + ', '.join(
         f'gate {g}: {refused.count(g)}' for g in sorted(set(refused), key=str)) + ')')
-         + ''.join(f'; a compaction let through after {cast(Json, m.get("detail") or {}).get("holds")} holds '
-                   f'(gate 2) at {m.get("at")}' for m in misses))
+         + ''.join(miss_text(m) for m in misses))
     if c is None:
         for n, label in (('5', NAMES['compaction']), ('6', 'the session-start line'), ('7', 'the boot again')):
             show(n, label, 'not yet')
@@ -2325,7 +2348,7 @@ def hook_problem(event: str, want: str, mode: str, hits: list[tuple[str, list[st
             why = f'runs on every tool: set its matcher to {want}'
         elif h.get('async'):
             why = 'async: it must run synchronously, or a line read before a compaction lands after it'
-        elif mode == 'pre-compact' and (HOLD_FLAG not in flags or 'exit 2' not in cmd):
+        elif mode == 'pre-compact' and (HOLD_FLAG not in flags or f'-eq {HOLD_EXIT} ] && exit 2' not in cmd):
             why = f'it cannot hold a compaction (gate 2 is off): write the entry with {HOLD_FLAG} and the exit map'
         else:
             return None

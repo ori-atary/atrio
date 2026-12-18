@@ -50,10 +50,11 @@ main checkout; `<p>` is its folder name in lower case.
        A failure leaves as exit 1, never 2 (an exit 2 from `UserPromptSubmit` rejects the prompt), so the harness shows
        its own hook-failed notice and the work goes on. The gauge itself says a caught fault in the window
        (`docs/gauge-failures.md`).
-     - **The `PreCompact` entry's command** maps the gauge's hold (exit 3) to the harness's block (exit 2), and every
-       other failure to exit 1, so nothing but the gate can hold a compaction:
+     - **The `PreCompact` entry's command** maps the gauge's hold (exit 75, a number no interpreter, runtime or shell
+       exits with on its own) to the harness's block (exit 2), and every other failure to exit 1, so nothing but the
+       gate can hold a compaction:
        ```
-       p="<PY>"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; "$p" -I "<absolute path of roleopt_gauge.py>" pre-compact --may-hold; c=$?; [ $c -eq 3 ] && exit 2; [ $c -eq 0 ] || exit 1
+       p="<PY>"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; "$p" -I "<absolute path of roleopt_gauge.py>" pre-compact --may-hold; c=$?; [ $c -eq 75 ] && exit 2; [ $c -eq 0 ] || exit 1
        ```
      - Merge them into the hooks already there; never replace any. A project set up before keeps its entries as they
        are until it is set up again.
