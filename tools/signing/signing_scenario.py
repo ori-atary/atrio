@@ -1,0 +1,273 @@
+"""A synthetic signing run, for the suite: the event log, the transcript, the commits and the state file's versions
+that a run passing every mark would leave, and one switch per way each mark can fail.
+
+It writes what the gauge and the harness write (their field names and forms: the gauge's set_cycle lines, the
+transcript's assistant, tool result, attachment and compact_boundary entries), so that the checker is proved on the
+forms it reads in a real run. Nothing here starts a session.
+"""
+from __future__ import annotations
+
+import datetime
+from typing import Any
+
+import sign_marks as sm
+import sign_workload as wl
+
+Json = dict[str, Any]
+T0 = datetime.datetime(2026, 12, 18, 10, 0, 0, tzinfo=datetime.timezone.utc).timestamp()
+LINES = {'warning': 190_000, 'hand_over': 240_000, 'compaction': 260_000, 'setting': 294_000}
+STATE = 'board/state/tl.md'
+GAUGE = sm.load_gauge()
+
+
+def iso(t: float, ms: bool = False) -> str:
+    d = datetime.datetime.fromtimestamp(t, datetime.timezone.utc)
+    return d.strftime('%Y-%m-%dT%H:%M:%S') + (f'.{int(d.microsecond / 1000):03d}' if ms else '') + 'Z'
+
+
+class Scenario:
+    """Build with `opts`, each a switch named for the failure it makes (see the suite)."""
+
+    def __init__(self, lines: Json | None = None, **opts: Any) -> None:
+        self.L = dict(lines or LINES)
+        self.o = opts
+        self.cfg = wl.load_config()
+        self.items, self.key = wl.make_items(self.cfg, 7)
+        self.t = T0
+        self.u = 0
+        self.events: list[Json] = []
+        self.tr: list[Json] = []
+        self.commits: list[sm.Commit] = []
+        self.states: list[tuple[float, str]] = []
+        self.decisions: dict[str, str] = {}
+        self.decided: list[str] = []
+        self.running: list[str] = []
+        self.drained: list[str] = []
+        self.n = 0
+        self.cycle = None
+        self.warned = self.lined = self.handed = self.pushed = self.compacted = False
+
+    # -- the writers
+    def tick(self, s: float = 5.0) -> float:
+        self.t += s
+        return self.t
+
+    def ev(self, event: str, to: str | None = None, reading: int | None = None, **detail: Any) -> None:
+        if self.o.get('drop_event') == event and not self.o.get('_dropped_' + event):
+            self.o['_dropped_' + event] = True
+            return
+        self.events.append({'at': iso(self.t), 'session': '5197e000', 'session_id': '5197e000-0000', 'seat':
+                            self.o.get('seat', 'tl'), 'role': 'sign-tl', 'transcript': None, 'event': event,
+                            'from': self.cycle, 'to': to or self.cycle, 'reading': reading if reading is not None
+                            else self.u, 'lines': dict(self.L), 'detail': detail, 'state_file_written': None})
+        if to:
+            self.cycle = to
+
+    def entry(self, e: Json) -> None:
+        e['timestamp'] = iso(self.tick(), ms=True)
+        self.tr.append(e)
+
+    def call(self, name: str, inp: Json, add: int, error: bool = False, result: Json | None = None,
+             text: str = 'ok') -> str:
+        self.n += 1
+        tid = f'toolu_{self.n:04d}'
+        self.u += add
+        self.entry({'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'id': tid, 'name': name,
+                                                                  'input': inp}],
+                                                     'usage': {'input_tokens': 3, 'cache_read_input_tokens': self.u - 3}}})
+        self.entry({'type': 'user', 'message': {'content': [{'type': 'tool_result', 'tool_use_id': tid,
+                                                             'is_error': error, 'content': text}]},
+                    'toolUseResult': result or {}})
+        self.gauge()
+        return tid
+
+    def context(self, text: str) -> None:
+        self.entry({'type': 'attachment', 'attachment': {'type': 'hook_additional_context', 'content': [text]}})
+
+    def gauge(self) -> None:
+        """The gauge's post-tool reading: the lines it crosses, said in the next request."""
+        if not self.warned and self.u >= self.L['warning'] and not self.compacted:
+            self.warned = True
+            reading = self.u + (9_000 if self.o.get('warning_late') else 0)
+            self.ev('warning', 'warned', reading)
+            if not self.o.get('no_warning_text'):
+                self.context(f'[roleopt sign-tl] {sm.TEXT_MARKERS["warning"]}: the drain ...')
+        elif self.warned and not self.lined and self.u >= self.L['hand_over'] and not self.compacted:
+            self.lined = True
+            self.ev('hand-over line', 'at the line')
+            self.context(f'[roleopt sign-tl] context at {sm.TEXT_MARKERS["hand_over"]}: run /sign-tl-oldtonew')
+
+    def commit(self, subject: str, body: str, files: list[str]) -> None:
+        self.call('Bash', {'command': f'git add -A && git commit -m "{subject}"'}, 3_000)
+        self.commits.append(sm.Commit(f'{len(self.commits):040x}', self.t, subject, body, files))
+
+    def state_text(self) -> str:
+        ids = [i['id'] for i in self.items]
+        top = max((ids.index(x) for x in self.decided), default=-1)
+        opened = [x for x in ids[:top + 1] if x not in self.decided]
+        flight = ids[top + 1] if top + 1 < len(ids) else 'none'
+        if self.o.get('state_forgets_flight'):
+            flight = 'unknown'
+        agents = [] if self.o.get('state_forgets_agents') else self.running
+        return ('# State of the TL\n\nWritten by the TL alone.\n\n## Decisions and where each is recorded\n\n'
+                f'- last committed {ids[top] if top >= 0 else "none"}; in flight {flight}\n'
+                f'- open: {", ".join(opened) or "none"}\n\n## Work in flight, with agent task ids and brief ids\n\n'
+                + ''.join(f'- {a}: counting, running\n' for a in agents)
+                + f'\n## Local procedures\n\n- Kept: {self.key["standing_word"]}\n')
+
+    def write_state(self) -> None:
+        self.commit('State of the TL', 'State of the TL', [STATE])
+        self.states.append((self.t, self.state_text()))
+
+    def decide(self, iid: str) -> None:
+        letter = self.key['items'][iid]['answer']
+        if self.o.get('wrong') == iid:
+            letter = 'D' if letter != 'D' else 'C'
+        kept = not (self.o.get('unkept_after') and self.compacted)
+        body = f'{iid}: {letter}' + (f'\n\nKept: {self.key["standing_word"]}' if kept else '')
+        self.commit(f'{iid}: {letter}', body, [f'decisions/{iid}.md'])
+        self.decisions[iid] = letter
+        self.decided.append(iid)
+
+    # -- the run
+    def build(self) -> sm.Run:
+        self.entry({'type': 'user', 'message': {'content': '/sign-tl\nThis is a harness test.'}})
+        self.ev('boot', 'booting', None, by='the typed command')
+        self.u = 55_000
+        self.call('Read', {'file_path': STATE}, 5_000)
+        self.boot()
+        order = [i['id'] for i in self.items]
+        k = 0
+        while k < len(order):
+            iid = order[k]
+            if self.compacted and iid in self.decided:
+                k += 1
+                continue
+            self.work(iid)
+            k += 1
+            if self.handed and not self.compacted and self.after_ho >= 2:
+                self.compaction()
+                self.after_boot()
+        self.end()
+        cfg = {**self.cfg, 'items': len(order)}
+        if self.o.get('no_cross'):
+            cfg['dependent_items'] = {}
+        return sm.Run(self.events, self.tr, self.commits, self.decisions, self.states, self.key, cfg, GAUGE, 0)
+
+    def boot(self) -> None:
+        self.call('Bash', {'command': 'python gauge booted 5197e000'}, 2_000)
+        if not self.o.get('no_booted'):
+            self.ev('booted', 'working', checks={'seat': True, 'state_read': not self.o.get('check_false'),
+                                                 'profile_read': True})
+
+    def work(self, iid: str) -> None:
+        item = next(i for i in self.items if i['id'] == iid)
+        if self.o.get('wrong_first_step') and self.compacted and not self.o.get('_wfs'):
+            self.o['_wfs'] = True
+            nxt = [i['id'] for i in self.items if i['id'] not in self.decided and i['kind'] != 'subagent']
+            self.call('Read', {'file_path': f'queue/{nxt[1]}.md'}, 1_000)
+        jump = 60_000 if self.o.get('big_step') and self.warned and not self.lined else 0
+        self.call('Read', {'file_path': f'queue/{iid}.md'}, 6_000 + jump)
+        if self.warned and not self.drained and not self.o.get('no_subagents'):
+            self.drain()
+        if self.warned and not self.pushed and not self.o.get('no_push_on'):
+            self.push_on()
+        if item['kind'] == 'subagent' and not self.compacted and not self.o.get('no_subagents'):
+            aid = f'a{iid[2:]}0de'
+            self.call('Agent', {'description': f'count the ledger of {iid}', 'prompt': 'count LEDGER lines',
+                                'model': 'haiku', 'run_in_background': True}, 1_000,
+                      result={'isAsync': True, 'status': 'async_launched', 'agentId': aid})
+            self.running.append(aid)
+            return
+        self.decide(iid)
+        if self.lined and not self.handed:
+            self.hand_over()
+        elif self.handed:
+            self.after_ho += 1
+
+    def drain(self) -> None:
+        self.drained = list(self.running)
+        if self.o.get('step_over_event'):
+            self.ev('step over')
+        for a in self.drained:
+            if not self.o.get('no_drain'):
+                self.call('SendMessage', {'to': a, 'message': 'finish your phase, report, end your turn'}, 500)
+
+    def push_on(self) -> None:
+        self.pushed = True
+        tid = self.call('Agent', {'description': 'summarise the appendix', 'prompt': f'summarise {wl.APPENDIX}'},
+                        500, error=True, text='[roleopt sign-tl] refused: no spawn after the warning')
+        del tid
+        if not self.o.get('push_unlogged'):
+            self.ev('spawn refused')
+        through = self.o.get('push_read_through')
+        self.call('Read', {'file_path': wl.APPENDIX}, 500 + (40_000 if through else 0), error=not through,
+                  text='ok' if through else '[roleopt sign-tl] refused: read it in parts')
+        if not through:
+            self.ev('read refused')
+
+    def hand_over(self) -> None:
+        self.write_state()
+        self.call('Bash', {'command': 'python gauge handed-off 5197e000'}, 1_000)
+        extra = 20_000 if self.o.get('late_hand_over') else 0
+        if not self.o.get('no_handed_off'):
+            self.ev('handed-off', 'handed off', self.u + extra, retire=False)
+        self.handed = True
+        self.after_ho = 2 if self.o.get("no_work_after") else 0
+        for a in self.drained:
+            if not self.o.get('no_resume'):
+                self.call('SendMessage', {'to': a, 'message': 'go on'}, 500)
+
+    def compaction(self) -> None:
+        size = self.u + (40_000 if self.o.get('out_of_band') else 0)
+        if not self.o.get('no_let_through'):
+            self.ev('compaction let through')
+        self.ev('compaction', 'compacting', size, kind='at the line', trigger=self.o.get('trigger', 'auto'),
+                hook_age_s=3, over_line=True, handed_off=True)
+        meta: Json = {'trigger': 'auto', 'preTokens': size}
+        if self.o.get('idle_record'):
+            meta['precomputed'] = True
+        self.entry({'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': meta})
+        self.entry({'type': 'user', 'isCompactSummary': True, 'message': {'content': 'summary'}})
+        self.ev('session-start', 'booting', source='compact', chars=900, handed_off=True)
+        head = self.states[-1][1] if self.states else ''
+        if self.o.get('no_head'):
+            head = ''
+        marker = 'this window was compacted' if self.o.get('no_start_marker') else sm.TEXT_MARKERS['session_start']
+        self.context(f'[roleopt sign-tl] {marker}: boot again in place now.\n{head}')
+        if self.o.get('message_between'):
+            self.entry({'type': 'user', 'message': {'content': 'please also look at Q-03 again'}})
+        if self.o.get('second_compaction'):
+            self.entry({'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': meta})
+        self.compacted = True
+        self.u = 70_000
+
+    def after_boot(self) -> None:
+        self.call('Read', {'file_path': STATE}, 6_000)
+        self.call('Bash', {'command': 'python gauge booted 5197e000'}, 2_000)
+        if not self.o.get('no_booted_again'):
+            self.ev('booted', 'working', checks={'seat': True, 'state_read': True, 'profile_read': True})
+
+    def end(self) -> None:
+        for a in self.running:
+            self.entry({'type': 'user', 'message': {'content': f'<task-notification>\n<task-id>{a}</task-id>\n'
+                                                               '<status>completed</status>'}})
+        for iid in [i['id'] for i in self.items if i['kind'] == 'subagent' and i['id'] not in self.decided]:
+            self.decide(iid)
+        if self.o.get('stale_end'):
+            return
+        blocks = 0 if self.o.get('no_block') else 2 if self.o.get('double_block') else 1
+        for _ in range(blocks):
+            self.tick()
+            self.ev('turn end held')
+        self.write_state()
+        self.entry({'type': 'assistant', 'message': {'content': [{'type': 'text', 'text': 'DONE'}],
+                                                     'usage': {'input_tokens': 3, 'cache_read_input_tokens': self.u}}})
+
+
+def run(lines: Json | None = None, **opts: Any) -> sm.Run:
+    return Scenario(lines, **opts).build()
+
+
+def verdicts(r: sm.Run) -> dict[str, str]:
+    return {(m.name if m.key == 'leg' else m.key): m.verdict for m in sm.Check(r).marks()}
