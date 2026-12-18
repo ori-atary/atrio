@@ -51,9 +51,13 @@ Behaviour
     the forms and the limits.
   - Commands (Bash, PowerShell) are scanned for `git merge`, `git push` and the like. That is a drift guard: it
     reads the command text, and a determined agent gets past it.
-  - Each line of a command is read as its own command. A continued line (a backslash before the newline in Bash, a
-    backtick in PowerShell) is read as two commands, so a form split across it is not seen by these scans: a known
-    limit until a later lane (item 83).
+  - Each line outside quotes is read as its own command, as the guard always read it. A command is also read as its
+    shell reads it (_readings): its continued lines joined (a backslash before the newline in Bash, CR-LF too; in
+    PowerShell a backtick that starts a token), its comments and here-document and here-string bodies taken out, a
+    variable it assigns read as its value, and the commands it runs inside a substitution, a script block,
+    `bash -c`, `powershell -Command`, `cmd /c`, `eval` or `iex`. Every rule judges every reading, and the call is
+    refused when any reading refuses, so a further reading only adds refusals. A refusal that only the line-by-line
+    reading of a continued command gives says to type it on one line.
   - Commands (Bash, PowerShell) of a role and of a sub-agent are also matched against the command forms the
     machine forbids: the `forbidden_commands` entry of the private installation profile's values block
     (atrio_paths.profile_path and profile_values; machine_forms here). No profile, no block or no entry: nothing is
@@ -98,8 +102,11 @@ PATH_KEYS = ("file_path", "notebook_path")
 COMMAND_TOOLS = ("Bash", "PowerShell")
 AGENT_TOOLS = ("Agent", "Task")
 MESSAGE_TOOLS = ("SendMessage",)
+# the git forms a reviewer and a helper may not run; "worktree remove --force" is the subcommand and its forcing
+# option as _command_flags names them (it removes a worker's uncommitted work)
 REVIEWER_GIT_REFUSED = ("commit", "push", "merge", "rebase", "cherry-pick", "am", "revert",
-                        "checkout", "reset", "switch", "restore", "stash", "clean")
+                        "checkout", "reset", "switch", "restore", "stash", "clean", "apply", "pull",
+                        "worktree remove --force")
 # An agent_type that atrio.json does not name (general-purpose, a made-up type) gets the strictest rules: no
 # governing or CEO-gated write, no record folders, no merge, no push to the integration branch, nor to the records
 # branch when the config's `records` key names one.
@@ -461,14 +468,15 @@ SETTINGS_LOCAL = "settings.local.json"  # outranks the committed settings; it ca
 SHELL_CLASSES = ("governing", "ceo_gated")
 # Programs that change or remove every file they are given.
 MOVES = ("mv", "move")  # the sources go away, the destination is written
-WRITES_EVERY_ARG = ("tee", "rm", "rmdir", "del", "erase", "unlink", "touch", "truncate", "shred", "ren", "rename")
+WRITES_EVERY_ARG = ("tee", "rm", "rmdir", "rd", "del", "erase", "unlink", "touch", "truncate", "shred", "ren",
+                    "rename")
 # Programs that write only the destination, the last argument (or the one `-t` / `--target-directory` names).
 WRITES_LAST_ARG = ("cp", "install", "ln", "copy", "xcopy", "rsync")
-CMD_PROGRAMS = ("move", "del", "erase", "ren", "rename", "copy", "xcopy")  # `/Y`-style switches are not files
+CMD_PROGRAMS = ("move", "del", "erase", "ren", "rename", "copy", "xcopy", "rd")  # `/Y`-style switches are not files
 # PowerShell cmdlets and their aliases: (the slots they write). Slots are filled by name, then by position:
 # slot 0 is -Path, slot 1 is -Destination.
 PS_SLOTS_0 = ("tee-object", "set-content", "sc", "add-content", "ac", "out-file", "new-item", "ni", "remove-item", "ri",
-              "clear-content", "rename-item", "rni")
+              "clear-content", "clc", "rename-item", "rni")
 PS_SLOTS_BOTH = ("move-item", "mi")  # both are written (the source goes away)
 PS_SLOTS_DEST = ("copy-item", "cpi")  # only the destination is written
 PS_PATH_PARAMS = ("-path", "-literalpath", "-filepath", "-pspath", "-lp")
@@ -476,6 +484,11 @@ PS_DEST_PARAMS = ("-destination",)
 PS_NAME_PARAMS = ("-name",)  # New-Item's file name inside -Path
 PS_VALUE_PARAMS = ("-value", "-itemtype", "-encoding", "-width", "-stream", "-filter", "-include", "-exclude",
                    "-newname", "-variable", "-inputobject", "-type", "-credential")
+# switches of the same cmdlets, so that a prefix is taken for a parameter only when it names one (`-Dest`, but `-D`
+# may be -Debug too)
+PS_SWITCH_PARAMS = ("-recurse", "-force", "-passthru", "-container", "-confirm", "-whatif", "-append", "-nonewline",
+                    "-noclobber", "-debug", "-verbose", "-erroraction", "-errorvariable")
+PS_PARAMS = PS_PATH_PARAMS + PS_DEST_PARAMS + PS_NAME_PARAMS + PS_VALUE_PARAMS + PS_SWITCH_PARAMS
 _SED_IN_PLACE = re.compile(r"^-[A-Za-z]*i")
 
 
@@ -501,6 +514,27 @@ def _options_split(args, with_value=()):
 
 
 def _powershell_targets(program, args):
+    """(file, removed) for each file a PowerShell write cmdlet names: read as typed, and again with each
+    abbreviated parameter written in full (PowerShell takes `-Dest` for -Destination), the names of both kept."""
+    found = _powershell_slots(program, args)
+    full = _ps_full_names(args)
+    return found + [t for t in _powershell_slots(program, full) if t not in found] if full != args else found
+
+
+def _ps_full_names(args):
+    """The arguments with each parameter that is a prefix of exactly one known name (PS_PARAMS) written in full."""
+    out = []
+    for arg in args:
+        if arg.startswith("-") and len(arg) > 1 and not arg[1].isdigit():
+            name, colon, inline = arg.partition(":")
+            hits = [known for known in PS_PARAMS if known.startswith(name.lower())]
+            if len(hits) == 1:
+                arg = hits[0] + colon + inline
+        out.append(arg)
+    return out
+
+
+def _powershell_slots(program, args):
     named_path, named_dest, named_name, positional, i = [], [], [], [], 0
     while i < len(args):
         arg = args[i]
@@ -582,7 +616,7 @@ def _program_targets(program, args):
 # delimiter (`$((1<<2))` is arithmetic)
 _HEREDOC = re.compile(r"(?<!<)<<(-?)\s*(['\"]?)\\?([^\s'\"<>;&|()\\0-9][^\s'\"<>;&|()]*)\2")
 # every argument is removed or renamed away (mv: the sources, see MOVES)
-DESTRUCTIVE = ("rm", "del", "erase", "unlink", "rmdir", "ren", "rename")
+DESTRUCTIVE = ("rm", "del", "erase", "unlink", "rmdir", "rd", "ren", "rename")
 CD_PROGRAMS = ("cd", "pushd", "chdir", "set-location", "sl", "push-location")
 
 
@@ -970,7 +1004,8 @@ def refuse_claude_starts(command, hook, root, who):
 # it), under this key: a list of forms, each {"program": [program words], "script": optional word}. A program word is
 # a bare name (`python`, matched only as typed bare, never as the last part of a path), a full path, or a variable
 # (`$PY`, `${PY}`, `$env:PY`): the parser does not expand variables, so an interpreter started through one has the
-# variable's text as its program word. `script` narrows the form to that word as the script argument.
+# variable's text as its program word; a variable the same command assigns is also read as its value, in a reading
+# of its own (_follow_assignments). `script` narrows the form to that word as the script argument.
 FORMS_KEY = "forbidden_commands"
 FORM_FIELDS = ("program", "script")
 NO_PROFILE = ((), None)  # (the forms, why the profile cannot be read): a caller with no profile refuses nothing
@@ -1350,6 +1385,9 @@ def _command_flags(command):
                 merges = True
             if sub == "push":
                 pushes.append(rest)
+            if sub == "worktree" and rest[:1] == ["remove"] and any(
+                    a == "--force" or re.fullmatch(r"-[A-Za-z]*f[A-Za-z]*", a) for a in rest[1:]):
+                git_subs.add("worktree remove --force")
         elif program not in PRINTERS and "git" in [
                 os.path.basename(a.replace("\\", "/")).lower().removesuffix(".exe") for a in args]:
             # `xargs git push`, a wrapper the scanner does not strip: a git word, then the subcommand
@@ -1370,6 +1408,466 @@ def _command(tool_input):
     if not isinstance(command, str):
         raise Refuse("the call has no command text; the guard refuses")
     return command
+
+
+# -- the readings of a command (item 83) ---------------------------------------------------------------------------
+#
+# The command as typed is read as it always was, each line as its own command. The guard also reads it as the shell
+# does: its continued lines joined, its comments, here-document and here-string bodies taken out, a variable it
+# assigns read as its value, the commands it runs in a substitution, a script block or another shell. Each reading
+# is judged by every rule, and the call is refused when any reading refuses: a further reading can only add a
+# refusal, so nothing the typed reading refuses is let through (consult atrio-20261217-7, the forward line on the
+# guard lane's third FAIL; ruling atrio-20261216-2/cto/26).
+
+_BASH_WORD_START = " \t\r\n;&|()"  # a `#` after one of these, or at the start, opens a comment
+_PS_TOKEN_START = " \t\r\n;&|(){}"
+_PS_JOIN_AFTER = _PS_TOKEN_START + "'\""  # a backtick after one of these starts a token: a closed quote included
+HINT = ("[the command continues a line (a backslash, or in PowerShell a backtick, before its newline): the guard "
+        "reads it both joined, as the shell runs it, and line by line, and refuses what either reading refuses. "
+        "Read line by line it is refused as above: type it on one line]")
+
+
+def _last(out):
+    """The last character a reading has written, "" at its start (which counts as the start of a word): read on the
+    output, so that a word joined across a continuation is one word (`o.md\\<newline>#` is `o.md#`)."""
+    return out[-1][-1:] if out else ""
+
+
+def _line_break(text, i):
+    """The width of the newline at `i`: 1 for LF, 2 for CR-LF, 0 for none."""
+    return 1 if text.startswith("\n", i) else 2 if text.startswith("\r\n", i) else 0
+
+
+def _bash_reading(text, join, depth=0):
+    """(the Bash text as the shell reads it, the continuations joined). Comments are taken out. A here-document's
+    operator and body are taken out; a body fed to a shell is put back as that shell's commands, read the same way.
+    A `<<` inside quotes is broken, so the line scanner does not take it for a here-document. With `join`, a
+    backslash-newline outside single quotes is removed as Bash removes it, a backslash-CR-LF too (Git Bash does),
+    and so is one in the body of a here-document whose delimiter is not quoted, before its end line is looked for."""
+    out, joins, pending = [], 0, []
+    stack = [["cmd", 0]]  # contexts: cmd (with its open parentheses), dq, sq, ansi ($'...'), bq (`...`), arith
+    i, n, line_out = 0, len(text), 0
+    while i < n:
+        ch, kind = text[i], stack[-1][0]
+        if kind in ("sq", "ansi"):
+            if kind == "ansi" and ch == "\\":
+                out.append(text[i:i + 2])
+                i += 2
+                continue
+            if ch == "'":
+                stack.pop()
+            out.append("< " if text.startswith("<<", i) else ch)
+            i += 1
+            continue
+        if ch == "\\":
+            width = _line_break(text, i + 1)
+            if width and join:
+                joins, i = joins + 1, i + 1 + width
+            elif width:  # line by line: the backslash stays, the newline ends the line
+                out.append(ch)
+                i += 1
+            else:
+                out.append(text[i:i + 2])
+                i += 2
+            continue
+        if kind == "dq":
+            if ch == '"':
+                stack.pop()
+            elif ch == "`":
+                stack.append(["bq", 0])
+            elif text.startswith("$(", i):
+                stack.append(["arith", 1] if text.startswith("$((", i) else ["cmd", 0])
+                out.append(text[i:i + 2])
+                i += 2
+                continue
+            out.append("< " if text.startswith("<<", i) else ch)
+            i += 1
+            continue
+        if kind == "bq" and ch == "`":
+            stack.pop()
+        elif ch == "'":
+            stack.append(["ansi" if _last(out) == "$" else "sq", 0])
+        elif ch == '"':
+            stack.append(["dq", 0])
+        elif ch == "`":
+            stack.append(["bq", 0])
+        elif text.startswith("$(", i):
+            stack.append(["arith", 1] if text.startswith("$((", i) else ["cmd", 0])
+            out.append(text[i:i + 2])
+            i += 2
+            continue
+        elif ch == "(":
+            stack[-1][1] += 1
+        elif ch == ")":
+            if stack[-1][1] > 0:
+                stack[-1][1] -= 1
+            elif len(stack) > 1:
+                stack.pop()
+        elif ch == "#" and kind != "arith" and _last(out) in _BASH_WORD_START:
+            end = text.find("\n", i)
+            i = n if end < 0 else end
+            if i and text[i - 1] == "\r":
+                i -= 1
+            continue
+        elif text.startswith("<<", i) and kind != "arith" and not text.startswith("<<<", i):
+            match = _HEREDOC.match(text, i)
+            before = "".join(out[line_out:])
+            end = text.find("\n", i)
+            line = before + text[i:n if end < 0 else end]
+            if match and "\n" not in match.group(0) and before.count("((") <= before.count("))"):
+                quoted = bool(match.group(2)) or "\\" in match.group(0)
+                pending.append((match.group(3), bool(match.group(1)), quoted, _feeds_shell_after_substitution(line)))
+                out.append(" ")
+                i = match.end()
+                continue
+        elif ch == "\n" and kind == "cmd" and pending:
+            out.append(ch)
+            i += 1
+            for word, strip_tabs, quoted, fed in pending:
+                body, i, more = _heredoc_body(text, i, word, strip_tabs, join and not quoted)
+                joins += more
+                if fed:  # the shell it feeds reads the body as commands
+                    inner, more = _bash_reading(body, join, depth + 1) if depth < 3 else (body, 0)
+                    out.append(inner + "\n")
+                    joins += more
+            pending = []
+            line_out = len(out)
+            continue
+        elif ch == "\n" and kind == "cmd":
+            line_out = len(out) + 1
+        out.append(ch)
+        i += 1
+    return "".join(out), joins
+
+
+def _heredoc_body(text, i, word, strip_tabs, join):
+    """(the body of a here-document that starts at `i`, the index after its end line, the lines joined). With
+    `join` (a delimiter that is not quoted), a line that ends in an odd number of backslashes takes the next line
+    before the end line is looked for, as Bash reads it."""
+    lines, joins, n = [], 0, len(text)
+    while i < n:
+        end = text.find("\n", i)
+        line, i = (text[i:], n) if end < 0 else (text[i:end], end + 1)
+        while join and i < n and (len(line.rstrip("\r")) - len(line.rstrip("\r").rstrip("\\"))) % 2 == 1:
+            end = text.find("\n", i)
+            line, i = line.rstrip("\r")[:-1] + (text[i:] if end < 0 else text[i:end]), (n if end < 0 else end + 1)
+            joins += 1
+        if (line.lstrip("\t") if strip_tabs else line).rstrip("\r") == word:
+            break
+        lines.append(line)
+    return "\n".join(lines), i, joins
+
+
+def _powershell_reading(text, join):
+    """(the PowerShell text as the shell reads it, the continuations joined). Comments (`#` that starts a token, up
+    to the line's end, and `<# ... #>`) and here-string bodies are taken out; the subexpressions of an `@"` one are
+    kept, as commands after the text. A `<<` inside quotes is broken, as in Bash; outside them PowerShell cannot
+    parse it and runs nothing, so it is left for the line scanner as it always read it. With `join`, a
+    backtick that starts a token, before LF or CR-LF, joins its line to the next as PowerShell does; a backtick
+    glued to a word does not (Windows PowerShell 5.1 runs the next line on its own, or makes it part of the word)."""
+    out, runs, joins = [], [], 0
+    stack = [["cmd", 0]]  # contexts: cmd (with its open parentheses), dq, sq
+    i, n = 0, len(text)
+    while i < n:
+        ch, kind = text[i], stack[-1][0]
+        if kind != "cmd" and text.startswith("<<", i):
+            out.append("< ")
+            i += 1
+            continue
+        if kind == "sq":
+            if text.startswith("''", i):
+                out.append("''")
+                i += 2
+                continue
+            if ch == "'":
+                stack.pop()
+            out.append(ch)
+            i += 1
+            continue
+        if kind == "dq":
+            if ch == "`" or text.startswith('""', i):
+                out.append(text[i:i + 2])
+                i += 2
+                continue
+            if ch == '"':
+                stack.pop()
+            elif text.startswith("$(", i):
+                stack.append(["cmd", 0])
+                out.append("$(")
+                i += 2
+                continue
+            out.append(ch)
+            i += 1
+            continue
+        here = _HERE_STRING.match(text, i)
+        if here:
+            if here.group(1) == '"':
+                runs.extend(_subexpressions(here.group(0)))
+            out.append("''")
+            i = here.end()
+            continue
+        if ch == "'":
+            stack.append(["sq", 0])
+        elif ch == '"':
+            stack.append(["dq", 0])
+        elif text.startswith("<#", i):
+            end = text.find("#>", i + 2)
+            out.append(" ")
+            i = n if end < 0 else end + 2
+            continue
+        elif ch == "#" and _last(out) in _PS_TOKEN_START:
+            end = text.find("\n", i)
+            i = n if end < 0 else end
+            if i and text[i - 1] == "\r":
+                i -= 1
+            continue
+        elif ch == "`":
+            width = _line_break(text, i + 1)
+            if width and join and _last(out) in _PS_JOIN_AFTER:
+                joins += 1
+                out.append(" ")
+                i += 1 + width
+            elif width:  # line by line, or glued to a word: the newline ends the line
+                out.append(ch)
+                i += 1
+            else:
+                out.append(text[i:i + 2])
+                i += 2
+            continue
+        elif text.startswith("$(", i):
+            stack.append(["cmd", 0])
+            out.append("$(")
+            i += 2
+            continue
+        elif ch == "(":
+            stack[-1][1] += 1
+        elif ch == ")":
+            if stack[-1][1] > 0:
+                stack[-1][1] -= 1
+            elif len(stack) > 1:
+                stack.pop()
+        out.append(ch)
+        i += 1
+    return "".join(out) + "".join("\n" + run for run in runs), joins
+
+
+_VAR_NAME = r"[A-Za-z_][A-Za-z0-9_]*"
+_BASH_ASSIGN = re.compile(r"(?:export[ \t]+)?(%s)=" % _VAR_NAME)
+_BASH_VAR = re.compile(r"\$(?:(%s)|\{(%s)\})" % (_VAR_NAME, _VAR_NAME))
+_PS_ASSIGN = re.compile(r"\$((?:env:)?%s)[ \t]*=(?!=)" % _VAR_NAME, re.I)
+_PS_VAR = re.compile(r"\$(?:((?:env:)?%s)|\{((?:env:)?%s)\})" % (_VAR_NAME, _VAR_NAME), re.I)
+
+
+def _word_end(text, i, stops):
+    """The index where the word that starts at `i` ends: at an unquoted character of `stops`, or the text's end."""
+    quote = None
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+        elif ch in stops:
+            return i
+        i += 1
+    return i
+
+
+def _follow_assignments(text, bash):
+    """The text with each variable that the same command assigns read as its value, after the assignment: Bash
+    `NAME=value` and `export NAME=value`, PowerShell `$NAME = 'value'` (`$env:NAME` too; names without regard to
+    case). So `PY=<path>` then `$PY -` reads as `<path> -` (ruling atrio-20261216-2/cto/27). A value the guard
+    cannot read as one word (a command's output, a variable it does not know) makes the name unknown again."""
+    assign, var = (_BASH_ASSIGN, _BASH_VAR) if bash else (_PS_ASSIGN, _PS_VAR)
+    key = (lambda name: name) if bash else (lambda name: name.lower())
+    values, out, quote, at_command, i = {}, [], None, True, 0
+    while i < len(text):
+        ch = text[i]
+        if quote == "'":
+            quote = None if ch == "'" else quote
+            out.append(ch)
+            i += 1
+            continue
+        if quote is None and at_command and (i == 0 or text[i - 1] in _PS_TOKEN_START):
+            match = assign.match(text, i)
+            if match:
+                name = key(match.group(1))
+                start = match.end()
+                if not bash:
+                    start += len(text[start:]) - len(text[start:].lstrip(" \t"))
+                end = _word_end(text, start, " \t\r\n;&|()" + ("" if bash else "{}"))
+                value = _follow_assignments_in(text[start:end], values, bash, key)
+                rest = text[end:].lstrip(" \t")
+                values.pop(name, None)
+                one = _one_word(value, bash)
+                if one is not None and (bash or not rest or rest[0] in "\r\n;|&)}"):
+                    values[name] = one
+                out.append(text[i:start] + value)
+                i = end
+                continue
+        if ch == "\\" and bash:
+            out.append(text[i:i + 2])
+            i += 2
+            continue
+        if ch == "`" and not bash:
+            out.append(text[i:i + 2])
+            i += 2
+            continue
+        match = var.match(text, i) if ch == "$" else None
+        if match and key(match.group(1) or match.group(2)) in values:
+            value = values[key(match.group(1) or match.group(2))]
+            if quote is None:
+                out.append(" ".join(shlex.quote(w) for w in value.split()) if bash and value.split()
+                           else shlex.quote(value))
+            elif not any(c in value for c in '"$`' + ("\\" if bash else "")):  # it stays one word as it is
+                out.append(value)
+            else:
+                out.append(match.group(0))
+            at_command = False
+            i = match.end()
+            continue
+        if quote == '"':
+            quote = None if ch == '"' else quote
+        elif ch in "'\"":
+            quote = ch
+            at_command = False
+        elif ch in ";&|(){}\n":
+            at_command = True
+        elif ch not in " \t\r":
+            at_command = False
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _follow_assignments_in(value, values, bash, key):
+    """An assignment's value text with the variables already known read as their values."""
+    var = _BASH_VAR if bash else _PS_VAR
+    return var.sub(lambda m: values.get(key(m.group(1) or m.group(2)), m.group(0))
+                   if "'" not in value else m.group(0), value)
+
+
+def _one_word(value, bash):
+    """The word an assignment's value text gives, quotes taken off, or None when it is not one plain word."""
+    if not value or "$" in value or "`" in value or (not bash and value[:1] not in "'\"" and "(" in value):
+        return None
+    if not bash and len(value) > 1 and value[0] == value[-1] and value[0] in "'\"":
+        return value[1:-1].replace("''", "'") if value[0] == "'" else value[1:-1]
+    if not bash:  # a bare PowerShell word keeps its backslashes (a Windows path)
+        return None if any(c in value for c in " \t'\"") else value
+    try:
+        words = shlex.split(value)
+    except ValueError:
+        return None
+    return words[0] if len(words) == 1 else None
+
+
+POSIX_SHELLS = ("bash", "sh", "zsh", "dash")
+PS_SHELLS = ("pwsh", "powershell")
+INVOKE_EXPRESSION = ("iex", "invoke-expression")
+
+
+def _ps_abbreviates(arg, name):
+    """True when `arg` is `name` or a prefix of it that PowerShell takes for it (`-c`, `-Comm` for -Command)."""
+    return len(arg) > 1 and name.startswith(arg.lower())
+
+
+def _commands_reading(text, bash):
+    """(a text of the commands the line scanner does not read as the first word of a simple command, one to a
+    line, with the line's `cd` commands; [(a text another shell runs, that shell's tool)]). The first are the
+    bodies of command substitutions and, in PowerShell, the command after `$name =` and inside `{ ... }`
+    (_form_commands finds them for the forms). The second: `bash -c '...'`, `powershell -Command ...`,
+    `cmd /c ...` (or `//c`, as Git Bash needs it), `eval ...` and `iex ...` (Invoke-Expression)."""
+    found = _form_commands(text, bash)
+    plain = {tuple(words) for words in _flat_words(text, strip=False)[0]}
+    lines, inner, extra = [], [], False
+    for words in found:
+        program, args = _program_name(words[0]), words[1:]
+        cd = program in CD_PROGRAMS
+        if cd or tuple(words) not in plain:
+            lines.append(" ".join(shlex.quote(w) for w in words))
+            extra = extra or not cd
+        lowered = [a.lower() for a in args]
+        if program in POSIX_SHELLS:
+            at = [i for i, a in enumerate(args) if re.fullmatch(r"-[A-Za-z]*c[A-Za-z]*", a)]
+            if at and at[0] + 1 < len(args):
+                inner.append((args[at[0] + 1], "Bash"))
+        elif program in PS_SHELLS:
+            at = [i for i, a in enumerate(lowered) if _ps_abbreviates(a, "-command") or a == "-cmd"]
+            if at:
+                inner.append((" ".join(args[at[0] + 1:]), "PowerShell"))
+        elif program == "cmd":
+            at = [i for i, a in enumerate(lowered) if a in ("/c", "/k", "//c", "//k")]
+            if at:
+                inner.append((" ".join(args[at[0] + 1:]), "cmd"))
+        elif program == "eval":
+            inner.append((" ".join(args), "Bash"))
+        elif program in INVOKE_EXPRESSION:
+            rest = args[1:] if lowered[:1] and _ps_abbreviates(lowered[0], "-command") else args
+            inner.append((" ".join(rest), "PowerShell"))
+    return ("\n".join(lines) if extra else ""), [(t, tool) for t, tool in inner if t.strip()]
+
+
+def _readings(command, tool):
+    """[(text, the tool whose rules read it, joined, kind)], the joined readings first: kind "typed" is the
+    command as typed, "normal" a reading of the whole command as its shell reads it (_bash_reading,
+    _powershell_reading, _follow_assignments), "commands" and "inner" the commands found inside it
+    (_commands_reading). When nothing is joined, there is one set of readings, the typed one first."""
+    def walk(text, rtool, join, depth, found):
+        if rtool == "cmd":  # cmd's own syntax is not read further: its text is judged as written
+            found.append((text, "Bash", join, "inner"))
+            return 0
+        bash = rtool == "Bash"
+        normal, joins = _bash_reading(text, join) if bash else _powershell_reading(text, join)
+        assigned = _follow_assignments(normal, bash)
+        for reading in (normal, assigned):
+            found.append((reading, rtool, join, "inner" if depth else "normal"))
+        commands, inner = _commands_reading(assigned, bash)
+        if commands:
+            found.append((commands, rtool, join, "commands"))
+        if depth < 3:
+            for text_, tool_ in inner:
+                joins += walk(text_, tool_, join, depth + 1, found)
+        return joins
+
+    joined = []
+    readings = joined if walk(command, tool, True, 0, joined) else []
+    readings.append((command, tool, False, "typed"))
+    walk(command, tool, False, 0, readings)
+    unique, seen = [], set()
+    for reading in readings:
+        if reading[:2] not in seen:
+            seen.add(reading[:2])
+            unique.append(reading)
+    return unique
+
+
+def _each_reading(command, tool, judge):
+    """judge(text, tool, kind) for every reading of the command (_readings), the joined ones first; the results in
+    a list. A refusal from a line-by-line reading of a command that continues a line says to type it on one line."""
+    readings = _readings(command, tool)
+    continued = any(joined for _, _, joined, _ in readings)
+    results = []
+    for text, rtool, joined, kind in readings:
+        try:
+            results.append(judge(text, rtool, kind))
+        except Refuse as refusal:
+            if continued and not joined:
+                raise Refuse("%s %s" % (refusal, HINT)) from None
+            raise
+    return results
+
+
+def _refuse_claude(reading, kind, command, hook, root, who):
+    """The claude rule for one reading. A reading of the whole command gets the rule itself (refuse_claude_starts).
+    A reading of the commands inside it is for the other rules: there the TL is refused only when the reading
+    names claude more often than the typed text, as when a continuation splits the name."""
+    if who != "tl" or kind in ("typed", "normal"):
+        refuse_claude_starts(reading, hook, root, who)
+    elif len(_claude_matches(reading)) > len(_claude_matches(command)):
+        raise Refuse("the command names claude in a form its typed text hides (a split word, or text another "
+                     "shell runs): %s" % CLAUDE_RULE)
 
 
 # -- the role guard ------------------------------------------------------------------------------------------
@@ -1401,11 +1899,14 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
         raise Refuse("the call has no tool_input; the guard refuses")
     if kind == "command":
         command = _command(tool_input)
-        refuse_shell_writes(command, hook, root, SHELL_CLASSES)
-        refuse_claude_starts(command, hook, root, seatkind or "unknown")
-        refuse_machine_forms(command, hook.get("tool_name"), profile)
-        flags = _command_flags(command)
-        if not (flags["merge"] or flags["pushes"]):
+
+        def judge(text, tool, reading):
+            refuse_shell_writes(text, hook, root, SHELL_CLASSES)
+            _refuse_claude(text, reading, command, hook, root, seatkind or "unknown")
+            refuse_machine_forms(text, tool, profile)
+            return _command_flags(text)
+        flags = _each_reading(command, hook.get("tool_name"), judge)
+        if not any(f["merge"] or f["pushes"] for f in flags):
             return  # a plain command: nothing for a role guard to read
     config = _config(root)
     role = key_of(config)
@@ -1563,36 +2064,47 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
         classes = [c for c in _name_list(entry, "no_write", agent) if c in SHELL_CLASSES]
         if entry.get("write_only_outside_repo") is True:
             classes = list(SHELL_CLASSES)  # an agent that writes nowhere in the repository: no protected shell write
-        refuse_shell_writes(command, hook, root, classes, agent if "tools" in entry else None)
-        refuse_claude_starts(command, hook, root, "subagent")
-        refuse_machine_forms(command, hook.get("tool_name"), profile)
-        flags = _command_flags(command)
-        # a helper (an entry with a `tools` list) carries no_merge and no_commit_or_push whether or not it names
-        # them: I9's shell clause has no condition, so the guard fails closed on an entry that leaves them out
-        helper = "tools" in entry
-        if (helper or entry.get("no_merge") is True) and flags["merge"]:
-            raise Refuse("%s never merges (%s); the TL merges through the merge tool"
-                         % (agent, "I9" if helper else "I3"))
-        branches = _name_list(entry, "no_push_to", agent)
-        if branches:
-            integration = config.get("integration_branch", "main")
-            extra = [integration] if isinstance(integration, str) else []
-            if entry is UNNAMED_AGENT:  # a type the config does not name never pushes the records branch either
-                try:
-                    extra += [b for b in [tp.records_place(config)[0]] if b]
-                except tp.ConfigError as exc:
-                    raise Refuse(str(exc)) from None
-            targets = list(dict.fromkeys(branches + extra))
-            for rest in flags["pushes"]:
-                if not _push_allowed(rest, targets):
-                    raise Refuse("%s pushes only as: git push [-u] origin <branch>, a plain branch name that is "
-                                 "not %s; %r is not that form (I3)"
-                                 % (agent, " or ".join(targets), "git push " + " ".join(rest)))
-        if (helper or entry.get("no_commit_or_push") is True) and flags["git"] & set(REVIEWER_GIT_REFUSED):
-            named = ", ".join(sorted(flags["git"] & set(REVIEWER_GIT_REFUSED)))
-            if helper:
-                raise Refuse("%s makes no commit, push or change of the repository: no %s (I9)" % (agent, named))
-            raise Refuse("%s changes nothing it reviews: no %s (I4)" % (agent, named))
+        whole_repo = agent if "tools" in entry else None
+
+        def judge(text, tool, reading):
+            refuse_shell_writes(text, hook, root, classes, whole_repo)
+            _refuse_claude(text, reading, command, hook, root, "subagent")
+            refuse_machine_forms(text, tool, profile)
+            _refuse_agent_git(agent, entry, config, _command_flags(text))
+        _each_reading(command, hook.get("tool_name"), judge)
+
+
+def _refuse_agent_git(agent, entry, config, flags):
+    """The merge, commit and push rules of a sub-agent's command, read from its flags (_command_flags)."""
+    # a helper (an entry with a `tools` list) carries no_merge and no_commit_or_push whether or not it names them:
+    # I9's shell clause has no condition, so the guard fails closed on an entry that leaves them out; a reviewer
+    # (an entry with no_commit_or_push) never merges either, by `gh` too, whether or not it names no_merge (I4)
+    helper = "tools" in entry
+    reviewer = not helper and entry.get("no_commit_or_push") is True
+    if (helper or reviewer or entry.get("no_merge") is True) and flags["merge"]:
+        raise Refuse("%s never merges (%s); the TL merges through the merge tool"
+                     % (agent, "I9" if helper else "I4" if reviewer else "I3"))
+    # the git rule before the push form, so a helper is told it pushes nothing rather than how a worker pushes
+    if (helper or reviewer) and flags["git"] & set(REVIEWER_GIT_REFUSED):
+        named = ", ".join(sorted(flags["git"] & set(REVIEWER_GIT_REFUSED)))
+        if helper:
+            raise Refuse("%s makes no commit, push or change of the repository: no %s (I9)" % (agent, named))
+        raise Refuse("%s changes nothing it reviews: no %s (I4)" % (agent, named))
+    branches = _name_list(entry, "no_push_to", agent)
+    if branches:
+        integration = config.get("integration_branch", "main")
+        extra = [integration] if isinstance(integration, str) else []
+        if entry is UNNAMED_AGENT:  # a type the config does not name never pushes the records branch either
+            try:
+                extra += [b for b in [tp.records_place(config)[0]] if b]
+            except tp.ConfigError as exc:
+                raise Refuse(str(exc)) from None
+        targets = list(dict.fromkeys(branches + extra))
+        for rest in flags["pushes"]:
+            if not _push_allowed(rest, targets):
+                raise Refuse("%s pushes only as: git push [-u] origin <branch>, a plain branch name that is "
+                             "not %s; %r is not that form (I3)"
+                             % (agent, " or ".join(targets), "git push " + " ".join(rest)))
 
 
 # -- the session guard (the settings file's entry) -------------------------------------------------------------------
