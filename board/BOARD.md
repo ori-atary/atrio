@@ -1,10 +1,11 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 08:16 local.
+Refreshed: 2026-12-18 08:49 local.
 
 ## Decisions waiting
 
+- The go on `skills/atrio/SKILL.md` at Lane 107's head fe2870af (the start-load check and the per-line approval page; `atrio-20261216-2/cto/50`).
 - Items 114 and 115, the compaction cycle as coded steps and the live test that signs it (`docs/consults/atrio-20261218-1.md`, "Who decides what"): (1) the leaner cut for the v2.7 tag, about 79M central and 118M buffered, the rest after it (recommended), or the full build at 102M and 153M; (2) the signing run as a step of every release that touches the mechanism (recommended: yes); (3) the STANDARD §8 change, a hand-over is a checkpoint and the role works on (recommended: yes); (4) idle compaction stays on (recommended: on); (5) v2.7's grant raised to fit, about 620M central and 720M ceiling (the CTO's forecast).
 
 ## Next for the CEO
