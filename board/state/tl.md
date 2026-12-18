@@ -47,10 +47,11 @@ hand-over line 330,000). v2.7 (`atrio-20261216-2`) is the one open brief.
   `...-gaugefu-ec1c0382.md`): spawn one fresh Sonnet worker on `<scratchpad>/gaugefu-fix-brief.md` (about 1M/1.5M):
   must-fix 1 (the first hold must be inside the band), nices 1-2. Then a fresh Opus delta review of its diff, the
   record, the merging line, holds, `<scratchpad>/merge-128.sh` copied with branch and head, the merge line, "released".
-- **NOW, Lane HarnessFU** (`.worktrees/atrio-20261216-2-harnessfu`, from fb6aef2; Opus worker `a258d8a23b10bcba3`, brief
-  `<scratchpad>/harnessfu-brief.md`, 6M/9M): told at 23:27 to finish its phase, push, report in its last commit
-  message, and end. On its report: if items remain, a fresh worker on what remains; then one review split by part if
-  large (`/cto/71`), then the merge after GaugeFU.
+- **NEXT 2, Lane HarnessFU** (`.worktrees/atrio-20261216-2-harnessfu`): BUILT at **8d3a893** (Opus worker `a258d8a23b10bcba3`,
+  ended; 176 targeted pass; report in its last commit message; lane line 23:3x). Open: `sign_config.json`'s
+  `push_on_item` and `appendix_tokens` against the old 240,000 line, to set at the rehearsal. Next: one review split
+  by part across fresh capped reviewers (`/cto/71`; marks and tables / scenario, fixture and config), then the merge
+  after GaugeFU.
 - **Docs' text part** with the second picture (13.5M/20M, re-priced by `/cto/71`); holds `--board` help text (S1 of
   `docs-88a5c6ef`) and two zone spellings.
 - **Signing** (50M/75M): after HarnessFU and GaugeFU. **Drill 4's final run** (10M/14M) on the final main
