@@ -26,7 +26,9 @@ Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after
 No sub-agent of mine is running.
 - **Consult `atrio-20261218-1`** (items 114, 115; P0): ANSWERED and REVISED (`-18-1/cto/1`; 6M central, 9M buffered,
   accepted `/cto/2`, report past 9M; the first answer measured 9.27M with the Records challenge). Idle compaction at
-  54 minutes; a state machine, an event log, six gates, five probes; the golden test. Next: the CTO takes it to the CEO.
+  54 minutes; a state machine, an event log, six gates, five probes; the golden test. **The CEO decided: the full build
+  before the tag** (`/cto/51`, probes first; grant 680M). Mine: advise the TL's lane plan when asked; the signing-run step
+  into `docs/releases.md` at the docs gate; the gauge page and the manual at the merges.
 - **Consult `atrio-20261218-2`** (Lane Records after two FAILs, §6): answered; (A) with three additions; `/cto/44` took one.
 - **Consult `atrio-20261217-10`** (`/atrio`'s start-load audit, item 107): answered; threshold 10,000 estimated
   tokens, chars / 2.7. Challenged after its second FAIL (forward line, `/architect/2`, acked): (A), git-ignored files
