@@ -41,9 +41,13 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     - `ab320f70c3eb8a5d4`: the Opus delta review of 83's fold at c2015133 (worker `a67a0da5f7599ebca` ended), on `/cto/40`: the arithmetic depth with three rows, the `/architect/8`
       test (consult `atrio-20261217-7`, 2026-12-18 line), the refusal's way out for a reviewer's or helper's scratch
       removal or apply. Next: a fresh Opus delta review, the suite, the merge. Glued braces stay out; row 83 stays open.
-    - Records: round 2 at 6bfd58c8 FAILED (record in `board/reviews/`; review `ae6d5f566e6880a73` ended). Two failed rounds: options sent to the CTO and the Architect; round 3 waits for the ruling.
-    - Drill 4, launched 05:55 (`runs/drill4.sh`, session `d4d4d4d4-...-04`, cap $7, `/cto/38`). Next:
-      `read_drills.py drill4`, its record, the spend against 6M (report if past 12M).
+    - `a8fced38685a220ac`: Lane Records round 3 (Sonnet), on `/cto/42`: lane and page faults before brief warnings,
+      the warnings as WARN outside `--board`'s exit code, a `UTC` refresh suffix honoured, a test each. Round 2 at
+      6bfd58c8 FAILED (second failed round). Next: a fresh Opus delta review; a third fail goes to the CTO with the
+      Architect's challenge before any round 4.
+    - Drill 4 **ended** 06:05: 6.92M tokens, $4.96 of $7; stranger check PASS (three yes). One fault: `CLAUDE.md`
+      line 3 changed past the one page's go (lines 5 and 7 were on it); the reader's two other flags are its own misses.
+      Sent to the CTO for a ruling on the fold.
   - **Reviews recorded today:** 107 at 9743633d PASS-WITH-MINORS; 83 at 1574e7ef PASS-WITH-MINORS (both
     `board/reviews/`). Spend at the re-boot: Lanes 83, Records and 107's sub-agents 23.4M so far.
   - **Behaviour changes for the Architect's docs at the merges:** Records: a page judged by its own refresh time; a
