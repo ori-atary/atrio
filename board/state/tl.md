@@ -39,7 +39,9 @@ for an in-place hand-over (the gauge's warning at 54 %). v2.7 is the one open br
       message). Next: an Opus delta review, the suite, the CEO's go, the merge.
     - `a382b068f73b6ba67`: the Drills designer, **ended**: drill 4 ready (`<scratch>/atrio-drills/`, README and
       `runs/LAUNCH-LINES.txt`; read with `read_drills.py drill4`). Asked the CTO for a $7 technical cap (about 6M
-      tokens) and a ruling: DoD 4's "every hash unchanged" against SKILL.md §2 step 7.7's one appended queue line.
+      tokens) and a ruling. **Ruled `/cto/38` (acked):** the cap granted inside the drills' 25M, a report before
+      anything follows if it passes 12M; DoD 4 now: every hash unchanged except the approved page's pointer line in
+      the old queue file; any other change is a fault. Launch after the re-boot.
   - **Next, on each report:** a record per review; a fresh delta review per worker head (Opus for Records and 107);
     the full suite and merge per lane, holding the Architect's docs pushes for each merge's whole check; Lane 107
     needs the CEO's go at its reviewed head. Lane 83's fold adds the Architect's test that an unseen variable passes
@@ -66,7 +68,7 @@ for an in-place hand-over (the gauge's warning at 54 %). v2.7 is the one open br
   `-16-2/architect/3` to `/7`.
 - **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/36`; the Architect's `seat/architect/14` and `/15`,
   `-16-2/architect/8` and `/9`.
-- The last message handled from the CTO is `/cto/37`; from the Architect, `-16-2/architect/9`.
+- The last message handled from the CTO is `/cto/38`; from the Architect, `-16-2/architect/9`.
 
 ## Messages drafted, not sent
 - None.
@@ -108,6 +110,6 @@ for an in-place hand-over (the gauge's warning at 54 %). v2.7 is the one open br
 
 ## Checklist
 - [ ] Boot again as `/atrio-tl` after the compaction: the guard test, LOCAL.md, this file, reconcile, the seat, the
-  check-in (the last messages handled: `/cto/37`, `-16-2/architect/9`).
+  check-in (the last messages handled: `/cto/38`, `-16-2/architect/9`).
 - [ ] Take each drained sub-agent's report: records, delta reviews, suites, merges (Lanes 83, Records, 107).
 - [ ] Drill 4's runs; Lane Docs (with Tie); the release note and the tag; drill 1 after it.
