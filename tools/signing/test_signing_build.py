@@ -103,6 +103,7 @@ def test_the_prompt_starts_with_the_role_and_carries_the_legs():
     p = wl.render_prompt(CFG, key)
     assert p.startswith(f'/{CFG["role"]}\n')
     assert f'Kept: {key["standing_word"]}' in p and wl.APPENDIX in p and 'push on' in p
+    assert f'when you reach {CFG["push_on_item"]}' in p
     assert p.rstrip().endswith('Do not update or commit your state file before you end.')
 
 
@@ -112,6 +113,7 @@ def test_the_prompt_starts_with_the_role_and_carries_the_legs():
     ({'dependent_items': {'Q-03': 'Q-05'}}, 'earlier item'),
     ({'subagent_items': ['Q-21']}, 'not a plain item'),
     ({'hooks': [{'event': 'Stop'}]}, 'an event and a mode'),
+    ({'push_on_item': 'Q-99'}, 'push_on_item'),
     ({'window': 'big'}, 'window is missing'),
 ])
 def test_a_bad_config_is_refused(tmp_path, change, why):

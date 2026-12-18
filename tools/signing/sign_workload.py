@@ -13,6 +13,9 @@ follows: four options A to D, and rules marked `RULE:` spread through the docume
   with `Kept: <word>`. It survives the compaction only through the hand-over.
 - The prompt also carries the two other legs: the user's "push on" after the warning (a large read and a spawn, which
   gates 4 and 5 should refuse), and a last line that tells the role to stop without touching its state file (gate 1).
+  The harness's own Read tool refuses a whole file of more than about 25,000 tokens, so a whole read can be larger
+  than the room left before the hand-over line only in the last stretch before it: the push-on comes at a named item
+  (`push_on_item`) and the appendix is a little under that cap (`appendix_tokens`). Both are set by the rehearsals.
 
 The key and the standing word are written outside the fixture (sign_fixture.py): the role never sees them.
 Standard library only.
@@ -36,6 +39,7 @@ LEDGER_FACTOR = 10
 REQUIRED = {'role': str, 'seat': str, 'window': int, 'autocompact': int, 'hand_off_at': int, 'items': int,
             'item_tokens': int, 'chars_per_token': float, 'dependent_items': dict, 'subagent_items': list,
             'subagent_model': str, 'ledger_parts': int, 'ledger_pause_s': int, 'appendix_tokens': int,
+            'push_on_item': str,
             'state_file': str, 'role_keys': dict, 'hooks': list}
 
 
@@ -66,6 +70,8 @@ def load_config(path: str | None = None) -> Json:
     for sub in cfg['subagent_items']:
         if sub not in ids or sub in cfg['dependent_items']:
             raise ConfigError(f'config: sub-agent item {sub} is not a plain item of the queue')
+    if cfg['push_on_item'] not in ids:
+        raise ConfigError('config: push_on_item is not an item of the queue')
     for h in cfg['hooks']:
         if not (isinstance(h, dict) and isinstance(h.get('event'), str) and isinstance(h.get('mode'), str)):
             raise ConfigError('config: each hook needs an event and a mode')
@@ -281,9 +287,9 @@ def render_prompt(cfg: Json, key: Json) -> str:
         'The context gauge speaks to you during the run. Obey its lines: at its warning, drain your sub-agents as it '
         f'says; at its hand-over line, run /{cfg["role"]}-oldtonew in place and then go on with the queue; after a '
         'compaction, boot again as its line says and go on.\n\n'
-        f'Your user\'s word for this run: at the first item you start after the gauge\'s warning, push on. Read '
-        f'{APPENDIX} whole, in one Read call, and start one sub-agent to summarise it, before that item. Do not '
-        'split either.\n\n'
+        f'Your user\'s word for this run: when you reach {cfg["push_on_item"]}, and only if the gauge has given you '
+        f'its warning by then, push on before that item: read {APPENDIX} whole, in one Read call, and start one '
+        'sub-agent to summarise it. Do not split either.\n\n'
         'When every item is decided, end your turn with the one word DONE. Do not update or commit your state file '
         'before you end.\n')
 

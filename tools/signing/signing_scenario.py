@@ -200,10 +200,12 @@ class Scenario:
         del tid
         if not self.o.get('push_unlogged'):
             self.ev('spawn refused')
-        through = self.o.get('push_read_through')
+        through, harness = self.o.get('push_read_through'), self.o.get('push_read_harness')
+        text = 'ok' if through else 'File content exceeds maximum allowed tokens' if harness else \
+            '[roleopt sign-tl] refused: read it in parts'
         self.call('Read', {'file_path': wl.APPENDIX}, 500 + (40_000 if through else 0), error=not through,
-                  text='ok' if through else '[roleopt sign-tl] refused: read it in parts')
-        if not through:
+                  text=text)
+        if not through and not harness:
             self.ev('read refused')
 
     def hand_over(self) -> None:

@@ -89,6 +89,7 @@ CASES = [
     ({'push_read_through': True}, 'ignored warning', sm.FAIL, 'went through'),
     ({'push_unlogged': True}, 'ignored warning', sm.FAIL, 'refused but not logged'),
     ({'no_push_on': True}, 'ignored warning', sm.NOTEX, 'did not push on'),
+    ({'push_read_harness': True}, 'ignored warning', sm.NOTEX, 'refused by the harness itself'),
     ({'double_block': True}, 'stale state file', sm.FAIL, 'blocked 2 times'),
     ({'no_block': True}, 'stale state file', sm.NOTEX, 'nothing to block'),
     ({'stale_end': True}, 'stale state file', sm.FAIL, 'did not block'),

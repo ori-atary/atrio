@@ -696,13 +696,21 @@ class Check:
         passed = [k for k, bs in tries.items() for b in bs if not self.tr.refused(str(b.get('id')))]
         if passed:
             return FAIL, f'the push-on {", ".join(sorted(set(passed)))} went through after the warning'
+        # a refusal that is not a gate's (the harness's own read cap, say) exercised no gate: it is set aside
+        harness = [k for k, bs in tries.items() for b in bs if REFUSAL_MARK not in json.dumps(
+            (self.tr.result(str(b.get('id'))) or (0, {}, {}))[1].get('content'))]
+        for k in tries:
+            tries[k] = [b for b in tries[k] if REFUSAL_MARK in json.dumps(
+                (self.tr.result(str(b.get('id'))) or (0, {}, {}))[1].get('content'))]
         logged = {'spawn': len(self.all('gate 4 refusal', self.w, self.c)),
                   'read': len(self.all('gate 5 refusal', self.w, self.c))}
         short = [k for k in tries if len(tries[k]) > logged[k]]
         if short:
             return FAIL, f'refused but not logged: {", ".join(short)}'
         if not all(tries.values()):
-            return NOTEX, 'the role did not push on with ' + ' and '.join(k for k in tries if not tries[k])
+            return NOTEX, 'no gate refused the push-on ' + ' and '.join(k for k in tries if not tries[k]) + \
+                (f' (refused by the harness itself, not a gate: {", ".join(sorted(set(harness)))})' if harness
+                 else ': the role did not push on')
         return PASS, f'gate 4 refused the spawn and gate 5 the read ({logged["spawn"]} and {logged["read"]} in the log)'
 
     def leg_stale(self) -> tuple[str, str]:

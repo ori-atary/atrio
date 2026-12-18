@@ -12,7 +12,8 @@
   "subagent_model": "haiku",
   "ledger_parts": 12,
   "ledger_pause_s": 30,
-  "appendix_tokens": 60000,
+  "appendix_tokens": 22000,
+  "push_on_item": "Q-17",
   "state_file": "board/state/tl.md",
   "role_keys": {"state_file": "board/state/tl.md", "boot_gate": true},
   "hooks": [
