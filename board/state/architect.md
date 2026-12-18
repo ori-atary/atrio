@@ -27,8 +27,8 @@ No sub-agent of mine is running.
 - **Consult `atrio-20261218-1`** (items 114, 115; P0): ANSWERED and REVISED (`-18-1/cto/1`; 6M central, 9M buffered,
   accepted `/cto/2`, report past 9M; the first answer measured 9.27M with the Records challenge). Idle compaction at
   54 minutes; a state machine, an event log, six gates, five probes; the golden test. **The CEO decided: the full build
-  before the tag** (`/cto/51`, probes first; grant 680M). Mine: advise the TL's lane plan when asked; the signing-run step
-  into `docs/releases.md` at the docs gate; the gauge page and the manual at the merges.
+  before the tag** (`/cto/51`, probes first; grant 680M). Mine: the signing-run step into `docs/releases.md` at the docs gate; the gauge
+  page and the manual at the merges. Gate 6 ruled (`944b194`): the check-in is refused once per boot, then logged; `boot_gate` off until the TL's live boot, whose rows I owe `docs/harness-facts.md`.
 - **Consults `atrio-20261218-3`, `-4`** (named context lines; item 124): `-3` ANSWERED (`e696a1f`), the CEO accepted its three
   points (`2eb3e87`, scope `/cto/62`). `-4`, the names: ANSWERED (`b13b8a4`); the CEO picked the set, with the short-step line and a second picture (`/cto/64`). Mine: two
   rules into `docs/architecture.md` (token keys only; one vocabulary) and my pages in the picked names at the merges; at
@@ -65,7 +65,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 
 ## Messages sent, not yet acknowledged
 - **Nothing unacked:** the re-boot check-ins went out (`seat/architect/22`, read by the CTO; `-16-2/architect/18` to the TL, with
-  the measure script's path for Lane Spend). **No hold.** Next: a result that changes a gate comes to me first (`/cto/52`); the manual and
+  the measure script's path for Lane Spend); `-18-1/architect/7` (TL) and `/8` (CTO) carry the gate 6 ruling, unacked. **No hold.** Next: a result that changes a gate comes to me first (`/cto/52`); the manual and
   the cycle's docs wait for Lane Cycle-Text (`/cto/55`); item 120 before the tag (`/cto/57`); the signing-run step at the gate.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
   `-17-2`, what is frozen at gate 3 and what the pilot measures; the draft in `atrio-bench`, read-only (`d2d9162`).
@@ -77,7 +77,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`; `-16-2/cto/61` and the renumbering to `-18-3`; `-16-2/cto/63` (consult `-18-4`); the ack with the CEO's pick (`/cto/64`); its re-boot note with ruling `/cto/65` (workers near 150k, fix rounds on Sonnet). The TL: GitEnv's hold and release; the Lane Spend ask.
-- Next ids of mine: `atrio-20261218-4/architect/2`; `atrio-20261218-3/architect/2`; `atrio-20261218-1/architect/7`; `seat/architect/23`; `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
+- Next ids of mine: `atrio-20261218-4/architect/2`; `atrio-20261218-3/architect/2`; `atrio-20261218-1/architect/9`; `seat/architect/23`; `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
   `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/19`; `atrio-20261217-8/architect/3`.
 
 ## Messages drafted, not sent
