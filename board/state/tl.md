@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 13:20 UTC. Seat generation 3; re-booted in place 05:50 and 10:24 (after the hand-over
+Last event covered: 2026-12-18, 15:55 UTC. Seat generation 3; re-booted in place 05:50 and 10:24 (after the hand-over
 of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -42,18 +42,21 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 - **Lane Log MERGED** at 357814f (head 420aecc9; 5197 passed, 4 skipped; merge line in the lane file with its spend,
   17.6M against 15M/22M). Its delta review's S1 and nice 2-3 go into Lane Gates' first step.
 - **Switched** to the 400,000 setting at 13:15 (the CEO's `/autocompact 400000`; `/cto/61`, `/cto/63` acked).
-- **Running (opened 13:16-13:19 from main e41ec8e/2e0c2d6; one line to the CTO):**
-  - **Lane GitEnv** (item 120, 6M/9M): built at cf8c5c90 (worker `a31e8e08de0963865`), guard 14/14; Opus review `a91eb54f892ed778a`. Then an
-    Opus review. Spend (item 122, 3M/5M + the Architect's script) opens after its merge.
-  - **Lane Gates** (27M/40M), `.worktrees/atrio-20261216-2-gates`: phase 1 Opus worker `a6cd4aab73df6f0a5` (Log's S1
-    + nice 2-3, gate 3, gate 6 + `booted`, session-start text; stops at phase end). Phase 2 a fresh Opus worker:
-    gates 1, 2 (line only), 4, 5, `/compaction-roleopt`'s registration. Top-tier reviews.
-  - **Lane Harness** (15M/22M), `.worktrees/atrio-20261216-2-harness`: Opus worker `aa868dd4ac92c03a6`; marks from the
-    gauge's own lines; gate-event names through one table to fill at Gates' merge. Then an Opus review.
-  - **Lane Lines** (item 124's gauge part, 5M/8M): its own lane right after Gates (my call under `/cto/62`).
-  - **Lane Cycle-Text** (9.5M/14.5M), `.worktrees/atrio-20261216-2-cycle-text`: opened 14:11 on `/cto/64` (the CEO's
-    names, consult `-18-4` part 4, short-step line); Opus worker `aa92906b73b249692` drafts; CEO-gated at its head; its
-    sentences on Gates' phase 2 are checked at Gates' merge. Docs' text part after it, with the second picture (+1M/1.5M).
+- **GitEnv MERGED** at 7c11ace (17.8M vs 6M/9M, 3.0x; overrun sent to the CTO 15:50 with levers: workers capped
+  near 150k, Sonnet for fix rounds and text, workers run no full suite; one review per lane is the CTO's call).
+- **Running** (state lines in the lane file):
+  - **Gates** (27M/40M; 36.5M so far): phase 1 at 597d0297, its Fable review `a8d6aa91252e32abc` runs; phase 2 Opus
+    worker `adeb50a2b5b205f79` builds on it (told: hook entries must pass gate 2's exit 2 through; Lines' identifiers
+    `M_TOKENS`, `BOOT_TOKENS`, `RESERVE_TOKENS`). Then Lines (5M/8M) right after Gates merges.
+  - **Harness** (15M/22M; 41.5M so far): FAILED at 4fe4548f (4 must-fix); fix worker `a108b5034c23a02e3` (Opus) waits
+    for the slot to run its full suite (told to start after the merge's EXIT). Then a delta review.
+  - **Cycle-Text** (9.5M/14.5M; 30.7M so far): FAILED at 30ca76a7 (M1: two §8 sentences wait for the compaction).
+    Plan: one fix round after Gates phase 2 is built (M1, S2-S8, nices), delta review, the CEO at its head; merge
+    after Gates and Lines. S4 (an adopter's starting effective range) asked of the CEO via the CTO. Its first worker
+    `aa92906b73b249692` stopped; do not resume it (no full suite: the merge runs it).
+  - **Spend** (item 122, 3M/5M + the Architect's script `nl_250.py`, path sent to the worker by message): Sonnet
+    worker `a1534ea49c2633780`, then an Opus review.
+  - Docs' text part after Cycle-Text, with the second picture (+1M/1.5M).
 - **For Gates' brief:** the session-start hook's whole output within 9,000 characters (boot line; the CTO's "Next for
   the CEO"; the state file's head with what is left; the board note dropped first; log the sizes); gate 2 for the line
   only (P1), no idle half; gate 1 fails open, its first block in a panel window is the live check; gate 6 on per role
