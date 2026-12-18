@@ -47,7 +47,8 @@ at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-
   of that diff only; then **the ping to the CTO** (head; CEO-gated paths `skills/atrio/STANDARD.md`,
   `skills/atrio/SKILL.md`, `skills/compaction-roleopt/SKILL.md`; the changed STANDARD sentences: the record's list
   plus round 2's); the CEO's go; the merge, **first** (see Lines).
-- **NEXT 2, Lane Lines** (`.worktrees/atrio-20261216-2-lines`, head **22b6ea6**, from df1872f; 16.7M vs 20M/30M;
+- **NEXT 2, Lane Lines** (review PASS-WITH-MINORS at 22b6ea64, record `...-lines-22b6ea64.md`; rebase and fix round 1, Sonnet
+  `a6f60e1046ae1f8e7`, commits without pushing: I push with a lease, then a capped Opus delta review, then the merge) (`.worktrees/atrio-20261216-2-lines`, head **22b6ea6**, from df1872f; 16.7M vs 20M/30M;
   CEO-gated paths none; lane line 19:15): one full review (Fable; the Architect (`-16-2/architect/32`) has no objection to
   the alarm at the setting and the 10,000-token repeat; the reviewer checks that the alarm text names both ways a window
   gets its setting (the launch flag, or the settings files for a panel window); it judges the alarm at the setting and the
@@ -136,6 +137,8 @@ at 18:58, 286k; setting 400,000, hand-over line 330,000). v2.7 (`atrio-20261216-
 - **Live runs:** mine, capped, one start per command, in a scratch fixture, announced; a run past twice its figure
   is reported before anything follows.
 - **Reviewers:** a model other than the worker's where the ruling allows, given requirements, never my conclusion.
+  `/cto/71`: reviewers keep near the 150k context cap like workers; price a review as calls x context carried; split a
+  large lane's review by part across fresh reviewers; re-price Docs' text part and Signing's reviews so.
   After two failed rounds: options to the CTO, challenged with the Architect.
 
 ## Checklist
