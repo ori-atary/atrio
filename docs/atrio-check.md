@@ -182,15 +182,20 @@ board note").
     that day is compared by its latest commit time with the page's time. A page that gives a date and no clock
     time is dated by its own latest commit.
 - **The refresh time is the machine's local time.** After `hh:mm` or `hh:mm:ss` the line may hold nothing, or the
-  word `local`. Any other word there is read as a zone and gives a stale line that says to write local time; such a
-  page is compared no further. Refusing a zone is one case; honouring one was many, and it failed a review round
+  word `local`. Any other word there is read as a zone, `local` followed by a zone's name included, and gives a
+  stale line that says to write local time; such a page is compared no further. Since `76c5c45` the whole line is read:
+  text after the date that is not a clock, and a clock out of range (an hour over 23, minutes or seconds over 59),
+  give a stale line that says the time cannot be read. Refusing a zone is one case; honouring one was many, and it
+  failed a review round
   (`docs/consults/atrio-20261218-2.md`).
 - **A lane file's state lines.** Every lane in a lane file's `## Lanes` list needs a state line under
   `## Lane states`. A lane file with no such list is an older form and is not checked. The form of a state line, and
   its zone, are the merge tool's (`docs/merge-tool.md`, "The lane's state line").
 - **A brief's `items:` line, as a warning.** A brief whose front matter has no `items: [..]` list gets a `WARN` line,
   here and under `--record`. It is never a failure, because a project has briefs written before the key existed. A
-  request of `kind: consult` is exempt.
+  request of `kind: consult` is exempt. Since `76c5c45` so is, under `--board`, a brief whose work is accepted: one with
+  a `## Product acceptance (CTO)` heading whose first paragraph begins `**Accepted`. A brief sent back, or with no
+  such part, still warns.
 
 **What it prints.** One `STALE` line for each fault, then one `WARN` line for each warning, each as
 `<file>:<line>: <message> (<owner>)`. The owner is the CTO for the page and the briefs, and the TL for a lane file.
@@ -203,7 +208,7 @@ stale. A fault inside the check is one `FAIL` line and exit 1, never a traceback
   one will write it in the other once, and be told. One zone for the whole board is a design for later.
 - A page's time means something only in the zone of the machine that wrote it. A check run on a machine in another
   zone is off by the difference. The trio runs on one machine.
-- A closed brief written before `items:` warns until someone edits it.
+- A brief written before `items:` that was closed without a recorded acceptance warns until someone edits it.
 - The mode checks that a record is fresh and has its form, never that what it says is true.
 
 ## A known cost
