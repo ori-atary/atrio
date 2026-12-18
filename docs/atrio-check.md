@@ -6,11 +6,12 @@ adopting project `/atrio` copies the four into `.claude/atrio/tools/` (`skills/a
 2026-12-14); so far that has run in a scratch project and in the tests' fixtures, and in no real project. Run it
 from the copy:
 
-    "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py [--before-arming | --print-hooks | --caps | --record FILE]
+    "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py [--before-arming | --print-hooks | --caps | --record FILE | --board]
 
 It prints one line per check, then one "Not checked" line, and exits 1 when any check fails (2 on a usage error). It
 reads the project and writes nothing into it; its probe seat lives in a scratch folder. It never starts Claude Code
-and never uses the network. `--caps` and `--record` are modes of another kind, each with its own section below.
+and never uses the network. `--caps`, `--record` and `--board` are modes of another
+kind, each with its own section below.
 
 A line can hold a name that comes from the project. Where the output's encoding cannot write a character of it,
 the line shows that character as its backslash escape, so the run goes on and two different names stay different
@@ -165,6 +166,45 @@ Run in this repository on 2026-12-15, at `f67dd8c`: the newest go (`board/decisi
 the consult `docs/consults/atrio-20261214-12.md` hold their forms. The review record of the lane that built the
 mode does not (four parts of the body are absent), nor do brief `atrio-20261214-11` and its lane file: all three
 were written before the forms. A consult asked by the TL fails on the slash in its title alone.
+
+## The board mode
+
+`--board` reads the board's own records and says which of them is stale (merged on 2026-12-18 at `0fe9553`, brief
+`atrio-20261216-2`, backlog item 111). It reads files and git, and writes nothing. It is how the records are kept by
+code and not by a role's memory: the gauge runs it and shows its lines to the roles (`docs/gauge-failures.md`, "The
+board note").
+
+- **The CEO's page against the decisions.**
+  - The page is `BOARD.md` in the board folder, or at the project's root. Its refresh time is on a `Refreshed:` line,
+    or on the first line that begins with a date under `## Refresh time`. A page with neither is stale.
+  - A decision's date is its `date:` line, or else the date its file name starts with.
+  - The page is stale when its day is before the newest decision's day. On the page's own day, each decision of
+    that day is compared by its latest commit time with the page's time. A page that gives a date and no clock
+    time is dated by its own latest commit.
+- **The refresh time is the machine's local time.** After `hh:mm` or `hh:mm:ss` the line may hold nothing, or the
+  word `local`. Any other word there is read as a zone and gives a stale line that says to write local time; such a
+  page is compared no further. Refusing a zone is one case; honouring one was many, and it failed a review round
+  (`docs/consults/atrio-20261218-2.md`).
+- **A lane file's state lines.** Every lane in a lane file's `## Lanes` list needs a state line under
+  `## Lane states`. A lane file with no such list is an older form and is not checked. The form of a state line, and
+  its zone, are the merge tool's (`docs/merge-tool.md`, "The lane's state line").
+- **A brief's `items:` line, as a warning.** A brief whose front matter has no `items: [..]` list gets a `WARN` line,
+  here and under `--record`. It is never a failure, because a project has briefs written before the key existed. A
+  request of `kind: consult` is exempt.
+
+**What it prints.** One `STALE` line for each fault, then one `WARN` line for each warning, each as
+`<file>:<line>: <message> (<owner>)`. The owner is the CTO for the page and the briefs, and the TL for a lane file.
+At most 50 lines are printed and the rest are counted. The closing line is `ok    board records: none stale` or
+`FAIL  board records: N stale`, with `(N warnings)` after either when there are any. It exits 1 only when a record is
+stale. A fault inside the check is one `FAIL` line and exit 1, never a traceback.
+
+**Named limits.**
+- **Two records keep two zones:** the page's time is local, and a lane file's state lines are UTC. A role used to
+  one will write it in the other once, and be told. One zone for the whole board is a design for later.
+- A page's time means something only in the zone of the machine that wrote it. A check run on a machine in another
+  zone is off by the difference. The trio runs on one machine.
+- A closed brief written before `items:` warns until someone edits it.
+- The mode checks that a record is fresh and has its form, never that what it says is true.
 
 ## A known cost
 

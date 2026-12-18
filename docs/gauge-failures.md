@@ -89,6 +89,19 @@ A missing profile, a missing block or a broken block is a fault (below) when one
 
 In every fault the gauge goes on with the legacy numbers and says so.
 
+## The board note
+
+Since `0fe9553` the gauge also runs the project's board check (`atrio_check.py --board`, `docs/atrio-check.md`) and puts
+its lines into the role's context, so that a stale record is seen without anyone remembering to look.
+
+- **When:** at a role's boot (its role command, and after a compaction or a resume), and at a prompt when the last
+  look is more than 30 minutes old.
+- **What it shows:** up to five `STALE` lines, each with its owner, then a count of the rest, then one line that
+  counts the warnings. The warning count is read from the check's closing line. A line longer than 220 characters
+  is cut.
+- **It never fails a hook.** With no check in the project, a check that fails, or one that takes more than five
+  seconds, the gauge says nothing about the board and goes on.
+
 ## Failure channels
 
 The gauge only watches. It fails open and says so. An authority guard fails closed; the gauge is not one, and every

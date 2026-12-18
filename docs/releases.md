@@ -21,6 +21,9 @@ A release is a git tag on a commit of `main`. Nothing else makes one: no branch,
 - **Its version and note:** one small file inside the payload, `skills/atrio/RELEASE.md`. Its `version:` line is the
   number; below it, one section per release, newest first, in plain words for an adopter. The installer checks that
   the tag and the file agree, and refuses a tag whose commit states another version.
+- **What it must not hold:** the name of one of this repository's own sub-projects. Since `0fe9553` a test reads every
+  tracked file under `skills/`, its name too, and fails on a word of its list
+  (`tools/test_release_payload_words.py`, backlog item 112). The list is kept outside the payload.
 
 ## The note
 

@@ -281,6 +281,29 @@ fast-forward the main checkout. A busy lock is not a refusal either: it prints `
 Every name is listed with `git diff --raw -z --no-renames`, so a rename shows both of its sides and no name is
 quoted.
 
+## The lane's state line
+
+Since `0fe9553` (brief `atrio-20261216-2`, backlog item 111) the tool refuses to merge a lane whose lane file does not
+say so first. The TL writes a state line before every merge, and cannot skip it.
+
+- **The lane file** is `briefs/<brief>/lanes.md` under the records folder, read at the commit the records are read
+  from.
+- **Its `## Lanes` list** names each lane as a bullet that starts with `**Lane <name>**`, with the lane's branch
+  (`issue/...`) in the bullet.
+- **A state line** is a bullet under `## Lane states` that starts with a date, an optional `hh:mm`, an optional
+  `UTC`, and then `Lane <name>:`. The time is read as UTC whether or not the word is there. A date with no time
+  counts as that day's 00:00.
+- **The rule:** the lane's newest state line may not be older than the verdict record it merges on. The verdict's
+  time is the author time of the newest commit that touched the verdict file, to the minute: a rebase rewrites the
+  committer time and never the author time. A state line one minute older still holds, for a line and a verdict
+  committed together.
+- **Two refusals.** A lane with no state line, or an older one, is refused with the line to write. A branch that no
+  entry of a `## Lanes` list names, where the list names other branches, is refused: add the lane to the list.
+- **Nothing is refused or said** when the branch has no verdict file (a docs-only branch), when the brief has no
+  lane file, or when the lane file has no `## Lanes` list that names a branch (an older form).
+- **A named limit:** state lines are UTC, and the board page's refresh time is local (`docs/atrio-check.md`, "The
+  board mode").
+
 ## The instruction-file check
 
 Claude Code's memory files may pull in another file's text with `@path`. An imported file is then read as part of the
