@@ -1,12 +1,11 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 08:50 local.
+Refreshed: 2026-12-18 08:57 local.
 
 ## Decisions waiting
 
 - The go on `skills/atrio/SKILL.md` at Lane 107's head fe2870af (the start-load check and the per-line approval page; `atrio-20261216-2/cto/50`).
-- Items 114 and 115, the compaction cycle as coded steps and the live test that signs it (`docs/consults/atrio-20261218-1.md`, "Who decides what"): (1) the leaner cut for the v2.7 tag, about 79M central and 118M buffered, the rest after it (recommended), or the full build at 102M and 153M; (2) the signing run as a step of every release that touches the mechanism (recommended: yes); (3) the STANDARD §8 change, a hand-over is a checkpoint and the role works on (recommended: yes); (4) idle compaction stays on (recommended: on); (5) v2.7's grant raised to fit, about 620M central and 720M ceiling (the CTO's forecast).
 
 ## Next for the CEO
 
@@ -21,7 +20,7 @@ Refreshed: 2026-12-18 08:50 local.
   - Merged: S and K, on the CEO's go.
   - Merged: item 83's guard hardening (dc71a84).
   - In review: Lane Records (its last round). Item 107 waits for the CEO's go at fe2870af.
-  - Item 114, persistence across idle compactions (the CEO, `2026-12-18-persistence-into-v2-7.md`): the Architect designs it first.
+  - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes first.
   - Then drill 4, the docs gate, the release note and the tag.
 - The benchmark: brief `atrio-20261217-9` is closed, accepted in part. The next benchmark brief follows the v2.7 tag, and its grant is the CEO's.
 
@@ -47,7 +46,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 
 | Brief | Measured | Grant | Ceiling |
 |---|---|---|---|
-| `atrio-20261216-2` (v2.7) | about 465M | 585M | 675M |
+| `atrio-20261216-2` (v2.7) | about 502M (at Lane 83's merge) | 680M | 800M |
 | `atrio-20261217-9` (benchmark) | 182.7M, closed | 175M | 187.5M |
 
 ## The CEO's page
