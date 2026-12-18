@@ -849,6 +849,107 @@ def load_records(repo, commit, folder=atrio_paths.RECORDS_PATH_DEFAULT):
     return verdicts, waivers, gos
 
 
+# ------------------------------------------------------------------------------------------ the lane's state line
+# Brief atrio-20261216-2, Lane Records (backlog item 111): before a lane merges, the TL writes its state line in the
+# brief's lane file, so the lane file tells the truth at the merge. The lane file's "## Lanes" list names each lane and its
+# branch; its "## Lane states" bullets that start with a UTC time and "Lane <name>:" are the lane's state lines.
+
+_LANE_ENTRY = re.compile(r"^\s*[-*]\s+\*\*Lane\s+(.+?)\*\*")
+_LANE_STATE = re.compile(r"^\s*[-*]\s+(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}):(\d{2}))?(?:\s*UTC)?\s*:?\s+Lane\s+(.+?)\s*:")
+_ISSUE_BRANCH = re.compile(r"issue/[A-Za-z0-9][A-Za-z0-9._-]*")
+
+
+def _section(lines, name):
+    """(the index of the line after the heading `## name`, the index of the next `## ` heading) or None. The heading
+    is the name alone: `## Lanes (plan; ...)` of an older lane file is another section and not this one."""
+    for at, entry in enumerate(lines):
+        if entry.rstrip() == "## " + name:
+            end = next((i for i in range(at + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+            return at + 1, end
+    return None
+
+
+def lane_list(text):
+    """The lanes of a lane file's `## Lanes` list: [(name, branch or None, line number)], or None when the file has
+    no such list (an older lane file keeps its plan in a table under another heading)."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    span = _section(lines, "Lanes")
+    if span is None:
+        return None
+    found = []
+    for at in range(*span):
+        match = _LANE_ENTRY.match(lines[at])
+        if match:
+            name = match.group(1).strip().rstrip(":").strip()
+            tail = [lines[at]]
+            for later in lines[at + 1:span[1]]:
+                if _LANE_ENTRY.match(later) or re.match(r"\s*[-*]\s", later) or not later.strip():
+                    break
+                tail.append(later)
+            branch = _ISSUE_BRANCH.search(" ".join(tail))
+            found.append((name, branch.group(0) if branch else None, at + 1))
+    return found or None
+
+
+def lane_states(text):
+    """The state lines of a lane file, as {lane name: [(UTC minute as a datetime, line number)]}. A bullet under
+    `## Lane states` that starts with a date, an optional time, "UTC", then "Lane <name>:". A date with no time counts
+    as that day's 00:00."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    span = _section(lines, "Lane states")
+    out = {}
+    if span is None:
+        return out
+    for at in range(*span):
+        match = _LANE_STATE.match(lines[at])
+        if match:
+            day, hour, minute, name = match.groups()
+            try:
+                when = datetime.datetime.fromisoformat(day).replace(
+                    hour=int(hour or 0), minute=int(minute or 0), tzinfo=datetime.timezone.utc)
+            except ValueError:
+                continue
+            out.setdefault(name.strip(), []).append((when, at + 1))
+    return out
+
+
+def check_lane_line(repo, commit, folder, branch, verdict_file, brief, place="the records' branch"):
+    """Refuse a lane merge whose lane's newest state line is older than the verdict record it merges on. The lane file
+    is `<folder>/briefs/<brief>/lanes.md` at `commit` (the commit the records were read from); the lane is the entry of
+    its `## Lanes` list that names `branch`; the verdict's time is the time of the newest commit that touched the
+    verdict file, to the minute (a state line has no seconds). Nothing is refused, and nothing said, when the branch
+    has no verdict file (a docs-only branch), when the brief has no lane file, when the lane file has no
+    `## Lanes` list, or when no entry of it names the branch: an older brief, or a branch that is no lane, is never
+    refused for it."""
+    if verdict_file is None or not brief:
+        return
+    path = "%s/briefs/%s/lanes.md" % (folder, brief)
+    blob = git(["cat-file", "blob", "%s:%s" % (commit, path)], repo, check=False)
+    if blob.returncode != 0:
+        return
+    try:
+        text = blob.stdout.decode("utf-8-sig")
+    except UnicodeError:
+        return
+    lanes = lane_list(text)
+    name = next((n for n, b, _ in lanes or [] if b == branch), None)
+    if name is None:
+        return
+    stamp = git_text(["log", "-1", "--format=%ct", commit, "--", verdict_file], repo)
+    if not stamp.isdigit():
+        return
+    recorded = datetime.datetime.fromtimestamp(int(stamp), datetime.timezone.utc).replace(second=0, microsecond=0)
+    mine = lane_states(text).get(name)
+    newest = max(w for w, _ in mine) if mine else None
+    if newest is not None and newest >= recorded:
+        return
+    shown = recorded.strftime("%Y-%m-%d %H:%M UTC")
+    had = ("its newest state line there is %s" % newest.strftime("%Y-%m-%d %H:%M UTC")) if newest else (
+        "it has no state line there")
+    raise Refusal("Lane %s (%s): %s, older than its verdict %s (recorded %s). Write \"<yyyy-mm-dd hh:mm> UTC Lane %s: "
+                  "merging on its verdict %s\" under \"## Lane states\" of %s on %s, and run again" % (
+                      name, branch, had, verdict_file, shown, name, verdict_file, path, place))
+
 # ------------------------------------------------------------------------------------------ checks
 
 
@@ -1411,6 +1512,7 @@ def records_before_push(repo, built, branch, head, brief):
     try:
         found, verdict_file, named = check_conditions(repo, built.base, head, branch, brief, built.per_commit,
                                                       built.classes, records, place)
+        check_lane_line(repo, sha, built.settings.records_path, branch, verdict_file, found, place[1])
     except Refusal as refusal:
         raise Refusal("the records branch %s moved during the run, from %s to %s, and the records read again refuse "
                       "the merge:" % (built.settings.records_branch, built.records_at[:8], sha[:8]),
@@ -1490,6 +1592,7 @@ def build(repo, base_sha, branch, head, brief, scratch, base=BASE):
     records, place, records_at = read_records(repo, base_sha, settings, base)
     brief, verdict_file, named = check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, records,
                                                   place)
+    check_lane_line(repo, records_at or base_sha, settings.records_path, branch, verdict_file, brief, place[1])
 
     # Condition 3: the merge itself, then (in the caller) the required check on its result.
     proc = git(["merge", "--no-ff", "--no-commit", "--no-edit", head], scratch.path, check=False)

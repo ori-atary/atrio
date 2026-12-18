@@ -29,6 +29,15 @@ check's own folder.
                     fault), 1 it does not, or its form is not recognised, or the file is not UTF-8 text, 2 usage
                     (no such file, or a wrong command line).
 
+  --board           the board's own records, kept by their owners (brief atrio-20261216-2, Lane Records, backlog
+                    item 111): BOARD.md's refresh time against the newest decision, go or grant in
+                    <board>/decisions/ (dated by its `date:` line, else its file name; on the same day, by git: the
+                    decision's newest commit later than the page's), every brief dated 2026-12-18 or later has an
+                    `items:` line, and every lane in a lane file's "## Lanes" list has a state line. One `STALE` line
+                    per fault: file, line, what is stale, and its owner (the CTO for the page, the backlog and the
+                    briefs; the TL for lane files). It reads and writes nothing else. Exit 0 nothing is stale, 1 a
+                    record is stale. The gauge's boot line and prompt hook run it and print what it finds.
+
 The modes that print their own lines and stand beside the hook checks sit in one table, `SIDE_MODES`: flag name ->
 (the flag's argparse keywords, a function(project, value) returning the exit code). A later mode, one that takes an
 argument too, is one function and one entry there.
@@ -769,6 +778,37 @@ def _brief_acceptance(faults, lines):
         faults.append(("FAIL", "the acceptance's Spend line: two numbers (measured against estimated) and a unit"))
 
 
+ITEMS_FROM = "2026-12-18"  # the first date of a brief that names its backlog items (decision 2026-12-18, item 111)
+OWNER_CTO, OWNER_TL = "owner: CTO", "owner: TL"
+
+
+def _items_fault(keys, front):
+    """(line, message) when a brief dated ITEMS_FROM or later has no `items: [..]` line in its front matter, else
+    None. A consult's request is not a brief of backlog items; an older brief is never failed for it. The line is
+    the front matter's closing `---`."""
+    date = keys.get("date") or ""
+    if keys.get("kind") == "consult" or not _DATE.match(date) or _bad_date(date) or date < ITEMS_FROM:
+        return None
+    value = keys.get("items")
+    if value is not None and re.fullmatch(r"\[[^\[\]]*\]", value):
+        return None
+    at = len(front or []) + 2
+    return at, ("front matter: items: %s; a brief dated %s or later names the backlog items it carries, as a list "
+                "like items: [89, 83]" % ("absent" if value is None else "is not a list", ITEMS_FROM))
+
+
+def _lane_gaps(text):
+    """[(line, message)] for each lane in the lane file's "## Lanes" list that has no state line under "## Lane
+    states". A lane file with no such list has none to check (an older form)."""
+    if merge is None:
+        return []
+    lanes = merge.lane_list(text)
+    have = merge.lane_states(text) if lanes else {}
+    return [(at, 'Lane %s is in "## Lanes" and has no state line under "## Lane states" (a bullet that starts with '
+                 'its UTC time, then "Lane %s:")' % (name, name))
+            for name, _branch, at in lanes or [] if name not in have]
+
+
 def check_brief(text, path):
     faults = []
     front, rest = _split_front(text)
@@ -789,6 +829,9 @@ def check_brief(text, path):
     if keys.get("date") and _bad_date(keys["date"]):
         faults.append(("FAIL", "front matter: date is not yyyy-mm-dd"))
     _placeholders(faults, "\n".join(front), "the front matter", front=True)
+    missing = _items_fault(keys, front)
+    if missing:
+        faults.append(("FAIL", "line %d, %s (%s)" % (missing + (OWNER_CTO,))))
     title = next((e for e in rest if e.strip()), "")
     word = "Consult" if kind == "consult" else "Brief"
     if not re.match(r"# %s %s(?=[: ]|$)" % (word, re.escape(keys["id"]) if keys.get("id") else r"\S+"), title):
@@ -857,6 +900,8 @@ def check_lanes(text, path):
             _need(faults, _part(head, name), name)
     if _heading(lines, "Lane states") is None:
         faults.append(("FAIL", "Lane states: the heading is absent"))
+    for at, message in _lane_gaps(text):
+        faults.append(("FAIL", "line %d: %s (%s)" % (at, message, OWNER_TL)))
     _report(faults, lines)
     _placeholders(faults, text)
     return faults
@@ -1147,6 +1192,134 @@ def run_record(project, value):
     return 1 if failed else 0
 
 
+# ----------------------------------------------------------------------------------------------- --board mode
+
+REFRESHED = re.compile(r"^\s*Refreshed:\s*(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?")
+MAX_STALE_SHOWN = 50
+
+
+def _stamp(project, rel):
+    """When a file last changed, as seconds: the time of its newest commit, or its own modified time when it holds
+    changes git has not committed yet. None when git cannot say (not a repository, no git, an untracked file's
+    commit)."""
+    try:
+        out = subprocess.run(["git", "status", "--porcelain", "--", rel], cwd=project, capture_output=True,
+                             timeout=GIT_TIMEOUT)
+        if out.returncode != 0:
+            return None
+        if out.stdout.strip():
+            return int(os.path.getmtime(os.path.join(project, *rel.split("/"))))
+        out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", rel], cwd=project, capture_output=True,
+                             timeout=GIT_TIMEOUT)
+        text = out.stdout.decode("ascii", "replace").strip()
+        return int(text) if out.returncode == 0 and text.isdigit() else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _read_text(path):
+    try:
+        with open(path, encoding="utf-8-sig") as handle:
+            return handle.read().replace("\r\n", "\n")
+    except (OSError, UnicodeError):
+        return None
+
+
+def _decision_date(name, text):
+    """The date a decision, go or grant file carries: its `date:` line, else the date its name starts with."""
+    front, _ = _split_front(text or "")
+    value = _keys(front).get("date", "")
+    if _DATE.match(value) and not _bad_date(value):
+        return value
+    match = re.match(r"\d{4}-\d{2}-\d{2}", name)
+    return match.group(0) if match and not _bad_date(match.group(0)) else None
+
+
+def board_faults(project):
+    """[(file, line, message, owner)]: one per stale record. Every record is read from the project's own files."""
+    board = board_folder(project)
+    base = os.path.join(project, *board.split("/"))
+    out = []
+    if not os.path.isdir(base):
+        return out
+    # the CEO's page against the newest decision, go or grant
+    page_rel = "%s/%s" % (board, PAGE_NAME)
+    if not os.path.isfile(os.path.join(project, *page_rel.split("/"))) and os.path.isfile(
+            os.path.join(project, PAGE_NAME)):
+        page_rel = PAGE_NAME  # the front page left at the root, as --caps reads it
+    page = _read_text(os.path.join(project, *page_rel.split("/")))
+    newest = None
+    folder = os.path.join(base, "decisions")
+    try:
+        names = sorted(n for n in os.listdir(folder) if n.endswith(".md") and os.path.isfile(os.path.join(folder, n)))
+    except OSError:
+        names = []
+    for name in names:
+        date = _decision_date(name, _read_text(os.path.join(folder, name)))
+        if date and (newest is None or (date, name) > (newest[0], newest[1])):
+            newest = (date, name)
+    if page is not None and newest is not None:
+        refreshed = next(((at + 1, REFRESHED.match(e)) for at, e in enumerate(page.split("\n"))
+                          if REFRESHED.match(e)), None)
+        decision_rel = "%s/decisions/%s" % (board, newest[1])
+        if refreshed is None:
+            out.append((page_rel, 1, 'no "Refreshed: <yyyy-mm-dd> <hh:mm>" line, so it cannot be told whether it is '
+                                     'current', OWNER_CTO))
+        else:
+            at, match = refreshed
+            stale = match.group(1) < newest[0]
+            if match.group(1) == newest[0]:  # the same day: git says which was written last
+                page_at, decision_at = _stamp(project, page_rel), _stamp(project, decision_rel)
+                stale = page_at is not None and decision_at is not None and decision_at > page_at
+            if stale:
+                out.append((page_rel, at, "refreshed %s%s, older than %s (dated %s), the newest decision, go or "
+                                          "grant" % (match.group(1), " " + match.group(2) if match.group(2) else "",
+                                                     decision_rel, newest[0]), OWNER_CTO))
+    # the briefs: from ITEMS_FROM on, `items:` is in the front matter; and each lane file's lanes have state lines
+    briefs = os.path.join(base, "briefs")
+    try:
+        entries = sorted(os.listdir(briefs))
+    except OSError:
+        entries = []
+    for name in entries:
+        full = os.path.join(briefs, name)
+        rel = "%s/briefs/%s" % (board, name)
+        if name.endswith(".md") and os.path.isfile(full):
+            text = _read_text(full)
+            front, _ = _split_front(text or "")
+            missing = _items_fault(_keys(front), front) if front is not None else None
+            if missing:
+                out.append((rel, missing[0], missing[1], OWNER_CTO))
+        elif os.path.isfile(os.path.join(full, "lanes.md")):
+            text = _read_text(os.path.join(full, "lanes.md"))
+            for at, message in _lane_gaps(text or ""):
+                out.append((rel + "/lanes.md", at, message, OWNER_TL))
+    return out
+
+
+def board_lines(project):
+    """The `STALE` lines of --board, owner last in each, as printed, and the count."""
+    faults = board_faults(project)
+    lines = ["STALE  %s:%d: %s (%s)" % (f, at, message, owner) for f, at, message, owner in faults[:MAX_STALE_SHOWN]]
+    if len(faults) > MAX_STALE_SHOWN:
+        lines.append("STALE  and %d more" % (len(faults) - MAX_STALE_SHOWN))
+    return lines, len(faults)
+
+
+def run_board(project, _value=True):
+    """--board: print one line per stale record, and one closing line. Exit 0 nothing is stale, 1 a record is stale.
+    A fault inside it is one line and exit 1, never a traceback."""
+    try:
+        lines, count = board_lines(project)
+    except Exception as exc:  # noqa: BLE001 - a record check must never stop a role's boot
+        _say("FAIL  board records: could not be checked (%s)" % type(exc).__name__)
+        return 1
+    for entry in lines:
+        _say(entry)
+    _say("FAIL  board records: %d stale" % count if count else "ok    board records: none stale")
+    return 1 if count else 0
+
+
 # A mode that prints its own lines and does not touch the hooks: flag name -> (the flag's argparse keywords,
 # function(project, value) -> exit code). `value` is what the flag parsed to: True for a switch, the text for a flag
 # that takes an argument (`--record`). A later mode is one function and one entry here.
@@ -1156,7 +1329,12 @@ SIDE_MODES = {"caps": ({"action": "store_true",
                        run_caps),
               "record": ({"metavar": "FILE", "help": "check that one record holds its form (brief, review record, "
                                                      "consult, lane file, decision, charter); exit 1 when it does not"},
-                         run_record)}
+                         run_record),
+              "board": ({"action": "store_true",
+                         "help": "report the board's stale records and each one's owner: BOARD.md's refresh time "
+                                 "against the newest decision, go or grant; a brief with no items: line; a lane "
+                                 "with no state line; exit 1 when one is stale"},
+                        run_board)}
 
 
 def find_project(start):
