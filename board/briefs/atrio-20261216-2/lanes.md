@@ -113,7 +113,7 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - **Lane K**: `issue/atrio-20261216-2-k`, `/atrio` and the role skills' text (CEO-gated).
 - **Lane 83**: `issue/atrio-20261216-2-83`, backlog item 83, the guard's scanner (the monotone continuation join,
   the further gaps, assignment-following).
-- **Lane 107**: backlog item 107, the start-load audit; branch to be named at its opening.
+- **Lane 107**: `issue/atrio-20261216-2-107`, backlog item 107, the start-load audit.
 - **Lane Records**: `issue/atrio-20261216-2-records`, backlog item 111, the board checks (`/cto/33`); code class,
   beside Lanes 83 and 107, not holding the tag.
 - **Lane Tie**: the docs gate's tie test, its own small code lane; branch to be named at its opening.
@@ -191,6 +191,13 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 02:34 UTC Lane K: its full suite at e9f19560 is running; the merge follows if it passes.
 - 2026-12-18 03:03 UTC Lane K: full suite at e9f19560 passed (3720 passed, 3 skipped), so the CEO's go stands; merging on
   its verdict `board/reviews/issue-atrio-20261216-2-k-e9f19560.md`.
+- 2026-12-18 03:34 UTC Lane K: merged at 75c393c through the merge tool, on its verdict at e9f19560 and the CEO's go
+  (required check 4719 passed, 3 skipped). Docs Lanes S and K made untrue: for the Architect, now.
+- 2026-12-18 03:36 UTC Lane 107: opened from main at 75c393c, worktree `.worktrees/atrio-20261216-2-107` (`/cto/24`;
+  design in consult `atrio-20261217-10`). A Sonnet worker; then an Opus review, the full suite and the CEO's go (it
+  touches `skills/atrio/SKILL.md`), then the merge.
+- 2026-12-18 03:36 UTC Lane 83: built at 1574e7ef (Opus); its top-tier review is running.
+- 2026-12-18 03:36 UTC Lane Records: built at 8170a12b (Sonnet, with item 112 by `/cto/34`); its Opus review is running.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
