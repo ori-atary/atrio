@@ -607,7 +607,8 @@ def test_no_printed_line_names_a_percent(tmp_path: Path) -> None:
     outs += [stop(g, 'N1'), spawn(g, 'N1')]
     fresh(g)
     outs.append(g.cli('handed-off', 'N1', sid='N1').stdout)
-    outs.append(g.said('post-tool', 'N1', 299_000))
+    outs.append(g.said('post-tool', 'N1', 298_000))  # the first reading after handed-off: the baseline
+    outs.append(g.said('post-tool', 'N1', 299_000))  # a later, larger one with no compaction: the alarm
     outs.append(g.said('session-start', 'N1', source='compact'))
     outs.append(g.cli('check', 'N1').stdout)
     text = '\n'.join(outs)
