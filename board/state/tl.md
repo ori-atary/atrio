@@ -29,21 +29,24 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     line; `/cto/39`: 107 round 3; `/cto/40`: 83's fold, glued braces out; `/cto/41`: item 114 in v2.7, the stale-state
     rule; `/cto/42`: Records round 3 (A), a third fail back to the CTO; `/cto/43`: DoD 4 allows what the one page lists
     and the human approves, drill 4's line-3 fold goes into Lane 107, drill 4 runs again on the final main before the
-    tag (about 7M); `/cto/44`: the dated-line rule into Records' round 3.
+    tag (about 7M); `/cto/44`: the dated-line rule into Records' round 3;
+    `/cto/45`: 107 round 4, no rewrap of CEO-gated text; `/cto/46`: 83's untested `:1497` row goes into Lane Docs' code
+    part before the tag; items 114 and 115 wait for the CEO's five decisions (no lane until a scope; the CTO asks
+    v2.7 to rise to about 620M central, 720M ceiling).
 - **The interim brief line ended** (`-17-7/cto/7`).
 
 ## Work in flight (agent task ids, brief ids)
 - **`atrio-20261216-2` (v2.7).** The lane file holds every lane's state.
-  - **Merged:** T 26002e1; Gauge 7fe93ef; Guard 78395cb; **S 3f2df79** (02:34); **K 75c393c** (03:34, required check
+  - **Merged:** T 26002e1; Gauge 7fe93ef; Guard 78395cb; **83 dc71a84**; **S 3f2df79** (02:34); **K 75c393c** (03:34, required check
     4719/3). The Architect has written S's and K's docs (6dbf854, fb9b887).
   - **Running now** (each pushes its branch; its report is in its last commit message):
-    - `a9bed7c5d76f6a982`: the Opus delta review of 107 round 4 at 8478a3e0 (worker `abaa73656f9d470eb` ended) on `/cto/45` (round 3 at 884feeda FAILED: step 2 joined onto step 1); SKILL.md rebuilt from main, no rewrap, plus `/cto/43`'s fold; a third fail goes to the CTO. Round 3 was, on `/cto/39`: drop the import propagation, `CLAUDE.local.md`
+    - **Lane 107 at fe2870af PASSED WITH MINORS, waits for the CEO's go** (head and CEO-gated lines sent to the CTO; test S1 strings and nice 4-6 to Lane Docs; nice 2 a CEO-gated clause, the CTO's call). Then the suite and the merge. Fold was (pasted words verified identical; test `test_the_fold_words_are_pinned_in_modes_a_and_b`); an Opus delta review of just the fold runs (`a4a8ee6e718cfadae`). Was (`/cto/49`: S2's backup exception in my words, `<scratchpad>/r6_lines.txt`, and S3's test; a fresh Sonnet worker, then an Opus delta review of just this fold; then the new head and CEO-gated lines to the CTO; S1 to item 116; nice 4-6 to Lane Docs). Round 5 at b7fa5a2b PASSED WITH MINORS (record written, pushed after 83's merge; the final head sent to the CTO for the CEO's one go; S1-S3 and nice 4-6 to the CTO: my advice S2, S3, nice 4-6 into Lane Docs before drill 4's final run, S1 to item 116). Was the review (worker `a89b3073d3f5a5225` ended; my pasted words verified identical) (Opus, `/cto/47`): one tracked-files rule, the per-line fold in the TL's exact words (`<scratchpad>/r5_lines.txt`); if it fails, the fold moves to Lane Docs and 107 merges with what passed. The CTO checked the words against `/cto/43` and `/cto/47`; its record must note for the CEO's go: "any file under the root where there is no repository" differs from the Architect's "nothing proposed", accepted by the CTO (the person's word gates every move; `CLAUDE.local.md` out by name). Round 4 at 8478a3e0 FAILED (third fail; must 1: the fold per file, `/cto/43` asks per line, my brief's miss; must 2: a cycle among `CLAUDE.local.md`'s files stays movable; record written, pushed after 83's merge). With the CTO and the Architect's challenge; the CTO also asks whether only git-tracked text may be proposed. Must 1 holds either way, in the reviewer's exact words. Round 5 waits for the ruling. Was, on `/cto/45`
       never movable, §1's phrase "except `CLAUDE.local.md`", rewrap, two fixtures. Next: a fresh Opus delta review, the
       head with its CEO-gated lines to the CTO for the CEO's one go, the suite, the merge.
-    - `ab320f70c3eb8a5d4`: the Opus delta review of 83's fold at c2015133 (worker `a67a0da5f7599ebca` ended), on `/cto/40`: the arithmetic depth with three rows, the `/architect/8`
+    - **Lane 83 MERGED at dc71a84** (06:5x; required check 4922 passed). After it: should-fix 1 (no test for `:1497`) into Lane Docs' code part (`/cto/46`); nice 2 and 3 to the lane file. Fold was, on `/cto/40`: the arithmetic depth with three rows, the `/architect/8`
       test (consult `atrio-20261217-7`, 2026-12-18 line), the refusal's way out for a reviewer's or helper's scratch
       removal or apply. Next: a fresh Opus delta review, the suite, the merge. Glued braces stay out; row 83 stays open.
-    - `a8fced38685a220ac`: Lane Records round 3 (Sonnet), on `/cto/42`: lane and page faults before brief warnings,
+    - Lane Records **round 4 built at 349bafda** (worker `adcd6102836c24374` ended); an Opus delta review runs. Round 4, on `/cto/48`: the page's refresh time local only, any other zone STALE "write local time", `:ss` read, the template's line, nice 3 and 4; the merge tool's UTC untouched. If it fails, round 3's head merges with the zone fault as a backlog line. Round 3 at ff577d9c FAILED (third fail; must 1: a UTC page date compared with local-dated decisions; record written, pushed after 83's merge); options (A) round 4 Opus, (B) drop UTC, (C) merge as is, with the CTO and the Architect's challenge. Round 3 was, on `/cto/42`: lane and page faults before brief warnings,
       the warnings as WARN outside `--board`'s exit code, a `UTC` refresh suffix honoured, a test each. Round 2 at
       6bfd58c8 FAILED (second failed round). Next: a fresh Opus delta review; a third fail goes to the CTO with the
       Architect's challenge before any round 4.
@@ -81,9 +84,9 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
 ## Message ids handled since the last hand-over
 - **2026-12-17 (gen 3, after 16:43):** `-16-2/cto/22` to `/cto/30`, `-17-7/cto/6` and `/cto/7`; the Architect's
   `-16-2/architect/3` to `/7`.
-- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/45`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
+- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/49`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
   `-16-2/architect/8` and `/9`.
-- The last message handled from the CTO is `/cto/45`; from the Architect, `-16-2/architect/9`.
+- The last message handled from the CTO is `/cto/49`; from the Architect, `-16-2/architect/9`.
 
 ## Messages drafted, not sent
 - None.
@@ -100,6 +103,8 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
   - The 400M spend line was not sent: I did not measure at S's and K's merges. Measure at every merge, no exception.
   - Guessed times twice more (02:35, 03:36): run `date -u` first, or use `add_state.py`'s `{T}`.
   - A shell edit with backticks inside a double-quoted script ran a command; use script files for edits.
+  - Lane 107 round 4: I relayed an adviser's per-file wording to the worker where the ruling (`/cto/43`) said per
+    line. Hold every relayed addition to the ruling's exact words before sending it.
 - 2026-12-17: the stopped process of another project; records past a failed check; overlapping suites; local time as
   UTC; a forecast without the docs gate and drills; docs commits allowed during a merge; guard round 3 past its ruling.
   Details in git history.
@@ -115,7 +120,8 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
 - **Spend:** at each merge and before each round, measure the lane's sub-agents and my window; send the CTO's lines.
 - **Merge road:** `tools/merge.py <branch> <full head> --brief <id>`, in the background, behind a wait loop for no
   pytest. The verdict goes on `origin/main` first, and the lane's state line ("merging on its verdict") before the run.
-  The Architect holds docs pushes for the whole check.
+  The Architect holds docs pushes for the whole check, and the CTO holds its board pushes too: on 2026-12-18 nine
+  CTO board commits during 83's check made its push fail and forced a rebuild.
 - **The test slot:** one full suite at a time, mine.
 - **Processes:** stop only my own; report one of unknown origin.
 - **Live runs:** the TL's own, capped, one start per command, in a scratch fixture, announced; a sub-agent designs and
