@@ -1,15 +1,16 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-18 21:51 local.
+Refreshed: 2026-12-18 23:17 local.
 
 ## Decisions waiting
 
-- The benchmark's environment script: raise brief `atrio-20261218-5`'s preparation to about 22M (33M ceiling) and do it now, or leave it for the next benchmark brief after the tag. The CTO recommends now (`atrio-20261218-5/cto/2`).
+None right now.
 
 ## Next for the CEO
 
 - Done: the named context lines consult accepted (`2026-12-18-named-context-lines.md`); the role windows moved to 400,000 (typed in all three).
+- Done: the benchmark's environment script, now (`2026-12-18-grant-raise-atrio-20261218-5.md`); the CEO opens a fresh `/bench-tl` window in atrio-bench.
 - Done: the go on the standard's new wording (`2026-12-18-go-v2-7-cycle-text.md`).
 - Done: a new project starts from this repository's context lines (A, `2026-12-18-starting-effective-range.md`).
 - Done: the go on Lane Gates' setup instructions (`2026-12-18-go-v2-7-gates-skill.md`).
