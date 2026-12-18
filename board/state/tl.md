@@ -37,7 +37,7 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
 
 ## Work in flight (agent task ids, brief ids)
 - **`atrio-20261216-2` (v2.7).** The lane file holds every lane's state.
-  - **Merged:** T 26002e1; Gauge 7fe93ef; Guard 78395cb; **83 dc71a84**; **107 0c57a1b**; **Records 0fe9553**; **S 3f2df79** (02:34); **K 75c393c** (03:34, required check
+  - **Merged:** T 26002e1; Gauge 7fe93ef; Guard 78395cb; **83 dc71a84**; **107 0c57a1b**; **Records 0fe9553**; **Docs code 76c5c45**; **S 3f2df79** (02:34); **K 75c393c** (03:34, required check
     4719/3). The Architect has written S's and K's docs (6dbf854, fb9b887).
   - **Running now** (each pushes its branch; its report is in its last commit message):
     - **Lane 107 MERGED at 0c57a1b** (07:27). Was: merging at fe2870af on the CEO's go (`board/decisions/2026-12-18-go-v2-7-startload-107.md`; output `<scratchpad>/107-merge.txt`; the CTO and the Architect hold pushes; re-check if interrupted). Was: PASSED WITH MINORS (head and CEO-gated lines sent to the CTO; test S1 strings and nice 4-6 to Lane Docs; nice 2 after the tag unless drill 4's final run shows its false fault, `/cto/50`). Then the suite and the merge. Fold was (pasted words verified identical; test `test_the_fold_words_are_pinned_in_modes_a_and_b`); an Opus delta review of just the fold runs (`a4a8ee6e718cfadae`). Was (`/cto/49`: S2's backup exception in my words, `<scratchpad>/r6_lines.txt`, and S3's test; a fresh Sonnet worker, then an Opus delta review of just this fold; then the new head and CEO-gated lines to the CTO; S1 to item 116; nice 4-6 to Lane Docs). Round 5 at b7fa5a2b PASSED WITH MINORS (record written, pushed after 83's merge; the final head sent to the CTO for the CEO's one go; S1-S3 and nice 4-6 to the CTO: my advice S2, S3, nice 4-6 into Lane Docs before drill 4's final run, S1 to item 116). Was the review (worker `a89b3073d3f5a5225` ended; my pasted words verified identical) (Opus, `/cto/47`): one tracked-files rule, the per-line fold in the TL's exact words (`<scratchpad>/r5_lines.txt`); if it fails, the fold moves to Lane Docs and 107 merges with what passed. The CTO checked the words against `/cto/43` and `/cto/47`; its record must note for the CEO's go: "any file under the root where there is no repository" differs from the Architect's "nothing proposed", accepted by the CTO (the person's word gates every move; `CLAUDE.local.md` out by name). Round 4 at 8478a3e0 FAILED (third fail; must 1: the fold per file, `/cto/43` asks per line, my brief's miss; must 2: a cycle among `CLAUDE.local.md`'s files stays movable; record written, pushed after 83's merge). With the CTO and the Architect's challenge; the CTO also asks whether only git-tracked text may be proposed. Must 1 holds either way, in the reviewer's exact words. Round 5 waits for the ruling. Was, on `/cto/45`
@@ -60,7 +60,10 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     :155-157, :191-207, :247, :251 become untrue (the review's list); the unseen-variable limit named.
   - **Next, on each report:** a record per review; the full suite and merge per lane, measuring spend at each merge,
     holding the Architect's docs pushes for each merge's whole check.
-  - **Lane Log OPEN** 08:20 (`.worktrees/atrio-20261216-2-log`, from efb161e): worker `a974a7b87b115d3a6` (Opus,
+  - **Lane Log at c64cbec1 PASSED WITH MINORS** (top-tier; record `board/reviews/...-log-c64cbec1.md`, local until the
+    Docs merge lands); its fold runs: worker `a68d821a5aaa4d86b` (Opus): review S1-S4, nice 5-7, the Architect's
+    (1), (2), the transcript's kind and the reserved field. Then an Opus delta review, my live hook test, the merge.
+  - Was: **Lane Log built at c64cbec1** (368 targeted pass; no hook entry); top-tier review `aff16246b6288c2c8` (Fable) runs; the Architect answered (`-18-1/architect/6`): fold after the review, with its findings: (1) any state → booting on a resume, keep the state it left and return to it when the boot ends (after a compaction it ends in working); (2) a first warning in booting is a legal "boot implied" while gate 6 is off, the checker notes "boot not confirmed"; the checker also takes the kind from the transcript's compaction record (`precomputed: true` = idle) and flags a disagreement; the state file's write time reserved as null in the log. For Gates: gate 6 on per role by a config key; the state file's path a key per role. Was OPEN 08:20, worker `a974a7b87b115d3a6` (Opus,
     high-assurance). Next: a top-tier (Fable) review, my live hook test (capped, a P1-like fixture with the branch's
     gauge), the merge; then Gates, with Cycle-Text and Harness beside it. **For Gates' brief** (`-18-1/architect/5`, consult forward line
     6ad5983): the session-start hook's whole output within 9,000 characters (boot line, the CTO's "Next for the CEO",
@@ -69,7 +72,7 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
     stale state file); gate 1 fails open, its first block in a panel window is the live check; the Stop and pre-tool
     entries here land through the CEO's `/atrio` window. **Lane Probes DONE** (P1, P3, P4 yes; P5 no;
     7.0M). L1 and L4 PASS, hand checks 14/14.
-  - **Lane Docs' code part MERGING at 88a5c6ef** (PASS-WITH-MINORS; output `<scratchpad>/docs-merge.txt`; holds asked; re-check if interrupted). S1, nice 2, nice 3 into its text part. Was: OPEN 07:58 (`/cto/55`; `.worktrees/atrio-20261216-2-docs`, branch
+  - **Lane Docs' code part MERGED at 76c5c45** (08:59). Was merging at 88a5c6ef (PASS-WITH-MINORS; output `<scratchpad>/docs-merge.txt`; holds asked; re-check if interrupted). S1 (help text) and nice 2 into its text part; nice 3 (`docs/atrio-check.md`) the Architect pushes at the release. Was: OPEN 07:58 (`/cto/55`; `.worktrees/atrio-20261216-2-docs`, branch
     `issue/atrio-20261216-2-docs` from 09775a2): worker `a599e39959f18d091` (Sonnet) on 83's `:1497` row, 107's fold
     strings and nice 4-6, Records' S1, S2, nice 4, and accepted briefs not warning about `items:`. Next: an Opus
     review, the merge. Its text part waits for Lane Cycle-Text. Estimate 4M/6M.
@@ -99,9 +102,9 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
 ## Message ids handled since the last hand-over
 - **2026-12-17 (gen 3, after 16:43):** `-16-2/cto/22` to `/cto/30`, `-17-7/cto/6` and `/cto/7`; the Architect's
   `-16-2/architect/3` to `/7`.
-- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/56`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
+- **2026-12-18 (after the 02:00 resume):** `-16-2/cto/31` to `/cto/57`, `seat/cto/14`; the Architect's `-18-2/architect/1` and `-17-10/architect/2` (folded into 107 round 4); the Architect's `seat/architect/14` and `/15`,
   `-16-2/architect/8` and `/9`.
-- The last message handled from the CTO is `/cto/56`; from the Architect, `-18-1/architect/5`.
+- The last message handled from the CTO is `/cto/57`; from the Architect, `-18-1/architect/5`.
 
 ## Messages drafted, not sent
 - None.
@@ -128,6 +131,14 @@ v2.7 is the one open brief; Lanes S and K are merged; the tag also waits for ite
 - **The shared main checkout:** `git fetch -q origin && git rebase -q --autostash origin/main`, then push. Never
   `reset --hard`. A new file needs `git add` before `git commit -- <path>`.
 - **A worker cannot force-push** (the guard): after a rebase the TL pushes with `--force-with-lease=<branch>:<old>`.
+- **Never let a sub-agent set `GIT_DIR` or `GIT_WORK_TREE` to the repository** (2026-12-18: a reviewer did, and a test
+  fixture's `git init` and `git add -A` emptied the main checkout's index; I reset it to HEAD; `/cto` ruled the brief
+  rule). Tests that need git run in a detached worktree. `/cto/57`: item 120 widened, before the tag, a small lane (6M/9M,
+  Opus) when Log merges, beside Gates: one shared helper drops inherited `GIT_*` for every git call in tools/ and
+  skills/ (atrio_check, the gauge, atrio_adopt, install.py, five test files), as merge.py's `_DROPPED_ENV` does;
+  Gates uses the helper for its own calls. Standing rule for every worker and reviewer brief: git work only in a
+  detached worktree or a clone outside the repository, git never pointed at another checkout. Item 121 (the guard
+  refusing a `GIT_DIR`-style assignment) after the tag.
 - **Reviewers' targeted runs include the name check** (`tools/rename/test_name_check.py`): two K reviews missed it.
 - **Resumed windows cost more per request;** fix rounds go to fresh narrow agents.
 

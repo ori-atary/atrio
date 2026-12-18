@@ -266,6 +266,8 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-18 08:19 UTC Lane Harness: not yet opened; opens beside Lane Gates, on Lane Log's checker.
 - 2026-12-18 08:19 UTC Lane Signing: not yet opened; the TL's runs after Gates and Harness.
 - 2026-12-18 08:28 UTC Lane Docs: its code part at 88a5c6ef PASSED WITH MINORS its Opus review (no must-fix; 14 mutations, all caught; record `board/reviews/issue-atrio-20261216-2-docs-88a5c6ef.md`). Merging on its verdict. Into its text part: S1 (the `--board` help text), nice 2 (two rare zone spellings), nice 3 (`docs/atrio-check.md`); nice 4 (nine briefs in older acceptance forms) is the CTO's.
+- 2026-12-18 08:59 UTC Lane Docs: its code part MERGED at 76c5c45 (from 88a5c6ef; required check 5150 passed, 4 skipped). The gauge now shows 9 board warnings.
+- 2026-12-18 08:59 UTC Lane Log: built at c64cbec1, PASSED WITH MINORS its top-tier review (no must-fix; record `board/reviews/issue-atrio-20261216-2-log-c64cbec1.md`, with the index incident of 08:37 to 08:55 UTC and its repair). Its fold runs (Opus): the review's S1 to S4 and nice 5 to 7, and the Architect's resume rule, "boot implied", the transcript's kind and a reserved field (`-18-1/architect/6`).
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
