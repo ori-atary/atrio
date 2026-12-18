@@ -140,7 +140,6 @@ of 09:01). v2.7 (`atrio-20261216-2`) is the one open brief.
 ## Checklist
 - [x] Log merged at 357814f; spend measured.
 - [x] Holds released, "safe step" sent at 10:27; switched at 13:15.
-  reports (`/cto/61`).
 - [x] GitEnv, Gates, Harness opened 13:16-13:19.
 - [ ] Reviews and merges of GitEnv, Gates (2 phases), Harness; then Lines, Spend; Cycle-Text on the CEO's pick.
 - [ ] Docs' text part after Cycle-Text; Signing after Gates and Harness; drill 4's final run; the tag; drill 1 after it.
