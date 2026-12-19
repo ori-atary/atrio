@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-19 23:21 local.
+Refreshed: 2026-12-20 00:25 local.
 
 ## Decisions waiting
 
@@ -31,7 +31,7 @@ Refreshed: 2026-12-19 23:21 local.
 
 ## In flight
 
-- `atrio-20261219-1`: v2.7.1 (docs, guard, paths, tests, a public check, Releases) and v2.7.2 (gauge fixes, signing on Linux and Windows 11). Plan accepted (`/cto/1`). Merged: GuardFix (7d716f5, on the CEO's waiver), DocsFix (00041e6, both README lines; go `2026-12-19-go-v2-7-1-docsfix-readme-floor.md`), PathsFix (877ceac). Next: PublicCheck on both runners, then the README badge and `.github/` on the CEO's go. Spend 127.1M of 400M.
+- `atrio-20261219-1`: v2.7.1 (docs, guard, paths, tests, a public check, Releases) and v2.7.2 (gauge fixes, signing on Linux and Windows 11). Plan accepted (`/cto/1`). Merged: GuardFix (7d716f5, on the CEO's waiver), DocsFix (00041e6, both README lines; go `2026-12-19-go-v2-7-1-docsfix-readme-floor.md`), PathsFix (877ceac), PublicCheck (ed349fd, green on both runners). Next: the README badge (his go), the release cut and note (his go), the tag. Spend 173.6M of 400M.
 - v2.7 tagged 2026-12-19; the entries below are its history.
 - `atrio-20261216-2`: v2.7, the working version.
   - Merged: T, the gauge, and the helpers' guard (L1-L4 passed).
@@ -65,7 +65,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 | Brief | Measured | Grant | Ceiling |
 |---|---|---|---|
 | `atrio-20261216-2` (v2.7) | all sessions since 12-16: 2,247.5M at the tag, less the benchmark and the CEO's `/atrio` windows (about 235M): about 2.0B | re-based to count the role windows; forecast 1.4B to 1.55B at the tag | |
-| `atrio-20261219-1` (v2.7.1, v2.7.2) | 127.1M (role windows 58%) | 400M, every window counted; plan about 330M | 550M |
+| `atrio-20261219-1` (v2.7.1, v2.7.2) | 173.6M (role windows 65%) | 400M, every window counted; plan about 330M | 550M |
 | `atrio-20261217-9` (benchmark) | 182.7M, closed | 175M | 187.5M |
 
 ## The CEO's page
