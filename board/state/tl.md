@@ -4,7 +4,7 @@ Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
 Last event covered: 2026-12-18, 23:30 UTC. Seat generation 3; handed over in place at 19:16, re-booted near 21:10,
-booted under the live gates near 23:20, handed over in place at 23:30; re-booted after a resume at 00:00 on 12-19 (still handed off, 322k; the compaction near 366k). v2.7 (`atrio-20261216-2`) is the one open brief.
+booted under the live gates near 23:20, handed over in place at 23:30; re-booted after a resume at 00:00 on 12-19; compacted and re-booted in place near 00:40 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
 - **Records:** lane plans, rulings, lane states, figures and spend in `board/briefs/atrio-20261216-2/lanes.md` ("## Lanes"
