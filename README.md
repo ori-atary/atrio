@@ -199,8 +199,7 @@ briefs, decisions and every review verdict.
 
 ATRIO is experimental. Before adopting it:
 
-- **Platforms:** Windows 11 is the only platform with full tests and real use. On Linux (WSL) the installer and an early test suite
-  passed once, in December 2026; no role has run there yet. macOS is untested.
+- **Platforms:** Windows 11 is the only platform with full tests, real use and a signed role cycle. On Linux, an outside review in December 2026 ran the installer and the full suite: 5,626 of 5,650 tests passed; no role has run there yet. macOS is untested.
 - **Guards are not a sandbox.** They prevent drift and mistakes, not a determined agent. Roles share one OS user and
   Git credential.
 - **Persistence** survives compaction in tested cases, but uninterrupted operation is not guaranteed.
