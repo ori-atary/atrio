@@ -5,6 +5,7 @@ The design is consult atrio-20261217-7, addendum A1. Spawn lists per role (with 
 lists it. The helper entries below are the ones the CEO's /atrio window writes into the config after this lane.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -532,17 +533,58 @@ def test_a_helpers_refused_commit_uses_the_helpers_own_sentence(root):
 
 # -- round 4: the fold of the top-tier review at 2ed63ee4 ------------------------------------------------------------
 
-@pytest.mark.parametrize("command", ["echo x > docs/a.", 'echo x > "docs/a."', "echo x > //server/share/x.txt"])
+UNC = "echo x > //server/share/x.txt"
+
+
+@pytest.mark.parametrize("command", ["echo x > docs/a.", 'echo x > "docs/a."', UNC])
 def test_the_tl_and_a_worker_pass_a_write_the_guard_cannot_place(root, command):
     # should-fix 1: a name the path rules cannot place is a named limit of the scan for a role and a worker, not a
-    # crash (the guard would exit 2) and not a refusal; a helper is refused it, inside the repository or out
+    # crash (the guard would exit 2) and not a refusal; a helper is refused it, inside the repository or out.
+    # Finding 4 of the v2.7.1 review: `//server/share` is a UNC name only on Windows; on Linux and macOS it is a
+    # plain absolute path outside the repository, which a helper writes as it writes any scratch
     shell_config(root)
     for tool in ("Bash", "PowerShell"):
         tg.role_decide("atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
         tg.session_decide(call(tool, session="s-tl", command=command, cwd=root), str(root))
         tg.subagent_decide(call(tool, agent=W, command=command, cwd=root), str(root))
+        if command == UNC and os.name != "nt":
+            tg.subagent_decide(call(tool, agent=HELPER, command=command, cwd=root), str(root))
+            continue
         reason = refused(tg.subagent_decide, call(tool, agent=HELPER, command=command, cwd=root), str(root))
         assert "cannot place" in reason and "(I9)" in reason
+
+
+@pytest.mark.parametrize("windows,name,text", [(True, "\\", "/"), (True, "a\\b", "a/b"), (False, "\\", ""),
+                                               (False, "\\\\", ""), (False, "a\\b", "a/b"), (True, "a/b", "a/b"),
+                                               (False, "a/b", "a/b")])
+def test_a_lone_backslash_is_a_name_only_on_windows(windows, name, text):
+    # finding 4: on Linux and macOS a word of backslashes alone is no name (it was read as the root of the file
+    # system); a backslash inside a name separates on every OS, as PowerShell reads it
+    assert tg._path_text(name, windows=windows) == text
+    assert tg._path_text(name) == tg._path_text(name, windows=os.name == "nt")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="on Windows a lone backslash is a drive-rooted name")
+def test_a_lone_backslash_names_no_file_on_linux_or_macos(root):
+    # finding 4: there `rm -rf \\` (a continued line read on its own) was read as `rm -rf /`, the root of the file
+    # system, and refused before the joined reading could name `.claude`
+    assert tg._join(str(root), "\\") is None
+    tg.role_decide("atrio-tl", call("Bash", session="s-tl", command="rm -rf \\", cwd=root), str(root))
+    reason = refused(tg.role_decide, "atrio-tl", call("Bash", session="s-tl", command="bash -c 'rm -rf \\\n.claude'",
+                                                     cwd=root), str(root))
+    assert ".claude" in reason and "read as /:" not in reason, reason
+
+
+def test_the_reason_names_the_root_it_read(root):
+    # finding 4: the reason says which folder the name was read as, on each OS its own root (`/`, or the drive)
+    shell_config(root)
+    anchor = Path(str(root)).anchor
+    command = "rm -rf " + anchor.replace("\\", "/")
+    for tool in ("Bash", "PowerShell"):
+        reason = refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
+        assert "read as %s:" % os.path.normpath(anchor) in reason, reason
+        reason = refused(tg.subagent_decide, call(tool, agent=HELPER, command=command, cwd=root), str(root))
+        assert "read as %s)" % os.path.normpath(anchor) in reason, reason
 
 
 def test_a_helper_is_told_a_holder_folder_holds_the_repository(root, tmp_path):
@@ -568,6 +610,128 @@ def test_a_tools_only_entry_is_refused_commit_push_merge_and_the_checkout_change
         for tool in ("Bash", "PowerShell"):
             reason = refused(tg.subagent_decide, call(tool, agent=agent, command=command, cwd=root), str(root))
             assert "(I9)" in reason and "review" not in reason, (agent, command, reason)
+
+
+HELPER_GIT_CHANGES = ["git rm -r docs", "git mv a.md b.md", "git add -A", "git branch -f main HEAD~1",
+                      "git update-ref refs/heads/main HEAD~1", "git tag v9", "git tag -l", "git config user.name x",
+                      "git worktree add ../wt", "git checkout-index -a -f", "git stash", "git stash drop",
+                      "git stash push -m x", "git branch new", "git branch -d old", "git branch -D old",
+                      "git branch -m a b", "git branch --set-upstream-to=origin/x", "git branch -av -f x",
+                      "git remote add up https://example.invalid/r.git", "git remote -v set-url origin x",
+                      "git reflog expire --all", "git reflog delete HEAD@{1}", "git notes add -m x",
+                      "git gc", "git fetch", "git submodule update", "git -c core.pager=less log",
+                      "git --exec-path=/x status", "git --config-env=a.b=C log", "git diff --output=o.txt",
+                      "git log --output o.txt", "git grep -Oless x", "git some-alias", "git -C .. rm x",
+                      "git --git-dir=.git --work-tree=. add x", "git -C D:/x -P rm y", "xargs git rm",
+                      "find . -name x -exec git rm {} ;",
+                      # findings 1 to 4 of the GuardFix review: grep's pager by a prefix or in a short cluster,
+                      # --output by a prefix, `branch --abbrev <name>`, every git after a wrapper, git's environment
+                      "git grep --op=rm hi", "git grep --ope=rm hi", "git grep --open=rm hi", "git grep --open rm hi",
+                      "git grep --open-f=rm hi", "git grep --open-files-in-p=rm hi", "git grep -nOrm hi",
+                      "git grep -iOecho x", "git -C x grep --ope=rm hi", "git -C x grep -nOrm hi",
+                      "git diff --outp=o.txt", "git log --ou o.txt", "git show --outpu=o.txt",
+                      "git branch --abbrev newb", "find . -exec git status {} + -exec git add {} +",
+                      "xargs git status ; find . -exec git log {} + -exec git rm {} +",
+                      "GIT_PAGER='rm -rf docs' git -p log", "env GIT_EXTERNAL_DIFF=x git diff",
+                      "export GIT_PAGER=x; git -p log", "PAGER=x git -p log",
+                      "$env:GIT_PAGER = 'rm -rf docs'; git -p log", "Set-Item env:GIT_PAGER x; git -p log",
+                      # should-fix 2 of the GuardFix delta review: the forms that set one without a plain `=`, and
+                      # the names Windows reads in any case
+                      "GIT_EXTERNAL_DIFF+=x git diff",
+                      "printf -v GIT_EXTERNAL_DIFF %s x; export GIT_EXTERNAL_DIFF; git diff",
+                      "printf -vGIT_PAGER %s x; export GIT_PAGER; git -p log",
+                      "read GIT_PAGER <<< x; export GIT_PAGER; git -p log",
+                      "Set-Item -Path Env:/GIT_EXTERNAL_DIFF -Value x; git diff",
+                      "Set-Item -Path Env:\\GIT_EXTERNAL_DIFF -Value x; git diff",
+                      "$env:git_pager = 'x'; git -p log", "Set-Item Env:/pager x; git -p log",
+                      "declare -x PAGER; PAGER+=x; git -p log"]
+
+
+@pytest.mark.parametrize("command", HELPER_GIT_CHANGES)
+def test_a_helper_runs_only_the_read_only_git_forms(root, command):
+    # finding 10 of the v2.7.1 review: a deny list let a helper change the repository through git; an allow list
+    shell_config(root)
+    for agent in (HELPER, TOOLS_ONLY):
+        for tool in ("Bash", "PowerShell"):
+            reason = refused(tg.subagent_decide, call(tool, agent=agent, command=command), str(root))
+            assert "(I9)" in reason and "read-only forms" in reason, (agent, command, reason)
+
+
+HELPER_GIT_READS = ["git status", "git status --short", "git log --oneline -5", "git show HEAD:docs/a.md",
+                    "git diff main...HEAD --stat", "git blame docs/a.md", "git grep -n x", "git ls-files docs",
+                    "git rev-parse HEAD", "git stash list", "git stash show -p", "git worktree list",
+                    "git -C D:/x log", "git -C ../wt --no-pager diff", "git --git-dir=.git log", "git --version",
+                    "git branch", "git branch -a", "git branch -vv", "git branch --show-current",
+                    "git branch --list 'issue/*'", "git branch -r --contains HEAD", "git branch --sort=-committerdate",
+                    "git remote", "git remote -v", "git remote get-url origin", "git reflog", "git reflog -n 5",
+                    "git reflog show HEAD", "git cat-file -p HEAD", "git merge-base main HEAD",
+                    "git for-each-ref refs/heads", "git ls-tree -r HEAD", "git rev-list --count HEAD",
+                    "git describe --tags", "git shortlog -sn", "git log | xargs git show",
+                    "git branch --abbrev=7", "git branch -v --abbrev=7", "git branch -v --abbrev", "git grep -n -i x",
+                    "git grep -e open x", "git grep --or x", "git log --oneline docs",
+                    "find . -exec git status {} + -exec git log {} +"]
+
+
+@pytest.mark.parametrize("command", HELPER_GIT_READS)
+def test_a_helpers_read_only_git_passes(root, command):
+    shell_config(root)
+    for tool in ("Bash", "PowerShell"):
+        tg.subagent_decide(call(tool, agent=HELPER, command=command), str(root))
+
+
+def test_a_reviewer_keeps_its_own_git_rule(root):
+    # the allow list is a helper's; a reviewer is judged by its deny list (I4), as before
+    for command in ("git fetch", "git log", "git branch -a"):
+        tg.subagent_decide(call("Bash", agent=R, command=command), str(root))
+    assert "(I4)" in refused(tg.subagent_decide, call("Bash", agent=R, command="git stash"), str(root))
+
+
+@pytest.mark.parametrize("command,needle", [
+    ("git push origin issue/x; if ($?) {git push origin main}", "(I3)"),
+    ("if ($a) {Remove-Item -Recurse .claude}", ".claude"), ("if ($a) {Remove-Item -Recurse .claude }", ".claude"),
+    ("if ($a) { Remove-Item -Recurse .claude}", ".claude"), ("try {git merge x} catch {}", "(I3)"),
+    ("Get-ChildItem | ForEach-Object {git push origin main}", "(I3)"),
+    ("if ($a) {if ($b) {git push origin main}}", "(I3)"), ("$r = {git merge x}; & $r", "(I3)")])
+def test_a_script_block_glued_to_its_braces_is_read(root, command, needle):
+    # finding 11 of the v2.7.1 review (item 83): `{git` and `main}` hid a command from every reading
+    assert needle in refused(tg.subagent_decide, call("PowerShell", agent=W, command=command, cwd=root), str(root))
+
+
+def test_the_powershell_reading_splits_braces_outside_quotes_only():
+    read = lambda text: " ".join(tg._powershell_reading(text, True)[0].split())  # noqa: E731
+    assert read("if ($?) {git push origin main}") == "if ($?) { git push origin main }"
+    assert read("Write-Output '{git push origin main}'") == "Write-Output '{git push origin main}'"
+    assert read('Write-Output "{0}" -f ${env:X}') == 'Write-Output "{0}" -f ${env:X}'
+    assert read("$h = @{a=1}") == "$h = @{ a=1 }"
+    assert tg._brace_split("{git") == ["{", "git"] and tg._brace_split("main}") == ["main", "}"]
+    assert tg._brace_split("'{x}'") == ["'{x}'"] and tg._brace_split("@{a=1}") == ["@{", "a=1", "}"]
+
+
+@pytest.mark.parametrize("command", ["git push origin issue/x; if ($?) {git status}",
+                                     "Get-ChildItem | ForEach-Object {$_.Name}", "$h = @{a=1}; $h.a",
+                                     "git log --format='{%H}' -1", "Write-Output ${env:PATH}"])
+def test_honest_braced_powershell_still_passes(root, command):
+    tg.subagent_decide(call("PowerShell", agent=W, command=command, cwd=root), str(root))
+
+
+def test_a_sub_agents_key_is_matched_case_folded(root):
+    # finding 19 of the v2.7.1 review: a key in another letter case left the type unnamed, judged by the unnamed
+    # rules (which let a write in the repository through) instead of its own helper entry
+    cfg = helper_config()
+    cfg["sub_agents"]["PJ-CTO-Helper"] = cfg["sub_agents"].pop(HELPER)
+    put_config(root, cfg)
+    reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command="echo x > docs/a.md", cwd=root), str(root))
+    assert "(I9)" in reason, reason
+    assert "(I9)" in refused(tg.subagent_decide, call("Bash", agent=HELPER, command="git mv a.md b.md"), str(root))
+    tg.subagent_decide(call("Bash", agent=HELPER, command="git status"), str(root))
+
+
+def test_two_sub_agents_keys_that_differ_only_in_case_refuse(root):
+    cfg = helper_config()
+    cfg["sub_agents"]["PJ-CTO-Helper"] = {"no_write": ["governing"]}
+    put_config(root, cfg)
+    reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command="git status"), str(root))
+    assert "differ only in letter case" in reason and "PJ-CTO-Helper" in reason, reason
 
 
 def test_a_tools_only_entry_never_merges_by_gh_either(root):
@@ -882,3 +1046,139 @@ def test_a_role_window_that_does_not_hold_its_seat_is_refused_a_merge_any_readin
     reason = refused(tg.role_decide, "atrio-tl", call(tool, session="s-gone", command=command), str(root))
     assert "no longer holds the tl seat" in reason, reason
     tg.role_decide("atrio-tl", call(tool, session="s-gone", command="git status"), str(root))
+
+
+def test_a_removed_holder_is_named_by_the_base_that_gave_it(root):
+    # should-fix 5 of the GuardFix review: after `cd <parent>`, `rm -rf <repo>` removes the repository; the reason
+    # names it, not the name read against the session folder (`<session folder>/<repo>`)
+    shell_config(root)
+    outside = root.parent / "outside"
+    command = "cd %s; rm -rf %s" % (root.parent.as_posix(), root.name)
+    wrong = os.path.normpath(os.path.join(str(outside), root.name))
+    reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command=command, cwd=outside), str(root))
+    assert "read as %s)" % os.path.normpath(str(root)) in reason and wrong not in reason, reason
+    reason = refused(tg.role_decide, "atrio-tl", call("Bash", session="s-tl", command=command, cwd=outside), str(root))
+    assert "read as %s:" % os.path.normpath(str(root)) in reason and wrong not in reason, reason
+
+
+@pytest.mark.parametrize("name,tool,rooted", [("\\", "PowerShell", True), ("\\", "Bash", True), ("/", "PowerShell", True),
+                                              ("/", "Bash", False), ("\\Users", "PowerShell", True),
+                                              ("/Users", "PowerShell", True), ("/tmp", "Bash", False),
+                                              ("\\Users", "Bash", True), ("\\", None, True),
+                                              ("\\\\server\\s", "Bash", False), ("/w/x", "PowerShell", True),
+                                              ("\\\\server\\s", "PowerShell", False), ("//server/s", "PowerShell", False),
+                                              ("a\\b", "PowerShell", False), ("C:/x", "PowerShell", False)])
+def test_a_drive_rooted_name_is_read_only_on_windows(name, tool, rooted):
+    # should-fix 6 of the GuardFix review: on Windows PowerShell reads `\` and `/` as the root of the current drive;
+    # must-fix 1 of its delta review: Git Bash and cmd read one `\` first so too, `/` first is Git's root to Bash;
+    # on Linux and macOS finding 4's rule stays (a lone backslash is a continued line or an escape, no file)
+    assert tg._drive_rooted(name, tool, windows=True) is rooted
+    assert tg._drive_rooted(name, tool, windows=False) is False
+
+
+@pytest.mark.skipif(os.name != "nt", reason="a drive root is a Windows name")
+@pytest.mark.parametrize("command,tool", [("Remove-Item -Recurse -Force \\", "PowerShell"),
+                                          ("Remove-Item -Recurse -Force /", "PowerShell"),
+                                          ("Remove-Item -Recurse -Force -Path \\", "PowerShell"),
+                                          ("Remove-Item -Recurse -Force \\Users", "PowerShell"),
+                                          ("rd /s /q \\", "PowerShell"), ("pwsh -c 'Remove-Item -Recurse \\'", "Bash")])
+def test_removing_the_drive_root_is_refused_for_every_seat(root, command, tool):
+    # should-fix 6 of the GuardFix review: `Remove-Item -Recurse -Force \` from inside the repository removes the
+    # drive that holds it; it passed for every seat
+    shell_config(root)
+    drive = os.path.normpath(Path(str(root)).anchor)
+    reasons = [refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root)),
+               refused(tg.session_decide, call(tool, session="s-tl", command=command, cwd=root), str(root)),
+               refused(tg.subagent_decide, call(tool, agent=W, command=command, cwd=root), str(root)),
+               refused(tg.subagent_decide, call(tool, agent=HELPER, command=command, cwd=root), str(root))]
+    for reason in reasons:
+        assert "read as %s" % drive in reason or "Users" in command, reason
+    tg.subagent_decide(call("Bash", agent=W, command="rm -rf /tmp/x", cwd=root), str(root))  # Git Bash's own root
+
+
+def _seat_reasons(root, command, tool):
+    """The refusals of the TL, a worker and a helper for one command run from inside the repository."""
+    return [refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root)),
+            refused(tg.subagent_decide, call(tool, agent=W, command=command, cwd=root), str(root)),
+            refused(tg.subagent_decide, call(tool, agent=HELPER, command=command, cwd=root), str(root))]
+
+
+@pytest.mark.skipif(os.name != "nt", reason="a drive root is a Windows name")
+@pytest.mark.parametrize("command,tool", [("rm -rf \\", "Bash"), ("rm -rf '\\'", "Bash"), ("rm -rf \"\\\\\"", "Bash"),
+                                          ("rm -rf '\\{top}'", "Bash"), ("rm -r -f '\\{top}'", "Bash"),
+                                          ("mv '\\{top}' /c/x", "Bash"), ("echo a; rm -rf \\", "Bash"),
+                                          ("rm -rf \"\\\\{top}\"", "Bash"),
+                                          ("bash -c 'rm -rf \\'", "Bash"), ("bash -c 'rm -rf \\'", "PowerShell"),
+                                          ("cmd /c rd /s /q \\", "Bash"), ("cmd //c rd /s /q \\", "Bash"),
+                                          ("cmd /c rmdir /s \\", "Bash"), ("cmd /c rd /s /q \\", "PowerShell"),
+                                          ("cmd /c rmdir /s \\", "PowerShell")])
+def test_removing_the_drive_root_through_git_bash_and_cmd_is_refused(root, command, tool):
+    # must-fix 1 of the GuardFix delta review: Git Bash reads one `\` first as the current drive's root (`ls '\'`
+    # lists it, `cygpath -w '\'` gives it) and so does cmd; `rm -rf \` and `cmd /c rd /s /q \` passed for every seat
+    shell_config(root)
+    top = Path(str(root)).parts[1].rstrip("\\/")  # the folder under the drive root that holds the repository
+    drive = os.path.normpath(Path(str(root)).anchor)
+    read_as = os.path.join(drive, top) if "{top}" in command else drive
+    for reason in _seat_reasons(root, command.replace("{top}", top), tool):
+        # a helper may be refused first for the name as typed (`"\\"` is `\\`, a name it cannot place)
+        assert "read as %s" % read_as in reason or (HELPER in reason and "cannot place" in reason), reason
+
+
+@pytest.mark.parametrize("command", ["rm -rf {out} \\\n  {out2}", "rm -rf {out} \\\r\n  {out2}",
+                                     "rm -rf {out} \\\n.claude"])
+def test_a_backslash_that_continues_a_line_is_no_name(root, tmp_path, command):
+    # must-fix 1 of the GuardFix delta review keeps the continued line: a `\` that ends a line is its mark, not the
+    # drive's root, so a removal written over two lines outside the repository passes; what it joins is still read
+    shell_config(root)
+    command = command.replace("{out2}", (tmp_path / "outside" / "b").as_posix()).replace(
+        "{out}", (tmp_path / "outside" / "a").as_posix())
+    if ".claude" in command:
+        for reason in _seat_reasons(root, command, "Bash"):
+            assert ".claude" in reason and "read as" not in reason, reason
+        return
+    tg.role_decide("atrio-tl", call("Bash", session="s-tl", command=command, cwd=root), str(root))
+    for agent in (W, HELPER):
+        tg.subagent_decide(call("Bash", agent=agent, command=command, cwd=root), str(root))
+
+
+@pytest.mark.parametrize("command", ["rm -rf \\.claude", "mv \\.claude x", "rm -rf \\.claude/atrio.json"])
+def test_an_escape_first_is_read_as_bash_reads_it(root, command):
+    # found with must-fix 1 of the GuardFix delta review: Bash reads an unquoted `\.claude` as `.claude`; the scanner
+    # keeps the backslash, so the name was read as `/.claude`, outside the repository, on every OS
+    shell_config(root)
+    for reason in _seat_reasons(root, command, "Bash"):
+        assert ".claude" in reason, reason
+
+
+@pytest.mark.skipif(os.name != "nt", reason="a Git Bash drive path is a Windows name")
+def test_a_name_powershell_gives_is_not_read_as_a_git_bash_drive_path(root, monkeypatch):
+    # should-fix 3 of the GuardFix delta review: PowerShell reads `/w/x` as `<drive>:\w\x`; the guard read it as
+    # the Git Bash drive path `W:\x`, so a name that only looked like the repository was refused, and a name of it
+    # in that form was read on another drive: `Remove-Item -Recurse -Force /w/repo` passed for a repository at
+    # `<drive>:\w\repo`
+    base = str(root)
+    drive = os.path.splitdrive(base)[0]
+    assert os.path.normpath(tg._join(base, "/w/x", "PowerShell")) == os.path.normpath(drive + "/w/x")
+    assert os.path.normcase(tg.tp.from_git_bash(tg._join(base, "/w/x", "Bash"))) == os.path.normcase("W:/x")
+    fake = drive + "/w/repo"  # a repository at `<drive>:\w\repo`, read as text only: nothing there is placed in it
+    monkeypatch.setattr(tg.tp, "to_repo_relative", lambda text, root_: None)
+    for command in ("Remove-Item -Recurse -Force /w/repo", "Move-Item /w/repo D:/elsewhere", "rd /s /q /w/repo"):
+        hook = {"cwd": fake, "tool_name": "PowerShell"}
+        reason = refused(tg.refuse_shell_writes, command, hook, fake, (), "a helper")
+        assert "read as %s" % os.path.normpath(fake) in reason, reason
+    monkeypatch.undo()
+    # a Git program PowerShell starts reads `/c/x` as `C:\x`, so that reading is kept beside PowerShell's own
+    shell_config(root)
+    gitbash = "/" + drive[0].lower() + Path(base).as_posix()[2:]
+    for command in ("Remove-Item -Recurse -Force " + gitbash, "touch %s/.claude/x" % gitbash):
+        reason = refused(tg.subagent_decide, call("PowerShell", agent=W, command=command, cwd=root), str(root))
+        assert ".claude" in reason or "it is the repository root" in reason, reason
+
+
+def test_a_helper_told_a_git_env_name_hears_how_to_search_for_it(root):
+    # nice-to-have 4 of the GuardFix delta review: failing closed on a mere mention names the way that passes
+    shell_config(root)
+    reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command="git grep -n GIT_PAGER"), str(root))
+    assert "GIT_PAGER" in reason and "plain `grep` or `rg`" in reason and "ask the TL" in reason, reason
+    for command in ("grep -rn GIT_PAGER tools", "git --no-pager log -3", "git log --grep=pagers"):
+        tg.subagent_decide(call("Bash", agent=HELPER, command=command), str(root))

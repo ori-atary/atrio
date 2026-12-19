@@ -82,10 +82,36 @@ directory.
   - It is refused any tool off that list.
   - Its shell is refused any write the scanner places in the repository: the root, a folder that holds it and a
     worktree folder included, removals and moves included. A write to a name the guard cannot place (outside the
-    closed name set, such as `docs/a.`, or a UNC name) is refused wherever it points. So a helper writes by a plain
-    full path outside the repository. A relative name, even after `cd <scratch>`, is read against the session
+    closed name set, such as `docs/a.`, or on Windows a UNC name) is refused wherever it points. So a helper writes
+    by a plain full path outside the repository. A relative name, even after `cd <scratch>`, is read against the session
     folder and refused.
-  - It never commits, pushes, merges or runs the git forms that change a checkout. An entry with `tools` carries
+  - It never commits, pushes or merges, and its git is an allow list of read-only forms (finding 10 of the v2.7.1
+    review; the deny list before it let `git rm`, `git add`, `git branch -f` and the like through). It runs
+    `status`, `log`, `show`, `diff`, `blame`, `annotate`, `grep`, `ls-files`, `ls-tree`, `rev-parse`, `rev-list`,
+    `cat-file`, `describe`, `shortlog`, `show-ref`, `for-each-ref`, `merge-base`, `name-rev`, `whatchanged`,
+    `diff-tree`, `diff-files`, `diff-index`, `range-diff`, `cherry`, `check-ignore`, `check-attr`, `count-objects`
+    and `version` with any arguments but `--output` and `grep -O`, each also by a prefix git takes for it (`--ou`,
+    `--outp=f`, `--op`, `--open=rm`) and, for `grep`, any short-option cluster that holds `O` (`-nOrm`); `stash
+    list`, `stash show`, `worktree list`,
+    `reflog` (bare, with options, `show` or `exists`), `remote` (bare, `-v`, `show`, `get-url`); and `branch` with
+    listing options only (`-a`, `-r`, `-v`, `--show-current`, `--contains`, `--sort` and the like, a name only after
+    `--list`; `--abbrev` takes a value only after `=`, so `git branch --abbrev newb` is refused). Before the subcommand it may give `-C <folder>`, `--git-dir`, `--work-tree`, `--namespace`,
+    `--no-pager` and the pathspec options; `-c`, `--config-env` and `--exec-path` are refused, because they set a
+    program git runs that the scanner never sees. Everything else is refused, an alias and a form git adds later
+    included, and every `git` after `xargs` or `find -exec` is read the same way (`find . -exec git status {} +
+    -exec git add {} +` is refused for its second). A command that runs git and names `PAGER` or a `GIT_*` variable
+    anywhere, set or not, is refused too, because a shell has too many ways to set one (`GIT_PAGER=x git -p log`,
+    `env GIT_X=y git`, `GIT_X+=y`, `export`, `printf -v`, `read`, PowerShell `$env:GIT_PAGER = ...`, `Set-Item
+    Env:/GIT_X` or `Env:\GIT_X`): those variables name programs git runs, as `-c` does. Upper case counts anywhere
+    in a word (`-vGIT_PAGER`); any case counts as a word of its own, since Windows reads an environment name in any
+    case, but not after `-` or `.`, so `--no-pager` passes. A search that only mentions such a name is refused with
+    it; the reason says the way: plain `grep` or `rg` instead of git, or the name left out of the git command.
+    Named limits: a variable name built at run time (`n=GIT_; export ${n}PAGER=x`); `HOME=`, `XDG_CONFIG_HOME=` or
+    `PATH=` before git, which point git at another config file or another `git` program, the same reach as a planted
+    config; `-C` into a folder whose own `.git/config` was planted (a pager, a diff driver, an fsmonitor) runs
+    what that config names, because the scanner reads the command and not the folder's config; and a shell started
+    through a wrapper such as `xargs` (`echo a | xargs sh -c 'git add x'`) is not parsed, so the git it runs is not
+    judged. An entry with `tools` carries
     `no_commit_or_push` and `no_merge` whether or not it names them; an entry without `tools` is judged by the keys it
     names.
   - Its file tools follow its other keys. A helper that lists a write tool also needs `write_only_outside_repo`.
@@ -94,7 +120,8 @@ directory.
   (its record, `.claude/atrio_record_2026-12-18.md`; consult `atrio-20261217-7`, A5). Each entry lists Read, Grep,
   Glob and Bash, the Architect's also WebFetch and WebSearch, with `write_only_outside_repo`, `no_merge` and
   `no_commit_or_push`. Seen live that day: each role's helper started and answered, and the TL's helper was
-  refused a `git stash list`, the reason naming I9 ("The helper rules, live"). Held: I9. Strength: enforced for the
+  refused a `git stash list`, the reason naming I9 ("The helper rules, live"; since v2.7.1 `stash list` is one of its
+  read-only forms). Held: I9. Strength: enforced for the
   tool list; commands: drift guard.
 - A reviewer writes only outside the repository. Held: I4. Strength: enforced for the file tools. Its commands are
   refused a write only on a governing or CEO-gated path ("Shell writes to a governing path"), a drift guard, by
@@ -111,8 +138,9 @@ directory.
   the reason: an implicit push, a substitution (`$(...)`, backticks, `$VAR`), a refspec (`a:b`, `+x`, `:x`), another
   remote, `--all`, `--mirror`, tags, `--force` and any other option. Held: I3. Strength: drift guard: the command
   text is read, and one form is allowed instead of every bad form being named.
-- A reviewer runs none of `git commit`, `push`, `merge`, `rebase`, `cherry-pick`, `am`, `revert`, `checkout`, `reset`,
-  `switch`, `restore`, `stash`, `clean`. Held: I4. Strength: drift guard.
+- A reviewer (an entry with `no_commit_or_push` and no `tools`) keeps a deny list: it runs none of `git commit`,
+  `push`, `merge`, `rebase`, `cherry-pick`, `am`, `revert`, `checkout`, `reset`, `switch`, `restore`, `stash`,
+  `clean`, `apply`, `pull` or `worktree remove --force`. Held: I4. Strength: drift guard.
 - A replaced holder's `git merge`, `git push`, `gh pr merge` or `merge.py`. Held: I8. Strength: drift guard.
 - A shell command (Bash or PowerShell) that runs a form the machine forbids, from the `forbidden_commands` entry of
   the private installation profile (below, "The installation profile the guard reads"). A form names program
@@ -128,7 +156,9 @@ UNC, a stray colon) is refused with "give a full drive path".
 ## Config fields the guard reads (`.claude/atrio.json`)
 
 `paths`, `write_allowlist`, `spawn_agent_types` (a table of seat kind to list; absent, the v2.6 reading),
-`readonly_agent_types`, `integration_branch` (default `main`), and under `sub_agents.<type>`: `tools` (a list: the
+`readonly_agent_types`, `integration_branch` (default `main`), and under `sub_agents.<type>` (the type matched with
+its ASCII letters case-folded since v2.7.1, so `Pj-Helper` judges `pj-helper`; two keys that differ only in
+case refuse every call of that type): `tools` (a list: the
 entry is a helper's), `no_write` (a class name or list), `no_merge`, `no_push_to`, `write_only_outside_repo`,
 `no_commit_or_push`. An entry with `tools` carries `no_commit_or_push` and `no_merge` whether or not it names them.
 The optional `no_write_paths` lists a worker's record folders; absent, the guard uses
@@ -146,9 +176,12 @@ user's home folder, found as the gauge finds it (`tools/atrio_paths.py`, `profil
 | no file, no values block, or no `forbidden_commands` entry | refuses no form |
 | the entry is a list of objects, each with `program`, a list of words, and optionally `script`, one word | refuses the forms it lists |
 | the file cannot be read, the block does not parse, or the entry is malformed | **refuses every shell call,** with a reason that names the profile and says the CEO mends it in any editor |
+| a near miss: no exact heading but one near it (`## values the tools read`, `## Values the tool reads`); under the heading, a fence that names json but is not ```` ```json ```` (```` ``` json ````, ```` ```jsonc ````, `~~~json`) or a bare fence that opens on `{`; a key of the block near `forbidden_commands` (`Forbidden_Commands`, `forbidden-commands`, `forbiden_commands`), with or beside the real key | **refuses every shell call,** as the row above, the reason naming the slip and what the guard reads |
 
-The third row is fail-closed on purpose: read as "nothing forbidden", a slip in a private file would switch the
-rule off unseen. File tools and reads are not affected. The way back is in "Locked out". The gauge reads the same
+The third and fourth rows are fail-closed on purpose: read as "nothing forbidden", a slip in a private file would
+switch the rule off unseen. The fourth (finding 19 of the v2.7.1 review) refuses rather than warns, because a hook's
+warning on an allowed call is not shown to the window; "near" is the same letters in another case or spacing, or a
+difflib ratio of 0.85 or more. A slip further off (a heading in other words) still reads as no values block. File tools and reads are not affected. The way back is in "Locked out". The gauge reads the same
 block (`docs/gauge-failures.md`), and the two suites test its grammar from both sides
 (`skills/compaction-roleopt/test_roleopt_profile_contract.py`, `tools/test_atrio_profile.py`).
 
@@ -169,6 +202,13 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
     the interpreter.
   - A main window with no role, a project with no armed guard, and a command inside a script that a permitted
     command runs are not judged.
+- **A helper's git is judged by its command line, not by the folder it runs in.** `git -C <folder>` into a folder
+  whose `.git/config` was planted (a pager, a diff driver, an fsmonitor) runs what that config names; and a shell
+  started through a wrapper such as `xargs` (`echo a | xargs sh -c 'git add x'`) is not parsed, so the git it runs
+  is not judged (the GuardFix review of 2026-12-19, findings 4 and 7). In the same way `HOME=`, `XDG_CONFIG_HOME=`
+  or `PATH=` set before git (`HOME=<folder> git log`) points git at a config file or a `git` program of another
+  folder, which may have been planted; a `GIT_*` or `PAGER` name is refused, these are not, and a variable name built
+  at run time is not read (the delta review of the same day, nice-to-haves 4 and 5).
 - **The guard reads a command's text, not what a script does.** A `git push` to the integration branch typed in a
   shell is refused to a worker. The same push made by a script the worker runs, through a sub-process, is not seen
   (found in a scratch project on 2026-12-14, `board/briefs/atrio-20261214-1/lanes.md`). This is the meaning of
@@ -215,6 +255,10 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
     variable the same command assigns; the merge tool run through `cmd /c`; and for a reviewer `git worktree
     remove --force`, `git apply` and `git pull`. A reviewer is refused any merge, `gh pr merge` included, whatever
     its entry holds.
+  - **Closed in v2.7.1 (finding 11 of the review):** a script block glued to its braces. PowerShell's reading
+    makes each `{` and `}` outside quotes a token of its own (a braced variable `${x}` and a hashtable's `@{` stay
+    whole), so `git push origin issue/x; if ($?) {git push origin main}` and `if ($a) {Remove-Item -Recurse
+    .claude}` are refused for a worker as their spaced forms were. Backlog row 83 closes with it.
   - **Honest commands it still refuses, and what the reason now says:**
     - A push whose branch sits on a continued line (`git push origin \` and then `issue/x`) is refused, because
       the line-by-line reading refuses it. The reason says that both readings are made and to type it on one line.
@@ -222,9 +266,6 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
       its own scratch included. The reason names the way: `patch -p1` for an export, or delete the folder and run
       `git worktree prune`.
   - **Still open, named:**
-    - A script block with no space inside its braces is not read: `if ($a) {Remove-Item -Recurse .claude}` passes
-      where the spaced form is refused. Backlog row 83 stays open for it after the v2.7 tag
-      (`atrio-20261216-2/cto/40`).
     - `$r =Remove-Item x`, with no space after the `=`, is not read as a command.
     - `Start-Process git -ArgumentList 'push', ...` is not read as a push.
     - Git Bash names read as outside the repository: `/proc/self/cwd/...`, `/proc/cygdrive/<d>/...`; a
@@ -322,14 +363,35 @@ determined agent.
   refused on a folder or file that holds protected files (`rm -rf skills/atrio`, `mv .claude ...`, `Rename-Item
   skills/atrio old`; for a move or a rename, the source, not the destination; a folder on the way to a pattern such as
   `skills/*/SKILL.md`), and on the repository root or any folder that holds it (`rm -rf .`, `rm -rf ..` from the
-  root, the drive root), for every role and sub-agent this rule judges. Removing a worktree folder,
+  root, the drive root, `/` on Linux and macOS), for every role and sub-agent this rule judges; the reason names the
+  folder the name was read as (`read as /`, `read as D:\`), against the folder that gave it (after `cd <parent>`,
+  `rm -rf <repo>` is read as the repository). How a name that starts with a slash or a backslash is read, per
+  shell on Windows (two backslashes first, `\\server`, is a UNC name in every one):
+  - **PowerShell:** one `\` or `/` first (`\`, `/`, `\Users`, `/w/x`) is the root of the session's drive, so
+    `Remove-Item -Recurse -Force \` from inside the repository is refused for every seat. Its own `/w/x` is
+    `<drive>:\w\x`, not a Git Bash drive path.
+  - **Git Bash:** one `\` first (`rm -rf \`, `rm -rf '\'`, `rm -rf '\Users'`, `mv '\tmp' ...`) is the root of the
+    current drive too (`ls '\'` lists it, `cygpath -w '\'` gives it), so removing or moving it is refused for every
+    seat when it holds the repository. A `/` first is Git's own root (`rm -rf /`, `/tmp`), outside the repository,
+    and a Git Bash drive path (`/d/x`) is that drive. A `\` that ends a line outside quotes is the mark of a
+    continued line, not a name (`rm -rf a \` then `b`); a `\` as a whole word elsewhere is one (`rm -rf \`, `bash -c
+    'rm -rf \'`). An unquoted `\` first is also an escape (`rm -rf \.claude` is `rm -rf .claude`), so such a name is
+    read both ways.
+  - **cmd** (`cmd /c ...`): read with Git Bash's rules, so `cmd /c rd /s /q \` and `cmd /c rmdir /s \` are refused;
+    its switches (`/s`, `/q`) are no names.
+
+  A backslash inside a longer name is read as `/` on every OS (`.worktrees\w1`). On Linux and macOS a word of
+  backslashes alone is no name: it is the mark of a continued line read on its own (`rm -rf \` then `.claude`), and
+  read as `/` it was taken for the root of the file system (finding 4 of the v2.7.1 review). A PowerShell on Linux
+  that runs `Remove-Item \` is not read as the root: a named limit. Removing a worktree folder,
   `.worktrees/<slug>`, passes for a role and a worker, and `git worktree remove` is the clean way; a helper is
   refused it.
 - **Passes:** commands that only read a governing file (`cat`, `grep`, `diff`), and `cp .claude/x /tmp/y`, whose
   target is not protected.
 - **Limits (named, not closed):** a target built by a variable, a glob, `~`, a command substitution or a script
   (`python -c`, a here-document piped to an interpreter other than a shell, `xargs`, `find -exec`; so `rm -rf *` is
-  not read); a `cd` whose folder is a variable, or taken in a subshell or a branch that the line's text does not show;
+  not read); a PowerShell pipeline that feeds a removal its items, as `xargs` does (`Get-ChildItem \ | Remove-Item
+  -Recurse -Force`, `ls .. | rm -r`), whose target is the pipeline's output, not a name in the text; a shell started through such a wrapper (`xargs sh -c '...'`), whose text is not parsed; a `cd` whose folder is a variable, or taken in a subshell or a branch that the line's text does not show;
   a path outside the plain name set that cannot be placed in the repository
   (a helper's is refused); .NET file calls from PowerShell
   (`[IO.File]::WriteAllText`) and other interpreters' file calls; and the git forms that rewrite the working tree
@@ -403,7 +465,8 @@ config is read).
 line of the second road.
 
 **A narrower case: a broken installation profile.** Since `e212cc8`, a profile that cannot be read, a values block
-that does not parse, or a malformed `forbidden_commands` entry refuses every shell call, in every armed project on
+that does not parse, a malformed `forbidden_commands` entry, or since v2.7.1 a near miss of its heading, fence or
+key ("The installation profile the guard reads") refuses every shell call, in every armed project on
 the machine, while file tools and reads still work. The reason names the profile. The CEO mends that file in any
 editor: it is outside every repository, so no guard stands in the way and no special window is needed.
 

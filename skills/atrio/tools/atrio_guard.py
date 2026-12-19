@@ -61,12 +61,14 @@ Behaviour
   - Commands (Bash, PowerShell) of a role and of a sub-agent are also matched against the command forms the
     machine forbids: the `forbidden_commands` entry of the private installation profile's values block
     (atrio_paths.profile_path and profile_values; machine_forms here). No profile, no block or no entry: nothing is
-    refused. A profile that cannot be read, a broken block or a malformed entry: every shell call is refused, with a
-    reason that names the profile, which the CEO mends in any editor.
+    refused. A profile that cannot be read, a broken block, a malformed entry or a near miss (a heading, a fence or
+    a key that looks meant for the guard but is not what it reads): every shell call is refused, with a reason that
+    names the profile, which the CEO mends in any editor.
 
 Importing: the hook runs this file with `-I`, so the file adds its own folder to sys.path before importing
 atrio_paths. A test imports it as `import atrio_guard` after adding `tools/` to sys.path.
 """
+import difflib
 import fnmatch
 import json
 import os
@@ -107,6 +109,42 @@ MESSAGE_TOOLS = ("SendMessage",)
 REVIEWER_GIT_REFUSED = ("commit", "push", "merge", "rebase", "cherry-pick", "am", "revert",
                         "checkout", "reset", "switch", "restore", "stash", "clean", "apply", "pull",
                         "worktree remove --force")
+# A helper's git is an allow list, not the reviewer's deny list: a deny list misses `git rm`, `git mv`, `git add`,
+# `git branch -f`, `git update-ref`, `git tag`, `git config` and every form git adds later. A helper runs only these
+# read-only subcommands, each with any arguments (finding 10 of the v2.7.1 review):
+HELPER_GIT_READ = ("status", "log", "show", "diff", "blame", "annotate", "grep", "ls-files", "ls-tree", "rev-parse",
+                   "rev-list", "cat-file", "describe", "shortlog", "show-ref", "for-each-ref", "merge-base", "name-rev",
+                   "whatchanged", "diff-tree", "diff-files", "diff-index", "range-diff", "cherry", "check-ignore",
+                   "check-attr", "count-objects", "version")
+# and these subcommands only in their read-only forms, named by their first argument (None: no argument at all)
+HELPER_GIT_READ_FORMS = {"stash": ("list", "show"), "worktree": ("list",), "reflog": (None, "show", "exists"),
+                         "remote": (None, "show", "get-url"), "branch": ()}  # branch: _branch_lists
+# git's own options a helper may give before the subcommand; `-c`, `--config-env` and `--exec-path` are not among
+# them: they set what git runs (a pager, a hook, an editor), a program the scanner never sees
+HELPER_GIT_GLOBALS = ("-C", "--git-dir", "--work-tree", "--namespace")  # each takes a value
+HELPER_GIT_GLOBAL_FLAGS = ("--no-pager", "-P", "-p", "--paginate", "--no-optional-locks", "--literal-pathspecs",
+                           "--glob-pathspecs", "--noglob-pathspecs", "--icase-pathspecs", "--no-replace-objects",
+                           "--bare", "--no-advice", "--version", "-v", "--help", "-h")
+# arguments that make a read-only subcommand write a file or start a program: `git diff --output=f`, `git grep -O`.
+# git takes a long option by any unique prefix (`--open=rm` is --open-files-in-pager) and short options in a cluster
+# (`-nOrm` is -n, then -O with the program `rm`): every prefix from `--ou` and `--op` is refused, and for grep every
+# short cluster that holds an O (finding 1 of the GuardFix review); _writing_arg reads them
+HELPER_GIT_WRITING_LONG = ("output", "open-files-in-pager")
+GREP_SHORT_PAGER = re.compile(r"^-[^-].*O")  # `git grep -nOrm`, `-iOecho`: a short cluster that holds -O
+# environment settings git reads to choose a program it runs (GIT_PAGER, GIT_EXTERNAL_DIFF, GIT_SSH, PAGER, ...): the
+# name anywhere in a helper's command that runs git, set there or not, since a shell has too many ways to set one
+# (`=`, `+=`, `export`, `printf -v`, `read`, PowerShell's `$env:`, `Set-Item Env:/...`; finding 4 of the GuardFix
+# review and should-fix 2 of its delta review). Upper case anywhere (`-vGIT_PAGER`); any case as a word of its own,
+# since Windows reads an environment name in any case, but not after `-` or `.` (`--no-pager`, `core.pager`)
+GIT_ENV_NAME = re.compile(r"GIT_[A-Z0-9_]+|PAGER(?![A-Za-z0-9_])|"
+                          r"(?i:(?<![A-Za-z0-9_.-])(?:git_[a-z0-9_]+|pager)(?![a-z0-9_]))")
+# `git branch` lists with these options only; a name is a pattern only after `--list` or `-l`
+# (`--abbrev` takes its value only after `=`: `git branch --abbrev newb` makes a branch, finding 2 of the GuardFix
+# review)
+BRANCH_LIST_FLAGS = ("-a", "--all", "-r", "--remotes", "-v", "-vv", "--verbose", "-l", "--list", "--show-current",
+                     "--no-color", "--color", "--no-column", "--column", "-i", "--ignore-case", "--omit-empty",
+                     "--abbrev", "--no-abbrev")
+BRANCH_LIST_VALUES = ("--contains", "--no-contains", "--merged", "--no-merged", "--points-at", "--sort", "--format")
 # An agent_type that atrio.json does not name (general-purpose, a made-up type) gets the strictest rules: no
 # governing or CEO-gated write, no record folders, no merge, no push to the integration branch, nor to the records
 # branch when the config's `records` key names one.
@@ -700,38 +738,105 @@ def _names_settings_local(name):
     return tp.fold(last) == SETTINGS_LOCAL
 
 
-def _join(base, name):
-    """`name` as an absolute path text read against `base`, or None when it is not a literal the guard resolves."""
+def _path_text(name, windows=None):
+    """`name` with each backslash read as `/`, as Windows and PowerShell read it. On Linux and macOS a word of
+    backslashes alone is no name: it is the mark of a continued line read on its own, and read as `/` it was the root
+    of the file system (finding 4 of the v2.7.1 review: `rm -rf \\` then `.claude`, line by line); "" for it. Inside
+    a longer name a backslash stays a separator on every OS, so `.worktrees\\w1` reads the same everywhere."""
+    if windows is None:
+        windows = os.name == "nt"
+    if not windows and not name.strip("\\"):
+        return ""
+    return name.replace("\\", "/")
+
+
+def _drop_continuation_words(command, powershell):
+    """`command` without each backslash word that ends a line: in Bash the mark of a continued line, no name
+    (must-fix 1 of the GuardFix delta review; a `\\` as a whole word elsewhere, as `rm -rf \\` or `bash -c 'rm -rf
+    \\'`, is a name). In PowerShell a `\\` that ends a line outside quotes is a name (`Remove-Item -Recurse \\`), so
+    there only one inside quotes goes: the text of a `bash -c '...'`."""
+    out, quote = [], None
+    for i, ch in enumerate(command):
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+        word = i == 0 or command[i - 1] in " \t;&|()'\""
+        ends_line = command[i + 1:i + 2] == "\n" or command[i + 1:i + 3] == "\r\n"
+        if ch == "\\" and word and ends_line and (quote or not powershell):
+            continue
+        out.append(ch)
+    return "".join(out)
+
+
+# a name Bash gives with an escape first: unquoted `\.claude` is `.claude`, and `"\\"` (or `\\`) is `\`; the scanner
+# keeps backslashes in a word, so such a name is also read without its first backslash
+_LEADING_ESCAPE = re.compile(r"^\\.", re.DOTALL)
+
+
+def _drive_rooted(name, tool, windows=None):
+    """True when, on Windows, the shell `tool` reads `name` from the root of the current drive. Every shell there
+    reads one backslash first that way (`\\`, `\\Users`): PowerShell, Git Bash (`ls '\\'` lists the drive, `cygpath -w
+    '\\'` gives it) and `cmd` (read with Bash's rules); two first (`\\\\server`) is a UNC name. A slash first is the
+    drive's root to PowerShell only (finding 6 of the GuardFix review): to Git Bash `/` and `/tmp` are Git's own root
+    (must-fix 1 of its delta review). On Linux and macOS no name is: a lone backslash is the mark of a continued line
+    or an escape (finding 4 of the v2.7.1 review). A backslash that marks a continued line is no name on Windows
+    either: refuse_shell_writes drops it before the names are read."""
+    if windows is None:
+        windows = os.name == "nt"
+    lead = name[:2].replace("/", "\\") if tool == "PowerShell" else name[:2]
+    return windows and lead[:1] == "\\" and lead[1:2] != "\\"
+
+
+def _join(base, name, tool=None):
+    """`name` as an absolute path text read against `base`, or None when it is not a literal the guard resolves.
+    `tool` is the shell that reads it (Bash, PowerShell): on Windows a drive-rooted name is read on `base`'s drive."""
     if any(c in name for c in "$`*?%") or name.startswith("~"):
         return None  # a variable, a glob or a home folder: the guard does not resolve it (a named limit)
-    text = name.replace("\\", "/")
-    if not os.path.isabs(tp.from_git_bash(text)):
+    text = _path_text(name)
+    if not text:
+        return None
+    # a Git Bash drive path (`/c/x`) is read as one by Bash and the shells it starts; PowerShell reads its own `/w/x`
+    # as `<drive>:\w\x` (should-fix 3 of the GuardFix delta review)
+    if not os.path.isabs(text if tool == "PowerShell" else tp.from_git_bash(text)):
+        if _drive_rooted(name, tool):
+            drive = os.path.splitdrive(tp.from_git_bash(base.replace("\\", "/")))[0]
+            return drive + text if drive else None  # `Remove-Item -Recurse \` removes the session's drive
         if text.startswith("/"):
             return None  # a POSIX path with no drive (`/tmp/x`) is outside the repository
         text = os.path.join(base, text)
     return text
 
 
-def _write_rels(name, bases, root, destructive=False):
+_OUTSIDE = object()  # _base_rel: the name is outside the repository, or not a literal
+
+
+def _base_rel(name, base, root, destructive, tool):
+    """The repo-relative name `name` is when read against `base` (_write_rels), or _OUTSIDE."""
+    text = _join(base, name, tool)
+    if text is None:
+        return _OUTSIDE
+    try:
+        rel = tp.to_repo_relative(text, root)
+    except tp.PathError:
+        return None
+    if rel is None:
+        if not (destructive and _inside(_real(root), _real(tp.from_git_bash(text)))):
+            return _OUTSIDE
+        rel = "."
+    return rel
+
+
+def _write_rels(name, bases, root, destructive=False, tool=None):
     """The repo-relative names a written file may be: one per base folder it could be read against (the hook's
     `cwd` and each `cd` target). Outside the repository, or not a literal: nothing. A name the path rules cannot
     place (outside the closed name set, such as `docs/a.`, which Windows writes as `docs/a`) gives None. A removed
     or moved folder that holds the repository gives ".": the root goes with it."""
     rels = []
     for base in bases:
-        text = _join(base, name)
-        if text is None:
-            continue
-        try:
-            rel = tp.to_repo_relative(text, root)
-        except tp.PathError:
-            rel = None
-        else:
-            if rel is None:
-                if not (destructive and _inside(_real(root), _real(tp.from_git_bash(text)))):
-                    continue
-                rel = "."
-        if rel not in rels:
+        rel = _base_rel(name, base, root, destructive, tool)
+        if rel is not _OUTSIDE and rel not in rels:
             rels.append(rel)
     return rels
 
@@ -754,15 +859,32 @@ def _leading_part(rel, patterns):
     return False
 
 
+def _read_as(name, bases, root, tool=None):
+    """The folder a removed name that holds the repository is read as, named in the reason: on each OS its own root
+    (`/` on Linux, the drive on Windows), never a name the shell would not read as a folder. It is read against the
+    base that gave the root (`cd <parent>; rm -rf <repo>` names the repository, not `<repo>/<repo>`)."""
+    texts = [_join(base, name, tool) for base in bases]
+    for base, text in zip(bases, texts):
+        if text is not None and _base_rel(name, base, root, True, tool) == ".":
+            return os.path.normpath(tp.from_git_bash(text))
+    for text in texts:
+        if text is not None:
+            return os.path.normpath(tp.from_git_bash(text))
+    return name
+
+
 def _is_relative(name):
-    text = name.replace("\\", "/")
+    text = _path_text(name)
     return not os.path.isabs(tp.from_git_bash(text)) and not text.startswith("/") and not name.startswith("~")
 
 
-def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
+def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None):
     """Raise Refuse when a command line writes a settings.local.json (anywhere) or a path of one of `classes`. With
     `whole_repo` (the name of an agent), any path the scanner places inside the repository is refused too, the root
-    and a worktree folder included, and so is a name the path rules cannot place."""
+    and a worktree folder included, and so is a name the path rules cannot place. `tool` is the shell whose
+    reading this is (the hook's tool when not given)."""
+    tool = tool or hook.get("tool_name")
+    command = _drop_continuation_words(command, tool == "PowerShell")  # `rm -rf a \` + newline: no `\` name
     names = written_names(command)
     for name, _ in names:
         if _names_settings_local(name):
@@ -772,20 +894,35 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
                          "opens (I6)" % name)
     if not classes and not whole_repo:
         return
+    own = set()  # the names PowerShell itself gives, not a `bash -c` text inside it: only they are PowerShell's
+    if tool == "PowerShell":
+        simple, own_redirects = _parse_words(command, 3)
+        own = set(own_redirects) | {n for words in simple
+                                    for n, _ in _program_targets(_program_name(words[0]), words[1:])}
     cwd = hook.get("cwd")
     bases = [cwd if isinstance(cwd, str) and os.path.isabs(cwd) else root]
     for target in _cd_targets(command):
-        text = _join(bases[-1], target)
+        text = _join(bases[-1], target, tool)
         if text is not None:
             bases.append(text)
     config = None
+    readings = []  # (name, destructive, the shell whose reading it is)
     for name, destructive in names:
+        ntool = "Bash" if tool == "PowerShell" and name not in own else tool
+        readings.append((name, destructive, ntool))
+        if ntool != "PowerShell" and _LEADING_ESCAPE.match(name):
+            readings.append((name[1:], destructive, ntool))  # Bash's unquoted `\.claude` is `.claude`
+        if ntool == "PowerShell" and tp.from_git_bash(name) != name:
+            # PowerShell's own `/c/x` is `<drive>:\c\x`, but a Git program it starts (`sed -i`, `touch`) reads it
+            # as `C:\x`: both are read
+            readings.append((name, destructive, "Bash"))
+    for name, destructive, ntool in readings:
         note = ""
         if _is_relative(name):
             note = (" [the name is relative, so it was read against the session folder %s and against any `cd` in "
                     "the line, because a `cd` may not run first; a full path outside the repository, such as in "
                     "scratch, passes]" % bases[0])
-        for rel in _write_rels(name, bases, root, destructive):
+        for rel in _write_rels(name, bases, root, destructive, ntool):
             # The whole-repository rule comes first, so that neither the root's nor a worktree folder's branch below
             # can skip it (consult atrio-20261217-7, the TL's challenge on the guard lane's round 3).
             if whole_repo and rel is None:
@@ -798,14 +935,15 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
             if whole_repo:
                 raise Refuse("%s writes nothing inside the repository, and a shell command may not write, remove or "
                              "move %s (I9)%s"
-                             % (whole_repo, "the repository root or a folder that holds it (%r)" % name if rel == "."
+                             % (whole_repo, "the repository root or a folder that holds it (%r, read as %s)"
+                                % (name, _read_as(name, bases, root, ntool)) if rel == "."
                                 else "%s (%r), which is inside it" % (rel, name), note))
             config = config or _config(root)
             if rel == ".":
                 if destructive:
-                    raise Refuse("a shell command may not remove or move %r: it is the repository root, or a folder "
-                                 "that holds it, and the root holds governing and CEO-gated paths (I6)%s"
-                                 % (name, note))
+                    raise Refuse("a shell command may not remove or move %r, read as %s: it is the repository root, or "
+                                 "a folder that holds it, and the root holds governing and CEO-gated paths (I6)%s"
+                                 % (name, _read_as(name, bases, root, ntool), note))
                 continue
             if re.fullmatch(r"\.worktrees/[^/]+", tp.fold(rel)):
                 continue  # a worktree folder: removed with rm, though `git worktree remove` is the clean way
@@ -1059,6 +1197,10 @@ def machine_forms(env):
     values, why = tp.profile_values(text)
     if why:
         return None, _broken_profile(path, "has a values block the guard cannot read: " + why)
+    near = _near_miss(text, values)
+    if near:
+        return None, _broken_profile(path, "has %s: the guard reads only a heading \"%s\", a ```json fence under "
+                                           "it and a \"%s\" key" % (near, tp.PROFILE_HEADING, FORMS_KEY))
     if values is None or FORMS_KEY not in values:
         return [], None
     forms = _forms_of(values[FORMS_KEY])
@@ -1067,6 +1209,44 @@ def machine_forms(env):
                                            "\"program\", a list of program words, and optionally \"script\", one "
                                            "word)" % FORMS_KEY)
     return forms, None
+
+
+def _letters(text):
+    return re.sub(r"[^a-z]", "", text.lower())
+
+
+def _near(text, meant):
+    """True when `text` looks like a slip for `meant`: the same letters in another case or spacing, or a ratio of
+    0.85 or more by difflib (a letter dropped, added or swapped)."""
+    a, b = _letters(text), _letters(meant)
+    return bool(a) and (a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.85)
+
+
+def _near_miss(text, values):
+    """What in the profile looks meant for the guard but is not what it reads (finding 19 of the v2.7.1 review), or
+    None. Read as "nothing forbidden", such a slip would switch the forms off unseen, so the guard refuses instead:
+    a heading near "Values the tools read" when there is no such heading; under that heading, a fence that is not
+    "```json" but names json or opens on `{`; a key of the values block near "forbidden_commands"."""
+    if isinstance(values, dict):
+        keys = [k for k in values if k != FORMS_KEY and _near(k, FORMS_KEY)]
+        return "a key %r in its values block, near %r" % (keys[0], FORMS_KEY) if keys else None
+    lines = text.splitlines()
+    headings = [(i, ln.strip().lstrip("#").strip()) for i, ln in enumerate(lines) if ln.lstrip().startswith("#")]
+    exact = [i for i, title in headings if title == tp.PROFILE_HEADING]
+    if not exact:
+        near = [title for _, title in headings if _near(title, tp.PROFILE_HEADING)]
+        return "a heading %r, near the values block's heading" % near[0] if near else None
+    start = exact[0]
+    level = len(lines[start].strip()) - len(lines[start].strip().lstrip("#"))
+    for i in range(start + 1, len(lines)):
+        t = lines[i].strip()
+        if t.startswith("#") and len(t) - len(t.lstrip("#")) <= level:
+            break
+        if t.startswith(("```", "~~~")):
+            after = lines[i + 1].strip() if i + 1 < len(lines) else ""
+            if "json" in t.lower() or (t in ("```", "~~~") and after.startswith("{")):
+                return "a fence %r under the values block's heading, which is not ```json" % t
+    return None
 
 
 def _broken_profile(path, what):
@@ -1226,6 +1406,21 @@ def _unquote(word):
     return word[1:-1] if len(word) > 1 and word[0] == word[-1] and word[0] in "'\"" else word
 
 
+def _brace_split(token):
+    """A PowerShell token with its script-block braces split off (`{git` is `{`, `git`; `main}` is `main`, `}`).
+    A token with a quote in it, or a braced variable (`${x}`), is kept whole; `@{` (a hashtable) stays one token."""
+    if "'" in token or '"' in token or "${" in token:
+        return [token]
+    parts = [p for p in re.split(r"([{}])", token) if p]
+    merged = []
+    for part in parts:
+        if part == "{" and merged and merged[-1].endswith("@"):
+            merged[-1] += "{"
+        else:
+            merged.append(part)
+    return merged
+
+
 def _powershell_programs(text):
     """The commands PowerShell runs that the shell parse does not put first in a simple command: the one after a
     leading `$name =` (`$r = python x.py`), and the first one inside a script block `{ ... }` (`try { python x.py }`,
@@ -1235,7 +1430,7 @@ def _powershell_programs(text):
     lex.whitespace_split = True
     lex.commenters = ""
     try:
-        tokens = list(lex)
+        tokens = [part for token in lex for part in _brace_split(token)]
     except ValueError:
         return []
     commands, current = [], []
@@ -1328,6 +1523,69 @@ def _git(args):
     return None, []
 
 
+def _branch_lists(rest):
+    """True when `git branch <rest>` only lists branches (BRANCH_LIST_FLAGS, BRANCH_LIST_VALUES): no name to create,
+    no -d, -m, -c, -f, -u or other form that changes one."""
+    listing = any(a in ("-l", "--list") or re.fullmatch(r"-[arvi]*l[arvil]*", a) for a in rest)
+    i = 0
+    while i < len(rest):
+        arg = rest[i]
+        key = arg.split("=", 1)[0]
+        if arg == "--":
+            return listing
+        if key in BRANCH_LIST_VALUES:
+            i += 1 if "=" in arg else 2
+            continue
+        if key in BRANCH_LIST_FLAGS or re.fullmatch(r"-[arvil]+", arg):
+            i += 1
+            continue
+        if arg.startswith("-") or not listing:
+            return False  # an option that is not a listing one, or a name with no --list: it makes or changes one
+        i += 1
+    return True
+
+
+def _writing_arg(sub, arg):
+    """True when `arg` makes the read-only git subcommand `sub` write a file or start a program
+    (HELPER_GIT_WRITING_LONG by any prefix from two letters, `-O`, and for grep a short cluster holding O)."""
+    key = arg.split("=", 1)[0]
+    if key.startswith("--") and len(key) >= 4 and any(name.startswith(key[2:]) for name in HELPER_GIT_WRITING_LONG):
+        return True
+    return arg.startswith("-O") or (sub == "grep" and bool(GREP_SHORT_PAGER.match(arg)))
+
+
+def _helper_git_refused(args):
+    """The label of a git command line (its words after `git`) that a helper may not run, or None when it is one of
+    the read-only forms (HELPER_GIT_READ, HELPER_GIT_READ_FORMS). Fails closed: an unknown subcommand, an alias and
+    an unknown option before the subcommand are refused."""
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg in HELPER_GIT_GLOBALS:
+            i += 2
+        elif arg.split("=", 1)[0] in HELPER_GIT_GLOBALS[1:] or arg in HELPER_GIT_GLOBAL_FLAGS:
+            i += 1
+        elif arg.startswith("-"):
+            return arg  # `-c core.pager=...`, `--exec-path=...`: it sets what git runs
+        else:
+            break
+    else:
+        return None  # `git --version`
+    sub, rest = arg.lower(), args[i + 1:]
+    if sub in HELPER_GIT_READ:
+        writing = [a for a in rest if _writing_arg(sub, a)]
+        return "%s %s" % (sub, writing[0]) if writing else None
+    if sub == "branch":
+        return None if _branch_lists(rest) else "branch " + " ".join(rest[:1])
+    if sub in HELPER_GIT_READ_FORMS:
+        first = rest[0].lower() if rest else None
+        if sub in ("remote", "reflog") and first is not None and first.startswith("-"):
+            plain = [a for a in rest if not a.startswith("-")]  # `git remote -v`, `git reflog -n 5`
+            first = plain[0].lower() if sub == "remote" and plain else None
+        return None if first in HELPER_GIT_READ_FORMS[sub] else ("%s %s" % (sub, first or "")).strip()
+    return sub
+
+
 def _runs_merge_tool(program, args):
     """True when the command runs merge.py: as the program, or as the script an interpreter is given.
     `cat tools/merge.py`, `git add tools/merge.py` and a commit message that names it do not run it."""
@@ -1372,13 +1630,17 @@ PRINTERS = ("echo", "printf", "write-output", "write-host", "cat", "grep", "egre
 
 def _command_flags(command):
     """What a command line does that the guards care about: {"merge": the line runs a merge or the merge tool,
-    "pushes": [the arguments after each `git push`], "git": the set of git subcommands used}."""
-    merges, pushes, git_subs = False, [], set()
+    "pushes": [the arguments after each `git push`], "git": the set of git subcommands used, "not_read": the
+    labels of the git command lines that are not a helper's read-only forms (_helper_git_refused)}."""
+    merges, pushes, git_subs, not_read, runs_git = False, [], set(), set(), False
+    git_env = sorted({m.group(0).upper() for m in GIT_ENV_NAME.finditer(command)})
     for program, args in _simple_commands(command):
         if _runs_merge_tool(program, args):
             merges = True
         if program == "git":
+            runs_git = True
             sub, rest = _git(args)
+            not_read.add(_helper_git_refused(args))
             if sub:
                 git_subs.add(sub)
             if sub == "merge":
@@ -1390,17 +1652,24 @@ def _command_flags(command):
                 git_subs.add("worktree remove --force")
         elif program not in PRINTERS and "git" in [
                 os.path.basename(a.replace("\\", "/")).lower().removesuffix(".exe") for a in args]:
-            # `xargs git push`, a wrapper the scanner does not strip: a git word, then the subcommand
-            at = [os.path.basename(a.replace("\\", "/")).lower().removesuffix(".exe") for a in args].index("git")
-            sub, rest = _git(args[at + 1:])
-            if sub == "push":
-                git_subs.add(sub)
-                pushes.append(rest)
+            # `xargs git push`, `find -exec git status {} + -exec git add {} +`, a wrapper the scanner does not strip:
+            # each git word, then its subcommand (finding 3 of the GuardFix review: not only the first)
+            words = [os.path.basename(a.replace("\\", "/")).lower().removesuffix(".exe") for a in args]
+            for at in [i for i, w in enumerate(words) if w == "git"]:
+                runs_git = True
+                sub, rest = _git(args[at + 1:])
+                not_read.add(_helper_git_refused(args[at + 1:]))
+                if sub == "push":
+                    git_subs.add(sub)
+                    pushes.append(rest)
         elif program == "gh":
             words = [a for a in args if not a.startswith("-")]
             if any(words[i:i + 2] == ["pr", "merge"] for i in range(len(words))):
                 merges = True
-    return {"merge": merges, "pushes": pushes, "git": git_subs}
+    git_env = git_env if runs_git else []
+    not_read.update("%s (an environment setting git reads, named in a command that runs git)" % name
+                    for name in git_env)
+    return {"merge": merges, "pushes": pushes, "git": git_subs, "not_read": not_read - {None}, "git_env": git_env}
 
 
 def _command(tool_input):
@@ -1640,6 +1909,18 @@ def _powershell_reading(text, join):
             stack.append(["cmd", 0])
             out.append("$(")
             i += 2
+            continue
+        elif ch == "{" and _last(out) == "$":  # `${env:X}`: a braced variable name is one word
+            end = text.find("}", i)
+            end = n - 1 if end < 0 else end
+            out.append(text[i:end + 1])
+            i = end + 1
+            continue
+        elif ch in "{}":
+            # a script block's brace is a token of its own, glued or not: `if ($?) {git push origin main}` runs
+            # `git push origin main` (finding 11 of the v2.7.1 review, item 83); `@{` (a hashtable) stays one token
+            out.append("{ " if ch == "{" and _last(out) == "@" else " %s " % ch)
+            i += 1
             continue
         elif ch == "(":
             stack[-1][1] += 1
@@ -1903,7 +2184,7 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
         command = _command(tool_input)
 
         def judge(text, tool, reading):
-            refuse_shell_writes(text, hook, root, SHELL_CLASSES)
+            refuse_shell_writes(text, hook, root, SHELL_CLASSES, tool=tool)
             _refuse_claude(text, reading, command, hook, root, seatkind or "unknown")
             refuse_machine_forms(text, tool, profile)
             return _command_flags(text)
@@ -1985,7 +2266,13 @@ def _entry(config, agent, lenient=False):
     table = config["sub_agents"]
     if not isinstance(table, dict):
         raise Refuse("atrio.json sub_agents is present but is not a table; the guard refuses every sub-agent call")
-    entry = table.get(agent)
+    # a key is matched case-folded (finding 19 of the v2.7.1 review): `Pj-Helper` written for `pj-helper` would
+    # otherwise leave the type unnamed, judged by the unnamed rules and not by its own entry
+    keys = [k for k in table if isinstance(k, str) and tp.fold(k) == tp.fold(agent)]
+    if len(keys) > 1:
+        raise Refuse("atrio.json sub_agents has %s, entries that differ only in letter case; the guard cannot tell "
+                     "which judges %s, so it refuses" % (", ".join(sorted(keys)), agent))
+    entry = table.get(keys[0]) if keys else None
     if entry is not None and not isinstance(entry, dict):
         raise Refuse("atrio.json sub_agents.%s is malformed; the guard refuses" % agent)
     return entry
@@ -2069,7 +2356,7 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
         whole_repo = agent if "tools" in entry else None
 
         def judge(text, tool, reading):
-            refuse_shell_writes(text, hook, root, classes, whole_repo)
+            refuse_shell_writes(text, hook, root, classes, whole_repo, tool)
             _refuse_claude(text, reading, command, hook, root, "subagent")
             refuse_machine_forms(text, tool, profile)
             _refuse_agent_git(agent, entry, config, _command_flags(text))
@@ -2101,12 +2388,17 @@ def _refuse_agent_git(agent, entry, config, flags):
         raise Refuse("%s never merges (%s); the TL merges through the merge tool"
                      % (agent, "I9" if helper else "I4" if reviewer else "I3"))
     # the git rule before the push form, so a helper is told it pushes nothing rather than how a worker pushes
-    if (helper or reviewer) and flags["git"] & set(REVIEWER_GIT_REFUSED):
+    if helper and flags["not_read"]:
+        raise Refuse("%s makes no commit, push or change of the repository: no %s (I9); its git runs only the "
+                     "read-only forms (status, log, show, diff, grep, ls-files, rev-parse, stash list and the others "
+                     "docs/atrio-guard.md names)%s%s"
+                     % (agent, ", ".join(sorted(flags["not_read"])), _scratch_way(flags["git"]),
+                        ". A search that only mentions such a name passes as plain `grep` or `rg` instead of git, or "
+                        "with the name left out of the git command (search for a part of it); otherwise ask the TL"
+                        if flags["git_env"] else ""))
+    if reviewer and flags["git"] & set(REVIEWER_GIT_REFUSED):
         named = ", ".join(sorted(flags["git"] & set(REVIEWER_GIT_REFUSED)))
-        way = _scratch_way(flags["git"])
-        if helper:
-            raise Refuse("%s makes no commit, push or change of the repository: no %s (I9)%s" % (agent, named, way))
-        raise Refuse("%s changes nothing it reviews: no %s (I4)%s" % (agent, named, way))
+        raise Refuse("%s changes nothing it reviews: no %s (I4)%s" % (agent, named, _scratch_way(flags["git"])))
     branches = _name_list(entry, "no_push_to", agent)
     if branches:
         integration = config.get("integration_branch", "main")

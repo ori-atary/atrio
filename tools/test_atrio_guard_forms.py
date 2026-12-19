@@ -305,6 +305,44 @@ def test_a_broken_block_refuses_every_shell_call(root, cfg, text):
     assert "any editor" in reason
 
 
+NEAR_MISSES = {
+    "heading case": profile_text([{"program": ["python"]}], heading="## values the tools read"),
+    "heading colon": profile_text([{"program": ["python"]}], heading="## Values the tools read:"),
+    "heading slip": profile_text([{"program": ["python"]}], heading="## Values the tool reads"),
+    "fence spaced": profile_text([{"program": ["python"]}]).replace("```json", "``` json"),
+    "fence jsonc": profile_text([{"program": ["python"]}]).replace("```json", "```jsonc"),
+    "fence tilde": profile_text([{"program": ["python"]}]).replace("```json", "~~~json").replace("\n```\n", "\n~~~\n"),
+    "fence bare": profile_text([{"program": ["python"]}]).replace("```json", "```"),
+    "key case": profile_text().replace('"python"', '"Forbidden_Commands": [{"program": ["python"]}], "python"'),
+    "key dash": profile_text().replace('"python"', '"forbidden-commands": [{"program": ["python"]}], "python"'),
+    "key slip": profile_text().replace('"python"', '"forbiden_commands": [{"program": ["python"]}], "python"'),
+    "key beside": profile_text([]).replace('"python"', '"ForbiddenCommands": [{"program": ["python"]}], "python"'),
+}
+
+
+@pytest.mark.parametrize("make", sorted(NEAR_MISSES))
+def test_a_near_miss_in_the_profile_refuses_every_shell_call(root, cfg, make):
+    # finding 19 of the v2.7.1 review: a slip in the heading, the fence or the key read as "nothing forbidden" would
+    # switch the forms off unseen; the guard refuses, as for a broken block, and names what it reads
+    path = put_profile(cfg, NEAR_MISSES[make])
+    forms, why = tg.machine_forms({"CLAUDE_CONFIG_DIR": str(cfg)})
+    assert forms is None and "installation profile %s has a " % path in why, why
+    assert '"Values the tools read"' in why and "```json" in why and '"forbidden_commands" key' in why, why
+    reason = reason_of(hook_run(env_for(root, cfg), CALLERS[0], "Bash", "git status")[1])
+    assert "refuses every shell call" in reason and "any editor" in reason, reason
+
+
+@pytest.mark.parametrize("text", [
+    profile_text([{"program": ["python"]}], heading="## Other values"),
+    "# P\n\n## Values the tools read\n\nNo block yet.\n\n```text\nan example\n```\n",
+    profile_text([{"program": ["python"]}]).replace("## Launch lines", "## Launch lines\n\n```json\n{}\n```"),
+], ids=["other heading", "a text fence", "a json fence in another section"])
+def test_what_is_not_a_near_miss_is_read_as_before(cfg, text):
+    put_profile(cfg, text)
+    forms, why = tg.machine_forms({"CLAUDE_CONFIG_DIR": str(cfg)})
+    assert why is None, why
+
+
 @pytest.mark.parametrize("make", ["a folder", "not utf-8"])
 def test_a_profile_that_cannot_be_read_refuses_every_shell_call(root, cfg, make):
     path = cfg / "atrio" / "LOCAL.md"
