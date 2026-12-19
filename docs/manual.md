@@ -217,8 +217,9 @@ file it wrote or a commit it made in a shell); a second end for the same record 
 end is refused until its steps are on record, and the check-in is asked for once. A gate that hits a fault of its
 own lets the call through and logs it: the gates stop drift, and they are not a lock.
 
-**A smaller window moves the lines earlier.** The lines follow the setting. Under a setting of 293,000 tokens a role's start and two steps of work no longer fit before the hand-over
-line. The gauge says so once, keeps the lines as far as the setting allows, and work goes on.
+**A smaller window moves the lines earlier.** The lines follow the setting. Under a setting of 293,000 tokens a role's
+start and two steps of work no longer fit before the hand-over line. The gauge says so once, keeps the lines as far as
+the setting allows, and work goes on.
 
 **An idle window compacts by itself.** A window whose context has passed a threshold (200,000 tokens by default)
 and is then left alone for about an hour is compacted by Claude Code; the shortest wait measured was 55 minutes. Nothing is lost, because a role brings its
