@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 17:23 UTC (PublicCheck phase 1 built, both runners red; phase 2 running). Seat
+Last event covered: 2026-12-19, 17:30 UTC (GuardFix built; draining at the short-step line). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -29,10 +29,15 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   stage by name; plain `git push` (the guard refuses `-q` for workers); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running (`atrio-20261219-1`):** Lane PublicCheck, a Sonnet worker in `.worktrees/atrio-20261219-1-publiccheck`
-  (phase 1 at aad2d88: the first run FAILED on both runners; phase 2 RUNNING, a fresh Sonnet worker: public annotations
-  per failed test, then the failure list per OS = the discovery for findings 4, 14, 20). Lane GuardFix, an Opus worker in `.worktrees/atrio-20261219-1-guardfix`
-  (findings 10, 11, 19, 4; paused on its own background work at about 205k context). Opened 16:50 UTC.
+- **Running (`atrio-20261219-1`), DRAINING since 17:30 (the short-step line):** agent `a81682d7394e5a2f3`, Lane
+  PublicCheck phase 2 (Sonnet; worktree `.worktrees/atrio-20261219-1-publiccheck`, branch
+  `issue/atrio-20261219-1-publiccheck`, head aad2d88 at its start): the workflow posts one public annotation per
+  failed test, then it reads the failure list per OS (the discovery for findings 4, 14, 20). Told to finish its
+  phase, push, report in its last commit, end.
+- **Built, waiting for review:** Lane GuardFix at **9a5cc2d1b1115d6ecd6f78b0034a42347accd115** (lane line). NEXT after
+  the hand-over: ONE fresh Opus review (high-assurance; branch, head, the brief's findings 10, 11, 19, 4; read with
+  git archive or a detached worktree), the record, merging line, `tools/merge.py`. Report the Windows drive-rooted
+  hole to the CTO for the backlog with the merge.
 - **NEXT:** each lane's review (GuardFix: Opus) and merge; PathsFix sized from PublicCheck's first run; DocsFix;
   GaugeFix when a slot is free; Signing after GaugeFix (Linux and Windows 11, same mechanism commit); CostPerTask;
   ReleaseOps (notes for the CTO's Releases for v2.6, v2.6.1, v2.7).
@@ -49,7 +54,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- None (main pushed by the CTO at bacaa60).
+- 17:30 UTC 12-19 to agent a81682d7394e5a2f3: the drain line.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/3`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
