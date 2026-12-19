@@ -111,8 +111,8 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 - None.
 
 ## Messages sent, not yet acknowledged
-- 09:13 UTC 12-19 to the CTO and the Architect: hold pushes, MarksFix merging (background task `bd9rfepc2`); "released"
-  after it.
+- 10:38 UTC 12-19 to the CTO: hold pushes, Gate1Bash merging. To the Architect: push your local 35b95ba first, then
+  hold. My a1ce8a3 (the merging line) waits for 35b95ba on origin; the merge starts after my push.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: the CTO's `/cto/75`-`/cto/77` and plain notes (R6, the autostash, the stall); the Architect's
