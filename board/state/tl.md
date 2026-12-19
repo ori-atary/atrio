@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-20, 22:51 UTC (the v2.7.1 cut merging; Cut271 built at 7c71cdd, in review; the CEO wants v2.7.1 finished now: lean, one review, minors named; Cut271 commits local, push next; the badge's go in; /architect/3 relayed to the Cut271 worker; lane Cut271 opened; PublicCheck MERGED at ed349fd; all v2.7.1 lanes on main; waiting for the CTO's note and tag). Seat
+Last event covered: 2026-12-20, 23:49 UTC (the v2.7.1 cut MERGED at 6d1969f, public check green; WEEKLY LIMIT: after the CTO's tag only the install, then stop; no CIGate1 merge, no v2.7.2 lanes, no new agents, no extra messages until the week resets; the v2.7.1 cut merging; Cut271 built at 7c71cdd, in review; the CEO wants v2.7.1 finished now: lean, one review, minors named; Cut271 commits local, push next; the badge's go in; /architect/3 relayed to the Cut271 worker; lane Cut271 opened; PublicCheck MERGED at ed349fd; all v2.7.1 lanes on main; waiting for the CTO's note and tag). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -37,7 +37,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   DocsFix at 00041e6 (head ab83358; R9 and the floor line on the CEO's goes; 5850 passed); PathsFix at 877ceac
   (head 0c00709; 5865 passed). Spend at the last merge since 16:40: 127.1M (role windows 73.4M, 58%).
 - **Lane PublicCheck: MERGED** at ed349fd (12-20 22:25; 5867 passed, 1 xpassed). Spend since 16:40 12-19: 173.6M (role windows 65%). Main released. Later: the README badge commit, for its own CEO go via the CTO.
-- **Lane Cut271:** worktree `.worktrees/atrio-20261219-1-cut271`, branch `issue/atrio-20261219-1-cut271` (from 65fb3c3); BUILT at 7c71cdd04a5e176f86a3f332eb4726b6fb7e5c6c (badge 938e1e0; head and badge sent to the CTO 22:48); review PASS-WITH-MINORS (record `...-cut271-7c71cdd0.md`; agent `a9eff19c1a92e50e1` ended); goes: the note a598968, the badge 2026-12-20-go-v2-7-1-cut-readme-badge.md; MERGE RUNNING from 22:51 (holds asked); NEXT: released; the public check at the merge commit (push to main triggers it? if not, read its run on main); the merge commit to the CTO when green; the CTO tags v2.7.1; then MY scratch-clone install as for v2.7; the worker was agent `a7884b2188c13181d` (Sonnet, started 12-20 22:26): the cut, facts.md/adopting.md v2.7.1, the badge README-only last commit; the badge's go 99cdc50 IN; `/architect/3` wording and the test change (the standard's phrase pinned to STANDARD.md's first line) SENT to the worker; then one Sonnet review, the heads to the CTO (the badge's go), merge; then the CTO tags.
+- **Lane Cut271:** worktree `.worktrees/atrio-20261219-1-cut271`, branch `issue/atrio-20261219-1-cut271` (from 65fb3c3); BUILT at 7c71cdd04a5e176f86a3f332eb4726b6fb7e5c6c (badge 938e1e0; head and badge sent to the CTO 22:48); review PASS-WITH-MINORS (record `...-cut271-7c71cdd0.md`; agent `a9eff19c1a92e50e1` ended); goes: the note a598968, the badge 2026-12-20-go-v2-7-1-cut-readme-badge.md; MERGED at 6d1969f5ad1fa1a0428a4065893bf8549b9a9f43 (5868 passed); public check run 50553048427 GREEN; released; sent to the CTO 23:49. NEXT, ONLY: after the CTO's tag v2.7.1, the scratch-clone install as for v2.7, then STOP. the worker was agent `a7884b2188c13181d` (Sonnet, started 12-20 22:26): the cut, facts.md/adopting.md v2.7.1, the badge README-only last commit; the badge's go 99cdc50 IN; `/architect/3` wording and the test change (the standard's phrase pinned to STANDARD.md's first line) SENT to the worker; then one Sonnet review, the heads to the CTO (the badge's go), merge; then the CTO tags.
 - **Lane CIGate1:** worktree `.worktrees/atrio-20261219-1-cigate1`, branch `issue/atrio-20261219-1-cigate1`, head
   **8fdf73e457ae3c6174526f12eeeb1ad829b84a84**; reviews: b406dac FAIL (a real gate-1 defect, on main: a state commit
   then a decision commit in one shell call in the same second passed Stop), 90a7dca PASS-WITH-MINORS, 8fdf73e PASS
@@ -67,7 +67,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- 12-20 22:51 UTC to the CTO and the Architect: hold main for the cut's merge.
+- 12-20 23:49 UTC to the CTO: the cut merged at 6d1969f, public check green, for the tag.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/8`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
@@ -85,6 +85,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   streams, marks. **`<scratch>/atrio-drills/`** and older fixtures as before; **`<scratch>/cigate1-live/`** the gate-1 live fixture (`run.sh` rebuilds it with a fresh session id, `check.sh` reads a run).
 
 ## Honest misses
+- 2026-12-19 22:52 UTC: the state commit's check and push ran in one command again (only my commit went). Two calls, always.
 - 2026-12-19:
   - 16:54 UTC the push check and the push ran in one command again, with the CTO's b95dda5 in the list; the CTO's own push won the race and carried both, so nothing changed. The check and the push are two calls, always.
   - 13:42 UTC Docs-Text's merge failed its suite after 28 minutes on a test that pins the standard's old sentence: the delta check of a CEO-text paste ran no test. Before a merge, run the test files that read the changed paths (grep the tests for the file name) on the head.
