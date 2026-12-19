@@ -49,6 +49,7 @@ next. GaugeFix starts when a v2.7.1 lane has merged and a slot is free. Signing 
 - **Lane CIGate1**: `issue/atrio-20261219-1-cigate1`, the one test the public run fails on both runners (gate 1, a decision committed after a state-only commit).
 
 ## Lane states
+- 2026-12-19 20:52 UTC Lane CIGate1: fix round 1 built at 90a7dca (Opus, about 86k tokens): in the gate, a counting commit with the state file still clean against HEAD is timed at the call's end; the test with real commit times plus three variants (fail 3 of 3 on the old gauge, pass 5 of 5); docs/gauge-failures.md says the case. One Opus delta review running; the capped live test before the merge (after v2.7.1's tag).
 - 2026-12-19 20:45 UTC Lane PublicCheck: the mark pushed at 75e1bb9 (Sonnet, about 56k tokens; the root conftest.py only, the test XPASSes on the desk); public run 50537561626 running.
 - 2026-12-19 20:43 UTC Lane PublicCheck: `/cto/8` (c): the gate-1 test marked an expected failure (not strict) in the root conftest.py, citing the CIGate1 record; no file under skills/ changes. A Sonnet worker; then the public run again.
 - 2026-12-19 20:43 UTC Lane CIGate1: `/cto/8`: the overrun accepted; the fix round, the capped live test and the Opus delta review go on; the merge waits for v2.7.1's tag (a gauge change needs a new signing) and goes into v2.7.2's signed set, removing the expected-failure mark.
