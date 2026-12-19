@@ -12,6 +12,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 
 | The question | Read |
 |---|---|
+| I am new, and I will be a project's CEO. Where do I start? | `manual.md`, read once from start to end |
 | What is built, what is armed, and how far has each been seen to hold? | `adopting.md`, "Status" and "Enforcement, said plainly" |
 | What may a role, a worker or a reviewer do, and what does the guard not stop? | `atrio-guard.md`, "What each rule is" and "Named limits" |
 | Every tool call in the project is refused. What now? | `atrio-guard.md`, "Locked out" |
@@ -38,6 +39,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 |---|---|
 | `architecture.md` | **the architecture's standing rules,** in one place: the module map and its boundaries, the conventions, the interfaces between modules, the dependency list, the decisions in force, each with where it was decided. STANDARD §2 and §3 make this the page where a rule starts to bind |
 | `facts.md` | the public facts the website quotes: what ATRIO is, version, prerequisites, install, the platform table, limitations. Its headings are fixed; each change is one commit, pointed to the CTO |
+| `manual.md` | "Working with a trio": the one page for a person new to ATRIO who will be a project's CEO, in twelve short parts with links to the deep pages (consult `atrio-20261217-8`, part 2). A first draft since 2026-12-19: its cold read and its walk-through have not run, and the README does not link it yet |
 | `adopting.md` | install, the status of every part, the test count, the detail behind the platform table, the repository's layout |
 | `adopting-existing-roles.md` | for the CEO of a project that already runs its own roles: what `/atrio` does there, in order, what it keeps, what the CEO decides, how to go back; each step traced to the skill's section |
 | `atrio-guard.md` | the guards: each rule and its strength, the named limits, the lock-out roads, the live-test record |

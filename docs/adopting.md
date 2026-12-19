@@ -4,6 +4,8 @@ The README says what ATRIO is and how to start it; `docs/vision.md`, the long RE
 needs around that: how to install it, what is built today and what is not, and where things live. It is kept by the
 Architect and changes with every merge.
 
+**New to ATRIO?** Start with `docs/manual.md`, "Working with a trio": one page, read from start to end.
+
 **As of 2026-12-15.**
 
 ## Install

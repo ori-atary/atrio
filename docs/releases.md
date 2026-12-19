@@ -48,7 +48,8 @@ before the tag.
    - Before the cut, the Architect says in one line that `docs/**` and the manual (`docs/manual.md`) are true for this
      release, naming the manual's sections it checked.
    - The CTO cites that line when it brings the note (step 3).
-   - Until the manual exists (it comes with v2.7), the line covers the other pages under `docs/`.
+   - The manual exists since 2026-12-19 as a first draft, written for v2.7. Its cold read and its walk-through
+     (consult `atrio-20261217-8`, part 4) come before the line is given for that release.
 2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
    It is code-class (it lives under `skills/`), so it merges like any code, on a fresh reviewer's verdict.
 3. **The CTO brings the CEO the note** with the commit it would tag, and asks for the go. The note is the thing the
