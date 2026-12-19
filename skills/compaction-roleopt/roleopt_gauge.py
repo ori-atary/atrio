@@ -61,8 +61,8 @@ a key of the role in .claude/roleopt.json; with no key a role behaves as before:
   as a note (consult atrio-20261218-1, forward line atrio-20261218-1/architect/7). An event log that cannot answer
   for the boot (missing, unwritable, failed during the boot, or with no start of it) is the gate's fault: said once,
   and `booted` passes with `checks: fault`. The post-tool hook logs those calls while booting. No boot is implied
-  while it is on. While booting with it on, gate 1 holds the turn's end once for each boot, and gate 4 every spawn until `booted`
-  passes.
+  while it is on. While booting with it on, gate 1 holds the turn's end once for each boot, and gate 4 every spawn
+  until `booted` passes.
 - `front_page` (a path; default none): the CTO's seat is given that page's "Next for the CEO" at its re-boot.
 The session-start hook's text after a compaction or a resume stays within TEXT_MAX characters, in this order: the boot
 line, "Next for the CEO", the head of the state file cut at a line's end, the board note (dropped first). Its sizes go
@@ -2331,7 +2331,8 @@ def _check(args: list[str]) -> None:
     def miss_text(m: Json) -> str:
         d = cast(Json, m.get('detail') or {})
         if d.get('gate') == 1 and d.get('boot'):
-            return (f'; a turn let end during an open boot ({d.get("missing")} checks missing, gate 1) '
+            n = d.get('missing')
+            return (f'; a turn let end during an open boot ({n} check{"" if n == 1 else "s"} missing, gate 1) '
                     f'at {m.get("at")}')
         if d.get('gate') == 1:
             return (f'; a turn let end with its state file older than its record ({d.get("record")}), '
@@ -2358,6 +2359,19 @@ def _check(args: list[str]) -> None:
         elif _posint(setting) and isinstance(got, int):
             lo, hi = setting - BAND_BELOW[1], setting - BAND_BELOW[0]
             band = f'{"in" if lo <= got <= hi else "OUT OF"} the band {lo} to {hi}'
+            # A compaction gate 2 held came after the holds' own turns. The first hold's reading is where the harness
+            # first tried to compact: it must itself lie in the band, or the setting is wrong and the holds only
+            # hide it. Gate 2 never holds after `handed-off`, so every hold in the span came before it.
+            # The first-try anchor is the gauge's reading, while `got` may be the harness's count. Two cases fall to
+            # OUT, on the safe side: a first hold with no reading, and a compaction with a count but no gauge reading.
+            holds = [e for e in span if e.get('event') == 'refused'
+                     and cast(Json, e.get('detail') or {}).get('gate') == 2]
+            first_r = holds[0].get('reading') if holds else None
+            last_r = ce.get('reading')
+            if got > hi and isinstance(first_r, int) and lo <= first_r <= hi and isinstance(last_r, int):
+                band = (f'past the band {lo} to {hi} by {got - hi}; the first try came at {first_r}, in the band; the '
+                        f'gauge\'s readings grew {last_r - first_r} across {len(holds)} '
+                        f'hold{"" if len(holds) == 1 else "s"} of gate 2: the holds\' doing, not a fault')
         else:
             band = 'band unknown (no setting logged)'
         text = (f'present {ce.get("at")}, kind {kind}, trigger {d.get("trigger")}, {size_s}, {band}; '
