@@ -208,8 +208,8 @@ Nothing here is called built before it is merged and its tests pass.
 | A guide for a project with an older trio | Written on 2026-12-14: `docs/adopting-existing-roles.md`, each step read from the `/atrio` skill's text. No such project has been through the road yet, and the page says so. |
 
 **Tests:** run `<python> -m pytest skills tools`; `tools/` holds the tools' and the installer's tests. There is no
-CI. The count on `main` changes with every merge; the Architect records it after each: 5646 passed and 4 skipped at
-`f8d0edd`, on the reference machine, on 2026-12-19 (the merge tool's own required check, in that commit's message;
+CI. The count on `main` changes with every merge; the Architect records it after each: 5865 passed and 5 skipped at
+`877ceac`, on the reference machine, on 2026-12-19 (the merge tool's own required check, in that commit's message;
 three are file names Windows refuses, the fourth a start-load test that Windows skips). That run took
 twenty-nine minutes there; at `a5a127c` on 2026-12-15 it
 was 3102 tests in twenty. One test that failed now and then
