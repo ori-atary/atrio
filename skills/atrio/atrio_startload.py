@@ -287,7 +287,8 @@ def project_folder_name(project):
 
 
 def memory_folder(project, home):
-    """The project's folder under `<home>/.claude/projects/`, by its exact name only: a name matched in another case
+    """The project's folder under `projects/` in the user's Claude folder (CLAUDE_CONFIG_DIR when set, else
+    `<home>/.claude`), by its exact name only: a name matched in another case
     could be another project's folder on a case-sensitive disk, and on Windows the disk already ignores case."""
     path = os.path.join(config_dir(home), "projects", project_folder_name(project))
     return path if os.path.isdir(path) else None

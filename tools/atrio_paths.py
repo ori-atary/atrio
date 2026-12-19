@@ -71,7 +71,8 @@ Rules
     governing. `.worktrees` and `.worktrees/<slug>` alone stay literal. classify never strips.
   - `root` is the main checkout, the folder that holds `.worktrees/`, never the session's cwd and never a
     worktree. It goes through the same absolute-path handling as a target and must be an existing directory
-    that holds a `.git` directory (a worktree has a `.git` file, a subfolder has none); otherwise PathError.
+    that holds a `.git` folder, or a `.git` file whose gitdir pointer leads to a repository folder that is not a
+    linked worktree's (a submodule); a worktree's `.git` file or a subfolder is refused with PathError.
   - to_repo_relative resolves both sides with os.path.realpath, so a symlink or junction cannot disguise the
     target, and compares case-insensitively on Windows. Either separator is accepted; `..` is resolved.
     On Windows the forms `\\\\?\\X:\\...`, `//?/X:/...` and the Git Bash `/x/...` (one letter) are first
@@ -288,11 +289,6 @@ def _absolute(path):
         if text[:4] == "//?/":
             text = text[4:]  # `\\?\X:\...` is `X:\...`; `\\?\UNC\...` is left non-absolute and refused below
         text = from_git_bash(text)  # Git Bash `/d/...`
-        if text == "/tmp" or text.startswith("/tmp/"):
-            # Git Bash's `/tmp` is the temp folder. Python 3.13+ no longer counts a drive-less `/x` as absolute, so
-            # it would be refused as "not inside a drive"; it is mapped to the folder it names instead.
-            import tempfile  # here, not at the top: the guard imports this module on every tool call
-            text = tempfile.gettempdir().replace("\\", "/") + text[len("/tmp"):]
     # The next check and the absolute test in _real are redundant with the closed name set; they stay as
     # defence in depth, because a stray colon makes Windows realpath drop the whole prefix.
     if os.name == "nt" and ":" in text[2:]:
@@ -331,7 +327,8 @@ def _is_main_checkout(folder):
     target = first[len("gitdir:"):].strip()
     if not os.path.isabs(target):
         target = os.path.join(folder, target)
-    return os.path.isdir(target) and not os.path.exists(os.path.join(target, "commondir"))
+    return (os.path.isdir(target) and os.path.isfile(os.path.join(target, "HEAD"))
+            and not os.path.exists(os.path.join(target, "commondir")))
 
 
 def to_repo_relative(path, root):

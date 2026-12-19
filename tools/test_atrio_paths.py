@@ -237,19 +237,11 @@ class TestWindowsForms:
     def test_extended_length_outside_is_outside(self, root):
         assert tp.to_repo_relative("\\\\?\\" + str(root.parent / "outside" / "f"), root) is None
 
-    def test_git_bash_tmp_is_the_temp_folder(self, root):
-        # Python 3.13+ no longer counts a drive-less `/tmp/x` as absolute; Git Bash's `/tmp` is the temp folder
-        import tempfile
-        temp = Path(tempfile.gettempdir())
-        assert tp.to_repo_relative("/tmp/atrio-x/f.txt", root) is None  # outside the root, and no PathError
-        inside = temp / "atrio-paths-root"
-        (inside / ".git").mkdir(parents=True, exist_ok=True)
-        try:
-            assert tp.to_repo_relative("/tmp/atrio-paths-root/docs/a.md", inside) == "docs/a.md"
-            assert tp.to_repo_relative("/tmp", inside) is None
-        finally:
-            (inside / ".git").rmdir()
-            inside.rmdir()
+    @pytest.mark.parametrize("form", ["/tmp/atrio-x/f.txt", "\\tmp\\x\\proj\\.claude\\settings.json", "/tmp"])
+    def test_a_drive_less_tmp_is_refused_never_outside(self, root, form):
+        # Git Bash's `/tmp` is not mapped: a drive-less path is refused (never None, which would mean "outside")
+        with pytest.raises(tp.PathError, match="d:/folder/file"):
+            tp.to_repo_relative(form, root)
 
     def test_a_form_that_works_is_named_in_the_refusal(self, root):
         with pytest.raises(tp.PathError, match="d:/folder/file"):
@@ -379,6 +371,33 @@ def test_root_that_is_a_worktree_is_refused(root):
 
 def test_main_checkout_root_with_git_dir_is_accepted(root):
     assert tp.to_repo_relative(_abs(root, "a.py"), root) == "a.py"
+
+
+def test_root_whose_gitdir_is_a_plain_folder_is_refused(root, tmp_path):
+    (root / ".git").rmdir()
+    plain = tmp_path / "plainfolder"
+    plain.mkdir()
+    (root / ".git").write_text("gitdir: %s\n" % str(plain).replace("\\", "/"))
+    with pytest.raises(tp.PathError):
+        tp.to_repo_relative(_abs(root, "a.py"), root)
+
+
+def test_a_real_submodule_is_accepted_as_root(tmp_path):
+    def git(cwd, *args):
+        subprocess.run(["git", "-c", "protocol.file.allow=always", "-c", "user.name=t", "-c", "user.email=t@example.com",
+                        *args], cwd=cwd, check=True, capture_output=True, timeout=120)
+    sub_src, parent = tmp_path / "subsrc", tmp_path / "parent"
+    for folder in (sub_src, parent):
+        folder.mkdir()
+        git(folder, "init", "-q")
+        (folder / "f.txt").write_text("x\n")
+        git(folder, "add", "f.txt")
+        git(folder, "commit", "-q", "-m", "init")
+    git(parent, "submodule", "add", "-q", str(sub_src).replace("\\", "/"), "sub")
+    inner = parent / "sub"
+    assert (inner / ".git").is_file()
+    assert (inner / ".git").read_text().startswith("gitdir: ../.git/modules/sub")
+    assert tp.to_repo_relative(str(inner / "f.txt"), inner) == "f.txt"
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows path forms")

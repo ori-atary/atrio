@@ -2152,7 +2152,7 @@ def _deny(reason, entry):
 
 def _check_root(root):
     try:
-        tp.to_repo_relative(root, root)  # the root must be a main checkout (a .git directory)
+        tp.to_repo_relative(root, root)  # the root must be a main checkout (a `.git` folder, or a `.git` file pointing to a repository folder that is not a linked worktree)
     except tp.PathError as exc:
         raise Refuse("CLAUDE_PROJECT_DIR %r is not the main checkout (%s)" % (root, exc)) from None
 

@@ -1236,7 +1236,7 @@ def run_label(repo, branch, head, scratch_root):
 
 def _plain(value):
     text = "unknown" if value in (None, "") else str(value)
-    return text if re.fullmatch(r"[A-Za-z0-9:._+/\\ -]{1,300}", text) else show(text)
+    return text if re.fullmatch(r"[A-Za-z0-9:._+~/\\ -]{1,300}", text) else show(text)
 
 
 def busy_message(label):
