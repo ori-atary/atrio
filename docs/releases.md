@@ -71,10 +71,12 @@ before the tag.
      the mechanism's, the harness's or the mark's own.
    - The CTO cites the signature record when it brings the note (step 3).
    - It is never part of the suite, and no release delivers `tools/`: an adopting project does not run it.
-   - **As of 13:13 local (11:13 UTC) on 2026-12-19, v2.7 has no signature.** Its first run that morning did not sign: 11
-     marks passed, 2 failed and 2 were not exercised, as the marks tool merged since scores it
-     (`docs/adopting.md`, "Status"). Both failures were the mechanism's and are mended on `main` (`4544098`). A
-     second run was launched at that commit; its result is in the lane file of brief `atrio-20261216-2`.
+   - **As of 13:24 local (11:24 UTC) on 2026-12-19, v2.7 has no signature.** Two runs were made that day and neither
+     signed (`docs/adopting.md`, "Status"). The first showed that gate 1 did not see a commit made in a shell, which
+     is mended on `main` (`4544098`). The second, at that commit, showed gate 1 seeing such commits; its four failed
+     marks were diagnosed as faults of the marks and of the run's own prompt, not of the mechanism. A third run, tuned so that
+     every mark can be exercised, is the one that can sign; its result is in the lane file of brief
+     `atrio-20261216-2`.
 2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
    It is code-class (it lives under `skills/`), so it merges like any code, on a fresh reviewer's verdict.
 3. **The CTO brings the CEO the note** with the commit it would tag, and asks for the go. The note is the thing the

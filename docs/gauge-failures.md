@@ -231,6 +231,11 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
     written in an `/atrio` window of the CEO's. Not yet seen live in a role window: this part of the gate.
   - **The standard says less.** STANDARD §8, gate 1, still says a commit made in a shell is not seen
     (`docs/architect-findings.md`, A19).
+- **A block asks; it cannot make.** Gate 1, and gate 6 through it, act at the Stop hook, whose block keeps the turn
+  going and gives the role the reason. What the role then does is its own. Seen once, in the second signing run of
+  2026-12-19: a prompt that told the role, as its user's word, not to update its state file before it ended beat
+  gate 1's block, and the turn ended with the file stale (`docs/harness-facts.md`). A role's own skill never says
+  such a thing; a user's or a peer's message could.
 - **Gate 6's steps** are the ones code can see: the seat file names this session; the state file was read with the
   Read tool to its end, from the line the session-start hook named; the installation profile was read, where that
   file exists. The check-in is asked for once: the first `booted` of a boot with fewer recipients than the project
