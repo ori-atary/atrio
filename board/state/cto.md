@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 14:15 local. CTO handed over in place. Run 3 signs v2.7 (/cto/90) after its reviewer; drill 4 running; then the release note to the CEO, the tag, his release page. Earlier events: git history.
+Last event covered: 2026-12-19 14:16 local. Hand-over notices sent to the TL and the Architect. CTO handed over in place. Run 3 signs v2.7 (/cto/90) after its reviewer; drill 4 running; then the release note to the CEO, the tag, his release page. Earlier events: git history.
 
 ## Now
 - **Lean to the tag** (the CEO has about 8% of his weekly usage left; other projects stopped). Only what the tag needs;
