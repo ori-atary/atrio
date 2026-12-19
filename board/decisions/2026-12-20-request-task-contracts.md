@@ -37,3 +37,5 @@ same shape rises to an Architect design or a CTO request, and the briefs under i
 **The CTO's note:** this fits item 142 (the TL's independence). A contract the CTO sets and a review checks is what
 lets the people above the TL judge by promises rather than by every step (idea 4). Backlog item 143, P1, designed
 with item 142.
+
+**Addendum (2026-12-20, 01:17 local).** The CEO: "sounds good. they do should be designed together (142 and 143) and planned for 2.8". Items 142 and 143 are designed together and planned for release 2.8.
