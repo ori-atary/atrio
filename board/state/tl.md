@@ -45,7 +45,8 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 - **NOW, the merge queue** (`/cto/77`): main fails `tools/test_atrio_governing.py::test_c_...` since c08b12a (the
   `/atrio` record's quoted pytest commands), so GaugeFU's merge was REFUSED. Lane **RecordSkip** (fast, Sonnet
   `ae3f5a19169ef98cc`, `<scratchpad>/recordskip-brief.md`, branch `issue/atrio-20261216-2-recordskip`) skips
-  `.claude/atrio_record_*.md` alone, pinned by a test; then a delta review and the Architect's challenge, its merge.
+  exact dated record names only (the Architect's challenge: sound), BUILT at **ecef3d4** (398 pass, mutations fail both
+  ways); its Opus review runs; then its merge.
   Then in order: **GaugeFU** a64da6d3 (`<scratchpad>/merge-gaugefu.sh`), **docs-tie** ad8a7146
   (`<scratchpad>/merge-docstie.sh`), **HarnessFU** a57fdf0d (PASSED WITH MINORS, record `...-harnessfu-a57fdf0d.md`;
   write `merge-harnessfu.sh`). Each merge: holds of both, the tool in the background, "released", the spend line.
@@ -57,7 +58,8 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   FAILED (six stumbles, all twelve answered), the walk-through PASSED WITH STUMBLES; both lane lines (00:3x UTC) went
   to the Architect for the folds. The Architect's answer `-17-8/architect/6`: it folds the manual on main itself (cold read a-e,
   walk 3-4, the manual's side of 1 and 5); a worker on (1) folds E1-E3 and P1 of the wording page
-  (`LOCAL.example.md` for walk 1, 2, 5, code class, so one review; the picture's nices) once E1-E3 are pushed; (f) and
+  (`LOCAL.example.md` for walk 1, 2, 5, code class, so one review; the picture's nices) (Sonnet `a78ba631d69b519f0`, `<scratchpad>/docstext-fold-brief.md`: rebase onto main, E1-E3, P1; no push: I push
+  with `--force-with-lease`); (f) and
   STANDARD §1's half of (d) go to the CTO as findings. Then a fold worker, a second cold read, the CEO's go at (1)'s head. (1) merges with or after
   the v2.7 tag and RELEASE.md's 2.7 section (its "v2.7" lines are untrue before). (2) `issue/atrio-20261216-2-docs-tie`
   at **69dc046** PASSED WITH MINORS (record `...-docs-tie-69dc0467.md`); fix round 1 (should-fix 1, nices 1 and 3) by Sonnet
