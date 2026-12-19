@@ -26,9 +26,9 @@ at 08:47 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
   stage by name; plain `git push` (the guard refuses `-q` for workers); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** LedgerText worker `a0012fe6` (branch `issue/atrio-20261216-2-ledgertext`, worktree
-  `.worktrees/atrio-20261216-2-ledgertext`, from main at ec13d09; phase: the build; drained 11:19: finish, push,
-  report in its last commit). Nothing else.
+- **Running:** none at the hand-over. LedgerText BUILT at **88963c6** (Sonnet, about 58k tokens; the ledger item says to
+  start the sub-agent now with the Agent tool, not a background shell command, not deferred; 177 signing tests;
+  report in its last commit). Started after the hand-over (ids in the lane lines): its review and run 2's diagnosis.
 - **NEXT, in order:**
   1. **Run 2's diagnosis** (`/cto/81` form, agreed by the CTO 11:22): one narrow helper, about 1.5M, on run 2's fixture
      `<scratch>/atrio-signing-run2-20261219` (marks in its `marks.json`): marks 5 and 6 (no event at the hand-over
