@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 13:20 local. Run 2 ended at 12.0M: 9 PASS, 4 FAIL (marks 5, 6: early hand-over; 12 and stale: gate 1 blocked twice but the state ended stale), 2 NOT EXERCISED. Diagnosis (1.5M) under /cto/81 first; run 3 waits. Signing so far about 22.3M of 34M/51M. Tag likely tomorrow morning. The CEO's go on S1 open. Earlier events: git history.
+Last event covered: 2026-12-19 13:23 local. Ruling /cto/89: run 2's fails are the marks and the workload's prompt, no product fault; a fix folded onto LedgerText (mark 6 accepts an empty-drain early hand-over, mark 5 strict with the workload working to the line, leg_stale the final stop, the prompt line reworded); item 139; harness fact to the Architect. Then run 3. Tag likely tomorrow morning. The CEO's go on S1 open. Earlier events: git history.
 
 ## Now
 - **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
