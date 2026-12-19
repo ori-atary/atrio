@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 16:51 UTC (brief atrio-20261219-1 planned and accepted, `/cto/1`; PublicCheck and GuardFix running). Seat
+Last event covered: 2026-12-19, 16:53 UTC (local branch clean-up after `/cto/2`; PublicCheck and GuardFix running). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -36,28 +36,23 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **NEXT:** each lane's review (GuardFix: Opus) and merge; PathsFix sized from PublicCheck's first run; DocsFix;
   GaugeFix when a slot is free; Signing after GaugeFix (Linux and Windows 11, same mechanism commit); CostPerTask;
   ReleaseOps (notes for the CTO's Releases for v2.6, v2.6.1, v2.7).
-- **Sent to the CTO for deletion (`/cto/1` (b)):** 29 merged remote branches and 12 `ceo-trio` ones; six unmerged
-  others left to the CTO's call. After the deletion: remove the matching local worktrees and branches (the list
-  below).
+- **Branches (`/cto/2`):** the CTO deleted 30 merged remote branches and 12 `ceo-trio` ones. Locally 16:53: 29 merged worktrees and branches removed; KEPT: `.worktrees/atrio-20261216-2-spend` (an untracked scratch folder, unread) and the 12 unmerged local `ceo-trio` branches (the last refs to their commits; the CEO's choice). The four `design/*`, `-20261214-11-standard`, `-20261215-2-readme` remote branches stay (the CTO takes them to the CEO).
 - **After v2.7 (for the CTO, in v2.7's lane lines):** the signing marks' and the release note's minors; GaugeFU nices
   1-3; Docs-Tie nices; HarnessFU N-1; RecordSkip nice 1; MarksFix S1's test and the `SLACK_S` comment; Gate1Bash's
   nested-folder gap; the drill's blank-line minor; drill 1. This repository's own `.claude/` settings lack gate 1's
   shell entry until a CEO `/atrio` window.
 - **Spend:** v2.7's last total 2,032.6M (at RecordSkip's merge). For the open brief take a total with
   `tools/atrio_spend.py spend --since 2026-12-19T16:40:00Z` at each merge.
-- **Merged worktrees for a clean-up:** `.worktrees/atrio-20261217-1-allowedtext`, `-5-logo`, `-15-1-release`, and
-  `-16-2-` `t`, `gauge`, `guard`, `s`, `k`, `83`, `107`, `records`, `docs`, `log`, `gitenv`, `spend`, `harness`, `gates`,
-  `cycle-text`, `lines`, `item128`, `gaugefu`, `harnessfu`, `docs-tie`, `recordskip`, `marksfix`, `gate1bash`,
-  `ledgertext`, `releasenote`, `docs-text`.
+- **Older worktrees still present** (briefs -14-8, -14-11, -15-2): not in the deleted list; left.
 
 ## Messages received, not yet handled
 - None.
 
 ## Messages sent, not yet acknowledged
-- 16:51 UTC 12-19 to the CTO: the branch list for deletion.
+- 16:53 UTC 12-19 to the CTO: the clean-up done; spend worktree and 12 ceo-trio branches kept, reasons given.
 
 ## Message ids handled since the last hand-over
-- 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
+- 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1`, `/cto/2`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
   `-18-1/architect/14`, and acks of holds (no ack needed).
 
 ## Messages drafted, not sent
