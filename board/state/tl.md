@@ -30,7 +30,9 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   pass; pushed by me with a lease on 1ce3338 at 08:36 UTC); the last narrow cold read and delta review PASSED (record `...-docs-text-6ffa01ec.md`);
   the CEO's go request sent to the CTO at 08:41 UTC (head 6ffa01ec, naming R7; spend about 21M
   measured with Docs-Tie, about 1.5x of 14M; a guessed 30M sent first and corrected); the signing run's preparation started: my helper drafts
-  `<scratchpad>/signing-prep.md` (marks, prerequisites, rehearsal commands, owed live checks, the idle leg, open questions). **`/cto/78`:** after handed-off, work on in short steps and start narrow
+  `<scratchpad>/signing-prep.md` (marks, prerequisites, rehearsal commands, owed live checks, the idle leg, open questions): DONE.
+  Asked the CTO at 08:5x UTC: the cap per run (none granted; standing under $1), the figure (recommended the brief's
+  34M/51M, not my 50M/75M), one rehearsal. The rehearsal starts on the CTO's word. **`/cto/78`:** after handed-off, work on in short steps and start narrow
   sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
   the hand-over (gauge texts: item 136). ETAs given: cold read 08:45,
   the go request 09:15, the signing preparation 09:20 UTC.
@@ -49,7 +51,7 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   4. The CEO's go request (through the CTO) on README, vision and the manual at the head, naming R7.
   5. The branch merges with or after the v2.7 tag and RELEASE.md's 2.7 section (its "v2.7" lines are untrue before).
   Brief templates: `<scratchpad>/docstext-fold-brief.md`; cold-read prompt as in the 01:18 UTC spawn.
-- **Then the signing run's preparation** (50M/75M): the rehearsal (`push_on_item` near Q-15, `subagent_items` before
+- **Then the signing run's preparation** (brief: 34M/51M): the rehearsal (`push_on_item` near Q-15, `subagent_items` before
   174,000; `sign_config.json` unchanged); owed live: the role reads the fixture's profile and runs the skill's
   `booted` after the compaction. Its idle leg waits on a task notice, never a hand-written poll (agreed with the CTO).
   **Drill 4's final run** (10M/14M) on the final main (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new
