@@ -28,7 +28,8 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 ## Work in flight (agent task ids, brief ids)
 - **Runs:** Docs-Text's fold round 2 BUILT at **6ffa01e** (rebased onto main, E3, R7 matched, the blank line; 3986 targeted
   pass; pushed by me with a lease on 1ce3338 at 08:36 UTC); the last narrow cold read and delta review PASSED (record `...-docs-text-6ffa01ec.md`);
-  the CEO's go request sent to the CTO; next: the signing run's preparation. **`/cto/78`:** after handed-off, work on in short steps and start narrow
+  the CEO's go request sent to the CTO at 08:41 UTC (head 6ffa01ec, naming R7; spend about 21M
+  measured with Docs-Tie, about 1.5x of 14M; a guessed 30M sent first and corrected); next: the signing run's preparation. **`/cto/78`:** after handed-off, work on in short steps and start narrow
   sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
   the hand-over (gauge texts: item 136). ETAs given: cold read 08:45,
   the go request 09:15, the signing preparation 09:20 UTC.
