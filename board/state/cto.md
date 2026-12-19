@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 13:18 local. The TL hands over in place (reminded of /cto/78: no waiting). Lane LedgerText building (0.5M/0.8M), then its review and merge, then the tuned third run. Run 2 running. Tag about 18:30-19:30 if run 3 passes. The CEO's go on S1 open. Earlier events: git history.
+Last event covered: 2026-12-19 13:20 local. Run 2 ended at 12.0M: 9 PASS, 4 FAIL (marks 5, 6: early hand-over; 12 and stale: gate 1 blocked twice but the state ended stale), 2 NOT EXERCISED. Diagnosis (1.5M) under /cto/81 first; run 3 waits. Signing so far about 22.3M of 34M/51M. Tag likely tomorrow morning. The CEO's go on S1 open. Earlier events: git history.
 
 ## Now
 - **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
