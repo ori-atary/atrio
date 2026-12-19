@@ -126,8 +126,9 @@ wired into Claude Code's hooks, watches each role window:
   carries on.
 
 The lines are token amounts, set down from the window's auto-compact setting. With the reference setting of
-400,000 they lie at 280,000, 330,000 and about 366,000. A smaller setting moves them earlier, and under a setting
-of 293,000 a window cannot hold a role
+400,000 they lie at 280,000, 330,000 and about 366,000. A smaller setting moves them earlier.
+Under a setting of 293,000 a role's start and two steps of work no longer fit before the hand-over line: the gauge
+says so once, keeps the lines as far as the setting allows, and work goes on
 ([the manual, part 8](https://github.com/ori-atary/atrio/blob/main/docs/manual.md#8-hand-over-and-compaction-seen-from-outside)).
 
 The same plan as one column, read from the bottom up. The role's own lines and the harness's are in two colours:
