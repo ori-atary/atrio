@@ -49,8 +49,11 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   **then spawn part B** on a fresh Opus worker with `<scratchpad>/harnessfu-fixB-brief.md` (same branch, after A pushes);
   then one delta review (split if large), then the merge after GaugeFU. Rehearsal: `push_on_item` near Q-15,
   `subagent_items` before 174,000.
-- **Docs' text part** with the second picture (13.5M/20M, re-priced by `/cto/71`); holds `--board` help text (S1 of
-  `docs-88a5c6ef`) and two zone spellings.
+- **NEXT after the boot, open Lane Docs-Text** (`/cto/74`, acked at 00:2x UTC 12-19 with 14M central, 21M buffered; brief at
+  e0243b7): the cold read and walk-through of `docs/manual.md` (consult -17-8 part 4) on fresh strong-tier agents; the
+  tie test for the manual's numbers; README and vision from the Architect's wording page (coming) with both pictures,
+  on the lane's branch; the CEO gives one go on README, vision and manual at its head (CEO-gated). Holds `--board`
+  help text (S1 of `docs-88a5c6ef`) and two zone spellings. Reviews split by part (`/cto/71`).
 - **Signing** (50M/75M): after HarnessFU and GaugeFU. **Drill 4's final run** (10M/14M) on the final main
   (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID). **The tag waits for:** the signing run, the
   docs gate, drill 4's final run. Drill 1 after the tag.
