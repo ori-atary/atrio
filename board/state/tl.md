@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 21:20 UTC (handed over in place at 21:20: GuardFix, DocsFix, PathsFix MERGED; PublicCheck PASS at bcfba04, its public run watched; CIGate1 ready for v2.7.2). Seat
+Last event covered: 2026-12-19, 21:21 UTC (the CEO's go on PublicCheck's .github/; run 50540973431 running; handed over in place at 21:20: GuardFix, DocsFix, PathsFix MERGED; PublicCheck PASS at bcfba04, its public run watched; CIGate1 ready for v2.7.2). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -40,9 +40,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   head **bcfba041722d33dd060d585a6bc70e684b904fd0**; review PASS (record `...-publiccheck-bcfba041.md`; the earlier
   FAIL at 75e1bb9 was a duplicate conftest hook). The gate-1 test carries a non-strict xfail (`/cto/8` (c)) in the root
   conftest.py. The run at 75e1bb9 (50537561626) was GREEN on both runners. NEXT: when the run at bcfba04 is green,
-  send the CTO the branch and head for the CEO's go on `.github/` (the branch touches `.github/workflows/check.yml`,
-  `conftest.py`, `pytest.ini`, `tools/test_public_check_conftest.py`); on the go: merging line, holds, `tools/merge.py`.
-  Then the README badge (CEO-gated, a later phase).
+  THE CEO'S GO IS IN (21:21): `board/decisions/2026-12-19-go-v2-7-1-public-check.md` (1403fe4), head 45053d9, paths [.github/workflows/check.yml]; the CTO's condition: merge only when the public run at the merge head is green on both runners. Run 50540973431 at bcfba04 RUNNING (watcher task in this window). On green: merging line, holds, `tools/merge.py issue/atrio-20261219-1-publiccheck bcfba041722d33dd060d585a6bc70e684b904fd0 --brief atrio-20261219-1`, released, spend. Then the README badge (CEO-gated, a later phase).
 - **Lane CIGate1:** worktree `.worktrees/atrio-20261219-1-cigate1`, branch `issue/atrio-20261219-1-cigate1`, head
   **8fdf73e457ae3c6174526f12eeeb1ad829b84a84**; reviews: b406dac FAIL (a real gate-1 defect, on main: a state commit
   then a decision commit in one shell call in the same second passed Stop), 90a7dca PASS-WITH-MINORS, 8fdf73e PASS
