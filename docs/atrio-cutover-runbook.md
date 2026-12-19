@@ -144,8 +144,8 @@ Not made mechanical, and why:
 
 Run with Claude Code 2.1.345 on Windows 11, in a throwaway fixture project outside the repository (its own copy of the
 guard, config and a worker agent definition; the sub-agent guard hook on every tool call in `.claude/settings.json`, with the matcher string `*` (not the patch's alternation `Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task|SendMessage`, which a separate probe is to check);
-the interpreter's full path in untracked local settings), through headless `claude -p --model claude-sonnet-5-5
---permission-mode bypassPermissions`, each call capped. The default config folder was used, with nothing linked into it.
+the interpreter's full path in untracked local settings), through headless `claude -p` on the economical tier
+with `--permission-mode bypassPermissions`, each call capped. The default config folder was used, with nothing linked into it.
 The fixture is deleted.
 
 | Run | Where | What it did | Result | Cost (USD) |
