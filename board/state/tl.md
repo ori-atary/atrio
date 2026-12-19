@@ -65,7 +65,7 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 - None.
 
 ## Messages sent, not yet acknowledged
-- "TL handing over in place" to the CTO and the Architect at 23:30 (no ack needed).
+- HarnessFU's FAIL to the CTO at 00:15 UTC 12-19 (no ack needed).
 
 ## Message ids handled since the last hand-over
 - 2026-12-18 since the 10:24 re-boot: the CTO's `/cto/61` to `/cto/65` (each acked); the Architect's `seat/architect/20`,
