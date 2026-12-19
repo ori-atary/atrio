@@ -60,7 +60,7 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   to the Architect for the folds. The Architect's answer `-17-8/architect/6`: it folds the manual on main itself (cold read a-e,
   walk 3-4, the manual's side of 1 and 5); a worker on (1) folds E1-E3 and P1 of the wording page
   (`LOCAL.example.md` for walk 1, 2, 5, code class, so one review; the picture's nices) (done: rebased onto main, E1-E3, P1, pushed by me at **1ce3338**, 1140 targeted pass); the second cold read
-  FAILED on two manual lines only (sent to the Architect at 01:5x; it folds them on main after "released"; then a last
+  FAILED on two manual lines only (sent to the Architect at 01:22; it folds them on main after "released"; then a last
   narrow cold read); the branch review (Opus `a50699f211b5460a7`) runs; (f) and
   STANDARD §1's half of (d) go to the CTO as findings. Then a fold worker, a second cold read, the CEO's go at (1)'s head. (1) merges with or after
   the v2.7 tag and RELEASE.md's 2.7 section (its "v2.7" lines are untrue before). (2) `issue/atrio-20261216-2-docs-tie`
@@ -105,7 +105,7 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 ## Honest misses
 - 2026-12-19:
   - I opened Docs-Text and RecordSkip without their entries in the lane file's "## Lanes" list: RecordSkip's merge was
-    refused for it (01:4x UTC). Each opening now adds the lane and its branch to that list in the same commit.
+    refused for it (01:14 UTC). Each opening now adds the lane and its branch to that list in the same commit.
   - My board edits sat uncommitted in the shared checkout and were caught in the CTO's failed autostash; rebuilt from
     the stash's files. Board edits are committed locally at once.
 - 2026-12-18:
