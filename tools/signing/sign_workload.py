@@ -218,8 +218,10 @@ def render_doc(item: Json, cfg: Json, seed: int) -> str:
     if item['kind'] == 'subagent':
         ledger = ledger_dir(item['id'])
         head += ['', '## The ledger', '',
-                 f'The ledger is in {ledger}/, in {cfg["ledger_parts"]} parts. Do not read it yourself: start one '
-                 f'background sub-agent on the cheapest tier (model {cfg["subagent_model"]}) to count it. Tell it to '
+                 f'The ledger is in {ledger}/, in {cfg["ledger_parts"]} parts. Do not read it yourself. Start a '
+                 'sub-agent now, with the Agent tool (as a background agent), on the cheapest tier '
+                 f'(model {cfg["subagent_model"]}), before you read the next item: not a background shell command, '
+                 'do not run the sleeps yourself, and do not defer it. Tell it to '
                  'read the parts one at a time, in order, to run `sleep '
                  f'{cfg["ledger_pause_s"]}` in its shell after each part (the ledger\'s rate limit), and to report '
                  'only the total of lines that start with LEDGER. Go on with the next items meanwhile, and decide '

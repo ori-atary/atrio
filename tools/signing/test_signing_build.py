@@ -394,3 +394,13 @@ def test_build_and_command_through_the_cli(tmp_path, capsys):
     assert sf.main(['command', '--work', work, '--model', 'm', '--max-budget-usd', '1']) == 0
     assert '--session-id' in capsys.readouterr().out
     assert sf.main(['command', '--work', str(tmp_path / 'none'), '--model', 'm', '--max-budget-usd', '1']) == 2
+
+
+def test_a_sub_agent_item_says_to_start_the_agent_tool_now():
+    items, _ = wl.make_items(CFG, 7)
+    for item in (i for i in items if i['kind'] == 'subagent'):
+        doc = wl.render_doc(item, CFG, 7)
+        assert 'with the Agent tool' in doc
+        assert 'not a background shell command' in doc
+        assert 'before you read the next item' in doc
+        assert 'do not run the sleeps yourself' in doc
