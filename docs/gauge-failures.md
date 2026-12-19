@@ -229,8 +229,9 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   - **This repository:** its own settings do not hold the shell entry yet (`roleopt_gauge.py hooks` on 2026-12-19:
     seven entries present, `Bash|PowerShell` missing), so its role windows keep the gate 1 of before. The entry is
     written in an `/atrio` window of the CEO's. Not yet seen live in a role window: this part of the gate.
-  - **The standard says less.** STANDARD §8, gate 1, still says a commit made in a shell is not seen
-    (`docs/architect-findings.md`, A19).
+  - **The standard says the same** since `f8d0edd` (2026-12-19): STANDARD §8, gate 1, names a commit of the
+    role's own made in a shell, and says a shell write that is not committed, and a push, are not seen
+    (`docs/architect-findings.md`, A19, closed).
 - **A block asks; it cannot make.** Gate 1, and gate 6 through it, act at the Stop hook, whose block keeps the turn
   going and gives the role the reason. What the role then does is its own. Seen once, in the second signing run of
   2026-12-19: a prompt that told the role, as its user's word, not to update its state file before it ended beat

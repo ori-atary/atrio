@@ -323,3 +323,10 @@ role may write (`docs/gauge-failures.md`, "The gates", with the one named limit)
 (`board/decisions/2026-12-19-go-v2-7-readme-vision-manual.md`, "The standard's sentence S1"). It is on the docs
 branch with M1 and M2, read there by the Architect at `98ea3f3`: all three are as worded on this page. The branch
 merges with or after the tag.
+
+## Merged, 2026-12-19
+
+The docs branch merged at `f8d0edd` (written at 16:14 local, 14:14 UTC). Read on `main` by the Architect: M1 and M2
+in `docs/manual.md`, part 8, and S1 in STANDARD §8 are as worded on this page; the vision names the helpers; both
+badges say v2.7. This page is now a record of what was proposed and what the CEO took. A later change to the
+README, the vision, the manual or the standard needs a go of its own.

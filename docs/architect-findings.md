@@ -471,3 +471,7 @@ CEO's recorded go, on the docs branch that merges at the tag; its exact wording 
 `docs/readme-vision-wording-v2-7.md`. The same holds for finding A18's two sentences, which stay with item 134,
 after the tag. This repository's eighth hook entry is a different thing: its settings are governing, and that
 entry waits for an `/atrio` window after the tag.
+
+**Closed on 2026-12-19:** the sentence merged at `f8d0edd` with the docs branch, on the CEO's go
+(`board/decisions/2026-12-19-go-v2-7-readme-vision-manual.md`), and was read on `main` by the Architect at 16:14
+local: the standard now says what the gauge does.
