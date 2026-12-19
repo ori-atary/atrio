@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 10:55 local. The signing run ended at 10.3M: 9 PASS, 4 FAIL (mark 5 late by one reading, mark 11 Q-17, mark 12 and gate 1 missed a stale state at the end), 2 NOT EXERCISED. Ruling /cto/81 sent: diagnose first (about 2M), fix only the product's, sign_marks.py crash fast-class, one more run 12M/18M. Told the CEO the tag moves to late tonight at best, likely tomorrow morning. Docs-Text waits for the CEO's go. Earlier events: git history.
+Last event covered: 2026-12-19 10:58 local. Diagnosis of the signing fails: gate 1 a product fault (Bash-made decisions not counted), mark 5 a one-reading lag (cause to settle), mark 11 the mark's rule. Ruling /cto/82 sent: Lane Gate1Bash 4M/6M, marks fold into MarksFix, a timestamp check, then one more run 12M/18M. Docs-Text waits for the CEO's go. Earlier events: git history.
 
 ## Now
 - **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
