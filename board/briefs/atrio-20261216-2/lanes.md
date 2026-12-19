@@ -132,6 +132,8 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
   gauge lines; fast class, 1M/1.5M; with marks 5 and 11 (`/cto/82` ii), 1.5M/2M more.
 - **Lane Gate1Bash**: `issue/atrio-20261216-2-gate1bash`, `/cto/82` (i) and `/cto/83`: gate 1 counts a decision
   committed in a shell; Opus, 4M/6M.
+- **Lane LedgerText**: `issue/atrio-20261216-2-ledgertext`, `/cto/88`: the signing workload's ledger item says to
+  start the sub-agent at once with the Agent tool; fast class, 0.5M/0.8M.
 - **Lane GitEnv**: `issue/atrio-20261216-2-gitenv`, backlog item 120 (`/cto/57`): one shared helper drops inherited
   `GIT_` variables for every existing git call in `tools/` and `skills/`.
 - **Lane Lines**: `issue/atrio-20261216-2-lines`, item 124's gauge part (`/cto/62`, `/cto/63`): `place_lines` without
@@ -398,6 +400,8 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-19 10:41 UTC Lane Gate1Bash: merging on its verdict board/reviews/issue-atrio-20261216-2-gate1bash-a6ef50e6.md (the first two runs were refused before their tests: the record's `ceo_only` held text, and the go records were not in the tool's form; both fixed, 2a6bab0 and 1fe0f97).
 - 2026-12-19 11:10 UTC Lane Gate1Bash: MERGED at 4544098 (head a6ef50e; required check 5638 passed, 4 skipped, 29 min). Measured about 0.55M against 5M central (0.1x): 2 build steps, 1 fix round, 2 reviews, and two refusals before the tests from the record format. Released 11:09 UTC. This repository's windows keep today's gate 1 until a CEO `/atrio` window after the tag adds the shell entry to its settings. Backlog after the tag: a project folder inside a larger repository.
 - 2026-12-19 11:10 UTC Lane Signing: the second signing run launched (`/cto/81`-`/cto/85`; 12M/18M, cap $50; announced): a fixture from main 4544098 at the real config (294,000, boot_gate on; seed 1797678585) whose settings carry the PreToolUse `Bash|PowerShell` entry. Owed live: `tool_use_id` across the pre- and post-tool hooks, a post-tool hook on a failing shell call.
+- 2026-12-19 11:18 UTC Lane Signing: `/cto/87`: run 2 is gate 1's evidence (scored, no signature review); a tuned third run is the one that can sign. The tuning, checked against runs 1 and 2's readings (each item adds about 13.5k; the warning fired during Q-10 in both): `subagent_items` Q-07/Q-08 (spawned 25k to 39k before the warning; a sub-agent runs about 4 min, so it is still running at the warning), `push_on_item` Q-13 (about 19k of room before the hand-over line, against gate 5's 29.4k estimate of the appendix read), `appendix_tokens` unchanged; in a config copy, `sign_config.json` unchanged. `/cto/88`: accepted; the ledger item's wording is fixed first, since in both runs the role used a background shell command or deferred instead of the Agent tool.
+- 2026-12-19 11:18 UTC Lane LedgerText: opened from main at ec13d09 (`/cto/88`), worktree `.worktrees/atrio-20261216-2-ledgertext`; a Sonnet worker, then one Opus review. The ledger item (`tools/signing/sign_workload.py` ~:218-225) says to start the sub-agent now with the Agent tool, not a background shell command, and not to defer it; with a test. No CEO-gated path. Estimate 0.5M central, 0.8M buffered.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
