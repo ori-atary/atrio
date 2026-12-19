@@ -49,6 +49,7 @@ next. GaugeFix starts when a v2.7.1 lane has merged and a slot is free. Signing 
 - **Lane CIGate1**: `issue/atrio-20261219-1-cigate1`, the one test the public run fails on both runners (gate 1, a decision committed after a state-only commit).
 
 ## Lane states
+- 2026-12-19 20:39 UTC Lane CIGate1: BUILT at b406dac (Sonnet, about 70k tokens): the test, not the gate: the test rewrites the state file after setting the commit time to now + 1 s, so on a slower runner the write lands at or after the record and the gate rightly says nothing (reproduced with a 1.2 s delay); the fix sets the state file's time before the commit, in the test only. One Opus review running.
 - 2026-12-19 20:35 UTC Lane CIGate1: opened from main (46718c4), worktree `.worktrees/atrio-20261219-1-cigate1`; a Sonnet worker finds the cause and fixes it, then one Opus review (gate logic). Estimate 6M central, 9M buffered.
 - 2026-12-19 20:35 UTC Lane PublicCheck: run 50533127234 at fdd30c9 READ: both runners fail 1 test, the same one, `skills/compaction-roleopt/test_roleopt_gate1_shell.py::test_a_decision_committed_after_a_state_only_commit_still_counts` (the Stop gate says nothing where it should name the commit); it passes on the desk. To lane CIGate1. Every earlier failure is gone. The annotation step works; the Node 20 deprecation notice stays.
 - 2026-12-19 20:02 UTC Lane PublicCheck: rebased on main (877ceac and later) cleanly by a Sonnet worker (about 51k tokens); force-pushed with a lease 0b6258a -> fdd30c9; public run 50533127234 started 20:00 UTC on both runners.
