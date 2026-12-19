@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 18:07 UTC (DocsFix opened with R9; GuardFix round 2 and PathsFix running). Seat
+Last event covered: 2026-12-19, 18:07 UTC (R9 acked to the CTO; three lanes running). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -58,7 +58,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- None.
+- 18:07 UTC 12-19 to the CTO: R9 acked, DocsFix opened; branch and head for its merge go follow.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/5`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
