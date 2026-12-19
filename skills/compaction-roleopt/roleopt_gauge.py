@@ -38,7 +38,8 @@ a key of the role in .claude/roleopt.json; with no key a role behaves as before:
   refusal is logged and says what to do. The session-start hook also gives the file's head (below).
   The same key switches on gates 1, 2, 4 and 5 and the step limit's measure (Lane Gates, phase 2):
   - gate 1, the Stop hook: a turn does not end while the state file is older than the turn's newest record (a sent
-    message, a spawn, or a write of a project file, each noted by the post-tool hook); one block for each record, and
+    message, a spawn, a write of a project file, or a commit of this seat's made in a shell, each noted by the
+    post-tool hook); one block for each record, and
     none while `stop_hook_active`. A later stop with that record still newer than the state file lets the turn end
     and is logged as `gate miss`, which `check` shows. A stop that ends the turn closes its records.
   - gate 2, the pre-compact hook run with --may-hold: an automatic compaction during a turn, past the short-step line
@@ -71,7 +72,7 @@ the Stop and pre-tool hooks is their JSON decision; a fault line they cannot car
 post-tool hook.
 
 How each hook entry blocks, and why a fault never does (the rule /compaction-roleopt's setup writes; HOOK_ENTRIES):
-- UserPromptSubmit, PostToolUse, SessionStart, Stop and the two PreToolUse entries: the command ends `|| exit 1`. The
+- UserPromptSubmit, PostToolUse, SessionStart, Stop and the three PreToolUse entries: the command ends `|| exit 1`. The
   gauge exits 0 always; Stop blocks by its JSON `{"decision": "block", "reason": ...}` and PreToolUse refuses by its
   JSON `permissionDecision: "deny"`, both on stdout with exit 0, so `|| exit 1` passes them through. A gauge that
   cannot run exits 1 (never 2), a non-blocking error: the harness says so and the work goes on.
@@ -126,6 +127,7 @@ from __future__ import annotations
 
 import contextlib
 import datetime
+import fnmatch
 import json
 import os
 import re
@@ -267,9 +269,17 @@ GATE2_HOLDS = 10
 HOLD_FLAG = '--may-hold'
 HOLD_EXIT = 75
 # Gate 1: the calls whose post-tool hook marks a record that the state file must be newer than. A call is told by its
-# tool, never by reading a shell command: a commit or a push made in a shell is not seen here.
+# tool, never by reading a shell command or its response: a sent message, a spawn, a file tool's write, and a commit
+# made in a shell. The commit is seen by what git holds, not by what the shell ran or printed: the pre-tool hook of a
+# shell call keeps HEAD, its post-tool hook reads HEAD again, and a new commit in between counts when it is this
+# seat's (shell_record). A shell write that is not committed is not seen, nor a push that adds no commit.
 SPAWN_TOOLS = ('Agent', 'Task')  # the sub-agent tool, and its name before 2.1.63
 WRITE_TOOLS = ('Write', 'Edit', 'NotebookEdit', 'MultiEdit')
+SHELL_TOOLS = ('Bash', 'PowerShell')
+SHELL_GIT_TIMEOUT_S = 3  # each git call around a shell call; one takes a few tens of milliseconds
+SHELL_KEEP_S = 6 * 3600  # a pre-tool snapshot whose post-tool hook never came (a refused call) is dropped after this
+SHELL_KEEP_N = 32  # and only the newest this many snapshots are kept
+SHELL_LOG_MAX = 50  # the most commits one shell call's range is read for
 # Gate 5 sizes a read before it runs from the bytes of the lines it asks for. Three bytes a token is on the high side
 # for English and code, so the size is rather over than under. Files of these kinds are not text and are not sized;
 # nor is a file whose lines would mean scanning more than READ_SCAN_MAX bytes.
@@ -930,10 +940,10 @@ def run_git(args, cwd=None, env=None, **kwargs):  # type: ignore[no-untyped-def]
     return subprocess.run(["git"] + list(args), cwd=cwd, env=git_env(env), **kwargs)
 
 
-def gauge_git(args: list[str], cwd: str) -> subprocess.CompletedProcess[bytes]:
-    """The gauge's one git call: run_git, never prompting, its output captured, within GIT_TIMEOUT_S."""
+def gauge_git(args: list[str], cwd: str, timeout: float = GIT_TIMEOUT_S) -> subprocess.CompletedProcess[bytes]:
+    """The gauge's one git call: run_git, never prompting, its output captured, within `timeout` seconds."""
     return run_git(args, cwd=cwd, env=dict(os.environ, GIT_TERMINAL_PROMPT='0'), capture_output=True,
-                   timeout=GIT_TIMEOUT_S, check=False)
+                   timeout=timeout, check=False)
 
 
 def committed(path: str) -> bool:
@@ -1138,8 +1148,8 @@ def inside(root: str, path: str) -> bool:
 
 def note_record(st: Json, hook: Json, root: str, sfile: str) -> None:
     """Gate 1's note, from a post-tool hook: the time of the newest call that makes a record or changes the work in
-    flight, by its tool: a sent message, a spawn, or a write of a file in the project other than the state file.
-    Raises on a fault."""
+    flight, by its tool: a sent message, a spawn, a write of a file in the project other than the state file, or a
+    commit of this seat's made in a shell (shell_record). Raises on a fault."""
     name = str(hook.get('tool_name') or '')
     ti: Any = hook.get('tool_input')
     fp: Any = cast(Json, ti).get('file_path') or cast(Json, ti).get('notebook_path') if isinstance(ti, dict) else None
@@ -1151,8 +1161,146 @@ def note_record(st: Json, hook: Json, root: str, sfile: str) -> None:
     elif name in WRITE_TOOLS and isinstance(fp, str) and fp and root and inside(root, fp) \
             and not same_file(fp, sfile):
         what = 'a write of ' + os.path.relpath(os.path.abspath(fp), os.path.abspath(root)).replace(os.sep, '/')
+    elif name in SHELL_TOOLS:
+        rec = shell_record(st, hook, root, sfile)
+        old: Any = st.get('record')
+        old_at: Any = cast(Json, old).get('at') if isinstance(old, dict) else None
+        if rec and not (isinstance(old_at, (int, float)) and old_at > rec['at']):
+            st['record'] = rec
     if what:
         st['record'] = {'at': time.time(), 'what': what[:WHY_MAX]}
+
+
+# A commit made in a shell (gate 1; consult atrio-20261218-1, its forward line of 2026-12-19, and ruling 83). The
+# gauge never reads the command or the call's response: it reads HEAD before and after the call, and judges each new
+# commit by what it is. One git call before, one after, and a third only when HEAD moved. Every git fault (no git,
+# no repository, an unborn or detached HEAD, a timeout) means no record, never a raise into the hook.
+# THE NAMED LIMIT (accepted, ruling 83): the gauge cannot tell which window made a commit. Two seats whose write lists
+# share a path, with shell calls open at the same moment, can each count the other's commit. The cost is one needless
+# update of a state file; it never hides a record. The exact cure, a git post-commit hook that logs the commit under
+# the shell's session id, waits for the event logs to show this limit biting.
+# Known misses besides (never another role's commit counted): a commit in a background shell call, in another
+# worktree or via `git -C`, a commit followed by a branch switch back in the same call, a snapshot lost when the state
+# lock is busy.
+
+def in_git_repo(root: str) -> bool:
+    """A cheap check before any git call: a `.git` (a directory, or a file in a worktree) in the root or above it."""
+    d = os.path.abspath(root)
+    while True:
+        if os.path.exists(os.path.join(d, '.git')):
+            return True
+        up = os.path.dirname(d)
+        if up == d:
+            return False
+        d = up
+
+def git_head(root: str) -> str | None:
+    """HEAD's commit when HEAD is on a branch; None when it is unborn or detached, or git cannot say. Never raises."""
+    try:
+        r = gauge_git(['rev-parse', 'HEAD', '--symbolic-full-name', 'HEAD'], root, SHELL_GIT_TIMEOUT_S)
+    except Exception:  # noqa: BLE001 - no git, a timeout: no record
+        return None
+    lines = r.stdout.decode('utf-8', 'replace').split()
+    if r.returncode or len(lines) != 2 or not lines[1].startswith('refs/heads/') \
+            or not re.fullmatch(r'[0-9a-f]{40,64}', lines[0]):
+        return None
+    return lines[0]
+
+
+def shell_start(st: Json, hook: Json, root: str) -> None:
+    """The pre-tool hook of a shell call: keep HEAD and the time under the call's id, for its post-tool hook. Snapshots
+    whose post-tool hook never came are dropped after SHELL_KEEP_S, and only the newest SHELL_KEEP_N are kept. Outside a
+    git repository no git runs."""
+    now = time.time()
+    kept: Any = st.get('shell_heads')
+    snaps: Json = {k: v for k, v in cast(Json, kept).items()
+                   if isinstance(v, dict) and isinstance(v.get('at'), (int, float)) and now - v['at'] < SHELL_KEEP_S} \
+        if isinstance(kept, dict) else {}
+    head = git_head(root) if root and in_git_repo(root) else None
+    if head:
+        snaps[str(hook.get('tool_use_id') or '')] = {'head': head, 'at': now}
+    if len(snaps) > SHELL_KEEP_N:
+        snaps = dict(sorted(snaps.items(), key=lambda kv: kv[1]['at'])[-SHELL_KEEP_N:])
+    if snaps:
+        st['shell_heads'] = snaps
+    else:
+        st.pop('shell_heads', None)
+
+
+def path_matches(rel: str, pattern: str) -> bool:
+    """A repo-relative name against a write-list pattern, with exact case: `*` within one part, `**` for any number of
+    parts (as the guard's PurePosixPath.full_match)."""
+    def m(ps: list[str], ss: list[str]) -> bool:
+        if not ss:
+            return not ps
+        if ss[0] == '**':
+            return any(m(ps[i:], ss[1:]) for i in range(len(ps) + 1))
+        return bool(ps) and fnmatch.fnmatchcase(ps[0], ss[0]) and m(ps[1:], ss[1:])
+    return m(rel.split('/'), pattern.split('/'))
+
+
+def seat_write_list(root: str, role: str, seat: str | None) -> list[str] | None:
+    """This seat's own write list in the guard's config (`.claude/atrio.json`, `write_allowlist`: the role's key, else
+    the one key of its seat kind), `{seat}` filled in; None when there is no such config or list, and then every
+    commit counts."""
+    table: Any = read_json(os.path.join(root, '.claude', 'atrio.json')).get('write_allowlist')
+    if not isinstance(table, dict):
+        return None
+    table = cast(Json, table)
+    pats: Any = table.get(role)
+    if pats is None:
+        keys = [k for k in table if seat_of(k) and seat_of(k) == seat_of(role)]
+        pats = table[keys[0]] if len(keys) == 1 else None
+    if not isinstance(pats, list) or not all(isinstance(p, str) for p in cast(list[Any], pats)):
+        return None
+    name = seat or seat_of(role)
+    return [p.replace('{seat}', name) if name else p for p in cast(list[str], pats)]
+
+
+def shell_record(st: Json, hook: Json, root: str, sfile: str) -> Json | None:
+    """The post-tool hook of a shell call: the record its commits make, or None. A new commit counts when it is in the
+    range from HEAD before the call to HEAD after it, is not a merge, has its committer time inside the call's window,
+    and touches a path of this seat's own write list other than the state file (any path but the state file when the
+    project has no guard config). The commits are read newest first; the first that carries the state file ends the
+    walk with no record, for that state file covers itself and every commit older in the range. Otherwise the record's
+    time is the newest counting commit's, and never before the call began."""
+    snaps: Any = st.get('shell_heads')
+    snap: Any = cast(Json, snaps).pop(str(hook.get('tool_use_id') or ''), None) if isinstance(snaps, dict) else None
+    if isinstance(snaps, dict) and not snaps:
+        st.pop('shell_heads', None)
+    if not isinstance(snap, dict) or not root:
+        return None
+    before, start = cast(Json, snap).get('head'), cast(Json, snap).get('at')
+    if not isinstance(before, str) or not isinstance(start, (int, float)):
+        return None
+    after = git_head(root)
+    if not after or after == before:
+        return None
+    end = time.time()
+    try:
+        r = gauge_git(['-c', 'core.quotePath=false', 'log', '--no-merges', '--no-renames',
+                       f'--max-count={SHELL_LOG_MAX}', '--format=%x01%h %ct', '--name-only', f'{before}..{after}',
+                       '--'], root, SHELL_GIT_TIMEOUT_S)
+    except Exception:  # noqa: BLE001 - no git, a timeout: no record
+        return None
+    if r.returncode:
+        return None
+    srel = os.path.relpath(os.path.abspath(sfile), os.path.abspath(root)).replace(os.sep, '/')
+    allow = seat_write_list(root, str(st.get('role') or ''), cast(Any, st.get('seat')) or None)
+    for chunk in r.stdout.decode('utf-8', 'replace').split('\x01'):  # newest first
+        lines = [x.strip() for x in chunk.splitlines() if x.strip()]
+        head = lines[0].split() if lines else []
+        if len(head) != 2 or not head[1].isdigit():
+            continue
+        short, ct = head[0], int(head[1])
+        if srel in lines[1:]:
+            return None  # the state file committed with or after every older commit of the range
+        if not int(start) <= ct <= end + 1:
+            continue  # committed outside this call: an older commit brought in, or a clock that is not this one
+        paths = [p for p in lines[1:] if p != srel]
+        if any(allow is None or any(path_matches(p, x) for x in allow) for p in paths):
+            return {'at': max(float(ct), float(start)), 'what': f'a commit in a shell ({short})'}
+    return None
 
 
 def record_after(st: Json, sfile: str, since: float = 0.0) -> Json | None:
@@ -1331,10 +1479,35 @@ def gate5(st: Json, sfile: str, hook: Json) -> str | None:
             f'{NAMES["hand_over"]}. Read it in parts, with offset and limit')
 
 
+def shell_pre(hook: Json, sid: str) -> None:
+    """The pre-tool hook of a shell call, for a role with a state file: HEAD kept for gate 1 (shell_start). Another
+    window's state is not touched. Never raises: a fault means no record for this call."""
+    try:
+        roles: Any = project_config(hook).get('roles')
+        if not isinstance(roles, dict):
+            return
+        path = state_path(sid)
+        st = read_json(path)
+        role = str(st.get('role') or '')
+        spec: Any = cast(Json, roles).get(role)
+        root = hook_root(hook)
+        if not role or not isinstance(spec, dict) or not state_file_of(root, cast(Json, spec)):
+            return
+        shell_start(st, hook, root)
+        st.setdefault('seen', {})['pre-tool'] = time.time()
+        write_json(path, st)
+    except Exception:  # noqa: BLE001 - the gate fails open: this call's commit is not seen
+        return
+
+
 def pre_tool_hook(hook: Json, sid: str) -> str | None:
     """The PreToolUse hook on the agent and read tools: gates 4 and 5. Returns the refusal, or None to let the call
-    run. A role with neither a state file nor the boot gate is never refused and its state is not touched."""
+    run. A role with neither a state file nor the boot gate is never refused and its state is not touched. On a shell
+    tool it refuses nothing: it keeps HEAD for gate 1 (shell_pre)."""
     name = str(hook.get('tool_name') or '')
+    if name in SHELL_TOOLS:
+        shell_pre(hook, sid)
+        return None
     if name not in SPAWN_TOOLS and name != 'Read':
         return None
     roles: Any = project_config(hook).get('roles')
@@ -2406,7 +2579,8 @@ def _check(args: list[str]) -> None:
 # any; a named one must name each of its tools ('|' between them).
 HOOK_ENTRIES = (('UserPromptSubmit', '', 'prompt'), ('PostToolUse', '*', 'post-tool'),
                 ('PreCompact', '', 'pre-compact'), ('SessionStart', 'compact|resume', 'session-start'), ('Stop', '', 'stop'),
-                ('PreToolUse', 'Agent', 'pre-tool'), ('PreToolUse', 'Read', 'pre-tool'))
+                ('PreToolUse', 'Agent', 'pre-tool'), ('PreToolUse', 'Read', 'pre-tool'),
+                ('PreToolUse', 'Bash|PowerShell', 'pre-tool'))
 GAUGE_CMD = re.compile(r'roleopt_gauge\.py"?\s+([a-z-]+)((?:\s+--[a-z-]+)*)')
 
 

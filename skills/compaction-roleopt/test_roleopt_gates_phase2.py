@@ -661,13 +661,24 @@ def test_no_printed_line_names_a_percent(tmp_path: Path) -> None:
 
 # ---- the registration: /compaction-roleopt's entries and `hooks` ----
 
-def skill_settings(gauge: str = '/x/roleopt_gauge.py') -> dict[str, Any]:
-    """The seven entries as the skill's text writes them."""
+SHELL_ENTRY = ('PreToolUse', 'Bash|PowerShell', 'pre-tool')  # gate 1's shell commits (ruling /cto/84)
+
+
+def skill_text_entries() -> list[tuple[str, str, str]]:
+    """The (event, matcher, mode) entries the skill's text lists."""
     text = ' '.join(SKILL.read_text('utf-8').split())
+    return re.findall(r'`(\w+)`, (?:matcher `([^`]+)`, )?mode `([a-z -]+?)(?: --may-hold)?`', text)
+
+
+def skill_settings(gauge: str = '/x/roleopt_gauge.py', shell: bool = True) -> dict[str, Any]:
+    """The entries as the skill's text writes them; with shell=False, the shell entry left out (a project set up
+    before gate 1 saw shell commits)."""
     plain = next(x.strip() for x in SKILL.read_text('utf-8').splitlines() if x.strip().endswith('<mode> || exit 1'))
     hold = next(x.strip() for x in SKILL.read_text('utf-8').splitlines() if 'pre-compact --may-hold; c=$?' in x)
-    entries = re.findall(r'`(\w+)`, (?:matcher `([^`]+)`, )?mode `([a-z -]+?)(?: --may-hold)?`', text)
-    assert len(entries) == 7, entries
+    entries = skill_text_entries()
+    assert len(entries) == 8 and SHELL_ENTRY in entries, entries
+    if not shell:
+        entries = [e for e in entries if e != SHELL_ENTRY]
     hooks: dict[str, list[Any]] = {}
     for event, matcher, mode in entries:
         cmd = (hold if mode == 'pre-compact' else plain.replace('<mode>', mode))
@@ -682,11 +693,38 @@ def hooks(g: G, settings: dict[str, Any]) -> subprocess.CompletedProcess[str]:
     return g.cli('hooks', str(g.proj))
 
 
-def test_the_skills_seven_entries_pass_the_verify(g: G) -> None:
+def test_the_eight_entries_pass_the_verify(g: G) -> None:
     r = hooks(g, skill_settings())
     assert r.returncode == 0 and r.stdout.strip().endswith('roleopt hooks: all present'), r.stdout
     names = [x.split()[0] for x in r.stdout.splitlines() if x.startswith('  ')]
-    assert names == ['UserPromptSubmit', 'PostToolUse', 'PreCompact', 'SessionStart', 'Stop', 'PreToolUse', 'PreToolUse']
+    assert names == ['UserPromptSubmit', 'PostToolUse', 'PreCompact', 'SessionStart', 'Stop'] + ['PreToolUse'] * 3
+    assert 'matcher Bash|PowerShell' in r.stdout
+
+
+def test_a_project_without_the_shell_entry_is_told_it_is_missing(g: G) -> None:
+    """A project set up before gate 1 saw shell commits: its seven entries leave the shell entry to fix."""
+    r = hooks(g, skill_settings(shell=False))
+    bad = [x for x in r.stdout.splitlines() if x.startswith('  ') and not x.rstrip().endswith('present')]
+    assert r.returncode == 1 and len(bad) == 1, r.stdout
+    assert bad[0].split()[:3] == ['PreToolUse', 'matcher', 'Bash|PowerShell'] and bad[0].rstrip().endswith('missing')
+    assert r.stdout.splitlines()[-1] == 'roleopt hooks: 1 entry to fix'
+
+
+def test_a_shell_entry_on_one_tool_only_is_not_enough(g: G) -> None:
+    """The matcher must name both shells: a Bash-only entry leaves a PowerShell commit unseen."""
+    s = skill_settings()
+    next(e for e in s['hooks']['PreToolUse'] if e.get('matcher') == 'Bash|PowerShell')['matcher'] = 'Bash'
+    r = hooks(g, s)
+    assert r.returncode == 1 and 'roleopt hooks: 1 entry to fix' in r.stdout, r.stdout
+
+
+def test_the_skills_text_and_the_shell_entry() -> None:
+    """The skill's text lists the eight entries /compaction-roleopt writes, the shell entry among them, and its
+    verify step expects eight."""
+    entries = skill_text_entries()
+    assert len(entries) == 8 and SHELL_ENTRY in entries, entries
+    text = ' '.join(SKILL.read_text('utf-8').split())
+    assert 'Add eight hook entries' in text and 'it lists the eight entries' in text
 
 
 @pytest.mark.parametrize('fault,want', [
@@ -720,7 +758,7 @@ def test_the_verify_names_each_wrong_entry(g: G, fault: str, want: str) -> None:
 
 def test_the_verify_with_no_settings_says_every_entry_missing(g: G) -> None:
     r = g.cli('hooks', str(g.proj))
-    assert r.returncode == 1 and r.stdout.count(' missing') == 7 and 'roleopt hooks: 7 entries to fix' in r.stdout
+    assert r.returncode == 1 and r.stdout.count(' missing') == 8 and 'roleopt hooks: 8 entries to fix' in r.stdout
 
 
 # ---- the phase 1 review's items that touch these gates ----

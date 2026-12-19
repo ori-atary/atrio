@@ -43,7 +43,7 @@ Work from the project's main checkout; `<p>` is its folder name in lower case.
      - Gates 1, 2, 4 and 5 act only where the role has `state_file`: they have no key of their own. During a boot,
        gates 1 and 4 hold with `boot_gate` alone (gate 6).
      - Write no percent key: `usable_tokens`, `compacts_at` and `hand_off_at` are the old keys, read for one release.
-  2. Add seven hook entries to the project's `.claude/settings.local.json`. It is machine-local, so it may hold the
+  2. Add eight hook entries to the project's `.claude/settings.local.json`. It is machine-local, so it may hold the
      machine's paths.
      - **The events:**
        - `UserPromptSubmit`, mode `prompt`;
@@ -54,7 +54,8 @@ Work from the project's main checkout; `<p>` is its folder name in lower case.
          resume drops the role skill's own hooks, so the gauge's line on it tells the window to boot again.
        - `Stop`, mode `stop` (gate 1, the turn's end);
        - `PreToolUse`, matcher `Agent`, mode `pre-tool` (gate 4, the spawn);
-       - `PreToolUse`, matcher `Read`, mode `pre-tool` (gate 5, the big read). These two tools only, never `*`.
+       - `PreToolUse`, matcher `Read`, mode `pre-tool` (gate 5, the big read);
+       - `PreToolUse`, matcher `Bash|PowerShell`, mode `pre-tool` (gate 1, a commit made in a shell). These tools only, never `*`.
      - **Each entry** has `"shell": "bash"` and `"timeout": 15`. **Each but `PreCompact`** has this command:
        ```
        p="<PY>"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; "$p" -I "<absolute path of roleopt_gauge.py>" <mode> || exit 1
@@ -103,7 +104,7 @@ Change only these parts. Keep everything else in the skill as it is.
 ## 4. Verify, then report
 1. Run the gauge's tests: `"<PY>" -m pytest <this folder>/test_roleopt_gauge.py -q -p no:cacheprovider`. For a
    project's own gauge, run its own suite instead.
-2. Run `"<PY>" -I "<gauge>" hooks "<project folder>"`: it lists the seven entries and exits 0 when each is present
+2. Run `"<PY>" -I "<gauge>" hooks "<project folder>"`: it lists the eight entries and exits 0 when each is present
    and right. Then feed each hook one sample JSON on stdin and check its effect. Set each sample's `"cwd"` to a scratch folder that holds
    only a copy of `.claude/roleopt.json`, leave `CLAUDE_PROJECT_DIR` unset and set `ROLEOPT_STATE_DIR` to a scratch
    folder: a `prompt` sample fed in the project claims the project's real seat file and locks the live role out.
