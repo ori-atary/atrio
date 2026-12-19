@@ -150,6 +150,12 @@ def managed_dir():
     return "/etc/claude-code"
 
 
+def config_dir(home):
+    """The user's Claude folder: CLAUDE_CONFIG_DIR when it is set, else `.claude` under `home`, as the profile's
+    path (atrio_paths.profile_path) and the gauge find it."""
+    return os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(home, ".claude")
+
+
 def instruction_roots(project, home, managed, top):
     """The files loaded first: (label, path) in load order, with AGENTS.md only where no CLAUDE file is on the walk."""
     names = ("CLAUDE.md", os.path.join(".claude", "CLAUDE.md"), "CLAUDE.local.md")
@@ -165,7 +171,7 @@ def instruction_roots(project, home, managed, top):
             path = os.path.join(folder, "AGENTS.md")
             if _is_file(path):
                 found.append(("AGENTS.md", path))
-    user = os.path.join(home, ".claude", "CLAUDE.md")
+    user = os.path.join(config_dir(home), "CLAUDE.md")
     if _is_file(user):
         found.append(("user instruction file", user))
     if managed:
@@ -175,9 +181,9 @@ def instruction_roots(project, home, managed, top):
     return found
 
 
-def rule_files(base):
-    """Every .md under `<base>/.claude/rules/`, subfolders included, in a stable order."""
-    root = os.path.join(base, ".claude", "rules")
+def rule_files(base, config=None):
+    """Every .md under `<base>/.claude/rules/` (or `<config>/rules/`), subfolders included, in a stable order."""
+    root = os.path.join(config or os.path.join(base, ".claude"), "rules")
     out = []
     for folder, subs, files in os.walk(root):
         subs.sort()
@@ -229,8 +235,8 @@ def load_files(project, home, managed, top):
 
     for label, path in instruction_roots(project, home, managed, top):
         add(label, path, 0)
-    for base, label in ((project, "project rule"), (home, "user rule")):
-        for path in rule_files(base):
+    for base, label, config in ((project, "project rule", None), (home, "user rule", config_dir(home))):
+        for path in rule_files(base, config):
             if has_paths_key(read_text(path)):
                 on_demand.append("rule with paths: %s" % path)
             else:
@@ -283,7 +289,7 @@ def project_folder_name(project):
 def memory_folder(project, home):
     """The project's folder under `<home>/.claude/projects/`, by its exact name only: a name matched in another case
     could be another project's folder on a case-sensitive disk, and on Windows the disk already ignores case."""
-    path = os.path.join(home, ".claude", "projects", project_folder_name(project))
+    path = os.path.join(config_dir(home), "projects", project_folder_name(project))
     return path if os.path.isdir(path) else None
 
 
