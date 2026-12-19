@@ -1,4 +1,5 @@
 ---
+date: 2026-12-19
 kind: waiver
 brief: atrio-20261219-1
 branch: issue/atrio-20261219-1-guardfix
