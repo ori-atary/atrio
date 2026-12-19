@@ -23,6 +23,7 @@
     {"event": "SessionStart", "matcher": "compact|resume", "mode": "session-start"},
     {"event": "Stop", "mode": "stop"},
     {"event": "PreToolUse", "matcher": "Agent|Task", "mode": "pre-tool"},
-    {"event": "PreToolUse", "matcher": "Read", "mode": "pre-tool"}
+    {"event": "PreToolUse", "matcher": "Read", "mode": "pre-tool"},
+    {"event": "PreToolUse", "matcher": "Bash|PowerShell", "mode": "pre-tool"}
   ]
 }

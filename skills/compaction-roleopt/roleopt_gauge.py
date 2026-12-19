@@ -71,7 +71,7 @@ the Stop and pre-tool hooks is their JSON decision; a fault line they cannot car
 post-tool hook.
 
 How each hook entry blocks, and why a fault never does (the rule /compaction-roleopt's setup writes; HOOK_ENTRIES):
-- UserPromptSubmit, PostToolUse, SessionStart, Stop and the two PreToolUse entries: the command ends `|| exit 1`. The
+- UserPromptSubmit, PostToolUse, SessionStart, Stop and the three PreToolUse entries: the command ends `|| exit 1`. The
   gauge exits 0 always; Stop blocks by its JSON `{"decision": "block", "reason": ...}` and PreToolUse refuses by its
   JSON `permissionDecision: "deny"`, both on stdout with exit 0, so `|| exit 1` passes them through. A gauge that
   cannot run exits 1 (never 2), a non-blocking error: the harness says so and the work goes on.
@@ -2556,7 +2556,8 @@ def _check(args: list[str]) -> None:
 # any; a named one must name each of its tools ('|' between them).
 HOOK_ENTRIES = (('UserPromptSubmit', '', 'prompt'), ('PostToolUse', '*', 'post-tool'),
                 ('PreCompact', '', 'pre-compact'), ('SessionStart', 'compact|resume', 'session-start'), ('Stop', '', 'stop'),
-                ('PreToolUse', 'Agent', 'pre-tool'), ('PreToolUse', 'Read', 'pre-tool'))
+                ('PreToolUse', 'Agent', 'pre-tool'), ('PreToolUse', 'Read', 'pre-tool'),
+                ('PreToolUse', 'Bash|PowerShell', 'pre-tool'))
 GAUGE_CMD = re.compile(r'roleopt_gauge\.py"?\s+([a-z-]+)((?:\s+--[a-z-]+)*)')
 
 
