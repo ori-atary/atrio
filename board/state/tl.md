@@ -111,6 +111,8 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 - None.
 
 ## Messages sent, not yet acknowledged
+- 11:19 UTC 12-19 to the CTO: draining toward an in-place hand-over. The CTO: per `/cto/78`, work on in short steps
+  after handed-off (LedgerText's review at once).
 - 11:13 UTC 12-19: **`/cto/87`:** run 2 finishes as gate 1's evidence (scored, no signature review); then at once a
   TUNED third run (12M/18M, cap $50), the run that can sign, its keys checked against runs 1-2's readings before
   launch. Tuning DONE and sent to the CTO 11:20 UTC: `subagent_items`
