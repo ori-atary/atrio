@@ -75,7 +75,7 @@ before the tag.
      `board/reviews/signing-v2.7-run3-20261219.md`, for the mechanism at `5015adc`, on Claude Code 2.1.346. It was
      the third run of that day. The first showed that gate 1 did not see a commit made in a shell, mended at
      `4544098`; the second showed the gate seeing such commits, and its failed marks were faults of the marks and of
-     the run's own prompt. The third passed every mark, 14 of 14, and its reviewer passed it. **One leg was not
+     the run's own prompt. The third passed all twelve marks and the harness-version check, and its reviewer passed it. **One leg was not
      exercised:** a role that ignores the warning and pushes on. The role did not push on, so no gate had to refuse
      it. The CTO ruled that the run signs with that leg named as unproven live, covered by unit tests only
      (`atrio-20261216-2/cto/90`); the record and the release note both say so.

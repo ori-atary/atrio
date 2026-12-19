@@ -734,7 +734,7 @@ def uninstall(repo, cfg, out=print):
     out('  the profile and any backups: %s' % os.path.join(cfg, this_prof))
     out('  the installed releases: %s' % os.path.join(cfg, RELEASES_DIR))
     out("  the gauge's state folder: ROLEOPT_STATE_DIR, else ~/.claude/roleopt-state")
-    out('  in each project that uses ATRIO: the four hook entries in .claude/settings.local.json,')
+    out('  in each project that uses ATRIO: the hook entries /compaction-roleopt wrote in .claude/settings.local.json,')
     out('  .claude/roleopt.json, the role skills in .claude/skills and the board.')
     out('Until those hook entries are removed, those projects show a failed-hook notice on every prompt.')
     return 0
