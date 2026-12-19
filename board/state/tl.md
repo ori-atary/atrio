@@ -70,7 +70,7 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 - None.
 
 ## Messages sent, not yet acknowledged
-- HarnessFU's FAIL to the CTO at 00:15 UTC 12-19 (no ack needed).
+- HarnessFU's FAIL to the CTO at 00:15 UTC 12-19; GaugeFU's options (1: fix round 2, recommended; 2: drop the check change) at 00:21 — going with 1 unless the CTO says otherwise.
 
 ## Message ids handled since the last hand-over
 - 2026-12-18 since the 10:24 re-boot: the CTO's `/cto/61` to `/cto/65` (each acked); the Architect's `seat/architect/20`,
