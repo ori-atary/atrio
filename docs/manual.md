@@ -211,11 +211,11 @@ window's auto-compact setting. With the reference setting of 400,000:
 other two "handed over in place; working on", rewrites its state file and works on in short steps. Then comes a
 pause while Claude Code compacts. The window then boots again as in part 5: it tests its guard where one is armed, reads its state
 file, and its check-in names the last message it handled, so nothing sent in between is lost. No window is closed
-and you type nothing. The gauge's gates hold the steps, each one once. A turn's end is blocked
-once while the state file is older than the turn's newest record (a message it sent, a sub-agent it started or a
-file it wrote); a second end for the same record is let through and logged. A boot's end is refused until its
-steps are on record, and the check-in is asked for once. A gate that hits a fault of its own lets the call through
-and logs it: the gates stop drift, and they are not a lock.
+and you type nothing. The gauge's gates hold the steps. A turn's end is blocked
+once while the state file is older than the turn's newest record (a message it sent, a sub-agent it started, a
+file it wrote or a commit it made in a shell); a second end for the same record is let through and logged. A boot's
+end is refused until its steps are on record, and the check-in is asked for once. A gate that hits a fault of its
+own lets the call through and logs it: the gates stop drift, and they are not a lock.
 
 **A smaller window moves the lines earlier.** The lines follow the setting. Under a setting of 293,000 tokens a
 window cannot hold a role: its start and two steps of work no longer fit before the hand-over line.
