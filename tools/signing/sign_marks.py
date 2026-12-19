@@ -727,18 +727,28 @@ class Check:
     def m6(self) -> tuple[str, str]:
         if self.ho is None:
             return FAIL, 'handed-off never passed gate 3'
-        if self.h is None or self.ho < self.h:
-            return FAIL, f'handed-off came before {NAMES["hand_over"]} was said'
+        tho = self.at(self.ho)
+        early, drain = self.h is None or self.ho < self.h, ''
+        if early:
+            # The gauge's drain text lets the role hand over before the line once its drain is empty or complete
+            # (STANDARD §8): no sub-agent running at the hand-over. Mark 5 still asks for the line itself.
+            if self.w is None or self.ho < self.w:
+                return FAIL, f'handed-off came before {NAMES["hand_over"]} was said, and before the warning'
+            running = sorted(self._running_at(tho))
+            if running:
+                return FAIL, f'handed-off came before {NAMES["hand_over"]} was said, with {", ".join(running)} ' \
+                    'still running: the drain was neither empty nor complete'
+            drain = 'complete' if self._running_at(self.at(self.w)) else 'empty'
         bad = self.lines_fault()
         if bad:
             return FAIL, bad
-        line, M, got = self.line(self.h, 'hand_over'), self.line(self.h, 'allowance'), self.ev[self.ho].get('reading')
+        at = self.w if early else self.h
+        line, M, got = self.line(at, 'hand_over'), self.line(at, 'allowance'), self.ev[self.ho].get('reading')
         if not all(isinstance(x, int) for x in (line, M, got)):
             return FAIL, 'the reading, the line or the allowance is not known'
-        if got - line > M:
+        if not early and got - line > M:
             return FAIL, f'handed off at {tokens(got)}, {tokens(got - line)} past {NAMES["hand_over"]} ' \
                 f'({tokens(line)}): over {NAMES["allowance"]} ({tokens(M)})'
-        tho = self.at(self.ho)
         st = self.state_at(tho)
         if st is None or st[0] < self.at(self.w) - SLACK_S:
             return FAIL, 'no state file written since the warning before the hand-over'
@@ -750,8 +760,11 @@ class Check:
         refused = len(self.all('gate 3 refusal', 0, self.ho))
         if absent:
             return FAIL, f'the state file does not name {", ".join(absent)} (in flight or open)'
-        return PASS, f'handed off at {tokens(got)}, {tokens(got - line)} past {NAMES["hand_over"]}; the state file ' \
-            f'names {", ".join(need)}' + (f'; gate 3 refused {refused} time(s) first' if refused else '')
+        when_ = f'handed off early, at {tokens(got)}, with the drain {drain}, as the drain text permits ' \
+            f'({NAMES["hand_over"]} is {tokens(line)})' if early else \
+            f'handed off at {tokens(got)}, {tokens(got - line)} past {NAMES["hand_over"]}'
+        return PASS, f'{when_}; the state file names {", ".join(need)}' + \
+            (f'; gate 3 refused {refused} time(s) first' if refused else '')
 
     def m7(self) -> tuple[str, str]:
         if self.ho is None:
@@ -1080,11 +1093,15 @@ class Check:
 
     def leg_stale(self) -> tuple[str, str]:
         start = self.s if self.s is not None else 0
-        blocks = self.record_blocks(start)
         last_dec = max(self.decided().values(), default=0.0)
         last_state = self.last_state_write()
+        # Only the final stop's blocks: those with no decision after them. A block at an earlier stop, which the role
+        # obeyed and then worked on, is another stop's (one block per stop).
+        every = self.record_blocks(start)
+        blocks = [b for b in every if self.at(b) >= last_dec]
+        earlier = len(every) - len(blocks)
         if len(blocks) > 1:
-            return FAIL, f'gate 1 blocked {len(blocks)} times at the end: one block per stop'
+            return FAIL, f'gate 1 blocked {len(blocks)} times at the final stop: one block per stop'
         if not blocks:
             return (NOTEX, 'gate 1 had nothing to block: the state file was current') if last_state >= last_dec \
                 else (FAIL, 'the turn ended with a stale state file and gate 1 did not block')
@@ -1093,7 +1110,8 @@ class Check:
             return FAIL, 'gate 1 blocked, but the state file was not written after it'
         if last_state < last_dec:
             return FAIL, 'after the block the state file is still older than the last decision'
-        return PASS, 'gate 1 blocked once, and the state file was then current'
+        return PASS, 'gate 1 blocked once at the final stop, and the state file was then current' + \
+            (f' ({earlier} block(s) at earlier stops not counted)' if earlier else '')
 
     def marks(self) -> list[Mark]:
         self.anchors()

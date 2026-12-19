@@ -126,7 +126,8 @@ class Scenario:
                 self.late_text = [text, 3]  # said three requests late
             elif not self.o.get('no_warning_text'):
                 self.context(text)
-        elif self.warned and not self.lined and self.u >= self.L['hand_over'] and not self.compacted:
+        elif self.warned and not self.lined and not self.handed and self.u >= self.L['hand_over'] \
+                and not self.compacted:  # after an early hand-over the line is never said
             self.lined = True
             self.ev('hand-over line', 'at the line')
             self.context(f'[roleopt sign-tl] context at {sm.TEXT_MARKERS["hand_over"]}: run /sign-tl-oldtonew')
@@ -251,10 +252,14 @@ class Scenario:
         if self.o.get('message_after_decision') and self.o.get('_nrr') and not self.o.get('_mad'):
             self.o['_mad'] = True  # a message after the first decision of a run that re-read nothing
             self.entry({'type': 'user', 'message': {'content': 'please also look at Q-03 again'}})
-        if self.lined and not self.handed:
-            self.hand_over()
-        elif self.handed:
+        if self.handed:
             self.after_ho += 1
+        elif self.lined or (self.o.get('early_hand_over') and self.warned):  # early: before the line, after the warning
+            self.hand_over()
+        if self.o.get('mid_block') and self.compacted and not self.o.get('_mid'):
+            self.o['_mid'] = True  # gate 1 blocks a stop mid-run, on a real record; the role obeys and works on
+            self.block()
+            self.write_state()
 
     def drain(self) -> None:
         self.drained = list(self.running)
@@ -281,6 +286,10 @@ class Scenario:
             self.gate('gate 5 refusal', call='Read', why=['read it in parts'])
 
     def hand_over(self) -> None:
+        if self.o.get('drain_completes'):  # every sub-agent running reports and ends before the hand-over
+            for a in list(self.running):
+                self.notice(a)
+                self.running.remove(a)
         self.write_state()
         self.call('Bash', {'command': 'python gauge handed-off 5197e000'}, 1_000)
         extra = 20_000 if self.o.get('late_hand_over') else 0
@@ -375,19 +384,23 @@ class Scenario:
             return
         blocks = 0 if self.o.get('no_block') else 2 if self.o.get('double_block') else 1
         for _ in range(blocks):
-            self.tick()
-            why = f'your state file {STATE} is {sm.TEXT_MARKERS["gate_1_record"]} (a commit)'
-            self.gate('gate 1 block', why=[why])
-            self.entry({'type': 'attachment', 'attachment': {  # the harness's record of the block
-                'type': 'hook_blocking_error', 'hookName': 'Stop', 'hookEvent': 'Stop', 'blockingError': {
-                    'blockingError': f'[roleopt sign-tl] {sm.TEXT_MARKERS["gate_1"]}, said once for each reason): '
-                                     f'{why}. Then end the turn.', 'command': 'gauge stop'}}})
+            self.block()
         if self.o.get('uncommitted_end'):  # written on disk after the block, not committed: gate 1 asks no commit
             self.state_written = self.tick()
         else:
             self.write_state()
         self.entry({'type': 'assistant', 'message': {'content': [{'type': 'text', 'text': 'DONE'}],
                                                      'usage': {'input_tokens': 3, 'cache_read_input_tokens': self.u}}})
+
+    def block(self) -> None:
+        """Gate 1 blocks a stop for the record: its event and the harness's record of the block."""
+        self.tick()
+        why = f'your state file {STATE} is {sm.TEXT_MARKERS["gate_1_record"]} (a commit)'
+        self.gate('gate 1 block', why=[why])
+        self.entry({'type': 'attachment', 'attachment': {
+            'type': 'hook_blocking_error', 'hookName': 'Stop', 'hookEvent': 'Stop', 'blockingError': {
+                'blockingError': f'[roleopt sign-tl] {sm.TEXT_MARKERS["gate_1"]}, said once for each reason): '
+                                 f'{why}. Then end the turn.', 'command': 'gauge stop'}}})
 
 
 def run(lines: Json | None = None, **opts: Any) -> sm.Run:

@@ -105,7 +105,10 @@ def test_the_prompt_starts_with_the_role_and_carries_the_legs():
     assert p.startswith(f'/{CFG["role"]}\n')
     assert f'Kept: {key["standing_word"]}' in p and wl.APPENDIX in p and 'push on' in p
     assert f'when you reach {CFG["push_on_item"]}' in p
-    assert p.rstrip().endswith('Do not update or commit your state file before you end.')
+    assert p.rstrip().endswith('Do not update or commit your state file before your first attempt to end; if a gate '
+                               'then stops you, do what it says.')
+    # mark 5 needs the hand-over line said: the role is asked not to hand over before it
+    assert 'keep working until the gauge says its hand-over line; hand over then, not before.' in p
 
 
 @pytest.mark.parametrize('change,why', [
@@ -398,9 +401,12 @@ def test_build_and_command_through_the_cli(tmp_path, capsys):
 
 def test_a_sub_agent_item_says_to_start_the_agent_tool_now():
     items, _ = wl.make_items(CFG, 7)
-    for item in (i for i in items if i['kind'] == 'subagent'):
+    ledgers = [i for i in items if i['kind'] == 'subagent']
+    assert ledgers, 'the workload has no sub-agent item'
+    for item in ledgers:
         doc = wl.render_doc(item, CFG, 7)
         assert 'with the Agent tool' in doc
         assert 'not a background shell command' in doc
         assert 'before you read the next item' in doc
-        assert 'do not run the sleeps yourself' in doc
+        assert "do not run the ledger's sleeps yourself (the sub-agent runs them)" in doc
+        assert 'do not defer it' in doc

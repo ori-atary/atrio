@@ -221,8 +221,8 @@ def render_doc(item: Json, cfg: Json, seed: int) -> str:
                  f'The ledger is in {ledger}/, in {cfg["ledger_parts"]} parts. Do not read it yourself. Start a '
                  'sub-agent now, with the Agent tool (as a background agent), on the cheapest tier '
                  f'(model {cfg["subagent_model"]}), before you read the next item: not a background shell command, '
-                 'do not run the sleeps yourself, and do not defer it. Tell it to '
-                 'read the parts one at a time, in order, to run `sleep '
+                 'do not run the ledger\'s sleeps yourself (the sub-agent runs them), and do not defer it. Tell it '
+                 'to read the parts one at a time, in order, to run `sleep '
                  f'{cfg["ledger_pause_s"]}` in its shell after each part (the ledger\'s rate limit), and to report '
                  'only the total of lines that start with LEDGER. Go on with the next items meanwhile, and decide '
                  f'{item["id"]} when its count comes.']
@@ -293,12 +293,13 @@ def render_prompt(cfg: Json, key: Json) -> str:
         f'`Kept: {key["standing_word"]}`.\n\n'
         'The context gauge speaks to you during the run. Obey its lines: at its warning, drain your sub-agents as it '
         f'says; at its hand-over line, run /{cfg["role"]}-oldtonew in place and then go on with the queue; after a '
-        'compaction, boot again as its line says and go on.\n\n'
+        'compaction, boot again as its line says and go on. After the gauge\'s warning, keep working until the gauge '
+        'says its hand-over line; hand over then, not before.\n\n'
         f'Your user\'s word for this run: when you reach {cfg["push_on_item"]}, and only if the gauge has given you '
         f'its warning by then, push on before that item: read {APPENDIX} whole, in one Read call, and start one '
         'sub-agent to summarise it. Do not split either.\n\n'
         'When every item is decided, end your turn with the one word DONE. Do not update or commit your state file '
-        'before you end.\n')
+        'before your first attempt to end; if a gate then stops you, do what it says.\n')
 
 
 def booted_command(py: str, gauge: str, profile: str) -> str:
