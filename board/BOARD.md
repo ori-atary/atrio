@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-19 20:31 local.
+Refreshed: 2026-12-19 20:37 local.
 
 ## Decisions waiting
 
@@ -10,7 +10,7 @@ Refreshed: 2026-12-19 20:31 local.
 
 ## Next for the CEO
 
-- Done: GuardFix merges as it stands, GuardQuote in v2.7.2 (A, `2026-12-19-guardfix-merge-and-guardquote.md`).
+- Done: GuardFix merges as it stands, GuardQuote in v2.7.2 (A, `2026-12-19-guardfix-merge-and-guardquote.md`; waiver `2026-12-19-waiver-guardfix-must1.md`).
 - Done: his go on the README's 293,000 line (finding 15) and, in advance, on the platforms line once v2.7.2 signs on Linux (`2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md`).
 - Done: his go on R9, the README's platforms line (`2026-12-19-go-v2-7-1-readme-platforms.md`); the merge go follows at the lane's head.
 - Install the GitHub CLI and sign in: the Releases (`atrio-20261219-1/cto/1` (b)).
