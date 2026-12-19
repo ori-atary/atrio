@@ -5,8 +5,11 @@ head: 6ffa01ec69138832d1ed1d41471107f45a1426dd
 stage: 2
 verdict: PASS
 must_fix: []
-ceo_only: ["README.md and docs/vision.md need the CEO's go at this head (CEO-gated), with the manual, naming R7 (the README's context-plan block)"]
+ceo_only: []
 ---
+<!-- ceo_only held text until 2026-12-19; the merge tool reads only [] or must-fix numbers. Its content stands: README.md
+and docs/vision.md need the CEO's go, with the manual, naming R7; that go is board/decisions/2026-12-19-go-v2-7-readme-vision-manual.md. -->
+
 # Review: issue/atrio-20261216-2-docs-text at 6ffa01ec
 
 Lane Docs-Text of v2.7: the last narrow cold read and delta review after fold round 2 (the branch rebased onto main,
