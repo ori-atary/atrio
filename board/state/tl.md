@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 18:12 UTC (DocsFix built, in review; R9 to the CTO; PathsFix in review; GuardFix round 2 running). Seat
+Last event covered: 2026-12-19, 18:17 UTC (re-booted in place after a compaction at 18:13; DocsFix PASS-WITH-MINORS, fix round 2 for the floor lines per /cto/6; PathsFix and GuardFix round 2 in review). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -29,7 +29,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   stage by name; plain `git push` (the guard refuses `-q` for workers); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** Lane DocsFix BUILT at 3f00f7e6afa409904f30042a69f50a34fc52cc47 (R9 in 4f1f333, sent to the CTO for the merge go), its Sonnet REVIEW running (started 18:12); built by agent `afd94a41a09af5083` (Sonnet; worktree `.worktrees/atrio-20261219-1-docsfix`; findings 3's test, 6
+- **Running:** Lane DocsFix review PASS-WITH-MINORS at 3f00f7e (record `...-docsfix-3f00f7e6.md`); `/cto/6`: FIX ROUND running, agent `a72e0781d50cbbbc7` (Sonnet; docs/manual.md 27-29 and 220-221 to the true floor wording, the pinning test, Should 2; started 18:17), then one Sonnet delta review; README 129-130 joins on the CEO go the CTO sends (my proposal sent 18:15); then merge (R9 go c40ace0 covers README at 4f1f333). Earlier: built by agent `afd94a41a09af5083` (Sonnet; worktree `.worktrees/atrio-20261219-1-docsfix`; findings 3's test, 6
   outside README, 15, 17, and R9 word for word on the CEO's go 3a04d0e in a README-only commit; started 18:07): on its
   end, tell the CTO the branch and head for R9's merge go. Also Lane PathsFix BUILT at 72f230e6d6e362545f02b32374b81ac6ae89fc6e, its Opus REVIEW running (started 18:08); it was agent `aecafc8bc7e989fb4` (Sonnet; worktree `.worktrees/atrio-20261219-1-pathsfix`, branch
   `issue/atrio-20261219-1-pathsfix`; findings 12, 13, 14, 20 and the Windows runner's `test_merge` short-path failure;
@@ -58,7 +58,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- 18:12 UTC 12-19 to the CTO: R9's branch, its commit 4f1f333 and head 3f00f7e, for the merge go.
+- None (R9 go received, c40ace0; finding 15 answered 18:15, ruled /cto/6).
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/5`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
