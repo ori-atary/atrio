@@ -55,7 +55,10 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   e0243b7): the cold read and walk-through of `docs/manual.md` (consult -17-8 part 4) on fresh strong-tier agents; the
   tie test for the manual's numbers; README and vision from the Architect's wording page (coming) with both pictures,
   on the lane's branch; the CEO gives one go on README, vision and manual at its head (CEO-gated). Holds `--board`
-  help text (S1 of `docs-88a5c6ef`) and two zone spellings. Reviews split by part (`/cto/71`).
+  help text (S1 of `docs-88a5c6ef`) and two zone spellings. Reviews split by part (`/cto/71`). The Architect's pointers (`-17-8/architect/5`, 63aac2a): manual `docs/manual.md` (c8919cd); wording
+  `docs/readme-vision-wording-v2-7.md` R1-R6, V1-V6; tie test numbers 293,000, 400,000, 280,000, 330,000, 366,000, 50,000,
+  2.1.340, 3.13, intake budgets 6/8/15, the launch line's form; cold-read questions in consult atrio-20261217-8 part 4;
+  stumbles go back to the Architect as lane-file lines.
 - **Signing** (50M/75M): after HarnessFU and GaugeFU. **Drill 4's final run** (10M/14M) on the final main
   (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID). **The tag waits for:** the signing run, the
   docs gate, drill 4's final run. Drill 1 after the tag.
