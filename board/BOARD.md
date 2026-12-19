@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-19 15:19 local.
+Refreshed: 2026-12-19 17:13 local.
 
 ## Decisions waiting
 
@@ -56,9 +56,8 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 
 | Brief | Measured | Grant | Ceiling |
 |---|---|---|---|
-| `atrio-20261216-2` (v2.7) | all sessions since 12-16: 1,408.7M at Lane Log's merge, less the benchmark (187M): about 1.22B | re-based to count the role windows; forecast 1.4B to 1.55B at the tag | |
+| `atrio-20261216-2` (v2.7) | all sessions since 12-16: 2,247.5M at the tag, less the benchmark and the CEO's `/atrio` windows (about 235M): about 2.0B | re-based to count the role windows; forecast 1.4B to 1.55B at the tag | |
 | `atrio-20261217-9` (benchmark) | 182.7M, closed | 175M | 187.5M |
 
 ## The CEO's page
 
-The roadmap page the CTO keeps for him: https://claude.ai/artifact/Dk3FGkdxECWzAWR3qLGw4S (private to him).

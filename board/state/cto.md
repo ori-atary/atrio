@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 16:33 local. The bench TL and the VS Code TL told of v2.7, idle until the CEO's reset. The CEO's /atrio window added this repository's eighth hook entry (PreToolUse Bash|PowerShell; record .claude/atrio_record_2026-12-19-2.md, a2facb5); the hooks check: all present. /cto/84 (a) done. Next, after the CEO's weekly reset: v2.7's retro (item 135 inside it), item 137's brief, the benchmark. Earlier events: git history.
+Last event covered: 2026-12-19 17:13 local. The CEO's v2.7.1 request recorded (item 141, P0, absorbs item 48); the board drops the private link and reads the measured v2.7 spend. Brief after the CEO's weekly reset; the docs fix of finding 3 first. Earlier events: git history.
 
 ## Now
 - **Lean to the tag** (the CEO has about 8% of his weekly usage left; other projects stopped). Only what the tag needs;
