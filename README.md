@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.6-blue" alt="Standard"></a>
+  <a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.7-blue" alt="Standard"></a>
   <a href="https://github.com/ori-atary/atrio/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
   <img src="https://img.shields.io/badge/Reference-Claude%20Code-orange" alt="Claude Code">
   <img src="https://img.shields.io/badge/Status-Experimental-yellow" alt="Experimental">
@@ -23,6 +23,13 @@
   <a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md">The Standard</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#known-limitations">Limitations</a>
+</p>
+
+<p align="center">
+  <strong>New here? Start with <a href="https://github.com/ori-atary/atrio/blob/main/docs/manual.md">Working with a trio</a></strong>,
+  the one-page manual, from install to upgrade.<br>
+  v2.7 is the working version (<a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/RELEASE.md">what it brings</a>);
+  v3.0, the public one, follows the benchmarks.
 </p>
 
 ---
@@ -56,6 +63,7 @@ ATRIO sets up a small, persistent engineering organisation inside your existing 
 | **Architect** | Keeps the architecture true: module map, conventions, architectural decisions and docs. |
 | **Team Lead** | Runs the work: plans lanes, spawns workers, gets every code change reviewed, merges. |
 | **Workers and reviewers** | Started per task. Workers each get their own git worktree. Author, reviewer and merger of a code change are always different. |
+| **Helpers** | Each leadership role's own assistant for lookups and checks. It writes nothing and talks only to its role. |
 
 The three leadership roles are **persistent**. They keep their responsibilities and what they've learned about your
 project across tasks and context compactions, through hand-over files and hooks.
@@ -107,14 +115,27 @@ wired into Claude Code's hooks, watches each role window:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/context-lifecycle-dark.svg">
-  <img alt="The context lifecycle: a role is active while context accumulates; at 55% it avoids starting another long operation; at 60% it prepares a controlled handover and preserves durable role state; at about 65% automatic compaction runs; the same role reboots within the existing session, restores its state, reconciles it with project reality and resumes." src="docs/diagrams/context-lifecycle-light.svg">
+  <img alt="The context lifecycle: a role is active while context accumulates; at the short-step line it starts no long step; at the hand-over line it stops, writes its state file and hands over; at the compaction point Claude Code compacts the window; the same role boots again in the same window, reads its state, reconciles it with project reality and resumes." src="docs/diagrams/context-lifecycle-light.svg">
 </picture>
 
-- **At 55 %** the role starts no new long step.
-- **At 60 %** it reaches a safe point, tells the other roles, and rewrites its state file: decisions, work in flight,
-  open messages, lessons.
-- **Near 65 %** Claude Code compacts the window, and a hook tells the same role to boot again in the same window. It reloads
-  its state, checks it against git, and pull requests and CI where it has them, and carries on.
+- **At the short-step line** the role starts no new long step.
+- **At the hand-over line** it reaches a safe point, tells the other roles, and rewrites its state file: decisions,
+  work in flight, open messages, lessons. Then it works on in short steps.
+- **At the compaction point** Claude Code compacts the window, and a hook tells the same role to boot again in the
+  same window. It reloads its state, checks it against git, and pull requests and CI where it has them, and
+  carries on.
+
+The lines are token amounts, set down from the window's auto-compact setting. With the reference setting of
+400,000 they lie at 280,000, 330,000 and about 366,000. A smaller setting moves them earlier, and under a setting
+of 293,000 a window cannot hold a role
+([the manual, part 8](https://github.com/ori-atary/atrio/blob/main/docs/manual.md#8-hand-over-and-compaction-seen-from-outside)).
+
+The same plan as one column, read from the bottom up. The role's own lines and the harness's are in two colours:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/context-plan-dark.svg">
+  <img alt="The context plan as one column, read from the bottom up: the boot load, then the working room with the short-step line inside it, then the hand-over line; the effective range runs from zero to the hand-over line. Above it are the hand-over room, the reserve, the compaction point, the harness gap and the auto-compact setting. With the reference setting of 400,000 the short-step line lies at 280,000, the hand-over line at 330,000 and the compaction point at about 366,000." src="docs/diagrams/context-plan-light.svg">
+</picture>
 
 No window is closed and you rebuild nothing. The context resets; the role's knowledge persists. This has held in
 tested cases; uninterrupted operation is not guaranteed (see [limitations](#known-limitations)).
@@ -153,16 +174,19 @@ The installer creates your private installation profile (`~/.claude/atrio/LOCAL.
 placeholders, such as your model choices and launch commands, that you fill in by hand before you launch your first
 role.
 
-`/atrio` studies your project, sets up the three roles fitted to it, checks the result, and gives you the three
-commands to launch your CTO, Architect and Team Lead. From then on, you talk to your CTO.
+`/atrio` studies your project, then asks you only what the repository cannot answer: a short intake, each question
+with a recommended answer. Your answers become a one-page charter that every role is built from. It then sets up
+the three roles fitted to the project, checks the result, and gives you the three commands to launch your CTO,
+Architect and Team Lead. From then on, you talk to your CTO.
 
 Part of that setup is `/compaction-roleopt`, which `/atrio` runs for you before it arms the guards. It wires the
-context gauge into Claude Code's hooks, so each role hands over at 60 % and boots again as the same role in the same
+context gauge into Claude Code's hooks, so each role hands over at its hand-over line and boots again as the same role in the same
 window after a compaction ([how it works](#persistence-the-compaction-role-optimisation)). This is what lets the roles
 keep their knowledge across compactions; it has held in tested cases on Windows 11. To check or repair that setup
 later, run `/compaction-roleopt` yourself in the project.
 
-The full walkthrough, including the installation profile, is in
+The full walkthrough is one page, [Working with a trio](https://github.com/ori-atary/atrio/blob/main/docs/manual.md).
+The installation detail and the status of each part are in
 [Adopting ATRIO](https://github.com/ori-atary/atrio/blob/main/docs/adopting.md).
 
 ## ATRIO is built with ATRIO
@@ -190,6 +214,7 @@ Details: [Known limitations](https://github.com/ori-atary/atrio/blob/main/docs/v
 
 ## Learn more
 
+- [Working with a trio](https://github.com/ori-atary/atrio/blob/main/docs/manual.md): the manual, one page.
 - [The ATRIO standard](https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md): the full operating
   model.
 - [Why I built this, and the principles in full](https://github.com/ori-atary/atrio/blob/main/docs/vision.md).
