@@ -64,8 +64,10 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   review FAIL (M1: a joint commit of decision and state still blocks; S1-S3; record `...-gate1bash-78d66d1a.md`);
   fix round 1 Opus worker `a5bfc29d` running; **`/cto/85`:** SKILL.md (46, 56-57, 106) goes on the
   Gate1Bash branch itself. Fix round 1 built at a6ef50e (1f7fc9f the fixes, a6ef50e SKILL.md; 697 targeted pass);
-  delta review PASS 09:44 UTC (record `...-gate1bash-a6ef50e6.md`); SKILL.md before/after and head a6ef50e6 SENT to
-  the CTO for the CEO's go; WAITING on it, then the merge, then the second signing run; after the delta review passes, its exact
+  delta review PASS 09:44 UTC (record `...-gate1bash-a6ef50e6.md`); SKILL.md before/after and head a6ef50e6 the CEO's
+  GO recorded (0dc977a); MERGING 10:38 UTC (`<scratchpad>/merge-gate1bash.sh` in the background, holds asked); then
+  the second signing run (12M/18M, cap $50; checks `tool_use_id` and a failing shell call). The manual's M1/M2 paste on
+  Docs-Text: Sonnet worker `ab146154`, its new head to the CTO; after the delta review passes, its exact
   before/after and the head go to the CTO, and the merge waits for the CEO's go bound to that head. This repo's windows keep today's
   gate 1 until a CEO `/atrio` window after the tag adds the entry. The nested-folder gap goes to the backlog. Lane
   lines for 0e139e2 and `/cto/84` still to write (after the merge's release). README lag line = R8 on the
