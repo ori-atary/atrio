@@ -28,7 +28,9 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 ## Work in flight (agent task ids, brief ids)
 - **Runs:** Sonnet `af9ba6808b34c2b44` on Docs-Text's fold round 2 (`<scratchpad>/docstext-fold2-brief.md`: rebase onto
   main, E3, R7 check, vision's blank line; no push), started 08:13 UTC after handed-off, on the CTO's word and `/cto/58`
-  (no compaction came for 1h40); a ruling asked of the CTO on sub-agents after handed-off. ETAs given: cold read 08:45,
+  (no compaction came for 1h40); **`/cto/78`:** after handed-off, work on in short steps and start narrow
+  sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
+  the hand-over (gauge texts: item 136). ETAs given: cold read 08:45,
   the go request 09:15, the signing preparation 09:20 UTC.
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log, GitEnv, Spend, Harness, Gates,
   Cycle-Text, Lines, 128; and tonight **RecordSkip 2e2c679** (main's own `test_c` failure since c08b12a: dated records
