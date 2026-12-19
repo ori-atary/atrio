@@ -18,3 +18,5 @@ underwear" of the team leader on every step he does, escpically for shipping and
   tag. A major release keeps today's closer touch.
 - How the standard and the skills say this (CEO-gated text) is drafted with v2.7's retro and item 135, and brought to
   the CEO for his go. Until then the CTO applies it in practice from now on.
+
+**Addendum, the same night.** The CEO: "that must be record for the future at the core of ATRIO, it was frustrating today". So this goes into the standard and the role skills as backlog item 142, P0, the first brief after the weekly reset, on his go for the CEO-gated text.
