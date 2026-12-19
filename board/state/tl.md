@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 12:43 UTC (release note merging). Seat generation 3.
+Last event covered: 2026-12-19, 12:43 UTC (release note merging; the CTO puts its text to the CEO). Seat generation 3.
 Re-booted in place at 12:12 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -77,7 +77,7 @@ Re-booted in place at 12:12 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open
 - None.
 
 ## Messages sent, not yet acknowledged
-- 12:43 UTC 12-19 to the CTO and the Architect: hold main, the release note merging.
+- 12:43 UTC 12-19 to the CTO: the stranger check result (asked); please push main (their 6858663 above my 825b5ba). Earlier: hold main to both.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/91`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
