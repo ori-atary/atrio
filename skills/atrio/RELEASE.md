@@ -34,28 +34,35 @@ check, and a longer `/atrio`. It holds everything of release 2.6.1 below. The su
   backlog after one page you confirm, drafts a helper for each role, and ends with the first request for your CTO. It
   also measures your project's start load, what a session loads before its first word, from files git tracks, and
   proposes a cut above 10,000 estimated tokens.
-- More checks of the board's records, and a guard that reads more PowerShell forms.
+- More checks of the board's records, and a guard that reads more PowerShell forms (see the guard note below).
 
 **What changed for a project.**
 - A project that adopts release 2.7 gets the standard's new text and the new `/atrio`. Nothing in your files changes
   until you run `/atrio` and give your word item by item, as for any release.
 - The gates are not on by themselves. Each needs a key in the project's gauge configuration, and four need new hook
   entries in the project's settings; a seat's gate 1 also counts a commit made in a shell only if the settings hold
-  one more hook entry. `docs/gauge-failures.md`, "The gates", in the ATRIO repository says which. The old percent keys
+  one more hook entry (gate 1 is the check at a turn's end). `docs/gauge-failures.md`, "The gates", in the ATRIO
+  repository says which. The old percent keys
   are still read as a fallback in the 2.7 releases, and v3.0 drops them.
 - The tools beside the skills (the spend report and the signing run's harness) live in the repository's `tools/` and are
   not delivered by a release.
 - A project keeps its own copy of the guard: run `/atrio` after you install this release to compare it. A copy you
-  keep behaves as it did.
+  keep behaves as it did. What this release's guard changes, per `docs/atrio-guard.md`: it reads a command as typed
+  and also as its shell reads it, and refuses if any reading refuses; each role has its own list of sub-agent types it
+  may start; a helper is refused any write the scanner places in the repository; and a sub-agent's message goes only
+  to its parent.
 
 **The limits, said plainly.**
 - The signing run saw the hand-over, the compaction and the boot again work. It did not see one leg: a role that
-  ignores the gauge's warning and pushes on. In the run the role did not push on, so no gate had to refuse it. That leg is
-  unproven live; unit tests cover it, and nothing more.
+  ignores the gauge's warning (the short line it prints as the context nears its limit) and pushes on. In the run the
+  role did not push on, so no gate had to refuse it. That leg is unproven live; unit tests cover it, and nothing
+  more.
 - One run in one scratch project, on one Claude Code version (2.1.346), signs the mechanism. Another version may
   compact differently, and the run is made again when that happens.
-- The gates have been seen to act in print-mode runs and in this repository's own role windows. No other project runs
-  them yet, and `/atrio` as it now reads has been run in a scratch project only, not in a real one.
+- The gates have been seen to act in print-mode runs (a headless `claude -p` run) and in this repository's own role
+  windows, but not all in both. In a role window of this repository, gates 1, 3 and 6 were seen to act. A hold by
+  gate 2 and a refusal by gate 4 or gate 5 were seen only in print-mode runs, not in a role window. No other project
+  runs them yet, and `/atrio` as it now reads has been run in a scratch project only, not in a real one.
 - The gates hold a role to its cycle; they do not make a role right. A fresh reviewer's minors on the run are listed
   in its record for after the tag.
 
