@@ -31,7 +31,7 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   the CEO's go request sent to the CTO at 08:41 UTC (head 6ffa01ec, naming R7; spend about 21M
   measured with Docs-Tie, about 1.5x of 14M; a guessed 30M sent first and corrected); the signing run's preparation started: my helper drafts
   `<scratchpad>/signing-prep.md` (marks, prerequisites, rehearsal commands, owed live checks, the idle leg, open questions): DONE.
-  Asked the CTO at 08:5x UTC: the cap per run (none granted; standing under $1), the figure (recommended the brief's
+  Asked the CTO at 08:42 UTC: the cap per run (none granted; standing under $1), the figure (recommended the brief's
   34M/51M, not my 50M/75M), one rehearsal. The rehearsal starts on the CTO's word. **`/cto/78`:** after handed-off, work on in short steps and start narrow
   sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
   the hand-over (gauge texts: item 136). ETAs given: cold read 08:45,
