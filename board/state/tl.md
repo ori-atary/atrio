@@ -42,8 +42,10 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 - **Live sightings of gate 1 for the signing run's evidence** (a first sighting, not the mark): the CTO's window at
   23:16 UTC (state file older than a sent message; cleared by writing it); mine at the window's landing (the boot
   block, cleared by the boot steps and `booted` at about 23:20).
-- **NOW, Lane GaugeFU fix round 1** (`.worktrees/atrio-20261216-2-gaugefu`, head ec1c038; review FAIL, record
-  `...-gaugefu-ec1c0382.md`): BUILT at **c49790b** (Sonnet `a4e6b0e5440226f7c`, ended). Its Opus delta review `a459acf986b15c273` runs of its diff, record, merging line, holds, merge (copy `<scratchpad>/merge-128.sh`).
+- **NEXT after the boot, Lane GaugeFU fix round 2** (c49790b3 FAILED, record `...-gaugefu-c49790b3.md`; the second failed
+  round, options sent to the CTO at 00:2x): a fresh Sonnet worker, about 0.5M: drop the `last_ho` filter (count every
+  gate-2 refusal in the span), replace the test at `test_roleopt_cycle.py:803` with the real path (holds, handed-off,
+  compaction past the band = the holds' doing), nices 1-2 as comments; then a fresh Opus delta review, the merge.
 - **NOW, Lane HarnessFU fix round 1** (review at 8d3a8930 FAILED, record `...-harnessfu-8d3a8930.md`: must-fix A1, A2, B1):
   part A (`sign_marks.py` and its tests) by Opus worker `aa7e97639483e9664` (brief `<scratchpad>/harnessfu-fixA-brief.md`);
   **then spawn part B** on a fresh Opus worker with `<scratchpad>/harnessfu-fixB-brief.md` (same branch, after A pushes);
