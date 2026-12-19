@@ -28,7 +28,7 @@ at 08:47 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
 ## Work in flight (agent task ids, brief ids)
 - **Running:** none at the hand-over. LedgerText BUILT at **88963c6** (Sonnet, about 58k tokens; the ledger item says to
   start the sub-agent now with the Agent tool, not a background shell command, not deferred; 177 signing tests;
-  report in its last commit). Started after the hand-over (ids in the lane lines): its review and run 2's diagnosis.
+  report in its last commit). Started after the hand-over: its Opus review `ad96fab8`, run 2's diagnosis helper `ac5daa7e`.
 - **NEXT, in order:**
   1. **Run 2's diagnosis** (`/cto/81` form, agreed by the CTO 11:22): one narrow helper, about 1.5M, on run 2's fixture
      `<scratch>/atrio-signing-run2-20261219` (marks in its `marks.json`): marks 5 and 6 (no event at the hand-over
