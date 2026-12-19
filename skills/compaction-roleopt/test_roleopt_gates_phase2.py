@@ -671,15 +671,13 @@ def skill_text_entries() -> list[tuple[str, str, str]]:
 
 
 def skill_settings(gauge: str = '/x/roleopt_gauge.py', shell: bool = True) -> dict[str, Any]:
-    """The entries as the skill's text writes them, with the shell entry added when the text lacks it (shell=True):
-    the text is CEO-gated and lists seven until a CEO window adds the eighth, so the gauge's eight are tested here."""
+    """The entries as the skill's text writes them; with shell=False, the shell entry left out (a project set up
+    before gate 1 saw shell commits)."""
     plain = next(x.strip() for x in SKILL.read_text('utf-8').splitlines() if x.strip().endswith('<mode> || exit 1'))
     hold = next(x.strip() for x in SKILL.read_text('utf-8').splitlines() if 'pre-compact --may-hold; c=$?' in x)
     entries = skill_text_entries()
-    assert len(entries) in (7, 8), entries
-    if shell and SHELL_ENTRY not in entries:
-        entries.append(SHELL_ENTRY)
-    elif not shell:
+    assert len(entries) == 8 and SHELL_ENTRY in entries, entries
+    if not shell:
         entries = [e for e in entries if e != SHELL_ENTRY]
     hooks: dict[str, list[Any]] = {}
     for event, matcher, mode in entries:
@@ -721,11 +719,12 @@ def test_a_shell_entry_on_one_tool_only_is_not_enough(g: G) -> None:
 
 
 def test_the_skills_text_and_the_shell_entry() -> None:
-    """The skill's text (CEO-gated) lists the entries /compaction-roleopt writes. Until a CEO window adds the shell
-    entry there, a project set up from the text keeps today's gate 1 (no shell commit seen) and `hooks` says so. This
-    states which side of that change the text is on; it fails only if the text lists some other count."""
+    """The skill's text lists the eight entries /compaction-roleopt writes, the shell entry among them, and its
+    verify step expects eight."""
     entries = skill_text_entries()
-    assert len(entries) == (8 if SHELL_ENTRY in entries else 7), entries
+    assert len(entries) == 8 and SHELL_ENTRY in entries, entries
+    text = ' '.join(SKILL.read_text('utf-8').split())
+    assert 'Add eight hook entries' in text and 'it lists the eight entries' in text
 
 
 @pytest.mark.parametrize('fault,want', [
