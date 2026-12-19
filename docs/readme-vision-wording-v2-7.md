@@ -1,0 +1,151 @@
+# README and vision: the wording for v2.7
+
+**What this is.** The exact replacement text for `README.md` and `docs/vision.md`, place by place, so that both
+are true for v2.7 and lead a newcomer to the manual (`docs/manual.md`). It is a proposal to the CEO, for one go
+together with the manual.
+
+- **Why a page and not an edit:** both files are his and are CEO-gated (`docs/architecture.md`, rule 10). The
+  Architect cannot write them. A worker applies this page on the lane's branch, and nothing here binds until his go
+  names that branch's head (scope `atrio-20261216-2/cto/74`).
+- **The direction is his already:** consult `atrio-20261217-8`, part 3, which he approved
+  (`board/decisions/2026-12-17-readme-vision-direction-and-human-read.md`). The words below are new.
+- **He may keep any line as it is.** Each item stands alone: striking one leaves the others whole.
+- **Line numbers** are those of `main` at `c8919cd` (2026-12-19).
+- **Not looked at:** the pictures themselves. Items R3 and V3 say what they must stop saying.
+
+## `README.md`
+
+**R1. The badge and a "Start here" line.** Line 14: `Standard-v2.6-blue` becomes `Standard-v2.7-blue`. After the
+row of links (line 26), a new block:
+
+```html
+<p align="center">
+  <strong>New here? Start with <a href="https://github.com/ori-atary/atrio/blob/main/docs/manual.md">Working with a trio</a></strong>,
+  the one-page manual, from install to upgrade.<br>
+  v2.7 is the working version (<a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/RELEASE.md">what it brings</a>);
+  v3.0, the public one, follows the benchmarks.
+</p>
+```
+
+**R2. The roles table** (after line 58), one new row:
+
+```text
+| **Helpers** | Each leadership role's own assistant for lookups and checks. It writes nothing and talks only to its role. |
+```
+
+**R3. Persistence** (lines 110 to 117). The percents are gone from the standard and the gauge: the lines are token
+amounts. The picture's `alt` text becomes:
+
+```text
+The context lifecycle: a role is active while context accumulates; at the short-step line it starts no long step; at the hand-over line it stops, writes its state file and hands over; at the compaction point Claude Code compacts the window; the same role boots again in the same window, reads its state, reconciles it with project reality and resumes.
+```
+
+The three bullets become:
+
+```text
+- **At the short-step line** the role starts no new long step.
+- **At the hand-over line** it reaches a safe point, tells the other roles, and rewrites its state file: decisions,
+  work in flight, open messages, lessons. Then it works on in short steps.
+- **At the compaction point** Claude Code compacts the window, and a hook tells the same role to boot again in the
+  same window. It reloads its state, checks it against git, and pull requests and CI where it has them, and
+  carries on.
+
+The lines are token amounts, set down from the window's auto-compact setting. With the reference setting of
+400,000 they lie at 280,000, 330,000 and about 366,000. A smaller setting moves them earlier, and under a setting
+of 293,000 a window cannot hold a role
+([the manual, part 8](https://github.com/ori-atary/atrio/blob/main/docs/manual.md#8-hand-over-and-compaction-seen-from-outside)).
+```
+
+**The two pictures** `docs/diagrams/context-lifecycle-light.svg` and `-dark.svg` carry 55 %, 60 % and 65 % (their
+`alt` text says so). They should carry the three names instead: the short-step line, the hand-over line, the
+compaction point, with or without the reference amounts.
+
+**R4. Quick start.** Three places:
+- Lines 156 to 157 become:
+
+  ```text
+  `/atrio` studies your project, then asks you only what the repository cannot answer: a short intake, each question
+  with a recommended answer. Your answers become a one-page charter that every role is built from. It then sets up
+  the three roles fitted to the project, checks the result, and gives you the three commands to launch your CTO,
+  Architect and Team Lead. From then on, you talk to your CTO.
+  ```
+
+- Line 160: "so each role hands over at 60 % and boots again" becomes "so each role hands over at its hand-over
+  line and boots again".
+- Lines 165 to 166 become:
+
+  ```text
+  The full walkthrough is one page, [Working with a trio](https://github.com/ori-atary/atrio/blob/main/docs/manual.md).
+  The installation detail and the status of each part are in
+  [Adopting ATRIO](https://github.com/ori-atary/atrio/blob/main/docs/adopting.md).
+  ```
+
+**R5. Learn more** (line 193), a new first bullet:
+
+```text
+- [Working with a trio](https://github.com/ori-atary/atrio/blob/main/docs/manual.md): the manual, one page.
+```
+
+**R6. Kept as it is:** "no outside adopters and no benchmark yet" (line 184). It stays true at the v2.7 tag, since
+the benchmarks start from v2.7. The platform lines (178 to 179) were not checked again for this page.
+
+## `docs/vision.md`
+
+**V1. The badge** (line 18): `Standard-v2.6-blue` becomes `Standard-v2.7-blue`.
+
+**V2. "Getting started"** (lines 107 to 255). It repeats the install pages and is untrue in two places read for
+this page: it says the skills link to the cloned repository and that the clone must stay on `main` (the installer
+installs a numbered release), and it does not know the intake or the charter. The
+proposal keeps the opening (lines 107 to 116: the two skills and the sentence after the table) and his example of a
+first request (lines 237 to 247), and replaces parts 1 to 5 and part 7 with:
+
+```text
+The road from a clone to a first request is one page, [Working with a trio](manual.md): what you need, the
+install, the first sitting with `/atrio` and its intake, launching the three windows, your day as CEO, and the
+upgrade. [Adopting ATRIO](adopting.md) holds the installation detail and the status of each part, and
+[Harness facts](harness-facts.md) the Claude Code behaviours it all rests on.
+```
+
+Part 6 then stands as "### Give your CTO a first request", without its number.
+
+**V3. The lifecycle picture** (line 453): the `alt` text becomes R3's, ending "reconciles it with project reality
+(git, PRs, CI, board), checks in and resumes its responsibilities." The illustration under it (line 463, an
+uploaded image) was not looked at: if it shows percents, its caption's "conceptual" covers it or it is redrawn,
+as he prefers.
+
+**V4. Money words,** by his directive of 2026-12-12 (tokens, never dollars). None of the four names a dollar
+figure, so each is a matter of taste:
+- Line 303: "The relevant economic metric is the cost of an accepted deliverable, rather than the price of an
+  individual model call." becomes "The measure that matters is the tokens an accepted deliverable costs, not the
+  tokens of one model call."
+- Line 305: "Exact model identifiers and measured costs belong in the installation profile." becomes "Exact model
+  identifiers and measured token use belong in the installation profile."
+- Line 676: "A budget policy should not be mistaken for a hard financial limit." becomes "A budget policy should
+  not be mistaken for a hard limit on spend."
+- Line 619, "per unit of human attention, time and money": **recommended to keep.** It is the standard's own
+  sentence (STANDARD §0).
+
+**V5. The status line** (line 702) becomes:
+
+```text
+Version 2.7 of the operating standard is the working version. Version 3.0, the public one, follows the benchmarks.
+The first tagged release was version 2.6.
+```
+
+**V6. "Available"** (lines 706 to 717), optional. One line changes and four are added:
+
+```text
+- [x] Installer for Windows and Linux: installs a numbered release, creates the installation profile and uninstalls.
+- [x] The intake and the one-page charter that every role is built from.
+- [x] A helper for each leadership role.
+- [x] The hand-over cycle held by the gauge's gates, with an event log.
+- [x] The manual, "Working with a trio".
+```
+
+"Next" is his list and is left alone.
+
+## What this page does not do
+
+- It changes no rule and no number: each figure is STANDARD §8's, as `docs/facts.md` gives it.
+- It does not word the release note; that is the release lane's.
+- After the go and the merge, this page becomes a record: a dated line here says what he kept, struck or changed.
