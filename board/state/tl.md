@@ -44,9 +44,7 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   block, cleared by the boot steps and `booted` at about 23:20).
 - **NOW, the merge queue** (`/cto/77`), under holds asked of both at 01:13 UTC for the merges back to back. Lane
   **RecordSkip** (main's own `test_c` failure since c08b12a) **MERGED at 2e2c679** at 01:42 UTC; main passes again.
-  Then in order: **GaugeFU** MERGED at 870831c (02:12 UTC) (`<scratchpad>/merge-gaugefu.sh`), **docs-tie** ad8a7146 (now Lane **Docs-Tie** in the Lanes list: one branch per entry; the first run refused for it; MERGING again since
-  02:14 UTC, output in `<scratchpad>/merge-docstie.txt`; on its EXIT the merge line)
-  (`<scratchpad>/merge-docstie.sh`), **HarnessFU** a57fdf0d (PASSED WITH MINORS, record `...-harnessfu-a57fdf0d.md`;
+  Then in order: **GaugeFU** MERGED at 870831c (02:12 UTC) (`<scratchpad>/merge-gaugefu.sh`), **docs-tie** MERGED at 52c65c6 (02:41 UTC), **HarnessFU** a57fdf0d (MERGING since 05:59 UTC; PASSED WITH MINORS, record `...-harnessfu-a57fdf0d.md`;
   `<scratchpad>/merge-harnessfu.sh` written). Each merge: holds of both, the tool in the background, "released", the spend line.
   Backlog after the tag: GaugeFU nices 1-3; docs-tie nices; HarnessFU N-1; `test_roleopt_named_seats` in a skills-only
   copy.
@@ -104,6 +102,8 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 
 ## Honest misses
 - 2026-12-19:
+  - 02:41-05:57 UTC my window sat idle: a watcher loop matched its own command line, so no notice came. A merge runs
+    only as a run_in_background task of its own, never a shell "&" with a watcher.
   - I opened Docs-Text and RecordSkip without their entries in the lane file's "## Lanes" list: RecordSkip's merge was
     refused for it (01:14 UTC). Each opening now adds the lane and its branch to that list in the same commit.
   - My board edits sat uncommitted in the shared checkout and were caught in the CTO's failed autostash; rebuilt from
