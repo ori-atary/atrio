@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 19:03 UTC (GuardFix MERGED at 7d716f5; DocsFix merging; PathsFix PASS, next). Seat
+Last event covered: 2026-12-19, 19:32 UTC (GuardFix MERGED 7d716f5; DocsFix MERGED 00041e6; PathsFix merging). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -50,6 +50,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   1-3; Docs-Tie nices; HarnessFU N-1; RecordSkip nice 1; MarksFix S1's test and the `SLACK_S` comment; Gate1Bash's
   nested-folder gap; the drill's blank-line minor; drill 1. This repository's own `.claude/` settings lack gate 1's
   shell entry until a CEO `/atrio` window.
+- **DocsFix MERGED** at 00041e6 (19:32; 5850 passed). **PathsFix merging** at 0c00709 (merge.py running from 19:32).
 - **GuardFix MERGED** at 7d716f5 (19:03; 5845 passed). Spend at that merge since 16:40: 124.3M (role windows 70.6M, 57%).
 - **Spend:** v2.7's last total 2,032.6M (at RecordSkip's merge). For the open brief take a total with
   `tools/atrio_spend.py spend --since 2026-12-19T16:40:00Z` at each merge.

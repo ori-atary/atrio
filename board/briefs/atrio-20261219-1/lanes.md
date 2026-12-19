@@ -48,6 +48,8 @@ next. GaugeFix starts when a v2.7.1 lane has merged and a slot is free. Signing 
 - **Lane DocsFix**: `issue/atrio-20261219-1-docsfix`, findings 3 (its test), 6 (the parts outside README.md), 15, 17, and the README's platforms line R9 on the CEO's go `board/decisions/2026-12-19-go-v2-7-1-readme-platforms.md` (README.md CEO-gated: that one line only).
 
 ## Lane states
+- 2026-12-19 19:32 UTC Lane PathsFix: merging on its verdict `board/reviews/issue-atrio-20261219-1-pathsfix-0c007093.md`. `tools/merge.py` at 0c00709; main held.
+- 2026-12-19 19:32 UTC Lane DocsFix: MERGED at 00041e6 (head ab83358; the required check 5850 passed, 5 skipped in 28 min). Finding 15's README and manual lines and R9 are on main.
 - 2026-12-19 19:03 UTC Lane DocsFix: merging on its verdict `board/reviews/issue-atrio-20261219-1-docsfix-ab833582.md` with the CEO's goes (R9: `board/decisions/2026-12-19-go-v2-7-1-docsfix-readme.md`; the floor line: `board/decisions/2026-12-19-go-v2-7-1-docsfix-readme-floor.md`). `tools/merge.py` at ab83358; main held.
 - 2026-12-19 19:03 UTC Lane GuardFix: MERGED at 7d716f5 (head 9a9cd50; the required check 5845 passed, 5 skipped in 29 min). Spend since the brief opened: 124.3M (role windows 70.6M, 57%; sub-agents 53.7M). The open quoting forms go to GuardQuote in v2.7.2 and v2.7.1's note.
 - 2026-12-19 18:51 UTC Lane PathsFix: round 2 built at 0c00709 (Sonnet, about 55k tokens) and reviewed PASS (record `board/reviews/issue-atrio-20261219-1-pathsfix-0c007093.md`; Sonnet, about 18k tokens; 1449 passed). Merges after GuardFix.
