@@ -137,7 +137,11 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
   checkout is not opened from Windows and from WSL (`docs/consults/atrio-20261213-1.md`, section 1.1).
 - **The three role windows run in the same permission mode,** or messages between them wait for approval
   (`docs/adopting.md`, "One rule for the windows").
-- **No continuous integration yet.** The tests run on the reference machine at each merge (`docs/merge-tool.md`).
+- **The public check is new, and it is not what decides a merge.** Since 2026-12-20 the suite runs on a clean
+  Ubuntu runner and a clean Windows runner at each push to `main` and to a lane's branch
+  (`.github/workflows/check.yml`, merged at `ed349fd`), with no secrets; a test that needs a signed-in Claude Code
+  is skipped there. The merge tool does not read it: a merge still waits for the tool's own required check on the
+  reference machine (`docs/merge-tool.md`).
 - **The spend gate is not built, and the one measurement tool is this repository's own:** `tools/atrio_spend.py`
   reports tokens from a project's transcripts and no release delivers it (`docs/adopting.md`, "Status").
 
