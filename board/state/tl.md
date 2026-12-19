@@ -59,7 +59,9 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   (`LOCAL.example.md` for walk 1, 2, 5, code class, so one review; the picture's nices) (done: rebased onto main, E1-E3, P1, pushed by me at **1ce3338**, 1140 targeted pass); the second cold read
   FAILED on two manual lines only (sent to the Architect at 01:22; it folds them on main after "released"; then a last
   narrow cold read); the branch review PASSED WITH MINORS (record `...-docs-text-1ce3338b.md`;
-  the go request names the README's context-plan block, not on the page); no sub-agent runs; (f) and
+  the go request names the README's context-plan block, not on the page); no sub-agent runs; the Architect asked (02:17) for an R item on that block, E3 as
+  "match no program you would run", vision's double blank line; next: a Sonnet worker rebases the branch after its manual
+  folds and applies those, then a last narrow cold read; (f) and
   STANDARD §1's half of (d) go to the CTO as findings. Then a fold worker, a second cold read, the CEO's go at (1)'s head. (1) merges with or after
   the v2.7 tag and RELEASE.md's 2.7 section (its "v2.7" lines are untrue before). (2) `issue/atrio-20261216-2-docs-tie`
   at **69dc046** PASSED WITH MINORS (record `...-docs-tie-69dc0467.md`); fix round 1 (should-fix 1, nices 1 and 3) by Sonnet
