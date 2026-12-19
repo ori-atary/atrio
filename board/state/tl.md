@@ -42,10 +42,9 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 - **Live sightings of gate 1 for the signing run's evidence** (a first sighting, not the mark): the CTO's window at
   23:16 UTC (state file older than a sent message; cleared by writing it); mine at the window's landing (the boot
   block, cleared by the boot steps and `booted` at about 23:20).
-- **NOW, Lane GaugeFU fix round 2** (the last, `/cto/75` at 6704633): Sonnet worker `a9cde3b82d6e8a1e4` on
-  `<scratchpad>/gaugefu-fix2-brief.md` (drop the `last_ho` filter; the real-path test). Then a fresh Opus delta review.
-  **Stop rule:** if it fails, option 2 without asking: item 128's two tests merge alone (a branch with only them), and
-  the `check` change goes to the backlog after the tag.
+- **NOW, Lane GaugeFU** (`/cto/75`): fix round 2 BUILT at **a64da6d** (555 pass); its Opus delta review
+  `ab1cf8f28bdda511b` of `c49790b3..a64da6d` runs. **Stop rule:** if it fails, option 2 without asking: item 128's
+  two tests merge alone (a branch with only them), and the `check` change goes to the backlog after the tag.
 - **NOW, Lane HarnessFU fix round 1** (record `...-harnessfu-8d3a8930.md`, FAIL): part A BUILT at **38b55fc** (Opus
   `aa7e97639483e9664`, ended; 191 pass); part B runs (fresh Opus worker, `<scratchpad>/harnessfu-fixB-brief.md`). Then one
   delta review of `8d3a893..<head>` (split by part if large), the merge after GaugeFU. Rehearsal: `push_on_item`
