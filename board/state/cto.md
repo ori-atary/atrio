@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 14:43 local. The release note merging (8a4aee04, hold on pushes); its text put to the CEO for his go, the tag waits for it. Stranger check running. Earlier events: git history.
+Last event covered: 2026-12-19 15:11 local. The release note MERGED at 8148f29 (0.30M). Ruling /cto/92: Docs-Text merges before the tag, which goes on its merge commit after the CEO's go on the note. Stranger check passed. Earlier events: git history.
 
 ## Now
 - **Lean to the tag** (the CEO has about 8% of his weekly usage left; other projects stopped). Only what the tag needs;
@@ -30,7 +30,7 @@ Last event covered: 2026-12-19 14:43 local. The release note merging (8a4aee04, 
 - **Spend:** 2,051.5M at 12-19 morning (`tools/atrio_spend.py`); forecast at the tag about 2.15B to 2.25B.
   Per-lane rows: `board/briefs/atrio-20261216-2/retro.md`. The CEO's page on the night and the 1.7B gap: artifact
   f9def9af.
-- **Rulings:** last `-16-2/cto/91`; next `/cto/92`.
+- **Rulings:** last `-16-2/cto/92`; next `/cto/93`.
 
 ### Benchmark (item 42)
 - Brief `atrio-20261218-5` ACCEPTED (26.6M): the plan for the next brief, the configurations, ChainSWE's runbook, the
