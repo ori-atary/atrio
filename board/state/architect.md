@@ -4,7 +4,7 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 name a file outside the repository by a placeholder, never a machine path.
 
 **Last event covered: 2026-12-19, 02:12 local by the clock (00:12 UTC): re-booted in place after a resume and a compaction (`booted` passed, check-in `seat/architect/24`);
-the gates' first live hour is in the docs, finding A17 recorded (`bc66994`), its pointer `-18-1/architect/12` sent to the CTO and the TL; the CTO ranked A17 as item 133, P3 (`c282294`). The gauge page's capacity section is rewritten and renamed (`475a0ce`). GaugeFU's fix round 1 is built (`c49790b`), in delta review. **Waiting on the CTO:** `-17-8/architect/3` (02:12 local) asks when the manual starts; my default is after GaugeFU and HarnessFU merge, truing up pages at each merge until then. Nothing merged since `cca0ce9`. This window runs at 400,000 (lines 280k / 330k / 366k).**
+the gates' first live hour is in the docs, finding A17 recorded (`bc66994`), its pointer `-18-1/architect/12` sent to the CTO and the TL; the CTO ranked A17 as item 133, P3 (`c282294`). The gauge page's capacity section is rewritten and renamed (`475a0ce`). GaugeFU's fix round 1 is built (`c49790b`), in delta review. **The manual is started** on the CTO's word (`-17-8/cto/4`, 02:13 local: now; no more behaviour lanes are planned before the tag; name the context plan's values from STANDARD §8 as merged). Three helpers gather facts with pointers (task ids under "Work in flight"); I draft sections 1, 6, 8, 9 and 12 from the standard meanwhile, in the scratch file `manual_draft.md`. Nothing merged since `cca0ce9`. This window runs at 400,000 (lines 280k / 330k / 366k).**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -23,7 +23,7 @@ Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after
   credit: go lean.** The CTO welcomes an unasked note when a brief names the Architect for the challenge.
 
 ## Work in flight (agent task ids, brief ids)
-No sub-agent of mine is running.
+**Three `atrio-architect-helper` agents run since 02:14 local on 2026-12-19,** read-only fact sheets for `docs/manual.md`: `a5aa23bb9c0bf1363` (sections 2, 3, 11: before you start, install, upgrade), `a140a064ac9a627d2` (4, 5: the `/atrio` sitting, the three windows), `a982812e20d34ed2d` (7, 10: gos and budgets, failures). Each fact is inferred until checked at its pointer. The outline is consult `-17-8`, part 2.
 - **Consult `atrio-20261218-1`** (items 114, 115; P0): ANSWERED and REVISED (`-18-1/cto/1`; 6M central, 9M buffered,
   accepted `/cto/2`, report past 9M; the first answer measured 9.27M with the Records challenge). Idle compaction at
   54 minutes; a state machine, an event log, six gates, five probes; the golden test. **The CEO decided: the full build
@@ -64,7 +64,7 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- **Unanswered:** `-17-8/architect/3` to the CTO, 2026-12-19 02:12 local: when the manual starts (default: after GaugeFU and HarnessFU merge). **Otherwise nothing unacked that needs an ack:** `-16-2/architect/18` to `/34` and `-18-1/architect/7` to `/11` went out; the last, `/34`, is the pointer to Cycle-Text's docs.
+- **Nothing unacked that needs an ack** (`-17-8/architect/3` was answered by `-17-8/cto/4`): `-16-2/architect/18` to `/34` and `-18-1/architect/7` to `/11` went out; the last, `/34`, is the pointer to Cycle-Text's docs.
   **No hold** (released 22:53); the TL asks again at Lines' merge. A result that changes a gate comes to me first (`/cto/52`). The TL's "boot implied" is the designed
   interim state (`-18-1/architect/11`): the `boot_gate` key and the skill step that runs `booted` go in together, in the CEO's `/atrio` window.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
