@@ -287,3 +287,9 @@ Why: only the block of a turn's end is once for each record, and the next senten
 is refused each time until its steps are on record, as the manual's line 216 says, and a large read or a spawn is
 refused each time it is tried (`docs/gauge-failures.md`, "The gates", the table). So "each one once" says more than
 is true, and the sentences after it carry the detail.
+
+**M1 and M2 are taken** (written at 12:37 local, 10:37 UTC, on 2026-12-19). The CEO gave his go on both, word for word
+as above, with the setup text of the gauge's skill
+(`board/decisions/2026-12-19-go-v2-7-gate1bash-skill-and-manual.md`). They are not written on `main`: the TL puts
+them on the branch `issue/atrio-20261216-2-docs-text`, which merges with or after the tag and so after the lane
+that makes M1 true. Still owed by the Architect before that branch merges: M1 read against the merged gate.
