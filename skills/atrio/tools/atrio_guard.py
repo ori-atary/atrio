@@ -107,6 +107,29 @@ MESSAGE_TOOLS = ("SendMessage",)
 REVIEWER_GIT_REFUSED = ("commit", "push", "merge", "rebase", "cherry-pick", "am", "revert",
                         "checkout", "reset", "switch", "restore", "stash", "clean", "apply", "pull",
                         "worktree remove --force")
+# A helper's git is an allow list, not the reviewer's deny list: a deny list misses `git rm`, `git mv`, `git add`,
+# `git branch -f`, `git update-ref`, `git tag`, `git config` and every form git adds later. A helper runs only these
+# read-only subcommands, each with any arguments (finding 10 of the v2.7.1 review):
+HELPER_GIT_READ = ("status", "log", "show", "diff", "blame", "annotate", "grep", "ls-files", "ls-tree", "rev-parse",
+                   "rev-list", "cat-file", "describe", "shortlog", "show-ref", "for-each-ref", "merge-base", "name-rev",
+                   "whatchanged", "diff-tree", "diff-files", "diff-index", "range-diff", "cherry", "check-ignore",
+                   "check-attr", "count-objects", "version")
+# and these subcommands only in their read-only forms, named by their first argument (None: no argument at all)
+HELPER_GIT_READ_FORMS = {"stash": ("list", "show"), "worktree": ("list",), "reflog": (None, "show", "exists"),
+                         "remote": (None, "show", "get-url"), "branch": ()}  # branch: _branch_lists
+# git's own options a helper may give before the subcommand; `-c`, `--config-env` and `--exec-path` are not among
+# them: they set what git runs (a pager, a hook, an editor), a program the scanner never sees
+HELPER_GIT_GLOBALS = ("-C", "--git-dir", "--work-tree", "--namespace")  # each takes a value
+HELPER_GIT_GLOBAL_FLAGS = ("--no-pager", "-P", "-p", "--paginate", "--no-optional-locks", "--literal-pathspecs",
+                           "--glob-pathspecs", "--noglob-pathspecs", "--icase-pathspecs", "--no-replace-objects",
+                           "--bare", "--no-advice", "--version", "-v", "--help", "-h")
+# arguments that make a read-only subcommand write a file or start a program: `git diff --output=f`, `git grep -O`
+HELPER_GIT_WRITING_ARGS = re.compile(r"^(--output(=.*)?|-O.*|--open-files-in-pager(=.*)?)$")
+# `git branch` lists with these options only; a name is a pattern only after `--list` or `-l`
+BRANCH_LIST_FLAGS = ("-a", "--all", "-r", "--remotes", "-v", "-vv", "--verbose", "-l", "--list", "--show-current",
+                     "--no-color", "--color", "--no-column", "--column", "-i", "--ignore-case", "--omit-empty")
+BRANCH_LIST_VALUES = ("--contains", "--no-contains", "--merged", "--no-merged", "--points-at", "--sort", "--format",
+                      "--abbrev")
 # An agent_type that atrio.json does not name (general-purpose, a made-up type) gets the strictest rules: no
 # governing or CEO-gated write, no record folders, no merge, no push to the integration branch, nor to the records
 # branch when the config's `records` key names one.
@@ -1328,6 +1351,60 @@ def _git(args):
     return None, []
 
 
+def _branch_lists(rest):
+    """True when `git branch <rest>` only lists branches (BRANCH_LIST_FLAGS, BRANCH_LIST_VALUES): no name to create,
+    no -d, -m, -c, -f, -u or other form that changes one."""
+    listing = any(a in ("-l", "--list") or re.fullmatch(r"-[arvi]*l[arvil]*", a) for a in rest)
+    i = 0
+    while i < len(rest):
+        arg = rest[i]
+        key = arg.split("=", 1)[0]
+        if arg == "--":
+            return listing
+        if key in BRANCH_LIST_VALUES:
+            i += 1 if "=" in arg else 2
+            continue
+        if key in BRANCH_LIST_FLAGS or re.fullmatch(r"-[arvil]+", arg):
+            i += 1
+            continue
+        if arg.startswith("-") or not listing:
+            return False  # an option that is not a listing one, or a name with no --list: it makes or changes one
+        i += 1
+    return True
+
+
+def _helper_git_refused(args):
+    """The label of a git command line (its words after `git`) that a helper may not run, or None when it is one of
+    the read-only forms (HELPER_GIT_READ, HELPER_GIT_READ_FORMS). Fails closed: an unknown subcommand, an alias and
+    an unknown option before the subcommand are refused."""
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg in HELPER_GIT_GLOBALS:
+            i += 2
+        elif arg.split("=", 1)[0] in HELPER_GIT_GLOBALS[1:] or arg in HELPER_GIT_GLOBAL_FLAGS:
+            i += 1
+        elif arg.startswith("-"):
+            return arg  # `-c core.pager=...`, `--exec-path=...`: it sets what git runs
+        else:
+            break
+    else:
+        return None  # `git --version`
+    sub, rest = arg.lower(), args[i + 1:]
+    if sub in HELPER_GIT_READ:
+        writing = [a for a in rest if HELPER_GIT_WRITING_ARGS.match(a)]
+        return "%s %s" % (sub, writing[0]) if writing else None
+    if sub == "branch":
+        return None if _branch_lists(rest) else "branch " + " ".join(rest[:1])
+    if sub in HELPER_GIT_READ_FORMS:
+        first = rest[0].lower() if rest else None
+        if sub in ("remote", "reflog") and first is not None and first.startswith("-"):
+            plain = [a for a in rest if not a.startswith("-")]  # `git remote -v`, `git reflog -n 5`
+            first = plain[0].lower() if sub == "remote" and plain else None
+        return None if first in HELPER_GIT_READ_FORMS[sub] else ("%s %s" % (sub, first or "")).strip()
+    return sub
+
+
 def _runs_merge_tool(program, args):
     """True when the command runs merge.py: as the program, or as the script an interpreter is given.
     `cat tools/merge.py`, `git add tools/merge.py` and a commit message that names it do not run it."""
@@ -1372,13 +1449,15 @@ PRINTERS = ("echo", "printf", "write-output", "write-host", "cat", "grep", "egre
 
 def _command_flags(command):
     """What a command line does that the guards care about: {"merge": the line runs a merge or the merge tool,
-    "pushes": [the arguments after each `git push`], "git": the set of git subcommands used}."""
-    merges, pushes, git_subs = False, [], set()
+    "pushes": [the arguments after each `git push`], "git": the set of git subcommands used, "not_read": the
+    labels of the git command lines that are not a helper's read-only forms (_helper_git_refused)}."""
+    merges, pushes, git_subs, not_read = False, [], set(), set()
     for program, args in _simple_commands(command):
         if _runs_merge_tool(program, args):
             merges = True
         if program == "git":
             sub, rest = _git(args)
+            not_read.add(_helper_git_refused(args))
             if sub:
                 git_subs.add(sub)
             if sub == "merge":
@@ -1393,6 +1472,7 @@ def _command_flags(command):
             # `xargs git push`, a wrapper the scanner does not strip: a git word, then the subcommand
             at = [os.path.basename(a.replace("\\", "/")).lower().removesuffix(".exe") for a in args].index("git")
             sub, rest = _git(args[at + 1:])
+            not_read.add(_helper_git_refused(args[at + 1:]))
             if sub == "push":
                 git_subs.add(sub)
                 pushes.append(rest)
@@ -1400,7 +1480,7 @@ def _command_flags(command):
             words = [a for a in args if not a.startswith("-")]
             if any(words[i:i + 2] == ["pr", "merge"] for i in range(len(words))):
                 merges = True
-    return {"merge": merges, "pushes": pushes, "git": git_subs}
+    return {"merge": merges, "pushes": pushes, "git": git_subs, "not_read": not_read - {None}}
 
 
 def _command(tool_input):
@@ -2101,12 +2181,14 @@ def _refuse_agent_git(agent, entry, config, flags):
         raise Refuse("%s never merges (%s); the TL merges through the merge tool"
                      % (agent, "I9" if helper else "I4" if reviewer else "I3"))
     # the git rule before the push form, so a helper is told it pushes nothing rather than how a worker pushes
-    if (helper or reviewer) and flags["git"] & set(REVIEWER_GIT_REFUSED):
+    if helper and flags["not_read"]:
+        raise Refuse("%s makes no commit, push or change of the repository: no %s (I9); its git runs only the "
+                     "read-only forms (status, log, show, diff, grep, ls-files, rev-parse, stash list and the others "
+                     "docs/atrio-guard.md names)%s"
+                     % (agent, ", ".join(sorted(flags["not_read"])), _scratch_way(flags["git"])))
+    if reviewer and flags["git"] & set(REVIEWER_GIT_REFUSED):
         named = ", ".join(sorted(flags["git"] & set(REVIEWER_GIT_REFUSED)))
-        way = _scratch_way(flags["git"])
-        if helper:
-            raise Refuse("%s makes no commit, push or change of the repository: no %s (I9)%s" % (agent, named, way))
-        raise Refuse("%s changes nothing it reviews: no %s (I4)%s" % (agent, named, way))
+        raise Refuse("%s changes nothing it reviews: no %s (I4)%s" % (agent, named, _scratch_way(flags["git"])))
     branches = _name_list(entry, "no_push_to", agent)
     if branches:
         integration = config.get("integration_branch", "main")

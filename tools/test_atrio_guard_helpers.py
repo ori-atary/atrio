@@ -570,6 +570,56 @@ def test_a_tools_only_entry_is_refused_commit_push_merge_and_the_checkout_change
             assert "(I9)" in reason and "review" not in reason, (agent, command, reason)
 
 
+HELPER_GIT_CHANGES = ["git rm -r docs", "git mv a.md b.md", "git add -A", "git branch -f main HEAD~1",
+                      "git update-ref refs/heads/main HEAD~1", "git tag v9", "git tag -l", "git config user.name x",
+                      "git worktree add ../wt", "git checkout-index -a -f", "git stash", "git stash drop",
+                      "git stash push -m x", "git branch new", "git branch -d old", "git branch -D old",
+                      "git branch -m a b", "git branch --set-upstream-to=origin/x", "git branch -av -f x",
+                      "git remote add up https://example.invalid/r.git", "git remote -v set-url origin x",
+                      "git reflog expire --all", "git reflog delete HEAD@{1}", "git notes add -m x",
+                      "git gc", "git fetch", "git submodule update", "git -c core.pager=less log",
+                      "git --exec-path=/x status", "git --config-env=a.b=C log", "git diff --output=o.txt",
+                      "git log --output o.txt", "git grep -Oless x", "git some-alias", "git -C .. rm x",
+                      "git --git-dir=.git --work-tree=. add x", "git -C D:/x -P rm y", "xargs git rm",
+                      "find . -name x -exec git rm {} ;"]
+
+
+@pytest.mark.parametrize("command", HELPER_GIT_CHANGES)
+def test_a_helper_runs_only_the_read_only_git_forms(root, command):
+    # finding 10 of the v2.7.1 review: a deny list let a helper change the repository through git; an allow list
+    shell_config(root)
+    for agent in (HELPER, TOOLS_ONLY):
+        for tool in ("Bash", "PowerShell"):
+            reason = refused(tg.subagent_decide, call(tool, agent=agent, command=command), str(root))
+            assert "(I9)" in reason and "read-only forms" in reason, (agent, command, reason)
+
+
+HELPER_GIT_READS = ["git status", "git status --short", "git log --oneline -5", "git show HEAD:docs/a.md",
+                    "git diff main...HEAD --stat", "git blame docs/a.md", "git grep -n x", "git ls-files docs",
+                    "git rev-parse HEAD", "git stash list", "git stash show -p", "git worktree list",
+                    "git -C D:/x log", "git -C ../wt --no-pager diff", "git --git-dir=.git log", "git --version",
+                    "git branch", "git branch -a", "git branch -vv", "git branch --show-current",
+                    "git branch --list 'issue/*'", "git branch -r --contains HEAD", "git branch --sort=-committerdate",
+                    "git remote", "git remote -v", "git remote get-url origin", "git reflog", "git reflog -n 5",
+                    "git reflog show HEAD", "git cat-file -p HEAD", "git merge-base main HEAD",
+                    "git for-each-ref refs/heads", "git ls-tree -r HEAD", "git rev-list --count HEAD",
+                    "git describe --tags", "git shortlog -sn", "git log | xargs git show"]
+
+
+@pytest.mark.parametrize("command", HELPER_GIT_READS)
+def test_a_helpers_read_only_git_passes(root, command):
+    shell_config(root)
+    for tool in ("Bash", "PowerShell"):
+        tg.subagent_decide(call(tool, agent=HELPER, command=command), str(root))
+
+
+def test_a_reviewer_keeps_its_own_git_rule(root):
+    # the allow list is a helper's; a reviewer is judged by its deny list (I4), as before
+    for command in ("git fetch", "git log", "git branch -a"):
+        tg.subagent_decide(call("Bash", agent=R, command=command), str(root))
+    assert "(I4)" in refused(tg.subagent_decide, call("Bash", agent=R, command="git stash"), str(root))
+
+
 def test_a_tools_only_entry_never_merges_by_gh_either(root):
     # `git merge` is refused by the commit rule too; `gh pr merge` only by the merge rule
     shell_config(root)

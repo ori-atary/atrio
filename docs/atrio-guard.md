@@ -85,7 +85,18 @@ directory.
     closed name set, such as `docs/a.`, or a UNC name) is refused wherever it points. So a helper writes by a plain
     full path outside the repository. A relative name, even after `cd <scratch>`, is read against the session
     folder and refused.
-  - It never commits, pushes, merges or runs the git forms that change a checkout. An entry with `tools` carries
+  - It never commits, pushes or merges, and its git is an allow list of read-only forms (finding 10 of the v2.7.1
+    review; the deny list before it let `git rm`, `git add`, `git branch -f` and the like through). It runs
+    `status`, `log`, `show`, `diff`, `blame`, `annotate`, `grep`, `ls-files`, `ls-tree`, `rev-parse`, `rev-list`,
+    `cat-file`, `describe`, `shortlog`, `show-ref`, `for-each-ref`, `merge-base`, `name-rev`, `whatchanged`,
+    `diff-tree`, `diff-files`, `diff-index`, `range-diff`, `cherry`, `check-ignore`, `check-attr`, `count-objects`
+    and `version` with any arguments but `--output` and `grep -O`; `stash list`, `stash show`, `worktree list`,
+    `reflog` (bare, with options, `show` or `exists`), `remote` (bare, `-v`, `show`, `get-url`); and `branch` with
+    listing options only (`-a`, `-r`, `-v`, `--show-current`, `--contains`, `--sort` and the like, a name only after
+    `--list`). Before the subcommand it may give `-C <folder>`, `--git-dir`, `--work-tree`, `--namespace`,
+    `--no-pager` and the pathspec options; `-c`, `--config-env` and `--exec-path` are refused, because they set a
+    program git runs that the scanner never sees. Everything else is refused, an alias and a form git adds later
+    included, and `git` after `xargs` or `find -exec` is read the same way. An entry with `tools` carries
     `no_commit_or_push` and `no_merge` whether or not it names them; an entry without `tools` is judged by the keys it
     names.
   - Its file tools follow its other keys. A helper that lists a write tool also needs `write_only_outside_repo`.
@@ -94,7 +105,8 @@ directory.
   (its record, `.claude/atrio_record_2026-12-18.md`; consult `atrio-20261217-7`, A5). Each entry lists Read, Grep,
   Glob and Bash, the Architect's also WebFetch and WebSearch, with `write_only_outside_repo`, `no_merge` and
   `no_commit_or_push`. Seen live that day: each role's helper started and answered, and the TL's helper was
-  refused a `git stash list`, the reason naming I9 ("The helper rules, live"). Held: I9. Strength: enforced for the
+  refused a `git stash list`, the reason naming I9 ("The helper rules, live"; since v2.7.1 `stash list` is one of its
+  read-only forms). Held: I9. Strength: enforced for the
   tool list; commands: drift guard.
 - A reviewer writes only outside the repository. Held: I4. Strength: enforced for the file tools. Its commands are
   refused a write only on a governing or CEO-gated path ("Shell writes to a governing path"), a drift guard, by
@@ -111,8 +123,9 @@ directory.
   the reason: an implicit push, a substitution (`$(...)`, backticks, `$VAR`), a refspec (`a:b`, `+x`, `:x`), another
   remote, `--all`, `--mirror`, tags, `--force` and any other option. Held: I3. Strength: drift guard: the command
   text is read, and one form is allowed instead of every bad form being named.
-- A reviewer runs none of `git commit`, `push`, `merge`, `rebase`, `cherry-pick`, `am`, `revert`, `checkout`, `reset`,
-  `switch`, `restore`, `stash`, `clean`. Held: I4. Strength: drift guard.
+- A reviewer (an entry with `no_commit_or_push` and no `tools`) keeps a deny list: it runs none of `git commit`,
+  `push`, `merge`, `rebase`, `cherry-pick`, `am`, `revert`, `checkout`, `reset`, `switch`, `restore`, `stash`,
+  `clean`, `apply`, `pull` or `worktree remove --force`. Held: I4. Strength: drift guard.
 - A replaced holder's `git merge`, `git push`, `gh pr merge` or `merge.py`. Held: I8. Strength: drift guard.
 - A shell command (Bash or PowerShell) that runs a form the machine forbids, from the `forbidden_commands` entry of
   the private installation profile (below, "The installation profile the guard reads"). A form names program
