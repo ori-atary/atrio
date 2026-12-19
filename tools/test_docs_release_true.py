@@ -1,0 +1,62 @@
+"""The docs name the newest release and the standard's version as `skills/atrio/RELEASE.md` says (brief
+atrio-20261219-1, finding 3).
+
+`docs/facts.md` and `docs/adopting.md` each name the newest release tag and the standard in force. Older releases may
+be named as history ("the first release, `v2.6`"); only the phrases that say "newest" or "the standard" are pinned
+here. Each pinned phrase must be present (so the test cannot pass by finding nothing) and must name RELEASE.md's
+`version:`.
+"""
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+
+# The patterns are exact on purpose: a check that cannot find its phrase must fail (missing), not pass by finding
+# nothing. If the Architect rewords either phrase in docs/facts.md or docs/adopting.md, change the pattern here to the
+# new wording in the same commit; keep the version number as the only capture group.
+NEWEST = re.compile(r"the newest, `v(\d+(?:\.\d+)*)`")
+STANDARD = re.compile(r"\*\*The standard:\*\* v(\d+(?:\.\d+)*)")
+
+
+def release_version(text=None):
+    if text is None:
+        text = (REPO / "skills" / "atrio" / "RELEASE.md").read_text(encoding="utf-8")
+    return re.search(r"^version:\s*(\S+)", text, re.M).group(1)
+
+
+def problems(version, pages):
+    """[(page, phrase, found)] where a pinned phrase names a version other than `version`, or is missing.
+    `pages` maps a page name to (text, phrases that must appear)."""
+    bad = []
+    for page, (text, patterns) in pages.items():
+        for name, pat in patterns.items():
+            found = pat.findall(text)
+            if not found:
+                bad.append((page, name, "missing"))
+            bad += [(page, name, v) for v in found if v != version]
+    return bad
+
+
+def read_pages():
+    facts = (REPO / "docs" / "facts.md").read_text(encoding="utf-8")
+    adopting = (REPO / "docs" / "adopting.md").read_text(encoding="utf-8")
+    return {
+        "docs/facts.md": (facts, {"newest": NEWEST, "standard": STANDARD}),
+        "docs/adopting.md": (adopting, {"newest": NEWEST}),
+    }
+
+
+def test_docs_name_the_current_release():
+    version = release_version()
+    assert problems(version, read_pages()) == []
+
+
+def test_the_check_fails_on_another_version():
+    pages = read_pages()
+    assert problems(release_version(), pages) == []
+    assert problems("9.9", pages), "a version the docs do not name must be reported"
+    assert problems(release_version("version: 3.1\n"), pages)
+    wrong = {"page": ("the newest, `v1.0`", {"newest": NEWEST})}
+    assert problems("2.7.1", wrong) == [("page", "newest", "1.0")]
+    assert problems("1.0", wrong) == []
+    assert problems("1.0", {"page": ("no phrase here", {"newest": NEWEST})}) == [("page", "newest", "missing")]

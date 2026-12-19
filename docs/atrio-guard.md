@@ -571,7 +571,7 @@ today's `ATRIO_PY`, `.claude/atrio.json`, `atrio-worker` and `/atrio-cto`.
 
 Run on 2026-12-11 with Claude Code 2.1.345 on Windows 11, in a fixture project outside the repository (its own copy of
 the guard and config, hand-written seat files, role skills with frontmatter hooks, `TRIO_PY` in untracked settings),
-through headless `claude -p --model claude-sonnet-5-5 --permission-mode bypassPermissions`. Seven runs, A to H (there
+through headless `claude -p` on the economical tier with `--permission-mode bypassPermissions`. Seven runs, A to H (there
 was no E), cost $0.6154 in all, each read from the run's JSON output. No role command was typed.
 
 - 1 (run A ($0.0884)): A hook that exits 2, on Bash, in `bypassPermissions`. Decided: blocked; stderr shown to the

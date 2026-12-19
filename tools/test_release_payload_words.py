@@ -6,6 +6,7 @@ name too, and fails the test when it holds a word of FORBIDDEN, whatever its cas
 `skills/`: this file is outside the payload, so the list cannot trip the test it feeds. Add a word to the list to
 close another leak.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -61,3 +62,36 @@ def test_the_list_cannot_trip_the_scan_because_this_file_is_outside_the_payload(
     assert not any(word.lower() in p.read_text(encoding="utf-8", errors="ignore").lower()
                    for p in tree.rglob("*") if p.is_file() and "__pycache__" not in p.parts
                    for word in ("forbidden = (",))  # nor is the list's own name in the payload
+
+
+# Model ids stay out of docs/ (brief atrio-20261219-1, finding 17): the pages name a model by its tier, the top tier
+# or the economical tier. A dated run record (docs/consults/) keeps the ids its run used.
+MODEL_ID = re.compile(r"\bclaude-(?:opus|sonnet|haiku|fable)-\d[-\w.]*|\b(?:opus|sonnet|haiku|fable)-\d[-\w.]*", re.I)
+
+
+def model_ids_in_docs(root):
+    """[(file, id)] for each tracked docs/ page outside docs/consults/ that holds a model id."""
+    out = atrio_paths.run_git(["ls-files", "-z", "--", "docs"], cwd=str(root), capture_output=True, check=True)
+    found = []
+    for rel in (n for n in out.stdout.decode("utf-8").split("\0") if n.endswith(".md")):
+        if rel.startswith("docs/consults/"):
+            continue
+        text = (Path(root) / rel).read_text(encoding="utf-8", errors="ignore")
+        found += [(rel, m.group(0)) for m in MODEL_ID.finditer(text)]
+    return found
+
+
+@pytest.mark.real_checkout
+def test_docs_outside_dated_run_records_name_no_model_id():
+    assert model_ids_in_docs(REPO) == []
+
+
+def test_a_model_id_in_a_docs_page_fails_the_scan_and_a_tier_name_does_not(tmp_path):
+    atrio_paths.run_git(["init", "-q"], cwd=str(tmp_path), capture_output=True, check=True)
+    (tmp_path / "docs" / "consults").mkdir(parents=True)
+    (tmp_path / "docs" / "a.md").write_text("on the economical tier, and Opus is a name\n", encoding="utf-8")
+    (tmp_path / "docs" / "consults" / "run.md").write_text("a run on model-id sonnet-5-5\n", encoding="utf-8")
+    atrio_paths.run_git(["add", "-A"], cwd=str(tmp_path), capture_output=True, check=True)
+    assert model_ids_in_docs(tmp_path) == []
+    (tmp_path / "docs" / "a.md").write_text("the id sonnet-5-5 here\n", encoding="utf-8")
+    assert model_ids_in_docs(tmp_path) == [("docs/a.md", "sonnet-5-5")]

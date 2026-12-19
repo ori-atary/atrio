@@ -40,13 +40,11 @@ Keep the block valid JSON: no comments, no trailing commas.
     claimed.
   - `context_window` is that model's context window in tokens, and `autocompact` is the auto-compact setting: the
     effective range plus the hand-over room, the reserve and the harness gap (STANDARD §8), so Claude Code compacts
-    the window one harness gap under it. It goes into the launch line as `--autocompact`. **Both are left as
-    placeholders here
-    on purpose.** Their reference values are set only after a live run confirms them. A placeholder is a string, not a
-    number, so a tool that reads this block sees no value and falls back to the project's own numbers. Replace both
-    with whole numbers, for each seat, only when you have confirmed them in a run of your own.
-    Until then, the number in a launch line is the project's own auto-compact setting, the `autocompact` of its
-    `.claude/roleopt.json`, which `/atrio` shows with the three launch commands.
+    the window one harness gap under it. It goes into the launch line as `--autocompact`. **The example gives working
+    defaults:** `context_window` 1,000,000, the reference window, and `autocompact` 400,000, the setting the reference
+    runs use, for every seat. Both are numbers, so the gauge and the launch lines read them as they stand. Change
+    them to your own model's window and your own confirmed setting when they differ: the window must lie above the
+    setting, and the setting is at least 293,000 tokens (STANDARD §8).
 - `forbidden_commands` (optional): the command forms this machine forbids. The trio's guard refuses a Bash or
   PowerShell call that runs one, for every role and every sub-agent. It is a list of forms, each an object with:
   - `program`: a list of program words. A word is a bare name (`python`: it matches only when the command types the
@@ -67,9 +65,9 @@ Keep the block valid JSON: no comments, no trailing commas.
 {
   "python": "<full path of the interpreter>",
   "seats": {
-    "cto":       {"model": "<model id>", "context_window": "<tokens, set after a live run>", "autocompact": "<tokens, set after a live run>"},
-    "architect": {"model": "<model id>", "context_window": "<tokens, set after a live run>", "autocompact": "<tokens, set after a live run>"},
-    "tl":        {"model": "<model id>", "context_window": "<tokens, set after a live run>", "autocompact": "<tokens, set after a live run>"}
+    "cto":       {"model": "<model id>", "context_window": 1000000, "autocompact": 400000},
+    "architect": {"model": "<model id>", "context_window": 1000000, "autocompact": 400000},
+    "tl":        {"model": "<model id>", "context_window": 1000000, "autocompact": 400000}
   },
   "forbidden_commands": [
     {"program": ["<a launcher this machine must never run>"]},
