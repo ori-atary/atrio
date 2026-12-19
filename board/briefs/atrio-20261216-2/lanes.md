@@ -119,8 +119,8 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - **Lane Tie**: folded into Lane Docs (`/cto/37`); no branch of its own.
 - **Lane Drills**: drills 1 and 4 with T3, on the merged main (`/cto/30`).
 - **Lane Docs**: the docs gate (the manual, the outsider test, the CEO's go on the README and vision wording).
-  Its code part: `issue/atrio-20261216-2-docs` (`/cto/46`, `/cto/50`, `/cto/53`, `/cto/55`); its text part, after Lane
-  Cycle-Text: `issue/atrio-20261216-2-docs-text`.
+  Its code part: `issue/atrio-20261216-2-docs` (`/cto/46`, `/cto/50`, `/cto/53`, `/cto/55`); its text part is Lane
+  Docs-Text.
 - **Lane Probes**: items 114 and 115's five harness probes (`/cto/52`); scratch fixtures and the TL's runs, no branch.
 - **Lane Log**: `issue/atrio-20261216-2-log`, item 114: the states, the event log and the checker in the gauge.
 - **Lane Gates**: `issue/atrio-20261216-2-gates`, item 114: gates 1 to 6, the session-start text, `booted`.
@@ -141,6 +141,11 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
   Harness and Lines reviews' open items), before the signing run.
 - **Lane GaugeFU**: `issue/atrio-20261216-2-gaugefu`, the Harness follow-up's gauge part (item 128's open tests,
   `check` for a compaction gate 2 held).
+- **Lane Docs-Text**: the docs gate's text part (`/cto/74`), two branches: `issue/atrio-20261216-2-docs-text` (README and
+  vision from the wording page, both pictures, the example profile's folds; CEO-gated, merges with or after the tag)
+  and `issue/atrio-20261216-2-docs-tie` (the manual's tie test and two `atrio_check` fixes).
+- **Lane RecordSkip**: `issue/atrio-20261216-2-recordskip`, fast class (`/cto/77`): the governance test's pytest-command
+  check skips dated records under `.claude/` by their exact names.
 
 ## Lane states
 - 2026-12-16: planned. T waits for G2 (brief `atrio-20261215-1`): its fresh delta review is running. Nothing is open.
