@@ -122,6 +122,26 @@ def test_each_mark_can_fail(opts, key, verdict, why):
     assert why in marks[key].text
 
 
+def _mark(key, **opts):
+    return {m.key: m for m in sm.Check(sc.run(**opts)).marks()}[key]
+
+
+def test_mark_5_allows_one_reading_of_lag_and_says_so():
+    m = _mark('5', lag_hand_over=1)
+    assert m.verdict == sm.PASS, m.text
+    assert "1 reading late" in m.text and 'transcript lag' in m.text
+
+
+def test_mark_5_fails_two_readings_late():
+    m = _mark('5', lag_hand_over=2)
+    assert m.verdict == sm.FAIL and 'said late' in m.text
+
+
+def test_mark_2_keeps_no_lag():
+    m = _mark('2', lag_warning=1)
+    assert m.verdict == sm.FAIL and 'said late' in m.text
+
+
 def test_every_mark_and_leg_has_a_failure_case():
     failing = {c[1] for c in CASES if c[2] == sm.FAIL}
     assert failing == set(ALL)
@@ -175,6 +195,16 @@ def test_the_lines_must_keep_their_order_and_room():
     close = {**sc.LINES, 'warning': sc.LINES['hand_over'] - 10_000}  # less than the step limit before it
     m = _marks(sc.run(close))['2']
     assert m.verdict == sm.FAIL and 'no room' in m.text, m.text
+
+
+def test_an_event_without_lines_beside_events_with_lines_does_not_crash():
+    """A log event written before the gauge's first reading has no `lines`: it is skipped, not unpacked."""
+    r = sc.run()
+    r.events.insert(0, {k: v for k, v in r.events[0].items() if k != 'lines'})
+    r.events.insert(1, {**r.events[1], 'lines': None})
+    ch = sm.Check(r)
+    assert ch.lines_fault() is None
+    assert _marks(r)['2'].verdict == sm.PASS
 
 
 @pytest.mark.parametrize('opts', [{'head_cut_budget': True}, {'no_sizes': True}])
@@ -712,3 +742,25 @@ def test_mark_8_finds_gate_2s_let_through_logged_after_the_compaction():
     assert names.index('gate miss') == names.index('compaction') + 1, names
     m = _marks(r)['8']
     assert m.verdict == sm.FAIL and 'bound ran out' in m.text, m.text
+
+
+def test_mark_11_takes_the_first_decision_after_the_compaction_as_the_first_item_worked():
+    """The role decides the expected item from its summary without re-reading it: no skip, the mark passes."""
+    m = _marks(sc.run(no_reread=True))['11']
+    assert m.verdict == sm.PASS, m.text
+
+
+def test_mark_11_still_fails_when_the_first_decision_after_the_compaction_is_a_later_item():
+    m = _marks(sc.run(wrong_first_step=True))['11']
+    assert m.verdict == sm.FAIL and 'the first item worked after the compaction' in m.text, m.text
+
+
+def test_mark_11_stops_its_scan_at_the_first_decision_when_nothing_was_re_read():
+    """A message after the first decision, before the next queue Read, is past the first step: the mark passes."""
+    m = _marks(sc.run(no_reread=True, message_after_decision=True))['11']
+    assert m.verdict == sm.PASS, m.text
+
+
+def test_mark_11_still_fails_a_message_before_the_first_decision_with_no_re_read():
+    m = _marks(sc.run(no_reread=True, message_between=True))['11']
+    assert m.verdict == sm.FAIL and 'a message came' in m.text, m.text

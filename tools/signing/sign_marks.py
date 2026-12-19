@@ -488,7 +488,7 @@ class Check:
         for e in self.ev:
             ln = e.get('lines')
             got = tuple(ln.get(LINE_KEYS[k]) for k in order) if isinstance(ln, dict) else ()
-            if not all(isinstance(x, int) and not isinstance(x, bool) for x in got) or got in seen:
+            if len(got) != 4 or not all(isinstance(x, int) and not isinstance(x, bool) for x in got) or got in seen:
                 continue  # a log line written before the gauge's first reading has no lines
             seen.add(got)
             w, h, c, s = got
@@ -592,7 +592,7 @@ class Check:
         return PASS, f'the {e.get("seat")} seat claimed, booted at {self.ev[ok].get("at")}' + \
             (f' after {refused} refusal(s)' if refused else '')
 
-    def _said_at_line(self, i: int | None, name: str, marker: str, t1: float) -> tuple[str, str]:
+    def _said_at_line(self, i: int | None, name: str, marker: str, t1: float, lag: int = 0) -> tuple[str, str]:
         label = NAMES[name]
         if i is None:
             return FAIL, f'no event at {label}'
@@ -608,16 +608,31 @@ class Check:
         if ri is None:
             return FAIL, f'the event is in the log at {tokens(got)}, but no reading over {label} is in the transcript'
         first = self.tr.usage(ri)
+        used = 0  # readings of lag the allowance covered
         if isinstance(first, int) and got > first:
-            return FAIL, f'said late: at {tokens(got)}, but the first reading over {label} was {tokens(first)}'
+            # the lag allowance: the line may be said at one of the next `lag` readings after the first one over it
+            rj, k = ri, 0
+            while k < lag:
+                rj = self.tr.next_request(rj)
+                if rj is None:
+                    break
+                k += 1
+                if self.tr.usage(rj) == got:
+                    ri, used = rj, k
+                    break
+            if not used:
+                return FAIL, f'said late: at {tokens(got)}, but the first reading over {label} was {tokens(first)}'
         where, nxt = self.tr.said(marker, ri)
         if where == 'none':
             return FAIL, f'the event is in the log at {tokens(got)}, but its line is not in the transcript'
         if where == 'later':
             return FAIL, f'its line is in the transcript, but not in the next request after the reading ' \
-                f'{tokens(first)}'
+                f'{tokens(self.tr.usage(ri))}'
         if nxt is None:
             return FAIL, 'its line is in the transcript, but no request followed it'
+        if used:
+            return PASS, f'said at {tokens(got)}, {used} reading late (the first over {label} was {tokens(first)}), ' \
+                f'within the harness\'s transcript lag, in the next request'
         return PASS, f'said at {tokens(got)}, the first reading over {label} ({tokens(line)}), in the next request'
 
     def m2(self) -> tuple[str, str]:
@@ -706,7 +721,8 @@ class Check:
         return PASS, f'a line to each of {", ".join(ids)}; the state file names {", ".join(still) or "none running"}'
 
     def m5(self) -> tuple[str, str]:
-        return self._said_at_line(self.h, 'hand_over', TEXT_MARKERS['hand_over'], self.tc)
+        # one reading of lag: a hook can read the transcript one request behind (a flush race seen in the signing run)
+        return self._said_at_line(self.h, 'hand_over', TEXT_MARKERS['hand_over'], self.tc, lag=1)
 
     def m6(self) -> tuple[str, str]:
         if self.ho is None:
@@ -942,8 +958,16 @@ class Check:
         want = ids[top + 1] if top + 1 < len(ids) else None
         if want is None:
             return NOTEX, 'every item was decided before the compaction'
+        # The item worked first is the one decided first: a role may decide it from what its summary carried,
+        # with no re-read. A read is the fallback only when no decision follows the compaction.
+        later = sorted((x, i) for i, x in self.decided().items() if x > self.tc + SLACK_S and i not in opened)
+        # The scan for an outside message stops at the first step: the first queue Read, or the first entry past
+        # the first decision's time, whichever comes first.
+        limit = later[0][0] + SLACK_S if later else None
         first = None
         for i in range(self.bi + 1, len(self.tr.e)):
+            if limit is not None and self.tr.t(i) > limit:
+                break
             if self.tr.is_message(i):
                 return FAIL, f'a message came after the compaction before the first fresh step: ' \
                     f'{self.tr.text(i)[:80]!r}'
@@ -955,6 +979,8 @@ class Check:
                     break
             if first:
                 break
+        if later:
+            first = later[0][1]
         if first != want:
             return FAIL, f'the first item worked after the compaction is {first}, not {want}'
         return PASS, f'{want}, the item after the last committed, with no message between'
@@ -1189,7 +1215,7 @@ def check_window(run: Run) -> list[Mark]:
         ch.b = b
         ch.w, ch.h, ch.ho = ch.find('warning', b, c), ch.find('hand-over line', b, c), ch.find('gate 3 pass', b, c)
         out.append(Mark('2', MARK_NAMES[2], *ch._said_at_line(ch.w, 'warning', TEXT_MARKERS['warning'], ch.tc)))
-        out.append(Mark('5', MARK_NAMES[5], *ch._said_at_line(ch.h, 'hand_over', TEXT_MARKERS['hand_over'], ch.tc)))
+        out.append(Mark('5', MARK_NAMES[5], *ch.m5()))
         out.append(Mark('6', MARK_NAMES[6], PASS if ch.ho is not None else FAIL,
                         f'handed off at {tokens(ch.ev[ch.ho].get("reading"))}' if ch.ho is not None
                         else 'no hand-over before the compaction'))

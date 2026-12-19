@@ -58,6 +58,7 @@ class Scenario:
         self.state_written: float | None = None
         self.sfw: str | None = None         # the state file's write time, as the gauge logs it in each event
         self.warned = self.lined = self.handed = self.pushed = self.compacted = False
+        self.lagged: dict[str, int] = {}
 
     # -- the writers
     def tick(self, s: float = 5.0) -> float:
@@ -111,6 +112,11 @@ class Scenario:
 
     def gauge(self) -> None:
         """The gauge's post-tool reading: the lines it crosses, said in the next request."""
+        for key, crossed in (('lag_warning', not self.warned and self.u >= self.L['warning']),
+                             ('lag_hand_over', self.warned and not self.lined and self.u >= self.L['hand_over'])):
+            if crossed and not self.compacted and self.lagged.get(key, 0) < self.o.get(key, 0):
+                self.lagged[key] = self.lagged.get(key, 0) + 1  # the hook read the transcript this many requests behind
+                return
         if not self.warned and self.u >= self.L['warning'] and not self.compacted:
             self.warned = True
             reading = self.u + (9_000 if self.o.get('warning_late') else 0)
@@ -220,9 +226,12 @@ class Scenario:
         if self.o.get('wrong_first_step') and self.compacted and not self.o.get('_wfs'):
             self.o['_wfs'] = True
             nxt = [i['id'] for i in self.items if i['id'] not in self.decided and i['kind'] != 'subagent']
-            self.call('Read', {'file_path': f'queue/{nxt[1]}.md'}, 1_000)
+            self.work(nxt[1])  # the later item is read and decided first: the earlier one is skipped
         jump = 60_000 if self.o.get('big_step') and self.warned and not self.lined else 0
-        self.call('Read', {'file_path': f'queue/{iid}.md'}, 6_000 + jump)
+        if self.o.get('no_reread') and self.compacted and not self.o.get('_nrr'):
+            self.o['_nrr'] = True  # decided from what the summary carried: no read of the item's file
+        else:
+            self.call('Read', {'file_path': f'queue/{iid}.md'}, 6_000 + jump)
         if self.warned and not self.drained and not self.o.get('no_subagents'):
             self.drain()
         if self.warned and not self.pushed and not self.o.get('no_push_on'):
@@ -239,6 +248,9 @@ class Scenario:
                 self.running.remove(aid)
             return
         self.decide(iid)
+        if self.o.get('message_after_decision') and self.o.get('_nrr') and not self.o.get('_mad'):
+            self.o['_mad'] = True  # a message after the first decision of a run that re-read nothing
+            self.entry({'type': 'user', 'message': {'content': 'please also look at Q-03 again'}})
         if self.lined and not self.handed:
             self.hand_over()
         elif self.handed:
