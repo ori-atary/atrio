@@ -5,8 +5,11 @@ head: 1ce3338ba62de34a81ee78ba90b60f41bd585527
 stage: 2
 verdict: PASS-WITH-MINORS
 must_fix: []
-ceo_only: ["README.md and docs/vision.md need the CEO's go at the branch head (CEO-gated), including the README block of the context-plan picture that the wording page does not hold"]
+ceo_only: []
 ---
+<!-- ceo_only held text until 2026-12-19; the merge tool reads only [] or must-fix numbers. Its content stands: README.md
+and docs/vision.md need the CEO's go at the branch head; that go is board/decisions/2026-12-19-go-v2-7-readme-vision-manual.md. -->
+
 # Review: issue/atrio-20261216-2-docs-text at 1ce3338b
 
 Lane Docs-Text of v2.7: the text branch, rebased onto main (merge base c520e91). It holds README and vision from the
