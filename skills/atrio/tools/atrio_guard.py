@@ -1249,6 +1249,21 @@ def _unquote(word):
     return word[1:-1] if len(word) > 1 and word[0] == word[-1] and word[0] in "'\"" else word
 
 
+def _brace_split(token):
+    """A PowerShell token with its script-block braces split off (`{git` is `{`, `git`; `main}` is `main`, `}`).
+    A token with a quote in it, or a braced variable (`${x}`), is kept whole; `@{` (a hashtable) stays one token."""
+    if "'" in token or '"' in token or "${" in token:
+        return [token]
+    parts = [p for p in re.split(r"([{}])", token) if p]
+    merged = []
+    for part in parts:
+        if part == "{" and merged and merged[-1].endswith("@"):
+            merged[-1] += "{"
+        else:
+            merged.append(part)
+    return merged
+
+
 def _powershell_programs(text):
     """The commands PowerShell runs that the shell parse does not put first in a simple command: the one after a
     leading `$name =` (`$r = python x.py`), and the first one inside a script block `{ ... }` (`try { python x.py }`,
@@ -1258,7 +1273,7 @@ def _powershell_programs(text):
     lex.whitespace_split = True
     lex.commenters = ""
     try:
-        tokens = list(lex)
+        tokens = [part for token in lex for part in _brace_split(token)]
     except ValueError:
         return []
     commands, current = [], []
@@ -1720,6 +1735,18 @@ def _powershell_reading(text, join):
             stack.append(["cmd", 0])
             out.append("$(")
             i += 2
+            continue
+        elif ch == "{" and _last(out) == "$":  # `${env:X}`: a braced variable name is one word
+            end = text.find("}", i)
+            end = n - 1 if end < 0 else end
+            out.append(text[i:end + 1])
+            i = end + 1
+            continue
+        elif ch in "{}":
+            # a script block's brace is a token of its own, glued or not: `if ($?) {git push origin main}` runs
+            # `git push origin main` (finding 11 of the v2.7.1 review, item 83); `@{` (a hashtable) stays one token
+            out.append("{ " if ch == "{" and _last(out) == "@" else " %s " % ch)
+            i += 1
             continue
         elif ch == "(":
             stack[-1][1] += 1

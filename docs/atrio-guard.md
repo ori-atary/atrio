@@ -228,6 +228,10 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
     variable the same command assigns; the merge tool run through `cmd /c`; and for a reviewer `git worktree
     remove --force`, `git apply` and `git pull`. A reviewer is refused any merge, `gh pr merge` included, whatever
     its entry holds.
+  - **Closed in v2.7.1 (finding 11 of the review):** a script block glued to its braces. PowerShell's reading
+    makes each `{` and `}` outside quotes a token of its own (a braced variable `${x}` and a hashtable's `@{` stay
+    whole), so `git push origin issue/x; if ($?) {git push origin main}` and `if ($a) {Remove-Item -Recurse
+    .claude}` are refused for a worker as their spaced forms were. Backlog row 83 closes with it.
   - **Honest commands it still refuses, and what the reason now says:**
     - A push whose branch sits on a continued line (`git push origin \` and then `issue/x`) is refused, because
       the line-by-line reading refuses it. The reason says that both readings are made and to type it on one line.
@@ -235,9 +239,6 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
       its own scratch included. The reason names the way: `patch -p1` for an export, or delete the folder and run
       `git worktree prune`.
   - **Still open, named:**
-    - A script block with no space inside its braces is not read: `if ($a) {Remove-Item -Recurse .claude}` passes
-      where the spaced form is refused. Backlog row 83 stays open for it after the v2.7 tag
-      (`atrio-20261216-2/cto/40`).
     - `$r =Remove-Item x`, with no space after the `=`, is not read as a command.
     - `Start-Process git -ArgumentList 'push', ...` is not read as a push.
     - Git Bash names read as outside the repository: `/proc/self/cwd/...`, `/proc/cygdrive/<d>/...`; a

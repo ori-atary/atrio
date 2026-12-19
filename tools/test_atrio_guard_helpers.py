@@ -620,6 +620,34 @@ def test_a_reviewer_keeps_its_own_git_rule(root):
     assert "(I4)" in refused(tg.subagent_decide, call("Bash", agent=R, command="git stash"), str(root))
 
 
+@pytest.mark.parametrize("command,needle", [
+    ("git push origin issue/x; if ($?) {git push origin main}", "(I3)"),
+    ("if ($a) {Remove-Item -Recurse .claude}", ".claude"), ("if ($a) {Remove-Item -Recurse .claude }", ".claude"),
+    ("if ($a) { Remove-Item -Recurse .claude}", ".claude"), ("try {git merge x} catch {}", "(I3)"),
+    ("Get-ChildItem | ForEach-Object {git push origin main}", "(I3)"),
+    ("if ($a) {if ($b) {git push origin main}}", "(I3)"), ("$r = {git merge x}; & $r", "(I3)")])
+def test_a_script_block_glued_to_its_braces_is_read(root, command, needle):
+    # finding 11 of the v2.7.1 review (item 83): `{git` and `main}` hid a command from every reading
+    assert needle in refused(tg.subagent_decide, call("PowerShell", agent=W, command=command, cwd=root), str(root))
+
+
+def test_the_powershell_reading_splits_braces_outside_quotes_only():
+    read = lambda text: " ".join(tg._powershell_reading(text, True)[0].split())  # noqa: E731
+    assert read("if ($?) {git push origin main}") == "if ($?) { git push origin main }"
+    assert read("Write-Output '{git push origin main}'") == "Write-Output '{git push origin main}'"
+    assert read('Write-Output "{0}" -f ${env:X}') == 'Write-Output "{0}" -f ${env:X}'
+    assert read("$h = @{a=1}") == "$h = @{ a=1 }"
+    assert tg._brace_split("{git") == ["{", "git"] and tg._brace_split("main}") == ["main", "}"]
+    assert tg._brace_split("'{x}'") == ["'{x}'"] and tg._brace_split("@{a=1}") == ["@{", "a=1", "}"]
+
+
+@pytest.mark.parametrize("command", ["git push origin issue/x; if ($?) {git status}",
+                                     "Get-ChildItem | ForEach-Object {$_.Name}", "$h = @{a=1}; $h.a",
+                                     "git log --format='{%H}' -1", "Write-Output ${env:PATH}"])
+def test_honest_braced_powershell_still_passes(root, command):
+    tg.subagent_decide(call("PowerShell", agent=W, command=command, cwd=root), str(root))
+
+
 def test_a_tools_only_entry_never_merges_by_gh_either(root):
     # `git merge` is refused by the commit rule too; `gh pr merge` only by the merge rule
     shell_config(root)
