@@ -141,9 +141,10 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
   Harness and Lines reviews' open items), before the signing run.
 - **Lane GaugeFU**: `issue/atrio-20261216-2-gaugefu`, the Harness follow-up's gauge part (item 128's open tests,
   `check` for a compaction gate 2 held).
-- **Lane Docs-Text**: the docs gate's text part (`/cto/74`), two branches: `issue/atrio-20261216-2-docs-text` (README and
-  vision from the wording page, both pictures, the example profile's folds; CEO-gated, merges with or after the tag)
-  and `issue/atrio-20261216-2-docs-tie` (the manual's tie test and two `atrio_check` fixes).
+- **Lane Docs-Text**: `issue/atrio-20261216-2-docs-text`, the docs gate's text part (`/cto/74`): README and vision from
+  the wording page, both pictures, the example profile's folds; CEO-gated, merges with or after the tag.
+- **Lane Docs-Tie**: `issue/atrio-20261216-2-docs-tie`, the docs gate's code step (`/cto/74` item 2): the manual's tie
+  test and two `atrio_check` fixes; its earlier lines are written under Lane Docs-Text as "branch (2)".
 - **Lane RecordSkip**: `issue/atrio-20261216-2-recordskip`, fast class (`/cto/77`): the governance test's pytest-command
   check skips dated records under `.claude/` by their exact names.
 
@@ -369,6 +370,7 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-19 01:22 UTC Lane Docs-Text: the fold round built at 1ce3338 (Sonnet, 64k of context; the branch rebased onto main with the Architect's manual; E1-E3 in `skills/atrio/LOCAL.example.md` word for word, E3 confirmed by `tools/test_atrio_guard_forms.py`; P1 in the lifecycle picture; 1140 targeted pass; pushed by the TL with a lease on 4a70ede). The second cold read (Opus, 96k of context) FAILED on two new lines only: old stumbles a-e and all four walk-through items fixed, the twelve answered. For the Architect: manual:41 names `docs/facts.md` as the source of every number, but several come from harness-facts, STANDARD and SKILL.md; manual:212-214 overstates gates 1 and 6 (once per record; gate 6 fails open). Nice: manual:134-135's pointer into `adopting.md`. Timing only: README:14, :31, manual:4, :58. The branch's review (Opus) runs.
 - 2026-12-19 01:42 UTC Lane RecordSkip: MERGED at 2e2c679 (head ecef3d4c; required check 5512 passed, 4 skipped, 28 min; the first run was refused because the branch was not in the "## Lanes" list, fixed at 74cbb3e). Main's governance test passes again. Estimate about 1M; measured 0.8M (the build 0.5M, the review 0.3M); rounds: build, review (PASS). Docs it makes untrue: none (a test only). Total with every window since 12-16 at 19:15 (`tools/atrio_spend.py spend`): 2,032.6M (CTO 311.5M, Architect 288.1M, TL 1,197.5M with its sub-agents 731.2M, other 235.5M). Sub-agents tonight since 00:00 UTC: 45.7M over 26. GaugeFU merges next under the same holds.
 - 2026-12-19 02:12 UTC Lane GaugeFU: MERGED at 870831c (head a64da6d3; required check 5520 passed, 4 skipped, 29 min). Estimate 2M central, 3M buffered; measured 5.5M (2.75x central, past 1.5x: two failed reviews): build 1.6M, review (FAIL) 1.3M, fix round 1 0.9M, delta review (FAIL) 0.8M, fix round 2 0.6M, delta review (PASS WITH MINORS) 0.3M. Rounds: build, review, fix, review, fix, review (`/cto/75`'s last round), one refused merge (main's own failure, Lane RecordSkip). Docs it makes untrue, for the Architect: `docs/gauge-failures.md` (`check`'s line for a compaction gate 2 held: every hold in the span counts). The docs-tie branch merges next under the same holds.
+- 2026-12-19 02:13 UTC Lane Docs-Tie: the tie branch, written until now as Lane Docs-Text's "branch (2)", gets its own lane entry, since the merge tool reads one branch per entry (its first merge run was refused for it). Head ad8a7146 PASSED WITH MINORS (record `board/reviews/issue-atrio-20261216-2-docs-tie-ad8a7146.md`). Merging on its verdict.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 
