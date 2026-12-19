@@ -50,7 +50,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   1-3; Docs-Tie nices; HarnessFU N-1; RecordSkip nice 1; MarksFix S1's test and the `SLACK_S` comment; Gate1Bash's
   nested-folder gap; the drill's blank-line minor; drill 1. This repository's own `.claude/` settings lack gate 1's
   shell entry until a CEO `/atrio` window.
-- **DocsFix MERGED** at 00041e6 (19:32; 5850 passed). **PathsFix MERGED** at 877ceac (20:00; 5865 passed; spend 127.1M, role windows 58%). Main RELEASED 20:00. NEXT: PublicCheck: rebase its branch on main and run the public check green; then the README badge (CEO-gated) and the .github/ go; ReleaseOps notes; then v2.7.2 (GuardQuote, GaugeFix, Signing, CostPerTask). (PathsFix merge.py ran from 19:32).
+- **DocsFix MERGED** at 00041e6 (19:32; 5850 passed). **PathsFix MERGED** at 877ceac (20:00; 5865 passed; spend 127.1M, role windows 58%). Main RELEASED 20:00. PublicCheck REBASE running (agent `a6d13cef8c6957be5`, Sonnet, started 20:00; no push): then I push --force-with-lease=issue/atrio-20261219-1-publiccheck:0b6258a and read the public run on both runners; then the README badge (CEO-gated) and the .github/ go; ReleaseOps notes; then v2.7.2 (GuardQuote, GaugeFix, Signing, CostPerTask). (PathsFix merge.py ran from 19:32).
 - **GuardFix MERGED** at 7d716f5 (19:03; 5845 passed). Spend at that merge since 16:40: 124.3M (role windows 70.6M, 57%).
 - **Spend:** v2.7's last total 2,032.6M (at RecordSkip's merge). For the open brief take a total with
   `tools/atrio_spend.py spend --since 2026-12-19T16:40:00Z` at each merge.
