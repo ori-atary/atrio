@@ -131,12 +131,13 @@ HELPER_GIT_GLOBAL_FLAGS = ("--no-pager", "-P", "-p", "--paginate", "--no-optiona
 # short cluster that holds an O (finding 1 of the GuardFix review); _writing_arg reads them
 HELPER_GIT_WRITING_LONG = ("output", "open-files-in-pager")
 GREP_SHORT_PAGER = re.compile(r"^-[^-].*O")  # `git grep -nOrm`, `-iOecho`: a short cluster that holds -O
-# environment settings git reads to choose a program it runs (GIT_PAGER, GIT_EXTERNAL_DIFF, GIT_SSH, PAGER, ...): an
-# assignment before git (`GIT_PAGER=x git`, `env GIT_X=y git`, `export`), or PowerShell's `$env:GIT_X =`, anywhere in
-# the command (finding 4 of the GuardFix review)
-GIT_ENV_ASSIGNMENT = re.compile(r"(?:^|[\s;&|(){}`'\"])(?:\$?env:)?(GIT_[A-Za-z0-9_]*|PAGER)\s*=|"
-                                r"\benv:(GIT_[A-Za-z0-9_]*|PAGER)\b|"
-                                r"SetEnvironmentVariable\s*\(\s*['\"](GIT_[A-Za-z0-9_]*|PAGER)['\"]", re.IGNORECASE)
+# environment settings git reads to choose a program it runs (GIT_PAGER, GIT_EXTERNAL_DIFF, GIT_SSH, PAGER, ...): the
+# name anywhere in a helper's command that runs git, set there or not, since a shell has too many ways to set one
+# (`=`, `+=`, `export`, `printf -v`, `read`, PowerShell's `$env:`, `Set-Item Env:/...`; finding 4 of the GuardFix
+# review and should-fix 2 of its delta review). Upper case anywhere (`-vGIT_PAGER`); any case as a word of its own,
+# since Windows reads an environment name in any case, but not after `-` or `.` (`--no-pager`, `core.pager`)
+GIT_ENV_NAME = re.compile(r"GIT_[A-Z0-9_]+|PAGER(?![A-Za-z0-9_])|"
+                          r"(?i:(?<![A-Za-z0-9_.-])(?:git_[a-z0-9_]+|pager)(?![a-z0-9_]))")
 # `git branch` lists with these options only; a name is a pattern only after `--list` or `-l`
 # (`--abbrev` takes its value only after `=`: `git branch --abbrev newb` makes a branch, finding 2 of the GuardFix
 # review)
@@ -749,15 +750,43 @@ def _path_text(name, windows=None):
     return name.replace("\\", "/")
 
 
+def _drop_continuation_words(command, powershell):
+    """`command` without each backslash word that ends a line: in Bash the mark of a continued line, no name
+    (must-fix 1 of the GuardFix delta review; a `\\` as a whole word elsewhere, as `rm -rf \\` or `bash -c 'rm -rf
+    \\'`, is a name). In PowerShell a `\\` that ends a line outside quotes is a name (`Remove-Item -Recurse \\`), so
+    there only one inside quotes goes: the text of a `bash -c '...'`."""
+    out, quote = [], None
+    for i, ch in enumerate(command):
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+        word = i == 0 or command[i - 1] in " \t;&|()'\""
+        ends_line = command[i + 1:i + 2] == "\n" or command[i + 1:i + 3] == "\r\n"
+        if ch == "\\" and word and ends_line and (quote or not powershell):
+            continue
+        out.append(ch)
+    return "".join(out)
+
+
+# a name Bash gives with an escape first: unquoted `\.claude` is `.claude`, and `"\\"` (or `\\`) is `\`; the scanner
+# keeps backslashes in a word, so such a name is also read without its first backslash
+_LEADING_ESCAPE = re.compile(r"^\\.", re.DOTALL)
+
+
 def _drive_rooted(name, tool, windows=None):
-    """True when, on Windows, PowerShell reads `name` from the root of the current drive: one backslash or one
-    slash first (`\\`, `/`, `\\Users`); two first (`\\\\server`) is a UNC name (finding 6 of the GuardFix review).
-    Bash's names are not: there a slash first (`/tmp`) is Git's own root, and a lone backslash is the mark of a
-    continued line or an escape, no name (finding 4 of the v2.7.1 review)."""
+    """True when, on Windows, the shell `tool` reads `name` from the root of the current drive. Every shell there
+    reads one backslash first that way (`\\`, `\\Users`): PowerShell, Git Bash (`ls '\\'` lists the drive, `cygpath -w
+    '\\'` gives it) and `cmd` (read with Bash's rules); two first (`\\\\server`) is a UNC name. A slash first is the
+    drive's root to PowerShell only (finding 6 of the GuardFix review): to Git Bash `/` and `/tmp` are Git's own root
+    (must-fix 1 of its delta review). On Linux and macOS no name is: a lone backslash is the mark of a continued line
+    or an escape (finding 4 of the v2.7.1 review). A backslash that marks a continued line is no name on Windows
+    either: refuse_shell_writes drops it before the names are read."""
     if windows is None:
         windows = os.name == "nt"
-    lead = name[:2].replace("/", "\\")
-    return windows and tool == "PowerShell" and lead[:1] == "\\" and lead[1:2] != "\\"
+    lead = name[:2].replace("/", "\\") if tool == "PowerShell" else name[:2]
+    return windows and lead[:1] == "\\" and lead[1:2] != "\\"
 
 
 def _join(base, name, tool=None):
@@ -768,7 +797,9 @@ def _join(base, name, tool=None):
     text = _path_text(name)
     if not text:
         return None
-    if not os.path.isabs(tp.from_git_bash(text)):  # a Git Bash drive path (`/c/x`) is read as one by every shell
+    # a Git Bash drive path (`/c/x`) is read as one by Bash and the shells it starts; PowerShell reads its own `/w/x`
+    # as `<drive>:\w\x` (should-fix 3 of the GuardFix delta review)
+    if not os.path.isabs(text if tool == "PowerShell" else tp.from_git_bash(text)):
         if _drive_rooted(name, tool):
             drive = os.path.splitdrive(tp.from_git_bash(base.replace("\\", "/")))[0]
             return drive + text if drive else None  # `Remove-Item -Recurse \` removes the session's drive
@@ -853,6 +884,7 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None
     and a worktree folder included, and so is a name the path rules cannot place. `tool` is the shell whose
     reading this is (the hook's tool when not given)."""
     tool = tool or hook.get("tool_name")
+    command = _drop_continuation_words(command, tool == "PowerShell")  # `rm -rf a \` + newline: no `\` name
     names = written_names(command)
     for name, _ in names:
         if _names_settings_local(name):
@@ -874,8 +906,17 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None
         if text is not None:
             bases.append(text)
     config = None
+    readings = []  # (name, destructive, the shell whose reading it is)
     for name, destructive in names:
         ntool = "Bash" if tool == "PowerShell" and name not in own else tool
+        readings.append((name, destructive, ntool))
+        if ntool != "PowerShell" and _LEADING_ESCAPE.match(name):
+            readings.append((name[1:], destructive, ntool))  # Bash's unquoted `\.claude` is `.claude`
+        if ntool == "PowerShell" and tp.from_git_bash(name) != name:
+            # PowerShell's own `/c/x` is `<drive>:\c\x`, but a Git program it starts (`sed -i`, `touch`) reads it
+            # as `C:\x`: both are read
+            readings.append((name, destructive, "Bash"))
+    for name, destructive, ntool in readings:
         note = ""
         if _is_relative(name):
             note = (" [the name is relative, so it was read against the session folder %s and against any `cd` in "
@@ -1592,7 +1633,7 @@ def _command_flags(command):
     "pushes": [the arguments after each `git push`], "git": the set of git subcommands used, "not_read": the
     labels of the git command lines that are not a helper's read-only forms (_helper_git_refused)}."""
     merges, pushes, git_subs, not_read, runs_git = False, [], set(), set(), False
-    git_env = sorted({next(n for n in m.groups() if n).upper() for m in GIT_ENV_ASSIGNMENT.finditer(command)})
+    git_env = sorted({m.group(0).upper() for m in GIT_ENV_NAME.finditer(command)})
     for program, args in _simple_commands(command):
         if _runs_merge_tool(program, args):
             merges = True
@@ -1625,9 +1666,10 @@ def _command_flags(command):
             words = [a for a in args if not a.startswith("-")]
             if any(words[i:i + 2] == ["pr", "merge"] for i in range(len(words))):
                 merges = True
-    if git_env and runs_git:
-        not_read.update("%s= (an environment setting git reads)" % name for name in git_env)
-    return {"merge": merges, "pushes": pushes, "git": git_subs, "not_read": not_read - {None}}
+    git_env = git_env if runs_git else []
+    not_read.update("%s (an environment setting git reads, named in a command that runs git)" % name
+                    for name in git_env)
+    return {"merge": merges, "pushes": pushes, "git": git_subs, "not_read": not_read - {None}, "git_env": git_env}
 
 
 def _command(tool_input):
@@ -2349,8 +2391,11 @@ def _refuse_agent_git(agent, entry, config, flags):
     if helper and flags["not_read"]:
         raise Refuse("%s makes no commit, push or change of the repository: no %s (I9); its git runs only the "
                      "read-only forms (status, log, show, diff, grep, ls-files, rev-parse, stash list and the others "
-                     "docs/atrio-guard.md names)%s"
-                     % (agent, ", ".join(sorted(flags["not_read"])), _scratch_way(flags["git"])))
+                     "docs/atrio-guard.md names)%s%s"
+                     % (agent, ", ".join(sorted(flags["not_read"])), _scratch_way(flags["git"]),
+                        ". A search that only mentions such a name passes as plain `grep` or `rg` instead of git, or "
+                        "with the name left out of the git command (search for a part of it); otherwise ask the TL"
+                        if flags["git_env"] else ""))
     if reviewer and flags["git"] & set(REVIEWER_GIT_REFUSED):
         named = ", ".join(sorted(flags["git"] & set(REVIEWER_GIT_REFUSED)))
         raise Refuse("%s changes nothing it reviews: no %s (I4)%s" % (agent, named, _scratch_way(flags["git"])))

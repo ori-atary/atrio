@@ -99,10 +99,16 @@ directory.
     `--no-pager` and the pathspec options; `-c`, `--config-env` and `--exec-path` are refused, because they set a
     program git runs that the scanner never sees. Everything else is refused, an alias and a form git adds later
     included, and every `git` after `xargs` or `find -exec` is read the same way (`find . -exec git status {} +
-    -exec git add {} +` is refused for its second). A git command line with an assignment to `PAGER` or a `GIT_*`
-    variable anywhere in the command (`GIT_PAGER=x git -p log`, `env GIT_X=y git`, `export`, PowerShell
-    `$env:GIT_PAGER = ...` or `env:GIT_*`) is refused too: those variables name programs git runs, as `-c` does.
-    Named limits: `-C` into a folder whose own `.git/config` was planted (a pager, a diff driver, an fsmonitor) runs
+    -exec git add {} +` is refused for its second). A command that runs git and names `PAGER` or a `GIT_*` variable
+    anywhere, set or not, is refused too, because a shell has too many ways to set one (`GIT_PAGER=x git -p log`,
+    `env GIT_X=y git`, `GIT_X+=y`, `export`, `printf -v`, `read`, PowerShell `$env:GIT_PAGER = ...`, `Set-Item
+    Env:/GIT_X` or `Env:\GIT_X`): those variables name programs git runs, as `-c` does. Upper case counts anywhere
+    in a word (`-vGIT_PAGER`); any case counts as a word of its own, since Windows reads an environment name in any
+    case, but not after `-` or `.`, so `--no-pager` passes. A search that only mentions such a name is refused with
+    it; the reason says the way: plain `grep` or `rg` instead of git, or the name left out of the git command.
+    Named limits: a variable name built at run time (`n=GIT_; export ${n}PAGER=x`); `HOME=`, `XDG_CONFIG_HOME=` or
+    `PATH=` before git, which point git at another config file or another `git` program, the same reach as a planted
+    config; `-C` into a folder whose own `.git/config` was planted (a pager, a diff driver, an fsmonitor) runs
     what that config names, because the scanner reads the command and not the folder's config; and a shell started
     through a wrapper such as `xargs` (`echo a | xargs sh -c 'git add x'`) is not parsed, so the git it runs is not
     judged. An entry with `tools` carries
@@ -199,7 +205,10 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
 - **A helper's git is judged by its command line, not by the folder it runs in.** `git -C <folder>` into a folder
   whose `.git/config` was planted (a pager, a diff driver, an fsmonitor) runs what that config names; and a shell
   started through a wrapper such as `xargs` (`echo a | xargs sh -c 'git add x'`) is not parsed, so the git it runs
-  is not judged (the GuardFix review of 2026-12-19, findings 4 and 7).
+  is not judged (the GuardFix review of 2026-12-19, findings 4 and 7). In the same way `HOME=`, `XDG_CONFIG_HOME=`
+  or `PATH=` set before git (`HOME=<folder> git log`) points git at a config file or a `git` program of another
+  folder, which may have been planted; a `GIT_*` or `PAGER` name is refused, these are not, and a variable name built
+  at run time is not read (the delta review of the same day, nice-to-haves 4 and 5).
 - **The guard reads a command's text, not what a script does.** A `git push` to the integration branch typed in a
   shell is refused to a worker. The same push made by a script the worker runs, through a sub-process, is not seen
   (found in a scratch project on 2026-12-14, `board/briefs/atrio-20261214-1/lanes.md`). This is the meaning of
@@ -356,21 +365,33 @@ determined agent.
   `skills/*/SKILL.md`), and on the repository root or any folder that holds it (`rm -rf .`, `rm -rf ..` from the
   root, the drive root, `/` on Linux and macOS), for every role and sub-agent this rule judges; the reason names the
   folder the name was read as (`read as /`, `read as D:\`), against the folder that gave it (after `cd <parent>`,
-  `rm -rf <repo>` is read as the repository). On Windows PowerShell reads a name with one `\` or `/` first (`\`,
-  `/`, `\Users`) from the root of the session's drive, so `Remove-Item -Recurse -Force \` from inside the
-  repository is refused for every seat; a Git Bash drive path (`/d/x`) is still read as that drive, and Bash's own
-  names keep their reading (a `/` first is Git's root, outside the repository). A backslash in a name is read as `/` on every OS, as
-  PowerShell reads it, but on Linux and macOS a word of backslashes alone is no name: it is the mark of a continued
-  line read on its own (`rm -rf \` then `.claude`), and read as `/` it was taken for the root of the file system
-  (finding 4 of the v2.7.1 review). A PowerShell on Linux that runs `Remove-Item \` is not read as the root: a named
-  limit. Removing a worktree folder,
+  `rm -rf <repo>` is read as the repository). How a name that starts with a slash or a backslash is read, per
+  shell on Windows (two backslashes first, `\\server`, is a UNC name in every one):
+  - **PowerShell:** one `\` or `/` first (`\`, `/`, `\Users`, `/w/x`) is the root of the session's drive, so
+    `Remove-Item -Recurse -Force \` from inside the repository is refused for every seat. Its own `/w/x` is
+    `<drive>:\w\x`, not a Git Bash drive path.
+  - **Git Bash:** one `\` first (`rm -rf \`, `rm -rf '\'`, `rm -rf '\Users'`, `mv '\tmp' ...`) is the root of the
+    current drive too (`ls '\'` lists it, `cygpath -w '\'` gives it), so removing or moving it is refused for every
+    seat when it holds the repository. A `/` first is Git's own root (`rm -rf /`, `/tmp`), outside the repository,
+    and a Git Bash drive path (`/d/x`) is that drive. A `\` that ends a line outside quotes is the mark of a
+    continued line, not a name (`rm -rf a \` then `b`); a `\` as a whole word elsewhere is one (`rm -rf \`, `bash -c
+    'rm -rf \'`). An unquoted `\` first is also an escape (`rm -rf \.claude` is `rm -rf .claude`), so such a name is
+    read both ways.
+  - **cmd** (`cmd /c ...`): read with Git Bash's rules, so `cmd /c rd /s /q \` and `cmd /c rmdir /s \` are refused;
+    its switches (`/s`, `/q`) are no names.
+
+  A backslash inside a longer name is read as `/` on every OS (`.worktrees\w1`). On Linux and macOS a word of
+  backslashes alone is no name: it is the mark of a continued line read on its own (`rm -rf \` then `.claude`), and
+  read as `/` it was taken for the root of the file system (finding 4 of the v2.7.1 review). A PowerShell on Linux
+  that runs `Remove-Item \` is not read as the root: a named limit. Removing a worktree folder,
   `.worktrees/<slug>`, passes for a role and a worker, and `git worktree remove` is the clean way; a helper is
   refused it.
 - **Passes:** commands that only read a governing file (`cat`, `grep`, `diff`), and `cp .claude/x /tmp/y`, whose
   target is not protected.
 - **Limits (named, not closed):** a target built by a variable, a glob, `~`, a command substitution or a script
   (`python -c`, a here-document piped to an interpreter other than a shell, `xargs`, `find -exec`; so `rm -rf *` is
-  not read); a shell started through such a wrapper (`xargs sh -c '...'`), whose text is not parsed; a `cd` whose folder is a variable, or taken in a subshell or a branch that the line's text does not show;
+  not read); a PowerShell pipeline that feeds a removal its items, as `xargs` does (`Get-ChildItem \ | Remove-Item
+  -Recurse -Force`, `ls .. | rm -r`), whose target is the pipeline's output, not a name in the text; a shell started through such a wrapper (`xargs sh -c '...'`), whose text is not parsed; a `cd` whose folder is a variable, or taken in a subshell or a branch that the line's text does not show;
   a path outside the plain name set that cannot be placed in the repository
   (a helper's is refused); .NET file calls from PowerShell
   (`[IO.File]::WriteAllText`) and other interpreters' file calls; and the git forms that rewrite the working tree
