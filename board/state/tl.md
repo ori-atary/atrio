@@ -44,7 +44,10 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   (announced; background task `b130vf32n`; fixture seed 1797669986, its stream in the fixture's `out/`). It ended 08:54
   UTC, about 10.3M: 9 PASS, 4 FAIL (marks 5, 11, 12, stale state), 2 NOT EXERCISED (lane line 08:55). `sign_marks.py`
   crashed on an event without lines (fix: `len(got) != 4` in `lines_fault`); scored with a patched copy outside the
-  repo. Reported to the CTO at 08:56 UTC with options; WAITING on the CTO's word before any lane or second run. **`/cto/78`:** after handed-off, work on in short steps and start narrow
+  repo. Reported to the CTO at 08:56 UTC with options. **`/cto/81`:** diagnosis first. At 08:58 UTC: (a) helper
+  `a68b261f` diagnoses gate 1's missed block, mark 5, mark 11 (its answer goes to the CTO before any fix lane); (b) Lane
+  MarksFix, Sonnet worker `a25bdf3c` in `.worktrees/atrio-20261216-2-marksfix`, then a fresh review and merge; (c)
+  then one more run, 12M/18M, cap $50. Mark 4 and the ignored-warning check stay NOT EXERCISED in the record. **`/cto/78`:** after handed-off, work on in short steps and start narrow
   sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
   the hand-over (gauge texts: item 136). ETAs given: cold read 08:45,
   the go request 09:15, the signing preparation 09:20 UTC.
@@ -103,6 +106,8 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 
 ## Honest misses
 - 2026-12-19:
+  - 08:55 UTC my push carried the CTO's 12db159: the check and the push ran in one command. Run the check, read it,
+    then push in a separate call.
   - 06:31 UTC my hand-over push carried the Architect's local 2905e7c (manual folds, R7, E3): my check listed it
     and the command pushed anyway; told the Architect. The push command must stop on any commit not mine.
   - 02:41-05:57 UTC my window sat idle: a watcher loop matched its own command line, so no notice came. A merge runs
