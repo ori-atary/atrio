@@ -187,13 +187,34 @@ your own.", one sentence more:
 one sentence more:
 
 ```text
-  The two forms in the block below are placeholders: they are well-formed and match no command, so they refuse
-  nothing until you replace them with your own.
+  The two forms in the block below are placeholders: they are well-formed and match no program you would run, so
+  they refuse nothing until you replace them with your own.
 ```
 
 E3 states what `skills/atrio/RELEASE.md` says of release 2.6.1 ("placeholder forms that match nothing"). The
-worker confirms it against the guard's tests before writing it.
+worker confirms it against the guard's tests before writing it. The first wording here, "match no command", was
+too strong, as the branch's review found: a command that types the placeholder text as its program is refused.
 
 **P1. The lifecycle pictures,** with R3: "Within the existing session" reads "in the same window". A compaction
 that comes with no hand-over, as in an idle window, is not drawn; one line under the picture may say so, as the CEO
 prefers.
+
+**R7. The context plan as a second picture** (added on the branch, after R3's paragraph; recorded here so that the
+go covers it). The branch at `1ce3338` adds one lead-in line and a picture, `docs/diagrams/context-plan-light.svg`
+and `-dark.svg`:
+
+```text
+The same plan as one column, read from the bottom up. The role's own lines and the harness's are in two colours:
+```
+
+Its `alt` text:
+
+```text
+The context plan as one column, read from the bottom up: the boot load, then the working room with the short-step line inside it, then the hand-over line; the effective range runs from zero to the hand-over line. Above it are the hand-over room, the reserve, the compaction point, the harness gap and the auto-compact setting. With the reference setting of 400,000 the short-step line lies at 280,000, the hand-over line at 330,000 and the compaction point at about 366,000.
+```
+
+The order and the names are STANDARD §8's, "The context plan", read against it by the Architect. The picture
+itself was not looked at.
+
+**One more from that review:** `docs/vision.md` has a double blank line near its line 133 on the branch; the worker
+removes it. No wording.

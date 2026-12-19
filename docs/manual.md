@@ -38,7 +38,8 @@ More: STANDARD §1 (the seats), §3 (the roles).
   JSON. The example's forbidden forms are placeholders that match nothing, so nothing is refused until you write
   your own.
 
-Every number and version on this page comes from `docs/facts.md`.
+The versions and the context plan's numbers on this page come from `docs/facts.md`. Every other number comes from
+the page or the section named under "More" in its own part.
 
 More: `docs/facts.md`; `docs/adopting.md`; the example profile, `skills/atrio/LOCAL.example.md`.
 
@@ -131,8 +132,9 @@ messages for your approval.
 **What is Claude Code's own.** Which model ids your account offers, how a window's effort is set, and how its
 permission mode is chosen are Claude Code's settings, and its own documentation is their home. ATRIO asks only
 that the profile names a model id for each seat and that the three windows share one permission mode. With a
-config folder other than the default (`--config-dir`, or `CLAUDE_CONFIG_DIR`), read `docs/adopting.md`,
-"Another config folder", first: the skills still read the profile under your home folder.
+config folder other than the default (`--config-dir`, or `CLAUDE_CONFIG_DIR`), read `docs/adopting.md` first: its
+install steps say that the skills still read the profile under your home folder, and "Another config folder" says
+what has not been shown yet.
 
 **In the VS Code panel** there is no launch line. Once per machine, set the auto-compact value in the user
 settings (typing `/autocompact <tokens>` in a window saves it for that window's model) and the permission mode the
@@ -209,9 +211,11 @@ window's auto-compact setting. With the reference setting of 400,000:
 other two "handed over in place; working on", rewrites its state file and works on in short steps. Then comes a
 pause while Claude Code compacts. The window then boots again as in part 5: it tests its guard where one is armed, reads its state
 file, and its check-in names the last message it handled, so nothing sent in between is lost. No window is closed
-and you type nothing. The gauge holds the steps: a turn does not end while the state file is older than the
-turn's newest record (a message it sent, a sub-agent it started or a file it wrote), and a boot does not end
-before its steps are on record.
+and you type nothing. The gauge's gates hold the steps, each one once. A turn's end is blocked
+once while the state file is older than the turn's newest record (a message it sent, a sub-agent it started or a
+file it wrote); a second end for the same record is let through and logged. A boot's end is refused until its
+steps are on record, and the check-in is asked for once. A gate that hits a fault of its own lets the call through
+and logs it: the gates stop drift, and they are not a lock.
 
 **A smaller window moves the lines earlier.** The lines follow the setting. Under a setting of 293,000 tokens a
 window cannot hold a role: its start and two steps of work no longer fit before the hand-over line.
@@ -224,7 +228,8 @@ message, and then boots again before it answers.
 **When you act: almost never.** The exceptions: a window that was closed or has crashed, where you launch it
 again and type its role command (part 5); and the cases of part 10.
 
-More: STANDARD §8; `docs/gauge-failures.md` (what the gauge does, line by line).
+More: STANDARD §8; `docs/gauge-failures.md` (what the gauge does, line by line); `docs/harness-facts.md` (the idle
+compaction: its threshold and the waits measured).
 
 ## 9. Helpers
 
