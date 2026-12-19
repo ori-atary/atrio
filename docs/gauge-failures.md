@@ -210,6 +210,27 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   writes them (`skills/compaction-roleopt/SKILL.md`, step 2), and `roleopt_gauge.py hooks` lists what a project's
   settings hold and what is wrong with each. A project set up before keeps its old entries until it is set up
   again.
+- **Gate 1 and a commit made in a shell** (merged on 2026-12-19, `4544098`; read against the merged code that
+  day, `shell_start` and `shell_record` in the gauge). The gauge never reads a shell command or what it printed. The
+  pre-tool hook of a Bash or PowerShell call keeps `HEAD`; the post-tool hook reads it again. A new commit between
+  the two is a record of the turn when it is not a merge, its committer time lies inside the call, and it touches a
+  path of the seat's own `write_allowlist` in `.claude/atrio.json` other than the state file. In a project with no
+  guard config, every such commit counts. A commit that carries the state file is no record, and it covers the
+  older commits of the same call.
+  - **Not seen:** a shell write that is not committed; a push that adds no commit; a commit made by a background
+    shell call, in another worktree or through `git -C`; a commit followed by a switch back to the first branch in
+    the same call; a call whose snapshot was lost while the gauge's state was locked; a commit while `HEAD` is
+    detached or unborn. A git fault of any kind means no record, never a refusal.
+  - **The named limit,** accepted for v2.7 (`atrio-20261216-2/cto/83`): the gauge cannot tell which window made a
+    commit. Two seats whose write lists share a path, with shell calls open at the same moment, can each count the
+    other's commit. The cost is one needless update of a state file, never a hidden record. The cure, a git
+    post-commit hook that logs the commit under the shell's session id, waits until the event logs show the limit
+    biting (`docs/consults/atrio-20261218-1.md`, the forward lines of 2026-12-19).
+  - **This repository:** its own settings do not hold the shell entry yet (`roleopt_gauge.py hooks` on 2026-12-19:
+    seven entries present, `Bash|PowerShell` missing), so its role windows keep the gate 1 of before. The entry is
+    written in an `/atrio` window of the CEO's. Not yet seen live in a role window: this part of the gate.
+  - **The standard says less.** STANDARD §8, gate 1, still says a commit made in a shell is not seen
+    (`docs/architect-findings.md`, A19).
 - **Gate 6's steps** are the ones code can see: the seat file names this session; the state file was read with the
   Read tool to its end, from the line the session-start hook named; the installation profile was read, where that
   file exists. The check-in is asked for once: the first `booted` of a boot with fewer recipients than the project

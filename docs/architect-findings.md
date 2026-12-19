@@ -443,3 +443,23 @@ that a go admits a CEO-gated path and never a governing one; §1 says "in lower 
 Both are the CEO's, through the CTO.
 
 **Ranked the same day:** backlog item 134, P3, size S: after the tag, with the next change to the standard.
+
+## A19 (2026-12-19): the standard says gate 1 does not see a commit made in a shell, and the merged gauge does
+
+Found by the Architect on reading the docs against Lane Gate1Bash's merge (`4544098`).
+
+STANDARD §8, "The gates", item 1, says: "The gate notes a sent message, a spawn, or a tool write of a project
+file; a commit or push made in a shell is not seen." Since the merge, the gauge counts a commit of the seat's made
+in a shell as a record, in a project whose settings hold the new `Bash|PowerShell` hook entry
+(`skills/compaction-roleopt/roleopt_gauge.py`, `shell_record`; `docs/gauge-failures.md`, "The gates"). The second
+half of the standard's sentence is still true of a push, and of a commit in a project that has not been set up
+again.
+
+What it costs. Nothing breaks: the code holds a role to more than the standard promises, never to less. But v2.7
+would ship a standard whose text contradicts its own gauge on one point, and the standard is the rule a reader
+trusts. The manual (M1 on the wording page) and the gauge page already say what the code does.
+
+**Recommended:** one sentence in the standard, in a CEO's `/atrio` window, before the v2.7 tag if one is opened
+for the tag anyway, else with finding A18's two sentences: "The gate notes a sent message, a spawn, a tool write of
+a project file, or a commit of the role's own made in a shell; a shell write that is not committed, and a push,
+are not seen." The same window can write this repository's eighth hook entry. The CEO's, through the CTO.
