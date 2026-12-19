@@ -33,13 +33,14 @@ check's own folder.
                     item 111): BOARD.md's refresh time (its `Refreshed:` line, else the first dated line under
                     `## Refresh time`) against the newest decision, go or grant in <board>/decisions/ (dated by its
                     `date:` line, else its file name; on the page's own day, against the latest git time of every
-                    decision dated that day, so a later commit of the page is no refresh), every brief has an
-                    `items:` line, except a brief whose product acceptance is recorded (a WARN line, as under --record, never a failure), and every lane in a lane file's "## Lanes" list has a
-                    state line. One `STALE` line per fault: file, line, what is stale, and its owner (the CTO for the
-                    page; the TL for lane files), then the WARN lines. A refresh time is local time; other text
-                    after the date, or a clock out of range, is a STALE line. Exit
-                    0 nothing is stale, 1 a record is stale. The gauge's boot line and prompt hook run it and print
-                    what it finds.
+                    decision dated that day, so a later commit of the page is no refresh), every brief has an `items:`
+                    line (a WARN line, as under --record, never a failure) unless its product acceptance is recorded,
+                    and every lane in a lane file's "## Lanes" list has a state line. One `STALE` line per fault:
+                    file, line, what is stale, and its owner (the CTO for the page; the TL for lane files), then the
+                    WARN lines. A refresh time is local time; a zone after it (`Z`, `UTC`, `+02:00`), other text after
+                    the date that is not a clock, or a clock out of range cannot be read and is a STALE line. Exit 0
+                    nothing is stale, 1 a record is stale. The gauge's boot line and prompt hook run it and print what
+                    it finds.
 
 The modes that print their own lines and stand beside the hook checks sit in one table, `SIDE_MODES`: flag name ->
 (the flag's argparse keywords, a function(project, value) returning the exit code). A later mode, one that takes an

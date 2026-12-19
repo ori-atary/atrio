@@ -20,6 +20,10 @@ import pytest
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 
+if not (ROOT / "install.py").exists():
+    pytest.skip("install.py is not beside the skills: only a checkout of the repository has the manual and its tie",
+                allow_module_level=True)
+
 sys.path.insert(0, str(ROOT))
 import install  # noqa: E402  (the Python and Claude Code floors)
 
@@ -201,3 +205,34 @@ def test_the_launch_line_uses_the_flag_the_standard_and_the_gauge_name():
     assert line.endswith("--autocompact <autocompact>")
     assert "(`--autocompact`)" in STANDARD_FLAT
     assert "--autocompact <tokens>" in (HERE / "roleopt_gauge.py").read_text(encoding="utf-8")
+
+
+# the manual's other numbers and its version, each read from STANDARD: v2.7, a 1,000,000-token window, 1.5 times,
+# at most half, about 60 lines, 55 minutes
+
+def _standard(pattern: str) -> str:
+    found = re.search(pattern, STANDARD_FLAT)
+    assert found, "STANDARD no longer states %r in the form the test reads" % pattern
+    return found.group(1)
+
+
+MANUAL_TIES = [
+    pytest.param(r"^# The ATRIO standard \(v(\d+\.\d+)", "It describes v%s", id="version"),
+    pytest.param(r"([\d,]+)-token window: the auto-compact setting", "%s-token window with the setting at", id="window"),
+    pytest.param(r"raise an alarm at ([\d.]+)x", "an alarm is raised at %s times the estimate", id="alarm"),
+    pytest.param(r"by at most (\w+) the original", "by at most %s", id="raise"),
+    pytest.param(r"The CEO's page:\*\* about (\d+) lines", "about %s lines, kept by the CTO", id="page-lines"),
+    pytest.param(r"under the (\d+) minutes at which the shortest idle", "the shortest wait measured was %s minutes",
+                 id="idle-minutes"),
+]
+
+
+@pytest.mark.parametrize("pattern, phrase", MANUAL_TIES)
+def test_the_manual_states_what_the_standard_states(pattern, phrase):
+    assert phrase % _standard(pattern) in MANUAL_FLAT, "the manual states another value than STANDARD"
+
+
+def test_the_manuals_small_window_is_below_the_gauges_floor():
+    found = re.search(r"A model with a ([\d,]+)-token window cannot hold a role", MANUAL_FLAT)
+    assert found, "the manual no longer names the window that cannot hold a role"
+    assert int(found.group(1).replace(",", "")) < gauge.FLOOR_SETTING
