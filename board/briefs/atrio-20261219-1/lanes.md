@@ -48,6 +48,7 @@ next. GaugeFix starts when a v2.7.1 lane has merged and a slot is free. Signing 
 - **Lane DocsFix**: `issue/atrio-20261219-1-docsfix`, findings 3 (its test), 6 (the parts outside README.md), 15, 17, and the README's platforms line R9 on the CEO's go `board/decisions/2026-12-19-go-v2-7-1-readme-platforms.md` (README.md CEO-gated: that one line only).
 
 ## Lane states
+- 2026-12-19 20:00 UTC Lane PathsFix: MERGED at 877ceac (head 0c00709; the required check 5865 passed, 5 skipped in 27 min). Spend since the brief opened: 127.1M (role windows 73.4M, 58%; sub-agents 53.7M). Main released. Next: PublicCheck rebased on main and run again.
 - 2026-12-19 19:32 UTC Lane PathsFix: merging on its verdict `board/reviews/issue-atrio-20261219-1-pathsfix-0c007093.md`. `tools/merge.py` at 0c00709; main held.
 - 2026-12-19 19:32 UTC Lane DocsFix: MERGED at 00041e6 (head ab83358; the required check 5850 passed, 5 skipped in 28 min). Finding 15's README and manual lines and R9 are on main.
 - 2026-12-19 19:03 UTC Lane DocsFix: merging on its verdict `board/reviews/issue-atrio-20261219-1-docsfix-ab833582.md` with the CEO's goes (R9: `board/decisions/2026-12-19-go-v2-7-1-docsfix-readme.md`; the floor line: `board/decisions/2026-12-19-go-v2-7-1-docsfix-readme-floor.md`). `tools/merge.py` at ab83358; main held.
