@@ -125,13 +125,25 @@ HELPER_GIT_GLOBALS = ("-C", "--git-dir", "--work-tree", "--namespace")  # each t
 HELPER_GIT_GLOBAL_FLAGS = ("--no-pager", "-P", "-p", "--paginate", "--no-optional-locks", "--literal-pathspecs",
                            "--glob-pathspecs", "--noglob-pathspecs", "--icase-pathspecs", "--no-replace-objects",
                            "--bare", "--no-advice", "--version", "-v", "--help", "-h")
-# arguments that make a read-only subcommand write a file or start a program: `git diff --output=f`, `git grep -O`
-HELPER_GIT_WRITING_ARGS = re.compile(r"^(--output(=.*)?|-O.*|--open-files-in-pager(=.*)?)$")
+# arguments that make a read-only subcommand write a file or start a program: `git diff --output=f`, `git grep -O`.
+# git takes a long option by any unique prefix (`--open=rm` is --open-files-in-pager) and short options in a cluster
+# (`-nOrm` is -n, then -O with the program `rm`): every prefix from `--ou` and `--op` is refused, and for grep every
+# short cluster that holds an O (finding 1 of the GuardFix review); _writing_arg reads them
+HELPER_GIT_WRITING_LONG = ("output", "open-files-in-pager")
+GREP_SHORT_PAGER = re.compile(r"^-[^-].*O")  # `git grep -nOrm`, `-iOecho`: a short cluster that holds -O
+# environment settings git reads to choose a program it runs (GIT_PAGER, GIT_EXTERNAL_DIFF, GIT_SSH, PAGER, ...): an
+# assignment before git (`GIT_PAGER=x git`, `env GIT_X=y git`, `export`), or PowerShell's `$env:GIT_X =`, anywhere in
+# the command (finding 4 of the GuardFix review)
+GIT_ENV_ASSIGNMENT = re.compile(r"(?:^|[\s;&|(){}`'\"])(?:\$?env:)?(GIT_[A-Za-z0-9_]*|PAGER)\s*=|"
+                                r"\benv:(GIT_[A-Za-z0-9_]*|PAGER)\b|"
+                                r"SetEnvironmentVariable\s*\(\s*['\"](GIT_[A-Za-z0-9_]*|PAGER)['\"]", re.IGNORECASE)
 # `git branch` lists with these options only; a name is a pattern only after `--list` or `-l`
+# (`--abbrev` takes its value only after `=`: `git branch --abbrev newb` makes a branch, finding 2 of the GuardFix
+# review)
 BRANCH_LIST_FLAGS = ("-a", "--all", "-r", "--remotes", "-v", "-vv", "--verbose", "-l", "--list", "--show-current",
-                     "--no-color", "--color", "--no-column", "--column", "-i", "--ignore-case", "--omit-empty")
-BRANCH_LIST_VALUES = ("--contains", "--no-contains", "--merged", "--no-merged", "--points-at", "--sort", "--format",
-                      "--abbrev")
+                     "--no-color", "--color", "--no-column", "--column", "-i", "--ignore-case", "--omit-empty",
+                     "--abbrev", "--no-abbrev")
+BRANCH_LIST_VALUES = ("--contains", "--no-contains", "--merged", "--no-merged", "--points-at", "--sort", "--format")
 # An agent_type that atrio.json does not name (general-purpose, a made-up type) gets the strictest rules: no
 # governing or CEO-gated write, no record folders, no merge, no push to the integration branch, nor to the records
 # branch when the config's `records` key names one.
@@ -737,40 +749,63 @@ def _path_text(name, windows=None):
     return name.replace("\\", "/")
 
 
-def _join(base, name):
-    """`name` as an absolute path text read against `base`, or None when it is not a literal the guard resolves."""
+def _drive_rooted(name, tool, windows=None):
+    """True when, on Windows, PowerShell reads `name` from the root of the current drive: one backslash or one
+    slash first (`\\`, `/`, `\\Users`); two first (`\\\\server`) is a UNC name (finding 6 of the GuardFix review).
+    Bash's names are not: there a slash first (`/tmp`) is Git's own root, and a lone backslash is the mark of a
+    continued line or an escape, no name (finding 4 of the v2.7.1 review)."""
+    if windows is None:
+        windows = os.name == "nt"
+    lead = name[:2].replace("/", "\\")
+    return windows and tool == "PowerShell" and lead[:1] == "\\" and lead[1:2] != "\\"
+
+
+def _join(base, name, tool=None):
+    """`name` as an absolute path text read against `base`, or None when it is not a literal the guard resolves.
+    `tool` is the shell that reads it (Bash, PowerShell): on Windows a drive-rooted name is read on `base`'s drive."""
     if any(c in name for c in "$`*?%") or name.startswith("~"):
         return None  # a variable, a glob or a home folder: the guard does not resolve it (a named limit)
     text = _path_text(name)
     if not text:
         return None
-    if not os.path.isabs(tp.from_git_bash(text)):
+    if not os.path.isabs(tp.from_git_bash(text)):  # a Git Bash drive path (`/c/x`) is read as one by every shell
+        if _drive_rooted(name, tool):
+            drive = os.path.splitdrive(tp.from_git_bash(base.replace("\\", "/")))[0]
+            return drive + text if drive else None  # `Remove-Item -Recurse \` removes the session's drive
         if text.startswith("/"):
             return None  # a POSIX path with no drive (`/tmp/x`) is outside the repository
         text = os.path.join(base, text)
     return text
 
 
-def _write_rels(name, bases, root, destructive=False):
+_OUTSIDE = object()  # _base_rel: the name is outside the repository, or not a literal
+
+
+def _base_rel(name, base, root, destructive, tool):
+    """The repo-relative name `name` is when read against `base` (_write_rels), or _OUTSIDE."""
+    text = _join(base, name, tool)
+    if text is None:
+        return _OUTSIDE
+    try:
+        rel = tp.to_repo_relative(text, root)
+    except tp.PathError:
+        return None
+    if rel is None:
+        if not (destructive and _inside(_real(root), _real(tp.from_git_bash(text)))):
+            return _OUTSIDE
+        rel = "."
+    return rel
+
+
+def _write_rels(name, bases, root, destructive=False, tool=None):
     """The repo-relative names a written file may be: one per base folder it could be read against (the hook's
     `cwd` and each `cd` target). Outside the repository, or not a literal: nothing. A name the path rules cannot
     place (outside the closed name set, such as `docs/a.`, which Windows writes as `docs/a`) gives None. A removed
     or moved folder that holds the repository gives ".": the root goes with it."""
     rels = []
     for base in bases:
-        text = _join(base, name)
-        if text is None:
-            continue
-        try:
-            rel = tp.to_repo_relative(text, root)
-        except tp.PathError:
-            rel = None
-        else:
-            if rel is None:
-                if not (destructive and _inside(_real(root), _real(tp.from_git_bash(text)))):
-                    continue
-                rel = "."
-        if rel not in rels:
+        rel = _base_rel(name, base, root, destructive, tool)
+        if rel is not _OUTSIDE and rel not in rels:
             rels.append(rel)
     return rels
 
@@ -793,11 +828,15 @@ def _leading_part(rel, patterns):
     return False
 
 
-def _read_as(name, bases):
+def _read_as(name, bases, root, tool=None):
     """The folder a removed name that holds the repository is read as, named in the reason: on each OS its own root
-    (`/` on Linux, the drive on Windows), never a name the shell would not read as a folder."""
-    for base in bases:
-        text = _join(base, name)
+    (`/` on Linux, the drive on Windows), never a name the shell would not read as a folder. It is read against the
+    base that gave the root (`cd <parent>; rm -rf <repo>` names the repository, not `<repo>/<repo>`)."""
+    texts = [_join(base, name, tool) for base in bases]
+    for base, text in zip(bases, texts):
+        if text is not None and _base_rel(name, base, root, True, tool) == ".":
+            return os.path.normpath(tp.from_git_bash(text))
+    for text in texts:
         if text is not None:
             return os.path.normpath(tp.from_git_bash(text))
     return name
@@ -808,10 +847,12 @@ def _is_relative(name):
     return not os.path.isabs(tp.from_git_bash(text)) and not text.startswith("/") and not name.startswith("~")
 
 
-def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
+def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None):
     """Raise Refuse when a command line writes a settings.local.json (anywhere) or a path of one of `classes`. With
     `whole_repo` (the name of an agent), any path the scanner places inside the repository is refused too, the root
-    and a worktree folder included, and so is a name the path rules cannot place."""
+    and a worktree folder included, and so is a name the path rules cannot place. `tool` is the shell whose
+    reading this is (the hook's tool when not given)."""
+    tool = tool or hook.get("tool_name")
     names = written_names(command)
     for name, _ in names:
         if _names_settings_local(name):
@@ -821,20 +862,26 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
                          "opens (I6)" % name)
     if not classes and not whole_repo:
         return
+    own = set()  # the names PowerShell itself gives, not a `bash -c` text inside it: only they are PowerShell's
+    if tool == "PowerShell":
+        simple, own_redirects = _parse_words(command, 3)
+        own = set(own_redirects) | {n for words in simple
+                                    for n, _ in _program_targets(_program_name(words[0]), words[1:])}
     cwd = hook.get("cwd")
     bases = [cwd if isinstance(cwd, str) and os.path.isabs(cwd) else root]
     for target in _cd_targets(command):
-        text = _join(bases[-1], target)
+        text = _join(bases[-1], target, tool)
         if text is not None:
             bases.append(text)
     config = None
     for name, destructive in names:
+        ntool = "Bash" if tool == "PowerShell" and name not in own else tool
         note = ""
         if _is_relative(name):
             note = (" [the name is relative, so it was read against the session folder %s and against any `cd` in "
                     "the line, because a `cd` may not run first; a full path outside the repository, such as in "
                     "scratch, passes]" % bases[0])
-        for rel in _write_rels(name, bases, root, destructive):
+        for rel in _write_rels(name, bases, root, destructive, ntool):
             # The whole-repository rule comes first, so that neither the root's nor a worktree folder's branch below
             # can skip it (consult atrio-20261217-7, the TL's challenge on the guard lane's round 3).
             if whole_repo and rel is None:
@@ -848,14 +895,14 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
                 raise Refuse("%s writes nothing inside the repository, and a shell command may not write, remove or "
                              "move %s (I9)%s"
                              % (whole_repo, "the repository root or a folder that holds it (%r, read as %s)"
-                                % (name, _read_as(name, bases)) if rel == "."
+                                % (name, _read_as(name, bases, root, ntool)) if rel == "."
                                 else "%s (%r), which is inside it" % (rel, name), note))
             config = config or _config(root)
             if rel == ".":
                 if destructive:
                     raise Refuse("a shell command may not remove or move %r, read as %s: it is the repository root, or "
                                  "a folder that holds it, and the root holds governing and CEO-gated paths (I6)%s"
-                                 % (name, _read_as(name, bases), note))
+                                 % (name, _read_as(name, bases, root, ntool), note))
                 continue
             if re.fullmatch(r"\.worktrees/[^/]+", tp.fold(rel)):
                 continue  # a worktree folder: removed with rm, though `git worktree remove` is the clean way
@@ -1457,6 +1504,15 @@ def _branch_lists(rest):
     return True
 
 
+def _writing_arg(sub, arg):
+    """True when `arg` makes the read-only git subcommand `sub` write a file or start a program
+    (HELPER_GIT_WRITING_LONG by any prefix from two letters, `-O`, and for grep a short cluster holding O)."""
+    key = arg.split("=", 1)[0]
+    if key.startswith("--") and len(key) >= 4 and any(name.startswith(key[2:]) for name in HELPER_GIT_WRITING_LONG):
+        return True
+    return arg.startswith("-O") or (sub == "grep" and bool(GREP_SHORT_PAGER.match(arg)))
+
+
 def _helper_git_refused(args):
     """The label of a git command line (its words after `git`) that a helper may not run, or None when it is one of
     the read-only forms (HELPER_GIT_READ, HELPER_GIT_READ_FORMS). Fails closed: an unknown subcommand, an alias and
@@ -1476,7 +1532,7 @@ def _helper_git_refused(args):
         return None  # `git --version`
     sub, rest = arg.lower(), args[i + 1:]
     if sub in HELPER_GIT_READ:
-        writing = [a for a in rest if HELPER_GIT_WRITING_ARGS.match(a)]
+        writing = [a for a in rest if _writing_arg(sub, a)]
         return "%s %s" % (sub, writing[0]) if writing else None
     if sub == "branch":
         return None if _branch_lists(rest) else "branch " + " ".join(rest[:1])
@@ -1535,11 +1591,13 @@ def _command_flags(command):
     """What a command line does that the guards care about: {"merge": the line runs a merge or the merge tool,
     "pushes": [the arguments after each `git push`], "git": the set of git subcommands used, "not_read": the
     labels of the git command lines that are not a helper's read-only forms (_helper_git_refused)}."""
-    merges, pushes, git_subs, not_read = False, [], set(), set()
+    merges, pushes, git_subs, not_read, runs_git = False, [], set(), set(), False
+    git_env = sorted({next(n for n in m.groups() if n).upper() for m in GIT_ENV_ASSIGNMENT.finditer(command)})
     for program, args in _simple_commands(command):
         if _runs_merge_tool(program, args):
             merges = True
         if program == "git":
+            runs_git = True
             sub, rest = _git(args)
             not_read.add(_helper_git_refused(args))
             if sub:
@@ -1553,17 +1611,22 @@ def _command_flags(command):
                 git_subs.add("worktree remove --force")
         elif program not in PRINTERS and "git" in [
                 os.path.basename(a.replace("\\", "/")).lower().removesuffix(".exe") for a in args]:
-            # `xargs git push`, a wrapper the scanner does not strip: a git word, then the subcommand
-            at = [os.path.basename(a.replace("\\", "/")).lower().removesuffix(".exe") for a in args].index("git")
-            sub, rest = _git(args[at + 1:])
-            not_read.add(_helper_git_refused(args[at + 1:]))
-            if sub == "push":
-                git_subs.add(sub)
-                pushes.append(rest)
+            # `xargs git push`, `find -exec git status {} + -exec git add {} +`, a wrapper the scanner does not strip:
+            # each git word, then its subcommand (finding 3 of the GuardFix review: not only the first)
+            words = [os.path.basename(a.replace("\\", "/")).lower().removesuffix(".exe") for a in args]
+            for at in [i for i, w in enumerate(words) if w == "git"]:
+                runs_git = True
+                sub, rest = _git(args[at + 1:])
+                not_read.add(_helper_git_refused(args[at + 1:]))
+                if sub == "push":
+                    git_subs.add(sub)
+                    pushes.append(rest)
         elif program == "gh":
             words = [a for a in args if not a.startswith("-")]
             if any(words[i:i + 2] == ["pr", "merge"] for i in range(len(words))):
                 merges = True
+    if git_env and runs_git:
+        not_read.update("%s= (an environment setting git reads)" % name for name in git_env)
     return {"merge": merges, "pushes": pushes, "git": git_subs, "not_read": not_read - {None}}
 
 
@@ -2079,7 +2142,7 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
         command = _command(tool_input)
 
         def judge(text, tool, reading):
-            refuse_shell_writes(text, hook, root, SHELL_CLASSES)
+            refuse_shell_writes(text, hook, root, SHELL_CLASSES, tool=tool)
             _refuse_claude(text, reading, command, hook, root, seatkind or "unknown")
             refuse_machine_forms(text, tool, profile)
             return _command_flags(text)
@@ -2251,7 +2314,7 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
         whole_repo = agent if "tools" in entry else None
 
         def judge(text, tool, reading):
-            refuse_shell_writes(text, hook, root, classes, whole_repo)
+            refuse_shell_writes(text, hook, root, classes, whole_repo, tool)
             _refuse_claude(text, reading, command, hook, root, "subagent")
             refuse_machine_forms(text, tool, profile)
             _refuse_agent_git(agent, entry, config, _command_flags(text))

@@ -90,13 +90,22 @@ directory.
     `status`, `log`, `show`, `diff`, `blame`, `annotate`, `grep`, `ls-files`, `ls-tree`, `rev-parse`, `rev-list`,
     `cat-file`, `describe`, `shortlog`, `show-ref`, `for-each-ref`, `merge-base`, `name-rev`, `whatchanged`,
     `diff-tree`, `diff-files`, `diff-index`, `range-diff`, `cherry`, `check-ignore`, `check-attr`, `count-objects`
-    and `version` with any arguments but `--output` and `grep -O`; `stash list`, `stash show`, `worktree list`,
+    and `version` with any arguments but `--output` and `grep -O`, each also by a prefix git takes for it (`--ou`,
+    `--outp=f`, `--op`, `--open=rm`) and, for `grep`, any short-option cluster that holds `O` (`-nOrm`); `stash
+    list`, `stash show`, `worktree list`,
     `reflog` (bare, with options, `show` or `exists`), `remote` (bare, `-v`, `show`, `get-url`); and `branch` with
     listing options only (`-a`, `-r`, `-v`, `--show-current`, `--contains`, `--sort` and the like, a name only after
-    `--list`). Before the subcommand it may give `-C <folder>`, `--git-dir`, `--work-tree`, `--namespace`,
+    `--list`; `--abbrev` takes a value only after `=`, so `git branch --abbrev newb` is refused). Before the subcommand it may give `-C <folder>`, `--git-dir`, `--work-tree`, `--namespace`,
     `--no-pager` and the pathspec options; `-c`, `--config-env` and `--exec-path` are refused, because they set a
     program git runs that the scanner never sees. Everything else is refused, an alias and a form git adds later
-    included, and `git` after `xargs` or `find -exec` is read the same way. An entry with `tools` carries
+    included, and every `git` after `xargs` or `find -exec` is read the same way (`find . -exec git status {} +
+    -exec git add {} +` is refused for its second). A git command line with an assignment to `PAGER` or a `GIT_*`
+    variable anywhere in the command (`GIT_PAGER=x git -p log`, `env GIT_X=y git`, `export`, PowerShell
+    `$env:GIT_PAGER = ...` or `env:GIT_*`) is refused too: those variables name programs git runs, as `-c` does.
+    Named limits: `-C` into a folder whose own `.git/config` was planted (a pager, a diff driver, an fsmonitor) runs
+    what that config names, because the scanner reads the command and not the folder's config; and a shell started
+    through a wrapper such as `xargs` (`echo a | xargs sh -c 'git add x'`) is not parsed, so the git it runs is not
+    judged. An entry with `tools` carries
     `no_commit_or_push` and `no_merge` whether or not it names them; an entry without `tools` is judged by the keys it
     names.
   - Its file tools follow its other keys. A helper that lists a write tool also needs `write_only_outside_repo`.
@@ -187,6 +196,10 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
     the interpreter.
   - A main window with no role, a project with no armed guard, and a command inside a script that a permitted
     command runs are not judged.
+- **A helper's git is judged by its command line, not by the folder it runs in.** `git -C <folder>` into a folder
+  whose `.git/config` was planted (a pager, a diff driver, an fsmonitor) runs what that config names; and a shell
+  started through a wrapper such as `xargs` (`echo a | xargs sh -c 'git add x'`) is not parsed, so the git it runs
+  is not judged (the GuardFix review of 2026-12-19, findings 4 and 7).
 - **The guard reads a command's text, not what a script does.** A `git push` to the integration branch typed in a
   shell is refused to a worker. The same push made by a script the worker runs, through a sub-process, is not seen
   (found in a scratch project on 2026-12-14, `board/briefs/atrio-20261214-1/lanes.md`). This is the meaning of
@@ -342,7 +355,11 @@ determined agent.
   skills/atrio old`; for a move or a rename, the source, not the destination; a folder on the way to a pattern such as
   `skills/*/SKILL.md`), and on the repository root or any folder that holds it (`rm -rf .`, `rm -rf ..` from the
   root, the drive root, `/` on Linux and macOS), for every role and sub-agent this rule judges; the reason names the
-  folder the name was read as (`read as /`, `read as D:\`). A backslash in a name is read as `/` on every OS, as
+  folder the name was read as (`read as /`, `read as D:\`), against the folder that gave it (after `cd <parent>`,
+  `rm -rf <repo>` is read as the repository). On Windows PowerShell reads a name with one `\` or `/` first (`\`,
+  `/`, `\Users`) from the root of the session's drive, so `Remove-Item -Recurse -Force \` from inside the
+  repository is refused for every seat; a Git Bash drive path (`/d/x`) is still read as that drive, and Bash's own
+  names keep their reading (a `/` first is Git's root, outside the repository). A backslash in a name is read as `/` on every OS, as
   PowerShell reads it, but on Linux and macOS a word of backslashes alone is no name: it is the mark of a continued
   line read on its own (`rm -rf \` then `.claude`), and read as `/` it was taken for the root of the file system
   (finding 4 of the v2.7.1 review). A PowerShell on Linux that runs `Remove-Item \` is not read as the root: a named
@@ -353,7 +370,7 @@ determined agent.
   target is not protected.
 - **Limits (named, not closed):** a target built by a variable, a glob, `~`, a command substitution or a script
   (`python -c`, a here-document piped to an interpreter other than a shell, `xargs`, `find -exec`; so `rm -rf *` is
-  not read); a `cd` whose folder is a variable, or taken in a subshell or a branch that the line's text does not show;
+  not read); a shell started through such a wrapper (`xargs sh -c '...'`), whose text is not parsed; a `cd` whose folder is a variable, or taken in a subshell or a branch that the line's text does not show;
   a path outside the plain name set that cannot be placed in the repository
   (a helper's is refused); .NET file calls from PowerShell
   (`[IO.File]::WriteAllText`) and other interpreters' file calls; and the git forms that rewrite the working tree
