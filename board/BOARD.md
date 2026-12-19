@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-20 00:27 local.
+Refreshed: 2026-12-20 00:50 local.
 
 ## Decisions waiting
 
@@ -10,7 +10,7 @@ Refreshed: 2026-12-20 00:27 local.
 
 ## Next for the CEO
 
-- Done: his go on the public check (`2026-12-19-go-v2-7-1-public-check.md`). Done: his go on the README badge (`2026-12-20-go-v2-7-1-readme-badge.md`). Next: the release note.
+- Done: his go on the public check (`2026-12-19-go-v2-7-1-public-check.md`). Done: his go on the README badge (`2026-12-20-go-v2-7-1-readme-badge.md`). Done: his go on the v2.7.1 release note (`2026-12-20-go-v2-7-1-release-note.md`); the tag follows the cut's merge.
 - Done: GuardFix merges as it stands, GuardQuote in v2.7.2 (A, `2026-12-19-guardfix-merge-and-guardquote.md`; waiver `2026-12-19-waiver-guardfix-must1.md`).
 - Done: his go on the README's 293,000 line (finding 15) and, in advance, on the platforms line once v2.7.2 signs on Linux (`2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md`).
 - Done: his go on R9, the README's platforms line (`2026-12-19-go-v2-7-1-readme-platforms.md`); the merge go follows at the lane's head.
