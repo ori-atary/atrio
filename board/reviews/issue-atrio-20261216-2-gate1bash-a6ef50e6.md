@@ -5,7 +5,7 @@ head: a6ef50e6bc378846eaca96ba546e756d20ba8f83
 stage: 2
 verdict: PASS
 must_fix: []
-ceo_only: ["skills/compaction-roleopt/SKILL.md needs the CEO's go at this head (CEO-gated): lines 46, 57-58 and 107, eight hook entries and the Bash|PowerShell entry (/cto/85)"]
+ceo_only: []
 ---
 # Review: issue/atrio-20261216-2-gate1bash at a6ef50e6
 
