@@ -240,6 +240,9 @@ def test_a_decision_committed_after_a_state_only_commit_still_counts(g: G) -> No
     when = int(time.time()) + 1
     _, h = shell(g, 'M2', 'board/state/tl.md', 'board/tl/decisions.md', when=when)
     assert rec(g, 'M2')['what'] == f'a commit in a shell ({h})'
+    # the state file was written (by the first commit) before the decision's commit time; a runner slower than the
+    # one-second margin of `when` would else leave its mtime past the record, and the gate would rightly say nothing
+    os.utime(g.sfile, (when - 5, when - 5))
     assert f'a commit in a shell ({h})' in stop(g, 'M2')
     working(g, 'M3')
     shell(g, 'M3', 'board/tl/decisions2.md', 'board/state/tl.md', tid='tu3', when=when + 1)
