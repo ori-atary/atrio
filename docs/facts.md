@@ -86,8 +86,8 @@ tests passed there, and nothing live. **Untested:** neither.
 
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
-| The installer | verified | verified, before releases | untested | untested |
-| The test suite | passes (5646 tests at the tag `v2.7`) | an early suite only (55 tests) | never run | never run |
+| The installer | verified | verified, before releases | run once by an outside review, not by this repository | untested |
+| The test suite | passes (5867 tests at `ed349fd`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | never run |
 | Role guard and sub-agent guard | verified | untested | untested | untested |
 | Seat files and their lock | verified | tests only | untested | untested |
 | The context gauge and the hand-over in place | verified | untested | untested | untested |
@@ -100,7 +100,11 @@ tests passed there, and nothing live. **Untested:** neither.
 - **Linux in WSL 2:** the installer was run on Ubuntu 26.04 on 2026-12-11, with the suite as it was that day. That
   was before it installed releases; the install of a release has run on Windows only. No role session has run
   there.
-- **Linux and macOS:** nothing has run there yet.
+- **Linux:** since 2026-12-20 the suite runs there in the public check, on a clean Ubuntu runner
+  (`.github/workflows/check.yml`); the board recorded it green at its merge, and the Architect has not read the
+  runs. An outside review in December 2026 also installed a release there and ran the suite; its figures are in
+  the README's "Known limitations". Nothing live has run there: no guard armed, no role window.
+- **macOS:** nothing has run there yet.
 - **The guards and the merge tool are armed in this repository only.** Since 2026-12-14 `/atrio` can copy them
   into another project and arm them there; that has run in a scratch project, and no real project has adopted them
   yet (see "Limitations"). Their row says where they have been seen to work.
