@@ -50,6 +50,7 @@ next. GaugeFix starts when a v2.7.1 lane has merged and a slot is free. Signing 
 - **Lane Cut271**: `issue/atrio-20261219-1-cut271`, the v2.7.1 cut (releases.md step 2), the docs-true lines and the README badge (README.md CEO-gated: the badge line only, its own last commit).
 
 ## Lane states
+- 2026-12-20 23:50 UTC v2.7.1: tagged by the CTO on 6d1969f (tag f6c3967). The TL's install check PASSED: a scratch clone of the public repository, `git fetch --tags`, `install.py --config-dir <scratch> --release v2.7.1`: exit 0, "Installed: release v2.7.1 (commit 6d1969f5ad)", three skills linked. Work stops until the weekly reset.
 - 2026-12-20 23:49 UTC Lane Cut271: MERGED at 6d1969f (head 7c71cdd; the required check 5868 passed, 5 skipped, 1 xpassed in 28 min); the public check at that commit (run 50553048427) GREEN. Released. Sent to the CTO for the v2.7.1 tag. The CEO is near his weekly limit: after the tag only the scratch-clone install; no CIGate1 merge, no v2.7.2 lanes, no new agents until the week resets.
 - 2026-12-20 22:50 UTC Lane Cut271: merging on its verdict `board/reviews/issue-atrio-20261219-1-cut271-7c71cdd0.md` with the CEO's go on the badge (the merge go 8580a4c). `tools/merge.py` at 7c71cdd; main held.
 - 2026-12-20 22:50 UTC Lane Cut271: review PASS-WITH-MINORS at 7c71cdd (Sonnet, about 28k tokens): the cut, the badge and the docs hold; minor A (a loose sentence on the docs test) named, no round.
