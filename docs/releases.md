@@ -50,6 +50,31 @@ before the tag.
    - The CTO cites that line when it brings the note (step 3).
    - The manual exists since 2026-12-19 as a first draft, written for v2.7. Its cold read and its walk-through
      (consult `atrio-20261217-8`, part 4) come before the line is given for that release.
+
+   **The hand-over cycle is signed for it,** when the release changes the mechanism: the gauge, its hooks or their
+   setup text, or §8 of the standard. The CEO made it a step of every such release
+   (`board/decisions/2026-12-18-persistence-full-build-and-grant.md`; consult `atrio-20261218-1`, "The signature").
+   A release that changes none of these says so in its note and stands on the last signature. It is also run again
+   when a Claude Code version changes how compaction behaves.
+   - **What it is:** one paid session in a scratch project outside the repository. It fills a role window past its
+     lines, hands over, is compacted and boots again. A checker then judges the cycle's marks from that session's
+     event log, its transcript and its git history, and one fresh reviewer on the strong tier reads the state file
+     as handed over, the summary and the first steps after the boot.
+   - **Who runs it:** the TL, on the CTO's word, with the gauge as it is on `main` at the commit to be signed:
+     `tools/signing/sign_fixture.py build`, then `launch`, which starts the one capped command and nothing else.
+     The cap is the harness's own flag for a headless run; the spend is reported in tokens.
+   - **What signs:** `tools/signing/sign_marks.py run` exits 0 only when every mark of the cycle passed and
+     nothing failed in the run's other legs. A mark the run did not exercise is not a pass. `sign_marks.py record` then writes the signature under `board/reviews/`: the
+     mechanism's full commit id, the Claude Code version, the model, the marks table, the reviewer's verdict and the
+     tokens. It never overwrites a record.
+   - **A run that does not sign** goes to the CTO, and is diagnosed before anything is fixed: a failed mark can be
+     the mechanism's, the harness's or the mark's own.
+   - The CTO cites the signature record when it brings the note (step 3).
+   - It is never part of the suite, and no release delivers `tools/`: an adopting project does not run it.
+   - **As of 13:13 local (11:13 UTC) on 2026-12-19, v2.7 has no signature.** Its first run that morning did not sign: 11
+     marks passed, 2 failed and 2 were not exercised, as the marks tool merged since scores it
+     (`docs/adopting.md`, "Status"). Both failures were the mechanism's and are mended on `main` (`4544098`). A
+     second run was launched at that commit; its result is in the lane file of brief `atrio-20261216-2`.
 2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
    It is code-class (it lives under `skills/`), so it merges like any code, on a fresh reviewer's verdict.
 3. **The CTO brings the CEO the note** with the commit it would tag, and asks for the go. The note is the thing the
