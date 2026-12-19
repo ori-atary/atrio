@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 16:13 local. v2.7 TAGGED by the CTO on f8d0edd (annotated tag 990fd7a), pushed, on the CEO's go (2026-12-19-go-v2-7-release-note.md). The TL runs the scratch-clone install check. Then the CEO's release page. Earlier events: git history.
+Last event covered: 2026-12-19 16:15 local. v2.7 tagged (990fd7a on f8d0edd); the scratch-clone install PASSED; the CEO's release page made (artifact 0ecd3b59). Spend since 12-16: 2,247.5M. Next, after the CEO's weekly reset: his /atrio window for the eighth hook entry; v2.7's retro; item 137's brief; the benchmark. Earlier events: git history.
 
 ## Now
 - **Lean to the tag** (the CEO has about 8% of his weekly usage left; other projects stopped). Only what the tag needs;
@@ -102,6 +102,6 @@ Last event covered: 2026-12-19 16:13 local. v2.7 TAGGED by the CTO on f8d0edd (a
 - No lowercase program name `claude` in a shell command line; never pipe a script to the interpreter.
 
 ## Checklist
-- [ ] v2.7: the signing run, the docs, the CEO's two gos, the tag, the release news to the CEO.
+- [x] v2.7 tagged 2026-12-19, installed from a scratch clone, the release page given.
 - [ ] The weekly envelope line to the CEO (about 2026-12-24).
 - [ ] The private item's discovery.
