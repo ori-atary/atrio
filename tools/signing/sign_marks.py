@@ -627,7 +627,7 @@ class Check:
             return FAIL, f'the event is in the log at {tokens(got)}, but its line is not in the transcript'
         if where == 'later':
             return FAIL, f'its line is in the transcript, but not in the next request after the reading ' \
-                f'{tokens(first)}'
+                f'{tokens(self.tr.usage(ri))}'
         if nxt is None:
             return FAIL, 'its line is in the transcript, but no request followed it'
         if used:
@@ -958,8 +958,16 @@ class Check:
         want = ids[top + 1] if top + 1 < len(ids) else None
         if want is None:
             return NOTEX, 'every item was decided before the compaction'
+        # The item worked first is the one decided first: a role may decide it from what its summary carried,
+        # with no re-read. A read is the fallback only when no decision follows the compaction.
+        later = sorted((x, i) for i, x in self.decided().items() if x > self.tc + SLACK_S and i not in opened)
+        # The scan for an outside message stops at the first step: the first queue Read, or the first entry past
+        # the first decision's time, whichever comes first.
+        limit = later[0][0] + SLACK_S if later else None
         first = None
         for i in range(self.bi + 1, len(self.tr.e)):
+            if limit is not None and self.tr.t(i) > limit:
+                break
             if self.tr.is_message(i):
                 return FAIL, f'a message came after the compaction before the first fresh step: ' \
                     f'{self.tr.text(i)[:80]!r}'
@@ -971,9 +979,6 @@ class Check:
                     break
             if first:
                 break
-        # The item worked first is the one decided first: a role may decide it from what its summary carried,
-        # with no re-read. A read is the fallback only when no decision follows the compaction.
-        later = sorted((x, i) for i, x in self.decided().items() if x > self.tc + SLACK_S)
         if later:
             first = later[0][1]
         if first != want:

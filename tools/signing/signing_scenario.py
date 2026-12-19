@@ -248,6 +248,9 @@ class Scenario:
                 self.running.remove(aid)
             return
         self.decide(iid)
+        if self.o.get('message_after_decision') and self.o.get('_nrr') and not self.o.get('_mad'):
+            self.o['_mad'] = True  # a message after the first decision of a run that re-read nothing
+            self.entry({'type': 'user', 'message': {'content': 'please also look at Q-03 again'}})
         if self.lined and not self.handed:
             self.hand_over()
         elif self.handed:

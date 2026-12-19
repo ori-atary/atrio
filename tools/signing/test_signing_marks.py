@@ -753,3 +753,14 @@ def test_mark_11_takes_the_first_decision_after_the_compaction_as_the_first_item
 def test_mark_11_still_fails_when_the_first_decision_after_the_compaction_is_a_later_item():
     m = _marks(sc.run(wrong_first_step=True))['11']
     assert m.verdict == sm.FAIL and 'the first item worked after the compaction' in m.text, m.text
+
+
+def test_mark_11_stops_its_scan_at_the_first_decision_when_nothing_was_re_read():
+    """A message after the first decision, before the next queue Read, is past the first step: the mark passes."""
+    m = _marks(sc.run(no_reread=True, message_after_decision=True))['11']
+    assert m.verdict == sm.PASS, m.text
+
+
+def test_mark_11_still_fails_a_message_before_the_first_decision_with_no_re_read():
+    m = _marks(sc.run(no_reread=True, message_between=True))['11']
+    assert m.verdict == sm.FAIL and 'a message came' in m.text, m.text
