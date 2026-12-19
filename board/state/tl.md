@@ -31,7 +31,7 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   Cycle-Text, Lines, 128; and tonight **RecordSkip 2e2c679** (main's own `test_c` failure since c08b12a: dated records
   skipped by exact name), **GaugeFU 870831c** (5.5M vs 2M/3M), **Docs-Tie 52c65c6** (5.6M), **HarnessFU b5ce880**
   (39.6M). Holds released at 06:27 UTC. The gates are live in the role windows (the CEO's `/atrio` window, c08b12a).
-- **NEXT, Lane Docs-Text** (`/cto/74`, 14M/21M; branch `issue/atrio-20261216-2-docs-text`, worktree
+- **NEXT, Lane Docs-Text** (the Architect's step 1 is on origin since 2905e7c) (`/cto/74`, 14M/21M; branch `issue/atrio-20261216-2-docs-text`, worktree
   `.worktrees/atrio-20261216-2-docs-text`, head **1ce3338**, review PASSED WITH MINORS, record `...-docs-text-1ce3338b.md`):
   1. Wait for the Architect's push on main: the manual's two folds (manual:41 sources; gates 1 and 6 as they are), R7
      on `docs/readme-vision-wording-v2-7.md` (the README's context-plan block), E3 as "match no program you would run".
@@ -82,6 +82,8 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 
 ## Honest misses
 - 2026-12-19:
+  - 06:31 UTC my hand-over push carried the Architect's local 2905e7c (manual folds, R7, E3): my check listed it
+    and the command pushed anyway; told the Architect. The push command must stop on any commit not mine.
   - 02:41-05:57 UTC my window sat idle: a watcher loop matched its own command line, so no notice came. A merge runs
     only as a run_in_background task of its own, never a shell "&" with a watcher.
   - I opened Docs-Text and RecordSkip without their entries in the lane file's "## Lanes" list: RecordSkip's merge was
