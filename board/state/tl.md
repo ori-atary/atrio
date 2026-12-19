@@ -44,7 +44,8 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   block, cleared by the boot steps and `booted` at about 23:20).
 - **NOW, the merge queue** (`/cto/77`), under holds asked of both at 01:13 UTC for the merges back to back. Lane
   **RecordSkip** (main's own `test_c` failure since c08b12a) **MERGED at 2e2c679** at 01:42 UTC; main passes again.
-  Then in order: **GaugeFU** MERGED at 870831c (02:12 UTC) (`<scratchpad>/merge-gaugefu.sh`), **docs-tie** ad8a7146 (MERGING since 02:14 UTC, the tool in the background; on EXIT the merge line)
+  Then in order: **GaugeFU** MERGED at 870831c (02:12 UTC) (`<scratchpad>/merge-gaugefu.sh`), **docs-tie** ad8a7146 (now Lane **Docs-Tie** in the Lanes list: one branch per entry; the first run refused for it; MERGING again since
+  02:14 UTC, output in `<scratchpad>/merge-docstie.txt`; on its EXIT the merge line)
   (`<scratchpad>/merge-docstie.sh`), **HarnessFU** a57fdf0d (PASSED WITH MINORS, record `...-harnessfu-a57fdf0d.md`;
   `<scratchpad>/merge-harnessfu.sh` written). Each merge: holds of both, the tool in the background, "released", the spend line.
   Backlog after the tag: GaugeFU nices 1-3; docs-tie nices; HarnessFU N-1; `test_roleopt_named_seats` in a skills-only
