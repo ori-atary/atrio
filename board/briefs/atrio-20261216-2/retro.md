@@ -41,6 +41,9 @@ Architect's findings keep their own facts; this file only gathers them.
 | All sessions since 12-16, every window | the forecast 1.4B to 1.55B | 1,592.4M at GitEnv's merge. Re-priced by `/cto/65` (calls times context carried): sub-agents 157M / 230M to the tag (Spend 12.5M/18M, Lines 20M/30M, Harness fix 6M/9M, Cycle-Text fix 9M/13M, Gates' rest 36M/50M, Docs' text 13.5M/20M, Signing 50M/75M, drill 4 10M/14M); the TL window 80M to 120M; the CTO and Architect windows about 60M to 100M (the CTO's guess). Total at the tag about 1.9B, up to 2.05B | | `/cto/65`, the TL's ack |
 | Lane Lines (item 124's gauge part) | 5M / 8M; re-priced 20M / 30M (`/cto/65`) | 37.1M at its merge (1.24x the re-priced central), 6d5dff9: build 16.7M (under), full review 15.2M, rebase and fix 4.0M, delta review 1.2M | build, review, fix, delta review | | `lanes.md` |
 | Lane HarnessFU (the signing run's files) | 6M / 9M | 39.6M at its merge (6.6x central), b5ce880: build, a split review, two fix rounds (two FAILs, the first on three faults that would have sunk the signing run) | build, review (FAIL), fix, review (FAIL), narrow fix, delta review | `lanes.md` |
+| The signing run, first try (`/cto/80`) | 28M / 42M | about 10.3M; 9 PASS, 4 FAIL, 2 NOT EXERCISED (rescored 11 / 2 / 2 by the fixed tool): gate 1 missed a decision committed from the shell | 1 | the lane file |
+| Lane MarksFix (the signing tool) | 1M / 1.5M, then 2.5M with marks 5 and 11 | about 0.42M at its merge, 9627ab9 | build, fix, two reviews | `lanes.md` |
+| Lane Gate1Bash | 4M / 6M, then 5M with the hook list | about 0.55M at its merge, 4544098 | two builds, review (FAIL), fix, delta review, two merge refusals on record form | `lanes.md` |
 | The CEO's `/atrio` window (helpers) | (its brief) | four times its figure | 1 | `.claude/atrio_record_2026-12-18.md`, finding 6 |
 
 ## Findings: what happened, why, now what
