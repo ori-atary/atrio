@@ -1,8 +1,9 @@
 # The merge tool
 
 `tools/merge.py` accepts a branch into the integration branch only on STANDARD §6's four acceptance conditions, at
-the branch's exact head. It is the standard-library implementation of §6's "merge tool", for a repository with no
-pull-request host and no CI.
+the branch's exact head. It is the standard-library implementation of §6's "merge tool", for a repository whose
+merges go through no pull-request host and no CI gate. This repository has a public check since 2026-12-20
+(`.github/workflows/check.yml`); the tool does not read it.
 
 **This page describes the tool as this repository runs it:** the integration branch is `main`, the required check is
 this repository's suite, and the records are in `board/` on `main`. Those three are config keys since 2026-12-14,
