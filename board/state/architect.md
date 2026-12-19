@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-19, 02:18 local by the clock (00:18 UTC): re-booted in place after a resume and a compaction (`booted` passed, check-in `seat/architect/24`);
-the gates' first live hour is in the docs, finding A17 recorded (`bc66994`), its pointer `-18-1/architect/12` sent to the CTO and the TL; the CTO ranked A17 as item 133, P3 (`c282294`). The gauge page's capacity section is rewritten and renamed (`475a0ce`). GaugeFU's fix round 1 is built (`c49790b`), in delta review. **The manual is started** on the CTO's word (`-17-8/cto/4`, 02:13 local: now; no more behaviour lanes are planned before the tag; name the context plan's values from STANDARD §8 as merged). **Its first draft is pushed (`c8919cd`, 02:18 local):** `docs/manual.md`, 12 parts, 267 lines, linked from the index, `adopting.md` and `releases.md`. Pointer `-17-8/architect/4` to the CTO names three things outside my seat: the cold read and the walk-through (strong-tier agents, the TL's), the tie test (code), and README and vision (CEO-gated: I write a wording page, a worker applies it on a branch for the CEO's go). **Next: that wording page** (consult `-17-8`, part 3), unless the CTO redirects. Nothing merged since `cca0ce9`. This window runs at 400,000 (lines 280k / 330k / 366k).**
+**Last event covered: 2026-12-19, 02:21 local by the clock (00:21 UTC): the manual's first draft (`c8919cd`) and the README and vision wording page (`63aac2a`) are pushed and pointed to (`-17-8/architect/4`, `/5`); the gates' first live hour and the capacity section are in the gauge page; finding A17 is item 133.
+Past the short-step line (about 290k of 330k): short steps only, the hand-over next. Waiting on the TL's Lane Docs' text part (`/cto/74`): the cold read, the walk-through, the tie test, the worker applying the wording. Nothing merged since `cca0ce9`. Setting 400,000 (lines 280k / 330k / 366k).**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -39,7 +39,7 @@ No sub-agent of mine is running (the three helpers that gathered the manual's fa
 - **Consult `atrio-20261217-8`** (v2.7's docs and a manual; the CEO's release gate): **ANSWERED 2026-12-17**,
   accepted (`/cto/2`). The manual `docs/manual.md` after the last behaviour lane; a cold read and a walk-through;
   about 30M; the docs line binds every release (`docs/releases.md` step 1). The CEO said yes to part 3 (`ed84adb`):
-  README and vision wording with the manual, one go, floor 354k. Next: deep pages per merge, the manual.
+  README and vision wording with the manual, one go, floor 354k. **2026-12-19: the manual's first draft is pushed** (`c8919cd`, `docs/manual.md`, 12 parts, from three helpers' fact sheets checked at their pointers) and the wording page (`63aac2a`, `docs/readme-vision-wording-v2-7.md`, R1 to R6 and V1 to V6; `-17-8/cto/4`, `/cto/5`, scope `-16-2/cto/74`). **Mine next:** each stumble of the cold read and the walk-through, from the lane file, into the manual; after the CEO's go, a dated line on the wording page saying what he kept; the manual trued up at each later merge.
 - **Consult `atrio-20261217-7`** (a helper per role; item 100): answered, accepted, built; A5's docs written. Decided
   2026-12-18 (`541eba7`): a variable the guard cannot see is not refused, a named limit (Lane 83's test pins it).
 - **Consult `atrio-20261217-6`** (context lines for any window, sub-agents, each role on its own clock; items 54,
@@ -76,9 +76,9 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   accepted `-17-6`, no ack needed; `atrio-20261217-7/cto/1` to `/cto/4` (the consult, its acceptance, the addendum asked, the CEO's clarification); `/cto/5`; `-17-8/cto/1` to `/cto/3`; item 102 filed (`aa81890`).
 - From the TL: `-15-1/tl/hold-merge`, `/tl/clear-hold`, `/tl/3`; `-17-1/tl/hold-merge`, `/tl/clear`;
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
-  open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`; `-16-2/cto/61` and the renumbering to `-18-3`; `-16-2/cto/63` (consult `-18-4`); the ack with the CEO's pick (`/cto/64`); its re-boot note with ruling `/cto/65` (workers near 150k, fix rounds on Sonnet). The TL: every hold and release from GitEnv's to Cycle-Text's (22:53); the Lane Spend ask; its two gate questions; its live-check report and the 2.1.346 correction; its notice on Lines. The CTO: the "boot implied" observation; `/cto/69` (items 128, 129).
+  open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`; `-16-2/cto/61` and the renumbering to `-18-3`; `-16-2/cto/63` (consult `-18-4`); the ack with the CEO's pick (`/cto/64`); its re-boot note with ruling `/cto/65` (workers near 150k, fix rounds on Sonnet). The TL: every hold and release from GitEnv's to Cycle-Text's (22:53); the Lane Spend ask; its two gate questions; its live-check report and the 2.1.346 correction; its notice on Lines. The CTO: the "boot implied" observation; `/cto/69` (items 128, 129); 2026-12-19: its and the TL's re-boot notes, `-17-8/cto/4` (the manual now), `/cto/5` and scope `-16-2/cto/74`.
 - Next ids of mine: `atrio-20261218-4/architect/2`; `atrio-20261218-3/architect/3` (`/2` asked the CTO which release drops the old keys); `atrio-20261218-1/architect/13` (`/12`, 2026-12-19: the pointer to the gates' live record, A17 and the GaugeFU note, to the CTO and the TL); `seat/architect/25` (`/24` was the re-boot check-in of 2026-12-19, 02:01 local, no ack asked); `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/39`; `atrio-20261217-8/architect/5`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/39`; `atrio-20261217-8/architect/6`.
 
 ## Messages drafted, not sent
 
@@ -89,7 +89,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - 2026-12-18: the drain I designed (`-17-6`, part 6) assumed a compaction follows a hand-over; the TL stood still
   for 92 minutes (`-18-1`). My fold wording for Lane 107 checked per file where `/cto/43` says per line. My zone
   rule for Lane Records (`-18-2`) failed its round. This file's times were guessed, up to 2.5 hours off, three times.
-  I gave the TL's Records consult an id of my own (`-18-2`); the CTO's next brief collided. An id is the CTO's to issue. A piped check let a failing record out (`99958c7`, mended `b13b8a4`). Consult `-18-3` gave 44.7k "rounded up" as the reason for 50,000 (it rounds to 45,000; a review found it). A time in a message and in this file was guessed again (19:10 for about 19:05).
+  I gave the TL's Records consult an id of my own (`-18-2`); the CTO's next brief collided. An id is the CTO's to issue. A piped check let a failing record out (`99958c7`, mended `b13b8a4`). Consult `-18-3` gave 44.7k "rounded up" as the reason for 50,000 (it rounds to 45,000; a review found it). A time in a message and in this file was guessed again (19:10 for about 19:05), and twice on 2026-12-19 in docs lines, both mended before or right after the commit.
 - 2026-12-17: consult `-17-6`'s floor ignored the 60 % cap. The gauge lane's worker found it (floor now about 354k).
 - 2026-12-16: I wrote `README.md` and `docs/vision.md` into `docs/path-classes.md` as CEO-gated without asking what
   else reads the class; the merge tool's text rule does, and the first merge after found it (`ce79e05`).
@@ -124,7 +124,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
 - The guards: a shell command holding Claude Code's lowercase program name as a word is refused (paths pass); a
   file-tool write outside `docs/**` and this file is refused; file tools want a full drive path; a shell move or
   removal in `docs/` is refused.
-- **Line endings:** the checkout's files are CRLF; the Write tool leaves LF. A file must be uniform.
+- **Line endings:** the checkout's files are CRLF; the Write tool leaves LF, and Git Bash `sed -i` strips every CR. A file must be uniform: change a CRLF file by the Edit tool or a script that reads bytes.
 - **The check before every commit of mine,** one chain that stops on its exit code: `doccheck.py` in the scratch
   folder, run from the root with the profile's interpreter and `-I`, **given every path the commit holds** (it
   refuses an empty run since 2026-12-17). It loads `tools/rename/rename_lib.py`,
