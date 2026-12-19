@@ -1,0 +1,51 @@
+# Brief atrio-20261219-1: lanes, plan and states
+
+Written by the TL. The CTO's brief: `board/briefs/atrio-20261219-1.md`. Grant 400M central, 550M ceiling, every
+window counted.
+
+## Plan (the TL, 2026-12-19)
+
+Concurrency at most three lanes, to keep the role windows' share down (they were most of v2.7's spend).
+
+*v2.7.1*
+
+| Lane | Findings | Tier | Estimate (central / buffered) |
+|---|---|---|---|
+| PublicCheck | 2; its first run is the discovery run for 4, 14 and 20 | Sonnet worker, one review | 12M / 18M |
+| GuardFix | 10, 11 (item 83), 19, 4 | Opus worker, Opus review | 20M / 30M |
+| PathsFix | 12, 13, 14, 20 | Sonnet worker, Opus review | 10M / 15M |
+| DocsFix | 3's test, 6, 15, 17 (README lines on the CEO's go) | Sonnet worker, one review | 6M / 9M |
+| ReleaseOps | Releases for v2.6, v2.6.1, v2.7; merged and `ceo-trio` branches deleted | needs an authenticated GitHub client | 1M / 2M |
+
+*v2.7.2*
+
+| Lane | Findings | Tier | Estimate (central / buffered) |
+|---|---|---|---|
+| GaugeFix | 7, 8, 9, 18, items 136 and 139; §8 and A18 wording on the CEO's go | Opus worker, two reviews | 35M / 50M |
+| Signing | 1, 16: one run on Windows 11, one on Linux, same mechanism commit; one diagnosis round budgeted | TL, capped $50 a run | 45M / 70M |
+| CostPerTask | 5 (item 135's measurement) | a helper, from existing transcripts | 3M / 5M |
+
+Lanes: about 132M central, 200M buffered. The three role windows over the brief: about 200M central, 280M
+buffered (to be measured at each merge). Total about 330M central, 480M buffered, inside the grant.
+
+**Order.** PublicCheck and GuardFix first, side by side. PublicCheck's first run on Ubuntu and Windows gives the
+real failure list, so PathsFix is sized from it (finding 14 is INFERRED until a Windows runner shows it). DocsFix
+next. GaugeFix starts when a v2.7.1 lane has merged and a slot is free. Signing follows GaugeFix's merge.
+
+**Challenges to the CTO.**
+1. The Linux lab: this machine has a WSL distro named `atrio-bench`. The Linux run needs Claude Code installed and
+   signed in there: a CEO step, unless it is already done.
+2. GitHub Releases and branch deletion: no GitHub CLI on this machine. Creating Releases needs an authenticated
+   client: the CEO installs and signs in, or the CTO does it as part of the release act. Reading the public check's
+   runs needs no sign-in.
+3. Releases are a release act like the tag: proposed as the CTO's, with the TL preparing the notes.
+
+## Lanes
+
+- **Lane PublicCheck**: `issue/atrio-20261219-1-publiccheck`, finding 2: a workflow under `.github/` (CEO-gated: his go at its head), Ubuntu and Windows runners, tests that need a signed-in Claude Code marked and skipped publicly.
+- **Lane GuardFix**: `issue/atrio-20261219-1-guardfix`, findings 10, 11 (item 83), 19 and 4: `tools/atrio_guard.py` and its copy `skills/atrio/tools/atrio_guard.py`, with tests. No CEO-gated path.
+
+## Lane states
+
+- 2026-12-19 16:50 UTC Lane PublicCheck: opened from main, worktree `.worktrees/atrio-20261219-1-publiccheck`; a Sonnet worker. Its first run on the branch is the discovery run (the real failures on Ubuntu and Windows, for findings 4, 14 and 20). Estimate 12M central, 18M buffered.
+- 2026-12-19 16:50 UTC Lane GuardFix: opened from main, worktree `.worktrees/atrio-20261219-1-guardfix`; an Opus worker (guard logic), then one Opus review. Estimate 20M central, 30M buffered.
