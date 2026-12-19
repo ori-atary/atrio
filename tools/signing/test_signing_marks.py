@@ -122,6 +122,26 @@ def test_each_mark_can_fail(opts, key, verdict, why):
     assert why in marks[key].text
 
 
+def _mark(key, **opts):
+    return {m.key: m for m in sm.Check(sc.run(**opts)).marks()}[key]
+
+
+def test_mark_5_allows_one_reading_of_lag_and_says_so():
+    m = _mark('5', lag_hand_over=1)
+    assert m.verdict == sm.PASS, m.text
+    assert "1 reading late" in m.text and 'transcript lag' in m.text
+
+
+def test_mark_5_fails_two_readings_late():
+    m = _mark('5', lag_hand_over=2)
+    assert m.verdict == sm.FAIL and 'said late' in m.text
+
+
+def test_mark_2_keeps_no_lag():
+    m = _mark('2', lag_warning=1)
+    assert m.verdict == sm.FAIL and 'said late' in m.text
+
+
 def test_every_mark_and_leg_has_a_failure_case():
     failing = {c[1] for c in CASES if c[2] == sm.FAIL}
     assert failing == set(ALL)

@@ -58,6 +58,7 @@ class Scenario:
         self.state_written: float | None = None
         self.sfw: str | None = None         # the state file's write time, as the gauge logs it in each event
         self.warned = self.lined = self.handed = self.pushed = self.compacted = False
+        self.lagged: dict[str, int] = {}
 
     # -- the writers
     def tick(self, s: float = 5.0) -> float:
@@ -111,6 +112,11 @@ class Scenario:
 
     def gauge(self) -> None:
         """The gauge's post-tool reading: the lines it crosses, said in the next request."""
+        for key, crossed in (('lag_warning', not self.warned and self.u >= self.L['warning']),
+                             ('lag_hand_over', self.warned and not self.lined and self.u >= self.L['hand_over'])):
+            if crossed and not self.compacted and self.lagged.get(key, 0) < self.o.get(key, 0):
+                self.lagged[key] = self.lagged.get(key, 0) + 1  # the hook read the transcript this many requests behind
+                return
         if not self.warned and self.u >= self.L['warning'] and not self.compacted:
             self.warned = True
             reading = self.u + (9_000 if self.o.get('warning_late') else 0)
