@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 14:16 local. Hand-over notices sent to the TL and the Architect. CTO handed over in place. Run 3 signs v2.7 (/cto/90) after its reviewer; drill 4 running; then the release note to the CEO, the tag, his release page. Earlier events: git history.
+Last event covered: 2026-12-19 14:30 local. v2.7 SIGNED (board/reviews/signing-v2.7-run3-20261219.md, b3e24eb). Drill 4 clean (11.16M); /cto/91 keeps DoD 4's stranger check (0.3M). Next: the release note to the CEO, the tag, his release page. Earlier events: git history.
 
 ## Now
 - **Lean to the tag** (the CEO has about 8% of his weekly usage left; other projects stopped). Only what the tag needs;
@@ -19,7 +19,7 @@ Last event covered: 2026-12-19 14:16 local. Hand-over notices sent to the TL and
   Runs 1 (10.3M) and 2 (12.0M) did not sign; their diagnoses and fixes are `/cto/81` to `/cto/89`.
 - **Merged 12-19:** RecordSkip 2e2c679, GaugeFU 870831c, Docs-Tie 52c65c6, HarnessFU b5ce880, MarksFix 9627ab9,
   Gate1Bash 4544098 (go `2026-12-19-go-v2-7-gate1bash-skill-and-manual.md`), LedgerText 5015adc.
-- **Running:** run 3's reviewer; drill 4's final run (10M/14M, cap 12) on main 182becd.
+- **Done:** signed (b3e24eb); drill 4 clean (11.16M). Running: DoD 4's stranger check (`/cto/91`).
 - **Then:** the release note to the CEO for his go (`docs/releases.md` step 3); the tag with a scratch-clone install;
   Docs-Text merges at or after the tag at head 98ea3f3 (go `2026-12-19-go-v2-7-readme-vision-manual.md`: README
   R1-R7, vision V1-V6 and the helpers lines, the manual with M1 and M2, the standard's S1). Then the CEO's release page
@@ -30,7 +30,7 @@ Last event covered: 2026-12-19 14:16 local. Hand-over notices sent to the TL and
 - **Spend:** 2,051.5M at 12-19 morning (`tools/atrio_spend.py`); forecast at the tag about 2.15B to 2.25B.
   Per-lane rows: `board/briefs/atrio-20261216-2/retro.md`. The CEO's page on the night and the 1.7B gap: artifact
   f9def9af.
-- **Rulings:** last `-16-2/cto/90`; next `/cto/91`.
+- **Rulings:** last `-16-2/cto/91`; next `/cto/92`.
 
 ### Benchmark (item 42)
 - Brief `atrio-20261218-5` ACCEPTED (26.6M): the plan for the next brief, the configurations, ChainSWE's runbook, the
