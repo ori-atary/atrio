@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 17:39 UTC (Ubuntu's failures read: finding 4's 3 only; Windows pending; GuardFix's review running). Seat
+Last event covered: 2026-12-19, 17:40 UTC (GuardFix review FAIL; fix round 1 running; Windows job pending). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -29,7 +29,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   stage by name; plain `git push` (the guard refuses `-q` for workers); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** agent `a2797c4f214de9fc5`, the ONE fresh Opus review of GuardFix at 9a5cc2d (started 17:33 UTC; returns a
+- **Running:** agent `a1076dc4f18e56295`, GuardFix FIX ROUND 1 (Opus; Must 1-3, Should 4-7 of record `...-guardfix-9a5cc2d1.md`, FAIL; started 17:40 UTC); then a fresh Opus delta review. Earlier: agent `a2797c4f214de9fc5`, the review of 9a5cc2d (started 17:33 UTC; returns a
   verdict, writes nothing; then the record, merging line, merge). Handed over in place at 17:32 UTC.
 - **Lane PublicCheck:** branch `issue/atrio-20261219-1-publiccheck`, head **0b6258a** (an empty commit carrying the
   phase-2 report; the workflow change is 91f8137): the workflow writes junit.xml and posts one public annotation per
