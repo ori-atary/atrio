@@ -32,7 +32,11 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   measured with Docs-Tie, about 1.5x of 14M; a guessed 30M sent first and corrected); the signing run's preparation started: my helper drafts
   `<scratchpad>/signing-prep.md` (marks, prerequisites, rehearsal commands, owed live checks, the idle leg, open questions): DONE.
   Asked the CTO at 08:42 UTC: the cap per run (none granted; standing under $1), the figure (recommended the brief's
-  34M/51M, not my 50M/75M), one rehearsal. The rehearsal starts on the CTO's word. **`/cto/78`:** after handed-off, work on in short steps and start narrow
+  34M/51M, not my 50M/75M), one rehearsal. **`/cto/79`:** caps $25 rehearsal, $50 run (one start per command,
+  announced, reported in tokens); 34M/51M; one half-size rehearsal; a failed run or one past 1.5x is reported before
+  anything follows; a second run needs the CTO. An Opus worker builds the half-size config
+  (`<scratchpad>/sign_config_rehearsal.json`) and the fixture outside the repo and prints the launch line; I launch
+  with the run-in-background option (a task notice, no poll), then `sign_marks.py run`. **`/cto/78`:** after handed-off, work on in short steps and start narrow
   sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
   the hand-over (gauge texts: item 136). ETAs given: cold read 08:45,
   the go request 09:15, the signing preparation 09:20 UTC.
