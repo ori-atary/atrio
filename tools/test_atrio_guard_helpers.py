@@ -690,6 +690,26 @@ def test_honest_braced_powershell_still_passes(root, command):
     tg.subagent_decide(call("PowerShell", agent=W, command=command, cwd=root), str(root))
 
 
+def test_a_sub_agents_key_is_matched_case_folded(root):
+    # finding 19 of the v2.7.1 review: a key in another letter case left the type unnamed, judged by the unnamed
+    # rules (which let a write in the repository through) instead of its own helper entry
+    cfg = helper_config()
+    cfg["sub_agents"]["PJ-CTO-Helper"] = cfg["sub_agents"].pop(HELPER)
+    put_config(root, cfg)
+    reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command="echo x > docs/a.md", cwd=root), str(root))
+    assert "(I9)" in reason, reason
+    assert "(I9)" in refused(tg.subagent_decide, call("Bash", agent=HELPER, command="git mv a.md b.md"), str(root))
+    tg.subagent_decide(call("Bash", agent=HELPER, command="git status"), str(root))
+
+
+def test_two_sub_agents_keys_that_differ_only_in_case_refuse(root):
+    cfg = helper_config()
+    cfg["sub_agents"]["PJ-CTO-Helper"] = {"no_write": ["governing"]}
+    put_config(root, cfg)
+    reason = refused(tg.subagent_decide, call("Bash", agent=HELPER, command="git status"), str(root))
+    assert "differ only in letter case" in reason and "PJ-CTO-Helper" in reason, reason
+
+
 def test_a_tools_only_entry_never_merges_by_gh_either(root):
     # `git merge` is refused by the commit rule too; `gh pr merge` only by the merge rule
     shell_config(root)

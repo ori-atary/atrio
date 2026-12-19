@@ -61,12 +61,14 @@ Behaviour
   - Commands (Bash, PowerShell) of a role and of a sub-agent are also matched against the command forms the
     machine forbids: the `forbidden_commands` entry of the private installation profile's values block
     (atrio_paths.profile_path and profile_values; machine_forms here). No profile, no block or no entry: nothing is
-    refused. A profile that cannot be read, a broken block or a malformed entry: every shell call is refused, with a
-    reason that names the profile, which the CEO mends in any editor.
+    refused. A profile that cannot be read, a broken block, a malformed entry or a near miss (a heading, a fence or
+    a key that looks meant for the guard but is not what it reads): every shell call is refused, with a reason that
+    names the profile, which the CEO mends in any editor.
 
 Importing: the hook runs this file with `-I`, so the file adds its own folder to sys.path before importing
 atrio_paths. A test imports it as `import atrio_guard` after adding `tools/` to sys.path.
 """
+import difflib
 import fnmatch
 import json
 import os
@@ -1107,6 +1109,10 @@ def machine_forms(env):
     values, why = tp.profile_values(text)
     if why:
         return None, _broken_profile(path, "has a values block the guard cannot read: " + why)
+    near = _near_miss(text, values)
+    if near:
+        return None, _broken_profile(path, "has %s: the guard reads only a heading \"%s\", a ```json fence under "
+                                           "it and a \"%s\" key" % (near, tp.PROFILE_HEADING, FORMS_KEY))
     if values is None or FORMS_KEY not in values:
         return [], None
     forms = _forms_of(values[FORMS_KEY])
@@ -1115,6 +1121,44 @@ def machine_forms(env):
                                            "\"program\", a list of program words, and optionally \"script\", one "
                                            "word)" % FORMS_KEY)
     return forms, None
+
+
+def _letters(text):
+    return re.sub(r"[^a-z]", "", text.lower())
+
+
+def _near(text, meant):
+    """True when `text` looks like a slip for `meant`: the same letters in another case or spacing, or a ratio of
+    0.85 or more by difflib (a letter dropped, added or swapped)."""
+    a, b = _letters(text), _letters(meant)
+    return bool(a) and (a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.85)
+
+
+def _near_miss(text, values):
+    """What in the profile looks meant for the guard but is not what it reads (finding 19 of the v2.7.1 review), or
+    None. Read as "nothing forbidden", such a slip would switch the forms off unseen, so the guard refuses instead:
+    a heading near "Values the tools read" when there is no such heading; under that heading, a fence that is not
+    "```json" but names json or opens on `{`; a key of the values block near "forbidden_commands"."""
+    if isinstance(values, dict):
+        keys = [k for k in values if k != FORMS_KEY and _near(k, FORMS_KEY)]
+        return "a key %r in its values block, near %r" % (keys[0], FORMS_KEY) if keys else None
+    lines = text.splitlines()
+    headings = [(i, ln.strip().lstrip("#").strip()) for i, ln in enumerate(lines) if ln.lstrip().startswith("#")]
+    exact = [i for i, title in headings if title == tp.PROFILE_HEADING]
+    if not exact:
+        near = [title for _, title in headings if _near(title, tp.PROFILE_HEADING)]
+        return "a heading %r, near the values block's heading" % near[0] if near else None
+    start = exact[0]
+    level = len(lines[start].strip()) - len(lines[start].strip().lstrip("#"))
+    for i in range(start + 1, len(lines)):
+        t = lines[i].strip()
+        if t.startswith("#") and len(t) - len(t.lstrip("#")) <= level:
+            break
+        if t.startswith(("```", "~~~")):
+            after = lines[i + 1].strip() if i + 1 < len(lines) else ""
+            if "json" in t.lower() or (t in ("```", "~~~") and after.startswith("{")):
+                return "a fence %r under the values block's heading, which is not ```json" % t
+    return None
 
 
 def _broken_profile(path, what):
@@ -2117,7 +2161,13 @@ def _entry(config, agent, lenient=False):
     table = config["sub_agents"]
     if not isinstance(table, dict):
         raise Refuse("atrio.json sub_agents is present but is not a table; the guard refuses every sub-agent call")
-    entry = table.get(agent)
+    # a key is matched case-folded (finding 19 of the v2.7.1 review): `Atrio-Helper` written for `atrio-helper` would
+    # otherwise leave the type unnamed, judged by the unnamed rules and not by its own entry
+    keys = [k for k in table if isinstance(k, str) and tp.fold(k) == tp.fold(agent)]
+    if len(keys) > 1:
+        raise Refuse("atrio.json sub_agents has %s, entries that differ only in letter case; the guard cannot tell "
+                     "which judges %s, so it refuses" % (", ".join(sorted(keys)), agent))
+    entry = table.get(keys[0]) if keys else None
     if entry is not None and not isinstance(entry, dict):
         raise Refuse("atrio.json sub_agents.%s is malformed; the guard refuses" % agent)
     return entry

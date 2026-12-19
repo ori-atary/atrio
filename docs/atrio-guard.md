@@ -141,7 +141,9 @@ UNC, a stray colon) is refused with "give a full drive path".
 ## Config fields the guard reads (`.claude/atrio.json`)
 
 `paths`, `write_allowlist`, `spawn_agent_types` (a table of seat kind to list; absent, the v2.6 reading),
-`readonly_agent_types`, `integration_branch` (default `main`), and under `sub_agents.<type>`: `tools` (a list: the
+`readonly_agent_types`, `integration_branch` (default `main`), and under `sub_agents.<type>` (the type matched with
+its ASCII letters case-folded since v2.7.1, so `Atrio-Helper` judges `atrio-helper`; two keys that differ only in
+case refuse every call of that type): `tools` (a list: the
 entry is a helper's), `no_write` (a class name or list), `no_merge`, `no_push_to`, `write_only_outside_repo`,
 `no_commit_or_push`. An entry with `tools` carries `no_commit_or_push` and `no_merge` whether or not it names them.
 The optional `no_write_paths` lists a worker's record folders; absent, the guard uses
@@ -159,9 +161,12 @@ user's home folder, found as the gauge finds it (`tools/atrio_paths.py`, `profil
 | no file, no values block, or no `forbidden_commands` entry | refuses no form |
 | the entry is a list of objects, each with `program`, a list of words, and optionally `script`, one word | refuses the forms it lists |
 | the file cannot be read, the block does not parse, or the entry is malformed | **refuses every shell call,** with a reason that names the profile and says the CEO mends it in any editor |
+| a near miss: no exact heading but one near it (`## values the tools read`, `## Values the tool reads`); under the heading, a fence that names json but is not ```` ```json ```` (```` ``` json ````, ```` ```jsonc ````, `~~~json`) or a bare fence that opens on `{`; a key of the block near `forbidden_commands` (`Forbidden_Commands`, `forbidden-commands`, `forbiden_commands`), with or beside the real key | **refuses every shell call,** as the row above, the reason naming the slip and what the guard reads |
 
-The third row is fail-closed on purpose: read as "nothing forbidden", a slip in a private file would switch the
-rule off unseen. File tools and reads are not affected. The way back is in "Locked out". The gauge reads the same
+The third and fourth rows are fail-closed on purpose: read as "nothing forbidden", a slip in a private file would
+switch the rule off unseen. The fourth (finding 19 of the v2.7.1 review) refuses rather than warns, because a hook's
+warning on an allowed call is not shown to the window; "near" is the same letters in another case or spacing, or a
+difflib ratio of 0.85 or more. A slip further off (a heading in other words) still reads as no values block. File tools and reads are not affected. The way back is in "Locked out". The gauge reads the same
 block (`docs/gauge-failures.md`), and the two suites test its grammar from both sides
 (`skills/compaction-roleopt/test_roleopt_profile_contract.py`, `tools/test_atrio_profile.py`).
 
@@ -422,7 +427,8 @@ config is read).
 line of the second road.
 
 **A narrower case: a broken installation profile.** Since `e212cc8`, a profile that cannot be read, a values block
-that does not parse, or a malformed `forbidden_commands` entry refuses every shell call, in every armed project on
+that does not parse, a malformed `forbidden_commands` entry, or since v2.7.1 a near miss of its heading, fence or
+key ("The installation profile the guard reads") refuses every shell call, in every armed project on
 the machine, while file tools and reads still work. The reason names the profile. The CEO mends that file in any
 editor: it is outside every repository, so no guard stands in the way and no special window is needed.
 
