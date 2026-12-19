@@ -3,7 +3,7 @@ date: 2026-12-19
 kind: decision
 brief: atrio-20261216-2
 branch: issue/atrio-20261216-2-docs-text
-head: 4b93774c275ef268b3ca0b2df72a56ee8cebfa96
+head: 2436a05d7d18015b1de2143e3eea098f78886e88
 paths: README.md, docs/vision.md, docs/manual.md
 ---
 # The CEO's go on README, the vision and the manual, for v2.7
@@ -26,3 +26,5 @@ branch and nothing else:
 
 The branch merges with or after the v2.7 tag (its "v2.7" lines are untrue before). Any other change to these paths
 needs its own go.
+
+**Later the same day:** the manual's lines M1 and M2, on the CEO's go in `2026-12-19-go-v2-7-gate1bash-skill-and-manual.md`, are on the branch at 2436a05 (on 4b93774; `docs/manual.md` only, the CTO read the word diff), and the head above is moved to it.
