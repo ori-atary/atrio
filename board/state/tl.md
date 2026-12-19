@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 16:53 UTC (`/cto/3`; PublicCheck and GuardFix running). Seat
+Last event covered: 2026-12-19, 17:23 UTC (PublicCheck phase 1 built, both runners red; phase 2 running). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -30,9 +30,9 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 
 ## Work in flight (agent task ids, brief ids)
 - **Running (`atrio-20261219-1`):** Lane PublicCheck, a Sonnet worker in `.worktrees/atrio-20261219-1-publiccheck`
-  (the workflow on Ubuntu and Windows; its first run on the branch is the discovery run for findings 4, 14, 20; it
-  reads the run through the public API). Lane GuardFix, an Opus worker in `.worktrees/atrio-20261219-1-guardfix`
-  (findings 10, 11, 19, 4). Opened 16:50 UTC; both report on their end.
+  (phase 1 at aad2d88: the first run FAILED on both runners; phase 2 RUNNING, a fresh Sonnet worker: public annotations
+  per failed test, then the failure list per OS = the discovery for findings 4, 14, 20). Lane GuardFix, an Opus worker in `.worktrees/atrio-20261219-1-guardfix`
+  (findings 10, 11, 19, 4; paused on its own background work at about 205k context). Opened 16:50 UTC.
 - **NEXT:** each lane's review (GuardFix: Opus) and merge; PathsFix sized from PublicCheck's first run; DocsFix;
   GaugeFix when a slot is free; Signing after GaugeFix (Linux and Windows 11, same mechanism commit); CostPerTask;
   ReleaseOps (notes for the CTO's Releases for v2.6, v2.6.1, v2.7).

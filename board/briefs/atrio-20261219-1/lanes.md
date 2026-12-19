@@ -47,5 +47,6 @@ next. GaugeFix starts when a v2.7.1 lane has merged and a slot is free. Signing 
 
 ## Lane states
 
+- 2026-12-19 17:23 UTC Lane PublicCheck: phase 1 built at aad2d88 (Sonnet, about 79k tokens): `.github/workflows/check.yml` (ubuntu-latest and windows-latest, Python 3.14, contents: read, no secrets), a `needs_claude` marker with a public skip (no test needs it today), the desk's full suite 5646 passed. The first run (actions run 50514404270) FAILED on both runners; the failing names need sign-in. Phase 2 (a fresh Sonnet worker): one public annotation per failed test, then the failure list per OS. Notes: the actions' Node 20 deprecation; pytest unpinned.
 - 2026-12-19 16:50 UTC Lane PublicCheck: opened from main, worktree `.worktrees/atrio-20261219-1-publiccheck`; a Sonnet worker. Its first run on the branch is the discovery run (the real failures on Ubuntu and Windows, for findings 4, 14 and 20). Estimate 12M central, 18M buffered.
 - 2026-12-19 16:50 UTC Lane GuardFix: opened from main, worktree `.worktrees/atrio-20261219-1-guardfix`; an Opus worker (guard logic), then one Opus review. Estimate 20M central, 30M buffered.
