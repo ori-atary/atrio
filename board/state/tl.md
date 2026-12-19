@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 09:12 UTC (Gate1Bash building; MarksFix merging; re-booted in place at 08:47). Seat generation 3. Handed over in place at 06:30 UTC 12-19 after the four
+Last event covered: 2026-12-19, 09:43 UTC (MarksFix merged; Gate1Bash in delta review; re-booted in place at 08:47). Seat generation 3. Handed over in place at 06:30 UTC 12-19 after the four
 queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -53,9 +53,21 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   Gate1Bash (Opus, 4M/6M; my design sent to the Architect for challenge at 08:58 UTC; build waits on it); MarksFix
   steps 1-3 built, head 67c44e6 (174 signing tests; the real run scores 11 PASS, 2 FAIL, both gate 1's); Opus review
   FAIL 09:06 UTC (M1 mark 11's message scan, S1, N1; record `...-marksfix-67c44e62.md`); fix round 1 built at
-  6cff2f4 (176 tests); delta review PASS WITH MINORS 09:12 UTC (record `...-marksfix-6cff2f49.md`); MERGING (holds
-  asked of the CTO and the Architect; `<scratchpad>/merge-marksfix.sh` in the background). **`/cto/83`:** design and limit accepted; Lane Gate1Bash OPENED 09:02 UTC,
-  Opus worker `a1954f9e` in `.worktrees/atrio-20261216-2-gate1bash`, then a review. README lag line = R8 on the
+  6cff2f4 (176 tests); delta review PASS WITH MINORS 09:12 UTC (record `...-marksfix-6cff2f49.md`); **MERGED at
+  9627ab9** 09:42 UTC (5614 passed); released 09:43. My board commits wait for the CTO's four rebased commits to be
+  pushed (df2b22d top). **`/cto/83`:** design and limit accepted; Lane Gate1Bash OPENED 09:02 UTC,
+  BUILT at 0e139e2 (Opus, about 122k context; 17 new tests, 552 in the gauge's suite) but inert: the pre-tool hook is
+  registered only for Agent and Read. Asked the CTO at 09:14 UTC: widen to HOOK_ENTRIES and the fixture's
+  `sign_config.json` (+1M) before the review; the repo's `.claude/` entry is the CEO's `/atrio` window; SKILL.md:56-57
+  is in the CEO's docs go. **`/cto/84`:** widen to (c); step 2 built at 78d66d1 (HOOK_ENTRIES and
+  `sign_config.json` gain PreToolUse `Bash|PowerShell`; 693 targeted pass; SKILL.md before/after drafted in its report);
+  review FAIL (M1: a joint commit of decision and state still blocks; S1-S3; record `...-gate1bash-78d66d1a.md`);
+  fix round 1 Opus worker `a5bfc29d` running; **`/cto/85`:** SKILL.md (46, 56-57, 106) goes on the
+  Gate1Bash branch itself. Fix round 1 built at a6ef50e (1f7fc9f the fixes, a6ef50e SKILL.md; 697 targeted pass);
+  Opus delta review running; after the delta review passes, its exact
+  before/after and the head go to the CTO, and the merge waits for the CEO's go bound to that head. This repo's windows keep today's
+  gate 1 until a CEO `/atrio` window after the tag adds the entry. The nested-folder gap goes to the backlog. Lane
+  lines for 0e139e2 and `/cto/84` still to write (after the merge's release). README lag line = R8 on the
   wording page, applied to Docs-Text after the CEO's go; then the run 12M/18M, cap $50. **`/cto/78`:** after handed-off, work on in short steps and start narrow
   sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
   the hand-over (gauge texts: item 136). ETAs given: cold read 08:45,
@@ -64,7 +76,10 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   Cycle-Text, Lines, 128; and tonight **RecordSkip 2e2c679** (main's own `test_c` failure since c08b12a: dated records
   skipped by exact name), **GaugeFU 870831c** (5.5M vs 2M/3M), **Docs-Tie 52c65c6** (5.6M), **HarnessFU b5ce880**
   (39.6M). Holds released at 06:27 UTC. The gates are live in the role windows (the CEO's `/atrio` window, c08b12a).
-- **NEXT, Lane Docs-Text** (the Architect's step 1 is on origin since 2905e7c) (`/cto/74`, 14M/21M; branch `issue/atrio-20261216-2-docs-text`, worktree
+- **Docs-Text, the CEO's go** (record `board/decisions/2026-12-19-go-v2-7-readme-vision-manual.md`): R1-R7, V1-V6, the
+  manual; R8 not taken; one asked change, the vision's two helpers lines; pasted at head **4b93774c** (vision only, 2+/1-;
+  verified), sent to the CTO for the record. Merges with or after the tag.
+- **Earlier, Lane Docs-Text** (the Architect's step 1 is on origin since 2905e7c) (`/cto/74`, 14M/21M; branch `issue/atrio-20261216-2-docs-text`, worktree
   `.worktrees/atrio-20261216-2-docs-text`, head **1ce3338**, review PASSED WITH MINORS, record `...-docs-text-1ce3338b.md`):
   1. Wait for the Architect's push on main: the manual's two folds (manual:41 sources; gates 1 and 6 as they are), R7
      on `docs/readme-vision-wording-v2-7.md` (the README's context-plan block), E3 as "match no program you would run".
@@ -93,7 +108,8 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 - None.
 
 ## Messages sent, not yet acknowledged
-- 09:03 UTC 12-19 to the CTO: ack `/cto/83`, Gate1Bash opened, MarksFix in review (no ack needed).
+- 09:13 UTC 12-19 to the CTO and the Architect: hold pushes, MarksFix merging (background task `bd9rfepc2`); "released"
+  after it.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: the CTO's `/cto/75`-`/cto/77` and plain notes (R6, the autostash, the stall); the Architect's
