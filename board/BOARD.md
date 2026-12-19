@@ -1,16 +1,19 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-19 17:13 local.
+Refreshed: 2026-12-19 19:32 local.
 
 ## Decisions waiting
 
-- The public repository (item 137): a go to create GitHub Releases for v2.6 and v2.6.1 now, and for every tag from v2.7 on. Recommended: yes.
-- A go to delete the remote branches already merged into main, and the 12 `ceo-trio` ones. Recommended: yes.
+- R9, the README's platforms line, worded from the outside review (`docs/readme-vision-wording-v2-7.md`): his go. Recommended: yes.
+- The six unmerged remote branches (four `design/*`, `issue/atrio-20261214-11-standard`, `issue/atrio-20261215-2-readme`) and the 12 `ceo-trio` branches kept locally (their remotes deleted, `atrio-20261219-1/cto/3`): keep or delete. Recommendation after v2.7.1.
 - Where the records live after the tag (A a `board` branch, B a separate repository, C batched commits). Recommended: A, decided in the brief.
 
 ## Next for the CEO
 
+- Install the GitHub CLI and sign in: the Releases (`atrio-20261219-1/cto/1` (b)).
+- Claude Code installed and signed in inside the Linux lab: only for v2.7.2's Linux signing.
+- Done: his go on v2.7.1 and v2.7.2, Releases and branch cleanup included (`2026-12-19-request-v2-7-1.md`, item 141); merged and `ceo-trio` remote branches deleted.
 - Done: the named context lines consult accepted (`2026-12-18-named-context-lines.md`); the role windows moved to 400,000 (typed in all three).
 - Done: the benchmark's environment script, now (`2026-12-18-grant-raise-atrio-20261218-5.md`); the CEO opens a fresh `/bench-tl` window in atrio-bench.
 - Done: the go on the standard's new wording (`2026-12-18-go-v2-7-cycle-text.md`).
@@ -25,6 +28,8 @@ Refreshed: 2026-12-19 17:13 local.
 
 ## In flight
 
+- `atrio-20261219-1`: v2.7.1 (docs, guard, paths, tests, a public check, Releases) and v2.7.2 (gauge fixes, signing on Linux and Windows 11). Plan accepted (`/cto/1`); lanes PublicCheck and GuardFix running.
+- v2.7 tagged 2026-12-19; the entries below are its history.
 - `atrio-20261216-2`: v2.7, the working version.
   - Merged: T, the gauge, and the helpers' guard (L1-L4 passed).
   - Merged: S and K, on the CEO's go.
@@ -57,6 +62,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 | Brief | Measured | Grant | Ceiling |
 |---|---|---|---|
 | `atrio-20261216-2` (v2.7) | all sessions since 12-16: 2,247.5M at the tag, less the benchmark and the CEO's `/atrio` windows (about 235M): about 2.0B | re-based to count the role windows; forecast 1.4B to 1.55B at the tag | |
+| `atrio-20261219-1` (v2.7.1, v2.7.2) | started 12-19 | 400M, every window counted; plan about 330M | 550M |
 | `atrio-20261217-9` (benchmark) | 182.7M, closed | 175M | 187.5M |
 
 ## The CEO's page
