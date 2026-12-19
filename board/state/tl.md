@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 21:50 UTC (PublicCheck merge running; the CEO's go on PublicCheck's .github/; run 50540973431 running; handed over in place at 21:20: GuardFix, DocsFix, PathsFix MERGED; PublicCheck PASS at bcfba04, its public run watched; CIGate1 ready for v2.7.2). Seat
+Last event covered: 2026-12-20, 22:25 UTC (PublicCheck MERGED at ed349fd; all v2.7.1 lanes on main; waiting for the CTO's note and tag). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -36,11 +36,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **Merged (v2.7.1):** GuardFix at 7d716f5 (head 9a9cd50; the CEO's choice A, waiver 28108f9; 5845 passed);
   DocsFix at 00041e6 (head ab83358; R9 and the floor line on the CEO's goes; 5850 passed); PathsFix at 877ceac
   (head 0c00709; 5865 passed). Spend at the last merge since 16:40: 127.1M (role windows 73.4M, 58%).
-- **Lane PublicCheck:** worktree `.worktrees/atrio-20261219-1-publiccheck`, branch `issue/atrio-20261219-1-publiccheck`,
-  head **bcfba041722d33dd060d585a6bc70e684b904fd0**; review PASS (record `...-publiccheck-bcfba041.md`; the earlier
-  FAIL at 75e1bb9 was a duplicate conftest hook). The gate-1 test carries a non-strict xfail (`/cto/8` (c)) in the root
-  conftest.py. The run at 75e1bb9 (50537561626) was GREEN on both runners. NEXT: when the run at bcfba04 is green,
-  THE CEO'S GO IS IN (21:21): `board/decisions/2026-12-19-go-v2-7-1-public-check.md` (1403fe4), head 45053d9, paths [.github/workflows/check.yml]; the CTO's condition: merge only when the public run at the merge head is green on both runners. Run 50540973431 at bcfba04 GREEN; MERGE RUNNING from 21:50 (merging line c0eebac; holds asked of the CTO and the Architect); on its end: merging line, holds, `tools/merge.py issue/atrio-20261219-1-publiccheck bcfba041722d33dd060d585a6bc70e684b904fd0 --brief atrio-20261219-1`, released, spend. Then the README badge (CEO-gated, a later phase).
+- **Lane PublicCheck: MERGED** at ed349fd (12-20 22:25; 5867 passed, 1 xpassed). Spend since 16:40 12-19: 173.6M (role windows 65%). Main released. Later: the README badge commit, for its own CEO go via the CTO.
 - **Lane CIGate1:** worktree `.worktrees/atrio-20261219-1-cigate1`, branch `issue/atrio-20261219-1-cigate1`, head
   **8fdf73e457ae3c6174526f12eeeb1ad829b84a84**; reviews: b406dac FAIL (a real gate-1 defect, on main: a state commit
   then a decision commit in one shell call in the same second passed Stop), 90a7dca PASS-WITH-MINORS, 8fdf73e PASS
@@ -70,7 +66,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- 21:50 UTC 12-19 to the CTO and the Architect: hold main for PublicCheck's merge; "released" to follow.
+- 12-20 22:25 UTC to the CTO: released; v2.7.1 ready for its note and tag.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/8`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,

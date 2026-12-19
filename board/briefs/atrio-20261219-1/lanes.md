@@ -49,6 +49,7 @@ next. GaugeFix starts when a v2.7.1 lane has merged and a slot is free. Signing 
 - **Lane CIGate1**: `issue/atrio-20261219-1-cigate1`, the one test the public run fails on both runners (gate 1, a decision committed after a state-only commit).
 
 ## Lane states
+- 2026-12-20 22:25 UTC Lane PublicCheck: MERGED at ed349fd (head bcfba04; the required check 5867 passed, 5 skipped, 1 xpassed in 33 min). All v2.7.1 lanes are on main. Spend since the brief opened: 173.6M (role windows 113.0M, 65%; sub-agents 60.6M). Main released. Next: v2.7.1's note and the CTO's tag; then CIGate1's merge and v2.7.2.
 - 2026-12-19 21:50 UTC Lane PublicCheck: public run 50540973431 at bcfba04 GREEN on both runners (0 failed). Merging on its verdict `board/reviews/issue-atrio-20261219-1-publiccheck-bcfba041.md` with the CEO's go `board/decisions/2026-12-19-go-v2-7-1-public-check.md` (1403fe4; head 45053d9, .github/workflows/check.yml). `tools/merge.py` at bcfba04; main held.
 - 2026-12-19 21:20 UTC Lane PublicCheck: delta review PASS at bcfba04 (record `board/reviews/issue-atrio-20261219-1-publiccheck-bcfba041.md`; Sonnet, about 20k tokens). The public run at bcfba04 is being watched; on green, the head to the CTO for the CEO's go on .github/.
 - 2026-12-19 21:19 UTC Lane PublicCheck: fix round built at bcfba04 (Sonnet, about 59k tokens): one collection hook doing both the skip and the mark; tools/test_public_check_conftest.py proves both (53 passed, 1 xpassed). A narrow Sonnet delta review and the public run at bcfba04 running.
