@@ -102,6 +102,11 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   and its trial copy of `.claude/`.
 
 ## Honest misses
+- 2026-12-19:
+  - I opened Docs-Text and RecordSkip without their entries in the lane file's "## Lanes" list: RecordSkip's merge was
+    refused for it (01:4x UTC). Each opening now adds the lane and its branch to that list in the same commit.
+  - My board edits sat uncommitted in the shared checkout and were caught in the CTO's failed autostash; rebuilt from
+    the stash's files. Board edits are committed locally at once.
 - 2026-12-18:
   - My lane estimates did not price calls times the context carried: four lanes ran about 3x (`/cto/65`).
   - The wait loop `ps -ef | grep pytest` cannot see a process's arguments in Git Bash; use PowerShell
