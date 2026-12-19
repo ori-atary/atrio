@@ -46,8 +46,11 @@ next. GaugeFix starts when a v2.7.1 lane has merged and a slot is free. Signing 
 - **Lane GuardFix**: `issue/atrio-20261219-1-guardfix`, findings 10, 11 (item 83), 19 and 4: `tools/atrio_guard.py` and its copy `skills/atrio/tools/atrio_guard.py`, with tests. No CEO-gated path.
 - **Lane PathsFix**: `issue/atrio-20261219-1-pathsfix`, findings 12, 13, 14, 20 and the Windows runner's one failure (`test_merge`'s short temp path). No CEO-gated path.
 - **Lane DocsFix**: `issue/atrio-20261219-1-docsfix`, findings 3 (its test), 6 (the parts outside README.md), 15, 17, and the README's platforms line R9 on the CEO's go `board/decisions/2026-12-19-go-v2-7-1-readme-platforms.md` (README.md CEO-gated: that one line only).
+- **Lane CIGate1**: `issue/atrio-20261219-1-cigate1`, the one test the public run fails on both runners (gate 1, a decision committed after a state-only commit).
 
 ## Lane states
+- 2026-12-19 20:35 UTC Lane CIGate1: opened from main (46718c4), worktree `.worktrees/atrio-20261219-1-cigate1`; a Sonnet worker finds the cause and fixes it, then one Opus review (gate logic). Estimate 6M central, 9M buffered.
+- 2026-12-19 20:35 UTC Lane PublicCheck: run 50533127234 at fdd30c9 READ: both runners fail 1 test, the same one, `skills/compaction-roleopt/test_roleopt_gate1_shell.py::test_a_decision_committed_after_a_state_only_commit_still_counts` (the Stop gate says nothing where it should name the commit); it passes on the desk. To lane CIGate1. Every earlier failure is gone. The annotation step works; the Node 20 deprecation notice stays.
 - 2026-12-19 20:02 UTC Lane PublicCheck: rebased on main (877ceac and later) cleanly by a Sonnet worker (about 51k tokens); force-pushed with a lease 0b6258a -> fdd30c9; public run 50533127234 started 20:00 UTC on both runners.
 - 2026-12-19 20:00 UTC Lane PathsFix: MERGED at 877ceac (head 0c00709; the required check 5865 passed, 5 skipped in 27 min). Spend since the brief opened: 127.1M (role windows 73.4M, 58%; sub-agents 53.7M). Main released. Next: PublicCheck rebased on main and run again.
 - 2026-12-19 19:32 UTC Lane PathsFix: merging on its verdict `board/reviews/issue-atrio-20261219-1-pathsfix-0c007093.md`. `tools/merge.py` at 0c00709; main held.

@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 20:02 UTC (three fix lanes merged; PublicCheck rebased at fdd30c9, run 50533127234 running). Seat
+Last event covered: 2026-12-19, 20:35 UTC (public run: 1 gate-1 test fails on both runners; lane CIGate1 opened). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -50,7 +50,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   1-3; Docs-Tie nices; HarnessFU N-1; RecordSkip nice 1; MarksFix S1's test and the `SLACK_S` comment; Gate1Bash's
   nested-folder gap; the drill's blank-line minor; drill 1. This repository's own `.claude/` settings lack gate 1's
   shell entry until a CEO `/atrio` window.
-- **DocsFix MERGED** at 00041e6 (19:32; 5850 passed). **PathsFix MERGED** at 877ceac (20:00; 5865 passed; spend 127.1M, role windows 58%). Main RELEASED 20:00. PublicCheck REBASED and pushed at fdd30c934feba84585821a70920b9da26c80b334 (was 0b6258a); public run 50533127234 RUNNING (a background watcher reads it through the public API; the GitHub CLI is not installed); then the README badge (CEO-gated) and the .github/ go; ReleaseOps notes; then v2.7.2 (GuardQuote, GaugeFix, Signing, CostPerTask). (PathsFix merge.py ran from 19:32).
+- **DocsFix MERGED** at 00041e6 (19:32; 5850 passed). **PathsFix MERGED** at 877ceac (20:00; 5865 passed; spend 127.1M, role windows 58%). Main RELEASED 20:00. PublicCheck REBASED and pushed at fdd30c934feba84585821a70920b9da26c80b334 (was 0b6258a); public run 50533127234 READ: 1 failure on both runners, gate 1's test_a_decision_committed_after_a_state_only_commit_still_counts (passes on the desk). Lane CIGate1 OPENED 20:35 (worktree `.worktrees/atrio-20261219-1-cigate1`, branch `issue/atrio-20261219-1-cigate1`), Sonnet worker agent `ac5ac5ca625158a73`, then one Opus review and merge; then PublicCheck rebased and run again. gh: signed in by the CEO, not on this window's PATH: call it by its full path under Program Files. The CTO published the v2.6, v2.6.1, v2.7 Releases (ReleaseOps' notes for those done); then the README badge (CEO-gated) and the .github/ go; ReleaseOps notes; then v2.7.2 (GuardQuote, GaugeFix, Signing, CostPerTask). (PathsFix merge.py ran from 19:32).
 - **GuardFix MERGED** at 7d716f5 (19:03; 5845 passed). Spend at that merge since 16:40: 124.3M (role windows 70.6M, 57%).
 - **Spend:** v2.7's last total 2,032.6M (at RecordSkip's merge). For the open brief take a total with
   `tools/atrio_spend.py spend --since 2026-12-19T16:40:00Z` at each merge.
