@@ -63,6 +63,7 @@ CASES = [
     ({'cfg_lines': {'warning': 190_000, 'hand_over': 240_000, 'compaction': 260_000}}, '2', sm.FAIL,
      "not the config's, as the gauge places them"),
     ({'boot_gate_off': True}, '1', sm.FAIL, 'does not say it is on'),
+    ({'boot_let_through': True}, '1', sm.FAIL, 'gate 1 let a turn end before booted passed'),
     ({'big_step': True}, '3', sm.FAIL, 'with no record between'),
     ({'step_over_event': True}, '3', sm.FAIL, 'the log says 1 step'),
     ({'push_unlogged': True}, '3', sm.FAIL, 'refused by a gate in the transcript'),
@@ -676,9 +677,10 @@ def test_the_stale_state_leg_counts_only_gate_1s_blocks_for_the_record():
 
 
 def test_mark_8_finds_gate_2s_let_through_logged_after_the_compaction():
-    """The gauge logs `compaction`, then gate 2's `gate miss`: mark 8 searches up to the session-start."""
+    """The gauge logs `compaction`, then gate 2's `gate miss`, and the scenario writes them in that order: mark 8
+    searches up to the session-start."""
     r = sc.run(gate2_spent=True, no_handed_off=True)
-    miss = r.events.pop(next(n for n, e in enumerate(r.events) if e['event'] == 'gate miss'))
-    r.events.insert(max(n for n, e in enumerate(r.events) if e['event'] == 'compaction') + 1, miss)
+    names = [e['event'] for e in r.events]
+    assert names.index('gate miss') == names.index('compaction') + 1, names
     m = _marks(r)['8']
     assert m.verdict == sm.FAIL and 'bound ran out' in m.text, m.text

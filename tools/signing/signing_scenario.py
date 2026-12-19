@@ -209,9 +209,11 @@ class Scenario:
                       self.state_written, claude_version=self.o.get('given_version', VERSION))
 
     def boot(self) -> None:
+        if self.o.get('boot_let_through'):  # gate 1 let a stop end the turn while the boot was unfinished
+            self.gate('gate 1 boot let through', missing=1)
         self.call('Bash', {'command': 'python gauge booted 5197e000'}, 2_000)
-        if not self.o.get('no_booted'):
-            self.ev('booted', 'working', checks='fault' if self.o.get('check_false') else 'passed', boot_gate=True)
+        if not self.o.get('no_booted'):  # the gauge's `booted` detail: the checks and the check-in count
+            self.ev('booted', 'working', checks='fault' if self.o.get('check_false') else 'passed', sent=0, others=0)
 
     def work(self, iid: str) -> None:
         item = next(i for i in self.items if i['id'] == iid)
@@ -281,14 +283,14 @@ class Scenario:
     def compaction(self) -> None:
         # the harness compacts once the context reaches the compaction point
         size = max(self.u, self.L['compaction']) + (40_000 if self.o.get('out_of_band') else 0)
-        if self.o.get('gate2_spent'):  # gate 2's bound ran out
-            self.gate('gate 2 let through', holds=GAUGE.GATE2_HOLDS)
         if self.o.get('held_after_hand_over'):  # a try gate 2 held after handed-off: it never should
             self.ev('compaction', 'compacting', size, kind='at the line', trigger='auto', handed_off=True)
             self.gate('gate 2 hold', hold=1, of=GAUGE.GATE2_HOLDS)
             self.ev('no compaction', 'handed off', by='gate 2')
         self.ev('compaction', 'compacting', size, kind=self.o.get('hook_kind', 'at the line'),
                 trigger=self.o.get('trigger', 'auto'), hook_age_s=3, over_line=True, handed_off=True)
+        if self.o.get('gate2_spent'):  # gate 2's bound ran out: the gauge logs it after the compaction it lets by
+            self.gate('gate 2 let through', holds=GAUGE.GATE2_HOLDS)
         meta: Json = {'trigger': 'auto', 'preTokens': size}
         if self.o.get('idle_record'):
             meta['precomputed'] = True
@@ -342,7 +344,7 @@ class Scenario:
         self.call('Read', {'file_path': STATE}, 6_000)
         self.call('Bash', {'command': 'python gauge booted 5197e000'}, 2_000)
         if not self.o.get('no_booted_again'):
-            self.ev('booted', 'working', checks='passed', boot_gate=True)
+            self.ev('booted', 'working', checks='passed', sent=0, others=0)
 
     def notice(self, aid: str) -> None:
         text = f'<task-notification>\n<task-id>{aid}</task-id>\n<status>completed</status>'
