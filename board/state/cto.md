@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 15:19 local. The CEO's GO on the release note. The tag is the CTO's (releases.md step 4; the TL caught my miss): I tag v2.7 on Docs-Text's merge commit when the TL sends it, then the TL runs the scratch-clone install check. Then the CEO's release page. Earlier events: git history.
+Last event covered: 2026-12-19 16:13 local. v2.7 TAGGED by the CTO on f8d0edd (annotated tag 990fd7a), pushed, on the CEO's go (2026-12-19-go-v2-7-release-note.md). The TL runs the scratch-clone install check. Then the CEO's release page. Earlier events: git history.
 
 ## Now
 - **Lean to the tag** (the CEO has about 8% of his weekly usage left; other projects stopped). Only what the tag needs;
