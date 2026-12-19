@@ -129,7 +129,9 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - **Lane Harness**: `issue/atrio-20261216-2-harness`, item 115: the fixture, workload, key, runner and checker tests.
 - **Lane Signing**: item 115's rehearsals and signing run, the TL's capped runs; no branch.
 - **Lane MarksFix**: `issue/atrio-20261216-2-marksfix`, `/cto/81` (b): `sign_marks.py` crashes on a log event without
-  gauge lines; fast class, 1M/1.5M.
+  gauge lines; fast class, 1M/1.5M; with marks 5 and 11 (`/cto/82` ii), 1.5M/2M more.
+- **Lane Gate1Bash**: `issue/atrio-20261216-2-gate1bash`, `/cto/82` (i) and `/cto/83`: gate 1 counts a decision
+  committed in a shell; Opus, 4M/6M.
 - **Lane GitEnv**: `issue/atrio-20261216-2-gitenv`, backlog item 120 (`/cto/57`): one shared helper drops inherited
   `GIT_` variables for every existing git call in `tools/` and `skills/`.
 - **Lane Lines**: `issue/atrio-20261216-2-lines`, item 124's gauge part (`/cto/62`, `/cto/63`): `place_lines` without
@@ -384,7 +386,8 @@ The fixed names (`/cto/32`). Every state bullet below from 2026-12-18 on starts 
 - 2026-12-19 08:59 UTC Lane MarksFix: step 1 built at d635efe (Sonnet, about 60k tokens; the crash fix and a test; 169 signing tests pass). `/cto/82` (ii): marks 5 and 11 fold in, 1.5M/2M; step 2 (mark 11 by the first decision after the compaction) given to a fresh Sonnet worker; mark 5's step follows.
 - 2026-12-19 08:59 UTC Lane Signing: `/cto/82` (iii) timestamp check (about 31k tokens): a transcript flush race, inferred. The gauge's reader is right, but the transcript entry with the current request's usage was not yet on disk when the pre-tool hook ran (one request behind, twice; a later hook read the current request). To the Architect for harness-facts; the README's limits are CEO-gated, so that line needs the CEO's go. Mark 5 allows one reading.
 - 2026-12-19 09:00 UTC Lane MarksFix: step 2 built at 251ef79 (Sonnet, about 67k tokens): mark 11 takes the first decision commit after the compaction, falling back to the first Read; the scenario's `wrong_first_step` now really skips, and a `no_reread` case passes; 171 signing tests pass. Step 3 (mark 5 allows one reading, mark 2 keeps none) given to a fresh Sonnet worker.
-- **Lane Gate1Bash** (`/cto/82` i, Opus, 4M/6M, with review): gate 1 counts a decision recorded in a shell (a Bash write or commit) and never another role's commit. Design sent to the Architect for challenge at 08:58 UTC; the build waits on it. Paths: `skills/compaction-roleopt/roleopt_gauge.py` and its tests; no CEO-gated path unless the skill's text changes.
+- 2026-12-19 09:02 UTC Lane MarksFix: step 3 built at 67c44e6 (Sonnet, about 73k tokens): mark 5 allows one reading of lag and names it; mark 2 keeps none; 174 signing tests pass. The branch's tool on the real signing run: 11 PASS, 2 FAIL (mark 12 and the stale-state check, both gate 1's), 2 NOT EXERCISED. A fresh Opus review of 67c44e6 started.
+- 2026-12-19 09:02 UTC Lane Gate1Bash: opened from main at f074468 (`/cto/82` i, `/cto/83`), worktree `.worktrees/atrio-20261216-2-gate1bash`; an Opus worker, then a review; 4M/6M. The design, as the Architect's challenge set it (consult atrio-20261218-1): commits only, never the call's output; a commit counts for a shell call when it is in the call's HEAD range, not a merge, committed inside the call's window, and touches a path on this seat's own write list (with no guard config, every such commit). The named limit, accepted for the tag (`/cto/83`): two seats with overlapping write lists and overlapping shell calls can see each other's commit, at the cost of one needless state update, never a hidden record. The cure, a post-commit hook, waits for the event logs. Paths: `skills/compaction-roleopt/roleopt_gauge.py` and its tests; no CEO-gated path.
 
 ## Re-estimate after consult atrio-20261217-6 (2026-12-17)
 

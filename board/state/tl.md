@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 09:01 UTC (MarksFix step 3 started; re-booted in place at 08:47). Seat generation 3. Handed over in place at 06:30 UTC 12-19 after the four
+Last event covered: 2026-12-19, 09:02 UTC (Gate1Bash opened; MarksFix in review; re-booted in place at 08:47). Seat generation 3. Handed over in place at 06:30 UTC 12-19 after the four
 queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -51,8 +51,10 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   **Diagnosis done** (lane line 08:57): gate 1 product (Bash writes unseen), mark 5 a flush race (inferred; CTO
   accepted; the Architect writes harness-facts and the README's limits), mark 11 the mark's. **`/cto/82`:** Lane
   Gate1Bash (Opus, 4M/6M; my design sent to the Architect for challenge at 08:58 UTC; build waits on it); MarksFix
-  step 1 at d635efe, step 2 (mark 11) at 251ef79 (171 signing tests pass), step 3 (mark 5 allows one reading; mark 2
-  keeps none) Sonnet worker `ad7f7f4b` started 09:00 UTC, then a fresh review and merge; then the run 12M/18M, cap $50. **`/cto/78`:** after handed-off, work on in short steps and start narrow
+  steps 1-3 built, head 67c44e6 (174 signing tests; the real run scores 11 PASS, 2 FAIL, both gate 1's); Opus review
+  `a785c251` running, then the merge. **`/cto/83`:** design and limit accepted; Lane Gate1Bash OPENED 09:02 UTC,
+  Opus worker `a1954f9e` in `.worktrees/atrio-20261216-2-gate1bash`, then a review. README lag line = R8 on the
+  wording page, applied to Docs-Text after the CEO's go; then the run 12M/18M, cap $50. **`/cto/78`:** after handed-off, work on in short steps and start narrow
   sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
   the hand-over (gauge texts: item 136). ETAs given: cold read 08:45,
   the go request 09:15, the signing preparation 09:20 UTC.
