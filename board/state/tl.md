@@ -45,10 +45,10 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 - **NOW, Lane GaugeFU** (`/cto/75`): fix round 2 BUILT at **a64da6d** (555 pass); its Opus delta review
   `ab1cf8f28bdda511b` of `c49790b3..a64da6d` runs. **Stop rule:** if it fails, option 2 without asking: item 128's
   two tests merge alone (a branch with only them), and the `check` change goes to the backlog after the tag.
-- **NOW, Lane HarnessFU fix round 1** (record `...-harnessfu-8d3a8930.md`, FAIL): part A BUILT at **38b55fc** (Opus
-  `aa7e97639483e9664`, ended; 191 pass); part B runs (fresh Opus worker, `<scratchpad>/harnessfu-fixB-brief.md`). Then one
-  delta review of `8d3a893..<head>` (split by part if large), the merge after GaugeFU. Rehearsal: `push_on_item`
-  near Q-15, `subagent_items` before 174,000.
+- **NOW, Lane HarnessFU fix round 1** (record `...-harnessfu-8d3a8930.md`, FAIL): part A at 38b55fc, part B at
+  **50d37ec** (195 pass); its Fable delta review of `8d3a893..50d37ec` runs. Then the record, the merge after GaugeFU.
+  Owed at the signing run: live, the role reads the fixture's profile and runs the skill's `booted` after the
+  compaction. Rehearsal: `push_on_item` near Q-15, `subagent_items` before 174,000.
 - **NOW, Lane Docs-Text** (`/cto/74`, 14M/21M; opened 12-19 after the re-boot): Sonnet `ae5a87759b7237ece` on
   `issue/atrio-20261216-2-docs-text` (`<scratchpad>/docstext-brief.md`: R1-R5, V1-V6, both pictures, atrio-check.md) and
   Sonnet `a898f3e4d8b11045c` on `issue/atrio-20261216-2-docs-tie` (`<scratchpad>/docstie-brief.md`: the tie test, S1, nice 2).
