@@ -219,12 +219,14 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   older commits of the same call. The record's time is the newest counting commit's; but when the state file on disk
   is still its committed copy, which is then older than that commit, the record is timed at the call's end, so a
   state file committed in the same second just before the decision does not pass as current (fix round of
-  `atrio-20261219-1`, Lane CIGate1). This costs one more git call, only when a record is found; it adds no needless
-  block, for a state file rewritten after the commit differs from its committed copy and keeps the commit's time.
+  `atrio-20261219-1`, Lane CIGate1). This costs one more git call, only when a record is found; a state file
+  changed after the commit keeps the commit's time; one rewritten with the same bytes reads clean and blocks once.
   - **Not seen:** a shell write that is not committed; a push that adds no commit; a commit made by a background
     shell call, in another worktree or through `git -C`; a commit followed by a switch back to the first branch in
     the same call; a call whose snapshot was lost while the gauge's state was locked; a commit while `HEAD` is
-    detached or unborn. A git fault of any kind means no record, never a refusal.
+    detached or unborn. A state file written but not committed earlier in the same
+    shell call, in the decision commit's second (also when staged and not committed, or untracked): the record is
+    timed at the commit's second and the state write can pass as current. A git fault of any kind means no record, never a refusal.
   - **The named limit,** accepted for v2.7 (`atrio-20261216-2/cto/83`): the gauge cannot tell which window made a
     commit. Two seats whose write lists share a path, with shell calls open at the same moment, can each count the
     other's commit. The cost is one needless update of a state file, never a hidden record. The cure, a git

@@ -948,9 +948,10 @@ def gauge_git(args: list[str], cwd: str, timeout: float = GIT_TIMEOUT_S) -> subp
 
 def committed(path: str, timeout: float = GIT_TIMEOUT_S) -> bool:
     """Whether the file is committed as it stands: tracked, with no change staged or not. Raises when git cannot say."""
+    # --no-optional-locks: a read-only status takes no index lock, so it cannot collide with the seat's own git call
     # --ignored: an ignored file is not committed; --untracked-files=all: an untracked file is listed even where the
     # repository's status.showUntrackedFiles is no
-    r = gauge_git(['status', '--porcelain', '--ignored', '--untracked-files=all', '--', os.path.basename(path)],
+    r = gauge_git(['--no-optional-locks', 'status', '--porcelain', '--ignored', '--untracked-files=all', '--', os.path.basename(path)],
                   os.path.dirname(path), timeout)
     if r.returncode:
         err = r.stderr.decode('utf-8', 'replace').strip().splitlines()
@@ -1268,7 +1269,9 @@ def shell_record(st: Json, hook: Json, root: str, sfile: str) -> Json | None:
     than the counting commit and cannot cover it, so the record is timed at the call's end, past any write of the
     state file in the call. A commit time is cut to the second: without this, a state file committed and then a
     decision committed in the same second would look current. That extra git call runs only when a record is found;
-    if it fails, the commit's time stands."""
+    if it fails, the commit's time stands. Open case, not closed here: a state file written but not committed earlier
+    in the same call, in the decision commit's second (also staged and not committed, or untracked), is not seen; the
+    record is timed at that commit's second and the state write can pass as current."""
     snaps: Any = st.get('shell_heads')
     snap: Any = cast(Json, snaps).pop(str(hook.get('tool_use_id') or ''), None) if isinstance(snaps, dict) else None
     if isinstance(snaps, dict) and not snaps:
