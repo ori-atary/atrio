@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 21:19 UTC (PublicCheck fix at bcfba04: review and public run running; CIGate1 ready for v2.7.2). Seat
+Last event covered: 2026-12-19, 21:19 UTC (SHORT-STEP LINE passed 21:19: draining, no new sub-agent; running: reviewer `a0141f16ee70ec19c` on issue/atrio-20261219-1-publiccheck at bcfba04, delta review, told to finish; a background watcher of the public run at bcfba04; PublicCheck fix at bcfba04: review and public run running; CIGate1 ready for v2.7.2). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
