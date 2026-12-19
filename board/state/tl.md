@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 18:16 UTC (PathsFix FAIL, fix round 1 running; DocsFix round built at 73db908, delta review running; GuardFix round 2 in review). Seat
+Last event covered: 2026-12-19, 18:17 UTC (CEO go on README 129-130, 059c95d; DocsFix delta PASS-WITH-MINORS at 73db908, README paste running; PathsFix fix round 1 running; GuardFix round 2 in review). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -29,7 +29,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   stage by name; plain `git push` (the guard refuses `-q` for workers); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** Lane DocsFix review PASS-WITH-MINORS at 3f00f7e (record `...-docsfix-3f00f7e6.md`); `/cto/6`: fix round BUILT at 73db908246d3bfa3b9db2d6d85abbfeae0b62095 (agent `a72e0781d50cbbbc7`, ended); its Sonnet DELTA REVIEW running, agent `a969a56aa25e834b3` (started 18:16); README 129-130 joins on the CEO go the CTO sends (my proposal sent 18:15); then merge (R9 go c40ace0 covers README at 4f1f333). Earlier: built by agent `afd94a41a09af5083` (Sonnet; worktree `.worktrees/atrio-20261219-1-docsfix`; findings 3's test, 6
+- **Running:** Lane DocsFix review PASS-WITH-MINORS at 3f00f7e (record `...-docsfix-3f00f7e6.md`); `/cto/6`: fix round BUILT at 73db908246d3bfa3b9db2d6d85abbfeae0b62095 (agent `a72e0781d50cbbbc7`, ended); its delta review PASS-WITH-MINORS (agent `a969a56aa25e834b3`, ended; record to write at the final head). The CEO's go on README 129-130 (record 2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md, 059c95d): PASTE RUNNING, agent `a39f4effc3fcc62e5` (Sonnet; the manual rewrap, then a README-only last commit; started 18:17); then one narrow Sonnet check of that delta, the record, and the README commit and head to the CTO for the merge go; the same record gives the go in advance for the platforms line after the Linux signing (v2.7.2 Signing lane). README 129-130 joins on the CEO go the CTO sends (my proposal sent 18:15); then merge (R9 go c40ace0 covers README at 4f1f333). Earlier: built by agent `afd94a41a09af5083` (Sonnet; worktree `.worktrees/atrio-20261219-1-docsfix`; findings 3's test, 6
   outside README, 15, 17, and R9 word for word on the CEO's go 3a04d0e in a README-only commit; started 18:07): on its
   end, tell the CTO the branch and head for R9's merge go. Also Lane PathsFix review FAIL at 72f230e (record `...-pathsfix-72f230e6.md`: Must 1 the `/tmp` mapping bypass, Must 2 `_plain` drops `~`); FIX ROUND 1 running, agent `a6400845c69fb7d33` (Sonnet; Musts 1-2, Shoulds 3-4, Nices 5-6; started 18:16), then one fresh Opus delta review; it was agent `aecafc8bc7e989fb4` (Sonnet; worktree `.worktrees/atrio-20261219-1-pathsfix`, branch
   `issue/atrio-20261219-1-pathsfix`; findings 12, 13, 14, 20 and the Windows runner's `test_merge` short-path failure;
