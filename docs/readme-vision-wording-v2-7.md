@@ -235,3 +235,36 @@ late. It is inferred from that run's timings, not proven (`docs/harness-facts.md
 the README's list is short and this limit is small (one request, about 2,400 tokens in that run, against the
 36,000 kept free above the hand-over line). The Architect would leave the README as it is and let the link carry it; the
 CEO decides.
+
+## The CEO's go, 2026-12-19
+
+Written at 11:44 local (09:44 UTC), from the decision record
+(`board/decisions/2026-12-19-go-v2-7-readme-vision-manual.md`). The CEO read the branch
+`issue/atrio-20261216-2-docs-text` at `6ffa01e` and the manual on `main`, and gave his go.
+
+- **Kept:** R1 to R7 for the README and V1 to V6 for the vision, both lifecycle pictures (P1) and the context-plan
+  picture, and `docs/manual.md` as on `main` since `2905e7c`.
+- **Not taken:** R8. The README's limits already link to the facts page, which carries that limit.
+- **Added by him:** the vision names the helpers, as the README does. Two places, worded in the decision record:
+  the sentence before the organisation chart, and a Helper row after the Reviewer in the role table. The go is
+  bound to the branch's head with those lines, `4b93774`.
+- **Needed no go:** E1 to E3, in code class.
+- **Still to come:** the branch merges with or after the v2.7 tag, since its "v2.7" lines are untrue before it.
+  Any other change to `README.md`, `docs/vision.md` or the manual needs its own go.
+
+**M1. The manual's line on the turn's end, proposed, not yet true.** The go binds the manual's text, so this change
+waits for two things: the merge of the lane that lets gate 1 see a commit made in a shell (Lane Gate1Bash of brief
+`atrio-20261216-2`, not merged when this was written), and a go of its own. In part 8, lines 215 to 216,
+
+```text
+(a message it sent, a sub-agent it started or a file it wrote)
+```
+
+becomes
+
+```text
+(a message it sent, a sub-agent it started, a file it wrote or a commit it made in a shell)
+```
+
+The Architect reads the merged code before the line goes in. Until then the manual says less than the gate does,
+which is the safe side.
