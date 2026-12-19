@@ -157,6 +157,16 @@ record and block nothing; the gates that can hold a step are the next section.
   never a failure. While the boot gate is off, a boot with no `booted` is a note, "boot not confirmed". It takes
   the kind from the transcript's own compaction record where there is one, and says so when the hook's differs. It
   changes nothing and always exits 0.
+- **`check` and the band.** For a compaction at the line, `check` says whether its size lies in the band, from
+  39,000 to 15,000 tokens under the setting (`BAND_BELOW`). A compaction that gate 2 held comes later than the
+  harness first tried, because the holds' own turns grow the context. Since `870831c` (Lane GaugeFU) such a
+  compaction is judged by the first hold's reading, which is where the harness first tried. When that reading lies
+  in the band and the compaction came past it, the line says by how much, how far the gauge's readings grew and
+  across how many holds, and calls it the holds' doing, not a fault. A first try outside the band stays "OUT OF the
+  band": the setting is then wrong, and the holds would only hide it. Every hold of gate 2 in the cycle's span is
+  counted; gate 2 never holds after `handed-off`, so all of them came before it. Two cases fall to "OUT OF", on the
+  safe side: a first hold with no reading, and a compaction that has the harness's count but no reading of the
+  gauge. Not seen live: a held compaction judged by the merged rule.
 - **`status`** shows the state.
 
 **Named limits.** The log is outside every repository, so a role's shell can change it: it stops drift, not an
