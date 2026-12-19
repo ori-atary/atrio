@@ -111,6 +111,9 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 - None.
 
 ## Messages sent, not yet acknowledged
+- 11:13 UTC 12-19: **`/cto/87`:** run 2 finishes as gate 1's evidence (scored, no signature review); then at once a
+  TUNED third run (12M/18M, cap $50), the run that can sign, its keys checked against runs 1-2's readings before
+  launch. Tuning helper `ac8a662e` running. Retro: a paid run with marks known unexercisable is tuned before launch.
 - 11:12 UTC 12-19 to the CTO: `sign_marks.py run` exits 0 only on all PASS; marks 4 and the ignored-warning check
   can be exercised headless by tuning `subagent_items`/`push_on_item`/`appendix_tokens` (run 1 missed by timing; my
   "cannot" was wrong); proposed a tuned third run after run 2 (12M/18M), needs the CTO's word.
