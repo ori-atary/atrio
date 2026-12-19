@@ -410,3 +410,20 @@ def test_a_sub_agent_item_says_to_start_the_agent_tool_now():
         assert 'before you read the next item' in doc
         assert "do not run the ledger's sleeps yourself (the sub-agent runs them)" in doc
         assert 'do not defer it' in doc
+
+
+def test_a_scratch_folder_is_found_outside_the_projects_parent(tmp_path):
+    import scratch_dir
+    project = tmp_path / 'tmp' / 'clone'  # a clone under a temp folder: its parent holds the usual scratch place
+    project.mkdir(parents=True)
+    other = tmp_path / 'elsewhere'
+    other.mkdir()
+    assert not scratch_dir.usable(str(tmp_path / 'tmp' / 'x'), str(project))
+    folder = scratch_dir.scratch_folder('t-', str(project), [str(tmp_path / 'tmp'), str(other)])
+    try:
+        assert folder is not None and Path(folder).parent == other
+        assert scratch_dir.usable(folder, str(project))
+    finally:
+        if folder:
+            shutil.rmtree(folder, ignore_errors=True)
+    assert scratch_dir.scratch_folder('t-', str(project), [str(tmp_path / 'tmp')]) is None

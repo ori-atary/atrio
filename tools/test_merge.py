@@ -2041,3 +2041,7 @@ def test_a_lock_error_that_is_not_busy_is_an_error_not_exit_5(fx, monkeypatch, c
         monkeypatch.setattr(mt.RunLock, "_lock", staticmethod(lambda fd, unlock=False, e=held: (_ for _ in ()).throw(
             OSError(e, "held"))))
         assert mt.main(["issue/docs", head, "--repo", str(fx.main), "--brief", BRIEF]) == mt.EXIT_BUSY
+
+
+def test_plain_keeps_a_short_name_with_a_tilde():
+    assert mt._plain(r"C:\Users\RUNNER~1\x") == r"C:\Users\RUNNER~1\x"

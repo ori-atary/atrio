@@ -237,9 +237,19 @@ class TestWindowsForms:
     def test_extended_length_outside_is_outside(self, root):
         assert tp.to_repo_relative("\\\\?\\" + str(root.parent / "outside" / "f"), root) is None
 
+    @pytest.mark.parametrize("form", ["/tmp/atrio-x/f.txt", "\\tmp\\x\\proj\\.claude\\settings.json", "/tmp"])
+    def test_a_drive_less_tmp_is_refused_never_outside(self, root, form):
+        # Git Bash's `/tmp` is not mapped: a drive-less path is refused (never None, which would mean "outside")
+        with pytest.raises(tp.PathError, match="d:/folder/file"):
+            tp.to_repo_relative(form, root)
+
+    def test_a_form_that_works_is_named_in_the_refusal(self, root):
+        with pytest.raises(tp.PathError, match="d:/folder/file"):
+            tp.to_repo_relative("/xx/f", root)
+
     @pytest.mark.parametrize("form", [
         "\\\\localhost\\D$\\x\\f", "//localhost/D$/x/f", "\\\\?\\UNC\\localhost\\D$\\x\\f",
-        "//?/UNC/localhost/D$/x/f", "\\\\server\\share\\f", "\\\\?\\Volume{1}\\f", "/tmp/x", "/x", "/",
+        "//?/UNC/localhost/D$/x/f", "\\\\server\\share\\f", "\\\\?\\Volume{1}\\f", "/tmpx/f", "/x", "/",
         "D:rel\\f",
     ])
     def test_unc_and_unplaceable_forms_raise(self, root, form):
@@ -363,6 +373,33 @@ def test_main_checkout_root_with_git_dir_is_accepted(root):
     assert tp.to_repo_relative(_abs(root, "a.py"), root) == "a.py"
 
 
+def test_root_whose_gitdir_is_a_plain_folder_is_refused(root, tmp_path):
+    (root / ".git").rmdir()
+    plain = tmp_path / "plainfolder"
+    plain.mkdir()
+    (root / ".git").write_text("gitdir: %s\n" % str(plain).replace("\\", "/"))
+    with pytest.raises(tp.PathError):
+        tp.to_repo_relative(_abs(root, "a.py"), root)
+
+
+def test_a_real_submodule_is_accepted_as_root(tmp_path):
+    def git(cwd, *args):
+        tp.run_git(["-c", "protocol.file.allow=always", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                   cwd=cwd, check=True, capture_output=True, timeout=120)
+    sub_src, parent = tmp_path / "subsrc", tmp_path / "parent"
+    for folder in (sub_src, parent):
+        folder.mkdir()
+        git(folder, "init", "-q")
+        (folder / "f.txt").write_text("x\n")
+        git(folder, "add", "f.txt")
+        git(folder, "commit", "-q", "-m", "init")
+    git(parent, "submodule", "add", "-q", str(sub_src).replace("\\", "/"), "sub")
+    inner = parent / "sub"
+    assert (inner / ".git").is_file()
+    assert (inner / ".git").read_text().startswith("gitdir: ../.git/modules/sub")
+    assert tp.to_repo_relative(str(inner / "f.txt"), inner) == "f.txt"
+
+
 @pytest.mark.skipif(os.name != "nt", reason="Windows path forms")
 def test_git_bash_root_form_is_understood(root):
     bash = "/" + str(root)[0].lower() + str(root)[2:].replace("\\", "/")
@@ -437,3 +474,41 @@ def test_every_tracked_path_classes_as_a_plain_match():
                 expected = cls
                 break
         assert tp.classify(name, config) == expected, name
+
+
+# -- a `.git` file: a submodule-style project (finding 12) -------------------------
+
+def _git_file_project(tmp_path):
+    """A repository whose `.git` is a file `gitdir: ...`, made by git itself (--separate-git-dir)."""
+    project = tmp_path / "sub"
+    project.mkdir()
+    (tmp_path / "gitdirs").mkdir()
+    out = tp.run_git(["init", "-q", "--separate-git-dir", str(tmp_path / "gitdirs" / "sub"), str(project)],
+                     capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert (project / ".git").is_file()
+    return project
+
+
+def test_a_git_file_project_is_a_main_checkout(tmp_path):
+    project = _git_file_project(tmp_path)
+    assert tp.to_repo_relative(str(project / "docs" / "a.md"), project) == "docs/a.md"
+    assert tp.to_repo_relative(str(project), project) == "."
+
+
+def test_a_linked_worktrees_git_file_is_not_a_main_checkout(tmp_path):
+    gitdir = tmp_path / "main" / ".git" / "worktrees" / "w"
+    gitdir.mkdir(parents=True)
+    (gitdir / "commondir").write_text("../..\n")
+    wt = tmp_path / "w"
+    wt.mkdir()
+    (wt / ".git").write_text("gitdir: %s\n" % gitdir)
+    with pytest.raises(tp.PathError):
+        tp.to_repo_relative(str(wt), wt)
+
+
+@pytest.mark.parametrize("text", ["not a pointer\n", "gitdir: ../nowhere\n", ""])
+def test_a_git_file_without_a_usable_target_is_refused(tmp_path, text):
+    (tmp_path / ".git").write_text(text)
+    with pytest.raises(tp.PathError):
+        tp.to_repo_relative(str(tmp_path), tmp_path)

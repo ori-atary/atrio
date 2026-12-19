@@ -57,7 +57,8 @@ class World:
 
 
 @pytest.fixture
-def world(tmp_path):
+def world(tmp_path, monkeypatch):
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)  # the machine's own setting must not reach a test
     return World(tmp_path)
 
 
@@ -586,3 +587,24 @@ def test_each_numbered_step_of_mode_a_begins_its_own_line():
     steps = [int(m.group(1)) for m in re.finditer(r"^(\d+)\. \*\*", body, re.M)]
     assert steps == list(range(1, len(steps) + 1)) and len(steps) >= 7
     assert not re.search(r"\S[ ]+\d+\. \*\*", body), "a step marker sits mid-line"
+
+
+def test_claude_config_dir_moves_the_user_files_rules_and_memory(world, monkeypatch):
+    config = world.top / "elsewhere"
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(config))
+    world.write(config / "CLAUDE.md", "u" * 20)
+    world.write(config / "rules" / "mine.md", "r" * 10)
+    folder = config / "projects" / sl.project_folder_name(str(world.project))
+    world.write(folder / "memory" / "MEMORY.md", "m" * 30)
+    # the same files under `<home>/.claude` are not read once the variable names another folder
+    world.write(world.home / ".claude" / "CLAUDE.md", "x" * 500)
+    world.write(world.home / ".claude" / "rules" / "other.md", "x" * 500)
+    data = world.measure()
+    assert [i.chars for i in counted(data, "user instruction file")] == [20]
+    assert [i.chars for i in counted(data, "user rule")] == [10]
+    assert data["memory"] is not None and data["memory"].chars == 30
+
+
+def test_without_claude_config_dir_the_home_folder_is_used(world):
+    world.write(world.home / ".claude" / "CLAUDE.md", "u" * 20)
+    assert [i.chars for i in counted(world.measure(), "user instruction file")] == [20]
