@@ -3,7 +3,7 @@ date: 2026-12-19
 kind: decision
 brief: atrio-20261216-2
 branch: issue/atrio-20261216-2-docs-text
-head: pending; the CTO writes it here once the helpers lines below are on the branch
+head: 4b93774c275ef268b3ca0b2df72a56ee8cebfa96
 paths: README.md, docs/vision.md, docs/manual.md
 ---
 # The CEO's go on README, the vision and the manual, for v2.7
