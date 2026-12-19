@@ -47,8 +47,10 @@ untracked settings; no tracked file holds it.
 `atrio guard: (subagent) ...`. With two hooks on one call, that says which one answered.
 
 A refusal prints a PreToolUse `deny` decision on stdout and exits 0. A crash or bad input prints to stderr and exits
-2, which blocks the call. The main checkout is `$CLAUDE_PROJECT_DIR`, never the session's cwd; it must hold a `.git`
-directory.
+2, which blocks the call. The main checkout is `$CLAUDE_PROJECT_DIR`, never the session's cwd; it must hold a
+repository's own git directory: a `.git` folder or, since `877ceac` (2026-12-19), a `.git` file that points to one
+(a submodule, or a repository whose git directory lives elsewhere). A linked worktree, whose `.git` file points
+into another checkout's git directory, is still not a main checkout.
 
 ## What each rule is
 
@@ -90,7 +92,7 @@ directory.
     `status`, `log`, `show`, `diff`, `blame`, `annotate`, `grep`, `ls-files`, `ls-tree`, `rev-parse`, `rev-list`,
     `cat-file`, `describe`, `shortlog`, `show-ref`, `for-each-ref`, `merge-base`, `name-rev`, `whatchanged`,
     `diff-tree`, `diff-files`, `diff-index`, `range-diff`, `cherry`, `check-ignore`, `check-attr`, `count-objects`
-    and `version` with any arguments but `--output` and `grep -O`, each also by a prefix git takes for it (`--ou`,
+    and `version` with any arguments but `--output` and any argument that begins `-O` (`grep`'s pager option; the guard refuses it for every subcommand), each also by a prefix git takes for it (`--ou`,
     `--outp=f`, `--op`, `--open=rm`) and, for `grep`, any short-option cluster that holds `O` (`-nOrm`); `stash
     list`, `stash show`, `worktree list`,
     `reflog` (bare, with options, `show` or `exists`), `remote` (bare, `-v`, `show`, `get-url`); and `branch` with
