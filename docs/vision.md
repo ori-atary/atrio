@@ -134,7 +134,7 @@ You remain available for meaningful decisions, rather than managing each operati
 
 ## The organisation
 
-ATRIO consists of one human CEO, three persistent leadership agents, and workers and reviewers instantiated as needed.
+ATRIO consists of one human CEO, three persistent leadership agents, a helper for each of them, and workers and reviewers instantiated as needed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/organisation-dark.svg">
@@ -149,6 +149,7 @@ ATRIO consists of one human CEO, three persistent leadership agents, and workers
 | **Team Lead** | Planning, delegation, engineering decisions, coordination and integration.                        |
 | **Worker**    | Implementation and testing within an assigned scope.                                              |
 | **Reviewer**  | Independent evaluation of the necessity, placement, quality and correctness of an implementation. |
+| **Helper**    | Each leadership role's own assistant for research, lookups and checks. It writes nothing and reports only to its role. |
 
 The CTO, Architect and Team Lead form the trio.
 
