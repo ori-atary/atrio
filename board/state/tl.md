@@ -117,7 +117,11 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   Q-07/Q-08, `push_on_item` Q-13, `appendix_tokens` unchanged; the copy is `<scratchpad>/sign_config_run3.json`
   (build with `--config` it). Risk: the role used background Bash, not an Agent, for the ledger in both runs; **`/cto/88`:**
   tuning accepted; the wording is fixed first: Lane LedgerText OPENED 11:18 UTC (Sonnet worker `a0012fe6` in
-  `.worktrees/atrio-20261216-2-ledgertext`), then one Opus review, the merge, then run 3 on the tuned copy. Retro: a paid run with marks known unexercisable is tuned before launch.
+  `.worktrees/atrio-20261216-2-ledgertext`), then one Opus review, the merge, then run 3 on the tuned copy.
+  **11:19 UTC past the short-step line:** draining. Running: LedgerText worker `a0012fe6` (branch
+  `issue/atrio-20261216-2-ledgertext`, phase: the build; told to finish, push, report in its commit), and run 2
+  (background task `bsfjzse9d`, not a sub-agent). Next boot: read LedgerText's head and its commit message, spawn its
+  Opus review, score run 2 (`sign_marks.py run --work <scratch>/atrio-signing-run2-20261219`). Retro: a paid run with marks known unexercisable is tuned before launch.
 - 11:12 UTC 12-19 to the CTO: `sign_marks.py run` exits 0 only on all PASS; marks 4 and the ignored-warning check
   can be exercised headless by tuning `subagent_items`/`push_on_item`/`appendix_tokens` (run 1 missed by timing; my
   "cannot" was wrong); proposed a tuned third run after run 2 (12M/18M), needs the CTO's word.
