@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 17:58 UTC (GuardFix second FAIL, options to the CTO; PathsFix running). Seat
+Last event covered: 2026-12-19, 17:58 UTC (`/cto/5`; GuardFix round 2 and PathsFix running). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -31,7 +31,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 ## Work in flight (agent task ids, brief ids)
 - **Running:** agent `aecafc8bc7e989fb4`, Lane PathsFix (Sonnet; worktree `.worktrees/atrio-20261219-1-pathsfix`, branch
   `issue/atrio-20261219-1-pathsfix`; findings 12, 13, 14, 20 and the Windows runner's `test_merge` short-path failure;
-  started 17:50 UTC; then one Opus review). Also GuardFix's fix round 1 BUILT at 57aefcc94a3001a4f08e35bdd4b60269badbbbf2 (agent `a1076dc4f18e56295`, ended), its Opus delta review FAIL (the second; record `...-guardfix-57aefcc9.md`); WAITING for the CTO's choice among options A (one more narrow round, recommended), B, C (sent 17:58); the review was started 17:50); the round was (Opus; Must 1-3, Should 4-7 of record `...-guardfix-9a5cc2d1.md`, FAIL; `/cto/4`: Should 6, the Windows drive-root delete, FIXED in this round, never a limit (too big: its size to the CTO first; told to the agent 17:41); a second FAIL goes to the CTO with options; started 17:40 UTC); then a fresh Opus delta review. Earlier: agent `a2797c4f214de9fc5`, the review of 9a5cc2d (started 17:33 UTC; returns a
+  started 17:50 UTC; then one Opus review). Also GuardFix's fix round 1 BUILT at 57aefcc94a3001a4f08e35bdd4b60269badbbbf2 (agent `a1076dc4f18e56295`, ended), its Opus delta review FAIL (the second; record `...-guardfix-57aefcc9.md`); `/cto/5`: (A); FIX ROUND 2 RUNNING, agent `afeb7a2cb834e526e` (fresh Opus; Must 1, Should 2, 3; Nices 4-6 as limits; started 17:58), then one fresh Opus delta review; a THIRD FAIL stops the lane and goes to the CTO (options sent 17:58); the review was started 17:50); the round was (Opus; Must 1-3, Should 4-7 of record `...-guardfix-9a5cc2d1.md`, FAIL; `/cto/4`: Should 6, the Windows drive-root delete, FIXED in this round, never a limit (too big: its size to the CTO first; told to the agent 17:41); a second FAIL goes to the CTO with options; started 17:40 UTC); then a fresh Opus delta review. Earlier: agent `a2797c4f214de9fc5`, the review of 9a5cc2d (started 17:33 UTC; returns a
   verdict, writes nothing; then the record, merging line, merge). Handed over in place at 17:32 UTC.
 - **Lane PublicCheck:** branch `issue/atrio-20261219-1-publiccheck`, head **0b6258a** (an empty commit carrying the
   phase-2 report; the workflow change is 91f8137): the workflow writes junit.xml and posts one public annotation per
@@ -56,10 +56,10 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- 17:58 UTC 12-19 to the CTO: GuardFix's second FAIL with options A/B/C (A recommended).
+- 17:58 UTC 12-19 to the CTO: ack /cto/5; please push main (its 9d3a87d above my 3172493, 23b8723).
 
 ## Message ids handled since the last hand-over
-- 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/4`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
+- 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/5`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
   `-18-1/architect/14`, and acks of holds (no ack needed).
 
 ## Messages drafted, not sent
