@@ -49,6 +49,7 @@ next. GaugeFix starts when a v2.7.1 lane has merged and a slot is free. Signing 
 - **Lane CIGate1**: `issue/atrio-20261219-1-cigate1`, the one test the public run fails on both runners (gate 1, a decision committed after a state-only commit).
 
 ## Lane states
+- 2026-12-19 21:20 UTC Lane PublicCheck: delta review PASS at bcfba04 (record `board/reviews/issue-atrio-20261219-1-publiccheck-bcfba041.md`; Sonnet, about 20k tokens). The public run at bcfba04 is being watched; on green, the head to the CTO for the CEO's go on .github/.
 - 2026-12-19 21:19 UTC Lane PublicCheck: fix round built at bcfba04 (Sonnet, about 59k tokens): one collection hook doing both the skip and the mark; tools/test_public_check_conftest.py proves both (53 passed, 1 xpassed). A narrow Sonnet delta review and the public run at bcfba04 running.
 - 2026-12-19 21:17 UTC Lane PublicCheck: review FAIL at 75e1bb9 (record `board/reviews/issue-atrio-20261219-1-publiccheck-75e1bb94.md`; Sonnet, about 23k tokens): the xfail round defined `pytest_collection_modifyitems` a second time, so the `needs_claude` public skip is dead code (no test uses it yet). The workflow's safety and the annotation escaping hold. A Sonnet fix round (one hook, a test of the skip); then a new green run and a narrow delta review.
 - 2026-12-19 21:16 UTC Lane PublicCheck: GREEN: run 50537561626 at 75e1bb9, ubuntu-latest 10m22s and windows-latest 30m50s, 0 failed on each. The lane's one review (Sonnet) running; on PASS the head goes to the CTO for the CEO's go on .github/.
