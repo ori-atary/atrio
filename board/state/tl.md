@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 09:02 UTC (Gate1Bash opened; MarksFix in review; re-booted in place at 08:47). Seat generation 3. Handed over in place at 06:30 UTC 12-19 after the four
+Last event covered: 2026-12-19, 09:06 UTC (Gate1Bash building; MarksFix review FAIL, fix round 1; re-booted in place at 08:47). Seat generation 3. Handed over in place at 06:30 UTC 12-19 after the four
 queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -52,7 +52,8 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   accepted; the Architect writes harness-facts and the README's limits), mark 11 the mark's. **`/cto/82`:** Lane
   Gate1Bash (Opus, 4M/6M; my design sent to the Architect for challenge at 08:58 UTC; build waits on it); MarksFix
   steps 1-3 built, head 67c44e6 (174 signing tests; the real run scores 11 PASS, 2 FAIL, both gate 1's); Opus review
-  `a785c251` running, then the merge. **`/cto/83`:** design and limit accepted; Lane Gate1Bash OPENED 09:02 UTC,
+  FAIL 09:06 UTC (M1 mark 11's message scan, S1, N1; record `...-marksfix-67c44e62.md`); fix round 1 Sonnet worker
+  `aee079bd` running, then a delta review, then the merge. **`/cto/83`:** design and limit accepted; Lane Gate1Bash OPENED 09:02 UTC,
   Opus worker `a1954f9e` in `.worktrees/atrio-20261216-2-gate1bash`, then a review. README lag line = R8 on the
   wording page, applied to Docs-Text after the CEO's go; then the run 12M/18M, cap $50. **`/cto/78`:** after handed-off, work on in short steps and start narrow
   sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
