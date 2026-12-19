@@ -68,6 +68,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 
 ## Honest misses
 - 2026-12-19:
+  - 16:54 UTC the push check and the push ran in one command again, with the CTO's b95dda5 in the list; the CTO's own push won the race and carried both, so nothing changed. The check and the push are two calls, always.
   - 13:42 UTC Docs-Text's merge failed its suite after 28 minutes on a test that pins the standard's old sentence: the delta check of a CEO-text paste ran no test. Before a merge, run the test files that read the changed paths (grep the tests for the file name) on the head.
   - 10:38-10:41 UTC Gate1Bash's merge was refused twice before its tests: `ceo_only` written as text in two review
     records, and fixing the record re-dated the verdict past its merging line. After any record fix, a new merging
