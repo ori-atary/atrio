@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 16:15 local. v2.7 tagged (990fd7a on f8d0edd); the scratch-clone install PASSED; the CEO's release page made (artifact 0ecd3b59). Spend since 12-16: 2,247.5M. Next, after the CEO's weekly reset: his /atrio window for the eighth hook entry; v2.7's retro; item 137's brief; the benchmark. Earlier events: git history.
+Last event covered: 2026-12-19 16:19 local. The CEO's /atrio window added this repository's eighth hook entry (PreToolUse Bash|PowerShell; record .claude/atrio_record_2026-12-19-2.md, a2facb5); the hooks check: all present. /cto/84 (a) done. Next, after the CEO's weekly reset: v2.7's retro (item 135 inside it), item 137's brief, the benchmark. Earlier events: git history.
 
 ## Now
 - **Lean to the tag** (the CEO has about 8% of his weekly usage left; other projects stopped). Only what the tag needs;
