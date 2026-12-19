@@ -15,6 +15,9 @@ at 08:47 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
 - **Messages to the CTO only for events that change a decision:** merges, openings, verdicts, rulings needed,
   overruns; no acks of acks.
 - **The CEO's rule while away:** build only the DoD; no polish round; measure at each merge.
+- **LEAN TO THE TAG (the CTO, 11:39 UTC 12-19; the CEO has about 8% of his weekly usage left):** only LedgerText's
+  merge, run 3, drill 4, the release note, the tag. No optional reviews, no polishing, minors after the tag; Sonnet
+  wherever the class allows; to the CTO only results and real decisions. If run 3 fails: report and STOP.
 - **Rulings steering now** (all in the brief): `/cto/60`-`/cto/65` (spend at every merge; workers and reviewers near
   150k context; a fresh narrow agent per step; Sonnet for text and fix rounds, Opus for gate logic and the signing
   checks; targeted tests only; the merge check is the one full run), `/cto/71`, `/cto/78` (after handed-off, work on in
@@ -28,7 +31,7 @@ at 08:47 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
 ## Work in flight (agent task ids, brief ids)
 - **Running:** none at the hand-over. LedgerText BUILT at **88963c6** (Sonnet, about 58k tokens; the ledger item says to
   start the sub-agent now with the Agent tool, not a background shell command, not deferred; 177 signing tests;
-  report in its last commit). Review PASS WITH MINORS 11:27 UTC (record `...-ledgertext-88963c66.md`); run 2's diagnosis DONE (lane line 11:26: no product fault; marks 5/6 and the stale leg are the marks', the prompt line beats gate 1). **`/cto/89`:** fold onto LedgerText: step 2 BUILT at 2c27c42, delta review PASS WITH MINORS (record `...-ledgertext-2c27c425.md`); fix round BUILT at 873ff73 (184 tests; the prompt's last line tied to the DONE end; a test); short delta check PASS (record `...-ledgertext-873ff73f.md`); MERGING (`<scratchpad>/merge-ledgertext.sh`, holds asked), then merge, run 3 (mark 6 accepts an early hand-over with the drain empty or complete; mark 5 STAYS strict, so the workload asks the role to work on to the line; leg_stale counts only the final stop; the prompt's last line no longer overrides a gate; the review's minors); then one delta review over both, one merge, run 3.
+  report in its last commit). Review PASS WITH MINORS 11:27 UTC (record `...-ledgertext-88963c66.md`); run 2's diagnosis DONE (lane line 11:26: no product fault; marks 5/6 and the stale leg are the marks', the prompt line beats gate 1). **`/cto/89`:** fold onto LedgerText: step 2 BUILT at 2c27c42, delta review PASS WITH MINORS (record `...-ledgertext-2c27c425.md`); fix round BUILT at 873ff73 (184 tests; the prompt's last line tied to the DONE end; a test); short delta check PASS (record `...-ledgertext-873ff73f.md`); MERGED at 5015adc 12:03 UTC (5646 passed); released. RUN 3 LAUNCHED 12:05 UTC (background task `b2jav2fur`; fixture `<scratch>/atrio-signing-run3-20261219`, seed 1797681809; on its notice score it, report, a miss means STOP). S1's paste on Docs-Text: Sonnet `a2232c92`. Then merge, run 3 (mark 6 accepts an early hand-over with the drain empty or complete; mark 5 STAYS strict, so the workload asks the role to work on to the line; leg_stale counts only the final stop; the prompt's last line no longer overrides a gate; the review's minors); then one delta review over both, one merge, run 3.
 - **NEXT, in order:**
   1. **Run 2's diagnosis** (`/cto/81` form, agreed by the CTO 11:22): one narrow helper, about 1.5M, on run 2's fixture
      `<scratch>/atrio-signing-run2-20261219` (marks in its `marks.json`): marks 5 and 6 (no event at the hand-over
@@ -44,7 +47,9 @@ at 08:47 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
      run in the background; score with `sign_marks.py run --work <W> --claude-version <from the stream's init>`; a
      reviewer, the record. Risk (a), readings shifting more than about 12k, accepted. Owed live: `tool_use_id`
      across the pre- and post-tool hooks; a post-tool hook on a failing shell call.
-  4. **Docs-Text** (branch `issue/atrio-20261216-2-docs-text`, head **2436a05d**: the CEO's go covers R1-R7, V1-V6,
+  4. **Docs-Text** (AFTER LedgerText's merge: a Sonnet paste of S1, the standard's gate 1 sentence, exactly as on the
+     wording page, STANDARD.md only, onto this branch; its new head to the CTO; the CEO's go is in the Docs-Text go
+     record) (branch `issue/atrio-20261216-2-docs-text`, head **2436a05d**: the CEO's go covers R1-R7, V1-V6,
      the helpers lines and the manual's M1/M2; go record `board/decisions/2026-12-19-go-v2-7-readme-vision-manual.md`,
      in the tool's form). Merges with or after the tag. Before its merge: fix `...-docs-text-6ffa01ec.md`'s
      `ceo_only` (text → numbers or `[]`), and check whether the docs-only heads after 6ffa01e need a new verdict.
@@ -72,7 +77,7 @@ at 08:47 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
 - None.
 
 ## Messages sent, not yet acknowledged
-- 11:24 UTC 12-19 to the CTO: push your local 19504f1 (my 955b5dd may ride). Earlier: run 2, its diagnosis, `/cto/89` acked.
+- 12:05 UTC 12-19 to the CTO: released (LedgerText merged); run 3 announced and launched.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/88`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
