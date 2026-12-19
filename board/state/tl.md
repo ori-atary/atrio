@@ -28,7 +28,7 @@ at 08:47 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
 ## Work in flight (agent task ids, brief ids)
 - **Running:** none at the hand-over. LedgerText BUILT at **88963c6** (Sonnet, about 58k tokens; the ledger item says to
   start the sub-agent now with the Agent tool, not a background shell command, not deferred; 177 signing tests;
-  report in its last commit). Started after the hand-over: its Opus review `ad96fab8`, run 2's diagnosis helper `ac5daa7e`.
+  report in its last commit). Review PASS WITH MINORS 11:27 UTC (record `...-ledgertext-88963c66.md`); run 2's diagnosis DONE (lane line 11:26: no product fault; marks 5/6 and the stale leg are the marks', the prompt line beats gate 1). Proposed one fast lane (about 1M/1.5M) to the CTO 11:26 UTC, folded onto LedgerText or alone; WAITING on its word, then build, review, merge, run 3.
 - **NEXT, in order:**
   1. **Run 2's diagnosis** (`/cto/81` form, agreed by the CTO 11:22): one narrow helper, about 1.5M, on run 2's fixture
      `<scratch>/atrio-signing-run2-20261219` (marks in its `marks.json`): marks 5 and 6 (no event at the hand-over
