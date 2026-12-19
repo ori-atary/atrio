@@ -61,6 +61,11 @@ It divides nothing now. It takes three numbers, all in tokens:
 - **The reading:** the input, cache-read and cache-creation tokens of the newest main-thread reply in the
   transcript, the three counts the harness sums as `total_input_tokens`. A sub-agent's reply is not counted. A
   transcript whose newest record is a compaction gives no reading until the next reply.
+  **The reading can be one request old.** A pre-tool hook has found the transcript without the current
+  request's entry (inferred from timings in the signing run of 2026-12-19, not proven; `docs/harness-facts.md`). A
+  line is then said one reading late, and gate 5 sizes the room from the older, lower number, so a read can pass
+  that is larger than the room by one request's growth (2,444 tokens in that run). Nothing in the gauge corrects
+  for it; above the hand-over line stand the hand-over room (16,000) and the reserve (20,000).
 - **The setting:** the auto-compact setting. The three lines are placed down from it ("The lines, by the rule",
   above), and each reading is compared with them.
 - **The window:** the seat's `context_window` in the installation profile; where the profile gives none, the

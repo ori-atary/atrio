@@ -124,6 +124,10 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
   repository does, has neither (`docs/merge-tool.md`, "The three keys for an adopting project").
 - **There is no spend ceiling.** Claude Code has none for interactive sessions; ATRIO measures spend and does not
   cap it (`skills/atrio/STANDARD.md`, sections 2 and 10).
+- **A context line can come one request late.** The gauge takes its reading from Claude Code's transcript, and a
+  hook has found that file one request behind (inferred from one run's timings, 2026-12-19, not proven). The line
+  is then said at the next reading, and the check on a large read uses the older number
+  (`docs/harness-facts.md`; `docs/gauge-failures.md`, "Capacity").
 - **One checkout, one operating system.** A project's local settings name one machine's interpreter, so the same
   checkout is not opened from Windows and from WSL (`docs/consults/atrio-20261213-1.md`, section 1.1).
 - **The three role windows run in the same permission mode,** or messages between them wait for approval

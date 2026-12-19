@@ -218,3 +218,20 @@ itself was not looked at.
 
 **One more from that review:** `docs/vision.md` has a double blank line near its line 133 on the branch; the worker
 removes it. No wording.
+
+## Added on 2026-12-19, after the signing run
+
+**R8. One more limit** (asked by the CTO, `atrio-20261216-2/cto/82` and `/cto/83`; written here at 11:03 local, inside
+the same go). Under "Known limitations", after the "Persistence" bullet, a new bullet:
+
+```text
+- **Context lines** can come one request late. The gauge reads Claude Code's own record of the session, and that
+  record has been seen one request behind.
+```
+
+Why: in the signing run a hook read the request before the current one, so the hand-over line was said one reading
+late. It is inferred from that run's timings, not proven (`docs/harness-facts.md`). The same limit is already in
+`docs/facts.md`, "Limitations", which the README's limits link to, and in `docs/gauge-failures.md`. **Optional:**
+the README's list is short and this limit is small (one request, about 2,400 tokens in that run, against the
+36,000 kept free above the hand-over line). The Architect would leave the README as it is and let the link carry it; the
+CEO decides.
