@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-20, 22:28 UTC (the badge's go in; /architect/3 relayed to the Cut271 worker; lane Cut271 opened; PublicCheck MERGED at ed349fd; all v2.7.1 lanes on main; waiting for the CTO's note and tag). Seat
+Last event covered: 2026-12-20, 22:34 UTC (the CEO wants v2.7.1 finished now: lean, one review, minors named; Cut271 commits local, push next; the badge's go in; /architect/3 relayed to the Cut271 worker; lane Cut271 opened; PublicCheck MERGED at ed349fd; all v2.7.1 lanes on main; waiting for the CTO's note and tag). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -67,7 +67,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- None (the Architect answered with /architect/3).
+- 12-20 22:34 UTC to the CTO: Cut271's four local commits; badge commit and head on push.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/8`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
