@@ -30,8 +30,10 @@ merge; not read in the code by the Architect).
 
 **The gap is fixed, and is not learned** in v2.7 (the CTO's ruling `atrio-20261216-2/cto/16`). Learning the real gap
 from each compaction is backlog item 101, because the harness writes a compaction's record after the SessionStart
-hook (`docs/harness-facts.md`). 34,000 is the largest measured in role windows, rounded up. A real gap larger than
-that eats into the reserve, which is what the reserve is for (STANDARD §8).
+hook (`docs/harness-facts.md`). 34,000 was the largest measured in role windows, rounded up, when the value was
+set. A real gap larger than that eats into the reserve, which is what the reserve is for (STANDARD §8). One has been
+measured since: a role window's compaction at the setting 400,000 came 35,308 below it, 1,308 into the reserve of
+20,000 (2026-12-19; `docs/harness-facts.md`).
 
 **The floor:** the working room holds two step limits, one before the short-step line and one past it. So the
 effective range, zero to the hand-over line, is at least the boot load (123,000) plus two step limits: 223,000
@@ -205,11 +207,26 @@ a turn's end once, the role brought its state file up to date and committed it, 
 compaction ten times, each hold's line reached the role, and the eleventh try was let through and logged as a
 miss. With `boot_gate` on: `booted` before the reads was refused, naming both; a spawn while booting was refused;
 after the two reads `booted` passed; a turn ended during an open boot was blocked once, then let through and
-logged; and a resumed session started a new boot whose first stop was blocked. **Not yet read for this page:** what the
-gates have done in this repository's role windows since they were switched on (each window's event log holds it);
-gate 1 in the VS Code panel or after a turn that a peer's message started; the check-in step of gate 6
-(the lane lines name none). The live boot that `docs/consults/atrio-20261218-1.md` asked for before any project
-sets `boot_gate` has now been seen, in print mode.
+logged; and a resumed session started a new boot whose first stop was blocked. The live boot that
+`docs/consults/atrio-20261218-1.md` asked for before any project sets `boot_gate` was seen there, in print mode.
+
+**Seen live in this repository's role windows** (the three windows' event logs, from the switch-on at 23:16 UTC of
+2026-12-18 to 00:01 UTC of 2026-12-19, read by the Architect minutes later; Claude Code 2.1.352 in its own window):
+- **Gate 1** blocked a turn's end four times, in two windows: three times for a state file older than a sent message
+  or a spawn, once for an open boot, naming the missing reads. Each turn went on.
+- **Gate 3** refused one `handed-off` for a missing template heading. The heading was added and the next run passed.
+- **Gate 6** refused one `booted` after a resume, naming the installation profile as not read; after the read it
+  passed. Five boots ended with `booted`, its checks passed, each with a line sent to both other roles. The refusal
+  that asks for the check-in was not seen.
+- **One miss, which is gate 1's bound seen live.** A turn that gate 1 had blocked for its open boot went on, made a
+  record (a spawn), and ended 27 seconds after the block with the state file older than that record: let through and
+  logged. The gate never blocks a turn that already goes on after a block, so a block spent on the boot leaves a later
+  record of the same turn unguarded. The next turn's end is checked again.
+- **A resume.** All three windows were resumed within a minute. Each kept its session and its event log, and the
+  gauge started a new boot in each. The Architect's window, handed off, was compacted five seconds after its resume;
+  gate 2 let that through, the hand-over being done (`docs/harness-facts.md`, the rows of 2026-12-19).
+- **Not seen in a role window:** a hold by gate 2, and a refusal by gate 4 or gate 5. **Not in the log:** whether a
+  window is a panel or a terminal, and whether the owner or a peer's message started a blocked turn.
 
 **A named limit of gate 2:** its bound is a count of tries, not of tokens. A hold buys time and no room: in that
 run the context grew from about 82,000 to about 126,000 tokens across the ten holds, past a setting of 100,000.

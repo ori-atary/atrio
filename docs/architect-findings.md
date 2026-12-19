@@ -397,3 +397,22 @@ and no longer holds: the merge tool's `_DROPPED_ENV` is gone. Read on `main` at 
   review's should-fix, for the backlog). And the helper covers the tools' own git calls only: a command a role
   or a reviewer types with `GIT_DIR` set still obeys it, which is what layers 2 and 3 are for. Layer 3 is not
   built.
+
+## A17 (2026-12-19): a role window compacted further under its setting than the gap the standard calls the largest measured
+
+What happened. On 2026-12-19 at 00:00 UTC the Architect's window, at the auto-compact setting 400,000, was compacted
+at 364,692 tokens by the harness's count: 35,308 under the setting. The gauge places the compaction point with a
+harness gap of 34,000 (`GAP_DEFAULT`), and STANDARD §8 gives that value as "the largest measured in role windows".
+The TL's window, three hours earlier at the same setting, came 32,910 under (`docs/harness-facts.md`, the row on
+role windows at 400,000).
+
+What it costs. Today, nothing. The compaction came 1,308 tokens before the gauge's compaction point, in a window
+that had handed over, and the reserve of 20,000 is chosen to cover a gap 5,000 larger than assumed. But the
+standard's sentence is no longer true as written. One measure does not say why: the earlier role-window gaps, 32k
+to 34k, were measured at the setting 650,000 on Claude Code 2.1.345 and 2.1.346; this one is at 400,000 on 2.1.352.
+
+**Recommended:** no change of the value before the tag.
+1. The standard's sentence says when the value was set, or names the newer measure, at the next `/atrio` window
+   that touches §8. That is the CEO's, through the CTO.
+2. Backlog item 101, learning the gap from each compaction, keeps its place; this is one more reason for it.
+3. Nothing in the gauge: `check`'s band for the setting, 361,000 to 385,000, holds the measure.
