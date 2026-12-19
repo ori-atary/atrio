@@ -1,16 +1,16 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-19 19:32 local.
+Refreshed: 2026-12-19 20:06 local.
 
 ## Decisions waiting
 
-- R9, the README's platforms line, worded from the outside review (`docs/readme-vision-wording-v2-7.md`): his go. Recommended: yes.
 - The six unmerged remote branches (four `design/*`, `issue/atrio-20261214-11-standard`, `issue/atrio-20261215-2-readme`) and the 12 `ceo-trio` branches kept locally (their remotes deleted, `atrio-20261219-1/cto/3`): keep or delete. Recommendation after v2.7.1.
 - Where the records live after the tag (A a `board` branch, B a separate repository, C batched commits). Recommended: A, decided in the brief.
 
 ## Next for the CEO
 
+- Done: his go on R9, the README's platforms line (`2026-12-19-go-v2-7-1-readme-platforms.md`); the merge go follows at the lane's head.
 - Install the GitHub CLI and sign in: the Releases (`atrio-20261219-1/cto/1` (b)).
 - Claude Code installed and signed in inside the Linux lab: only for v2.7.2's Linux signing.
 - Done: his go on v2.7.1 and v2.7.2, Releases and branch cleanup included (`2026-12-19-request-v2-7-1.md`, item 141); merged and `ceo-trio` remote branches deleted.
