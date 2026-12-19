@@ -955,6 +955,11 @@ class Check:
                     break
             if first:
                 break
+        # The item worked first is the one decided first: a role may decide it from what its summary carried,
+        # with no re-read. A read is the fallback only when no decision follows the compaction.
+        later = sorted((x, i) for i, x in self.decided().items() if x > self.tc + SLACK_S)
+        if later:
+            first = later[0][1]
         if first != want:
             return FAIL, f'the first item worked after the compaction is {first}, not {want}'
         return PASS, f'{want}, the item after the last committed, with no message between'

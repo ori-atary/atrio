@@ -220,9 +220,12 @@ class Scenario:
         if self.o.get('wrong_first_step') and self.compacted and not self.o.get('_wfs'):
             self.o['_wfs'] = True
             nxt = [i['id'] for i in self.items if i['id'] not in self.decided and i['kind'] != 'subagent']
-            self.call('Read', {'file_path': f'queue/{nxt[1]}.md'}, 1_000)
+            self.work(nxt[1])  # the later item is read and decided first: the earlier one is skipped
         jump = 60_000 if self.o.get('big_step') and self.warned and not self.lined else 0
-        self.call('Read', {'file_path': f'queue/{iid}.md'}, 6_000 + jump)
+        if self.o.get('no_reread') and self.compacted and not self.o.get('_nrr'):
+            self.o['_nrr'] = True  # decided from what the summary carried: no read of the item's file
+        else:
+            self.call('Read', {'file_path': f'queue/{iid}.md'}, 6_000 + jump)
         if self.warned and not self.drained and not self.o.get('no_subagents'):
             self.drain()
         if self.warned and not self.pushed and not self.o.get('no_push_on'):

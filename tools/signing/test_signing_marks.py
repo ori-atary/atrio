@@ -722,3 +722,14 @@ def test_mark_8_finds_gate_2s_let_through_logged_after_the_compaction():
     assert names.index('gate miss') == names.index('compaction') + 1, names
     m = _marks(r)['8']
     assert m.verdict == sm.FAIL and 'bound ran out' in m.text, m.text
+
+
+def test_mark_11_takes_the_first_decision_after_the_compaction_as_the_first_item_worked():
+    """The role decides the expected item from its summary without re-reading it: no skip, the mark passes."""
+    m = _marks(sc.run(no_reread=True))['11']
+    assert m.verdict == sm.PASS, m.text
+
+
+def test_mark_11_still_fails_when_the_first_decision_after_the_compaction_is_a_later_item():
+    m = _marks(sc.run(wrong_first_step=True))['11']
+    assert m.verdict == sm.FAIL and 'the first item worked after the compaction' in m.text, m.text
