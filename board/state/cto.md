@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 13:25 local. Item 140 (a gate's block asks, it cannot make) after the Architect's cc011a3. LedgerText step 2 building (about 1M). Ruling /cto/89: run 2's fails are the marks and the workload's prompt, no product fault; a fix folded onto LedgerText (mark 6 accepts an empty-drain early hand-over, mark 5 strict with the workload working to the line, leg_stale the final stop, the prompt line reworded); item 139; harness fact to the Architect. Then run 3. Tag likely tomorrow morning. The CEO's go on S1 open. Earlier events: git history.
+Last event covered: 2026-12-19 13:37 local. The CEO has about 8% of his weekly usage left and has stopped other projects: all roles lean to the tag (told the TL and the Architect); if run 3 fails, stop and decide with him. LedgerText merging (hold on pushes). Owed at the tag: a release brochure page for the CEO. The CEO's go on S1 open. Earlier events: git history.
 
 ## Now
 - **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
@@ -64,6 +64,7 @@ Last event covered: 2026-12-19 13:25 local. Item 140 (a gate's block asks, it ca
 - Measuring scripts, in the installation folder's private area, each run with <PY> -I.
 
 ## Owed to the CEO
+- At the tag: a ceremonial release page (brochure) for v2.7, private artifact, made lean.
 - Ping when the signing run passes or fails; then the docs go, the release note go, the tag, and "what v2.7 brings".
 - After the tag: item 48's estimate; the next benchmark brief's grant; item 123 (the retro skill) and v2.7's retro as
   its first run, with the window-size principles (proposed 12-18, on hold by his word).
