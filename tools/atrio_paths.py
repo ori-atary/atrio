@@ -288,12 +288,17 @@ def _absolute(path):
         if text[:4] == "//?/":
             text = text[4:]  # `\\?\X:\...` is `X:\...`; `\\?\UNC\...` is left non-absolute and refused below
         text = from_git_bash(text)  # Git Bash `/d/...`
+        if text == "/tmp" or text.startswith("/tmp/"):
+            # Git Bash's `/tmp` is the temp folder. Python 3.13+ no longer counts a drive-less `/x` as absolute, so
+            # it would be refused as "not inside a drive"; it is mapped to the folder it names instead.
+            import tempfile  # here, not at the top: the guard imports this module on every tool call
+            text = tempfile.gettempdir().replace("\\", "/") + text[len("/tmp"):]
     # The next check and the absolute test in _real are redundant with the closed name set; they stay as
     # defence in depth, because a stray colon makes Windows realpath drop the whole prefix.
     if os.name == "nt" and ":" in text[2:]:
         raise PathError("path has a stray colon (stream or drive-relative form): %r" % path)
     if text.startswith("~") or not os.path.isabs(text) or (os.name == "nt" and text.startswith("//")):
-        raise PathError("path is not an absolute path inside a drive: %r" % path)
+        raise PathError("path is not an absolute path inside a drive (write it as d:/folder/file): %r" % path)
     return text
 
 

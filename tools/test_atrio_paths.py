@@ -237,9 +237,27 @@ class TestWindowsForms:
     def test_extended_length_outside_is_outside(self, root):
         assert tp.to_repo_relative("\\\\?\\" + str(root.parent / "outside" / "f"), root) is None
 
+    def test_git_bash_tmp_is_the_temp_folder(self, root):
+        # Python 3.13+ no longer counts a drive-less `/tmp/x` as absolute; Git Bash's `/tmp` is the temp folder
+        import tempfile
+        temp = Path(tempfile.gettempdir())
+        assert tp.to_repo_relative("/tmp/atrio-x/f.txt", root) is None  # outside the root, and no PathError
+        inside = temp / "atrio-paths-root"
+        (inside / ".git").mkdir(parents=True, exist_ok=True)
+        try:
+            assert tp.to_repo_relative("/tmp/atrio-paths-root/docs/a.md", inside) == "docs/a.md"
+            assert tp.to_repo_relative("/tmp", inside) is None
+        finally:
+            (inside / ".git").rmdir()
+            inside.rmdir()
+
+    def test_a_form_that_works_is_named_in_the_refusal(self, root):
+        with pytest.raises(tp.PathError, match="d:/folder/file"):
+            tp.to_repo_relative("/xx/f", root)
+
     @pytest.mark.parametrize("form", [
         "\\\\localhost\\D$\\x\\f", "//localhost/D$/x/f", "\\\\?\\UNC\\localhost\\D$\\x\\f",
-        "//?/UNC/localhost/D$/x/f", "\\\\server\\share\\f", "\\\\?\\Volume{1}\\f", "/tmp/x", "/x", "/",
+        "//?/UNC/localhost/D$/x/f", "\\\\server\\share\\f", "\\\\?\\Volume{1}\\f", "/tmpx/f", "/x", "/",
         "D:rel\\f",
     ])
     def test_unc_and_unplaceable_forms_raise(self, root, form):
