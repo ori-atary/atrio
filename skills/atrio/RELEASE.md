@@ -1,6 +1,6 @@
 # ATRIO releases
 
-version: 2.7
+version: 2.7.1
 
 This file says which ATRIO release this copy of the skills is, and what each release changed for a project that
 adopts ATRIO. The first line after the title, `version:`, is the release's number; the release's tag is `v` and that
@@ -8,6 +8,56 @@ number. The newest release is first. How a release is made: `docs/releases.md` i
 
 An upgrade is your choice, never automatic. A project runs the release it was set up with until you run `/atrio` in it
 again.
+
+## Release 2.7.1
+
+**What this release is.** A correction release on release 2.7. It changes no part of the mechanism: the gauge and its
+hooks are as in 2.7, and the release stands on release 2.7's signature (`board/reviews/signing-v2.7-run3-20261219.md` in
+the ATRIO repository), which is not run again. What it changes is the guard, the path helpers, the docs and the
+repository's own checks. It holds everything of release 2.7 below. The suite at the last merge before this note: 5867
+passed, 5 skipped, 1 xpassed.
+
+**What you get.**
+- Everything release 2.7 gives, below.
+- A stricter guard (brief `atrio-20261219-1`, lane GuardFix; `docs/atrio-guard.md` has the rules). A helper's git is
+  an allow list of read-only forms, where it was a deny list; a `GIT_*` or `PAGER` name beside a helper's git is
+  refused; a PowerShell script block glued to its braces is read as its spaced form; a helper type is matched with its
+  ASCII letters case-folded; and a near miss of the values block in a private file is refused rather than read as
+  empty. On Windows the guard now refuses the drive-root delete and move forms in PowerShell, Git Bash and `cmd`.
+- Path fixes (lane PathsFix): a `.git` file's `gitdir:` pointer is read, so a linked worktree is judged as the
+  repository it belongs to; the start-load check honours `CLAUDE_CONFIG_DIR`; on Windows `/tmp` is read as the temp
+  folder and the refusal names a working form; the signing tests' scratch folders stay outside the repository; and a
+  test that failed on a Windows short (8.3) temp path compares the long form.
+- Docs made true (lane DocsFix): the manual's lines on a small auto-compact setting, the README's platforms and
+  floor lines, the default window sizes in `skills/atrio/LOCAL.example.md`, the models named by tier, and a test that
+  the docs name the newest release and the standard as this file says.
+- A public check (lane PublicCheck): a GitHub workflow runs the suite on Ubuntu and on Windows for the repository, and
+  a test that needs a signed-in Claude Code is marked and skipped there.
+
+**What changed for a project.**
+- A project that adopts release 2.7.1 gets the standard as in 2.7. Nothing in your files changes until you run `/atrio`
+  and give your word item by item, as for any release.
+- A project keeps its own copy of the guard: run `/atrio` after you install this release to compare it. A copy you
+  keep behaves as it did, with the gaps below.
+- The gates, their keys and their hook entries are as in release 2.7, below.
+
+**Known defects, fixed in v2.7.2.**
+- The guard does not yet read three forms: Bash's unquoted backslash escapes (`rm -rf .cla\ude` is `rm -rf .claude`
+  to Bash), quoted `GIT_` names in front of a helper's git, and PowerShell's backtick-escaped quote. A command written
+  in one of these forms can pass where it should be refused. The record is
+  `board/reviews/issue-atrio-20261219-1-guardfix-9a9cd501.md`.
+- Gate 1 (the check at a turn's end) can miss a state file and a decision committed in one shell call within the same
+  second: it then says nothing where it should name the commit. The record is
+  `board/reviews/issue-atrio-20261219-1-cigate1-b406dac3.md`.
+
+**The limits, said plainly.** The limits of release 2.7 stand, below. This release was not signed again, because it
+changes no part of the mechanism; the public check shows the suite passing on Ubuntu and Windows, and does not run a
+role cycle.
+
+**How to upgrade.**
+- On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. Run
+  `<python> install.py --dry-run` first to read the plan. To go back, run `<python> install.py --release v2.7`.
+- In a project: run `/atrio` in it, as for any release.
 
 ## Release 2.7
 

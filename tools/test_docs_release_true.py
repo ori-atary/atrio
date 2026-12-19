@@ -24,16 +24,28 @@ def release_version(text=None):
     return re.search(r"^version:\s*(\S+)", text, re.M).group(1)
 
 
-def problems(version, pages):
+def standard_version(text=None):
+    """The standard's version: in the first line of STANDARD.md. A release that leaves the standard's text unchanged
+    (v2.7.1) does not move it."""
+    if text is None:
+        text = (REPO / "skills" / "atrio" / "STANDARD.md").read_text(encoding="utf-8")
+    return re.search(r"\(v(\d+(?:\.\d+)*)", text.splitlines()[0]).group(1)
+
+
+def problems(version, pages, standard=None):
     """[(page, phrase, found)] where a pinned phrase names a version other than `version`, or is missing.
-    `pages` maps a page name to (text, phrases that must appear)."""
+    `pages` maps a page name to (text, phrases that must appear). The "standard" phrase is checked against `standard`
+    (default: the version in STANDARD.md's first line), every other phrase against `version`."""
+    if standard is None:
+        standard = standard_version()
     bad = []
     for page, (text, patterns) in pages.items():
         for name, pat in patterns.items():
             found = pat.findall(text)
             if not found:
                 bad.append((page, name, "missing"))
-            bad += [(page, name, v) for v in found if v != version]
+            want = standard if name == "standard" else version
+            bad += [(page, name, v) for v in found if v != want]
     return bad
 
 
@@ -49,6 +61,14 @@ def read_pages():
 def test_docs_name_the_current_release():
     version = release_version()
     assert problems(version, read_pages()) == []
+
+
+def test_the_standard_follows_its_own_file():
+    assert standard_version("# The ATRIO standard (v2.7, in force)\n") == "2.7"
+    facts = {"p": ("**The standard:** v2.7 and the newest, `v2.7.1`", {"standard": STANDARD, "newest": NEWEST})}
+    assert problems("2.7.1", facts, standard="2.7") == []
+    assert problems("2.7.1", facts, standard="2.7.1") == [("p", "standard", "2.7")]
+    assert problems("2.8", facts, standard="2.7") == [("p", "newest", "2.7.1")]
 
 
 def test_the_check_fails_on_another_version():

@@ -4,6 +4,8 @@
 
 <h1 align="center">ATRIO</h1>
 
+[![check](https://github.com/ori-atary/atrio/actions/workflows/check.yml/badge.svg)](https://github.com/ori-atary/atrio/actions/workflows/check.yml)
+
 <p align="center">
   <strong>Agents write the code. You keep the decisions.</strong><br>
   ATRIO gives Claude Code a persistent CTO, Architect and Team Lead,<br>
