@@ -152,6 +152,7 @@ the merge tool's guard probe).
 | 137 | P1 | **The public repository reads as reliable** (the CEO's request, `2026-12-19-request-public-repo-reads-reliable.md`): records off `main`, a public check with a badge, `main` protected, a Release per tag, one commit per lane, stale branches gone. Before v2.7 is announced, in any case before v3. Brief after the tag; Releases and the branch clean-up first, on the CEO's go. | L |
 | 138 | P1 | **The standard says gate 1 does not see a shell commit; the gauge does** (A19, `/cto/86`): one sentence of STANDARD §8 on the Docs-Text branch, on the CEO's go, before the tag. | S |
 | 139 | P2 | **Gate 5's refusal text reads as the hand-over line** (`/cto/89`, signing run 2): "room left before the hand-over line" made a role hand over early. Reword; CEO-voice text. After the tag. | S |
+| 140 | P2 | **A gate's block asks, it cannot make** (the Architect, `docs/gauge-failures.md` "The gates"; signing run 2): a user's or a peer's explicit word can beat gates 1 and 6. Weigh after the tag whether a gate should also refuse the role's next tool calls until it is met, and what the standard promises. | M |
 | 38 | P3 | **The name map's new test does not pin its `$` anchor** (`board/briefs/atrio-20261212-3/lanes.md`, finding 1, the review's Nice 1): add `.claude/atrio_audit_x.md.bak` as a live case. Fold it into item 27's fast lane. | S |
 | 21 | P3 | **The installer's hint in the rare both-folders case, and one docstring** (the TL's finding from lane N1-tail). Fold it into the next installer lane. | S |
 
