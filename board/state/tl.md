@@ -46,11 +46,10 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   `<scratchpad>/gaugefu-fix2-brief.md` (drop the `last_ho` filter; the real-path test). Then a fresh Opus delta review.
   **Stop rule:** if it fails, option 2 without asking: item 128's two tests merge alone (a branch with only them), and
   the `check` change goes to the backlog after the tag.
-- **NOW, Lane HarnessFU fix round 1** (review at 8d3a8930 FAILED, record `...-harnessfu-8d3a8930.md`: must-fix A1, A2, B1):
-  part A (`sign_marks.py` and its tests) by Opus worker `aa7e97639483e9664` (brief `<scratchpad>/harnessfu-fixA-brief.md`);
-  **then spawn part B** on a fresh Opus worker with `<scratchpad>/harnessfu-fixB-brief.md` (same branch, after A pushes);
-  then one delta review (split if large), then the merge after GaugeFU. Rehearsal: `push_on_item` near Q-15,
-  `subagent_items` before 174,000.
+- **NOW, Lane HarnessFU fix round 1** (record `...-harnessfu-8d3a8930.md`, FAIL): part A BUILT at **38b55fc** (Opus
+  `aa7e97639483e9664`, ended; 191 pass); part B runs (fresh Opus worker, `<scratchpad>/harnessfu-fixB-brief.md`). Then one
+  delta review of `8d3a893..<head>` (split by part if large), the merge after GaugeFU. Rehearsal: `push_on_item`
+  near Q-15, `subagent_items` before 174,000.
 - **NEXT after the boot, open Lane Docs-Text** (`/cto/74`, acked at 00:2x UTC 12-19 with 14M central, 21M buffered; brief at
   e0243b7): the cold read and walk-through of `docs/manual.md` (consult -17-8 part 4) on fresh strong-tier agents; the
   tie test for the manual's numbers; README and vision from the Architect's wording page (coming) with both pictures,
