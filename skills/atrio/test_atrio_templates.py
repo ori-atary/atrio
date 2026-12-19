@@ -1068,8 +1068,8 @@ def test_the_gate_sentences_say_what_the_merged_gauge_does_and_no_more():
     gates = flat(section(STANDARD, "**The gates.**", "Every gate fails open"))
     assert ("Gates 1, 2, 4 and 5 act on the state file, and only where the role has a `state_file` key; during a "
             "boot, gates 1 and 4 hold with `boot_gate` alone (gate 6).") in gates
-    assert ("The gate notes a sent message, a spawn, or a tool write of a project file; a commit or push made in a "
-            "shell is not seen.") in gates
+    assert ("The gate notes a sent message, a spawn, a tool write of a project file, or a commit of the role's own "
+            "made in a shell; a shell write that is not committed, and a push, are not seen.") in gates
     assert ("It blocks at most once for each record, and never while the turn already goes on after a block: a second "
             "stop for the same record is let through and logged as a miss.") in gates
     assert "an automatic compaction past the short-step line waits for `handed-off`" in gates

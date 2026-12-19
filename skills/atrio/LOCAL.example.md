@@ -34,8 +34,10 @@ Keep the block valid JSON: no comments, no trailing commas.
   that ran it, as a native path: on Windows a drive path with its backslashes escaped in the JSON, as the installer writes
   it. Commands that run it quote the path, so spaces in it are fine.
 - `seats`: one entry per seat of the trio.
-  - `model` is the model id for that seat. It must be a model with a 1,000,000-token context window, run on Claude
-    Code 2.1.340 or later (the lowest version the harness facts were verified on). Nothing else is claimed.
+  - `model` is the model id for that seat. Its context window must lie above the seat's auto-compact setting, and
+    the setting is at least 293,000 tokens (STANDARD §8, "The floor"); the reference runs use a 1,000,000-token
+    window on Claude Code 2.1.340 or later, the lowest version the harness facts were verified on. Nothing else is
+    claimed.
   - `context_window` is that model's context window in tokens, and `autocompact` is the auto-compact setting: the
     effective range plus the hand-over room, the reserve and the harness gap (STANDARD §8), so Claude Code compacts
     the window one harness gap under it. It goes into the launch line as `--autocompact`. **Both are left as
@@ -43,6 +45,8 @@ Keep the block valid JSON: no comments, no trailing commas.
     on purpose.** Their reference values are set only after a live run confirms them. A placeholder is a string, not a
     number, so a tool that reads this block sees no value and falls back to the project's own numbers. Replace both
     with whole numbers, for each seat, only when you have confirmed them in a run of your own.
+    Until then, the number in a launch line is the project's own auto-compact setting, the `autocompact` of its
+    `.claude/roleopt.json`, which `/atrio` shows with the three launch commands.
 - `forbidden_commands` (optional): the command forms this machine forbids. The trio's guard refuses a Bash or
   PowerShell call that runs one, for every role and every sub-agent. It is a list of forms, each an object with:
   - `program`: a list of program words. A word is a bare name (`python`: it matches only when the command types the
@@ -54,7 +58,9 @@ Keep the block valid JSON: no comments, no trailing commas.
     stdin, and it also matches the program given no program at all (no script, no `-c` or `-m`, and no `-V`, `-h`
     or their long forms), which reads stdin too. Without `script`, every run of the program matches.
 
-  Leave the key out, or give `[]`, and nothing is refused. A malformed entry, or a block that does not parse, makes
+  Leave the key out, or give `[]`, and nothing is refused.
+  The two forms in the block below are placeholders: they are well-formed and match no program you would run, so
+  they refuse nothing until you replace them with your own. A malformed entry, or a block that does not parse, makes
   the guard refuse every shell call until you mend this file, in any editor.
 
 ```json

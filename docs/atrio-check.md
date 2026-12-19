@@ -181,7 +181,7 @@ board note").
   - The page is stale when its day is before the newest decision's day. On the page's own day, each decision of
     that day is compared by its latest commit time with the page's time. A page that gives a date and no clock
     time is dated by its own latest commit.
-- **The refresh time is the machine's local time.** After `hh:mm` or `hh:mm:ss` the line may hold nothing, or the
+- **The refresh time is the machine's local time.** After a valid clock, `hh:mm` or `hh:mm:ss`, the line may hold nothing, or the
   word `local`. Any other word there is read as a zone, `local` followed by a zone's name included, and gives a
   stale line that says to write local time; such a page is compared no further. Since `76c5c45` the whole line is read:
   text after the date that is not a clock, and a clock out of range (an hour over 23, minutes or seconds over 59),
@@ -208,7 +208,7 @@ stale. A fault inside the check is one `FAIL` line and exit 1, never a traceback
   one will write it in the other once, and be told. One zone for the whole board is a design for later.
 - A page's time means something only in the zone of the machine that wrote it. A check run on a machine in another
   zone is off by the difference. The trio runs on one machine.
-- A brief written before `items:` that was closed without a recorded acceptance warns until someone edits it.
+- A brief written before `items:` that has no recorded acceptance (a `## Product acceptance (CTO)` part opening `**Accepted`) warns under `--board` until someone edits it.
 - The mode checks that a record is fresh and has its form, never that what it says is true.
 
 ## A known cost

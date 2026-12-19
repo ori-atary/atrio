@@ -492,9 +492,10 @@ log:
 on per role in the gauge's config. Gates 1, 2, 4 and 5 act on the state file, and only where the role has a
 `state_file` key; during a boot, gates 1 and 4 hold with `boot_gate` alone (gate 6).
 1. **The turn's end** (a hook at the end of each turn): a turn does not end while the role's state file is older than
-   the turn's newest record. The gate notes a sent message, a spawn, or a tool write of a project file; a commit or
-   push made in a shell is not seen. It blocks at most once for each record, and never while the turn already goes on
-   after a block: a second stop for the same record is let through and logged as a miss.
+   the turn's newest record. The gate notes a sent message, a spawn, a tool write of a project file, or a commit of
+   the role's own made in a shell; a shell write that is not committed, and a push, are not seen. It blocks at most
+   once for each record, and never while the turn already goes on after a block: a second stop for the same record
+   is let through and logged as a miss.
 2. **The compaction** (the pre-compact hook): an automatic compaction past the short-step line waits for `handed-off`. It is held
    at most 10 times in a cycle; after that the rest of the cycle is let through, each try logged as a miss. An idle
    compaction is not held.

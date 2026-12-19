@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="../skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.6-blue" alt="Standard"></a>
+  <a href="../skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.7-blue" alt="Standard"></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
   <img src="https://img.shields.io/badge/Reference-Claude%20Code-orange" alt="Claude Code">
   <img src="https://img.shields.io/badge/Status-Experimental-yellow" alt="Experimental">
@@ -115,126 +115,12 @@ The Claude Code reference implementation is built around two skills.
 
 You normally start with `/atrio`. It configures the organisation and invokes `/compaction-roleopt` as part of the setup.
 
-### 1. Prerequisites
+The road from a clone to a first request is one page, [Working with a trio](manual.md): what you need, the
+install, the first sitting with `/atrio` and its intake, launching the three windows, your day as CEO, and the
+upgrade. [Adopting ATRIO](adopting.md) holds the installation detail and the status of each part, and
+[Harness facts](harness-facts.md) the Claude Code behaviours it all rests on.
 
-The reference environment is Windows 11 with Git for Windows. The installer and its tests also pass on Linux in WSL, but no role has been run there yet.
-
-You will need:
-
-- Claude Code 2.1.340 or later, with access to the required models and agent capabilities.
-- Git.
-- Python 3.13 or later for the context gauge, the tools and the installer. They use the standard library only. pytest is needed only to run the tests.
-- On Windows, Git Bash for the reference hook configuration.
-- A Git repository to which you want to introduce ATRIO.
-- An installation profile describing your local environment. The installer creates a first version for you.
-
-ATRIO relies on specific Claude Code capabilities, particularly persistent sessions, sub-agents, hooks, context compaction and communication between sessions.
-
-See [Harness facts](harness-facts.md) for verified behaviours, version dependencies and open technical questions, and [Adopting ATRIO](adopting.md) for the installation details and the current status of each part.
-
-### 2. Install ATRIO
-
-Clone the repository:
-
-```powershell
-git clone https://github.com/ori-atary/atrio.git
-cd atrio
-```
-
-Run the installer with the Python interpreter you want the tools to use:
-
-```powershell
-<python> install.py
-```
-
-On Windows, `.\install.ps1 -Python <python>` does the same. The installer checks your environment first, prints its plan and only then acts. Add `--dry-run` to see the plan without changing anything.
-
-The installer links the two skills into your personal Claude Code skills directory:
-
-```text
-~/.claude/skills/
-    atrio/
-    compaction-roleopt/
-```
-
-On Windows, these are directory junctions pointing to the cloned ATRIO repository. On Linux, they are symbolic links.
-
-If something else already sits where a link belongs, the installer refuses and changes nothing. With `--replace`, it moves what is in the way to a backup folder first, so nothing is silently overwritten.
-
-`<python> install.py --uninstall` removes the links again.
-
-Keep this installation checkout on the `main` branch. Since the installed skills link to it directly, changing its checked-out branch changes the skill versions available to your projects.
-
-### 3. Configure your installation profile
-
-The current implementation expects a private installation profile at:
-
-```text
-~/.claude/atrio/LOCAL.md
-```
-
-This file describes your local environment, including:
-
-- Available model identifiers and their assigned roles.
-- The Python interpreter path.
-- Claude Code launch commands.
-- Context capacity and compaction configuration.
-- Machine-specific rules and verified harness capabilities.
-
-The installer creates this file from an [example](../skills/atrio/LOCAL.example.md) when you do not have one, with your Python interpreter filled in. It never edits a profile that already exists. Completing the profile is still a manual step: replace the remaining placeholders before you launch your first role.
-
-The required configuration is described in the example, the [standard](../skills/atrio/STANDARD.md) and the two skill definitions.
-
-Keep personal paths, credentials and private configuration out of public repositories.
-
-### 4. Establish your first Trio
-
-Open a terminal in the root of the project you want to work on:
-
-```powershell
-cd <your-project>
-claude
-```
-
-Inside Claude Code, run:
-
-```text
-/atrio
-```
-
-If the project does not already have a Trio, the skill studies its:
-
-- Architecture and technology stack.
-- Existing code and development conventions.
-- Dependencies, tests and CI.
-- Documentation and project management structure.
-- Release process and security requirements.
-
-It then generates an organisation fitted to that specific project.
-
-The generated configuration includes the three leadership roles, their context handover skills, worker and reviewer definitions, persistent role state and context monitoring. `/atrio` also copies the role guards and the merge tool into your project, records which ATRIO release they came from, and switches them on only after a check passes. A hook your project already has is never changed; one that would sit beside the guard's is left for you to decide.
-
-A fresh reviewer checks the result against the canonical standard.
-
-At the end, `/atrio` reports what was configured, which mechanisms have been verified, and the three commands needed to launch your leadership sessions.
-
-### 5. Launch the organisation
-
-Open three terminal windows and use the launch commands provided by `/atrio`.
-
-Each window runs its respective project-specific role:
-
-| Session   | Role command           |
-| --------- | ---------------------- |
-| CTO       | `/<project>-cto`       |
-| Architect | `/<project>-architect` |
-| Team Lead | `/<project>-tl`        |
-
-The project-specific launch commands include the appropriate model and context configuration.
-
-Once the three roles are established, your CTO becomes your primary interface with the organisation.
-
-### 6. Give your CTO a first request
+### Give your CTO a first request
 
 Start with something small and well understood.
 
@@ -246,17 +132,9 @@ The CTO establishes the intended outcome and delegates the work. The Team Lead c
 
 You remain available for meaningful decisions, rather than managing each operational step.
 
-### 7. Audit an existing organisation
-
-Running `/atrio` again in a project with an existing Trio initiates an audit.
-
-The skill identifies deviations from the canonical standard, prepares a report and waits for the CEO's approval before applying corrections.
-
-This provides an upgrade path for existing organisations as the standard evolves.
-
 ## The organisation
 
-ATRIO consists of one human CEO, three persistent leadership agents, and workers and reviewers instantiated as needed.
+ATRIO consists of one human CEO, three persistent leadership agents, a helper for each of them, and workers and reviewers instantiated as needed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/organisation-dark.svg">
@@ -271,6 +149,7 @@ ATRIO consists of one human CEO, three persistent leadership agents, and workers
 | **Team Lead** | Planning, delegation, engineering decisions, coordination and integration.                        |
 | **Worker**    | Implementation and testing within an assigned scope.                                              |
 | **Reviewer**  | Independent evaluation of the necessity, placement, quality and correctness of an implementation. |
+| **Helper**    | Each leadership role's own assistant for research, lookups and checks. It writes nothing and reports only to its role. |
 
 The CTO, Architect and Team Lead form the trio.
 
@@ -300,9 +179,9 @@ The worker is responsible for most of the implementation volume, so its default 
 
 For more consequential work or repeated implementation failures, the Team Lead may escalate a worker to a stronger model within its delegated authority.
 
-The relevant economic metric is the cost of an accepted deliverable, rather than the price of an individual model call.
+The measure that matters is the tokens an accepted deliverable costs, not the tokens of one model call.
 
-Exact model identifiers and measured costs belong in the installation profile.
+Exact model identifiers and measured token use belong in the installation profile.
 
 ## The five principles
 
@@ -450,7 +329,7 @@ The objective is to preserve continuity without requiring the CEO to repeatedly 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/context-lifecycle-dark.svg">
-  <img alt="The context lifecycle: a role is active while context accumulates; at 55% context utilisation it avoids starting another long operation; at 60% it prepares a controlled handover and preserves durable role state; at about 65% automatic compaction runs; the same role reboots within the existing session, restores its state, reconciles it with project reality (git, PRs, CI, board), checks in and resumes its responsibilities." src="diagrams/context-lifecycle-light.svg">
+  <img alt="The context lifecycle: a role is active while context accumulates; at the short-step line it starts no long step; at the hand-over line it stops, writes its state file and hands over; at the compaction point Claude Code compacts the window; the same role boots again in the same window, reads its state, reconciles it with project reality (git, PRs, CI, board), checks in and resumes its responsibilities." src="diagrams/context-lifecycle-light.svg">
 </picture>
 
 ### Context resets. Organisational knowledge persists.
@@ -673,7 +552,7 @@ The standard defines delegated budgets, spending measurements, escalation and st
 
 The current interactive reference environment does not provide a mechanically enforced spending ceiling.
 
-A budget policy should not be mistaken for a hard financial limit.
+A budget policy should not be mistaken for a hard limit on spend.
 
 ### Model and harness compatibility
 
@@ -699,7 +578,8 @@ I do not currently claim that it is universally faster, cheaper or more reliable
 
 ## Project status and roadmap
 
-Version 2.6 of the operating standard is the current baseline, and the first tagged release.
+Version 2.7 of the operating standard is the working version. Version 3.0, the public one, follows the benchmarks.
+The first tagged release was version 2.6.
 
 The organisational philosophy is established. My intention is to evolve it based on practical experience and observed failures rather than continuously adding rules for hypothetical problems.
 
@@ -710,7 +590,11 @@ The organisational philosophy is established. My intention is to evolve it based
 - [x] `/compaction-roleopt` lifecycle management skill.
 - [x] Context gauge implementation and tests.
 - [x] Tool-call guards for roles and sub-agents, with their tests.
-- [x] Installer for Windows and Linux: links the skills, creates the installation profile and uninstalls.
+- [x] Installer for Windows and Linux: installs a numbered release, creates the installation profile and uninstalls.
+- [x] The intake and the one-page charter that every role is built from.
+- [x] A helper for each leadership role.
+- [x] The hand-over cycle held by the gauge's gates, with an event log.
+- [x] The manual, "Working with a trio".
 - [x] Migration from a CEO-Trio installation.
 - [x] Harness behaviour documentation.
 - [x] Session ownership and seat documentation.
