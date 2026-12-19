@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 10:46 local. Ruling /cto/80: no rehearsal (below the gauge's 293,000 floor); one signing run at the real config, 28M/42M, cap 50. Docs-Text waits for the CEO's go (head 6ffa01ec). Earlier events: git history.
+Last event covered: 2026-12-19 10:46 local. Ruling /cto/80 sent: no rehearsal (below the gauge's 293,000 floor); one signing run at the real config, 28M/42M, cap 50. Docs-Text waits for the CEO's go (head 6ffa01ec). Earlier events: git history.
 
 ## Now
 - **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
