@@ -4,32 +4,33 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 14:14 local. RUN 3 PASSED (exit 0; 14 PASS, 1 NOT EXERCISED: the ignored-warning leg, the role declined the push-on; 13.5M). Ruling /cto/90: it signs v2.7 after its reviewer; the leg named as unproven live. Next: drill 4 (10M/14M), the release note to the CEO, the tag, then the CEO's release page. Earlier events: git history.
+Last event covered: 2026-12-19 14:15 local. CTO handed over in place. Run 3 signs v2.7 (/cto/90) after its reviewer; drill 4 running; then the release note to the CEO, the tag, his release page. Earlier events: git history.
 
 ## Now
-- **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
-- **This window:** past the short-step line (285k at 01:16; hand-over line 330k). Hand over in place at the next quiet
-  step with `/atrio-cto-oldtonew`.
+- **Lean to the tag** (the CEO has about 8% of his weekly usage left; other projects stopped). Only what the tag needs;
+  if anything fails, stop and decide with him before more spend. The Architect is quiet until the tag.
+- **This window:** handed over in place at about 300k (12-19 afternoon); work on in short steps.
 
 ## Work in flight
 
 ### v2.7 (brief `atrio-20261216-2`): the road to the tag
-- **Merged on 12-18:** GitEnv 7c11ace (item 120), Spend 290fe6d (item 122), Harness 0a3f746, Gates 2bf5064 (go
-  `2026-12-18-go-v2-7-gates-skill.md`), Cycle-Text 63beb2d (go `2026-12-18-go-v2-7-cycle-text.md`), Lines 6d5dff9,
-  item 128 cca0ce9. Live: gates 1, 2, 4, 5 (`/cto/68`), boot_gate with a resume (item 128's lane line).
-- **Running:** HarnessFU (signing files: review items, Lines' nice 4, gate tables, a mark for gate 1 in a real window,
-  the harness version; 6M/9M) and GaugeFU (item 128's two tests, `check` on a held compaction; 2M/3M), one delta review
-  each.
-- **Then, in order:** Docs' text part and both pictures (about 15M/21M); the signing run in the real role windows, an
-  idle hour included (50M/75M); drill 4's final run (10M/14M); the CEO's go on README, vision and manual; his go on the
-  release note; the tag with a scratch-clone install. Told the CEO: tag this evening (12-19) if the signing run passes
-  first time; a fail adds about half a day.
-- **Spend:** 1,856.1M since 12-16, every window (`tools/atrio_spend.py`). Forecast at the tag about 2.05B to 2.1B, told
-  the CEO. Per-lane figures and causes: `board/briefs/atrio-20261216-2/retro.md` (rows to 14).
-- **Rulings:** last `-16-2/cto/73`; next `/cto/78`. Cost levers `/cto/65` (workers near 150k, Sonnet for fixes, one
-  full suite at merge, one review per lane but Gates) and `/cto/71` (reviewers held to the same cap).
-- **The 400k lines, live:** TL two clean cycles (warning 280,433 / 286,535; handed-off 312k / 308k; compaction "at the
-  line" 365,897 / 366,283; re-boot). Architect: warning 280,129, handed-off 309k. Four idle compactions re-booted.
+- **Signed:** run 3 PASSED (exit 0; 14 PASS, 1 NOT EXERCISED: the ignored-warning leg, the role declined the push-on;
+  13.5M). `/cto/90`: it signs after its reviewer (running); the leg is named unproven live in the record and the note.
+  Runs 1 (10.3M) and 2 (12.0M) did not sign; their diagnoses and fixes are `/cto/81` to `/cto/89`.
+- **Merged 12-19:** RecordSkip 2e2c679, GaugeFU 870831c, Docs-Tie 52c65c6, HarnessFU b5ce880, MarksFix 9627ab9,
+  Gate1Bash 4544098 (go `2026-12-19-go-v2-7-gate1bash-skill-and-manual.md`), LedgerText 5015adc.
+- **Running:** run 3's reviewer; drill 4's final run (10M/14M, cap 12) on main 182becd.
+- **Then:** the release note to the CEO for his go (`docs/releases.md` step 3); the tag with a scratch-clone install;
+  Docs-Text merges at or after the tag at head 98ea3f3 (go `2026-12-19-go-v2-7-readme-vision-manual.md`: README
+  R1-R7, vision V1-V6 and the helpers lines, the manual with M1 and M2, the standard's S1). Then the CEO's release page
+  (a private artifact, lean).
+- **After the tag:** the CEO's `/atrio` window adds this repository's eighth hook entry (`/cto/84`); items 134 to
+  140; v2.7's retro with item 135 (window sizes per seat, keep 400k the default); item 137's brief (the public
+  repository) and its three choices on the board.
+- **Spend:** 2,051.5M at 12-19 morning (`tools/atrio_spend.py`); forecast at the tag about 2.15B to 2.25B.
+  Per-lane rows: `board/briefs/atrio-20261216-2/retro.md`. The CEO's page on the night and the 1.7B gap: artifact
+  f9def9af.
+- **Rulings:** last `-16-2/cto/90`; next `/cto/91`.
 
 ### Benchmark (item 42)
 - Brief `atrio-20261218-5` ACCEPTED (26.6M): the plan for the next brief, the configurations, ChainSWE's runbook, the
@@ -44,7 +45,7 @@ Last event covered: 2026-12-19 14:14 local. RUN 3 PASSED (exit 0; 14 PASS, 1 NOT
   TL fallback void); `-named-context-lines.md` (the twelve names, the short-step line, the second picture);
   `-starting-effective-range.md` (A); `-go-v2-7-gates-skill.md`; `-go-v2-7-cycle-text.md`;
   `-grant-raise-atrio-20261218-5.md`.
-- 2026-12-19: `-go-claude-md-gauge-sentence.md`.
+- 2026-12-19: `-go-claude-md-gauge-sentence.md`; `-measure-smaller-role-windows.md` (item 135, two addenda); `-request-public-repo-reads-reliable.md` (item 137); `-go-v2-7-readme-vision-manual.md`; `-go-v2-7-gate1bash-skill-and-manual.md`.
 - Standing: the envelope `2026-12-17-standing-token-envelope.md` (passed this week; raises are the CEO's until the
   week turns). v2.7 the working version, v3.0 the public one (`2026-12-17-v2-7-the-working-version-v3-0-public.md`).
 
