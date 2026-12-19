@@ -59,8 +59,8 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   FAILED (six stumbles, all twelve answered), the walk-through PASSED WITH STUMBLES; both lane lines (00:3x UTC) went
   to the Architect for the folds. The Architect's answer `-17-8/architect/6`: it folds the manual on main itself (cold read a-e,
   walk 3-4, the manual's side of 1 and 5); a worker on (1) folds E1-E3 and P1 of the wording page
-  (`LOCAL.example.md` for walk 1, 2, 5, code class, so one review; the picture's nices) (Sonnet `a78ba631d69b519f0`, `<scratchpad>/docstext-fold-brief.md`: rebase onto main, E1-E3, P1; no push: I push
-  with `--force-with-lease`); (f) and
+  (`LOCAL.example.md` for walk 1, 2, 5, code class, so one review; the picture's nices) (done: rebased onto main, E1-E3, P1, pushed by me at **1ce3338**, 1140 targeted pass); the second cold read
+  (Opus `a0c184f10c8fd33ed`) and one review of the branch (Opus `a50699f211b5460a7`) run; (f) and
   STANDARD §1's half of (d) go to the CTO as findings. Then a fold worker, a second cold read, the CEO's go at (1)'s head. (1) merges with or after
   the v2.7 tag and RELEASE.md's 2.7 section (its "v2.7" lines are untrue before). (2) `issue/atrio-20261216-2-docs-tie`
   at **69dc046** PASSED WITH MINORS (record `...-docs-tie-69dc0467.md`); fix round 1 (should-fix 1, nices 1 and 3) by Sonnet
