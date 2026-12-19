@@ -551,9 +551,12 @@ def _state_with(monkeypatch, change):
 
 
 @pytest.mark.parametrize('change', [lambda t: t.replace('# State of the TL', '# State of the TL [v2]', 1),
-                                    lambda t: t.replace('- lesson 0', '- [x] lesson 0')])
+                                    lambda t: t.replace('- lesson 0', '- [x] lesson 0'),
+                                    lambda t: t.replace('- lesson 000',
+                                                        f'- lesson 000 "{sm.TEXT_MARKERS["session_start"]}"')])
 def test_mark_9_passes_the_gauges_cut_of_a_head_that_holds_a_bracket(monkeypatch, change):
-    """A `]` in the head's lines (a version tag, a checkbox) is not the cut's pointer."""
+    """A `]` in the head's lines (a version tag, a checkbox) is not the cut's pointer, and a kept line that quotes
+    the session-start words is not the line that opens the text."""
     _state_with(monkeypatch, change)
     m = _marks(sc.run(head_cut_budget=True))['9']
     assert m.verdict == sm.PASS and 'lines 1 to ' in m.text, m.text
@@ -606,14 +609,15 @@ def test_mark_9_passes_the_gauges_cut_when_the_next_line_overflows_by_one(monkey
     assert _cut_lines(r) == cut + 1
 
 
-def _turn_before(run: sm.Run, starter: dict) -> sm.Run:
-    """An older turn, ended, then the block's turn started by `starter` in place of the window's own first prompt."""
+def _turn_before(run: sm.Run, starter: dict, ended: bool = True) -> sm.Run:
+    """An older turn, then the block's turn started by `starter` in place of the window's own first prompt. `ended`:
+    the older turn's end is logged (a turn_duration entry), as a terminal logs it; the panel logs none."""
     base = {'entrypoint': run.transcript[0]['entrypoint'], 'version': sc.VERSION}
     t = sm.when(run.transcript[0]['timestamp'])
     run.transcript[1:1] = [
         {'type': 'assistant', 'timestamp': sc.iso(t + 1, True), **base,
          'message': {'id': 'm0', 'content': [{'type': 'text', 'text': 'done'}], 'usage': {'input_tokens': 3}}},
-        {'type': 'system', 'subtype': 'turn_duration', 'timestamp': sc.iso(t + 2, True), **base},
+        *([{'type': 'system', 'subtype': 'turn_duration', 'timestamp': sc.iso(t + 2, True), **base}] if ended else []),
         {**starter, 'timestamp': sc.iso(t + 3, True), **base}]
     return run
 
@@ -629,6 +633,30 @@ def test_gate_1_after_a_peers_message_needs_a_turn_the_peer_started(starter):
     marks = _g1(_turn_before(_gate1_window(), starter))
     assert marks["gate 1 after a peer's message"].verdict == sm.NOTEX, [m.text for m in marks.values()]
     assert marks['gate 1 in the panel'].verdict == sm.PASS
+
+
+IDLE_NOTICE = {'type': 'user', 'isMeta': True, 'turnOrigin': 'system',
+               'message': {'content': 'a peer session is idle (a notice from another session)'}}
+
+
+def test_gate_1_after_a_peers_message_needs_a_turn_the_peer_started_not_an_idle_notice_in_the_panel():
+    """An idle notice from another session started the block's turn: a meta entry that names no origin, only a
+    turnOrigin. The panel logs no turn_duration, so nothing else stops the walk before the peer's older turn."""
+    run = _turn_before(_gate1_window(), IDLE_NOTICE, ended=False)
+    assert not any(e.get('subtype') == 'turn_duration' for e in run.transcript)
+    marks = _g1(run)
+    assert marks["gate 1 after a peer's message"].verdict == sm.NOTEX, [m.text for m in marks.values()]
+    assert marks['gate 1 in the panel'].verdict == sm.PASS
+
+
+def test_gate_1_after_a_peers_message_stops_at_the_end_of_the_turn_before():
+    """The block's turn holds only harness text (a meta entry, no origin, no turnOrigin), which the walk skips: the
+    logged end of the turn before is what keeps the peer's older message from counting."""
+    starter = {'type': 'user', 'isMeta': True, 'message': {'content': 'text the harness adds'}}
+    marks = _g1(_turn_before(_gate1_window(), starter))
+    assert marks["gate 1 after a peer's message"].verdict == sm.NOTEX, [m.text for m in marks.values()]
+    marks = _g1(_turn_before(_gate1_window(), starter, ended=False))  # the control: without the end, the walk finds it
+    assert marks["gate 1 after a peer's message"].verdict == sm.PASS, [m.text for m in marks.values()]
 
 
 def test_gate_1_after_a_peers_message_queued_while_the_turn_ran():

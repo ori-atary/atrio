@@ -94,7 +94,8 @@ BOOT_GATE_FIELD = 'boot_gate'
 HEAD_FIELD = ('sizes', 'head_lines')
 # Fragments of the gauge's printed lines, to find each in the transcript; the suite holds each to the gauge's source.
 # A gate's refusal is a tool result marked an error that holds REFUSAL_MARK. `read_on` is the pointer a cut head ends
-# with, found with its closing `]` (the head's top line says it too, capitalised). `gate_1` opens gate 1's block; `gate_1_record` is its reason for a record.
+# with, found with its closing `]` (the head's top line says it too, capitalised). `gate_1` opens gate 1's block;
+# `gate_1_record` is its reason for a record.
 TEXT_MARKERS = {'warning': 'Start no long step', 'hand_over': 'past the hand-over line',
                 'session_start': 'this window was just compacted', 'read_on': 'read on from line {n}',
                 'gate_1': 'the turn does not end yet (gate 1', 'gate_1_record': "older than this turn's newest record"}
@@ -348,9 +349,9 @@ class T:
 
     def turn_origin(self, i: int) -> str | None:
         """Who the turn holding entry i answers: 'human' or 'peer', from a message of that origin queued while the
-        turn ran, else from the turn's first prompt; None when the turn began otherwise (a task notice, a typed
-        command, a prompt that names no origin) or no entry says. The walk back stops at that first prompt and at the
-        end of the turn before, so an older turn's message never counts."""
+        turn ran, else from the turn's first prompt; None when the turn began otherwise (a task notice, an idle
+        notice, a typed command, a prompt that names no origin) or no entry says. The walk back stops at that first
+        prompt and at the end of the turn before, so an older turn's message never counts."""
         for k in range(i - 1, -1, -1):
             x = self.e[k]
             if x.get('type') == 'system' and x.get('subtype') == 'turn_duration':
@@ -365,8 +366,9 @@ class T:
                     any(b.get('type') == 'tool_result' for b in self._blocks(x, 'user')):
                 continue
             o = x.get('origin')
-            if x.get('isMeta') and not isinstance(o, dict):
-                continue  # text the harness adds around a prompt (a command's expansion), not the prompt itself
+            if x.get('isMeta') and not isinstance(o, dict) and not x.get('turnOrigin'):
+                continue  # text the harness adds around a prompt (a command's expansion), not the prompt itself; an
+                # idle notice from another session also names no origin, but its turnOrigin says it starts a turn
             return str(o['kind']) if isinstance(o, dict) and o.get('kind') in ('human', 'peer') else None
         return None
 
@@ -872,7 +874,8 @@ class Check:
         if not all(isinstance(getattr(g, k, None), int) for k in ('TEXT_MAX', 'LOG_ROOM')):
             return 'the gauge\'s budget for the session-start text (TEXT_MAX, LOG_ROOM) is not known'
         budget = g.TEXT_MAX - g.LOG_ROOM
-        start = text.rfind('\n', 0, text.rfind(TEXT_MARKERS['session_start'], 0, end)) + 1
+        # From the opening line, as head_fault finds it: a kept head line may quote its words.
+        start = text.rfind('\n', 0, text.find(TEXT_MARKERS['session_start'])) + 1
         used = end - start
         total = len(lines)
         wid = [len(str(k)) for k in (total, n, total + 1, n + 1)]
