@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 11:43 local. MarksFix MERGED at 9627ab9 (5614 passed; 0.42M against 2.5M). My held commits pushed (df2b22d). Gate1Bash in its fix round with SKILL.md on the branch; then delta review, the CEO's go on SKILL.md, merge, the second signing run. Earlier events: git history.
+Last event covered: 2026-12-19 11:45 local. Gate1Bash delta review PASSED at a6ef50e (0.55M); asked the CEO's go on SKILL.md's 4 lines and the manual's M1 (part 8) as one go; the Architect sends a cold-read stumble line to join it. Then merge, second signing run 12M/18M. Earlier events: git history.
 
 ## Now
 - **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
