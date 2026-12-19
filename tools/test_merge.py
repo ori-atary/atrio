@@ -1615,11 +1615,14 @@ def test_a_killed_holder_frees_the_lock_at_once_and_the_next_run_cleans_up_after
     with Holder(fx) as holder:
         label = json.loads(lock_path(fx).read_text(encoding="utf-8").splitlines()[0])
         assert fx.worktrees() == 2 and os.path.isdir(label["scratch"])
+        # the warning names the folder in its long form; a Windows runner's temp folder may be written in its 8.3
+        # short form (RUNNER~1) in the lock line, so the same folder is resolved now, while it exists
+        scratch = os.path.realpath(label["scratch"])
         holder.kill()  # no clean exit: the line and the scratch worktree stay behind
         proc = fx.run("issue/docs", head)
         assert proc.returncode == 0, proc.stdout + proc.stderr
         assert "the last merge run (seat unknown" in proc.stderr and "died" in proc.stderr
-        assert label["scratch"] in proc.stderr
+        assert scratch in proc.stderr or label["scratch"] in proc.stderr
         assert fx.worktrees() == 1, "the dead run's scratch worktree was left"
         assert not os.path.exists(label["scratch"])
         assert lock_path(fx).exists() and lock_path(fx).read_bytes() == b"", "the lock file is kept, its line cleared"
