@@ -44,10 +44,11 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   block, cleared by the boot steps and `booted` at about 23:20).
 - **NOW, Lane GaugeFU fix round 1** (`.worktrees/atrio-20261216-2-gaugefu`, head ec1c038; review FAIL, record
   `...-gaugefu-ec1c0382.md`): BUILT at **c49790b** (Sonnet `a4e6b0e5440226f7c`, ended). Its Opus delta review `a459acf986b15c273` runs of its diff, record, merging line, holds, merge (copy `<scratchpad>/merge-128.sh`).
-- **NOW, Lane HarnessFU review** at **8d3a893**, split by part (`/cto/71`; brief `<scratchpad>/harnessfu-review-brief.md`):
-  Fable reviewers part A `a218507d76e7bb06d` (sign_marks and its tests) and part B `af382f5703cbd463e` (scenario, fixture,
-  workload, config). One record from both, then the merge after GaugeFU. Open: `sign_config.json`'s `push_on_item` and
-  `appendix_tokens` against the old 240,000 line, to set at the rehearsal.
+- **NOW, Lane HarnessFU fix round 1** (review at 8d3a8930 FAILED, record `...-harnessfu-8d3a8930.md`: must-fix A1, A2, B1):
+  part A (`sign_marks.py` and its tests) by Opus worker `aa7e97639483e9664` (brief `<scratchpad>/harnessfu-fixA-brief.md`);
+  **then spawn part B** on a fresh Opus worker with `<scratchpad>/harnessfu-fixB-brief.md` (same branch, after A pushes);
+  then one delta review (split if large), then the merge after GaugeFU. Rehearsal: `push_on_item` near Q-15,
+  `subagent_items` before 174,000.
 - **Docs' text part** with the second picture (13.5M/20M, re-priced by `/cto/71`); holds `--board` help text (S1 of
   `docs-88a5c6ef`) and two zone spellings.
 - **Signing** (50M/75M): after HarnessFU and GaugeFU. **Drill 4's final run** (10M/14M) on the final main
