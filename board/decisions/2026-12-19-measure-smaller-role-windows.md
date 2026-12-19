@@ -29,3 +29,14 @@ good. And regarding the architect, I don't really know. You call it."
   CEO; the default is to keep 400,000.
 - **TL:** the first candidate for a smaller window, judged on tokens saved against general performance.
 - **Architect:** the CTO's call, on the same measures.
+
+## Second addendum: the retro's form, and the default
+
+**The CEO's words:** "we'll make an efficient, high quality retro assessing what has changed before and after the
+moving to 400K. And what can we learn from that, and what are the recommended steps, and ... courses of actions, and
+there's always the course of actions of just keeping it as 400, which we'll have to have a really serious opportunities
+or pains we want to solve to change from that course. ... Let's put this aside and address it in the future."
+
+**What it means:** item 135 is part of v2.7's retro. It brings courses of action per seat, one of them always "keep
+400,000", which stands unless another answers a serious gain or pain. It weighs the earlier case for a larger TL window
+(the TL's fallback, void since `2026-12-18-smaller-role-windows-and-carry-on.md`).
