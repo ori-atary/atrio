@@ -59,8 +59,8 @@ Keep the block valid JSON: no comments, no trailing commas.
     or their long forms), which reads stdin too. Without `script`, every run of the program matches.
 
   Leave the key out, or give `[]`, and nothing is refused.
-  The two forms in the block below are placeholders: they are well-formed and match no command, so they refuse
-  nothing until you replace them with your own. A malformed entry, or a block that does not parse, makes
+  The two forms in the block below are placeholders: they are well-formed and match no program you would run, so
+  they refuse nothing until you replace them with your own. A malformed entry, or a block that does not parse, makes
   the guard refuse every shell call until you mend this file, in any editor.
 
 ```json

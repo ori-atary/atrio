@@ -132,7 +132,6 @@ The CTO establishes the intended outcome and delegates the work. The Team Lead c
 
 You remain available for meaningful decisions, rather than managing each operational step.
 
-
 ## The organisation
 
 ATRIO consists of one human CEO, three persistent leadership agents, and workers and reviewers instantiated as needed.
