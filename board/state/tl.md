@@ -49,11 +49,12 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   **50d37ec** (195 pass); its Fable delta review of `8d3a893..50d37ec` runs. Then the record, the merge after GaugeFU.
   Owed at the signing run: live, the role reads the fixture's profile and runs the skill's `booted` after the
   compaction. Rehearsal: `push_on_item` near Q-15, `subagent_items` before 174,000.
-- **NOW, Lane Docs-Text** (`/cto/74`, 14M/21M): (1) `issue/atrio-20261216-2-docs-text` BUILT at **4a70ede**; the cold
-  read (Opus `ab59d4ee7225f51a0`) and the walk-through (Opus `a65fadab7be7ca281`, a scratch folder outside the repo)
-  run there. (2) `issue/atrio-20261216-2-docs-tie`: Sonnet `a898f3e4d8b11045c` runs (`<scratchpad>/docstie-brief.md`);
-  then one Opus review. Stumbles go to the Architect as lane lines; folds, a second cold read; the CEO's go on README,
-  vision and manual at (1)'s head.
+- **NOW, Lane Docs-Text** (`/cto/74`, 14M/21M): (1) `issue/atrio-20261216-2-docs-text` at **4a70ede**: the cold read
+  FAILED (six stumbles, all twelve answered), the walk-through PASSED WITH STUMBLES; both lane lines (00:3x UTC) went
+  to the Architect for the folds. Waiting on the Architect's folds (manual and example-profile text: who writes which,
+  the Architect's call); then a fold worker, a second cold read, the CEO's go at (1)'s head. (1) merges with or after
+  the v2.7 tag and RELEASE.md's 2.7 section (its "v2.7" lines are untrue before). (2) `issue/atrio-20261216-2-docs-tie`
+  at **69dc046**: its Opus review `ac2e4c4b7192ad6b1` runs.
 - **Signing** (50M/75M): after HarnessFU and GaugeFU. **Drill 4's final run** (10M/14M) on the final main
   (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID). **The tag waits for:** the signing run, the
   docs gate, drill 4's final run. Drill 1 after the tag.
