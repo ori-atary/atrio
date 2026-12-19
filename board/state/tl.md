@@ -41,9 +41,10 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   outside the repo (seed 1797669915, config `<scratchpad>/sign_config_rehearsal.json`, launch line checked). Options to
   the CTO: (1, recommended) one run at the real config as the signing run, 28M/42M, cap $50; (2) rehearsal at the floor
   then the run, about 56M/84M. **`/cto/80`:** option 1, no rehearsal. **The signing run LAUNCHED about 08:46 UTC**
-  (announced; background task `b130vf32n`; fixture seed 1797669986, its stream in the fixture's `out/`). On its notice:
-  `sign_marks.py run` with the version from the stream's init event, a reviewer, the record; a missed mark is reported
-  by its mark, and a second run needs the CTO. **`/cto/78`:** after handed-off, work on in short steps and start narrow
+  (announced; background task `b130vf32n`; fixture seed 1797669986, its stream in the fixture's `out/`). It ended 08:54
+  UTC, about 10.3M: 9 PASS, 4 FAIL (marks 5, 11, 12, stale state), 2 NOT EXERCISED (lane line 08:55). `sign_marks.py`
+  crashed on an event without lines (fix: `len(got) != 4` in `lines_fault`); scored with a patched copy outside the
+  repo. Reported to the CTO at 08:56 UTC with options; WAITING on the CTO's word before any lane or second run. **`/cto/78`:** after handed-off, work on in short steps and start narrow
   sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
   the hand-over (gauge texts: item 136). ETAs given: cold read 08:45,
   the go request 09:15, the signing preparation 09:20 UTC.
