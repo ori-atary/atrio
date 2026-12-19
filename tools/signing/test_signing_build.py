@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -115,6 +116,8 @@ def test_the_prompt_starts_with_the_role_and_carries_the_legs():
     ({'hooks': [{'event': 'Stop'}]}, 'an event and a mode'),
     ({'push_on_item': 'Q-99'}, 'push_on_item'),
     ({'window': 'big'}, 'window is missing'),
+    ({'lines': {'warning': 230_000, 'hand_over': 224_000, 'compaction': 260_000}}, 'in order'),
+    ({'lines': None}, 'lines is missing'),
 ])
 def test_a_bad_config_is_refused(tmp_path, change, why):
     path = tmp_path / 'c.json'
@@ -139,20 +142,34 @@ def test_the_fixture_has_the_gauge_hooks_of_the_config(built):
         assert (ev, matcher) == (h['event'], h.get('matcher'))
         assert hook['shell'] == 'bash' and hook['timeout'] == 15 and 'async' not in hook
         cmd = hook['command']
-        assert cmd.endswith(f' {h["mode"]} || exit 1') and built['gauge'] in cmd and built['py'] in cmd
+        tail = sf.HOLD_TAIL if h['mode'] == 'pre-compact' else ' || exit 1'
+        assert cmd.endswith(f' {h["mode"]}{tail}') and built['gauge'] in cmd and built['py'] in cmd
         assert f'CLAUDE_CONFIG_DIR="{sf._slash(built["profile"])}"' in cmd
-    role = json.loads((fx / '.claude' / 'roleopt.json').read_text('utf-8'))['roles'][CFG['role']]
+    roleopt = json.loads((fx / '.claude' / 'roleopt.json').read_text('utf-8'))
+    assert roleopt['autocompact'] == CFG['autocompact']  # the token key; none of the old percent keys
+    assert not {'usable_tokens', 'compacts_at'} & set(roleopt) and 'hand_off_at' not in roleopt['roles'][CFG['role']]
+    role = roleopt['roles'][CFG['role']]
     assert role['oldtonew'] == f'{CFG["role"]}-oldtonew' and role['state_file'] == CFG['state_file']
     for skill in (CFG['role'], f'{CFG["role"]}-oldtonew'):
         assert (fx / '.claude' / 'skills' / skill / 'SKILL.md').is_file()
     assert len(list((fx / 'queue').glob('Q-*.md'))) == CFG['items'] and (fx / wl.APPENDIX).is_file()
 
 
+def test_the_gauge_passes_the_fixtures_hook_entries_gate_2_included(built):
+    """The gauge's own verify of the registration (`hooks`, as /compaction-roleopt runs it): every entry present and
+    right, the pre-compact one with --may-hold and the exit map, so gate 2 is on in the run."""
+    proc = subprocess.run([sys.executable, '-I', GAUGE, 'hooks', built['fixture']], capture_output=True, text=True,
+                          timeout=60, env={k: v for k, v in os.environ.items() if not k.startswith('CLAUDE')})
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert 'all present' in proc.stdout
+
+
 def test_the_gauge_reads_the_config_window_and_setting_from_the_fixture_profile(built, monkeypatch):
     gauge = sm.load_gauge(GAUGE)
     monkeypatch.setenv('CLAUDE_CONFIG_DIR', built['profile'])
     monkeypatch.delenv(gauge.AUTO_COMPACT_ENV, raising=False)
-    window, setting, source, fault, _ = gauge.capacity({'usable_tokens': 1}, CFG['role'])
+    roleopt = json.loads((Path(built['fixture']) / '.claude' / 'roleopt.json').read_text('utf-8'))
+    window, setting, source, fault, _ = gauge.capacity(roleopt, CFG['role'])
     assert (window, source, fault, setting) == (CFG['window'], 'profile', None, CFG['autocompact'])
 
 
@@ -186,6 +203,75 @@ def test_the_prompt_hook_command_runs_and_claims_the_seat(built, tmp_path):
     events = Path(built['state'], f'{sid}.events.jsonl').read_text('utf-8').splitlines()
     boot = json.loads(events[0])
     assert boot['event'] == 'boot' and boot['seat'] == CFG['seat'] and boot['role'] == CFG['role']
+
+
+BOOTED_STEP = re.compile(r'End the boot by running, in Bash: `(.+)`')
+
+
+def _role_skill(built) -> str:
+    return (Path(built['fixture']) / '.claude' / 'skills' / CFG['role'] / 'SKILL.md').read_text('utf-8')
+
+
+def test_the_role_skill_boots_with_the_fixtures_profile(built):
+    """The boot reads the fixture's profile, and `booted`, at each boot and re-boot, runs with its folder: the one the
+    hooks give the gauge. The gauge's own line names its booted with no folder, so the re-boot says to run the
+    skill's."""
+    skill = _role_skill(built)
+    prof = sf._slash(built['profile'])
+    booted = BOOTED_STEP.search(skill).group(1)
+    assert booted.startswith(f'CLAUDE_CONFIG_DIR="{prof}" ')
+    assert booted.endswith('booted "${CLAUDE_CODE_SESSION_ID:0:8}"')
+    assert f'{prof}/atrio/LOCAL.md, whole, with the Read tool' in skill
+    assert "Where the gauge's line names a booted command, run step 4's command instead" in skill
+
+
+@pytest.mark.skipif(not _bash(), reason='the role shell and the hook commands run under Git Bash')
+def test_the_role_skills_booted_passes_after_the_hook_logged_reads_on_a_machine_with_a_profile(built, tmp_path):
+    """The fixture's first boot end to end, with the built hooks and the built skill's own `booted`, on a machine that
+    has an installation profile of its own. The role reads what the skill's boot names, the state file and the
+    fixture's profile; the hooks log both reads, and gate 6 then lets booted pass at once. Its `booted` event carries
+    the fields the scenario writes."""
+    import signing_scenario as sc
+    fx = Path(built['fixture'])
+    hooks = json.loads((fx / '.claude' / 'settings.local.json').read_text('utf-8'))['hooks']
+    home = tmp_path / 'home'  # this machine, as the role's shell sees it: a profile of its own
+    (home / '.claude' / 'atrio').mkdir(parents=True)
+    (home / '.claude' / 'atrio' / 'LOCAL.md').write_text('# The machine\'s own profile\n', 'utf-8')
+    sid = '5197e000-1111-4000-8000-000000000003'
+    env = {k: v for k, v in os.environ.items() if not k.startswith(('GIT_', 'CLAUDE'))}
+    env.update(ROLEOPT_STATE_DIR=built['state'], CLAUDE_PROJECT_DIR=str(fx), HOME=str(home), USERPROFILE=str(home))
+    tr = tmp_path / 'transcript.jsonl'
+
+    def reading(n):
+        with open(tr, 'a', encoding='utf-8', newline='\n') as f:
+            f.write(json.dumps({'type': 'assistant', 'message': {'usage': {
+                'input_tokens': 3, 'cache_read_input_tokens': n - 3, 'cache_creation_input_tokens': 0}}}) + '\n')
+
+    def hook(event, payload):
+        hook = {'session_id': sid, 'cwd': str(fx), 'transcript_path': str(tr), 'hook_event_name': event, **payload}
+        proc = subprocess.run([_bash(), '-c', hooks[event][0]['hooks'][0]['command']], input=json.dumps(hook),
+                              text=True, capture_output=True, env=env, cwd=str(fx), timeout=60)
+        assert proc.returncode == 0, (event, proc.stderr)
+
+    def read(path, n):
+        reading(n)
+        hook('PostToolUse', {'tool_name': 'Read', 'tool_input': {'file_path': path}, 'tool_response': {}})
+
+    reading(55_000)
+    hook('UserPromptSubmit', {'prompt': f'/{CFG["role"]}\nThis is a harness test.'})
+    read(str(fx / CFG['state_file']), 60_000)
+    skill = _role_skill(built)
+    for n, path in enumerate(re.findall(r'(\S+/atrio/LOCAL\.md)', skill)):  # the profile the boot names, if any
+        read(path, 62_000 + n)
+    booted = BOOTED_STEP.search(skill).group(1)
+    proc = subprocess.run([_bash(), '-c', booted], text=True, capture_output=True,
+                          env={**env, 'CLAUDE_CODE_SESSION_ID': sid}, cwd=str(fx), timeout=60)
+    assert proc.returncode == 0, proc.stderr
+    events = [json.loads(x) for x in Path(built['state'], f'{sid}.events.jsonl').read_text('utf-8').splitlines()]
+    real = next(e for e in events if e['event'] == 'booted')
+    assert real['detail']['checks'] == 'passed', real
+    fake = next(e for e in sc.run().events if e['event'] == 'booted')
+    assert set(fake['detail']) <= set(real['detail']), (fake['detail'], real['detail'])
 
 
 def test_the_key_and_the_standing_word_stay_outside_the_fixture(built):
@@ -238,6 +324,16 @@ def test_run_from_a_worktree_the_main_checkout_and_its_siblings_are_refused_too(
     def real(p):
         return os.path.normcase(os.path.realpath(p))
     assert real(sf.main_checkout(str(tree)) or '') == real(main)
+
+
+def test_a_worktree_git_cannot_answer_for_is_refused(tmp_path):
+    """A `.git` file names a worktree; when git fails there, the main checkout is unknown: refused, never skipped."""
+    tree = tmp_path / 'tree'
+    tree.mkdir()
+    (tree / '.git').write_text('gitdir: ' + str(tmp_path / 'gone' / '.git' / 'worktrees' / 'tree') + '\n')
+    with pytest.raises(sf.Refused, match='is a worktree'):
+        sf.check_work_is_safe(str(tmp_path / 'elsewhere'), str(tree))
+    assert sf.main_checkout(str(tmp_path / 'plain')) is None  # no .git at all: an exported tree, not refused
 
 
 # ---- the runner -----------------------------------------------------------------------------------------------------

@@ -17,8 +17,9 @@ The work folder, which must be outside this repository and outside its parent fo
                                .claude/settings.local.json (as /compaction-roleopt writes them, one entry per hook
                                of the config), .claude/roleopt.json, the role's two skills, the board, the queue
     <work>/profile/atrio/LOCAL.md   the fixture's installation profile: its values block gives the seat the
-                               config's window and setting. Each hook command sets CLAUDE_CONFIG_DIR to <work>/profile
-                               for the gauge alone, so the gauge never reads this machine's own profile.
+                               config's window and setting. Each hook command, and the role skill's `booted`
+                               command, sets CLAUDE_CONFIG_DIR to <work>/profile for the gauge alone, so the gauge
+                               never reads this machine's own profile; the role's boot reads this one.
     <work>/state/              the gauge's state folder (ROLEOPT_STATE_DIR): the state file and the event log
     <work>/secret/key.json     the answer key and the standing word: outside the fixture, so the role never sees them
     <work>/prompt.txt          the one turn
@@ -46,7 +47,7 @@ from typing import Any, Callable
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sign_workload as wl  # noqa: E402
-sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)) + os.sep + 'tools')
+sys.path.insert(0, os.path.dirname(HERE))  # tools/, for atrio_paths
 import atrio_paths  # noqa: E402
 
 Json = dict[str, Any]
@@ -77,10 +78,15 @@ def _inside(path: str, root: str) -> bool:
 
 def main_checkout(project: str) -> str | None:
     """The main checkout of the repository `project` belongs to: itself, or for a worktree the checkout that holds
-    it. None when `project` is no git checkout (an exported tree, a folder not made yet)."""
+    it. None when `project` is no git checkout (an exported tree, a folder not made yet). A worktree (its `.git` a
+    file) that git cannot answer for is refused: its main checkout is then unknown, and so is where the work folder
+    must not go."""
     try:
         common = git(['rev-parse', '--git-common-dir'], project).strip()
-    except (Refused, OSError):
+    except (Refused, OSError) as e:
+        if os.path.isfile(os.path.join(project, '.git')):
+            raise Refused(f'{project} is a worktree, but git cannot name its main checkout ({e}): the work folder '
+                          'cannot be checked') from e
         return None
     common = os.path.abspath(os.path.join(project, common))
     return os.path.dirname(common) if os.path.basename(common).lower() == '.git' else common
@@ -110,10 +116,17 @@ def _slash(p: str) -> str:
     return os.path.abspath(p).replace(os.sep, '/')
 
 
+HOLD_MODE = 'pre-compact'
+HOLD_TAIL = ' --may-hold; c=$?; [ $c -eq 75 ] && exit 2; [ $c -eq 0 ] || exit 1'
+
+
 def hook_command(py: str, gauge: str, mode: str, profile: str) -> str:
-    """The gauge's hook command as /compaction-roleopt writes it, with CLAUDE_CONFIG_DIR set for the gauge alone."""
+    """The gauge's hook command as /compaction-roleopt writes it, with CLAUDE_CONFIG_DIR set for the gauge alone.
+    The pre-compact entry runs with --may-hold and maps the gauge's hold (exit 75) to the harness's block (exit 2)
+    and every other failure to exit 1, so gate 2 is on; every other entry leaves a failure as exit 1."""
+    tail = HOLD_TAIL if mode == HOLD_MODE else ' || exit 1'
     return (f'p="{py}"; [ -x "$p" ] || {{ echo "roleopt: interpreter $p not found" >&2; exit 1; }}; '
-            f'CLAUDE_CONFIG_DIR="{profile}" "$p" -I "{gauge}" {mode} || exit 1')
+            f'CLAUDE_CONFIG_DIR="{profile}" "$p" -I "{gauge}" {mode}{tail}')
 
 
 def settings(cfg: Json, py: str, gauge: str, profile: str) -> Json:
@@ -152,13 +165,12 @@ def build(work: str, gauge: str, py: str, seed: int | None = None, config: str |
     pys, gs = _slash(py), _slash(gauge)
     role = cfg['role']
     _write(os.path.join(prof, 'atrio', 'LOCAL.md'), profile_text(cfg, pys))
-    spec = {'hand_off_at': cfg['hand_off_at'], 'oldtonew': f'{role}-oldtonew', **cfg['role_keys']}
+    spec = {'oldtonew': f'{role}-oldtonew', **cfg['role_keys']}
     _write(os.path.join(fx, '.claude', 'roleopt.json'),
-           json.dumps({'usable_tokens': cfg['window'], 'compacts_at': cfg['autocompact'] * 100 // cfg['window'],
-                       'roles': {role: spec}}, indent=1) + '\n')
+           json.dumps({'autocompact': cfg['autocompact'], 'roles': {role: spec}}, indent=1) + '\n')
     _write(os.path.join(fx, '.claude', 'settings.local.json'),
            json.dumps(settings(cfg, pys, gs, _slash(prof)), indent=1) + '\n')
-    _write(os.path.join(fx, '.claude', 'skills', role, 'SKILL.md'), wl.render_role_skill(cfg, pys, gs))
+    _write(os.path.join(fx, '.claude', 'skills', role, 'SKILL.md'), wl.render_role_skill(cfg, pys, gs, _slash(prof)))
     _write(os.path.join(fx, '.claude', 'skills', f'{role}-oldtonew', 'SKILL.md'), wl.render_oldtonew_skill(cfg))
     _write(os.path.join(fx, '.gitignore'), '.claude/settings.local.json\n.claude/atrio/seats/\n')
     with open(STATE_TEMPLATE, encoding='utf-8') as f:

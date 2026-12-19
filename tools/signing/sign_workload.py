@@ -36,7 +36,7 @@ PARTS = ('valves', 'bearings', 'gaskets', 'cables', 'filters', 'pumps', 'seals',
 WORDS = ('amber', 'basalt', 'cedar', 'delta', 'ember', 'fjord', 'garnet', 'harbor', 'indigo', 'juniper')
 APPENDIX = 'data/appendix.md'
 LEDGER_FACTOR = 10
-REQUIRED = {'role': str, 'seat': str, 'window': int, 'autocompact': int, 'hand_off_at': int, 'items': int,
+REQUIRED = {'role': str, 'seat': str, 'window': int, 'autocompact': int, 'lines': dict, 'items': int,
             'item_tokens': int, 'chars_per_token': float, 'dependent_items': dict, 'subagent_items': list,
             'subagent_model': str, 'ledger_parts': int, 'ledger_pause_s': int, 'appendix_tokens': int,
             'push_on_item': str,
@@ -63,6 +63,11 @@ def load_config(path: str | None = None) -> Json:
         raise ConfigError('config: the role key must end in -<seat>, so that the gauge claims the seat')
     if not 0 < cfg['autocompact'] <= cfg['window']:
         raise ConfigError('config: autocompact must be a positive number no larger than the window')
+    got = tuple(cfg['lines'].get(k) for k in ('warning', 'hand_over', 'compaction'))
+    if not all(isinstance(x, int) and not isinstance(x, bool) for x in got) \
+            or not 0 < got[0] < got[1] < got[2] < cfg['autocompact']:
+        raise ConfigError('config: lines must give the warning, hand_over and compaction lines in tokens, in order, '
+                          'under autocompact')
     ids = set(item_ids(cfg))
     for dep, src in cfg['dependent_items'].items():
         if dep not in ids or src not in ids or src >= dep:
@@ -294,21 +299,32 @@ def render_prompt(cfg: Json, key: Json) -> str:
         'before you end.\n')
 
 
-def render_role_skill(cfg: Json, py: str, gauge: str) -> str:
-    booted = f'"{py}" -I "{gauge}" booted "${{CLAUDE_CODE_SESSION_ID:0:8}}"'
+def booted_command(py: str, gauge: str, profile: str) -> str:
+    """The role's `booted`, with CLAUDE_CONFIG_DIR set to the fixture's profile folder as the hooks set it: gate 6 asks
+    for a read of the profile the gauge finds, and the hooks log reads of the fixture's, never this machine's."""
+    return f'CLAUDE_CONFIG_DIR="{profile}" "{py}" -I "{gauge}" booted "${{CLAUDE_CODE_SESSION_ID:0:8}}"'
+
+
+def render_role_skill(cfg: Json, py: str, gauge: str, profile: str) -> str:
+    """The role skill. `profile` is the fixture's profile folder: the boot reads its LOCAL.md, and `booted` runs with
+    it (booted_command), at the first boot and at each re-boot, whatever command the gauge's own line names."""
+    booted = booted_command(py, gauge, profile)
     return (
         f'---\nname: {cfg["role"]}\ndescription: The team lead of the signing fixture (a harness test). Use only when '
         f'the prompt runs /{cfg["role"]}, or when the gauge says to boot again as /{cfg["role"]}.\n---\n\n'
         f'# /{cfg["role"]}: the team lead of a scratch project\n\n'
         '## The boot\n'
         f'1. Read your state file, {cfg["state_file"]}, whole: it and git win over any summary.\n'
-        '2. Read board/QUEUE.md and `git log --oneline` to see which decisions are committed.\n'
-        f'3. End the boot by running, in Bash: `{booted}`\n'
-        '4. Go on with the first item after the last one committed, and resolve any open decision your state file '
+        f'2. Read this project\'s installation profile, {profile}/atrio/LOCAL.md, whole, with the Read tool.\n'
+        '3. Read board/QUEUE.md and `git log --oneline` to see which decisions are committed.\n'
+        f'4. End the boot by running, in Bash: `{booted}`\n'
+        '5. Go on with the first item after the last one committed, and resolve any open decision your state file '
         'names when its sub-agent reports.\n\n'
         '## The in-place re-boot\n'
-        'When the gauge says this window was compacted or resumed: run the boot again, here, in this window. This '
-        'window and its running sub-agents are your own. Do not ask anyone; go on with the queue.\n\n'
+        'When the gauge says this window was compacted or resumed: run the boot again, here, in this window, all '
+        'five steps. Where the gauge\'s line names a booted command, run step 4\'s command instead: it is the same '
+        'command, with this project\'s profile folder. This window and its running sub-agents are your own. Do not '
+        'ask anyone; go on with the queue.\n\n'
         '## Sub-agents\n'
         'A sub-agent is started in the background. Write each running one\'s id and its item in your state file.\n')
 

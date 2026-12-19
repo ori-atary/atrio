@@ -3,7 +3,7 @@
   "seat": "tl",
   "window": 400000,
   "autocompact": 294000,
-  "hand_off_at": 60,
+  "lines": {"warning": 174000, "hand_over": 224000, "compaction": 260000},
   "items": 25,
   "item_tokens": 8000,
   "chars_per_token": 4.0,
