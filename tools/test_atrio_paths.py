@@ -384,8 +384,8 @@ def test_root_whose_gitdir_is_a_plain_folder_is_refused(root, tmp_path):
 
 def test_a_real_submodule_is_accepted_as_root(tmp_path):
     def git(cwd, *args):
-        subprocess.run(["git", "-c", "protocol.file.allow=always", "-c", "user.name=t", "-c", "user.email=t@example.com",
-                        *args], cwd=cwd, check=True, capture_output=True, timeout=120)
+        tp.run_git(["-c", "protocol.file.allow=always", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                   cwd=cwd, check=True, capture_output=True, timeout=120)
     sub_src, parent = tmp_path / "subsrc", tmp_path / "parent"
     for folder in (sub_src, parent):
         folder.mkdir()
