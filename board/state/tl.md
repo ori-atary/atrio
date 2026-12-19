@@ -111,6 +111,9 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 - None.
 
 ## Messages sent, not yet acknowledged
+- 11:12 UTC 12-19 to the CTO: `sign_marks.py run` exits 0 only on all PASS; marks 4 and the ignored-warning check
+  can be exercised headless by tuning `subagent_items`/`push_on_item`/`appendix_tokens` (run 1 missed by timing; my
+  "cannot" was wrong); proposed a tuned third run after run 2 (12M/18M), needs the CTO's word.
 - 10:39 UTC 12-19 to the CTO and the Architect: hold pushes, Gate1Bash MERGING. REFUSED at once (no tests run):
   my record's `ceo_only` held text (merge.py reads must-fix numbers; fixed to [] in 2a6bab0, unpushed), and the CTO's
   go records need `kind: go` and `paths` as a list (merge.py read_go). The CTO fixed both go records (1fe0f97, carrying my
