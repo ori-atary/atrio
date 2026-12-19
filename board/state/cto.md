@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 02:00 local. Re-booted in place after a resume (the desk's windows restarted about 01:59): guard pass, gate 6 refused `booted` once until LOCAL.md was read, then passed; checked in. The TL window shows offline: asked the CEO to reopen it with /atrio-tl if closed. Earlier: CTO handed over in place. GaugeFU FAILED its review at ec1c038 (check's held-compaction rule would pass a wrong setting); one-line fix round after the TL's boot. HarnessFU finishing its phase. The TL is handing over in place.
+Last event covered: 2026-12-19 02:12 local. The manual starts now (-17-8/cto/4, the Architect, about 6M); item 133 (A17, gap 35,308). Re-booted in place after a resume (the desk's windows restarted about 01:59): guard pass, gate 6 refused `booted` once until LOCAL.md was read, then passed; checked in. The TL window shows offline: asked the CEO to reopen it with /atrio-tl if closed. Earlier: CTO handed over in place. GaugeFU FAILED its review at ec1c038 (check's held-compaction rule would pass a wrong setting); one-line fix round after the TL's boot. HarnessFU finishing its phase. The TL is handing over in place.
 
 ## Now
 - **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
