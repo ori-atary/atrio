@@ -800,16 +800,15 @@ def test_a_held_compaction_whose_first_try_was_below_the_band_stays_out(c: C) ->
     assert 'OUT OF the band' in comp and "the holds' doing" not in comp
 
 
-def test_only_the_holds_after_the_last_handed_off_are_counted(c: C) -> None:
+def test_holds_then_handed_off_then_a_compaction_past_the_band_are_the_holds_doing(c: C) -> None:
     hi = SETTING - 15_000
     hold = lambda m, r, i: ev('refused', 'at the line', 'at the line', m, r, gate=2, call='compaction', hold=i, of=10)
-    evs = FULL[:4] + [hold(20, 100_000, 1), hold(21, 101_000, 2), FULL[4], hold(22, hi - 5_000, 1),
-                      hold(23, hi - 4_000, 2), ev('compaction', 'handed off', 'compacting', 30, hi + 8_000,
-                                                 kind='at the line', trigger='auto', hook_age_s=12, over_line=True,
-                                                 handed_off=True)] + FULL[6:]
+    evs = FULL[:4] + [hold(20, hi - 5_000, 1), hold(21, hi - 4_000, 2), FULL[4],
+                      ev('compaction', 'handed off', 'compacting', 30, hi + 8_000, kind='at the line', trigger='auto',
+                         hook_age_s=12, over_line=True, handed_off=True)] + FULL[6:]
     write_log(c, evs)
     comp = mark(check(c, 'cafe0001'), 'the compaction point')
-    assert 'across 2 holds of gate 2' in comp and 'OUT OF' not in comp
+    assert "the holds' doing" in comp and 'across 2 holds of gate 2' in comp and 'OUT OF' not in comp
 
 
 def test_a_compaction_past_the_band_with_no_holds_logged_stays_out_of_the_band(c: C) -> None:

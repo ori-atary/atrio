@@ -2361,9 +2361,10 @@ def _check(args: list[str]) -> None:
             band = f'{"in" if lo <= got <= hi else "OUT OF"} the band {lo} to {hi}'
             # A compaction gate 2 held came after the holds' own turns. The first hold's reading is where the harness
             # first tried to compact: it must itself lie in the band, or the setting is wrong and the holds only
-            # hide it. Only the holds after the last `handed-off` count; that command clears the gauge's own count.
-            last_ho = max((i for i, e in enumerate(span) if e.get('event') == 'handed-off'), default=-1)
-            holds = [e for e in span[last_ho + 1:] if e.get('event') == 'refused'
+            # hide it. Gate 2 never holds after `handed-off`, so every hold in the span came before it.
+            # The first-try anchor is the gauge's reading, while `got` may be the harness's count. Two cases fall to
+            # OUT, on the safe side: a first hold with no reading, and a compaction with a count but no gauge reading.
+            holds = [e for e in span if e.get('event') == 'refused'
                      and cast(Json, e.get('detail') or {}).get('gate') == 2]
             first_r = holds[0].get('reading') if holds else None
             last_r = ce.get('reading')
