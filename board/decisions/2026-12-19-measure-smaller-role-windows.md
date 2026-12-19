@@ -15,3 +15,17 @@ will be measured against how much we improved in tokens waste and, of course, in
   steps, hand-overs and re-boots that went wrong).
 - On that evidence the CTO brings a recommendation on a smaller window. The spend tool's model puts the cheapest
   priced point near 225k. Any change goes through the CEO's go and his `/atrio` window. Backlog item 135.
+
+## Addendum, the same morning: one size need not fit all three
+
+**The CEO's words:** "keep in mind that the CTO is the front of the entire project. That's what the user feels. So
+reducing that one and having too many hands over might feel off. So I would think really carefully if I want to reduce
+it even more. The team leader, that's more of a functional thing, because I guess his window gets the most filled and
+he's the one wasting the most. ... if it makes things better without harming the general performance, it might be
+good. And regarding the architect, I don't really know. You call it."
+
+**What it means for the recommendation (item 135):**
+- **CTO:** the CEO's front. A smaller window only with strong evidence that the extra hand-overs do not show to the
+  CEO; the default is to keep 400,000.
+- **TL:** the first candidate for a smaller window, judged on tokens saved against general performance.
+- **Architect:** the CTO's call, on the same measures.
