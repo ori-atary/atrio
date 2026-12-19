@@ -534,3 +534,151 @@ def test_gate_1_marks_say_which_case_a_window_did_not_show(kw, panel, peer):
 def test_a_gate_1_block_in_only_one_record_fails_both_marks(kw, why):
     marks = _g1(_gate1_window(**kw))
     assert all(m.verdict == sm.FAIL and why in m.text for m in marks.values()), [m.text for m in marks.values()]
+
+
+# ---- fix round 1 of Lane HarnessFU (brief atrio-20261216-2) ---------------------------------------------------------
+
+def test_every_gate_event_in_the_table_is_read_by_a_mark():
+    """A table entry no mark reads proves nothing and hides what the checker skips."""
+    src = Path(sm.__file__).read_text(encoding='utf-8')
+    assert [n for n in sm.GATE_EVENTS if src.count(repr(n)) < 2] == []
+
+
+def _state_with(monkeypatch, change):
+    orig = sc.Scenario.state_text
+    monkeypatch.setattr(sc.Scenario, 'state_text', lambda self: change(orig(self)))
+
+
+@pytest.mark.parametrize('change', [lambda t: t.replace('# State of the TL', '# State of the TL [v2]', 1),
+                                    lambda t: t.replace('- lesson 0', '- [x] lesson 0')])
+def test_mark_9_passes_the_gauges_cut_of_a_head_that_holds_a_bracket(monkeypatch, change):
+    """A `]` in the head's lines (a version tag, a checkbox) is not the cut's pointer."""
+    _state_with(monkeypatch, change)
+    m = _marks(sc.run(head_cut_budget=True))['9']
+    assert m.verdict == sm.PASS and 'lines 1 to ' in m.text, m.text
+
+
+def test_mark_9_passes_the_gauges_cut_after_a_resumes_text():
+    """A resume's session-start text came first in the same request, its top line saying to read on from the same
+    line: the cut is measured from the compaction's own text."""
+    r = sc.run(head_cut_budget=True)
+    k, e = next((k, e) for k, e in enumerate(r.transcript) if (e.get('attachment') or {}).get('type') ==
+                'hook_additional_context' and sm.TEXT_MARKERS['session_start'] in e['attachment']['content'][0])
+    first = json.loads(json.dumps(e))
+    a = first['attachment']
+    a['content'] = [a['content'][0].replace(sm.TEXT_MARKERS['session_start'], 'this window was resumed')
+                    .split('\n[the head of')[0]]
+    r.transcript.insert(k, first)
+    m = _marks(r)['9']
+    assert m.verdict == sm.PASS and 'lines 1 to ' in m.text, m.text
+
+
+def _cut_lines(r: sm.Run) -> int:
+    return next(e for e in r.events if e['event'] == 'session-start')['detail']['sizes']['head_lines']
+
+
+@pytest.mark.parametrize('blank', [False, True])
+def test_mark_9_passes_the_gauges_cut_when_the_next_line_overflows_by_one(monkeypatch, blank):
+    """The line after the cut is one character too long to fit. Before the cut, a blank line: the gauge then drops
+    two line ends, not one, and the checker counts both."""
+    size = {'L': 4000}
+
+    def change(t: str) -> str:
+        base = t.split('\n- lesson 000')[0]
+        return base + ('f' * 99 + '\n') * 75 + ('\n' if blank else 'g\n') + 'X' * size['L'] + '\n' + 'tail\n' * 30
+    _state_with(monkeypatch, change)
+    cut = _cut_lines(sc.run(head_cut_budget=True))  # X far too long: the cut is just before it
+    lo, hi = 1, size['L']
+    while lo < hi:  # the shortest X that still does not fit
+        size['L'] = (lo + hi) // 2
+        if _cut_lines(sc.run(head_cut_budget=True)) == cut:
+            hi = size['L']
+        else:
+            lo = size['L'] + 1
+    size['L'] = lo
+    r = sc.run(head_cut_budget=True)
+    assert _cut_lines(r) == cut and r.states[-1][1].split('\n')[cut - 1] == ('' if blank else 'g')
+    m = _marks(r)['9']
+    assert m.verdict == sm.PASS, m.text
+    size['L'] = lo - 1  # one shorter fits: a cut before it would be wrong, and is
+    r = sc.run(head_cut_budget=True)
+    assert _cut_lines(r) == cut + 1
+
+
+def _turn_before(run: sm.Run, starter: dict) -> sm.Run:
+    """An older turn, ended, then the block's turn started by `starter` in place of the window's own first prompt."""
+    base = {'entrypoint': run.transcript[0]['entrypoint'], 'version': sc.VERSION}
+    t = sm.when(run.transcript[0]['timestamp'])
+    run.transcript[1:1] = [
+        {'type': 'assistant', 'timestamp': sc.iso(t + 1, True), **base,
+         'message': {'id': 'm0', 'content': [{'type': 'text', 'text': 'done'}], 'usage': {'input_tokens': 3}}},
+        {'type': 'system', 'subtype': 'turn_duration', 'timestamp': sc.iso(t + 2, True), **base},
+        {**starter, 'timestamp': sc.iso(t + 3, True), **base}]
+    return run
+
+
+@pytest.mark.parametrize('starter', [
+    {'type': 'user', 'origin': {'kind': 'task-notification'},
+     'message': {'content': '<task-notification><task-id>a1</task-id></task-notification>'}},
+    {'type': 'user', 'message': {'content': '<command-name>/sign-tl</command-name>'}},
+    {'type': 'user', 'message': {'content': 'a prompt that names no origin'}}],
+    ids=['task notice', 'typed command', 'no origin'])
+def test_gate_1_after_a_peers_message_needs_a_turn_the_peer_started(starter):
+    """A peer's message started an older turn; the block's turn began otherwise. The walk back stops at its start."""
+    marks = _g1(_turn_before(_gate1_window(), starter))
+    assert marks["gate 1 after a peer's message"].verdict == sm.NOTEX, [m.text for m in marks.values()]
+    assert marks['gate 1 in the panel'].verdict == sm.PASS
+
+
+def test_gate_1_after_a_peers_message_queued_while_the_turn_ran():
+    run = _gate1_window(origin='human')
+    run.transcript.insert(1, {'type': 'attachment', 'timestamp': sc.iso(sc.T0 + 1, True), 'entrypoint': sm.PANEL,
+                              'version': sc.VERSION, 'attachment': {
+                                  'type': 'queued_command', 'commandMode': 'prompt', 'isMeta': True,
+                                  'origin': {'kind': 'peer'}, 'prompt': 'please also look at Q-03'}})
+    assert _g1(run)["gate 1 after a peer's message"].verdict == sm.PASS
+
+
+def _version(run: sm.Run) -> sm.Mark:
+    return next(m for m in sm.check_window(run) if m.key == sm.VERSION)
+
+
+def test_a_window_that_lived_through_an_update_is_held_to_the_version_of_what_is_judged():
+    """Entries before the judged ones were written by an older extension: only the judged entries' version counts."""
+    run = _gate1_window()
+    old = {'type': 'user', 'timestamp': sc.iso(sc.T0 - 600, True), 'entrypoint': sm.PANEL, 'version': '2.1.300',
+           'origin': {'kind': 'human'}, 'message': {'content': 'an older turn'}}
+    run.transcript.insert(0, old)
+    m = _version(run)
+    assert m.verdict == sm.PASS and '2.1.300' not in m.text, m.text
+    run.transcript[-1]['version'] = '2.1.300'  # gate 1's block, judged, of another version still fails the mark
+    m = _version(run)
+    assert m.verdict == sm.FAIL and 'records 2.1.300' in m.text, m.text
+
+
+def test_a_window_cycle_is_held_to_the_version_from_its_boot_on():
+    r = sc.run()
+    r.transcript[:0] = [{'type': 'user', 'timestamp': sc.iso(sc.T0 - 600, True), 'version': '2.1.300',
+                         'message': {'content': 'an older session'}}]
+    m = _version(r)
+    assert m.verdict == sm.PASS, m.text
+
+
+def test_the_stale_state_leg_counts_only_gate_1s_blocks_for_the_record():
+    """Gate 1 also blocked once for the boot after the compaction: that block is not the record's."""
+    r = sc.run()
+    i = next(n for n, e in enumerate(r.events) if e['event'] == 'session-start')
+    r.events.insert(i + 1, {**r.events[i], 'event': 'refused', 'from': 'booting', 'to': 'booting',
+                            'detail': {'gate': 1, 'call': 'stop',
+                                       'why': ['the boot is not done: the state file not read; then run booted']}})
+    m = _marks(r)
+    assert m[sm.LEGS[1]].verdict == sm.PASS, m[sm.LEGS[1]].text
+
+
+def test_mark_8_finds_gate_2s_let_through_logged_after_the_compaction():
+    """The gauge logs `compaction`, then gate 2's `gate miss`: mark 8 searches up to the session-start."""
+    r = sc.run(gate2_spent=True, no_handed_off=True)
+    miss = r.events.pop(next(n for n, e in enumerate(r.events) if e['event'] == 'gate miss'))
+    r.events.insert(max(n for n, e in enumerate(r.events) if e['event'] == 'compaction') + 1, miss)
+    m = _marks(r)['8']
+    assert m.verdict == sm.FAIL and 'bound ran out' in m.text, m.text

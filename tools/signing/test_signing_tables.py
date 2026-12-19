@@ -82,9 +82,16 @@ def _events() -> list[tuple[str, dict[str, Any] | None]]:
 
 
 def _texts() -> list[str]:
-    """Every string the gauge can print: its literals, and its f-strings with the line names put in."""
+    """Every string the gauge can print: its literals, and its f-strings with the line names put in. Docstrings are
+    left out: they print nothing, and a text reworded in the code but still quoted in one must not pass."""
     out = []
+    docs = {id(d.body[0].value) for d in ast.walk(TREE)
+            if isinstance(d, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and d.body
+            and isinstance(d.body[0], ast.Expr) and isinstance(d.body[0].value, ast.Constant)
+            and isinstance(d.body[0].value.value, str)}
     for n in ast.walk(TREE):
+        if id(n) in docs:
+            continue
         if isinstance(n, ast.Constant) and isinstance(n.value, str):
             out.append(n.value)
         elif isinstance(n, ast.JoinedStr):
@@ -143,6 +150,19 @@ def test_a_stale_entry_in_any_table_is_caught():
     assert len(got) == 4, got
     got = stale({'x': ('refused', {'gate': 1, 'call': 'compaction'})}, {}, {}, sm.NAMES)
     assert got == ["GATE_EVENTS 'x': no 'refused' event with {'gate': 1, 'call': 'compaction'}"]
+
+
+def test_a_printed_text_reworded_in_the_code_alone_is_caught(monkeypatch):
+    """The hand-over text and gate 1's record reason, reworded where the gauge prints them; its docstrings still quote
+    the old words, and must not keep the tables passing."""
+    src = Path(sm.GAUGE).read_text(encoding='utf-8')
+    a = 'tokens used, past {NAMES["hand_over"]} ({hand_at} tokens)'
+    b = "is older than this turn\\'s newest record '"
+    assert src.count(a) == 1 and src.count(b) == 1, (src.count(a), src.count(b))
+    mutated = src.replace(a, a.replace('past', 'over')).replace(b, b.replace('older than', 'behind'))
+    monkeypatch.setattr(sys.modules[__name__], 'TREE', ast.parse(mutated))
+    got = stale(sm.GATE_EVENTS, sm.TEXT_MARKERS, sm.LINE_KEYS, sm.NAMES)
+    assert sorted(x.split(':')[0] for x in got) == ["TEXT_MARKERS 'gate_1_record'", "TEXT_MARKERS 'hand_over'"], got
 
 
 def test_the_constants_the_checker_reads_are_in_the_gauge():
