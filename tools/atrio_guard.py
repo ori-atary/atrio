@@ -2161,7 +2161,7 @@ def _entry(config, agent, lenient=False):
     table = config["sub_agents"]
     if not isinstance(table, dict):
         raise Refuse("atrio.json sub_agents is present but is not a table; the guard refuses every sub-agent call")
-    # a key is matched case-folded (finding 19 of the v2.7.1 review): `Atrio-Helper` written for `atrio-helper` would
+    # a key is matched case-folded (finding 19 of the v2.7.1 review): `Pj-Helper` written for `pj-helper` would
     # otherwise leave the type unnamed, judged by the unnamed rules and not by its own entry
     keys = [k for k in table if isinstance(k, str) and tp.fold(k) == tp.fold(agent)]
     if len(keys) > 1:

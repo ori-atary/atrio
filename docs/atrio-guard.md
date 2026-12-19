@@ -142,7 +142,7 @@ UNC, a stray colon) is refused with "give a full drive path".
 
 `paths`, `write_allowlist`, `spawn_agent_types` (a table of seat kind to list; absent, the v2.6 reading),
 `readonly_agent_types`, `integration_branch` (default `main`), and under `sub_agents.<type>` (the type matched with
-its ASCII letters case-folded since v2.7.1, so `Atrio-Helper` judges `atrio-helper`; two keys that differ only in
+its ASCII letters case-folded since v2.7.1, so `Pj-Helper` judges `pj-helper`; two keys that differ only in
 case refuse every call of that type): `tools` (a list: the
 entry is a helper's), `no_write` (a class name or list), `no_merge`, `no_push_to`, `write_only_outside_repo`,
 `no_commit_or_push`. An entry with `tools` carries `no_commit_or_push` and `no_merge` whether or not it names them.
