@@ -134,8 +134,8 @@ The boundaries:
     set: a load is 1.3 times its measured average; an allowance is the same and never below the largest measured;
     a limit is a percentile, a rule a role keeps and not a size it needs. A value that is none of these says what
     it is: chosen, derived, or the harness's. Decided: the CEO, `board/decisions/2026-12-18-named-context-lines.md`
-    (consults `atrio-20261218-3` and `atrio-20261218-4`); in the standard since `63beb2d`, in the gauge's rule for the lines since `6d5dff9`. Not yet
-    true of one section of `gauge-failures.md` ("Capacity: the denominator"), which that page marks.
+    (consults `atrio-20261218-3` and `atrio-20261218-4`); in the standard since `63beb2d`, in the gauge's rule for the lines since `6d5dff9`. The
+    gauge page's capacity section, the last to say otherwise, was trued up on 2026-12-19.
 17. **The gauge's settings carry token amounts only.** A line is never set by a percent: each is a fixed number
     of tokens under the auto-compact setting, and the one number a project or a profile gives is that setting
     (`autocompact`). The old keys (`usable_tokens`, `compacts_at`, a role's `hand_off_at`) are read for one release

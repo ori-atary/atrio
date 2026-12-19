@@ -51,22 +51,40 @@ after 40 minutes. The 40 minutes stay under the shortest idle compaction measure
 **This repository's lines:** the seats' setting is 400,000, so the short-step line is at 280,000, the hand-over line
 at 330,000 and the compaction point at 366,000 (the gauge's own notice in the Architect's window, 2026-12-18).
 
-## Capacity: the denominator
+## Capacity: the reading, the window and the setting
 
-**Not yet trued up after Lane Lines (`6d5dff9`).** This section was written for the percent rule. The lines no
-longer use a percent ("The lines, by the rule", above); what it says of where a seat's setting is read, the
-profile block, still holds. The Architect rewrites it next.
+Trued up on 2026-12-19 against the gauge on `main` (`capacity`, `effective_setting` and `used_tokens` in
+`skills/compaction-roleopt/roleopt_gauge.py`, read at `cca0ce9`). Until Lane Lines (`6d5dff9`) this section was
+"Capacity: the denominator": the gauge then divided the tokens used by the window and placed its lines at percents.
+It divides nothing now. It takes three numbers, all in tokens:
 
-The gauge's percentage is `used tokens * 100 / context window`.
-
-- **Used tokens:** input, cache-read and cache-creation tokens of the newest main-thread reply, the three counts the
-  harness sums as `total_input_tokens`.
-- **Context window:** the `context_window` of the window's seat in the installation profile. It is the model's own
-  window, `context_window_size` in the harness. A setting of 650,000 is 65 % of a 1,000,000 window; from v2.7 the setting that
-  `/compaction-roleopt` gives is that plus the 34,000 gap, 684,000 for such a window.
+- **The reading:** the input, cache-read and cache-creation tokens of the newest main-thread reply in the
+  transcript, the three counts the harness sums as `total_input_tokens`. A sub-agent's reply is not counted. A
+  transcript whose newest record is a compaction gives no reading until the next reply.
+- **The setting:** the auto-compact setting. The three lines are placed down from it ("The lines, by the rule",
+  above), and each reading is compared with them.
+- **The window:** the seat's `context_window` in the installation profile; where the profile gives none, the
+  project's `usable_tokens` (967,000 when absent). No line is placed from it. It is used in three places: the
+  environment variable's value is clamped to it; a profile `autocompact` above it is a fault; and the old keys' setting is
+  a percent of it ("The legacy road", below). `status` prints it beside the source of the setting.
+- **The window is what the profile says, not what the gauge measures.** A hook's input carries no context size, so
+  the profile is the only source. A project may write there the size it counts a window as, below the model's own:
+  this repository's seats say 550,000 on a model whose window is 1,000,000 (the `/atrio` window's record
+  `.claude/atrio_record_2026-12-18-3.md`).
 - **It is not the status line's `used_percentage`.** Since Claude Code 2.1.336 that number is a percentage of the
-  auto-compact window, so it reads higher than the gauge at the same moment. Neither is wrong.
-- A hook's input carries no context size, so the gauge cannot read the window itself. The profile is the only source.
+  auto-compact window. The gauge prints no percent.
+
+**The source of the setting,** as `status` names it:
+
+| Source | When |
+|---|---|
+| the environment variable | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` is set in the hook's environment: it beats every file, clamped to between 100,000 and the window |
+| profile | the seat's entry in the profile block gives a valid `context_window` and `autocompact` |
+| the project autocompact | the profile gives the seat no setting, and `.claude/roleopt.json` has `autocompact`. The window is then never smaller than that number |
+| the old keys | neither gives one: `compacts_at` percent of the window ("The legacy road") |
+
+A project `autocompact` that is not a positive whole number is a fault; a placeholder string there counts as not
+set.
 
 ### The profile block
 
@@ -84,10 +102,12 @@ TL seat such as `tl-backend` reads the `tl` entry: the block is keyed by the kin
 - `context_window`: a positive integer. A missing key, or a placeholder string such as
   `<tokens, set after a live run>` (starts with `<`, ends with `>`), means not set: the project's own numbers apply,
   silently, and `status` shows "profile value not set". Any other value is a fault.
-- `autocompact` (optional): a positive integer not above the window. The compaction point is
-  `autocompact * 100 / context_window` percent. Without it the project's `compacts_at` (default 65) applies.
-- The 55 and 60 % defaults are not in the profile; they are the standard's. Since `7fe93ef` every line is a token
-  count placed by the rule (below, "The lines, by the rule").
+- `autocompact` (optional): a positive integer not above the window. It is the auto-compact setting the lines are
+  placed from. Without it the profile's window still stands, and the setting is the project's own: its
+  `autocompact`, else the old keys'. A value that is not a positive integer, or is above the window, is a fault,
+  and the project's own window and setting apply.
+- No line and no percent is in the profile: every line is a token count placed by the rule (above, "The lines, by
+  the rule").
 - **A second reader:** since `e212cc8` the guard reads the same block, for its `forbidden_commands` entry
   (`docs/atrio-guard.md`, "The installation profile the guard reads"). The gauge ignores keys it does not know. A
   block that does not parse is a fault here when the gauge expects it, and for the guard it refuses every shell
@@ -95,18 +115,21 @@ TL seat such as `tl-backend` reads the `tl` entry: the block is keyed by the kin
 
 ### The legacy road
 
-When the profile gives no value for the window, the gauge uses the project's `roleopt.json` as before:
-`usable_tokens` (default 967000) and `compacts_at` (default 65). This holds when the profile file is missing, has no
-values block, or the role key names no seat. Status calls this source `legacy`. The reference numbers are unchanged. The lines are
-placed by the rule since `7fe93ef` (below).
+When neither the profile nor the project gives an `autocompact`, the setting is the one the old keys imply:
+`compacts_at` percent (default 65) of the window, and the window is the profile's when it gives one, else
+`usable_tokens` (default 967,000). `status` calls this source "the old keys" and says to write `autocompact` in
+`.claude/roleopt.json`. The lines are then placed from that setting by the same rule as from any other. These keys
+are read through the v2.7 releases only (backlog item 130; "The lines, by the rule", above).
 
-A missing profile, a missing block or a broken block is a fault (below) when one is expected:
+The project's own numbers also apply, with a fault said, when the profile was expected and cannot be used:
 
-- the heading is present but the block is unreadable, or the block has no valid values for the seat: always a fault;
-- the profile or its block is absent: a fault only when the project has no `usable_tokens` of its own, because such a
-  project relies on the profile.
+- the profile cannot be read; the heading is present but its block is incomplete or does not parse; the block has
+  no entry for the seat; or the seat's `context_window` or `autocompact` is not valid: always a fault;
+- the profile or its values block is absent: a fault only when the project has neither `usable_tokens` nor
+  `autocompact` of its own, because such a project relies on the profile.
 
-In every fault the gauge goes on with the legacy numbers and says so.
+A role key that names no seat reads no profile. In every fault the gauge goes on with the project's own numbers
+and says so.
 
 ## The cycle's states and the event log
 
