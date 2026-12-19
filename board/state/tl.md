@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 12:18 UTC (run 3 SIGNED; drill 4 final running). Seat generation 3.
+Last event covered: 2026-12-19, 12:18 UTC (run 3 SIGNED and reported; drill 4 final running). Seat generation 3.
 Re-booted in place at 12:12 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -77,7 +77,7 @@ Re-booted in place at 12:12 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open
 - None.
 
 ## Messages sent, not yet acknowledged
-- None (`/cto/90` answered the run 3 report).
+- 12:18 UTC 12-19 to the CTO: v2.7 signed, the record's path to cite in the release note (no answer needed).
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/90`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
