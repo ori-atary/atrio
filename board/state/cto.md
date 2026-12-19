@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 18:48 local. The CEO's go on v2.7.1 and v2.7.2 ("Go, try to reach to 2.7.2"): brief atrio-20261219-1 written, 400M/550M every window counted; the Architect fixes finding 3's docs now. Brief to the TL next, wait for ack. Earlier events: git history.
+Last event covered: 2026-12-19 18:48 local. Brief atrio-20261219-1 sent to the TL, ack awaited. The CEO's go on v2.7.1 and v2.7.2 ("Go, try to reach to 2.7.2"): brief atrio-20261219-1 written, 400M/550M every window counted; the Architect fixes finding 3's docs now. Brief to the TL next, wait for ack. Earlier events: git history.
 
 ## Now
 - **Lean to the tag** (the CEO has about 8% of his weekly usage left; other projects stopped). Only what the tag needs;
