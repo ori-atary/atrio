@@ -46,7 +46,8 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   `/atrio` record's quoted pytest commands), so GaugeFU's merge was REFUSED. Lane **RecordSkip** (fast, Sonnet
   `ae3f5a19169ef98cc`, `<scratchpad>/recordskip-brief.md`, branch `issue/atrio-20261216-2-recordskip`) skips
   exact dated record names only (the Architect's challenge: sound), BUILT at **ecef3d4** (398 pass, mutations fail both
-  ways); its Opus review runs; then its merge.
+  ways); PASSED (record `...-recordskip-ecef3d4c.md`); MERGING (`<scratchpad>/merge-recordskip.sh`)
+  under holds.
   Then in order: **GaugeFU** a64da6d3 (`<scratchpad>/merge-gaugefu.sh`), **docs-tie** ad8a7146
   (`<scratchpad>/merge-docstie.sh`), **HarnessFU** a57fdf0d (PASSED WITH MINORS, record `...-harnessfu-a57fdf0d.md`;
   write `merge-harnessfu.sh`). Each merge: holds of both, the tool in the background, "released", the spend line.
