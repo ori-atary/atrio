@@ -79,6 +79,7 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 - None. (Acked the Architect's -17-8/architect/6 at 00:4x UTC 12-19; holds asked of both for GaugeFU's merge; this file's edits wait for "released" to be committed.)
 
 ## Messages sent, not yet acknowledged
+- 06:00 UTC 12-19 to the CTO: the idle cause, HarnessFU merging, the hand-over after it (no ack needed).
 - HarnessFU's FAIL to the CTO at 00:15 UTC 12-19; GaugeFU's options (1: fix round 2, recommended; 2: drop the check change) at 00:21 — going with 1 unless the CTO says otherwise. Docs-Text's opening at 00:27 UTC 12-19 (no ack needed).
 
 ## Message ids handled since the last hand-over
