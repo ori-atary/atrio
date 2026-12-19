@@ -26,7 +26,7 @@ Last event covered: 2026-12-19 02:18 local. Manual first draft c8919cd; Docs' te
   first time; a fail adds about half a day.
 - **Spend:** 1,856.1M since 12-16, every window (`tools/atrio_spend.py`). Forecast at the tag about 2.05B to 2.1B, told
   the CEO. Per-lane figures and causes: `board/briefs/atrio-20261216-2/retro.md` (rows to 14).
-- **Rulings:** last `-16-2/cto/73`; next `/cto/75`. Cost levers `/cto/65` (workers near 150k, Sonnet for fixes, one
+- **Rulings:** last `-16-2/cto/73`; next `/cto/76`. Cost levers `/cto/65` (workers near 150k, Sonnet for fixes, one
   full suite at merge, one review per lane but Gates) and `/cto/71` (reviewers held to the same cap).
 - **The 400k lines, live:** TL two clean cycles (warning 280,433 / 286,535; handed-off 312k / 308k; compaction "at the
   line" 365,897 / 366,283; re-boot). Architect: warning 280,129, handed-off 309k. Four idle compactions re-booted.
