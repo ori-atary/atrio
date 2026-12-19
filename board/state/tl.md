@@ -50,14 +50,12 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   `aa7e97639483e9664`, ended; 191 pass); part B runs (fresh Opus worker, `<scratchpad>/harnessfu-fixB-brief.md`). Then one
   delta review of `8d3a893..<head>` (split by part if large), the merge after GaugeFU. Rehearsal: `push_on_item`
   near Q-15, `subagent_items` before 174,000.
-- **NEXT after the boot, open Lane Docs-Text** (`/cto/74`, acked at 00:2x UTC 12-19 with 14M central, 21M buffered; brief at
-  e0243b7): the cold read and walk-through of `docs/manual.md` (consult -17-8 part 4) on fresh strong-tier agents; the
-  tie test for the manual's numbers; README and vision from the Architect's wording page (coming) with both pictures,
-  on the lane's branch; the CEO gives one go on README, vision and manual at its head (CEO-gated). Holds `--board`
-  help text (S1 of `docs-88a5c6ef`) and two zone spellings. Reviews split by part (`/cto/71`). The Architect's pointers (`-17-8/architect/5`, 63aac2a): manual `docs/manual.md` (c8919cd); wording
-  `docs/readme-vision-wording-v2-7.md` R1-R6, V1-V6; tie test numbers 293,000, 400,000, 280,000, 330,000, 366,000, 50,000,
-  2.1.340, 3.13, intake budgets 6/8/15, the launch line's form; cold-read questions in consult atrio-20261217-8 part 4;
-  stumbles go back to the Architect as lane-file lines.
+- **NOW, Lane Docs-Text** (`/cto/74`, 14M/21M; opened 12-19 after the re-boot): Sonnet `ae5a87759b7237ece` on
+  `issue/atrio-20261216-2-docs-text` (`<scratchpad>/docstext-brief.md`: R1-R5, V1-V6, both pictures, atrio-check.md) and
+  Sonnet `a898f3e4d8b11045c` on `issue/atrio-20261216-2-docs-tie` (`<scratchpad>/docstie-brief.md`: the tie test, S1, nice 2).
+  Next: on (1)'s report, the cold read (Opus, the 12 questions of consult -17-8 part 4, README and manual only) and the
+  walk-through (Opus, a scratch clone, `--config-dir`, no live start); on (2)'s report one review (Opus). Stumbles go
+  to the Architect as lane lines; the CEO's go on README, vision and manual at (1)'s head after the folds.
 - **Signing** (50M/75M): after HarnessFU and GaugeFU. **Drill 4's final run** (10M/14M) on the final main
   (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID). **The tag waits for:** the signing run, the
   docs gate, drill 4's final run. Drill 1 after the tag.
