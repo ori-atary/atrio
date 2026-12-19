@@ -1,0 +1,29 @@
+flowchart BT
+    subgraph ER["Effective range: zero to the hand-over line"]
+        direction BT
+        BL["Boot load<br/>What a role carries when its boot ends"]
+        subgraph WR["Working room"]
+            direction BT
+            W1["Work in steps of any size"]
+            SS{{"Short-step line<br/>280,000: start nothing long"}}
+            W2["Short steps only"]
+        end
+    end
+    HL{{"Hand-over line<br/>330,000: stop and hand over"}}
+    HR["Hand-over room<br/>What the hand-over itself needs"]
+    RS["Reserve<br/>Never planned for"]
+    CP{{"Compaction point<br/>About 366,000: Claude Code compacts"}}
+    HG["Harness gap<br/>How far under its setting Claude Code compacts"]
+    AS{{"Auto-compact setting<br/>400,000: the number Claude Code is given"}}
+
+    BL --> W1 --> SS --> W2 --> HL --> HR --> RS --> CP --> HG --> AS
+
+    classDef band fill:#173c59,stroke:#529ac3,color:#fff
+    classDef rolebound fill:#775a26,stroke:#d5af62,color:#fff
+    classDef harness fill:#713b42,stroke:#d17d82,color:#fff
+    classDef room fill:#225744,stroke:#65ac91,color:#fff
+
+    class BL,W1,W2 band
+    class SS,HL rolebound
+    class HR,RS room
+    class CP,HG,AS harness
