@@ -42,19 +42,27 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 - **Live sightings of gate 1 for the signing run's evidence** (a first sighting, not the mark): the CTO's window at
   23:16 UTC (state file older than a sent message; cleared by writing it); mine at the window's landing (the boot
   block, cleared by the boot steps and `booted` at about 23:20).
-- **NOW, Lane GaugeFU MERGING:** a64da6d3 PASSED WITH MINORS (record `...-gaugefu-a64da6d3.md`); `tools/merge.py`
-  runs in the background (`<scratchpad>/merge-gaugefu.sh`) under holds asked of the CTO and the Architect; on its
-  EXIT, the merge line with spend, "released" to both. Nices 1-3 to the backlog after the tag.
-- **NOW, Lane HarnessFU fix round 1** (record `...-harnessfu-8d3a8930.md`, FAIL): part A at 38b55fc, part B at
-  **50d37ec** (195 pass); its Fable delta review of `8d3a893..50d37ec` runs. Then the record, the merge after GaugeFU.
-  Owed at the signing run: live, the role reads the fixture's profile and runs the skill's `booted` after the
-  compaction. Rehearsal: `push_on_item` near Q-15, `subagent_items` before 174,000.
+- **NOW, the merge queue** (`/cto/77`): main fails `tools/test_atrio_governing.py::test_c_...` since c08b12a (the
+  `/atrio` record's quoted pytest commands), so GaugeFU's merge was REFUSED. Lane **RecordSkip** (fast, Sonnet
+  `ae3f5a19169ef98cc`, `<scratchpad>/recordskip-brief.md`, branch `issue/atrio-20261216-2-recordskip`) skips
+  `.claude/atrio_record_*.md` alone, pinned by a test; then a delta review and the Architect's challenge, its merge.
+  Then in order: **GaugeFU** a64da6d3 (`<scratchpad>/merge-gaugefu.sh`), **docs-tie** ad8a7146
+  (`<scratchpad>/merge-docstie.sh`), **HarnessFU** a57fdf0d (PASSED WITH MINORS, record `...-harnessfu-a57fdf0d.md`;
+  write `merge-harnessfu.sh`). Each merge: holds of both, the tool in the background, "released", the spend line.
+  Backlog after the tag: GaugeFU nices 1-3; docs-tie nices; HarnessFU N-1; `test_roleopt_named_seats` in a skills-only
+  copy.
+- **HarnessFU owed at the signing run:** live, the fixture's profile and the skill's `booted` after the compaction.
+  Rehearsal: `push_on_item` near Q-15, `subagent_items` before 174,000.
 - **NOW, Lane Docs-Text** (`/cto/74`, 14M/21M): (1) `issue/atrio-20261216-2-docs-text` at **4a70ede**: the cold read
   FAILED (six stumbles, all twelve answered), the walk-through PASSED WITH STUMBLES; both lane lines (00:3x UTC) went
-  to the Architect for the folds. Waiting on the Architect's folds (manual and example-profile text: who writes which,
-  the Architect's call); then a fold worker, a second cold read, the CEO's go at (1)'s head. (1) merges with or after
+  to the Architect for the folds. The Architect's answer `-17-8/architect/6`: it folds the manual on main itself (cold read a-e,
+  walk 3-4, the manual's side of 1 and 5); a worker on (1) folds E1-E3 and P1 of the wording page
+  (`LOCAL.example.md` for walk 1, 2, 5, code class, so one review; the picture's nices) once E1-E3 are pushed; (f) and
+  STANDARD §1's half of (d) go to the CTO as findings. Then a fold worker, a second cold read, the CEO's go at (1)'s head. (1) merges with or after
   the v2.7 tag and RELEASE.md's 2.7 section (its "v2.7" lines are untrue before). (2) `issue/atrio-20261216-2-docs-tie`
-  at **69dc046**: its Opus review `ac2e4c4b7192ad6b1` runs.
+  at **69dc046** PASSED WITH MINORS (record `...-docs-tie-69dc0467.md`); fix round 1 (should-fix 1, nices 1 and 3) by Sonnet
+  `af52f88e5ccf72ba9` (`<scratchpad>/docstie-fix-brief.md`) BUILT at **ad8a714**; PASSED WITH MINORS (`...-docs-tie-ad8a7146.md`); merges right after GaugeFU in the same hold
+  (`<scratchpad>/merge-docstie.sh`).
 - **Signing** (50M/75M): after HarnessFU and GaugeFU. **Drill 4's final run** (10M/14M) on the final main
   (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID). **The tag waits for:** the signing run, the
   docs gate, drill 4's final run. Drill 1 after the tag.
@@ -66,7 +74,7 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   `cycle-text`, `lines`, `item128`; `spend` holds an untracked `scratch_nl/` copy of the Architect's script.
 
 ## Messages received, not yet handled
-- None.
+- None. (Acked the Architect's -17-8/architect/6 at 00:4x UTC 12-19; holds asked of both for GaugeFU's merge; this file's edits wait for "released" to be committed.)
 
 ## Messages sent, not yet acknowledged
 - HarnessFU's FAIL to the CTO at 00:15 UTC 12-19; GaugeFU's options (1: fix round 2, recommended; 2: drop the check change) at 00:21 — going with 1 unless the CTO says otherwise. Docs-Text's opening at 00:27 UTC 12-19 (no ack needed).
