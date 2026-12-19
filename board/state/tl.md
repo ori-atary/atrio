@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 09:43 UTC (MarksFix merged; Gate1Bash in delta review; re-booted in place at 08:47). Seat generation 3. Handed over in place at 06:30 UTC 12-19 after the four
+Last event covered: 2026-12-19, 11:10 UTC (Gate1Bash merged; the second signing run running; re-booted in place at 08:47). Seat generation 3. Handed over in place at 06:30 UTC 12-19 after the four
 queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -114,7 +114,7 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 - 10:39 UTC 12-19 to the CTO and the Architect: hold pushes, Gate1Bash MERGING. REFUSED at once (no tests run):
   my record's `ceo_only` held text (merge.py reads must-fix numbers; fixed to [] in 2a6bab0, unpushed), and the CTO's
   go records need `kind: go` and `paths` as a list (merge.py read_go). The CTO fixed both go records (1fe0f97, carrying my
-  2a6bab0); the merge RESTARTED (background task `bd1faolya`); holds again until "released". The Docs-Text record
+  2a6bab0); refused once more (the verdict newer than its merging line); a new line pushed (5821101); the third start MERGED Gate1Bash at 4544098 (11:09 UTC, 5638 passed); released. The SECOND SIGNING RUN launched 11:10 UTC (background task `bsfjzse9d`; fixture `<scratch>/atrio-signing-run2-20261219`, seed 1797678585); on its notice: `sign_marks.py run`, a reviewer, the record. The Docs-Text record
   `...-docs-text-6ffa01ec.md` has the same `ceo_only` fault: fix it before that merge. To the CTO: Docs-Text's new head **2436a05d** (the manual's M1 and M2, verified) to
   bind.
 
@@ -138,6 +138,9 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 
 ## Honest misses
 - 2026-12-19:
+  - 10:38-10:41 UTC Gate1Bash's merge was refused twice before its tests: I wrote `ceo_only` as text in two review
+    records (Gate1Bash's, Docs-Text's 6ffa01ec), but merge.py reads must-fix numbers; and fixing the record re-dated
+    the verdict past its merging line. `ceo_only` is `[]` or must-fix numbers; after any record fix, a new merging line.
   - 08:55 UTC my push carried the CTO's 12db159: the check and the push ran in one command. Run the check, read it,
     then push in a separate call.
   - 06:31 UTC my hand-over push carried the Architect's local 2905e7c (manual folds, R7, E3): my check listed it
