@@ -4,7 +4,7 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 name a file outside the repository by a placeholder, never a machine path.
 
 **Last event covered: 2026-12-19, 02:12 local by the clock (00:12 UTC): re-booted in place after a resume and a compaction (`booted` passed, check-in `seat/architect/24`);
-the gates' first live hour is in the docs, finding A17 recorded (`bc66994`), its pointer `-18-1/architect/12` sent to the CTO and the TL; the CTO ranked A17 as item 133, P3 (`c282294`). The gauge page's capacity section is rewritten and renamed (`475a0ce`). GaugeFU's fix round 1 is built (`c49790b`), in delta review. Next: the manual (`-17-8`). Nothing merged since `cca0ce9`. This window runs at 400,000 (lines 280k / 330k / 366k).**
+the gates' first live hour is in the docs, finding A17 recorded (`bc66994`), its pointer `-18-1/architect/12` sent to the CTO and the TL; the CTO ranked A17 as item 133, P3 (`c282294`). The gauge page's capacity section is rewritten and renamed (`475a0ce`). GaugeFU's fix round 1 is built (`c49790b`), in delta review. **Waiting on the CTO:** `-17-8/architect/3` (02:12 local) asks when the manual starts; my default is after GaugeFU and HarnessFU merge, truing up pages at each merge until then. Nothing merged since `cca0ce9`. This window runs at 400,000 (lines 280k / 330k / 366k).**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -64,7 +64,7 @@ No sub-agent of mine is running.
 None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen 3).
 
 ## Messages sent, not yet acknowledged
-- **Nothing unacked that needs an ack:** `-16-2/architect/18` to `/34` and `-18-1/architect/7` to `/11` went out; the last, `/34`, is the pointer to Cycle-Text's docs.
+- **Unanswered:** `-17-8/architect/3` to the CTO, 2026-12-19 02:12 local: when the manual starts (default: after GaugeFU and HarnessFU merge). **Otherwise nothing unacked that needs an ack:** `-16-2/architect/18` to `/34` and `-18-1/architect/7` to `/11` went out; the last, `/34`, is the pointer to Cycle-Text's docs.
   **No hold** (released 22:53); the TL asks again at Lines' merge. A result that changes a gate comes to me first (`/cto/52`). The TL's "boot implied" is the designed
   interim state (`-18-1/architect/11`): the `boot_gate` key and the skill step that runs `booted` go in together, in the CEO's `/atrio` window.
 - **The CTO's `-17-2/cto/1`** (low; before the benchmark's gate 3, after v2.7's docs gate): one forward line on
@@ -78,7 +78,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`; `-16-2/cto/61` and the renumbering to `-18-3`; `-16-2/cto/63` (consult `-18-4`); the ack with the CEO's pick (`/cto/64`); its re-boot note with ruling `/cto/65` (workers near 150k, fix rounds on Sonnet). The TL: every hold and release from GitEnv's to Cycle-Text's (22:53); the Lane Spend ask; its two gate questions; its live-check report and the 2.1.346 correction; its notice on Lines. The CTO: the "boot implied" observation; `/cto/69` (items 128, 129).
 - Next ids of mine: `atrio-20261218-4/architect/2`; `atrio-20261218-3/architect/3` (`/2` asked the CTO which release drops the old keys); `atrio-20261218-1/architect/13` (`/12`, 2026-12-19: the pointer to the gates' live record, A17 and the GaugeFU note, to the CTO and the TL); `seat/architect/25` (`/24` was the re-boot check-in of 2026-12-19, 02:01 local, no ack asked); `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/39`; `atrio-20261217-8/architect/3`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/39`; `atrio-20261217-8/architect/4`.
 
 ## Messages drafted, not sent
 
