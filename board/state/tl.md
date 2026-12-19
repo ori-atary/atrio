@@ -107,7 +107,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **Check each lane's paths against `ceo_gated`** at its opening and before its merge. A CEO-gated text that must
   match code goes on the same branch (`/cto/85`), with a go record in the tool's form (`kind: go`, `paths` a list).
 - **Fix rounds go to fresh narrow agents.** Spawn before the short-step line, or carry it into this file.
-- **Gate 1:** write the state file LAST in a step (after the lane file and after any sent message).
+- **Gate 1:** write the state file LAST in a step (after the lane file and after any sent message): send first, then write and push the state.
 
 ## Local procedures
 - **Spend** at every merge: estimate, measured spend by round (`tools/atrio_spend.py agents`), rounds, the total
