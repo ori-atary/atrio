@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 06:30 UTC. Seat generation 3. Handed over in place at 06:30 UTC 12-19 after the four
+Last event covered: 2026-12-19, 09:01 UTC (MarksFix step 3 started; re-booted in place at 08:47). Seat generation 3. Handed over in place at 06:30 UTC 12-19 after the four
 queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
