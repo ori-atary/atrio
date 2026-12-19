@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-19, 02:08 local by the clock (00:08 UTC): re-booted in place after a resume and a compaction (`booted` passed, check-in `seat/architect/24`);
-the gates' first live hour is in the docs, finding A17 recorded. Nothing merged since `cca0ce9`. This window runs at 400,000 (lines 280k / 330k / 366k).**
+**Last event covered: 2026-12-19, 02:09 local by the clock (00:09 UTC): re-booted in place after a resume and a compaction (`booted` passed, check-in `seat/architect/24`);
+the gates' first live hour is in the docs, finding A17 recorded (`bc66994`), its pointer `-18-1/architect/12` sent to the CTO and the TL, no ack asked. Next: "Capacity: the denominator". Nothing merged since `cca0ce9`. This window runs at 400,000 (lines 280k / 330k / 366k).**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
