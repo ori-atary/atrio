@@ -350,7 +350,8 @@ def test_board_a_zone_after_the_refresh_time_is_stale_whatever_the_clock(tmp_pat
 @pytest.mark.parametrize("heading", [False, True])
 @pytest.mark.parametrize("text", ["2026-12-18 UTC", "2026-12-18 3:00 UTC", "2026-12-18  03:00 UTC",
                                   "2026-12-18 at 03:00 UTC", "2026-12-18, 03:00 UTC", "2026-12-18 03:00, UTC",
-                                  "2026-12-18 03:00 local UTC"])
+                                  "2026-12-18 03:00 local UTC", "2026-12-18 08:30 local, UTC",
+                                  "2026-12-18 08:30 local time UTC"])
 def test_board_a_zone_anywhere_on_the_refresh_line_is_stale(tmp_path, capsys, heading, text):
     put(tmp_path, "board/decisions/2026-12-18-d.md", decision(NEW))
     _page(tmp_path, heading, text)

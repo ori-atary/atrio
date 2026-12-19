@@ -34,10 +34,10 @@ check's own folder.
                     `## Refresh time`) against the newest decision, go or grant in <board>/decisions/ (dated by its
                     `date:` line, else its file name; on the page's own day, against the latest git time of every
                     decision dated that day, so a later commit of the page is no refresh), every brief has an
-                    `items:` line (a WARN line, as under --record, never a failure), and every lane in a lane file's "## Lanes" list has a
+                    `items:` line, except a brief whose product acceptance is recorded (a WARN line, as under --record, never a failure), and every lane in a lane file's "## Lanes" list has a
                     state line. One `STALE` line per fault: file, line, what is stale, and its owner (the CTO for the
-                    page; the TL for lane files), then the WARN lines. A refresh time is local time; a zone
-                    after it is a STALE line. Exit
+                    page; the TL for lane files), then the WARN lines. A refresh time is local time; other text
+                    after the date, or a clock out of range, is a STALE line. Exit
                     0 nothing is stale, 1 a record is stale. The gauge's boot line and prompt hook run it and print
                     what it finds.
 
@@ -1249,7 +1249,7 @@ def _zone_in(tail):
     """What follows a date or its clock, read as words: None when it is nothing or `local` (alone, with punctuation
     or a parenthesis, or before other words that are no zone). A word made only of punctuation ends the time, and
     the next word is judged the same way. Anything else is returned as the zone as written: `Z`, `UTC`, `+02:00`,
-    `at`, and a zone word after a bare `local` (`local UTC`)."""
+    `at`, and a zone word after a bare `local` (`local UTC`, `local, UTC`, `local time UTC`)."""
     words = tail.split()
     skip = 0
     while skip < len(words) and PUNCT_WORD.match(words[skip]):
@@ -1258,8 +1258,12 @@ def _zone_in(tail):
         return None
     word = words[skip]
     if LOCAL_WORD.match(word):
-        if word.lower() == "local" and skip + 1 < len(words) and ZONE_WORD.match(words[skip + 1]):
-            return " " + words[skip + 1]
+        if word.rstrip(".,;:").lower() == "local":
+            nxt = skip + 1  # `local, UTC` and `local time UTC` carry the zone after the punctuation or `time`
+            if nxt < len(words) and words[nxt].rstrip(".,;:").lower() == "time":
+                nxt += 1
+            if nxt < len(words) and ZONE_WORD.match(words[nxt]):
+                return " " + words[nxt]
         return None
     return (tail[:len(tail) - len(tail.lstrip())] if skip == 0 else " ") + word
 
