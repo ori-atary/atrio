@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 15:11 local. The release note MERGED at 8148f29 (0.30M). Ruling /cto/92: Docs-Text merges before the tag, which goes on its merge commit after the CEO's go on the note. Stranger check passed. Earlier events: git history.
+Last event covered: 2026-12-19 15:19 local. The CEO's GO on the release note; the TL tags v2.7 on Docs-Text's merge commit, then the scratch-clone install. Then his release page. Earlier events: git history.
 
 ## Now
 - **Lean to the tag** (the CEO has about 8% of his weekly usage left; other projects stopped). Only what the tag needs;
