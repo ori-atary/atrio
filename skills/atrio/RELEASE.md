@@ -1,6 +1,6 @@
 # ATRIO releases
 
-version: 2.6.1
+version: 2.7
 
 This file says which ATRIO release this copy of the skills is, and what each release changed for a project that
 adopts ATRIO. The first line after the title, `version:`, is the release's number; the release's tag is `v` and that
@@ -8,6 +8,68 @@ number. The newest release is first. How a release is made: `docs/releases.md` i
 
 An upgrade is your choice, never automatic. A project runs the release it was set up with until you run `/atrio` in it
 again.
+
+## Release 2.7
+
+**What this release is.** The ATRIO standard v2.7: the release that makes a role window's hand-over a mechanism and
+not only a habit. A role that fills its context now hands over, is compacted and boots again as the same role, in place,
+with gates in the gauge that can hold it to that cycle. It also brings a helper for each role, a charter, a start-load
+check, and a longer `/atrio`. It holds everything of release 2.6.1 below. The suite at the last merge before this note:
+5646 passed, 4 skipped.
+
+**What you get.**
+- Everything release 2.6.1 gives, below.
+- The in-place hand-over (standard §8, `/compaction-roleopt`): the context lines are token amounts set down from the
+  auto-compact setting, under names the CEO of this repository picked, with no percent. The cycle is six recorded
+  states with an event log, and six gates can hold a role to it: at a turn's end, a compaction, a hand-over, a spawn,
+  a large read and a boot. The Team lead drains its running sub-agents before it hands over.
+- A signature for that mechanism, by a live run. One headless session in a scratch project, with the gauge's real
+  hooks, filled a role window past its lines, handed over, was compacted once and booted again, and went on to decide
+  all 25 items of its queue to the answer key. Twelve marks passed, a fresh reviewer passed it, and the record is
+  `board/reviews/signing-v2.7-run3-20261219.md` in the ATRIO repository.
+- In the standard: a helper for each role (§1 and §2), a charter (§13 rule 8), the compaction lines by a rule (§8),
+  a sub-agent's work counted from what it hands over (§5), and a standing envelope for grants (§10).
+- In `/atrio`: it confirms which case your project is (an empty folder, an early project or a mature one, with or
+  without a team), asks within a question budget with a recommended answer on each, writes the charter and a first
+  backlog after one page you confirm, drafts a helper for each role, and ends with the first request for your CTO. It
+  also measures your project's start load, what a session loads before its first word, from files git tracks, and
+  proposes a cut above 10,000 estimated tokens.
+- More checks of the board's records, and a guard that reads more PowerShell forms (see the guard note below).
+
+**What changed for a project.**
+- A project that adopts release 2.7 gets the standard's new text and the new `/atrio`. Nothing in your files changes
+  until you run `/atrio` and give your word item by item, as for any release.
+- The gates are not on by themselves. Each needs a key in the project's gauge configuration, and four need new hook
+  entries in the project's settings; a seat's gate 1 also counts a commit made in a shell only if the settings hold
+  one more hook entry (gate 1 is the check at a turn's end). `docs/gauge-failures.md`, "The gates", in the ATRIO
+  repository says which. The old percent keys
+  are still read as a fallback in the 2.7 releases, and v3.0 drops them.
+- The tools beside the skills (the spend report and the signing run's harness) live in the repository's `tools/` and are
+  not delivered by a release.
+- A project keeps its own copy of the guard: run `/atrio` after you install this release to compare it. A copy you
+  keep behaves as it did. What this release's guard changes, per `docs/atrio-guard.md`: it reads a command as typed
+  and also as its shell reads it, and refuses if any reading refuses; each role has its own list of sub-agent types it
+  may start; a helper is refused any write the scanner places in the repository; and a sub-agent's message goes only
+  to its parent.
+
+**The limits, said plainly.**
+- The signing run saw the hand-over, the compaction and the boot again work. It did not see one leg: a role that
+  ignores the gauge's warning (the short line it prints as the context nears its limit) and pushes on. In the run the
+  role did not push on, so no gate had to refuse it. That leg is unproven live; unit tests cover it, and nothing
+  more.
+- One run in one scratch project, on one Claude Code version (2.1.346), signs the mechanism. Another version may
+  compact differently, and the run is made again when that happens.
+- The gates have been seen to act in print-mode runs (a headless `claude -p` run) and in this repository's own role
+  windows, but not all in both. In a role window of this repository, gates 1, 3 and 6 were seen to act. A hold by
+  gate 2 and a refusal by gate 4 or gate 5 were seen only in print-mode runs, not in a role window. No other project
+  runs them yet, and `/atrio` as it now reads has been run in a scratch project only, not in a real one.
+- The gates hold a role to its cycle; they do not make a role right. A fresh reviewer's minors on the run are listed
+  in its record for after the tag.
+
+**How to upgrade.**
+- On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. Run
+  `<python> install.py --dry-run` first to read the plan. To go back, run `<python> install.py --release v2.6.1`.
+- In a project: run `/atrio` in it, as for any release, then set the gates' keys and hook entries if you want them.
 
 ## Release 2.6.1
 
