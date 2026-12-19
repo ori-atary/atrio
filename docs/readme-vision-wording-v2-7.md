@@ -343,14 +343,16 @@ The Architect has not read the outside review's own text, only its record; the w
   passed once, in December 2026; no role has run there yet. macOS is untested.
 ```
 
-Proposed:
+Proposed, as reworded by the CTO at about 18:50 local (16:50 UTC) from the review's own findings:
 
 ```text
-- **Platforms:** Windows 11 is the only platform with full tests, real use and a signed role cycle. On Linux, the
-  installer and an early test suite ran once in WSL, in December 2026, before releases existed: the install of a
-  release, the guards and a role window have never run there. macOS is untested. Do not rely on ATRIO on Linux or
-  macOS yet.
+- **Platforms:** Windows 11 is the only platform with full tests, real use and a signed role cycle. On Linux, an outside review in December 2026 ran the installer and the full suite: 5,626 of 5,650 tests passed; no role has run there yet. macOS is untested.
 ```
 
-Why: the present line can be read as "Linux passed". What passed was an older installer and a suite of 55 tests,
-on one day, and nothing since. When v2.7.1 brings a signed role cycle on Linux, this line changes again.
+Why: the present line understates and misdates what has run on Linux. The review installed a release there and ran
+the full suite; three guard tests are among the failures (its finding 4). The Architect's first wording here said
+that the install of a release and the full suite had never run on Linux: that was wrong against the review, which
+the Architect has not read, and it is replaced. The figures are the review's, as the CTO relayed them, and are
+not checked in this repository. `docs/facts.md`, "Platforms", still gives this repository's own evidence only; its
+Linux column is for the v2.7.1 docs pass. When v2.7.1 brings a signed role cycle on Linux, this line changes
+again.
