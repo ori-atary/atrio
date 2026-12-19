@@ -60,7 +60,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- 20:42 UTC 12-19 to the CTO: CIGate1's FAIL, the gate-1 defect, the overrun (18M central, 27M buffered).
+- 20:42 UTC 12-19 to the CTO: CIGate1's FAIL, the gate-1 defect, the overrun (18M central, 27M buffered); sent.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/5`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
