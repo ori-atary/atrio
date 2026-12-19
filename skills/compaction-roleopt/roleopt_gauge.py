@@ -2359,15 +2359,18 @@ def _check(args: list[str]) -> None:
         elif _posint(setting) and isinstance(got, int):
             lo, hi = setting - BAND_BELOW[1], setting - BAND_BELOW[0]
             band = f'{"in" if lo <= got <= hi else "OUT OF"} the band {lo} to {hi}'
-            # A compaction gate 2 held came after the holds' own turns: judged by the growth across the holds the
-            # log records, from the first hold's reading to the compaction's. Past the band by no more than that is
-            # no fault.
-            holds = [e for e in span if e.get('event') == 'refused'
+            # A compaction gate 2 held came after the holds' own turns. The first hold's reading is where the harness
+            # first tried to compact: it must itself lie in the band, or the setting is wrong and the holds only
+            # hide it. Only the holds after the last `handed-off` count; that command clears the gauge's own count.
+            last_ho = max((i for i, e in enumerate(span) if e.get('event') == 'handed-off'), default=-1)
+            holds = [e for e in span[last_ho + 1:] if e.get('event') == 'refused'
                      and cast(Json, e.get('detail') or {}).get('gate') == 2]
             first_r = holds[0].get('reading') if holds else None
-            if got > hi and isinstance(first_r, int) and got - hi <= got - first_r:
-                band = (f'past the band {lo} to {hi} by {got - hi}, within the {got - first_r} it grew across '
-                        f'{len(holds)} hold{"" if len(holds) == 1 else "s"} of gate 2: the holds\' doing, not a fault')
+            last_r = ce.get('reading')
+            if got > hi and isinstance(first_r, int) and lo <= first_r <= hi and isinstance(last_r, int):
+                band = (f'past the band {lo} to {hi} by {got - hi}; the first try came at {first_r}, in the band; the '
+                        f'gauge\'s readings grew {last_r - first_r} across {len(holds)} '
+                        f'hold{"" if len(holds) == 1 else "s"} of gate 2: the holds\' doing, not a fault')
         else:
             band = 'band unknown (no setting logged)'
         text = (f'present {ce.get("at")}, kind {kind}, trigger {d.get("trigger")}, {size_s}, {band}; '
