@@ -293,3 +293,28 @@ as above, with the setup text of the gauge's skill
 (`board/decisions/2026-12-19-go-v2-7-gate1bash-skill-and-manual.md`). They are not written on `main`: the TL puts
 them on the branch `issue/atrio-20261216-2-docs-text`, which merges with or after the tag and so after the lane
 that makes M1 true. Still owed by the Architect before that branch merges: M1 read against the merged gate.
+
+**M1 was read against the merged gate** (`4544098`, 2026-12-19): it is true as worded.
+
+## `skills/atrio/STANDARD.md`: one sentence, proposed
+
+Written at 13:12 local (11:12 UTC) on 2026-12-19, for finding A19 (`docs/architect-findings.md`; backlog item 138,
+before the tag; `atrio-20261216-2/cto/86`). The standard is CEO-gated, so this needs the CEO's go, and it goes on
+the same docs branch.
+
+**S1. Gate 1 and a commit made in a shell.** In §8, "The gates", item 1 (lines 495 to 496):
+
+```text
+The gate notes a sent message, a spawn, or a tool write of a project file; a commit or push made in a shell is not seen.
+```
+
+becomes
+
+```text
+The gate notes a sent message, a spawn, a tool write of a project file, or a commit of the role's own made in a shell; a shell write that is not committed, and a push, are not seen.
+```
+
+Why: the gauge merged on 2026-12-19 (`4544098`) counts such a commit, so the old sentence contradicts the release
+it ships with. Nothing else in the item changes. "Of the role's own" is as the gauge judges it, by the paths the
+role may write (`docs/gauge-failures.md`, "The gates", with the one named limit). The line numbers are those on
+`main` at `4544098`; the worker finds the sentence by its words.

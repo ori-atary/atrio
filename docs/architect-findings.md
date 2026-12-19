@@ -463,3 +463,11 @@ trusts. The manual (M1 on the wording page) and the gauge page already say what 
 for the tag anyway, else with finding A18's two sentences: "The gate notes a sent message, a spawn, a tool write of
 a project file, or a commit of the role's own made in a shell; a shell write that is not committed, and a push,
 are not seen." The same window can write this repository's eighth hook entry. The CEO's, through the CTO.
+
+**Corrected and ranked the same day** (`atrio-20261216-2/cto/86`): backlog item 138, P1, before the tag. The road
+named above was wrong, and the Architect's miss: `skills/atrio/STANDARD.md` is CEO-gated, not governing
+(`.claude/atrio.json`, `paths`), so it needs no `/atrio` window. The sentence goes through the merge road on the
+CEO's recorded go, on the docs branch that merges at the tag; its exact wording is S1 on
+`docs/readme-vision-wording-v2-7.md`. The same holds for finding A18's two sentences, which stay with item 134,
+after the tag. This repository's eighth hook entry is a different thing: its settings are governing, and that
+entry waits for an `/atrio` window after the tag.
