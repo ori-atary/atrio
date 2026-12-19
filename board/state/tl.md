@@ -42,12 +42,8 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 - **Live sightings of gate 1 for the signing run's evidence** (a first sighting, not the mark): the CTO's window at
   23:16 UTC (state file older than a sent message; cleared by writing it); mine at the window's landing (the boot
   block, cleared by the boot steps and `booted` at about 23:20).
-- **NOW, the merge queue** (`/cto/77`): main fails `tools/test_atrio_governing.py::test_c_...` since c08b12a (the
-  `/atrio` record's quoted pytest commands), so GaugeFU's merge was REFUSED. Lane **RecordSkip** (fast, Sonnet
-  `ae3f5a19169ef98cc`, `<scratchpad>/recordskip-brief.md`, branch `issue/atrio-20261216-2-recordskip`) skips
-  exact dated record names only (the Architect's challenge: sound), BUILT at **ecef3d4** (398 pass, mutations fail both
-  ways); PASSED (record `...-recordskip-ecef3d4c.md`); MERGING (`<scratchpad>/merge-recordskip.sh`)
-  under holds asked of both at 01:13 UTC for all four merges back to back; board commits stay local until "released".
+- **NOW, the merge queue** (`/cto/77`), under holds asked of both at 01:13 UTC for the merges back to back. Lane
+  **RecordSkip** (main's own `test_c` failure since c08b12a) **MERGED at 2e2c679** at 01:42 UTC; main passes again.
   Then in order: **GaugeFU** a64da6d3 (`<scratchpad>/merge-gaugefu.sh`), **docs-tie** ad8a7146
   (`<scratchpad>/merge-docstie.sh`), **HarnessFU** a57fdf0d (PASSED WITH MINORS, record `...-harnessfu-a57fdf0d.md`;
   write `merge-harnessfu.sh`). Each merge: holds of both, the tool in the background, "released", the spend line.
@@ -70,7 +66,7 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 - **Signing** (50M/75M): after HarnessFU and GaugeFU. **Drill 4's final run** (10M/14M) on the final main
   (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID). **The tag waits for:** the signing run, the
   docs gate, drill 4's final run. Drill 1 after the tag.
-- **Spend:** 1,856.1M every window since 12-16 at 19:15 (at item 128's merge). Forecast to the tag: sub-agents about
+- **Spend:** 2,032.6M every window since 12-16 at 19:15 (at RecordSkip's merge, 12-19). Forecast to the tag: sub-agents about
   85M central, 128M buffered (HarnessFU, GaugeFU's fix and reviews, Docs' text part 13.5M, Signing 50M, drill 4 10M),
   plus my window (about 10M an hour).
 - **Merged worktrees for a clean-up:** `.worktrees/atrio-20261217-1-allowedtext`, `-5-logo`, `-15-1-release`, and
