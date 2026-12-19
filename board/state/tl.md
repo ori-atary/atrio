@@ -26,9 +26,8 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   the guard; never name the start program in a shell command (the guard counts the word); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **Runs:** Sonnet `af9ba6808b34c2b44` on Docs-Text's fold round 2 (`<scratchpad>/docstext-fold2-brief.md`: rebase onto
-  main, E3, R7 check, vision's blank line; no push), started 08:13 UTC after handed-off, on the CTO's word and `/cto/58`
-  (no compaction came for 1h40); **`/cto/78`:** after handed-off, work on in short steps and start narrow
+- **Runs:** Docs-Text's fold round 2 BUILT at **6ffa01e** (rebased onto main, E3, R7 matched, the blank line; 3986 targeted
+  pass; pushed by me with a lease on 1ce3338 at 08:36 UTC); the last narrow cold read and delta review (Opus) run on it. **`/cto/78`:** after handed-off, work on in short steps and start narrow
   sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
   the hand-over (gauge texts: item 136). ETAs given: cold read 08:45,
   the go request 09:15, the signing preparation 09:20 UTC.
