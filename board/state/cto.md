@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 11:02 local. Ruling /cto/83: Gate1Bash's design as the Architect advised, the overlap limit accepted for v2.7, the lane opens (4M/6M); the README's lag line is R8 inside the CEO's docs go. Then one more signing run 12M/18M. Earlier events: git history.
+Last event covered: 2026-12-19 11:14 local. Ruling /cto/84 sent (pushed after the TL's release): Gate1Bash widened to HOOK_ENTRIES and the signing config; SKILL.md's line a CEO-gated item beside the docs go; this repo's settings in a CEO /atrio window after the tag. MarksFix merging (hold on pushes). Earlier events: git history.
 
 ## Now
 - **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
