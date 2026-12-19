@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 11:20 local. The CEO's docs go bound to head 4b93774 (the helpers lines checked: vision only, 2+/1-). Gate1Bash step 2 building; then its review, SKILL.md's line to the CEO, the second signing run. Pushes wait for the TL's release. Earlier events: git history.
+Last event covered: 2026-12-19 11:27 local. Gate1Bash review FAIL at 78d66d1 (M1, a state-and-decision commit still blocks); fix round 1.2M. Ruling /cto/85 sent: SKILL.md's change rides on the Gate1Bash branch, the CEO's go bound to its head before the merge. Docs go bound to 4b93774. Pushes wait for the TL's release. Earlier events: git history.
 
 ## Now
 - **The CEO's `/atrio` window is DONE** at c08b12a (record `.claude/atrio_record_2026-12-19.md`): the gates live in all three role windows, about 4.0M against 12M/18M (retro), no retype needed; its findings are items 131 and 132. The TL is released. Gate 1 blocked this window's turn end once at 23:16 UTC (first live sighting, told the TL).
