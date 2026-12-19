@@ -26,7 +26,10 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   the guard; never name the start program in a shell command (the guard counts the word); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **No sub-agent runs.** No merge runs.
+- **Runs:** Sonnet `af9ba6808b34c2b44` on Docs-Text's fold round 2 (`<scratchpad>/docstext-fold2-brief.md`: rebase onto
+  main, E3, R7 check, vision's blank line; no push), started 08:13 UTC after handed-off, on the CTO's word and `/cto/58`
+  (no compaction came for 1h40); a ruling asked of the CTO on sub-agents after handed-off. ETAs given: cold read 08:45,
+  the go request 09:15, the signing preparation 09:20 UTC.
 - **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log, GitEnv, Spend, Harness, Gates,
   Cycle-Text, Lines, 128; and tonight **RecordSkip 2e2c679** (main's own `test_c` failure since c08b12a: dated records
   skipped by exact name), **GaugeFU 870831c** (5.5M vs 2M/3M), **Docs-Tie 52c65c6** (5.6M), **HarnessFU b5ce880**
