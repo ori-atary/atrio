@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-19 14:30 local. v2.7 SIGNED (board/reviews/signing-v2.7-run3-20261219.md, b3e24eb). Drill 4 clean (11.16M); /cto/91 keeps DoD 4's stranger check (0.3M). Next: the release note to the CEO, the tag, his release page. Earlier events: git history.
+Last event covered: 2026-12-19 14:43 local. The release note merging (8a4aee04, hold on pushes); its text put to the CEO for his go, the tag waits for it. Stranger check running. Earlier events: git history.
 
 ## Now
 - **Lean to the tag** (the CEO has about 8% of his weekly usage left; other projects stopped). Only what the tag needs;

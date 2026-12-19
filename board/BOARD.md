@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-19 14:03 local.
+Refreshed: 2026-12-19 14:43 local.
 
 ## Decisions waiting
 
