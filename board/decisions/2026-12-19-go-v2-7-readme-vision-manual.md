@@ -1,10 +1,10 @@
 ---
 date: 2026-12-19
-kind: decision
+kind: go
 brief: atrio-20261216-2
 branch: issue/atrio-20261216-2-docs-text
 head: 2436a05d7d18015b1de2143e3eea098f78886e88
-paths: README.md, docs/vision.md, docs/manual.md
+paths: [README.md, docs/vision.md, docs/manual.md]
 ---
 # The CEO's go on README, the vision and the manual, for v2.7
 

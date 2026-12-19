@@ -1,10 +1,10 @@
 ---
 date: 2026-12-19
-kind: decision
+kind: go
 brief: atrio-20261216-2
 branch: issue/atrio-20261216-2-gate1bash
 head: a6ef50e6bc378846eaca96ba546e756d20ba8f83
-paths: skills/compaction-roleopt/SKILL.md
+paths: [skills/compaction-roleopt/SKILL.md]
 ---
 # The CEO's go on Gate1Bash's setup text, and on the manual's lines M1 and M2
 
