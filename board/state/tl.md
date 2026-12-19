@@ -59,7 +59,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- 18:40 UTC 12-19 to the CTO: DocsFix README commit and head ab83358 for the merge go.
+- 19:03 UTC 12-19 to the CTO and the Architect: GuardFix merged; keep holding main through DocsFix (merge.py running since 19:03) and PathsFix; "released" after PathsFix.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/5`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
