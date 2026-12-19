@@ -306,9 +306,32 @@ def _real(absolute):
     return real
 
 
+def _is_main_checkout(folder):
+    """True when `folder` holds a repository's own git directory: a `.git` folder, or a `.git` file (a submodule, or
+    a repository whose git directory lives elsewhere) whose `gitdir:` target is not a linked worktree's. That is
+    where `git rev-parse --git-common-dir` equals `--git-dir`; it is read from the files here because the guard
+    runs no git on a tool call. A linked worktree's git directory carries a `commondir` file."""
+    dot_git = os.path.join(folder, ".git")
+    if os.path.isdir(dot_git):
+        return True
+    if not os.path.isfile(dot_git):
+        return False
+    try:
+        with open(dot_git, "r", encoding="utf-8", errors="replace") as handle:
+            first = handle.readline().strip()
+    except OSError:
+        return False
+    if not first.startswith("gitdir:"):
+        return False
+    target = first[len("gitdir:"):].strip()
+    if not os.path.isabs(target):
+        target = os.path.join(folder, target)
+    return os.path.isdir(target) and not os.path.exists(os.path.join(target, "commondir"))
+
+
 def to_repo_relative(path, root):
     root_real = _real(_absolute(os.fspath(root) if isinstance(root, os.PathLike) else root))
-    if not os.path.isdir(os.path.join(root_real, ".git")):
+    if not _is_main_checkout(root_real):
         raise PathError("root is not the main checkout's directory: %r" % (root,))
     target = _real(_absolute(path))
     root_n, target_n = os.path.normcase(root_real), os.path.normcase(target)

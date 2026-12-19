@@ -437,3 +437,41 @@ def test_every_tracked_path_classes_as_a_plain_match():
                 expected = cls
                 break
         assert tp.classify(name, config) == expected, name
+
+
+# -- a `.git` file: a submodule-style project (finding 12) -------------------------
+
+def _git_file_project(tmp_path):
+    """A repository whose `.git` is a file `gitdir: ...`, made by git itself (--separate-git-dir)."""
+    project = tmp_path / "sub"
+    project.mkdir()
+    (tmp_path / "gitdirs").mkdir()
+    out = tp.run_git(["init", "-q", "--separate-git-dir", str(tmp_path / "gitdirs" / "sub"), str(project)],
+                     capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert (project / ".git").is_file()
+    return project
+
+
+def test_a_git_file_project_is_a_main_checkout(tmp_path):
+    project = _git_file_project(tmp_path)
+    assert tp.to_repo_relative(str(project / "docs" / "a.md"), project) == "docs/a.md"
+    assert tp.to_repo_relative(str(project), project) == "."
+
+
+def test_a_linked_worktrees_git_file_is_not_a_main_checkout(tmp_path):
+    gitdir = tmp_path / "main" / ".git" / "worktrees" / "w"
+    gitdir.mkdir(parents=True)
+    (gitdir / "commondir").write_text("../..\n")
+    wt = tmp_path / "w"
+    wt.mkdir()
+    (wt / ".git").write_text("gitdir: %s\n" % gitdir)
+    with pytest.raises(tp.PathError):
+        tp.to_repo_relative(str(wt), wt)
+
+
+@pytest.mark.parametrize("text", ["not a pointer\n", "gitdir: ../nowhere\n", ""])
+def test_a_git_file_without_a_usable_target_is_refused(tmp_path, text):
+    (tmp_path / ".git").write_text(text)
+    with pytest.raises(tp.PathError):
+        tp.to_repo_relative(str(tmp_path), tmp_path)
