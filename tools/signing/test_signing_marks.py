@@ -177,6 +177,16 @@ def test_the_lines_must_keep_their_order_and_room():
     assert m.verdict == sm.FAIL and 'no room' in m.text, m.text
 
 
+def test_an_event_without_lines_beside_events_with_lines_does_not_crash():
+    """A log event written before the gauge's first reading has no `lines`: it is skipped, not unpacked."""
+    r = sc.run()
+    r.events.insert(0, {k: v for k, v in r.events[0].items() if k != 'lines'})
+    r.events.insert(1, {**r.events[1], 'lines': None})
+    ch = sm.Check(r)
+    assert ch.lines_fault() is None
+    assert _marks(r)['2'].verdict == sm.PASS
+
+
 @pytest.mark.parametrize('opts', [{'head_cut_budget': True}, {'no_sizes': True}])
 def test_mark_9_takes_the_head_the_event_logs(opts):
     """The gauge's own session-start text, cut where its budget cuts a long state file; or the whole file."""

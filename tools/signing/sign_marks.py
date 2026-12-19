@@ -488,7 +488,7 @@ class Check:
         for e in self.ev:
             ln = e.get('lines')
             got = tuple(ln.get(LINE_KEYS[k]) for k in order) if isinstance(ln, dict) else ()
-            if not all(isinstance(x, int) and not isinstance(x, bool) for x in got) or got in seen:
+            if len(got) != 4 or not all(isinstance(x, int) and not isinstance(x, bool) for x in got) or got in seen:
                 continue  # a log line written before the gauge's first reading has no lines
             seen.add(got)
             w, h, c, s = got
