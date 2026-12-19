@@ -268,3 +268,22 @@ becomes
 
 The Architect reads the merged code before the line goes in. Until then the manual says less than the gate does,
 which is the safe side.
+
+**M2. "Each one once", from the last cold read** (a nice-to-have of the review that passed the branch,
+`board/reviews/issue-atrio-20261216-2-docs-text-6ffa01ec.md`). It needs a go of its own, with M1; it depends on no
+merge. In part 8, line 214,
+
+```text
+The gauge's gates hold the steps, each one once.
+```
+
+becomes
+
+```text
+The gauge's gates hold the steps.
+```
+
+Why: only the block of a turn's end is once for each record, and the next sentence already says so. A boot's end
+is refused each time until its steps are on record, as the manual's line 216 says, and a large read or a spawn is
+refused each time it is tried (`docs/gauge-failures.md`, "The gates", the table). So "each one once" says more than
+is true, and the sentences after it carry the detail.
