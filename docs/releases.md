@@ -71,12 +71,14 @@ before the tag.
      the mechanism's, the harness's or the mark's own.
    - The CTO cites the signature record when it brings the note (step 3).
    - It is never part of the suite, and no release delivers `tools/`: an adopting project does not run it.
-   - **As of 13:24 local (11:24 UTC) on 2026-12-19, v2.7 has no signature.** Two runs were made that day and neither
-     signed (`docs/adopting.md`, "Status"). The first showed that gate 1 did not see a commit made in a shell, which
-     is mended on `main` (`4544098`). The second, at that commit, showed gate 1 seeing such commits; its four failed
-     marks were diagnosed as faults of the marks and of the run's own prompt, not of the mechanism. A third run, tuned so that
-     every mark can be exercised, is the one that can sign; its result is in the lane file of brief
-     `atrio-20261216-2`.
+   - **v2.7 is signed, since 2026-12-19** (written at 15:12 local, 13:12 UTC): the record is
+     `board/reviews/signing-v2.7-run3-20261219.md`, for the mechanism at `5015adc`, on Claude Code 2.1.346. It was
+     the third run of that day. The first showed that gate 1 did not see a commit made in a shell, mended at
+     `4544098`; the second showed the gate seeing such commits, and its failed marks were faults of the marks and of
+     the run's own prompt. The third passed every mark, 14 of 14, and its reviewer passed it. **One leg was not
+     exercised:** a role that ignores the warning and pushes on. The role did not push on, so no gate had to refuse
+     it. The CTO ruled that the run signs with that leg named as unproven live, covered by unit tests only
+     (`atrio-20261216-2/cto/90`); the record and the release note both say so.
 2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
    It is code-class (it lives under `skills/`), so it merges like any code, on a fresh reviewer's verdict.
 3. **The CTO brings the CEO the note** with the commit it would tag, and asks for the go. The note is the thing the

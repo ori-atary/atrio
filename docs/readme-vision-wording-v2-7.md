@@ -318,3 +318,8 @@ Why: the gauge merged on 2026-12-19 (`4544098`) counts such a commit, so the old
 it ships with. Nothing else in the item changes. "Of the role's own" is as the gauge judges it, by the paths the
 role may write (`docs/gauge-failures.md`, "The gates", with the one named limit). The line numbers are those on
 `main` at `4544098`; the worker finds the sentence by its words.
+
+**S1 is taken** (written at 15:12 local, 13:12 UTC, on 2026-12-19). The CEO gave his go, word for word as above
+(`board/decisions/2026-12-19-go-v2-7-readme-vision-manual.md`, "The standard's sentence S1"). It is on the docs
+branch with M1 and M2, read there by the Architect at `98ea3f3`: all three are as worded on this page. The branch
+merges with or after the tag.
