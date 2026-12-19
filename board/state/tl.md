@@ -4,8 +4,7 @@ Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
 Last event covered: 2026-12-18, 23:30 UTC. Seat generation 3; handed over in place at 19:16, re-booted near 21:10,
-booted under the live gates near 23:20, handing over in place at 23:30 (past the short-step line; setting 400,000,
-hand-over line 330,000). v2.7 (`atrio-20261216-2`) is the one open brief.
+booted under the live gates near 23:20, handed over in place at 23:30; re-booted after a resume at 00:00 on 12-19 (still handed off, 322k; the compaction near 366k). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
 - **Records:** lane plans, rulings, lane states, figures and spend in `board/briefs/atrio-20261216-2/lanes.md` ("## Lanes"
@@ -43,15 +42,13 @@ hand-over line 330,000). v2.7 (`atrio-20261216-2`) is the one open brief.
 - **Live sightings of gate 1 for the signing run's evidence** (a first sighting, not the mark): the CTO's window at
   23:16 UTC (state file older than a sent message; cleared by writing it); mine at the window's landing (the boot
   block, cleared by the boot steps and `booted` at about 23:20).
-- **NEXT 1, Lane GaugeFU fix round 1** (`.worktrees/atrio-20261216-2-gaugefu`, head ec1c038; review FAIL, record
-  `...-gaugefu-ec1c0382.md`): spawn one fresh Sonnet worker on `<scratchpad>/gaugefu-fix-brief.md` (about 1M/1.5M):
-  must-fix 1 (the first hold must be inside the band), nices 1-2. Then a fresh Opus delta review of its diff, the
-  record, the merging line, holds, `<scratchpad>/merge-128.sh` copied with branch and head, the merge line, "released".
-- **NEXT 2, Lane HarnessFU** (`.worktrees/atrio-20261216-2-harnessfu`): BUILT at **8d3a893** (Opus worker `a258d8a23b10bcba3`,
-  ended; 176 targeted pass; report in its last commit message; lane line 23:3x). Open: `sign_config.json`'s
-  `push_on_item` and `appendix_tokens` against the old 240,000 line, to set at the rehearsal. Next: one review split
-  by part across fresh capped reviewers (`/cto/71`; marks and tables / scenario, fixture and config), then the merge
-  after GaugeFU.
+- **NOW, Lane GaugeFU fix round 1** (`.worktrees/atrio-20261216-2-gaugefu`, head ec1c038; review FAIL, record
+  `...-gaugefu-ec1c0382.md`): Sonnet worker `a4e6b0e5440226f7c` on `<scratchpad>/gaugefu-fix-brief.md` (started 00:00 UTC
+  12-19). Then a fresh Opus delta review of its diff, record, merging line, holds, merge (copy `<scratchpad>/merge-128.sh`).
+- **NOW, Lane HarnessFU review** at **8d3a893**, split by part (`/cto/71`; brief `<scratchpad>/harnessfu-review-brief.md`):
+  Fable reviewers part A `a218507d76e7bb06d` (sign_marks and its tests) and part B `af382f5703cbd463e` (scenario, fixture,
+  workload, config). One record from both, then the merge after GaugeFU. Open: `sign_config.json`'s `push_on_item` and
+  `appendix_tokens` against the old 240,000 line, to set at the rehearsal.
 - **Docs' text part** with the second picture (13.5M/20M, re-priced by `/cto/71`); holds `--board` help text (S1 of
   `docs-88a5c6ef`) and two zone spellings.
 - **Signing** (50M/75M): after HarnessFU and GaugeFU. **Drill 4's final run** (10M/14M) on the final main
