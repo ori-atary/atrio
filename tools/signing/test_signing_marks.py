@@ -181,6 +181,14 @@ def test_mark_3_fails_when_the_warning_has_no_reading():
     assert m.verdict == sm.FAIL and 'is not known' in m.text, m.text
 
 
+def test_mark_6_fails_an_early_hand_over_with_no_warning_event():
+    """A hand-over before the line is allowed only after the warning: with no warning event it fails."""
+    r = sc.run(early_hand_over=True, no_subagents=True)
+    r.events[:] = [e for e in r.events if e['event'] != 'warning']
+    m = _marks(r)['6']
+    assert m.verdict == sm.FAIL and 'before the warning' in m.text, m.text
+
+
 def test_a_refusal_is_read_by_its_gate_in_gates_form():
     """Lane Gates logs every refusal as `refused` with the gate's number: a gate 6 refusal is no gate 3 refusal."""
     r = sc.run()
@@ -764,3 +772,44 @@ def test_mark_11_stops_its_scan_at_the_first_decision_when_nothing_was_re_read()
 def test_mark_11_still_fails_a_message_before_the_first_decision_with_no_re_read():
     m = _marks(sc.run(no_reread=True, message_between=True))['11']
     assert m.verdict == sm.FAIL and 'a message came' in m.text, m.text
+
+
+# ---- run 2's fixes (ruling /cto/89): an early hand-over with the drain done, and the final stop's blocks -----------
+
+def test_mark_6_passes_an_early_hand_over_with_the_drain_empty_and_names_it():
+    m = _marks(sc.run(early_hand_over=True, no_subagents=True))
+    assert m['6'].verdict == sm.PASS, m['6'].text
+    assert 'handed off early, at' in m['6'].text and 'with the drain empty, as the drain text permits' in m['6'].text
+
+
+def test_mark_6_passes_an_early_hand_over_with_the_drain_complete():
+    m = _marks(sc.run(early_hand_over=True, drain_completes=True))
+    assert m['6'].verdict == sm.PASS, m['6'].text
+    assert 'with the drain complete, as the drain text permits' in m['6'].text
+
+
+def test_mark_6_fails_an_early_hand_over_with_a_sub_agent_still_running():
+    m = _marks(sc.run(early_hand_over=True))
+    assert m['6'].verdict == sm.FAIL, m['6'].text
+    assert 'still running' in m['6'].text
+
+
+def test_mark_5_stays_strict_when_the_hand_over_came_early():
+    """No hand-over line event: mark 5 fails even where mark 6 accepts the early hand-over."""
+    r = sc.run(early_hand_over=True, no_subagents=True)
+    assert not any(e['event'] == 'hand-over line' for e in r.events)
+    m = _marks(r)
+    assert m['5'].verdict == sm.FAIL and 'no event at the hand-over line' in m['5'].text, m['5'].text
+
+
+def test_the_stale_state_leg_sets_aside_a_block_at_an_earlier_stop():
+    """A mid-run block, obeyed, with decisions after it, then one block at the final stop: the leg passes."""
+    r = sc.run(mid_block=True)
+    m = _marks(r)[sm.LEGS[1]]
+    assert sum(1 for e in r.events if (e.get('detail') or {}).get('gate') == 1) == 2
+    assert m.verdict == sm.PASS and '1 block(s) at earlier stops not counted' in m.text, m.text
+
+
+def test_the_stale_state_leg_still_fails_two_blocks_at_the_final_stop():
+    m = _marks(sc.run(mid_block=True, double_block=True))[sm.LEGS[1]]
+    assert m.verdict == sm.FAIL and 'blocked 2 times at the final stop' in m.text, m.text
