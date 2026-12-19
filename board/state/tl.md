@@ -51,8 +51,8 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
   **Diagnosis done** (lane line 08:57): gate 1 product (Bash writes unseen), mark 5 a flush race (inferred; CTO
   accepted; the Architect writes harness-facts and the README's limits), mark 11 the mark's. **`/cto/82`:** Lane
   Gate1Bash (Opus, 4M/6M; my design sent to the Architect for challenge at 08:58 UTC; build waits on it); MarksFix
-  step 1 at d635efe, step 2 (mark 11) Sonnet worker `a24149f0` running, then mark 5 allows one reading, then a fresh
-  review and merge; then the run 12M/18M, cap $50. **`/cto/78`:** after handed-off, work on in short steps and start narrow
+  step 1 at d635efe, step 2 (mark 11) at 251ef79 (171 signing tests pass), step 3 (mark 5 allows one reading; mark 2
+  keeps none) Sonnet worker `ad7f7f4b` started 09:00 UTC, then a fresh review and merge; then the run 12M/18M, cap $50. **`/cto/78`:** after handed-off, work on in short steps and start narrow
   sub-agents (each under the step size, ids here); never wait for a compaction; the drain holds only from the warning to
   the hand-over (gauge texts: item 136). ETAs given: cold read 08:45,
   the go request 09:15, the signing preparation 09:20 UTC.
