@@ -3,7 +3,7 @@ date: 2026-12-19
 kind: go
 brief: atrio-20261216-2
 branch: issue/atrio-20261216-2-docs-text
-head: pending; the CTO writes it once S1 is on the branch
+head: 98ea3f3b897f1ceaa1dd7f38818211264ff5ab39
 paths: [README.md, docs/vision.md, docs/manual.md, skills/atrio/STANDARD.md]
 ---
 # The CEO's go on README, the vision and the manual, for v2.7
