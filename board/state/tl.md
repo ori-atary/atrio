@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 18:07 UTC (R9 acked to the CTO; three lanes running). Seat
+Last event covered: 2026-12-19, 18:08 UTC (PathsFix built, in review; GuardFix round 2 and DocsFix running). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -31,7 +31,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 ## Work in flight (agent task ids, brief ids)
 - **Running:** agent `afd94a41a09af5083`, Lane DocsFix (Sonnet; worktree `.worktrees/atrio-20261219-1-docsfix`; findings 3's test, 6
   outside README, 15, 17, and R9 word for word on the CEO's go 3a04d0e in a README-only commit; started 18:07): on its
-  end, tell the CTO the branch and head for R9's merge go. Also agent `aecafc8bc7e989fb4`, Lane PathsFix (Sonnet; worktree `.worktrees/atrio-20261219-1-pathsfix`, branch
+  end, tell the CTO the branch and head for R9's merge go. Also Lane PathsFix BUILT at 72f230e6d6e362545f02b32374b81ac6ae89fc6e, its Opus REVIEW running (started 18:08); it was agent `aecafc8bc7e989fb4` (Sonnet; worktree `.worktrees/atrio-20261219-1-pathsfix`, branch
   `issue/atrio-20261219-1-pathsfix`; findings 12, 13, 14, 20 and the Windows runner's `test_merge` short-path failure;
   started 17:50 UTC; then one Opus review). Also GuardFix's fix round 1 BUILT at 57aefcc94a3001a4f08e35bdd4b60269badbbbf2 (agent `a1076dc4f18e56295`, ended), its Opus delta review FAIL (the second; record `...-guardfix-57aefcc9.md`); `/cto/5`: (A); FIX ROUND 2 RUNNING, agent `afeb7a2cb834e526e` (fresh Opus; Must 1, Should 2, 3; Nices 4-6 as limits; started 17:58), then one fresh Opus delta review; a THIRD FAIL stops the lane and goes to the CTO (options sent 17:58); the review was started 17:50); the round was (Opus; Must 1-3, Should 4-7 of record `...-guardfix-9a5cc2d1.md`, FAIL; `/cto/4`: Should 6, the Windows drive-root delete, FIXED in this round, never a limit (too big: its size to the CTO first; told to the agent 17:41); a second FAIL goes to the CTO with options; started 17:40 UTC); then a fresh Opus delta review. Earlier: agent `a2797c4f214de9fc5`, the review of 9a5cc2d (started 17:33 UTC; returns a
   verdict, writes nothing; then the record, merging line, merge). Handed over in place at 17:32 UTC.
