@@ -285,17 +285,47 @@ def test_b_no_role_skill_or_agent_grants_tools_either():
 
 # -- check (c): the test command -----------------------------------------------------------------------------------------
 
+def _is_dated_record(rel):
+    """A dated record (`atrio_record_<YYYY-MM-DD>[-<n>].md`, directly under `.claude/`) is history, not an instruction to a role."""
+    return re.fullmatch(r"atrio_record_\d{4}-\d{2}-\d{2}(-\d+)?\.md", rel) is not None
+
+
+def _pytest_commands_found(files):
+    """Check every `-m pytest` command in `files` ({path relative to .claude/: text}), dated records skipped.
+    Returns the relative paths that hold one."""
+    found = []
+    for rel, raw in files.items():
+        if _is_dated_record(rel):
+            continue
+        text = " ".join(raw.split())  # lines joined, one space between words
+        for match in re.finditer(r"-m pytest ([^`.]*)", text):
+            found.append(rel)
+            assert match.group(1).startswith("skills tools -q -p no:cacheprovider"), (rel, match.group(0))
+    return found
+
+
 @pytest.mark.real_checkout
 def test_c_every_pytest_command_under_claude_names_skills_tools():
-    found = []
-    for path in [p for p in _tracked_claude_files() if p.is_file() and p.suffix in (".md", ".json")]:
-        text = " ".join(path.read_text(encoding="utf-8").split())  # lines joined, one space between words
-        for match in re.finditer(r"-m pytest ([^`.]*)", text):
-            found.append(path.relative_to(CLAUDE).as_posix())
-            assert match.group(1).startswith("skills tools -q -p no:cacheprovider"), (path, match.group(0))
+    files = {p.relative_to(CLAUDE).as_posix(): p.read_text(encoding="utf-8")
+             for p in _tracked_claude_files() if p.is_file() and p.suffix in (".md", ".json")}
+    found = _pytest_commands_found(files)
     assert {"atrio/PROFILE.md", "agents/atrio-worker.md", "agents/atrio-reviewer.md",
             "skills/atrio-cto/SKILL.md", "skills/atrio-architect/SKILL.md",
             "skills/atrio-tl/SKILL.md"} <= set(found)
+
+
+def test_c_skips_only_dated_records_at_the_top_of_claude():
+    quote = "run `<PY> -m pytest tools/test_x.py -q` to check"
+    assert _pytest_commands_found({"atrio_record_2026-12-19.md": quote}) == []
+    assert _pytest_commands_found({"atrio_record_2026-12-18-3.md": quote}) == []
+    for rel in ["skills/atrio-tl/SKILL.md", "agents/atrio-worker.md", "atrio/PROFILE.md", "notes.md",
+                "atrio_record_notes.md", "atrio_record_2026-12-19-x.md", "atrio_record_2026-12-19.md.md", "agents/atrio_record_2026-12-19.md",
+                "atrio_record_2026-12-19.json", "atrio/atrio_record_2026-12-19.md", "atrio_audit_2026-12-12.md"]:
+        with pytest.raises(AssertionError):
+            _pytest_commands_found({rel: quote})
+    # a correct command in a normal file is still counted
+    ok = "`<PY> -m pytest skills tools -q -p no:cacheprovider`"
+    assert _pytest_commands_found({"atrio/PROFILE.md": ok, "atrio_record_2026-12-19.md": quote}) == ["atrio/PROFILE.md"]
 
 
 # -- the config ---------------------------------------------------------------------------------------------------------------
