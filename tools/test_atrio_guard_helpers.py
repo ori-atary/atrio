@@ -5,6 +5,7 @@ The design is consult atrio-20261217-7, addendum A1. Spawn lists per role (with 
 lists it. The helper entries below are the ones the CEO's /atrio window writes into the config after this lane.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -532,17 +533,58 @@ def test_a_helpers_refused_commit_uses_the_helpers_own_sentence(root):
 
 # -- round 4: the fold of the top-tier review at 2ed63ee4 ------------------------------------------------------------
 
-@pytest.mark.parametrize("command", ["echo x > docs/a.", 'echo x > "docs/a."', "echo x > //server/share/x.txt"])
+UNC = "echo x > //server/share/x.txt"
+
+
+@pytest.mark.parametrize("command", ["echo x > docs/a.", 'echo x > "docs/a."', UNC])
 def test_the_tl_and_a_worker_pass_a_write_the_guard_cannot_place(root, command):
     # should-fix 1: a name the path rules cannot place is a named limit of the scan for a role and a worker, not a
-    # crash (the guard would exit 2) and not a refusal; a helper is refused it, inside the repository or out
+    # crash (the guard would exit 2) and not a refusal; a helper is refused it, inside the repository or out.
+    # Finding 4 of the v2.7.1 review: `//server/share` is a UNC name only on Windows; on Linux and macOS it is a
+    # plain absolute path outside the repository, which a helper writes as it writes any scratch
     shell_config(root)
     for tool in ("Bash", "PowerShell"):
         tg.role_decide("atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
         tg.session_decide(call(tool, session="s-tl", command=command, cwd=root), str(root))
         tg.subagent_decide(call(tool, agent=W, command=command, cwd=root), str(root))
+        if command == UNC and os.name != "nt":
+            tg.subagent_decide(call(tool, agent=HELPER, command=command, cwd=root), str(root))
+            continue
         reason = refused(tg.subagent_decide, call(tool, agent=HELPER, command=command, cwd=root), str(root))
         assert "cannot place" in reason and "(I9)" in reason
+
+
+@pytest.mark.parametrize("windows,name,text", [(True, "\\", "/"), (True, "a\\b", "a/b"), (False, "\\", ""),
+                                               (False, "\\\\", ""), (False, "a\\b", "a/b"), (True, "a/b", "a/b"),
+                                               (False, "a/b", "a/b")])
+def test_a_lone_backslash_is_a_name_only_on_windows(windows, name, text):
+    # finding 4: on Linux and macOS a word of backslashes alone is no name (it was read as the root of the file
+    # system); a backslash inside a name separates on every OS, as PowerShell reads it
+    assert tg._path_text(name, windows=windows) == text
+    assert tg._path_text(name) == tg._path_text(name, windows=os.name == "nt")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="on Windows a lone backslash is a drive-rooted name")
+def test_a_lone_backslash_names_no_file_on_linux_or_macos(root):
+    # finding 4: there `rm -rf \\` (a continued line read on its own) was read as `rm -rf /`, the root of the file
+    # system, and refused before the joined reading could name `.claude`
+    assert tg._join(str(root), "\\") is None
+    tg.role_decide("atrio-tl", call("Bash", session="s-tl", command="rm -rf \\", cwd=root), str(root))
+    reason = refused(tg.role_decide, "atrio-tl", call("Bash", session="s-tl", command="bash -c 'rm -rf \\\n.claude'",
+                                                     cwd=root), str(root))
+    assert ".claude" in reason and "read as /:" not in reason, reason
+
+
+def test_the_reason_names_the_root_it_read(root):
+    # finding 4: the reason says which folder the name was read as, on each OS its own root (`/`, or the drive)
+    shell_config(root)
+    anchor = Path(str(root)).anchor
+    command = "rm -rf " + anchor.replace("\\", "/")
+    for tool in ("Bash", "PowerShell"):
+        reason = refused(tg.role_decide, "atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
+        assert "read as %s:" % os.path.normpath(anchor) in reason, reason
+        reason = refused(tg.subagent_decide, call(tool, agent=HELPER, command=command, cwd=root), str(root))
+        assert "read as %s)" % os.path.normpath(anchor) in reason, reason
 
 
 def test_a_helper_is_told_a_holder_folder_holds_the_repository(root, tmp_path):

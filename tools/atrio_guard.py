@@ -723,11 +723,25 @@ def _names_settings_local(name):
     return tp.fold(last) == SETTINGS_LOCAL
 
 
+def _path_text(name, windows=None):
+    """`name` with each backslash read as `/`, as Windows and PowerShell read it. On Linux and macOS a word of
+    backslashes alone is no name: it is the mark of a continued line read on its own, and read as `/` it was the root
+    of the file system (finding 4 of the v2.7.1 review: `rm -rf \\` then `.claude`, line by line); "" for it. Inside
+    a longer name a backslash stays a separator on every OS, so `.worktrees\\w1` reads the same everywhere."""
+    if windows is None:
+        windows = os.name == "nt"
+    if not windows and not name.strip("\\"):
+        return ""
+    return name.replace("\\", "/")
+
+
 def _join(base, name):
     """`name` as an absolute path text read against `base`, or None when it is not a literal the guard resolves."""
     if any(c in name for c in "$`*?%") or name.startswith("~"):
         return None  # a variable, a glob or a home folder: the guard does not resolve it (a named limit)
-    text = name.replace("\\", "/")
+    text = _path_text(name)
+    if not text:
+        return None
     if not os.path.isabs(tp.from_git_bash(text)):
         if text.startswith("/"):
             return None  # a POSIX path with no drive (`/tmp/x`) is outside the repository
@@ -777,8 +791,18 @@ def _leading_part(rel, patterns):
     return False
 
 
+def _read_as(name, bases):
+    """The folder a removed name that holds the repository is read as, named in the reason: on each OS its own root
+    (`/` on Linux, the drive on Windows), never a name the shell would not read as a folder."""
+    for base in bases:
+        text = _join(base, name)
+        if text is not None:
+            return os.path.normpath(tp.from_git_bash(text))
+    return name
+
+
 def _is_relative(name):
-    text = name.replace("\\", "/")
+    text = _path_text(name)
     return not os.path.isabs(tp.from_git_bash(text)) and not text.startswith("/") and not name.startswith("~")
 
 
@@ -821,14 +845,15 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None):
             if whole_repo:
                 raise Refuse("%s writes nothing inside the repository, and a shell command may not write, remove or "
                              "move %s (I9)%s"
-                             % (whole_repo, "the repository root or a folder that holds it (%r)" % name if rel == "."
+                             % (whole_repo, "the repository root or a folder that holds it (%r, read as %s)"
+                                % (name, _read_as(name, bases)) if rel == "."
                                 else "%s (%r), which is inside it" % (rel, name), note))
             config = config or _config(root)
             if rel == ".":
                 if destructive:
-                    raise Refuse("a shell command may not remove or move %r: it is the repository root, or a folder "
-                                 "that holds it, and the root holds governing and CEO-gated paths (I6)%s"
-                                 % (name, note))
+                    raise Refuse("a shell command may not remove or move %r, read as %s: it is the repository root, or "
+                                 "a folder that holds it, and the root holds governing and CEO-gated paths (I6)%s"
+                                 % (name, _read_as(name, bases), note))
                 continue
             if re.fullmatch(r"\.worktrees/[^/]+", tp.fold(rel)):
                 continue  # a worktree folder: removed with rm, though `git worktree remove` is the clean way

@@ -82,8 +82,8 @@ directory.
   - It is refused any tool off that list.
   - Its shell is refused any write the scanner places in the repository: the root, a folder that holds it and a
     worktree folder included, removals and moves included. A write to a name the guard cannot place (outside the
-    closed name set, such as `docs/a.`, or a UNC name) is refused wherever it points. So a helper writes by a plain
-    full path outside the repository. A relative name, even after `cd <scratch>`, is read against the session
+    closed name set, such as `docs/a.`, or on Windows a UNC name) is refused wherever it points. So a helper writes
+    by a plain full path outside the repository. A relative name, even after `cd <scratch>`, is read against the session
     folder and refused.
   - It never commits, pushes or merges, and its git is an allow list of read-only forms (finding 10 of the v2.7.1
     review; the deny list before it let `git rm`, `git add`, `git branch -f` and the like through). It runs
@@ -336,7 +336,12 @@ determined agent.
   refused on a folder or file that holds protected files (`rm -rf skills/atrio`, `mv .claude ...`, `Rename-Item
   skills/atrio old`; for a move or a rename, the source, not the destination; a folder on the way to a pattern such as
   `skills/*/SKILL.md`), and on the repository root or any folder that holds it (`rm -rf .`, `rm -rf ..` from the
-  root, the drive root), for every role and sub-agent this rule judges. Removing a worktree folder,
+  root, the drive root, `/` on Linux and macOS), for every role and sub-agent this rule judges; the reason names the
+  folder the name was read as (`read as /`, `read as D:\`). A backslash in a name is read as `/` on every OS, as
+  PowerShell reads it, but on Linux and macOS a word of backslashes alone is no name: it is the mark of a continued
+  line read on its own (`rm -rf \` then `.claude`), and read as `/` it was taken for the root of the file system
+  (finding 4 of the v2.7.1 review). A PowerShell on Linux that runs `Remove-Item \` is not read as the root: a named
+  limit. Removing a worktree folder,
   `.worktrees/<slug>`, passes for a role and a worker, and `git worktree remove` is the clean way; a helper is
   refused it.
 - **Passes:** commands that only read a governing file (`cat`, `grep`, `diff`), and `cp .claude/x /tmp/y`, whose
