@@ -416,3 +416,6 @@ to 34k, were measured at the setting 650,000 on Claude Code 2.1.345 and 2.1.346;
    that touches §8. That is the CEO's, through the CTO.
 2. Backlog item 101, learning the gap from each compaction, keeps its place; this is one more reason for it.
 3. Nothing in the gauge: `check`'s band for the setting, 361,000 to 385,000, holds the measure.
+
+**Ranked the same day:** backlog item 133, P3. Nothing changes before the tag; after it, the sentence and, if the
+retro's measures agree, the value.
