@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 12:30 UTC (run 3 SIGNED; drill 4 final CLEAN and reported). Seat generation 3.
+Last event covered: 2026-12-19, 12:31 UTC (drill 4 accepted, stranger check PASS; release-note lane opened). Seat generation 3.
 Re-booted in place at 12:12 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
@@ -31,7 +31,7 @@ Re-booted in place at 12:12 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open
 ## Work in flight (agent task ids, brief ids)
 - **Running:** none at the hand-over. LedgerText BUILT at **88963c6** (Sonnet, about 58k tokens; the ledger item says to
   start the sub-agent now with the Agent tool, not a background shell command, not deferred; 177 signing tests;
-  report in its last commit). Review PASS WITH MINORS 11:27 UTC (record `...-ledgertext-88963c66.md`); run 2's diagnosis DONE (lane line 11:26: no product fault; marks 5/6 and the stale leg are the marks', the prompt line beats gate 1). **`/cto/89`:** fold onto LedgerText: step 2 BUILT at 2c27c42, delta review PASS WITH MINORS (record `...-ledgertext-2c27c425.md`); fix round BUILT at 873ff73 (184 tests; the prompt's last line tied to the DONE end; a test); short delta check PASS (record `...-ledgertext-873ff73f.md`); MERGED at 5015adc 12:03 UTC (5646 passed); released. RUN 3 PASSED (12:13 lane line: 14 PASS, 0 FAIL, the ignored-warning leg NOT EXERCISED; 13.5M). **`/cto/90`:** it signs v2.7 after the release road's ONE strong-tier reviewer (docs/releases.md step 1: the handed-over state file, the summary, the first steps after the boot; not `secret/`); then `sign_marks.py record` under board/reviews/ naming the leg "unproven live, unit tests only"; no fourth run. SIGNED 12:18 UTC: reviewer PASS-WITH-MINORS, record `board/reviews/signing-v2.7-run3-20261219.md` (minors after the tag, lane line). DRILL 4'S FINAL RUN CLEAN (12:30 lane line: 11.16M; `/cto/43` fold works; reported). WAITING on the CTO: the stranger check (keep or skip). Then the release note to the CTO, the tag (the CTO's). S1 pasted on Docs-Text at **98ea3f3b** (verified; sent to the CTO 12:07). Then merge, run 3 (mark 6 accepts an early hand-over with the drain empty or complete; mark 5 STAYS strict, so the workload asks the role to work on to the line; leg_stale counts only the final stop; the prompt's last line no longer overrides a gate; the review's minors); then one delta review over both, one merge, run 3.
+  report in its last commit). Review PASS WITH MINORS 11:27 UTC (record `...-ledgertext-88963c66.md`); run 2's diagnosis DONE (lane line 11:26: no product fault; marks 5/6 and the stale leg are the marks', the prompt line beats gate 1). **`/cto/89`:** fold onto LedgerText: step 2 BUILT at 2c27c42, delta review PASS WITH MINORS (record `...-ledgertext-2c27c425.md`); fix round BUILT at 873ff73 (184 tests; the prompt's last line tied to the DONE end; a test); short delta check PASS (record `...-ledgertext-873ff73f.md`); MERGED at 5015adc 12:03 UTC (5646 passed); released. RUN 3 PASSED (12:13 lane line: 14 PASS, 0 FAIL, the ignored-warning leg NOT EXERCISED; 13.5M). **`/cto/90`:** it signs v2.7 after the release road's ONE strong-tier reviewer (docs/releases.md step 1: the handed-over state file, the summary, the first steps after the boot; not `secret/`); then `sign_marks.py record` under board/reviews/ naming the leg "unproven live, unit tests only"; no fourth run. SIGNED 12:18 UTC: reviewer PASS-WITH-MINORS, record `board/reviews/signing-v2.7-run3-20261219.md` (minors after the tag, lane line). DRILL 4'S FINAL RUN CLEAN (12:30 lane line: 11.16M; `/cto/43` fold works; reported). `/cto/91`: accepted; stranger check PASSED (12:31 lane line). RELEASE NOTE lane OPENED (12:31): worktree `.worktrees/atrio-20261216-2-releasenote`, Sonnet worker; then one fresh review, merge, the note to the CTO for the CEO's go, the tag (the CTO's). Docs-Text after: fix its record's `ceo_only` first. Then the release note to the CTO, the tag (the CTO's). S1 pasted on Docs-Text at **98ea3f3b** (verified; sent to the CTO 12:07). Then merge, run 3 (mark 6 accepts an early hand-over with the drain empty or complete; mark 5 STAYS strict, so the workload asks the role to work on to the line; leg_stale counts only the final stop; the prompt's last line no longer overrides a gate; the review's minors); then one delta review over both, one merge, run 3.
 - **NEXT, in order:**
   1. **Run 2's diagnosis** (`/cto/81` form, agreed by the CTO 11:22): one narrow helper, about 1.5M, on run 2's fixture
      `<scratch>/atrio-signing-run2-20261219` (marks in its `marks.json`): marks 5 and 6 (no event at the hand-over
@@ -77,10 +77,10 @@ Re-booted in place at 12:12 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open
 - None.
 
 ## Messages sent, not yet acknowledged
-- 12:30 UTC 12-19 to the CTO: drill 4 final clean; asked: keep or skip the stranger check under lean mode.
+- None.
 
 ## Message ids handled since the last hand-over
-- 2026-12-19: `/cto/78` to `/cto/90`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
+- 2026-12-19: `/cto/78` to `/cto/91`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
   `-18-1/architect/14`, and acks of holds (no ack needed).
 
 ## Messages drafted, not sent
