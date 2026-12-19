@@ -91,7 +91,7 @@ queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`
 - None.
 
 ## Messages sent, not yet acknowledged
-- 06:27 UTC 12-19 to the CTO and the Architect: released, HarnessFU merged, the hand-over (no ack needed).
+- 09:03 UTC 12-19 to the CTO: ack `/cto/83`, Gate1Bash opened, MarksFix in review (no ack needed).
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: the CTO's `/cto/75`-`/cto/77` and plain notes (R6, the autostash, the stall); the Architect's
