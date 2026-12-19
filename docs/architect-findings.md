@@ -440,4 +440,6 @@ reader of the standard alone is told less than the truth in both places.
 
 **Recommended:** two sentences in the standard, at the next `/atrio` window that touches it: I6 and §6 item 4 say
 that a go admits a CEO-gated path and never a governing one; §1 says "in lower case, with hyphens for spaces".
-Both are the CEO's, through the CTO. Not ranked yet.
+Both are the CEO's, through the CTO.
+
+**Ranked the same day:** backlog item 134, P3, size S: after the tag, with the next change to the standard.
