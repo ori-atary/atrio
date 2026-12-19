@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-19, 17:30 UTC (GuardFix built; draining at the short-step line). Seat
+Last event covered: 2026-12-19, 17:32 UTC (handed over in place; no agent running; GuardFix built, PublicCheck run 50516914730 to read). Seat
 generation 3. Re-booted in place at 12:12 UTC 12-19. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -29,11 +29,14 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   stage by name; plain `git push` (the guard refuses `-q` for workers); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running (`atrio-20261219-1`), DRAINING since 17:30 (the short-step line):** agent `a81682d7394e5a2f3`, Lane
-  PublicCheck phase 2 (Sonnet; worktree `.worktrees/atrio-20261219-1-publiccheck`, branch
-  `issue/atrio-20261219-1-publiccheck`, head aad2d88 at its start): the workflow posts one public annotation per
-  failed test, then it reads the failure list per OS (the discovery for findings 4, 14, 20). Told to finish its
-  phase, push, report in its last commit, end.
+- **Running:** none. Handed over in place at 17:32 UTC.
+- **Lane PublicCheck:** branch `issue/atrio-20261219-1-publiccheck`, head **0b6258a** (an empty commit carrying the
+  phase-2 report; the workflow change is 91f8137): the workflow writes junit.xml and posts one public annotation per
+  failed test (the step "Name the failed tests"), capped at 45, plus "N failed in all". NEXT: read run
+  **50516914730** without sign-in (the unauthenticated API hit its hourly limit near 17:40 UTC):
+  `.../actions/runs/50516914730/jobs`, then `.../check-runs/<job id>/annotations?per_page=100` per job. From the
+  list, size PathsFix and give the guard's Linux failures (if any) to GuardFix's review. The workflow merges only on
+  the CEO's go at its head (`.github/` is CEO-gated); the README badge and limits are a later phase.
 - **Built, waiting for review:** Lane GuardFix at **9a5cc2d1b1115d6ecd6f78b0034a42347accd115** (lane line). NEXT after
   the hand-over: ONE fresh Opus review (high-assurance; branch, head, the brief's findings 10, 11, 19, 4; read with
   git archive or a detached worktree), the record, merging line, `tools/merge.py`. Report the Windows drive-rooted
@@ -54,7 +57,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- 17:30 UTC 12-19 to agent a81682d7394e5a2f3: the drain line.
+- 17:32 UTC 12-19 to the CTO and the Architect: TL handed over in place.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/3`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
