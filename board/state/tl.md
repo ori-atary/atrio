@@ -43,8 +43,7 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   23:16 UTC (state file older than a sent message; cleared by writing it); mine at the window's landing (the boot
   block, cleared by the boot steps and `booted` at about 23:20).
 - **NOW, Lane GaugeFU fix round 1** (`.worktrees/atrio-20261216-2-gaugefu`, head ec1c038; review FAIL, record
-  `...-gaugefu-ec1c0382.md`): Sonnet worker `a4e6b0e5440226f7c` on `<scratchpad>/gaugefu-fix-brief.md` (started 00:00 UTC
-  12-19). Then a fresh Opus delta review of its diff, record, merging line, holds, merge (copy `<scratchpad>/merge-128.sh`).
+  `...-gaugefu-ec1c0382.md`): BUILT at **c49790b** (Sonnet `a4e6b0e5440226f7c`, ended). Its Opus delta review `a459acf986b15c273` runs of its diff, record, merging line, holds, merge (copy `<scratchpad>/merge-128.sh`).
 - **NOW, Lane HarnessFU review** at **8d3a893**, split by part (`/cto/71`; brief `<scratchpad>/harnessfu-review-brief.md`):
   Fable reviewers part A `a218507d76e7bb06d` (sign_marks and its tests) and part B `af382f5703cbd463e` (scenario, fixture,
   workload, config). One record from both, then the merge after GaugeFU. Open: `sign_config.json`'s `push_on_item` and
