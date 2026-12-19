@@ -330,3 +330,27 @@ The docs branch merged at `f8d0edd` (written at 16:14 local, 14:14 UTC). Read on
 in `docs/manual.md`, part 8, and S1 in STANDARD §8 are as worded on this page; the vision names the helpers; both
 badges say v2.7. This page is now a record of what was proposed and what the CEO took. A later change to the
 README, the vision, the manual or the standard needs a go of its own.
+
+## Proposed after the tag, for v2.7.1
+
+**R9. The platforms line of "Known limitations"** (written at 18:48 local, 16:48 UTC, on 2026-12-19; asked by the CTO
+for the CEO's v2.7.1 request, `board/decisions/2026-12-19-request-v2-7-1.md`, finding 3). It needs the CEO's go.
+The Architect has not read the outside review's own text, only its record; the wording below follows
+`docs/facts.md`, "Platforms". Today:
+
+```text
+- **Platforms:** Windows 11 is the only platform with full tests and real use. On Linux (WSL) the installer and an early test suite
+  passed once, in December 2026; no role has run there yet. macOS is untested.
+```
+
+Proposed:
+
+```text
+- **Platforms:** Windows 11 is the only platform with full tests, real use and a signed role cycle. On Linux, the
+  installer and an early test suite ran once in WSL, in December 2026, before releases existed: the install of a
+  release, the guards and a role window have never run there. macOS is untested. Do not rely on ATRIO on Linux or
+  macOS yet.
+```
+
+Why: the present line can be read as "Linux passed". What passed was an older installer and a suite of 55 tests,
+on one day, and nothing since. When v2.7.1 brings a signed role cycle on Linux, this line changes again.

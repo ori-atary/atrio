@@ -15,12 +15,17 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
 
 ## Version
 
-- **The standard:** v2.6, in force since 2026-12-15. The text on `main` is v2.7 since 2026-12-18 (`3f2df79`),
-  in force from its release tag, which is not cut yet.
+- **The standard:** v2.7, in force since its release tag of 2026-12-19. v2.6 was in force from 2026-12-15 until
+  then.
 - **Releases:**
   - `v2.6`, the first, tagged on 2026-12-15;
-  - `v2.6.1`, the newest, tagged on 2026-12-17. Its one change: the guard refuses the command forms that the
-    machine's private profile forbids.
+  - `v2.6.1`, tagged on 2026-12-17. Its one change: the guard refuses the command forms that the machine's private
+    profile forbids;
+  - `v2.7`, the newest, tagged on 2026-12-19. It makes a role window's hand-over in place a mechanism: the context
+    lines as token amounts, the cycle as recorded states, and six gates in the gauge that can hold a role to it. It
+    also brings a helper for each role, a charter, a start-load check and a longer `/atrio`. Its hand-over
+    mechanism is signed by one live run on Windows 11, with one leg named as unproven live
+    (`skills/atrio/RELEASE.md`, "Release 2.7"; `docs/releases.md`, "How a release is cut").
 
   The installer installs the newest release tag (`docs/releases.md`).
 - **Claude Code:** the reference runs were on versions 2.1.340 to 2.1.346.
@@ -29,7 +34,7 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
 
 - **Claude Code** 2.1.340 or later, with a model whose context window lies above an auto-compact setting of at
   least 293,000 tokens for each of the three role windows; the reference runs use a 1,000,000-token window with
-  the setting at 400,000. These are v2.7's numbers, on `main` since 2026-12-18 and not released.
+  the setting at 400,000. These are v2.7's numbers, released with the tag `v2.7` on 2026-12-19.
   - **The lines** are token amounts set down from the auto-compact setting, with no percent: Claude Code compacts
     34,000 tokens under the setting; a role hands over 36,000 under that; and 50,000 under the hand-over line it
     starts no long step. At 400,000 that is 366,000, 330,000 and 280,000.
@@ -63,7 +68,7 @@ pytest is needed only to run ATRIO's own tests.
    On Windows, `.\install.ps1 -Python <python>` does the same. The installer installs a numbered release, the
    newest tag in the clone, and says which one; it checks first, prints its plan, then acts; a failed check changes
    nothing. `--dry-run` shows the plan only. `--uninstall` removes its links. The first release, `v2.6`,
-   is tagged since 2026-12-15, and the newest, `v2.6.1`, since 2026-12-17 (`docs/releases.md`).
+   is tagged since 2026-12-15, and the newest, `v2.7`, since 2026-12-19 (`docs/releases.md`).
 3. Complete the private installation profile the installer created, `atrio/LOCAL.md` in your Claude Code config
    folder.
 4. In your project, open Claude Code and type `/atrio`.
@@ -82,7 +87,7 @@ tests passed there, and nothing live. **Untested:** neither.
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
 | The installer | verified | verified, before releases | untested | untested |
-| The test suite | passes (2965 tests) | an early suite only (55 tests) | never run | never run |
+| The test suite | passes (5646 tests at the tag `v2.7`) | an early suite only (55 tests) | never run | never run |
 | Role guard and sub-agent guard | verified | untested | untested | untested |
 | Seat files and their lock | verified | tests only | untested | untested |
 | The context gauge and the hand-over in place | verified | untested | untested | untested |
@@ -138,4 +143,7 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-14, with the evidence as it stood at commit `3ceb297`. Kept by the Architect of this repository.
+2026-12-19, for the tag `v2.7` (`f8d0edd`): "Version", the numbers of "Prerequisites", the release named under
+"Install" and the suite's count under "Platforms" were brought to the tag that evening, after an outside review
+found them stale at it. The other statements stand as of 2026-12-14 (commit `3ceb297`) and their own later dates,
+and were not read again for the tag. Kept by the Architect of this repository.

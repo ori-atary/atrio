@@ -226,9 +226,10 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
     other's commit. The cost is one needless update of a state file, never a hidden record. The cure, a git
     post-commit hook that logs the commit under the shell's session id, waits until the event logs show the limit
     biting (`docs/consults/atrio-20261218-1.md`, the forward lines of 2026-12-19).
-  - **This repository:** its own settings do not hold the shell entry yet (`roleopt_gauge.py hooks` on 2026-12-19:
-    seven entries present, `Bash|PowerShell` missing), so its role windows keep the gate 1 of before. The entry is
-    written in an `/atrio` window of the CEO's. Not yet seen live in a role window: this part of the gate.
+  - **This repository:** its own settings hold the shell entry since 2026-12-19, after the tag, written in an
+    `/atrio` window of the CEO's (`roleopt_gauge.py hooks`, read at 18:48 local that day: all eight entries present).
+    A window opened before the entry was written may still run without it. Not yet read from an event log: this
+    part of the gate acting in a role window.
   - **The standard says the same** since `f8d0edd` (2026-12-19): STANDARD §8, gate 1, names a commit of the
     role's own made in a shell, and says a shell write that is not committed, and a push, are not seen
     (`docs/architect-findings.md`, A19, closed).
