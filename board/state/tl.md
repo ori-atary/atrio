@@ -42,9 +42,9 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
 - **Live sightings of gate 1 for the signing run's evidence** (a first sighting, not the mark): the CTO's window at
   23:16 UTC (state file older than a sent message; cleared by writing it); mine at the window's landing (the boot
   block, cleared by the boot steps and `booted` at about 23:20).
-- **NOW, Lane GaugeFU** (`/cto/75`): fix round 2 BUILT at **a64da6d** (555 pass); its Opus delta review
-  `ab1cf8f28bdda511b` of `c49790b3..a64da6d` runs. **Stop rule:** if it fails, option 2 without asking: item 128's
-  two tests merge alone (a branch with only them), and the `check` change goes to the backlog after the tag.
+- **NOW, Lane GaugeFU MERGING:** a64da6d3 PASSED WITH MINORS (record `...-gaugefu-a64da6d3.md`); `tools/merge.py`
+  runs in the background (`<scratchpad>/merge-gaugefu.sh`) under holds asked of the CTO and the Architect; on its
+  EXIT, the merge line with spend, "released" to both. Nices 1-3 to the backlog after the tag.
 - **NOW, Lane HarnessFU fix round 1** (record `...-harnessfu-8d3a8930.md`, FAIL): part A at 38b55fc, part B at
   **50d37ec** (195 pass); its Fable delta review of `8d3a893..50d37ec` runs. Then the record, the merge after GaugeFU.
   Owed at the signing run: live, the role reads the fixture's profile and runs the skill's `booted` after the
