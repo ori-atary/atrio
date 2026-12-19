@@ -3,89 +3,68 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-18, 23:30 UTC. Seat generation 3; handed over in place at 19:16, re-booted near 21:10,
-booted under the live gates near 23:20, handed over in place at 23:30; re-booted after a resume at 00:00 on 12-19; compacted and re-booted in place near 00:40 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
+Last event covered: 2026-12-19, 06:30 UTC. Seat generation 3. Handed over in place at 06:30 UTC 12-19 after the four
+queued merges (earlier: re-booted in place near 00:20). v2.7 (`atrio-20261216-2`) is the one open brief.
 
 ## Decisions and where each is recorded
-- **Records:** lane plans, rulings, lane states, figures and spend in `board/briefs/atrio-20261216-2/lanes.md` ("## Lanes"
-  names each lane and branch; every lane has a state line; each bullet starts with its UTC time and "Lane <name>:",
-  written in the commit of its event). Reviews in `board/reviews/<branch with / as ->-<head8>.md` with the merge
-  tool's front matter.
+- **Records:** lane plans, rulings, lane states, figures and spend in `board/briefs/atrio-20261216-2/lanes.md`. Its
+  "## Lanes" list names each lane with ONE branch per entry (the merge tool reads one; add the entry at the opening, in
+  the same commit); every lane has state lines "- <date> <HH:MM> UTC Lane <name>: ...". Reviews in
+  `board/reviews/<branch with / as ->-<head8>.md` with the merge tool's front matter.
 - **Tokens** to the CEO central and buffered, never dollars; `--max-budget-usd` is a technical cap only.
 - **Messages to the CTO only for events that change a decision:** merges, openings, verdicts, rulings needed,
-  overruns; no acks of acks. Other projects by placeholder only.
+  overruns; no acks of acks.
 - **The CEO's rule while away:** build only the DoD; no polish round; measure at each merge.
-- **v2.7 rulings steering now** (all in the brief): `/cto/51` (items 114 and 115 in full before the tag; an overrun
-  past 1.5x is news within the hour); `/cto/52` (each lane opens on its predecessor's report, one line to the CTO; a
-  result that changes a gate's design goes to the Architect first); `/cto/57` (the git rule below; item 121 after
-  the tag); `/cto/58` (after `handed-off`, work on in short steps, never wait for the compaction); `/cto/43` (drill
-  4 once more on the final main); `/cto/59` (the signing run waits for Log's S1, now folded in Gates phase 1);
-  `/cto/60` (at every merge: estimate, measured spend, rounds, the total with every window); `/cto/61`-`/cto/64`
-  (windows 550,000/400,000; item 124 by consults `-18-3` and `-18-4`, the CEO's names with "the short-step line";
-  identifiers in code are mine); **`/cto/65`** (levers: workers near 150k context, a fresh narrow worker per step;
-  Sonnet for fix rounds and text; Opus for gate logic and the signing harness's checks; workers run targeted tests
-  only, the merge check is the one full run; Gates keeps two top-tier reviews, every other lane one full review, a
-  fix round a delta review of its own diff; the forecast re-stated at each merge). GitEnv's S1 and nice 1 are item
-  125, after the tag.
+- **v2.7 rulings steering now** (all in the brief): `/cto/51`, `/cto/52`, `/cto/57`, `/cto/58`, `/cto/43`, `/cto/59`,
+  `/cto/60` (at every merge: estimate, measured spend, rounds, the total), `/cto/61`-`/cto/65` (levers: workers and
+  reviewers near 150k context, a fresh narrow agent per step, Sonnet for fix rounds and text, Opus for gate logic and
+  the signing harness's checks, targeted tests only, the merge check is the one full run), `/cto/71` (reviews priced
+  by calls times context, split by part), `/cto/74` (Docs-Text), `/cto/75`-`/cto/77` (tonight: GaugeFU's stop rule,
+  HarnessFU's round 2 with "come back before a fourth round", RecordSkip).
 - **Standing brief rule:** git work only in the lane's worktree, a detached worktree or a clone outside the repo;
-  never point git at another checkout; never set `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_COMMON_DIR`;
-  never work around the guard; LOCAL.md's machine rules ("not even to print a version" for py/python/python3).
+  never set `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_COMMON_DIR`; never `git stash`; never work around
+  the guard; never name the start program in a shell command (the guard counts the word); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log 357814f, GitEnv 7c11ace, Spend
-  290fe6d, Harness 0a3f746, Gates 2bf5064, Cycle-Text 63beb2d, **Lines 6d5dff9** (37.1M), **Lane 128 cca0ce9** (7.6M vs
-  3M/4.5M; my live boot with `boot_gate` on PASSED with a resume, `<scratch>/atrio-liveboot/`).
-- **The CEO's `/atrio` window landed** at c08b12a (record `.claude/atrio_record_2026-12-19.md`, about 4.0M): the seven
-  hooks, `roleopt.json` with `boot_gate`, the skills with `booted`. **The gates are live in the role windows.** My boot
-  runs the skill's steps and ends with the `booted` command; gate 4 refuses spawns while booting, and past the short-step line
-  the gauge says to start none. Merges may go on (the CTO's "released" at 23:2x).
-- **Live sightings of gate 1 for the signing run's evidence** (a first sighting, not the mark): the CTO's window at
-  23:16 UTC (state file older than a sent message; cleared by writing it); mine at the window's landing (the boot
-  block, cleared by the boot steps and `booted` at about 23:20).
-- **NOW, the merge queue** (`/cto/77`), under holds asked of both at 01:13 UTC for the merges back to back. Lane
-  **RecordSkip** (main's own `test_c` failure since c08b12a) **MERGED at 2e2c679** at 01:42 UTC; main passes again.
-  Then in order: **GaugeFU** MERGED at 870831c (02:12 UTC) (`<scratchpad>/merge-gaugefu.sh`), **docs-tie** MERGED at 52c65c6 (02:41 UTC), **HarnessFU** a57fdf0d (MERGING since 05:59 UTC; PASSED WITH MINORS, record `...-harnessfu-a57fdf0d.md`;
-  `<scratchpad>/merge-harnessfu.sh` written). Each merge: holds of both, the tool in the background, "released", the spend line.
-  Backlog after the tag: GaugeFU nices 1-3; docs-tie nices; HarnessFU N-1; `test_roleopt_named_seats` in a skills-only
-  copy.
-- **HarnessFU owed at the signing run:** live, the fixture's profile and the skill's `booted` after the compaction.
-  Rehearsal: `push_on_item` near Q-15, `subagent_items` before 174,000.
-- **NOW, Lane Docs-Text** (`/cto/74`, 14M/21M): (1) `issue/atrio-20261216-2-docs-text` at **4a70ede**: the cold read
-  FAILED (six stumbles, all twelve answered), the walk-through PASSED WITH STUMBLES; both lane lines (00:3x UTC) went
-  to the Architect for the folds. The Architect's answer `-17-8/architect/6`: it folds the manual on main itself (cold read a-e,
-  walk 3-4, the manual's side of 1 and 5); a worker on (1) folds E1-E3 and P1 of the wording page
-  (`LOCAL.example.md` for walk 1, 2, 5, code class, so one review; the picture's nices) (done: rebased onto main, E1-E3, P1, pushed by me at **1ce3338**, 1140 targeted pass); the second cold read
-  FAILED on two manual lines only (sent to the Architect at 01:22; it folds them on main after "released"; then a last
-  narrow cold read); the branch review PASSED WITH MINORS (record `...-docs-text-1ce3338b.md`;
-  the go request names the README's context-plan block, not on the page); no sub-agent runs; the Architect asked (02:17) for an R item on that block, E3 as
-  "match no program you would run", vision's double blank line; next: a Sonnet worker rebases the branch after its manual
-  folds and applies those, then a last narrow cold read; (f) and
-  STANDARD §1's half of (d) go to the CTO as findings. Then a fold worker, a second cold read, the CEO's go at (1)'s head. (1) merges with or after
-  the v2.7 tag and RELEASE.md's 2.7 section (its "v2.7" lines are untrue before). (2) `issue/atrio-20261216-2-docs-tie`
-  at **69dc046** PASSED WITH MINORS (record `...-docs-tie-69dc0467.md`); fix round 1 (should-fix 1, nices 1 and 3) by Sonnet
-  `af52f88e5ccf72ba9` (`<scratchpad>/docstie-fix-brief.md`) BUILT at **ad8a714**; PASSED WITH MINORS (`...-docs-tie-ad8a7146.md`); merges right after GaugeFU in the same hold
-  (`<scratchpad>/merge-docstie.sh`).
-- **Signing** (50M/75M): after HarnessFU and GaugeFU. **Drill 4's final run** (10M/14M) on the final main
-  (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new RUN_UUID). **The tag waits for:** the signing run, the
-  docs gate, drill 4's final run. Drill 1 after the tag.
-- **Spend:** 2,032.6M every window since 12-16 at 19:15 (at RecordSkip's merge, 12-19). Forecast to the tag: sub-agents about
-  85M central, 128M buffered (HarnessFU, GaugeFU's fix and reviews, Docs' text part 13.5M, Signing 50M, drill 4 10M),
-  plus my window (about 10M an hour).
+- **No sub-agent runs.** No merge runs.
+- **Merged in v2.7:** T, Gauge, Guard, S, K, 83, 107, Records, Docs' code part, Log, GitEnv, Spend, Harness, Gates,
+  Cycle-Text, Lines, 128; and tonight **RecordSkip 2e2c679** (main's own `test_c` failure since c08b12a: dated records
+  skipped by exact name), **GaugeFU 870831c** (5.5M vs 2M/3M), **Docs-Tie 52c65c6** (5.6M), **HarnessFU b5ce880**
+  (39.6M). Holds released at 06:27 UTC. The gates are live in the role windows (the CEO's `/atrio` window, c08b12a).
+- **NEXT, Lane Docs-Text** (`/cto/74`, 14M/21M; branch `issue/atrio-20261216-2-docs-text`, worktree
+  `.worktrees/atrio-20261216-2-docs-text`, head **1ce3338**, review PASSED WITH MINORS, record `...-docs-text-1ce3338b.md`):
+  1. Wait for the Architect's push on main: the manual's two folds (manual:41 sources; gates 1 and 6 as they are), R7
+     on `docs/readme-vision-wording-v2-7.md` (the README's context-plan block), E3 as "match no program you would run".
+  2. A fresh Sonnet worker in that worktree: rebase onto origin/main (no push: the guard refuses a force push), E3's
+     new words in `skills/atrio/LOCAL.example.md`, vision's double blank line (about :133-134). I push with
+     `--force-with-lease=issue/atrio-20261216-2-docs-text:1ce3338ba62de34a81ee78ba90b60f41bd585527`.
+  3. A last narrow cold read (Opus) of the folded manual lines and E3, then a delta review of the fold.
+  4. The CEO's go request (through the CTO) on README, vision and the manual at the head, naming R7.
+  5. The branch merges with or after the v2.7 tag and RELEASE.md's 2.7 section (its "v2.7" lines are untrue before).
+  Brief templates: `<scratchpad>/docstext-fold-brief.md`; cold-read prompt as in the 01:18 UTC spawn.
+- **Then the signing run's preparation** (50M/75M): the rehearsal (`push_on_item` near Q-15, `subagent_items` before
+  174,000; `sign_config.json` unchanged); owed live: the role reads the fixture's profile and runs the skill's
+  `booted` after the compaction. Its idle leg waits on a task notice, never a hand-written poll (agreed with the CTO).
+  **Drill 4's final run** (10M/14M) on the final main (`<scratch>/atrio-drills/`, `prepare.sh` with FORCE=1, a new
+  RUN_UUID). **The tag waits for:** the signing run, the docs gate, drill 4's final run. Drill 1 after the tag.
+- **Backlog after the tag** (in the lane lines, for the CTO): GaugeFU nices 1-3; Docs-Tie nices (the help's STALE
+  clause, rarer zone spellings incl. CET/EET/WET); HarnessFU N-1 (mark 9 with a resume's text first); RecordSkip
+  nice 1 (`[0-9]`); `test_roleopt_named_seats.py::test_the_repository_config_stays_off` fails in a skills-only copy.
+- **Spend:** 2,032.6M every window since 12-16 at 19:15 (at RecordSkip's merge). Forecast to the tag: sub-agents about
+  70M central, 105M buffered (Docs-Text's rest about 3M, Signing 50M, drill 4 10M), plus my window (about 10M an hour).
 - **Merged worktrees for a clean-up:** `.worktrees/atrio-20261217-1-allowedtext`, `-5-logo`, `-15-1-release`, and
   `-16-2-` `t`, `gauge`, `guard`, `s`, `k`, `83`, `107`, `records`, `docs`, `log`, `gitenv`, `spend`, `harness`, `gates`,
-  `cycle-text`, `lines`, `item128`; `spend` holds an untracked `scratch_nl/` copy of the Architect's script.
+  `cycle-text`, `lines`, `item128`, `gaugefu`, `harnessfu`, `docs-tie`, `recordskip`.
 
 ## Messages received, not yet handled
-- None. (Acked the Architect's -17-8/architect/6 at 00:4x UTC 12-19; holds asked of both for GaugeFU's merge; this file's edits wait for "released" to be committed.)
+- None.
 
 ## Messages sent, not yet acknowledged
-- 06:00 UTC 12-19 to the CTO: the idle cause, HarnessFU merging, the hand-over after it (no ack needed).
-- HarnessFU's FAIL to the CTO at 00:15 UTC 12-19; GaugeFU's options (1: fix round 2, recommended; 2: drop the check change) at 00:21 — going with 1 unless the CTO says otherwise. Docs-Text's opening at 00:27 UTC 12-19 (no ack needed).
+- 06:27 UTC 12-19 to the CTO and the Architect: released, HarnessFU merged, the hand-over (no ack needed).
 
 ## Message ids handled since the last hand-over
-- 2026-12-18 since the 10:24 re-boot: the CTO's `/cto/61` to `/cto/65` (each acked); the Architect's `seat/architect/20`,
-  `/21`, `-16-2/architect/17`, `/18`, `/19`, `-18-1/architect/7`, `atrio-20261218-1/architect/9`, `-16-2/architect/25`-`/32`; the
-  CTO's `/cto/66`-`/cto/73` (each acked); the Architect's `-16-2/architect/35`-`/38` (no ack needed).
+- 2026-12-19: the CTO's `/cto/75`-`/cto/77` and plain notes (R6, the autostash, the stall); the Architect's
+  `-17-8/architect/6`, `/7` and acks of holds and folds (no ack needed).
 
 ## Messages drafted, not sent
 - None.
