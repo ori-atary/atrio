@@ -47,7 +47,7 @@ booted under the live gates near 23:20, handed over in place at 23:30; re-booted
   `ae3f5a19169ef98cc`, `<scratchpad>/recordskip-brief.md`, branch `issue/atrio-20261216-2-recordskip`) skips
   exact dated record names only (the Architect's challenge: sound), BUILT at **ecef3d4** (398 pass, mutations fail both
   ways); PASSED (record `...-recordskip-ecef3d4c.md`); MERGING (`<scratchpad>/merge-recordskip.sh`)
-  under holds.
+  under holds asked of both at 01:13 UTC for all four merges back to back; board commits stay local until "released".
   Then in order: **GaugeFU** a64da6d3 (`<scratchpad>/merge-gaugefu.sh`), **docs-tie** ad8a7146
   (`<scratchpad>/merge-docstie.sh`), **HarnessFU** a57fdf0d (PASSED WITH MINORS, record `...-harnessfu-a57fdf0d.md`;
   write `merge-harnessfu.sh`). Each merge: holds of both, the tool in the background, "released", the spend line.
