@@ -419,3 +419,25 @@ to 34k, were measured at the setting 650,000 on Claude Code 2.1.345 and 2.1.346;
 
 **Ranked the same day:** backlog item 133, P3. Nothing changes before the tag; after it, the sentence and, if the
 retro's measures agree, the value.
+
+## A18 (2026-12-19): the standard reads as if a go admits a governing path, and leaves a rule of `<p>` unsaid
+
+Found by the cold read of `docs/manual.md` (the lane file of brief `atrio-20261216-2`, the line of 00:35 UTC,
+stumbles (f) and (d)); each read again at its source by the Architect.
+
+1. **A governing path.** STANDARD §2, I6, says the merge tool refuses governing paths "without the CEO's recorded
+   go", and §6 lists "any CEO-gated or governing path carries the CEO's recorded go" among the conditions of a
+   merge. Both read as if a go lets a governing path through. The merge tool refuses one always, with or without
+   a go (`tools/merge.py`, the reason "it changes only in an /atrio window, never through the tool";
+   `docs/merge-tool.md`, "Every refusal"). The code is the stricter and is what I6's second half says: governing
+   changes run in an `/atrio` window.
+2. **The name `<p>`.** STANDARD §1 says `<p>` is the project's folder name in lower case. `/atrio` also turns
+   spaces into hyphens (`skills/atrio/SKILL.md`, section 0). A folder with a space in its name gets role commands
+   the standard does not describe.
+
+What it costs. Nothing breaks: the tool and the skill do the safe thing, and the manual says what they do. A
+reader of the standard alone is told less than the truth in both places.
+
+**Recommended:** two sentences in the standard, at the next `/atrio` window that touches it: I6 and §6 item 4 say
+that a go admits a CEO-gated path and never a governing one; §1 says "in lower case, with hyphens for spaces".
+Both are the CEO's, through the CTO. Not ranked yet.

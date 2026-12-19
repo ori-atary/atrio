@@ -35,7 +35,8 @@ More: STANDARD §1 (the seats), §3 (the roles).
   You fill in who you are and how you want to be told things, the machine's rules, the model for each seat, the
   launch lines, the model tier of an `/atrio` window and, if you wish, the command forms the guard must refuse on
   this machine. The tools read one block of it, under the heading "Values the tools read": keep that block valid
-  JSON.
+  JSON. The example's forbidden forms are placeholders that match nothing, so nothing is refused until you write
+  your own.
 
 Every number and version on this page comes from `docs/facts.md`.
 
@@ -62,7 +63,7 @@ check (ok, warn or FAIL), the plan, what changed, the release it installed, and 
 then run `/atrio` in your project. `--dry-run` prints the plan and changes nothing.
 
 **What it refuses.** Each refusal changes nothing and says so:
-- a failed check: a Python that is too old, or git or Claude Code not found;
+- a failed check: a Python that is too old, or git, Claude Code or, on Windows, Git Bash not found;
 - something of yours in the way of a link, a real folder or a link to somewhere else. `--replace` moves it to a
   dated backup first;
 - a config folder inside the clone.
@@ -116,17 +117,29 @@ claude --model <model id> --autocompact <autocompact>
 ```
 
 Then type the role command: `/<p>-cto`, `/<p>-architect` or `/<p>-tl`, where `<p>` is the project folder's name in
-lower case. The CTO and the TL run on a strong model, the Architect on the deepest you have. Typing the role
+lower case, with hyphens for spaces. The CTO and the TL run on a strong model, the Architect on the deepest you have. Typing the role
 command is what gives the window its seat.
+
+**Which numbers.** `/atrio` gives you the three launch commands at the end of its sitting: use those. The number
+after `--autocompact` is the project's auto-compact setting, which the setup writes into `.claude/roleopt.json`;
+the reference value is 400,000. The example profile leaves each seat's two numbers as placeholders on purpose:
+write them in only when a run of your own has confirmed them.
 
 **One rule for all three:** launch them in the same permission mode. A window in another mode holds the others'
 messages for your approval.
+
+**What is Claude Code's own.** Which model ids your account offers, how a window's effort is set, and how its
+permission mode is chosen are Claude Code's settings, and its own documentation is their home. ATRIO asks only
+that the profile names a model id for each seat and that the three windows share one permission mode. With a
+config folder other than the default (`--config-dir`, or `CLAUDE_CONFIG_DIR`), read `docs/adopting.md`,
+"Another config folder", first: the skills still read the profile under your home folder.
 
 **In the VS Code panel** there is no launch line. Once per machine, set the auto-compact value in the user
 settings (typing `/autocompact <tokens>` in a window saves it for that window's model) and the permission mode the
 panel starts in. Then, in each new window, type `/model <the seat's model>` and the role command.
 
-**What a role does when it starts.** It tests its guard with one write that must be refused, reads the profile
+**What a role does when it starts.** Where `/atrio` armed the guard, the role tests it with one write that must be
+refused; where none is armed, it says so in its check-in. It reads the profile
 and its state file, compares them with git, and sends each other role one line, the check-in, which names the last
 message it handled from that role. Then it runs the gauge's `booted` command, which ends the boot only when the
 records show those steps. You will see the check-ins arrive in the other windows.
@@ -194,16 +207,17 @@ window's auto-compact setting. With the reference setting of 400,000:
 
 **What you see.** The gauge's notice appears in the window at each line. At the hand-over line the role tells the
 other two "handed over in place; working on", rewrites its state file and works on in short steps. Then comes a
-pause while Claude Code compacts. The window then boots again as in part 5: it tests its guard, reads its state
+pause while Claude Code compacts. The window then boots again as in part 5: it tests its guard where one is armed, reads its state
 file, and its check-in names the last message it handled, so nothing sent in between is lost. No window is closed
 and you type nothing. The gauge holds the steps: a turn does not end while the state file is older than the
-turn's last message, and a boot does not end before its steps are on record.
+turn's newest record (a message it sent, a sub-agent it started or a file it wrote), and a boot does not end
+before its steps are on record.
 
 **A smaller window moves the lines earlier.** The lines follow the setting. Under a setting of 293,000 tokens a
 window cannot hold a role: its start and two steps of work no longer fit before the hand-over line.
 
-**An idle window compacts by itself.** A large window left alone for about an hour is compacted by Claude Code,
-at whatever size it has; the shortest wait measured was 55 minutes. Nothing is lost, because a role brings its
+**An idle window compacts by itself.** A window whose context has passed a threshold (200,000 tokens by default)
+and is then left alone for about an hour is compacted by Claude Code; the shortest wait measured was 55 minutes. Nothing is lost, because a role brings its
 state file up to date whenever it starts to wait. It runs no turn by itself, so it stays quiet until the next
 message, and then boots again before it answers.
 
@@ -265,3 +279,19 @@ More: `docs/releases.md`.
 - **State file:** what a role knows, written by that role and read at every boot.
 - **Charter:** the one page that says what the project is for, confirmed by you.
 - **Helper:** a role's own assistant for lookups (part 9).
+- **Harness:** the program the agents run in. Here it is Claude Code.
+- **Gauge:** the small program that reads each role window's context and says when a line is crossed (part 8).
+- **Model tier:** how capable, and how costly, a model is: economical, strong or deepest. Your profile names the
+  model for each seat.
+- **Effort:** Claude Code's setting for how much a model reasons before it answers.
+- **Permission mode:** Claude Code's setting for which tool calls a window makes without asking you.
+- **`<board>`:** the folder `/atrio` makes for the project's working record: the backlog, the briefs, the
+  decisions, the reviews and the state files.
+- **P0 to P3:** the backlog's four levels, from "nothing else starts before it" to "kept, not planned". Your
+  project says what puts an item at each.
+- **Milestone:** a named set of backlog items, set by you. When the last is accepted, the CTO brings it to you.
+- **Class:** how much process a piece of work gets: fast, standard or high-assurance.
+- **Worktree:** a second working copy of the repository on a branch of its own. Each worker builds in one.
+- **Integration branch:** the branch that finished work merges into, usually `main`.
+- **Drift guard:** a check that stops an agent sliding off its rules by accident. It does not claim to stop a
+  determined one.

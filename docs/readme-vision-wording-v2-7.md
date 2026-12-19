@@ -149,3 +149,51 @@ The first tagged release was version 2.6.
 - It changes no rule and no number: each figure is STANDARD §8's, as `docs/facts.md` gives it.
 - It does not word the release note; that is the release lane's.
 - After the go and the merge, this page becomes a record: a dated line here says what he kept, struck or changed.
+
+## Added on 2026-12-19, after the manual's checks
+
+The cold read failed on six claims and the walk-through passed with stumbles (the lane file of brief
+`atrio-20261216-2`, the three lines of 00:35 UTC). Who folds what, as answered to the TL
+(`atrio-20261217-8/architect/6`):
+
+- **The Architect, in `docs/manual.md` on `main`:** the idle compaction's threshold; gate 1's "newest record"; the
+  guard test only where a guard is armed; `<p>`'s hyphens; Git Bash as a check; which numbers go into a launch
+  line; what is Claude Code's own (model ids, effort, the permission mode, another config folder); twelve words.
+- **A worker, on the lane's branch, from the items below:** the example profile (E1 to E3) and the pictures (P1).
+- **Nobody now:** two gaps in the standard itself, recorded as finding A18 for an `/atrio` window.
+- **Timing, the TL's and the CTO's:** the lines that say "v2.7" are true once the tag and its release note exist.
+
+**E. `skills/atrio/LOCAL.example.md`.** It is in code class, so the lane's review covers it and it needs no go.
+
+**E1. A seat's model** (lines 37 to 38). "It must be a model with a 1,000,000-token context window, run on Claude
+Code 2.1.340 or later (the lowest version the harness facts were verified on). Nothing else is claimed." becomes:
+
+```text
+  - `model` is the model id for that seat. Its context window must lie above the seat's auto-compact setting, and
+    the setting is at least 293,000 tokens (STANDARD §8, "The floor"); the reference runs use a 1,000,000-token
+    window on Claude Code 2.1.340 or later, the lowest version the harness facts were verified on. Nothing else is
+    claimed.
+```
+
+**E2. The two numbers and the launch line** (lines 39 to 45). After "only when you have confirmed them in a run of
+your own.", one sentence more:
+
+```text
+    Until then, the number in a launch line is the project's own auto-compact setting, the `autocompact` of its
+    `.claude/roleopt.json`, which `/atrio` shows with the three launch commands.
+```
+
+**E3. The placeholder forms** (lines 57 to 58). After "Leave the key out, or give `[]`, and nothing is refused.",
+one sentence more:
+
+```text
+  The two forms in the block below are placeholders: they are well-formed and match no command, so they refuse
+  nothing until you replace them with your own.
+```
+
+E3 states what `skills/atrio/RELEASE.md` says of release 2.6.1 ("placeholder forms that match nothing"). The
+worker confirms it against the guard's tests before writing it.
+
+**P1. The lifecycle pictures,** with R3: "Within the existing session" reads "in the same window". A compaction
+that comes with no hand-over, as in an idle window, is not drawn; one line under the picture may say so, as the CEO
+prefers.

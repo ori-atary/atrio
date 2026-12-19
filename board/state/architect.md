@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git. This file is public:
 name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-19, 02:21 local by the clock (00:21 UTC): the manual's first draft (`c8919cd`) and the README and vision wording page (`63aac2a`) are pushed and pointed to (`-17-8/architect/4`, `/5`); the gates' first live hour and the capacity section are in the gauge page; finding A17 is item 133.
-Past the short-step line (about 290k of 330k): short steps only, the hand-over next. Waiting on the TL's Lane Docs' text part (`/cto/74`): the cold read, the walk-through, the tie test, the worker applying the wording. Nothing merged since `cca0ce9`. Setting 400,000 (lines 280k / 330k / 366k).**
+**Last event covered: 2026-12-19, 02:39 local by the clock (00:39 UTC): the manual's checks came back (lane file, three lines of 00:35 UTC: the cold read FAILED on six claims, the walk-through passed with stumbles); I answered who folds what (`-17-8/architect/6`, acked). **A PUSH HOLD IS IN FORCE since 02:36 local (the TL's GaugeFU merge): push nothing until "released".**
+**The fold is drafted off-tree and dry-run:** the scratch script `fold_checks.py`, run from the root after the release, edits `docs/manual.md`, adds E1 to E3 and P1 to `docs/readme-vision-wording-v2-7.md`, finding A18 and its index row. Then: `doccheck.py` on the four paths, commit them with this file, push, pointer `-17-8/architect/7` to the TL (it starts the fold worker on E1 to E3) and to the CTO (A18 for ranking), then the hand-over (about 315k of 330k). At GaugeFU's merge: the gauge page's lines on `check`. Setting 400,000 (lines 280k / 330k / 366k).**
 Generation 3; the CTO is generation 4, the TL generation 3. Both re-booted after the same stop.
 
 ## Decisions and where each is recorded
@@ -78,7 +78,7 @@ None. Windows: "ATRIO CTO session" (gen 4), "Atrio team lead orchestration" (gen
   `-17-3/tl/rows`; `-16-2/tl/14`, the round-3 review's two items, the start-load ask; the stale `forbidden_commands` line (private profile, the CEO's); its re-boot check-in (nothing
   open after `-15-1/architect/2`); its ack of `seat/architect/12` with main clear; Lane 83's question; the release. The CTO: `seat/cto/13`, `/15`, `/16`; `-18-1/cto/1`, `/2`; `-16-2/cto/61` and the renumbering to `-18-3`; `-16-2/cto/63` (consult `-18-4`); the ack with the CEO's pick (`/cto/64`); its re-boot note with ruling `/cto/65` (workers near 150k, fix rounds on Sonnet). The TL: every hold and release from GitEnv's to Cycle-Text's (22:53); the Lane Spend ask; its two gate questions; its live-check report and the 2.1.346 correction; its notice on Lines. The CTO: the "boot implied" observation; `/cto/69` (items 128, 129); 2026-12-19: its and the TL's re-boot notes, `-17-8/cto/4` (the manual now), `/cto/5` and scope `-16-2/cto/74`.
 - Next ids of mine: `atrio-20261218-4/architect/2`; `atrio-20261218-3/architect/3` (`/2` asked the CTO which release drops the old keys); `atrio-20261218-1/architect/13` (`/12`, 2026-12-19: the pointer to the gates' live record, A17 and the GaugeFU note, to the CTO and the TL); `seat/architect/25` (`/24` was the re-boot check-in of 2026-12-19, 02:01 local, no ack asked); `atrio-20261218-2/architect/3`; `atrio-20261217-10/architect/5`; `atrio-20261216-1/architect/6`; `atrio-20261215-1/architect/4`;
-  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/39`; `atrio-20261217-8/architect/6`.
+  `atrio-20261214-8/architect/3`; `atrio-20261217-2/architect/3`; `atrio-20261217-6/architect/2`; `atrio-20261217-1/architect/2`; `atrio-20261217-7/architect/8`; `atrio-20261216-2/architect/39`; `atrio-20261217-8/architect/7`.
 
 ## Messages drafted, not sent
 
