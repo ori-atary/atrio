@@ -232,21 +232,68 @@ def test_a_decision_committed_with_the_state_file_lets_the_turn_end(g: G) -> Non
     assert g.named('M1', 'refused') == []
 
 
+def early_in_a_second() -> None:
+    """Wait until the clock is early in a second, so the next few steps share one committer second."""
+    while time.time() % 1 > 0.3:
+        time.sleep(0.05)
+
+
+def two_commits(g: G, sid: str, first: str, second: str, tid: str, delay: float = 0.0) -> str:
+    """One shell call that commits `first` and then `second`, with real commit times; `delay` seconds pass inside the
+    call before the first write (a slow runner). Returns the second commit's short hash."""
+    call(g, 'pre-tool', sid, tool_name='Bash', tool_input={'command': 'true'}, tool_use_id=tid)
+    time.sleep(delay)
+    commit_file(g, first)
+    h = commit_file(g, second)
+    call(g, 'post-tool', sid, used=90_000, tool_name='Bash', tool_input={'command': 'true'}, tool_use_id=tid)
+    return h
+
+
 def test_a_decision_committed_after_a_state_only_commit_still_counts(g: G) -> None:
-    """The walk is newest first: a decision committed after the state file, in the same call, is a record; the same
-    two commits the other way round are none."""
+    """The walk is newest first: a decision committed after the state file, in the same call, is a record, and gate 1
+    blocks, though the state file was written in the decision's own committer second (a commit time is cut to the
+    second). Real commit times, no file time set by hand."""
     guarded(g)
     working(g, 'M2')
-    when = int(time.time()) + 1
-    _, h = shell(g, 'M2', 'board/state/tl.md', 'board/tl/decisions.md', when=when)
+    early_in_a_second()
+    h = two_commits(g, 'M2', 'board/state/tl.md', 'board/tl/decisions.md', 'tu2')
     assert rec(g, 'M2')['what'] == f'a commit in a shell ({h})'
-    # the state file was written (by the first commit) before the decision's commit time; a runner slower than the
-    # one-second margin of `when` would else leave its mtime past the record, and the gate would rightly say nothing
-    os.utime(g.sfile, (when - 5, when - 5))
+    assert os.path.getmtime(g.sfile) < rec(g, 'M2')['at'], "the record is after the state file's write"
     assert f'a commit in a shell ({h})' in stop(g, 'M2')
+
+
+def test_a_decision_after_a_state_only_commit_on_a_slow_runner_still_blocks(g: G) -> None:
+    """The same with time passing in the call before the state write: the state file is then written well after the
+    call began, and its write may share the decision's committer second or not; the gate blocks either way."""
+    guarded(g)
+    working(g, 'M4')
+    h = two_commits(g, 'M4', 'board/state/tl.md', 'board/tl/decisions.md', 'tu4', delay=1.2)
+    assert rec(g, 'M4')['what'] == f'a commit in a shell ({h})'
+    assert f'a commit in a shell ({h})' in stop(g, 'M4')
+
+
+def test_a_decision_then_the_state_file_is_no_record(g: G) -> None:
+    """The same two commits the other way round: the state file's commit covers the decision before it."""
+    guarded(g)
     working(g, 'M3')
-    shell(g, 'M3', 'board/tl/decisions2.md', 'board/state/tl.md', tid='tu3', when=when + 1)
+    early_in_a_second()
+    two_commits(g, 'M3', 'board/tl/decisions2.md', 'board/state/tl.md', 'tu3')
     assert rec(g, 'M3') is None
+    assert stop(g, 'M3') == ''
+
+
+def test_a_state_write_after_the_decision_commit_in_the_same_call_covers_it(g: G) -> None:
+    """A decision committed, then the state file written (not committed) in the same call: the state file differs
+    from its committed copy, the record keeps the commit's time, and the write after it lets the turn end."""
+    guarded(g)
+    working(g, 'M5')
+    early_in_a_second()
+    call(g, 'pre-tool', 'M5', tool_name='Bash', tool_input={'command': 'true'}, tool_use_id='tu5')
+    h = commit_file(g, 'board/tl/decisions3.md')
+    g.sfile.write_text(g.sfile.read_text('utf-8') + 'the decision\n', 'utf-8')
+    call(g, 'post-tool', 'M5', used=90_000, tool_name='Bash', tool_input={'command': 'true'}, tool_use_id='tu5')
+    assert rec(g, 'M5')['what'] == f'a commit in a shell ({h})'
+    assert stop(g, 'M5') == ''
 
 
 def test_the_snapshot_store_keeps_the_newest_by_count(g: G, monkeypatch: pytest.MonkeyPatch) -> None:

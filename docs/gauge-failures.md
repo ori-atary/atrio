@@ -216,7 +216,11 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   the two is a record of the turn when it is not a merge, its committer time lies inside the call, and it touches a
   path of the seat's own `write_allowlist` in `.claude/atrio.json` other than the state file. In a project with no
   guard config, every such commit counts. A commit that carries the state file is no record, and it covers the
-  older commits of the same call.
+  older commits of the same call. The record's time is the newest counting commit's; but when the state file on disk
+  is still its committed copy, which is then older than that commit, the record is timed at the call's end, so a
+  state file committed in the same second just before the decision does not pass as current (fix round of
+  `atrio-20261219-1`, Lane CIGate1). This costs one more git call, only when a record is found; it adds no needless
+  block, for a state file rewritten after the commit differs from its committed copy and keeps the commit's time.
   - **Not seen:** a shell write that is not committed; a push that adds no commit; a commit made by a background
     shell call, in another worktree or through `git -C`; a commit followed by a switch back to the first branch in
     the same call; a call whose snapshot was lost while the gauge's state was locked; a commit while `HEAD` is
