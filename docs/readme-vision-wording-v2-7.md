@@ -356,3 +356,8 @@ the Architect has not read, and it is replaced. The figures are the review's, as
 not checked in this repository. `docs/facts.md`, "Platforms", still gives this repository's own evidence only; its
 Linux column is for the v2.7.1 docs pass. When v2.7.1 brings a signed role cycle on Linux, this line changes
 again.
+
+**R9 is taken** (written at 20:13 local, 18:13 UTC, on 2026-12-19). The CEO gave his go on the reworded line
+(`board/decisions/2026-12-19-go-v2-7-1-readme-platforms.md`; the merge go, bound to the commit, is
+`2026-12-19-go-v2-7-1-docsfix-readme.md`). It is written on the branch of Lane DocsFix of brief `atrio-20261219-1`,
+not on `main`, and merges with that lane. The go covers no other change to the README.
