@@ -15,17 +15,21 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
 
 ## Version
 
-- **The standard:** v2.7.1, in force since its release tag of 2026-12-19. v2.6 was in force from 2026-12-15 until
-  then.
+- **The standard:** v2.7, in force since its release tag of 2026-12-19. v2.6 was in force from 2026-12-15 until
+  then. Release v2.7.1 leaves its text unchanged.
 - **Releases:**
   - `v2.6`, the first, tagged on 2026-12-15;
   - `v2.6.1`, tagged on 2026-12-17. Its one change: the guard refuses the command forms that the machine's private
     profile forbids;
-  - `v2.7`, the newest, tagged on 2026-12-19. It makes a role window's hand-over in place a mechanism: the context
+  - `v2.7`, tagged on 2026-12-19. It makes a role window's hand-over in place a mechanism: the context
     lines as token amounts, the cycle as recorded states, and six gates in the gauge that can hold a role to it. It
     also brings a helper for each role, a charter, a start-load check and a longer `/atrio`. Its hand-over
     mechanism is signed by one live run on Windows 11, with one leg named as unproven live
     (`skills/atrio/RELEASE.md`, "Release 2.7"; `docs/releases.md`, "How a release is cut").
+  - `v2.7.1`, the newest, tagged on 2026-12-20. A correction release on v2.7: a stricter guard, path fixes, true docs
+    and a public check on Ubuntu and Windows. It changes no part of the hand-over mechanism (the gauge, its hooks'
+    setup text and §8 of the standard are as at `v2.7`), so it stands on v2.7's signature (`docs/releases.md`, "How a
+    release is cut").
 
   The installer installs the newest release tag (`docs/releases.md`).
 - **Claude Code:** the reference runs were on versions 2.1.340 to 2.1.346.
@@ -68,7 +72,7 @@ pytest is needed only to run ATRIO's own tests.
    On Windows, `.\install.ps1 -Python <python>` does the same. The installer installs a numbered release, the
    newest tag in the clone, and says which one; it checks first, prints its plan, then acts; a failed check changes
    nothing. `--dry-run` shows the plan only. `--uninstall` removes its links. The first release, `v2.6`,
-   is tagged since 2026-12-15, and the newest, `v2.7.1`, since 2026-12-19 (`docs/releases.md`).
+   is tagged since 2026-12-15, and the newest, `v2.7.1`, since 2026-12-20 (`docs/releases.md`).
 3. Complete the private installation profile the installer created, `atrio/LOCAL.md` in your Claude Code config
    folder.
 4. In your project, open Claude Code and type `/atrio`.
