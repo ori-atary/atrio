@@ -195,8 +195,8 @@ def test_example_profile_is_public_safe_and_parses():
     v = install.profile_values(text)
     assert v['python'] == install.PLACEHOLDER
     assert all(s['model'].startswith('<') for s in v['seats'].values())
-    for s in v['seats'].values():  # no number a reader of the block could take as confirmed
-        assert isinstance(s['context_window'], str) and isinstance(s['autocompact'], str)
+    for s in v['seats'].values():  # working defaults: the reference window and the reference setting, as numbers
+        assert s['context_window'] == 1000000 and s['autocompact'] == 400000
     assert '1,000,000-token' in text and '2.1.340' in text
     assert 'C:\\' not in text and '/home/' not in text and '/Users/' not in text
 
@@ -265,12 +265,12 @@ def test_failure_after_the_move_reports_changes_and_backup(fake_repo, cfg, monke
     assert found[0].startswith(out.split('Backup folder: ')[1].splitlines()[0])
 
 
-def test_example_profile_gives_no_confirmed_numbers(cfg):
+def test_installed_profile_carries_the_working_defaults(cfg):
     run(cfg)
     v = install.profile_values(open(os.path.join(cfg, 'atrio', 'LOCAL.md'), encoding='utf-8').read())
     assert v['python'] == sys.executable
     for s in v['seats'].values():
-        assert not any(isinstance(x, (int, float)) for x in s.values())
+        assert s['context_window'] == 1000000 and s['autocompact'] == 400000
 
 
 def test_uninstall_reports_a_partial_failure(cfg, monkeypatch):
