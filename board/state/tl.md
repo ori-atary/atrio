@@ -72,7 +72,7 @@ at 08:47 UTC 12-19. v2.7 (`atrio-20261216-2`) is the one open brief.
 - None.
 
 ## Messages sent, not yet acknowledged
-- 11:21 UTC 12-19 to the CTO: run 2's result and the diagnosis plan; the CTO agreed at 11:22 (item 1 above).
+- 11:24 UTC 12-19 to the CTO: push your local 19504f1 (my 955b5dd may ride). Earlier: run 2, its diagnosis, `/cto/89` acked.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/88`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
