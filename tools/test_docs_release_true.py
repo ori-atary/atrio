@@ -11,6 +11,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 
+# The patterns are exact on purpose: a check that cannot find its phrase must fail (missing), not pass by finding
+# nothing. If the Architect rewords either phrase in docs/facts.md or docs/adopting.md, change the pattern here to the
+# new wording in the same commit; keep the version number as the only capture group.
 NEWEST = re.compile(r"the newest, `v(\d+(?:\.\d+)*)`")
 STANDARD = re.compile(r"\*\*The standard:\*\* v(\d+(?:\.\d+)*)")
 
@@ -50,5 +53,10 @@ def test_docs_name_the_current_release():
 
 def test_the_check_fails_on_another_version():
     pages = read_pages()
+    assert problems(release_version(), pages) == []
     assert problems("9.9", pages), "a version the docs do not name must be reported"
     assert problems(release_version("version: 3.1\n"), pages)
+    wrong = {"page": ("the newest, `v1.0`", {"newest": NEWEST})}
+    assert problems("2.7.1", wrong) == [("page", "newest", "1.0")]
+    assert problems("1.0", wrong) == []
+    assert problems("1.0", {"page": ("no phrase here", {"newest": NEWEST})}) == [("page", "newest", "missing")]

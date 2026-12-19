@@ -233,6 +233,12 @@ def test_the_manual_states_what_the_standard_states(pattern, phrase):
 
 
 def test_the_manuals_small_window_is_below_the_gauges_floor():
-    found = re.search(r"A model with a ([\d,]+)-token window cannot hold a role", MANUAL_FLAT)
-    assert found, "the manual no longer names the window that cannot hold a role"
+    found = re.search(r"A model with a ([\d,]+)-token window is below that floor", MANUAL_FLAT)
+    assert found, "the manual no longer names the window that is below the floor"
     assert int(found.group(1).replace(",", "")) < gauge.FLOOR_SETTING
+
+
+def test_the_manual_says_the_gauge_goes_on_below_the_floor():
+    """The gauge warns once below the floor and work continues; the manual must not say it stops a role."""
+    assert "cannot hold a role" not in MANUAL_FLAT
+    assert "The gauge says so once, keeps the lines as far as the setting allows, and work goes on." in MANUAL_FLAT

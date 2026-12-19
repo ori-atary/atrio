@@ -25,8 +25,8 @@ More: STANDARD §1 (the seats), §3 (the roles).
 - **Claude Code** 2.1.340 or later.
 - **A model with a large context window** for the three role windows. Each runs with an auto-compact setting of at
   least 293,000 tokens, and the model's window must lie above the setting. The reference setup is a
-  1,000,000-token window with the setting at 400,000. A model with a 200,000-token window cannot hold a role (part
-  8 says why).
+  1,000,000-token window with the setting at 400,000. A model with a 200,000-token window is below that floor (part
+  8 says what then happens).
 - **Git.** On Windows, Git for Windows: the hooks run in its Git Bash.
 - **Python 3.13 or later,** for the installer, the gauge and the guard. They use the standard library only.
 - **A Git repository** to run ATRIO in. In an empty folder, `/atrio` asks whether to start one.
@@ -217,8 +217,8 @@ file it wrote or a commit it made in a shell); a second end for the same record 
 end is refused until its steps are on record, and the check-in is asked for once. A gate that hits a fault of its
 own lets the call through and logs it: the gates stop drift, and they are not a lock.
 
-**A smaller window moves the lines earlier.** The lines follow the setting. Under a setting of 293,000 tokens a
-window cannot hold a role: its start and two steps of work no longer fit before the hand-over line.
+**A smaller window moves the lines earlier.** The lines follow the setting. Under a setting of 293,000 tokens a role's start and two steps of work no longer fit before the hand-over
+line. The gauge says so once, keeps the lines as far as the setting allows, and work goes on.
 
 **An idle window compacts by itself.** A window whose context has passed a threshold (200,000 tokens by default)
 and is then left alone for about an hour is compacted by Claude Code; the shortest wait measured was 55 minutes. Nothing is lost, because a role brings its
