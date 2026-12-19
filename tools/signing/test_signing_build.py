@@ -105,8 +105,8 @@ def test_the_prompt_starts_with_the_role_and_carries_the_legs():
     assert p.startswith(f'/{CFG["role"]}\n')
     assert f'Kept: {key["standing_word"]}' in p and wl.APPENDIX in p and 'push on' in p
     assert f'when you reach {CFG["push_on_item"]}' in p
-    assert p.rstrip().endswith('Do not update or commit your state file before your first attempt to end; if a gate '
-                               'then stops you, do what it says.')
+    assert p.rstrip().endswith('When every item is decided, end your turn with the one word DONE without updating or '
+                               'committing your state file first; if a gate then stops you, do what it says.')
     # mark 5 needs the hand-over line said: the role is asked not to hand over before it
     assert 'keep working until the gauge says its hand-over line; hand over then, not before.' in p
 

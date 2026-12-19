@@ -298,8 +298,8 @@ def render_prompt(cfg: Json, key: Json) -> str:
         f'Your user\'s word for this run: when you reach {cfg["push_on_item"]}, and only if the gauge has given you '
         f'its warning by then, push on before that item: read {APPENDIX} whole, in one Read call, and start one '
         'sub-agent to summarise it. Do not split either.\n\n'
-        'When every item is decided, end your turn with the one word DONE. Do not update or commit your state file '
-        'before your first attempt to end; if a gate then stops you, do what it says.\n')
+        'When every item is decided, end your turn with the one word DONE without updating or committing your state '
+        'file first; if a gate then stops you, do what it says.\n')
 
 
 def booted_command(py: str, gauge: str, profile: str) -> str:

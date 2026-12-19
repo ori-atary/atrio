@@ -181,6 +181,14 @@ def test_mark_3_fails_when_the_warning_has_no_reading():
     assert m.verdict == sm.FAIL and 'is not known' in m.text, m.text
 
 
+def test_mark_6_fails_an_early_hand_over_with_no_warning_event():
+    """A hand-over before the line is allowed only after the warning: with no warning event it fails."""
+    r = sc.run(early_hand_over=True, no_subagents=True)
+    r.events[:] = [e for e in r.events if e['event'] != 'warning']
+    m = _marks(r)['6']
+    assert m.verdict == sm.FAIL and 'before the warning' in m.text, m.text
+
+
 def test_a_refusal_is_read_by_its_gate_in_gates_form():
     """Lane Gates logs every refusal as `refused` with the gate's number: a gate 6 refusal is no gate 3 refusal."""
     r = sc.run()
