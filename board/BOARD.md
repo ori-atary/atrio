@@ -1,11 +1,13 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-19 01:27 local.
+Refreshed: 2026-12-19 10:16 local.
 
 ## Decisions waiting
 
-None right now.
+- The public repository (item 137): a go to create GitHub Releases for v2.6 and v2.6.1 now, and for every tag from v2.7 on. Recommended: yes.
+- A go to delete the remote branches already merged into main, and the 12 `ceo-trio` ones. Recommended: yes.
+- Where the records live after the tag (A a `board` branch, B a separate repository, C batched commits). Recommended: A, decided in the brief.
 
 ## Next for the CEO
 
@@ -18,6 +20,7 @@ None right now.
 - Done: the `/atrio` window landed the gates in this repository's role windows (c08b12a, record `.claude/atrio_record_2026-12-19.md`, about 4.0M against 12M). Was: the hooks of items 114 and 115 for this repository, and the profile's "Token envelope" and "Not read" paragraphs (`atrio-20261216-2/cto/56`); `.claude/roleopt.json`'s fallback numbers to 550000 and 72, and the profile's notes that still say 300,000 (records `-18-2` and `-18-3`). The first one landed at 48914db.
 - His go on the README, `docs/vision.md` and the manual's wording (`2026-12-17-readme-vision-direction-and-human-read.md`), from the docs gate.
 - His go on the v2.7 release note, before the tag (`docs/releases.md`, step 3).
+- Done: no change to the role windows now; measure 400,000 and bring courses of action per seat with v2.7's retro (`2026-12-19-measure-smaller-role-windows.md`, item 135).
 
 ## In flight
 
