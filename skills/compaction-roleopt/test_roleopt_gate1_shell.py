@@ -209,3 +209,68 @@ def test_a_shell_commit_after_the_state_write_blocks_once_and_a_state_write_clea
     fresh(g)
     assert stop(g, 'G1') == ''
     assert len(g.named('G1', 'refused')) == 1
+
+
+def test_a_decision_committed_with_the_state_file_lets_the_turn_end(g: G) -> None:
+    """The gate's own advice: write the decision, then the state file, then commit both in one shell call. The state
+    file in that commit covers the decision: no record, no block (review M1)."""
+    guarded(g)
+    working(g, 'M1')
+    assert stop(g, 'M1') == ''
+    call(g, 'pre-tool', 'M1', tool_name='Bash', tool_input={'command': 'true'}, tool_use_id='j')
+    (g.proj / 'board' / 'tl').mkdir(parents=True, exist_ok=True)
+    (g.proj / 'board' / 'tl' / 'decisions.md').write_text('a decision\n', 'utf-8')
+    g.sfile.write_text(g.sfile.read_text('utf-8') + 'state\n', 'utf-8')
+    git(g.proj, 'add', '--', 'board/tl/decisions.md', 'board/state/tl.md')
+    when = f'{int(time.time()) + 1} +0000'  # a commit time past the state file's write
+    r = _gauge().run_git(['commit', '-q', '-m', 'both'], cwd=str(g.proj), check=False, capture_output=True, text=True,
+                         env={**os.environ, **IDENT, 'GIT_COMMITTER_DATE': when, 'GIT_AUTHOR_DATE': when})
+    assert r.returncode == 0, r.stderr
+    call(g, 'post-tool', 'M1', used=90_000, tool_name='Bash', tool_input={'command': 'true'}, tool_use_id='j')
+    assert rec(g, 'M1') is None
+    assert stop(g, 'M1') == ''
+    assert g.named('M1', 'refused') == []
+
+
+def test_a_decision_committed_after_a_state_only_commit_still_counts(g: G) -> None:
+    """The walk is newest first: a decision committed after the state file, in the same call, is a record; the same
+    two commits the other way round are none."""
+    guarded(g)
+    working(g, 'M2')
+    when = int(time.time()) + 1
+    _, h = shell(g, 'M2', 'board/state/tl.md', 'board/tl/decisions.md', when=when)
+    assert rec(g, 'M2')['what'] == f'a commit in a shell ({h})'
+    assert f'a commit in a shell ({h})' in stop(g, 'M2')
+    working(g, 'M3')
+    shell(g, 'M3', 'board/tl/decisions2.md', 'board/state/tl.md', tid='tu3', when=when + 1)
+    assert rec(g, 'M3') is None
+
+
+def test_the_snapshot_store_keeps_the_newest_by_count(g: G, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Snapshots whose post-tool hook never came are bounded by count as well as by age (review S1)."""
+    working(g, 'S1')
+    mod = load(monkeypatch, g)
+    now = time.time()
+    n = mod.SHELL_KEEP_N
+    st: dict[str, Any] = {'shell_heads': {f'old{i}': {'head': 'a' * 40, 'at': now - 100 + i} for i in range(n + 10)}}
+    mod.shell_start(st, {'tool_name': 'Bash', 'tool_use_id': 'new'}, str(g.proj))
+    kept = st['shell_heads']
+    assert len(kept) == n and 'new' in kept
+    assert set(kept) == {'new'} | {f'old{i}' for i in range(11, n + 10)}, 'the oldest go first'
+
+
+def test_outside_a_git_repository_no_git_runs(g: G, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A cheap `.git` check upward from the root comes before any git call (review N2); a worktree's `.git` file
+    counts as a repository."""
+    working(g, 'N2')
+    mod = load(monkeypatch, g)
+    calls: list[Any] = []
+    monkeypatch.setattr(mod, 'run_git', lambda *a, **k: calls.append(a))
+    bare = tmp_path / 'nogit' / 'sub'
+    bare.mkdir(parents=True)
+    st: dict[str, Any] = {}
+    mod.shell_start(st, {'tool_name': 'Bash', 'tool_use_id': 't'}, str(bare))
+    assert calls == [] and 'shell_heads' not in st
+    assert not mod.in_git_repo(str(bare))
+    (tmp_path / 'nogit' / '.git').write_text('gitdir: elsewhere\n', 'utf-8')
+    assert mod.in_git_repo(str(bare)) and mod.in_git_repo(str(g.proj))

@@ -190,7 +190,7 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
 
 | # | Gate | Where it acts | What it holds | How it is cleared |
 |---|---|---|---|---|
-| 1 | The turn's end | the Stop hook | a turn does not end while the state file is older than the turn's newest record (a sent message, a spawn, a write of a project file) | write the state file. It blocks once for each record; a second stop on the same record ends the turn and is logged as a miss |
+| 1 | The turn's end | the Stop hook | a turn does not end while the state file is older than the turn's newest record (a sent message, a spawn, a write of a project file, a commit of this seat's made in a shell) | write the state file. It blocks once for each record; a second stop on the same record ends the turn and is logged as a miss |
 | 2 | The compaction | the pre-compact hook, run with `--may-hold` | an automatic compaction during a turn, past the short-step line and before `handed-off`, is held | run the hand-over. After 10 holds every try of that cycle passes and is logged as a miss. An idle compaction is never held |
 | 3 | The hand-over | the `handed-off` command | it refuses a state file that is missing, written before the short-step line, without the template's headings, over 1.5 times its cap, or not committed | mend the file and run the command again |
 | 4 | The spawn | the pre-tool hook, on the agent tool only | from the short-step line to `handed-off`: no spawn for a TL, and none for another seat while its state file is older than that line | `handed-off`; for the other seats, a current state file |
@@ -199,8 +199,9 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
 
 - **The keys.** `state_file`, a path from the project folder, switches on gates 1 to 5 and the step measure for
   that role. `boot_gate: true` switches on gate 6. A role with neither behaves as before the gates.
-- **The hook entries.** Gate 1 needs a Stop entry; gates 4 and 5 need two PreToolUse entries, on the agent tool
-  and the read tool and never on `*`; gate 2 needs the PreCompact entry in its new form. `/compaction-roleopt`
+- **The hook entries.** Gate 1 needs a Stop entry, and a third PreToolUse entry (`Bash|PowerShell`) to see a
+  commit made in a shell: a project keeps today's gate 1 until its settings have the shell entry. Gates 4 and 5 need
+  two PreToolUse entries, on the agent tool and the read tool. None of the three is on `*`; gate 2 needs the PreCompact entry in its new form. `/compaction-roleopt`
   writes them (`skills/compaction-roleopt/SKILL.md`, step 2), and `roleopt_gauge.py hooks` lists what a project's
   settings hold and what is wrong with each. A project set up before keeps its old entries until it is set up
   again.

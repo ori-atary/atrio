@@ -38,7 +38,8 @@ a key of the role in .claude/roleopt.json; with no key a role behaves as before:
   refusal is logged and says what to do. The session-start hook also gives the file's head (below).
   The same key switches on gates 1, 2, 4 and 5 and the step limit's measure (Lane Gates, phase 2):
   - gate 1, the Stop hook: a turn does not end while the state file is older than the turn's newest record (a sent
-    message, a spawn, or a write of a project file, each noted by the post-tool hook); one block for each record, and
+    message, a spawn, a write of a project file, or a commit of this seat's made in a shell, each noted by the
+    post-tool hook); one block for each record, and
     none while `stop_hook_active`. A later stop with that record still newer than the state file lets the turn end
     and is logged as `gate miss`, which `check` shows. A stop that ends the turn closes its records.
   - gate 2, the pre-compact hook run with --may-hold: an automatic compaction during a turn, past the short-step line
@@ -277,6 +278,7 @@ WRITE_TOOLS = ('Write', 'Edit', 'NotebookEdit', 'MultiEdit')
 SHELL_TOOLS = ('Bash', 'PowerShell')
 SHELL_GIT_TIMEOUT_S = 3  # each git call around a shell call; one takes a few tens of milliseconds
 SHELL_KEEP_S = 6 * 3600  # a pre-tool snapshot whose post-tool hook never came (a refused call) is dropped after this
+SHELL_KEEP_N = 32  # and only the newest this many snapshots are kept
 SHELL_LOG_MAX = 50  # the most commits one shell call's range is read for
 # Gate 5 sizes a read before it runs from the bytes of the lines it asks for. Three bytes a token is on the high side
 # for English and code, so the size is rather over than under. Files of these kinds are not text and are not sized;
@@ -1177,6 +1179,20 @@ def note_record(st: Json, hook: Json, root: str, sfile: str) -> None:
 # share a path, with shell calls open at the same moment, can each count the other's commit. The cost is one needless
 # update of a state file; it never hides a record. The exact cure, a git post-commit hook that logs the commit under
 # the shell's session id, waits for the event logs to show this limit biting.
+# Known misses besides (never another role's commit counted): a commit in a background shell call, in another
+# worktree or via `git -C`, a commit followed by a branch switch back in the same call, a snapshot lost when the state
+# lock is busy.
+
+def in_git_repo(root: str) -> bool:
+    """A cheap check before any git call: a `.git` (a directory, or a file in a worktree) in the root or above it."""
+    d = os.path.abspath(root)
+    while True:
+        if os.path.exists(os.path.join(d, '.git')):
+            return True
+        up = os.path.dirname(d)
+        if up == d:
+            return False
+        d = up
 
 def git_head(root: str) -> str | None:
     """HEAD's commit when HEAD is on a branch; None when it is unborn or detached, or git cannot say. Never raises."""
@@ -1193,15 +1209,18 @@ def git_head(root: str) -> str | None:
 
 def shell_start(st: Json, hook: Json, root: str) -> None:
     """The pre-tool hook of a shell call: keep HEAD and the time under the call's id, for its post-tool hook. Snapshots
-    whose post-tool hook never came are dropped after SHELL_KEEP_S."""
+    whose post-tool hook never came are dropped after SHELL_KEEP_S, and only the newest SHELL_KEEP_N are kept. Outside a
+    git repository no git runs."""
     now = time.time()
     kept: Any = st.get('shell_heads')
     snaps: Json = {k: v for k, v in cast(Json, kept).items()
                    if isinstance(v, dict) and isinstance(v.get('at'), (int, float)) and now - v['at'] < SHELL_KEEP_S} \
         if isinstance(kept, dict) else {}
-    head = git_head(root) if root else None
+    head = git_head(root) if root and in_git_repo(root) else None
     if head:
         snaps[str(hook.get('tool_use_id') or '')] = {'head': head, 'at': now}
+    if len(snaps) > SHELL_KEEP_N:
+        snaps = dict(sorted(snaps.items(), key=lambda kv: kv[1]['at'])[-SHELL_KEEP_N:])
     if snaps:
         st['shell_heads'] = snaps
     else:
@@ -1242,7 +1261,9 @@ def shell_record(st: Json, hook: Json, root: str, sfile: str) -> Json | None:
     """The post-tool hook of a shell call: the record its commits make, or None. A new commit counts when it is in the
     range from HEAD before the call to HEAD after it, is not a merge, has its committer time inside the call's window,
     and touches a path of this seat's own write list other than the state file (any path but the state file when the
-    project has no guard config). The record's time is the newest such commit's, and never before the call began."""
+    project has no guard config). The commits are read newest first; the first that carries the state file ends the
+    walk with no record, for that state file covers itself and every commit older in the range. Otherwise the record's
+    time is the newest counting commit's, and never before the call began."""
     snaps: Any = st.get('shell_heads')
     snap: Any = cast(Json, snaps).pop(str(hook.get('tool_use_id') or ''), None) if isinstance(snaps, dict) else None
     if isinstance(snaps, dict) and not snaps:
@@ -1272,6 +1293,8 @@ def shell_record(st: Json, hook: Json, root: str, sfile: str) -> Json | None:
         if len(head) != 2 or not head[1].isdigit():
             continue
         short, ct = head[0], int(head[1])
+        if srel in lines[1:]:
+            return None  # the state file committed with or after every older commit of the range
         if not int(start) <= ct <= end + 1:
             continue  # committed outside this call: an older commit brought in, or a clock that is not this one
         paths = [p for p in lines[1:] if p != srel]
