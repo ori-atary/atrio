@@ -156,7 +156,7 @@ def origin(skill=HERE):
         except (OSError, ValueError):
             continue
         if isinstance(data, dict) and data.get("name") == "atrio":
-            return "plugin %s" % data.get("version"), _git(["rev-parse", "HEAD"], skill)
+            return "plugin %s" % data.get("version"), None  # the plugin cache is no ATRIO checkout
     commit = _git(["rev-parse", "HEAD"], skill)
     if commit is None:
         return "unknown", None

@@ -412,8 +412,9 @@ def test_origin_names_a_plugin_install(tmp_path):
     (tmp_path / "plug" / ".claude-plugin").mkdir()
     (tmp_path / "plug" / ".claude-plugin" / "plugin.json").write_text(
         json.dumps({"name": "atrio", "version": "9.9.9"}), encoding="utf-8")
-    how, _ = ad.origin(str(skill))
+    how, commit = ad.origin(str(skill))
     assert how == "plugin 9.9.9"
+    assert commit is None  # never the HEAD of whatever repository holds the plugin cache
 
 
 def test_profile_refreshes_the_standard_the_roles_read(tmp_path):
