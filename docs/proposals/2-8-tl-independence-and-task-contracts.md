@@ -562,6 +562,12 @@ files that feed the CEO's view; the TL's for git hygiene. The CEO's rules for th
 agents; report only what is certain; never interrupt; cost almost nothing; do no harm (a helper writes nothing, §2
 I9); replayed before it runs, with no wrong finding.
 
+**Why the CTO's keeper exists** (the CEO's words, 2026-12-21, in the request): it is brief-focused, so the CEO's view
+stays live and accurate (the VS Code panel and the visuals read these same records) without the CTO spending its own
+context on looking and tidying. The keeper fixes ATRIO's own records; the panel being right is the side effect, so
+this keeps the CEO's rule of 2026-12-18 (no work done only for the panel). The TL's keeper does the same at the TL's
+scope: git and the lane and task files.
+
 **What exists already, read in the code:**
 - `tools/atrio_check.py --board` already reports stale records, one line each with its owner (its usage, lines 32 to
   41; `board_faults`, line 1335). It checks the CEO's page's refresh time against the newest decision, and each lane's
