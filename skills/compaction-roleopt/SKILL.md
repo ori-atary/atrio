@@ -46,8 +46,7 @@ Work from the project's main checkout; `<p>` is its folder name in lower case.
   2. Add eight hook entries to the project's `.claude/settings.local.json`. It is machine-local, so it may hold the
      machine's paths.
      - **The gauge's path,** `<absolute path of roleopt_gauge.py>` below: on an `install.py` install, the one beside
-       this file. On a plugin install (this folder is not `skills/compaction-roleopt` in the Claude Code config
-       folder, `$CLAUDE_CONFIG_DIR` else `~/.claude`), this folder moves on every plugin update, so first run
+       this file. On a plugin install (this folder is in Claude Code's plugin folder), this folder moves on every plugin update, so first run
        `"<PY>" -I "<this folder>/roleopt_gauge.py" stable-copy`: it copies the gauge to
        `atrio/gauge/roleopt_gauge.py` in the config folder and prints that path. Use the printed path. A later run of
        this skill refreshes the copy after a plugin update; the hooks keep their path.
