@@ -37,7 +37,21 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   GuardQuote moved to 2.8 and Claude Code 2.1.353 for both signing runs; (3) atrio PR 7 (6cf568b) merged as a
   document only; (4) atrio PR 6 (a787ec9) LAST: one fresh Opus review, then the heads of its three gated files to the
   CTO for the merge gos, then merge. Reviewer agents (Sonnet): site `ac867b0d0478897c1`, bench `ac45bb309def753cc`,
-  vscode `aa59facd256bd1070`, PR 8 `a6dc0ce818d1c7a03`, PR 7 `a3ede7a28473a326d`. Spend start: 12-21 re-boot.
+  vscode `aa59facd256bd1070`, PR 8 `a6dc0ce818d1c7a03`, PR 7 `a3ede7a28473a326d` (all ended). Spend start: the
+  re-boot, 12-20 about 22:15 UTC. Site, bench, vscode MERGED (lanes file `board/briefs/atrio-20261220-1/lanes.md`).
+  PR 8 and PR 7 on `issue/atrio-20261219-1-plan272` and `-prop28` (records pushed in 6d1bcb1); both merging serially
+  in background shell task `bkxkim0ni` (`<scratchpad>/merge-plan272-prop28.sh`). PR 6's Opus review (agent
+  `a09f1562137069682`, ended): PASS-WITH-MINORS at a787ec9, should-fixes 1-3 + nice 4 in ONE fix round: lane Plugin,
+  worktree `.worktrees/atrio-20261219-1-plugin`, branch `issue/atrio-20261219-1-plugin` from a787ec9, Sonnet worker
+  `ad19badfcedbe62bb`. Then one fresh review at the new head, the compaction-roleopt SKILL.md head to the CTO (the
+  other two gated heads sent: skills/atrio/SKILL.md 41636d4, check.yml a787ec9), the CTO's go records, merge.
+  Round DONE: head 0ec13ea (gated commit = the head, that file only), sent with its diff to the CTO 22:44, who takes
+  it to the CEO for a fresh yes and then writes all three gos together. Fresh Sonnet review of the round: agent
+  `ae900013de458977c` (ended): PASS-WITH-MINORS at 0ec13ea (record `...-plugin-0ec13ea9.md`; test_rename 271 passed in
+  the worktree). The CEO's yes and the merge go: `board/decisions/2026-12-21-go-plugin-pr6.md` (all three paths, head
+  0ec13ea). NEXT: once task `bkxkim0ni` ends (PR 8 then PR 7), a "merging on its verdict" line, then
+  `tools/merge.py issue/atrio-20261219-1-plugin 0ec13ea9e09a485a538b8b1ba9d632237b5a43c4 --brief atrio-20261219-1`,
+  then the ONE final report to the CTO with tokens (`tools/atrio_spend.py`).
   gh is signed in, not on PATH: call it by its full path under Program Files. No Architect window is listed today.
 - **Merged (v2.7.1):** GuardFix at 7d716f5 (head 9a9cd50; the CEO's choice A, waiver 28108f9; 5845 passed);
   DocsFix at 00041e6 (head ab83358; R9 and the floor line on the CEO's goes; 5850 passed); PathsFix at 877ceac
