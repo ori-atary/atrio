@@ -32,11 +32,19 @@ never silence.
   in lower case, with hyphens for spaces. Where there is no repository, the current folder is the root: the writes
   begin with `git init` and a first commit, on the human's yes (section 3 step 5).
 - **This skill's folder,** `<skill>` below, holds `STANDARD.md`, `RELEASE.md`, `atrio_adopt.py`, `templates/` and
-  `tools/`. If the harness
-  printed "Base directory for this skill", that is it. Otherwise it is where the installer links it:
-  `$CLAUDE_CONFIG_DIR/skills/atrio` when that variable is set, else `~/.claude/skills/atrio`. Check that
-  `<skill>/atrio_adopt.py` and `<skill>/tools/atrio_guard.py` exist. If neither place holds them, ask the CEO for
-  the folder; section 4 waits for the answer.
+  `tools/`. The harness names it here: `${CLAUDE_SKILL_DIR}`. Where that still reads as a variable, not a folder, and
+  the harness printed "Base directory for this skill", that is it. Otherwise it is where the installer links it:
+  `$CLAUDE_CONFIG_DIR/skills/atrio` when that variable is set, else `~/.claude/skills/atrio`. A plugin install puts it
+  in Claude Code's plugin folder instead, which moves on every update: use it for this window only and write it into
+  no file. Check that `<skill>/atrio_adopt.py` and `<skill>/tools/atrio_guard.py` exist. If no place holds them, ask
+  the CEO for the folder; section 4 waits for the answer.
+- **The profile, when there is none.** A plugin install runs no installer, so the first run may find no
+  `atrio/LOCAL.md` in the config folder (`$CLAUDE_CONFIG_DIR`, else `~/.claude`). Then find a Python 3.13 or later
+  (try `python3`, then `python`, and on Windows `py -3.13`; check each with `--version`) and run
+  `"<that interpreter>" -I "<skill>/atrio_adopt.py" profile`. It writes the profile from `<skill>/LOCAL.example.md`
+  with that interpreter's full path filled in, and never touches a profile that exists. With no Python new enough,
+  stop and tell the CEO in one line to install Python 3.13 or later. Then read the profile, and tell the CEO that its
+  placeholders (the models and the launch lines) are the CEO's to fill in before the first role starts.
 - **Work from the main checkout,** and read facts from the remote integration branch. A local checkout may be behind.
 - **The grant is policy.** The CEO grants governing authority by opening a window in the project and typing `/atrio`
   there, for what the CEO asks in that window (STANDARD §2 I6, §9). Nothing checks who typed it. It is not

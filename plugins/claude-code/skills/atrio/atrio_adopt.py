@@ -1,0 +1,642 @@
+"""The mechanical part of /atrio's guard step: copy, record, compare, arm (brief atrio-20261214-1, lane 1b).
+
+    python -I <this skill's folder>/atrio_adopt.py copy  [--project DIR] [--replace]
+    python -I <this skill's folder>/atrio_adopt.py drift [--project DIR]
+    python -I <this skill's folder>/atrio_adopt.py arm   [--project DIR]
+    python -I <this skill's folder>/atrio_adopt.py board [--project DIR] [--board DIR]
+    python -I <this skill's folder>/atrio_adopt.py profile
+
+  copy   puts the guard's unit (the four files in `tools/` beside this script) into the project's
+         `.claude/atrio/tools/`, and writes the upstream record beside them, `upstream.json`: the upstream
+         repository, the release version, the commit where it can be read, the date, and a sha256 per file computed
+         with CRLF folded to LF. A copy already there and equal is left as it is; one that differs is refused unless
+         `--replace` (an upgrade, on the CEO's word). It refuses when git ignores any of them: the copy is tracked.
+  drift  compares the project's copy with its record, and with this skill's own copy. Exit 0 only when every file
+         equals the record.
+  arm    runs the copy's check `--before-arming` and goes on only on its exit 0; writes exactly what
+         `--print-hooks` prints (the `PreToolUse` key into `.claude/settings.json`, the `hooks` block into each role
+         skill's frontmatter), keeping every byte already in those files; then runs the check with no option and
+         exits with its code: 0 means installed. It never rewrites a hook: one already there stops it at the gate.
+  board  writes the work mechanism's files from the templates in `templates/` beside this script (brief
+         atrio-20261214-8): the backlog, the CEO's page, one state file per role born with STANDARD section 8's
+         headings, the architecture's standing-rules page, the four forms of the handoffs (a brief, its lane file, a
+         consult's answer and a review record, in the board's `templates/` folder), and the folders for briefs,
+         reviews and decisions. The
+         board's folder is `--board`, else the `records` path in `.claude/atrio.json`, else `board`. A file already
+         there is kept as it is, never replaced, so a project's own board is safe: a front page at the project root
+         stays there and no second one is written. It copies no profile section, no charter, no intake and no helper
+         template: the window pastes the profile's levels when the setup or the audit says (see TEMPLATES
+         below), and writes the charter from its template after the human confirms it. It also appends the
+         seat files' ignore rule to `.gitignore` when that is missing. It lists what it wrote and kept.
+  profile writes the installation profile, `atrio/LOCAL.md` in the Claude Code config folder (CLAUDE_CONFIG_DIR, else
+         ~/.claude), from `LOCAL.example.md` beside this script, with the interpreter that runs it filled in, as
+         `install.py` does. A plugin install runs no installer, so /atrio runs this on its first run. It never edits a
+         profile that exists (exit 0, says so), and stops when the interpreter is older than Python 3.13. It needs no
+         project.
+
+Exit codes: 0 done, 1 stopped (each reason printed), 2 usage error. Standard library only.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))  # through the installer's link to the files
+UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py")
+COPY_DIR = (".claude", "atrio", "tools")
+RECORD = "upstream.json"
+UPSTREAM = "https://github.com/ori-atary/atrio"
+RELEASE_MARKER = ".atrio-release.json"  # the installer's, in the folder a release is extracted into
+PLUGIN_MANIFEST = (".claude-plugin", "plugin.json")  # a plugin's, at the plugin's root, two folders above this skill
+MIN_PYTHON = (3, 13)
+PROFILE_HEADING = "## Values the tools read"
+PLACEHOLDER = "<full path of the interpreter>"
+TEMPLATES_DIR = "templates"
+ROLES = ("cto", "architect", "tl")
+# The templates, as a list: (file in templates/, where it goes, its path there, per role?). `where` is "board" (the
+# board's folder), "project" (the project's root) or None (never copied by `board`: the window reads the file and
+# writes from it). `profile-section.md` is appended to the profile by the window: in the setup, with the study's
+# proposal for the levels marked as a proposal, which the CEO confirms on the setup's one page; in the audit, on the
+# CEO's go. `charter.md` and `intake.md` are read at the intake (brief atrio-20261216-2): the window writes the
+# charter to `<board>/CHARTER.md` only after the human confirms the one page. A later template is one more entry.
+# The forms of the handoffs (brief atrio-20261214-11) sit in the board's `templates/` folder: the merge tool parses
+# every .md file directly inside the reviews and decisions folders, so a template never goes in one of those.
+TEMPLATES = (
+    ("BACKLOG.md", "board", "BACKLOG.md", False),
+    ("BOARD.md", "board", "BOARD.md", False),
+    ("state.md", "board", "state/{role}.md", True),
+    ("architecture.md", "project", "docs/architecture.md", False),
+    ("brief.md", "board", "templates/brief.md", False),
+    ("lanes.md", "board", "templates/lanes.md", False),
+    ("consult.md", "board", "templates/consult.md", False),
+    ("review.md", "board", "templates/review.md", False),
+    ("profile-section.md", None, None, False),
+    ("charter.md", None, None, False),
+    ("intake.md", None, None, False),
+    ("helper.md", None, None, False),  # read by the window for the helper definitions, never copied
+    ("helper-note.md", None, None, False),  # read for the "Your helper" paragraph, never copied
+)
+BOARD_FOLDERS = ("briefs", "reviews", "decisions")
+GIT_TIMEOUT = 30
+CHECK_TIMEOUT = 600
+
+
+class Stop(Exception):
+    pass
+
+
+def folded_sha256(path):
+    """The sha256 of the file with CRLF folded to LF, so a Windows and a Unix checkout of one file agree."""
+    with open(path, "rb") as handle:
+        return hashlib.sha256(handle.read().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def _paths():
+    """The unit's atrio_paths, from `tools/` beside this script: it classes paths and runs git. Imported when first
+    needed, so a skill folder that lacks it still reaches copy's own message."""
+    sys.path.insert(0, os.path.join(HERE, "tools"))
+    try:
+        import atrio_paths
+    finally:
+        sys.path.pop(0)
+    return atrio_paths
+
+
+def _git(args, cwd):
+    try:
+        done = _paths().run_git(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=GIT_TIMEOUT)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return done.stdout.decode("utf-8", "replace").strip() if done.returncode == 0 else None
+
+
+def find_project(start):
+    here = os.path.abspath(start)
+    while not os.path.exists(os.path.join(here, ".git")):
+        parent = os.path.dirname(here)
+        if parent == here:
+            return None
+        here = parent
+    return here
+
+
+# ---------------------------------------------------------------------------------------------- where it came from
+
+def installed_version(skill=HERE):
+    """The `version:` line of RELEASE.md beside this script, or None."""
+    try:
+        with open(os.path.join(skill, "RELEASE.md"), encoding="utf-8") as handle:
+            found = re.search(r"^version:[ \t]*(\S+)", handle.read(), re.M)
+    except OSError:
+        return None
+    return found.group(1) if found else None
+
+
+def origin(skill=HERE):
+    """(how the skill was installed, the commit): from a release folder's marker, or from the checkout it is in."""
+    marker = os.path.join(os.path.dirname(os.path.dirname(skill)), RELEASE_MARKER)
+    try:
+        with open(marker, encoding="utf-8") as handle:
+            data = json.load(handle)
+        return "release %s" % data.get("tag"), data.get("commit")
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(skill)), *PLUGIN_MANIFEST), encoding="utf-8") as handle:
+            data = json.load(handle)
+        if isinstance(data, dict) and data.get("name") == "atrio":
+            return "plugin %s" % data.get("version"), _git(["rev-parse", "HEAD"], skill)
+    except (OSError, ValueError):
+        pass
+    commit = _git(["rev-parse", "HEAD"], skill)
+    if commit is None:
+        return "unknown", None
+    dirty = _git(["status", "--porcelain", "--", "."], os.path.join(skill, "tools"))
+    return "checkout" + (" with uncommitted changes in skills/atrio/tools" if dirty else ""), commit
+
+
+def record(skill=HERE, today=None):
+    how, commit = origin(skill)
+    return {"upstream": UPSTREAM, "version": installed_version(skill), "installed_from": how, "commit": commit,
+            "date": (today or datetime.date.today()).isoformat(),
+            "hash": "sha256 of each file with CRLF folded to LF",
+            "files": {name: folded_sha256(os.path.join(skill, "tools", name)) for name in UNIT}}
+
+
+# --------------------------------------------------------------------------------------------------- the profile
+
+def config_dir():
+    """The Claude Code config folder: CLAUDE_CONFIG_DIR, else ~/.claude (as install.py and the gauge resolve it)."""
+    return os.path.abspath(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude"))
+
+
+def profile_values(text):
+    """The parsed json block under PROFILE_HEADING, or None (the same reading as install.py's)."""
+    i = text.find(PROFILE_HEADING)
+    if i < 0:
+        return None
+    m = re.search(r"^```json[ \t]*\r?\n(.*?)^```", text[i:], re.S | re.M)
+    if not m:
+        return None
+    try:
+        v = json.loads(m.group(1))
+    except ValueError:
+        return None
+    return v if isinstance(v, dict) else None
+
+
+def render_profile(example_text, python_path):
+    """The example with the interpreter filled in (the same output as install.py's render_profile)."""
+    if example_text.count(PLACEHOLDER) != 1:
+        raise Stop("the example profile must hold the interpreter placeholder exactly once")
+    out = example_text.replace(PLACEHOLDER, json.dumps(python_path)[1:-1])
+    v = profile_values(out)
+    if v is None or v.get("python") != python_path:
+        raise Stop("the example profile has no valid values block")
+    return out
+
+
+def profile(skill=HERE, cfg=None, python_path=None, version=None, out=print):
+    """Write <config>/atrio/LOCAL.md from the example when there is none. Returns the profile's path."""
+    version = version or tuple(sys.version_info[:2])
+    if tuple(version) < MIN_PYTHON:
+        raise Stop("this is Python %d.%d; ATRIO needs %d.%d or later: install it, then run this again with it"
+                   % (tuple(version) + MIN_PYTHON))
+    path = os.path.join(cfg or config_dir(), "atrio", "LOCAL.md")
+    if os.path.lexists(path):
+        out("kept      %s (a profile exists; it is never edited here)" % path)
+        return path
+    with open(os.path.join(skill, "LOCAL.example.md"), encoding="utf-8") as handle:
+        text = render_profile(handle.read(), python_path or os.path.abspath(sys.executable))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "x", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+    out("written   %s (fill in its placeholders before the first role starts)" % path)
+    return path
+
+
+# ------------------------------------------------------------------------------------------------------ the copy
+
+def copy(project, replace=False, skill=HERE, out=print):
+    dest = os.path.join(project, *COPY_DIR)
+    source = os.path.join(skill, "tools")
+    missing = [n for n in UNIT if not os.path.isfile(os.path.join(source, n))]
+    if missing:
+        raise Stop("this skill's folder lacks tools/%s: reinstall ATRIO" % ", tools/".join(missing))
+    differ = [n for n in UNIT if os.path.isfile(os.path.join(dest, n))
+              and folded_sha256(os.path.join(dest, n)) != folded_sha256(os.path.join(source, n))]
+    if differ and not replace:
+        raise Stop("the project's copy differs from this skill's in %s; nothing was written. Replacing it is an "
+                   "upgrade: run again with --replace on the CEO's word" % ", ".join(differ))
+    refuse_ignored(project)
+    os.makedirs(dest, exist_ok=True)
+    for name in UNIT:
+        target = os.path.join(dest, name)
+        same = os.path.isfile(target) and folded_sha256(target) == folded_sha256(os.path.join(source, name))
+        if not same:
+            with open(os.path.join(source, name), "rb") as src, open(target, "wb") as dst:
+                dst.write(src.read())
+        out("%s  .claude/atrio/tools/%s" % ("unchanged" if same else "copied   ", name))
+    new = record(skill)
+    path = os.path.join(dest, RECORD)
+    old = _read_json(path)
+    keep = ("upstream", "version", "installed_from", "commit", "files")
+    if isinstance(old, dict) and all(old.get(k) == new[k] for k in keep):
+        out("unchanged  .claude/atrio/tools/%s" % RECORD)
+    else:
+        with open(path, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump(new, handle, indent=2)
+            handle.write("\n")
+        out("written    .claude/atrio/tools/%s (version %s, %s, commit %s)"
+            % (RECORD, new["version"], new["installed_from"], new["commit"]))
+
+
+def refuse_ignored(project):
+    """Stop when git would ignore any file of the copy or its record: the copy must be tracked."""
+    ignored = [n for n in UNIT + (RECORD,) if _git(["check-ignore", "-q", "/".join(COPY_DIR + (n,))], project)
+               is not None]
+    if ignored:
+        raise Stop("git ignores .claude/atrio/tools/%s: the copy must be tracked. Narrow the ignore rule so it "
+                   "names .claude/atrio/seats/ only, on the CEO's word" % ", .claude/atrio/tools/".join(ignored))
+
+
+def drift(project, skill=HERE, out=print):
+    """True when every file of the project's copy equals its record."""
+    dest = os.path.join(project, *COPY_DIR)
+    rec = _read_json(os.path.join(dest, RECORD))
+    if not isinstance(rec, dict) or not isinstance(rec.get("files"), dict):
+        out("FAIL  .claude/atrio/tools/%s: absent or unreadable" % RECORD)
+        return False
+    out("recorded: version %s, %s, commit %s, %s" % (rec.get("version"), rec.get("installed_from"),
+                                                    rec.get("commit"), rec.get("date")))
+    out("this skill: version %s" % installed_version(skill))
+    good = True
+    for name in UNIT:
+        path = os.path.join(dest, name)
+        if not os.path.isfile(path):
+            out("FAIL  %s: absent" % name)
+            good = False
+            continue
+        mine = folded_sha256(path)
+        ok = mine == rec["files"].get(name)
+        good = good and ok
+        theirs = os.path.join(skill, "tools", name)
+        upstream = "equals this skill's" if os.path.isfile(theirs) and folded_sha256(theirs) == mine \
+            else "differs from this skill's"
+        out("%s  %s: %s the record; %s" % ("ok  " if ok else "FAIL", name, "equals" if ok else "differs from",
+                                          upstream))
+    return good
+
+
+# ----------------------------------------------------------------------------------------------------- the board
+
+def board_folder(project, board_dir=None):
+    """The board's folder: `--board`, else the `records` path of `.claude/atrio.json`, else `board`. Both go through
+    atrio_paths.records_place, as the guard and the merge tool read it, so a path outside the project, a glob or a
+    malformed `records` stops here. Records kept on another branch stop too: the window writes them there by hand."""
+    atrio_paths = _paths()
+    config = None
+    path = os.path.join(project, ".claude", "atrio.json")
+    if os.path.isfile(path):
+        config = _read_json(path)
+        if not isinstance(config, dict):
+            raise Stop(".claude/atrio.json is not a JSON object: fix it before the board is written")
+    try:
+        if board_dir is not None:
+            return atrio_paths.records_place({"records": {"path": board_dir}})[1]
+        branch, folder = atrio_paths.records_place(config)
+    except atrio_paths.ConfigError as exc:
+        raise Stop("%s" % exc)
+    if branch:
+        raise Stop("the board lives on the branch %r (records.branch in .claude/atrio.json): write its files there "
+                   "by hand from the templates; this step writes only on the current branch" % branch)
+    return folder
+
+
+def board(project, board_dir=None, skill=HERE, out=print):
+    """Write the templates into the project; a file already there is kept. Returns (written, kept)."""
+    folder = board_folder(project, board_dir)
+    source = os.path.join(skill, TEMPLATES_DIR)
+    missing = [t[0] for t in TEMPLATES if not os.path.isfile(os.path.join(source, t[0]))]
+    if missing:
+        raise Stop("this skill's folder lacks templates/%s: reinstall ATRIO" % ", templates/".join(missing))
+    if os.path.exists(os.path.join(project, folder)) and not os.path.isdir(os.path.join(project, folder)):
+        raise Stop("%s exists and is a file, not a folder: move it before the board is written" % folder)
+    # A front page at the project root stays where it is: the board never gets a second front door (the skill's mode A).
+    root_page = os.path.isfile(os.path.join(project, "BOARD.md")) and not os.path.exists(
+        os.path.join(project, folder, "BOARD.md"))
+    written, kept = [], []
+    try:
+        _write_board(project, folder, source, written, kept, out, root_page)
+        _ignore_seats(project, written, kept, out)
+    except OSError as exc:
+        raise Stop("the board could not be written (%s); %d files were written before it stopped"
+                   % (exc, len(written)))
+    return written, kept
+
+
+def _write_board(project, folder, source, written, kept, out, root_page=False):
+    for name, where, path, per_role in TEMPLATES:
+        if where is None:
+            continue
+        if root_page and name == "BOARD.md":
+            kept.append("BOARD.md")
+            out("kept      BOARD.md (the project's front page, at its root; the check's cap on it reads it "
+                "there)")
+            continue
+        with open(os.path.join(source, name), "rb") as handle:
+            text = handle.read().decode("utf-8").replace("\r\n", "\n")
+        for role in (ROLES if per_role else (None,)):
+            rel = path.format(role=role) if per_role else path
+            rel = "%s/%s" % (folder, rel) if where == "board" else rel
+            target = os.path.join(project, *rel.split("/"))
+            if os.path.exists(target):
+                kept.append(rel)
+                out("kept      %s" % rel)
+                continue
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(text.replace("{role}", role) if per_role else text)
+            written.append(rel)
+            out("written   %s" % rel)
+    for name in BOARD_FOLDERS:
+        rel = "%s/%s" % (folder, name)
+        target = os.path.join(project, folder, name)
+        if os.path.isdir(target):
+            kept.append(rel + "/")
+            out("kept      %s/" % rel)
+            continue
+        os.makedirs(target)
+        with open(os.path.join(target, ".gitkeep"), "w", encoding="utf-8", newline="\n"):
+            pass
+        written.append(rel + "/")
+        out("written   %s/" % rel)
+
+
+SEATS_RULE = ".claude/atrio/seats/"
+
+
+def _ignore_seats(project, written, kept, out):
+    """Append the seat files' ignore rule to .gitignore when it is missing: never a duplicate, never another line
+    rewritten, and the file's own line ending kept. Nothing wider under .claude/ is ever ignored here."""
+    path = os.path.join(project, ".gitignore")
+    raw = b""
+    if os.path.exists(path):
+        with open(path, "rb") as handle:
+            raw = handle.read()
+    # Git keeps a leading space or a trailing tab as part of the pattern, so only trailing spaces are cut.
+    have = {line.rstrip(" ") for line in raw.decode("utf-8", "replace").splitlines()}
+    if have & {SEATS_RULE, SEATS_RULE.rstrip("/"), "/" + SEATS_RULE, "/" + SEATS_RULE.rstrip("/")}:
+        kept.append(".gitignore")
+        out("kept      .gitignore (it already ignores %s)" % SEATS_RULE)
+        return
+    eol = "\r\n" if b"\r\n" in raw else "\n"
+    lead = eol if raw and not raw.endswith(b"\n") else ""
+    with open(path, "ab") as handle:
+        handle.write((lead + SEATS_RULE + eol).encode("ascii"))
+    written.append(".gitignore")
+    out("written   .gitignore (added %s)" % SEATS_RULE)
+
+
+# ------------------------------------------------------------------------------------------------------- arming
+
+def _read_json(path):
+    try:
+        with open(path, encoding="utf-8-sig") as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return None
+
+
+_WS = " \t\r\n"
+
+
+def _skip(text, i):
+    while i < len(text) and text[i] in _WS:
+        i += 1
+    return i
+
+
+def _members(text, start):
+    """[(key, where the key's quote starts, where its value starts, where it ends)] of the JSON object at `start`."""
+    decoder = json.JSONDecoder()
+    if text[start:start + 1] != "{":
+        raise Stop("not a JSON object")
+    out, i = [], _skip(text, start + 1)
+    if text[i:i + 1] == "}":
+        return out
+    while True:
+        key, after = decoder.raw_decode(text, i)
+        j = _skip(text, after)
+        if text[j:j + 1] != ":":
+            raise Stop("not a JSON object")
+        vstart = _skip(text, j + 1)
+        _value, vend = decoder.raw_decode(text, vstart)
+        out.append((key, i, vstart, vend))
+        i = _skip(text, vend)
+        if text[i:i + 1] == "}":
+            return out
+        if text[i:i + 1] != ",":
+            raise Stop("not a JSON object")
+        i = _skip(text, i + 1)
+
+
+def _indent_of(text, at):
+    line = text.rfind("\n", 0, at) + 1
+    lead = text[line:at]
+    return lead if not lead.strip() else ""
+
+
+def _dump(value, indent, nl):
+    return json.dumps(value, indent=2).replace("\n", nl + indent)
+
+
+def add_key(text, path, value, nl="\n"):
+    """`text` (a JSON object) with `value` added at the key path `path`, e.g. ("hooks", "PreToolUse"), as new text
+    inserted before the first member of the innermost object that exists. Every byte of `text` stays, in order."""
+    obj, at = json.loads(text), _skip(text, 0)
+    for depth, key in enumerate(path):
+        members = _members(text, at)
+        if key in obj and depth < len(path) - 1:
+            if not isinstance(obj[key], dict):
+                raise Stop("%s is not a JSON object" % ".".join(path[:depth + 1]))
+            obj, at = obj[key], [m for m in members if m[0] == key][-1][2]
+            continue
+        if key in obj:
+            raise Stop("%s is already there" % ".".join(path))
+        rest = value
+        for inner in reversed(path[depth + 1:]):
+            rest = {inner: rest}
+        if not members:  # an empty object: its braces are replaced, and nothing was in them
+            close = text.index("}", at)
+            return text[:at] + _dump({key: rest}, _indent_of(text, at), nl) + text[close + 1:]
+        first = members[0][1]
+        indent = _indent_of(text, first)
+        return text[:first] + json.dumps(key) + ": " + _dump(rest, indent, nl) + "," + nl + indent + text[first:]
+    raise Stop("an empty key path")
+
+
+def settings_with_hooks(project, hooks):
+    """(path, new bytes, what changes): `.claude/settings.json` with `hooks` (the canonical settings value)
+    added, keeping every byte already there. Nothing is written here."""
+    path = os.path.join(project, ".claude", "settings.json")
+    if not os.path.exists(path):
+        return path, (json.dumps({"hooks": hooks}, indent=2) + "\n").encode("utf-8"), "written (new file)"
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    bom = raw.startswith(b"\xef\xbb\xbf")
+    text = raw[3 if bom else 0:].decode("utf-8")
+    nl = "\r\n" if "\r\n" in text else "\n"
+    new = text
+    for event in sorted(hooks):
+        new = add_key(new, ("hooks", event), hooks[event], nl)
+    before, after = json.loads(text), json.loads(new)
+    expected = dict(before, hooks=dict(before.get("hooks") or {}, **hooks))
+    if after != expected:
+        raise Stop(".claude/settings.json: the hooks could not be added without changing anything else")
+    return (path, (b"\xef\xbb\xbf" if bom else b"") + new.encode("utf-8"),
+            "hooks." + ", hooks.".join(sorted(hooks)) + " added; every other byte kept")
+
+
+def role_with_hooks(project, role, block):
+    """(path, new bytes): a role skill with the canonical `hooks` block at the end of its frontmatter. The
+    frontmatter is found as the check finds it (a BOM dropped, CRLF read as LF): it ends at the first line `---`
+    after the opening one. The BOM and every line ending stay; the block's lines end as the frontmatter's last
+    line does. Nothing is written here."""
+    path = os.path.join(project, ".claude", "skills", role, "SKILL.md")
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    bom = raw.startswith(b"\xef\xbb\xbf")
+    text = raw[3 if bom else 0:].decode("utf-8")
+    close = re.search("\r?\n---\r?\n", text)
+    if not re.match("---\r?\n", text) or not close:
+        raise Stop(".claude/skills/%s/SKILL.md has no frontmatter" % role)
+    nl = "\r\n" if close.group().startswith("\r") else "\n"
+    at = close.start() + len(nl)
+    new = text[:at] + block.replace("\n", nl) + nl + text[at:]
+    return path, (b"\xef\xbb\xbf" if bom else b"") + new.encode("utf-8")
+
+
+def write_all(changes):
+    """Write every (path, bytes); on a failed write, put back what was there, so it is all or nothing."""
+    old = {}
+    for path, _data in changes:
+        try:
+            with open(path, "rb") as handle:
+                old[path] = handle.read()
+        except FileNotFoundError:
+            old[path] = None
+    try:
+        for path, data in changes:
+            with open(path, "wb") as handle:
+                handle.write(data)
+    except OSError as exc:
+        lost = []
+        for path, data in old.items():  # each file on its own: one that cannot be put back stops no other
+            try:
+                if data is None:
+                    if os.path.exists(path):
+                        os.remove(path)
+                    continue
+                with open(path, "rb") as handle:
+                    if handle.read() == data:  # never written, or written back already
+                        continue
+                with open(path, "wb") as handle:
+                    handle.write(data)
+            except OSError:
+                lost.append(path)
+        raise Stop("a hook file could not be written (%s); %s" % (exc, "every file was put back" if not lost else
+                   "these could not be put back, restore them by hand: " + ", ".join(lost)))
+
+
+def _check(project, *option, out=print):
+    interpreter = os.environ.get("ATRIO_PY")
+    if not interpreter:
+        raise Stop("ATRIO_PY is not set in this window. Every hook runs \"$ATRIO_PY\", so arming now would lock "
+                   "the project out: set it in .claude/settings.local.json's env block, reopen the window, run again")
+    script = os.path.join(project, *COPY_DIR + ("atrio_check.py",))
+    try:
+        done = subprocess.run([interpreter, "-I", script, "--project", project] + list(option),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=CHECK_TIMEOUT)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise Stop("the check could not run: %s" % exc)
+    text = done.stdout.decode("utf-8", "replace")
+    if option != ("--print-hooks",):
+        out(text.rstrip("\n"))
+    err = done.stderr.decode("utf-8", "replace").strip()
+    if err:
+        out(err)
+    return done.returncode, text
+
+
+def arm(project, out=print):
+    """The check's exit code after arming; raises Stop before anything is written when the gate does not pass."""
+    refuse_ignored(project)
+    out("== the check before arming")
+    code, _ = _check(project, "--before-arming", out=out)
+    if code != 0:
+        raise Stop("the check before arming exited %d: no hook written%s" % (
+            code, "" if code != 2 else " (a usage error)"))
+    code, text = _check(project, "--print-hooks", out=out)
+    if code != 0:
+        raise Stop("--print-hooks exited %d: no hook written" % code)
+    canon = json.loads(text)
+    path, data, what = settings_with_hooks(project, canon["settings_hooks"])  # every text is built first
+    changes = [(path, data)] + [role_with_hooks(project, role, canon["role_skill_hooks"][role])
+                                for role in sorted(canon["role_skill_hooks"])]
+    out("== arming")
+    write_all(changes)
+    out(".claude/settings.json: " + what)
+    for role in sorted(canon["role_skill_hooks"]):
+        out(".claude/skills/%s/SKILL.md: hooks block added to its frontmatter" % role)
+    out("== the check after arming")
+    code, _ = _check(project, out=out)
+    out("installed" if code == 0 else "the check after arming exited %d: read its FAIL lines" % code)
+    return code
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(description="Copy, record, compare and arm the ATRIO guard in a project.")
+    parser.add_argument("command", choices=("copy", "drift", "arm", "board", "profile"))
+    parser.add_argument("--project", help="the project root (default: the git root above the current folder)")
+    parser.add_argument("--board", help="board: the board's folder (default: records.path of .claude/atrio.json, "
+                                        "else board)")
+    parser.add_argument("--replace", action="store_true", help="copy: replace a copy that differs (an upgrade)")
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit:
+        return 2
+    if args.command == "profile":
+        try:
+            profile()
+            return 0
+        except Stop as stop:
+            print("STOP  %s" % stop)
+            return 1
+    project = os.path.abspath(args.project) if args.project else find_project(os.getcwd())
+    if not project or not os.path.isdir(os.path.join(project, ".git")) and not os.path.isfile(
+            os.path.join(project, ".git")):
+        sys.stderr.write("atrio_adopt: no git project found\n")
+        return 2
+    try:
+        if args.command == "copy":
+            copy(project, replace=args.replace)
+            return 0
+        if args.command == "board":
+            board(project, args.board)
+            return 0
+        if args.command == "drift":
+            return 0 if drift(project) else 1
+        return 0 if arm(project) == 0 else 1
+    except Stop as stop:
+        print("STOP  %s" % stop)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -4,6 +4,7 @@
     python -I <this skill's folder>/atrio_adopt.py drift [--project DIR]
     python -I <this skill's folder>/atrio_adopt.py arm   [--project DIR]
     python -I <this skill's folder>/atrio_adopt.py board [--project DIR] [--board DIR]
+    python -I <this skill's folder>/atrio_adopt.py profile
 
   copy   puts the guard's unit (the four files in `tools/` beside this script) into the project's
          `.claude/atrio/tools/`, and writes the upstream record beside them, `upstream.json`: the upstream
@@ -27,6 +28,11 @@
          template: the window pastes the profile's levels when the setup or the audit says (see TEMPLATES
          below), and writes the charter from its template after the human confirms it. It also appends the
          seat files' ignore rule to `.gitignore` when that is missing. It lists what it wrote and kept.
+  profile writes the installation profile, `atrio/LOCAL.md` in the Claude Code config folder (CLAUDE_CONFIG_DIR, else
+         ~/.claude), from `LOCAL.example.md` beside this script, with the interpreter that runs it filled in, as
+         `install.py` does. A plugin install runs no installer, so /atrio runs this on its first run. It never edits a
+         profile that exists (exit 0, says so), and stops when the interpreter is older than Python 3.13. It needs no
+         project.
 
 Exit codes: 0 done, 1 stopped (each reason printed), 2 usage error. Standard library only.
 """
@@ -46,6 +52,10 @@ COPY_DIR = (".claude", "atrio", "tools")
 RECORD = "upstream.json"
 UPSTREAM = "https://github.com/ori-atary/atrio"
 RELEASE_MARKER = ".atrio-release.json"  # the installer's, in the folder a release is extracted into
+PLUGIN_MANIFEST = (".claude-plugin", "plugin.json")  # a plugin's, at the plugin's root, two folders above this skill
+MIN_PYTHON = (3, 13)
+PROFILE_HEADING = "## Values the tools read"
+PLACEHOLDER = "<full path of the interpreter>"
 TEMPLATES_DIR = "templates"
 ROLES = ("cto", "architect", "tl")
 # The templates, as a list: (file in templates/, where it goes, its path there, per role?). `where` is "board" (the
@@ -136,6 +146,13 @@ def origin(skill=HERE):
         return "release %s" % data.get("tag"), data.get("commit")
     except (OSError, ValueError, AttributeError):
         pass
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(skill)), *PLUGIN_MANIFEST), encoding="utf-8") as handle:
+            data = json.load(handle)
+        if isinstance(data, dict) and data.get("name") == "atrio":
+            return "plugin %s" % data.get("version"), _git(["rev-parse", "HEAD"], skill)
+    except (OSError, ValueError):
+        pass
     commit = _git(["rev-parse", "HEAD"], skill)
     if commit is None:
         return "unknown", None
@@ -149,6 +166,58 @@ def record(skill=HERE, today=None):
             "date": (today or datetime.date.today()).isoformat(),
             "hash": "sha256 of each file with CRLF folded to LF",
             "files": {name: folded_sha256(os.path.join(skill, "tools", name)) for name in UNIT}}
+
+
+# --------------------------------------------------------------------------------------------------- the profile
+
+def config_dir():
+    """The Claude Code config folder: CLAUDE_CONFIG_DIR, else ~/.claude (as install.py and the gauge resolve it)."""
+    return os.path.abspath(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude"))
+
+
+def profile_values(text):
+    """The parsed json block under PROFILE_HEADING, or None (the same reading as install.py's)."""
+    i = text.find(PROFILE_HEADING)
+    if i < 0:
+        return None
+    m = re.search(r"^```json[ \t]*\r?\n(.*?)^```", text[i:], re.S | re.M)
+    if not m:
+        return None
+    try:
+        v = json.loads(m.group(1))
+    except ValueError:
+        return None
+    return v if isinstance(v, dict) else None
+
+
+def render_profile(example_text, python_path):
+    """The example with the interpreter filled in (the same output as install.py's render_profile)."""
+    if example_text.count(PLACEHOLDER) != 1:
+        raise Stop("the example profile must hold the interpreter placeholder exactly once")
+    out = example_text.replace(PLACEHOLDER, json.dumps(python_path)[1:-1])
+    v = profile_values(out)
+    if v is None or v.get("python") != python_path:
+        raise Stop("the example profile has no valid values block")
+    return out
+
+
+def profile(skill=HERE, cfg=None, python_path=None, version=None, out=print):
+    """Write <config>/atrio/LOCAL.md from the example when there is none. Returns the profile's path."""
+    version = version or tuple(sys.version_info[:2])
+    if tuple(version) < MIN_PYTHON:
+        raise Stop("this is Python %d.%d; ATRIO needs %d.%d or later: install it, then run this again with it"
+                   % (tuple(version) + MIN_PYTHON))
+    path = os.path.join(cfg or config_dir(), "atrio", "LOCAL.md")
+    if os.path.lexists(path):
+        out("kept      %s (a profile exists; it is never edited here)" % path)
+        return path
+    with open(os.path.join(skill, "LOCAL.example.md"), encoding="utf-8") as handle:
+        text = render_profile(handle.read(), python_path or os.path.abspath(sys.executable))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "x", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+    out("written   %s (fill in its placeholders before the first role starts)" % path)
+    return path
 
 
 # ------------------------------------------------------------------------------------------------------ the copy
@@ -533,7 +602,7 @@ def arm(project, out=print):
 
 def main(argv):
     parser = argparse.ArgumentParser(description="Copy, record, compare and arm the ATRIO guard in a project.")
-    parser.add_argument("command", choices=("copy", "drift", "arm", "board"))
+    parser.add_argument("command", choices=("copy", "drift", "arm", "board", "profile"))
     parser.add_argument("--project", help="the project root (default: the git root above the current folder)")
     parser.add_argument("--board", help="board: the board's folder (default: records.path of .claude/atrio.json, "
                                         "else board)")
@@ -542,6 +611,13 @@ def main(argv):
         args = parser.parse_args(argv)
     except SystemExit:
         return 2
+    if args.command == "profile":
+        try:
+            profile()
+            return 0
+        except Stop as stop:
+            print("STOP  %s" % stop)
+            return 1
     project = os.path.abspath(args.project) if args.project else find_project(os.getcwd())
     if not project or not os.path.isdir(os.path.join(project, ".git")) and not os.path.isfile(
             os.path.join(project, ".git")):

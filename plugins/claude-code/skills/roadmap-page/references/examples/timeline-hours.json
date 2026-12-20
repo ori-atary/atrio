@@ -1,0 +1,56 @@
+{
+  "title": "Road to Fieldbook 1.0",
+  "asOf": "2026-03-10",
+  "dateFormat": "iso",
+  "lead": "Fieldbook, the survey app for volunteer bird counters, reaches its first public release in about **38 hours of running work**. A closed test with five volunteers opens after about **22**. Two decisions are waiting for you and block the second stage.",
+  "note": "One hour is an hour of agents running, read from the commit times (runs of commits no more than 2 hours apart, 30 minutes of lead per run). The forecast stages are rough: past work ran about a fifth over its size.",
+  "today": [
+    {"title": "Offline sync", "chip": "Built", "state": "ok", "text": "Counts saved without a signal reach the server when the phone is back online."},
+    {"title": "Species list", "chip": "Half done", "state": "mid", "text": "Regional lists load, the local-name search is not there yet."},
+    {"title": "Volunteer accounts", "chip": "Not started", "state": "off", "text": "Anyone can enter counts, so nothing yet says who counted."}
+  ],
+  "built": "**Already built:** the count screen, offline storage, the first export to a spreadsheet.",
+  "shape": "timeline",
+  "timeline": {
+    "title": "The road",
+    "axis": {"mode": "units", "max": 40, "tickEvery": 5, "now": 0, "unitLabel": "Hours of running work from now", "nowLabel": "Now"},
+    "legend": {"scoped": "Granted, sized in the plan", "estimate": "The CTO's own forecast, not granted"},
+    "lanes": [
+      {"name": "The team builds", "rows": [
+        {"id": "species", "label": "Species list and search", "sub": "Granted, sized in the plan", "kind": "scoped", "start": 0, "length": 8},
+        {"id": "accounts", "label": "Volunteer accounts", "sub": "Granted, sized in the plan", "kind": "scoped", "start": 8, "length": 10},
+        {"id": "m-closed", "label": "Closed test opens", "milestone": true, "key": true, "at": 22},
+        {"id": "reports", "label": "Season reports", "sub": "Rough forecast", "kind": "estimate", "start": 18, "length": 10},
+        {"id": "polish", "label": "Polish and store pages", "sub": "Rough forecast", "kind": "estimate", "start": 28, "length": 10},
+        {"id": "m-public", "label": "First public release", "milestone": true, "key": true, "at": 38}
+      ]},
+      {"name": "Only you can do", "rows": [
+        {"id": "pick-login", "label": "Choose how volunteers sign in", "sub": "Before the accounts stage", "kind": "owner", "start": 6, "length": 2},
+        {"id": "recruit", "label": "Recruit five volunteers", "sub": "Any time before the closed test", "kind": "window", "start": 8, "length": 14},
+        {"id": "approve", "label": "Approve the public release", "sub": "At the end", "kind": "owner", "start": 37, "length": 1}
+      ]}
+    ]
+  },
+  "spend": {
+    "title": "Spend against the grant",
+    "unit": "tokens",
+    "note": "The first two rows are granted: the ceiling is the most that can be spent without asking you again. The last two are the CTO's own forecast and are not granted.",
+    "rows": [
+      {"label": "Species list and accounts", "kind": "granted", "amount": 60000000, "spent": 21000000, "ceiling": 90000000},
+      {"label": "Closed test support", "kind": "granted", "amount": 20000000, "spent": 0, "ceiling": 30000000},
+      {"label": "Season reports", "kind": "forecast", "amount": 35000000},
+      {"label": "Polish and store pages", "kind": "forecast", "amount": 30000000}
+    ]
+  },
+  "stops": [
+    {"title": "Species list and search", "sub": "In progress", "see": "You type a local bird name on your phone and the right species appears.", "needs": "Nothing."},
+    {"title": "Closed test opens", "sub": "First real use", "see": "Five volunteers count birds on their own phones and you read their counts.", "needs": "Your choice of sign-in and five names.", "mark": true},
+    {"title": "First public release", "sub": "In the app stores", "see": "Anyone can install Fieldbook and take part in the count.", "needs": "Your approval.", "mark": true}
+  ],
+  "checklist": {
+    "title": "Your list",
+    "note": "The accounts stage cannot start without the first item.",
+    "items": ["Choose the sign-in: an e-mail link or a shared club code", "Name five volunteers for the closed test", "Open the two app store accounts", "Read the privacy page before the public release"]
+  },
+  "notes": [{"bold": "After the release:", "text": "a map of counts and a web view for club leaders, not planned in detail yet."}]
+}

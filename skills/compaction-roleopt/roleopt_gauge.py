@@ -26,6 +26,10 @@ docs/seat-files.md.
 
     <python> roleopt_gauge.py seats [<first 8 of the session id>]   (the role's shell: this window's seat and every seat file)
 
+    <python> roleopt_gauge.py stable-copy   (/compaction-roleopt, on a plugin install: copies this file to
+                                             <config>/atrio/gauge/roleopt_gauge.py and prints that path, which the
+                                             hooks then name, since a plugin's own folder moves on every update)
+
     <python> roleopt_gauge.py booted <first 8 of the session id>   (the role's shell, at the end of its boot)
 `booted` ends the boot: booting goes to the state a resume left, else to working. It is refused in a window that holds
 no role.
@@ -2630,6 +2634,37 @@ def hooks_cmd(args: list[str]) -> int:
     return 1 if bad else 0
 
 
+def stable_copy_path() -> str:
+    """Where a plugin install's hooks find the gauge: in the profile folder, which no plugin update moves."""
+    return os.path.join(config_dir(), 'atrio', 'gauge', 'roleopt_gauge.py')
+
+
+def stable_copy(args: list[str]) -> int:
+    """Copy this file to stable_copy_path() when the copy there differs (or is absent), and print that path with
+    forward slashes, the form the hook commands use. Exit 0, or 1 when the copy cannot be written."""
+    del args
+    dest = stable_copy_path()
+    with open(os.path.abspath(__file__), 'rb') as handle:
+        data = handle.read()
+    try:
+        with open(dest, 'rb') as handle:
+            same = handle.read() == data
+    except OSError:
+        same = False
+    if not same:
+        try:
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            tmp = dest + '.tmp'
+            with open(tmp, 'wb') as handle:
+                handle.write(data)
+            os.replace(tmp, dest)
+        except OSError as e:
+            print(f'roleopt stable-copy: cannot write {dest}: {e}', file=sys.stderr)
+            return 1
+    print(dest.replace(os.sep, '/'))
+    return 0
+
+
 def main(argv: list[str]) -> int:
     mode = argv[1] if len(argv) > 1 else ''
     try:
@@ -2652,6 +2687,8 @@ def _main(mode: str, argv: list[str]) -> int:
         return check_cmd(argv[2:])
     if mode == 'hooks':
         return hooks_cmd(argv[2:])
+    if mode == 'stable-copy':
+        return stable_copy(argv[2:])
     if mode not in EVENT and mode != 'pre-compact':
         return 0
     try:
