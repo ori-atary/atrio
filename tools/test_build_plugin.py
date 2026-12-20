@@ -134,6 +134,17 @@ def test_a_build_copies_the_skills_and_sets_the_version(tmp_path):
     assert not (repo / bp.PLUGIN / "skills").exists()  # the build never writes into the source
 
 
+def test_an_output_folder_inside_the_repository_but_outside_dist_is_refused(tmp_path):
+    repo = tiny(tmp_path / "repo")
+    keep = repo / "plugins" / "codex" / "plugin.json"
+    for bad in (repo / "plugins", repo, repo / "skills" / "x"):
+        with pytest.raises(ValueError):
+            bp.build(str(repo), str(bad), say=lambda _: None)
+        assert keep.is_file() and (repo / "skills" / "a" / "SKILL.md").is_file()
+    assert bp.out_problem(str(repo), str(repo / "dist" / "plugins")) is None
+    assert bp.out_problem(str(repo), str(tmp_path / "elsewhere")) is None
+
+
 def test_a_rebuild_drops_a_skill_file_that_left_skills(tmp_path):
     repo = tiny(tmp_path / "repo")
     bp.build(str(repo), str(tmp_path / "out"), say=lambda _: None)

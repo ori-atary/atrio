@@ -112,9 +112,29 @@ def manifest_text(repo, plugin_rel, manifest):
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 
+def out_problem(repo, out):
+    """Why out may not be built into, or None. Inside the repository only dist/ is allowed: a build removes
+    out/<harness> first, so any other folder in the repository would lose tracked files."""
+    def within(base, path):
+        try:
+            return os.path.commonpath([base, path]) == base
+        except ValueError:  # another drive
+            return False
+    def norm(path):
+        return os.path.normcase(os.path.realpath(path))
+    out_n = norm(out)
+    if within(norm(repo), out_n) and not within(norm(os.path.join(repo, "dist")), out_n):
+        return ("%s is inside the repository and not under dist/: a build removes its output folders, "
+                "so it would delete tracked files" % out)
+    return None
+
+
 def build(repo=REPO, out=None, zip_it=False, say=print):
     """Build every plugin into out/<harness>/ (out defaults to dist/plugins). Returns {harness: built folder}."""
     out = os.path.abspath(out or os.path.join(repo, OUT))
+    refused = out_problem(repo, out)
+    if refused:
+        raise ValueError(refused)
     built = {}
     version = release_version(repo)
     for plugin_rel, manifest in HARNESSES:
@@ -199,6 +219,10 @@ def main(argv):
             return 1
         print("plugin sources are right, and each built plugin keeps the directory's file limits")
         return 0
+    refused = out_problem(REPO, os.path.abspath(args.out)) if args.out else None
+    if refused:
+        print("refused  %s" % refused)
+        return 1
     problems = source_problems()
     for problem in problems:
         print("problem  %s" % problem)
