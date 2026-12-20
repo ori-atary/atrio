@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-20 22:30 UTC (the CTO's scope of 12-21 local: site 13, bench 2, vscode 10 MERGED; PR 8 and PR 7 merging on PASS records; PR 6 next; before that: v2.7.1 tagged and its install check passed; STOPPED until the weekly reset; the v2.7.1 cut MERGED at 6d1969f, public check green; WEEKLY LIMIT: after the CTO's tag only the install, then stop; no CIGate1 merge, no v2.7.2 lanes, no new agents, no extra messages until the week resets; the v2.7.1 cut merging; Cut271 built at 7c71cdd, in review; the CEO wants v2.7.1 finished now: lean, one review, minors named; Cut271 commits local, push next; the badge's go in; /architect/3 relayed to the Cut271 worker; lane Cut271 opened; PublicCheck MERGED at ed349fd; all v2.7.1 lanes on main; waiting for the CTO's note and tag). Seat
+Last event covered: 2026-12-20 23:58 UTC (the CTO's 12-21 scope DONE and accepted: six PRs merged; PR 6 at 882976c; one report sent). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -29,52 +29,27 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   stage by name; plain `git push` (the guard refuses `-q` for workers); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **The CTO's 12-21 scope** (decision `2026-12-21-duet-report-choices.md`; budget 15M central, 25M buffered, one fix
-  round per PR, one report at the end with tokens; started 12-21 after the re-boot): (1) brief `atrio-20261220-1`:
-  site PR 13 (head 7fc4d70), atrio-bench PR 2 (1c37a85), atrio-vscode PR 10 (4856231; its CI failure is main's own,
-  12cfb2a), one fresh review each, then `gh pr merge` on each repo's road; (2) atrio PR 8 (de7c16a) reviewed, merged
-  via an `issue/` branch and `tools/merge.py` (it takes only `issue/<slug>`), adopted as v2.7.2's lanes plan with
-  GuardQuote moved to 2.8 and Claude Code 2.1.353 for both signing runs; (3) atrio PR 7 (6cf568b) merged as a
-  document only; (4) atrio PR 6 (a787ec9) LAST: one fresh Opus review, then the heads of its three gated files to the
-  CTO for the merge gos, then merge. Reviewer agents (Sonnet): site `ac867b0d0478897c1`, bench `ac45bb309def753cc`,
-  vscode `aa59facd256bd1070`, PR 8 `a6dc0ce818d1c7a03`, PR 7 `a3ede7a28473a326d` (all ended). Spend start: the
-  re-boot, 12-20 about 22:15 UTC. Site, bench, vscode MERGED (lanes file `board/briefs/atrio-20261220-1/lanes.md`).
-  PR 8 and PR 7 on `issue/atrio-20261219-1-plan272` and `-prop28` (records pushed in 6d1bcb1); both merging serially
-  in background shell task `bkxkim0ni` (`<scratchpad>/merge-plan272-prop28.sh`). PR 6's Opus review (agent
-  `a09f1562137069682`, ended): PASS-WITH-MINORS at a787ec9, should-fixes 1-3 + nice 4 in ONE fix round: lane Plugin,
-  worktree `.worktrees/atrio-20261219-1-plugin`, branch `issue/atrio-20261219-1-plugin` from a787ec9, Sonnet worker
-  `ad19badfcedbe62bb`. Then one fresh review at the new head, the compaction-roleopt SKILL.md head to the CTO (the
-  other two gated heads sent: skills/atrio/SKILL.md 41636d4, check.yml a787ec9), the CTO's go records, merge.
-  Round DONE: head 0ec13ea (gated commit = the head, that file only), sent with its diff to the CTO 22:44, who takes
-  it to the CEO for a fresh yes and then writes all three gos together. Fresh Sonnet review of the round: agent
-  `ae900013de458977c` (ended): PASS-WITH-MINORS at 0ec13ea (record `...-plugin-0ec13ea9.md`; test_rename 271 passed in
-  the worktree). The CEO's yes and the merge go: `board/decisions/2026-12-21-go-plugin-pr6.md` (all three paths, head
-  0ec13ea). PR 8 MERGED at 733cd9d, PR 7 at 8e06803 (task `bkxkim0ni` ended). Merging line pushed 23:29; NOW
-  `tools/merge.py issue/atrio-20261219-1-plugin 0ec13ea9e09a485a538b8b1ba9d632237b5a43c4 --brief atrio-20261219-1`,
-  then the ONE final report to the CTO with tokens (`tools/atrio_spend.py`).
-  gh is signed in, not on PATH: call it by its full path under Program Files. No Architect window is listed today.
-- **Merged (v2.7.1):** GuardFix at 7d716f5 (head 9a9cd50; the CEO's choice A, waiver 28108f9; 5845 passed);
-  DocsFix at 00041e6 (head ab83358; R9 and the floor line on the CEO's goes; 5850 passed); PathsFix at 877ceac
-  (head 0c00709; 5865 passed). Spend at the last merge since 16:40: 127.1M (role windows 73.4M, 58%).
-- **Lane PublicCheck: MERGED** at ed349fd (12-20 22:25; 5867 passed, 1 xpassed). Spend since 16:40 12-19: 173.6M (role windows 65%). Main released. Later: the README badge commit, for its own CEO go via the CTO.
-- **Lane Cut271:** worktree `.worktrees/atrio-20261219-1-cut271`, branch `issue/atrio-20261219-1-cut271` (from 65fb3c3); BUILT at 7c71cdd04a5e176f86a3f332eb4726b6fb7e5c6c (badge 938e1e0; head and badge sent to the CTO 22:48); review PASS-WITH-MINORS (record `...-cut271-7c71cdd0.md`; agent `a9eff19c1a92e50e1` ended); goes: the note a598968, the badge 2026-12-20-go-v2-7-1-cut-readme-badge.md; MERGED at 6d1969f5ad1fa1a0428a4065893bf8549b9a9f43 (5868 passed); public check run 50553048427 GREEN; released; sent to the CTO 23:49. v2.7.1 TAGGED by the CTO on 6d1969f (tag f6c3967); my install check PASSED (23:50; reported). STOPPED until the weekly reset: then, on the CTO's word, CIGate1's merge into v2.7.2 and v2.7.2's lanes. the worker was agent `a7884b2188c13181d` (Sonnet, started 12-20 22:26): the cut, facts.md/adopting.md v2.7.1, the badge README-only last commit; the badge's go 99cdc50 IN; `/architect/3` wording and the test change (the standard's phrase pinned to STANDARD.md's first line) SENT to the worker; then one Sonnet review, the heads to the CTO (the badge's go), merge; then the CTO tags.
+- **No sub-agent and no merge running.** The CTO's 12-21 scope (`2026-12-21-duet-report-choices.md`) is DONE and
+  reported once (23:56 UTC): brief `atrio-20261220-1` (site 13 at 6a0692b, bench 2 at 188d9ec, vscode 10 at 5ce905e;
+  `board/briefs/atrio-20261220-1/lanes.md`); atrio PR 8 merged at 733cd9d (lane Plan272), PR 7 at 8e06803 (Prop28),
+  PR 6 at 882976c (lane Plugin, after one fix round, on the go `2026-12-21-go-plugin-pr6.md`). Spend since the
+  re-boot, every window counted: 24.2M (past the 15M central, inside the 25M buffered; role windows 82%).
+- **v2.7.2's plan is `docs/proposals/v2-7-2-trimmed.md`** (on main since 733cd9d): GuardQuote moved to 2.8; Claude
+  Code 2.1.353 for both signing runs (the TL installs it on the Windows signing machine; the CEO signs in inside the
+  Linux lab); the v2.7.2 note says GuardQuote's three forms stay known and open (settle the outside review's three
+  more forms with the CTO before the note). Lanes, on the CTO's word: CIGate1's merge, GaugeFix (two reviews),
+  Signing on Linux (WSL `atrio-bench`) and Windows 11, the README platforms line (go in advance,
+  `2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md` item 2), CostPerTask, the cut.
 - **Lane CIGate1:** worktree `.worktrees/atrio-20261219-1-cigate1`, branch `issue/atrio-20261219-1-cigate1`, head
-  **8fdf73e457ae3c6174526f12eeeb1ad829b84a84**; reviews: b406dac FAIL (a real gate-1 defect, on main: a state commit
-  then a decision commit in one shell call in the same second passed Stop), 90a7dca PASS-WITH-MINORS, 8fdf73e PASS
-  (records `...-cigate1-*.md`). The TL's live test PASSED (fixture `<scratch>/cigate1-live`). `/cto/8`: the overrun to
-  18M central / 27M buffered accepted; it merges AFTER v2.7.1's tag, into v2.7.2's signed set; the merge removes the
-  conftest xfail mark (a small commit on the branch once PublicCheck is on main). Open with the CTO: block or name the
-  "state file written but not committed earlier in the same call" case; the docs name it (default).
-- **v2.7.1 to finish:** PublicCheck's merge; v2.7.1's release note (via the CTO) names the open guard quoting forms
-  (`...-guardfix-9a9cd501.md`) and the gate-1 defect as known, fixed in v2.7.2; the CTO tags and publishes the Release
-  from its section of `skills/atrio/RELEASE.md` (Releases for v2.6, v2.6.1, v2.7 are published: ReleaseOps' notes for
-  those are done).
-- **v2.7.2, next:** CIGate1's merge; GuardQuote (one shell-quoting reader for Bash and PowerShell, on path words and
-  the `GIT_` name match; Opus worker, Opus review; 25M central, 38M buffered; decision
-  `2026-12-19-guardfix-merge-and-guardquote.md`); GaugeFix (two reviews); Signing on Linux (WSL `atrio-bench`) and
-  Windows 11, same mechanism commit, capped $50 a run; then the README platforms line on the CEO's go in advance
-  (`2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md`, item 2); CostPerTask. For the backlog (in the lanes file):
-  PathsFix's Nice 3 (`_join` reads a Bash `/tmp/x` as outside the repository).
+  **8fdf73e457ae3c6174526f12eeeb1ad829b84a84**; reviews b406dac FAIL, 90a7dca PASS-WITH-MINORS, 8fdf73e PASS (records
+  `...-cigate1-*.md`); the TL's live test PASSED (fixture `<scratch>/cigate1-live`). `/cto/8`: 18M central / 27M
+  buffered accepted; it merges into v2.7.2 and its merge removes the conftest xfail mark (a small commit on the
+  branch). Open with the CTO: block or name the "state file written but not committed earlier in the same call" case.
+- **Merged lanes of this brief:** GuardFix 7d716f5, DocsFix 00041e6, PathsFix 877ceac, PublicCheck ed349fd, Cut271
+  6d1969f (v2.7.1 tagged on it, tag f6c3967, install check passed), Plan272, Prop28, Plugin. For the backlog (lanes
+  file): PathsFix's Nice 3; the plugin's nices 5-6 and the round's minors (two long lines; an output folder that
+  contains the repository is allowed).
+- gh is signed in, not on PATH: call it by its full path under Program Files.
 - **Branches (`/cto/2`, `/cto/3`):** keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`;
   the merged lanes' worktrees (guardfix, docsfix, pathsfix) may be removed after their branches are deleted by the CTO.
 - **After v2.7 (for the CTO, in v2.7's lane lines):** the signing marks' and the release note's minors; GaugeFU nices
@@ -87,7 +62,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- 12-21 to the CTO: re-booted; ack of the 12-21 scope.
+- None (the final report of 23:56 UTC was accepted in the brief).
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/8`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
@@ -156,4 +131,5 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - [x] v2.7 tagged (990fd7a on f8d0edd); install check passed.
 - [x] atrio-20261219-1: v2.7.1, tagged on 6d1969f, install check passed (PublicCheck, GuardFix, PathsFix, DocsFix, ReleaseOps; green public run; the CEO's go on
   its note; the CTO's tag and Releases).
-- [ ] atrio-20261219-1: v2.7.2 (GaugeFix, Signing on Linux and Windows 11, the support matrix, CostPerTask).
+- [x] The CTO's 12-21 scope: atrio-20261220-1 (site 13, bench 2, vscode 10) and atrio PRs 8, 7, 6 merged; accepted.
+- [ ] atrio-20261219-1: v2.7.2 per docs/proposals/v2-7-2-trimmed.md (CIGate1, GaugeFix, Signing on Linux and Windows 11, the support matrix, CostPerTask).
