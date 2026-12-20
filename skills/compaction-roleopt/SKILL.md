@@ -45,6 +45,12 @@ Work from the project's main checkout; `<p>` is its folder name in lower case.
      - Write no percent key: `usable_tokens`, `compacts_at` and `hand_off_at` are the old keys, read for one release.
   2. Add eight hook entries to the project's `.claude/settings.local.json`. It is machine-local, so it may hold the
      machine's paths.
+     - **The gauge's path,** `<absolute path of roleopt_gauge.py>` below: on an `install.py` install, the one beside
+       this file. On a plugin install (this folder is not `skills/compaction-roleopt` in the Claude Code config
+       folder, `$CLAUDE_CONFIG_DIR` else `~/.claude`), this folder moves on every plugin update, so first run
+       `"<PY>" -I "<this folder>/roleopt_gauge.py" stable-copy`: it copies the gauge to
+       `atrio/gauge/roleopt_gauge.py` in the config folder and prints that path. Use the printed path. A later run of
+       this skill refreshes the copy after a plugin update; the hooks keep their path.
      - **The events:**
        - `UserPromptSubmit`, mode `prompt`;
        - `PostToolUse`, matcher `*`, mode `post-tool`. It must be synchronous, never `"async"`, or a line read
@@ -89,8 +95,9 @@ Each role skill gets, by citation of STANDARD §8 and never a copy of it:
   - check in with one line to each other role;
   - last, run the gauge's `booted` command: `"<PY>" -I <the gauge> booted <first 8 of $CLAUDE_CODE_SESSION_ID>`,
     in Bash, where `<the gauge>` is the shared gauge from the home folder,
-    `~/.claude/skills/compaction-roleopt/roleopt_gauge.py`, or a project's own gauge by its path in the project, and
-    never a machine path. On a refusal, do what it names and run it again.
+    `~/.claude/skills/compaction-roleopt/roleopt_gauge.py` (on a plugin install,
+    `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/atrio/gauge/roleopt_gauge.py`, the path the hooks name), or a project's own
+    gauge by its path in the project, and never a machine path. On a refusal, do what it names and run it again.
 
 Each `-oldtonew` skill, under about 30 lines, gets:
 - the in-place steps of STANDARD §8, ending with the `handed-off` command its gauge line gives. On a refusal, fix
