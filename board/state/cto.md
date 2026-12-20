@@ -13,24 +13,14 @@ Last event covered: 2026-12-20 22:34 local. The CEO's go on the honesty cleanup 
 
 ## Work in flight
 
-### v2.7 (brief `atrio-20261216-2`): the road to the tag
-- **Signed:** run 3 PASSED (exit 0; 14 PASS, 1 NOT EXERCISED: the ignored-warning leg, the role declined the push-on;
-  13.5M). `/cto/90`: it signs after its reviewer (running); the leg is named unproven live in the record and the note.
-  Runs 1 (10.3M) and 2 (12.0M) did not sign; their diagnoses and fixes are `/cto/81` to `/cto/89`.
-- **Merged 12-19:** RecordSkip 2e2c679, GaugeFU 870831c, Docs-Tie 52c65c6, HarnessFU b5ce880, MarksFix 9627ab9,
-  Gate1Bash 4544098 (go `2026-12-19-go-v2-7-gate1bash-skill-and-manual.md`), LedgerText 5015adc.
-- **Done:** signed (b3e24eb); drill 4 clean (11.16M). Running: DoD 4's stranger check (`/cto/91`).
-- **Then:** the release note to the CEO for his go (`docs/releases.md` step 3); the tag with a scratch-clone install;
-  Docs-Text merges at or after the tag at head 98ea3f3 (go `2026-12-19-go-v2-7-readme-vision-manual.md`: README
-  R1-R7, vision V1-V6 and the helpers lines, the manual with M1 and M2, the standard's S1). Then the CEO's release page
-  (a private artifact, lean).
-- **After the tag:** the CEO's `/atrio` window adds this repository's eighth hook entry (`/cto/84`); items 134 to
-  140; v2.7's retro with item 135 (window sizes per seat, keep 400k the default); item 137's brief (the public
-  repository) and its three choices on the board.
-- **Spend:** 2,051.5M at 12-19 morning (`tools/atrio_spend.py`); forecast at the tag about 2.15B to 2.25B.
-  Per-lane rows: `board/briefs/atrio-20261216-2/retro.md`. The CEO's page on the night and the 1.7B gap: artifact
-  f9def9af.
-- **Rulings:** last `-16-2/cto/92`; next `/cto/93`.
+### v2.7.1 and the next steps
+- **v2.7.1** tagged 6d1969f (2026-12-20), Release published, scratch install passed; brief `atrio-20261219-1` rests at
+  about 175M of 400M. CIGate1 (PASS, branch `issue/atrio-20261219-1-cigate1`) merges into v2.7.2. Rulings: last
+  `-19-1/cto/8`.
+- **Duet's four pieces** (prompt in the private requests folder, `duet-handover-20261220.md`): A the honesty cleanup
+  (brief `atrio-20261220-1`, the CEO's go), B the plugin (PR 6) into the release road, C a trimmed v2.7.2 plan,
+  D the 2.8 design of items 142 and 143. Each returns as a PR; gated text needs the CEO's go at its head.
+- **Mine next:** read each of Duet's PRs on return; adopt C into the board as v2.7.2's plan; bring D to the CEO.
 
 ### Benchmark (item 42)
 - Brief `atrio-20261218-5` ACCEPTED (26.6M): the plan for the next brief, the configurations, ChainSWE's runbook, the
