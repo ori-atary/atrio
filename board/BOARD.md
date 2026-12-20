@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-20 22:28 local.
+Refreshed: 2026-12-20 22:34 local.
 
 ## Decisions waiting
 
@@ -10,6 +10,7 @@ Refreshed: 2026-12-20 22:28 local.
 
 ## Next for the CEO
 
+- Done: his go on the honesty cleanup (`2026-12-20-go-honesty-cleanup.md`, brief `atrio-20261220-1`). The CTO's hand-over prompt for Duet (kept privately) carries four pieces in order: A the cleanup (6M/10M), B the plugin into the release road on PR 6 (15M/25M), C a trimmed v2.7.2 plan (3M/5M), D the 2.8 design of items 142 and 143 (10M/15M). Each comes back as a PR; gated text needs his go.
 - Done: v2.7.1 tagged on 6d1969f, green on both runners; its Release published. Items 142 and 143 planned together for 2.8 (`2026-12-20-tl-independence.md`, `2026-12-20-request-task-contracts.md`). Work rests until the weekly reset.
 - Done: his go on the public check (`2026-12-19-go-v2-7-1-public-check.md`). Done: his go on the README badge (`2026-12-20-go-v2-7-1-readme-badge.md`). Done: his go on the v2.7.1 release note (`2026-12-20-go-v2-7-1-release-note.md`); the tag follows the cut's merge.
 - Done: GuardFix merges as it stands, GuardQuote in v2.7.2 (A, `2026-12-19-guardfix-merge-and-guardquote.md`; waiver `2026-12-19-waiver-guardfix-must1.md`).
@@ -32,6 +33,7 @@ Refreshed: 2026-12-20 22:28 local.
 
 ## In flight
 
+- `atrio-20261220-1`: the honesty cleanup (website, benchmark, extension), by Duet as PRs. Then PR 6 (plugin), the v2.7.2 trim and the 2.8 design, as proposals.
 - **The CEO's own work of 12-20 (with an outside assistant), read by the CTO's helpers on 12-20 evening:**
   - The plugin prototype, ATRIO PR 6 (`duet/plugin-prototype`, draft): an ATRIO plugin for Claude Code and one for Codex, built from `skills/` by `tools/build_plugin.py`. Promising; backlog item 49. It touches CEO-gated paths (two `SKILL.md` files, `.github/workflows/check.yml`), carries about 40k lines of generated copies, and plugins are not yet a step of `docs/releases.md`. Nothing has run its skills under Codex. Tests not re-run by the CTO.
   - The website: the daily build had stopped since 12-18 (the v2.7 standard's heading changed), mended 12-20 (site PR 12); the live site shows the standard v2.7, names no newest release (no v2.7.1) and calls Linux "the next milestone". An "Install as a plugin" page waits unpublished for launch day.
