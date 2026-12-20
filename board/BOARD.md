@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-21 00:42 local.
+Refreshed: 2026-12-21 01:03 local.
 
 ## Decisions waiting
 
@@ -10,6 +10,7 @@ Refreshed: 2026-12-21 00:42 local.
 
 ## Next for the CEO
 
+- Done: Wednesday's Linux run agreed (a trial signing and the empty-folder test, by the TL), and his focus after the reset: 2.8 (items 142, 143, 144), the benchmark, adoption lanes; alongside, the token-efficiency retro, the VS Code panel, the backlog (`2026-12-21-focus-after-reset.md`). His step: the sign-in in the Linux lab before Wednesday. v2.7.2 builds from the merged trimmed plan (PR 8).
 - Recorded: his request for a two-step hand-over button set in the VS Code panel (item 144, `2026-12-21-request-vscode-handover-option.md`). The cleanup PRs (site 13, bench 2, vscode 10) are merged; PRs 8 and 7 are merging; PR 6 is in its fix round.
 - Done: his choices on Duet's report (`2026-12-21-duet-report-choices.md`). His own steps: open the TL window (`/atrio-tl`) for the merges; the portal Validate on `plugins/claude-code`; the Linux lab sign-in.
 - Done: his go on the honesty cleanup (`2026-12-20-go-honesty-cleanup.md`, brief `atrio-20261220-1`). The CTO's hand-over prompt for Duet (kept privately) carries four pieces in order: A the cleanup (6M/10M), B the plugin into the release road on PR 6 (15M/25M), C a trimmed v2.7.2 plan (3M/5M), D the 2.8 design of items 142 and 143 (10M/15M). Each comes back as a PR; gated text needs his go.
