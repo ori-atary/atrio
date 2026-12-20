@@ -290,6 +290,10 @@
       "reason": "the harness simulates the old generation as data"
     },
     {
+      "glob": "plugins/claude-code/skills/**",
+      "reason": "a generated copy of skills/ (tools/build_plugin.py); the check reads the source, and tools/test_build_plugin.py holds the copy equal to it"
+    },
+    {
       "glob": "board/**",
       "reason": "the board is main-only: each file has one writer who converts it at its own act (STANDARD section 1). The script never touches it and the check never reads it"
     }
@@ -338,6 +342,10 @@
     {
       "pattern": "ATRIO(?=/Skill\\.MD)",
       "reason": "the guard's case-insensitivity test: an upper-case path segment is the point of the test data (Skills/ATRIO/Skill.MD)"
+    },
+    {
+      "pattern": "\"displayName\": \"ATRIO\"",
+      "reason": "the plugin manifest's display name, which the plugin directory shows: the brand"
     },
     {
       "pattern": "alt=\"ATRIO\"",

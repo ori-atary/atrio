@@ -414,3 +414,13 @@ def test_origin_names_a_plugin_install(tmp_path):
         json.dumps({"name": "atrio", "version": "9.9.9"}), encoding="utf-8")
     how, _ = ad.origin(str(skill))
     assert how == "plugin 9.9.9"
+
+
+def test_profile_refreshes_the_standard_the_roles_read(tmp_path):
+    ad.profile(cfg=str(tmp_path), python_path="/x", version=(3, 13), out=lambda _: None)
+    copy = tmp_path / "atrio" / "STANDARD.md"
+    assert copy.read_bytes() == (HERE / "STANDARD.md").read_bytes()
+    copy.write_text("an older release\n", encoding="utf-8")
+    ad.profile(cfg=str(tmp_path), python_path="/x", version=(3, 13), out=lambda _: None)
+    assert copy.read_bytes() == (HERE / "STANDARD.md").read_bytes()
+    assert not (tmp_path / "atrio" / "STANDARD.md.tmp").exists()

@@ -80,7 +80,7 @@ def test_crlf_and_lf_copies_agree(tmp_path):
     repo = tiny(tmp_path)
     bp.build(str(repo), out=lambda _: None)
     p = repo / bp.PLUGIN / "skills" / "a" / "SKILL.md"
-    p.write_bytes(p.read_bytes().replace(b"\n", b"\r\n"))
+    p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))  # CRLF however it was written
     assert bp.differences(str(repo)) == []
 
 

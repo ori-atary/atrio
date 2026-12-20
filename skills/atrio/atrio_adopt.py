@@ -30,8 +30,10 @@
          seat files' ignore rule to `.gitignore` when that is missing. It lists what it wrote and kept.
   profile writes the installation profile, `atrio/LOCAL.md` in the Claude Code config folder (CLAUDE_CONFIG_DIR, else
          ~/.claude), from `LOCAL.example.md` beside this script, with the interpreter that runs it filled in, as
-         `install.py` does. A plugin install runs no installer, so /atrio runs this on its first run. It never edits a
-         profile that exists (exit 0, says so), and stops when the interpreter is older than Python 3.13. It needs no
+         `install.py` does. It never edits a profile that exists (exit 0, says so), and stops when the interpreter is
+         older than Python 3.13. It also refreshes `atrio/STANDARD.md` in the config folder from the `STANDARD.md`
+         beside this script: the copy the role skills of a plugin install read, since a plugin's own folder moves on
+         every update. A plugin install runs no installer, so /atrio runs this at the start of every run. It needs no
          project.
 
 Exit codes: 0 done, 1 stopped (each reason printed), 2 usage error. Standard library only.
@@ -210,14 +212,34 @@ def profile(skill=HERE, cfg=None, python_path=None, version=None, out=print):
     path = os.path.join(cfg or config_dir(), "atrio", "LOCAL.md")
     if os.path.lexists(path):
         out("kept      %s (a profile exists; it is never edited here)" % path)
-        return path
-    with open(os.path.join(skill, "LOCAL.example.md"), encoding="utf-8") as handle:
-        text = render_profile(handle.read(), python_path or os.path.abspath(sys.executable))
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "x", encoding="utf-8", newline="\n") as handle:
-        handle.write(text)
-    out("written   %s (fill in its placeholders before the first role starts)" % path)
+    else:
+        with open(os.path.join(skill, "LOCAL.example.md"), encoding="utf-8") as handle:
+            text = render_profile(handle.read(), python_path or os.path.abspath(sys.executable))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "x", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+        out("written   %s (fill in its placeholders before the first role starts)" % path)
+    standard_copy(skill, os.path.dirname(path), out)
     return path
+
+
+def standard_copy(skill, folder, out=print):
+    """Refresh <folder>/STANDARD.md from the skill's own, byte for byte, when it differs."""
+    source, target = os.path.join(skill, "STANDARD.md"), os.path.join(folder, "STANDARD.md")
+    with open(source, "rb") as handle:
+        data = handle.read()
+    try:
+        with open(target, "rb") as handle:
+            if handle.read() == data:
+                out("unchanged %s" % target)
+                return
+    except OSError:
+        pass
+    tmp = target + ".tmp"
+    with open(tmp, "wb") as handle:
+        handle.write(data)
+    os.replace(tmp, target)
+    out("written   %s (version %s, the copy the roles read)" % (target, installed_version(skill)))
 
 
 # ------------------------------------------------------------------------------------------------------ the copy

@@ -95,8 +95,9 @@ Each role skill gets, by citation of STANDARD §8 and never a copy of it:
   - check in with one line to each other role;
   - last, run the gauge's `booted` command: `"<PY>" -I <the gauge> booted <first 8 of $CLAUDE_CODE_SESSION_ID>`,
     in Bash, where `<the gauge>` is the shared gauge from the home folder,
-    `~/.claude/skills/compaction-roleopt/roleopt_gauge.py` (on a plugin install, `~/.claude/atrio/gauge/roleopt_gauge.py`,
-    the path the hooks name), or a project's own gauge by its path in the project, and never a machine path. On a refusal, do what it names and run it again.
+    `~/.claude/skills/compaction-roleopt/roleopt_gauge.py` (on a plugin install,
+    `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/atrio/gauge/roleopt_gauge.py`, the path the hooks name), or a project's own
+    gauge by its path in the project, and never a machine path. On a refusal, do what it names and run it again.
 
 Each `-oldtonew` skill, under about 30 lines, gets:
 - the in-place steps of STANDARD §8, ending with the `handed-off` command its gauge line gives. On a refusal, fix

@@ -45,8 +45,8 @@ sub-agents of your own Claude Code session to draft the role skills, which count
 **It writes in your Claude Code folder** (`~/.claude`, or the folder `CLAUDE_CONFIG_DIR` names):
 - `atrio/LOCAL.md`, your private installation profile, created from `LOCAL.example.md` the first time when none
   exists, and never edited after that;
-- `atrio/gauge/roleopt_gauge.py`, a copy of the context gauge, so the hooks below keep a path that does not move when
-  the plugin is updated;
+- `atrio/STANDARD.md` and `atrio/gauge/roleopt_gauge.py`, copies of the standard and of the context gauge, so that
+  the role skills and the hooks below keep a path that does not move when the plugin is updated;
 - `roleopt-state/`, the gauge's record of which window holds which role.
 
 **It writes in your project,** on your yes at the setup:
