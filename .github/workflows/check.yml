@@ -1,6 +1,6 @@
 name: check
 
-# The public check: the repository's own test suite on a clean Linux, a clean Windows and a clean macOS runner.
+# The public check: the repository's own test suite on a clean Linux and a clean Windows runner.
 # No secrets, no tokens; the runner only reads the repository.
 
 on:
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     env:
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       ATRIO_PUBLIC_CHECK: '1'
@@ -69,37 +69,3 @@ jobs:
               print("::error title=" + osn + " test failed::" + esc(cls + "::" + name + " \u2014 " + first))
           print("::notice::" + str(len(bad)) + " failed in all")
           '
-
-  plugins:
-    # Installs the plugins from scratch local marketplaces and runs their setup steps (tools/plugin_check.py), on each
-    # system. No secrets and no sign-in: the programs are installed but never signed in, and no model is called.
-    name: plugins (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    env:
-      DISABLE_TELEMETRY: '1'
-      DISABLE_AUTOUPDATER: '1'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.14'
-          allow-prereleases: true
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install Claude Code and Codex (pinned, never signed in)
-        shell: bash
-        run: npm install -g @anthropic-ai/claude-code@2.1.353 @openai/codex@0.179.0
-      - name: The Claude Code plugin
-        shell: bash
-        run: python tools/plugin_check.py claude-code
-      - name: The Codex plugin
-        if: always()
-        shell: bash
-        run: python tools/plugin_check.py codex

@@ -32,22 +32,11 @@ never silence.
   in lower case, with hyphens for spaces. Where there is no repository, the current folder is the root: the writes
   begin with `git init` and a first commit, on the human's yes (section 3 step 5).
 - **This skill's folder,** `<skill>` below, holds `STANDARD.md`, `RELEASE.md`, `atrio_adopt.py`, `templates/` and
-  `tools/`. The harness names it here: `${CLAUDE_SKILL_DIR}`. Where that still reads as a variable, not a folder, and
-  the harness printed "Base directory for this skill", that is it. Otherwise it is where the installer links it:
-  `$CLAUDE_CONFIG_DIR/skills/atrio` when that variable is set, else `~/.claude/skills/atrio`. A plugin install puts it
-  in Claude Code's plugin folder instead, which moves on every update: use it for this window only and write it into
-  no file. Check that `<skill>/atrio_adopt.py` and `<skill>/tools/atrio_guard.py` exist. If no place holds them, ask
-  the CEO for the folder; section 4 waits for the answer.
-- **A plugin install** (`<skill>` is in Claude Code's plugin folder) runs no installer. At the start of every run,
-  run `"<PY>" -I "<skill>/atrio_adopt.py" profile`, where `<PY>` is the profile's interpreter or, with no profile
-  yet in the config folder (`$CLAUDE_CONFIG_DIR`, else `~/.claude`), a Python 3.13 or later you find (try `python3`,
-  then `python`, and on Windows `py -3.13`; check each with `--version`). It writes `atrio/LOCAL.md` there from
-  `<skill>/LOCAL.example.md` when none exists, with that interpreter's full path filled in, and never touches one
-  that exists. It also refreshes `atrio/STANDARD.md` there: on a plugin install, the role skills and every brief
-  cite the standard at that path, written `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/atrio/STANDARD.md`, never at
-  `<skill>`. With no Python new enough, stop and tell the CEO in one line to install Python 3.13 or later. After a
-  new profile, tell the CEO that its placeholders (the models and the launch lines) are the CEO's to fill in before
-  the first role starts.
+  `tools/`. If the harness
+  printed "Base directory for this skill", that is it. Otherwise it is where the installer links it:
+  `$CLAUDE_CONFIG_DIR/skills/atrio` when that variable is set, else `~/.claude/skills/atrio`. Check that
+  `<skill>/atrio_adopt.py` and `<skill>/tools/atrio_guard.py` exist. If neither place holds them, ask the CEO for
+  the folder; section 4 waits for the answer.
 - **Work from the main checkout,** and read facts from the remote integration branch. A local checkout may be behind.
 - **The grant is policy.** The CEO grants governing authority by opening a window in the project and typing `/atrio`
   there, for what the CEO asks in that window (STANDARD §2 I6, §9). Nothing checks who typed it. It is not
