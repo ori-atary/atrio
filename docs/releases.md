@@ -79,7 +79,9 @@ before the tag.
      exercised:** a role that ignores the warning and pushes on. The role did not push on, so no gate had to refuse
      it. The CTO ruled that the run signs with that leg named as unproven live, covered by unit tests only
      (`atrio-20261216-2/cto/90`); the record and the release note both say so.
-2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
+2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top. The same change sets `version` in both tracked plugin
+   manifests, `plugins/claude-code/.claude-plugin/plugin.json` and `plugins/codex/plugin.json`: the plugin check
+   and its test fail while they differ from `RELEASE.md`.
    It is code-class (it lives under `skills/`), so it merges like any code, on a fresh reviewer's verdict.
 3. **The CTO brings the CEO the note** with the commit it would tag, and asks for the go. The note is the thing the
    CEO decides on.
