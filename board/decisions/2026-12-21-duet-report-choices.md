@@ -33,3 +33,5 @@ four hand-over pieces): "all as you recommended".
 **The PR 6 go:** the CEO's words also confirm the gos his PR 6 description records (`skills/atrio/SKILL.md`,
 `skills/compaction-roleopt/SKILL.md`, `.github/workflows/check.yml` and the two pinned CI tools), as asked in the
 same message. The CTO writes the merge tool's go records at their heads after reading each change.
+
+**Addendum (2026-12-21, 00:10 local).** The report, pasted again, carries one new line from the CEO (12-21) on Part 3: the CTO keeper is brief-focused, so his view and the VS Code panel stay live and accurate without the CTO spending its own context on looking and tidying; the TL keeper does the same for git and the lane and task files. It is the keepers' purpose when they are designed, after 2.8's pilot.
