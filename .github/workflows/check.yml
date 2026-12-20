@@ -1,6 +1,6 @@
 name: check
 
-# The public check: the repository's own test suite on a clean Linux and a clean Windows runner.
+# The public check: the repository's own test suite on a clean Linux, a clean Windows and a clean macOS runner.
 # No secrets, no tokens; the runner only reads the repository.
 
 on:
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     env:
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       ATRIO_PUBLIC_CHECK: '1'
