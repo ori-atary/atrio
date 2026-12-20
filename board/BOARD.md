@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-20 01:49 local.
+Refreshed: 2026-12-20 22:28 local.
 
 ## Decisions waiting
 
@@ -32,6 +32,11 @@ Refreshed: 2026-12-20 01:49 local.
 
 ## In flight
 
+- **The CEO's own work of 12-20 (with an outside assistant), read by the CTO's helpers on 12-20 evening:**
+  - The plugin prototype, ATRIO PR 6 (`duet/plugin-prototype`, draft): an ATRIO plugin for Claude Code and one for Codex, built from `skills/` by `tools/build_plugin.py`. Promising; backlog item 49. It touches CEO-gated paths (two `SKILL.md` files, `.github/workflows/check.yml`), carries about 40k lines of generated copies, and plugins are not yet a step of `docs/releases.md`. Nothing has run its skills under Codex. Tests not re-run by the CTO.
+  - The website: the daily build had stopped since 12-18 (the v2.7 standard's heading changed), mended 12-20 (site PR 12); the live site shows the standard v2.7, names no newest release (no v2.7.1) and calls Linux "the next milestone". An "Install as a plugin" page waits unpublished for launch day.
+  - The benchmark: PR 1 merged (each step's working tree committed for every arm). No ATRIO tag is frozen yet: the arms say the CEO names the launch candidate after ATRIO v2.8 with items 142 and 143. Its 122 tests pass. Its runbook and README are partly stale.
+  - The VS Code extension: nothing new since 0.4.0; its README's install step still names the 0.3.0 file.
 - `atrio-20261219-1`: v2.7.1 (docs, guard, paths, tests, a public check, Releases) and v2.7.2 (gauge fixes, signing on Linux and Windows 11). Plan accepted (`/cto/1`). Merged: GuardFix (7d716f5, on the CEO's waiver), DocsFix (00041e6, both README lines; go `2026-12-19-go-v2-7-1-docsfix-readme-floor.md`), PathsFix (877ceac), PublicCheck (ed349fd, green on both runners). Next: the README badge (his go), the release cut and note (his go), the tag. Spend 173.6M of 400M.
 - v2.7 tagged 2026-12-19; the entries below are its history.
 - `atrio-20261216-2`: v2.7, the working version.

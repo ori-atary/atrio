@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-20 22:25 local. Resumed in place (12-20 evening); the TL and Architect windows are closed. v2.7.1 is tagged (6d1969f) and released; atrio-20261219-1 rests at about 175M of 400M with v2.7.2 to plan. The CEO asked for the board brought up to date and a check of the atrio repo, atrio-vscode, atrio-bench (PR 1 merged 12-20), the site (atriostandard-website) and his plugin prototype (atrio PR 6, branch duet/plugin-prototype): three read-only helpers running. Earlier events: git history.
+Last event covered: 2026-12-20 22:28 local. Helpers' findings on the CEO's 12-20 work put on the front page (plugin PR 6, site build mended, bench launch candidate after v2.8, extension README). Resumed in place (12-20 evening); the TL and Architect windows are closed. v2.7.1 is tagged (6d1969f) and released; atrio-20261219-1 rests at about 175M of 400M with v2.7.2 to plan. The CEO asked for the board brought up to date and a check of the atrio repo, atrio-vscode, atrio-bench (PR 1 merged 12-20), the site (atriostandard-website) and his plugin prototype (atrio PR 6, branch duet/plugin-prototype): three read-only helpers running. Earlier events: git history.
 
 ## Now
 - **v2.7.1 released; work rests.** Next, at the CEO's word: the board brought up to date from the three helpers'
