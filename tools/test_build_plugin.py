@@ -3,6 +3,7 @@ place the skills are edited. The first two tests fail while the plugin folder di
 the plugin directory's file limits; the rest check the build on a small invented repository."""
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -29,6 +30,52 @@ def test_the_manifest_names_the_plugin_and_its_licence():
     assert data["name"] == "atrio"
     assert data["license"] == "Apache-2.0"
     assert data["version"] == bp.release_version()
+
+
+@pytest.mark.real_checkout
+def test_every_harness_folder_holds_its_manifest():
+    assert bp.present() == list(bp.HARNESSES)
+
+
+CODEX = REPO / "plugins" / "codex"
+NAME = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$")  # the portable schema's name pattern
+TOP_KEYS = {"$schema", "name", "version", "description", "author", "homepage", "repository", "license", "keywords",
+            "extensions"}
+
+
+@pytest.mark.real_checkout
+def test_the_codex_manifest_keeps_the_portable_schema():
+    """OpenAI's portable manifest (agent-plugins.org plugin.schema.json 1.0.0): $schema and name required, no other
+    top-level key than the schema's, author only name, email and url, each extension an object."""
+    data = json.loads((CODEX / "plugin.json").read_text(encoding="utf-8"))
+    assert data["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+    assert NAME.match(data["name"]) and len(data["name"]) <= 64
+    assert set(data) <= TOP_KEYS, set(data) - TOP_KEYS
+    assert set(data.get("author", {})) <= {"name", "email", "url"}
+    assert all(isinstance(v, dict) for v in data.get("extensions", {}).values())
+    assert all(isinstance(k, str) for k in data.get("keywords", []))
+    assert data["version"] == bp.release_version() and data["license"] == "Apache-2.0"
+
+
+@pytest.mark.real_checkout
+def test_the_codex_plugin_ships_no_lifecycle_hooks():
+    """OpenAI's public directory refuses a plugin with lifecycle hooks: ATRIO's hooks stay in the project's settings."""
+    data = json.loads((CODEX / "plugin.json").read_text(encoding="utf-8"))
+    assert "hooks" not in data.get("extensions", {}).get("com.openai", {})
+    assert not (CODEX / "hooks").exists()
+
+
+@pytest.mark.real_checkout
+@pytest.mark.parametrize("folder", ["claude-code", "codex"])
+def test_each_skill_has_a_name_and_a_description(folder):
+    skills = REPO / "plugins" / folder / "skills"
+    found = sorted(p.parent.name for p in skills.glob("*/SKILL.md"))
+    assert found == ["atrio", "compaction-roleopt", "roadmap-page"]
+    for name in found:
+        text = (skills / name / "SKILL.md").read_text(encoding="utf-8")
+        head = text.split("---", 2)[1] if text.startswith("---") else ""
+        assert re.search(r"^name:\s*%s\s*$" % re.escape(name), head, re.M), name
+        assert re.search(r"^description:", head, re.M), name
 
 
 def tiny(tmp_path):

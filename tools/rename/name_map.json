@@ -290,6 +290,10 @@
       "reason": "the harness simulates the old generation as data"
     },
     {
+      "glob": "plugins/codex/skills/**",
+      "reason": "a generated copy of skills/ (tools/build_plugin.py); the check reads the source, and tools/test_build_plugin.py holds the copy equal to it"
+    },
+    {
       "glob": "plugins/claude-code/skills/**",
       "reason": "a generated copy of skills/ (tools/build_plugin.py); the check reads the source, and tools/test_build_plugin.py holds the copy equal to it"
     },

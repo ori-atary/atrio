@@ -1,0 +1,275 @@
+# ATRIO releases
+
+version: 2.7.1
+
+This file says which ATRIO release this copy of the skills is, and what each release changed for a project that
+adopts ATRIO. The first line after the title, `version:`, is the release's number; the release's tag is `v` and that
+number. The newest release is first. How a release is made: `docs/releases.md` in the ATRIO repository.
+
+An upgrade is your choice, never automatic. A project runs the release it was set up with until you run `/atrio` in it
+again.
+
+## Release 2.7.1
+
+**What this release is.** A correction release on release 2.7. It changes no part of the mechanism: the gauge and its
+hooks are as in 2.7, and the release stands on release 2.7's signature (`board/reviews/signing-v2.7-run3-20261219.md` in
+the ATRIO repository), which is not run again. What it changes is the guard, the path helpers, the docs and the
+repository's own checks. It holds everything of release 2.7 below. The suite at the last merge before this note: 5867
+passed, 5 skipped, 1 xpassed.
+
+**What you get.**
+- Everything release 2.7 gives, below.
+- A stricter guard (brief `atrio-20261219-1`, lane GuardFix; `docs/atrio-guard.md` has the rules). A helper's git is
+  an allow list of read-only forms, where it was a deny list; a `GIT_*` or `PAGER` name beside a helper's git is
+  refused; a PowerShell script block glued to its braces is read as its spaced form; a helper type is matched with its
+  ASCII letters case-folded; and a near miss of the values block in a private file is refused rather than read as
+  empty. On Windows the guard now refuses the drive-root delete and move forms in PowerShell, Git Bash and `cmd`.
+- Path fixes (lane PathsFix): a `.git` file's `gitdir:` pointer is read, so a linked worktree is judged as the
+  repository it belongs to; the start-load check honours `CLAUDE_CONFIG_DIR`; on Windows `/tmp` is read as the temp
+  folder and the refusal names a working form; the signing tests' scratch folders stay outside the repository; and a
+  test that failed on a Windows short (8.3) temp path compares the long form.
+- Docs made true (lane DocsFix): the manual's lines on a small auto-compact setting, the README's platforms and
+  floor lines, the default window sizes in `skills/atrio/LOCAL.example.md`, the models named by tier, and a test that
+  the docs name the newest release and the standard as this file says.
+- A public check (lane PublicCheck): a GitHub workflow runs the suite on Ubuntu and on Windows for the repository, and
+  a test that needs a signed-in Claude Code is marked and skipped there.
+
+**What changed for a project.**
+- A project that adopts release 2.7.1 gets the standard as in 2.7. Nothing in your files changes until you run `/atrio`
+  and give your word item by item, as for any release.
+- A project keeps its own copy of the guard: run `/atrio` after you install this release to compare it. A copy you
+  keep behaves as it did, with the gaps below.
+- The gates, their keys and their hook entries are as in release 2.7, below.
+
+**Known defects, fixed in v2.7.2.**
+- The guard does not yet read three forms: Bash's unquoted backslash escapes (`rm -rf .cla\ude` is `rm -rf .claude`
+  to Bash), quoted `GIT_` names in front of a helper's git, and PowerShell's backtick-escaped quote. A command written
+  in one of these forms can pass where it should be refused. The record is
+  `board/reviews/issue-atrio-20261219-1-guardfix-9a9cd501.md`.
+- Gate 1 (the check at a turn's end) can miss a state file and a decision committed in one shell call within the same
+  second: it then says nothing where it should name the commit. The record is
+  `board/reviews/issue-atrio-20261219-1-cigate1-b406dac3.md`.
+
+**The limits, said plainly.** The limits of release 2.7 stand, below. This release was not signed again, because it
+changes no part of the mechanism; the public check shows the suite passing on Ubuntu and Windows, and does not run a
+role cycle.
+
+**How to upgrade.**
+- On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. Run
+  `<python> install.py --dry-run` first to read the plan. To go back, run `<python> install.py --release v2.7`.
+- In a project: run `/atrio` in it, as for any release.
+
+## Release 2.7
+
+**What this release is.** The ATRIO standard v2.7: the release that makes a role window's hand-over a mechanism and
+not only a habit. A role that fills its context now hands over, is compacted and boots again as the same role, in place,
+with gates in the gauge that can hold it to that cycle. It also brings a helper for each role, a charter, a start-load
+check, and a longer `/atrio`. It holds everything of release 2.6.1 below. The suite at the last merge before this note:
+5646 passed, 4 skipped.
+
+**What you get.**
+- Everything release 2.6.1 gives, below.
+- The in-place hand-over (standard §8, `/compaction-roleopt`): the context lines are token amounts set down from the
+  auto-compact setting, under names the CEO of this repository picked, with no percent. The cycle is six recorded
+  states with an event log, and six gates can hold a role to it: at a turn's end, a compaction, a hand-over, a spawn,
+  a large read and a boot. The Team lead drains its running sub-agents before it hands over.
+- A signature for that mechanism, by a live run. One headless session in a scratch project, with the gauge's real
+  hooks, filled a role window past its lines, handed over, was compacted once and booted again, and went on to decide
+  all 25 items of its queue to the answer key. Twelve marks passed, a fresh reviewer passed it, and the record is
+  `board/reviews/signing-v2.7-run3-20261219.md` in the ATRIO repository.
+- In the standard: a helper for each role (§1 and §2), a charter (§13 rule 8), the compaction lines by a rule (§8),
+  a sub-agent's work counted from what it hands over (§5), and a standing envelope for grants (§10).
+- In `/atrio`: it confirms which case your project is (an empty folder, an early project or a mature one, with or
+  without a team), asks within a question budget with a recommended answer on each, writes the charter and a first
+  backlog after one page you confirm, drafts a helper for each role, and ends with the first request for your CTO. It
+  also measures your project's start load, what a session loads before its first word, from files git tracks, and
+  proposes a cut above 10,000 estimated tokens.
+- More checks of the board's records, and a guard that reads more PowerShell forms (see the guard note below).
+
+**What changed for a project.**
+- A project that adopts release 2.7 gets the standard's new text and the new `/atrio`. Nothing in your files changes
+  until you run `/atrio` and give your word item by item, as for any release.
+- The gates are not on by themselves. Each needs a key in the project's gauge configuration, and four need new hook
+  entries in the project's settings; a seat's gate 1 also counts a commit made in a shell only if the settings hold
+  one more hook entry (gate 1 is the check at a turn's end). `docs/gauge-failures.md`, "The gates", in the ATRIO
+  repository says which. The old percent keys
+  are still read as a fallback in the 2.7 releases, and v3.0 drops them.
+- The tools beside the skills (the spend report and the signing run's harness) live in the repository's `tools/` and are
+  not delivered by a release.
+- A project keeps its own copy of the guard: run `/atrio` after you install this release to compare it. A copy you
+  keep behaves as it did. What this release's guard changes, per `docs/atrio-guard.md`: it reads a command as typed
+  and also as its shell reads it, and refuses if any reading refuses; each role has its own list of sub-agent types it
+  may start; a helper is refused any write the scanner places in the repository; and a sub-agent's message goes only
+  to its parent.
+
+**The limits, said plainly.**
+- The signing run saw the hand-over, the compaction and the boot again work. It did not see one leg: a role that
+  ignores the gauge's warning (the short line it prints as the context nears its limit) and pushes on. In the run the
+  role did not push on, so no gate had to refuse it. That leg is unproven live; unit tests cover it, and nothing
+  more.
+- One run in one scratch project, on one Claude Code version (2.1.346), signs the mechanism. Another version may
+  compact differently, and the run is made again when that happens.
+- The gates have been seen to act in print-mode runs (a headless `claude -p` run) and in this repository's own role
+  windows, but not all in both. In a role window of this repository, gates 1, 3 and 6 were seen to act. A hold by
+  gate 2 and a refusal by gate 4 or gate 5 were seen only in print-mode runs, not in a role window. No other project
+  runs them yet, and `/atrio` as it now reads has been run in a scratch project only, not in a real one.
+- The gates hold a role to its cycle; they do not make a role right. A fresh reviewer's minors on the run are listed
+  in its record for after the tag.
+
+**How to upgrade.**
+- On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. Run
+  `<python> install.py --dry-run` first to read the plan. To go back, run `<python> install.py --release v2.6.1`.
+- In a project: run `/atrio` in it, as for any release, then set the gates' keys and hook entries if you want them.
+
+## Release 2.6.1
+
+**What this release is.** A small step on release 2.6, with one change: the guard can now refuse command forms that
+your machine forbids. Nothing else of release 2.6 changes, and everything it holds stays as it was.
+
+**What you get.**
+- Everything release 2.6 gives, below.
+- A new optional entry, `forbidden_commands`, in the "Values the tools read" block of your machine's private
+  installation profile (`LOCAL.md`, in the `atrio` folder of your Claude configuration folder). It lists the command
+  forms this machine forbids: the programs a command must never run, such as a launcher that picks the wrong
+  interpreter. A form can also name a script word; `-` stands for the program read from standard input, which a
+  pipe or a here-document uses, and it also catches the program given nothing to run (no script, no `-c`, `-m`,
+  `-V` or `-h`), which reads standard input too.
+- The guard refuses a Bash or PowerShell call that runs a listed form, for every role and every sub-agent, and
+  names in its reason the program, as typed, that it refused. The example profile, `LOCAL.example.md`, shows the
+  entry and the rules of its grammar.
+
+**What changed for a project.**
+- The forbidden forms live only in your private profile, never in a project's files. With no profile, no values
+  block or no `forbidden_commands` entry, nothing is refused, exactly as before. Release 2.6.1 never changes a
+  profile that already exists: you add the entry yourself, in any editor. On a machine with no profile, the
+  installer creates one from `LOCAL.example.md`, and that file now holds the entry with placeholder forms that match
+  nothing: replace them with your own forms.
+- The refusals work in a project whose guard is armed, with the release's copy of the guard. A project holds its own
+  copy: run `/atrio` in it after you install this release, and it compares the copy with the release and replaces it
+  only on your word. A project that keeps its old copy keeps its old behaviour.
+- A form matches the program as it is typed (case, `.exe` and slash direction aside). The guard does not expand
+  variables, so an interpreter started through a variable is refused only when that variable's spelling is in the
+  form (`$PY` and `$env:PY` are two spellings).
+  It reads a command's text, not what a script does: a command inside a script that a permitted command runs is not
+  judged. A call that runs the program by a different name or path than any listed is not refused.
+- A known hole in PowerShell: a command inside a script block whose brace touches it may not be seen,
+  so some such forms pass, for example `if ($a) {python x.py}` and `try { & "<interpreter>"} catch {}`. The same
+  with spaced braces is refused.
+- The entry is a safety net against slips, not a lock. Your profile is outside every repository, so a role that can
+  write files can still edit it.
+- Take care with the entry. If it is malformed, or the values block does not parse, the guard refuses every shell
+  call of a role window or a sub-agent, in every project that runs this release's guard, with a reason that names
+  the profile, until you mend it in any editor. File tools and reads still work. A values block that holds only
+  this entry makes the context gauge report that it has no values for a seat: write the whole block as the example
+  does.
+- What still runs: a command that runs the interpreter in a form the entry does not list, such as `-m pytest`,
+  passes. A project that keeps a release 2.6 copy of the guard never reads the profile, and a window that holds no
+  role's seat is not judged. A known false refusal: in PowerShell, a bare `$env:PY` that only prints the variable
+  is refused when that spelling is listed. The guard's other rules are unchanged.
+
+**How to upgrade.**
+- On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. Run
+  `<python> install.py --dry-run` first to read the plan. To go back, run `<python> install.py --release v2.6`.
+- In a project: run `/atrio` in it, as for any release. To get the refusals, also add or fill in the
+  `forbidden_commands` entry in your profile.
+
+## Release 2.6
+
+**What this release is.** The first numbered release. It is the ATRIO standard v2.6, with the work mechanism and the
+organisation's protocols that came with it. Until now a project could only follow the repository's live branch,
+which changes several times a day; from this release a project follows a number. It holds everything of release 2.5
+below, and two pieces of work on top: the work mechanism (brief `atrio-20261214-8`) and the protocols (brief
+`atrio-20261214-11`).
+
+**What you get.**
+- Everything release 2.5 gives, below.
+- The work mechanism, written by `/atrio` from templates when it sets a project up (brief `-8`):
+  - one backlog with the four levels P0 to P3 and each item's fields (size, class, an estimate and, once accepted,
+    the measured cost); the project's profile says what each level means in that project, and you confirm it when you
+    set the project up;
+  - your page, `BOARD.md`, as the board's front door, with the parts the standard names (§13 rule 6);
+  - a state file for each role, born with the standard's eleven headings;
+  - folders for briefs, reviews and decisions, and a page for the architecture's standing rules;
+  - a check at each role's boot (`atrio_check.py --caps`) that warns when a state file or your page has outgrown its
+    size. It warns and never blocks.
+- The forms of the handoffs, written by `/atrio` into the board's `templates/` folder (brief `-11`): `brief.md`
+  and `lanes.md` (a brief in its two halves, short and full), `consult.md` (an Architect's answer) and `review.md`
+  (a review record, with the header the merge tool reads).
+- A check of a record's form, `atrio_check.py --record <file>`. It finds the form from the record itself and shows
+  that the parts are there; it never shows that they are true.
+- For a project that already runs its own queue, roadmap and lanes: `/atrio` maps them onto the same board in a table
+  on the audit's page, with a row for its briefs, its lane plans, its consults and its review notes. It keeps the
+  project's own ids and files and never renumbers or renames.
+
+**What changed for a project.**
+- New in the standard (v2.6, §15): "Handoffs". Work, a question or a result passes between seats as a request and
+  its answer, each a record with one writer. Four rules say what a request and an answer hold and that a form is
+  sized to the work, and a table of eleven handoffs says, for each, who asks, who answers and where its parts are
+  defined.
+- New in the standard (v2.6, §4 step 1): brief-building. A brief holds at least a short form: its status and
+  authority with a line on what it does not authorise, its grounding with each fact marked (exists, designed, new,
+  inferred or unverified), the outcome, the Definition of Done, the budget, what is out of scope and the decisions it
+  needs from you, each with a default. Work that is high-assurance, or needs more than one lane, uses the full form,
+  in two halves: the CTO's file and the Team lead's lane file, and no lane opens before both exist. A brief that fails
+  the check is not sent.
+- New in the standard (v2.6, three habits): the CTO records your words, with their time, before any role acts on
+  them (§13 rule 3); a role brings its state file up to date whenever a piece of work ends and a wait begins (§8); and
+  the Team lead names in the lane file, at each merge, the docs the merge made untrue, or "none" (§4 step 5).
+- New in the standard (v2.6, the homes of the handoffs): a worker's brief and a reviewer's brief name what each must
+  be told (§4 step 4, §5), the report and the acceptance have fixed parts (§4 steps 7 and 8) so that lead time and
+  cost can be read from the board later, and a hold is a kind of message (§7).
+- New in what `/atrio` writes (brief `-8`): the board above, so a project runs the work cycle (§13, §14) from its
+  first day. The example installation profile also says that the session transcripts are the only record of what work
+  cost, and that Claude Code deletes them after 30 days unless `cleanupPeriodDays` is raised.
+- New in what `/atrio` writes (brief `-11`): the four forms. A file already there is kept as it is, never replaced.
+  The forms sit in the board's `templates/` folder, not in `reviews/` or `decisions/`, which the merge tool reads.
+
+**How to upgrade.**
+- On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. Run
+  `<python> install.py --dry-run` first to read the plan. To go back, run `<python> install.py --release vX.Y`,
+  naming an older release.
+- In a project: run `/atrio` in it. It audits the project against the installed release and changes a governing file
+  only on your word, item by item. It writes the four forms and any board file that is missing, adds the seat files'
+  ignore line to `.gitignore`, and keeps every other file that is there: the project's own brief and review files
+  are never renamed.
+
+## Release 2.5
+
+**What this release is.** The ATRIO standard v2.5, in force since 2026-12-14: the standard as it stood when the
+project took the name ATRIO (v2.3, in force since 2026-12-12), plus three changes (v2.4's rule and v2.5's two). It
+was never tagged on its own: release 2.6, above, is the first numbered release and holds all of this.
+
+**What you get.**
+- The standard itself (`skills/atrio/STANDARD.md`): the roles, the briefs and reviews, the guards, and the rule that
+  you, the CEO, keep the wheel.
+- `/atrio`: the command that sets a project up for ATRIO, or audits one that already works this way.
+- The guard and the merge tool, which travel with `/atrio`: it copies them into a project, records which release
+  they came from, and arms them only after their check passes.
+- `/compaction-roleopt`: the context gauge that lets a role window hand over to itself before its memory runs out.
+- `/roadmap-page`: a CTO shows its CEO the road as one page, with the work, the CEO's own steps, milestones and
+  spend in tokens. It works as a local file, with no network.
+- The installer, which links every skill folder of the release into your Claude Code skills folder and tells you
+  which release it installed.
+
+**What changed for a project.**
+- New in the standard (v2.4, §4 step 1): when needed, by the CTO's judgment and not for every request, the CTO may
+  consult the Architect on direction and fit before a brief is written, as one question or as a short meeting on the
+  tension between requirements, capabilities, architecture and implementation design. The Architect advises on
+  direction and the CTO decides it; a standing rule of the architecture stays the Architect's (§2). The outcome is
+  written to a file, and a change to the request goes back to you, the CEO, before the brief.
+- New in the standard (v2.5, §2 and §3): the Architect has the last word by scope. The authority table now says who
+  decides what about the architecture: the Architect decides the standing rules (module boundaries, conventions,
+  the interfaces between modules, the dependency list) and records them; the Team lead decides how a brief is built
+  inside them; a brief that must depart from a rule asks first; a new design or a major commitment stays yours.
+- New in the standard (v2.5, §14): the work cycle, six short rules. The CTO ranks one backlog P0 to P3; each step of
+  an item's path moves one record with one writer; a Team lead holds one brief at a time; the CTO ranks again at each
+  acceptance and sweeps unbriefed items at each milestone; you set the milestones; and work stays on what the
+  milestone needs.
+- Delivery as a numbered release begins with release 2.6, above: this version was never tagged.
+
+**How to upgrade.**
+- On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. It installs the newest
+  release beside the old one and moves the skill links to it. Run `<python> install.py --dry-run` first to read the
+  plan. To go back, run `<python> install.py --release vX.Y`, naming an older release.
+- In a project: run `/atrio` in it. It audits the project against the installed release, lists what differs, and
+  changes a governing file only on your word, item by item.

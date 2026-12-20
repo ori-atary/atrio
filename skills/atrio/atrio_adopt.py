@@ -54,7 +54,8 @@ COPY_DIR = (".claude", "atrio", "tools")
 RECORD = "upstream.json"
 UPSTREAM = "https://github.com/ori-atary/atrio"
 RELEASE_MARKER = ".atrio-release.json"  # the installer's, in the folder a release is extracted into
-PLUGIN_MANIFEST = (".claude-plugin", "plugin.json")  # a plugin's, at the plugin's root, two folders above this skill
+# a plugin's manifest, at the plugin's root two folders above this skill: Claude Code's, then OpenAI's portable one
+PLUGIN_MANIFESTS = ((".claude-plugin", "plugin.json"), ("plugin.json",))
 MIN_PYTHON = (3, 13)
 PROFILE_HEADING = "## Values the tools read"
 PLACEHOLDER = "<full path of the interpreter>"
@@ -148,13 +149,14 @@ def origin(skill=HERE):
         return "release %s" % data.get("tag"), data.get("commit")
     except (OSError, ValueError, AttributeError):
         pass
-    try:
-        with open(os.path.join(os.path.dirname(os.path.dirname(skill)), *PLUGIN_MANIFEST), encoding="utf-8") as handle:
-            data = json.load(handle)
+    for parts in PLUGIN_MANIFESTS:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.dirname(skill)), *parts), encoding="utf-8") as handle:
+                data = json.load(handle)
+        except (OSError, ValueError):
+            continue
         if isinstance(data, dict) and data.get("name") == "atrio":
             return "plugin %s" % data.get("version"), _git(["rev-parse", "HEAD"], skill)
-    except (OSError, ValueError):
-        pass
     commit = _git(["rev-parse", "HEAD"], skill)
     if commit is None:
         return "unknown", None
