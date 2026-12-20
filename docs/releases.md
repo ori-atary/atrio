@@ -79,7 +79,9 @@ before the tag.
      exercised:** a role that ignores the warning and pushes on. The role did not push on, so no gate had to refuse
      it. The CTO ruled that the run signs with that leg named as unproven live, covered by unit tests only
      (`atrio-20261216-2/cto/90`); the record and the release note both say so.
-2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
+2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top. The same change sets `version` in both tracked plugin
+   manifests, `plugins/claude-code/.claude-plugin/plugin.json` and `plugins/codex/plugin.json`: the plugin check
+   and its test fail while they differ from `RELEASE.md`.
    It is code-class (it lives under `skills/`), so it merges like any code, on a fresh reviewer's verdict.
 3. **The CTO brings the CEO the note** with the commit it would tag, and asks for the go. The note is the thing the
    CEO decides on.
@@ -88,7 +90,24 @@ before the tag.
    pushes a tag.
 5. **Shown before it is announced:** a scratch clone of the public repository, `git fetch --tags`, then
    `<python> install.py --config-dir <scratch folder> --release v2.6`. The output says which release it installed.
-6. **Then the CTO tells the CEO** it is out, and the machine step below can follow.
+6. **The plugins, built from the tag.** The CTO, or the TL for the CTO, in a scratch clone at the tag (never the
+   main checkout):
+   - `<python> tools/build_plugin.py --out <scratch>/plugins --zip` builds the Claude Code plugin and the Codex
+     package from the tagged commit's `skills/` and `plugins/` sources, with the manifests' version set from
+     `skills/atrio/RELEASE.md`. It writes nothing in the repository.
+   - `claude plugin validate --strict <scratch>/plugins/claude-code` must exit 0, and
+     `<python> tools/plugin_check.py claude-code` must end "all checks passed" (it builds again, installs the plugin
+     in a scratch config folder and runs its setup steps; no sign-in, no model).
+   - **Where it is published:** the two zips, `atrio-claude-code-plugin-<version>.zip` and
+     `atrio-codex-plugin-<version>.zip`, are attached to the tag's GitHub Release by the CTO, on the Release page.
+     The Codex zip is marked "experimental: packaging only; no ATRIO skill has run under Codex" in the Release text.
+   - **For Claude Code's plugin directory**, which reads a folder of a repository at a git ref, the listing's source
+     is not settled yet. The recommendation: a branch `plugin-release` in this repository that holds only the built
+     `plugins/claude-code/` (and `plugins/codex/`), one commit per release, pushed by the CTO after the zips are
+     attached; the listing tracks that branch, so each commit there is one release. The CTO settles it before the
+     CEO's first save in the portal, since a listing's repository and folder cannot change afterwards. Submitting
+     and publishing in the portal are the CEO's.
+7. **Then the CTO tells the CEO** it is out, and the machine step below can follow.
 
 A release is not cut by a script. One release at a time needs a page and a checklist; automation waits until the
 number of releases asks for it.

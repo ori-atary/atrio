@@ -1,0 +1,21 @@
+{
+  "name": "atrio",
+  "displayName": "ATRIO",
+  "version": "2.7.1",
+  "description": "Agents write the code. You keep the decisions. ATRIO gives Claude Code a persistent CTO, Architect and Team Lead, so you lead an engineering org instead of babysitting sessions.",
+  "author": {
+    "name": "ATRIO Standard",
+    "url": "https://atriostandard.com"
+  },
+  "homepage": "https://atriostandard.com",
+  "repository": "https://github.com/ori-atary/atrio",
+  "license": "Apache-2.0",
+  "keywords": [
+    "agents",
+    "orchestration",
+    "roles",
+    "compaction",
+    "code-review",
+    "engineering-org"
+  ]
+}

@@ -345,3 +345,90 @@ def test_a_lasting_write_failure_ends_in_a_stop_line_with_every_file_put_back(pr
     last = capsys.readouterr().out.rstrip("\n").splitlines()[-1]
     assert last.startswith("STOP  a hook file could not be written") and last.endswith("every file was put back")
     assert snapshot(project) == before
+
+
+# ------------------------------------------------------------------------------- the profile, for a plugin install
+
+EXAMPLE = (HERE / "LOCAL.example.md").read_text(encoding="utf-8")
+
+
+def test_profile_writes_the_example_with_the_interpreter_once(tmp_path):
+    lines = []
+    path = ad.profile(cfg=str(tmp_path), python_path="/opt/py/bin/python3", version=(3, 13), out=lines.append)
+    text = Path(path).read_text(encoding="utf-8")
+    assert Path(path) == tmp_path / "atrio" / "LOCAL.md"
+    assert ad.profile_values(text)["python"] == "/opt/py/bin/python3"
+    assert lines[0].startswith("written")
+
+
+def test_profile_never_edits_a_profile_that_exists(tmp_path):
+    (tmp_path / "atrio").mkdir()
+    (tmp_path / "atrio" / "LOCAL.md").write_text("mine\n", encoding="utf-8")
+    lines = []
+    ad.profile(cfg=str(tmp_path), python_path="/x", version=(3, 14), out=lines.append)
+    assert (tmp_path / "atrio" / "LOCAL.md").read_text(encoding="utf-8") == "mine\n"
+    assert lines[0].startswith("kept")
+
+
+def test_profile_stops_on_a_python_older_than_3_13(tmp_path):
+    with pytest.raises(ad.Stop, match="3.13"):
+        ad.profile(cfg=str(tmp_path), python_path="/x", version=(3, 12))
+    assert not (tmp_path / "atrio").exists()
+
+
+def test_profile_escapes_a_windows_path_as_the_installer_does(tmp_path):
+    path = ad.profile(cfg=str(tmp_path), python_path="C:\\Py 313\\python.exe", version=(3, 13), out=lambda _: None)
+    assert ad.profile_values(Path(path).read_text(encoding="utf-8"))["python"] == "C:\\Py 313\\python.exe"
+
+
+@pytest.mark.real_checkout
+def test_profile_renders_as_install_py_does():
+    """Two copies of the rendering (the installer is not in a plugin install): this fails when they part."""
+    repo = HERE.parent.parent
+    if not (repo / "install.py").is_file():
+        pytest.skip("not in the ATRIO checkout (a plugin or release copy)")
+    sys.path.insert(0, str(repo))
+    try:
+        import install
+    finally:
+        sys.path.pop(0)
+    for p in ("/usr/bin/python3", "C:\\Program Files\\Python313\\python.exe"):
+        assert ad.render_profile(EXAMPLE, p) == install.render_profile(EXAMPLE, p)
+    assert (ad.PROFILE_HEADING, ad.PLACEHOLDER, ad.MIN_PYTHON) == (
+        install.PROFILE_HEADING, install.PLACEHOLDER, install.MIN_PYTHON)
+
+
+def test_the_profile_command_needs_no_project(tmp_path):
+    env = dict(os.environ, CLAUDE_CONFIG_DIR=str(tmp_path / "cfg"))
+    done = subprocess.run([sys.executable, "-I", str(HERE / "atrio_adopt.py"), "profile"], cwd=str(tmp_path),
+                          env=env, capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (tmp_path / "cfg" / "atrio" / "LOCAL.md").is_file()
+
+
+def test_origin_names_a_plugin_install(tmp_path):
+    skill = tmp_path / "plug" / "skills" / "atrio"
+    skill.mkdir(parents=True)
+    (tmp_path / "plug" / ".claude-plugin").mkdir()
+    (tmp_path / "plug" / ".claude-plugin" / "plugin.json").write_text(
+        json.dumps({"name": "atrio", "version": "9.9.9"}), encoding="utf-8")
+    how, commit = ad.origin(str(skill))
+    assert how == "plugin 9.9.9"
+    assert commit is None  # never the HEAD of whatever repository holds the plugin cache
+
+
+def test_profile_refreshes_the_standard_the_roles_read(tmp_path):
+    ad.profile(cfg=str(tmp_path), python_path="/x", version=(3, 13), out=lambda _: None)
+    copy = tmp_path / "atrio" / "STANDARD.md"
+    assert copy.read_bytes() == (HERE / "STANDARD.md").read_bytes()
+    copy.write_text("an older release\n", encoding="utf-8")
+    ad.profile(cfg=str(tmp_path), python_path="/x", version=(3, 13), out=lambda _: None)
+    assert copy.read_bytes() == (HERE / "STANDARD.md").read_bytes()
+    assert not (tmp_path / "atrio" / "STANDARD.md.tmp").exists()
+
+
+def test_origin_names_a_portable_plugin_install(tmp_path):
+    skill = tmp_path / "plug" / "skills" / "atrio"
+    skill.mkdir(parents=True)
+    (tmp_path / "plug" / "plugin.json").write_text(json.dumps({"name": "atrio", "version": "9.9.8"}), encoding="utf-8")
+    assert ad.origin(str(skill))[0] == "plugin 9.9.8"

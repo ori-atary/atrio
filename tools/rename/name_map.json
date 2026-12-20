@@ -340,6 +340,10 @@
       "reason": "the guard's case-insensitivity test: an upper-case path segment is the point of the test data (Skills/ATRIO/Skill.MD)"
     },
     {
+      "pattern": "\"displayName\": \"ATRIO\"",
+      "reason": "the plugin manifest's display name, which the plugin directory shows: the brand"
+    },
+    {
       "pattern": "alt=\"ATRIO\"",
       "reason": "an image's alt text names the brand"
     },
