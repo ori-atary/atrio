@@ -6,6 +6,11 @@
 for release 2.8. **Written:** 2026-12-20, from the records on `main` at `a23b727`, outside the role windows.
 **Also folded in:** the CEO's request of 2026-12-20 that answered decisions leave Needs you, Parts 2 and 3, which the
 CEO placed in 2.8 as an architectural change beside the TL's independence (section 7).
+**Decided since** (the CEO's choices of 2026-12-21, recorded by the CTO in `board/decisions/2026-12-21-duet-report-choices.md`): 2.8 is a
+minor release that the TL drives to the tag's door; the pilot's pass line (section 6); the guard's shell-quoting fix
+(lane GuardQuote) moves from v2.7.2 into 2.8's backlog; answered decisions Part 2 goes into 2.8 and Part 3, the two
+keepers, comes after 2.8's pilot; Claude Code 2.1.353 for v2.7.2's signing runs and the benchmark; and this proposal
+merges last, after the cleanup PRs, v2.7.2's plan and the plugin. The sections below say so where each applies.
 
 **Sources read** (all on `main` at `a23b727`): `board/decisions/2026-12-20-tl-independence.md` with its addendum;
 `board/decisions/2026-12-20-request-task-contracts.md`; `board/BACKLOG.md` lines 157 and 158 (items 142 and 143);
@@ -36,11 +41,13 @@ the command), *inferred* (worked out from the two), or *a guess*. Nothing here w
   watching each step. Independence without contracts asks the CTO to trust; contracts without independence pay for
   the same oversight twice.
 - **Cost:** about 0.6M tokens central, 1.2M buffered, per lane (a guess). **Pilot:** v2.8's own lanes, compared
-  with v2.7.1's five merged lanes on figures `main` already records.
-- **Answered decisions, Parts 2 and 3:** the close-the-ask sentence goes into §13 rule 3; the two keepers start as
-  code (the board check and the gauge, which already print stale records at a role's boot), and a model keeper is
-  added only if a replay shows certain findings that code cannot reach. Whether a helper can stay running between
-  its role's turns is left to the Architect.
+  with v2.7.1's five merged lanes on figures `main` already records; it passes only at a role-window share of 40% or
+  less, no lane merged with an unmet ensures, and findings and rework no worse than v2.7.1 (decided 2026-12-21).
+- **Answered decisions:** Part 2, the close-the-ask sentence, goes into §13 rule 3 in 2.8. Part 3, the two keepers,
+  comes after 2.8's pilot (decided 2026-12-21); its design is kept here for then: they start as code (the board check
+  and the gauge, which already print stale records at a role's boot), and a model keeper is added only if a replay
+  shows certain findings that code cannot reach. Whether a helper can stay running between its role's turns is left
+  to the Architect.
 
 ## 1. The problem, measured
 
@@ -164,9 +171,9 @@ given, the signing run done where the mechanism changed (`docs/releases.md` step
 milestone report. The CTO brings the note to the CEO, takes his go, tags and publishes. A major release (v3) keeps
 today's closer touch: the CTO plans it with the TL and the Architect lane by lane.
 
-**A decision for the CEO:** 2.8 itself changes the standard, so by the numbering in `docs/releases.md` it is a minor
-release. The proposal treats it as one, which means the TL drives it to the door like v2.7.1. The CEO-gated text in
-it still needs his go at its head, so nothing gated loses a gate. Default: treat 2.8 as minor.
+**Decided (the CEO, 2026-12-21, `board/decisions/2026-12-21-duet-report-choices.md`, point 2):** 2.8 is a minor release, driven by the TL to the
+tag's door (by the numbering in `docs/releases.md` it is one, since it changes the standard). The CEO-gated text in it
+still needs his go at its head, so nothing gated loses a gate.
 
 ### The records and messages to cut
 
@@ -498,15 +505,20 @@ reports. A guess from averages; the pilot measures it.
 |---|---|---|
 | The standard and role-skill text, in an `/atrio` window, on the CEO's go | 8M | 12M |
 | The three templates and their tests (convention 14) | 6M | 9M |
-| The board check's new stale records (section 7) | 12M | 18M |
-| The replay of the checks over `main`'s history (section 7, rule 6) | 8M | 12M |
-| The gauge showing each role only its own records (a gauge change: the release re-signs, `docs/releases.md`) | 6M | 9M |
+| Answered decisions Part 2: the §13 rule 3 sentence is in the text row above; the CTO's habit, no code | 0 | 0 |
 | Measuring the pilot (section below) | 2M | 3M |
 | The role windows, under the new rules | 30M | 45M |
-| **Total** | **about 72M** | **about 108M** |
+| **Total** | **about 46M** | **about 69M** |
 
-Not in it: the signing runs (shared with any release that changes the gauge); the merge tool's May-touch check (idea
-1, about 10M central, 15M buffered, phase 2 only); a model keeper (section 7, only if the replay asks for one).
+Not in it:
+- Lane GuardQuote, the guard's shell-quoting reader, now in 2.8's backlog (decision of 2026-12-21, point 1): about 25M
+  central, 38M buffered by its last estimate (`atrio-20261219-1/cto/7`), to be sized again by the TL.
+- The keepers of section 7, after 2.8's pilot: the board check's new stale records (12M central, 18M buffered), the
+  replay (8M, 12M) and the gauge showing each role only its own records (6M, 9M; a gauge change, so its release
+  re-signs, `docs/releases.md`). All guesses.
+- The signing runs, shared with any release that changes the gauge. v2.7.2's runs and the benchmark use Claude Code
+  2.1.353 (decision of 2026-12-21, point 3); a signing run in 2.8 names its version when it is planned.
+- The merge tool's May-touch check (idea 1, about 10M central, 15M buffered, phase 2 only).
 
 ### The pilot
 
@@ -522,14 +534,17 @@ comparison:
 | Role windows' share of the brief's spend | 65% (113.0M of 173.6M) | `tools/atrio_spend.py spend` at each merge |
 | Commits on `main` per lane merge | about 29 (144 for 5) | `git log --first-parent --no-merges` over the brief |
 | CTO events per lane merge | about 6 (31 for 5) | the "CTO state" subjects |
-| Review records per merged lane | 2.4 (12 for 5) | `board/reviews/` |
+| Review records per merged lane, and their fix rounds (findings and rework) | 2.4 (12 for 5) | `board/reviews/` |
 | Defects found after a merge, by the brief that made them | 1 known (CIGate1's gate-1 defect, found by the public check) | the fix briefs' grounding (§10) |
 | The CEO's operational interventions | as §10 counts them | §10 |
 
-**Proposed pass line (the CTO and the CEO set the real one):** the role windows' share under 50%, review records per
-merged lane no higher than 2.4, and no defect found after a merge that a dropped touch point would have caught. If it
-passes, the wording of section 5 goes to the CEO for his go and 2.8 carries it; if not, the comparison and what to
-change go to him first.
+**The pass line (decided: the CEO, 2026-12-21, `board/decisions/2026-12-21-duet-report-choices.md`, point 2).** The pilot passes only when all
+three hold:
+- the role windows' share of spend is at most 40% (it was 65% on v2.7.1);
+- no lane merges with an unmet ensures;
+- review findings and rework are no worse than on v2.7.1.
+
+Otherwise it stays a pilot. The standard's wording of section 5 still needs the CEO's go at its head.
 
 ### The risks
 
@@ -551,7 +566,9 @@ change go to him first.
 ## 7. Answered decisions, Parts 2 and 3 (the CEO's request of 2026-12-20)
 
 The CEO placed Parts 2 and 3 in 2.8 as an architectural change, beside the TL's independence, the Architect consulted
-on Part 3 first. Part 1 (the VS Code panel's answered card) is not ATRIO's and does not wait for 2.8.
+on Part 3 first. **Decided since** (the CEO, 2026-12-21, `board/decisions/2026-12-21-duet-report-choices.md`, point 5): **Part 2 goes into 2.8; Part 3,
+the two keepers, comes after 2.8's pilot.** The keepers' design below is kept for then. Part 1 (the VS Code panel's
+answered card) is not ATRIO's and does not wait for 2.8.
 
 **Part 2** is the §13 rule 3 sentence in section 5, word for word from the request: one edit per answer, in files the
 CTO already writes at that moment. Its marker (`Answered (` or `Decided (`, or a whole item struck through) is what
@@ -579,7 +596,7 @@ scope: git and the lane and task files.
   minutes on a prompt, and prints up to five stale records with their owners (`roleopt_gauge.py` lines 106 to 109,
   191 to 197). That is the "natural break" delivery the request asks for, at no model cost.
 
-**So the keepers start as code:**
+**So the keepers, after 2.8's pilot, start as code:**
 1. **The new checks in `--board`**, as the request lists them, each with its owner: for the CTO, a page bullet whose
    brief is accepted or whose item is marked answered, a decision quoting the CEO's answer with the item still
    unmarked, an accepted brief still in flight, a waiting line in the CTO's state older than the decision that
@@ -597,7 +614,7 @@ scope: git and the lane and task files.
 
 **Then a model keeper, only if the replay asks.** After 1 to 4, what is left for a model is reading what the check
 cannot settle, which the CEO's rule 2 says is not reported. So the expected work for a model keeper is near zero. The
-proposal: build no model keeper in 2.8 unless the replay shows certain findings that need reading to state. If it
+proposal: build no model keeper unless the replay shows certain findings that need reading to state. If it
 does, the keeper is the role's existing helper (`<p>-cto-helper`, `<p>-tl-helper`), started at the role's natural
 breaks, under a small cap the role sets.
 
@@ -612,12 +629,12 @@ sub-agent if the harness supports one; last, a small window of its own, which is
 
 ## 8. What this proposal leaves open
 
-- **For the CEO:** the wording of section 5 (each block); whether 2.8 counts as a minor release (default: yes); the
-  pilot's pass line.
-- **For the Architect:** keeping a helper alive; the merge tool removing a merged lane's worktree; the merge tool's
-  May-touch check (phase 2); one commit per event against gate 1; `--board`'s exit status.
-- **For the CTO:** adopting this into the board; the v2.8 brief that carries the pilot; the order beside v2.7.2
-  (which the trimmed v2.7.2 proposal sets).
+- **For the CEO:** the wording of section 5 (each block), at its head.
+- **For the Architect:** the merge tool's May-touch check (phase 2); one commit per event against gate 1. After 2.8's
+  pilot, with the keepers: keeping a helper alive; the merge tool removing a merged lane's worktree; `--board`'s exit
+  status.
+- **For the CTO:** adopting this into the board; the v2.8 brief that carries the pilot and lane GuardQuote. The order
+  is decided: this proposal comes last, after the cleanup PRs, v2.7.2's plan and the plugin.
 - **Not checked here:** every spend figure is the TL's recorded one, not re-run; the event sorting reads commit
   subjects, not each diff; no role window ran any of it; the overhead, saving and size figures are guesses from the
   averages shown.
