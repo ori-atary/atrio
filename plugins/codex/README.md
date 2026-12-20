@@ -1,4 +1,6 @@
-# ATRIO for Codex (prototype, not for public use yet)
+# ATRIO for Codex
+
+**Status: experimental: packaging only; no ATRIO skill has run under Codex.**
 
 Agents write the code. You keep the decisions. ATRIO gives Claude Code a persistent CTO, Architect and Team Lead, so
 you lead an engineering org instead of babysitting sessions.
@@ -9,8 +11,9 @@ not adapted to Codex: they still set up Claude Code role windows, write Claude C
 `.claude/` settings, and launch roles with the `claude` program. Running ATRIO's roles under Codex is on the roadmap,
 not built.
 
-What the package holds: `plugin.json` (the portable manifest), the skills under `skills/` (a generated copy of the
-repository's `skills/`, built by `tools/build_plugin.py`), `LICENSE` and `NOTICE`. It ships no lifecycle hooks, no MCP
+What the package holds once built by `tools/build_plugin.py`: `plugin.json` (the portable manifest), the skills
+under `skills/` (a copy of the repository's `skills/`, made at build time and never kept here), `LICENSE` and
+`NOTICE`. It ships no lifecycle hooks, no MCP
 server and no app: any hooks ATRIO uses are written into the project's settings by its skills, on the CEO's yes, and
 never shipped in the plugin.
 

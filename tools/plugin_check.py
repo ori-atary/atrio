@@ -4,7 +4,9 @@
     <python> tools/plugin_check.py claude-code    (needs the `claude` program on PATH)
     <python> tools/plugin_check.py codex          (needs the `codex` program on PATH)
 
-claude-code: validates plugins/claude-code with `claude plugin validate --strict`, installs it from a scratch local
+Both build the plugins first with tools/build_plugin.py, into the scratch folder, and check the built plugins.
+
+claude-code: validates the built plugin with `claude plugin validate --strict`, installs it from a scratch local
 marketplace into a scratch Claude Code config folder (CLAUDE_CONFIG_DIR), and then, from the INSTALLED copy, takes
 the mechanical steps /atrio and /compaction-roleopt give, in a scratch git project: the profile and the standard's
 stable copy, the board, the guard's copy, the gauge's stable copy and its eight hooks, the guard's gate and arming.
@@ -12,7 +14,7 @@ It then checks the guard refuses what it must (a role's governing write, a worke
 hook command as written with a sample event, updates the plugin to a new version, removes the old version's folder,
 and checks that the hooks still run and the gauge's own `hooks` check still passes.
 
-codex: installs plugins/codex from a scratch local marketplace into a scratch CODEX_HOME with `codex plugin
+codex: installs the built Codex plugin from a scratch local marketplace into a scratch CODEX_HOME with `codex plugin
 marketplace add` and `codex plugin add`, and checks that Codex lists it as installed with its version and that its
 three skills are in the installed copy.
 
@@ -105,12 +107,23 @@ def git(args, cwd):
     return run(["git", "-c", "user.name=check", "-c", "user.email=check@example.invalid"] + args, cwd=cwd)
 
 
-def scratch_marketplace(base, version=None):
-    """A local marketplace at base/mkt holding a copy of plugins/claude-code, optionally at another version."""
+def built_plugins(base):
+    """The plugins as tools/build_plugin.py builds them, into base/built: {harness: folder}."""
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    try:
+        import build_plugin
+    finally:
+        sys.path.pop(0)
+    problems = build_plugin.source_problems()
+    check(not problems, "the plugin sources are right", "; ".join(problems))
+    return build_plugin.build(REPO, os.path.join(base, "built"), say=lambda _: None)
+
+
+def scratch_marketplace(base, built, version=None):
+    """A local marketplace at base/mkt holding a copy of the built Claude Code plugin, optionally at another version."""
     mkt = os.path.join(base, "mkt")
     shutil.rmtree(os.path.join(mkt, "atrio"), ignore_errors=True)
-    shutil.copytree(os.path.join(REPO, "plugins", "claude-code"), os.path.join(mkt, "atrio"),
-                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copytree(built, os.path.join(mkt, "atrio"), ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     if version:
         path = os.path.join(mkt, "atrio", ".claude-plugin", "plugin.json")
         with open(path, encoding="utf-8") as handle:
@@ -171,17 +184,17 @@ def run_hooks(project, sample, env, label):
 
 def claude_code():
     claude = program("claude")
-    plugin = os.path.join(REPO, "plugins", "claude-code")
-    code, out = run([claude, "plugin", "validate", "--strict", plugin])
-    check(code == 0, "claude plugin validate --strict plugins/claude-code", out[-600:])
-
     base = tempfile.mkdtemp(prefix="atrio-plugin-check-")
+    plugin = built_plugins(base)["claude-code"]
+    code, out = run([claude, "plugin", "validate", "--strict", plugin])
+    check(code == 0, "claude plugin validate --strict, on the built plugin", out[-600:])
+
     cfg = os.path.join(base, "cfg")
     os.makedirs(cfg)
     env = dict(os.environ, CLAUDE_CONFIG_DIR=cfg, ATRIO_PY=PY, ROLEOPT_STATE_DIR=os.path.join(base, "state"),
                DISABLE_TELEMETRY="1", DISABLE_AUTOUPDATER="1")
     env.pop("CLAUDE_PROJECT_DIR", None)
-    mkt = scratch_marketplace(base)
+    mkt = scratch_marketplace(base, plugin)
     code, out = run([claude, "plugin", "marketplace", "add", mkt], env=env)
     check(code == 0, "marketplace add (local, scratch config folder)", out[-400:])
     code, out = run([claude, "plugin", "install", "atrio@atrio-check"], env=env)
@@ -256,7 +269,7 @@ def claude_code():
     check("atrio guard:" in out, "a worker's write of .claude/settings.json is refused", out[-400:])
 
     run_hooks(project, sample, env, "before the update")
-    scratch_marketplace(base, version="99.0.0-check")
+    scratch_marketplace(base, plugin, version="99.0.0-check")
     code, out = run([claude, "plugin", "marketplace", "update", "atrio-check"], env=env)
     check(code == 0, "marketplace update", out[-400:])
     code, out = run([claude, "plugin", "update", "atrio@atrio-check"], env=env)
@@ -281,7 +294,7 @@ def codex():
     env = dict(os.environ, CODEX_HOME=home)
     try:
         mkt = os.path.join(base, "mkt")
-        shutil.copytree(os.path.join(REPO, "plugins", "codex"), os.path.join(mkt, "plugins", "atrio"),
+        shutil.copytree(built_plugins(base)["codex"], os.path.join(mkt, "plugins", "atrio"),
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         put(mkt, ".agents/plugins/marketplace.json", json.dumps({"name": "atrio-check", "plugins": [
             {"name": "atrio", "source": {"source": "local", "path": "./plugins/atrio"},
