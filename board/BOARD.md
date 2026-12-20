@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-21 01:03 local.
+Refreshed: 2026-12-21 01:57 local.
 
 ## Decisions waiting
 
@@ -10,6 +10,7 @@ Refreshed: 2026-12-21 01:03 local.
 
 ## Next for the CEO
 
+- Done: all six PRs merged: the cleanup (`atrio-20261220-1`, accepted), v2.7.2's trimmed plan (PR 8), the 2.8 proposal as a document (PR 7) and the plugin (PR 6, 882976c). 24.2M tokens, role windows 82%. Recorded: item 146, the panel's CEO page, with item 144 for the next .vsix.
 - Done: Wednesday's Linux run agreed (a trial signing and the empty-folder test, by the TL), and his focus after the reset: 2.8 (items 142, 143, 144), the benchmark, adoption lanes; alongside, the token-efficiency retro, the VS Code panel, the backlog (`2026-12-21-focus-after-reset.md`). His step: the sign-in in the Linux lab before Wednesday. v2.7.2 builds from the merged trimmed plan (PR 8).
 - Recorded: his request for a two-step hand-over button set in the VS Code panel (item 144, `2026-12-21-request-vscode-handover-option.md`). The cleanup PRs (site 13, bench 2, vscode 10) are merged; PRs 8 and 7 are merging; PR 6 is in its fix round.
 - Done: his choices on Duet's report (`2026-12-21-duet-report-choices.md`). His own steps: open the TL window (`/atrio-tl`) for the merges; the portal Validate on `plugins/claude-code`; the Linux lab sign-in.
@@ -36,7 +37,7 @@ Refreshed: 2026-12-21 01:03 local.
 
 ## In flight
 
-- `atrio-20261220-1`: the honesty cleanup (website, benchmark, extension), by Duet as PRs. Then PR 6 (plugin), the v2.7.2 trim and the 2.8 design, as proposals.
+- `atrio-20261220-1`: accepted. PR 6 (plugin) merged at 882976c; v2.7.2 builds from the merged plan; the 2.8 proposal is on `main` as a document.
 - **The CEO's own work of 12-20 (with an outside assistant), read by the CTO's helpers on 12-20 evening:**
   - The plugin prototype, ATRIO PR 6 (`duet/plugin-prototype`, draft): an ATRIO plugin for Claude Code and one for Codex, built from `skills/` by `tools/build_plugin.py`. Promising; backlog item 49. It touches CEO-gated paths (two `SKILL.md` files, `.github/workflows/check.yml`), carries about 40k lines of generated copies, and plugins are not yet a step of `docs/releases.md`. Nothing has run its skills under Codex. Tests not re-run by the CTO.
   - The website: the daily build had stopped since 12-18 (the v2.7 standard's heading changed), mended 12-20 (site PR 12); the live site shows the standard v2.7, names no newest release (no v2.7.1) and calls Linux "the next milestone". An "Install as a plugin" page waits unpublished for launch day.
