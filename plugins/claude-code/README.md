@@ -18,9 +18,9 @@ shows you. It is experimental. The full project, its standard and its limits are
   finds none new enough.
 - **A Git repository** you want to run ATRIO in.
 
-**Platforms.** Windows 11 is the only platform with full tests, real use and a signed role cycle. On Linux the test
-suite runs in the public check, and this plugin was installed and its setup steps run in a scratch project; no role has
-run there yet. macOS is untested.
+**Platforms.** Windows 11 is the only platform with full tests, real use and a signed role cycle. On Linux and macOS,
+ATRIO's test suite runs in the public check, and so does a check that installs this plugin and runs its setup steps in
+a scratch project, with no model; no role has run on either yet.
 
 ## The commands
 
