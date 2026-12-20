@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-20, 23:50 UTC (v2.7.1 tagged and its install check passed; STOPPED until the weekly reset; the v2.7.1 cut MERGED at 6d1969f, public check green; WEEKLY LIMIT: after the CTO's tag only the install, then stop; no CIGate1 merge, no v2.7.2 lanes, no new agents, no extra messages until the week resets; the v2.7.1 cut merging; Cut271 built at 7c71cdd, in review; the CEO wants v2.7.1 finished now: lean, one review, minors named; Cut271 commits local, push next; the badge's go in; /architect/3 relayed to the Cut271 worker; lane Cut271 opened; PublicCheck MERGED at ed349fd; all v2.7.1 lanes on main; waiting for the CTO's note and tag). Seat
+Last event covered: 2026-12-20 22:30 UTC (the CTO's scope of 12-21 local: site 13, bench 2, vscode 10 MERGED; PR 8 and PR 7 merging on PASS records; PR 6 next; before that: v2.7.1 tagged and its install check passed; STOPPED until the weekly reset; the v2.7.1 cut MERGED at 6d1969f, public check green; WEEKLY LIMIT: after the CTO's tag only the install, then stop; no CIGate1 merge, no v2.7.2 lanes, no new agents, no extra messages until the week resets; the v2.7.1 cut merging; Cut271 built at 7c71cdd, in review; the CEO wants v2.7.1 finished now: lean, one review, minors named; Cut271 commits local, push next; the badge's go in; /architect/3 relayed to the Cut271 worker; lane Cut271 opened; PublicCheck MERGED at ed349fd; all v2.7.1 lanes on main; waiting for the CTO's note and tag). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -29,10 +29,16 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   stage by name; plain `git push` (the guard refuses `-q` for workers); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **No sub-agent running.** One background watcher (a shell task of this window) waits for the public run at
-  PublicCheck's head bcfba04 and prints the jobs' result; if it is gone after the compaction, read the run with
-  `gh run list --repo <owner>/atrio --branch issue/atrio-20261219-1-publiccheck --limit 1` (gh is signed in, but not
-  on this window's PATH: call it by its full path under Program Files).
+- **The CTO's 12-21 scope** (decision `2026-12-21-duet-report-choices.md`; budget 15M central, 25M buffered, one fix
+  round per PR, one report at the end with tokens; started 12-21 after the re-boot): (1) brief `atrio-20261220-1`:
+  site PR 13 (head 7fc4d70), atrio-bench PR 2 (1c37a85), atrio-vscode PR 10 (4856231; its CI failure is main's own,
+  12cfb2a), one fresh review each, then `gh pr merge` on each repo's road; (2) atrio PR 8 (de7c16a) reviewed, merged
+  via an `issue/` branch and `tools/merge.py` (it takes only `issue/<slug>`), adopted as v2.7.2's lanes plan with
+  GuardQuote moved to 2.8 and Claude Code 2.1.353 for both signing runs; (3) atrio PR 7 (6cf568b) merged as a
+  document only; (4) atrio PR 6 (a787ec9) LAST: one fresh Opus review, then the heads of its three gated files to the
+  CTO for the merge gos, then merge. Reviewer agents (Sonnet): site `ac867b0d0478897c1`, bench `ac45bb309def753cc`,
+  vscode `aa59facd256bd1070`, PR 8 `a6dc0ce818d1c7a03`, PR 7 `a3ede7a28473a326d`. Spend start: 12-21 re-boot.
+  gh is signed in, not on PATH: call it by its full path under Program Files. No Architect window is listed today.
 - **Merged (v2.7.1):** GuardFix at 7d716f5 (head 9a9cd50; the CEO's choice A, waiver 28108f9; 5845 passed);
   DocsFix at 00041e6 (head ab83358; R9 and the floor line on the CEO's goes; 5850 passed); PathsFix at 877ceac
   (head 0c00709; 5865 passed). Spend at the last merge since 16:40: 127.1M (role windows 73.4M, 58%).
@@ -67,7 +73,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- 12-20 23:50 UTC to the CTO: the v2.7.1 install check passed; stopping.
+- 12-21 to the CTO: re-booted; ack of the 12-21 scope.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/8`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
@@ -85,6 +91,8 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   streams, marks. **`<scratch>/atrio-drills/`** and older fixtures as before; **`<scratch>/cigate1-live/`** the gate-1 live fixture (`run.sh` rebuilds it with a fresh session id, `check.sh` reads a run).
 
 ## Honest misses
+- 2026-12-20 22:29 UTC: the v2.7.1 lane lines of the last window were stamped a day and two hours late (the cut's
+  merge, "12-20 23:49 UTC", was 12-19 23:20 UTC by its commit). Stamp lane lines from `date -u`, never by hand.
 - 2026-12-19 22:52 UTC: the state commit's check and push ran in one command again (only my commit went). Two calls, always.
 - 2026-12-19:
   - 16:54 UTC the push check and the push ran in one command again, with the CTO's b95dda5 in the list; the CTO's own push won the race and carried both, so nothing changed. The check and the push are two calls, always.
