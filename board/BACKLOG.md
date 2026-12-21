@@ -4,6 +4,7 @@ Ranked by the CTO, in rank order. What P0 to P3 mean: `.claude/atrio/PROFILE.md`
 (`board/decisions/2026-12-12-tokens-and-org-shape.md`).
 
 **In flight:**
+- `atrio-20261222-6`, v2.8 (items 142, 143, 147, 148 and lane GuardQuote), beside v2.7.2.
 - `atrio-20261219-1`, v2.7.2 (the gauge fixes, the signing on Linux and Windows; v2.7.1 is released).
 
 **Parked, to be re-ranked:** `ceo-trio-20261211-2` (public adoption readiness: lane T accepted; lanes P, V and R not
