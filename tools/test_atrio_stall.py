@@ -202,7 +202,8 @@ def test_a_quoted_notice_or_one_with_no_end_is_no_end(w, capsys):
 def test_a_notice_quoted_in_another_agents_result_is_no_end(w, capsys):
     w.agent("bbb", reply(45, use()))
     inner = notice(0, "bbb")["message"]["content"]
-    for words in ("it said ", "the tag </result> closes it; ", "<result>x</result> "):
+    other = inner.replace("bbb", "ccc") + "\n"
+    for words in ("it said ", "the tag </result> closes it; ", "<result>x</result> ", other, "</result> " + other):
         w.main(user(44, "<task-notification>\n<task-id>aaa</task-id>\n<status>completed</status>\n<result>%s%s"
                         "</result>\n</task-notification>" % (words, inner)))
         assert w.rows(capsys)[1]["bbb"]["state"] == "silent", words

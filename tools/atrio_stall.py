@@ -31,6 +31,8 @@ What a transcript cannot tell
   - An agent that ended its turn with a command still running in the background reads as ended. A hung foreground
     command can get there too: Claude Code may move it to the background at its limit, and the agent may then end its
     turn to wait for it.
+  - A second notice in the same entry, behind one that carries a result, is not read, since a result may quote a notice:
+    that agent then reads as silent or unclear. A linked folder below subagents/ is not followed.
   - An agent resumed before its parent was handed the notice of its earlier end can read as ended until it writes.
   - Closing a window ends its sub-agents. Assumed, not seen: nothing is then written in their transcripts, so they
     read as silent until they are older than --hours. --parent narrows the check to one window.
@@ -122,8 +124,7 @@ def note_endings(rec, ts, ends):
     found = []
     for t in texts(rec):
         if t.lstrip().startswith("<task-notification>"):     # a notice, not a text that quotes one
-            for block in BETWEEN.split(t):
-                block = block.split("<result>")[0]            # after it, the agent's own words: they may quote one
+            for block in BETWEEN.split(t.split("<result>")[0]):       # after it, an agent's words: they may quote one
                 who = TASK_ID.search(block)
                 if who and ENDED.search(block):
                     found.append(who.group(1))
