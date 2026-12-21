@@ -13,8 +13,8 @@ Refreshed: 2026-12-22 00:22 local.
 
 ## Next for the CEO
 
-- One visit to the Linux lab: install Claude Code 2.1.354 and sign in (the CTO gave the steps).
-- An `/atrio` window that applies `board/briefs/atrio-20261222-2.md`, and high effort in the Architect's window.
+- Done: the Linux lab has Claude Code 2.1.354 and his sign-in (his word, 2026-12-22; the TL checks it).
+- Running: his `/atrio` window on `board/briefs/atrio-20261222-2.md`. Open: high effort in the Architect's window.
 
 - Done: all six PRs merged: the cleanup (`atrio-20261220-1`, accepted), v2.7.2's trimmed plan (PR 8), the 2.8 proposal as a document (PR 7) and the plugin (PR 6, 882976c). 24.2M tokens, role windows 82%. Recorded: item 146, the panel's CEO page, with item 144 for the next .vsix.
 - Done: Wednesday's Linux run agreed (a trial signing and the empty-folder test, by the TL), and his focus after the reset: 2.8 (items 142, 143, 144), the benchmark, adoption lanes; alongside, the token-efficiency retro, the VS Code panel, the backlog (`2026-12-21-focus-after-reset.md`). His step: the sign-in in the Linux lab before Wednesday. v2.7.2 builds from the merged trimmed plan (PR 8).
