@@ -271,5 +271,209 @@ class Measures(Base):
         self.assertEqual(json.loads(buf.getvalue())["roles"]["tl"]["sessions"], 1)
 
 
+# ---------------------------------------------------------------- backlog item 127 (Lane Spend's minors)
+
+class WrongTypes(Base):
+    """S1: a valid JSON line with a field of the wrong type reads as absent; it never stops a run (rule 3)."""
+
+    def make(self):
+        cmd = {"type": "user", "timestamp": "2026-12-16T10:00:00Z",
+               "message": {"content": "<command-name>/atrio-tl</command-name>"}}
+        odd = [
+            {"type": "user", "timestamp": "2026-12-16T10:00:00Z", "message": "x"},
+            {"type": "user", "timestamp": "2026-12-16T10:00:00Z", "message": ["x"]},
+            {"type": "assistant", "timestamp": "2026-12-16T10:00:00Z", "message": "x"},
+            {"type": "assistant", "timestamp": "2026-12-16T10:00:00Z", "message": {"id": "o1", "usage": "5"}},
+            {"type": "assistant", "timestamp": "2026-12-16T10:00:00Z",
+             "message": {"id": "o2", "usage": {"input_tokens": "5", "output_tokens": 2.5,
+                                                "cache_read_input_tokens": True}}},
+            {"type": "assistant", "timestamp": 1765879200, "uuid": 7,
+             "message": {"id": 9, "usage": {"input_tokens": 3}, "content": 5}},
+            {"type": "assistant", "timestamp": "2026-12-16T10:00:00Z",
+             "message": {"id": "o3", "usage": {"cache_read_input_tokens": 4},
+                         "content": [{"type": "tool_use", "name": "Bash", "input": "git commit"},
+                                     {"type": "tool_use", "name": "Skill", "input": ["x"]}, "text", 5]}},
+            {"type": "system", "subtype": "compact_boundary", "timestamp": "2026-12-16T10:00:00Z",
+             "compactMetadata": "auto"},
+            {"type": "system", "subtype": "compact_boundary", "timestamp": "2026-12-16T10:00:00Z",
+             "compactMetadata": {"preTokens": "16000", "precomputed": 1}},
+        ]
+        write(self.folder / "s1.jsonl", [cmd, asst("v1", "2026-12-16T10:00:01Z", i=10, o=1, cr=1000)] + odd +
+              [asst("v2", "2026-12-16T10:00:02Z", i=20, o=2, cr=2000)])
+        write(self.folder / "s1" / "subagents" / "agent-a1.jsonl",
+              [{"type": "user", "timestamp": "2026-12-16T10:00:00Z", "message": "x"}] + odd +
+              [user("Find the files"), asst("v3", "2026-12-16T10:00:03Z", i=7)])
+
+    def run_cli(self, *args):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = S.main(list(args) + ["--folder", str(self.folder), "--project", str(self.root / "proj"),
+                                        "--config-dir", str(self.root / "cfg")])
+        return code, buf.getvalue()
+
+    def test_spend_counts_the_valid_records_and_reads_odd_ones_as_absent(self):
+        self.make()
+        code, out = self.run_cli("spend", "--json")
+        self.assertEqual(code, 0)
+        d = json.loads(out)
+        # v1 + v2 + v3, plus o3's cache read (its usage is of the right type), listed in both files and counted
+        # once. The message with id 9 is not counted: neither its id nor its uuid is a string.
+        self.assertEqual(d["total"], {"input_tokens": 37, "output_tokens": 3, "cache_creation_input_tokens": 0,
+                                      "cache_read_input_tokens": 3004})
+        code, out = self.run_cli("spend", "--since", "2026-12-16")
+        self.assertEqual(code, 0)
+        self.assertIn("TOTAL", out)
+
+    def test_agents_and_measures_run(self):
+        self.make()
+        code, out = self.run_cli("agents", "--json")
+        self.assertEqual(code, 0)
+        ag = json.loads(out)["agents"]
+        self.assertEqual([a["agent"] for a in ag], ["a1"])
+        self.assertEqual(ag[0]["prompt"], "Find the files")     # a "message" that is a string holds no prompt
+        for extra in ((), ("--json",)):
+            code, out = self.run_cli("measures", *extra)
+            self.assertEqual(code, 0)
+        R = S.collect_measures(str(self.folder))
+        self.assertEqual(R["tl"]["reqs"], 4)     # v1, the id-9 message, o3, v2; the odd usages hold no input
+        self.assertEqual([c["pre"] for c in R["tl"]["compacts"]], [0, 0])
+
+    def test_the_helpers(self):
+        self.assertEqual([S._count(x) for x in (5, 0, -1, "5", 2.5, True, None, [1])], [5, 0, 0, 0, 0, 0, 0, 0])
+        self.assertEqual([S._obj(x) for x in ({"a": 1}, "x", None, [1])], [{"a": 1}, {}, {}, {}])
+        self.assertEqual([S._stamp(x) for x in ("t", 5, None)], ["t", None, None])
+
+
+class StateFolder(Base):
+    """S2: the default state folder is the gauge's: ROLEOPT_STATE_DIR first, then <config folder>/roleopt-state."""
+
+    def test_rule(self):
+        self.assertEqual(S.state_folder("given", "cfg", {"ROLEOPT_STATE_DIR": "env"}), "given")
+        self.assertEqual(S.state_folder(None, "cfg", {"ROLEOPT_STATE_DIR": "env"}), "env")
+        self.assertEqual(S.state_folder(None, "cfg", {}), os.path.join("cfg", "roleopt-state"))
+        self.assertEqual(S.state_folder(None, None, {"CLAUDE_CONFIG_DIR": "c2"}), os.path.join("c2", "roleopt-state"))
+
+    def spend(self, env, *extra):
+        write(self.folder / "old-tl.jsonl", [asst("m1", "2026-12-16T10:00:00Z", i=100)])
+        state = self.root / "gauge-state"
+        state.mkdir(exist_ok=True)
+        (state / "old-tl.json").write_text(json.dumps({"seat": "tl"}))
+        old = os.environ.copy()
+        os.environ.pop("ROLEOPT_STATE_DIR", None)
+        os.environ.update({k: v.replace("{state}", str(state)) for k, v in env.items()})
+        try:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = S.main(["spend", "--json", "--folder", str(self.folder), "--project", str(self.root / "proj"),
+                               "--config-dir", str(self.root / "cfg")] + list(extra))
+        finally:
+            os.environ.clear()
+            os.environ.update(old)
+        self.assertEqual(code, 0)
+        return json.loads(buf.getvalue())
+
+    def test_the_variable_is_read(self):
+        d = self.spend({"ROLEOPT_STATE_DIR": "{state}"})
+        self.assertEqual(S.total(d["seats"]["tl"]["main"]), 100)
+        self.assertEqual(d["seat_sources"], {"seat_files": 0, "state_files": 1})
+
+    def test_without_the_variable_the_session_is_other(self):
+        d = self.spend({})
+        self.assertEqual(S.total(d["seats"]["other"]["main"]), 100)
+
+    def test_the_option_wins(self):
+        d = self.spend({"ROLEOPT_STATE_DIR": str(self.root / "nowhere")}, "--state-dir", str(self.root / "gauge-state"))
+        self.assertEqual(S.total(d["seats"]["tl"]["main"]), 100)
+
+
+class Nices(Base):
+    """The seven nice-to-haves of the Lane Spend review."""
+
+    def test_state_files_of_other_projects_are_not_counted(self):
+        state = self.root / "state"
+        state.mkdir()
+        (state / "here.json").write_text(json.dumps({"seat": "tl"}))
+        (state / "elsewhere.json").write_text(json.dumps({"seat": "architect"}))
+        m, counts = S.load_seats(None, str(state), {"here"})
+        self.assertEqual(m, {"here": {"seat": "tl", "source": "state_file"}})
+        self.assertEqual(counts, {"seat_files": 0, "state_files": 1})
+        self.assertEqual(len(S.load_seats(None, str(state))[0]), 2)     # without sessions, as before
+
+    def role(self, name, times):
+        recs = [{"type": "user", "timestamp": times[0], "message": {"content": "<command-name>/atrio-tl</command-name>"}}]
+        recs += [asst("%s%d" % (name, n), ts, cr=1000 * (n + 1),
+                      content=[tool_use("Bash", command="git commit -m x")]) for n, ts in enumerate(times)]
+        write(self.folder / (name + ".jsonl"), recs)
+
+    def test_measures_first_and_last_are_min_and_max(self):
+        self.role("a", ["2026-12-17T10:00:00Z", "2026-12-17T11:00:00Z"])
+        self.role("b", ["2026-12-16T08:00:00Z", "2026-12-16T09:00:00Z"])     # older, but later in name order
+        R = S.collect_measures(str(self.folder))
+        self.assertEqual((R["tl"]["first"], R["tl"]["last"]), ("2026-12-16T08:00:00Z", "2026-12-17T11:00:00Z"))
+        self.assertIn("2026-12-16T08:00 .. 2026-12-17T11:00", S.measures_text(R))
+
+    def test_cutoff_is_read_as_a_time(self):
+        self.role("a", ["2026-12-16T21:30:00Z", "2026-12-16T22:30:00Z", "2026-12-16T23:30:00Z"])
+        # 2026-12-17T00:00+02:00 is 22:00 UTC: as text it sorted after every request of the 16th
+        cut = S.collect_measures(str(self.folder), "2026-12-17T00:00:00+02:00")["tl"]["steps_cut"]
+        self.assertEqual(len(cut), 1)
+        self.assertEqual(len(S.collect_measures(str(self.folder), "2026-12-17")["tl"]["steps_cut"]), 3)
+
+    def test_cutoff_and_since_on_the_command_line(self):
+        self.role("a", ["2026-12-16T21:30:00Z"])
+        base = ["measures", "--folder", str(self.folder)]
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(S.main(base + ["--cutoff", "soon"]), 2)
+            self.assertEqual(S.main(base + ["--since", "2026-12-16"]), 2)
+            self.assertEqual(S.main(base + ["--cutoff", "2026-12-17"]), 0)
+        self.assertIn("unreadable --cutoff", err.getvalue())
+        self.assertIn("--since does not apply to measures", err.getvalue())
+
+    def test_named_compaction_output(self):
+        self.assertEqual(S.COMPACT_OUT_TOKENS, 23_000)
+
+    def test_docstring_says_what_may_be_tracked(self):
+        self.assertIn("only the `spend` text view", S.__doc__)
+        self.assertIn("followed by its own sub-agents", S.__doc__)
+
+
+class TotalsOnValidInput(Base):
+    """The fixes change nothing for valid input: the totals equal a count written from rule 1 alone."""
+
+    def test_grand_total_equals_an_independent_count(self):
+        import random
+        rng = random.Random(127)
+        files = {}
+        for s in range(6):
+            files["s%d.jsonl" % s] = []
+            for a in range(rng.randint(0, 3)):
+                files["s%d/subagents/agent-%d.jsonl" % (s, a)] = []
+        names = sorted(files)
+        ids = ["m%d" % n for n in range(60)]
+        for _ in range(400):
+            mid = rng.choice(ids)
+            rec = asst(mid, "2026-12-%02dT%02d:00:00Z" % (rng.randint(15, 18), rng.randint(0, 23)),
+                       i=rng.randint(0, 50), o=rng.randint(0, 500), cc=rng.randint(0, 5000), cr=rng.randint(0, 90000),
+                       uuid="u%d" % rng.randint(0, 10 ** 9))
+            if rng.random() < 0.1:
+                rec["message"].pop("id")                         # counts by its uuid
+            files[rng.choice(names)].append(rec)
+        for name, recs in files.items():
+            write(self.folder / name, recs)
+        for since in (None, "2026-12-17"):
+            st = S.parse_time(since) if since else None
+            want = {}
+            for recs in files.values():
+                for r in recs:
+                    if st and S.parse_time(r["timestamp"]) < st:
+                        continue
+                    key = r["message"].get("id") or r["uuid"]
+                    cur = want.setdefault(key, dict.fromkeys(S.FIELDS, 0))
+                    for f in S.FIELDS:
+                        cur[f] = max(cur[f], r["message"]["usage"][f])
+            expect = {f: sum(v[f] for v in want.values()) for f in S.FIELDS}
+            _, grand = S.spend_report(S.scan_folder(str(self.folder), st), {}, ["tl"])
+            self.assertEqual(grand, expect)
+
 if __name__ == "__main__":
     unittest.main()
