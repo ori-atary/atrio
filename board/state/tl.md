@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 22:27 UTC (handed over in place; PRs 9 and 10 reviewed; CIGate1 merging; nothing else running). Seat
+Last event covered: 2026-12-21 22:30 UTC (handed over in place, handed-off passed; PR 10's fix round running; CIGate1 merging; PR 9 waits for the merge tool). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
