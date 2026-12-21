@@ -14,6 +14,7 @@ Refreshed: 2026-12-22 00:37 local.
 - The Linux lab: sign in once more, into a separate folder, so that no run spends on the benchmark's key (the CTO gave the steps).
 - The wording for the new models: his go on STANDARD §1, `docs/vision.md` and the public check's version, when the CTO brings the branch.
 - The AGENTS.md text of PR 14: his go, when the CTO brings it with the Architect's added line.
+- A fresh `/bench-tl` window for the scoring fix (`atrio-20261222-5`), then the old one can close.
 - The benchmark's grant, when the CTO brings the numbers.
 - The portal Validate on `plugins/claude-code` (`2026-12-21-duet-report-choices.md`): no date.
 - This machine's terminal: install Claude Code 2.1.354 (it is on 2.1.346), before the Windows signing run.
