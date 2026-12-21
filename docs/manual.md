@@ -12,7 +12,7 @@ Three Claude Code windows that stay open on your project. One of them is yours t
 | Window | What it does for you | You talk to it |
 |---|---|---|
 | The CTO | drives the work: keeps the backlog, writes the briefs, tells you what matters | always |
-| The Architect | keeps the architecture sound and the docs true; advises before building | only when you ask for a deep view |
+| The Architect | keeps the architecture sound and the docs true; advises when asked | only when you ask for a deep view |
 | The team lead (TL) | runs each brief: starts the builders and the reviewers, merges, reports | never |
 
 The TL starts workers, which build, and reviewers, which read each change before it merges. Each role also has a
@@ -252,7 +252,7 @@ More: STANDARD §1 (a helper), §2 (invariant I9).
 | A role says a write was refused, with a reason that begins `atrio guard:` | the guard did its job: the role tried something its seat may not do | the role: it says what was refused and takes the allowed road, or asks. Nobody works around a refusal |
 | A refusal that says "no seat file" or "this window no longer holds the ... seat" | the window lost its seat, or a newer window took it | you: type the role command again in the window that should hold the seat |
 | A window has been quiet for hours | it was compacted while idle (part 8) and waits for a message | the CTO messages the other two; you message the CTO. It boots again, then answers |
-| The TL reports a merge `REFUSED` or a red suite | the merge tool found a condition unmet, and names it | the TL. It reaches you only as a go you owe, or when a lane stops after two failed rounds and the CTO brings you options |
+| The TL reports a merge `REFUSED` or a red suite | the merge tool found a condition unmet, and names it | the TL. It reaches you only as a go you owe, or when a lane's next round needs more than its brief allows and the CTO brings you options |
 | Every shell command is refused, and the reason names the installation profile | the profile's values block does not parse | you: mend the file in any editor. No guard stands in the way |
 | No gauge notice ever appears, or a line says "context monitoring failed" | the gauge is not running or hit a fault. Work continues: the gauge fails open | the role runs the gauge's `status` and tells the CTO; `docs/gauge-failures.md`, "Failure channels" |
 | Every tool call in every window of the project is refused, with a failed hook as the reason | the guard itself cannot start | you: `docs/atrio-guard.md`, "Locked out". The repair is made from a window one folder up |
