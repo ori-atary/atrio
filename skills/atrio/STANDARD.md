@@ -354,7 +354,8 @@ finding, until the load crosses it.
 **Output, in plain English:**
 - "What this change does";
 - the stage-1 answer, in a line;
-- the contract part: each ensures line, met or not met, with its evidence;
+- the contract part: each ensures line, met or not met, with its evidence; each invariant touched, and any change to
+  the contract;
 - Must fix / Should fix / Nice to have, each with file:line, the problem, the smallest fix and the cost of skipping;
 - the evidence: the checks it ran, with their literal lines;
 - the verdict (PASS, PASS-WITH-MINORS or FAIL), the head commit it read, and what it assumed and what it did not
