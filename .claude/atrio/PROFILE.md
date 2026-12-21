@@ -56,10 +56,11 @@ CTO: the benchmark (`atrio-bench`, its TL `bench-tl`) and the VS Code extension 
 `atrio-vscode-tl`).
 - Their briefs live on this board (`board/briefs/`, ids `atrio-<date>-<n>`). The CTO sends them messages, and they
   report to the CTO.
-- They are not seats here, and they talk to neither this repository's Architect nor its TL.
+- They are not seats here. They may consult this repository's Architect directly; its TL they reach through the CTO.
 - They are named only in this project's own records, never in `skills/**`, the templates, the installer or the docs
   written for adopters. The gate for that is backlog item 112: a test on what ATRIO ships.
-- Source: `board/decisions/2026-12-18-sub-project-tls-under-the-cto.md`.
+- Source: `board/decisions/2026-12-18-sub-project-tls-under-the-cto.md`,
+  `board/decisions/2026-12-22-sub-project-tls-consult-the-architect.md`.
 
 **Token envelope:** the CEO lets the CTO grant and raise tokens without asking, inside a standing envelope with one
 limit per item and one per week. The current figures, how they step down, what still needs the CEO's word, and the
