@@ -181,7 +181,8 @@ the human to confirm the case, with the guess as the recommended answer.
    as drafted from the gap questions (section 3 step 3, with the budget for mode A) and what step 7 adds: one
    confirmation, not two. Where it has one, section 3 step 5's re-run rule applies.
    For each existing file the window will change, the page shows each line it will change as it is and as it will
-   be; a move shows as the move. Wait for the go; the CEO may exclude items by number.
+   be; a move shows as the move. Where a remote exists, it names the push of this window's commits (section 6). Wait
+   for the go; the CEO may exclude items by number.
 7. **On go, this window applies, in this order,** skipping every name step 3 holds back:
    1. renames and their sweep;
    2. sub-agent `model:`, `tools:` and `autoCompactWindow` lines;
@@ -213,6 +214,9 @@ the human to confirm the case, with the guess as the recommended answer.
    findings. Fold them, then section 4, then report (section 6).
 
 ## 3. Mode B: set up a new trio
+**First, before the study,** write the `ATRIO_PY` variable where it is missing, as section 4 step 1 says, on the CEO's
+yes. The restart that step asks for costs nothing here: there is no work yet to lose.
+
 1. **Study the project** with one Sonnet sub-agent, read-only, in every case but the empty one (nothing to read). It
    maps the project before judging it:
    - the README and the docs;
@@ -364,8 +368,9 @@ the human to confirm the case, with the guess as the recommended answer.
      be written (for each existing file the window will change, each line it will change, as it is and as it will
      be); the README seed,
      where no README exists (at most about 10 lines, the first one marking it a seed,
-     from the charter's "What it is" and "For whom" only, never over a README); and the three launch commands. The
-     human confirms or edits it; "yes" accepts it. Nothing is written in the project before this. Keep each edit for
+     from the charter's "What it is" and "For whom" only, never over a README); where a remote exists, the push of
+     the setup's commits (section 6); and the three launch commands. The human confirms or edits it; "yes" accepts
+     it. Nothing is written in the project before this, the `ATRIO_PY` variable above excepted. Keep each edit for
      the record.
    - **The writes,** in this order: with no repository, `git init` and an empty first commit
      (`git commit --allow-empty -m "<message>"`: there are no files yet, and a bare commit opens an editor),
@@ -453,7 +458,9 @@ usually takes reads "not measured yet" until a measured run of an adopter exists
 numbers as an adopter's.
 
 **The record, before the window closes.** Write `.claude/atrio_record_<YYYY-MM-DD>.md` (a later window of the same
-day adds `-2`), in this window, and commit it by the road section 2 step 7 gives for governing files. It holds:
+day adds `-2`), in this window, and commit it by the road section 2 step 7 gives for governing files. Then, where a
+remote exists, push the setup's commits, as the one page named: the merge tool reads its config from the remote's
+integration branch. The record holds:
 - what the CEO asked for, in the CEO's words;
 - each file this window wrote or changed, with its commit, and each change outside the repository (machine settings,
   the installation profile) with where its backup is;
