@@ -1,10 +1,11 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-21 01:57 local.
+Refreshed: 2026-12-22 00:14 local.
 
 ## Decisions waiting
 
+- **The models and the Claude Code version** (asked 2026-12-22, `2026-12-22-start-and-models.md`): Opus 5.6 for the CTO, the TL and the reviewers, Sonnet 5.6 for the workers, Claude Code 2.1.354 for the signing runs and the benchmark. The Architect moves after the comparison (`atrio-20261222-1`). Every new sub-agent waits for it.
 - The six unmerged remote branches (four `design/*`, `issue/atrio-20261214-11-standard`, `issue/atrio-20261215-2-readme`) and the 12 `ceo-trio` branches kept locally (their remotes deleted, `atrio-20261219-1/cto/3`): keep or delete. Recommendation after v2.7.1.
 - Where the records live after the tag (A a `board` branch, B a separate repository, C batched commits). Recommended: A, decided in the brief.
 
