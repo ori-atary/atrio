@@ -60,9 +60,8 @@ JUDGED_HOURS = 24
 WIDTH = 160
 SLACK = timedelta(seconds=5)     # a last reply can be stamped just after its parent's notice
 AHEAD = timedelta(minutes=1)     # entries written while the check runs; a stamp further ahead is a wrong clock
-NOTICE = re.compile(r"<task-notification>(.*?)(?=<task-notification>|\Z)", re.S)
+BETWEEN = re.compile(r"(?<=</task-notification>)\s*(?=<task-notification>)")      # two notices in one entry
 TASK_ID = re.compile(r"<task-id>\s*([^<\s]+)\s*</task-id>")
-RESULT = re.compile(r"<result>.*?</result>", re.S)      # the agent's own words, which may quote another notice
 ENDED = re.compile(r"<status>\s*(completed|failed|killed|stopped)\s*</status>")
 SHELLS = ("Bash", "PowerShell")
 SPAWNS = ("Agent", "Task")
@@ -123,7 +122,8 @@ def note_endings(rec, ts, ends):
     found = []
     for t in texts(rec):
         if t.lstrip().startswith("<task-notification>"):     # a notice, not a text that quotes one
-            for block in NOTICE.findall(RESULT.sub("", t)):
+            for block in BETWEEN.split(t):
+                block = block.split("<result>")[0]            # after it, the agent's own words: they may quote one
                 who = TASK_ID.search(block)
                 if who and ENDED.search(block):
                     found.append(who.group(1))
@@ -206,15 +206,22 @@ def parent_endings(path, ends, now):
         pass
 
 
+def refuse(error):
+    """os.walk's onerror: a folder that cannot be listed is "could not look", never all clear."""
+    raise error
+
+
 def check_session(folder, sid, now, silent, judged):
     """One row per sub-agent of a session: {"session", "agent", "state", "last", "minutes", "task", "calls", "why"}."""
     rows, ends, older = [], {}, []
     home = folder / sid / "subagents"
     try:
-        os.listdir(home)                                 # rglob passes over a folder it may not read; this raises
-    except (FileNotFoundError, NotADirectoryError):
+        if "subagents" not in os.listdir(folder / sid):
+            return []
+    except FileNotFoundError:                                         # a session that spawned none has no folder
         return []
-    for path in sorted(home.rglob("agent-*.jsonl")):
+    for path in sorted(Path(d) / f for d, _, names in os.walk(home, onerror=refuse) for f in names
+                       if f.startswith("agent-") and f.endswith(".jsonl")):
         row = {"session": sid, "agent": path.stem[len("agent-"):], "why": None, "calls": []}
         try:
             changed = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
@@ -250,7 +257,7 @@ def check_session(folder, sid, now, silent, judged):
 
 
 def sessions(folder):
-    return sorted({p.stem for p in folder.glob("*.jsonl")} | {p.parent.name for p in folder.glob("*/subagents")})
+    return sorted({p.stem for p in folder.glob("*.jsonl")} | {p.name for p in folder.iterdir() if p.is_dir()})
 
 
 def call_line(call, now):

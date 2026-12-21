@@ -202,9 +202,18 @@ def test_a_quoted_notice_or_one_with_no_end_is_no_end(w, capsys):
 def test_a_notice_quoted_in_another_agents_result_is_no_end(w, capsys):
     w.agent("bbb", reply(45, use()))
     inner = notice(0, "bbb")["message"]["content"]
-    w.main(user(44, "<task-notification>\n<task-id>aaa</task-id>\n<status>completed</status>\n<result>it said %s"
-                    "</result>\n</task-notification>" % inner))
-    assert w.rows(capsys)[1]["bbb"]["state"] == "silent"
+    for words in ("it said ", "the tag </result> closes it; ", "<result>x</result> "):
+        w.main(user(44, "<task-notification>\n<task-id>aaa</task-id>\n<status>completed</status>\n<result>%s%s"
+                        "</result>\n</task-notification>" % (words, inner)))
+        assert w.rows(capsys)[1]["bbb"]["state"] == "silent", words
+
+
+def test_the_latest_notice_and_the_latest_stamp_count_whatever_the_order(w, capsys):
+    w.agent("aaa", reply(45, use()))
+    w.main(notice(44, "aaa"), notice(80, "aaa"))
+    w.agent("bbb", reply(5, use()), reply(45, use()))
+    rows = w.rows(capsys)[1]
+    assert (rows["aaa"]["state"], rows["bbb"]["state"]) == ("ended", "working")
 
 
 def test_a_notice_still_in_the_queue_is_an_end(w, capsys):
@@ -311,6 +320,9 @@ def test_odd_entries_do_not_stop_the_run_or_hide_the_agent(w, capsys):
            {"type": "attachment", "attachment": "x"}, {"type": "assistant", "message": {"content": [{"type": "tool_use",
             "id": 3, "name": None, "input": "x"}]}, "timestamp": 12}, {"toolUseResult": [1]}]
     w.agent("aaa", user(40), *odd, reply(35, use(command="x", timeout="soon")), raw=["{half a li", "[1]", ""])
+    with open(w.folder / "s1" / "subagents" / "agent-aaa.jsonl", "ab") as fh:
+        fh.write(b"\xff\xfe\n")
+    (w.folder / "s1" / "subagents" / "agent-aaa.meta.json").write_text("{", encoding="utf-8")
     code, rows = w.rows(capsys)
     assert code == 1 and rows["aaa"]["calls"][0]["asked_minutes"] is None
 
@@ -344,16 +356,19 @@ def test_a_file_that_cannot_be_opened_is_unclear_not_silent(w, capsys, monkeypat
     assert rows["aaa"]["state"] == "unclear" and "PermissionError" in rows["aaa"]["why"]
 
 
-@pytest.mark.parametrize("which", ["transcripts", "subagents"])
+@pytest.mark.parametrize("which", ["transcripts", "s1", "subagents", "runs"])
 def test_a_folder_that_cannot_be_listed_is_not_all_clear(w, capsys, monkeypatch, which):
-    w.agent("aaa", user(5))
-    real = os.listdir
+    w.write(w.folder / "s1" / "subagents" / "runs" / "agent-aaa.jsonl", [user(5)])
+    assert w.run(capsys)[0] == 0
 
-    def listdir(path):
-        if os.path.basename(path) == which:
-            raise PermissionError(13, "no")
-        return real(path)
-    monkeypatch.setattr(os, "listdir", listdir)
+    def closed(real):
+        def call(path="."):
+            if os.path.basename(path) == which:
+                raise PermissionError(13, "no")
+            return real(path)
+        return call
+    monkeypatch.setattr(os, "listdir", closed(os.listdir))
+    monkeypatch.setattr(os, "scandir", closed(os.scandir))
     assert w.run(capsys)[0] == 2
 
 
