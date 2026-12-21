@@ -20,8 +20,8 @@ their words. The budget, in the installation's unit (§10).> Not authorised: <wh
 - <the fact> (inferred from <what it is>; check: <how, and who>)
 - <the fact> (unverified; check: <how, and who>)
 
-**Requires.** <The Grounding facts marked exists or designed that the work cannot start without, named in words,
-with no mark in brackets (§4 step 1). Or "none".>
+**Requires.** <The Grounding facts marked exists or designed that the work cannot start without, named in one
+sentence, not a list, with no mark in brackets (§4 step 1). Or "none".>
 
 **The short version.** <What the CEO gets and why now, in three sentences or fewer.>
 

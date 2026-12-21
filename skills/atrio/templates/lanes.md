@@ -35,4 +35,4 @@ the CTO, the Architect or the CEO for a line it inherited. For an inherited line
 - **Cost:** <the measured cost> against <the estimate>, <the unit>, by part (§10).
 - **Docs made untrue:** <the pages, for the Architect.>
 - **Findings outside the lanes:** <for the CTO to rank.>
-- **Not done:** <and why.>
+- **Not done:** <and why. Then what is assumed and what was not checked (§4 step 8).>

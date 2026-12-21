@@ -449,7 +449,7 @@ def held(part, name, *phrases):
 def test_the_brief_holds_its_requires_its_ensures_and_its_reporting():
     step = section(STANDARD, "1. **Brief", "2. **Challenge")
     held(step, "brief.md", "The Grounding facts marked exists or designed that the work cannot start without",
-         "items, each a check someone can run or read", "written in the project's glossary words")
+         "numbered items, each a check someone can run or read", "written in the project's glossary words")
     for words in ("are the brief's requires", "Its Definition of Done is its ensures"):
         assert words in one_line(step), words
     text = template("brief.md")
@@ -477,6 +477,8 @@ def test_the_lane_file_holds_one_contract_per_lane_and_the_reports_ensures():
     assert re.findall(r"^- ([^:]+):", block, re.M) == ["May touch", "Requires", "Ensures", "Invariants"]
     assert "- Invariants: all " in block
     held(section(STANDARD, "## 4.", "## 5."), "lanes.md", "the lane ensures that met it")
+    reported = one_line(section(STANDARD, "## 4.", "## 5."))
+    assert "each item of the Definition of Done, met or not, with its evidence" in reported
     report = template("lanes.md").split("## Report", 1)[1]
     line = one_line(report.split("**Definition of Done:**", 1)[1].split("**Merged:**", 1)[0])
     assert "each item, met or not, with the lane ensures that met it" in line and "evidence" in line
