@@ -95,7 +95,7 @@ jobs:
           node-version: '22'
       - name: Install Claude Code and Codex (pinned, never signed in)
         shell: bash
-        run: npm install -g @anthropic-ai/claude-code@2.1.353 @openai/codex@0.179.0
+        run: npm install -g @anthropic-ai/claude-code@2.1.354 @openai/codex@0.179.0
       - name: The Claude Code plugin
         shell: bash
         run: python tools/plugin_check.py claude-code
