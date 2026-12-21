@@ -1,7 +1,8 @@
 # ATRIO: working in this repository
 
 This repository holds the ATRIO standard (`skills/atrio/STANDARD.md`) and the harness that runs it. Its own trio
-develops it under the same standard. Read the standard's §0 to §2 before acting.
+develops it under the same standard. A role reads what its role skill names; any other
+session reads the standard's §0 to §2 before acting.
 
 The vision: README.md and docs/vision.md, written by the CEO, say why this organisation exists and what it should feel like. Read them at
 session start and weigh work against it. The standard and the skills are the rules. A gap between them goes to the CEO,
