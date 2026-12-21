@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 23:13 UTC (Words28's second worker running; CIGate1 merging, slow but moving; Monitor149 next). Seat
+Last event covered: 2026-12-21 23:16 UTC (CIGate1's first merge run timed out, second run started 23:16; Words28's second worker running; Monitor149 next). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -47,8 +47,8 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
     Monitor149. D: the role skills' text, with Monitor in their matcher, for the `/atrio` window.
   - Size C in its lane file, from Monitor149's measured spend, BEFORE it opens; A (additions included), B and D are sized there.
   - Milestone reports only: the trial signing's result, lane A ready for the CEO, or a stop.
-- **CIGate1 is merging** at 8fdf73e (`tools/merge.py`, background shell task `bsx1y48a9`, started about 22:20 UTC, about 30
-  min). When it ends: its MERGED line, the public check at that commit read, then the next two.
+- **CIGate1 is merging** at 8fdf73e (`tools/merge.py`, second run, background shell task `bagfsho2j`, started 23:16 UTC; the first was refused at the
+  suite's 3,600 s limit, no test failed). When it ends: its MERGED line, the public check at that commit read, then the next two.
 - **Lane Spend127 (PR 9): ready to merge** once the merge tool is free: `issue/atrio-20261219-1-spend127`, head
   f76b7ebe1c39168c5626775339c08d8c17ef6c27; record and merging line are on main.
 - **Lane Gauge272: open it from `main` as soon as CIGate1 is merged.** Its worker brief, sizes (10M/18M) and its two
@@ -148,6 +148,8 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **Check each lane's paths against `ceo_gated`** at its opening and before its merge. A CEO-gated text that must
   match code goes on the same branch (`/cto/85`), with a go record in the tool's form (`kind: go`, `paths` a list).
 - **Gate 1 counts a spawn as a record too:** the state file is written and pushed after the last spawn or message of a turn.
+- **No PowerShell tool, connectors or shipped skills on this checkout** since 2026-12-22 (`atrio-20261222-8`): Bash only.
+- **One long test run at a time:** while a merge runs, no agent runs the guard's, `test_atrio_check.py`'s or `test_merge.py`'s tests; say so in each brief.
 - **Before recording a verdict,** look in the reviewer's transcript for a compaction (STANDARD §5): `compact_boundary` in its `subagents/agent-*<id>.jsonl`.
 - **Fix rounds go to fresh narrow agents.** Spawn before the short-step line, or carry it into this file.
 - **Gate 1:** write the state file LAST in a step (after the lane file and after any sent message): send first, then write and push the state.

@@ -16,8 +16,8 @@ Role windows are measured apart: the pilot's line is a share of 40% or less.
 
 ## Lanes
 
-- **Lane Words28 (A)**: `issue/atrio-20261222-6-words28`, all of 2.8's gated wording on one branch. CEO-gated: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`, `docs/vision.md`, `.github/workflows/check.yml`, `CLAUDE.md` (`/cto/3`).
-- **Lane Templates28 (B)**: `issue/atrio-20261222-6-templates28`, opened from lane A's head when A is built: its tests tie the templates to the standard's new words (convention 14 of `docs/architecture.md`), so they cannot pass without them. No CEO-gated path.
+- **Lane Words28**: `issue/atrio-20261222-6-words28`, the brief's lane A: all of 2.8's gated wording on one branch. CEO-gated: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`, `docs/vision.md`, `.github/workflows/check.yml`, `CLAUDE.md` (`/cto/3`).
+- **Lane Templates28**: `issue/atrio-20261222-6-templates28`, the brief's lane B, opened from lane A's head when A is built: its tests tie the templates to the standard's new words (convention 14 of `docs/architecture.md`), so they cannot pass without them. No CEO-gated path.
 
 C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` window.
 
@@ -66,6 +66,7 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
 
 ## Lane states
 
+- 2026-12-21 23:16 UTC Lane Templates28: not open yet; it opens from lane Words28's head when that lane's second worker is done.
 - 2026-12-21 23:12 UTC Lane Words28: BUILT at e910c74 (Sonnet 5.6, medium; about 172k of context; six commits, one per gated file). Ensures 1 to 4 and 7 met. Ensures 5 was written too wide (corrected above). Ensures 6 is open: `tools/test_docs_release_true.py` fails on the version line of `docs/facts.md`, which was outside the lane. A fresh Sonnet worker does ensures 8, 9 and 10 and closes 6; then the review.
 - 2026-12-21 23:01 UTC Lane Words28: ensures 8 and 9 added (`/cto/3`), before its review. The first worker built ensures 1 to 7 (six commits, tests running, about 162k of context); a fresh narrow Sonnet worker adds these two.
 - 2026-12-21 22:44 UTC Lane Words28: opened from main; a Sonnet 5.6 worker, then one Opus 5.6 review, the Architect's reading, then the CEO's page through the CTO. Merges after v2.7.2's tag.
