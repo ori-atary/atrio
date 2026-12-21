@@ -68,7 +68,7 @@ List, with paths:
   - the standard names (`.claude/skills/<p>-{cto,architect,tl}` and their `-oldtonew`);
   - any other skill whose description makes it a CTO, orchestrator, architect or team lead (read the frontmatter of
     every `.claude/skills/*/SKILL.md`).
-- **sub-agent definitions** in `.claude/agents/`, with their `model:` and `tools:` lines.
+- **sub-agent definitions** in `.claude/agents/`, with their `model:`, `effort:` and `tools:` lines.
 - **guards and gauge:** `.claude/atrio.json`, `.claude/roleopt.json`, and every hook, each listed as found: in
   `.claude/settings.json` and `.claude/settings.local.json`, and `hooks:` in the frontmatter of every skill under
   `.claude/skills/` and every agent under `.claude/agents/`.
@@ -185,7 +185,7 @@ the human to confirm the case, with the guess as the recommended answer.
    for the go; the CEO may exclude items by number.
 7. **On go, this window applies, in this order,** skipping every name step 3 holds back:
    1. renames and their sweep;
-   2. sub-agent `model:`, `tools:` and `autoCompactWindow` lines;
+   2. sub-agent `model:`, `effort:`, `tools:` and `autoCompactWindow` lines;
    3. the profile, `.claude/atrio/PROFILE.md`, written as mode B step 1 writes it, from this audit's findings and
       `<skill>/templates/profile-section.md`; a profile already there is kept and only its missing sections are
       appended. Its P0 to P3 section and its architecture line are read from the project's board, or the CEO is
@@ -271,7 +271,7 @@ yes. The restart that step asks for costs nothing here: there is no work yet to 
      both the charter (item 5) and STANDARD §8 (items 4 and 7).
    - **Each `-oldtonew` skill** holds what `skills/compaction-roleopt/SKILL.md` ("The skills") gives it, under about
      30 lines: its in-place steps end with the gauge's `handed-off`.
-   - **The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow` to a declared
+   - **The worker, reviewer and helper definitions** name `model:` and `effort:` and set `autoCompactWindow` to a declared
      backstop: 684,000 for the 1,000,000-token models the agents run on here (the CEO's decision of 2026-12-18 on
      consult `atrio-20261218-3`, part 4). A sub-agent has no hand-over line: its record is its pushed branch or its
      final answer (STANDARD §5), so for it a compaction is an accident the plan avoids. The TL sizes each lane so
@@ -293,7 +293,7 @@ yes. The restart that step asks for costs nothing here: there is no work yet to 
      a smaller scope (STANDARD §5), the TL tells the CTO, and nothing raises the value. A worker and a reviewer
      point to STANDARD §5. An agent file already in `.claude/agents/` is never replaced: list it for the CEO.
    - **The helper definitions** `.claude/agents/<p>-{cto,architect,tl}-helper.md` (STANDARD §1, §12): the economical
-     tier in `model:`, and `tools:` Read, Grep, Glob and Bash, with WebFetch and WebSearch added for the Architect's;
+     tier in `model:`, its `effort:`, and `tools:` Read, Grep, Glob and Bash, with WebFetch and WebSearch added for the Architect's;
      no tool that writes a file, starts an agent, sends a message, notifies the user or reaches a connector. The body
      is `<skill>/templates/helper.md`: its core, word for word the same in all three, then the one part fitted to
      the role.
