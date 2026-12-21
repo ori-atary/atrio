@@ -11,9 +11,10 @@ Three kinds of test:
   - a decoy: GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE name a decoy repository while each tool and two test fixtures
     run git; their work lands in the repository they name and the decoy stays byte for byte as it was;
   - a source scan: no file under tools/ or skills/, nor install.py, starts git through subprocess or os outside a
-    run_git. Its limit: it sees a command written in the call or assigned in the same function; a command built
+    run_git. Its limit: it sees a command written in the call, or assigned to a name (`=`, `+=`, or an annotation
+    with a value) in the same function, an enclosing function or the module (backlog item 125); a command built
     elsewhere and run through a runner of another name (the rehearsal's Target.run, which cleans its own
-    environment and has a test below) is beyond it.
+    environment and has a test below), an attribute (`self.cmd`), a `:=` or a tuple target is beyond it.
 """
 import ast
 import importlib.util
@@ -270,14 +271,29 @@ def raw_git_calls(source, rel):
 
     # the module, each class and each function is a scope; a call belongs to the innermost one
     scopes = [tree] + [n for n in ast.walk(tree) if isinstance(n, SCOPES)]
+    owns = {id(scope): list(_own_nodes(scope)) for scope in scopes}
+    assigned = {id(scope): _assigned(owns[id(scope)]) for scope in scopes}
+    enclosing = {}  # each scope's scopes outside it, innermost first, the module last
     for scope in scopes:
-        own = list(_own_nodes(scope))
-        assigned = {}
-        for node in own:
-            if isinstance(node, ast.Assign):
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        assigned.setdefault(target.id, []).append(node.value)
+        for node in owns[id(scope)]:
+            if isinstance(node, SCOPES):
+                enclosing[id(node)] = [scope] + enclosing.get(id(scope), [])
+
+    def values(scope, name):
+        """What `name` may hold where `scope` reads it, as Python resolves a name: the scope's own assignments
+        when it has any, else those of the nearest enclosing function, else the module's. A class body is no
+        enclosing scope for the functions inside it."""
+        if name in assigned[id(scope)]:
+            return assigned[id(scope)][name]
+        for outer in enclosing.get(id(scope), []):
+            if isinstance(outer, ast.ClassDef):
+                continue
+            if name in assigned[id(outer)]:
+                return assigned[id(outer)][name]
+        return ()
+
+    for scope in scopes:
+        own = owns[id(scope)]
         for node in own:
             if not (isinstance(node, ast.Call) and starts_process(node)):
                 continue
@@ -285,7 +301,7 @@ def raw_git_calls(source, rel):
             if command is None:
                 continue
             names = {n.id for n in ast.walk(command) if isinstance(n, ast.Name)}
-            git = _names_git(command) or any(_names_git(v) for n in names for v in assigned.get(n, ()))
+            git = _names_git(command) or any(_names_git(v) for n in names for v in values(scope, n))
             if not git or (getattr(scope, "name", None) == "run_git" and rel in HELPERS):
                 continue
             if any(RAW_ON_PURPOSE in line for line in lines[node.lineno - 1:node.end_lineno]):
@@ -295,6 +311,24 @@ def raw_git_calls(source, rel):
 
 
 SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+
+
+def _assigned(nodes):
+    """{name: [the values assigned to it]} over `nodes`: a plain `=` (each target that is a name), an augmented one
+    (`cmd += [...]`, which adds its value to what the name held) and an annotated one with a value
+    (`cmd: list = [...]`)."""
+    found = {}
+    for node in nodes:
+        if isinstance(node, ast.Assign):
+            targets = node.targets
+        elif isinstance(node, (ast.AugAssign, ast.AnnAssign)) and node.value is not None:
+            targets = [node.target]
+        else:
+            continue
+        for target in targets:
+            if isinstance(target, ast.Name):
+                found.setdefault(target.id, []).append(node.value)
+    return found
 
 
 def _own_nodes(scope):
@@ -328,6 +362,25 @@ SAMPLES = [
     ('import subprocess\nsubprocess.run(["python", "--git-dir", "git_hours.py"])\n', "x.py", []),
     ('import subprocess\nsubprocess.run(["git", "status"],  %s: a control\n               cwd=".")\n'
      % RAW_ON_PURPOSE, "x.py", []),
+    # backlog item 125: the three forms the GitEnv review found the scan missed (should-fix 1)
+    ('import subprocess, sys\ndef f():\n    cmd = [sys.executable]\n    cmd += ["git", "status"]\n'
+     '    subprocess.run(cmd)\n', "x.py", [5]),
+    ('import subprocess\ndef f():\n    cmd: list[str] = ["git", "status"]\n    subprocess.run(cmd)\n', "x.py", [4]),
+    ('import subprocess\nGIT = ["git", "status"]\ndef f():\n    subprocess.run(GIT)\n', "x.py", [4]),
+    ('import subprocess\nGIT = ["git"]\nclass T:\n    def m(self, r):\n        return subprocess.run(GIT + ["-C", r])\n',
+     "x.py", [5]),
+    ('import subprocess\nGIT: str = "git"\nsubprocess.run([GIT, "log"])\n', "x.py", [3]),
+    ('import subprocess\ndef outer():\n    cmd = ["git", "log"]\n    def inner():\n        subprocess.run(cmd)\n'
+     '    return inner\n', "x.py", [5]),
+    # and what they must not catch: a local name shadows the module's, a class body is no enclosing scope, an
+    # annotation with no value assigns nothing, and a module constant that names no git stays quiet
+    ('import subprocess, sys\nCMD = ["git", "log"]\ndef f():\n    CMD = [sys.executable, "-V"]\n'
+     '    subprocess.run(CMD)\n', "x.py", []),
+    ('import subprocess, sys\nCMD = [sys.executable, "-V"]\nclass T:\n    CMD = ["git", "log"]\n'
+     '    def m(self):\n        subprocess.run(CMD)\n', "x.py", []),
+    ('import subprocess, sys\ndef f():\n    cmd: list\n    cmd = [sys.executable]\n    subprocess.run(cmd)\n',
+     "x.py", []),
+    ('import subprocess, sys\nPY = [sys.executable, "-V"]\ndef f():\n    subprocess.run(PY)\n', "x.py", []),
 ]
 
 
