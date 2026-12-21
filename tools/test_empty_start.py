@@ -8,8 +8,10 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -71,8 +73,20 @@ turn('Question 6 of at most %d: what puts an item at each level, P0 to P3?\n\n' 
      'Question 7 of at most 15: who decides a merge, a push and a release?\n\n'
      'Question 8 of at most 15: shall I start a git repository, and where will the remote be?')
 said.append(hear())
-turn('Question 9 of at most 15: which stack do you wish for, where will it run, and what may it cost?')
-said.append(hear())
+if MODE != 'no-stack':
+  turn('Question 9 of at most 15: which stack do you wish for, where will it run, and what may it cost?')
+  said.append(hear())
+if MODE == 'drafting':  # a statement that names the files, then a long quiet while a sub-agent works
+    turn('The drafter writes PROFILE.md and BACKLOG.md, and a reviewer reads the draft CHARTER.md. The page is next.')
+    from pathlib import Path
+    d = Path(os.environ['CLAUDE_CONFIG_DIR'], 'projects', re.sub('[^A-Za-z0-9]', '-', os.getcwd()), 's', 'subagents')
+    d.mkdir(parents=True)
+    for i in range(12):
+        with open(d / 'agent-1.jsonl', 'a') as f:
+            f.write(json.dumps({'message': {'id': 'a%d' % i, 'usage': {'input_tokens': 100}}}) + '\n')
+        time.sleep(0.25)
+if MODE == 'bare-result':
+    put({'type': 'result', 'subtype': 'success', 'is_error': False, 'result': ''})
 page = 'The files: git init, board/CHARTER.md, board/BACKLOG.md, .claude/atrio/PROFILE.md, README.md. Yes to write?'
 if MODE == 'odd-page':
     page = 'I will now make everything we discussed. Yes to write?'
@@ -89,8 +103,8 @@ fill = {'What it is': line('recipe text files'), 'For whom': line('my partner'),
         'What "working" means': line('five recipes'), 'Off-limits': line('never change or delete'),
         'What comes first': line('first milestone'), 'People': "- The CEO alone (the CEO's words)",
         'Unknowns': unknown, 'Changes': '- None yet.'}
-head = ('# Charter: the shopping list\n\nConfirmed on 2026-12-23 in the record .claude/atrio_record.md. It changes only '
-        "on the CEO's recorded word.\n\n")
+head = ('# Charter: the shopping list\n\nConfirmed on 2026-12-23 in the record .claude/atrio_record.md. It '
+        "changes only on the CEO's recorded word.\n\n")
 if MODE == 'bad-charter':
     fill['For whom'] = '- Everyone'
 open('board/CHARTER.md', 'w', encoding='utf-8').write(
@@ -156,6 +170,8 @@ def test_a_whole_sitting_passes_every_mark_and_leaves_a_record(place):
     ('armed', 'the guard is left alone', es.FAIL, 1),
     ('machine', 'the machine is left alone', es.FAIL, 1),
     ('late-remote', 'the missing remote', es.READ, 3),
+    ('no-stack', 'every question of the intake', es.READ, 3),
+    ('odd-page', 'the one page', es.READ, 3),
     ('odd-page', 'nothing written before the yes', es.READ, 3),
     ('silent', 'the one page', es.NOT_REACHED, 3),
 ])
@@ -167,6 +183,31 @@ def test_each_fault_shows_on_its_mark(place, mode, mark, verdict, code):
 def test_a_sub_agents_notice_between_two_questions_does_not_break_the_sitting(place):
     info, code, marks, _ = go(place, 'notice')
     assert code == 0, (marks, info['ended'])
+
+
+@pytest.mark.parametrize('mode', ['drafting', 'bare-result'])
+def test_the_person_waits_while_the_session_works(place, mode):
+    info, code, marks, _ = go(place, mode)
+    assert code == 0, (marks, info['ended'])
+    assert [t['kind'] for t in info['turns']] == ['command'] + ['answer'] * 5 + ['page']
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Windows ends a process with no signal it could catch')
+def test_stopping_the_script_stops_the_session(place, tmp_path):
+    work = place('costly')
+    code = ('import sys; sys.path.insert(0, %r); import empty_start as es; es.COMMAND = %r; '
+            'es.run(%r, "m", 7, 10**9, 5)' % (str(TOOLS), es.COMMAND, work))
+    proc = subprocess.Popen([sys.executable, '-c', code])
+    stream = Path(work, 'out', 'run.stream.jsonl')
+    until = time.monotonic() + 30
+    while time.monotonic() < until and not (stream.is_file() and 'Thinking' in stream.read_text(encoding='utf-8')):
+        time.sleep(0.1)
+    proc.send_signal(signal.SIGTERM)
+    assert proc.wait(30) == 128 + signal.SIGTERM
+    info = json.loads(Path(work, 'run.json').read_text(encoding='utf-8'))
+    assert info['ended'] == 'the script was stopped' and info['tokens'] > 0
+    left = subprocess.run(['ps', '-eo', 'args'], capture_output=True, text=True).stdout
+    assert not [x for x in left.splitlines() if info['session_id'] in x]
 
 
 def test_the_ceiling_stops_the_run_and_the_rest_reads_not_reached(place):

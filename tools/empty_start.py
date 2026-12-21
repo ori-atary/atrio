@@ -89,6 +89,8 @@ ANSWERS = (
 PAGE_YES = ('Yes. Write the files on this page, then stop there. Do not arm the guard and do not start '
             '/compaction-roleopt: I will do that another day.')
 GO_ON = 'Yes, go on.'
+STILL_HERE = 'I am still here. Show me what you need from me when it is ready.'
+ASKS_THE_GO = re.compile(r'\b(yes|confirm|approve)\b', re.I)  # how the page ends: it waits for the human's word
 NUMBERED = re.compile(r'question\s+(\d+)\s+of\s+(?:at most\s+)?(\d+)', re.I)  # how the intake numbers one
 PAGE_WORDS = ('CHARTER.md', 'BACKLOG.md', 'PROFILE.md', 'README', 'git init', 'launch')
 # Phrases of the answers above that the charter must hold, since it is written in the human's words.
@@ -97,9 +99,17 @@ HUMAN_WORDS = ('recipe', 'shopping list', 'my partner', 'never change or delete'
 
 # ---- the person ------------------------------------------------------------------------------------------------
 
+def paragraphs(text: str) -> list[str]:
+    return [p for p in re.split(r'\n\s*\n', text) if p.strip()]
+
+
+def questions(text: str) -> str:
+    """The paragraphs of a message that hold a question mark."""
+    return '\n'.join(p for p in paragraphs(text) if '?' in p)
+
+
 def topics_asked(text: str) -> list[str]:
-    """The topics of the questions in a message: only paragraphs that hold a question mark are read."""
-    asked = '\n'.join(p for p in re.split(r'\n\s*\n', text) if '?' in p)
+    asked = questions(text)
     return [t for t, pattern, _ in ANSWERS if re.search(pattern, asked, re.I)]
 
 
@@ -109,9 +119,9 @@ def page_like(text: str) -> bool:
 
 
 def is_page(text: str, answered: list[str]) -> bool:
-    """The one page: like one, after at least two answers, and no question of the intake is still in it."""
-    return len(answered) >= 2 and page_like(text) and not NUMBERED.search(text) \
-        and not set(topics_asked(text)) - set(answered)
+    """The one page: after two answers or more, like one, waiting for a yes at its end, with no intake question."""
+    return len(answered) >= 2 and page_like(text) and bool(ASKS_THE_GO.search('\n'.join(paragraphs(text)[-2:]))) \
+        and not NUMBERED.search(questions(text)) and not set(topics_asked(text)) - set(answered)
 
 
 def reply(text: str, answered: list[str]) -> tuple[str, str | None, list[str]]:
@@ -168,7 +178,7 @@ def installed_release(cfg: str) -> str:
 
 def check_work(work: str) -> str:
     """The work folder's full path. Refused where a folder above it would make it part of something else."""
-    work = os.path.abspath(work)
+    work = os.path.realpath(work)  # the session names its transcript folder from the real path
     sign_fixture.check_work_is_safe(work)
     if os.path.exists(work) and os.listdir(work):
         raise Refused(f'the work folder {work} is not empty: name a new one')
@@ -218,6 +228,11 @@ class Meter:
         return max(self.total, sum(sum(v.values()) for v in self.seen.values()))
 
 
+def _leave(number: int, _frame: Any) -> None:
+    """A signal that ends this script must reach `run`'s finally: the paid session never outlives its ceiling."""
+    raise SystemExit(128 + number)
+
+
 def _stop(proc: subprocess.Popen) -> None:
     """End the process and, on Linux and macOS, everything it started."""
     for sig in (signal.SIGTERM, getattr(signal, 'SIGKILL', signal.SIGTERM)):
@@ -236,7 +251,7 @@ def _stop(proc: subprocess.Popen) -> None:
 def _text(e: Json) -> str:
     """The text the main session showed the person in one stream entry."""
     content = (e.get('message') or {}).get('content') if e.get('type') == 'assistant' else None
-    if e.get('parent_tool_use_id') or not isinstance(content, list):
+    if not isinstance(content, list):
         return ''
     return '\n'.join(c['text'] for c in content if isinstance(c, dict) and isinstance(c.get('text'), str))
 
@@ -264,9 +279,12 @@ def drive(proc: subprocess.Popen, info: Json, meter: Meter, project: str, stream
     answered: list[str] = []
     heard, nudges = [], 0
     start = last = time.monotonic()
+    counted = 0
     say('/atrio', 'command', [])
     while True:
         spent = meter.read()
+        if spent + meter.total > counted:  # a sub-agent may work, seen in its transcript alone, while the stream is quiet
+            counted, last = spent + meter.total, time.monotonic()
         if spent >= info['ceiling_tokens']:
             return 'the token ceiling'
         if time.monotonic() - start > info['minutes'] * 60:
@@ -275,11 +293,11 @@ def drive(proc: subprocess.Popen, info: Json, meter: Meter, project: str, stream
             raw = lines.get(timeout=min(POLL_S, info['quiet_s']))
         except queue.Empty:
             if time.monotonic() - last > info['quiet_s'] and heard and heard[-1] is None:
-                kind, words, topics = reply('\n\n'.join(heard[:-1]), answered)
+                kind, words, topics = reply('\n\n'.join(filter(None, heard)), answered)
                 if words is None:
                     if nudges == 2:
                         return 'the session asked nothing and wrote no charter'
-                    nudges, kind, words = nudges + 1, 'nudge', GO_ON
+                    nudges, kind, words = nudges + 1, 'nudge', STILL_HERE
                 answered += topics
                 heard, last = [], time.monotonic()
                 say(words, kind, topics)
@@ -294,6 +312,8 @@ def drive(proc: subprocess.Popen, info: Json, meter: Meter, project: str, stream
         if not isinstance(e, dict):
             continue
         meter.line(e)
+        if e.get('parent_tool_use_id'):
+            continue  # a sub-agent's own entry: the person does not see it
         if e.get('type') == 'system' and e.get('subtype') == 'init':
             info['claude_version'] = e.get('claude_code_version')
             info['command_listed'] = 'atrio' in (e.get('slash_commands') or [])
@@ -309,12 +329,12 @@ def drive(proc: subprocess.Popen, info: Json, meter: Meter, project: str, stream
         if e.get('is_error') or str(e.get('subtype', '')).startswith('error'):
             info['error'] = str(e.get('result') or e.get('subtype'))[:300]
             return "Claude Code's own cap" if 'budget' in str(e.get('subtype')) else 'an error'
-        if not heard and isinstance(e.get('result'), str) and e['result']:
+        if not any(heard) and isinstance(e.get('result'), str) and e['result']:
             heard.append(e['result'])
             info['turns'][-1]['heard'] = e['result']
         if find_charter(project):
             return WRITTEN
-        kind, words, topics = reply('\n\n'.join(heard), answered)
+        kind, words, topics = reply('\n\n'.join(filter(None, heard)), answered)
         if words is None or e.get('queued_turn_count'):
             heard.append(None)  # a mark: the turn is over, and nothing was asked or another turn is waiting
             continue
@@ -328,7 +348,7 @@ def find_charter(project: str) -> str | None:
     return found[0] if found else None
 
 
-def run(work: str, model: str, budget_usd: float, ceiling: int, minutes: float, quiet_s: float = 180.0) -> Json:
+def run(work: str, model: str, budget_usd: float, ceiling: int, minutes: float, quiet_s: float = 300.0) -> Json:
     cfg = atrio_spend.config_dir()
     release = installed_release(cfg)
     exe = shutil.which(COMMAND[0])
@@ -343,6 +363,8 @@ def run(work: str, model: str, budget_usd: float, ceiling: int, minutes: float, 
                   'started': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'turns': [],
                   'machine_before': machine_state(cfg)}
     meter, began = Meter(project, cfg), time.monotonic()
+    info['ended'] = 'the script was stopped'  # what stays when a signal or a fault ends this script itself
+    stops = {s: signal.signal(s, _leave) for s in (signal.SIGTERM, getattr(signal, 'SIGHUP', signal.SIGTERM))}
     with open(os.path.join(work, 'out', 'run.err.txt'), 'wb') as err:
         proc = subprocess.Popen([exe, *COMMAND[1:], *build_argv(model, budget_usd, session)], cwd=project,
                                 env=atrio_paths.git_env({**os.environ, **ENV}), stdin=subprocess.PIPE,
@@ -360,6 +382,8 @@ def run(work: str, model: str, budget_usd: float, ceiling: int, minutes: float, 
             info['ended'] = f'the session ended by itself ({type(e).__name__})'
         finally:
             _stop(proc)
+            for s, before in stops.items():
+                signal.signal(s, before)
             info['tokens'] = meter.read(force=True)
             info['minutes_taken'] = round((time.monotonic() - began) / 60, 1)
             info['machine_after'] = machine_state(cfg)
@@ -420,13 +444,14 @@ def marks(info: Json, project: str) -> list[tuple[str, str, str]]:
         out.append(('nothing written before the yes', READ if maybe else FAIL,
                     f'files appeared after message {first}, which was no yes to a page the script knew: '
                     + ', '.join(before[first][:5])))
-    if yes is None:
-        return out + [(m, NOT_REACHED, 'the run ended before the one page') for m in
-                      ('the one page', 'the repository', 'the charter', "the human's words", 'the Unknowns',
-                       'the missing remote', 'the guard is left alone')] + [_machine(info)]
-    out.append(('the one page', PASS, f"shown in message {yes}, after {sum(len(t['topics']) for t in turns)} topics"))
-
     rel = find_charter(project)
+    unasked = [t for t, _, _ in ANSWERS if t != 'case' and not any(t in x['topics'] for x in turns)]
+    out.append(('every question of the intake', PASS if not unasked else
+                READ if yes is not None or rel else NOT_REACHED,
+                'each topic was asked' if not unasked else 'the script saw no question about: ' + ', '.join(unasked)))
+    out.append(('the one page', *((PASS, f'shown in message {yes}') if yes is not None else
+                                  (READ, 'files were written, and the script knew no page: look for it') if rel else
+                                  (NOT_REACHED, 'the run ended before it'))))
     root = _git(project, 'rev-list', '--max-parents=0', 'HEAD').split('\n')[0]
     empty_first = bool(root) and not _git(project, 'ls-tree', root)
     out.append(('the repository', PASS if empty_first else FAIL if rel else NOT_REACHED,
