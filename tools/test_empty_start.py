@@ -26,7 +26,7 @@ import scratch_dir  # noqa: E402
 pytestmark = pytest.mark.skipif(shutil.which('git') is None, reason='git is not installed')
 
 STAND_IN = r'''
-import json, os, re, subprocess, sys, time
+import json, os, re, signal, subprocess, sys, time
 SKILL, MODE = sys.argv[1], sys.argv[2]
 sys.path.insert(0, os.path.join(SKILL, 'tools'))
 import atrio_paths
@@ -55,6 +55,7 @@ hear()
 if MODE == 'early':
     open('notes.md', 'w').write('x')
 if MODE == 'costly':
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
     turn('Thinking', tokens=9000000); time.sleep(60)
 if MODE == 'usd':
     turn('', subtype='error_max_budget_usd', is_error=True); hear()
@@ -86,7 +87,9 @@ if MODE == 'drafting':  # a statement that names the files, then a long quiet wh
             f.write(json.dumps({'message': {'id': 'a%d' % i, 'usage': {'input_tokens': 100}}}) + '\n')
         time.sleep(0.25)
 if MODE == 'bare-result':
-    put({'type': 'result', 'subtype': 'success', 'is_error': False, 'result': ''})
+    turn('A note.')
+    for _ in 'ab':
+        put({'type': 'result', 'subtype': 'success', 'is_error': False, 'result': ''})
 page = 'The files: git init, board/CHARTER.md, board/BACKLOG.md, .claude/atrio/PROFILE.md, README.md. Yes to write?'
 if MODE == 'odd-page':
     page = 'I will now make everything we discussed. Yes to write?'
@@ -136,6 +139,7 @@ def place(tmp_path, monkeypatch):
     script = tmp_path / 'stand_in.py'
     script.write_text(STAND_IN, encoding='utf-8')
     monkeypatch.setattr(es, 'POLL_S', 0.1)
+    monkeypatch.setattr(es, 'STOP_S', 1)
     yield lambda mode: monkeypatch.setattr(es, 'COMMAND', [sys.executable, str(script), str(SKILL), mode]) \
         or os.path.join(base, mode)
     shutil.rmtree(base, ignore_errors=True)
@@ -196,13 +200,15 @@ def test_the_person_waits_while_the_session_works(place, mode):
 def test_stopping_the_script_stops_the_session(place, tmp_path):
     work = place('costly')
     code = ('import sys; sys.path.insert(0, %r); import empty_start as es; es.COMMAND = %r; '
-            'es.run(%r, "m", 7, 10**9, 5)' % (str(TOOLS), es.COMMAND, work))
+            'es.STOP_S = 1; es.run(%r, "m", 7, 10**9, 5)' % (str(TOOLS), es.COMMAND, work))
     proc = subprocess.Popen([sys.executable, '-c', code])
     stream = Path(work, 'out', 'run.stream.jsonl')
     until = time.monotonic() + 30
     while time.monotonic() < until and not (stream.is_file() and 'Thinking' in stream.read_text(encoding='utf-8')):
         time.sleep(0.1)
     proc.send_signal(signal.SIGTERM)
+    time.sleep(0.5)
+    proc.send_signal(signal.SIGTERM)  # the session ignores the first, and the person asks again
     assert proc.wait(30) == 128 + signal.SIGTERM
     info = json.loads(Path(work, 'run.json').read_text(encoding='utf-8'))
     assert info['ended'] == 'the script was stopped' and info['tokens'] > 0
@@ -243,8 +249,11 @@ def test_a_question_that_names_the_pages_files_is_no_page():
              'Question 4 of at most 15: what is off-limits?', 'off-limits')):
         assert es.page_like(text) and es.reply(text, ['case', 'purpose'])[0] == 'answer'
         assert es.reply(text, ['case', 'purpose'])[2] == [topic]
-    page = 'git init, board/CHARTER.md, BACKLOG.md. Yes to write?'
-    assert es.reply(page, ['case', 'purpose'])[0] == 'page'
+    files = 'git init, board/CHARTER.md, BACKLOG.md. '
+    for end in ('Yes to write?', 'Say "yes" to accept it.', 'Please confirm, or tell me what to change.'):
+        assert es.reply(files + end, ['case', 'purpose'])[0] == 'page', end
+    for end in ('I will then show you the one page for your yes.', 'You confirm the page after that.'):
+        assert es.reply(files + end, ['case', 'purpose'])[0] == 'nothing', end
 
 
 def test_the_tool_works_through_a_link_to_its_folder(place, tmp_path):

@@ -59,6 +59,7 @@ PASS, FAIL, READ, NOT_REACHED = 'PASS', 'FAIL', 'READ', 'NOT REACHED'
 BUDGET_EMPTY = 15          # skills/atrio/SKILL.md section 3 step 3: the empty case's budget, in questions
 AT_ONCE = 3                # the same step: up to three questions together
 POLL_S = 10.0
+STOP_S = 15               # how long a session gets to end before it is killed
 WRITTEN = 'the charter is written'
 # The first write of /atrio is a commit, so git needs a name: a made-up one, for this run alone.
 ENV = {'ENABLE_CLAUDEAI_MCP_SERVERS': 'false', 'GIT_AUTHOR_NAME': 'Scripted person',
@@ -90,7 +91,9 @@ PAGE_YES = ('Yes. Write the files on this page, then stop there. Do not arm the 
             '/compaction-roleopt: I will do that another day.')
 GO_ON = 'Yes, go on.'
 STILL_HERE = 'I am still here. Show me what you need from me when it is ready.'
-ASKS_THE_GO = re.compile(r'\b(yes|confirm|approve)\b', re.I)  # how the page ends: it waits for the human's word
+# How the page ends: a question for the human's yes, or an order to say it. "The page for your yes is next" is neither.
+ASKS_THE_GO = re.compile(r'\b(?:yes|confirm|approve)\b[^.!\n]*\?|\b(?:say|reply|answer|type)\W+yes\b|'
+                         r'(?:^|[.!:]\s+)\W*(?:please )?(?:confirm|approve)\b', re.I | re.M)
 NUMBERED = re.compile(r'question\s+(\d+)\s+of\s+(?:at most\s+)?(\d+)', re.I)  # how the intake numbers one
 PAGE_WORDS = ('CHARTER.md', 'BACKLOG.md', 'PROFILE.md', 'README', 'git init', 'launch')
 # Phrases of the answers above that the charter must hold, since it is written in the human's words.
@@ -120,7 +123,7 @@ def page_like(text: str) -> bool:
 
 def is_page(text: str, answered: list[str]) -> bool:
     """The one page: after two answers or more, like one, waiting for a yes at its end, with no intake question."""
-    return len(answered) >= 2 and page_like(text) and bool(ASKS_THE_GO.search('\n'.join(paragraphs(text)[-2:]))) \
+    return len(answered) >= 2 and page_like(text) and bool(ASKS_THE_GO.search('\n'.join(paragraphs(text)[-3:]))) \
         and not NUMBERED.search(questions(text)) and not set(topics_asked(text)) - set(answered)
 
 
@@ -241,7 +244,7 @@ def _stop(proc: subprocess.Popen) -> None:
         except OSError:
             return
         try:
-            proc.wait(15)
+            proc.wait(STOP_S)
             return
         except subprocess.TimeoutExpired:
             continue
@@ -283,7 +286,7 @@ def drive(proc: subprocess.Popen, info: Json, meter: Meter, project: str, stream
     say('/atrio', 'command', [])
     while True:
         spent = meter.read()
-        if spent + meter.total > counted:  # a sub-agent may work, seen in its transcript alone, while the stream is quiet
+        if spent + meter.total > counted:  # a sub-agent may work while the stream is quiet
             counted, last = spent + meter.total, time.monotonic()
         if spent >= info['ceiling_tokens']:
             return 'the token ceiling'
@@ -321,7 +324,7 @@ def drive(proc: subprocess.Popen, info: Json, meter: Meter, project: str, stream
             heard.pop()  # a later turn, for example a sub-agent's notice: the message goes on
         if _text(e):
             heard.append(_text(e))
-            info['turns'][-1]['heard'] = '\n\n'.join(heard)
+            info['turns'][-1]['heard'] = '\n\n'.join(filter(None, heard))
         if e.get('type') != 'result':
             continue
         info['usd_estimate'] = e.get('total_cost_usd')
@@ -364,7 +367,10 @@ def run(work: str, model: str, budget_usd: float, ceiling: int, minutes: float, 
                   'machine_before': machine_state(cfg)}
     meter, began = Meter(project, cfg), time.monotonic()
     info['ended'] = 'the script was stopped'  # what stays when a signal or a fault ends this script itself
-    stops = {s: signal.signal(s, _leave) for s in (signal.SIGTERM, getattr(signal, 'SIGHUP', signal.SIGTERM))}
+    stops = {s: signal.getsignal(s) for s in {signal.SIGTERM, getattr(signal, 'SIGHUP', signal.SIGTERM)}}
+    stops = {s: before for s, before in stops.items() if before != signal.SIG_IGN}  # nohup's choice stays
+    for s in stops:
+        signal.signal(s, _leave)
     with open(os.path.join(work, 'out', 'run.err.txt'), 'wb') as err:
         proc = subprocess.Popen([exe, *COMMAND[1:], *build_argv(model, budget_usd, session)], cwd=project,
                                 env=atrio_paths.git_env({**os.environ, **ENV}), stdin=subprocess.PIPE,
@@ -381,6 +387,8 @@ def run(work: str, model: str, budget_usd: float, ceiling: int, minutes: float, 
         except OSError as e:  # the process went away while the person was typing
             info['ended'] = f'the session ended by itself ({type(e).__name__})'
         finally:
+            for s in stops:  # a second signal must not cut the stopping short
+                signal.signal(s, signal.SIG_IGN)
             _stop(proc)
             for s, before in stops.items():
                 signal.signal(s, before)
