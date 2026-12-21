@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 22:45 UTC (PR 10 ready to merge; Monitor149 in review; Words28 building; CIGate1 merging). Seat
+Last event covered: 2026-12-21 22:46 UTC (booted again in place; CIGate1 merging; Monitor149 in review; Words28 building). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -92,7 +92,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- 2026-12-21 22:27 UTC to the CTO and the Architect: handed over in place (no reply needed).
+- 2026-12-21 22:46 UTC to the CTO and the Architect: booted again in place (no reply needed). The Architect holds docs commits until I say released.
 
 ## Message ids handled since the last hand-over
 - 2026-12-22 local: the CTO's start, `atrio-20261219-1/cto/9` and `/cto/10`, the lab's version note.
