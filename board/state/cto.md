@@ -11,6 +11,7 @@ Last event covered: 2026-12-22 00:42 local. Re-booted in place after the compact
 - **Models** (`2026-12-22-go-models-5-6.md`): CTO and TL Opus 5.6 medium; Architect Opus 5.6 high, confirmed after the comparison (`atrio-20261222-1`, no clear gap); reviewers Opus 5.6 high; workers and helpers Sonnet 5.6 medium. Claude Code 2.1.354 for all signing runs and the benchmark.
 - **Forecast before the benchmark:** 308M/473M (four PRs 10/16, comparison 6/10, v2.7.2 206/317, Linux 15/23, 2.8 71/107), plus the panel's brief 70M/100M. The benchmark, 145M/216M and a smoke run 110M/165M, needs the CEO's grant.
 
+## Mine next, in this order
 1. **When the CEO has signed in to the lab** (`~/atrio-lab/signin`, `atrio-20261219-1/cto/12`): tell the TL. After the Linux signing is recorded: tell the bench TL to run its isolation check.
 2. **When `docs/consults/atrio-20261222-3.md` is on `main`** (after CIGate1): bring the CEO PR 14's AGENTS.md text with the Architect's added bullet.
 3. **When 2.8's lane A is ready:** one ask to the CEO for all its gated text, at its head. He has seen the models' wording in draft.
