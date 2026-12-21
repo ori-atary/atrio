@@ -13,7 +13,6 @@ Refreshed: 2026-12-22 01:02 local.
 
 - The lighter start: one `/atrio` window with `atrio-20261222-8` (recommended; the CTO gave the line).
 
-- VS Code 0.4.1: his word to put it on GitHub.
 - The Linux lab: sign in once more, into a separate folder, so that no run spends on the benchmark's key (the CTO gave the steps).
 - The wording for the new models: his go on STANDARD §1, `docs/vision.md` and the public check's version, when the CTO brings the branch.
 - The AGENTS.md text of PR 14: his go, when the CTO brings it with the Architect's added line.
