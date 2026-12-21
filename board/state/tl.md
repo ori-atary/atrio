@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 22:21 UTC (the go on the models; PRs 9 and 10 in review; CIGate1 still merging; the lab's Python in). Seat
+Last event covered: 2026-12-21 22:27 UTC (handed over in place; PRs 9 and 10 reviewed; CIGate1 merging; nothing else running). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -29,42 +29,35 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   stage by name; plain `git push` (the guard refuses `-q` for workers); LOCAL.md's machine rules.
 
 ## Work in flight (agent task ids, brief ids)
-- **THE GO IS IN** (`2026-12-22-go-models-5-6.md`, `/cto/9`, `/cto/10`): workers and helpers Sonnet 5.6 at medium effort,
+- **The go is in** (`2026-12-22-go-models-5-6.md`, `/cto/9`, `/cto/10`): workers and helpers Sonnet 5.6 at medium effort,
   reviewers Opus 5.6 at high; state the effort in every spawn; each lane line names the exact model read from the
-  transcript. Signing runs: Claude Code 2.1.354, the role on Opus 5.6 medium, the fixture's sub-agent by full model id.
-- **PR 9 REVIEWED, ready to merge** (`issue/atrio-20261219-1-spend127`, head f76b7ebe1c39168c5626775339c08d8c17ef6c27; its merging
-  line is on main): run `tools/merge.py` once CIGate1 is out of it. **Running:** review of PR 10,
-  agent `a3fd840f57f793f54` (`issue/atrio-20261219-1-checker79`, head f96b5de). Footers already removed.
-- **CIGate1 is merging** at 8fdf73e on its standing PASS (`tools/merge.py`, background shell task `bsx1y48a9`, about 30
-  min). When it ends: its MERGED line, the public check read, "released".
-- **DRAINING since 2026-12-21 22:22 UTC** (short-step line, 281k): both reviewers told to finish and report; no new sub-agent before
-  `handed-off`. Hand over in place when both have reported, or at 330k, or 40 minutes after that time.
-- **NEXT, after the hand-over:** when CIGate1 lands, open lane Gauge272 from the new `main` (its worker brief is in `v2-7-2-prep.md`; Sonnet 5.6,
-  medium). Merge PRs 9 and 10 on their verdicts. Then PR 12 after Gauge272; PR 11 after the v2.7.2 tag; PR 13 is a draft.
-- **Linux runs, nothing launched:** Python 3.14.11 is in the lab (`~/atrio-lab/cpython-3.14.11`). Waiting on the CEO: Claude
-  Code 2.1.354 (its installer starts the program: not mine) and his sign-in. Before a launch check the version and set
-  DISABLE_AUTOUPDATER=1: its 2.1.353 was most likely a hand install on 12-19 (the CTO; not confirmed), not an auto-update. The CTO says when the CEO is done. Trial 14M/20M; item 145 3M/5M.
-- **Before that:**
-- The CTO's 12-21 scope (`2026-12-21-duet-report-choices.md`) is DONE and
-  reported once (23:56 UTC): brief `atrio-20261220-1` (site 13 at 6a0692b, bench 2 at 188d9ec, vscode 10 at 5ce905e;
-  `board/briefs/atrio-20261220-1/lanes.md`); atrio PR 8 merged at 733cd9d (lane Plan272), PR 7 at 8e06803 (Prop28),
-  PR 6 at 882976c (lane Plugin, after one fix round, on the go `2026-12-21-go-plugin-pr6.md`). Spend since the
-  re-boot, every window counted: 24.2M (past the 15M central, inside the 25M buffered; role windows 82%).
-- **v2.7.2's plan is `docs/proposals/v2-7-2-trimmed.md`** (on main since 733cd9d): GuardQuote moved to 2.8; Claude
-  Code 2.1.353 for both signing runs (the TL installs it on the Windows signing machine; the CEO signs in inside the
-  Linux lab); the v2.7.2 note says GuardQuote's three forms stay known and open (settle the outside review's three
-  more forms with the CTO before the note). Lanes, on the CTO's word: CIGate1's merge, GaugeFix (two reviews),
-  Signing on Linux (WSL `atrio-bench`) and Windows 11, the README platforms line (go in advance,
-  `2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md` item 2), CostPerTask, the cut.
-- **Lane CIGate1:** worktree `.worktrees/atrio-20261219-1-cigate1`, branch `issue/atrio-20261219-1-cigate1`, head
-  **8fdf73e457ae3c6174526f12eeeb1ad829b84a84**; reviews b406dac FAIL, 90a7dca PASS-WITH-MINORS, 8fdf73e PASS (records
-  `...-cigate1-*.md`); the TL's live test PASSED (fixture `<scratch>/cigate1-live`). `/cto/8`: 18M central / 27M
-  buffered accepted; it merges into v2.7.2 and its merge removes the conftest xfail mark (a small commit on the
-  branch). Open with the CTO: block or name the "state file written but not committed earlier in the same call" case.
+  agent's transcript. A worker may go to Opus after a failed round.
+- **No sub-agent running** (the reviewers of PRs 9 and 10, `a463d535a10320783` and `a3fd840f57f793f54`, have reported).
+- **CIGate1 is merging** at 8fdf73e (`tools/merge.py`, background shell task `bsx1y48a9`, started about 22:20 UTC, about 30
+  min). When it ends: its MERGED line, the public check at that commit read, then the next two.
+- **Lane Spend127 (PR 9): ready to merge** once the merge tool is free: `issue/atrio-20261219-1-spend127`, head
+  f76b7ebe1c39168c5626775339c08d8c17ef6c27; record and merging line are on main.
+- **Lane Gauge272: open it from `main` as soon as CIGate1 is merged.** Its worker brief, sizes (10M/18M) and its two
+  reviews are in `board/briefs/atrio-20261219-1/v2-7-2-prep.md`: the conftest mark off first, then findings 7, 8, 9.
+- **Lane Checker79 (PR 10): one fix round NOW,** a fresh Sonnet 5.6 worker in a new worktree on
+  `issue/atrio-20261219-1-checker79` (head f96b5de): should-fix 1 of `...-checker79-f96b5de7.md` only (a plain refresh
+  line first, the stripped reading only when there is none; both forms; a test row per case; the two copies byte-equal;
+  the doc line). Then one narrow delta review (Opus 5.6, high), its merging line, the merge.
+- **After them:** PR 12 (1b63628, `issue/duet-125-git-env-scan`) after Gauge272; PR 11 (`issue/duet-87-merge-deletes-branch`)
+  after the v2.7.2 tag; PR 13 is a draft, leave it. The "Generated by" footer comes off each before its merge (9 and 10
+  are done). The bench TL has atrio-bench 3, the vscode TL atrio-vscode 12.
+- **Linux runs, nothing launched** (the plan is in `v2-7-2-prep.md`): Python 3.14.11 is in the lab
+  (`~/atrio-lab/cpython-3.14.11`). Waiting on the CEO for Claude Code 2.1.354 (its installer starts the program: not
+  mine) and his sign-in; the CTO says when. Before a launch check the version and set DISABLE_AUTOUPDATER=1. All signing
+  runs: 2.1.354, the role on Opus 5.6 medium, the fixture's sub-agent by full model id. Trial 14M/20M; item 145 3M/5M.
+- **v2.7.2's plan is `docs/proposals/v2-7-2-trimmed.md`,** amended by the go above (2.1.354, not 2.1.353). The order after
+  Gauge272: the signing on Linux and Windows 11 on one mechanism commit, the facts page, the README platforms line (go in
+  advance, `2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md` item 2), the cut and its note. The note says GuardQuote
+  moved to 2.8 and its forms stay open (settle the outside review's three more forms with the CTO first).
+  `.github/workflows/check.yml` still installs 2.1.353: gated, the CEO's go at its head.
 - **Merged lanes of this brief:** GuardFix 7d716f5, DocsFix 00041e6, PathsFix 877ceac, PublicCheck ed349fd, Cut271
-  6d1969f (v2.7.1 tagged on it, tag f6c3967, install check passed), Plan272, Prop28, Plugin. For the backlog (lanes
-  file): PathsFix's Nice 3; the plugin's nices 5-6 and the round's minors (two long lines; an output folder that
-  contains the repository is allowed).
+  6d1969f (v2.7.1's tag), Plan272 733cd9d, Prop28 8e06803, Plugin 882976c. For the backlog: PathsFix's Nice 3, the
+  plugin's nices 5-6 and its round's minors, Spend127's three nices, CIGate1's open case (named in the docs).
 - gh is signed in, not on PATH: call it by its full path under Program Files.
 - **Branches (`/cto/2`, `/cto/3`):** keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`;
   the merged lanes' worktrees (guardfix, docsfix, pathsfix) may be removed after their branches are deleted by the CTO.
@@ -78,11 +71,10 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None.
 
 ## Messages sent, not yet acknowledged
-- 2026-12-21 22:21 UTC to the CTO: the lab's Python is in; 2.1.354 and the sign-in are the CEO's, with the lines to paste.
+- 2026-12-21 22:27 UTC to the CTO and the Architect: handed over in place (no reply needed).
 
 ## Message ids handled since the last hand-over
-- 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/8`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
-  `-18-1/architect/14`, and acks of holds (no ack needed).
+- 2026-12-22 local: the CTO's start, `atrio-20261219-1/cto/9` and `/cto/10`, the lab's version note.
 
 ## Messages drafted, not sent
 - None.
