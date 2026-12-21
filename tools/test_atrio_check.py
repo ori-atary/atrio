@@ -1314,7 +1314,7 @@ def test_record_the_name_message_reads_right_when_the_id_starts_the_name(tmp_pat
     code, out = _rec(tmp_path, capsys, _short_id_brief("B-7", "B-7"), "B-7-2.md")
     assert code == 1 and "or its start" not in out
     assert "id B-7 is not the file's name B-7-2 (a name may add to the id a dash and a suffix that does not begin " \
-           "with a digit)" in out
+           "with a digit and does not make it another id)" in out
 
 
 def test_caps_a_front_page_at_the_root_is_held_by_the_same_cap(tmp_path, capsys):

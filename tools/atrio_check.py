@@ -848,7 +848,8 @@ def check_brief(text, path):
     if keys.get("id") and not _named_by(keys["id"], stem):
         # a project's own legacy brief keeps its own name (B-7-export.md): the id, then a dash and more, is its name
         faults.append(("FAIL", "front matter: id %s is not the file's name %s (a name may add to the id a dash and a "
-                               "suffix that does not begin with a digit)" % (keys["id"], stem)))
+                               "suffix that does not begin with a digit and does not make it another id)"
+                               % (keys["id"], stem)))
     if keys.get("date") and _bad_date(keys["date"]):
         faults.append(("FAIL", "front matter: date is not yyyy-mm-dd"))
     _placeholders(faults, "\n".join(front), "the front matter", front=True)
@@ -1233,6 +1234,7 @@ DATED = re.compile(r"(\d{4}-\d{2}-\d{2})(.*)$")
 # Markdown around a refresh line: list and quote marks before it, and bold, italic or code marks in it
 MARK_LEAD = re.compile(r"^\s*(?:[-*+>]\s+)*")
 MARK_INLINE = re.compile(r"\*+|`+|(?<![\w])_+|_+(?![\w])")
+CODED_LABEL = re.compile(r"^[\s>*+\-_]*`[^`]*Refreshed:")
 MAX_STALE_SHOWN = 50
 
 
@@ -1272,7 +1274,7 @@ def _zone_in(tail):
             nxt = skip + 1  # `local, UTC` and `local time UTC` carry the zone after the punctuation or `time`
             if nxt < len(words) and words[nxt].rstrip(".,;:").lower() == "time":
                 nxt += 1
-            if nxt < len(words) and ZONE_WORD.match(words[nxt]):
+            if nxt < len(words) and _is_zone(words[nxt]):
                 return " " + words[nxt]
         return None
     return (tail[:len(tail) - len(tail.lstrip())] if skip == 0 else " ") + word
@@ -1301,16 +1303,22 @@ def _plain(line):
     return MARK_INLINE.sub("", MARK_LEAD.sub("", line, count=1))
 
 
-# zone names ZONE_WORD does not hold, for the reason text only (a word like `AM`, `TBD` or `NB:` is no zone)
-MORE_ZONES = frozenset(("wet", "west", "cet", "eet", "msk", "wat", "cat", "eat", "sast", "pkt", "sgt", "hkt", "kst",
-                        "aest", "aedt", "acst", "awst", "nzst", "nzdt", "hst", "akst", "akdt"))
+# zone abbreviations ZONE_WORD does not hold, matched in upper case only (`west`, `eat` or `AM` is no zone)
+MORE_ZONES = frozenset(("WET", "WEST", "CET", "EET", "IDT", "MSK", "WAT", "CAT", "EAT", "SAST", "PKT", "SGT", "HKT",
+                        "KST", "AEST", "AEDT", "ACST", "AWST", "NZST", "NZDT", "HST", "AKST", "AKDT", "ET", "CT", "MT",
+                        "PT"))
+
+
+def _is_zone(word):
+    """True when a word names a time zone: ZONE_WORD's forms (`UTC`, `Z`, `+02:00`, `(GMT)`), or an upper-case
+    abbreviation from MORE_ZONES (`CET`, `(IDT)`)."""
+    return bool(ZONE_WORD.match(word.strip())) or word.strip().strip("()[].,;:") in MORE_ZONES
 
 
 def _not_local(word):
     """The reason text for a word after the clock that is not `local`: a zone when it is one (`UTC`, `Z`, `+02:00`,
     `CET`), else the word as written, which names no zone (`AM`, `(after`)."""
-    bare = word.strip().strip("()[].,;:").lower()
-    if ZONE_WORD.match(word.strip()) or bare in MORE_ZONES:
+    if _is_zone(word):
         return "names a zone"
     return 'has "%s" after the time' % word.strip()
 
@@ -1322,6 +1330,8 @@ def _refresh_of(page):
     when it is anything but `local` (`Z`, `UTC`, `+02:00`, ...): only the machine's local clock can be read."""
     lines = page.split("\n")
     for at, entry in enumerate(lines):
+        if CODED_LABEL.match(entry):
+            continue  # the label itself inside code is an example or a quote, not the page's refresh time
         match = REFRESHED.match(_plain(entry))
         if match:
             return (at + 1, match.group(1)) + _read_tail(match.group(1), match.group(2))
