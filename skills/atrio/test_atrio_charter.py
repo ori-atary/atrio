@@ -339,7 +339,8 @@ def test_every_sub_agent_kind_gets_the_declared_backstop_and_each_measured_peak_
     assert ("The TL sizes each lane so that its sub-agent ends under the roles' hand-over line (STANDARD §8), and the "
             "backstop sits above that; the agent compacts one harness gap below it.") in text
     assert "A helper takes the same backstop, and the harness caps any value at the model's window." in text
-    assert ("when one shows, a fresh reviewer reads a smaller scope (STANDARD §5), the TL tells the CTO, and nothing "
+    assert ("when one shows, a fresh reviewer reads a smaller scope (STANDARD §5), the TL notes it in the lane file, "
+            "and nothing "
             "raises the value") in text
     assert "raises the value when one shows" not in text and "of round " not in text
     assert "A helper is given the same value" not in text
