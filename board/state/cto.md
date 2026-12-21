@@ -8,12 +8,12 @@ Last event covered: 2026-12-22 00:22 local. The comparison is done, no clear gap
 
 ## Now
 - **The models are decided** (`2026-12-22-go-models-5-6.md`): CTO and TL Opus 5.6 medium, Architect Opus 5.6 high, reviewers Opus 5.6 high, workers and helpers Sonnet 5.6 medium; Claude Code 2.1.354. **Mine now:** the text for his `/atrio` window.
-- **Mine next:** a branch for the gated wording (STANDARD §1 and its file list, `docs/vision.md`, `docs/manual.md` 121, 2.1.354 in the public check), to the CEO at its head; the 2.8 brief; the bench TL told the lab had updated itself to 2.1.353.
+- **Mine next:** a branch for the gated wording (STANDARD §1 and its file list, `docs/vision.md`, `docs/manual.md` 121, 2.1.354 in the public check), to the CEO at its head; the 2.8 brief.
 - **With the CEO:** his `/atrio` window on `atrio-20261222-2`; high effort in the Architect's window; the lab visit.
-- **TL:** plans CIGate1's merge and the gauge lane (findings 7, 8, 9), readies the reviews of PRs 9 and 10. PR 12 after the gauge lane, PR 11 after the v2.7.2 tag, PR 13 is a draft.
+- **TL:** CIGate1 merging; the reviews of PRs 9 and 10 run; Gauge272 opens when CIGate1 lands; then PR 12. PR 11 after the v2.7.2 tag.
 - **Architect:** the docs pass since v2.7.1 is running, without a helper.
-- **bench TL:** PR 3 (head 167d7bc) in review, on the CEO's go for that PR; told that its ATRIO arm needs Python 3.13 or later. **vscode TL:** a reviewer already running covers PR 12 (61a28f5) and reads PR 13 early; a worker on 0.4.1's lane-order fix; its fresh review waits for the go; the CEO asked it for a 0.4.1 .vsix.
-- **Linux runs:** the CEO asked for one visit to the lab: install 2.1.354, sign in. Then the TL launches the trial signing (14M/20M) and item 145 (3M/5M).
+- **bench TL:** PR 3 (167d7bc) FAILED its review, not merged; PR 1's review runs; then one fix proposal for both to the CEO. Told of the lab's version drift. **vscode TL:** PR 12 merged; three reviews run; sizing item 144.
+- **Linux runs:** the CEO is asked for one visit to the lab: install 2.1.354, sign in. Then the TL launches the trial signing (14M/20M) and item 145 (3M/5M).
 
 ## Work in flight
 
