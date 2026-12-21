@@ -313,14 +313,13 @@ Proposed, for the Architect to correct and the CEO to decide. None of these file
 
 **The TL's role skill,** in place of its "Your rules" sentence:
 > Your rules are in `skills/atrio/STANDARD.md`; they are not copied here. At every boot read §0, §1, §2 without its
-> invariants table, §3 Team lead, §4, §6, §7, §8's opening and then from "The step rule" on, §10, §13 and §14. Find
-> the
-> lines with `grep -nE '^(#|\*\*|./<p>|[0-9]\. \*\*|   \*\*B)' skills/atrio/STANDARD.md | cut -c1-24` and read all the ranges
-> in one turn. Read the rest at its moment: §5 before you brief a worker or a reviewer and before you record a
-> verdict;
-> §15 before you write a record; §2's invariants when a guard is in question; §8 from "The context plan" to
-> "The session-start text" when a line, a gate or a setting is. Before a reviewer's verdict counts, look for a
-> compaction in its transcript (§5).
+> invariants table, §3 Team lead, §4, §6, §7, §8's opening and then from "The step rule" on, §10, §13 and §14. Read
+> all the ranges in one turn; this finds their lines:
+> `grep -nE '^(#|\*\*|./<p>|[0-9]\. \*\*|   \*\*B)' skills/atrio/STANDARD.md | cut -c1-24`
+> Read the rest at its moment: §5 before you brief a worker or a reviewer and before you record a verdict; §15 before
+> you write a record; §2's invariants when a guard is in question; §8 from "The context plan" to "The session-start
+> text" when a line, a gate or a setting is. Before a reviewer's verdict counts, look for a compaction in its
+> transcript (§5).
 
 **The CTO's,** the same, with:
 > At every boot read §0, §1, §2 without its invariants table, §3 CTO, §4 steps 1, 7 and 8 and the classes, §7, §8's
