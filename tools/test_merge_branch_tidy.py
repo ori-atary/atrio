@@ -1,0 +1,229 @@
+"""Tests for the merge tool's tidy-up of the merged branch (backlog item 87).
+
+After a merge lands, the tool deletes the merged branch on origin, its clean worktrees in the main checkout's
+repository and its local ref, each only while it still points at the merged head. A step it cannot take is a
+warning that says what was kept, and the exit code stays the merge's own. Each test builds a project in a temp folder
+with a local bare remote (test_merge.Fixture); none touches this repository's own origin or checkout.
+"""
+import sys
+from pathlib import Path
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+import merge as mt  # noqa: E402
+import test_merge as tm  # noqa: E402
+
+git = tm.git
+BRANCH = "issue/docs"
+
+
+@pytest.fixture
+def fx(tmp_path):
+    return tm.Fixture(tmp_path)
+
+
+def on_origin(fx, branch=BRANCH):
+    """The sha origin's branch points at, or None when it is gone."""
+    out = git(fx.remote, "for-each-ref", "--format=%(objectname)", "refs/heads/" + branch)
+    return out or None
+
+
+def local_ref(fx, branch=BRANCH):
+    out = git(fx.main, "for-each-ref", "--format=%(objectname)", "refs/heads/" + branch)
+    return out or None
+
+
+def worktree_on_branch(fx, tmp_path, name="lane", branch=BRANCH):
+    """A linked worktree of the main checkout with `branch` checked out at origin's head, as a TL lane has it."""
+    path = tmp_path / name
+    git(fx.main, "fetch", "-q", "origin", "+refs/heads/%s:refs/heads/%s" % (branch, branch))
+    git(fx.main, "worktree", "add", "-q", str(path), branch)
+    return path
+
+
+def merged_ok(proc):
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    return proc.stdout + proc.stderr
+
+
+def tidy(fx, head, capsys, branch=BRANCH):
+    """Run only the tidy-up, in this process, as a landed merge does; return what it printed."""
+    mt.tidy_merged_branch(str(fx.main), branch, head)
+    out = capsys.readouterr()
+    return out.out + out.err
+
+
+# ------------------------------------------------------------------------------------------ a merge that lands
+
+
+def test_a_merge_deletes_the_branch_on_origin_its_worktree_and_its_local_ref(fx, tmp_path):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    out = merged_ok(fx.run(BRANCH, head))
+    assert on_origin(fx) is None, out
+    assert not lane.exists() and fx.worktrees() == 1, out
+    assert local_ref(fx) is None, out
+    assert git(fx.main, "for-each-ref", "refs/remotes/origin/" + BRANCH) == "", "the remote-tracking ref was kept"
+    assert "deleted %s on origin" % BRANCH in out and "warning" not in out, out
+    # the merge itself is untouched by the tidy-up
+    assert git(fx.main, "rev-parse", "HEAD") == fx.origin_main()
+
+
+def test_a_code_merge_under_a_verdict_deletes_its_branch_too(fx):
+    head = fx.branch("issue/code", {"tools/thing.py": "X = 1\n"})
+    fx.records({"board/reviews/issue-code-%s.md" % head[:8]: tm.verdict_text("issue/code", head)})
+    out = merged_ok(fx.run("issue/code", head, brief=None))
+    assert on_origin(fx, "issue/code") is None, out
+
+
+def test_a_refusal_deletes_nothing(fx, tmp_path):
+    head = fx.branch("issue/code", {"tools/thing.py": "X = 1\n"})  # code with no verdict: refused
+    lane = worktree_on_branch(fx, tmp_path, branch="issue/code")
+    proc = fx.run("issue/code", head)
+    assert proc.returncode == mt.EXIT_REFUSED, proc.stdout + proc.stderr
+    assert on_origin(fx, "issue/code") == head and lane.exists() and local_ref(fx, "issue/code") == head
+
+
+def test_a_rejected_push_deletes_nothing(fx, tmp_path):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    race = tmp_path / "racer"
+    git(tmp_path, "clone", "-q", str(fx.remote), str(race))
+    hook = fx.main / ".git" / "hooks" / "pre-push"
+    hook.write_text("#!/bin/sh\nunset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE\ncd '%s' && echo x >> tools/race.py && "
+                    "git add -A && git commit -q -m race && git push -q origin HEAD:main\n" % race.as_posix(),
+                    encoding="utf-8", newline="\n")
+    hook.chmod(0o755)
+    proc = fx.run(BRANCH, head)
+    assert proc.returncode == mt.EXIT_PUSH_REJECTED, proc.stdout + proc.stderr
+    assert on_origin(fx) == head
+
+
+# ------------------------------------------------------------------------------------------ what is kept, and why
+
+
+def test_a_branch_that_moved_on_origin_after_the_merged_head_is_kept(fx, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    later = fx.commit({"docs/later.md": "pushed after the merge\n"})
+    out = tidy(fx, head, capsys)
+    assert on_origin(fx) == later, out
+    assert "kept %s on origin: it is at %s, not at the merged head %s" % (BRANCH, later, head) in out
+
+
+def test_a_delete_origin_refuses_is_a_warning_and_the_local_tidy_up_still_runs(fx, tmp_path):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    # a protected branch: origin refuses any delete under refs/heads/issue/
+    hook = fx.remote / "hooks" / "pre-receive"
+    hook.write_text("#!/bin/sh\nwhile read old new ref; do\n  case \"$new\" in 0000000000000000000000000000000000000000)"
+                    " echo \"protected: $ref\" >&2; exit 1;; esac\ndone\nexit 0\n", encoding="utf-8", newline="\n")
+    hook.chmod(0o755)
+    out = merged_ok(fx.run(BRANCH, head))  # the merge's exit code, not the tidy-up's
+    assert on_origin(fx) == head, out
+    assert "kept %s on origin: the delete was refused" % BRANCH in out and "git push origin --delete" in out, out
+    assert not lane.exists() and local_ref(fx) is None, out
+    # a re-run retries the delete once origin allows it
+    hook.unlink()
+    again = merged_ok(fx.run(BRANCH, head))
+    assert "already merged" in again and on_origin(fx) is None, again
+
+
+def test_a_worktree_with_changes_or_untracked_files_is_kept_and_so_is_its_branch(fx, tmp_path):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    (lane / "docs" / "new.md").write_text("an edit nobody committed\n", encoding="utf-8")
+    out = merged_ok(fx.run(BRANCH, head))
+    assert lane.exists() and (lane / "docs" / "new.md").read_text(encoding="utf-8") == "an edit nobody committed\n"
+    assert local_ref(fx) == head, out
+    assert "kept the worktree" in out and "kept the local %s" % BRANCH in out, out
+    assert on_origin(fx) is None, out  # origin's copy is the merged head, so it goes
+    # an untracked file keeps it too
+    git(lane, "checkout", "-q", "--", "docs/new.md")
+    (lane / "notes.txt").write_text("untracked\n", encoding="utf-8")
+    again = merged_ok(fx.run(BRANCH, head))
+    assert lane.exists() and (lane / "notes.txt").exists() and local_ref(fx) == head, again
+
+
+def test_a_worktree_with_a_commit_after_the_merged_head_is_kept(fx, tmp_path, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    (lane / "docs" / "more.md").write_text("more\n", encoding="utf-8")
+    git(lane, "add", "-A")
+    git(lane, "commit", "-qm", "local work after the merge")
+    later = git(lane, "rev-parse", "HEAD")
+    out = tidy(fx, head, capsys)
+    assert lane.exists() and local_ref(fx) == later, out
+    assert "kept the worktree" in out and "it is at %s, not at the merged head %s" % (later, head) in out, out
+
+
+def test_a_locked_worktree_is_kept(fx, tmp_path, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    git(fx.main, "worktree", "lock", str(lane))
+    out = tidy(fx, head, capsys)
+    assert lane.exists() and local_ref(fx) == head, out
+    assert "it is locked" in out, out
+
+
+def test_a_local_branch_at_another_commit_with_no_worktree_is_kept(fx, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    other = fx.commit({"docs/other.md": "other\n"}, push=False)
+    git(fx.main, "fetch", "-q", str(fx.work), "+refs/heads/%s:refs/heads/%s" % (BRANCH, BRANCH))
+    assert local_ref(fx) == other
+    out = tidy(fx, head, capsys)
+    assert local_ref(fx) == other and "kept the local %s: it is at %s" % (BRANCH, other) in out, out
+
+
+def test_the_main_checkout_on_the_branch_keeps_its_local_ref(fx):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    git(fx.main, "fetch", "-q", "origin", "+refs/heads/%s:refs/heads/%s" % (BRANCH, BRANCH))
+    git(fx.main, "checkout", "-q", BRANCH)
+    proc = fx.run(BRANCH, head)
+    out = proc.stdout + proc.stderr
+    assert proc.returncode == mt.EXIT_NOT_ADVANCED, out  # off main: the merge's own exit code
+    assert git(fx.main, "branch", "--show-current") == BRANCH and local_ref(fx) == head, out
+    assert "the main checkout has it checked out" in out and on_origin(fx) is None, out
+
+
+def test_the_lease_keeps_a_branch_that_moves_between_the_look_and_the_delete(fx, monkeypatch, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    real, moved = mt.git, []
+
+    def git_with_a_race(args, cwd, **kw):
+        if args[:1] == ["push"] and any(a.startswith("--force-with-lease=") for a in args) and not moved:
+            moved.append(fx.commit({"docs/race.md": "pushed between the look and the delete\n"}))
+        return real(args, cwd, **kw)
+    monkeypatch.setattr(mt, "git", git_with_a_race)
+    out = tidy(fx, head, capsys)
+    assert moved and on_origin(fx) == moved[0], out
+    assert "kept %s on origin: the delete was refused" % BRANCH in out, out
+
+
+# ------------------------------------------------------------------------------------------ re-runs
+
+
+def test_a_rerun_after_a_merge_finds_the_branch_gone_and_warns_nothing(fx):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    merged_ok(fx.run(BRANCH, head))
+    again = merged_ok(fx.run(BRANCH, head))
+    assert "already merged" in again and "no longer on origin" in again and "warning" not in again, again
+
+
+def test_a_tidy_up_that_cannot_reach_origin_warns_and_still_tidies_here(fx, tmp_path, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    git(fx.main, "remote", "set-url", "origin", str(tmp_path / "gone.git"))
+    out = tidy(fx, head, capsys)
+    assert "kept %s on origin: could not read it there" % BRANCH in out, out
+    assert not lane.exists() and local_ref(fx) is None, out
+
+
+def test_branch_worktrees_reads_the_porcelain_listing(fx, tmp_path):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    git(fx.main, "worktree", "add", "-q", "--detach", str(tmp_path / "detached"), head)
+    main_holds, holders = mt.branch_worktrees(str(fx.main), BRANCH)
+    assert main_holds is False
+    assert [(Path(p).resolve(), sha, locked) for p, sha, locked in holders] == [(lane.resolve(), head, False)]
+    assert mt.branch_worktrees(str(fx.main), "issue/none") == (False, [])
