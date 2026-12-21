@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 00:32 local. The CEO did the lab steps (2.1.354, sign-in) and opened his `/atrio` window on `atrio-20261222-2`; the TL told to check the lab, then launch the trial signing after CIGate1 lands. Handing over in place. Earlier events: git history.
+Last event covered: 2026-12-22 00:33 local. Handed over in place. The TL finds 2.1.354 in the lab but no sign-in file: nothing launched; the CEO asked to check `/status` there and log in again. When he says it is done, tell the TL. The vscode TL acked `atrio-20261222-4` (26.8M since midnight; expects to pass 70M, asks before 100M). Earlier events: git history.
 
 ## Now
 - **The CEO's order** (`2026-12-22-start-and-models.md`, `2026-12-21-focus-after-reset.md`): the cleared PRs, v2.7.2, the Linux runs, 2.8, the benchmark, adoption.

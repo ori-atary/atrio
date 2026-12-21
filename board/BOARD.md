@@ -13,7 +13,7 @@ Refreshed: 2026-12-22 00:22 local.
 
 ## Next for the CEO
 
-- Done: the Linux lab has Claude Code 2.1.354 and his sign-in (his word, 2026-12-22; the TL checks it).
+- The Linux lab: 2.1.354 is in, but the TL finds no sign-in. Check `/status` there, and log in again if it shows no account.
 - Running: his `/atrio` window on `board/briefs/atrio-20261222-2.md`. Open: high effort in the Architect's window.
 
 - Done: all six PRs merged: the cleanup (`atrio-20261220-1`, accepted), v2.7.2's trimmed plan (PR 8), the 2.8 proposal as a document (PR 7) and the plugin (PR 6, 882976c). 24.2M tokens, role windows 82%. Recorded: item 146, the panel's CEO page, with item 144 for the next .vsix.
