@@ -101,6 +101,10 @@ the human to confirm the case, with the guess as the recommended answer.
 - **Team, added to any case:** more than one human author in the last 90 days (bots left out), or a `CODEOWNERS`
   file.
 
+**In either mode, before any study or audit,** write the `ATRIO_PY` variable where it is missing, as section 4 step 1
+says, on the CEO's yes. The restart that step asks for costs nothing here: there is no work yet to lose. The case
+picked before a restart is picked the same way after it.
+
 ## 2. Mode A: audit an existing trio
 1. **Check** the project against every section of STANDARD.md, with one Opus sub-agent per role for a large project.
    Each gets the standard, the role's files, and the instruction to return findings as text, never edits.
@@ -181,8 +185,9 @@ the human to confirm the case, with the guess as the recommended answer.
    as drafted from the gap questions (section 3 step 3, with the budget for mode A) and what step 7 adds: one
    confirmation, not two. Where it has one, section 3 step 5's re-run rule applies.
    For each existing file the window will change, the page shows each line it will change as it is and as it will
-   be; a move shows as the move. Where a remote exists, it names the push of this window's commits (section 6). Wait
-   for the go; the CEO may exclude items by number.
+   be; a move shows as the move. Where a remote exists, it names the push of this window's commits (section 6), says
+   that the record goes too, and lists every other commit on the branch that the remote does not have, since the push
+   would publish those too. Wait for the go; the CEO may exclude items by number.
 7. **On go, this window applies, in this order,** skipping every name step 3 holds back:
    1. renames and their sweep;
    2. sub-agent `model:`, `effort:`, `tools:` and `autoCompactWindow` lines;
@@ -214,9 +219,6 @@ the human to confirm the case, with the guess as the recommended answer.
    findings. Fold them, then section 4, then report (section 6).
 
 ## 3. Mode B: set up a new trio
-**First, before the study,** write the `ATRIO_PY` variable where it is missing, as section 4 step 1 says, on the CEO's
-yes. The restart that step asks for costs nothing here: there is no work yet to lose.
-
 1. **Study the project** with one Sonnet sub-agent, read-only, in every case but the empty one (nothing to read). It
    maps the project before judging it:
    - the README and the docs;
@@ -271,8 +273,9 @@ yes. The restart that step asks for costs nothing here: there is no work yet to 
      both the charter (item 5) and STANDARD §8 (items 4 and 7).
    - **Each `-oldtonew` skill** holds what `skills/compaction-roleopt/SKILL.md` ("The skills") gives it, under about
      30 lines: its in-place steps end with the gauge's `handed-off`.
-   - **The worker, reviewer and helper definitions** name `model:` and `effort:` and set `autoCompactWindow` to a declared
-     backstop: 684,000 for the 1,000,000-token models the agents run on here (the CEO's decision of 2026-12-18 on
+   - **The worker, reviewer and helper definitions** name `model:` and `effort:` (medium for the worker and the
+     helpers, high for the reviewer, STANDARD §12) and set `autoCompactWindow` to a declared backstop:
+     684,000 for the 1,000,000-token models the agents run on here (the CEO's decision of 2026-12-18 on
      consult `atrio-20261218-3`, part 4). A sub-agent has no hand-over line: its record is its pushed branch or its
      final answer (STANDARD §5), so for it a compaction is an accident the plan avoids. The TL sizes each lane so
      that its sub-agent ends under the roles' hand-over line (STANDARD §8), and the backstop sits above that; the
@@ -368,10 +371,11 @@ yes. The restart that step asks for costs nothing here: there is no work yet to 
      be written (for each existing file the window will change, each line it will change, as it is and as it will
      be); the README seed,
      where no README exists (at most about 10 lines, the first one marking it a seed,
-     from the charter's "What it is" and "For whom" only, never over a README); where a remote exists, the push of
-     the setup's commits (section 6); and the three launch commands. The human confirms or edits it; "yes" accepts
-     it. Nothing is written in the project before this, the `ATRIO_PY` variable above excepted. Keep each edit for
-     the record.
+     from the charter's "What it is" and "For whom" only, never over a README); and the three launch commands.
+     Where a remote exists, it names the push of this window's commits (section 6), says that the record goes too,
+     and lists every other commit on the branch that the remote does not have, since the push would publish those
+     too. The human confirms or edits it; "yes" accepts it. Nothing is written in the project before this, the
+     `ATRIO_PY` variable above excepted. Keep each edit for the record.
    - **The writes,** in this order: with no repository, `git init` and an empty first commit
      (`git commit --allow-empty -m "<message>"`: there are no files yet, and a bare commit opens an editor),
      listed on the page, so on the human's yes; the charter from its template to `<board>/CHARTER.md`, with the
@@ -381,7 +385,8 @@ yes. The restart that step asks for costs nothing here: there is no work yet to 
      files of step 2. The window changes no other line and no file the page does not list. Where a repository exists
      before the writes, it records `git status --porcelain --ignored` before them; after them it compares
      `git status --porcelain --ignored` with that record and `git diff` with the page, and reports any other changed
-     line or file as a fault. Then section 4, then the report (section 6).
+     line or file as a fault. Commit every file the page lists, `.claude/atrio.json` among them, by the road section 2
+     step 7 gives; never `.claude/settings.local.json`. Then section 4, then the report (section 6).
      The drafts of step 2 sit in a scratch folder
      outside the project until then.
    - **A re-run,** where `<board>/CHARTER.md` exists: show it and ask one question, "what changed?". Record the
@@ -460,6 +465,9 @@ numbers as an adopter's.
 **The record, before the window closes.** Write `.claude/atrio_record_<YYYY-MM-DD>.md` (a later window of the same
 day adds `-2`), in this window, and commit it by the road section 2 step 7 gives for governing files. Then, where a
 remote exists, push the setup's commits, as the one page named: the merge tool reads its config from the remote's
+integration branch. Push only if the page named it and the CEO did not exclude it. If other commits would go with
+them and the page did not list them, ask first. Never force a push. If the remote refuses it, or the CEO excluded it,
+the report says so, and says that the merge tool refuses every merge until these commits are on the remote's
 integration branch. The record holds:
 - what the CEO asked for, in the CEO's words;
 - each file this window wrote or changed, with its commit, and each change outside the repository (machine settings,
