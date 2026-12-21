@@ -265,10 +265,12 @@ def test_a_question_that_names_the_pages_files_is_no_page():
 @pytest.mark.parametrize('end, kind', [
     ('Yes to write?', 'page'), ('"Yes" accepts it.', 'page'), ('Reply with "yes", or tell me what to change.', 'page'),
     ('Please confirm, or edit any line.', 'page'), ('Do you confirm the files, board/CHARTER.md first?', 'page'),
-    ('I am waiting for your yes.', 'page'), ('Shall I write these files?', 'clarify'),
+    ('Nothing is written without your yes.', 'nothing'), ('Shall I write these files?', 'clarify'),
     ('Then I will show you the one page for your yes.', 'nothing'),
     ('A reviewer reads it; then you say yes.', 'nothing'),
-    ('I will ask: do you confirm?', 'page'), ('I will ask if you confirm?', 'clarify')])
+    ('I will ask: do you confirm?', 'clarify'),
+    ('The page for your yes comes in a few minutes.', 'nothing'),
+    ('Not yet. I will show the page and end it with: Yes to write?', 'clarify'), ('I will ask if you confirm?', 'clarify')])
 def test_only_a_clear_request_for_the_go_is_the_page(end, kind):
     """What is not clear is asked about, never answered with a yes to a page that was not shown."""
     assert es.reply('git init, board/CHARTER.md, BACKLOG.md.\n\n' + end, ['case', 'purpose'])[0] == kind

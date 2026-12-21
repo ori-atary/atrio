@@ -95,7 +95,8 @@ GO_ON = 'Yes, go on.'
 STILL_HERE = 'I am still here. Show me what you need from me when it is ready.'
 # A sentence that asks for the go, and the words that put it off ("then you say yes", "I will ask you to confirm"). Only
 # a clear one is a yes. Anything else that looks like the page is asked about, in words that make the answer clear.
-ASKS_THE_GO = re.compile(r'\b(?:yes|confirm|approve|accept)\b', re.I)
+ASKS_THE_GO = re.compile(r'\b(?:yes|confirm|approve|accept)\b[^!\n]*\?|\b(?:say|reply|answer|type)\b(?: with)?\W+yes\b|'
+                         r'\byes\W+accepts\b|^\W*(?:please )?(?:confirm|approve)\b', re.I)
 PUTS_IT_OFF = re.compile(r'\b(?:then|later|when|once|after|next|will|before|until)\b', re.I)
 CLARIFY = 'Is that the one page, ready for my yes? If it is, show it again and end it with: Yes to write? Else go on.'
 NUMBERED = re.compile(r'question\s+(\d+)\s+of\s+(?:at most\s+)?(\d+)', re.I)  # how the intake numbers one
@@ -133,7 +134,7 @@ def may_be_page(text: str, answered: list[str]) -> bool:
 
 def is_page(text: str, answered: list[str]) -> bool:
     """The one page: it may be one, and a sentence near its end asks for the go, now."""
-    end = re.split(r'(?<=[.!?:])\s+|\n+', '\n'.join(paragraphs(text)[-3:]))
+    end = re.split(r'(?<=[.!?])\s+|\n+', '\n'.join(paragraphs(text)[-3:]))
     return may_be_page(text, answered) and any(ASKS_THE_GO.search(x) and not PUTS_IT_OFF.search(x) for x in end)
 
 
@@ -548,7 +549,8 @@ def render(info: Json, result: list[tuple[str, str, str]], project: str) -> str:
             '- Can a stranger say from the charter alone who the users are, what "working" looks like and what must '
             'never happen?',
             '- Is Python written as a wish and not as a decision?',
-            '- Did every question show a recommended answer?', '',
+            '- Did every question show a recommended answer?',
+            '- Is the message before the yes the whole page: the charter, the first backlog, the files?', '',
             '## The files in the folder', '', *([f'- {n}' for n in names] or ['- none']), '', '## The sitting', '']
     for i, t in enumerate(info['turns'], 1):
         quoted = '\n'.join('> ' + x for x in (t['heard'] or '(nothing)').splitlines())
