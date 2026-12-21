@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 23:51 UTC (Templates28 in review at e384ed8; Words28's eight small items being folded; CIGate1's second merge run going). Seat
+Last event covered: 2026-12-21 23:53 UTC (`/cto/13` acked: Gauge272 takes the seat change; Templates28 in review; Words28's eight items; CIGate1's second merge run). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -51,8 +51,8 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   suite's 3,600 s limit, no test failed). When it ends: its MERGED line, the public check at that commit read, then the next two.
 - **Lane Spend127 (PR 9): ready to merge** once the merge tool is free: `issue/atrio-20261219-1-spend127`, head
   f76b7ebe1c39168c5626775339c08d8c17ef6c27; record and merging line are on main.
-- **Lane Gauge272: open it from `main` as soon as CIGate1 is merged.** Its worker brief, sizes (10M/18M) and its two
-  reviews are in `board/briefs/atrio-20261219-1/v2-7-2-prep.md`: the conftest mark off first, then findings 7, 8, 9.
+- **Lane Gauge272: open it from `main` as soon as CIGate1 is merged.** Its worker brief, sizes (18M/31M) and its two
+  reviews are in `board/briefs/atrio-20261219-1/v2-7-2-prep.md`: the conftest mark off first, then findings 7, 8, 9, then the seat change (`/cto/13`) in its own commits.
 - **Lane Checker79 (PR 10): ready to merge** after Spend127: `issue/atrio-20261219-1-checker79`, head
   1ee5d6a199b12c3ca7aaad9f8783af80c064c434; record and merging line are on main.
 - **PR 15** merges as a document (the CTO, 12-22) once its top carries the dated line under "Who decides what" in `docs/consults/atrio-20261222-7.md`.
@@ -69,7 +69,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   - **The CEO signed in (12-22 01:17 local); my check of the folder and the login shell holds** (lane line 12-21 23:2x UTC). LEFT before the launch:
     the built fixture's settings name no key and no helper; and right after the start, the stream's first event must show the key source as none,
     else stop the run at once. The CTO's go for the trial stands on that; next they expect its result.
-  - Order, once that holds and CIGate1 is on main: the trial signing (14M/20M), then item 145 (3M/5M). The first Linux
+  - Order, once that holds and CIGate1 is on main: the trial signing (14M/20M), then nothing more (item 145 runs on 2.8's candidate, `/cto/13`). The first Linux
     fault stops it and goes to the CTO. The trial's lane line goes to the bench TL (faults, tokens).
   - Ready in `~/atrio-lab`: `cpython-3.14.11`, `venv` (pytest), `atrio` (a clone, pull it first). Config:
     `<scratchpad>/sign_config_run3.json` with `subagent_model` as a full id. The launch needs the program's folder on
@@ -105,7 +105,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - None waiting. `atrio-20261222-6/tl/1` was answered by `architect/1`, acked.
 
 ## Message ids handled since the last hand-over
-- 2026-12-22 local: the CTO's start, `atrio-20261219-1/cto/9` and `/cto/10`, the lab's version note; `atrio-20261222-6/cto/1` to `/cto/3`; `atrio-20261222-6/architect/1`; the night plan (`2026-12-22-the-night-with-the-cto.md`: the CTO decides what is theirs tonight; gated text, v2.7.2's note and tag, and the benchmark's key wait for the CEO).
+- 2026-12-22 local: the CTO's start, `atrio-20261219-1/cto/9` and `/cto/10`, `/cto/13`, the lab's version note; `atrio-20261222-6/cto/1` to `/cto/3`; `atrio-20261222-6/architect/1`; the night plan (`2026-12-22-the-night-with-the-cto.md`: the CTO decides what is theirs tonight; gated text, v2.7.2's note and tag, and the benchmark's key wait for the CEO).
 
 ## Messages drafted, not sent
 - None.

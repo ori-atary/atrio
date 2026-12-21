@@ -12,7 +12,7 @@ windows are counted apart, and at each merge.
 | Lane | Rests on | Tokens (central / buffered) |
 |---|---|---|
 | CIGate1's merge | no agent; one suite | 0 |
-| Gauge272 (the mark off, findings 7, 8, 9) | GuardFix's builds and rounds took 2.6M to 8.4M each, CIGate1's 0.7M to 2.1M; one build, two reviews, one fix round and its delta review | 10M / 18M |
+| Gauge272 (the mark off, findings 7, 8, 9) | GuardFix's builds and rounds took 2.6M to 8.4M each, CIGate1's 0.7M to 2.1M; one build, two reviews, one fix round and its delta review; the seat change (`/cto/13`) adds 8M / 13M | 18M / 31M |
 | Spend127 (PR 9), Checker79 (PR 10) | the reviews of PRs 7, 8 and 6 took 0.1M, 0.1M and 2.9M; one review each, a small round budgeted | 2M / 5M for both |
 | Linux trial signing | run 3 of v2.7 took 13.6M with its review | 14M / 20M |
 | Item 145, the empty-folder start | the CTO's figure, not measured | 3M / 5M |
@@ -46,9 +46,18 @@ CEO-gated paths: none. Files: `skills/compaction-roleopt/roleopt_gauge.py`, its 
    (`roleopt.json`, `atrio.json`, `settings*.json`) keep today's behaviour unless the change is named. Accept: a
    truncated-file test and a missing-file test.
 
+5. **The seat change, last and switched off** (`/cto/13`; design: `docs/consults/atrio-20261222-9.md`, part 1, row "The gauge"). In commits of
+   its own, after parts 1 to 4 are committed, so that reverting them leaves parts 1 to 4 whole and green. `{seat}` in a role's `state_file`
+   setting is filled with the window's own seat, and the gauge's "type it again" lines name the seat's own command. Nothing else of the
+   several-Team-Leads work, and no setting of this repository changes. Must hold: every place that reads `state_file` uses the one filled
+   value (list them in the report), and a seat's name is filled only as the seat files already allow it, so it can never point outside
+   the board. Accept: with no `{seat}` in the setting the existing gauge tests pass unchanged; with it, two TL seats side by side are
+   each judged on their own state file at gates 1 to 4 and 6 and in the session-start text, and never on the other's. A review's
+   Must-fix in this part takes its commits out (to 2.8.1): no fix round, and the lane goes on.
+
 Tests: the gauge's test files and `tools/test_public_check_conftest.py`, as separate runs side by side; the full suite
 is the merge's. Not in this lane: finding 18, items 136 and 139. Two reviews: one on the gates (part 2, no lock-out, no
-silent let-through), one on the state file (parts 3 and 4, every caller), each fresh, neither told of the other.
+silent let-through), one on the state file (parts 3 and 4, every caller; then part 5, its findings marked apart), each fresh, neither told of the other.
 
 ## Reviews of the outside PRs
 
