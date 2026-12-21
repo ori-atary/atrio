@@ -685,3 +685,92 @@ def test_an_interpreter_run_through_a_variable_the_guard_cannot_see_passes(root,
     for tool, command in [("Bash", "X=%s; $X -" % forward), ("Bash", "X=python; $X script.py"), ("Bash", "$PY -"),
                           ("Bash", "PY=/tmp/other.exe; $PY -")]:
         assert_form_refused(hook_run(env, CALLERS[0], tool, command), CALLERS[0])
+
+
+# -- the Monitor tool runs a shell command too (backlog item 149) ----------------------------------------------------
+
+STARTER = "cl" + "aude"  # spelled apart, as a command that names the program is refused
+REPLACED = "s-old"  # a holder that a newer window replaced: it may not push
+PUSH = "git push origin main"
+WRITE = "echo x > .claude/atrio.json"
+
+
+def monitor_run(root, cfg, caller, tool, **tool_input):
+    argv, agent, session = caller
+    return run(argv, call(tool, session=session, agent=agent, cwd=root, **tool_input), env_for(root, cfg))
+
+
+@pytest.fixture
+def seated(root):
+    path = root / ".claude" / "atrio" / "seats" / "tl.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record["replaced"] = [REPLACED]
+    path.write_text(json.dumps(record), encoding="utf-8")
+    return root
+
+
+WORKERS = [(["session"], W, "s1"), (["subagent"], W, "s1")]
+TL = [(["session"], None, "s-tl"), (["role", "atrio-tl"], None, "s-tl")]
+OLD_TL = [(["session"], None, REPLACED), (["role", "atrio-tl"], None, REPLACED)]
+ARCHITECT = [(["session"], None, "s-architect"), (["role", "atrio-architect"], None, "s-architect")]
+
+MONITOR_REFUSED = [
+    ("a governing write", WORKERS + TL + ARCHITECT, WRITE, "governing"),
+    ("a push of main", WORKERS + OLD_TL, PUSH, ""),
+    ("a forbidden program", WORKERS + TL + ARCHITECT, "python x.py", "installation profile forbids"),
+    ("an until loop with a forbidden program", WORKERS + TL, "until python x.py; do sleep 5; done",
+     "installation profile forbids"),
+    ("a start of the program", WORKERS + TL + ARCHITECT, STARTER + " -p hi", "ruling on %s starts" % STARTER.title()),
+]
+
+
+@pytest.mark.parametrize("name,callers,command,why", MONITOR_REFUSED, ids=[c[0] for c in MONITOR_REFUSED])
+def test_a_monitor_command_is_refused(seated, cfg, interp, name, callers, command, why):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    for caller in callers:
+        code, out, err = monitor_run(seated, cfg, caller, "Monitor", command=command)
+        assert code == 0 and err == "" and out, (caller, out, err)
+        assert why in reason_of(out), reason_of(out)
+
+
+@pytest.mark.parametrize("command", [
+    "tail -f out/run.log", "until gh run view 1 --exit-status; do sleep 30; done",
+    "tail -n 0 -f out/run.log | grep --line-buffered -E 'PASS|FAIL'"])
+def test_a_read_only_watch_passes(seated, cfg, interp, command):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    for caller in WORKERS + TL + ARCHITECT:
+        assert_passes(monitor_run(seated, cfg, caller, "Monitor", command=command))
+
+
+@pytest.mark.parametrize("entry", ["usable", "malformed"])
+def test_the_web_socket_form_of_monitor_runs_no_command_and_passes(seated, cfg, interp, entry):
+    put_profile(cfg, profile_text(machine_entry(interp) if entry == "usable" else "not a list"))
+    for caller in WORKERS + TL + OLD_TL + ARCHITECT:
+        assert_passes(monitor_run(seated, cfg, caller, "Monitor", ws={"url": "wss://example.com"}))
+
+
+@pytest.mark.parametrize("command", [None, 5, ["ls"]])
+def test_a_monitor_command_that_is_not_text_is_refused_as_bashs_is(seated, cfg, command):
+    for caller in WORKERS + TL:
+        seen = monitor_run(seated, cfg, caller, "Monitor", command=command)
+        assert seen == monitor_run(seated, cfg, caller, "Bash", command=command)
+        assert "no command text" in reason_of(seen[1])
+
+
+# existing Bash cases of each kind of rule, passing and refused; the later ones rest on Bash's own reading
+PARITY = [
+    "ls", "git status", "git push origin issue/x", PUSH, "git merge x", "bash -c 'git push origin main'",
+    "git commit -m 'merge notes'", "python x.py", "echo 1 | python", "echo { python x.py }", "git reset --hard",
+    WRITE, "cat .claude/atrio.json", "echo x > docs/a.md", "rm -rf .", "cp a CLAUDE.md",
+    STARTER + " -p hi", STARTER + " -p hi --max-budget-usd 1", "git push \\\norigin main", "py\\\nthon x.py",
+    "echo x > \\.claude/atrio.json", "cat <<'EOF'\npython x.py\nEOF", "P=python; $P x.py", "`python x.py`",
+]
+PARITY_CALLERS = WORKERS + [(["session"], R, "s1"), (["session"], "general-purpose", "s1")] + TL + OLD_TL + ARCHITECT
+
+
+@pytest.mark.parametrize("command", PARITY)
+def test_monitor_and_bash_get_the_same_answer(seated, cfg, interp, command):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    for caller in PARITY_CALLERS:
+        bash = monitor_run(seated, cfg, caller, "Bash", command=command)
+        assert monitor_run(seated, cfg, caller, "Monitor", command=command) == bash, caller

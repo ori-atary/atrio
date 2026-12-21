@@ -43,6 +43,7 @@ Behaviour
     full drive path"). A path outside the repository is not the guard's business for a role or a worker; for a
     reviewer it is the only place a write may go.
   - Grants match with exact case (atrio_paths.match_any exact=True); protection folds ASCII case.
+  - A command is what Bash, PowerShell or Monitor runs; a Monitor command is read as Bash's is.
   - Commands (Bash, PowerShell) are also scanned for the plain forms that write a file (a redirect, `tee`, `cp`,
     `mv`, `sed -i`, `Set-Content` and the like). A write to a `settings.local.json`, anywhere, is refused for every
     caller; a write to a governing or CEO-gated path is refused for a role and for a sub-agent whose `no_write`
@@ -102,6 +103,9 @@ OUTWARD_TOOLS = ("ListMcpResourcesTool", "ReadMcpResourceTool", "PushNotificatio
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 PATH_KEYS = ("file_path", "notebook_path")
 COMMAND_TOOLS = ("Bash", "PowerShell")
+# Claude Code's Monitor tool runs a shell command too (backlog item 149): the guard reads it as Bash (_shell). Its
+# web-socket form has no `command` and runs none.
+MONITOR = "Monitor"
 AGENT_TOOLS = ("Agent", "Task")
 MESSAGE_TOOLS = ("SendMessage",)
 # the git forms a reviewer and a helper may not run; "worktree remove --force" is the subcommand and its forcing
@@ -2155,7 +2159,17 @@ def _refuse_claude(reading, kind, command, hook, root, who):
 
 # -- the role guard ------------------------------------------------------------------------------------------
 
-def _tool_kind(tool):
+def _shell(tool):
+    """The tool whose rules read a call of `tool`: Monitor is read as Bash; every other name is its own."""
+    return "Bash" if tool == MONITOR else tool
+
+
+def _tool_kind(hook):
+    """The kind of call the guard judges, or None."""
+    tool, tool_input = hook.get("tool_name"), hook.get("tool_input")
+    if tool == MONITOR and isinstance(tool_input, dict) and "command" not in tool_input:
+        return None  # the web-socket form
+    tool = _shell(tool)
     for kind, names in (("file", FILE_TOOLS), ("agent", AGENT_TOOLS), ("message", MESSAGE_TOOLS),
                         ("command", COMMAND_TOOLS)):
         if tool in names:
@@ -2175,7 +2189,7 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
     role's seat kind, or None; `key_of(config)` gives the role's key of write_allowlist; `check(key)` is the seat
     check (I8): it returns the name of the seat the window holds, or raises Refuse."""
     tool_input = hook.get("tool_input")
-    kind = _tool_kind(hook.get("tool_name"))
+    kind = _tool_kind(hook)
     if kind is None:
         return
     if not isinstance(tool_input, dict):
@@ -2188,7 +2202,7 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
             _refuse_claude(text, reading, command, hook, root, seatkind or "unknown")
             refuse_machine_forms(text, tool, profile)
             return _command_flags(text)
-        flags = _each_reading(command, hook.get("tool_name"), judge)
+        flags = _each_reading(command, _shell(hook.get("tool_name")), judge)
         if not any(f["merge"] or f["pushes"] for f in flags):
             return  # a plain command: nothing for a role guard to read
     config = _config(root)
@@ -2309,7 +2323,7 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
         return
     tool_input = hook.get("tool_input")
     tool = hook.get("tool_name")
-    kind = _tool_kind(tool)
+    kind = _tool_kind(hook)
     config = _config(root)  # every tool of a sub-agent is judged, so the config is read for each
     entry = _entry(config, agent, lenient=kind not in ("file", "command"))
     listed = _tools_list(entry, agent)
@@ -2360,7 +2374,7 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
             _refuse_claude(text, reading, command, hook, root, "subagent")
             refuse_machine_forms(text, tool, profile)
             _refuse_agent_git(agent, entry, config, _command_flags(text))
-        _each_reading(command, hook.get("tool_name"), judge)
+        _each_reading(command, _shell(hook.get("tool_name")), judge)
 
 
 def _scratch_way(subs):
@@ -2421,7 +2435,7 @@ def _refuse_agent_git(agent, entry, config, flags):
 def session_decide(hook, root, profile=NO_PROFILE):
     """Raise Refuse unless a window's call with no agent_type may be made: placed by the seat lookup, then judged by
     that seat's role rules. Only a call of a kind the guard judges (_tool_kind) reads the seat files."""
-    if _tool_kind(hook.get("tool_name")) is None:
+    if _tool_kind(hook) is None:
         return
     found, name = seat_lookup(hook.get("session_id"), root)
     if found is None:
@@ -2466,7 +2480,7 @@ def main(argv, stdin_text, env, out, err):
         if not root:
             raise Refuse("CLAUDE_PROJECT_DIR is not set, so the guard cannot find the main checkout")
         # the machine's forbidden forms, read only for a command: a file it cannot read refuses only the shell
-        profile = machine_forms(env) if hook.get("tool_name") in COMMAND_TOOLS else NO_PROFILE
+        profile = machine_forms(env) if _tool_kind(hook) == "command" else NO_PROFILE
         agent = hook.get("agent_type")
         if argv[0] == "session" and not (isinstance(agent, str) and agent):
             # no sub-agent name (a value that is not text included): placed by the lookup, so it gets one rule set
