@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 22:43 UTC (two reviews running: Monitor149, and PR 10's fix at 1ee5d6a; CIGate1 merging; 2.8 acked). Seat
+Last event covered: 2026-12-21 22:44 UTC (2.8's lane Words28 opened; two reviews running; CIGate1 merging). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -37,10 +37,13 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **Lane Monitor149** (item 149, `/cto/11`; 4M/8M): built at 69d73196335f273bf12a4788865e8ad5ea9685b6; its Opus review is
   running, agent `ac6e5049461b3dfab`. Then its record, merging line, merge; and a capped live test that a Monitor call reaches the hook.
   Until it is merged no agent uses the Monitor tool to change files or push.
-- **2.8, brief `atrio-20261222-6`** (85M/125M; `board/briefs/atrio-20261222-6/lanes.md`): open lanes A (all gated wording, one
-  branch, one head) and B (templates) next, each with a Contract block (the proposal's section 3); C after Monitor149; D is
-  text for the `/atrio` window. NONE merges before v2.7.2's tag (my objection; the CTO may answer). v2.7.2 first. Milestone
-  reports only: the trial signing's result, lane A ready for the CEO, or a stop.
+- **2.8, brief `atrio-20261222-6`** (85M/125M; contracts in `board/briefs/atrio-20261222-6/lanes.md`; `/cto/1`: build and review now, merge
+  only after v2.7.2's tag; a new head on A must show every gated file's text identical, else it goes back to the CEO).
+  - Lane Words28 (A): worktree `.worktrees/atrio-20261222-6-words28`, a Sonnet worker running. Then one Opus review, the Architect
+    reads it, then its head goes to the CTO for the CEO.
+  - Lane Templates28 (B): open from A's head when A is built. C (GuardQuote, unlisted tools, `ROLE_MATCHER` with Monitor) after
+    Monitor149. D: the role skills' text, with Monitor in their matcher, for the `/atrio` window.
+  - Milestone reports only: the trial signing's result, lane A ready for the CEO, or a stop.
 - **CIGate1 is merging** at 8fdf73e (`tools/merge.py`, background shell task `bsx1y48a9`, started about 22:20 UTC, about 30
   min). When it ends: its MERGED line, the public check at that commit read, then the next two.
 - **Lane Spend127 (PR 9): ready to merge** once the merge tool is free: `issue/atrio-20261219-1-spend127`, head
