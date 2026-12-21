@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 23:12 UTC (Words28 built at e910c74, a second worker finishing ensures 6, 8, 9, 10; CIGate1 merging; Monitor149 next). Seat
+Last event covered: 2026-12-21 23:13 UTC (Words28's second worker running; CIGate1 merging, slow but moving; Monitor149 next). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -32,7 +32,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **The go is in** (`2026-12-22-go-models-5-6.md`, `/cto/9`, `/cto/10`): workers and helpers Sonnet 5.6 at medium effort,
   reviewers Opus 5.6 at high; state the effort in every spawn; each lane line names the exact model read from the
   agent's transcript. A worker may go to Opus after a failed round.
-- **Running:** lane Words28's second worker (a fresh Sonnet agent; find its id with the agents list).
+- **Running: agent `af50255a8f1c784f4`,** lane Words28's second worker (Sonnet), from e910c74.
   Ended (the reviewers of PRs 9 and 10, `a463d535a10320783` and `a3fd840f57f793f54`, have reported).
 - **Lane Monitor149** (item 149, `/cto/11`; 4M/8M): PASS-WITH-MINORS at 69d73196335f273bf12a4788865e8ad5ea9685b6, record on
   main, merging line written: READY. Merge it FIRST after CIGate1 (lane C waits on it), then PRs 9 and 10. After the merge: the Architect adds "or in a
@@ -147,6 +147,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **A live start** is one plain start command with `-p ... --max-budget-usd N` written out in the shell command.
 - **Check each lane's paths against `ceo_gated`** at its opening and before its merge. A CEO-gated text that must
   match code goes on the same branch (`/cto/85`), with a go record in the tool's form (`kind: go`, `paths` a list).
+- **Gate 1 counts a spawn as a record too:** the state file is written and pushed after the last spawn or message of a turn.
 - **Before recording a verdict,** look in the reviewer's transcript for a compaction (STANDARD §5): `compact_boundary` in its `subagents/agent-*<id>.jsonl`.
 - **Fix rounds go to fresh narrow agents.** Spawn before the short-step line, or carry it into this file.
 - **Gate 1:** write the state file LAST in a step (after the lane file and after any sent message): send first, then write and push the state.
