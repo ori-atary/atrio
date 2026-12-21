@@ -16,9 +16,9 @@ Three kinds of test:
     the same function, an enclosing function or the module (backlog item 125). A command built elsewhere and run
     through a runner of another name (the rehearsal's Target.run, which cleans its own environment and has a test
     below), an attribute (`self.cmd`), a `:=`, a tuple target, a comprehension's own variable, a lambda's default
-    and an argument passed in by a caller are beyond it. A local name bound only by a tuple target, an `import` or
-    an `except ... as` does not hide a module name of the same spelling, so such a call can be flagged when it runs
-    no git: the test then fails loudly and names the line.
+    and an argument passed in by a caller are beyond it. A local name bound only by a tuple target, an `import`, an
+    `except ... as`, a comprehension, a lambda's parameter or a `match` capture does not hide a module name of the
+    same spelling, so such a call can be flagged when it runs no git: the test then fails loudly and names the line.
 """
 import ast
 import importlib.util
@@ -280,6 +280,7 @@ def raw_git_calls(source, rel):
     declarations = {id(scope): {name: "global" if isinstance(node, ast.Global) else "nonlocal"
                                 for node in owns[id(scope)] if isinstance(node, (ast.Global, ast.Nonlocal))
                                 for name in node.names} for scope in scopes}
+    declarations[id(tree)] = {}  # `global x` at module level changes nothing: x is the module's own name
     enclosing = {}  # each scope's scopes outside it, innermost first, the module last
     for scope in scopes:
         for node in owns[id(scope)]:
@@ -292,7 +293,9 @@ def raw_git_calls(source, rel):
     for scope in scopes:
         for name, kind in declarations[id(scope)].items():
             outers = [o for o in enclosing.get(id(scope), []) if not isinstance(o, ast.ClassDef)]
-            home = outers[-1] if kind == "global" else next((o for o in outers[:-1] if name in assigned[id(o)]), None)
+            # a nonlocal lives in the nearest enclosing function that binds it and does not pass it on outward
+            home = outers[-1] if kind == "global" else next(
+                (o for o in outers[:-1] if name in assigned[id(o)] and name not in declarations[id(o)]), None)
             if home is not None:
                 written.setdefault((id(home), name), []).extend(
                     (scope, v) for v in assigned[id(scope)].get(name, ()))
@@ -450,6 +453,24 @@ SAMPLES = [
      '    subprocess.run(CMD)\n', "x.py", [6]),
     ('import subprocess, sys\ndef outer():\n    cmd = [sys.executable]\n    def set_it():\n        nonlocal cmd\n'
      '        cmd = ["git"]\n    def use():\n        subprocess.run(cmd)\n    return set_it, use\n', "x.py", [8]),
+    # each resolution rule pinned by a sample (the third stage-2 pass's mutants)
+    ('import subprocess\ndef setup():\n    global CMD\n    CMD = ["git", "log"]\ndef f():\n    subprocess.run(CMD)\n',
+     "x.py", [6]),
+    ('import subprocess, sys\ndef outer():\n    cmd = [sys.executable]\n    class K:\n        cmd = [sys.executable]\n'
+     '        def m(self):\n            nonlocal cmd\n            cmd = ["git"]\n    def use():\n'
+     '        subprocess.run(cmd)\n', "x.py", [10]),
+    ('import subprocess, sys\ndef a():\n    cmd = [sys.executable]\n    def b():\n        cmd = [sys.executable]\n'
+     '        def c():\n            nonlocal cmd\n            cmd = ["git"]\n        def d():\n'
+     '            subprocess.run(cmd)\n', "x.py", [10]),
+    ('import subprocess, sys\nCMD = [sys.executable]\ndef o():\n    CMD = [sys.executable]\n    def i():\n'
+     '        global CMD\n        CMD = ["git"]\ndef f():\n    subprocess.run(CMD)\n', "x.py", [9]),
+    ('import subprocess\ndef setup():\n    global CMD\n    base = ["git"]\n    CMD = base + ["log"]\ndef f():\n'
+     '    subprocess.run(CMD)\n', "x.py", [7]),
+    ('import subprocess\ndef f(cmd=["git", "log"], /):\n    subprocess.run(cmd)\n', "x.py", [3]),
+    ('import subprocess, sys\ndef a():\n    cmd = [sys.executable]\n    def b():\n        nonlocal cmd\n'
+     '        cmd = [sys.executable]\n        def c():\n            nonlocal cmd\n            cmd = ["git"]\n'
+     '    def d():\n        subprocess.run(cmd)\n', "x.py", [11]),
+    ('import subprocess\nglobal CMD\nCMD = ["git"]\nsubprocess.run(CMD)\n', "x.py", [4]),
     # and what they must not catch: a local name shadows the module's, a class body is no enclosing scope, an
     # annotation with no value assigns nothing, and a module constant that names no git stays quiet
     ('import subprocess, sys\nCMD = ["git", "log"]\ndef f():\n    CMD = [sys.executable, "-V"]\n'
@@ -460,6 +481,7 @@ SAMPLES = [
      "x.py", []),
     ('import subprocess, sys\nPY = [sys.executable, "-V"]\ndef f():\n    subprocess.run(PY)\n', "x.py", []),
     ('import subprocess\nGIT = ["git", "log"]\ndef f(GIT):\n    subprocess.run(GIT)\n', "x.py", []),
+    ('import subprocess\nGIT = ["git", "log"]\ndef f(GIT, /):\n    subprocess.run(GIT)\n', "x.py", []),
     ('import subprocess\nGIT = ["git"]\ndef f(*GIT, **CMD):\n    subprocess.run(GIT)\n    subprocess.run(CMD)\n',
      "x.py", []),
     ('import subprocess, sys\ncmd = ["git", "log"]\ndef f():\n    for cmd in ([sys.executable],):\n'
