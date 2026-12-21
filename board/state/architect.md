@@ -62,7 +62,7 @@ No sub-agent of mine runs (the docs lookup `ad7a9341b57f94dc1` ended; its answer
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-6/architect/1` to the TL, sent 01:27; its fix round is the answer, no second reading owed.
+- None. The TL acked `atrio-20261222-6/architect/1`: changes 1 to 7 in lane A's fix round, 8 left; two lines into part D.
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-7/cto/1` (acked), its acceptance of `/architect/1`, its ruling on `-22-3` (the `Monitor` lane). The TL: the docs-commit hold of
