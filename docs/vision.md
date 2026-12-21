@@ -170,7 +170,7 @@ The standard allocates models according to the nature of each role's work.
 | Role      | Model tier                                    | Reference model |
 | --------- | --------------------------------------------- | --------------- |
 | CTO       | Strong strategic reasoning                    | Opus            |
-| Architect | Deep technical reasoning                      | Fable           |
+| Architect | Deep technical reasoning, at high effort      | Opus            |
 | Team Lead | Strong engineering and coordination reasoning | Opus            |
 | Worker    | Economical implementation                     | Sonnet          |
 | Reviewer  | Strong critical reasoning                     | Opus            |
