@@ -5,6 +5,8 @@ Refreshed: 2026-12-22 00:22 local.
 
 ## Decisions waiting
 
+- May the two sub-project TLs consult this repository's Architect directly? Recommended: yes. And item 30 (several Team Leads as a built feature): right after 2.8. Asked 2026-12-22.
+
 - The gated wording for the new models (STANDARD §1, `docs/vision.md`, the version in the public check): his go at the head that carries it, brought by the CTO. The models themselves are decided (`2026-12-22-go-models-5-6.md`).
 - The six unmerged remote branches (four `design/*`, `issue/atrio-20261214-11-standard`, `issue/atrio-20261215-2-readme`) and the 12 `ceo-trio` branches kept locally (their remotes deleted, `atrio-20261219-1/cto/3`): keep or delete. Recommendation after v2.7.1.
 - Where the records live after the tag (A a `board` branch, B a separate repository, C batched commits). Recommended: A, decided in the brief.
