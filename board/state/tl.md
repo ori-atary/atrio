@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 22:34 UTC (the lab has 2.1.354 but no sign-in: told to the CTO; PR 10's fix round finishing its tests; CIGate1 merging). Seat
+Last event covered: 2026-12-21 22:37 UTC (`/cto/11`: lane Monitor149 opened; PR 10's fix round finishing its tests; CIGate1 merging; the lab waits for the sign-in). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -34,6 +34,8 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   agent's transcript. A worker may go to Opus after a failed round.
 - **Running: agent `ad9407ef142a762ec`,** the Checker79 fix round (Sonnet, medium; worktree `.worktrees/atrio-20261219-1-checker79`).
   Ended (the reviewers of PRs 9 and 10, `a463d535a10320783` and `a3fd840f57f793f54`, have reported).
+- **Running: agent `a74f402d98da7f7cf`,** lane Monitor149 (item 149, `/cto/11`; worktree `.worktrees/atrio-20261219-1-monitor149`; 4M/8M, to the
+  CTO only past 10M), then one Opus review and its merge. Until it is merged no agent uses the Monitor tool to change files or push.
 - **CIGate1 is merging** at 8fdf73e (`tools/merge.py`, background shell task `bsx1y48a9`, started about 22:20 UTC, about 30
   min). When it ends: its MERGED line, the public check at that commit read, then the next two.
 - **Lane Spend127 (PR 9): ready to merge** once the merge tool is free: `issue/atrio-20261219-1-spend127`, head
