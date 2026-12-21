@@ -647,8 +647,8 @@ the CEO as a decision in the CTO's next summary; a role never applies it. Lesson
 - **The CEO sets the milestones.** The CTO may raise a lane's grant once per milestone, by at most half the original
   grant. Any other raise, outside a standing envelope, goes to the CEO in one line.
 - **A standing envelope.** The CEO may set one: tokens per item and per period. Inside it the CTO grants and raises
-  without asking, records each in the brief and reports each period. It answers those raises in advance and does not
-  replace the 1.5x alarm. The project profile names it and where its current figures live.
+  without asking, records each in the brief and reports each period. It answers those raises in advance; the dated
+  line at 1.5x and the alarm at the grant stay. The project profile names it and where its current figures live.
 - **The organisation measures itself** from existing records only (git, PRs, CI, session transcripts). It never asks
   an agent for a number the agent cannot read. It starts with:
   - lead time from brief to accepted capability;
@@ -665,7 +665,8 @@ the CEO as a decision in the CTO's next summary; a role never applies it. Lesson
 ## 11. Hygiene
 
 - **A role skill is small:** its boot, its guard, and the project profile. The role's rules live here and the skill
-  points to them by section, never copying them.
+  points to them by section, never copying them. It may state, in one line each and with their section, the rules
+  that nothing else holds, at most 12.
 - **Rules are plain sentences with a one-line why.** No ruling numbers in skills.
 - **One home per rule; no override blocks.** Nothing describes a tool as live before it is merged and tested.
 - **Keep the always-loaded context small,** since every agent pays for it at start.
