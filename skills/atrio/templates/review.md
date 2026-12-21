@@ -14,6 +14,14 @@ ceo_only: []
 read. The load it was judged against.>
 **Stage 1, value and placement.** <Pass or fail, in a line (§5).>
 
+## Contract
+<The lane's contract, after Stage 1 (§5). An unmet ensures line, an ensures line or a check the worker left
+undone and did not say so, and an unexplained change to the contract are each a Must-fix.>
+- **Ensures:** <each ensures line of the lane's contract, met or not met, with its evidence.>
+- **Invariants:** <each invariant the lane touches.>
+- **The worker's lists:** <what the worker assumed and did not check.>
+- **Changes:** <any change to the contract since the lane opened, with its writer, or "none".>
+
 ## Must fix
 <Numbered. Each: file and line; how it fails; the smallest fix; the cost of skipping. Or "None".>
 ## Should fix
@@ -22,5 +30,11 @@ read. The load it was judged against.>
 ## Evidence
 <The checks run, with their literal PASS and FAIL lines. High-assurance: the reviewer's own independent piece (§5).>
 
-**Not checked.** <One line.>
+## Assumed and not checked
+**Assumed.**
+- <each thing this review assumed, or "None">
+
+**Not checked.**
+- <each thing this review did not check, or "None">
+
 **Verdict:** <the header's word>, at <full head>.
