@@ -22,7 +22,7 @@ Role windows are measured apart: the pilot's line is a share of 40% or less.
 C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` window.
 
 ### Contract: lane Words28
-- May touch: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`, `docs/vision.md`, `docs/manual.md`, `.github/workflows/check.yml`, `CLAUDE.md`, the version line of `docs/facts.md`, and the tests that pin their words; no outside call.
+- May touch: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`, `docs/vision.md`, `docs/manual.md`, `.github/workflows/check.yml`, `CLAUDE.md`, the version line of `docs/facts.md`, the "It sends" line of `plugins/claude-code/README.md`, and the tests that pin their words; no outside call.
 - Requires: `docs/proposals/2-8-tl-independence-and-task-contracts.md` section 5 on `main`; `board/decisions/2026-12-22-go-models-5-6.md` on `main`; ruling 5 of `docs/consults/atrio-20261222-3.md` readable.
 - Ensures:
   1. Every STANDARD block of the proposal's section 5 is in place word for word, found by its words, and each place where the current text differs from what the proposal quotes is listed in the report (DoD A).
@@ -48,6 +48,9 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
      - `skills/atrio/SKILL.md`: each place that lists what a sub-agent definition names says `effort:` beside `model:`.
      - `docs/facts.md`, "Version": "**The standard:** v2.8, in force from its release tag. v2.7 is in force since its release
        tag of 2026-12-19, and v2.6 was from 2026-12-15 until then. Release v2.7.1 leaves v2.7's text unchanged."
+  11. The Architect's changes 1 to 7 of `docs/consults/atrio-20261222-6.md` are in, in its words or with the same meaning (added
+     2026-12-21 23:27 UTC, the TL, on `atrio-20261222-6/architect/1`). Its change 8 is not taken: the text stays as proposed. Where change 1, 2 or 6
+     replaces a sentence of the proposal, ensures 1 yields to it.
 - Invariants: all.
 
 ### Contract: lane Templates28
@@ -68,6 +71,7 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
   2.1.353. Not touched: the gauge, its hooks, their setup text, STANDARD section 8.
 - **At 2.8's cut, not in lane A:** the README's badge and its "v2.7 is the working version" line; the sentence of
   `docs/facts.md` above, once the tag exists.
+- **D:** the TL's line 8 and the CTO's line 12 read as `docs/consults/atrio-20261222-6.md`, "Who decides what", gives them.
 - **D also carries (`/cto/3`):** in the three role skills, part 1's text of `docs/consults/atrio-20261222-7.md`, checked against
   2.8's final wording, with its condition for a window whose guard or gauge does not run; cut 7's backlog wording in the
   CTO's; the state file's cap of 10,000 characters in the three `-oldtonew` skills only. Each role skill stays under 13,000
@@ -78,6 +82,7 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
 
 ## Lane states
 
+- 2026-12-21 23:27 UTC Lane Words28: the Architect read a7fe48a: sound, with four changes that must be made before the CEO sees it and three smaller ones, all taken (ensures 11). They wait for the reviewer's findings and go into one fix round. No second reading by the Architect is needed if the meaning stays.
 - 2026-12-21 23:23 UTC Lane Templates28: opened from lane Words28's head a7fe48a; a Sonnet 5.6 worker, then one Opus 5.6 review. Merges after lane Words28, both after v2.7.2's tag.
 - 2026-12-21 23:23 UTC Lane Words28: its second worker is done at a7fe48a (Sonnet 5.6, medium; about 81k of context; five commits): ensures 5, 6, 8, 9 and 10 met; 4,295 targeted tests passed, 2 skipped. Not fixed, for the readers to weigh: section 12's file tree shows a definition's `model:` and not its `effort:`. In review (Opus 5.6, high), and with the Architect for its reading, side by side.
 - 2026-12-21 23:16 UTC Lane Templates28: not open yet; it opens from lane Words28's head when that lane's second worker is done.

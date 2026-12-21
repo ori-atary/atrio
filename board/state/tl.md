@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 23:24 UTC (Words28 in review and with the Architect; Templates28 building; CIGate1's second merge run going). Seat
+Last event covered: 2026-12-21 23:27 UTC (the Architect's answer on Words28 in, all its changes taken; its review running; CIGate1's second merge run going). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -40,8 +40,8 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   reaches the hook. Until it is merged no agent uses the Monitor tool to change files or push.
 - **2.8, brief `atrio-20261222-6`** (85M/125M; contracts in `board/briefs/atrio-20261222-6/lanes.md`; `/cto/2`: build and review now, merge
   only after v2.7.2's tag; a new head on A must show every gated file's text identical, else it goes back to the CEO).
-  - Lane Words28 (A): BUILT, head a7fe48ab114e296fb600a40b9ac63214a357fa79, in review; the Architect reads the same head (`atrio-20261222-6/tl/1`).
-    Both answers go into ONE fix round (a fresh Sonnet worker), a delta review, then the head goes to the CTO for the CEO.
+  - Lane Words28 (A): BUILT, head a7fe48ab114e296fb600a40b9ac63214a357fa79, in review. The Architect's changes are ensures 11 (`docs/consults/atrio-20261222-6.md`).
+    When the review is in: ONE fix round (a fresh Sonnet worker), a delta review, then the head to the CTO TONIGHT, for the CEO in the morning.
   - Lane Templates28 (B): worktree `.worktrees/atrio-20261222-6-templates28`, based on a7fe48a, building. Then one Opus review. If A's head moves,
     B is brought onto it before its merge.
   - C (GuardQuote, unlisted tools, `ROLE_MATCHER` with Monitor) after Monitor149. D: the role skills' text with `/cto/3`'s additions, for the `/atrio` window.
@@ -102,10 +102,10 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 
 ## Messages sent, not yet acknowledged
 - 2026-12-21 22:46 UTC to the CTO and the Architect: booted again in place (no reply needed). The Architect holds docs commits until I say released.
-- 2026-12-21 23:24 UTC to the Architect, `atrio-20261222-6/tl/1`: read lane A at a7fe48a; an answer is owed.
+- None waiting. `atrio-20261222-6/tl/1` was answered by `architect/1`, acked.
 
 ## Message ids handled since the last hand-over
-- 2026-12-22 local: the CTO's start, `atrio-20261219-1/cto/9` and `/cto/10`, the lab's version note; `atrio-20261222-6/cto/1` to `/cto/3`.
+- 2026-12-22 local: the CTO's start, `atrio-20261219-1/cto/9` and `/cto/10`, the lab's version note; `atrio-20261222-6/cto/1` to `/cto/3`; `atrio-20261222-6/architect/1`; the night plan (`2026-12-22-the-night-with-the-cto.md`: the CTO decides what is theirs tonight; gated text, v2.7.2's note and tag, and the benchmark's key wait for the CEO).
 
 ## Messages drafted, not sent
 - None.
