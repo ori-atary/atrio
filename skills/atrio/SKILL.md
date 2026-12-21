@@ -62,7 +62,7 @@ never silence.
 - **Sub-agents read and draft; this window writes every governing file,** in every mode. A sub-agent's governing
   write is refused where the guards are armed.
 
-## 1. Inventory, read-only
+## 1. Inventory, read-only, then the interpreter variable
 List, with paths:
 - **role skills:**
   - the standard names (`.claude/skills/<p>-{cto,architect,tl}` and their `-oldtonew`);
@@ -214,7 +214,7 @@ picked before a restart is picked the same way after it.
    Before editing ignored `.claude/` files in place, copy them to `.claude/atrio_backup_<date>/`. Tracked files go
    by the project's own road: governing files (everything under `.claude/`) by its road for those, and where the
    merge tool is that road, this window commits them itself, since the tool refuses every governing path on a
-   branch; other files through the project's own branch and PR road.
+   branch; other files through the project's own branch and PR road. `.claude/settings.local.json` is never committed.
 8. **A fresh Opus reviewer,** never the writer, reads the result against STANDARD.md file by file and returns
    findings. Fold them, then section 4, then report (section 6).
 
@@ -293,8 +293,8 @@ picked before a restart is picked the same way after it.
      same backstop, and the harness caps any value at the model's window. A project measures its own transcripts
      the same way and replaces the figures; these are this repository's. The TL reads each reviewer's transcript for a
      compaction; when one shows, a fresh reviewer reads
-     a smaller scope (STANDARD §5), the TL tells the CTO, and nothing raises the value. A worker and a reviewer
-     point to STANDARD §5. An agent file already in `.claude/agents/` is never replaced: list it for the CEO.
+     a smaller scope (STANDARD §5), the TL notes it in the lane file, and nothing raises the value. A worker and a
+     reviewer point to STANDARD §5. An agent file already in `.claude/agents/` is never replaced: list it for the CEO.
    - **The helper definitions** `.claude/agents/<p>-{cto,architect,tl}-helper.md` (STANDARD §1, §12): the economical
      tier in `model:`, its `effort:`, and `tools:` Read, Grep, Glob and Bash, with WebFetch and WebSearch added for the Architect's;
      no tool that writes a file, starts an agent, sends a message, notifies the user or reaches a connector. The body
@@ -385,8 +385,9 @@ picked before a restart is picked the same way after it.
      files of step 2. The window changes no other line and no file the page does not list. Where a repository exists
      before the writes, it records `git status --porcelain --ignored` before them; after them it compares
      `git status --porcelain --ignored` with that record and `git diff` with the page, and reports any other changed
-     line or file as a fault. Commit every file the page lists, `.claude/atrio.json` among them, by the road section 2
-     step 7 gives; never `.claude/settings.local.json`. Then section 4, then the report (section 6).
+     line or file as a fault. Commit every file the page lists that git does not ignore, `.claude/atrio.json` among
+     them, by the road section 2 step 7 gives; never force-add one, and never commit `.claude/settings.local.json`. Then
+     section 4, then the report (section 6).
      The drafts of step 2 sit in a scratch folder
      outside the project until then.
    - **A re-run,** where `<board>/CHARTER.md` exists: show it and ask one question, "what changed?". Record the
@@ -466,9 +467,10 @@ numbers as an adopter's.
 day adds `-2`), in this window, and commit it by the road section 2 step 7 gives for governing files. Then, where a
 remote exists, push the setup's commits, as the one page named: the merge tool reads its config from the remote's
 integration branch. Push only if the page named it and the CEO did not exclude it. If other commits would go with
-them and the page did not list them, ask first. Never force a push. If the remote refuses it, or the CEO excluded it,
-the report says so, and says that the merge tool refuses every merge until these commits are on the remote's
-integration branch. The record holds:
+them and the page did not list them, ask first. Never force a push. If `.claude/atrio.json` is not on the remote's
+integration branch when the window ends (the remote refused the push, the CEO excluded it, the page did not name it,
+git ignores the file, or it waits on a branch or a PR), tell the CEO so in the window's last message, and that the
+merge tool refuses every merge until it is there. The record holds:
 - what the CEO asked for, in the CEO's words;
 - each file this window wrote or changed, with its commit, and each change outside the repository (machine settings,
   the installation profile) with where its backup is;
