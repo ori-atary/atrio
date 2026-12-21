@@ -3,17 +3,19 @@
 **Kind:** input to the Architect's consult on backlog item 55, not a build. Nothing here binds. No other file is
 changed. Every wording below that touches `skills/atrio/STANDARD.md`, a `SKILL.md`, `CLAUDE.md` or a role skill is
 text only and waits for the CEO's go.
-**Asked by:** the CEO's "Do all eight" of 2026-12-21, which took item 55 with seven others. **Written:** 2026-12-21,
-on `main` at `7cbc0f0`, outside the role windows. No role window and no live run stands behind it.
+**Asked by:** the CEO, 2026-12-21, with seven other pieces of work; not yet recorded in `board/decisions/`.
+**Written:** 2026-12-21, on `main` at `7cbc0f0`, outside the role windows. No role window and no live run stands
+behind it.
 
 **Marks.** *Measured*: read from this repository's transcripts or runs, by the record named. *Counted*: characters
 counted here at `7cbc0f0`. *Estimate*: characters divided by 2.7, rounded up, the ratio of consult
-`atrio-20261217-10` part 2, which errs high. *Inferred*: worked out from the others. *Not known*: said so.
+`atrio-20261217-10` part 2. *Inferred*: worked out from the others. *Not known*: said so.
 
 ## In short
 
-1. **The standard is the largest thing a role is told to read at every boot:** 53,908 characters, about 20,000 tokens
-   (estimate). For a fresh adopter it is about four fifths of what ATRIO adds at a boot.
+1. **The standard is the largest thing every role reads at its boot:** 14,700 to 17,400 tokens by the sections its
+   skill names, 20,000 if it reads the whole file (estimate). Which one happens is not known (L2). For a fresh adopter
+   it is three quarters or more of what ATRIO adds at a boot.
 2. **The printed boot load is probably already too low.** The 123,000 was measured up to midday on 2026-12-18, while
    the standard was 28,700 to 46,000 characters long. It has grown since. Today's average boot is about 99,000 to
    105,000 tokens and the floor of the setting about 299,000 to 307,000, not 293,000 (inferred). One run of a tool
@@ -21,9 +23,10 @@ counted here at `7cbc0f0`. *Estimate*: characters divided by 2.7, rounded up, th
 3. **About 7,000 to 17,000 tokens a boot can leave** (estimate), by role, with no rule deleted: each role reads at its
    boot the parts it needs before it can act, and the rest at a named moment. Turning the connectors off in the role
    windows is worth another 6,300 (measured in print mode).
-4. **A 200,000-token window still cannot run a role by the standard's rule, and no cut of the start can change that.**
-   A role that read nothing at all would still need a setting of about 253,000. With cuts 1 to 4 the floor is about
-   275,000 to 286,000.
+4. **A 200,000-token window still cannot run a role by the standard's rule, and no cut to what a role reads can change
+   that.** A role that read nothing at all would still need a setting of about 245,000 with the connectors off. A boot
+   there may average 23,000 tokens, and a compaction's summary alone was measured at 22,500 to 24,400. With cuts 1 to
+   4 the floor is about 275,000 to 286,000.
 5. **The item's premise has changed.** Claude Code's docs, read 2026-12-21, give every current model a 1,000,000-token
    window by default. A 200,000 window is now an older model, a switch someone set, or a gateway's cap (section 5). So
    the reason to cut the start is less who can run ATRIO, and more the working room and the smaller role windows of
@@ -44,7 +47,8 @@ counted here at `7cbc0f0`. *Estimate*: characters divided by 2.7, rounded up, th
 | First request after a compaction, reference machine | 64,000 to 77,000 (once 144,000) | measured: the same |
 | First request with 11 connector servers, a print-mode run in a scratch folder | 52,968 | measured: `docs/harness-facts.md` line 52 |
 | The same with no connector server and project settings only | 46,651 | measured: the same |
-| So the connectors' share | 6,300 | measured: the same |
+| So the connectors' share | 6,300 | measured: the same; the second run also dropped the user's own settings, so a part may be theirs |
+| A compaction's summary | 22,500 to 24,400 | measured: `docs/harness-facts.md` line 59, three windows |
 
 - **What fills the 46,651 is not known.** Nothing in the repository splits it into system prompt, tool definitions,
   skill list and the rest. `/context` in a role window shows the split (L3).
@@ -53,6 +57,8 @@ counted here at `7cbc0f0`. *Estimate*: characters divided by 2.7, rounded up, th
 - **The role skill's body** (2,600 to 2,900) arrives with the role command. After a compaction the harness puts it
   back by itself, and calling it again adds a short note and no second copy (docs, skills page, "Skill content
   lifecycle", read 2026-12-21). So it is part of the first request above, not a read on top.
+- **The summary is larger than the step between the two first requests** (about 7,000 to 16,000). What the harness
+  leaves out after a compaction to make up the difference is not known.
 
 ### 1.2 What each role is told to read, in this repository
 
@@ -64,6 +70,7 @@ From the role skills' boot steps, `CLAUDE.md` and STANDARD §8 "The boot". Chara
 | the same, only the sections the role skill names | - | 15,939 | 14,701 | 17,399 | every boot, if read by section |
 | `LOCAL.md` (the public example's size; the real one is private) | 6,352 | 2,353 | 2,353 | 2,353 | every boot |
 | `board/state/<role>.md` | 9,649 / 23,758 / 12,119 | 3,574 | 8,800 | 4,489 | every boot; after a compaction its head comes from the gauge's hook |
+| **Sum, the standard by section** | | **21,866** | **25,854** | **24,241** | every boot |
 | **Sum, the standard whole** | | **25,893** | **31,119** | **26,808** | every boot |
 | The role skill | 7,093 / 6,945 / 7,944 | 2,628 | 2,573 | 2,943 | a new window; after a compaction, see 1.1 |
 | `README.md` and `docs/vision.md` | 14,303 and 36,040 | 18,647 | 18,647 | 18,647 | "at session start" (`CLAUDE.md`) |
@@ -82,37 +89,37 @@ the usual boot after a compaction. Which files a boot really opens is in the tra
 
 | File | Characters | Tokens | Mark |
 |---|---|---|---|
-| The standard, whole | 53,908 | 19,966 | estimate |
+| The standard, whole; by the sections named | 53,908 | 19,966; 14,701 to 17,399 | estimate; the role skills `/atrio` writes name sections too |
 | `LOCAL.md`, as the installer writes it from the example | 6,352 | 2,353 | estimate |
 | The state file, as `/atrio` first writes it | 594 | 220 | estimate (the template) |
 | The charter, about 60 lines | not known | about 1,500 | a guess; the empty template is 1,347 characters |
 | The backlog and the CEO's page, new | 1,816 | about 700 | estimate (the templates); the CTO |
-| **Sum of the reads** | | **about 24,000 to 25,000** | |
+| **Sum of the reads** | | **about 24,000 to 25,000; by section about 19,000 to 21,500** | |
 | The role skill, under about 80 lines | about 7,500 | about 2,800 | inferred from this repository's three |
 
 - **The difference from this repository:** no README, no vision page, no 60,000-character backlog and no grown state
-  file. The standard is what is left, about four fifths of the reads.
+  file. The standard is what is left, three quarters to four fifths of the reads.
 - **The adopter's own instruction files come on top** and can be larger than all of it. `/atrio`'s start-load audit
   (`skills/atrio/atrio_startload.py`) measures those. It counts none of the reads in this table, because a role makes
   them after its first word.
-- **A new window's boot on a lean machine** then ends near 46,700 to 53,000 plus about 28,000: about 74,000 to 81,000
-  (inferred). After a compaction the summary adds about 7,000 to 16,000 (inferred: the two first-request rows of 1.1).
-  No adopter's boot has been measured.
+- **A new window's boot on a lean machine** then ends near 46,700 to 53,000 plus 22,000 to 28,000: about 69,000 to
+  81,000 (inferred). After a compaction the first request is about 7,000 to 16,000 larger, net (inferred: the two
+  first-request rows of 1.1). No adopter's boot has been measured.
 
 ### 1.4 How far the printed numbers have moved
 
 - The 94,500 is the average of 29 boots up to 2026-12-18, 12:38 UTC (consult `atrio-20261218-3`, "Measured for it",
   at `e6763f0`).
 - The standard's size in that time, counted from git: 28,703 characters on 2026-12-13, 38,658 on 2026-12-15 and 45,867
-  at `e6763f0`. Today 53,908. So a boot is about 2,900 to 9,300 tokens heavier than those boots by this file
-  (inferred; 2,900 to 8,800 for a role that reads only its named sections).
-- The three state files, today against the middle size each had in that time: 9,649 against 10,261 (CTO), 23,758
-  against 13,187 (Architect), 12,119 against 9,148 (TL). On the average of the three, about 1,600 tokens more
-  (inferred).
+  at `e6763f0`. Today 53,908. So a boot is about 3,000 to 9,300 tokens heavier than those boots by this file
+  (inferred; 3,000 to 8,800 for a role that reads only its named sections).
+- The three state files, today against the median of the versions `main` held in that time: 9,649 against about 10,300
+  (CTO), 23,758 against about 13,100 (Architect), 12,119 against about 9,000 (TL). On the average of the three, about
+  1,600 tokens more (inferred).
 - Together that puts today's average at about 99,000 to 105,400. By the standard's own rule (a load is 1.3 times its
   average) the boot load is about 128,700 to 137,000 and the floor of the setting about 298,700 to 307,000.
-- **2.8 adds to it.** The wording proposed in `docs/proposals/2-8-tl-independence-and-task-contracts.md` section 5 is
-  about 5,000 characters longer than what it replaces, about 1,800 tokens (counted roughly, its quoted blocks only).
+- **2.8 adds to it.** The wording proposed in `docs/proposals/2-8-tl-independence-and-task-contracts.md` section 5
+  makes the standard about 4,300 characters longer, about 1,600 tokens (counted roughly, its quoted blocks only).
 
 ## 2. What can leave the start
 
@@ -127,7 +134,7 @@ Tokens saved at each boot, estimate unless marked.
 | # | Cut | CTO | Architect | TL | What it risks | What catches a miss |
 |---|---|---|---|---|---|---|
 | 1 | Read the sections the role skill already names, by line range, not the whole file | 4,027 | 5,265 | 2,567 | nothing the role's own list holds; it saves nothing if roles do this already (L2) | - |
-| | less what finding the lines costs (the command in section 8 prints 2,108 characters) | -800 | -800 | -800 | | |
+| | less what finding the lines costs (the command in section 8 prints 2,133 characters) | -800 | -800 | -800 | | |
 | 2 | Read the parts of 2.2 at their moment, not at the boot | 6,760 | 7,896 | 6,635 | a rule not seen at the boot may be broken, part by part in 2.2 | by part in 2.2 |
 | 3 | Hold the state file to about 10,000 characters, not only 150 lines | 0 | 5,096 | 785 | a fact cut that the next boot needed; git keeps the old text | gate 3 checks the headings, not the content |
 | | **Sum of 1 to 3** | **9,987** | **17,457** | **9,187** | | |
@@ -142,7 +149,8 @@ Tokens saved at each boot, estimate unless marked.
   no limit.
 - **Cut 4, how:** the docs give the setting `disableClaudeAiConnectors` and, for one launch, the variable
   `ENABLE_CLAUDEAI_MCP_SERVERS=false` (MCP page, read 2026-12-21). They cover the claude.ai connectors only; servers a
-  project configures itself have their own switches. Whether the setting acts in the VS Code panel was not found.
+  project configures itself have their own switches. By the same page they govern terminal and VS Code sessions. The
+  desktop app's local sessions obey the setting only from managed settings.
 - **Cut 5, how:** the docs say a deny rule that is a bare tool name "removes the matching tools from Claude's context"
   (CLI page, `--disallowedTools`). No size is given anywhere, so none is claimed.
 - **Cut 6 reaches further than the roles.** Every sub-agent but the built-in reading ones loads `CLAUDE.md` (item
@@ -151,7 +159,7 @@ Tokens saved at each boot, estimate unless marked.
 - **Looked at and left out:** the guard's step in the three role skills (1,389 characters each; shortening it saves
   about 350 tokens and it is what makes a boot's guard test correct), and the descriptions of `/atrio` and
   `/roadmap-page` (about 600 tokens together; hiding them stops the CTO from starting `/roadmap-page` itself).
-- **A shorter compaction summary** may save part of the 7,000 to 16,000 it adds. The docs allow a "Compact
+- **A shorter compaction summary** may save part of its 22,500 to 24,400. The docs allow a "Compact
   instructions" part in `CLAUDE.md`. It would also reach the workers, for whom the summary is all they have, so it is
   a question for L5, not a cut.
 
@@ -203,7 +211,7 @@ The 70,000 is the hand-over room (16,000), the reserve (20,000) and the harness 
 
 **What it buys at the present 400,000 setting:** the working room, from the boot to the hand-over line at 330,000,
 grows by about 9,000 to 12,000 tokens on about 230,000, so about 5%. The consult's cost model, rebuilt here from its
-published parameters (it repeats the consult's five figures within 2%), gives about 2 to 3% fewer tokens per token of
+published parameters (it comes within 3% of the consult's five figures), gives about 2 to 3% fewer tokens per token of
 work from cuts 1 to 3 and about 4 to 5% with the connectors off. That is a small saving. The larger use is item 135:
 its cheapest priced range is near 225,000, which by today's inferred boot sits under the floor of the range, and after
 the cuts sits above it.
@@ -214,12 +222,15 @@ the cuts sits above it.
 
 1. **The lines at a 200,000 setting,** from the gauge's own `place_lines`: the short-step line at 80,000, the
    hand-over line at 130,000, the compaction point at 166,000. A run held to a 200,000 window was compacted at 165,050
-   (`docs/harness-facts.md` line 49).
+   (run E200, `board/briefs/atrio-20261216-2/lanes.md` line 678).
 2. **What a boot may weigh there:** the hand-over line less two step limits, 130,000 less 100,000: a boot load of
-   30,000, so an average boot of about 23,000. The harness alone brings 46,651 at its leanest.
+   30,000, so an average boot of about 23,000. The harness brought 46,651 at its leanest, and a compaction's summary
+   alone was 22,500 to 24,400.
 3. **With nothing read at all,** the first request after a compaction is 64,000 to 77,000. 1.3 times that, plus
-   170,000, is a setting of about 253,000 to 270,000. Even a new window on the lean machine, with no summary and no
-   read, gives about 231,000. So no cut to the standard, the state or the board reaches 200,000.
+   170,000, is a setting of about 253,000 to 270,000, or about 245,000 to 262,000 with the connectors off. Even a new
+   window on the lean machine, with no summary and no read, gives about 231,000. So no cut to the standard, the state
+   or the board reaches 200,000. Cut 5 is the one of unknown size. It would have to take more than half of the
+   harness's own share, with no summary and nothing read.
 4. **What would happen if someone tried:** a role would end its boot past the short-step line. Gate 4 then refuses the
    TL every sub-agent until it hands over (`roleopt_gauge.py`, `gate4`), so it would have to hand over right after
    each boot, and work in short steps from there to the compaction. The gauge says once that the setting is below the
@@ -242,9 +253,9 @@ is cheaper as counted, all the way down. The obstacle is that the work does not 
   default, and the setting of 400,000 is where Claude Code itself compacts them when nobody sets anything.
 - **A smaller setting than today's, seat by seat,** if the Architect gives the TL its own step limit. The TL's steps
   are the smallest of the three (99th percentile 22,000, largest 44,000). At a limit of 25,000 its floor would be
-  about 249,000 to 257,000 with today's boot, and about 225,000 to 236,000 after cuts 1 to 4 (inferred). STANDARD §8
-  says one set of values serves every role until values per model are measured, so this is a change of the rule and
-  belongs with item 135.
+  about 248,000 to 256,000 with today's boot, and about 228,000 to 238,000 after cuts 1 to 4 (inferred, with the TL's
+  own state file and cuts on the average of all three roles' boots). STANDARD §8 says one set of values serves every
+  role until values per model are measured, so this is a change of the rule and belongs with item 135.
 
 ## 5. Who has a 200,000 window today
 
@@ -256,6 +267,7 @@ thresholds", read 2026-12-21 and paraphrased. How many users are in each row is 
 | Users of the current models (the Fable models, Sonnet 5 and later, Haiku 5.5, Opus 4.7 and later) | nothing to do: 1,000,000 by default, on the big cloud providers too |
 | Opus 4.6 without its 1M variant | pick the variant, included on Max, Ultra, Team and Enterprise and on usage credits on Pro, or a current model |
 | Sonnet 4.6 without its 1M variant | the variant, on usage credits on every subscription plan, or a current model |
+| Older models with no 1M variant, such as Haiku 4.5 | pick a current model |
 | Someone who set `CLAUDE_CODE_DISABLE_1M_CONTEXT`, or whose company did | unset it, where it is theirs to unset; otherwise ATRIO's roles do not fit |
 | A company gateway that refuses requests over 200,000 | ATRIO's roles do not fit |
 
@@ -266,13 +278,13 @@ reasons, or join it to item 135.
 
 | # | Question | How | Live? |
 |---|---|---|---|
-| L1 | Today's average boot, and so the floor | `tools/atrio_spend.py measures --json` on the reference machine; each entry under `boots` has its time (`ts`), its first request (`start`) and its end (`load`). Take those since 2026-12-19. The text report does not split boots by date; the JSON lets you | no: transcripts on disk |
+| L1 | Today's average boot, and so the floor | `tools/atrio_spend.py measures --json` on the reference machine; each entry of a role's `boots` has its `kind`, its time (`ts`), its first request (`start`) and its end (`load`). Take those of kind `compact` since 2026-12-19, as the 94,500 did | no: transcripts on disk |
 | L2 | Which files a boot opens: the standard whole or by section, the README, the vision page, the backlog | the Read calls between a boot's start and its first message, in the same transcripts; about 30 lines of script | no |
 | L3 | What fills the harness's share | `/context` in each role window right after a boot | yes, one command each |
 | L4 | What the unused built-in tools cost | two capped print-mode first requests, with and without the deny list | yes, small |
 | L5 | How much of the compaction summary can go | one compaction with compact instructions, one without, in a scratch project | yes |
 | L6 | Whether a moved part is read at its moment | after cut 2: in the transcripts, the read of §5 before a lane's brief, of §6 before a waiver, of §15 before a record; and review findings that name a rule in a moved part | yes, then read from disk |
-| L7 | A fresh adopter's boot on a lean machine | the empty-folder run of item 145 in the Linux lab, connectors off, with the context read at its end | yes, inside a run already planned |
+| L7 | A fresh adopter's boot on a lean machine | a role window started, with the connectors off, in the project that item 145's empty-folder run leaves behind | yes: a step added to that run |
 
 **L1 and L2 come first.** They need no session, and they decide whether cut 1 saves anything and what the floor is.
 
@@ -284,12 +296,12 @@ reasons, or join it to item 135.
 | Cut 1, read by range | the three role skills; `skills/atrio/SKILL.md` section 3 step 2 for adopters | governing; CEO-gated | 2.8 changes both files. It can also go alone in any `/atrio` window |
 | Cut 2, read at the moment | the same | the same | **with 2.8:** the same lines, and 2.8 rewrites §4 to §7, which these parts point into |
 | Cut 3, the state file's size: the sentence | STANDARD §8, step 3 of the hand-over | CEO-gated | with 2.8 |
-| Cut 3: a warning over about 10,000 characters | `tools/atrio_check.py --caps`, its copy and tests | code | stands alone. Not in the gauge's gate 3, which v2.7.2 is changing |
+| Cut 3: a warning over about 10,000 characters | `tools/atrio_check.py --caps`, its copy and tests | code | with or after the sentence: that check holds "the caps the standard fixes, and no other". Not in the gauge, which v2.7.2 is changing |
 | Cut 4, connectors | `.claude/settings.json`, or the launch lines in the private profile | governing; private | stands alone, an `/atrio` window |
 | Cut 6, the README and the vision page | `CLAUDE.md` | CEO-gated, and the CEO's own wish (`board/decisions/2026-12-11-roadmap-and-vision.md`) | stands alone, his choice |
 | Cut 7, the backlog | the CTO's role skill, step 4 | governing | with 2.8 |
 | Cut 8, the example profile | `skills/atrio/LOCAL.example.md` | code class | stands alone |
-| The new boot load and floor | the gauge's `BOOT_TOKENS`, STANDARD §8, `docs/facts.md`, `docs/gauge-failures.md`, `docs/manual.md`, `docs/adopting.md`, `README.md`, `LOCAL.example.md`, and the tests that tie them | mixed | after L1. It changes the gauge, so it rides with a release that is signed anyway: 2.8, not v2.7.2 |
+| The new boot load and floor | the gauge's `BOOT_TOKENS`, STANDARD §8, `docs/facts.md`, `docs/gauge-failures.md`, `docs/manual.md`, `docs/adopting.md`, `README.md`, `plugins/claude-code/README.md`, `LOCAL.example.md`, and the tests that tie them | mixed | after L1. It changes the gauge, so it rides with a release that is signed anyway: 2.8, not v2.7.2 |
 
 Splitting the standard into two files was considered. It would need a second file in every install, a second stable
 copy on a plugin install (`atrio_adopt.py` copies `STANDARD.md` alone) and changes to the tests that pin §8's text.
@@ -301,26 +313,31 @@ Proposed, for the Architect to correct and the CEO to decide. None of these file
 
 **The TL's role skill,** in place of its "Your rules" sentence:
 > Your rules are in `skills/atrio/STANDARD.md`; they are not copied here. At every boot read §0, §1, §2 without its
-> invariants table, §3 Team lead, §4, §6, §7, §8's opening and then from "The step rule" on, §10, §13 and §14. Find the
-> lines with `grep -nE '^(#|\*\*|[0-9]\. \*\*|   \*\*B)' skills/atrio/STANDARD.md | cut -c1-24` and read all the ranges
-> in one turn. Read the rest at its moment: §5 before you brief a worker or a reviewer and before you record a verdict;
-> §15 before you write a record; §2's invariants and §8's context plan and gates when a guard, a line or a gate is in
-> question. Before a reviewer's verdict counts, look for a compaction in its transcript (§5).
+> invariants table, §3 Team lead, §4, §6, §7, §8's opening and then from "The step rule" on, §10, §13 and §14. Find
+> the
+> lines with `grep -nE '^(#|\*\*|./<p>|[0-9]\. \*\*|   \*\*B)' skills/atrio/STANDARD.md | cut -c1-24` and read all the ranges
+> in one turn. Read the rest at its moment: §5 before you brief a worker or a reviewer and before you record a
+> verdict;
+> §15 before you write a record; §2's invariants when a guard is in question; §8 from "The context plan" to
+> "The session-start text" when a line, a gate or a setting is. Before a reviewer's verdict counts, look for a
+> compaction in its transcript (§5).
 
 **The CTO's,** the same, with:
 > At every boot read §0, §1, §2 without its invariants table, §3 CTO, §4 steps 1, 7 and 8 and the classes, §7, §8's
-> opening and then from "The step rule" on without the TL's drain, §9, §10, §13 and §14. At its moment: §4 steps 2 to
-> 6 when a lane is in question; §6 before you write a waiver or a go; §15 before you write a record; §2's invariants
-> and §8's context plan and gates when a guard, a line or a gate is in question.
+> opening and then from "The step rule" on without the TL's drain (it ends where the hand-over's steps begin), §9,
+> §10, §13 and §14. At its moment: §4 steps 2 to 6 when a lane is in question; §6 before you write a waiver or a go;
+> §15 before you write a record; §2's invariants when a guard is in question; §8 from "The context plan" to "The
+> session-start text" when a line, a gate or a setting is; the TL's drain when the TL is draining.
 
 and in its step 4, in place of "`board/BACKLOG.md`":
 > the opening lines of `board/BACKLOG.md` and its P0 rows; the whole of it when you rank (STANDARD §14 rule 4)
 
 **The Architect's,** the same, with:
 > At every boot read §0, §1, §2 without its invariants table, §3 Architect, §4's paragraph on consulting the
-> Architect, §7, §8's opening and then from "The step rule" on without the TL's drain, §9, §11 and §13. At its moment:
-> the rest of §4 when a consult or a brief reaches you; §14 when you are asked about order; §15 before you write a
-> consult; §2's invariants and §8's context plan and gates when a guard, a line or a gate is in question.
+> Architect, §7, §8's opening and then from "The step rule" on without the TL's drain (it ends where the hand-over's
+> steps begin), §9, §11 and §13. At its moment: the rest of §4 when a consult or a brief reaches you; §14 when you are
+> asked about order; §15 before you write a consult; §2's invariants when a guard is in question; §8 from "The context
+> plan" to "The session-start text" when a line, a gate or a setting is; the TL's drain when the TL is draining.
 
 **STANDARD §8, step 3 of the hand-over,** in place of "at most about 150 lines":
 > at most about 150 lines and 10,000 characters
@@ -336,8 +353,10 @@ and in its step 4, in place of "`board/BACKLOG.md`":
 ## 9. What this does not answer
 
 - The real size of the private profile, and anything about the reference machine since 2026-12-19.
-- Whether 2.7 characters a token holds for these files. The measured range is 2.13 to 2.93, median 2.74, so the
-  true count can be about 8% under an estimate here or 27% over it.
+- Whether 2.7 characters a token holds for these files. The measured range is 2.13 to 2.93, median 2.74, so the true
+  count can be about 8% under an estimate here or 27% over it. The ratio came from reads that carried line numbers,
+  and the counts here are of the bare text; if its characters included them, the standard is about 1,000 tokens more.
+- Whether the cost model rebuilt for 2.3 matches the tool's own: the tool was not run.
 - Whether a role works as well from the smaller start. No measure of quality against the start exists.
 - The sub-agents' windows. Consult `atrio-20261218-3` part 4 left them as they are.
 
