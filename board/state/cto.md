@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 01:55 local. BOOTED again in place after the 01:51 compaction. THE CEO SLEEPS: order 2.8, then 2.8.1, with adoption, the benchmark and VS Code beside them; the night's authority, budgets and limits: `2026-12-22-the-night-with-the-cto.md` (a new number goes into the brief first). The Architect answered `atrio-20261222-9`; ruled: the gauge's `{seat}` change goes into Gauge272, last and switched off (`atrio-20261219-1/cto/13`, acked by the TL); PR 16 on 2.8's candidate, before its tag; item 151 (docs commits stop during merge runs) listed; the consult is ACCEPTED (no new signing for 2.8.1); the Architect writes one gated sentence for the gauge's skill (`atrio-20261222-9/cto/3`), wanted in v2.7.2 before its signing commit is fixed. MORNING ASK, early: his go on that sentence. THE LIGHTER START, first reading: this window's first request after the compaction was 101,758, against 98,517 before. No saving, and no test of it: the window still lists the connectors, the shipped skills and the denied tools, so a compaction did not take the new settings in. Only a freshly opened window can show it; take no row out before that. 2.8: lane A (Words28) PASSED its delta review, its eight small items are being folded; lane B (Templates28) in review. The vscode TL merges item 144 locally and leaves the push to the CEO's yes in the morning. DUET IS OFF (no usage). 2.1.354 is installed; the lab is signed in (`~/atrio-lab/signin`). No agent of mine runs. Earlier events: git history.
+Last event covered: 2026-12-22 01:56 local. BOOTED again in place after the 01:51 compaction. THE CEO SLEEPS: order 2.8, then 2.8.1, with adoption, the benchmark and VS Code beside them; the night's authority, budgets and limits: `2026-12-22-the-night-with-the-cto.md` (a new number goes into the brief first). The Architect answered `atrio-20261222-9`; ruled: the gauge's `{seat}` change goes into Gauge272, last and switched off (`atrio-20261219-1/cto/13`, acked by the TL); PR 16 on 2.8's candidate, before its tag; item 151 (docs commits stop during merge runs) listed; the consult is ACCEPTED (no new signing for 2.8.1); MORNING ASK, early: his go on one gated sentence for the gauge's skill (the last forward line of `docs/consults/atrio-20261222-9.md`), on a branch of its own, only if it merges before the final signing runs. The bench's scoring review FAILED once (two new blocking findings); its fix round runs, grant raised to 20M / 26M (`atrio-20261222-5/cto/2`), a second FAIL stops it and comes to me. The TL handed over in place. THE LIGHTER START, first reading: this window's first request after the compaction was 101,758, against 98,517 before. No saving, and no test of it: the window still lists the connectors, the shipped skills and the denied tools, so a compaction did not take the new settings in. Only a freshly opened window can show it; take no row out before that. 2.8: lane A (Words28) PASSED its delta review, its eight small items are being folded; lane B (Templates28) in review. The vscode TL merges item 144 locally and leaves the push to the CEO's yes in the morning. DUET IS OFF (no usage). 2.1.354 is installed; the lab is signed in (`~/atrio-lab/signin`). No agent of mine runs. Earlier events: git history.
 
 ## Now
 - **The CEO's order** (`2026-12-22-start-and-models.md`, `2026-12-21-focus-after-reset.md`): the cleared PRs, v2.7.2, the Linux runs, 2.8, the benchmark, adoption.
@@ -25,8 +25,8 @@ Last event covered: 2026-12-22 01:55 local. BOOTED again in place after the 01:5
 
 ## The windows
 - **TL:** milestones only: the trial signing's result, lane A ready, or a stop. The road: CIGate1 (running), Monitor149, PR 9, PR 10, then PR 15 as a document (one dated line at its top first); Gauge272, PR 12; PR 11 (atrio) after the v2.7.2 tag; PRs 13 and 16 need reviews. 2.8's lanes merge after that tag. The PowerShell tool is off for it. Next rulings: `atrio-20261219-1/cto/14`, `atrio-20261222-6/cto/4`.
-- **Architect:** `atrio-20261222-9` accepted; it writes one sentence (`/cto/3`), then holds. Its consult files and its docs pass wait for the TL's "released". It reads lane A before the CEO does.
-- **bench TL:** the scoring fix, `atrio-20261222-5` (14M/21M), branch `issue/l1-scoring`, F1 being built. Read its `board/plans/start-line.md` before asking for the grant. That repository still pins 2.1.345; its ATRIO arm needs Python 3.13 or later.
+- **Architect:** `atrio-20261222-9` accepted, its sentence written; it holds. Its consult files and its docs pass wait for the TL's "released". It reads lane A before the CEO does.
+- **bench TL:** the scoring fix, `atrio-20261222-5` (raised to 20M/26M; 13.7M measured), branch `issue/l1-scoring`, in its fix round after one FAIL. Next ruling `/cto/3`. Read its `board/plans/start-line.md` before asking for the grant. That repository still pins 2.1.345; its ATRIO arm needs Python 3.13 or later.
 - **vscode TL:** `atrio-20261222-4` (ceiling 100M; 64.1M when last measured): item 144 in review, then a fresh window, then the screens, sized again there. PRs 11 and 13 are back with their author. It takes a publishing yes only from the CEO in its own window. Next ruling `atrio-20261222-4/cto/5`.
 - **Both sub-project TLs** bring questions to me, not to the CEO, and may consult the Architect.
 
@@ -54,10 +54,10 @@ Last event covered: 2026-12-22 01:55 local. BOOTED again in place after the 01:5
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-9/cto/3` to the Architect (acceptance, one sentence asked): sent 01:55, ack awaited.
+- `atrio-20261222-5/cto/2` to the bench TL: ack awaited.
 
 ## Message ids handled since the last hand-over
-- Handled: `atrio-20261222-9/architect/1`, `/2`; the TL's ack of `atrio-20261219-1/cto/13`; `atrio-20261222-7/architect/1`; the TL's acks of `-6/cto/1` to `/3`; the vscode TL's of `-4/cto/1` to `/3`. Next brief id: `atrio-20261222-10`.
+- Handled: `atrio-20261222-5/tl/3`; `atrio-20261222-9/architect/1` to `/3`; the TL's ack of `atrio-20261219-1/cto/13`; `atrio-20261222-7/architect/1`; the TL's acks of `-6/cto/1` to `/3`; the vscode TL's of `-4/cto/1` to `/3`. Next brief id: `atrio-20261222-10`.
 
 ## Messages drafted, not sent
 
