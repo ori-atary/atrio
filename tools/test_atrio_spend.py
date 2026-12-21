@@ -400,7 +400,8 @@ class Nices(Base):
         self.assertEqual(len(S.load_seats(None, str(state))[0]), 2)     # without sessions, as before
 
     def role(self, name, times):
-        recs = [{"type": "user", "timestamp": times[0], "message": {"content": "<command-name>/atrio-tl</command-name>"}}]
+        recs = [{"type": "user", "timestamp": times[0],
+                 "message": {"content": "<command-name>/atrio-tl</command-name>"}}]
         recs += [asst("%s%d" % (name, n), ts, cr=1000 * (n + 1),
                       content=[tool_use("Bash", command="git commit -m x")]) for n, ts in enumerate(times)]
         write(self.folder / (name + ".jsonl"), recs)
@@ -418,6 +419,8 @@ class Nices(Base):
         cut = S.collect_measures(str(self.folder), "2026-12-17T00:00:00+02:00")["tl"]["steps_cut"]
         self.assertEqual(len(cut), 1)
         self.assertEqual(len(S.collect_measures(str(self.folder), "2026-12-17")["tl"]["steps_cut"]), 3)
+        with self.assertRaises(ValueError):
+            S.collect_measures(str(self.folder), "soon")
 
     def test_cutoff_and_since_on_the_command_line(self):
         self.role("a", ["2026-12-16T21:30:00Z"])

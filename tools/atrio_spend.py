@@ -441,10 +441,12 @@ def wt(r):
 def collect_measures(folder, cutoff=None):
     """Per role (and over all): the lists the report is made of. A role is found by its role command in the
     transcript; sidechain lines are skipped. `cutoff` is an ISO date or time (or a datetime) read like --since; a
-    step whose request has no readable time counts as before it. A role's first and last time are the earliest and
-    latest readable request times, whatever the file order."""
+    step whose request has no readable time counts as before it; an unreadable cutoff raises ValueError. A role's
+    first and last time are the earliest and latest readable request times, whatever the file order."""
     R = {}
     cut = parse_time(cutoff) if isinstance(cutoff, str) else cutoff
+    if isinstance(cutoff, str) and cutoff.strip() and cut is None:
+        raise ValueError("unreadable cutoff: %s" % cutoff)
 
     def bucket(role):
         return R.setdefault(role, {"sessions": 0, "reqs": 0, "first": None, "last": None, "first_t": None,
