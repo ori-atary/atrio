@@ -12,10 +12,13 @@ Three kinds of test:
     run git; their work lands in the repository they name and the decoy stays byte for byte as it was;
   - a source scan: no file under tools/ or skills/, nor install.py, starts git through subprocess or os outside a
     run_git. Its limit: it sees a command written in the call, or held by a name (`=`, `+=`, an annotation with a
-    value, a `for` target, a parameter's default), followed from name to name, in the same function, an enclosing
-    function or the module (backlog item 125). A command built elsewhere and run through a runner of another name
-    (the rehearsal's Target.run, which cleans its own environment and has a test below), an attribute (`self.cmd`),
-    a `:=`, a tuple target, a comprehension's own variable and an argument passed in by a caller are beyond it.
+    value, a `for` target, a parameter's default, a `global` or `nonlocal` write), followed from name to name, in
+    the same function, an enclosing function or the module (backlog item 125). A command built elsewhere and run
+    through a runner of another name (the rehearsal's Target.run, which cleans its own environment and has a test
+    below), an attribute (`self.cmd`), a `:=`, a tuple target, a comprehension's own variable, a lambda's default
+    and an argument passed in by a caller are beyond it. A local name bound only by a tuple target, an `import` or
+    an `except ... as` does not hide a module name of the same spelling, so such a call can be flagged when it runs
+    no git: the test then fails loudly and names the line.
 """
 import ast
 import importlib.util
@@ -283,25 +286,45 @@ def raw_git_calls(source, rel):
             if isinstance(node, SCOPES):
                 enclosing[id(node)] = [scope] + enclosing.get(id(scope), [])
 
+    defaults = {id(d) for scope in scopes if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef))
+                for d in scope.args.defaults + [k for k in scope.args.kw_defaults if k is not None]}
+    written = {}  # (id of the scope a `global` or `nonlocal` name lives in, name): [(the writing scope, value)]
+    for scope in scopes:
+        for name, kind in declarations[id(scope)].items():
+            outers = [o for o in enclosing.get(id(scope), []) if not isinstance(o, ast.ClassDef)]
+            home = outers[-1] if kind == "global" else next((o for o in outers[:-1] if name in assigned[id(o)]), None)
+            if home is not None:
+                written.setdefault((id(home), name), []).extend(
+                    (scope, v) for v in assigned[id(scope)].get(name, ()))
+
+    def bound_in(scope, name):
+        return name in assigned[id(scope)] or (id(scope), name) in written
+
+    def from_scope(where, name):
+        """The values `where` binds `name` to, each with the scope it is read in (a parameter's default is read
+        where the `def` runs), and the values that `global` or `nonlocal` writes give it from inside."""
+        found = [(enclosing[id(where)][0] if id(v) in defaults else where, v)
+                 for v in assigned[id(where)].get(name, ())]
+        return found + written.get((id(where), name), [])
+
     def values(scope, name):
-        """[(the scope a value was assigned in, the value)] for what `name` may hold where `scope` reads it, as
-        Python resolves a name: the scope's own bindings when it binds the name (an assignment, a parameter, a
-        loop or `with` target), else those of the nearest enclosing function, else the module's. A class body is
-        no enclosing scope for the functions inside it. A name declared `global` or `nonlocal` adds its own
-        assignments to the outer scope's."""
-        own = [(scope, v) for v in assigned[id(scope)].get(name, ())]
+        """[(the scope a value is read in, the value)] for what `name` may hold where `scope` reads it, as Python
+        resolves a name: the scope's own bindings when it binds the name (an assignment, a parameter, a loop or
+        `with` target), else those of the nearest enclosing function, else the module's. A class body is no
+        enclosing scope for the functions inside it. A name declared `global` or `nonlocal` is the outer scope's
+        name, and what any scope writes to it through such a declaration counts as the outer scope's value."""
         declared = declarations[id(scope)].get(name)
-        if name in assigned[id(scope)] and not declared:
-            return own
+        if not declared and bound_in(scope, name):
+            return from_scope(scope, name)
         outers = enclosing.get(id(scope), [])
-        if declared == "global":  # `global x; x += [...]` extends the module's value
+        if declared == "global":
             outers = outers[-1:]
         for outer in outers:
             if isinstance(outer, ast.ClassDef):
                 continue
-            if name in assigned[id(outer)]:
-                return own + [(outer, v) for v in assigned[id(outer)][name]]
-        return own
+            if bound_in(outer, name):
+                return from_scope(outer, name)
+        return []
 
     def reaches_git(scope, node, seen):
         """Whether `node`, read in `scope`, names git itself or through the names it reads, followed through
@@ -419,6 +442,14 @@ SAMPLES = [
     ('import subprocess, sys\nCMD = ["git"]\ndef o():\n    CMD = [sys.executable]\n    def i():\n'
      '        global CMD\n        subprocess.run(CMD)\n    return i\n', "x.py", [7]),
     ('import subprocess\na = b = None\na = b\nb = a\nsubprocess.run(a)\n', "x.py", []),
+    ('import subprocess\nGIT = ["git", "log"]\ndef f(GIT=GIT):\n    subprocess.run(GIT)\n', "x.py", [4]),
+    ('import subprocess\ndef f(*, cmd=["git", "log"]):\n    subprocess.run(cmd)\n', "x.py", [3]),
+    ('import subprocess, sys\nCMD = [sys.executable]\ndef setup():\n    global CMD\n    CMD = ["git", "log"]\n'
+     'def f():\n    subprocess.run(CMD)\n', "x.py", [7]),
+    ('import subprocess, sys\nCMD = [sys.executable]\ndef f():\n    global CMD\n    CMD += ["git"]\n'
+     '    subprocess.run(CMD)\n', "x.py", [6]),
+    ('import subprocess, sys\ndef outer():\n    cmd = [sys.executable]\n    def set_it():\n        nonlocal cmd\n'
+     '        cmd = ["git"]\n    def use():\n        subprocess.run(cmd)\n    return set_it, use\n', "x.py", [8]),
     # and what they must not catch: a local name shadows the module's, a class body is no enclosing scope, an
     # annotation with no value assigns nothing, and a module constant that names no git stays quiet
     ('import subprocess, sys\nCMD = ["git", "log"]\ndef f():\n    CMD = [sys.executable, "-V"]\n'
@@ -429,6 +460,8 @@ SAMPLES = [
      "x.py", []),
     ('import subprocess, sys\nPY = [sys.executable, "-V"]\ndef f():\n    subprocess.run(PY)\n', "x.py", []),
     ('import subprocess\nGIT = ["git", "log"]\ndef f(GIT):\n    subprocess.run(GIT)\n', "x.py", []),
+    ('import subprocess\nGIT = ["git"]\ndef f(*GIT, **CMD):\n    subprocess.run(GIT)\n    subprocess.run(CMD)\n',
+     "x.py", []),
     ('import subprocess, sys\ncmd = ["git", "log"]\ndef f():\n    for cmd in ([sys.executable],):\n'
      '        subprocess.run(cmd)\n', "x.py", []),
     ('import subprocess\ncmd = ["git", "log"]\ndef f():\n    with open("x") as cmd:\n        subprocess.run(cmd)\n',
