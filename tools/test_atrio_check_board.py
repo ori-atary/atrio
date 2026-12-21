@@ -400,7 +400,7 @@ def test_board_a_word_after_the_clock_that_is_no_zone_is_named_as_written(tmp_pa
 
 
 @pytest.mark.parametrize("zone", [" UTC", "Z", " +02:00", " CET", " (CET)", " AEST", " IDT", " (UTC)", " local UTC",
-                                  " local CET", " local, IDT"])
+                                  " local CET", " local, IDT", " PT", " local ET"])
 def test_board_a_zone_after_the_clock_is_still_named_a_zone(tmp_path, capsys, zone):
     put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
     put(tmp_path, "board/BOARD.md", "# B\nRefreshed: 2026-12-18 08:30%s\n" % zone)

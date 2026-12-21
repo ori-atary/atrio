@@ -189,7 +189,8 @@ board note").
   like one (`UTC`, `Z`, `+02:00`, a common abbreviation such as `CET`), and otherwise names the word itself
   (`has "(after" after the time`). Markdown around the line is read through: list and quote marks before it, and
   bold, italic or code marks in it (a bulleted `**Refreshed:**` line reads like a plain one). A line whose
-  `Refreshed:` label itself sits in code is an example and is not read. Since `76c5c45` the whole line is read:
+  `Refreshed:` label itself sits in a code span is an example and is not read. A fenced or indented code block
+  is not told apart: an example line there is read like any other. Since `76c5c45` the whole line is read:
   text after the date that is not a clock, and a clock out of range (an hour over 23, minutes or seconds over 59),
   give a stale line that says the time cannot be read. Refusing a zone is one case; honouring one was many, and it
   failed a review round
