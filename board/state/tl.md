@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 23:56 UTC (handed over in place: no agent running; CIGate1's second merge run going). Seat generation 3.
+Last event covered: 2026-12-21 23:57 UTC (handed over in place; two narrow agents started after it; CIGate1's second merge run going). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M central, 550M ceiling, every window counted) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -25,7 +25,8 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M centra
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**No sub-agent is running.** One shell task: `bagfsho2j`, CIGate1's merge (`tools/merge.py` at 8fdf73e, started 23:16 UTC; the
+**Running agents:** `ab96c42371c65d80e` (Opus, step 1's short check of Words28 at 51db5cc) and `a1bc77e6fdd04e90c` (Sonnet, step 2's three
+changes on Templates28 from e384ed8; it pushes itself). One shell task: `bagfsho2j`, CIGate1's merge (`tools/merge.py` at 8fdf73e, started 23:16 UTC; the
 first run hit the suite's 3,600 s limit, no test failed; if this one does too, find the cause before a third).
 
 **Next, in this order:**
