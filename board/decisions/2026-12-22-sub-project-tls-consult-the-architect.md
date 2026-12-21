@@ -14,6 +14,7 @@ nor its TL", the CTO's wording): the Architect, yes; this repository's TL, still
 - **Question:** one message to the Architect, starting "vscode TL:" or "bench TL:", with the id
   `<brief id>/<vscode-tl or bench-tl>/<n>`.
 - **Answer:** one message back, with the id `<brief id>/architect/<n>`, naming the question's id.
-- **Record:** the TL that asked files both, word for word, in its own repository as `board/consults/<brief id>-<n>.md`.
+- **Record:** the TL that asked files both in its own repository as `board/consults/<brief id>-<n>.md`, cleaned for publication
+  (amended 2026-12-22 00:31 local: every repository here is public, this one too, so it is not word for word).
   Nothing of it goes into this repository's `docs/` or `skills/`, which adopters read.
 - An answer is advice. Scope, grants and the CEO's questions go to the CTO.
