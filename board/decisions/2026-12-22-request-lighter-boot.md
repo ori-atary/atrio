@@ -10,3 +10,7 @@
 - In 11 of the 12 re-boots from the evening of 2026-12-18 to the one before this, no boot opened the standard, though each role skill says to read it at every boot. This boot did it only after its last step. Reads made after the last step of the earlier boots were not looked at.
 
 **Next.** The Architect rules on Duet's proposal (PR 15) with these numbers: `atrio-20261222-7`. What needs the CEO's word comes to him as one ask.
+
+## The CEO's go on the settings (2026-12-22 01:16 local, filed by the CTO)
+
+**The CEO's words,** opening the `/atrio` window on 2026-12-22: "/atrio apply board/briefs/atrio-20261222-8.md". The brief says that line is his go. Applied; the record is `.claude/atrio_record_2026-12-22-2.md`. The denied agent types left the running windows at once. The saving is not measured yet: the CTO reads it from the first request of each role's next start, and a row that saved nothing is taken out.
