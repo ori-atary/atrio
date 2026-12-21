@@ -544,7 +544,7 @@ what it deletes still points at the merged head, so nothing that the merge did n
 
 1. **On `origin`:** it reads the branch with `git ls-remote`. At the merged head, it deletes it with a push whose
    lease names that head (`--force-with-lease=refs/heads/<branch>:<head>`), so a commit pushed between the look and
-   the delete keeps the branch; the remote-tracking ref goes with it. At another commit, the branch is kept. Already
+   the delete keeps the branch. At another commit, the branch is kept. Already
    gone, nothing is said but that.
 2. **Its worktrees:** every linked worktree of the main checkout's repository that has the branch checked out at the
    merged head is removed with a plain `git worktree remove`, never `--force`: git keeps a worktree with a change,
@@ -553,8 +553,9 @@ what it deletes still points at the merged head, so nothing that the merge did n
    drops a worktree's entry but cannot delete its whole folder (a file held open on Windows, a read-only file), the
    warning says "partly removed" and names the folder to delete by hand.
 3. **The local branch:** deleted with `git update-ref -d refs/heads/<branch> <head>`, which deletes it only while it
-   still holds the head, and only when no worktree has it checked out any more (the main checkout included). Its
-   upstream lines in `.git/config` go with it.
+   still holds the head, and only when no worktree has it checked out any more (the main checkout included) and
+   none is in the middle of a rebase or a bisect of it (git lists such a worktree as detached). Its upstream lines
+   in `.git/config` go with it, and its remote-tracking ref goes only while it too is at the head.
 
 **A step it cannot take is a warning** on stderr, `warning: kept ...`, which names what was kept and why: the branch
 moved on, origin refused the delete (a protected branch, say), a worktree with changes or a lock, the main checkout
