@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 01:24 local. THE CEO SLEEPS; the night's authority and its limits: `2026-12-22-the-night-with-the-cto.md`. All three TLs told, each with an idle notice asked for. IN THE MORNING tell him in one page: what merged, the trial signing, the bench fix, item 144, the first measured starts, and what waits for his go; first of all the fresh `/atrio-vscode-tl` window. 2.1.354 INSTALLED in this machine's terminal (the CEO; seen by the CTO); the TL told. DUET IS OFF, out of usage (the CEO): the TL's own worker makes small fixes on Duet's PRs that are on the road (PR 15's line too); PRs 13 and 16 here, and the panel's PRs 11 and 13, wait for it. The CEO: "yes it was my lab session" (12-20, 22:15); the bench TL told, so the key's early spend is explained. The CEO SIGNED IN to the lab (`~/atrio-lab/signin`, 01:17: an account sign-in, no key field in it, seen by the CTO by names only); the TL told, it does its own check and then may launch the trial signing. No role has started since the settings changed at 01:15, so the saving is still unmeasured; last starts: CTO 98,517, Architect 73,034, TL 73,247. Handed over in place. Nothing of mine is half-done, no agent of mine runs, no message of mine waits for an ack. Earlier events: git history.
+Last event covered: 2026-12-22 01:25 local. The night's messages are sent. THE CEO SLEEPS; the night's authority and its limits: `2026-12-22-the-night-with-the-cto.md`. All three TLs told, each with an idle notice asked for. IN THE MORNING tell him in one page: what merged, the trial signing, the bench fix, item 144, the first measured starts, and what waits for his go; first of all the fresh `/atrio-vscode-tl` window. 2.1.354 INSTALLED in this machine's terminal (the CEO; seen by the CTO); the TL told. DUET IS OFF, out of usage (the CEO): the TL's own worker makes small fixes on Duet's PRs that are on the road (PR 15's line too); PRs 13 and 16 here, and the panel's PRs 11 and 13, wait for it. The CEO: "yes it was my lab session" (12-20, 22:15); the bench TL told, so the key's early spend is explained. The CEO SIGNED IN to the lab (`~/atrio-lab/signin`, 01:17: an account sign-in, no key field in it, seen by the CTO by names only); the TL told, it does its own check and then may launch the trial signing. No role has started since the settings changed at 01:15, so the saving is still unmeasured; last starts: CTO 98,517, Architect 73,034, TL 73,247. Handed over in place. Nothing of mine is half-done, no agent of mine runs, no message of mine waits for an ack. Earlier events: git history.
 
 ## Now
 - **The CEO's order** (`2026-12-22-start-and-models.md`, `2026-12-21-focus-after-reset.md`): the cleared PRs, v2.7.2, the Linux runs, 2.8, the benchmark, adoption.
@@ -54,7 +54,7 @@ Last event covered: 2026-12-22 01:24 local. THE CEO SLEEPS; the night's authorit
 - None.
 
 ## Messages sent, not yet acknowledged
-- None that need an ack.
+- `atrio-20261222-4/cto/4` to the vscode TL.
 
 ## Message ids handled since the last hand-over
 - Handled: `atrio-20261222-7/architect/1`; the TL's acks of `-6/cto/1` to `/3`; the vscode TL's of `-4/cto/1` to `/3`. Next brief id: `atrio-20261222-9`.
