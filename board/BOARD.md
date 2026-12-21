@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 00:37 local.
+Refreshed: 2026-12-22 00:42 local.
 
 ## Decisions waiting
 
@@ -14,7 +14,6 @@ Refreshed: 2026-12-22 00:37 local.
 - The Linux lab: sign in once more, into a separate folder, so that no run spends on the benchmark's key (the CTO gave the steps).
 - The wording for the new models: his go on STANDARD §1, `docs/vision.md` and the public check's version, when the CTO brings the branch.
 - The AGENTS.md text of PR 14: his go, when the CTO brings it with the Architect's added line.
-- A fresh `/bench-tl` window for the scoring fix (`atrio-20261222-5`), then the old one can close.
 - The benchmark's grant, when the CTO brings the numbers.
 - The portal Validate on `plugins/claude-code` (`2026-12-21-duet-report-choices.md`): no date.
 - This machine's terminal: install Claude Code 2.1.354 (it is on 2.1.346), before the Windows signing run.
@@ -38,6 +37,7 @@ Done items are in `board/decisions/` and this file's history.
   - Merged: the start-load check (item 107, 0c57a1b), the record checks (Lane Records, 0fe9553) and Lane Docs' code part (76c5c45). The helpers are live in all three role windows (48914db; L1 and L4 passed).
   - Items 114 and 115, the coded compaction cycle and the live test that signs it, in full (`2026-12-18-persistence-full-build-and-grant.md`): probes done; the event log (Lane Log) merged at 357814f; item 120 (git calls made safe) merged at 7c11ace; the spend measure (item 122) at 290fe6d; the signing harness at 0a3f746; Gates at 2bf5064; the standard's new wording at 63beb2d; Lines at 6d5dff9; then item 128, the CEO's `/atrio` window and the signing run. Spend: 1,817.7M since 12-16, every window; about 1.9B forecast at the tag (`/cto/65`).
   - Then drill 4, the docs gate, the release note and the tag.
+- `atrio-20261222-6`: 2.8, built beside v2.7.2 and merged after its tag. `atrio-20261222-5`: the benchmark's scoring fix. `atrio-20261222-4`: the VS Code panel.
 - The benchmark: brief `atrio-20261217-9` is closed, accepted in part. Brief `atrio-20261218-5` (the bench TL): the plan, the environment, the configurations and the runbooks, no paid run, so the next benchmark brief is ready for the CEO's grant at the v2.7 tag.
 
 ## Sub-projects (this project only; never shipped to adopters)
