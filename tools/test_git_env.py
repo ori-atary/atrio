@@ -11,10 +11,11 @@ Three kinds of test:
   - a decoy: GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE name a decoy repository while each tool and two test fixtures
     run git; their work lands in the repository they name and the decoy stays byte for byte as it was;
   - a source scan: no file under tools/ or skills/, nor install.py, starts git through subprocess or os outside a
-    run_git. Its limit: it sees a command written in the call, or assigned to a name (`=`, `+=`, or an annotation
-    with a value) in the same function, an enclosing function or the module (backlog item 125); a command built
-    elsewhere and run through a runner of another name (the rehearsal's Target.run, which cleans its own
-    environment and has a test below), an attribute (`self.cmd`), a `:=` or a tuple target is beyond it.
+    run_git. Its limit: it sees a command written in the call, or held by a name (`=`, `+=`, an annotation with a
+    value, a `for` target, a parameter's default), followed from name to name, in the same function, an enclosing
+    function or the module (backlog item 125). A command built elsewhere and run through a runner of another name
+    (the rehearsal's Target.run, which cleans its own environment and has a test below), an attribute (`self.cmd`),
+    a `:=`, a tuple target, a comprehension's own variable and an argument passed in by a caller are beyond it.
 """
 import ast
 import importlib.util
@@ -272,7 +273,7 @@ def raw_git_calls(source, rel):
     # the module, each class and each function is a scope; a call belongs to the innermost one
     scopes = [tree] + [n for n in ast.walk(tree) if isinstance(n, SCOPES)]
     owns = {id(scope): list(_own_nodes(scope)) for scope in scopes}
-    assigned = {id(scope): _assigned(owns[id(scope)]) for scope in scopes}
+    assigned = {id(scope): _assigned(scope, owns[id(scope)]) for scope in scopes}
     declarations = {id(scope): {name: "global" if isinstance(node, ast.Global) else "nonlocal"
                                 for node in owns[id(scope)] if isinstance(node, (ast.Global, ast.Nonlocal))
                                 for name in node.names} for scope in scopes}
@@ -283,13 +284,14 @@ def raw_git_calls(source, rel):
                 enclosing[id(node)] = [scope] + enclosing.get(id(scope), [])
 
     def values(scope, name):
-        """What `name` may hold where `scope` reads it, as Python resolves a name: the scope's own assignments
-        when it has any, else those of the nearest enclosing function, else the module's. A class body is no
-        enclosing scope for the functions inside it. A name declared `global` or `nonlocal` adds its own
+        """[(the scope a value was assigned in, the value)] for what `name` may hold where `scope` reads it, as
+        Python resolves a name: the scope's own bindings when it binds the name (an assignment, a parameter, a
+        loop or `with` target), else those of the nearest enclosing function, else the module's. A class body is
+        no enclosing scope for the functions inside it. A name declared `global` or `nonlocal` adds its own
         assignments to the outer scope's."""
-        own = assigned[id(scope)].get(name, [])
+        own = [(scope, v) for v in assigned[id(scope)].get(name, ())]
         declared = declarations[id(scope)].get(name)
-        if own and not declared:
+        if name in assigned[id(scope)] and not declared:
             return own
         outers = enclosing.get(id(scope), [])
         if declared == "global":  # `global x; x += [...]` extends the module's value
@@ -298,8 +300,21 @@ def raw_git_calls(source, rel):
             if isinstance(outer, ast.ClassDef):
                 continue
             if name in assigned[id(outer)]:
-                return own + assigned[id(outer)][name]
+                return own + [(outer, v) for v in assigned[id(outer)][name]]
         return own
+
+    def reaches_git(scope, node, seen):
+        """Whether `node`, read in `scope`, names git itself or through the names it reads, followed through
+        their values (`base = ["git"]; cmd = base + ["log"]`), each name once."""
+        if _names_git(node):
+            return True
+        for name in sorted({n.id for n in ast.walk(node) if isinstance(n, ast.Name)}):
+            if (id(scope), name) in seen:
+                continue
+            seen.add((id(scope), name))
+            if any(reaches_git(where, value, seen) for where, value in values(scope, name)):
+                return True
+        return False
 
     for scope in scopes:
         own = owns[id(scope)]
@@ -309,8 +324,7 @@ def raw_git_calls(source, rel):
             command = node.args[0] if node.args else next((k.value for k in node.keywords if k.arg == "args"), None)
             if command is None:
                 continue
-            names = {n.id for n in ast.walk(command) if isinstance(n, ast.Name)}
-            git = _names_git(command) or any(_names_git(v) for n in names for v in values(scope, n))
+            git = reaches_git(scope, command, set())
             if not git or (getattr(scope, "name", None) == "run_git" and rel in HELPERS):
                 continue
             if any(RAW_ON_PURPOSE in line for line in lines[node.lineno - 1:node.end_lineno]):
@@ -322,21 +336,33 @@ def raw_git_calls(source, rel):
 SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
 
-def _assigned(nodes):
-    """{name: [the values assigned to it]} over `nodes`: a plain `=` (each target that is a name), an augmented one
-    (`cmd += [...]`, which adds its value to what the name held) and an annotated one with a value
-    (`cmd: list = [...]`)."""
+def _assigned(scope, nodes):
+    """{name: [the values it may be bound to]} over `nodes`, the scope's own: a plain `=` (each target that is a
+    name), an augmented one (`cmd += [...]`, which adds its value to what the name held), an annotated one with a
+    value (`cmd: list = [...]`), a `for` target (its iterable), and, binding a name with no value it can read, a
+    `with ... as` target and the scope's own parameters (a default value counts)."""
     found = {}
+    if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        args = scope.args
+        positional = args.posonlyargs + args.args
+        defaults = dict(zip(positional[len(positional) - len(args.defaults):], args.defaults))
+        defaults.update((a, d) for a, d in zip(args.kwonlyargs, args.kw_defaults) if d is not None)
+        for arg in positional + args.kwonlyargs + [a for a in (args.vararg, args.kwarg) if a]:
+            found.setdefault(arg.arg, []).extend([defaults[arg]] if arg in defaults else [])
     for node in nodes:
         if isinstance(node, ast.Assign):
-            targets = node.targets
+            pairs = [(t, node.value) for t in node.targets]
         elif isinstance(node, (ast.AugAssign, ast.AnnAssign)) and node.value is not None:
-            targets = [node.target]
+            pairs = [(node.target, node.value)]
+        elif isinstance(node, (ast.For, ast.AsyncFor)):
+            pairs = [(node.target, node.iter)]
+        elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+            pairs = [(node.optional_vars, None)]
         else:
             continue
-        for target in targets:
+        for target, value in pairs:
             if isinstance(target, ast.Name):
-                found.setdefault(target.id, []).append(node.value)
+                found.setdefault(target.id, []).extend([value] if value is not None else [])
     return found
 
 
@@ -385,6 +411,14 @@ SAMPLES = [
      "x.py", [6]),
     ('import subprocess\ndef outer():\n    cmd = ["git"]\n    def inner():\n        nonlocal cmd\n'
      '        cmd += ["log"]\n        subprocess.run(cmd)\n    return inner\n', "x.py", [7]),
+    ('import subprocess\ndef f():\n    base = ["git"]\n    cmd = base + ["log"]\n    subprocess.run(cmd)\n',
+     "x.py", [5]),
+    ('import subprocess\nGIT = ["git"]\ndef f():\n    cmd = GIT + ["log"]\n    subprocess.run(cmd)\n', "x.py", [5]),
+    ('import subprocess\ndef f(cmd=("git", "log")):\n    subprocess.run(cmd)\n', "x.py", [3]),
+    ('import subprocess\ndef f():\n    for cmd in (["git", "log"],):\n        subprocess.run(cmd)\n', "x.py", [4]),
+    ('import subprocess, sys\nCMD = ["git"]\ndef o():\n    CMD = [sys.executable]\n    def i():\n'
+     '        global CMD\n        subprocess.run(CMD)\n    return i\n', "x.py", [7]),
+    ('import subprocess\na = b = None\na = b\nb = a\nsubprocess.run(a)\n', "x.py", []),
     # and what they must not catch: a local name shadows the module's, a class body is no enclosing scope, an
     # annotation with no value assigns nothing, and a module constant that names no git stays quiet
     ('import subprocess, sys\nCMD = ["git", "log"]\ndef f():\n    CMD = [sys.executable, "-V"]\n'
@@ -394,6 +428,11 @@ SAMPLES = [
     ('import subprocess, sys\ndef f():\n    cmd: list\n    cmd = [sys.executable]\n    subprocess.run(cmd)\n',
      "x.py", []),
     ('import subprocess, sys\nPY = [sys.executable, "-V"]\ndef f():\n    subprocess.run(PY)\n', "x.py", []),
+    ('import subprocess\nGIT = ["git", "log"]\ndef f(GIT):\n    subprocess.run(GIT)\n', "x.py", []),
+    ('import subprocess, sys\ncmd = ["git", "log"]\ndef f():\n    for cmd in ([sys.executable],):\n'
+     '        subprocess.run(cmd)\n', "x.py", []),
+    ('import subprocess\ncmd = ["git", "log"]\ndef f():\n    with open("x") as cmd:\n        subprocess.run(cmd)\n',
+     "x.py", []),
 ]
 
 
