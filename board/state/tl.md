@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 23:01 UTC (`atrio-20261222-6/cto/3` acked: lane A gains two sentences; CIGate1 merging; Monitor149 next). Seat
+Last event covered: 2026-12-21 23:12 UTC (Words28 built at e910c74, a second worker finishing ensures 6, 8, 9, 10; CIGate1 merging; Monitor149 next). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -32,7 +32,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **The go is in** (`2026-12-22-go-models-5-6.md`, `/cto/9`, `/cto/10`): workers and helpers Sonnet 5.6 at medium effort,
   reviewers Opus 5.6 at high; state the effort in every spawn; each lane line names the exact model read from the
   agent's transcript. A worker may go to Opus after a failed round.
-- **Running: agent `af31d03fc84360686`,** lane Words28's worker.
+- **Running:** lane Words28's second worker (a fresh Sonnet agent; find its id with the agents list).
   Ended (the reviewers of PRs 9 and 10, `a463d535a10320783` and `a3fd840f57f793f54`, have reported).
 - **Lane Monitor149** (item 149, `/cto/11`; 4M/8M): PASS-WITH-MINORS at 69d73196335f273bf12a4788865e8ad5ea9685b6, record on
   main, merging line written: READY. Merge it FIRST after CIGate1 (lane C waits on it), then PRs 9 and 10. After the merge: the Architect adds "or in a
@@ -40,8 +40,8 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   reaches the hook. Until it is merged no agent uses the Monitor tool to change files or push.
 - **2.8, brief `atrio-20261222-6`** (85M/125M; contracts in `board/briefs/atrio-20261222-6/lanes.md`; `/cto/2`: build and review now, merge
   only after v2.7.2's tag; a new head on A must show every gated file's text identical, else it goes back to the CEO).
-  - Lane Words28 (A): worktree `.worktrees/atrio-20261222-6-words28`, its Sonnet worker finishing. When it ends, a FRESH Sonnet worker adds
-    ensures 8 and 9 of the lane's contract (`/cto/3`; STANDARD §11, `CLAUDE.md`). Then one Opus review, the Architect
+  - Lane Words28 (A): worktree `.worktrees/atrio-20261222-6-words28`, built at e910c74; a FRESH Sonnet worker closes ensures 6 and does
+    ensures 8, 9 and 10 of the lane's contract. Then one Opus review, the Architect
     reads it, then its head goes to the CTO for the CEO.
   - Lane Templates28 (B): open from A's head when A is built. C (GuardQuote, unlisted tools, `ROLE_MATCHER` with Monitor) after
     Monitor149. D: the role skills' text, with Monitor in their matcher, for the `/atrio` window.

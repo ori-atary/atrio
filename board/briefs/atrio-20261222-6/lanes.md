@@ -22,7 +22,7 @@ Role windows are measured apart: the pilot's line is a share of 40% or less.
 C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` window.
 
 ### Contract: lane Words28
-- May touch: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`, `docs/vision.md`, `docs/manual.md`, `.github/workflows/check.yml`, `CLAUDE.md`, and the tests that pin their words; no outside call.
+- May touch: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`, `docs/vision.md`, `docs/manual.md`, `.github/workflows/check.yml`, `CLAUDE.md`, the version line of `docs/facts.md`, and the tests that pin their words; no outside call.
 - Requires: `docs/proposals/2-8-tl-independence-and-task-contracts.md` section 5 on `main`; `board/decisions/2026-12-22-go-models-5-6.md` on `main`; ruling 5 of `docs/consults/atrio-20261222-3.md` readable.
 - Ensures:
   1. Every STANDARD block of the proposal's section 5 is in place word for word, found by its words, and each place where the current text differs from what the proposal quotes is listed in the report (DoD A).
@@ -30,18 +30,32 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
   3. `skills/atrio/SKILL.md`: the setup's commits are pushed where a remote exists, and the push is named on the one page the CEO says yes to (item 147); the `ATRIO_PY` variable is written first, before the study, as ruling 5's "now" step says, and the restart text otherwise stands (item 148).
   4. `.github/workflows/check.yml` installs 2.1.354 where it installed 2.1.353, and nothing else in it changes (DoD A).
   5. No byte of STANDARD section 8, the gauge, its hooks or `skills/compaction-roleopt/` changes: `git diff` shows none (the brief's hard line).
+     Changed 2026-12-21 23:12 UTC (the TL): a test file in that folder may change where the new wording removes the words it pins. The
+     signed mechanism is the gauge, its hooks, their setup text and section 8 (`docs/releases.md`, step 1); tests are not in it.
   6. The tests that read the changed files pass.
   7. Each gated file has its own commit, so the CEO's page can show each change alone.
   8. STANDARD section 11's rule "A role skill is small" ends with this sentence, and nothing else in section 11 changes:
      "It may state, in one line each and with their section, the rules that nothing else holds, at most 12." (`/cto/3`)
   9. `CLAUDE.md`: "Read the standard's §0 to §2 before acting." becomes "A role reads what its role skill names; any other
      session reads the standard's §0 to §2 before acting.", and nothing else in it changes. (`/cto/3`)
+  10. No text in the files this lane touches contradicts the new wording (added 2026-12-21 23:12 UTC, the TL, from the first worker's
+     report; DoD A):
+     - STANDARD section 10, the standing envelope: "It answers those raises in advance and does not replace the 1.5x alarm."
+       becomes "It answers those raises in advance; the dated line at 1.5x and the alarm at the grant stay."
+     - `docs/manual.md`, the Architect's row: "advises before building" becomes "advises when asked"; the row on a `REFUSED`
+       merge: "or when a lane stops after two failed rounds and the CTO brings you options" becomes "or when a lane's next
+       round needs more than its brief allows and the CTO brings you options".
+     - `skills/atrio/SKILL.md`: each place that lists what a sub-agent definition names says `effort:` beside `model:`.
+     - `docs/facts.md`, "Version": "**The standard:** v2.8, in force from its release tag. v2.7 is in force since its release
+       tag of 2026-12-19, and v2.6 was from 2026-12-15 until then. Release v2.7.1 leaves v2.7's text unchanged."
 - Invariants: all.
 
 ## Notes for the lanes
 
 - **A:** find each place in the standard by its words, not by the proposal's line numbers. Claude Code 2.1.354, not
   2.1.353. Not touched: the gauge, its hooks, their setup text, STANDARD section 8.
+- **At 2.8's cut, not in lane A:** the README's badge and its "v2.7 is the working version" line; the sentence of
+  `docs/facts.md` above, once the tag exists.
 - **D also carries (`/cto/3`):** in the three role skills, part 1's text of `docs/consults/atrio-20261222-7.md`, checked against
   2.8's final wording, with its condition for a window whose guard or gauge does not run; cut 7's backlog wording in the
   CTO's; the state file's cap of 10,000 characters in the three `-oldtonew` skills only. Each role skill stays under 13,000
@@ -52,5 +66,6 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
 
 ## Lane states
 
+- 2026-12-21 23:12 UTC Lane Words28: BUILT at e910c74 (Sonnet 5.6, medium; about 172k of context; six commits, one per gated file). Ensures 1 to 4 and 7 met. Ensures 5 was written too wide (corrected above). Ensures 6 is open: `tools/test_docs_release_true.py` fails on the version line of `docs/facts.md`, which was outside the lane. A fresh Sonnet worker does ensures 8, 9 and 10 and closes 6; then the review.
 - 2026-12-21 23:01 UTC Lane Words28: ensures 8 and 9 added (`/cto/3`), before its review. The first worker built ensures 1 to 7 (six commits, tests running, about 162k of context); a fresh narrow Sonnet worker adds these two.
 - 2026-12-21 22:44 UTC Lane Words28: opened from main; a Sonnet 5.6 worker, then one Opus 5.6 review, the Architect's reading, then the CEO's page through the CTO. Merges after v2.7.2's tag.
