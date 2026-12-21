@@ -392,12 +392,13 @@ def test_the_brief_holds_the_short_parts_and_the_full_form_adds_five():
     said = lowered(section(STANDARD, "## 4.", "## 5."))
     text = template("brief.md")
     parts = bold_parts(text)
-    short = ["Status and authority", "Grounding", "The short version", "Definition of Done", "Out of scope",
+    short = ["Status and authority", "Grounding", "Requires", "The short version", "Definition of Done", "Out of scope",
              "Decisions for the CEO"]
     full = ["Definitions", "Findings to fix first", "Hard lines", "Operations and privacy", "Weak spots"]
     assert parts[:len(short)] == short
     assert parts[len(short):len(short) + len(full)] == full
-    for name in short[:2] + short[3:]:
+    assert parts[len(short) + len(full):][:2] == ["Messages", "Reporting"]  # Reporting is section 7's
+    for name in [n for n in short if n != "The short version"]:
         assert name.lower().replace("decisions for the ceo", "decisions") in said, name
     for name in full:
         assert name.lower() in said, "%r is a part of the full form in section 4 step 1" % name
@@ -428,6 +429,70 @@ def test_a_merged_lanes_line_names_the_docs_the_merge_made_untrue():
     assert "names in the lane file the docs the merge made untrue" in lowered(section(STANDARD, "## 4.", "## 5."))
     lane_states = template("lanes.md").split("## Lane states", 1)[1].split("## Report", 1)[0]
     assert "docs the merge made untrue" in " ".join(lane_states.split()) and '"none"' in lane_states
+
+
+# ------------------------------------------------------------------------------------- v2.8: the task contracts
+# Brief atrio-20261222-6, lane Templates28. Each phrase is held in the standard's part and in the template, so a change
+# on either side fails (docs/architecture.md, convention 14).
+
+def one_line(text):
+    return " ".join(text.split())
+
+
+def held(part, name, *phrases):
+    said, form = one_line(part).lower(), one_line(template(name)).lower()
+    for phrase in phrases:
+        assert phrase.lower() in said, "the standard no longer says %r" % phrase
+        assert phrase.lower() in form, "%s no longer says %r" % (name, phrase)
+
+
+def test_the_brief_holds_its_requires_its_ensures_and_its_reporting():
+    step = section(STANDARD, "1. **Brief", "2. **Challenge")
+    held(step, "brief.md", "The Grounding facts marked exists or designed that the work cannot start without",
+         "items, each a check someone can run or read", "written in the project's glossary words")
+    for words in ("are the brief's requires", "Its Definition of Done is its ensures"):
+        assert words in one_line(step), words
+    text = template("brief.md")
+    assert text.index("**Grounding.**") < text.index("**Requires.**") < text.index("**The short version.**")
+    assert "**Definition of Done.** <The brief's ensures." in text and re.search(r"^1\. <", text, re.M)
+    assert "**Reporting.** Milestones only (STANDARD §7)." in text
+    # below Messages: the record check does not know "Reporting" as a part, so higher up its line would count as the
+    # text of the part above it, and that part could be emptied unnoticed
+    assert text.index("**Messages.**") < text.index("**Reporting.**")
+    coordination = one_line(section(STANDARD, "## 7.", "## 8."))
+    assert "**Milestones, not steps.** Inside a brief the TL messages the CTO only at" in coordination
+
+
+def test_the_lane_file_holds_one_contract_per_lane_and_the_reports_ensures():
+    steps = section(STANDARD, "2. **Challenge", "3. **Class.**")
+    held(steps, "lanes.md", "or outside calls beyond",
+         "citing the Definition-of-Done item, consult or request line it serves",
+         "Only a line's writer changes it, with a dated line: the TL for its own lines, the CTO, the Architect or the "
+         "CEO for a line it inherited",
+         "For an inherited line, its writer rules in its own file (§13 rule 3) and the TL copies the change in, "
+         "citing it")
+    for word in ("what the lane may touch", "its requires", "its ensures", "invariants it is checked against (all"):
+        assert word in one_line(steps), word
+    block = template("lanes.md").split("### Contract: lane <name>\n", 1)[1].split("\n\n", 1)[0]
+    assert re.findall(r"^- ([^:]+):", block, re.M) == ["May touch", "Requires", "Ensures", "Invariants"]
+    assert "- Invariants: all " in block
+    held(section(STANDARD, "## 4.", "## 5."), "lanes.md", "the lane ensures that met it")
+    report = template("lanes.md").split("## Report", 1)[1]
+    line = one_line(report.split("**Definition of Done:**", 1)[1].split("**Merged:**", 1)[0])
+    assert "each item, met or not, with the lane ensures that met it" in line and "evidence" in line
+
+
+def test_the_review_record_holds_the_contract_part():
+    reviewer = section(STANDARD, "### The reviewer", "## 6.")
+    held(reviewer, "review.md", "contract, after Stage 1",
+         "each ensures line of the lane's contract, met or not met, with its evidence", "invariant the lane touches",
+         "assumed and did not check", "change to the contract since the lane opened, with its writer",
+         "An unmet ensures line, an ensures line or a check the worker left undone and did not say so, and an "
+         "unexplained change to the contract are each a Must-fix")
+    text = template("review.md")
+    assert text.index("**Stage 1") < text.index("## Contract") < text.index("## Must fix")
+    for label in ("Assumed", "Not checked"):
+        assert re.search(r"^\*\*%s\.\*\*\n- <" % label, text, re.M), "%s is not a list" % label
 
 
 def test_the_consult_form_holds_what_section_3_asks_of_an_answer():
@@ -465,7 +530,8 @@ def test_the_review_record_has_the_merge_tools_header_and_no_other():
 def test_the_review_record_follows_the_reviewers_output_in_the_standard():
     said = lowered(section(STANDARD, "### The reviewer", "## 6."))
     body = template("review.md").split("\n---\n", 1)[1]
-    assert headings(body) == ["Must fix", "Should fix", "Nice to have", "Evidence"]
+    assert headings(body) == ["Contract", "Must fix", "Should fix", "Nice to have", "Evidence",
+                              "Assumed and not checked"]
     for word in ("what this change does", "must fix / should fix / nice to have", "head commit",
                  "what it assumed and what it did not check, each on its own line"):
         assert word in said, word
@@ -610,6 +676,19 @@ def test_a_brief_missing_a_part_of_its_form_fails_the_check(tmp_path):
         assert faults_of(check, gone, path, "brief"), part
 
 
+def test_a_brief_whose_done_items_were_all_deleted_fails_the_check(tmp_path):
+    check = record_check()
+    path = tmp_path / "t-20261201-1.md"
+    whole = template("brief.md").split("<At acceptance the CTO adds")[0]
+    short = drop(whole, "<The full form adds", "**Messages.**")
+    for text, form in ((short, "short"), (whole, "full")):
+        emptied, count = re.subn(r"(?<=^\*\*Definition of Done\.\*\*) <[^<>]*>\n1\. <the check>$", "", text,
+                                 flags=re.M)
+        assert count == 1, "the template's hint and item are not where this test removes them"
+        got = faults_of(check, brief_fills(emptied, form), path, "brief")
+        assert got == [("FAIL", "Definition of Done: empty")], (form, got)
+
+
 def test_a_filled_lane_file_holds_its_form_short_and_full(tmp_path):
     check = record_check()
     folder = tmp_path / "t-20261201-1"
@@ -618,7 +697,7 @@ def test_a_filled_lane_file_holds_its_form_short_and_full(tmp_path):
     full = fill(template("lanes.md"), [(r"# Lanes of brief <id>", "# Lanes of brief t-20261201-1")] + COMMON)
     assert faults_of(check, full, path, "lanes") == []
     short = template("lanes.md")
-    short = drop(short, "<A full brief adds", "<The TL's own question")
+    short = drop(short, "<A full brief adds", "<One contract per lane")
     short = fill(short, [(r"# Lanes of brief <id>", "# Lanes of brief t-20261201-1")] + COMMON)
     assert faults_of(check, short, path, "lanes") == []
     assert faults_of(check, full.replace("**Testing.**", "**Tests.**"), path, "lanes"), "a full part gone"
