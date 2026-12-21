@@ -93,9 +93,10 @@ More: `docs/adopting.md`; `docs/releases.md`.
    question says how many remain. The most it asks is 6 questions for a mature project, 8 for an early one and 15
    for an empty folder, with two more in a team repository, and you can say "enough" at any point. How long a
    sitting takes is not measured yet.
-4. **One page before anything is written:** the charter as drafted, the first backlog, who decides what, the
-   files to be written and the three launch commands. You confirm it or edit it. Nothing is written in the project
-   before your yes.
+4. **One page before the project's files are written:** the charter as drafted, the first backlog, who decides what,
+   the files to be written, the push to your remote, where there is one, and the three launch commands. You confirm
+   it or edit it. Before your yes, only one machine-local setting may be written, on a yes of its own; `/atrio` may
+   then ask you to open a new window and type `/atrio` again.
 5. **What it writes:** the charter (`<board>/CHARTER.md`), the board with its first backlog, the project profile,
    the three role skills with their hand-over skills, the worker, reviewer and helper definitions, and the guard's
    config. The guard is armed on a go of its own.
@@ -131,9 +132,9 @@ messages for your approval.
 
 **What is Claude Code's own.** Which model ids your account offers, how a window's effort is set, and how its
 permission mode is chosen are Claude Code's settings, and its own documentation is their home. ATRIO asks only
-that the profile names a model id for each seat and that the three windows share one permission mode. With a
-config folder other than the default (`--config-dir`, or `CLAUDE_CONFIG_DIR`), read `docs/adopting.md` first: its
-install steps say that the skills still read the profile under your home folder, and "Another config folder" says
+that the profile names a model id and an effort for each seat and that the three windows share one permission mode.
+With a config folder other than the default (`--config-dir`, or `CLAUDE_CONFIG_DIR`), read `docs/adopting.md` first:
+its install steps say that the skills still read the profile under your home folder, and "Another config folder" says
 what has not been shown yet.
 
 **In the VS Code panel** there is no launch line. Once per machine, set the auto-compact value in the user
@@ -182,7 +183,7 @@ More: STANDARD §2 (who decides what), §3 (the CTO).
   branch. They change only in an `/atrio` window that you open.
 - **Budgets.** Every estimate is a central figure and a buffered one, in tokens unless your profile names another
   unit. Spend is read from the harness, never from an agent's guess. A part at 1.5 times its estimate is a
-  dated line in its record; the alarm goes to the grant's holder when the whole forecast passes the grant.
+  dated line in its record; the alarm goes to the CTO when the whole forecast passes the grant.
   You set the milestones.
 - **What the CTO grants alone.** It may raise a lane's grant once per milestone, by at most half. Any other raise
   comes to you in one line, unless you have set a standing envelope: so many tokens per item and per period.
