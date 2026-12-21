@@ -1396,9 +1396,15 @@ def _delete_here(repo, branch, head):
             continue
         proc = git(["worktree", "remove", path], repo, check=False)
         if proc.returncode != 0:
-            _warn("kept the worktree %s: %s" % (path, proc.stderr.decode("utf-8", "replace").strip().replace(
-                "\n", " | ")))
-            kept = True
+            why = proc.stderr.decode("utf-8", "replace").strip().replace("\n", " | ")
+            # git checks that the worktree is clean, then deletes its entry and its folder; a folder it cannot delete
+            # whole (a file open on Windows, a read-only file) leaves the folder in part with the entry already gone
+            if any(other == path for other, _sha, _locked in branch_worktrees(repo, branch)[1]):
+                _warn("kept the worktree %s: %s" % (path, why))
+                kept = True
+            else:
+                _warn("partly removed the worktree %s: git dropped it but could not delete the whole folder (%s); "
+                      "delete the folder by hand" % (path, why))
             continue
         say("removed the worktree %s" % path)
     if kept:
@@ -1419,22 +1425,45 @@ def _delete_here(repo, branch, head):
         _warn("kept the local %s: %s" % (branch, proc.stderr.decode("utf-8", "replace").strip()))
         return
     say("deleted the local %s" % branch)
+    # its upstream lines (branch.<name>.remote and .merge) would pile up as the branches did; none is fine
+    git(["config", "--remove-section", "branch." + branch], repo, check=False)
 
 
-def on_first_parent_line(repo, sha, tip):
-    """True when `sha` is on `tip`'s first-parent line, the integration branch's own commits. A branch merged by this
-    tool (or by any true merge) is the second parent of its merge commit, so its head is never on that line."""
-    listed = git(["rev-list", "--first-parent", tip], repo).stdout.decode("ascii", "replace").split()
-    return sha in listed
+def merged_by_this_tool(repo, branch, head, tip):
+    """True when a merge commit on `tip`'s first-parent line took `head` in as its second parent and its message says
+    that this tool merged `branch` at `head` (merge_message writes the Branch and Head lines). The walk stops at the
+    commits `head` already has, so it is bounded by what landed after it. A head on that line itself (a lane cut at
+    the tip, a mistyped head), a commit merged as another branch's head (a lane stacked on a merged one) and a merge
+    made outside the tool all answer False. A git error answers False too: the branch is then left as it is."""
+    walk = git(["rev-list", "--first-parent", "--parents", tip, "^" + head], repo, check=False)
+    if walk.returncode != 0:
+        return False
+    for line in walk.stdout.decode("ascii", "replace").splitlines():
+        commit, *parents = line.split()
+        if parents[1:2] != [head]:
+            continue
+        message = git(["log", "-1", "--format=%B", commit], repo, check=False)
+        lines = message.stdout.decode("utf-8", "replace").splitlines()
+        if "Branch: %s" % branch in lines and "Head: %s" % head in lines and "Merged by tools/merge.py" in lines:
+            return True
+    return False
 
 
-def tidy_merged_branch(repo, branch, head):
+def tidy_merged_branch(repo, branch, head, tip=None):
     """After a merge (backlog item 87): delete the merged branch on origin, its worktrees in this repository and its
     local ref, each only while it still points at `head`, the commit the merge took. Whatever cannot be done is a
     warning that says what was kept and why, never a failure: the merge has landed, and the exit code stays the
-    merge's own. A re-run that finds the branch already merged tidies the same way, so a step that failed is
-    retried by running the same command again; not when the head is on the integration branch's own line
-    (on_first_parent_line), since then nothing was merged in."""
+    merge's own. A re-run that finds the branch already merged passes the integration branch's `tip`, and tidies
+    only when this tool merged `branch` at `head` into it (merged_by_this_tool), so a step that failed is retried by
+    running the same command again, and a branch that was never merged in is left as it is."""
+    try:
+        if tip is not None and not merged_by_this_tool(repo, branch, head, tip):
+            say("no merge of %s at %s by this tool is on the integration branch, so %s is left as it is" % (
+                branch, head[:8], branch))
+            return
+    except (GitError, OSError) as exc:
+        _warn("the tidy-up of %s stopped: %s" % (branch, exc))
+        return
     for step in (_delete_on_origin, _delete_here):
         try:
             step(repo, branch, head)
@@ -1957,12 +1986,7 @@ def _merge(repo, branch, head, brief, scratch, local=False):
     if is_ancestor(repo, head, base_sha):
         say("already merged: %s is in %s/%s at %s" % (head, REMOTE, base, base_sha))
         code = finish_merged(repo, base_sha, base)
-        if on_first_parent_line(repo, head, base_sha):
-            # a head on the integration branch's own line (a lane cut at its tip, a mistyped head) was never merged
-            # in as a branch, so the branch may still be a live lane: leave it alone
-            say("%s is on %s's own line, not merged in as a branch, so %s is left as it is" % (head[:8], base, branch))
-        else:
-            tidy_merged_branch(repo, branch, head)
+        tidy_merged_branch(repo, branch, head, base_sha)
         return code
 
     at = local_branch_head(repo, branch) if local else fetched_branch_head(repo, branch)

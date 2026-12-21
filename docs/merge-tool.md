@@ -586,9 +586,12 @@ what it deletes still points at the merged head, so nothing that the merge did n
 2. **Its worktrees:** every linked worktree of the main checkout's repository that has the branch checked out at the
    merged head is removed with a plain `git worktree remove`, never `--force`: git keeps a worktree with a change,
    an untracked file or a lock, and the tool keeps it too. Ignored files (`*.local`, `__pycache__/`) do not keep
-   it: they go with the folder. A worktree at another commit is kept. The main checkout is never removed.
+   it: they go with the folder. A worktree at another commit is kept. The main checkout is never removed. When git
+   drops a worktree's entry but cannot delete its whole folder (a file held open on Windows, a read-only file), the
+   warning says "partly removed" and names the folder to delete by hand.
 3. **The local branch:** deleted with `git update-ref -d refs/heads/<branch> <head>`, which deletes it only while it
-   still holds the head, and only when no worktree has it checked out any more (the main checkout included).
+   still holds the head, and only when no worktree has it checked out any more (the main checkout included). Its
+   upstream lines in `.git/config` go with it.
 
 **A step it cannot take is a warning** on stderr, `warning: kept ...`, which names what was kept and why: the branch
 moved on, origin refused the delete (a protected branch, say), a worktree with changes or a lock, the main checkout
@@ -597,10 +600,12 @@ delete that origin refuses still lets the local ones run. The exit code stays th
 checkout was not advanced), because the merge has landed whatever the tidy-up does.
 
 **A re-run tidies the same way.** A run that finds the branch already merged takes the three steps too, so running
-the same command again retries a step that failed. It does not when the head is on `main`'s own first-parent line: a
-branch merged by the tool is the second parent of its merge commit, so a head on that line was never merged in as a
-branch (a lane cut at `main`'s tip with no commit yet, or a mistyped head), and its branch and worktree are left as
-they are. A refusal (exit 2), a rejected push (exit 3) and a busy lock (exit 5) delete nothing.
+the same command again retries a step that failed. It tidies only when `main`'s first-parent line holds a merge
+commit of this tool that took the head as its second parent and names this branch and head (its `Branch:` and
+`Head:` lines). A head that is merely in `main` was not necessarily merged as this branch: a lane cut at `main`'s
+tip with no commit yet, a lane stacked on a merged lane's head, a mistyped head, or a merge made outside the tool.
+Its branch and worktree are left as they are. A refusal (exit 2), a rejected push (exit 3) and a busy lock (exit 5)
+delete nothing.
 
 The branches merged before this change, and branches merged outside the tool (on GitHub, say), are not touched: the
 tool tidies only the branch of the run in hand.

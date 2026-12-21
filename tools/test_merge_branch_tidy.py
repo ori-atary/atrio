@@ -221,14 +221,120 @@ def test_a_lane_cut_at_mains_tip_is_never_taken_for_a_merged_branch(fx, tmp_path
     assert on_origin(fx, "issue/fresh") == tip and lane.exists() and local_ref(fx, "issue/fresh") == tip, out
 
 
-def test_on_first_parent_line_tells_mains_own_commits_from_a_merged_head(fx):
+def test_merged_by_this_tool_needs_this_branch_at_this_head_as_a_second_parent(fx):
     head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
     seed = fx.origin_main()
     merged_ok(fx.run(BRANCH, head))
     tip = fx.origin_main()
-    assert mt.on_first_parent_line(str(fx.main), seed, tip) is True
-    assert mt.on_first_parent_line(str(fx.main), tip, tip) is True
-    assert mt.on_first_parent_line(str(fx.main), head, tip) is False
+    repo = str(fx.main)
+    assert mt.merged_by_this_tool(repo, BRANCH, head, tip) is True
+    assert mt.merged_by_this_tool(repo, "issue/other", head, tip) is False  # the same head, another branch's name
+    assert mt.merged_by_this_tool(repo, BRANCH, seed, tip) is False  # on main's own line
+    assert mt.merged_by_this_tool(repo, BRANCH, tip, tip) is False
+    assert mt.merged_by_this_tool(repo, BRANCH, "0" * 40, tip) is False  # a git error answers False
+
+
+def test_a_lane_stacked_on_a_merged_lane_is_not_taken_for_merged(fx, tmp_path):
+    # stage-2 finding: a lane cut at another lane's head, with no commit of its own, has a head that is in main
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    git(fx.work, "push", "-q", "origin", "%s:refs/heads/issue/stacked" % head)
+    lane = worktree_on_branch(fx, tmp_path, branch="issue/stacked")
+    merged_ok(fx.run(BRANCH, head))
+    out = merged_ok(fx.run("issue/stacked", head))
+    assert "already merged" in out and "left as it is" in out, out
+    assert on_origin(fx, "issue/stacked") == head and lane.exists() and local_ref(fx, "issue/stacked") == head, out
+
+
+def test_a_merge_made_outside_the_tool_is_left_to_its_owner(fx):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    git(fx.main, "fetch", "-q", "origin")
+    git(fx.main, "merge", "-q", "--no-ff", "-m", "merged on a host", "origin/" + BRANCH)
+    git(fx.main, "push", "-q", "origin", "HEAD:main")
+    out = merged_ok(fx.run(BRANCH, head))
+    assert "already merged" in out and "left as it is" in out and on_origin(fx) == head, out
+
+
+def test_a_failure_while_looking_for_the_merge_keeps_the_exit_code(fx, monkeypatch, capsys):
+    # stage-2 finding: the look on the re-run path ran outside the tidy-up's guard, so a git error became exit 1
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    merged_ok(fx.run(BRANCH, head))
+    git(fx.main, "push", "-q", "origin", "%s:refs/heads/%s" % (head, BRANCH))  # back on origin, to be tidied again
+
+    def broken(*_args, **_kw):
+        raise mt.GitError("injected")
+    monkeypatch.setattr(mt, "merged_by_this_tool", broken)
+    for key, value in tm.IDENT.items():
+        monkeypatch.setenv(key, value)
+    code = mt.main([BRANCH, head, "--repo", str(fx.main), "--brief", tm.BRIEF])
+    out = capsys.readouterr()
+    assert code == mt.EXIT_OK, out.out + out.err
+    assert "the tidy-up of %s stopped: injected" % BRANCH in out.err and on_origin(fx) == head
+
+
+def test_a_failure_inside_a_step_is_a_warning_and_the_next_step_runs(fx, tmp_path, monkeypatch, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    real = mt.git
+
+    def git_without_ls_remote(args, cwd, **kw):
+        if args[:1] == ["ls-remote"]:
+            raise OSError("injected")
+        return real(args, cwd, **kw)
+    monkeypatch.setattr(mt, "git", git_without_ls_remote)
+    for key, value in tm.IDENT.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(mt, "run_required_check", lambda path, *_a: "1 passed in 0.01s")
+    code = mt.main([BRANCH, head, "--repo", str(fx.main), "--brief", tm.BRIEF])
+    out = capsys.readouterr()
+    assert code == mt.EXIT_OK, out.out + out.err
+    assert "the tidy-up of %s stopped: injected" % BRANCH in out.err
+    assert on_origin(fx) == head and not lane.exists() and local_ref(fx) is None
+
+
+def test_a_worktree_git_drops_but_cannot_delete_whole_is_reported_as_partly_removed(fx, tmp_path, monkeypatch,
+                                                                                      capsys):
+    # stage-2 finding: git drops the entry first, so a folder it cannot delete (a file open on Windows) is half gone
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    real = mt.git
+
+    def remove_then_fail(args, cwd, **kw):
+        proc = real(args, cwd, **kw)
+        if args[:2] == ["worktree", "remove"]:
+            (Path(args[2])).mkdir(exist_ok=True)
+            (Path(args[2]) / "held-open.txt").write_text("x\n", encoding="utf-8")
+            return type(proc)(proc.args, 255, b"", b"error: failed to delete 'held-open.txt': Permission denied")
+        return proc
+    monkeypatch.setattr(mt, "git", remove_then_fail)
+    out = tidy(fx, head, capsys)
+    assert "partly removed the worktree" in out and "delete the folder by hand" in out, out
+    assert "kept the local" not in out and local_ref(fx) is None, out
+    assert fx.worktrees() == 1 and (lane / "held-open.txt").exists()
+
+
+def test_ignored_files_go_with_a_clean_worktree(fx, tmp_path):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    (lane / "notes.local").write_text("ignored by the seed's .gitignore\n", encoding="utf-8")
+    out = merged_ok(fx.run(BRANCH, head))
+    assert not lane.exists(), out
+
+
+def test_the_local_branchs_upstream_lines_go_with_it(fx, tmp_path):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    worktree_on_branch(fx, tmp_path)
+    git(fx.main, "branch", "-q", "--set-upstream-to", "origin/" + BRANCH, BRANCH)
+    assert "branch.%s.remote" % BRANCH in git(fx.main, "config", "--local", "--list")
+    merged_ok(fx.run(BRANCH, head))
+    assert "branch.%s." % BRANCH not in git(fx.main, "config", "--local", "--list")
+
+
+def test_a_board_only_re_merge_tidies_too(fx, monkeypatch, capsys):
+    run, head, seen = tm.moving_merge(fx, monkeypatch, lambda f: f.records({"board/state/tl.md": "moved\n"}))
+    assert run() == mt.EXIT_OK, capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert seen["moved"] != seen["tested"] and on_origin(fx, "issue/tree") is None, out
+    assert "deleted issue/tree on origin" in out, out
 
 
 def test_a_tidy_up_that_cannot_reach_origin_warns_and_still_tidies_here(fx, tmp_path, capsys):
