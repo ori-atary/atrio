@@ -60,6 +60,8 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
 - Requires: lane Words28's head a7fe48ab114e296fb600a40b9ac63214a357fa79 is this branch's base; `docs/proposals/2-8-tl-independence-and-task-contracts.md` sections 3 and 5 ("The templates") are readable in it.
 - Ensures:
   1. `brief.md`: the Definition of Done reads "Definition of Done (the brief's ensures)", numbered, each item a check someone can run or read; a **Requires** line stands after Grounding; a **Reporting** line says "Milestones only (STANDARD §7)." (DoD B)
+     Changed 2026-12-21 23:34 UTC (the TL): the words "the brief's ensures" stand inside the angle-bracket hint and not as text of their own. As text
+     they count as content, and a brief whose items were all deleted would pass the form check.
   2. `lanes.md`: the Contract block of the proposal's section 3, one per lane, with its four lines (May touch, Requires, Ensures, Invariants); in **Report**, the Definition of Done line says "each item, met or not, with the lane ensures that met it" and keeps its evidence. (DoD B)
   3. `review.md`: a `## Contract` part after Stage 1 (each ensures line met or not met with its evidence, each invariant touched, what the worker assumed and did not check, any change to the contract since the lane opened); **Assumed** and **Not checked** are lists. The front matter the merge tool reads does not change. (DoD B)
   4. Each standard's phrase a template now carries is tied to `skills/atrio/STANDARD.md` by a test that fails when either side changes (convention 14 of `docs/architecture.md`). (DoD B)
@@ -123,6 +125,10 @@ to its paragraph if its meaning stays.
 22. `plugins/claude-code/README.md`, "It sends" (A7): `/atrio` pushes the setup's commits once to your project's own remote, where it has
    one, on your yes.
 
+**Added 2026-12-21 23:34 UTC, from lane Templates28's report**
+23. STANDARD §5, the reviewer's output list: "the head commit it read, and one "Not checked" line" becomes "the head commit it read,
+   and what it assumed and what it did not check, each on its own line". (Lane B's review template has the two lists.)
+
 ## Notes for the lanes
 
 - **A:** find each place in the standard by its words, not by the proposal's line numbers. Claude Code 2.1.354, not
@@ -140,6 +146,7 @@ to its paragraph if its meaning stays.
 
 ## Lane states
 
+- 2026-12-21 23:34 UTC Lane Templates28: BUILT at 6ced688 (Sonnet 5.6, medium; about 132k of context; one commit): its six ensures met as first written, 173 tests passed. Two things follow before its review: ensures 1 is changed (above), and the lane moves onto lane Words28's new head. One fresh Sonnet worker does both when lane A's fix round is in; then its Opus review. Outside the lane, for the CTO to rank: the form check reads a Requires line as part of the last Grounding fact, so a mark in brackets there fails the brief (the template's hint warns of it).
 - 2026-12-21 23:30 UTC Lane Words28: REVIEWED FAIL at a7fe48a (Opus 5.6, high; about 152k of context): three must-fixes, all of wording, nine should-fixes, three nices; record `board/reviews/issue-atrio-20261222-6-words28-a7fe48ab.md`. Fix round 1 of this lane, with the Architect's changes in the same list (above): a fresh Sonnet 5.6 worker, then a delta review.
 - 2026-12-21 23:27 UTC Lane Words28: the Architect read a7fe48a: sound, with four changes that must be made before the CEO sees it and three smaller ones, all taken (ensures 11). They wait for the reviewer's findings and go into one fix round. No second reading by the Architect is needed if the meaning stays.
 - 2026-12-21 23:23 UTC Lane Templates28: opened from lane Words28's head a7fe48a; a Sonnet 5.6 worker, then one Opus 5.6 review. Merges after lane Words28, both after v2.7.2's tag.
