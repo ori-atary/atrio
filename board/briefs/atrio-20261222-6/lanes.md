@@ -50,6 +50,18 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
        tag of 2026-12-19, and v2.6 was from 2026-12-15 until then. Release v2.7.1 leaves v2.7's text unchanged."
 - Invariants: all.
 
+### Contract: lane Templates28
+- May touch: `skills/atrio/templates/brief.md`, `skills/atrio/templates/lanes.md`, `skills/atrio/templates/review.md`, `skills/atrio/test_atrio_templates.py`, and a page under `docs/` only where a test ties it to a template's words; no outside call.
+- Requires: lane Words28's head a7fe48ab114e296fb600a40b9ac63214a357fa79 is this branch's base; `docs/proposals/2-8-tl-independence-and-task-contracts.md` sections 3 and 5 ("The templates") are readable in it.
+- Ensures:
+  1. `brief.md`: the Definition of Done reads "Definition of Done (the brief's ensures)", numbered, each item a check someone can run or read; a **Requires** line stands after Grounding; a **Reporting** line says "Milestones only (STANDARD §7)." (DoD B)
+  2. `lanes.md`: the Contract block of the proposal's section 3, one per lane, with its four lines (May touch, Requires, Ensures, Invariants); in **Report**, the Definition of Done line says "each item, met or not, with the lane ensures that met it" and keeps its evidence. (DoD B)
+  3. `review.md`: a `## Contract` part after Stage 1 (each ensures line met or not met with its evidence, each invariant touched, what the worker assumed and did not check, any change to the contract since the lane opened); **Assumed** and **Not checked** are lists. The front matter the merge tool reads does not change. (DoD B)
+  4. Each standard's phrase a template now carries is tied to `skills/atrio/STANDARD.md` by a test that fails when either side changes (convention 14 of `docs/architecture.md`). (DoD B)
+  5. A brief, a lane file and a review record written from the new templates still pass the checks that read them (the brief form check, the board check, the merge tool's record reader); no tool changes. (DoD B)
+  6. No CEO-gated path, and nothing under `skills/compaction-roleopt/`, changes against the base.
+- Invariants: all.
+
 ## Notes for the lanes
 
 - **A:** find each place in the standard by its words, not by the proposal's line numbers. Claude Code 2.1.354, not
@@ -66,6 +78,8 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
 
 ## Lane states
 
+- 2026-12-21 23:23 UTC Lane Templates28: opened from lane Words28's head a7fe48a; a Sonnet 5.6 worker, then one Opus 5.6 review. Merges after lane Words28, both after v2.7.2's tag.
+- 2026-12-21 23:23 UTC Lane Words28: its second worker is done at a7fe48a (Sonnet 5.6, medium; about 81k of context; five commits): ensures 5, 6, 8, 9 and 10 met; 4,295 targeted tests passed, 2 skipped. Not fixed, for the readers to weigh: section 12's file tree shows a definition's `model:` and not its `effort:`. In review (Opus 5.6, high), and with the Architect for its reading, side by side.
 - 2026-12-21 23:16 UTC Lane Templates28: not open yet; it opens from lane Words28's head when that lane's second worker is done.
 - 2026-12-21 23:12 UTC Lane Words28: BUILT at e910c74 (Sonnet 5.6, medium; about 172k of context; six commits, one per gated file). Ensures 1 to 4 and 7 met. Ensures 5 was written too wide (corrected above). Ensures 6 is open: `tools/test_docs_release_true.py` fails on the version line of `docs/facts.md`, which was outside the lane. A fresh Sonnet worker does ensures 8, 9 and 10 and closes 6; then the review.
 - 2026-12-21 23:01 UTC Lane Words28: ensures 8 and 9 added (`/cto/3`), before its review. The first worker built ensures 1 to 7 (six commits, tests running, about 162k of context); a fresh narrow Sonnet worker adds these two.
