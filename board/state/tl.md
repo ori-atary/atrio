@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 23:43 UTC (Words28 in its delta review at 541f935; Templates28 moving onto it; CIGate1's second merge run going). Seat
+Last event covered: 2026-12-21 23:48 UTC (Words28 PASS-WITH-MINORS at 541f935, eight small items being folded; Templates28 moving; CIGate1's second merge run going). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -32,7 +32,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **The go is in** (`2026-12-22-go-models-5-6.md`, `/cto/9`, `/cto/10`): workers and helpers Sonnet 5.6 at medium effort,
   reviewers Opus 5.6 at high; state the effort in every spawn; each lane line names the exact model read from the
   agent's transcript. A worker may go to Opus after a failed round.
-- **Running: agents `a6e9a9a26ae475762`** (Words28's delta review, Opus) **and `a8ddf60803a0eaaaa`** (Templates28's move, Sonnet).
+- **Running: agents `a0b69fe31499bbb4c`** (Words28's items 24 to 31, Sonnet) **and `a8ddf60803a0eaaaa`** (Templates28's move, Sonnet).
   Ended (the reviewers of PRs 9 and 10, `a463d535a10320783` and `a3fd840f57f793f54`, have reported).
 - **Lane Monitor149** (item 149, `/cto/11`; 4M/8M): PASS-WITH-MINORS at 69d73196335f273bf12a4788865e8ad5ea9685b6, record on
   main, merging line written: READY. Merge it FIRST after CIGate1 (lane C waits on it), then PRs 9 and 10. After the merge: the Architect adds "or in a
@@ -40,8 +40,8 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   reaches the hook. Until it is merged no agent uses the Monitor tool to change files or push.
 - **2.8, brief `atrio-20261222-6`** (85M/125M; contracts in `board/briefs/atrio-20261222-6/lanes.md`; `/cto/2`: build and review now, merge
   only after v2.7.2's tag; a new head on A must show every gated file's text identical, else it goes back to the CEO).
-  - Lane Words28 (A): fix round 1 done, head 541f935c582b9b188bcd23eb9efa5a9f4b5c5914, in its delta review (23 items; first record: FAIL at a7fe48a).
-    On a PASS: its record, then the head to the CTO TONIGHT, for the CEO in the morning. A second FAIL: STANDARD §6, options.
+  - Lane Words28 (A): PASS-WITH-MINORS at 541f935 (record on main); items 24 to 31 of the lane file are being folded. Then a short check of those eight
+    by a fresh Opus reviewer (a new head needs its own record), then the head to the CTO TONIGHT, for the CEO in the morning. B needs no new rebase for it.
   - Lane Templates28 (B): being rebased onto 541f935 with ensures 1's change; the worker does NOT push. I push it with
     `--force-with-lease=issue/atrio-20261222-6-templates28:6ced688da663483fb5e60cef6d32f416886638da`; then one Opus review.
   - C (GuardQuote, unlisted tools, `ROLE_MATCHER` with Monitor) after Monitor149. D: the role skills' text with `/cto/3`'s additions, for the `/atrio` window.
