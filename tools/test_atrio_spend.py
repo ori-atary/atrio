@@ -39,6 +39,10 @@ def write(path, recs, extra_lines=()):
 
 class Base(unittest.TestCase):
     def setUp(self):
+        env = mock.patch.dict(os.environ)                  # no test reads the machine's own gauge folder
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("ROLEOPT_STATE_DIR", None)
         self._t = tempfile.TemporaryDirectory()
         self.addCleanup(self._t.cleanup)
         self.root = Path(self._t.name)
@@ -409,7 +413,8 @@ class WrongTypes(Base):
         write(self.folder / "w.jsonl", recs)
         R = S.collect_measures(str(self.folder))
         self.assertTrue(R["tl"]["hos"] and R["tl"]["work"] and len(R["tl"]["boots"]) == 2)   # the model has its data
-        self.assertEqual(S.measures_text(R).splitlines()[-1], "model: not enough data")
+        self.assertEqual(S.measures_text(R).splitlines()[-1],
+                         "model: the context does not grow (growth per request 0.0k)")
 
     def test_the_helpers(self):
         self.assertEqual([S._count(x) for x in (5, 0, -1, "5", 2.5, True, None, [1], 2 ** 63, 2 ** 63 - 1)],

@@ -25,9 +25,9 @@ Rules
   - A malformed line, or a line that is not a JSON object, is skipped. A field of the wrong type in a valid line
     reads as absent: a `message`, `usage`, `input` or `compactMetadata` that is not an object is empty, `content`
     that is not a list or a string holds nothing, a usage value that is not a positive integer below 2**63 is 0
-    (a string "5" too), a message id that is not a string gives way to the record uuid, and a timestamp that is
-    not a string (or names a time out of range) is unreadable. A character the output cannot encode is printed
-    escaped. One odd record never stops a run.
+    (a string "5" too), in spend and agents a message id that is not a string gives way to the record uuid, and
+    a timestamp that is not a string (or names a time out of range) is unreadable. A character the output cannot
+    encode is printed escaped. One odd record never stops a run.
   - The transcript folder is named from the project path the way Claude Code names it: every character that is
     not a letter or a digit becomes "-" (see project_folder). It lies under <config folder>/projects, where the
     config folder is --config-dir, else CLAUDE_CONFIG_DIR, else ~/.claude.
@@ -612,7 +612,7 @@ def model(b, out):
         return
     g = sum(c[1] - c[0] for c in cy) / max(1, sum(c[2] - 1 for c in cy))
     if g <= 0:                      # a context that never grows never reaches a line: nothing to model
-        out.append("model: not enough data")
+        out.append("model: the context does not grow (growth per request %s)" % k(g))
         return
     mctx = mean([x[0] for x in w])
     a_raw = mean([x[1] for x in w]) - mctx
