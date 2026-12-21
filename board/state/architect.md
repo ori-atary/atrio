@@ -52,9 +52,10 @@ No sub-agent of mine runs (the docs lookup `ad7a9341b57f94dc1` ended; its answer
 - `atrio-20261222-3`: five rulings, answered, gist with the CTO, uncommitted. The `Monitor` lane joins v2.7.2 (item 149).
 - `atrio-20261222-7`: accepted, uncommitted. Part 1 goes into 2.8 (`atrio-20261222-6/cto/3`; the state-file cap only in
   the hand-over skills, §8 untouched); part 3 is applied. At my next start: run `b_split.py`, tell the CTO each row's saving. PR 15 is ruled on there: merge as a document, one dated line first.
-- `atrio-20261222-9` (2.8.1 and the first outside user): ANSWERED, `docs/consults/atrio-20261222-9.md`, uncommitted. The CTO's
-  tonight: the gauge's `{seat}` in `state_file` into lane Gauge272 (opens at CIGate1's merge) or not. On a yes, the TL may ask me
-  for the lane's contract. Owed after 2.8's tag: lane SeatWords' wording read before the CEO.
+- `atrio-20261222-9` (2.8.1 and the first outside user): taken by the CTO (`/cto/2`), its one point answered as a forward line
+  (the second TL's setup words go into `skills/atrio/SKILL.md`, never the gauge's setup text; no new signing). Uncommitted. The
+  gauge's `{seat}` goes into Gauge272 (`atrio-20261219-1/cto/13`): the TL may ask me for its contract. Owed after 2.8's tag:
+  lane SeatWords' wording read before the CEO. For a later signed release: `/compaction-roleopt` keeps values it finds.
 - **Owed later:** the live-boot rows for `boot_gate` in `docs/harness-facts.md` (consult `-18-1`); one forward line on
   `-17-2` before the benchmark's gate 3 (`-17-2/cto/1`; what is frozen, what the pilot measures); the old gauge keys go
   in v3.0 (item 130); both adoption pages follow the record of the CEO's first `/atrio` in an adopting project.
@@ -65,12 +66,12 @@ No sub-agent of mine runs (the docs lookup `ad7a9341b57f94dc1` ended; its answer
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-9/architect/1` to the CTO (the answer), sent at about 01:52; an ack and the ruling on lane 1 are asked.
+- `atrio-20261222-9/architect/2` to the CTO (the point settled; its acceptance is the answer).
 
 ## Message ids handled since the last hand-over
-- The CTO: `atrio-20261222-7/cto/1` (acked), its acceptance of `/architect/1`, its ruling on `-22-3` (the `Monitor` lane), `atrio-20261222-9/cto/1` (acked 01:45). The TL: the docs-commit hold of
+- The CTO: `atrio-20261222-7/cto/1` (acked), its acceptance of `/architect/1`, its ruling on `-22-3` (the `Monitor` lane), `atrio-20261222-9/cto/1` and `/cto/2` (acked). The TL: the docs-commit hold of
   about 00:45 (acked); `atrio-20261222-6/tl/1` (answered). The bench TL: `atrio-20261218-5/bench-tl/1` (answered). Earlier ids: this file at `d697892`.
-- Next ids of mine: `-22-9/architect/2`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- Next ids of mine: `-22-9/architect/3`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/5`; `seat/architect/26`
