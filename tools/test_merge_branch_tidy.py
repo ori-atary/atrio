@@ -6,6 +6,7 @@ warning that says what was kept, and the exit code stays the merge's own. Each t
 with a local bare remote (test_merge.Fixture); none touches this repository's own origin or checkout.
 """
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -221,6 +222,33 @@ def test_a_bisect_under_way_on_the_branch_keeps_it(fx, tmp_path, capsys):
     git(lane, "checkout", "-q", "--detach", head)
     out = tidy(fx, head, capsys)
     assert local_ref(fx) == head and "a rebase or a bisect of it is under way" in out, out
+
+
+def test_a_rebase_with_update_refs_that_will_move_the_branch_keeps_it(fx, tmp_path, capsys):
+    # third stage-2 pass: git counts a branch listed in another worktree's rebase-merge/update-refs as checked out
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    git(fx.main, "fetch", "-q", "origin", "+refs/heads/%s:refs/heads/%s" % (BRANCH, BRANCH))
+    stacked = tmp_path / "stacked"
+    git(fx.main, "worktree", "add", "-q", "-b", "issue/stacked", str(stacked), BRANCH)
+    (stacked / "docs" / "stacked.md").write_text("stacked\n", encoding="utf-8")
+    git(stacked, "add", "-A")
+    git(stacked, "commit", "-qm", "stacked work")
+    proc = tm.atrio_paths.run_git(["rebase", "--update-refs", "--exec", "false", "HEAD~2"], cwd=str(stacked),
+                                  env=dict(os.environ, **tm.IDENT), capture_output=True)
+    assert proc.returncode != 0, "the rebase was meant to stop at its failing exec"
+    out = tidy(fx, head, capsys)
+    assert local_ref(fx) == head and "a rebase or a bisect of it is under way" in out, out
+
+
+def test_a_detached_worktree_whose_folder_is_gone_does_not_stop_the_tidy_up(fx, tmp_path):
+    # third stage-2 pass: running git inside a vanished folder raised before git started, and stopped the step
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    stale = tmp_path / "old-scratch"
+    git(fx.main, "worktree", "add", "-q", "--detach", str(stale), "HEAD")
+    shutil.rmtree(stale)
+    out = merged_ok(fx.run(BRANCH, head))
+    assert not lane.exists() and local_ref(fx) is None and "stopped" not in out, out
 
 
 def test_a_tracking_ref_that_moved_on_is_kept_when_the_branch_is_gone_on_origin(fx, capsys):

@@ -591,7 +591,8 @@ what it deletes still points at the merged head, so nothing that the merge did n
    warning says "partly removed" and names the folder to delete by hand.
 3. **The local branch:** deleted with `git update-ref -d refs/heads/<branch> <head>`, which deletes it only while it
    still holds the head, and only when no worktree has it checked out any more (the main checkout included) and
-   none is in the middle of a rebase or a bisect of it (git lists such a worktree as detached). Its upstream lines
+   none is in the middle of a rebase or a bisect of it, or of a `rebase --update-refs` that will move it (git
+   lists such a worktree as detached). Its upstream lines
    in `.git/config` go with it, and its remote-tracking ref goes only while it too is at the head.
 
 **A step it cannot take is a warning** on stderr, `warning: kept ...`, which names what was kept and why: the branch
