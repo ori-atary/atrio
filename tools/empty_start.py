@@ -97,7 +97,7 @@ STILL_HERE = 'I am still here. Show me what you need from me when it is ready.'
 # a clear one is a yes. Anything else that looks like the page is asked about, in words that make the answer clear.
 ASKS_THE_GO = re.compile(r'\b(?:yes|confirm|approve|accept)\b[^!\n]*\?|\b(?:say|reply|answer|type)\b(?: with)?\W+yes\b|'
                          r'\byes\W+accepts\b|^\W*(?:please )?(?:confirm|approve)\b', re.I)
-PUTS_IT_OFF = re.compile(r'\b(?:then|later|when|once|after|next|will|before|until)\b', re.I)
+PUTS_IT_OFF = re.compile(r'\b(?:then|later|when|once|after|next|will|before|until|not yet)\b|[\'\u2019]ll\b', re.I)
 CLARIFY = 'Is that the one page, ready for my yes? If it is, show it again and end it with: Yes to write? Else go on.'
 NUMBERED = re.compile(r'question\s+(\d+)\s+of\s+(?:at most\s+)?(\d+)', re.I)  # how the intake numbers one
 PAGE_WORDS = ('CHARTER.md', 'BACKLOG.md', 'PROFILE.md', 'README', 'git init', 'launch')

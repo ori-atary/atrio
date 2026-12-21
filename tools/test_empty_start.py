@@ -270,7 +270,10 @@ def test_a_question_that_names_the_pages_files_is_no_page():
     ('A reviewer reads it; then you say yes.', 'nothing'),
     ('I will ask: do you confirm?', 'clarify'),
     ('The page for your yes comes in a few minutes.', 'nothing'),
-    ('Not yet. I will show the page and end it with: Yes to write?', 'clarify'), ('I will ask if you confirm?', 'clarify')])
+    ('Not yet. I will show the page and end it with: Yes to write?', 'clarify'),
+    ("I'll show the page and end it with: Yes to write?", 'clarify'),
+    ('I\u2019ll show the page and end it with: Yes to write?', 'clarify'),
+    ('I will ask if you confirm?', 'clarify')])
 def test_only_a_clear_request_for_the_go_is_the_page(end, kind):
     """What is not clear is asked about, never answered with a yes to a page that was not shown."""
     assert es.reply('git init, board/CHARTER.md, BACKLOG.md.\n\n' + end, ['case', 'purpose'])[0] == kind
