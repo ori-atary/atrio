@@ -381,6 +381,36 @@ class WrongTypes(Base):
         self.assertEqual(self.run_cli("spend", "--since", "2026-12-16")[0], 0)
         self.assertIsNone(S.parse_time("0001-01-01T00:30:00+01:00"))
 
+    def test_text_views_escape_what_the_output_cannot_encode(self):
+        write(self.folder / "s" / "subagents" / "agent-q.jsonl",          # json.dumps writes the lone surrogate escaped
+              [user("hi \ud800 there \u05e9"), asst("q1", "2026-12-16T10:00:01Z", i=3)])
+        code, out = self.run_cli("agents")
+        self.assertEqual(code, 0)
+        self.assertIn("hi \\ud800 there", out)
+        raw = io.BytesIO()
+        cp = io.TextIOWrapper(raw, encoding="cp1252")
+        with contextlib.redirect_stdout(cp):
+            S._emit("prompt \u05e9")
+        cp.flush()
+        self.assertEqual(raw.getvalue().strip(), b"prompt \\u05e9")
+
+    def test_a_context_that_never_grows_is_not_modelled(self):
+        cmd = {"type": "user", "timestamp": "2026-12-16T10:00:00Z",
+               "message": {"content": "<command-name>/atrio-tl</command-name>"}}
+        flat = lambda mid, ts, tools=(): asst(mid, ts, cr=1000, content=[tool_use(*t) for t in tools])
+        recs = [cmd, flat("a", "2026-12-16T10:00:01Z", [("SendMessage",)]), flat("b", "2026-12-16T10:00:02Z"),
+                flat("c", "2026-12-16T10:00:03Z", [("Skill",)]), flat("h", "2026-12-16T10:00:04Z", [("Bash",)]),
+                {"type": "system", "subtype": "compact_boundary", "timestamp": "2026-12-16T10:00:05Z",
+                 "compactMetadata": {"preTokens": 1000}},
+                flat("d", "2026-12-16T10:00:06Z", [("SendMessage",)]), flat("e", "2026-12-16T10:00:07Z"),
+                flat("f", "2026-12-16T10:00:08Z")]
+        recs[3]["message"]["content"][0]["input"] = {"skill": "atrio-tl-oldtonew"}
+        recs[4]["message"]["content"][0]["input"] = {"command": "python roleopt handed-off"}
+        write(self.folder / "w.jsonl", recs)
+        R = S.collect_measures(str(self.folder))
+        self.assertTrue(R["tl"]["hos"] and R["tl"]["work"] and len(R["tl"]["boots"]) == 2)   # the model has its data
+        self.assertEqual(S.measures_text(R).splitlines()[-1], "model: not enough data")
+
     def test_the_helpers(self):
         self.assertEqual([S._count(x) for x in (5, 0, -1, "5", 2.5, True, None, [1], 2 ** 63, 2 ** 63 - 1)],
                          [5, 0, 0, 0, 0, 0, 0, 0, 0, 2 ** 63 - 1])
@@ -437,7 +467,8 @@ class Nices(Base):
         state.mkdir()
         (state / "here.json").write_text(json.dumps({"seat": "tl"}))
         (state / "elsewhere.json").write_text(json.dumps({"seat": "architect"}))
-        m, counts = S.load_seats(None, str(state), {"here"})
+        (state / "deep.json").write_text("[" * 200000 + "]" * 200000)      # nested too deep to decode: skipped
+        m, counts = S.load_seats(None, str(state), {"here", "deep"})
         self.assertEqual(m, {"here": {"seat": "tl", "source": "state_file"}})
         self.assertEqual(counts, {"seat_files": 0, "state_files": 1})
         self.assertEqual(len(S.load_seats(None, str(state))[0]), 2)     # without sessions, as before
@@ -464,6 +495,7 @@ class Nices(Base):
         self.assertEqual(len(S.collect_measures(str(self.folder), "2026-12-17")["tl"]["steps_cut"]), 3)
         with self.assertRaises(ValueError):
             S.collect_measures(str(self.folder), "soon")
+        self.assertEqual(len(S.collect_measures(str(self.folder), "  ")["tl"]["steps_cut"]), 0)   # blank: no cutoff
 
     def test_cutoff_and_since_on_the_command_line(self):
         self.role("a", ["2026-12-16T21:30:00Z"])

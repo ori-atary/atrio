@@ -24,9 +24,10 @@ Rules
     readable timestamp is left out when `since` is given.
   - A malformed line, or a line that is not a JSON object, is skipped. A field of the wrong type in a valid line
     reads as absent: a `message`, `usage`, `input` or `compactMetadata` that is not an object is empty, `content`
-    that is not a list or a string holds nothing, a usage value that is not a positive integer is 0 (a string
-    "5" too), a message id that is not a string gives way to the record uuid, and a timestamp that is not a string
-    (or names a time out of range) is unreadable. One odd record never stops a run.
+    that is not a list or a string holds nothing, a usage value that is not a positive integer below 2**63 is 0
+    (a string "5" too), a message id that is not a string gives way to the record uuid, and a timestamp that is
+    not a string (or names a time out of range) is unreadable. A character the output cannot encode is printed
+    escaped. One odd record never stops a run.
   - The transcript folder is named from the project path the way Claude Code names it: every character that is
     not a letter or a digit becomes "-" (see project_folder). It lies under <config folder>/projects, where the
     config folder is --config-dir, else CLAUDE_CONFIG_DIR, else ~/.claude.
@@ -254,7 +255,7 @@ def load_seats(seats_dir, state_dir=None, sessions=None):
             try:
                 with open(p, encoding="utf-8") as fh:
                     d = json.load(fh)
-            except (OSError, ValueError):
+            except (OSError, ValueError, RecursionError):
                 continue
             if not isinstance(d, dict):
                 continue
@@ -272,7 +273,7 @@ def load_seats(seats_dir, state_dir=None, sessions=None):
             try:
                 with open(p, encoding="utf-8") as fh:
                     d = json.load(fh)
-            except (OSError, ValueError):
+            except (OSError, ValueError, RecursionError):
                 continue
             if not isinstance(d, dict):
                 continue
@@ -610,6 +611,9 @@ def model(b, out):
         out.append("model: not enough data")
         return
     g = sum(c[1] - c[0] for c in cy) / max(1, sum(c[2] - 1 for c in cy))
+    if g <= 0:                      # a context that never grows never reaches a line: nothing to model
+        out.append("model: not enough data")
+        return
     mctx = mean([x[0] for x in w])
     a_raw = mean([x[1] for x in w]) - mctx
     a_wt = mean([x[2] for x in w]) - W_READ * mctx
@@ -673,6 +677,19 @@ def build_parser():
     return p
 
 
+def _emit(text):
+    """Print a view. A character the output cannot encode (a lone surrogate in a transcript, or Hebrew in a prompt
+    on a Windows code page) is written escaped instead of stopping the run."""
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    try:
+        text.encode(enc)
+    except UnicodeEncodeError:
+        text = text.encode(enc, "backslashreplace").decode(enc)
+    except LookupError:
+        text = text.encode("ascii", "backslashreplace").decode("ascii")
+    print(text)
+
+
 def main(argv=None):
     a = build_parser().parse_args(argv)
     folder = a.folder or project_folder(a.project, a.config_dir)
@@ -695,7 +712,7 @@ def main(argv=None):
         except ValueError:
             print("unreadable --cutoff: %s" % a.cutoff, file=sys.stderr)
             return 2
-        print(json.dumps(measures_json(R), indent=1) if a.json else measures_text(R))
+        _emit(json.dumps(measures_json(R), indent=1) if a.json else measures_text(R))
         return 0
     rows = scan_folder(folder, since)
     seats_dir = a.seats_dir or os.path.join(a.project, ".claude", "atrio", "seats")
@@ -707,13 +724,13 @@ def main(argv=None):
     if a.view == "spend":
         groups, grand = spend_report(rows, seat_map, names)
         if a.json:
-            print(json.dumps({"since": since_label, "total": grand, "total_tokens": total(grand), "seats": groups,
+            _emit(json.dumps({"since": since_label, "total": grand, "total_tokens": total(grand), "seats": groups,
                               "seat_sources": counts}, indent=1))
         else:
-            print(spend_text(since_label, groups, grand, counts))
+            _emit(spend_text(since_label, groups, grand, counts))
     else:
         ar = agents_rows(rows, seat_map, a.parent)
-        print(json.dumps({"since": since_label, "agents": ar}, indent=1) if a.json else agents_text(since_label, ar))
+        _emit(json.dumps({"since": since_label, "agents": ar}, indent=1) if a.json else agents_text(since_label, ar))
     return 0
 
 
