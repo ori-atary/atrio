@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 23:31 UTC (Words28 FAILED its first review on wording, its one fix round running; Templates28 building; CIGate1's second merge run going). Seat
+Last event covered: 2026-12-21 23:34 UTC (Templates28 built; Words28's one fix round running; CIGate1's second merge run going). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -32,7 +32,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **The go is in** (`2026-12-22-go-models-5-6.md`, `/cto/9`, `/cto/10`): workers and helpers Sonnet 5.6 at medium effort,
   reviewers Opus 5.6 at high; state the effort in every spawn; each lane line names the exact model read from the
   agent's transcript. A worker may go to Opus after a failed round.
-- **Running: agents `ac61b3107ca995683`** (Words28's fix round, Sonnet) **and `a4d29bb0774d24312`** (lane Templates28's Sonnet worker).
+- **Running: agent `ac61b3107ca995683`,** Words28's fix round (Sonnet; item 23 was sent to it at 23:34 UTC).
   Ended (the reviewers of PRs 9 and 10, `a463d535a10320783` and `a3fd840f57f793f54`, have reported).
 - **Lane Monitor149** (item 149, `/cto/11`; 4M/8M): PASS-WITH-MINORS at 69d73196335f273bf12a4788865e8ad5ea9685b6, record on
   main, merging line written: READY. Merge it FIRST after CIGate1 (lane C waits on it), then PRs 9 and 10. After the merge: the Architect adds "or in a
@@ -40,10 +40,10 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   reaches the hook. Until it is merged no agent uses the Monitor tool to change files or push.
 - **2.8, brief `atrio-20261222-6`** (85M/125M; contracts in `board/briefs/atrio-20261222-6/lanes.md`; `/cto/2`: build and review now, merge
   only after v2.7.2's tag; a new head on A must show every gated file's text identical, else it goes back to the CEO).
-  - Lane Words28 (A): FAIL at a7fe48a (record on main); fix round 1 running on the 22-item list in the lane file (the review's and the Architect's in one).
-    Then a delta review by a FRESH Opus reviewer (the 22 items, and SKILL.md read as a setup), then the head to the CTO TONIGHT, for the CEO in the morning.
-  - Lane Templates28 (B): worktree `.worktrees/atrio-20261222-6-templates28`, based on a7fe48a, building. Then one Opus review. If A's head moves,
-    B is brought onto it before its merge.
+  - Lane Words28 (A): FAIL at a7fe48a (record on main); fix round 1 running on the 23-item list in the lane file (the review's and the Architect's in one).
+    Then a delta review by a FRESH Opus reviewer (the 23 items, and SKILL.md read as a setup), then the head to the CTO TONIGHT, for the CEO in the morning.
+  - Lane Templates28 (B): BUILT at 6ced688da663483fb5e60cef6d32f416886638da on A's old head. When A's fix round is in: one fresh Sonnet worker moves
+    it onto A's new head and makes ensures 1's change (lane file); then one Opus review.
   - C (GuardQuote, unlisted tools, `ROLE_MATCHER` with Monitor) after Monitor149. D: the role skills' text with `/cto/3`'s additions, for the `/atrio` window.
   - Size C in its lane file, from Monitor149's measured spend, BEFORE it opens; A (additions included), B and D are sized there.
   - Milestone reports only: the trial signing's result, lane A ready for the CEO, or a stop.
