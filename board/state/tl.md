@@ -32,14 +32,15 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **The go is in** (`2026-12-22-go-models-5-6.md`, `/cto/9`, `/cto/10`): workers and helpers Sonnet 5.6 at medium effort,
   reviewers Opus 5.6 at high; state the effort in every spawn; each lane line names the exact model read from the
   agent's transcript. A worker may go to Opus after a failed round.
-- **No sub-agent running** (the reviewers of PRs 9 and 10, `a463d535a10320783` and `a3fd840f57f793f54`, have reported).
+- **Running: agent `ad9407ef142a762ec`,** the Checker79 fix round (Sonnet, medium; worktree `.worktrees/atrio-20261219-1-checker79`).
+  Ended (the reviewers of PRs 9 and 10, `a463d535a10320783` and `a3fd840f57f793f54`, have reported).
 - **CIGate1 is merging** at 8fdf73e (`tools/merge.py`, background shell task `bsx1y48a9`, started about 22:20 UTC, about 30
   min). When it ends: its MERGED line, the public check at that commit read, then the next two.
 - **Lane Spend127 (PR 9): ready to merge** once the merge tool is free: `issue/atrio-20261219-1-spend127`, head
   f76b7ebe1c39168c5626775339c08d8c17ef6c27; record and merging line are on main.
 - **Lane Gauge272: open it from `main` as soon as CIGate1 is merged.** Its worker brief, sizes (10M/18M) and its two
   reviews are in `board/briefs/atrio-20261219-1/v2-7-2-prep.md`: the conftest mark off first, then findings 7, 8, 9.
-- **Lane Checker79 (PR 10): one fix round NOW,** a fresh Sonnet 5.6 worker in a new worktree on
+- **Lane Checker79 (PR 10): one fix round RUNNING,** a fresh Sonnet 5.6 worker in a new worktree on
   `issue/atrio-20261219-1-checker79` (head f96b5de): should-fix 1 of `...-checker79-f96b5de7.md` only (a plain refresh
   line first, the stripped reading only when there is none; both forms; a test row per case; the two copies byte-equal;
   the doc line). Then one narrow delta review (Opus 5.6, high), its merging line, the merge.
