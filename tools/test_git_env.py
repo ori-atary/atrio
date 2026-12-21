@@ -16,7 +16,8 @@ Three kinds of test:
     the same function, an enclosing function or the module (backlog item 125). A command built elsewhere and run
     through a runner of another name (the rehearsal's Target.run, which cleans its own environment and has a test
     below), an attribute (`self.cmd`), a `:=`, a tuple target, a comprehension's own variable, a lambda's default
-    and an argument passed in by a caller are beyond it. A local name bound only by a tuple target, an `import`, an
+    and an argument passed in by a caller are beyond it, and a call written in a parameter's default or a decorator
+    is read in the function's own scope, not the one it runs in. A local name bound only by a tuple target, an `import`, an
     `except ... as`, a comprehension, a lambda's parameter or a `match` capture does not hide a module name of the
     same spelling, so such a call can be flagged when it runs no git: the test then fails loudly and names the line.
 """
@@ -323,8 +324,12 @@ def raw_git_calls(source, rel):
         if declared == "global":
             outers = outers[-1:]
         for outer in outers:
-            if isinstance(outer, ast.ClassDef):
+            # a function that passes the name outward (`nonlocal x`) is not where it lives, and one that declares
+            # it `global` reads the module's
+            if isinstance(outer, ast.ClassDef) or declarations[id(outer)].get(name) == "nonlocal":
                 continue
+            if declarations[id(outer)].get(name) == "global":
+                return values(outer, name)
             if bound_in(outer, name):
                 return from_scope(outer, name)
         return []
@@ -471,6 +476,11 @@ SAMPLES = [
      '        cmd = [sys.executable]\n        def c():\n            nonlocal cmd\n            cmd = ["git"]\n'
      '    def d():\n        subprocess.run(cmd)\n', "x.py", [11]),
     ('import subprocess\nglobal CMD\nCMD = ["git"]\nsubprocess.run(CMD)\n', "x.py", [4]),
+    ('import subprocess, sys\ndef a():\n    cmd = [sys.executable]\n    def b():\n        nonlocal cmd\n'
+     '        cmd = [sys.executable]\n        def c():\n            nonlocal cmd\n            cmd = ["git"]\n'
+     '            subprocess.run(cmd)\n', "x.py", [10]),
+    ('import subprocess\nCMD = ["git"]\ndef b():\n    global CMD\n    def c():\n        subprocess.run(CMD)\n',
+     "x.py", [6]),
     # and what they must not catch: a local name shadows the module's, a class body is no enclosing scope, an
     # annotation with no value assigns nothing, and a module constant that names no git stays quiet
     ('import subprocess, sys\nCMD = ["git", "log"]\ndef f():\n    CMD = [sys.executable, "-V"]\n'
@@ -508,6 +518,9 @@ def test_no_git_call_bypasses_run_git():
     found = []
     for path in _sources():
         rel = path.relative_to(ROOT).as_posix()
-        found += ["%s:%d" % (rel, n) for n in raw_git_calls(path.read_text(encoding="utf-8"), rel)]
+        try:
+            found += ["%s:%d" % (rel, n) for n in raw_git_calls(path.read_text(encoding="utf-8"), rel)]
+        except (SyntaxError, RecursionError, ValueError) as exc:  # name the file a failure comes from
+            pytest.fail("the scan could not read %s: %r" % (rel, exc))
     assert not found, ("git started without atrio_paths.run_git (or a held copy), so an inherited GIT_DIR could point "
                        "it at another repository:\n  " + "\n  ".join(found))
