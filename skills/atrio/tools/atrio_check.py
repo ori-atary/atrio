@@ -1301,11 +1301,16 @@ def _plain(line):
     return MARK_INLINE.sub("", MARK_LEAD.sub("", line, count=1))
 
 
+# zone names ZONE_WORD does not hold, for the reason text only (a word like `AM`, `TBD` or `NB:` is no zone)
+MORE_ZONES = frozenset(("wet", "west", "cet", "eet", "msk", "wat", "cat", "eat", "sast", "pkt", "sgt", "hkt", "kst",
+                        "aest", "aedt", "acst", "awst", "nzst", "nzdt", "hst", "akst", "akdt"))
+
+
 def _not_local(word):
-    """The reason text for a word after the clock that is not `local`: a zone when it looks like one (`UTC`, `Z`,
-    `+02:00`, an upper-case abbreviation such as `CET`), else the word as written, which names no zone."""
-    bare = word.strip().strip("()[].,;:")
-    if ZONE_WORD.match(word.strip()) or re.fullmatch(r"[A-Z]{2,5}", bare):
+    """The reason text for a word after the clock that is not `local`: a zone when it is one (`UTC`, `Z`, `+02:00`,
+    `CET`), else the word as written, which names no zone (`AM`, `(after`)."""
+    bare = word.strip().strip("()[].,;:").lower()
+    if ZONE_WORD.match(word.strip()) or bare in MORE_ZONES:
         return "names a zone"
     return 'has "%s" after the time' % word.strip()
 

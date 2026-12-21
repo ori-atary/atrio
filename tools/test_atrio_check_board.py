@@ -386,7 +386,7 @@ def test_board_a_clock_out_of_range_cannot_be_read(tmp_path, capsys, heading, te
 # backlog item 117 (review of 349bafda, Nice 3 and 6): a truthful reason text, and Markdown around the line
 
 @pytest.mark.parametrize("word", ["(after the merge)", ")", "]", "local: after the merge", "local-time", "locale",
-                                  "at noon", "- after"])
+                                  "at noon", "- after", "AM", "PM", "TBD", "NB: see below"])
 def test_board_a_word_after_the_clock_that_is_no_zone_is_named_as_written(tmp_path, capsys, word):
     put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
     joined = word in (")", "]")
@@ -399,7 +399,7 @@ def test_board_a_word_after_the_clock_that_is_no_zone_is_named_as_written(tmp_pa
     assert "names a zone" not in stale[0], out
 
 
-@pytest.mark.parametrize("zone", [" UTC", "Z", " +02:00", " CET", " (UTC)", " local UTC"])
+@pytest.mark.parametrize("zone", [" UTC", "Z", " +02:00", " CET", " (CET)", " aest", " (UTC)", " local UTC"])
 def test_board_a_zone_after_the_clock_is_still_named_a_zone(tmp_path, capsys, zone):
     put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
     put(tmp_path, "board/BOARD.md", "# B\nRefreshed: 2026-12-18 08:30%s\n" % zone)
