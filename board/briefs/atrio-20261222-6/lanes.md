@@ -146,6 +146,14 @@ to its paragraph if its meaning stays.
 
 ## Lane states
 
+- 2026-12-21 23:42 UTC Lane Templates28: a fresh Sonnet 5.6 worker moves it onto lane Words28's head 541f935 and makes ensures 1's change; then its Opus review.
+- 2026-12-21 23:42 UTC Lane Words28: fix round 1 done at 541f935 (Sonnet 5.6, medium; about 141k of context; four commits). Items 1 to 16 and 18 to 23 are in, fitted at 13, 15, 18 and 22; of 17, the part on section 2 is left out, since section 2 has no such sentence. Section 8 and the gauge's folder unchanged against a7fe48a; 405 targeted tests passed, 1 skipped. In a delta review by a fresh Opus 5.6 reviewer. What the worker's read-through of `SKILL.md` named and did not change:
+  - from these items: section 1 is headed "read-only" and now ends with a write; section 6 has the report speak of a refused push, but the
+    report and the record come before the push; "commit every file the page lists" cannot be done where a project ignores `.claude/`;
+    item 14's exception for `settings.local.json` is not said for an audit;
+  - there before this lane: section 2 step 7 sends other files by the project's PR road, while section 6 expects the setup on the
+    integration branch; section 4 step 5 does not name `.claude/roleopt.json`; a remote first added during the writes is not on the
+    page; section 0 says that the writes begin with `git init`.
 - 2026-12-21 23:34 UTC Lane Templates28: BUILT at 6ced688 (Sonnet 5.6, medium; about 132k of context; one commit): its six ensures met as first written, 173 tests passed. Two things follow before its review: ensures 1 is changed (above), and the lane moves onto lane Words28's new head. One fresh Sonnet worker does both when lane A's fix round is in; then its Opus review. Outside the lane, for the CTO to rank: the form check reads a Requires line as part of the last Grounding fact, so a mark in brackets there fails the brief (the template's hint warns of it).
 - 2026-12-21 23:30 UTC Lane Words28: REVIEWED FAIL at a7fe48a (Opus 5.6, high; about 152k of context): three must-fixes, all of wording, nine should-fixes, three nices; record `board/reviews/issue-atrio-20261222-6-words28-a7fe48ab.md`. Fix round 1 of this lane, with the Architect's changes in the same list (above): a fresh Sonnet 5.6 worker, then a delta review.
 - 2026-12-21 23:27 UTC Lane Words28: the Architect read a7fe48a: sound, with four changes that must be made before the CEO sees it and three smaller ones, all taken (ensures 11). They wait for the reviewer's findings and go into one fix round. No second reading by the Architect is needed if the meaning stays.
