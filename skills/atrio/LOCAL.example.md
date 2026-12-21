@@ -85,7 +85,8 @@ claude --model <model id> --autocompact <autocompact>
 ```
 
 then `/<project>-cto`, `/<project>-architect` or `/<project>-tl`. Launch the three windows in the same permission
-mode. The Architect's line adds `--effort high`.
+mode. Each line also names its seat's effort, `--effort <effort>`: `high` for the Architect; the reference runs use
+`medium` for the CTO and the TL.
 
 ### The model and the effort of an `/atrio` window
 
