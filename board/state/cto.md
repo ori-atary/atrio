@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 00:33 local. Handed over in place. The TL finds 2.1.354 in the lab but no sign-in file: nothing launched; the CEO asked to check `/status` there and log in again. When he says it is done, tell the TL. The vscode TL acked `atrio-20261222-4` (26.8M since midnight; expects to pass 70M, asks before 100M). Earlier events: git history.
+Last event covered: 2026-12-22 00:34 local. The Architect's five rulings on `atrio-20261222-3` are in (message architect/1; the file is pushed after CIGate1): the guard misses the Monitor tool, item 149, its release asked of the CEO; Codex first, design only; AGENTS.md goes to the CEO with one bullet added (bring him the text once the file is on main); no live run yet; item 148's restart goes if one live test passes, else the variable is written first. The Architect hands over in place. Handed over in place. The TL finds 2.1.354 in the lab but no sign-in file: nothing launched; the CEO asked to check `/status` there and log in again. When he says it is done, tell the TL. The vscode TL acked `atrio-20261222-4` (26.8M since midnight; expects to pass 70M, asks before 100M). Earlier events: git history.
 
 ## Now
 - **The CEO's order** (`2026-12-22-start-and-models.md`, `2026-12-21-focus-after-reset.md`): the cleared PRs, v2.7.2, the Linux runs, 2.8, the benchmark, adoption.
