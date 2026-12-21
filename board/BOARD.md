@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 01:18 local.
+Refreshed: 2026-12-22 01:23 local.
 
 ## Decisions waiting
 
@@ -16,7 +16,6 @@ Refreshed: 2026-12-22 01:18 local.
 - The AGENTS.md text of PR 14: his go, when the CTO brings it with the Architect's added line.
 - The benchmark's grant, when the CTO brings the numbers, with four points on its method (`2026-12-22-request-multi-agent-research.md`).
 - The portal Validate on `plugins/claude-code` (`2026-12-21-duet-report-choices.md`): no date.
-- This machine's terminal: install Claude Code 2.1.354 (it is on 2.1.346), before the Windows signing run.
 
 Done items are in `board/decisions/` and this file's history.
 
