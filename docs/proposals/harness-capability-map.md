@@ -2,8 +2,9 @@
 
 **Kind:** input for the Architect's consult on item 43, not the consult and not a decision. It changes no other file.
 **Written:** 2026-12-21, from `main` at `7cbc0f0`, outside the role windows.
-**The CEO's direction so far:** Codex is wanted for compatibility; ATRIO runs on Claude Code. Nothing here says that
-ATRIO supports another tool.
+**The CEO's direction so far:** harness portability is "design only, later"
+(`board/decisions/2026-12-13-launch-2027-and-platforms.md`, P4), and the README calls support for Codex "planned, not
+built". Nothing here says that ATRIO supports another tool.
 
 **What this rests on.** The makers' own documentation, read on 2026-12-21; the addresses are in section 7 and each
 cell names its page. **No ATRIO role, skill or hook was run in Codex or in Cursor.** One small check was run here: this
@@ -17,18 +18,26 @@ it. *Inferred* marks a conclusion of this page that no source states.
 1. **Cursor is now called Grok Build.** Its maker renamed it on 2026-11-30 [GB rename], and Cursor's documentation
    addresses lead to `docs.grok.com` (seen on 2026-12-21: `cursor.com/docs/hooks.md` redirects there). It is two
    products with different hooks: a **desktop app** (the former Cursor editor) and a **Terminal UI** (which takes over
-   from the Cursor command line). This page maps both. Backlog item 43 should use the
-   new name.
+   from the Cursor command line). This page maps both.
 2. **Codex comes closest,** by its docs. Apart from Claude Code, it is the only one mapped here with hooks on both
    sides of a compaction and a way for a hook's text to reach the model afterwards. A role's re-boot rests on that.
-3. **Two gaps in Codex would stop the organisation as it stands** (*inferred*). Its docs do not put a sub-agent's
-   identity in the hook that judges a tool call, so the guard could not tell a worker from its Team lead. And they
-   document no notice when another session goes idle.
-4. **The guard passes what it does not recognise.** Given a Codex file edit or a Grok Build tool call, it lets a write
-   to a governing path through without a word (section 4). Grok Build's docs say that both its forms load a project's
-   Claude Code hooks by default. So this may matter before any port, to anyone who opens an ATRIO project there.
+3. **One gap in Codex would stop the organisation as it stands, and one would weaken it** (*inferred*). Its docs do
+   not put a sub-agent's identity in the hook that judges a tool call, so the guard could not tell a worker from its
+   Team lead. And they document no notice when another session goes idle, so a sender would not know when to check
+   for an ack and resend (STANDARD section 7).
+4. **The guard passes what it does not recognise.** Given a Codex file edit or a Grok Build tool call, it can let a
+   write to a governing path through without a word (section 4). Grok Build's docs say that both its forms load a
+   project's Claude Code hooks by default. So this may matter before any port, to anyone who opens an ATRIO project
+   there.
 5. **AGENTS.md: yes, but short.** Codex reads `AGENTS.md` and not `CLAUDE.md` by default. The proposed text is in
    section 6, for the CEO's go: `**/AGENTS.md` is a CEO-gated path.
+
+**What the Architect is asked to rule:**
+1. Is Codex the second environment to look at first (section 5)?
+2. Should the guard refuse a tool or an input shape it does not know, and is that a backlog item of its own now, before
+   any port (section 4)?
+3. Is the AGENTS.md text right to put to the CEO (section 6)?
+4. Is the one live run worth proposing to the CTO, and with what token budget (section 5)?
 
 ## 2. The map
 
@@ -124,7 +133,15 @@ What follows, all *inferred*:
 | No text into Codex's summary from `PreCompact` | The gauge gives the summary its instructions there today | `compact_prompt` could hold fixed instructions |
 | Codex's `PreCompact` can stop a compaction, but the docs do not say what happens to the turn | The gauge's hold (gate 2) | One live run |
 | Codex's transcript format is called unstable in its docs | The gauge reads the context size from the transcript | Another source for the number |
-| No idle notice | The handoffs of STANDARD section 7 | A `Stop` hook that runs `codex queue` towards the waiting role is one idea. Untested |
+| No idle notice | Delivery in STANDARD section 7: the sender's check for an ack, and its one resend. The file stays the record, so a lost message delays work and does not change it | A `Stop` hook that runs `codex queue` towards the waiting role is one idea. Untested |
+
+**Outside the five capabilities,** a port also needs these:
+- **A channel for the gauge's lines.** Codex documents one: `PostToolUse`, `PreToolUse` and `UserPromptSubmit` hooks can
+  add text the model sees [CX hooks].
+- **A hold at the turn's end (gate 1).** Codex documents it: a `Stop` hook that answers `block` makes the model go on,
+  with the hook's reason as its next prompt [CX hooks].
+- **A role command that claims the seat.** The gauge claims a seat when the prompt hook sees the typed role command.
+  What Codex's prompt hook gets when a skill is invoked: not documented.
 
 **Grok Build, in short.** For the Terminal UI the docs give a hook no way to add text to the model's context, so
 neither the gauge's lines nor the re-boot line has a way in. In the desktop app `postToolUse` can add context, so
@@ -136,26 +153,33 @@ between role windows.
 the Terminal UI once the user trusts the project's hooks [GB terminal hooks, GB settings]. The pages say that event
 names, tool names and answers are mapped. They do not say that the input is rewritten into Claude Code's field names.
 So two outcomes are possible:
-- **The hook's environment lacks `ATRIO_PY`,** which sits in untracked local settings. The hook command then exits 2,
-  and every tool call is blocked.
-- **It is set, and the input is not rewritten.** The guard passes the writes in the table, and the project looks
+- **The hook's environment lacks `ATRIO_PY`,** which sits in untracked local settings, **or `CLAUDE_PROJECT_DIR`.** The
+  hook command then fails with exit code 2, and every tool call is blocked. The desktop app documents that it sets
+  `CLAUDE_PROJECT_DIR`; the Terminal UI's page does not list it.
+- **Both are set, and the input is not rewritten.** The guard passes the writes in the table, and the project looks
   guarded when it is not.
 
-A small fix would be for the guard to refuse an input that has no `tool_name` or no `session_id`. That is a change to
-the guard, so it is for the Architect to rule on, and it is not part of this page.
+A small fix would be for the guard to refuse an input that has no `tool_name` or no `session_id`. That covers
+the two Grok Build shapes in the table. It does not cover Codex's `apply_patch`, which carries both: that needs the
+answer in the gap table's first row. Either is a change to the guard, so it is for the Architect to rule on, and it is
+not part of this page.
 
 ## 5. Which second environment comes closest
 
 **Codex.** It documents capability 1 nearly whole, which is the hardest one to build around. It has a road for messages
-from a script, and the plugin package for it exists already (`plugins/codex/`). Its gaps are mostly questions that a
-run can answer.
+from a script. A plugin package for it exists (`plugins/codex/`), packaging only: no ATRIO skill has run under Codex
+(`docs/releases.md`).
+
+Of the nine gaps in section 4, one live run can settle three: the sub-agent's identity, the held compaction and the
+failed hook. The rest are design and build work: reading `apply_patch`, the tool limits, hook trust, the summary's
+instructions, the context number and the idle notice.
 
 **Grok Build comes after it** in both forms. The desktop app reads sub-agent files from `.claude/agents/`, which is
 nearer to ATRIO's own. But the docs of neither form give a hook a way to re-boot a role after a compaction, and
 neither documents messages between role windows.
 
 **What this does not say:** that ATRIO would work on Codex. A first step that commits to nothing is **one capped live
-run in a scratch project**, which needs the CEO signed in to Codex. It would answer four questions:
+run in a scratch project**, by the Team lead, after a Codex sign-in by the CEO. It would answer four questions:
 1. Does `PreToolUse` carry `agent_id` and `agent_type` for a sub-agent's call?
 2. What happens to the turn when `PreCompact` answers `continue: false`?
 3. Does `codex queue` start a turn in a loaded session that is idle?
@@ -172,7 +196,7 @@ page goes.
 
 | Tool | Reads |
 |---|---|
-| Claude Code | `CLAUDE.md` only. It reads `AGENTS.md` when there is no `CLAUDE.md` or `CLAUDE.local.md` in the folder or above, from 2.1.277 [CC memory] |
+| Claude Code | `CLAUDE.md` only. It reads `AGENTS.md` when there is no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in the folder or above, from 2.1.277 [CC memory] |
 | Codex | `AGENTS.md`, or `AGENTS.override.md` before it. `CLAUDE.md` only if the user lists it in `project_doc_fallback_filenames`. All files together up to 32 KiB [CX AGENTS.md] |
 | Grok Build desktop app | `AGENTS.md`, nested ones too. `CLAUDE.md` is not mentioned on its rules page [GB desktop rules] |
 | Grok Build Terminal UI | Any of `AGENTS.md`, `CLAUDE.md` and others in each folder [GB project rules] |
@@ -180,7 +204,8 @@ page goes.
 **The view:** add one at the root, for people and agents that arrive with another tool. Keep it a pointer.
 - **Not a copy of `CLAUDE.md`.** Two copies drift, and the Terminal UI would load both.
 - **Not a symbolic link.** The reference system is Windows, where git may check a link out as a plain text file.
-- **Not `CLAUDE.md` importing it.** The role windows would load text written for others at every boot.
+- **Not `CLAUDE.md` importing it.** No instruction file here pulls in another (`docs/architecture.md`, section 2,
+  rule 8), and the merge tool refuses it.
 - **It says that ATRIO's guards were built for Claude Code.** A contributor's agent in another tool should not take
   them for granted.
 - **This repository only.** Whether `/atrio` should offer one to the projects it sets up is a later question.
@@ -192,15 +217,17 @@ page goes.
 
 ATRIO is a standard for a persistent AI engineering organisation, and the tools that run it on Claude Code.
 
-- **Read `CLAUDE.md` first.** It holds this repository's rules, and they apply whatever tool you are.
+- **Read `CLAUDE.md` first.** It holds this repository's rules, and they apply whatever tool you are. What it says
+  about `~/.claude/atrio/LOCAL.md`, the role windows and the live checkout is for the owner's machine: if you have no
+  such file, go on without it.
 - **ATRIO's roles run on Claude Code only.** If you are another tool, do not take a role (CTO, Architect, Team lead),
   and do not run the skills under `skills/` as if they were written for you.
 - **The guards in `.claude/` were built and tested for Claude Code.** In another tool, do not rely on them. Hold to
-  the rules yourself: change nothing under `.claude/` or `board/`, and propose, never edit, changes to
-  `skills/atrio/STANDARD.md`, any `SKILL.md`, `CLAUDE.md` or `AGENTS.md`, `README.md`, `docs/vision.md`, `LICENSE`
-  or `.github/`.
+  the rules yourself, by the lists in `.claude/atrio.json`: change nothing under `governing` or `main_only`. A change
+  to a `ceo_gated` path is a proposal: make it only when you were asked to, and name it in the pull request. It merges
+  only on the CEO's go; the CEO is the human who owns this repository.
 - **Work on a branch and open a pull request.** Never push to `main`.
-- **Tests:** `python -m pytest skills tools -q -p no:cacheprovider`, with Python 3.13 or later.
+- **Tests:** `python -m pytest skills tools -q -p no:cacheprovider`, with Python 3.13 or later and pytest installed.
 - **The repository is public.** No personal data, machine paths or secrets in a file or a commit.
 ```
 
