@@ -2,10 +2,17 @@
 
 **Merge order.** v2.7.2 is cut from `main`, so no lane of this brief merges before v2.7.2's tag: a 2.8 wording on
 `main` would ship inside v2.7.2. The lanes are built and reviewed now, side by side, and merge after the tag. Accepted by
-the CTO (`/cto/1`); put to it on 2026-12-21 22:42 UTC as the TL's one objection to the brief.
+the CTO (`/cto/2`); put to it on 2026-12-21 22:42 UTC as the TL's one objection to the brief.
 
-**Sizes** (lane agents, central / buffered): A 8M / 14M; B 4M / 7M; C 25M / 38M (the brief's figure, to be re-sized when
-it opens); D 2M / 4M. Role windows are measured apart: the pilot's line is a share of 40% or less.
+**Sizes** (lane agents, central / buffered; the TL's estimates, none measured yet):
+- A 8M / 14M, its additions included (items 147 and 148, the models, 2.1.354): they are on the same branch, with the same
+  worker and review, so they have no figure of their own.
+- B 4M / 7M.
+- C 25M / 38M is the brief's guess, not a size. The TL sizes C from lane Monitor149's measured spend and the forms to
+  close, and writes it here before C opens.
+- D 2M / 4M: text only, no build.
+
+Role windows are measured apart: the pilot's line is a share of 40% or less.
 
 ## Lanes
 
