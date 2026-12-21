@@ -1345,6 +1345,34 @@ def branch_worktrees(repo, branch):
     return main_holds, holders
 
 
+def busy_on_branch(repo, branch):
+    """The worktrees (the main checkout included) where a rebase or a bisect of `branch` is under way. git lists such
+    a worktree as detached, yet counts it as having the branch checked out (`git branch -D` refuses): deleting the
+    branch under it would break `git rebase --continue` and leave the rebased commits on no branch."""
+    found = []
+    for block in git_text(["worktree", "list", "--porcelain"], repo).split("\n\n"):
+        lines = block.splitlines()
+        if not lines or not lines[0].startswith("worktree ") or "detached" not in lines:
+            continue
+        path = lines[0][len("worktree "):]
+        for name, wanted in (("rebase-merge/head-name", ("refs/heads/" + branch,)),
+                             ("rebase-apply/head-name", ("refs/heads/" + branch,)),
+                             ("BISECT_START", (branch, "refs/heads/" + branch))):
+            proc = git(["rev-parse", "--git-path", name], path, check=False)
+            if proc.returncode != 0:  # a worktree whose folder is gone has nothing under way
+                break
+            where = proc.stdout.decode("utf-8", "replace").strip()
+            try:
+                with open(where if os.path.isabs(where) else os.path.join(path, where), encoding="utf-8") as file:
+                    text = file.read().strip()
+            except (OSError, UnicodeError):
+                continue
+            if text in wanted:
+                found.append(path)
+                break
+    return found
+
+
 def _delete_on_origin(repo, branch, head):
     """Delete `branch` on origin only while it is at `head`. The lease makes the check and the delete one step on
     the remote's side, so a commit pushed after the merge is never thrown away."""
@@ -1373,7 +1401,8 @@ def _delete_on_origin(repo, branch, head):
             return
         say("deleted %s on %s" % (branch, REMOTE))
     # the branch is gone on origin, so its remote-tracking ref goes too (a plain push may not have removed it)
-    git(["update-ref", "-d", "refs/remotes/%s/%s" % (REMOTE, branch)], repo, check=False)
+    # with the head as its old value: a tracking ref that a later fetch moved on holds a commit the merge did not take
+    git(["update-ref", "-d", "refs/remotes/%s/%s" % (REMOTE, branch), head], repo, check=False)
 
 
 def _delete_here(repo, branch, head):
@@ -1397,8 +1426,8 @@ def _delete_here(repo, branch, head):
         proc = git(["worktree", "remove", path], repo, check=False)
         if proc.returncode != 0:
             why = proc.stderr.decode("utf-8", "replace").strip().replace("\n", " | ")
-            # git checks that the worktree is clean, then deletes its entry and its folder; a folder it cannot delete
-            # whole (a file open on Windows, a read-only file) leaves the folder in part with the entry already gone
+            # git checks that the worktree is clean, then deletes its folder and, even when it could not delete the
+            # whole folder (a file open on Windows, a busy mount), its entry: the folder is then left in part
             if any(other == path for other, _sha, _locked in branch_worktrees(repo, branch)[1]):
                 _warn("kept the worktree %s: %s" % (path, why))
                 kept = True
@@ -1410,6 +1439,9 @@ def _delete_here(repo, branch, head):
     if kept:
         if not main_holds:
             _warn("kept the local %s: a worktree above still has it checked out" % branch)
+        return
+    for path in busy_on_branch(repo, branch):
+        _warn("kept the local %s: a rebase or a bisect of it is under way in %s" % (branch, path))
         return
     ref = "refs/heads/" + branch
     local = git(["rev-parse", "--verify", "-q", ref + "^{commit}"], repo, check=False)

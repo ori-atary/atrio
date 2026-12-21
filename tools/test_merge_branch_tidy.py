@@ -5,6 +5,7 @@ repository and its local ref, each only while it still points at the merged head
 warning that says what was kept, and the exit code stays the merge's own. Each test builds a project in a temp folder
 with a local bare remote (test_merge.Fixture); none touches this repository's own origin or checkout.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -200,6 +201,39 @@ def test_the_lease_keeps_a_branch_that_moves_between_the_look_and_the_delete(fx,
     assert "kept %s on origin: the delete was refused" % BRANCH in out, out
 
 
+def test_a_rebase_under_way_on_the_branch_keeps_it(fx, tmp_path, capsys):
+    # second stage-2 finding: git lists a rebasing worktree as detached, yet the rebase writes the branch at the end
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    fx.records({"docs/new.md": "main's own text\n"})  # main and the lane now conflict on docs/new.md
+    git(lane, "fetch", "-q", "origin")
+    proc = tm.atrio_paths.run_git(["rebase", "origin/main"], cwd=str(lane), env=dict(os.environ, **tm.IDENT),
+                                  capture_output=True)
+    assert proc.returncode != 0, "the rebase was meant to stop on a conflict"
+    out = tidy(fx, head, capsys)
+    assert local_ref(fx) == head and "a rebase or a bisect of it is under way" in out, out
+
+
+def test_a_bisect_under_way_on_the_branch_keeps_it(fx, tmp_path, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    git(lane, "bisect", "start")
+    git(lane, "checkout", "-q", "--detach", head)
+    out = tidy(fx, head, capsys)
+    assert local_ref(fx) == head and "a rebase or a bisect of it is under way" in out, out
+
+
+def test_a_tracking_ref_that_moved_on_is_kept_when_the_branch_is_gone_on_origin(fx, capsys):
+    # second stage-2 finding: a fetched later commit lives only in the tracking ref once origin's branch is deleted
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    later = fx.commit({"docs/later.md": "later\n"})
+    git(fx.main, "fetch", "-q", "origin", "+refs/heads/%s:refs/remotes/origin/%s" % (BRANCH, BRANCH))
+    git(fx.remote, "update-ref", "-d", "refs/heads/" + BRANCH)  # deleted on origin by hand
+    out = tidy(fx, head, capsys)
+    assert "no longer on origin" in out, out
+    assert git(fx.main, "rev-parse", "refs/remotes/origin/" + BRANCH) == later
+
+
 # ------------------------------------------------------------------------------------------ re-runs
 
 
@@ -293,7 +327,7 @@ def test_a_failure_inside_a_step_is_a_warning_and_the_next_step_runs(fx, tmp_pat
 
 def test_a_worktree_git_drops_but_cannot_delete_whole_is_reported_as_partly_removed(fx, tmp_path, monkeypatch,
                                                                                       capsys):
-    # stage-2 finding: git drops the entry first, so a folder it cannot delete (a file open on Windows) is half gone
+    # stage-2 finding: git drops the entry even when it could not delete the whole folder (a file open on Windows)
     head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
     lane = worktree_on_branch(fx, tmp_path)
     real = mt.git
