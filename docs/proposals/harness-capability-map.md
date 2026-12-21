@@ -17,13 +17,13 @@ it. *Inferred* marks a conclusion of this page that no source states.
 1. **Cursor is now called Grok Build.** Its maker renamed it on 2026-11-30 [GB rename], and Cursor's documentation
    addresses lead to `docs.grok.com` (seen on 2026-12-21: `cursor.com/docs/hooks.md` redirects there). It is two
    products with different hooks: a **desktop app** (the former Cursor editor) and a **Terminal UI** (which takes over
-   from the Cursor command line). This page maps both. Backlog item 43 should
-   use the new name.
+   from the Cursor command line). This page maps both. Backlog item 43 should use the
+   new name.
 2. **Codex comes closest,** by its docs. Apart from Claude Code, it is the only one mapped here with hooks on both
    sides of a compaction and a way for a hook's text to reach the model afterwards. A role's re-boot rests on that.
-3. **Two gaps in Codex would stop the organisation as it stands** (*inferred*). Its docs do not put a sub-agent's identity in the
-   hook that judges a tool call, so the guard could not tell a worker from its Team lead. And they document no notice
-   when another session goes idle.
+3. **Two gaps in Codex would stop the organisation as it stands** (*inferred*). Its docs do not put a sub-agent's
+   identity in the hook that judges a tool call, so the guard could not tell a worker from its Team lead. And they
+   document no notice when another session goes idle.
 4. **The guard passes what it does not recognise.** Given a Codex file edit or a Grok Build tool call, it lets a write
    to a governing path through without a word (section 4). Grok Build's docs say that both its forms load a project's
    Claude Code hooks by default. So this may matter before any port, to anyone who opens an ATRIO project there.
@@ -128,7 +128,8 @@ What follows, all *inferred*:
 
 **Grok Build, in short.** For the Terminal UI the docs give a hook no way to add text to the model's context, so
 neither the gauge's lines nor the re-boot line has a way in. In the desktop app `postToolUse` can add context, so
-the lines have a way in, but no documented event marks that a compaction has just ended. Neither documents messages between role windows.
+the lines have a way in, but no documented event marks that a compaction has just ended. Neither documents messages
+between role windows.
 
 **Before any port: ATRIO projects opened in Grok Build** (*inferred*). Both forms load a project's hooks from
 `.claude/settings.json` by default: the desktop app through its Third-Party Imports setting [GB third-party hooks],
