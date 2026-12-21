@@ -466,7 +466,8 @@ def test_the_review_record_follows_the_reviewers_output_in_the_standard():
     said = lowered(section(STANDARD, "### The reviewer", "## 6."))
     body = template("review.md").split("\n---\n", 1)[1]
     assert headings(body) == ["Must fix", "Should fix", "Nice to have", "Evidence"]
-    for word in ("what this change does", "must fix / should fix / nice to have", "not checked", "head commit"):
+    for word in ("what this change does", "must fix / should fix / nice to have", "head commit",
+                 "what it assumed and what it did not check, each on its own line"):
         assert word in said, word
     for part in ("What this change does", "Read", "Stage 1, value and placement", "Not checked", "Verdict"):
         assert part in bold_parts(body), part
@@ -773,7 +774,7 @@ def test_the_charter_is_read_at_the_boot_cited_by_the_brief_and_has_its_handoff_
 def test_the_standing_envelope_sits_in_section_10_beside_the_alarm_it_does_not_replace():
     spend = flat(section(STANDARD, "## 10.", "## 11.")).replace("**", "")
     assert "A part at 1.5x of its estimate is a dated line in its record" in spend
-    assert "the alarm goes to the grant's holder when the whole forecast passes the grant" in spend
+    assert "the alarm goes to the CTO when the whole forecast passes the grant" in spend
     assert "A standing envelope. The CEO may set one: tokens per item and per period." in spend
     assert "Inside it the CTO grants and raises without asking" in spend
     assert "Any other raise, outside a standing envelope, goes to the CEO in one line" in spend
@@ -1042,7 +1043,7 @@ def test_invariant_i9_is_held_by_the_definition_and_the_guard_and_i1_i2_name_the
 def test_section_12_lists_the_three_helper_definitions_on_the_economical_tier():
     files = section(STANDARD, "## 12.", "## 13.")
     row = table_row(files, ".claude/agents/<p>-{cto,architect,tl}-helper.md")
-    assert "(model: sonnet)" in row and "leave out every tool that reaches anyone" in row
+    assert "(model: sonnet, effort: medium)" in row and "leave out every tool that reaches anyone" in row
     assert "a spawn list per role" in flat(files) and "each helper's tool list" in flat(files)
 
 
