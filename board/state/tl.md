@@ -36,7 +36,9 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   agent `a3fd840f57f793f54` (`issue/atrio-20261219-1-checker79`, head f96b5de). Footers already removed.
 - **CIGate1 is merging** at 8fdf73e on its standing PASS (`tools/merge.py`, background shell task `bsx1y48a9`, about 30
   min). When it ends: its MERGED line, the public check read, "released".
-- **NEXT:** when CIGate1 lands, open lane Gauge272 from the new `main` (its worker brief is in `v2-7-2-prep.md`; Sonnet 5.6,
+- **DRAINING since 2026-12-21 22:22 UTC** (short-step line, 281k): both reviewers told to finish and report; no new sub-agent before
+  `handed-off`. Hand over in place when both have reported, or at 330k, or 40 minutes after that time.
+- **NEXT, after the hand-over:** when CIGate1 lands, open lane Gauge272 from the new `main` (its worker brief is in `v2-7-2-prep.md`; Sonnet 5.6,
   medium). Merge PRs 9 and 10 on their verdicts. Then PR 12 after Gauge272; PR 11 after the v2.7.2 tag; PR 13 is a draft.
 - **Linux runs, nothing launched:** Python 3.14.11 is in the lab (`~/atrio-lab/cpython-3.14.11`). Waiting on the CEO: Claude
   Code 2.1.354 (its installer starts the program: not mine) and his sign-in. Before a launch check the version and set
