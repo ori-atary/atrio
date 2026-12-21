@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 23:16 UTC (CIGate1's first merge run timed out, second run started 23:16; Words28's second worker running; Monitor149 next). Seat
+Last event covered: 2026-12-21 23:19 UTC (the lab's sign-in checked and good; CIGate1's second merge run going; Words28's second worker running). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -65,6 +65,9 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   there (new steps from the CTO). BEFORE the first launch show, starting no model, that the folder holds a sign-in and that
   no key and no key helper is set in it, in the fixture's settings or in the run's environment (`ANTHROPIC_*` and the like);
   else stop and tell the CTO. Never read or change the lab user's own settings.
+  - **The CEO signed in (12-22 01:17 local); my check of the folder and the login shell holds** (lane line 12-21 23:2x UTC). LEFT before the launch:
+    the built fixture's settings name no key and no helper; and right after the start, the stream's first event must show the key source as none,
+    else stop the run at once. The CTO's go for the trial stands on that; next they expect its result.
   - Order, once that holds and CIGate1 is on main: the trial signing (14M/20M), then item 145 (3M/5M). The first Linux
     fault stops it and goes to the CTO. The trial's lane line goes to the bench TL (faults, tokens).
   - Ready in `~/atrio-lab`: `cpython-3.14.11`, `venv` (pytest), `atrio` (a clone, pull it first). Config:
