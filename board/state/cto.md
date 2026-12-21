@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 01:16 local. Handed over in place. Nothing of mine is half-done, no agent of mine runs, no message of mine waits for an ack. Earlier events: git history.
+Last event covered: 2026-12-22 01:18 local. The CEO SIGNED IN to the lab (`~/atrio-lab/signin`, 01:17: an account sign-in, no key field in it, seen by the CTO by names only); the TL told, it does its own check and then may launch the trial signing. No role has started since the settings changed at 01:15, so the saving is still unmeasured; last starts: CTO 98,517, Architect 73,034, TL 73,247. Handed over in place. Nothing of mine is half-done, no agent of mine runs, no message of mine waits for an ack. Earlier events: git history.
 
 ## Now
 - **The CEO's order** (`2026-12-22-start-and-models.md`, `2026-12-21-focus-after-reset.md`): the cleared PRs, v2.7.2, the Linux runs, 2.8, the benchmark, adoption.
@@ -13,7 +13,7 @@ Last event covered: 2026-12-22 01:16 local. Handed over in place. Nothing of min
 - **Tonight's results (12-22):** 2.8 runs beside v2.7.2 (`atrio-20261222-6`). The lighter start is applied (`atrio-20261222-8`, record `.claude/atrio_record_2026-12-22-2.md`). VS Code 0.4.1 is released (tag v0.4.1 at 76e9819; its CI was queued, its TL reports only a red run). The CEO's research directive is answered (`2026-12-22-request-multi-agent-research.md`).
 
 ## Mine next, in this order
-1. **When the CEO says "signed in"** (the lab's own folder `~/atrio-lab/signin`; he got full steps; it did not exist when last looked at): tell the TL, who shows the sign-in and no key before any launch (`atrio-20261219-1/cto/12`). After the Linux signing is recorded: tell the bench TL to run its isolation check.
+1. **The Linux signing:** the trial's result comes from the TL. After the signing run is recorded: tell the bench TL to run its isolation check (`atrio-20261219-1/cto/12`).
 2. **The lighter start, measured:** read each role's next first request against the 75,900 average (`docs/consults/atrio-20261222-7.md`; about 53,000 expected), tell the CEO, and have a row that saved nothing taken out. This window carried a large reference skill (about 24,000): see whether `disableBundledSkills` drops it; if not, only a new window does.
 3. **When the vscode TL says item 144 is merged and its state is pushed:** ask the CEO to open a fresh `/atrio-vscode-tl` window (`atrio-20261222-4/cto/2`).
 4. **When `docs/consults/atrio-20261222-3.md` is on `main`** (after CIGate1): bring the CEO PR 14's AGENTS.md text with the Architect's added bullet.
