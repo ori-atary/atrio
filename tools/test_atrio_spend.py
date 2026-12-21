@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -308,7 +309,7 @@ class WrongTypes(Base):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             code = S.main(list(args) + ["--folder", str(self.folder), "--project", str(self.root / "proj"),
-                                        "--config-dir", str(self.root / "cfg")])
+                                        "--config-dir", str(self.root / "cfg"), "--state-dir", str(self.root / "st")])
         return code, buf.getvalue()
 
     def test_spend_counts_the_valid_records_and_reads_odd_ones_as_absent(self):
@@ -338,8 +339,51 @@ class WrongTypes(Base):
         self.assertEqual(R["tl"]["reqs"], 4)     # v1, the id-9 message, o3, v2; the odd usages hold no input
         self.assertEqual([c["pre"] for c in R["tl"]["compacts"]], [0, 0])
 
+    def test_odd_values_in_measures_requests(self):
+        """A request with valid input but a string output, and a hand-over whose closing request has a numeric time."""
+        recs = [{"type": "user", "timestamp": "2026-12-16T10:00:00Z",
+                 "message": {"content": "<command-name>/atrio-tl</command-name>"}},
+                asst("r1", "2026-12-16T10:00:01Z", i=100, content=[tool_use("SendMessage", to="x")]),
+                asst("r2", "2026-12-16T10:00:02Z", i=200, content=[tool_use("Skill", skill="atrio-tl-oldtonew")]),
+                asst("r3", "2026-12-16T10:00:03Z", i=300)]
+        recs[1]["message"]["usage"]["output_tokens"] = "5"
+        recs[3]["message"]["usage"]["output_tokens"] = "7"
+        recs.append(asst("r3", "2026-12-16T10:00:04Z", i=300))             # r3 streams on, its output a string too
+        recs[4]["message"]["usage"]["output_tokens"] = "9"
+        recs.append(dict(asst("r4", "x", i=400, content=[tool_use(
+            "Bash", command="python roleopt handed-off && git commit -m x")]), timestamp=1765879200))
+        write(self.folder / "w.jsonl", recs)
+        R = S.collect_measures(str(self.folder), "2026-12-17")
+        self.assertEqual(R["tl"]["reqs"], 4)
+        self.assertEqual(len(R["tl"]["hos"]), 1)
+        self.assertIsNone(R["tl"]["hos"][0]["ts"])
+        self.assertEqual([x["load"] for x in R["tl"]["boots"]], [100])    # the string output reads as 0
+        self.assertEqual(len(R["tl"]["steps"]), 2)
+        self.assertEqual(R["tl"]["steps_cut"], R["tl"]["steps"])          # no readable time: before the cutoff
+        self.assertEqual(S.collect_measures(str(self.folder), datetime(2026, 12, 17))["tl"]["steps_cut"],
+                         R["tl"]["steps"])                                # a datetime with no zone is UTC
+        self.assertIn("hand-overs n 1", S.measures_text(R))
+        self.assertEqual(self.run_cli("measures")[0], 0)
+
+    def test_odd_lines_that_raised_outside_the_fields(self):
+        write(self.folder / "s.jsonl", [
+            asst("h1", "2026-12-16T10:00:00Z", i=10 ** 400, o=3),               # an impossible value reads as 0
+            asst("z1", "9999-12-31T23:00:00-10:00", i=4),                       # past year 9999 in UTC: no time
+            dict(asst("n1", "2026-12-16T10:00:00Z", i=5), message=dict(asst("x", "t", i=5)["message"], id=9),
+                 uuid="u-n1"),                                                  # an id that is not a string: the uuid
+        ], extra_lines=["[" * 200000 + "]" * 200000])
+        for view in ("spend", "agents", "measures"):
+            for extra in ((), ("--json",)):
+                self.assertEqual(self.run_cli(view, *extra)[0], 0, (view, extra))
+        code, out = self.run_cli("spend", "--json")
+        self.assertEqual(json.loads(out)["total"]["input_tokens"], 9)
+        self.assertEqual(json.loads(out)["total"]["output_tokens"], 3)
+        self.assertEqual(self.run_cli("spend", "--since", "2026-12-16")[0], 0)
+        self.assertIsNone(S.parse_time("0001-01-01T00:30:00+01:00"))
+
     def test_the_helpers(self):
-        self.assertEqual([S._count(x) for x in (5, 0, -1, "5", 2.5, True, None, [1])], [5, 0, 0, 0, 0, 0, 0, 0])
+        self.assertEqual([S._count(x) for x in (5, 0, -1, "5", 2.5, True, None, [1], 2 ** 63, 2 ** 63 - 1)],
+                         [5, 0, 0, 0, 0, 0, 0, 0, 0, 2 ** 63 - 1])
         self.assertEqual([S._obj(x) for x in ({"a": 1}, "x", None, [1])], [{"a": 1}, {}, {}, {}])
         self.assertEqual([S._stamp(x) for x in ("t", 5, None)], ["t", None, None])
 
@@ -358,24 +402,23 @@ class StateFolder(Base):
         state = self.root / "gauge-state"
         state.mkdir(exist_ok=True)
         (state / "old-tl.json").write_text(json.dumps({"seat": "tl"}))
-        old = os.environ.copy()
-        os.environ.pop("ROLEOPT_STATE_DIR", None)
-        os.environ.update({k: v.replace("{state}", str(state)) for k, v in env.items()})
-        try:
-            buf = io.StringIO()
+        (state / "elsewhere.json").write_text(json.dumps({"seat": "architect"}))   # another project's session
+        env = {k: v.replace("{state}", str(state)) for k, v in env.items()}
+        buf = io.StringIO()
+        with mock.patch.dict(os.environ, env):
+            if "ROLEOPT_STATE_DIR" not in env:
+                os.environ.pop("ROLEOPT_STATE_DIR", None)
             with contextlib.redirect_stdout(buf):
                 code = S.main(["spend", "--json", "--folder", str(self.folder), "--project", str(self.root / "proj"),
                                "--config-dir", str(self.root / "cfg")] + list(extra))
-        finally:
-            os.environ.clear()
-            os.environ.update(old)
         self.assertEqual(code, 0)
         return json.loads(buf.getvalue())
 
     def test_the_variable_is_read(self):
         d = self.spend({"ROLEOPT_STATE_DIR": "{state}"})
         self.assertEqual(S.total(d["seats"]["tl"]["main"]), 100)
-        self.assertEqual(d["seat_sources"], {"seat_files": 0, "state_files": 1})
+        self.assertEqual(d["seat_sources"], {"seat_files": 0, "state_files": 1})   # not the other project's
+        self.assertNotIn("architect", d["seats"])
 
     def test_without_the_variable_the_session_is_other(self):
         d = self.spend({})

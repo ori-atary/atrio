@@ -25,7 +25,8 @@ Rules
   - A malformed line, or a line that is not a JSON object, is skipped. A field of the wrong type in a valid line
     reads as absent: a `message`, `usage`, `input` or `compactMetadata` that is not an object is empty, `content`
     that is not a list or a string holds nothing, a usage value that is not a positive integer is 0 (a string
-    "5" too), and a timestamp that is not a string is unreadable. One odd record never stops a run.
+    "5" too), a message id that is not a string gives way to the record uuid, and a timestamp that is not a string
+    (or names a time out of range) is unreadable. One odd record never stops a run.
   - The transcript folder is named from the project path the way Claude Code names it: every character that is
     not a letter or a digit becomes "-" (see project_folder). It lies under <config folder>/projects, where the
     config folder is --config-dir, else CLAUDE_CONFIG_DIR, else ~/.claude.
@@ -105,7 +106,7 @@ def read_records(path, skip_sidechain=False):
                 continue
             try:
                 rec = json.loads(line)
-            except ValueError:
+            except (ValueError, RecursionError):     # a line nested too deep to decode is malformed too
                 continue
             if isinstance(rec, dict):
                 yield n, rec
@@ -120,9 +121,9 @@ def parse_time(s):
         s = s[:-1] + "+00:00"
     try:
         d = datetime.fromisoformat(s)
-    except ValueError:
+        return d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d.astimezone(timezone.utc)
+    except (ValueError, OverflowError):      # a zone that moves the time past year 1 or 9999 is unreadable too
         return None
-    return d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d.astimezone(timezone.utc)
 
 
 def _obj(x):
@@ -131,8 +132,9 @@ def _obj(x):
 
 
 def _count(x):
-    """A usage value: a positive integer, else 0 (a string, a float, a bool, a negative or a missing value)."""
-    return x if isinstance(x, int) and not isinstance(x, bool) and x > 0 else 0
+    """A usage value: a positive integer below 2**63, else 0 (a string, a float, a bool, a negative, a missing or an
+    impossibly large value)."""
+    return x if isinstance(x, int) and not isinstance(x, bool) and 0 < x < 2 ** 63 else 0
 
 
 def _stamp(x):
@@ -169,7 +171,8 @@ def scan_file(path, since, seen):
         usage = msg.get("usage") if isinstance(msg, dict) else None
         if not isinstance(usage, dict):
             continue
-        key = (msg.get("id") if isinstance(msg, dict) else None) or rec.get("uuid")
+        mid = msg.get("id")
+        key = (mid if isinstance(mid, str) else None) or rec.get("uuid")
         if not isinstance(key, str) or not key:
             continue
         vals = {f: _count(usage.get(f)) for f in FIELDS}
@@ -447,6 +450,8 @@ def collect_measures(folder, cutoff=None):
     cut = parse_time(cutoff) if isinstance(cutoff, str) else cutoff
     if isinstance(cutoff, str) and cutoff.strip() and cut is None:
         raise ValueError("unreadable cutoff: %s" % cutoff)
+    if cut is not None and cut.tzinfo is None:
+        cut = cut.replace(tzinfo=timezone.utc)          # a datetime with no zone is UTC, as a string is
 
     def bucket(role):
         return R.setdefault(role, {"sessions": 0, "reqs": 0, "first": None, "last": None, "first_t": None,
@@ -481,12 +486,12 @@ def collect_measures(folder, cutoff=None):
             r = x[1]
             ctx, tools = r["ctx"], [t[0] for t in r["tools"]]
             b["reqs"] += 1
-            t = parse_time(r["ts"])
-            if t is not None:
-                if b["first_t"] is None or t < b["first_t"]:
-                    b["first"], b["first_t"] = r["ts"], t
-                if b["last_t"] is None or t > b["last_t"]:
-                    b["last"], b["last_t"] = r["ts"], t
+            when = parse_time(r["ts"])
+            if when is not None:
+                if b["first_t"] is None or when < b["first_t"]:
+                    b["first"], b["first_t"] = r["ts"], when
+                if b["last_t"] is None or when > b["last_t"]:
+                    b["last"], b["last_t"] = r["ts"], when
             handed_before = bool(seg and seg[-1][1])
             seg.append((ctx, handed_before or "handed" in tools))
             in_boot, in_ho = boot is not None, ho is not None
@@ -517,7 +522,7 @@ def collect_measures(folder, cutoff=None):
             if "record" in tools or "msg" in tools:
                 if ctx >= last_rec:
                     b["steps"].append(ctx - last_rec)
-                    if cut is not None and (t is None or t < cut):
+                    if cut is not None and (when is None or when < cut):
                         b["steps_cut"].append(ctx - last_rec)
                 last_rec = ctx
             if not in_boot and not in_ho:
@@ -685,13 +690,11 @@ def main(argv=None):
             print("--since does not apply to measures, which reads whole role windows; use --cutoff",
                   file=sys.stderr)
             return 2
-        cutoff = None
-        if a.cutoff:
-            cutoff = parse_time(a.cutoff)
-            if cutoff is None:
-                print("unreadable --cutoff: %s" % a.cutoff, file=sys.stderr)
-                return 2
-        R = collect_measures(folder, cutoff)
+        try:
+            R = collect_measures(folder, a.cutoff)
+        except ValueError:
+            print("unreadable --cutoff: %s" % a.cutoff, file=sys.stderr)
+            return 2
         print(json.dumps(measures_json(R), indent=1) if a.json else measures_text(R))
         return 0
     rows = scan_folder(folder, since)
