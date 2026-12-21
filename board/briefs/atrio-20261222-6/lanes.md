@@ -129,6 +129,23 @@ to its paragraph if its meaning stays.
 23. STANDARD §5, the reviewer's output list: "the head commit it read, and one "Not checked" line" becomes "the head commit it read,
    and what it assumed and what it did not check, each on its own line". (Lane B's review template has the two lists.)
 
+**Added 2026-12-21 23:47 UTC, from the delta review of 541f935** (`board/reviews/issue-atrio-20261222-6-words28-541f935c.md`), folded before
+the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 or 22, the newer text holds.
+24. `skills/atrio/SKILL.md` section 6: the sentence "If the remote refuses it, or the CEO excluded it, the report says so, and says that
+   ..." becomes "If `.claude/atrio.json` is not on the remote's integration branch when the window ends (the remote refused the push,
+   the CEO excluded it, the page did not name it, git ignores the file, or it waits on a branch or a PR), tell the CEO so in the
+   window's last message, and that the merge tool refuses every merge until it is there."
+25. `skills/atrio/SKILL.md` section 3 step 5: "Commit every file the page lists that git does not ignore, `.claude/atrio.json` among them,
+   by the road section 2 step 7 gives; never force-add one, and never commit `.claude/settings.local.json`."
+26. `skills/atrio/SKILL.md`, on a compacted reviewer: "the TL tells the CTO" becomes "the TL notes it in the lane file".
+27. `skills/atrio/LOCAL.example.md`, the launch lines: "Each line also names its seat's effort, `--effort <effort>`: `high` for the Architect;
+   the reference runs use `medium` for the CTO and the TL."
+28. `skills/atrio/SKILL.md` section 2 step 7, with its commit road: "`.claude/settings.local.json` is never committed."
+29. STANDARD §5, the reviewer's output list: the contract part's line gains "each invariant touched, and any change to the contract;".
+30. `plugins/claude-code/README.md`: "`/atrio:atrio` pushes the commits of its own window, at the setup and at any later run, to your project's
+   own remote, where it has one, on your yes".
+31. `skills/atrio/SKILL.md` section 1's heading: "## 1. Inventory, read-only, then the interpreter variable"; every reference to it follows.
+
 ## Notes for the lanes
 
 - **A:** find each place in the standard by its words, not by the proposal's line numbers. Claude Code 2.1.354, not
@@ -146,6 +163,7 @@ to its paragraph if its meaning stays.
 
 ## Lane states
 
+- 2026-12-21 23:47 UTC Lane Words28: delta review PASS-WITH-MINORS at 541f935 (Opus 5.6, high; about 107k of context), no must-fix; record `board/reviews/issue-atrio-20261222-6-words28-541f935c.md`. Its four should-fixes and four nices are items 24 to 31, folded now so that the CEO reads the final text once: a fresh Sonnet 5.6 worker, then a check of those eight items. Its backlog list goes to the CTO with the lane's report.
 - 2026-12-21 23:42 UTC Lane Templates28: a fresh Sonnet 5.6 worker moves it onto lane Words28's head 541f935 and makes ensures 1's change; then its Opus review.
 - 2026-12-21 23:42 UTC Lane Words28: fix round 1 done at 541f935 (Sonnet 5.6, medium; about 141k of context; four commits). Items 1 to 16 and 18 to 23 are in, fitted at 13, 15, 18 and 22; of 17, the part on section 2 is left out, since section 2 has no such sentence. Section 8 and the gauge's folder unchanged against a7fe48a; 405 targeted tests passed, 1 skipped. In a delta review by a fresh Opus 5.6 reviewer. What the worker's read-through of `SKILL.md` named and did not change:
   - from these items: section 1 is headed "read-only" and now ends with a write; section 6 has the report speak of a refused push, but the
