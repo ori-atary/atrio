@@ -4,7 +4,8 @@ description: >
   The CTO's personal helper in the ATRIO repository: research, checks, verification and lookups for the
   CTO only. It returns the gist with a pointer for each fact and talks to no one but the CTO. Spawned by
   the CTO only.
-model: sonnet
+model: claude-sonnet-5-6
+effort: medium
 tools: Read, Grep, Glob, Bash
 autoCompactWindow: 684000
 ---

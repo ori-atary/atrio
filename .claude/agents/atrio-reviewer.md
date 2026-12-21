@@ -4,7 +4,8 @@ description: >
   The reviewer of the ATRIO repository: a fresh agent per branch head. It reads the change and the code it
   connects to, judges value and placement first and then the code, and returns PASS, PASS-WITH-MINORS or FAIL with the
   head commit it read. It never changes what it reviews. Spawned by the TL only.
-model: opus
+model: claude-opus-5-6
+effort: high
 autoCompactWindow: 684000
 tools: Read, Grep, Glob, Bash, Write
 ---

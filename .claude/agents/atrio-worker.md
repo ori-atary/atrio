@@ -4,7 +4,8 @@ description: >
   The worker of the ATRIO repository: builds one lane of a brief in its own worktree, commits and pushes its
   issue/<slug> branch per phase, and reports to the TL. It never merges and never pushes main. Spawned by the TL only,
   one per lane.
-model: sonnet
+model: claude-sonnet-5-6
+effort: medium
 autoCompactWindow: 684000
 ---
 

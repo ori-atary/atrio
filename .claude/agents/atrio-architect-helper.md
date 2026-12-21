@@ -4,7 +4,8 @@ description: >
   The Architect's personal helper in the ATRIO repository: research, checks, verification and lookups for the
   Architect only. It returns the gist with a pointer for each fact and talks to no one but the Architect. Spawned by
   the Architect only.
-model: sonnet
+model: claude-sonnet-5-6
+effort: medium
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 autoCompactWindow: 684000
 ---

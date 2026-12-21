@@ -4,7 +4,8 @@ description: >
   The TL's personal helper in the ATRIO repository: research, checks, verification and lookups for the
   TL only. It returns the gist with a pointer for each fact and talks to no one but the TL. Spawned by
   the TL only.
-model: sonnet
+model: claude-sonnet-5-6
+effort: medium
 tools: Read, Grep, Glob, Bash
 autoCompactWindow: 684000
 ---
