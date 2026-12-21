@@ -42,7 +42,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   medium). Merge PRs 9 and 10 on their verdicts. Then PR 12 after Gauge272; PR 11 after the v2.7.2 tag; PR 13 is a draft.
 - **Linux runs, nothing launched:** Python 3.14.11 is in the lab (`~/atrio-lab/cpython-3.14.11`). Waiting on the CEO: Claude
   Code 2.1.354 (its installer starts the program: not mine) and his sign-in. Before a launch check the version and set
-  DISABLE_AUTOUPDATER=1: the lab moved by itself from 2.1.345 to 2.1.353 (inferred). Trial 14M/20M; item 145 3M/5M.
+  DISABLE_AUTOUPDATER=1: its 2.1.353 was most likely a hand install on 12-19 (the CTO; not confirmed), not an auto-update. The CTO says when the CEO is done. Trial 14M/20M; item 145 3M/5M.
 - **Before that:**
 - The CTO's 12-21 scope (`2026-12-21-duet-report-choices.md`) is DONE and
   reported once (23:56 UTC): brief `atrio-20261220-1` (site 13 at 6a0692b, bench 2 at 188d9ec, vscode 10 at 5ce905e;
