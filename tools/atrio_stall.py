@@ -4,21 +4,22 @@ A sub-agent that hangs mid-command still reads as "running" and blocks its lane 
 sub-agents' transcripts and reports. It only reads: stopping or respawning an agent stays the TL's act.
 
 Usage (the project is the working directory, or --project PATH; the transcript folder is found as atrio_spend.py does)
-  atrio_stall.py [--minutes 20] [--hours 24] [--parent tl|<session id prefix>] [--json]
+  atrio_stall.py [--minutes 20] [--hours 24] [--parent tl|<session id prefix>] [--json] [--folder F | --config-dir D]
 
-Exit codes: 0 no silent sub-agent, 1 at least one, 2 the check could not look (no transcript folder, no such parent,
-a usage error).
+Exit codes: 0 no silent sub-agent, 1 at least one, 2 the check could not look (no transcript folder or one that cannot
+be read, no such parent, a usage error).
 
 What it says of each sub-agent
   ended     its turn is over: its last reply carries a final stop reason, it was interrupted, or its parent's
-            transcript holds the notice or the result that it ended, no earlier than its last entry.
+            transcript holds the notice or the result that it ended, no earlier than its last entry (five seconds
+            earlier at most, when that entry is a reply with no stop reason).
   working   not ended, and its last transcript entry is younger than --minutes.
   SILENT    not ended, and no entry for --minutes or more. 20 is the TL's own rule since 2026-12-11 (an open tool call
             and 20 minutes of no transcript activity). Shown with what it was doing: a tool call with no result, or
             waiting for the model.
   UNCLEAR   no entry for --minutes or more, but its last entry is a text reply with no stop reason. Claude Code does
-            not always write the stop reason of a sub-agent's reply, so it may have finished. Or the file could not be
-            read. Always listed, never exit 1 by itself.
+            not always write the stop reason of a sub-agent's reply, so it may have finished, or it stalled right after
+            the text. Or the file could not be read. Always listed, never exit 1 by itself.
 
 What a transcript cannot tell
   - Silent is not proof of hung. A tool call writes nothing until it returns, so a slow command, a hung one and one
@@ -27,14 +28,18 @@ What a transcript cannot tell
     the machine raises them; docs/harness-facts.md), so one open longer is rarely just slow. Look for a waiting
     prompt before you stop the agent.
   - An open Agent call is a sub-agent waiting for its own sub-agent: look at that one first.
-  - An agent that ended its turn with a command still running in the background reads as ended.
-  - Closing a window ends its sub-agents and writes nothing in their transcripts, so they read as silent until they
-    are older than --hours. --parent narrows the check to one window.
+  - An agent that ended its turn with a command still running in the background reads as ended. A hung foreground
+    command can get there too: Claude Code may move it to the background at its limit, and the agent may then end its
+    turn to wait for it.
+  - An agent resumed before its parent was handed the notice of its earlier end can read as ended until it writes.
+  - Closing a window ends its sub-agents. Assumed, not seen: nothing is then written in their transcripts, so they
+    read as silent until they are older than --hours. --parent narrows the check to one window.
 
 Rules
-  - Any readable entry counts as activity, by its own timestamp; a file with none is judged by its modification time.
-  - A sub-agent whose last entry is older than --hours is counted, not judged. The first review hung on 2026-12-11
-    was found after five hours, so the default is a day.
+  - Any readable entry counts as activity, by its own timestamp; one stamped in the future is not believed. A file
+    with no usable timestamp is judged by its modification time. A malformed line is skipped.
+  - A sub-agent whose last entry is older than --hours is counted, not judged. The two reviews hung on 2026-12-11
+    were found after about four and a half hours, so the default is a day.
   - --parent takes a seat (from <project>/.claude/atrio/seats/<seat>.json) or the start of a session id.
   - The output shows commands and task descriptions: keep it out of tracked files (the repository is public).
 """
@@ -53,9 +58,11 @@ import atrio_spend  # noqa: E402  (the transcript folder, its reader and the sea
 SILENT_MINUTES = 20
 JUDGED_HOURS = 24
 WIDTH = 160
-SLACK = timedelta(seconds=5)     # an agent's last entry can be stamped just after its parent's notice
+SLACK = timedelta(seconds=5)     # a last reply can be stamped just after its parent's notice
+AHEAD = timedelta(minutes=1)     # entries written while the check runs; a stamp further ahead is a wrong clock
 NOTICE = re.compile(r"<task-notification>(.*?)(?=<task-notification>|\Z)", re.S)
 TASK_ID = re.compile(r"<task-id>\s*([^<\s]+)\s*</task-id>")
+RESULT = re.compile(r"<result>.*?</result>", re.S)      # the agent's own words, which may quote another notice
 ENDED = re.compile(r"<status>\s*(completed|failed|killed|stopped)\s*</status>")
 SHELLS = ("Bash", "PowerShell")
 SPAWNS = ("Agent", "Task")
@@ -71,11 +78,35 @@ def clean(x):
     return s if len(s) <= WIDTH else s[:WIDTH - 3] + "..."
 
 
+def entries(path):
+    """Each JSON object line of a transcript. atrio_spend.read_records reads a file it cannot open as an empty one;
+    here that would call an agent silent for a false reason, so OSError goes to the caller."""
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                rec = json.loads(line)
+            except (ValueError, RecursionError):
+                continue
+            if isinstance(rec, dict):
+                yield rec
+
+
+def stamp(rec, now):
+    """An entry's time, or None when it is unreadable or in the future."""
+    try:
+        ts = atrio_spend.parse_time(rec.get("timestamp"))
+    except OverflowError:
+        return None
+    return ts if ts is None or ts <= now + AHEAD else None
+
+
 def texts(rec):
-    """The texts of a user entry, or of a queued message (an attachment)."""
+    """The texts of a user entry, or of a queued message (an attachment, or a queue entry not yet delivered)."""
     if rec.get("type") == "attachment":
         a = obj(rec.get("attachment"))
         c = a.get("prompt") if a.get("type") == "queued_command" else None
+    elif rec.get("type") == "queue-operation":
+        c = rec.get("content")
     else:
         c = obj(rec.get("message")).get("content")
     if isinstance(c, str):
@@ -87,12 +118,12 @@ def texts(rec):
 def note_endings(rec, ts, ends):
     """Put into `ends` (agent id -> time) every sub-agent that this entry of a parent's transcript says has ended: a
     background agent's notice, or a foreground agent's result."""
-    if ts is None or rec.get("type") not in ("user", "attachment"):
+    if ts is None or rec.get("type") not in ("user", "attachment", "queue-operation"):
         return
     found = []
     for t in texts(rec):
         if t.lstrip().startswith("<task-notification>"):     # a notice, not a text that quotes one
-            for block in NOTICE.findall(t):
+            for block in NOTICE.findall(RESULT.sub("", t)):
                 who = TASK_ID.search(block)
                 if who and ENDED.search(block):
                     found.append(who.group(1))
@@ -114,14 +145,14 @@ def describe(block):
             "asked_minutes": limit / 60000 if ok else None}
 
 
-def scan(path, ends):
+def scan(path, ends, now):
     """One sub-agent's transcript: {"last": the time of its last entry or None, "over": its turn is over, "unsure": its
     last word is a reply with no stop reason, "calls": the calls with no result, "prompt"}. The endings of its own
     sub-agents go into `ends`."""
     last = prompt = msg_id = None
     calls, over, unsure = {}, False, False
-    for _, rec in atrio_spend.read_records(path):
-        ts = atrio_spend.parse_time(rec.get("timestamp"))
+    for rec in entries(path):
+        ts = stamp(rec, now)
         if ts is not None and (last is None or ts > last):
             last = ts
         note_endings(rec, ts, ends)
@@ -150,6 +181,8 @@ def scan(path, ends):
             over = isinstance(stop, str) and stop not in ("", "tool_use", "pause_turn")
             unsure = not over and not stop and (isinstance(content, str) or
                                                 bool(blocks) and blocks[-1].get("type") == "text")
+        elif rec.get("type") == "attachment" and texts(rec):          # a message after its last reply: at work again
+            over = unsure = False
     return {"last": last, "over": over and not calls, "unsure": unsure and not calls,
             "calls": list(calls.values()), "prompt": prompt}
 
@@ -164,50 +197,55 @@ def label(path, prompt):
     return ": ".join(clean(x) for x in (kind, what or prompt) if x)
 
 
-def parent_endings(path, ends):
-    """The endings in a session's main transcript; what could be read before a fault still counts."""
+def parent_endings(path, ends, now):
+    """The endings in a session's main transcript, when it can be read."""
     try:
-        for _, rec in atrio_spend.read_records(str(path)):
-            note_endings(rec, atrio_spend.parse_time(rec.get("timestamp")), ends)
-    except (OSError, RecursionError, OverflowError):
+        for rec in entries(path):
+            note_endings(rec, stamp(rec, now), ends)
+    except OSError:
         pass
 
 
 def check_session(folder, sid, now, silent, judged):
     """One row per sub-agent of a session: {"session", "agent", "state", "last", "minutes", "task", "calls", "why"}."""
     rows, ends, older = [], {}, []
-    for path in sorted((folder / sid / "subagents").rglob("agent-*.jsonl")):
-        row = {"session": sid, "agent": path.stem[len("agent-"):], "why": None, "calls": [], "path": path}
+    home = folder / sid / "subagents"
+    try:
+        os.listdir(home)                                 # rglob passes over a folder it may not read; this raises
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+    for path in sorted(home.rglob("agent-*.jsonl")):
+        row = {"session": sid, "agent": path.stem[len("agent-"):], "why": None, "calls": []}
         try:
             changed = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
-        except (OSError, OverflowError, ValueError):
+        except FileNotFoundError:
             continue                                                  # gone since it was listed
         row["last"] = changed
         if now - changed > judged:                                    # no entry is younger than its file
             older.append(dict(row, state="older", task=""))
             continue
         try:
-            row.update(scan(str(path), ends))
-        except (OSError, RecursionError, OverflowError) as e:
+            row.update(scan(path, ends, now))
+        except OSError as e:
             row.update(over=False, unsure=True, prompt=None, why="its transcript could not be read (%s)" %
                        type(e).__name__)
         row["last"] = row["last"] or changed
         row["task"] = label(path, row.pop("prompt"))
         rows.append(row)
     if any(now - r["last"] >= silent and not r["over"] for r in rows):    # a main transcript is large: only if needed
-        parent_endings(folder / (sid + ".jsonl"), ends)
+        parent_endings(folder / (sid + ".jsonl"), ends, now)
     for r in rows:
         age, end = now - r["last"], ends.get(r["agent"])
         over, unsure = r.pop("over"), r.pop("unsure")
-        r["state"] = ("ended" if over or end is not None and end + SLACK >= r["last"] else "older" if age > judged else
-                      "working" if age < silent else "unclear" if unsure else "silent")
+        told = end is not None and end + (SLACK if unsure else timedelta(0)) >= r["last"]
+        r["state"] = ("ended" if over or told else "older" if age > judged else "working" if age < silent else
+                      "unclear" if unsure else "silent")
         if r["state"] == "unclear":
             r["why"] = r["why"] or "its last entry is a reply with no stop reason: it may have finished"
         elif r["state"] == "silent" and not r["calls"]:
-            r["why"] = "no tool call is open: it was waiting for the model"
+            r["why"] = "no tool call is open since its last message: most likely waiting for the model"
     for r in rows + older:
         r["minutes"] = max(0, int((now - r["last"]).total_seconds() // 60))
-        del r["path"]
     return rows + older
 
 
@@ -237,8 +275,8 @@ def report(rows, seats, now, minutes, hours):
         out += ["         " + call_line(c, now) for c in r["calls"]]
         if r["why"]:
             out.append("         " + r["why"])
-    out.append("others: %d unclear, %d working, %d ended, %d older than %g h (not judged)" %
-               (n["unclear"], n["working"], n["ended"], n["older"], hours))
+    out.append("others: %d unclear, %d working, %d ended (a command of theirs may still run), "
+               "%d older than %g h (not judged)" % (n["unclear"], n["working"], n["ended"], n["older"], hours))
     if n["silent"]:
         out.append("Silent is not proof of hung: the call may be slow, or a permission prompt may be waiting for an "
                    "answer. Look before you stop one.")
@@ -273,6 +311,8 @@ def main(argv=None, now=None):
     p.add_argument("--parent", help="only sub-agents of this seat, or of a session whose id starts so")
     p.add_argument("--json", action="store_true", help="every sub-agent, as JSON")
     a = p.parse_args(argv)
+    if a.minutes >= a.hours * 60:
+        p.error("--minutes must be under --hours, or nothing could ever be silent")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="backslashreplace")      # a prompt's letters a Windows code page lacks
     now = now or datetime.now(timezone.utc)
@@ -280,7 +320,15 @@ def main(argv=None, now=None):
     if not folder or not os.path.isdir(folder):
         print("no transcript folder found for %s" % (a.folder or a.project), file=sys.stderr)
         return 2
-    folder = Path(folder)
+    try:
+        return check(Path(folder), a, now)
+    except OSError as e:
+        print("could not look: %s" % e, file=sys.stderr)
+        return 2
+
+
+def check(folder, a, now):
+    os.listdir(folder)                                   # glob passes over a folder it may not read; this raises
     seats, _ = atrio_spend.load_seats(os.path.join(a.project, ".claude", "atrio", "seats"))
     sids = sessions(folder)
     if a.parent:

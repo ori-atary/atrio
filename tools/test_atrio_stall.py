@@ -108,7 +108,7 @@ def test_a_command_with_no_limit_says_so(w, capsys):
 def test_waiting_for_the_model_has_no_open_call(w, capsys):
     w.agent("aaa", user(50), reply(45, use()), result(44, "t1"))
     code, out = w.run(capsys)
-    assert code == 1 and "waiting for the model" in out and "open call" not in out
+    assert code == 1 and "most likely waiting for the model" in out and "open call" not in out
 
 
 def test_only_the_parallel_call_without_a_result_is_open(w, capsys):
@@ -199,6 +199,53 @@ def test_a_quoted_notice_or_one_with_no_end_is_no_end(w, capsys):
     assert w.rows(capsys)[1]["aaa"]["state"] == "silent"
 
 
+def test_a_notice_quoted_in_another_agents_result_is_no_end(w, capsys):
+    w.agent("bbb", reply(45, use()))
+    inner = notice(0, "bbb")["message"]["content"]
+    w.main(user(44, "<task-notification>\n<task-id>aaa</task-id>\n<status>completed</status>\n<result>it said %s"
+                    "</result>\n</task-notification>" % inner))
+    assert w.rows(capsys)[1]["bbb"]["state"] == "silent"
+
+
+def test_a_notice_still_in_the_queue_is_an_end(w, capsys):
+    w.agent("aaa", reply(45, use()))
+    w.main({"type": "queue-operation", "operation": "enqueue", "timestamp": at(44),
+            "content": notice(0, "aaa", "killed")["message"]["content"]})
+    assert w.rows(capsys)[1]["aaa"]["state"] == "ended"
+
+
+def stamped(seconds, rec):
+    return dict(rec, timestamp=(NOW - timedelta(minutes=45) + timedelta(seconds=seconds)).isoformat())
+
+
+def test_five_seconds_of_slack_for_a_last_reply_only(w, capsys):
+    w.agent("late", stamped(4, reply(0, say())))
+    w.agent("later", stamped(8, reply(0, say())))
+    w.agent("resumed", stamped(3, user(0, "one more")))
+    w.main(*(stamped(0, notice(0, a)) for a in ("late", "later", "resumed")))
+    rows = w.rows(capsys)[1]
+    assert [rows[a]["state"] for a in ("late", "later", "resumed")] == ["ended", "unclear", "silent"]
+
+
+def test_a_message_after_the_last_reply_puts_the_agent_back_to_work(w, capsys):
+    queued = {"type": "attachment", "timestamp": at(40), "attachment": {"type": "queued_command", "prompt": "more"}}
+    w.agent("aaa", reply(45, say(), stop="end_turn"), queued)
+    w.agent("bbb", reply(45, say()), user(40, "more"))
+    w.agent("ccc", reply(45, say(), stop="end_turn"), dict(queued, attachment={"type": "hook_additional_context"}))
+    rows = w.rows(capsys)[1]
+    assert [rows[a]["state"] for a in ("aaa", "bbb", "ccc")] == ["silent", "silent", "ended"]
+
+
+def test_a_reply_split_over_entries_keeps_its_open_call(w, capsys):
+    w.agent("aaa", reply(45, use(command="x")), reply(45, say()))
+    w.agent("bbb", reply(45, use(command="x")), reply(45, say(), stop="end_turn"))
+    w.agent("ccc", reply(45, say(), stop="pause_turn"))
+    w.agent("ddd", reply(45, use(command="x")), user(44, "a note", isMeta=True))
+    rows = w.rows(capsys)[1]
+    assert {r["state"] for r in rows.values()} == {"silent"}
+    assert [len(rows[a]["calls"]) for a in ("aaa", "bbb", "ccc", "ddd")] == [1, 1, 0, 1]
+
+
 def test_a_nested_agents_notice_is_in_its_parents_own_transcript(w, capsys):
     w.agent("outer", reply(50, use(name="Agent")), notice(5, "inner"), reply(4, use(command="y"), mid="m2"))
     w.agent("inner", reply(40, say()))
@@ -233,6 +280,11 @@ def test_parent_by_seat_and_by_session_prefix(w, capsys):
     assert w.run(capsys, "--parent", "nobody")[0] == 2
 
 
+def test_a_deeper_folder_is_read_too(w, capsys):
+    w.write(w.folder / "s1" / "subagents" / "runs" / "r1" / "agent-deep.jsonl", [reply(30, use())])
+    assert w.rows(capsys)[1]["deep"]["state"] == "silent"
+
+
 def test_the_task_comes_from_the_meta_file_when_there_is_one(w, capsys):
     p = w.agent("aaa", user(40), reply(35, use()))
     meta = {"agentType": "atrio-reviewer", "description": "Lane G, stage 1"}
@@ -245,10 +297,10 @@ def test_no_folder_is_not_all_clear(tmp_path, capsys):
     assert "no transcript folder" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("bad", ["0", "-5", "nan", "inf", "soon"])
+@pytest.mark.parametrize("bad", ["0", "-5", "nan", "inf", "soon", "1440"])
 def test_a_bad_threshold_is_a_usage_error(w, bad):
     with pytest.raises(SystemExit) as e:
-        st.main(["--folder", str(w.folder), "--minutes", bad])
+        st.main(["--folder", str(w.folder), "--minutes", bad, "--hours", "24"])
     assert e.value.code == 2
 
 
@@ -263,15 +315,46 @@ def test_odd_entries_do_not_stop_the_run_or_hide_the_agent(w, capsys):
     assert code == 1 and rows["aaa"]["calls"][0]["asked_minutes"] is None
 
 
-def test_a_file_that_cannot_be_read_through_is_unclear_not_dropped(w, capsys, monkeypatch):
-    p = w.agent("aaa", user(40))
+def test_a_line_or_a_stamp_that_cannot_be_read_hides_nothing(w, capsys):
+    early = {"type": "system", "timestamp": "0001-01-01T00:00:00+05:00"}
+    w.agent("aaa", user(40), early, reply(35, use(command="x")), raw=["[" * 200000])
+    w.agent("bbb", reply(35, use(command="x")))
+    w.main(early, notice(34, "bbb"))
+    code, rows = w.rows(capsys)
+    assert (code, rows["aaa"]["state"], rows["bbb"]["state"]) == (1, "silent", "ended")
 
-    def deep(path, skip_sidechain=False):
-        raise RecursionError
-        yield
-    monkeypatch.setattr(st.atrio_spend, "read_records", deep)
+
+def test_a_stamp_in_the_future_is_not_believed(w, capsys):
+    late = "9999-12-31T23:59:59Z"
+    p = w.agent("aaa", reply(45, use()), {"type": "system", "timestamp": late})
+    then = (NOW - timedelta(minutes=45)).timestamp()
+    os.utime(p, (then, then))
+    w.main(dict(notice(0, "aaa"), timestamp=late))
+    code, rows = w.rows(capsys)
+    assert code == 1 and rows["aaa"]["minutes"] == 45
+
+
+def test_a_file_that_cannot_be_opened_is_unclear_not_silent(w, capsys, monkeypatch):
+    w.agent("aaa", user(40))
+
+    def locked(path):
+        raise PermissionError(13, "locked")
+    monkeypatch.setattr(st, "entries", locked)
     _, rows = w.rows(capsys)
-    assert p.exists() and rows["aaa"]["state"] == "unclear" and "RecursionError" in rows["aaa"]["why"]
+    assert rows["aaa"]["state"] == "unclear" and "PermissionError" in rows["aaa"]["why"]
+
+
+@pytest.mark.parametrize("which", ["transcripts", "subagents"])
+def test_a_folder_that_cannot_be_listed_is_not_all_clear(w, capsys, monkeypatch, which):
+    w.agent("aaa", user(5))
+    real = os.listdir
+
+    def listdir(path):
+        if os.path.basename(path) == which:
+            raise PermissionError(13, "no")
+        return real(path)
+    monkeypatch.setattr(os, "listdir", listdir)
+    assert w.run(capsys)[0] == 2
 
 
 def test_an_empty_file_is_judged_by_its_age(w, capsys):
