@@ -71,7 +71,7 @@ Page names in brackets are the keys of section 7.
 | | What the docs say |
 |---|---|
 | Claude Code | `PreToolUse` blocks a call, by its JSON decision or exit code 2; `UserPromptSubmit` can reject a prompt. A failing hook lets the call run unless `onFailure` is `block`, or, on Windows, Git Bash is missing [CC hooks] |
-| Codex | `PreToolUse` covers shell commands, `apply_patch`, MCP tools and other local tools. It does not cover hosted tools such as web search. The page calls tool hooks "a useful guardrail, not a complete enforcement boundary", and exit code 2 blocks a call [CX hooks]. What a crashed or timed-out command hook does is not stated there. The changelog for 0.173.0 (2026-12-02) adds a switch: synchronous command and MCP tool hooks "can set onFailure to block", and a failed `PreToolUse` check then stops the tool [CX changelog]. `UserPromptSubmit` can block a prompt. A new or changed hook is skipped until the user has reviewed and trusted it [CX hooks] |
+| Codex | `PreToolUse` covers shell commands, `apply_patch`, MCP tools and other local tools. It does not cover hosted tools such as web search. The page calls tool hooks "a useful guardrail, not a complete enforcement boundary", and exit code 2 blocks a call [CX hooks]. In its part on managed hooks the page says that a "`PreToolUse` error, timeout, or malformed response can let the tool run"; for a project's own command hooks it does not say what a crash or a timeout does. The changelog for 0.173.0 (2026-12-02) adds a switch: synchronous command and MCP tool hooks "can set onFailure to block", and a failed `PreToolUse` check then stops the tool [CX changelog]. `UserPromptSubmit` can block a prompt. A new or changed hook is skipped until the user has reviewed and trusted it [CX hooks] |
 | Grok Build desktop app | `preToolUse` runs before any tool and can deny. `beforeSubmitPrompt` can stop a prompt. An invalid answer blocks on `preToolUse` (not stated for `beforeSubmitPrompt`); a crash or a timeout lets the action run unless the hook sets `failClosed` [GB desktop hooks] |
 | Grok Build Terminal UI | `PreToolUse` can deny and `UserPromptSubmit` can block. Timeouts, crashes and malformed output let the call run unless `failClosed` is set (or `onFailure: block` in a Claude settings file). `PreToolUse` has 5 seconds by default. Project hooks need the user's trust first [GB terminal hooks] |
 
@@ -127,7 +127,7 @@ What follows, all *inferred*:
 |---|---|---|
 | Codex edits files with `apply_patch`, a tool the guard does not know | I1 to I4, I6 and I8 for file edits | Read the paths out of the patch, and refuse a file tool or an input shape the guard does not know |
 | No sub-agent identity on a Codex tool call, and the parent's session id | I3, I4 and I9, which key on `agent_type`. A worker's edit would look like the Team lead's: refuse it and nobody can build; allow it and the Team lead can write code | First, one live run that logs the input. If the fields are absent, workers could run as sessions of their own |
-| A Codex definition cannot carry its own sandbox or a tool list | The reviewer's and the helpers' limits (I4, I9) would rest on the guard, plus the feature groups a definition can switch off | The same live run |
+| A Codex definition cannot carry its own sandbox or a tool list | The reviewer's and the helpers' limits (I4, I9) would rest on the guard, plus the feature groups a definition can switch off | Whether switching feature groups off, with the guard, is limit enough; the guard's part needs the sub-agent's identity (the row above) |
 | A failed Codex hook blocks only where `onFailure` is `block` | The guard fails closed today, through `exit 2` and `onFailure: block`. Codex has both | Codex 0.173.0 as the floor, and a run that shows a hook that times out or cannot start does block |
 | Codex skips a changed hook until it is trusted | After an ATRIO update the guard would be off until the user approves it | `/atrio` would have to check for that and say so |
 | No text into Codex's summary from `PreCompact` | The gauge gives the summary its instructions there today | `compact_prompt` could hold fixed instructions |
@@ -149,10 +149,11 @@ the lines have a way in, but no documented event marks that a compaction has jus
 between role windows.
 
 **Before any port: ATRIO projects opened in Grok Build** (*inferred*). Both forms load a project's hooks from
-`.claude/settings.json` by default: the desktop app through its Third-Party Imports setting [GB third-party hooks],
+`.claude/settings.json` by default: the desktop app through a setting under Third-Party Imports [GB third-party hooks],
 the Terminal UI once the user trusts the project's hooks [GB terminal hooks, GB settings]. The pages say that event
 names, tool names and answers are mapped. They do not say that the input is rewritten into Claude Code's field names.
-So two outcomes are possible:
+If it is rewritten, the guard may work there as it does in Claude Code; no run has shown it. Otherwise, two outcomes
+are possible:
 - **The hook's environment lacks `ATRIO_PY`,** which sits in untracked local settings, **or `CLAUDE_PROJECT_DIR`.** The
   hook command then fails with exit code 2, and every tool call is blocked. The desktop app documents that it sets
   `CLAUDE_PROJECT_DIR`; the Terminal UI's page does not list it.
@@ -223,7 +224,7 @@ ATRIO is a standard for a persistent AI engineering organisation, and the tools 
 - **ATRIO's roles run on Claude Code only.** If you are another tool, do not take a role (CTO, Architect, Team lead),
   and do not run the skills under `skills/` as if they were written for you.
 - **The guards in `.claude/` were built and tested for Claude Code.** In another tool, do not rely on them. Hold to
-  the rules yourself, by the lists in `.claude/atrio.json`: change nothing under `governing` or `main_only`. A change
+  the rules yourself, by the lists in `.claude/atrio.json`: edit no file under `governing` or `main_only`. A change
   to a `ceo_gated` path is a proposal: make it only when you were asked to, and name it in the pull request. It merges
   only on the CEO's go; the CEO is the human who owns this repository.
 - **Work on a branch and open a pull request.** Never push to `main`.
