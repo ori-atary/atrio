@@ -717,8 +717,8 @@ def numbers_in(text):
     return [int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", text)]
 
 
-def test_the_standard_names_v2_7_and_keeps_to_its_character_set_and_words():
-    assert STANDARD.splitlines()[0].startswith("# The ATRIO standard (v2.7,")
+def test_the_standard_names_v2_8_and_keeps_to_its_character_set_and_words():
+    assert STANDARD.splitlines()[0].startswith("# The ATRIO standard (v2.8,")
     allowed = set("\n\t§…≠→·─│└├")
     for char in STANDARD:
         assert char in allowed or 0x20 <= ord(char) <= 0x7E, "the standard holds %r" % char
@@ -772,7 +772,8 @@ def test_the_charter_is_read_at_the_boot_cited_by_the_brief_and_has_its_handoff_
 
 def test_the_standing_envelope_sits_in_section_10_beside_the_alarm_it_does_not_replace():
     spend = flat(section(STANDARD, "## 10.", "## 11.")).replace("**", "")
-    assert "raise an alarm at 1.5x" in spend
+    assert "A part at 1.5x of its estimate is a dated line in its record" in spend
+    assert "the alarm goes to the grant's holder when the whole forecast passes the grant" in spend
     assert "A standing envelope. The CEO may set one: tokens per item and per period." in spend
     assert "Inside it the CTO grants and raises without asking" in spend
     assert "Any other raise, outside a standing envelope, goes to the CEO in one line" in spend
