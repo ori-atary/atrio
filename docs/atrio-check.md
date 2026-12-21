@@ -188,9 +188,11 @@ board note").
   write local time; such a page is compared no further. The line says the time names a zone when the word looks
   like one (`UTC`, `Z`, `+02:00`, a common abbreviation such as `CET`), and otherwise names the word itself
   (`has "(after" after the time`). Markdown around the line is read through: list and quote marks before it, and
-  bold, italic or code marks in it (a bulleted `**Refreshed:**` line reads like a plain one). A line whose
-  `Refreshed:` label itself sits in a code span is an example and is not read. A fenced or indented code block
-  is not told apart: an example line there is read like any other. Since `76c5c45` the whole line is read:
+  bold, italic or code marks in it (a bulleted `**Refreshed:**` line reads like a plain one). A plain line, of
+  either form, is looked for first (under the heading a list mark `-` or `*` still counts as plain), and a
+  marked-up line is read as the refresh time only when the page has no plain one. A marked-up line whose
+  `Refreshed:` label sits in a single code span is an example and is not read. A fenced or indented code block
+  is not told apart: an example line there is read by the same rule. Since `76c5c45` the whole line is read:
   text after the date that is not a clock, and a clock out of range (an hour over 23, minutes or seconds over 59),
   give a stale line that says the time cannot be read. Refusing a zone is one case; honouring one was many, and it
   failed a review round

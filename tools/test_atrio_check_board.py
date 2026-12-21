@@ -449,6 +449,24 @@ def test_board_markdown_under_the_refresh_heading_is_read_through(tmp_path, caps
         assert code == 0 and "none stale" in out, (entry, out)
 
 
+@pytest.mark.parametrize("above", ["> Refreshed: 2026-12-20 08:00", "- Refreshed: 2026-12-20 08:00 local, planned",
+                                   "```\n- Refreshed: 2099-12-31 23:59\n```", "``Refreshed: 2099-12-31 23:59``"])
+def test_board_a_marked_up_line_above_does_not_hide_the_plain_refresh_line(tmp_path, capsys, above):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    put(tmp_path, "board/BOARD.md", "# B\n%s\nRefreshed: 2026-12-10 08:00 local.\n" % above)
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and "refreshed 2026-12-10 08:00, older than" in out, out
+
+
+@pytest.mark.parametrize("body", ["## Refresh time\n\n> 2026-12-20 08:00\n2026-12-10 08:00 local.",
+                                  "> Refreshed: 2026-12-20 08:00\n\n## Refresh time\n\n2026-12-10 08:00 local."])
+def test_board_a_quoted_date_does_not_hide_the_plain_line_under_the_heading(tmp_path, capsys, body):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    put(tmp_path, "board/BOARD.md", "# B\n%s\n" % body)
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and "refreshed 2026-12-10 08:00, older than" in out, out
+
+
 def test_board_an_underscore_inside_a_word_stays():
     assert ck._plain("Refreshed: 2026-12-18 08:30 local, after the_merge") == \
         "Refreshed: 2026-12-18 08:30 local, after the_merge"

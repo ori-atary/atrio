@@ -1326,23 +1326,36 @@ def _not_local(word):
 def _refresh_of(page):
     """(line number, date, time or None, the zone as written or None, the fault text or None) of the page's refresh
     time: its first `Refreshed: <date> [<time> [local]]` line, else the first line under the shipped template's
-    `## Refresh time` heading that begins with a date; None when it has neither. The zone is the word after the time
-    when it is anything but `local` (`Z`, `UTC`, `+02:00`, ...): only the machine's local clock can be read."""
+    `## Refresh time` heading that begins with a date; None when it has neither. A plain line of either form is
+    looked for first; only a page with none is read with its Markdown stripped, so a marked-up line (a quote, an
+    example) never hides a plain one. The zone is the word after the time when it is anything but `local` (`Z`,
+    `UTC`, `+02:00`, ...): only the machine's local clock can be read."""
     lines = page.split("\n")
+    found = _refresh_line(lines, lambda line: line, lambda line: re.sub(r"^\s*(?:[-*]\s+)?", "", line))
+    if found is None:
+        # a `Refreshed:` label inside code is an example or a quote, not the page's refresh time
+        found = _refresh_line(lines, lambda line: "" if CODED_LABEL.match(line) else _plain(line), _plain)
+    if found is None:
+        return None
+    at, pattern = found
+    match = pattern.match(_plain(lines[at]))  # the chosen line's marks never count against its time
+    return (at + 1, match.group(1)) + _read_tail(match.group(1), match.group(2))
+
+
+def _refresh_line(lines, labelled, dated):
+    """(index, the pattern that matched) of the refresh line, or None. `labelled` and `dated` give the text of a line
+    that is judged as a `Refreshed:` line and as a line under the heading."""
     for at, entry in enumerate(lines):
-        if CODED_LABEL.match(entry):
-            continue  # the label itself inside code is an example or a quote, not the page's refresh time
-        match = REFRESHED.match(_plain(entry))
-        if match:
-            return (at + 1, match.group(1)) + _read_tail(match.group(1), match.group(2))
+        if REFRESHED.match(labelled(entry)):
+            return at, REFRESHED
     for at, entry in enumerate(lines):
         if REFRESH_HEADING.match(entry):
             for later in range(at + 1, len(lines)):
                 if lines[later].startswith("## "):
                     break
-                match = DATED.match(_plain(lines[later]))
+                match = DATED.match(dated(lines[later]))
                 if match and not _bad_date(match.group(1)):
-                    return (later + 1, match.group(1)) + _read_tail(match.group(1), match.group(2))
+                    return later, DATED
             break
     return None
 
