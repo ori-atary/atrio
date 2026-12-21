@@ -1,0 +1,236 @@
+# Proposal: what Claude Code, Codex and Cursor give the five capabilities (backlog item 43)
+
+**Kind:** input for the Architect's consult on item 43, not the consult and not a decision. It changes no other file.
+**Written:** 2026-12-21, from `main` at `7cbc0f0`, outside the role windows.
+**The CEO's direction so far:** Codex is wanted for compatibility; ATRIO runs on Claude Code. Nothing here says that
+ATRIO supports another tool.
+
+**What this rests on.** The makers' own documentation, read on 2026-12-21; the addresses are in section 7 and each
+cell names its page. **No ATRIO role, skill or hook was run in Codex or in Cursor.** One small check was run here: this
+repository's guard was given hand-written hook inputs in the other tools' documented shapes (section 4).
+
+**Marks.** *Not documented* means that the pages in section 7 do not say it. It does not mean that the tool cannot do
+it. *Inferred* marks a conclusion of this page that no source states.
+
+## 1. In short
+
+1. **Cursor is now called Grok Build.** Its maker renamed it on 2026-11-30, and Cursor's documentation addresses
+   now lead to `docs.grok.com`. It is two products with different hooks: a **desktop app** (the former Cursor editor)
+   and a **Terminal UI** (which the Cursor command line is merging into). This page maps both. Backlog item 43 should
+   use the new name.
+2. **Codex comes closest,** by its docs. It is the only one of the three with hooks on both sides of a compaction
+   whose text reaches the model afterwards. That is what a role's re-boot rests on.
+3. **Two gaps in Codex would stop the organisation as it stands.** Its docs do not put a sub-agent's identity in the
+   hook that judges a tool call, so the guard could not tell a worker from its Team lead. And they document no notice
+   when another session goes idle.
+4. **The guard passes what it does not recognise.** Given a Codex file edit or a Grok Build tool call, it lets a write
+   to a governing path through without a word (section 4). Grok Build's docs say it reads a project's Claude Code
+   hooks by default. So this matters before any port, to anyone who opens an ATRIO project there.
+5. **AGENTS.md: yes, but short.** Codex reads `AGENTS.md` and not `CLAUDE.md` by default. The proposed text is in
+   section 6, for the CEO's go: `**/AGENTS.md` is a CEO-gated path.
+
+## 2. The map
+
+The five capabilities are the list at the top of `skills/atrio/STANDARD.md` ("The method needs these harness
+capabilities"). **Yes**: documented. **Part**: some of it is documented, or it is documented with a limit that matters
+here. **No**: the docs rule it out, or none of it is documented.
+
+| Capability | Claude Code | Codex | Grok Build desktop app (was Cursor) | Grok Build Terminal UI |
+|---|---|---|---|---|
+| 1. Persistent sessions that compact, with hooks before and after | Yes | Yes, with limits | Part: a hook before, which only observes | Part: hooks on both sides, but their output is ignored |
+| 2. A veto on each tool call, and a hook on each prompt | Yes | Part: some tools are outside it, and a failed hook can let a call run | Yes, with `failClosed` set | Yes, with `failClosed` set |
+| 3. The session's id and a sub-agent's identity, visible to those hooks | Yes | Part: the sub-agent's identity is not documented for tool calls | Part: the same gap | Part: the same gap |
+| 4. Sub-agents with their own model and tools | Yes | Part: own model; tools only by switching feature groups off | Part: own model; tools only by `readonly` | Part: model per type; own tools not documented |
+| 5. Messages between sessions, with a wake-up when the receiver goes idle | Yes | Part: a command queues a message; no idle notice documented | No: none documented | Part: only between agents inside one session |
+
+## 3. The evidence, capability by capability
+
+Page names in brackets are the keys of section 7.
+
+### 3.1 Persistent sessions that compact, with hooks before and after
+
+| | What the docs say |
+|---|---|
+| Claude Code | Sessions are saved as you work and can be resumed [CC sessions]. `PreCompact` runs before a compaction and can block it with exit code 2; its stdout becomes instructions for the summary. `PostCompact` runs after it. `SessionStart` fires with source `compact`, and its stdout becomes context the model sees [CC hooks]. The compaction point is set with `--autocompact` or `autoCompactWindow` [CC model configuration] |
+| Codex | A session is resumed by id or as the most recent [CX commands]. `PreCompact` runs before, with `trigger` `manual` or `auto`; its plain stdout is ignored; `continue: false` means "Codex stops before compacting". `PostCompact` runs after. `SessionStart` hooks with source `compact` run before the next model request, and their added context reaches the model, in the middle of a turn too [CX hooks]. The point is `model_auto_compact_token_limit`; the summary's instructions are `compact_prompt`, a fixed setting [CX configuration] |
+| Grok Build desktop app | Older parts of the conversation are compressed into a summary when the window is nearly full [GB prompting]. `preCompact` is "an observational hook that cannot block or modify the compaction behavior"; its input carries the token count and the window's size. No hook after a compaction is listed. `sessionStart` is called "when a new composer conversation is created" [GB desktop hooks]. A setting for the compaction point: not documented |
+| Grok Build Terminal UI | Every conversation is saved to disk and resumed by id; `/compact` takes instructions on what to keep [GB sessions]. `PreCompact` and `PostCompact` fire when compaction runs, but only `PreToolUse` and `UserPromptSubmit` decide anything: "For passive events, stdout is ignored" [GB terminal hooks]. The point is `auto_compact_threshold_percent`, 85 by default [GB settings] |
+
+### 3.2 A veto on each tool call, and a hook on each prompt
+
+| | What the docs say |
+|---|---|
+| Claude Code | `PreToolUse` blocks a call, by its JSON decision or exit code 2; `UserPromptSubmit` can reject a prompt. A failing hook lets the call run unless `onFailure` is `block` [CC hooks] |
+| Codex | `PreToolUse` covers shell commands, `apply_patch`, MCP tools and other local tools. It does not cover hosted tools such as web search. The page calls tool hooks "a useful guardrail, not a complete enforcement boundary", and says that a hook's error, timeout or malformed answer can let the tool run; no fail-closed switch is documented. `UserPromptSubmit` can block a prompt. A new or changed hook is skipped until the user has reviewed and trusted it [CX hooks] |
+| Grok Build desktop app | `preToolUse` runs before any tool and can deny. `beforeSubmitPrompt` can stop a prompt. An invalid answer blocks; a crash or a timeout lets the call run unless the hook sets `failClosed` [GB desktop hooks] |
+| Grok Build Terminal UI | `PreToolUse` can deny and `UserPromptSubmit` can block. Timeouts, crashes and malformed output let the call run unless `failClosed` is set (or `onFailure: block` in a Claude settings file). `PreToolUse` has 5 seconds by default. Project hooks need the user's trust first [GB terminal hooks] |
+
+### 3.3 The session's id and a sub-agent's identity, visible to those hooks
+
+| | What the docs say |
+|---|---|
+| Claude Code | Every hook gets `session_id`. Hooks run inside sub-agents too, and there the input carries `agent_id` and `agent_type` [CC hooks]. Confirmed by live tests (`docs/harness-facts.md`) |
+| Codex | Every hook gets `session_id`, with the note "Subagent hooks use the parent session id". `agent_id` and `agent_type` are listed for `SubagentStart`, `SubagentStop` and the model-request events, and not among `PreToolUse`'s fields [CX hooks]. Whether a release sends them there anyway is open: the page points to generated schemas on GitHub, which could not be read for this page |
+| Grok Build desktop app | Every agent hook gets `conversation_id`. `subagentStart` gets `subagent_id`, `subagent_type` and `parent_conversation_id`. `preToolUse` lists none of these [GB desktop hooks]. Which `conversation_id` a sub-agent's tool call carries: not documented |
+| Grok Build Terminal UI | Events carry `sessionId`, and hook processes get `GROK_SESSION_ID`. No sub-agent field is listed [GB terminal hooks] |
+
+### 3.4 Sub-agents with their own model and tools
+
+| | What the docs say |
+|---|---|
+| Claude Code | A definition's `model`, `tools` and `disallowedTools` [CC sub-agents] |
+| Codex | A TOML file in `.codex/agents/` sets `model` and reasoning effort. Tools can only be reduced, by setting feature keys such as `features.shell_tool` to `false`. `sandbox_mode` and `mcp_servers` in the file do not override the parent's [CX subagents] |
+| Grok Build desktop app | A Markdown file in `.cursor/agents/` (also read from `.claude/agents/`) sets `model`, `readonly` and `is_background`; there is no tools field. The model can fall back when the plan or an admin does not allow it [GB desktop subagents] |
+| Grok Build Terminal UI | Types are added under `.grok/agents/`; the page lists no fields for them [GB terminal subagents]. `[subagents.models]` gives each type a model [GB settings] |
+
+### 3.5 Messages between sessions, with a wake-up when the receiver goes idle
+
+The standard means two things here: a message starts a turn in an idle receiver, and a sender can ask to be told when
+the receiver goes idle (`notify_when_idle`, STANDARD section 7).
+
+| | What the docs say |
+|---|---|
+| Claude Code | One session messages another on the same machine; an idle receiver starts a new turn with it. `notify_when_idle` brings one notice back [CC messaging] |
+| Codex | `codex queue --thread <id or name> --message "..."` queues a text message for an existing session; `--resume` also loads the session if it is not loaded, and needs a running local daemon or a remote server. What a loaded, idle session does with it is not stated [CX commands]. The changelog for 0.174.0 (2026-12-04) has "Wake idle root threads on persisted agent messages", without saying who can send one [CX changelog]. A program on the app server can see a thread turn `idle` through `thread/status/changed` [CX app server]. An idle notice from one session to another: not documented |
+| Grok Build desktop app | Not documented |
+| Grok Build Terminal UI | An agent can message "any other agent in the same session". Agents may send the main agent 16 messages, and each other 64 in all, until the user writes to the main agent again [GB agent messaging]. From the dashboard the user, not an agent, can type to any session: "an idle agent receives the message immediately" [GB dashboard]. Messages between separate sessions, and an idle notice: not documented |
+
+## 4. What the gaps would mean for ATRIO
+
+**A check run here.** On 2026-12-21 the guard's `session` entry (`tools/atrio_guard.py` at `7cbc0f0`) was run in a
+scratch copy, with a seat file that made session `x` the Team lead. The inputs were written by hand from the docs'
+field names. They show what the guard does with such an input, not what the other tools really send.
+
+| Input | The guard |
+|---|---|
+| Claude Code shape: the Team lead writes a code file | refuses |
+| Claude Code shape: a worker writes `.claude/settings.json` | refuses |
+| Codex shape: `apply_patch` on `.claude/settings.json` | **passes, silently** |
+| Codex shape: a shell redirect into `.claude/settings.json` (`tool_name` is `Bash`) | refuses |
+| Grok Build Terminal UI shape (`toolName`, `sessionId`): a write to `.claude/settings.json` | **passes, silently** |
+| Grok Build desktop shape (`conversation_id`, no `session_id`): the same write | **passes, silently** |
+
+What follows, all *inferred*:
+
+| Gap | What it touches in ATRIO | What a port would have to answer |
+|---|---|---|
+| Codex edits files with `apply_patch`, a tool the guard does not know | I1 to I4 and I6 for file edits | Read the paths out of the patch, and refuse a file tool or an input shape the guard does not know |
+| No sub-agent identity on a Codex tool call, and the parent's session id | I3, I4 and I9, which key on `agent_type`. A worker's edit would look like the Team lead's: refuse it and nobody can build; allow it and the Team lead can write code | First, one live run that logs the input. If the fields are absent, workers could run as sessions of their own |
+| A Codex definition cannot carry its own sandbox or a tool list | The reviewer's and the helpers' limits (I4, I9) would rest on the guard alone | The same live run |
+| A failed Codex hook lets the call run | The guard fails closed today, through `exit 2` and `onFailure: block` | Whether a hook that cannot start blocks; the docs say it can let the tool run |
+| Codex skips a changed hook until it is trusted | After an ATRIO update the guard would be off until the user approves it | `/atrio` would have to check for that and say so |
+| No text into Codex's summary from `PreCompact` | The gauge gives the summary its instructions there today | `compact_prompt` could hold fixed instructions |
+| Codex's `PreCompact` can stop a compaction, but the docs do not say what happens to the turn | The gauge's hold (gate 2) | One live run |
+| Codex's transcript format is called unstable in its docs | The gauge reads the context size from the transcript | Another source for the number |
+| No idle notice | The handoffs of STANDARD section 7 | A `Stop` hook that runs `codex queue` towards the waiting role is one idea. Untested |
+
+**Grok Build, in short.** For the Terminal UI the docs give a hook no way to add text to the model's context, so
+neither the gauge's lines nor the re-boot line has a way in. In the desktop app `postToolUse` can add context, so
+the lines have a way in, but nothing marks that a compaction has just ended. Neither has messages between role windows.
+
+**Before any port: ATRIO projects opened in Grok Build.** The Terminal UI reads hooks from `.claude/settings.json`, and
+that scan is on by default [GB terminal hooks, GB settings]. The desktop app can load Claude Code hooks too [GB desktop
+hooks]. Neither page says whether the input is rewritten into Claude Code's field names. If it is not, the guard runs
+there and passes everything, as the table shows, and the project looks guarded when it is not. The cheap fix would be
+for the guard to refuse an input that has no `tool_name` or no `session_id`. That is a change to the guard, so it is
+for the Architect to rule on and not part of this page.
+
+## 5. Which second environment comes closest
+
+**Codex.** It documents capability 1 nearly whole, which is the hardest one to build around. It has a road for messages
+from a script, and the plugin package for it exists already (`plugins/codex/`). Its gaps are mostly questions that a
+run can answer.
+
+**Grok Build comes after it** in both forms. The Terminal UI has the better switch for a failed hook, and the desktop
+app's sub-agent files are the nearest to ATRIO's. But the first gives a role no way to be re-booted by a hook, and
+neither lets role windows message each other.
+
+**What this does not say:** that ATRIO would work on Codex. A first step that commits to nothing is **one capped live
+run in a scratch project**, which needs the CEO signed in to Codex. It would answer four questions:
+1. Does `PreToolUse` carry `agent_id` and `agent_type` for a sub-agent's call?
+2. What happens to the turn when `PreCompact` answers `continue: false`?
+3. Does `codex queue` start a turn in a loaded session that is idle?
+4. Does a hook that cannot start block the call?
+
+**A limit on how it could ship.** OpenAI's public plugin directory does not take a package with lifecycle hooks: they
+"cannot currently be submitted", and a plugin that depends on them is for manual installation [CX submission]. The
+Codex package ships none, so this fits. Hooks written into a project by `/atrio` are outside that rule as far as the
+page goes.
+
+## 6. AGENTS.md
+
+**What each tool reads by default when both files are in the folder:**
+
+| Tool | Reads |
+|---|---|
+| Claude Code | `CLAUDE.md` only. It reads `AGENTS.md` when there is no `CLAUDE.md` or `CLAUDE.local.md` in the folder or above, from 2.1.277 [CC memory] |
+| Codex | `AGENTS.md`, or `AGENTS.override.md` before it. `CLAUDE.md` only if the user lists it in `project_doc_fallback_filenames`. All files together up to 32 KiB [CX AGENTS.md] |
+| Grok Build desktop app | `AGENTS.md`, nested ones too. `CLAUDE.md` is not mentioned on its rules page [GB desktop rules] |
+| Grok Build Terminal UI | Any of `AGENTS.md`, `CLAUDE.md` and others in each folder [GB project rules] |
+
+**The view:** add one at the root, for people and agents that arrive with another tool. Keep it a pointer.
+- **Not a copy of `CLAUDE.md`.** Two copies drift, and the Terminal UI would load both.
+- **Not a symbolic link.** The reference system is Windows, where git may check a link out as a plain text file.
+- **Not `CLAUDE.md` importing it.** The role windows would load text written for others at every boot.
+- **It says that ATRIO's guards were built for Claude Code.** A contributor's agent in another tool should not take
+  them for granted.
+- **This repository only.** Whether `/atrio` should offer one to the projects it sets up is a later question.
+
+**Proposed text,** for the CEO's go at its exact words:
+
+```markdown
+# ATRIO: for agents working in this repository
+
+ATRIO is a standard for a persistent AI engineering organisation, and the tools that run it on Claude Code.
+
+- **Read `CLAUDE.md` first.** It holds this repository's rules, and they apply whatever tool you are.
+- **ATRIO's roles run on Claude Code only.** If you are another tool, do not take a role (CTO, Architect, Team lead),
+  and do not run the skills under `skills/` as if they were written for you.
+- **The guards in `.claude/` were built and tested for Claude Code.** In another tool, do not rely on them. Hold to
+  the rules yourself: change nothing under `.claude/` or `board/`, and propose, never edit, changes to
+  `skills/atrio/STANDARD.md`, any `SKILL.md`, `README.md`, `docs/vision.md`, `LICENSE` or `.github/`.
+- **Work on a branch and open a pull request.** Never push to `main`.
+- **Tests:** `python -m pytest skills tools -q -p no:cacheprovider`, with Python 3.13 or later.
+- **The repository is public.** No personal data, machine paths or secrets in a file or a commit.
+```
+
+## 7. Sources
+
+All read on 2026-12-21. The Codex pages came through a reader that answers from a stored copy and shortens it; the
+copies date from 2026-12-17 to 2026-12-21. The Claude Code pages were read as plain text. The Grok Build pages were
+read in a browser, except the desktop rules page, which came through the same reader as Codex's.
+
+| Key | Address |
+|---|---|
+| CC sessions | https://code.claude.com/docs/en/sessions |
+| CC hooks | https://code.claude.com/docs/en/hooks |
+| CC model configuration | https://code.claude.com/docs/en/model-config |
+| CC sub-agents | https://code.claude.com/docs/en/sub-agents |
+| CC messaging | https://code.claude.com/docs/en/cross-session-messaging |
+| CC memory | https://code.claude.com/docs/en/memory |
+| CX hooks | https://learn.chatgpt.com/docs/hooks |
+| CX commands | https://learn.chatgpt.com/docs/developer-commands |
+| CX configuration | https://learn.chatgpt.com/docs/config-file/config-reference |
+| CX subagents | https://learn.chatgpt.com/docs/agent-configuration/subagents |
+| CX app server | https://learn.chatgpt.com/docs/app-server |
+| CX changelog | https://learn.chatgpt.com/docs/changelog |
+| CX AGENTS.md | https://learn.chatgpt.com/docs/agent-configuration/agents-md |
+| CX submission | https://developers.openai.com/plugins/deploy/submission |
+| GB rename | https://grok.com/news/cursor-is-now-grok-build |
+| GB desktop hooks | https://docs.grok.com/build/agents-window/hooks |
+| GB desktop subagents | https://docs.grok.com/build/agents-window/subagents |
+| GB desktop rules | https://docs.grok.com/build/agents-window/rules |
+| GB prompting | https://docs.grok.com/build/agents-window/agent/prompting |
+| GB terminal hooks | https://docs.grok.com/build/features/hooks |
+| GB terminal subagents | https://docs.grok.com/build/features/subagents |
+| GB agent messaging | https://docs.grok.com/build/features/agent-messaging |
+| GB dashboard | https://docs.grok.com/build/features/dashboard |
+| GB sessions | https://docs.grok.com/build/features/sessions |
+| GB settings | https://docs.grok.com/build/settings/reference |
+| GB project rules | https://docs.grok.com/build/features/project-rules |
+
+**Two notes on the sources.**
+- The rename's date comes from press reports of 2026-11-30; the maker's post gives the rename and names 2026-12-07 as
+  the day `@Cursor` becomes `@Build` in other apps.
+- Grok Build's two hook pages do not fully agree. The desktop page says a hook written for one form "does not run on
+  the other as-is"; the Terminal UI page says it reads the desktop app's `.cursor/hooks.json`.
