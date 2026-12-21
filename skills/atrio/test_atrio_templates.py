@@ -778,7 +778,7 @@ def test_the_standing_envelope_sits_in_section_10_beside_the_alarm_it_does_not_r
     assert "Inside it the CTO grants and raises without asking" in spend
     assert "Any other raise, outside a standing envelope, goes to the CEO in one line" in spend
     assert "reports each period" in spend
-    assert "does not replace the 1.5x alarm" in spend
+    assert "It answers those raises in advance; the dated line at 1.5x and the alarm at the grant stay" in spend
     assert "The project profile names it and where its current figures live" in spend
 
 
