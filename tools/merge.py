@@ -1342,29 +1342,39 @@ def branch_worktrees(repo, branch):
     return main_holds, holders
 
 
+_BUSY_FILES = ("rebase-merge/head-name", "rebase-apply/head-name", "BISECT_START", "rebase-merge/update-refs")
+
+
 def busy_on_branch(repo, branch):
-    """The worktrees (the main checkout included) where a rebase or a bisect of `branch` is under way. git lists such
-    a worktree as detached, yet counts it as having the branch checked out (`git branch -D` refuses): deleting the
-    branch under it would break `git rebase --continue` and leave the rebased commits on no branch."""
+    """The worktrees (the main checkout included) where a rebase or a bisect of `branch` is under way, or a rebase
+    that will move it (`--update-refs`). git lists such a worktree as detached, yet counts it as having the branch
+    checked out (`git branch -D` refuses): deleting the branch under it would break `git rebase --continue` and
+    leave the rebased commits on no branch. A worktree whose folder is gone has nothing under way."""
+    ref = "refs/heads/" + branch
     found = []
     for block in git_text(["worktree", "list", "--porcelain"], repo).split("\n\n"):
         lines = block.splitlines()
         if not lines or not lines[0].startswith("worktree ") or "detached" not in lines:
             continue
         path = lines[0][len("worktree "):]
-        for name, wanted in (("rebase-merge/head-name", ("refs/heads/" + branch,)),
-                             ("rebase-apply/head-name", ("refs/heads/" + branch,)),
-                             ("BISECT_START", (branch, "refs/heads/" + branch))):
-            proc = git(["rev-parse", "--git-path", name], path, check=False)
-            if proc.returncode != 0:  # a worktree whose folder is gone has nothing under way
-                break
-            where = proc.stdout.decode("utf-8", "replace").strip()
+        if not os.path.isdir(path):
+            continue
+        args = ["rev-parse"] + [word for name in _BUSY_FILES for word in ("--git-path", name)]
+        try:
+            proc = git(args, path, check=False)
+        except OSError:
+            continue
+        wheres = proc.stdout.decode("utf-8", "replace").splitlines()
+        if proc.returncode != 0 or len(wheres) != len(_BUSY_FILES):
+            continue
+        for name, where in zip(_BUSY_FILES, wheres):
             try:
                 with open(where if os.path.isabs(where) else os.path.join(path, where), encoding="utf-8") as file:
-                    text = file.read().strip()
+                    text = [line.strip() for line in file.read().splitlines()]
             except (OSError, UnicodeError):
                 continue
-            if text in wanted:
+            # a head-name holds the ref, BISECT_START the branch's name; update-refs lists each ref on a line of its own
+            if ref in text or (name == "BISECT_START" and branch in text):
                 found.append(path)
                 break
     return found
