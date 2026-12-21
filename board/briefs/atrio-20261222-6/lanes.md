@@ -22,7 +22,7 @@ Role windows are measured apart: the pilot's line is a share of 40% or less.
 C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` window.
 
 ### Contract: lane Words28
-- May touch: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`, `docs/vision.md`, `docs/manual.md`, `.github/workflows/check.yml`, `CLAUDE.md`, the version line of `docs/facts.md`, the "It sends" line of `plugins/claude-code/README.md`, and the tests that pin their words; no outside call.
+- May touch: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`, `docs/vision.md`, `docs/manual.md`, `.github/workflows/check.yml`, `CLAUDE.md`, the version line of `docs/facts.md`, the "It sends" line of `plugins/claude-code/README.md`, the launch lines of `skills/atrio/LOCAL.example.md`, and the tests that pin their words; no outside call.
 - Requires: `docs/proposals/2-8-tl-independence-and-task-contracts.md` section 5 on `main`; `board/decisions/2026-12-22-go-models-5-6.md` on `main`; ruling 5 of `docs/consults/atrio-20261222-3.md` readable.
 - Ensures:
   1. Every STANDARD block of the proposal's section 5 is in place word for word, found by its words, and each place where the current text differs from what the proposal quotes is listed in the report (DoD A).
@@ -51,6 +51,8 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
   11. The Architect's changes 1 to 7 of `docs/consults/atrio-20261222-6.md` are in, in its words or with the same meaning (added
      2026-12-21 23:27 UTC, the TL, on `atrio-20261222-6/architect/1`). Its change 8 is not taken: the text stays as proposed. Where change 1, 2 or 6
      replaces a sentence of the proposal, ensures 1 yields to it.
+  12. Every item of "Lane Words28: the fix round" below is in (added 2026-12-21 23:30 UTC, the TL, on the review of a7fe48a and the Architect's
+     answer). Where an item replaces a sentence of ensures 1, 3, 8, 9 or 10, that ensures yields to it.
 - Invariants: all.
 
 ### Contract: lane Templates28
@@ -64,6 +66,62 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
   5. A brief, a lane file and a review record written from the new templates still pass the checks that read them (the brief form check, the board check, the merge tool's record reader); no tool changes. (DoD B)
   6. No CEO-gated path, and nothing under `skills/compaction-roleopt/`, changes against the base.
 - Invariants: all.
+
+## Lane Words28: the fix round
+
+One list from the review (`board/reviews/issue-atrio-20261222-6-words28-a7fe48ab.md`: M, S, N) and the Architect's answer
+(`docs/consults/atrio-20261222-6.md`: A), with one text where the two overlap. Quoted words are exact; a sentence may be fitted
+to its paragraph if its meaning stays.
+
+**STANDARD.md**
+1. §7, the milestones bullet (M1, S8, A1), whole: "**Milestones, not steps.** Inside a brief the TL messages the CTO only at
+   engineering acceptance, at a release's tag door, when the brief's grant is at risk, when a lane stops or §6 sends it to the
+   CTO, for a waiver, on a CEO-gated path, after a revert (§2), on a P0 finding, on a question of scope or risk or another that is
+   the CTO's to answer, and when asked. A lane's opening, verdict, fix round, merge or push is a dated line in the lane file and
+   goes to no one. A hold, and its end, go only to a role whose own work must wait. Acks, check-ins and the lines of §8 stay. No
+   role confirms another's step. These are reporting points, not the CEO's milestones (§10, §14 rule 5)."
+2. §6, no endless loops (M1): "or need a waiver only the CEO may give" becomes "or need a waiver".
+3. §3 CTO (M1): its list "the TL's milestone reports (§7), a grant at risk, a CEO-gated path or when asked" gains, after "a grant at
+   risk,", "a waiver, a lane §6 sends to it,".
+4. §6, the unmet ensures line (A2), whole: "An unmet ensures line is waived like any Must-fix, and only after its writer has
+   changed the contract with a dated line in the lane file. The change alone waives nothing: a line loosened after a review
+   found it unmet still needs the waiver."
+5. §4 step 2, the lane's contract (S2), after its last sentence: "For an inherited line, its writer rules in its own file (§13
+   rule 3) and the TL copies the change in, citing it."
+6. §5, the worker's refusal (S4, A6): "ends with a report naming the line and what it saw" becomes "ends its turn with a report, as its
+   final answer, naming the line and what it saw; that answer is its record, and the TL writes it in the lane file".
+7. §5, the reviewer (S3): "a gap the worker did not list" becomes "an ensures line or a check the worker left undone and did not say so".
+8. §5, the reviewer's output list (S5) gains: "the contract part: each ensures line, met or not met, with its evidence;".
+9. §10, Estimates (S7): "the alarm goes to the grant's holder when" becomes "the alarm goes to the CTO when"; `docs/manual.md` the same.
+10. §12, the tree (N1, A4): "(model: sonnet, effort: medium)" for the worker and the helpers, "(model: opus, effort: high)" for the reviewer.
+11. §1 (N2): "A fork runs on its parent's model, so the Architect never forks." becomes "The Architect never forks: a fork runs on its
+   parent's model and effort."
+12. §1, Escalation (A5): "Workers never run on the deepest tier (Fable)."
+13. §3 Architect (N3): "before it gives a release's docs line, or sooner when it chooses" gains "(with no release, at each milestone of §14)".
+
+**skills/atrio/SKILL.md**
+14. Section 3 step 5, the writes (M2), before "Then section 4": "Commit every file the page lists, `.claude/atrio.json` among them, by
+   the road section 2 step 7 gives; never `.claude/settings.local.json`."
+15. Where the one page names the push, in section 2 step 6 and section 3 step 5 (S1, A3): "Where a remote exists, it names the push of
+   this window's commits (section 6), says that the record goes too, and lists every other commit on the branch that the remote
+   does not have, since the push would publish those too."
+16. Section 6, after the push sentence (S1, A3): "Push only if the page named it and the CEO did not exclude it. If other commits would go
+   with them and the page did not list them, ask first. Never force a push. If the remote refuses it, or the CEO excluded it, the
+   report says so, and says that the merge tool refuses every merge until these commits are on the remote's integration branch."
+17. The variable first (S9): the paragraph moves from the top of section 3 to the end of section 1, and begins "**In either mode, before any
+   study or audit,** write the `ATRIO_PY` variable where it is missing, ...". Section 2's and section 3's "nothing is written
+   before this" sentences each except it. The case picked before a restart is picked the same way after it.
+18. The definitions (S6): where section 3 says what they name, `effort:` has its value: medium for the worker and the helpers, high for the
+   reviewer (STANDARD §12).
+
+**The other files**
+19. `docs/manual.md` part 4 step 4 (M3): "**One page before the project's files are written:**"; its list gains "the push to your remote,
+   where there is one,"; and it ends "Before your yes, only one machine-local setting may be written, on a yes of its own; `/atrio` may
+   then ask you to open a new window and type `/atrio` again."
+20. `docs/manual.md` part 5 (M3): "names a model id for each seat" becomes "names a model id and an effort for each seat".
+21. `skills/atrio/LOCAL.example.md`, the launch lines (S6): one sentence, "The Architect's line adds `--effort high`.", in the block's own style.
+22. `plugins/claude-code/README.md`, "It sends" (A7): `/atrio` pushes the setup's commits once to your project's own remote, where it has
+   one, on your yes.
 
 ## Notes for the lanes
 
@@ -82,6 +140,7 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
 
 ## Lane states
 
+- 2026-12-21 23:30 UTC Lane Words28: REVIEWED FAIL at a7fe48a (Opus 5.6, high; about 152k of context): three must-fixes, all of wording, nine should-fixes, three nices; record `board/reviews/issue-atrio-20261222-6-words28-a7fe48ab.md`. Fix round 1 of this lane, with the Architect's changes in the same list (above): a fresh Sonnet 5.6 worker, then a delta review.
 - 2026-12-21 23:27 UTC Lane Words28: the Architect read a7fe48a: sound, with four changes that must be made before the CEO sees it and three smaller ones, all taken (ensures 11). They wait for the reviewer's findings and go into one fix round. No second reading by the Architect is needed if the meaning stays.
 - 2026-12-21 23:23 UTC Lane Templates28: opened from lane Words28's head a7fe48a; a Sonnet 5.6 worker, then one Opus 5.6 review. Merges after lane Words28, both after v2.7.2's tag.
 - 2026-12-21 23:23 UTC Lane Words28: its second worker is done at a7fe48a (Sonnet 5.6, medium; about 81k of context; five commits): ensures 5, 6, 8, 9 and 10 met; 4,295 targeted tests passed, 2 skipped. Not fixed, for the readers to weigh: section 12's file tree shows a definition's `model:` and not its `effort:`. In review (Opus 5.6, high), and with the Architect for its reading, side by side.
