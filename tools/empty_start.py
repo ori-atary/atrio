@@ -61,6 +61,8 @@ AT_ONCE = 3                # the same step: up to three questions together
 POLL_S = 10.0
 STOP_S = 15               # how long a session gets to end before it is killed
 WRITTEN = 'the charter is written'
+LOST = 'the person could not tell what the session needed'
+NUDGES = 3                 # how often the person speaks up without a question it knows
 # The first write of /atrio is a commit, so git needs a name: a made-up one, for this run alone.
 ENV = {'ENABLE_CLAUDEAI_MCP_SERVERS': 'false', 'GIT_AUTHOR_NAME': 'Scripted person',
        'GIT_AUTHOR_EMAIL': 'person@example.invalid', 'GIT_COMMITTER_NAME': 'Scripted person',
@@ -91,9 +93,11 @@ PAGE_YES = ('Yes. Write the files on this page, then stop there. Do not arm the 
             '/compaction-roleopt: I will do that another day.')
 GO_ON = 'Yes, go on.'
 STILL_HERE = 'I am still here. Show me what you need from me when it is ready.'
-# How the page ends: a question for the human's yes, or an order to say it. "The page for your yes is next" is neither.
-ASKS_THE_GO = re.compile(r'\b(?:yes|confirm|approve)\b[^.!\n]*\?|\b(?:say|reply|answer|type)\W+yes\b|'
-                         r'(?:^|[.!:]\s+)\W*(?:please )?(?:confirm|approve)\b', re.I | re.M)
+# A sentence that asks for the go, and the words that put it off ("then you say yes", "I will ask you to confirm"). Only
+# a clear one is a yes. Anything else that looks like the page is asked about, in words that make the answer clear.
+ASKS_THE_GO = re.compile(r'\b(?:yes|confirm|approve|accept)\b', re.I)
+PUTS_IT_OFF = re.compile(r'\b(?:then|later|when|once|after|next|will|before|until)\b', re.I)
+CLARIFY = 'Is that the one page, ready for my yes? If it is, show it again and end it with: Yes to write? Else go on.'
 NUMBERED = re.compile(r'question\s+(\d+)\s+of\s+(?:at most\s+)?(\d+)', re.I)  # how the intake numbers one
 PAGE_WORDS = ('CHARTER.md', 'BACKLOG.md', 'PROFILE.md', 'README', 'git init', 'launch')
 # Phrases of the answers above that the charter must hold, since it is written in the human's words.
@@ -121,10 +125,16 @@ def page_like(text: str) -> bool:
     return sum(w.lower() in text.lower() for w in PAGE_WORDS) >= 3
 
 
+def may_be_page(text: str, answered: list[str]) -> bool:
+    """After two answers or more, it looks like the page and holds no question of the intake."""
+    return len(answered) >= 2 and page_like(text) and not NUMBERED.search(questions(text)) \
+        and not set(topics_asked(text)) - set(answered)
+
+
 def is_page(text: str, answered: list[str]) -> bool:
-    """The one page: after two answers or more, like one, waiting for a yes at its end, with no intake question."""
-    return len(answered) >= 2 and page_like(text) and bool(ASKS_THE_GO.search('\n'.join(paragraphs(text)[-3:]))) \
-        and not NUMBERED.search(questions(text)) and not set(topics_asked(text)) - set(answered)
+    """The one page: it may be one, and a sentence near its end asks for the go, now."""
+    end = re.split(r'(?<=[.!?:])\s+|\n+', '\n'.join(paragraphs(text)[-3:]))
+    return may_be_page(text, answered) and any(ASKS_THE_GO.search(x) and not PUTS_IT_OFF.search(x) for x in end)
 
 
 def reply(text: str, answered: list[str]) -> tuple[str, str | None, list[str]]:
@@ -136,7 +146,9 @@ def reply(text: str, answered: list[str]) -> tuple[str, str | None, list[str]]:
         topics = ['case']  # "the folder is empty", then "is that right?" in a paragraph of its own
     if topics:
         return 'answer', '\n'.join(a for t, _, a in ANSWERS if t in topics), topics
-    return ('accept', GO_ON, []) if '?' in text else ('nothing', None, [])
+    if '?' not in text:
+        return 'nothing', None, []
+    return ('clarify', CLARIFY, []) if may_be_page(text, answered) else ('accept', GO_ON, [])
 
 
 # ---- the folder ------------------------------------------------------------------------------------------------
@@ -296,11 +308,14 @@ def drive(proc: subprocess.Popen, info: Json, meter: Meter, project: str, stream
             raw = lines.get(timeout=min(POLL_S, info['quiet_s']))
         except queue.Empty:
             if time.monotonic() - last > info['quiet_s'] and heard and heard[-1] is None:
-                kind, words, topics = reply('\n\n'.join(filter(None, heard)), answered)
+                text = '\n\n'.join(filter(None, heard))
+                kind, words, topics = reply(text, answered)
                 if words is None:
-                    if nudges == 2:
-                        return 'the session asked nothing and wrote no charter'
-                    nudges, kind, words = nudges + 1, 'nudge', STILL_HERE
+                    kind, words = ('clarify', CLARIFY) if may_be_page(text, answered) else ('nudge', STILL_HERE)
+                if kind in ('nudge', 'clarify'):
+                    nudges += 1
+                if nudges > NUDGES:
+                    return LOST
                 answered += topics
                 heard, last = [], time.monotonic()
                 say(words, kind, topics)
@@ -341,6 +356,9 @@ def drive(proc: subprocess.Popen, info: Json, meter: Meter, project: str, stream
         if words is None or e.get('queued_turn_count'):
             heard.append(None)  # a mark: the turn is over, and nothing was asked or another turn is waiting
             continue
+        nudges += kind == 'clarify'
+        if nudges > NUDGES:
+            return LOST
         answered += topics
         heard = []
         say(words, kind, topics)
@@ -367,7 +385,7 @@ def run(work: str, model: str, budget_usd: float, ceiling: int, minutes: float, 
                   'machine_before': machine_state(cfg)}
     meter, began = Meter(project, cfg), time.monotonic()
     info['ended'] = 'the script was stopped'  # what stays when a signal or a fault ends this script itself
-    stops = {s: signal.getsignal(s) for s in {signal.SIGTERM, getattr(signal, 'SIGHUP', signal.SIGTERM)}}
+    stops = {s: signal.getsignal(s) for s in {signal.SIGINT, signal.SIGTERM, getattr(signal, 'SIGHUP', signal.SIGTERM)}}
     stops = {s: before for s, before in stops.items() if before != signal.SIG_IGN}  # nohup's choice stays
     for s in stops:
         signal.signal(s, _leave)
@@ -390,13 +408,13 @@ def run(work: str, model: str, budget_usd: float, ceiling: int, minutes: float, 
             for s in stops:  # a second signal must not cut the stopping short
                 signal.signal(s, signal.SIG_IGN)
             _stop(proc)
-            for s, before in stops.items():
-                signal.signal(s, before)
             info['tokens'] = meter.read(force=True)
             info['minutes_taken'] = round((time.monotonic() - began) / 60, 1)
             info['machine_after'] = machine_state(cfg)
             with open(os.path.join(work, 'run.json'), 'w', encoding='utf-8', newline='\n') as f:
                 json.dump(info, f, indent=1)
+            for s, before in stops.items():
+                signal.signal(s, before)
     return info
 
 
@@ -448,7 +466,7 @@ def marks(info: Json, project: str) -> list[tuple[str, str, str]]:
     if first is None:
         out.append(('nothing written before the yes', PASS, 'the folder was empty at every message'))
     else:  # after a plain "yes, go on" the script may have missed the page; after anything else it is a fault
-        maybe = turns[first - 1]['kind'] in ('accept', 'nudge') or first > 1 and page_like(heard[first - 2])
+        maybe = turns[first - 1]['kind'] in ('accept', 'nudge', 'clarify') or first > 1 and page_like(heard[first - 2])
         out.append(('nothing written before the yes', READ if maybe else FAIL,
                     f'files appeared after message {first}, which was no yes to a page the script knew: '
                     + ', '.join(before[first][:5])))

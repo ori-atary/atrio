@@ -91,9 +91,14 @@ if MODE == 'bare-result':
     for _ in 'ab':
         put({'type': 'result', 'subtype': 'success', 'is_error': False, 'result': ''})
 page = 'The files: git init, board/CHARTER.md, board/BACKLOG.md, .claude/atrio/PROFILE.md, README.md. Yes to write?'
+if MODE == 'unclear':
+    page = page.replace('Yes to write?', 'All of it stands ready.')
 if MODE == 'odd-page':
     page = 'I will now make everything we discussed. Yes to write?'
 turn(page)
+if MODE == 'unclear':
+    assert 'end it with: Yes to write?' in hear()
+    turn('git init, board/CHARTER.md, board/BACKLOG.md, README.md\n\nYes to write?')
 hear()
 git('init', '-q')
 git('commit', '-q', '--allow-empty', '-m', 'Start')
@@ -196,6 +201,12 @@ def test_the_person_waits_while_the_session_works(place, mode):
     assert [t['kind'] for t in info['turns']] == ['command'] + ['answer'] * 5 + ['page']
 
 
+def test_an_unclear_page_is_asked_about_and_the_run_goes_on(place):
+    info, code, marks, _ = go(place, 'unclear')
+    assert code == 0, (marks, info['ended'])
+    assert [t['kind'] for t in info['turns']][-2:] == ['clarify', 'page']
+
+
 @pytest.mark.skipif(os.name == 'nt', reason='Windows ends a process with no signal it could catch')
 def test_stopping_the_script_stops_the_session(place, tmp_path):
     work = place('costly')
@@ -249,11 +260,18 @@ def test_a_question_that_names_the_pages_files_is_no_page():
              'Question 4 of at most 15: what is off-limits?', 'off-limits')):
         assert es.page_like(text) and es.reply(text, ['case', 'purpose'])[0] == 'answer'
         assert es.reply(text, ['case', 'purpose'])[2] == [topic]
-    files = 'git init, board/CHARTER.md, BACKLOG.md. '
-    for end in ('Yes to write?', 'Say "yes" to accept it.', 'Please confirm, or tell me what to change.'):
-        assert es.reply(files + end, ['case', 'purpose'])[0] == 'page', end
-    for end in ('I will then show you the one page for your yes.', 'You confirm the page after that.'):
-        assert es.reply(files + end, ['case', 'purpose'])[0] == 'nothing', end
+
+
+@pytest.mark.parametrize('end, kind', [
+    ('Yes to write?', 'page'), ('"Yes" accepts it.', 'page'), ('Reply with "yes", or tell me what to change.', 'page'),
+    ('Please confirm, or edit any line.', 'page'), ('Do you confirm the files, board/CHARTER.md first?', 'page'),
+    ('I am waiting for your yes.', 'page'), ('Shall I write these files?', 'clarify'),
+    ('Then I will show you the one page for your yes.', 'nothing'),
+    ('A reviewer reads it; then you say yes.', 'nothing'),
+    ('I will ask: do you confirm?', 'page'), ('I will ask if you confirm?', 'clarify')])
+def test_only_a_clear_request_for_the_go_is_the_page(end, kind):
+    """What is not clear is asked about, never answered with a yes to a page that was not shown."""
+    assert es.reply('git init, board/CHARTER.md, BACKLOG.md.\n\n' + end, ['case', 'purpose'])[0] == kind
 
 
 def test_the_tool_works_through_a_link_to_its_folder(place, tmp_path):
