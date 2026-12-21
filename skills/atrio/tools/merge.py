@@ -1349,33 +1349,36 @@ def busy_on_branch(repo, branch):
     """The worktrees (the main checkout included) where a rebase or a bisect of `branch` is under way, or a rebase
     that will move it (`--update-refs`). git lists such a worktree as detached, yet counts it as having the branch
     checked out (`git branch -D` refuses): deleting the branch under it would break `git rebase --continue` and
-    leave the rebased commits on no branch. A worktree whose folder is gone has nothing under way."""
+    leave the rebased commits on no branch. The state is read where git keeps it, in the repository's own folder
+    (`<common>` for the main checkout, `<common>/worktrees/<id>/` for each linked one), so a worktree whose folder
+    was moved, deleted or cannot be read is judged as git judges it."""
     ref = "refs/heads/" + branch
+    common = git_text(["rev-parse", "--git-common-dir"], repo)
+    common = common if os.path.isabs(common) else os.path.join(repo, common)
+    admins = [(common, repo)]
+    try:
+        linked = sorted(os.listdir(os.path.join(common, "worktrees")))
+    except OSError:
+        linked = []
+    for name in linked:
+        admin = os.path.join(common, "worktrees", name)
+        try:  # the admin folder's gitdir file names the worktree's .git file
+            with open(os.path.join(admin, "gitdir"), encoding="utf-8") as file:
+                place = os.path.dirname(file.read().strip())
+        except (OSError, UnicodeError):
+            place = admin
+        admins.append((admin, place))
     found = []
-    for block in git_text(["worktree", "list", "--porcelain"], repo).split("\n\n"):
-        lines = block.splitlines()
-        if not lines or not lines[0].startswith("worktree ") or "detached" not in lines:
-            continue
-        path = lines[0][len("worktree "):]
-        if not os.path.isdir(path):
-            continue
-        args = ["rev-parse"] + [word for name in _BUSY_FILES for word in ("--git-path", name)]
-        try:
-            proc = git(args, path, check=False)
-        except OSError:
-            continue
-        wheres = proc.stdout.decode("utf-8", "replace").splitlines()
-        if proc.returncode != 0 or len(wheres) != len(_BUSY_FILES):
-            continue
-        for name, where in zip(_BUSY_FILES, wheres):
+    for admin, place in admins:
+        for name in _BUSY_FILES:
             try:
-                with open(where if os.path.isabs(where) else os.path.join(path, where), encoding="utf-8") as file:
+                with open(os.path.join(admin, *name.split("/")), encoding="utf-8") as file:
                     text = [line.strip() for line in file.read().splitlines()]
             except (OSError, UnicodeError):
                 continue
             # a head-name holds the ref, BISECT_START the branch's name; update-refs lists each ref on a line of its own
             if ref in text or (name == "BISECT_START" and branch in text):
-                found.append(path)
+                found.append(place)
                 break
     return found
 
@@ -1448,7 +1451,8 @@ def _delete_here(repo, branch, head):
             _warn("kept the local %s: a worktree above still has it checked out" % branch)
         return
     for path in busy_on_branch(repo, branch):
-        _warn("kept the local %s: a rebase or a bisect of it is under way in %s" % (branch, path))
+        _warn("kept the local %s: a rebase or a bisect of it, or a rebase that will move it, is under way in %s"
+              % (branch, path))
         return
     ref = "refs/heads/" + branch
     local = git(["rev-parse", "--verify", "-q", ref + "^{commit}"], repo, check=False)

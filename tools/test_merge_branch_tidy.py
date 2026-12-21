@@ -212,7 +212,7 @@ def test_a_rebase_under_way_on_the_branch_keeps_it(fx, tmp_path, capsys):
                                   capture_output=True)
     assert proc.returncode != 0, "the rebase was meant to stop on a conflict"
     out = tidy(fx, head, capsys)
-    assert local_ref(fx) == head and "a rebase or a bisect of it is under way" in out, out
+    assert local_ref(fx) == head and "is under way" in out, out
 
 
 def test_a_bisect_under_way_on_the_branch_keeps_it(fx, tmp_path, capsys):
@@ -221,7 +221,7 @@ def test_a_bisect_under_way_on_the_branch_keeps_it(fx, tmp_path, capsys):
     git(lane, "bisect", "start")
     git(lane, "checkout", "-q", "--detach", head)
     out = tidy(fx, head, capsys)
-    assert local_ref(fx) == head and "a rebase or a bisect of it is under way" in out, out
+    assert local_ref(fx) == head and "is under way" in out, out
 
 
 def test_a_rebase_with_update_refs_that_will_move_the_branch_keeps_it(fx, tmp_path, capsys):
@@ -235,9 +235,10 @@ def test_a_rebase_with_update_refs_that_will_move_the_branch_keeps_it(fx, tmp_pa
     git(stacked, "commit", "-qm", "stacked work")
     proc = tm.atrio_paths.run_git(["rebase", "--update-refs", "--exec", "false", "HEAD~2"], cwd=str(stacked),
                                   env=dict(os.environ, **tm.IDENT), capture_output=True)
-    assert proc.returncode != 0, "the rebase was meant to stop at its failing exec"
+    assert proc.returncode != 0 and (fx.main / ".git" / "worktrees" / "stacked" / "rebase-merge" / "update-refs"
+                                     ).is_file(), "the rebase was meant to stop at its failing exec: %s" % proc.stderr
     out = tidy(fx, head, capsys)
-    assert local_ref(fx) == head and "a rebase or a bisect of it is under way" in out, out
+    assert local_ref(fx) == head and "is under way" in out, out
 
 
 def test_a_detached_worktree_whose_folder_is_gone_does_not_stop_the_tidy_up(fx, tmp_path):
@@ -249,6 +250,20 @@ def test_a_detached_worktree_whose_folder_is_gone_does_not_stop_the_tidy_up(fx, 
     shutil.rmtree(stale)
     out = merged_ok(fx.run(BRANCH, head))
     assert not lane.exists() and local_ref(fx) is None and "stopped" not in out, out
+
+
+def test_a_rebase_in_a_worktree_whose_folder_was_moved_keeps_the_branch(fx, tmp_path, capsys):
+    # final stage-2 check: git reads the rebase state from its own folder, not the worktree's, and still refuses
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    fx.records({"docs/new.md": "main's own text\n"})
+    git(lane, "fetch", "-q", "origin")
+    proc = tm.atrio_paths.run_git(["rebase", "origin/main"], cwd=str(lane), env=dict(os.environ, **tm.IDENT),
+                                  capture_output=True)
+    assert proc.returncode != 0, "the rebase was meant to stop on a conflict"
+    lane.rename(tmp_path / "lane-moved")
+    out = tidy(fx, head, capsys)
+    assert local_ref(fx) == head and "is under way" in out, out
 
 
 def test_a_tracking_ref_that_moved_on_is_kept_when_the_branch_is_gone_on_origin(fx, capsys):
