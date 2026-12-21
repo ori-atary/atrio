@@ -548,8 +548,8 @@ what it deletes still points at the merged head, so nothing that the merge did n
    gone, nothing is said but that.
 2. **Its worktrees:** every linked worktree of the main checkout's repository that has the branch checked out at the
    merged head is removed with a plain `git worktree remove`, never `--force`: git keeps a worktree with a change,
-   an untracked file or a lock, and the tool keeps it too. A worktree at another commit is kept. The main checkout
-   is never removed.
+   an untracked file or a lock, and the tool keeps it too. Ignored files (`*.local`, `__pycache__/`) do not keep
+   it: they go with the folder. A worktree at another commit is kept. The main checkout is never removed.
 3. **The local branch:** deleted with `git update-ref -d refs/heads/<branch> <head>`, which deletes it only while it
    still holds the head, and only when no worktree has it checked out any more (the main checkout included).
 
@@ -560,8 +560,10 @@ delete that origin refuses still lets the local ones run. The exit code stays th
 checkout was not advanced), because the merge has landed whatever the tidy-up does.
 
 **A re-run tidies the same way.** A run that finds the branch already merged takes the three steps too, so running
-the same command again retries a step that failed. A refusal (exit 2), a rejected push (exit 3) and a busy lock
-(exit 5) delete nothing.
+the same command again retries a step that failed. It does not when the head is on `main`'s own first-parent line: a
+branch merged by the tool is the second parent of its merge commit, so a head on that line was never merged in as a
+branch (a lane cut at `main`'s tip with no commit yet, or a mistyped head), and its branch and worktree are left as
+they are. A refusal (exit 2), a rejected push (exit 3) and a busy lock (exit 5) delete nothing.
 
 The branches merged before this change, and branches merged outside the tool (on GitHub, say), are not touched: the
 tool tidies only the branch of the run in hand.

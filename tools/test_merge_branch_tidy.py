@@ -210,6 +210,27 @@ def test_a_rerun_after_a_merge_finds_the_branch_gone_and_warns_nothing(fx):
     assert "already merged" in again and "no longer on origin" in again and "warning" not in again, again
 
 
+def test_a_lane_cut_at_mains_tip_is_never_taken_for_a_merged_branch(fx, tmp_path):
+    # stage-1 review finding: "already merged" holds for any head on main, a fresh lane's or a mistyped one
+    tip = fx.origin_main()
+    git(fx.work, "fetch", "-q", "origin")
+    git(fx.work, "push", "-q", "origin", "%s:refs/heads/issue/fresh" % tip)
+    lane = worktree_on_branch(fx, tmp_path, branch="issue/fresh")
+    out = merged_ok(fx.run("issue/fresh", tip))
+    assert "already merged" in out and "left as it is" in out, out
+    assert on_origin(fx, "issue/fresh") == tip and lane.exists() and local_ref(fx, "issue/fresh") == tip, out
+
+
+def test_on_first_parent_line_tells_mains_own_commits_from_a_merged_head(fx):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    seed = fx.origin_main()
+    merged_ok(fx.run(BRANCH, head))
+    tip = fx.origin_main()
+    assert mt.on_first_parent_line(str(fx.main), seed, tip) is True
+    assert mt.on_first_parent_line(str(fx.main), tip, tip) is True
+    assert mt.on_first_parent_line(str(fx.main), head, tip) is False
+
+
 def test_a_tidy_up_that_cannot_reach_origin_warns_and_still_tidies_here(fx, tmp_path, capsys):
     head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
     lane = worktree_on_branch(fx, tmp_path)

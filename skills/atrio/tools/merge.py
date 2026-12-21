@@ -1418,12 +1418,20 @@ def _delete_here(repo, branch, head):
     say("deleted the local %s" % branch)
 
 
+def on_first_parent_line(repo, sha, tip):
+    """True when `sha` is on `tip`'s first-parent line, the integration branch's own commits. A branch merged by this
+    tool (or by any true merge) is the second parent of its merge commit, so its head is never on that line."""
+    listed = git(["rev-list", "--first-parent", tip], repo).stdout.decode("ascii", "replace").split()
+    return sha in listed
+
+
 def tidy_merged_branch(repo, branch, head):
     """After a merge (backlog item 87): delete the merged branch on origin, its worktrees in this repository and its
     local ref, each only while it still points at `head`, the commit the merge took. Whatever cannot be done is a
     warning that says what was kept and why, never a failure: the merge has landed, and the exit code stays the
     merge's own. A re-run that finds the branch already merged tidies the same way, so a step that failed is
-    retried by running the same command again."""
+    retried by running the same command again; not when the head is on the integration branch's own line
+    (on_first_parent_line), since then nothing was merged in."""
     for step in (_delete_on_origin, _delete_here):
         try:
             step(repo, branch, head)
@@ -1898,7 +1906,12 @@ def _merge(repo, branch, head, brief, scratch):
     if is_ancestor(repo, head, base_sha):
         say("already merged: %s is in %s/%s at %s" % (head, REMOTE, base, base_sha))
         code = finish_merged(repo, base_sha, base)
-        tidy_merged_branch(repo, branch, head)
+        if on_first_parent_line(repo, head, base_sha):
+            # a head on the integration branch's own line (a lane cut at its tip, a mistyped head) was never merged
+            # in as a branch, so the branch may still be a live lane: leave it alone
+            say("%s is on %s's own line, not merged in as a branch, so %s is left as it is" % (head[:8], base, branch))
+        else:
+            tidy_merged_branch(repo, branch, head)
         return code
 
     remote_ref = "refs/remotes/%s/%s" % (REMOTE, branch)
