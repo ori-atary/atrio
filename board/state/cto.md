@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 00:42 local. Re-booted in place after the compaction. The TL acked the 2.8 brief `atrio-20261222-6` (85M/125M); its objection accepted (`/cto/1`: lanes A, B, C are built and reviewed now, merged only after v2.7.2's tag). The bench TL's fresh window acked `atrio-20261222-5` (14M/21M) and started. vscode PR 11 FAILED its review at dc9e407: own release, its author fixes (`atrio-20261222-4/cto/1`); findings given to the CEO for Duet, as PR 13's were (8f5edf0). Earlier events: git history.
+Last event covered: 2026-12-22 00:47 local. The CEO asked for a lighter boot (item 55): consult `atrio-20261222-7` (5M/8M) sent to the Architect, on PR 15, ack awaited; its answer becomes one ask to him. Re-booted in place after the compaction. The TL acked the 2.8 brief `atrio-20261222-6` (85M/125M); its objection accepted (`/cto/2`, sent as `/cto/1`: lanes A, B, C are built and reviewed now, merged only after v2.7.2's tag). The bench TL's fresh window acked `atrio-20261222-5` (14M/21M) and started. vscode PR 11 FAILED its review at dc9e407: own release, its author fixes (`atrio-20261222-4/cto/1`); findings given to the CEO for Duet, as PR 13's were (8f5edf0). Earlier events: git history.
 
 ## Now
 - **The CEO's order** (`2026-12-22-start-and-models.md`, `2026-12-21-focus-after-reset.md`): the cleared PRs, v2.7.2, the Linux runs, 2.8, the benchmark, adoption.
@@ -21,8 +21,8 @@ Last event covered: 2026-12-22 00:42 local. Re-booted in place after the compact
 7. The weekly envelope line, owed for the week that ended 2026-12-21.
 
 ## The windows
-- **TL:** milestones only: it reports when the trial signing has a result, when lane A is ready, or when stopped. Lanes: CIGate1's merge, PRs 9, 10 and 12, Gauge272, Monitor149, then 2.8's A, B and C beside them; PR 11 (atrio) after the v2.7.2 tag; PRs 13, 15 and 16 need reviews. Next ruling `atrio-20261219-1/cto/13`, `atrio-20261222-6/cto/2`.
-- **Architect:** idle; its rulings file and docs pass wait for CIGate1's merge. It reads lane A before the CEO does.
+- **TL:** milestones only: it reports when the trial signing has a result, when lane A is ready, or when stopped. Lanes: CIGate1's merge, PRs 9, 10 and 12, Gauge272, Monitor149, then 2.8's A, B and C beside them; PR 11 (atrio) after the v2.7.2 tag; PRs 13 and 16 need reviews. Next ruling `atrio-20261219-1/cto/13`, `atrio-20261222-6/cto/3`.
+- **Architect:** `atrio-20261222-7` (the lighter boot, PR 15); its rulings file and docs pass wait for CIGate1's merge. It reads lane A before the CEO does.
 - **bench TL:** building the scoring fix, `atrio-20261222-5`. Nothing is scored before it. Read its `board/plans/start-line.md` before asking the CEO for the grant. That repository still pins 2.1.345; its ATRIO arm needs Python 3.13 or later.
 - **vscode TL:** `atrio-20261222-4` (70M/100M; 26.8M at the ack; tells me at 70M, asks before 100M). The sub-projects reader is built and in review; 0.4.1's fix in a round.
 - **Both sub-project TLs** bring questions to me, not to the CEO, and may consult the Architect (`2026-12-22-sub-project-tls-consult-the-architect.md`).
@@ -70,6 +70,7 @@ Last event covered: 2026-12-22 00:42 local. Re-booted in place after the compact
 - The weekly envelope line, about 2026-12-24.
 
 ## Honest misses
+- 2026-12-22: briefs `atrio-20261222-1` to `-6` went out without the form check of STANDARD §4, and failed it. `-6` is corrected; `-1` to `-5` stay as sent. Run `atrio_check.py --record` before every send.
 - 2026-12-18: ruling `/cto/66` sent a minute before it was written into the brief; a board push just as a merge hold
   began (harmless, told the TL).
 - 2026-12-18: the CTO's prepared text for the CEO's second `/atrio` window was wrong in two places (retro row 10).
@@ -77,6 +78,8 @@ Last event covered: 2026-12-22 00:42 local. Re-booted in place after the compact
 - Older: this file's history.
 
 ## Lessons
+- Open no large reference skill in this window: it comes back after every compaction (about 22,000 tokens). Send the helper.
+- At each boot read the standard's sections before `booted`: a boot skipped them on 2026-12-22.
 - Price work as calls times the context carried, for workers and reviewers alike; cap both near 150k by sizing.
 - A lane's opening line names every CEO-gated path it touches; ask the CEO's go before the merge window, not at it.
 - When a lane adds a check, run it on every open branch at that merge; bring branches up to date only by a rebase.
