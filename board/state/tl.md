@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 22:48 UTC (2.8 brief's form corrected by the CTO, no change of content; CIGate1 merging; Monitor149 in review; Words28 building). Seat
+Last event covered: 2026-12-21 22:58 UTC (Monitor149 reviewed PASS-WITH-MINORS; CIGate1 merging; Words28 building). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -34,9 +34,11 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   agent's transcript. A worker may go to Opus after a failed round.
 - **Running: agent `af31d03fc84360686`,** lane Words28's worker; and Monitor149's reviewer (below).
   Ended (the reviewers of PRs 9 and 10, `a463d535a10320783` and `a3fd840f57f793f54`, have reported).
-- **Lane Monitor149** (item 149, `/cto/11`; 4M/8M): built at 69d73196335f273bf12a4788865e8ad5ea9685b6; its Opus review is
-  running, agent `ac6e5049461b3dfab`. Then its record, merging line, merge; and a capped live test that a Monitor call reaches the hook.
-  Until it is merged no agent uses the Monitor tool to change files or push.
+- **Lane Monitor149** (item 149, `/cto/11`; 4M/8M): PASS-WITH-MINORS at 69d73196335f273bf12a4788865e8ad5ea9685b6, record on
+  main. Its reviewer (agent `ac6e5049461b3dfab`) still runs `test_atrio_check.py`: on its last word write the merging line
+  and merge it FIRST after CIGate1 (lane C waits on it), then PRs 9 and 10. After the merge: the Architect adds "or in a
+  role window that no seat file names" to `docs/atrio-guard.md` (should-fix 1), and a capped live test that a Monitor call
+  reaches the hook. Until it is merged no agent uses the Monitor tool to change files or push.
 - **2.8, brief `atrio-20261222-6`** (85M/125M; contracts in `board/briefs/atrio-20261222-6/lanes.md`; `/cto/2`: build and review now, merge
   only after v2.7.2's tag; a new head on A must show every gated file's text identical, else it goes back to the CEO).
   - Lane Words28 (A): worktree `.worktrees/atrio-20261222-6-words28`, a Sonnet worker running. Then one Opus review, the Architect
