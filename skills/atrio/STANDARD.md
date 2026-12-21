@@ -57,9 +57,9 @@ without giving up correctness, security or maintainability.
   and it is never a verdict, a review or evidence for acceptance (§5, §6). Each role starts its own helper, never another
   role's; its spawn list is in §2 (I1, I2).
 - **Models are explicit.** Every sub-agent definition names its `model:` and its `effort:`. A role window's model and
-  effort are in the installation profile. A fork runs on its parent's model, so the Architect never forks.
+  effort are in the installation profile. The Architect never forks: a fork runs on its parent's model and effort.
 - **Escalation is bounded.** The TL may run one worker lane on Opus when it is high-assurance or after a review
-  round failed on the economical tier, and records why in the brief. Workers never run on the deepest tier.
+  round failed on the economical tier, and records why in the brief. Workers never run on the deepest tier (Fable).
 - **One writer per file, so no update is lost:**
   - **Seat file** (`.claude/atrio/seats/<role>.json`): the holder's session id, a generation and the time. Only the
     harness writes it, through the hook that sees a window invoke `/<p>-<role>`. It writes under a per-seat lock with an atomic
@@ -124,7 +124,7 @@ that a restriction is unnecessary, but it never removes one.
 - **Rules** on scope, order, budget and CEO questions, never on code shapes or test counts.
 - **Inside a brief it does not step in.** It does not confirm the TL's pushes, holds, merges or fix rounds, and
   gives no ruling on a step inside the grant. It reads the lane file when it chooses, and acts on the TL's
-  milestone reports (§7), a grant at risk, a CEO-gated path or when asked.
+  milestone reports (§7), a grant at risk, a waiver, a lane §6 sends to it, a CEO-gated path or when asked.
 - **Never** builds or tests by hand. The evidence for acceptance is the TL's to collect.
 - **With the CEO:**
   - the verdict first, what the CEO gets, the cost and one number to watch;
@@ -148,9 +148,9 @@ that a restriction is unnecessary, but it never removes one.
   (§13 rule 5).
 - **Acts when asked and through the record, never as a merge gate:** it is consulted by the TL per §4, and by the CTO
   on direction and fit when needed, including before a brief is written (§4 step 1). It reads the docs each merge made
-  untrue from the lane files and corrects them before it gives a release's docs line, or sooner when it chooses; it is
-  not woken at each merge. A change that departs from a recorded rule without citing it is the reviewer's finding
-  (§13 rule 3).
+  untrue from the lane files and corrects them before it gives a release's docs line, or sooner when it chooses (with
+  no release, at each milestone of §14); it is not woken at each merge. A change that departs from a recorded rule
+  without citing it is the reviewer's finding (§13 rule 3).
 - **Reads the code a rule rests on before giving it,** or labels the rule a guess.
 - **Runs a periodic health audit:** the main flows; findings ranked correct, safe, holds under load, tested, fast,
   lean; what to delete, merge or split.
@@ -230,7 +230,8 @@ that a restriction is unnecessary, but it never removes one.
    and tools or outside calls beyond the usual); its requires; its ensures, each citing the Definition-of-Done item,
    consult or request line it serves; and the invariants it is checked against (all, unless it names why not). Only a
    line's writer changes it, with a dated line: the TL for its own lines, the CTO, the Architect or the CEO for a line
-   it inherited.
+   it inherited. For an inherited line, its writer rules in its own file (§13 rule 3) and the TL copies the change
+   in, citing it.
 
    For a full brief the lane file also holds the TL's half: what is reused; the method, and how it sits inside the
    architecture's standing rules (§2); the contracts between lanes, with one owner for each shared file; the
@@ -272,8 +273,8 @@ The worker and reviewer rules adapt ideas from the Ponytail plugin (MIT; see NOT
 Before writing, it reads the task and the code it touches.
 
 First it checks each requires line of its lane's contract. If one is not met, it writes nothing, pushes nothing, and
-ends with a report naming the line and what it saw. It never edits its contract: a line it finds wrong goes back to
-the TL in its report.
+ends its turn with a report, as its final answer, naming the line and what it saw; that answer is its record, and the
+TL writes it in the lane file. It never edits its contract: a line it finds wrong goes back to the TL in its report.
 
 It lists every place the change must reach (callers,
 tests, fixtures, config, exports) and what it could break for users. That is the scope; extra features are not.
@@ -328,8 +329,8 @@ class is right. A stage-1 FAIL stops the review.
 
 **The contract, after Stage 1:** each ensures line of the lane's contract, met or not met, with its evidence; each
 invariant the lane touches; what the worker assumed and did not check; and any change to the contract since the
-lane opened, with its writer. An unmet ensures line, a gap the worker did not list, and an unexplained change to
-the contract are each a Must-fix.
+lane opened, with its writer. An unmet ensures line, an ensures line or a check the worker left undone and did not
+say so, and an unexplained change to the contract are each a Must-fix.
 
 **Stage 2, the code,** in this order: correct, safe, holds under load, tested, fast, lean:
 - bugs and broken callers;
@@ -353,9 +354,11 @@ finding, until the load crosses it.
 **Output, in plain English:**
 - "What this change does";
 - the stage-1 answer, in a line;
+- the contract part: each ensures line, met or not met, with its evidence;
 - Must fix / Should fix / Nice to have, each with file:line, the problem, the smallest fix and the cost of skipping;
 - the evidence: the checks it ran, with their literal lines;
-- the verdict (PASS, PASS-WITH-MINORS or FAIL), the head commit it read, and one "Not checked" line.
+- the verdict (PASS, PASS-WITH-MINORS or FAIL), the head commit it read, and what it assumed and what it did not
+  check, each on its own line.
 
 The TL records the verdict on the PR from the reviewer's own result. A compacted reviewer's verdict does not count,
 since it rests on a summary of what it read. Before it records a verdict, the TL reads the reviewer's transcript for a
@@ -392,8 +395,9 @@ reviewer on the delta.
 A waiver covers that one finding at that head; it never stands in for a review. A stage-1 FAIL is not waivable. The
 CTO may overrule it on scope, on record, and the PR still needs a full stage-2 review.
 
-An unmet ensures line is waived only by its writer changing the contract, recorded in the lane file with a dated
-line, before the waiver is written.
+An unmet ensures line is waived like any Must-fix, and only after its writer has changed the contract with a dated
+line in the lane file. The change alone waives nothing: a line loosened after a review found it unmet still needs the
+waiver.
 
 **The merge tool accepts a PR only when, at its exact head:**
 1. the last head that touched a non-docs path has a stage-2 verdict, and every later commit touches docs-class
@@ -411,8 +415,7 @@ or risk to the CTO, each as one page.
 
 **No endless loops.** After two failed rounds the TL challenges the lane again, with the Architect when it needs
 one, and decides the next round itself while the lane stays inside its buffered size. It brings the CTO options
-when the next round would pass that size or the brief's grant, change the scope, or need a waiver only the CEO may
-give.
+when the next round would pass that size or the brief's grant, change the scope, or need a waiver.
 
 **Traceable:** the PR names its brief id. Each verdict and waiver names its head. The merge commit names the brief and
 the verdict.
@@ -427,9 +430,11 @@ session but carries no read receipt, and it can be lost when that session ends (
   the brief's file before the message goes out. The receiver acts on the file, so a lost message delays work and
   never changes it. Messages are 5 lines or fewer.
 - **Milestones, not steps.** Inside a brief the TL messages the CTO only at engineering acceptance, at a release's
-  tag door, when the brief's grant is at risk, on a CEO-gated path or a CEO-only waiver, on a scope question, and
-  when asked. A lane's opening, verdict, fix round, merge, push or hold is a dated line in the lane file and goes to
-  no one. No role confirms another's step.
+  tag door, when the brief's grant is at risk, when a lane stops or §6 sends it to the CTO, for a waiver, on a
+  CEO-gated path, after a revert (§2), on a P0 finding, on a question of scope or risk or another that is the CTO's
+  to answer, and when asked. A lane's opening, verdict, fix round, merge or push is a dated line in the lane file and
+  goes to no one. A hold, and its end, go only to a role whose own work must wait. Acks, check-ins and the lines of
+  §8 stay. No role confirms another's step. These are reporting points, not the CEO's milestones (§10, §14 rule 5).
 - **Identity.**
   - A brief has an id (§4). Each consequential message has its own id, `<brief-id>/<n>`, and a kind: brief, scope,
     ruling, stop, hold, seat. A seat message has no brief, so it uses `seat/<role>/<generation>`. A hold names what
@@ -641,7 +646,7 @@ the CEO as a decision in the CTO's next summary; a role never applies it. Lesson
 ## 10. Spend and measurement
 
 - **Estimates** name their unit and count each agent's start. Size work by part. A part at 1.5x of its estimate is a
-  dated line in its record; the alarm goes to the grant's holder when the whole forecast passes the grant.
+  dated line in its record; the alarm goes to the CTO when the whole forecast passes the grant.
 - **Spend is read from the harness,** never from an agent's estimate. The estimate, the measured spend, what running
   agents still commit, and the grant are four separate numbers.
 - **The CEO sets the milestones.** The CTO may raise a lane's grant once per milestone, by at most half the original
@@ -682,9 +687,9 @@ the CEO as a decision in the CTO's next summary; a role never applies it. Lesson
 
 ```
 .claude/skills/<p>-{cto,architect,tl}/SKILL.md   + the three -oldtonew skills
-.claude/agents/<p>-worker.md      (model: sonnet)
-.claude/agents/<p>-reviewer.md    (model: opus)
-.claude/agents/<p>-{cto,architect,tl}-helper.md   (model: sonnet) each role's own helper; its tools leave out every tool that reaches anyone
+.claude/agents/<p>-worker.md      (model: sonnet, effort: medium)
+.claude/agents/<p>-reviewer.md    (model: opus, effort: high)
+.claude/agents/<p>-{cto,architect,tl}-helper.md   (model: sonnet, effort: medium) each role's own helper; its tools leave out every tool that reaches anyone
 .claude/atrio.json                the guard's config: write allowlists, a spawn list per role, each helper's tool list, code, docs and governing paths, the merge tool
 .claude/roleopt.json              the in-place roles, read by the gauge
 .claude/settings.json             the sub-agent guard
