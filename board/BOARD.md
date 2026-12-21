@@ -1,10 +1,9 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 00:36 local.
+Refreshed: 2026-12-22 00:37 local.
 
 ## Decisions waiting
-
 
 - The gated wording for the new models (STANDARD §1, `docs/vision.md`, the version in the public check): his go at the head that carries it, brought by the CTO. The models themselves are decided (`2026-12-22-go-models-5-6.md`).
 - The six unmerged remote branches (four `design/*`, `issue/atrio-20261214-11-standard`, `issue/atrio-20261215-2-readme`) and the 12 `ceo-trio` branches kept locally (their remotes deleted, `atrio-20261219-1/cto/3`): keep or delete. Recommendation after v2.7.1.
@@ -13,32 +12,13 @@ Refreshed: 2026-12-22 00:36 local.
 ## Next for the CEO
 
 - The Linux lab: sign in once more, into a separate folder, so that no run spends on the benchmark's key (the CTO gave the steps).
+- The wording for the new models: his go on STANDARD §1, `docs/vision.md` and the public check's version, when the CTO brings the branch.
+- The AGENTS.md text of PR 14: his go, when the CTO brings it with the Architect's added line.
+- The benchmark's grant, when the CTO brings the numbers.
+- The portal Validate on `plugins/claude-code` (`2026-12-21-duet-report-choices.md`): no date.
 - Running: his `/atrio` window on `board/briefs/atrio-20261222-2.md`.
 
-- Done: all six PRs merged: the cleanup (`atrio-20261220-1`, accepted), v2.7.2's trimmed plan (PR 8), the 2.8 proposal as a document (PR 7) and the plugin (PR 6, 882976c). 24.2M tokens, role windows 82%. Recorded: item 146, the panel's CEO page, with item 144 for the next .vsix.
-- Done: Wednesday's Linux run agreed (a trial signing and the empty-folder test, by the TL), and his focus after the reset: 2.8 (items 142, 143, 144), the benchmark, adoption lanes; alongside, the token-efficiency retro, the VS Code panel, the backlog (`2026-12-21-focus-after-reset.md`). His step: the sign-in in the Linux lab before Wednesday. v2.7.2 builds from the merged trimmed plan (PR 8).
-- Recorded: his request for a two-step hand-over button set in the VS Code panel (item 144, `2026-12-21-request-vscode-handover-option.md`). The cleanup PRs (site 13, bench 2, vscode 10) are merged; PRs 8 and 7 are merging; PR 6 is in its fix round.
-- Done: his choices on Duet's report (`2026-12-21-duet-report-choices.md`). His own steps: open the TL window (`/atrio-tl`) for the merges; the portal Validate on `plugins/claude-code`; the Linux lab sign-in.
-- Done: his go on the honesty cleanup (`2026-12-20-go-honesty-cleanup.md`, brief `atrio-20261220-1`). The CTO's hand-over prompt for Duet (kept privately) carries four pieces in order: A the cleanup (6M/10M), B the plugin into the release road on PR 6 (15M/25M), C a trimmed v2.7.2 plan (3M/5M), D the 2.8 design of items 142 and 143 (10M/15M). Each comes back as a PR; gated text needs his go.
-- Done: v2.7.1 tagged on 6d1969f, green on both runners; its Release published. Items 142 and 143 planned together for 2.8 (`2026-12-20-tl-independence.md`, `2026-12-20-request-task-contracts.md`). Work rests until the weekly reset.
-- Done: his go on the public check (`2026-12-19-go-v2-7-1-public-check.md`). Done: his go on the README badge (`2026-12-20-go-v2-7-1-readme-badge.md`). Done: his go on the v2.7.1 release note (`2026-12-20-go-v2-7-1-release-note.md`); the tag follows the cut's merge.
-- Done: GuardFix merges as it stands, GuardQuote in v2.7.2 (A, `2026-12-19-guardfix-merge-and-guardquote.md`; waiver `2026-12-19-waiver-guardfix-must1.md`).
-- Done: his go on the README's 293,000 line (finding 15) and, in advance, on the platforms line once v2.7.2 signs on Linux (`2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md`).
-- Done: his go on R9, the README's platforms line (`2026-12-19-go-v2-7-1-readme-platforms.md`); the merge go follows at the lane's head.
-- Done: the GitHub CLI signed in; Releases published for v2.6, v2.6.1 and v2.7 (each tag's own section of `skills/atrio/RELEASE.md`).
-- Claude Code installed and signed in inside the Linux lab: only for v2.7.2's Linux signing.
-- Done: his go on v2.7.1 and v2.7.2, Releases and branch cleanup included (`2026-12-19-request-v2-7-1.md`, item 141); merged and `ceo-trio` remote branches deleted.
-- Done: the named context lines consult accepted (`2026-12-18-named-context-lines.md`); the role windows moved to 400,000 (typed in all three).
-- Done: the benchmark's environment script, now (`2026-12-18-grant-raise-atrio-20261218-5.md`); the CEO opens a fresh `/bench-tl` window in atrio-bench.
-- Done: the go on the standard's new wording (`2026-12-18-go-v2-7-cycle-text.md`).
-- Done: a new project starts from this repository's context lines (A, `2026-12-18-starting-effective-range.md`).
-- Done: the go on Lane Gates' setup instructions (`2026-12-18-go-v2-7-gates-skill.md`).
-- Done: the names for the context lines picked (`2026-12-18-named-context-lines.md`).
-- Done: the `/atrio` window landed the gates in this repository's role windows (c08b12a, record `.claude/atrio_record_2026-12-19.md`, about 4.0M against 12M). Was: the hooks of items 114 and 115 for this repository, and the profile's "Token envelope" and "Not read" paragraphs (`atrio-20261216-2/cto/56`); `.claude/roleopt.json`'s fallback numbers to 550000 and 72, and the profile's notes that still say 300,000 (records `-18-2` and `-18-3`). The first one landed at 48914db.
-- Done: his go on the README, `docs/vision.md` and the manual's wording (`2026-12-17-readme-vision-direction-and-human-read.md`), from the docs gate.
-- Done: his go on Gate1Bash's setup text and the manual's M1 and M2 (`2026-12-19-go-v2-7-gate1bash-skill-and-manual.md`).
-- Done: his go on the v2.7 release note (`2026-12-19-go-v2-7-release-note.md`); the tag follows Docs-Text's merge.
-- Done: no change to the role windows now; measure 400,000 and bring courses of action per seat with v2.7's retro (`2026-12-19-measure-smaller-role-windows.md`, item 135).
+Done items are in `board/decisions/` and this file's history.
 
 ## In flight
 
