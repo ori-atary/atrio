@@ -32,7 +32,8 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **THE GO IS IN** (`2026-12-22-go-models-5-6.md`, `/cto/9`, `/cto/10`): workers and helpers Sonnet 5.6 at medium effort,
   reviewers Opus 5.6 at high; state the effort in every spawn; each lane line names the exact model read from the
   transcript. Signing runs: Claude Code 2.1.354, the role on Opus 5.6 medium, the fixture's sub-agent by full model id.
-- **Running:** review of PR 9, agent `a463d535a10320783` (branch `issue/atrio-20261219-1-spend127`, head f76b7eb); review of PR 10,
+- **PR 9 REVIEWED, ready to merge** (`issue/atrio-20261219-1-spend127`, head f76b7ebe1c39168c5626775339c08d8c17ef6c27; its merging
+  line is on main): run `tools/merge.py` once CIGate1 is out of it. **Running:** review of PR 10,
   agent `a3fd840f57f793f54` (`issue/atrio-20261219-1-checker79`, head f96b5de). Footers already removed.
 - **CIGate1 is merging** at 8fdf73e on its standing PASS (`tools/merge.py`, background shell task `bsx1y48a9`, about 30
   min). When it ends: its MERGED line, the public check read, "released".
