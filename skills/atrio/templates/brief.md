@@ -37,7 +37,7 @@ profile and the guard's config: name them, do not copy them.>
 risk, failure and rollback (§4).>
 **Weak spots.** <Where this brief may be wrong: its inferred and unverified facts, and what it assumed.>
 
-**Messages.** `<the id>/cto/1` (kind: brief). Ack with the id.
+**Messages.** <the id>/cto/1 (kind: brief). Ack with the id.
 
 <At acceptance the CTO adds this last part. Until then the brief ends above; delete this block.>
 ## Product acceptance (CTO), <yyyy-mm-dd hh:mm>

@@ -143,7 +143,9 @@ the intake's. `/atrio` fills it at the intake: how it does so is lane K's.
 | The project's charter | a title that starts "# Charter:", checked last, so a record with `id`, `kind` or `verdict` keeps its own form | the title "# Charter: <the project>"; under it, one line with the date of the confirmation, the path of its record, and that the charter changes only on the CEO's recorded word; the eight parts What it is, For whom, What "working" means, Off-limits, What comes first, People, Unknowns and Changes. Each content line of the first six ends in its source mark, "(the CEO's words)" or "(from the study, confirmed)", or is an Unknown line. An Unknown line names who settles it, by when, and its backlog id. Changes holds "None yet" or dated lines that name a decision file. A WARN over about 60 lines |
 | A consult's answer | a title that starts "# Consult " | the title "# Consult <id>: <the question>"; "Asked by ... on <date> under STANDARD ..."; "The answer"; "Read for it"; "Not read", with words after it; "Who decides what"; "Not answered here" when the answer has question sections; and for a departure from a rule, one of the three answers |
 
-In every form, a line of the template left in angle brackets fails.
+In every form, a line of the template left in angle brackets fails. A limit, by design: the check reads nothing
+inside a code span or block, since records quote commands and template lines there, so a placeholder written inside
+code is not caught. The record templates put none there, and a test holds them to it.
 
 - **What it prints.** One line per fault, `FAIL` or `WARN`; then one line that says the record holds its form or
   does not; then a "Not checked" line. The two warnings: a short brief far over its size, and more than three
@@ -182,8 +184,11 @@ board note").
     that day is compared by its latest commit time with the page's time. A page that gives a date and no clock
     time is dated by its own latest commit.
 - **The refresh time is the machine's local time.** After a valid clock, `hh:mm` or `hh:mm:ss`, the line may hold nothing, or the
-  word `local`. Any other word there is read as a zone, `local` followed by a zone's name included, and gives a
-  stale line that says to write local time; such a page is compared no further. Since `76c5c45` the whole line is read:
+  word `local`. Any other word there, `local` followed by a zone's name included, gives a stale line that says to
+  write local time; such a page is compared no further. The line says the time names a zone when the word looks
+  like one (`UTC`, `Z`, `+02:00`, an upper-case abbreviation such as `CET`), and otherwise names the word itself
+  (`has "(after" after the time`). Markdown around the line is read through: list and quote marks before it, and
+  bold, italic or code marks in it (a bulleted `**Refreshed:**` line reads like a plain one). Since `76c5c45` the whole line is read:
   text after the date that is not a clock, and a clock out of range (an hour over 23, minutes or seconds over 59),
   give a stale line that says the time cannot be read. Refusing a zone is one case; honouring one was many, and it
   failed a review round

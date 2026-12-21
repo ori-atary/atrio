@@ -383,6 +383,64 @@ def test_board_a_clock_out_of_range_cannot_be_read(tmp_path, capsys, heading, te
     assert "the refresh time" in stale[0] and "cannot be read; write local time" in stale[0], out
 
 
+# backlog item 117 (review of 349bafda, Nice 3 and 6): a truthful reason text, and Markdown around the line
+
+@pytest.mark.parametrize("word", ["(after the merge)", ")", "]", "local: after the merge", "local-time", "locale",
+                                  "at noon", "- after"])
+def test_board_a_word_after_the_clock_that_is_no_zone_is_named_as_written(tmp_path, capsys, word):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    joined = word in (")", "]")
+    put(tmp_path, "board/BOARD.md", "# B\nRefreshed: 2026-12-18 08:30%s%s\n" % ("" if joined else " ", word))
+    code, out = board_run(tmp_path, capsys)
+    stale = [line for line in out.splitlines() if line.startswith("STALE")]
+    assert code == 1 and len(stale) == 1, out
+    first = word.split()[0]
+    assert 'has "%s" after the time; write local time' % first in stale[0], out
+    assert "names a zone" not in stale[0], out
+
+
+@pytest.mark.parametrize("zone", [" UTC", "Z", " +02:00", " CET", " (UTC)", " local UTC"])
+def test_board_a_zone_after_the_clock_is_still_named_a_zone(tmp_path, capsys, zone):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    put(tmp_path, "board/BOARD.md", "# B\nRefreshed: 2026-12-18 08:30%s\n" % zone)
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and "names a zone; write local time" in out, out
+
+
+def test_board_a_tab_before_the_word_is_shown_as_one_space(tmp_path, capsys):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    put(tmp_path, "board/BOARD.md", "# B\nRefreshed: 2026-12-18 08:30\tUTC\n")
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and 'the refresh time "2026-12-18 08:30 UTC" names a zone' in out and "\t" not in out, out
+
+
+@pytest.mark.parametrize("form", ["**Refreshed:** {t}", "- Refreshed: {t}", "* **Refreshed:** {t}", "> Refreshed: {t}",
+                                  "*Refreshed:* {t}", "__Refreshed:__ {t}", "Refreshed: `{t}`", "Refreshed: **{t}**",
+                                  "Refreshed: 2026-12-18 **08:30**", "- **Refreshed:** 2026-12-18 `08:30` local."])
+def test_board_markdown_around_the_refresh_line_is_read_through(tmp_path, capsys, form):
+    line = form.format(t="2026-12-18 08:30")
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    put(tmp_path, "board/BOARD.md", "# B\n%s\n" % line)
+    code, out = board_run(tmp_path, capsys)
+    assert code == 0 and "none stale" in out, out          # read, and newer than the decision
+    put(tmp_path, "board/decisions/2026-12-19-d.md", decision("2026-12-19"))
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and "refreshed 2026-12-18 08:30, older than" in out, out    # read, and compared
+
+
+def test_board_markdown_under_the_refresh_heading_is_read_through(tmp_path, capsys):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    for entry in ("- **2026-12-18 08:30** local", "> `2026-12-18 08:30`", "* 2026-12-18 08:30"):
+        _page(tmp_path, True, entry)
+        code, out = board_run(tmp_path, capsys)
+        assert code == 0 and "none stale" in out, (entry, out)
+
+
+def test_board_an_underscore_inside_a_word_stays():
+    assert ck._plain("Refreshed: 2026-12-18 08:30 local, after the_merge") == \
+        "Refreshed: 2026-12-18 08:30 local, after the_merge"
+
+
 def test_board_the_minus_eight_fixture_is_stale_for_the_utc_page_and_right_for_the_local_one(tmp_path, capsys,
                                                                                             monkeypatch):
     put(tmp_path, "board/decisions/2026-12-18-d.md", decision(NEW))

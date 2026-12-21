@@ -595,9 +595,19 @@ def test_a_placeholder_left_in_a_filled_brief_fails_the_check(tmp_path):
     path = tmp_path / "t-20261201-1.md"
     whole = template("brief.md").split("<At acceptance the CTO adds")[0]
     assert faults_of(check, brief_fills(whole, "full"), path, "brief") == []
-    for left in ("<the fact>", "<where it was read>", "<the record>", "<what it is>", "<how, and who>"):
+    for left in ("<the fact>", "<where it was read>", "<the record>", "<what it is>", "<how, and who>", "<the id>"):
         got = faults_of(check, brief_fills(whole, "full", keep=left), path, "brief")
         assert got, "a brief that still holds %s passed the check" % left
+
+
+def test_no_record_template_puts_a_placeholder_inside_code():
+    """The record check reads nothing inside code (its known limit, backlog item 84), so a template placeholder written
+    in a code span or block would pass the check unfilled. The brief's Messages line held one until item 84."""
+    for name in ("brief.md", "lanes.md", "consult.md", "review.md", "charter.md"):
+        text = re.sub(r"^```.*?^```", "", template(name), flags=re.S | re.M)
+        spans = [span for span in re.findall(r"`[^`\n]*`", text) if re.search(r"<[^<>\s][^<>]*>", span)]
+        blocks = [b for b in re.findall(r"^```.*?^```", template(name), flags=re.S | re.M) if "<" in b]
+        assert spans == [] and blocks == [], (name, spans, blocks)
 
 
 def test_a_brief_missing_a_part_of_its_form_fails_the_check(tmp_path):
