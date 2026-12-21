@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-20 23:58 UTC (the CTO's 12-21 scope DONE and accepted: six PRs merged; PR 6 at 882976c; one report sent). Seat
+Last event covered: 2026-12-21 22:15 UTC (re-booted in place after a resume; nothing running; waiting for the CTO's word that the week has reset, then v2.7.2, CIGate1 first). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -63,7 +63,8 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 
 ## Messages sent, not yet acknowledged
 - None (the final report of 23:56 UTC was accepted in the brief).
-- 12-21 05:51 UTC to the Architect: the check-in it missed (no reply needed).
+- 12-21 22:13 UTC to the CTO: re-booted, ready for v2.7.2 and the clear Duet PRs (items 127, 79/84/117, bench L1 minors, the vscode test;
+  item 87 held until the v2.7.2 tag, item 125 after GaugeFix, per the CTO state). To the Architect: check-in, no reply needed.
 
 ## Message ids handled since the last hand-over
 - 2026-12-19: `/cto/78` to `/cto/92`; `atrio-20261219-1` and its `/cto/1` to `/cto/8`; the Architect's `-18-1/architect/13`, `-16-2/architect/40`, `/41`,
