@@ -273,6 +273,9 @@ def raw_git_calls(source, rel):
     scopes = [tree] + [n for n in ast.walk(tree) if isinstance(n, SCOPES)]
     owns = {id(scope): list(_own_nodes(scope)) for scope in scopes}
     assigned = {id(scope): _assigned(owns[id(scope)]) for scope in scopes}
+    declarations = {id(scope): {name: "global" if isinstance(node, ast.Global) else "nonlocal"
+                                for node in owns[id(scope)] if isinstance(node, (ast.Global, ast.Nonlocal))
+                                for name in node.names} for scope in scopes}
     enclosing = {}  # each scope's scopes outside it, innermost first, the module last
     for scope in scopes:
         for node in owns[id(scope)]:
@@ -282,15 +285,21 @@ def raw_git_calls(source, rel):
     def values(scope, name):
         """What `name` may hold where `scope` reads it, as Python resolves a name: the scope's own assignments
         when it has any, else those of the nearest enclosing function, else the module's. A class body is no
-        enclosing scope for the functions inside it."""
-        if name in assigned[id(scope)]:
-            return assigned[id(scope)][name]
-        for outer in enclosing.get(id(scope), []):
+        enclosing scope for the functions inside it. A name declared `global` or `nonlocal` adds its own
+        assignments to the outer scope's."""
+        own = assigned[id(scope)].get(name, [])
+        declared = declarations[id(scope)].get(name)
+        if own and not declared:
+            return own
+        outers = enclosing.get(id(scope), [])
+        if declared == "global":  # `global x; x += [...]` extends the module's value
+            outers = outers[-1:]
+        for outer in outers:
             if isinstance(outer, ast.ClassDef):
                 continue
             if name in assigned[id(outer)]:
-                return assigned[id(outer)][name]
-        return ()
+                return own + assigned[id(outer)][name]
+        return own
 
     for scope in scopes:
         own = owns[id(scope)]
@@ -372,6 +381,10 @@ SAMPLES = [
     ('import subprocess\nGIT: str = "git"\nsubprocess.run([GIT, "log"])\n', "x.py", [3]),
     ('import subprocess\ndef outer():\n    cmd = ["git", "log"]\n    def inner():\n        subprocess.run(cmd)\n'
      '    return inner\n', "x.py", [5]),
+    ('import subprocess\nCMD = ["git"]\ndef f():\n    global CMD\n    CMD += ["log"]\n    subprocess.run(CMD)\n',
+     "x.py", [6]),
+    ('import subprocess\ndef outer():\n    cmd = ["git"]\n    def inner():\n        nonlocal cmd\n'
+     '        cmd += ["log"]\n        subprocess.run(cmd)\n    return inner\n', "x.py", [7]),
     # and what they must not catch: a local name shadows the module's, a class body is no enclosing scope, an
     # annotation with no value assigns nothing, and a module constant that names no git stays quiet
     ('import subprocess, sys\nCMD = ["git", "log"]\ndef f():\n    CMD = [sys.executable, "-V"]\n'
