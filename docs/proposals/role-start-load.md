@@ -21,13 +21,14 @@ counted here at `7cbc0f0`. *Estimate*: characters divided by 2.7, rounded up, th
    105,000 tokens and the floor of the setting about 299,000 to 307,000, not 293,000 (inferred). One run of a tool
    that exists settles it, with no live session (section 6, L1).
 3. **About 7,000 to 17,000 tokens a boot can leave** (estimate), by role, with no rule deleted: each role reads at its
-   boot the parts it needs before it can act, and the rest at a named moment. In a cycle that uses them, about 35 to
+   boot the parts it needs before it can act, and the rest at a named moment. In a cycle that uses them, about 36 to
    42% of the moved parts come back (2.3). Turning the connectors off in the role windows is worth another 6,300
    (measured in print mode).
 4. **A 200,000-token window still cannot run a role by the standard's rule, and no cut to what a role reads can change
    that.** A role that read nothing at all would still need a setting of about 245,000 after a compaction, or 231,000
    in a new window, with the connectors off. With cuts 1 to 4 the floor is about 275,000 to 286,000. One road comes
-   close, for the TL alone, and it needs two rules changed and a person at each hand-over (section 3).
+   close, for the TL alone, and it needs two rules changed and a person at each hand-over. It fits only if the reserve
+   is dropped as well, which is not proposed (section 3).
 5. **The item's premise has changed.** Claude Code's docs, read 2026-12-21, give every current model a 1,000,000-token
    window by default. A 200,000 window is now an older model, a switch someone set, or a gateway's cap (section 5). So
    the reason to cut the start is less who can run ATRIO, and more the working room and the smaller role windows of
@@ -177,7 +178,7 @@ Tokens saved at each boot, estimate unless marked.
 
 | Part | Characters | Tokens | CTO | Architect | TL | Read it when | Who catches a miss |
 |---|---|---|---|---|---|---|---|
-| §2, the invariants table | 2,790 | 1,034 | moves | moves | moves | a guard refuses you, or you are asked what one holds | the guard, for file tools, spawns, messages and merges. For shell commands it is a drift guard, so §3's "never" lines and "What no guard covers" stay at the boot |
+| §2, the invariants table | 2,790 | 1,034 | moves | moves | moves | a guard refuses you, other than at the boot's own test, or you are asked what one holds | the guard, for file tools, spawns, messages and merges. For shell commands it is a drift guard, so §3's "never" lines and "What no guard covers" stay at the boot |
 | §8, from "The context plan" to the end of "The session-start text" | 7,690 | 2,849 | moves | moves | moves | a gate refuses you and its own words are not enough | the gauge says each line and what to do at it, and a gate's refusal names every reason. **Nobody for one rule:** the TL sizes a lane to end under the hand-over line, and that number, 330,000, stands only here, so the TL's skill carries it |
 | §8, the TL's drain | 1,232 | 457 | moves | moves | stays | the TL is draining | the TL's own |
 | §4, steps 2 to 6 | 1,337 | 496 | moves | with the row below | stays | before you write a brief, or a lane is in question | nobody. Step 2 says a brief never makes the TL's decisions |
@@ -228,7 +229,7 @@ average) or already by section (then 9,100).
 The 70,000 is the hand-over room (16,000), the reserve (20,000) and the harness gap (34,000), STANDARD §8.
 
 **The boot figures are gross.** In a cycle that briefs, reviews or records, moved parts come back: §4 steps 2 to 6, §6
-and §15 for the CTO (2,425), §4 and §15 for the Architect (2,830), §5 and §15 for the TL (2,755). That is about 35 to
+and §15 for the CTO (2,425), §4 and §15 for the Architect (2,830), §5 and §15 for the TL (2,755). That is about 36 to
 42% of cut 2. They then sit in the working room and not in the boot load. A cycle that also has to open §8's moved
 range (2,849) keeps only about 1,000 to 2,200 of cut 2's 6,600 to 7,900. So the wording opens it only when a gate's
 own words are not enough: the gauge's lines already say what to do.
@@ -364,12 +365,12 @@ Proposed, for the Architect to correct and the CEO to decide. None of these file
 > Read the rest once after each boot, when its moment comes: §5 before the first worker or reviewer you brief and
 > before the first verdict you record; §15 before you point to a brief, a lane file, a consult, a review or a
 > decision, and then run `"<PY>" -I tools/atrio_check.py --record <file>` on it; §2's invariants when a guard refuses
-> you; §8 from "The context plan" to the end of "The session-start text" when a gate refuses you and its own words are
-> not enough. In what you read at the boot, the warning is the short-step line, the step limit is 50,000 tokens, and a
-> record is a commit, a push or a sent message. Size a lane so that its sub-agent ends under your hand-over line,
-> 330,000 tokens here. Before a reviewer's verdict counts, look for a compaction in its transcript (§5). Where your
-> guard test did not pass or was not run, or your role has no `state_file` in `.claude/roleopt.json`, read every
-> section named here at the boot.
+> you, other than at the boot's own test; §8 from "The context plan" to the end of "The session-start text" when a
+> gate refuses you and its own words are not enough. In what you read at the boot, the warning is the short-step line,
+> the step limit is 50,000 tokens, and a record is a commit, a push or a sent message. Size a lane so that its
+> sub-agent ends under your hand-over line, 330,000 tokens here. Before a reviewer's verdict counts, look for a
+> compaction in its transcript (§5). Where your guard test did not pass or was not run, or your role has no
+> `state_file` in `.claude/roleopt.json`, read every section named here at the boot.
 
 **The CTO's,** the same, with:
 > At every boot read §0, §1, §2 without its invariants table, §3 CTO, §4 steps 1, 7 and 8 and the classes, §7, §8's
@@ -377,9 +378,9 @@ Proposed, for the Architect to correct and the CEO to decide. None of these file
 > §10, §13 and §14. Once after each boot, at its moment: §4 steps 2 to 6 before you write a brief or when a lane is in
 > question; §6 before a waiver, a go or an overrule, or when a stopped lane reaches you; §15 before you point to a
 > brief, a lane file, a consult, a review or a decision, and then run `"<PY>" -I tools/atrio_check.py --record <file>`
-> on it; §2's invariants when a guard refuses you; §8 from "The context plan" to the end of "The session-start text"
-> when a gate refuses you and its own words are not enough; the TL's drain when the TL is draining. A waiver of a
-> security or data-loss finding is the CEO's (§6).
+> on it; §2's invariants when a guard refuses you, other than at the boot's own test; §8 from "The context plan" to
+> the end of "The session-start text" when a gate refuses you and its own words are not enough; the TL's drain when
+> the TL is draining. A waiver of a security or data-loss finding is the CEO's (§6).
 
 and in its step 4, in place of "`board/BACKLOG.md`":
 > the opening lines of `board/BACKLOG.md` and its P0 rows (`grep '| P0 |' board/BACKLOG.md`); the whole of it before
@@ -391,13 +392,14 @@ and in its step 4, in place of "`board/BACKLOG.md`":
 > steps begin), §9, §11 and §13. Once after each boot, at its moment: the rest of §4 when a consult or a brief reaches
 > you; §14 when you are asked about order; §15 before you point to a brief, a lane file, a consult, a review or a
 > decision, and then run `"<PY>" -I tools/atrio_check.py --record <file>` on it; §2's invariants when a guard refuses
-> you; §8 from "The context plan" to the end of "The session-start text" when a gate refuses you and its own words are
-> not enough; the TL's drain when the TL is draining.
+> you, other than at the boot's own test; §8 from "The context plan" to the end of "The session-start text" when a
+> gate refuses you and its own words are not enough; the TL's drain when the TL is draining.
 
 "The same" takes in the command, the meanings and the last sentence of the TL's text. `<PY>` is the interpreter the
 role skill already names.
 
-**STANDARD §8, step 3 of the hand-over,** in place of "at most about 150 lines":
+**STANDARD §8, step 3 of the hand-over,** and the same words in the three `-oldtonew` skills, step 3, and in
+`skills/atrio/templates/state.md`, in place of "at most about 150 lines":
 > at most about 150 lines and 10,000 characters. Never cut a handled message id, an unacknowledged message or an agent id
 > to fit.
 
@@ -414,11 +416,14 @@ sections and moments are the same in every project. These are filled in:
 - the standard's path: where the skill was installed; on a plugin install
   `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/atrio/STANDARD.md`;
 - the check's path, `.claude/atrio/tools/atrio_check.py` in an adopting project, and the board's folder;
-- the hand-over line's number, from the project's own setting.
+- the hand-over line's number, from the project's own setting;
+- the interpreter, `"$ATRIO_PY"` in the role skills `/atrio` writes.
 
-The check on the guard and the `state_file` matters more there: the role skills are drafted before either exists, so
-only the role can tell, at its boot. Cut 7's text is for this repository only. An adopter's backlog, as the template
-writes it, has a `## P0` heading and no level column, so the search above would find nothing.
+The `<p>` inside the line command is the standard's own text and stays as it is: with the project's name in its place,
+the end of the TL's drain is not found. The check on the guard and the `state_file` matters more there: the role
+skills are drafted before either exists, so only the role can tell, at its boot. Cut 7's text is for this repository
+only. An adopter's backlog, as the template writes it, has a `## P0` heading and no level column, so the search above
+would find nothing.
 
 ## 9. What this does not answer
 
