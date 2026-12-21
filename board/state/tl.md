@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 23:48 UTC (Words28 PASS-WITH-MINORS at 541f935, eight small items being folded; Templates28 moving; CIGate1's second merge run going). Seat
+Last event covered: 2026-12-21 23:51 UTC (Templates28 in review at e384ed8; Words28's eight small items being folded; CIGate1's second merge run going). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -32,7 +32,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **The go is in** (`2026-12-22-go-models-5-6.md`, `/cto/9`, `/cto/10`): workers and helpers Sonnet 5.6 at medium effort,
   reviewers Opus 5.6 at high; state the effort in every spawn; each lane line names the exact model read from the
   agent's transcript. A worker may go to Opus after a failed round.
-- **Running: agents `a0b69fe31499bbb4c`** (Words28's items 24 to 31, Sonnet) **and `a8ddf60803a0eaaaa`** (Templates28's move, Sonnet).
+- **Running: agents `a0b69fe31499bbb4c`** (Words28's items 24 to 31, Sonnet) **and `a51db67d7a278083b`** (Templates28's review, Opus).
   Ended (the reviewers of PRs 9 and 10, `a463d535a10320783` and `a3fd840f57f793f54`, have reported).
 - **Lane Monitor149** (item 149, `/cto/11`; 4M/8M): PASS-WITH-MINORS at 69d73196335f273bf12a4788865e8ad5ea9685b6, record on
   main, merging line written: READY. Merge it FIRST after CIGate1 (lane C waits on it), then PRs 9 and 10. After the merge: the Architect adds "or in a
@@ -42,8 +42,8 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   only after v2.7.2's tag; a new head on A must show every gated file's text identical, else it goes back to the CEO).
   - Lane Words28 (A): PASS-WITH-MINORS at 541f935 (record on main); items 24 to 31 of the lane file are being folded. Then a short check of those eight
     by a fresh Opus reviewer (a new head needs its own record), then the head to the CTO TONIGHT, for the CEO in the morning. B needs no new rebase for it.
-  - Lane Templates28 (B): being rebased onto 541f935 with ensures 1's change; the worker does NOT push. I push it with
-    `--force-with-lease=issue/atrio-20261222-6-templates28:6ced688da663483fb5e60cef6d32f416886638da`; then one Opus review.
+  - Lane Templates28 (B): head e384ed8cec96114c4553e91fa34c6c7fd57f2334 on A's 541f935, pushed, in its Opus review. On a PASS: its record; it merges after
+    A, both after v2.7.2's tag.
   - C (GuardQuote, unlisted tools, `ROLE_MATCHER` with Monitor) after Monitor149. D: the role skills' text with `/cto/3`'s additions, for the `/atrio` window.
   - Size C in its lane file, from Monitor149's measured spend, BEFORE it opens; A (additions included), B and D are sized there.
   - Milestone reports only: the trial signing's result, lane A ready for the CEO, or a stop.
