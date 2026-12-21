@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-21 23:54 UTC (past the short-step line: draining, no new sub-agent until the re-boot; CIGate1's second merge run going). Seat
+Last event covered: 2026-12-21 23:55 UTC (Words28's items in at 51db5cc; draining: Templates28's reviewer is the last one; CIGate1's second merge run going). Seat
 generation 3. v2.7 is tagged (990fd7a on f8d0edd); `atrio-20261216-2` is done. The open
 brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M ceiling, every window counted).
 
@@ -32,9 +32,9 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
 - **The go is in** (`2026-12-22-go-models-5-6.md`, `/cto/9`, `/cto/10`): workers and helpers Sonnet 5.6 at medium effort,
   reviewers Opus 5.6 at high; state the effort in every spawn; each lane line names the exact model read from the
   agent's transcript. A worker may go to Opus after a failed round.
-- **DRAINING since 2026-12-21 23:54 UTC** (told to finish and report): agent `a0b69fe31499bbb4c`, branch `issue/atrio-20261222-6-words28`, items 24 to 31, from
-  541f935; agent `a51db67d7a278083b`, the Opus review of `issue/atrio-20261222-6-templates28` at e384ed8. Hand over when both have ended.
-- **After the re-boot, in this order:** (1) the short Opus check of Words28's new head (items 24 to 31), then that head to the CTO; (2) when CIGate1 lands:
+- **DRAINING:** one left, agent `a51db67d7a278083b`, the Opus review of `issue/atrio-20261222-6-templates28` at e384ed8. Hand over when it has ended.
+- **After the re-boot, in this order:** (1) a short Opus check of Words28, 541f935..51db5cc8339665601ae821e8f20f51e03cfcffe2 (items 24 to 31; the launch
+  line's missing `--effort`, lane line of 12-21 23:5x), its record, then that head to the CTO TONIGHT; (2) when CIGate1 lands:
   Monitor149's merge, "released" to the Architect only between merge runs or at their end, Gauge272's opening, the Linux trial signing.
   Ended (the reviewers of PRs 9 and 10, `a463d535a10320783` and `a3fd840f57f793f54`, have reported).
 - **Lane Monitor149** (item 149, `/cto/11`; 4M/8M): PASS-WITH-MINORS at 69d73196335f273bf12a4788865e8ad5ea9685b6, record on
@@ -43,7 +43,7 @@ brief is **`atrio-20261219-1`** (v2.7.1 and v2.7.2; grant 400M central, 550M cei
   reaches the hook. Until it is merged no agent uses the Monitor tool to change files or push.
 - **2.8, brief `atrio-20261222-6`** (85M/125M; contracts in `board/briefs/atrio-20261222-6/lanes.md`; `/cto/2`: build and review now, merge
   only after v2.7.2's tag; a new head on A must show every gated file's text identical, else it goes back to the CEO).
-  - Lane Words28 (A): PASS-WITH-MINORS at 541f935 (record on main); items 24 to 31 of the lane file are being folded. Then a short check of those eight
+  - Lane Words28 (A): head 51db5cc8339665601ae821e8f20f51e03cfcffe2, all 31 items in; last record PASS-WITH-MINORS at 541f935. It needs the short check
     by a fresh Opus reviewer (a new head needs its own record), then the head to the CTO TONIGHT, for the CEO in the morning. B needs no new rebase for it.
   - Lane Templates28 (B): head e384ed8cec96114c4553e91fa34c6c7fd57f2334 on A's 541f935, pushed, in its Opus review. On a PASS: its record; it merges after
     A, both after v2.7.2's tag.
