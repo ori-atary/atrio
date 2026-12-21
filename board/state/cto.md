@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 00:48 local. The TL told of the 2.8 brief's corrected form (no reply needed). The CEO told, and asked for four things: the lab sign-in, 2.1.354 in the terminal, whether the 12-20 22:15 lab session was his, and the paste to Duet (PR 11's findings, item 53 as a PR). The CEO asked for a lighter boot (item 55): consult `atrio-20261222-7` (5M/8M) sent to the Architect, on PR 15, ack awaited; its answer becomes one ask to him. Re-booted in place after the compaction. The TL acked the 2.8 brief `atrio-20261222-6` (85M/125M); its objection accepted (`/cto/2`, sent as `/cto/1`: lanes A, B, C are built and reviewed now, merged only after v2.7.2's tag). The bench TL's fresh window acked `atrio-20261222-5` (14M/21M) and started. vscode PR 11 FAILED its review at dc9e407: own release, its author fixes (`atrio-20261222-4/cto/1`); findings given to the CEO for Duet, as PR 13's were (8f5edf0). Earlier events: git history.
+Last event covered: 2026-12-22 00:49 local. The Architect acked `atrio-20261222-7` and says its own re-boot skipped the standard too; its docs commits wait for the TL's "released" (board-only pushes are safe in a merge run, `docs/merge-tool.md`). The TL told of the 2.8 brief's corrected form (no reply needed). The CEO told, and asked for four things: the lab sign-in, 2.1.354 in the terminal, whether the 12-20 22:15 lab session was his, and the paste to Duet (PR 11's findings, item 53 as a PR). The CEO asked for a lighter boot (item 55): consult `atrio-20261222-7` (5M/8M) with the Architect, on PR 15; its answer becomes one ask to him. Re-booted in place after the compaction. The TL acked the 2.8 brief `atrio-20261222-6` (85M/125M); its objection accepted (`/cto/2`, sent as `/cto/1`: lanes A, B, C are built and reviewed now, merged only after v2.7.2's tag). The bench TL's fresh window acked `atrio-20261222-5` (14M/21M) and started. vscode PR 11 FAILED its review at dc9e407: own release, its author fixes (`atrio-20261222-4/cto/1`); findings given to the CEO for Duet, as PR 13's were (8f5edf0). Earlier events: git history.
 
 ## Now
 - **The CEO's order** (`2026-12-22-start-and-models.md`, `2026-12-21-focus-after-reset.md`): the cleared PRs, v2.7.2, the Linux runs, 2.8, the benchmark, adoption.
@@ -50,7 +50,7 @@ Last event covered: 2026-12-22 00:48 local. The TL told of the 2.8 brief's corre
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-7/cto/1` to the Architect (the lighter boot).
+- None that need an ack.
 
 ## Message ids handled since the last hand-over
 - Next ids: `20261216-2/cto/74`, `20261218-5/cto/6`, `seat/cto/13`.
