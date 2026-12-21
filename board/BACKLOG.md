@@ -5,7 +5,6 @@ Ranked by the CTO, in rank order. What P0 to P3 mean: `.claude/atrio/PROFILE.md`
 
 **In flight:**
 - `atrio-20261219-1`, v2.7.2 (the gauge fixes, the signing on Linux and Windows; v2.7.1 is released).
-- `atrio-20261222-2`, the models and effort levels written into this installation (the CEO's `/atrio` window).
 
 **Parked, to be re-ranked:** `ceo-trio-20261211-2` (public adoption readiness: lane T accepted; lanes P, V and R not
 run since 2026-12-12) and `atrio-20261212-2` (the Architect's design of the next standard revision, overtaken in part

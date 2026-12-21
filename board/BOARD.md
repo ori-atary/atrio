@@ -16,7 +16,7 @@ Refreshed: 2026-12-22 00:37 local.
 - The AGENTS.md text of PR 14: his go, when the CTO brings it with the Architect's added line.
 - The benchmark's grant, when the CTO brings the numbers.
 - The portal Validate on `plugins/claude-code` (`2026-12-21-duet-report-choices.md`): no date.
-- Running: his `/atrio` window on `board/briefs/atrio-20261222-2.md`.
+- This machine's terminal: install Claude Code 2.1.354 (it is on 2.1.346), before the Windows signing run.
 
 Done items are in `board/decisions/` and this file's history.
 
