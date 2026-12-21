@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 00:22 local.
+Refreshed: 2026-12-22 00:36 local.
 
 ## Decisions waiting
 
@@ -12,8 +12,8 @@ Refreshed: 2026-12-22 00:22 local.
 
 ## Next for the CEO
 
-- The Linux lab: 2.1.354 is in, but the TL finds no sign-in. Check `/status` there, and log in again if it shows no account.
-- Running: his `/atrio` window on `board/briefs/atrio-20261222-2.md`. Open: high effort in the Architect's window.
+- The Linux lab: sign in once more, into a separate folder, so that no run spends on the benchmark's key (the CTO gave the steps).
+- Running: his `/atrio` window on `board/briefs/atrio-20261222-2.md`.
 
 - Done: all six PRs merged: the cleanup (`atrio-20261220-1`, accepted), v2.7.2's trimmed plan (PR 8), the 2.8 proposal as a document (PR 7) and the plugin (PR 6, 882976c). 24.2M tokens, role windows 82%. Recorded: item 146, the panel's CEO page, with item 144 for the next .vsix.
 - Done: Wednesday's Linux run agreed (a trial signing and the empty-folder test, by the TL), and his focus after the reset: 2.8 (items 142, 143, 144), the benchmark, adoption lanes; alongside, the token-efficiency retro, the VS Code panel, the backlog (`2026-12-21-focus-after-reset.md`). His step: the sign-in in the Linux lab before Wednesday. v2.7.2 builds from the merged trimmed plan (PR 8).
