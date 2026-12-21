@@ -1,7 +1,7 @@
 # Working with a trio
 
 This is the manual for a person who runs one project with ATRIO and will be its CEO. Read it once from start to
-end. Each part says what you do and what you will see, and ends with where to read more. It describes v2.7. The
+end. Each part says what you do and what you will see, and ends with where to read more. It describes v2.8. The
 rules themselves are in the standard (`skills/atrio/STANDARD.md`): where this page and the standard differ, the
 standard is right.
 
@@ -118,8 +118,8 @@ claude --model <model id> --autocompact <autocompact>
 ```
 
 Then type the role command: `/<p>-cto`, `/<p>-architect` or `/<p>-tl`, where `<p>` is the project folder's name in
-lower case, with hyphens for spaces. The CTO and the TL run on a strong model, the Architect on the deepest you have. Typing the role
-command is what gives the window its seat.
+lower case, with hyphens for spaces. The CTO and the TL run on a strong model, the Architect on a strong model at
+high effort. Typing the role command is what gives the window its seat.
 
 **Which numbers.** `/atrio` gives you the three launch commands at the end of its sitting: use those. The number
 after `--autocompact` is the project's auto-compact setting, which the setup writes into `.claude/roleopt.json`;
@@ -181,8 +181,9 @@ More: STANDARD §2 (who decides what), §3 (the CTO).
 - **Governing files** (the standard, the role skills, the guard's config, the settings) never merge from a
   branch. They change only in an `/atrio` window that you open.
 - **Budgets.** Every estimate is a central figure and a buffered one, in tokens unless your profile names another
-  unit. Spend is read from the harness, never from an agent's guess, and an alarm is raised at 1.5 times the
-  estimate. You set the milestones.
+  unit. Spend is read from the harness, never from an agent's guess. A part at 1.5 times its estimate is a
+  dated line in its record; the alarm goes to the grant's holder when the whole forecast passes the grant.
+  You set the milestones.
 - **What the CTO grants alone.** It may raise a lane's grant once per milestone, by at most half. Any other raise
   comes to you in one line, unless you have set a standing envelope: so many tokens per item and per period.
   Inside the envelope the CTO grants without asking, records each grant and reports each period. The project
