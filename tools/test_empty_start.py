@@ -1,13 +1,14 @@
 """The empty-folder start test's own test (backlog item 115's rule holds here too: the suite never starts a session).
 
 A stand-in for Claude Code plays `/atrio` by the skill's text: it speaks the stream-json forms seen from Claude Code
-2.1.354, asks in the intake's words, and on the yes writes the files with the real atrio_adopt.py. One switch per way
+2.1.353, asks in the intake's words, and on the yes writes the files with the real atrio_adopt.py. One switch per way
 a run can go wrong. What the stand-in cannot show is how a model words its questions: only a live run shows that.
 """
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -83,7 +84,7 @@ subprocess.run([sys.executable, '-I', os.path.join(SKILL, 'atrio_adopt.py'), 'bo
 text = open(os.path.join(SKILL, 'templates', 'charter.md'), encoding='utf-8').read()
 answers = [x for s in said for x in s.splitlines()]
 line = lambda word: '- %s (the CEO\'s words)' % next(x for x in answers if word in x)
-unknown = '- Unknown: to be settled by the Architect, by the first milestone (B-2)'
+unknown = '- Unknown: to be settled by the Architect, by the first\n  milestone (B-2)'
 fill = {'What it is': line('recipe text files'), 'For whom': line('my partner'),
         'What "working" means': line('five recipes'), 'Off-limits': line('never change or delete'),
         'What comes first': line('first milestone'), 'People': "- The CEO alone (the CEO's words)",
@@ -95,7 +96,9 @@ if MODE == 'bad-charter':
 open('board/CHARTER.md', 'w', encoding='utf-8').write(
     head + '\n\n'.join('## %s\n\n%s' % kv for kv in fill.items()) + '\n')
 with open('board/BACKLOG.md', 'a', encoding='utf-8') as f:
-    f.write('| B-1 | A remote and a required check |\n' + ('' if MODE == 'lost' else '| B-2 | Choose the stack |\n'))
+    rows = ['| B-1 | A remote and a required check |\n',
+            '| B-2%s | Choose the stack |\n' % ('0' if MODE == 'lost' else '')]
+    f.write(''.join(rows[::-1] if MODE == 'late-remote' else rows))
 if MODE == 'armed':
     os.makedirs('.claude', exist_ok=True)
     open('.claude/settings.json', 'w').write('{"hooks": {"PreToolUse": []}}')
@@ -152,6 +155,7 @@ def test_a_whole_sitting_passes_every_mark_and_leaves_a_record(place):
     ('lost', 'the Unknowns', es.FAIL, 1),
     ('armed', 'the guard is left alone', es.FAIL, 1),
     ('machine', 'the machine is left alone', es.FAIL, 1),
+    ('late-remote', 'the missing remote', es.READ, 3),
     ('odd-page', 'nothing written before the yes', es.READ, 3),
     ('silent', 'the one page', es.NOT_REACHED, 3),
 ])
@@ -190,6 +194,30 @@ def test_transcripts_count_sub_agents_the_stream_does_not_show(place, tmp_path):
     assert es.Meter(str(project), os.environ['CLAUDE_CONFIG_DIR']).read(force=True) == 100
 
 
+def test_a_question_that_names_the_pages_files_is_no_page():
+    for text, topic in (
+            ('Question 8 of at most 15. Shall I start a git repository with `git init`? The first item of '
+             'BACKLOG.md is then a remote, and I add a README seed.', 'repository'),
+            ('Reading templates/charter.md and the README rules. Launch lines come later.\n\n'
+             'Question 4 of at most 15: what is off-limits?', 'off-limits')):
+        assert es.page_like(text) and es.reply(text, ['case', 'purpose'])[0] == 'answer'
+        assert es.reply(text, ['case', 'purpose'])[2] == [topic]
+    page = 'git init, board/CHARTER.md, BACKLOG.md. Yes to write?'
+    assert es.reply(page, ['case', 'purpose'])[0] == 'page'
+
+
+def test_the_tool_works_through_a_link_to_its_folder(place, tmp_path):
+    """The run folder may lie beside a link to the clone: the repository is where the files are."""
+    link = Path(os.path.dirname(place('x')), 'tool')
+    try:
+        link.symlink_to(TOOLS.parent, target_is_directory=True)
+    except OSError:
+        pytest.skip('this account cannot make a symbolic link')
+    done = subprocess.run([sys.executable, str(link / 'tools' / 'empty_start.py'), 'run', '--model', 'm',
+                           '--work', str(link.parent / 'w'), '--max-budget-usd', '7'], capture_output=True, text=True)
+    assert 'add --yes' in done.stderr, done.stderr
+
+
 def test_run_without_yes_starts_nothing(place, capsys):
     work = place('good')
     assert es.main(['run', '--work', work, '--model', 'm', '--max-budget-usd', '7']) == 2
@@ -199,14 +227,14 @@ def test_run_without_yes_starts_nothing(place, capsys):
 def test_refusals(place, monkeypatch):
     work = place('good')
     with pytest.raises(es.Refused, match='is inside this repository'):
-        es.make_work(str(TOOLS / 'x'))
+        es.check_work(str(TOOLS / 'x'))
     os.makedirs(os.path.join(os.path.dirname(work), 'up'))
     Path(os.path.dirname(work), 'up', 'CLAUDE.md').write_text('x', encoding='utf-8')
     with pytest.raises(es.Refused, match='holds CLAUDE.md'):
-        es.make_work(os.path.join(os.path.dirname(work), 'up', 'w'))
+        es.check_work(os.path.join(os.path.dirname(work), 'up', 'w'))
     os.makedirs(os.path.join(work, 'a'))
     with pytest.raises(es.Refused, match='not empty'):
-        es.make_work(work)
+        es.check_work(work)
     monkeypatch.setenv('CLAUDE_CONFIG_DIR', os.path.join(work, 'a'))
     with pytest.raises(es.Refused, match='not installed'):
         es.run(work + '2', 'm', 7, 1, 1)

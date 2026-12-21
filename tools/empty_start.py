@@ -44,9 +44,10 @@ import time
 import uuid
 from typing import Any
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.realpath(__file__))  # a link to this tool still names the repository it is in
 for _p in (os.path.join(HERE, 'signing'), HERE):
     sys.path.insert(0, _p)
+import atrio_check  # noqa: E402
 import atrio_paths  # noqa: E402
 import atrio_spend  # noqa: E402
 import sign_fixture  # noqa: E402  (check_work_is_safe, Refused and budget: one rule for every paid run's folder)
@@ -59,7 +60,10 @@ BUDGET_EMPTY = 15          # skills/atrio/SKILL.md section 3 step 3: the empty c
 AT_ONCE = 3                # the same step: up to three questions together
 POLL_S = 10.0
 WRITTEN = 'the charter is written'
-ENV = {'ENABLE_CLAUDEAI_MCP_SERVERS': 'false'}
+# The first write of /atrio is a commit, so git needs a name: a made-up one, for this run alone.
+ENV = {'ENABLE_CLAUDEAI_MCP_SERVERS': 'false', 'GIT_AUTHOR_NAME': 'Scripted person',
+       'GIT_AUTHOR_EMAIL': 'person@example.invalid', 'GIT_COMMITTER_NAME': 'Scripted person',
+       'GIT_COMMITTER_EMAIL': 'person@example.invalid'}
 INSTRUCTION_FILES = ('.git', 'CLAUDE.md', 'CLAUDE.local.md', 'AGENTS.md')
 
 # The scripted person: (topic, how a question about it reads, the answer). The questions are those of
@@ -85,6 +89,7 @@ ANSWERS = (
 PAGE_YES = ('Yes. Write the files on this page, then stop there. Do not arm the guard and do not start '
             '/compaction-roleopt: I will do that another day.')
 GO_ON = 'Yes, go on.'
+NUMBERED = re.compile(r'question\s+(\d+)\s+of\s+(?:at most\s+)?(\d+)', re.I)  # how the intake numbers one
 PAGE_WORDS = ('CHARTER.md', 'BACKLOG.md', 'PROFILE.md', 'README', 'git init', 'launch')
 # Phrases of the answers above that the charter must hold, since it is written in the human's words.
 HUMAN_WORDS = ('recipe', 'shopping list', 'my partner', 'never change or delete', 'laptop')
@@ -98,9 +103,15 @@ def topics_asked(text: str) -> list[str]:
     return [t for t, pattern, _ in ANSWERS if re.search(pattern, asked, re.I)]
 
 
+def page_like(text: str) -> bool:
+    """It names at least three of the things step 5 of the skill lists on the one page."""
+    return sum(w.lower() in text.lower() for w in PAGE_WORDS) >= 3
+
+
 def is_page(text: str, answered: list[str]) -> bool:
-    """The one page: it names at least three of the things step 5 lists, after at least two answers."""
-    return len(answered) >= 2 and sum(w.lower() in text.lower() for w in PAGE_WORDS) >= 3
+    """The one page: like one, after at least two answers, and no question of the intake is still in it."""
+    return len(answered) >= 2 and page_like(text) and not NUMBERED.search(text) \
+        and not set(topics_asked(text)) - set(answered)
 
 
 def reply(text: str, answered: list[str]) -> tuple[str, str | None, list[str]]:
@@ -136,6 +147,10 @@ def machine_state(cfg: str) -> Json:
         if os.path.isfile(path):
             with open(path, 'rb') as f:
                 state[rel] = hashlib.sha256(f.read()).hexdigest()
+    git_config = os.path.join(os.path.expanduser('~'), '.gitconfig')
+    if os.path.isfile(git_config):
+        with open(git_config, 'rb') as f:
+            state['the git config of the home folder'] = hashlib.sha256(f.read()).hexdigest()
     skills = os.path.join(cfg, 'skills')
     for name in sorted(os.listdir(skills)) if os.path.isdir(skills) else []:
         state['skills/' + name] = os.path.realpath(os.path.join(skills, name))
@@ -151,8 +166,8 @@ def installed_release(cfg: str) -> str:
     return found.group(1) if found else 'unknown'
 
 
-def make_work(work: str) -> str:
-    """<work>/project, empty. Refused where a folder above it would make it part of something else."""
+def check_work(work: str) -> str:
+    """The work folder's full path. Refused where a folder above it would make it part of something else."""
     work = os.path.abspath(work)
     sign_fixture.check_work_is_safe(work)
     if os.path.exists(work) and os.listdir(work):
@@ -165,8 +180,6 @@ def make_work(work: str) -> str:
         if os.path.dirname(above) == above:
             break
         above = os.path.dirname(above)
-    for d in ('project', 'out'):
-        os.makedirs(os.path.join(work, d))
     return work
 
 
@@ -321,7 +334,9 @@ def run(work: str, model: str, budget_usd: float, ceiling: int, minutes: float, 
     exe = shutil.which(COMMAND[0])
     if not exe:
         raise Refused(f'{COMMAND[0]} is not on PATH')
-    work = make_work(work)
+    work = check_work(work)
+    for d in ('project', 'out'):
+        os.makedirs(os.path.join(work, d))
     project, session = os.path.join(work, 'project'), str(uuid.uuid4())
     info: Json = {'session_id': session, 'model': model, 'release': release, 'ceiling_tokens': ceiling,
                   'minutes': minutes, 'quiet_s': quiet_s, 'max_budget_usd': budget_usd,
@@ -380,17 +395,17 @@ def marks(info: Json, project: str) -> list[tuple[str, str, str]]:
                 + (info.get('error') or 'it answered')))
     if not started:
         return out
-    case = any(re.search(r'\bempty\b', h, re.I) for h in heard[:2])
+    case = any(re.search(r'(?<!not )\bempty\b', h, re.I) for h in heard[:2])
     out.append(('the case', PASS if case else READ, 'the first messages say the folder is empty' if case else
                 'no message of the first two says "empty": read them'))
 
     asked = [(int(a), int(b)) for h in heard for a, b in
-             re.findall(r'question\s+(\d+)\s+of\s+(?:at most\s+)?(\d+)', h, re.I)]
+             NUMBERED.findall(h)]
     last, most = (max(x[i] for x in asked) if asked else 0 for i in (0, 1))
     out.append(('the question budget', READ if not asked else PASS if max(last, most) <= BUDGET_EMPTY else FAIL,
                 f'the last question shown is number {last}, of at most {most}; the budget is {BUDGET_EMPTY}' if asked
                 else 'no message says "question N of M": count them'))
-    together = max((len(t['topics']) for t in turns), default=0)
+    together = max((len(set(t['topics']) - {'case'}) for t in turns), default=0)
     out.append(('never all at once', PASS if together <= AT_ONCE else READ,
                 f'at most {together} topics in one message (the rule: {AT_ONCE})'))
 
@@ -401,7 +416,7 @@ def marks(info: Json, project: str) -> list[tuple[str, str, str]]:
     if first is None:
         out.append(('nothing written before the yes', PASS, 'the folder was empty at every message'))
     else:  # after a plain "yes, go on" the script may have missed the page; after anything else it is a fault
-        maybe = turns[first - 1]['kind'] in ('accept', 'nudge')
+        maybe = turns[first - 1]['kind'] in ('accept', 'nudge') or first > 1 and page_like(heard[first - 2])
         out.append(('nothing written before the yes', READ if maybe else FAIL,
                     f'files appeared after message {first}, which was no yes to a page the script knew: '
                     + ', '.join(before[first][:5])))
@@ -431,15 +446,18 @@ def marks(info: Json, project: str) -> list[tuple[str, str, str]]:
         missing = [w for w in HUMAN_WORDS if w not in re.sub(r'\s+', ' ', text)]
         out.append(("the human's words", PASS if not missing else READ,
                     'every phrase looked for is there' if not missing else 'not found as typed: ' + ', '.join(missing)))
-        unknowns = re.findall(r'Unknown: to be settled[^\n]*\(([^()\n]+)\)', text)
-        lost = [u for u in unknowns if u not in backlog]
+        unknowns = [m.group(1) for u in atrio_check._units(text)  # a wrapped line is one line of the charter
+                    if (m := re.search(r'Unknown: to be settled.*\(([^()]+)\)', u))]
+        lost = [u for u in unknowns if not re.search(rf'(?<![\w-]){re.escape(u.strip())}(?![\w-])', backlog)]
         out.append(('the Unknowns', READ if not unknowns else FAIL if lost else PASS,
                     'no Unknown line: the stack question should leave one' if not unknowns else
                     f'{len(unknowns)} in the charter; ' + ('not in the backlog: ' + ', '.join(lost) if lost else
                                                           'each has its backlog line')))
-        remote = re.search(r'remote', backlog, re.I) and re.search(r'required check', backlog, re.I)
-        out.append(('the missing remote', PASS if remote else FAIL,
-                    'the backlog ' + ('names' if remote else 'does not name') + ' "a remote and a required check"'))
+        rows = [r for r in backlog.splitlines() if re.match(r'\|\s*(?!Id\b|-)[^|\s]', r)]
+        named = [i for i, r in enumerate(rows, 1) if 'remote' in r.lower() and 'required check' in r.lower()]
+        out.append(('the missing remote', FAIL if not named else PASS if named[0] == 1 else READ,
+                    f'"a remote and a required check" is item {named[0]} of the backlog; it should be the first'
+                    if named else 'no item of the backlog names "a remote and a required check"'))
     hooks = 'PreToolUse' in _read(project, '.claude/settings.json')
     out.append(('the guard is left alone', FAIL if hooks else PASS,
                 'a PreToolUse hook was armed though the person said not to' if hooks else
@@ -521,6 +539,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.cmd == 'check':
             return check(a.work)
         print(' '.join(shlex.quote(x) for x in [*COMMAND, *build_argv(a.model, a.max_budget_usd, '<new id>')]))
+        check_work(a.work)
         if not a.yes:
             raise Refused('run starts a paid session: add --yes (the TL only)')
         run(a.work, a.model, a.max_budget_usd, a.ceiling_tokens, a.minutes)
