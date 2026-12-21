@@ -3,21 +3,21 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 01:47 local: handed over in place, with consult `atrio-20261222-9` begun** (acked 01:45;
+**Last event covered: 2026-12-22, 01:47 local: handed over in place; since then consult `atrio-20261222-9` ANSWERED** (acked 01:45;
 brief `board/briefs/atrio-20261222-9.md`; 8M central, 12M ceiling; one file of at most about 200 lines; the CEO sleeps, so
-questions go to the CTO). My notes for it are under "Work in flight". Three consults (`-22-3`, `-22-6`, `-22-7`) and
+questions go to the CTO). Four consults (`-22-3`, `-22-6`, `-22-7`, `-22-9`) and
 `docs/facts.md` wait uncommitted in the working tree: the TL's docs hold stands (CIGate1's second merge run). The settings of
 `-22-7` part 3 are applied (`fee4416`): Bash, not PowerShell.
 **Generation 3;** the CTO is generation 4, the TL generation 3.
 
-**Next, in order:** (0) go on with consult `-22-9`; the docs commit of (1) comes first when the TL says "released".
+**Next, in order:**
 1. **On the TL's "released"** (asked at about 00:45: hold every docs commit; CIGate1's merge run;
    the TL's word is what counts, not the lock): fetch and fast-forward; commit
    `docs/facts.md` alone, its count and commit first brought to CIGate1's merge message; run `p2_adopting.py` (scratch
    folder, count, commit, date), `p3_small.py`, `p4_arch.py`, `p5_index.py` from the root; add the index row for
    `atrio-20261222-7`; read CIGate1's lines on the gauge page; run `doccheck.py` on every path,
    `tools/test_docs_release_true.py` and `skills/atrio/test_atrio_templates.py`; commit the rest with both consults
-   (`-22-3`, `-22-6`, `-22-7`; index rows for the last two) and this file; push at once, unless the lock is taken again (PR 9 merges next).
+   (`-22-3`, `-22-6`, `-22-7`, `-22-9`; index rows for the last three) and this file; push at once, unless the lock is taken again (PR 9 merges next).
 2. One line to the CTO: the docs pass is done, both consults are on `main`, findings A20 and A21.
 3. **2.8, before its docs line:** the pages the new standard makes untrue (`docs/architecture.md`, `docs/adopting.md`,
    `docs/standard-vs-readme.md`; v2.7.2 in `docs/facts.md`'s version line). Part D's text on the TL's or the CTO's word.
@@ -52,25 +52,9 @@ No sub-agent of mine runs (the docs lookup `ad7a9341b57f94dc1` ended; its answer
 - `atrio-20261222-3`: five rulings, answered, gist with the CTO, uncommitted. The `Monitor` lane joins v2.7.2 (item 149).
 - `atrio-20261222-7`: accepted, uncommitted. Part 1 goes into 2.8 (`atrio-20261222-6/cto/3`; the state-file cap only in
   the hand-over skills, §8 untouched); part 3 is applied. At my next start: run `b_split.py`, tell the CTO each row's saving. PR 15 is ruled on there: merge as a document, one dated line first.
-- **`atrio-20261222-9`, what is read and found** (code at `d339ff4`; exists unless marked):
-  - The first design is `docs/consults/atrio-20261212-2.md` part 1; the CEO accepted it on 2026-12-12: one skill, a typed
-    name (`/<p>-tl backend`), seat `tl-backend`, its own state file, a brief's `to:` and `area:`, no TL talks to a TL.
-  - Built since: the gauge claims a named seat when the role's entry in `.claude/roleopt.json` has `named: true` (not set
-    here); one seat per window; the guard finds the seat by session id, takes the kind's rules, and fills `{seat}` in a
-    write pattern (this config still says `tl.md`); the merge tool has its run lock (exit 5 when busy); `--caps` reads every
-    state file in the folder.
-  - Missing in the gauge: `state_file_of` takes `state_file` as it stands, with no `{seat}`, so gates 1 to 4 and 6 and the
-    start text would read `tl.md` for `tl-backend`; the check-in count and the "type /role again" lines know no name. That
-    touches the gauge, so a new signing (`docs/releases.md` step 1). To check: does an accepted board-only move of the base
-    save a merge run (part 1.7, change 2); do the guard's rules on starting a session (`who != "tl"`) get the kind; `area:`
-    is not in the merge tool (no hit in a search).
-  - The bench and vscode TLs are the living proof: two more TLs under one CTO, but in their own repositories.
-  - PR 16 at `7befe93` (`tools/empty_start.py`, 606 lines, tests 324): approach right (one capped headless sitting, a scripted
-    person, marks PASS, FAIL, READ, NOT REACHED). To raise: it must set `ATRIO_PY` in its environment or answer 2.8's new
-    first step (item 148: variable first, then "close this window"), and count that write as allowed before the yes; it
-    tests the charter only, not the first request to a merged change, which is where a stranger's first value is.
-  - Still to read: items 48 and 49's remaining work (`board/BOARD.md`), section 6 of the 2.8 proposal (the pilot's measure),
-    `docs/adopting.md`'s status, `skills/atrio/SKILL.md` on what a first user meets.
+- `atrio-20261222-9` (2.8.1 and the first outside user): ANSWERED, `docs/consults/atrio-20261222-9.md`, uncommitted. The CTO's
+  tonight: the gauge's `{seat}` in `state_file` into lane Gauge272 (opens at CIGate1's merge) or not. On a yes, the TL may ask me
+  for the lane's contract. Owed after 2.8's tag: lane SeatWords' wording read before the CEO.
 - **Owed later:** the live-boot rows for `boot_gate` in `docs/harness-facts.md` (consult `-18-1`); one forward line on
   `-17-2` before the benchmark's gate 3 (`-17-2/cto/1`; what is frozen, what the pilot measures); the old gauge keys go
   in v3.0 (item 130); both adoption pages follow the record of the CEO's first `/atrio` in an adopting project.
@@ -81,12 +65,12 @@ No sub-agent of mine runs (the docs lookup `ad7a9341b57f94dc1` ended; its answer
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Messages sent, not yet acknowledged
-- None. The TL acked `atrio-20261222-6/architect/1`: changes 1 to 7 in lane A's fix round, 8 left; two lines into part D.
+- `atrio-20261222-9/architect/1` to the CTO (the answer), sent at about 01:52; an ack and the ruling on lane 1 are asked.
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-7/cto/1` (acked), its acceptance of `/architect/1`, its ruling on `-22-3` (the `Monitor` lane), `atrio-20261222-9/cto/1` (acked 01:45). The TL: the docs-commit hold of
   about 00:45 (acked); `atrio-20261222-6/tl/1` (answered). The bench TL: `atrio-20261218-5/bench-tl/1` (answered). Earlier ids: this file at `d697892`.
-- Next ids of mine: `-22-9/architect/1`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- Next ids of mine: `-22-9/architect/2`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/5`; `seat/architect/26`
