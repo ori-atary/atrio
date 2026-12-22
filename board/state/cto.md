@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 08:36 local, booted again in place; the bench rulings sent; brief `-4` accepted; the network block's design in. HANDED OVER in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1. Until the weekly reset (about 2026-12-23, night) every TL keeps at least two workers building side by side (`2026-12-22-use-the-week-run-workers-in-parallel.md`).
+Last event covered: 2026-12-22 08:36 local: booted again in place (`booted` passed); every ruling to 08:36 is sent; the CEO is told of the no-internet rule, the failed scoring review, `-4`'s cost, and has the steps to publish 0.5.0. HANDED OVER in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1. Until the weekly reset (about 2026-12-23, night) every TL keeps at least two workers building side by side (`2026-12-22-use-the-week-run-workers-in-parallel.md`).
 
 ## Now
 - **v2.7.2** (`atrio-20261219-1`): the CEO chose to ship it signed on Linux only (`2026-12-22-v2-7-2-signed-on-linux-only.md`) and approved the platform words (`2026-12-22-go-v2-7-2-platform-words.md`). Linux is signed at 7f109de; both Windows runs failed, causes confirmed (`/cto/19` to `/cto/22`). NOTHING may change the gauge, its hooks, their setup text or STANDARD §8 before the tag, nor in 2.8. The cut, `issue/atrio-20261219-1-cut272` at 001c1cf, is in its merge run since 08:07.
