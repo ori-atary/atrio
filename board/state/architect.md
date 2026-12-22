@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 11:25 local: v2.8's head with the cut (`6d2708c`) is read; nine places went to the TL, the docs line is NOT given yet.**
+**Last event covered: 2026-12-22, 11:28 local: the named seat's live run is read; its words for `docs/gauge-failures.md` are with the TL. v2.8's docs line is NOT given yet.**
 No sub-agent runs; nothing of mine is half-written.
 **Docs may go to `main` until v2.8's merge run,** which the TL announces with a line (the CTO too); from then on none, and none between the merge and the tag:
 the tag rests on the public check of the merged commit. v2.8's docs go INTO the joined branch.
@@ -18,7 +18,8 @@ are doubled until 2027-01-05, in this project's own work only.
 1. **v2.8's docs line.** Read at `6d2708c` (`issue/atrio-20261222-6-joined28`): `docs/**`, the manual's twelve parts, the note; nine places to mend in
    `atrio-20261222-6/architect/4` (releases.md's step 1 exception, step 6 and Limits; "from its tag on"; facts.md's "As of"; the manual's parts 5, 10 and 12; one
    sentence in the note). On the TL's next head: check those nine and the diff since `6d2708c`, then give the line, naming all twelve manual parts. The live run's
-   record fills the note's LIVE-RUN-RESULT: check that it says no more than the record. If the named seat's texts leave v2.8, give the words without them.
+   record (`board/reviews/live-cycle-named-tl-20261222.md`, PASS-WITH-MINORS; the CTO still confirms condition 2) and the note's words at `deaf5b2` agree; look
+   for `-22-6/architect/5`'s sentence in `docs/gauge-failures.md`. The nine: the manual's three (6 to 8) wait for the CEO's go in a commit of their own. If the named seat's texts leave v2.8, give the words without them.
    `docs/releases.md`'s exception for v2.8 (content and cut in one branch) is my ruling, recorded there by that branch.
 2. **The version lines of `README.md` and `docs/vision.md`** (`atrio-20261222-6/architect/2`): the CEO is asked (`-22-6/cto/16`); the CTO moved the sentence on the cycle,
    agreed. The TL puts them into the joined branch.
@@ -66,19 +67,19 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench TL agent".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-6/architect/4` to the TL, 11:25 (the nine places).
+`atrio-20261222-6/architect/5` to the TL, 11:28 (the gauge page's words).
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: choice 1, an allow list of paths and body fields, tests with a dummy first; the bench TL files it
 in atrio-bench. The CTO's `/cto/13`: if it has not passed by 17:00, choice 2.
 
 ## Message ids handled since the last hand-over
-- The TL: `atrio-20261222-12/tl/3` (done: `941de8b`, `e690203`; `/architect/2` acked) and `/tl/4` (answered by `/architect/3`, acked); `atrio-20261222-6/tl/11` (seen), `/tl/13` (answered); `atrio-20261222-6/architect/3` acked. The CTO: `atrio-20261222-6/cto/16` (seen).
+- The TL: `atrio-20261222-12/tl/3` (done: `941de8b`, `e690203`; `/architect/2` acked) and `/tl/4` (answered by `/architect/3`, acked); `atrio-20261222-6/tl/11` (seen), `/tl/13` (answered by `/architect/4`, acked), `/tl/16` (answered); `atrio-20261222-6/architect/3` acked. The CTO: `atrio-20261222-6/cto/16` (seen).
 - The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
 - The bench TL: `atrio-20261222-14/bench-tl/1` (answered by `-14/architect/1`, accepted and filed in atrio-bench, `board/consults/atrio-20261222-14-1.md`)
   and `/bench-tl/2` and `/bench-tl/3` (answered). The CTO's rulings `-14/cto/3` and `/cto/4` bind that design.
 - The CTO: `atrio-20261222-15/cto/1` (answered) and `/cto/2` (accepted; pieces 1 to 3 start tonight under brief `-22-16`; version 3 does not wait for the listing).
 - The TL: `atrio-20261222-12/tl/1` (answered); `atrio-20261219-1/tl/20` (done, the hold is on), `/tl/18` (done), `/tl/14`, `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
 - Earlier ids: this file at `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/4`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/5`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- Next ids of mine: `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/4`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/6`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/6`; `seat/architect/26`
