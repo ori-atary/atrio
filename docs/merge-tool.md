@@ -108,7 +108,7 @@ Docs-only branches have landed since: `74019dc` later the same day, then `733cd9
 
 ## Use
 
-    python tools/merge.py issue/<slug> <full 40-character head> [--brief ID] [--repo DIR]
+    python tools/merge.py issue/<slug> <full 40-character head> [--brief ID] [--repo DIR] [--local-branch]
 
 `--repo` is the main checkout; by default it is found from the current folder. `--brief` is required for a
 docs-only branch, which has no verdict to take the brief from. When a verdict exists, it must carry that brief.
@@ -124,10 +124,38 @@ docs-only branch, which has no verdict to take the brief from. When a verdict ex
 
 `--help` prints the same list.
 
+### A branch that is only in this repository
+
+`--local-branch` reads the branch from this repository's own `refs/heads/issue/<slug>` instead of fetching it from
+`origin`. Use it for a fix that must stay private until it is merged. It is not in release v2.8.
+
+- The head named must be that local branch's head when the run starts.
+- `origin` must have no branch of that name, in any letter case. The tool asks `origin` itself, not a
+  remote-tracking ref, and refuses when it cannot ask. A branch that `origin` has is public already: run without the
+  option.
+- Everything else is as for a branch on `origin`: the records, the verdict, the classes, the CEO's go, the required
+  check, the run lock, the board-only re-merge and the merge commit's two parents. The merge commit also says
+  `Branch taken from: this repository, not origin`.
+- The tool pushes the merge commit to the integration branch and nothing else, never the branch. A run that is
+  refused, or whose required check fails, pushes nothing.
+
+**What becomes public with the merge:** every commit of the branch, with its message and every version of every file
+in it, a later-removed line included. Fold the branch into the commits you are willing to publish before it is
+reviewed, since a fold changes the head.
+
+**Limits:**
+- The records the tool reads are on `origin` before the merge: the verdict, the lane's state line and any waiver or
+  go name the branch and its head. Write them, and the brief, so that they say nothing that must stay private.
+- When `origin` receives a push and then rejects it (the base moved in that instant, or a rule on the host), the
+  branch gets no ref there, but what was uploaded is the host's to discard.
+- The tool only asks about a branch of that name. It does not look for the same commits under another name, tag or
+  remote, and it does not hold back any push but its own.
+
 ## What stands in for a PR and a required check
 
 - **A PR** is the branch `issue/<slug>` on `origin` at a named head. The tool fetches and refuses unless the branch
-  is at the head given.
+  is at the head given. With `--local-branch` it is this repository's own branch of that name ("A branch that is only
+  in this repository").
 - **A required check** is the allowed-text scan and the guard probe (below), then the full suite,
   `python -m pytest skills tools -q -p no:cacheprovider`, run by the tool
   with its own interpreter and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, in a scratch worktree, on the merge of that head
@@ -243,7 +271,10 @@ never a failure after a push. (A re-run that finds the branch already merged is 
 fast-forward the main checkout. A busy lock is not a refusal either: it prints `BUSY:` and exits 5.)
 
 - The branch is not `issue/<slug>`, the head is not a full lower-case sha, or the brief id is malformed.
-- `origin` has no such branch, or the branch is not at the head named.
+- `origin` has no such branch, or the branch is not at the head named. When the branch is only in this repository,
+  the refusal names `--local-branch`.
+- With `--local-branch`: `origin` has a branch of that name or cannot be asked, this repository has no such branch,
+  or it is not at the head named.
 - `origin/main` has no readable `.claude/atrio.json`, or that config and the main checkout's own config name
   different integration branches, or the main checkout's config cannot be read.
 - **A malformed key of the three** (`integration_branch`, `required_check`, `records`): every merge is refused
@@ -563,7 +594,8 @@ lists tracked files or opens a path under `board/` marks it.
 ## The merge commit
 
 It names the brief, the branch, the head, the verdict file (or "none (docs-only branch)"), each waiver and go file it
-relied on, and the suite's literal result line.
+relied on, and the suite's literal result line. A run with `--local-branch` adds `Branch taken from: this repository,
+not origin`.
 
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
 own first parent: `Tested base:` (the base the required check ran on), `Base:` (the new base, with the number of

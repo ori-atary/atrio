@@ -1,6 +1,6 @@
 """The merge tool of ATRIO (brief ceo-trio-20261211-1, lane C).
 
-    python tools/merge.py <branch> <head> [--brief ID] [--repo DIR]
+    python tools/merge.py <branch> <head> [--brief ID] [--repo DIR] [--local-branch]
 
 `<branch>` is `issue/<slug>` and `<head>` its full 40-character sha. The tool takes the run lock (one run at a time
 per main checkout), fetches, refuses unless `origin`'s branch is at that head, checks STANDARD section 6's four
@@ -10,6 +10,8 @@ pushes that exact commit to `origin`'s integration branch with a plain push, the
 When the push is rejected because that branch moved on the board only, it merges again on the new base, runs every
 check but the suite again there, and pushes that (at most three times). The contract, every refusal and the record formats are in
 `docs/merge-tool.md`; this docstring only fixes the exit codes.
+With `--local-branch` the branch is this repository's `refs/heads/<branch>` and origin must have no branch of
+that name; the tool pushes the merge commit only, so the branch is never pushed as a branch.
 
 Exit codes
   0  merged and the main checkout advanced, or already merged and nothing left to advance
@@ -1396,12 +1398,14 @@ def check_untouched(scratch_path, tree, what):
         raise Refusal("%s changed the index of the scratch worktree; the merge result is not the tested one" % what)
 
 
-def merge_message(branch, head, built, result, moved=None):
+def merge_message(branch, head, built, result, moved=None, local=False):
     """The merge commit's message. `moved`, for a board-only re-merge: (tested base, new base, commits between them,
     the marked tests' result line)."""
     lines = ["Merge %s (brief %s)" % (branch, built.brief), "",
              "Brief: %s" % built.brief, "Branch: %s" % branch, "Head: %s" % head,
              "Verdict: %s" % (built.verdict_file or "none (docs-only branch)")]
+    if local:
+        lines += ["Branch taken from: this repository, not %s" % REMOTE]
     lines += ["Record: %s" % r for r in built.named]
     if built.records_at:  # records on another branch: the commit they were read at (ruling atrio-20261214-1/cto/3)
         lines += ["Records: %s/%s at %s" % (REMOTE, built.settings.records_branch, built.records_at)]
@@ -1624,7 +1628,10 @@ def build(repo, base_sha, branch, head, brief, scratch, base=BASE):
 
 
 def _push(scratch_path, merged, base=BASE):
-    push = git(["push", "--quiet", REMOTE, "%s:refs/heads/%s" % (merged, base)], scratch_path, check=False)
+    # --no-follow-tags: a `push.followTags` setting would publish a tag on the branch's commits even when the push of
+    # the integration branch is rejected
+    push = git(["push", "--quiet", "--no-follow-tags", REMOTE, "%s:refs/heads/%s" % (merged, base)], scratch_path,
+               check=False)
     return push.returncode == 0, push.stderr.decode("utf-8", "replace").strip()
 
 
@@ -1699,7 +1706,7 @@ def compare_results(repo, tested_base, new_base, tested_tree, new_tree):
         ", ".join(show(n.decode("utf-8", "replace")) for n in differ[:5]))
 
 
-def remerge(repo, branch, head, brief, tested, result, scratch):
+def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
     """After a rejected push: when the base moved on the board only, merge again on the new base, run every check
     but the suite again there (the same `build`), compare the two results exactly, run the marked tests on the new
     tree and push, naming both bases. Any other move returns exit 3, as before. A refusal on the new base (a verdict
@@ -1738,7 +1745,7 @@ def remerge(repo, branch, head, brief, tested, result, scratch):
             marked = run_marked_tests(again.path, new_base, base)
             check_untouched(again.path, rebuilt.tree, "the marked tests")
             rebuilt = records_before_push(repo, rebuilt, branch, head, brief)
-            message = merge_message(branch, head, rebuilt, result, (tested.base, new_base, count, marked))
+            message = merge_message(branch, head, rebuilt, result, (tested.base, new_base, count, marked), local)
             merged = git_text(["commit-tree", rebuilt.tree, "-p", new_base, "-p", head, "-F", "-"], again.path,
                               input_bytes=message.encode("utf-8"))
             pushed, err = _push(again.path, merged, base)
@@ -1753,7 +1760,7 @@ def remerge(repo, branch, head, brief, tested, result, scratch):
     return EXIT_PUSH_REJECTED
 
 
-def merge(repo, branch, head, brief):
+def merge(repo, branch, head, brief, local=False):
     """One run, under the run lock from before the first fetch to after the fast-forward. Raises Busy when another
     run holds the lock."""
     lock = RunLock(repo)
@@ -1765,14 +1772,57 @@ def merge(repo, branch, head, brief):
             lock.write(run_label(repo, branch, head, scratch.root))
             if previous:
                 clean_after_a_dead_run(repo, previous, lock.path)
-            return _merge(repo, branch, head, brief, scratch)
+            return _merge(repo, branch, head, brief, scratch, local)
         finally:
             scratch.close()
     finally:
         lock.release()
 
 
-def _merge(repo, branch, head, brief, scratch):
+def origin_has_branch(repo, branch):
+    """(True or False, None), or (None, why) when origin cannot be asked. Origin itself is asked, because a
+    remote-tracking ref may be stale or absent. Names compare without case: a case-insensitive filesystem finds a
+    local ref under either."""
+    asked = git(["ls-remote", "--quiet", REMOTE, "refs/heads/*"], repo, check=False)
+    if asked.returncode != 0:
+        return None, asked.stderr.decode("utf-8", "replace").strip()
+    want = ("refs/heads/" + branch).translate(_FOLD)
+    return any(line.partition("\t")[2].translate(_FOLD) == want
+               for line in asked.stdout.decode("utf-8", "replace").splitlines()), None
+
+
+def local_head(repo, branch):
+    """The commit of this repository's own refs/heads/<branch>, or None."""
+    found = git(["show-ref", "--verify", "--hash", "refs/heads/" + branch], repo, check=False)
+    return found.stdout.decode("ascii").strip() if found.returncode == 0 else None
+
+
+def local_branch_head(repo, branch):
+    """The head of a `--local-branch` run: only for a branch origin does not have."""
+    there, why = origin_has_branch(repo, branch)
+    if there is None:
+        raise Refusal("cannot ask %s whether it has %s, so --local-branch is refused: %s" % (REMOTE, branch, why))
+    if there:
+        raise Refusal("%s has a branch %s, so it is public already: run without --local-branch" % (REMOTE, branch))
+    at = local_head(repo, branch)
+    if at is None:
+        raise Refusal("this repository has no local branch %s" % branch)
+    return at
+
+
+def fetched_branch_head(repo, branch):
+    """The head of origin's branch, fetched now."""
+    remote_ref = "refs/remotes/%s/%s" % (REMOTE, branch)
+    fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (branch, remote_ref)], repo, check=False)
+    if fetched.returncode != 0:
+        reason = "cannot fetch %s from %s: %s" % (branch, REMOTE, fetched.stderr.decode("utf-8", "replace").strip())
+        if local_head(repo, branch) and origin_has_branch(repo, branch)[0] is False:
+            reason += ". The branch is only in this repository: --local-branch reads it from there."
+        raise Refusal(reason)
+    return git_text(["rev-parse", "--verify", remote_ref + "^{commit}"], repo)
+
+
+def _merge(repo, branch, head, brief, scratch, local=False):
     base = local_integration_branch(repo)
     git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo)
     base_sha = git_text(["rev-parse", "--verify", _ref(base) + "^{commit}"], repo)
@@ -1780,20 +1830,16 @@ def _merge(repo, branch, head, brief, scratch):
         say("already merged: %s is in %s/%s at %s" % (head, REMOTE, base, base_sha))
         return finish_merged(repo, base_sha, base)
 
-    remote_ref = "refs/remotes/%s/%s" % (REMOTE, branch)
-    fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (branch, remote_ref)], repo, check=False)
-    if fetched.returncode != 0:
-        raise Refusal("cannot fetch %s from %s: %s" % (branch, REMOTE, fetched.stderr.decode(
-            "utf-8", "replace").strip()))
-    at = git_text(["rev-parse", "--verify", remote_ref + "^{commit}"], repo)
+    at = local_branch_head(repo, branch) if local else fetched_branch_head(repo, branch)
     if at != head:
-        raise Refusal("%s/%s is at %s, not at the head you named (%s)" % (REMOTE, branch, at, head))
+        where = "the local branch %s" % branch if local else "%s/%s" % (REMOTE, branch)
+        raise Refusal("%s is at %s, not at the head you named (%s)" % (where, at, head))
 
     built = build(repo, base_sha, branch, head, brief, scratch, base)
     result = run_required_check(scratch.path, built.settings.check, base)
     check_untouched(scratch.path, built.tree, "the suite")
     built = records_before_push(repo, built, branch, head, brief)
-    message = merge_message(branch, head, built, result)
+    message = merge_message(branch, head, built, result, local=local)
     merged = git_text(["commit-tree", built.tree, "-p", base_sha, "-p", head, "-F", "-"], scratch.path,
                       input_bytes=message.encode("utf-8"))
     pushed, err = _push(scratch.path, merged, base)
@@ -1801,7 +1847,7 @@ def _merge(repo, branch, head, brief, scratch):
         return _landed(repo, branch, merged, result, base)
     say("push rejected, so the base moved or origin refused it; nothing changed on origin.")
     say(err)
-    return remerge(repo, branch, head, brief, built, result, scratch)
+    return remerge(repo, branch, head, brief, built, result, scratch, local)
 
 
 def main(argv=None):
@@ -1815,6 +1861,8 @@ def main(argv=None):
     parser.add_argument("head", help="the branch's full 40-character head sha")
     parser.add_argument("--brief", help="the brief id; required for a docs-only branch")
     parser.add_argument("--repo", help="the main checkout (default: found from the current folder)")
+    parser.add_argument("--local-branch", action="store_true",
+                        help="read the branch from this repository, for one that %s does not have" % REMOTE)
     args = parser.parse_args(argv)
     try:
         if not _BRANCH.fullmatch(args.branch) or ".." in args.branch or args.branch.endswith((".", ".lock")):
@@ -1824,7 +1872,7 @@ def main(argv=None):
         if args.brief is not None and not _BRIEF.fullmatch(args.brief):
             raise Refusal("the brief id is malformed: %s" % show(args.brief))
         repo = os.path.abspath(args.repo) if args.repo else default_repo(os.getcwd())
-        return merge(repo, args.branch, args.head, args.brief)
+        return merge(repo, args.branch, args.head, args.brief, args.local_branch)
     except Busy as busy:
         print("BUSY: %s" % busy_message(busy.label), file=sys.stderr)
         return EXIT_BUSY
