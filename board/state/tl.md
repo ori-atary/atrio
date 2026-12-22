@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 03:57 UTC (the second Linux trial is in its last turn; lane A's clause is built at 62f1b76, its check is running). Seat generation 3.
+Last event covered: 2026-12-22 03:58 UTC (lane A passed at 62f1b76 and is with the CTO; the second Linux trial is in its last turn). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 479.2M at 03:50 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -26,22 +26,19 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**One sub-agent is running:** lane A's reviewer (below). One shell task is: the second Linux trial. Gauge272 is MERGED (7f109de), told to the CTO, released to the Architect.
+**No sub-agent is running.** One shell task is: the second Linux trial. Gauge272 is MERGED (7f109de), told to the CTO, released to the Architect.
 - **The second Linux trial signing,** task `bzs1zzqh4`, since about 03:52 UTC, about 7 min; fixture `~/atrio-trial/run2`, session dd018163-a035-4075-b46d-4c9e129c4d27;
   key source `none`, checked. When it ends: copy `<scratchpad>/trial-run2.err.txt` to `~/atrio-trial/run2/out/run.err.txt`; then `<scratchpad>/labmarks.sh` with run1 and the
   old session id changed: `sign_marks.py run --work ~/atrio-trial/run2 --claude-version 2.1.354`, the tokens, the sub-agent's model id, the effort. No record is written.
   The marks and trace scripts for run 2 are ready: `<scratchpad>/labmarks2.sh`, `labtrace2.sh`.
 - **Then the boot-open probe,** built and NOT started: `~/atrio-trial/bootopen`, session 7b54e7ad-ecf4-4cbc-98bc-363d4b1c2349, same launch form with its own paths. Its prompt
   leaves the boot open and passes both lines. Pass: `warning` and the hand-over line logged while `booting`; gate 4 refuses both spawns with the drain's words; gate 5 refuses the appendix.
-- **Lane A's last clause** (`atrio-20261222-6/cto/5`, 1M / 2M): BUILT and pushed at 62f1b76b5befd600982ed162362de7a0e519b6ec (one commit on eff3746, the ordered words only;
-  `skills/atrio` 208 passed). Reviewer `ae8e809b07c6680e5` (Opus 5.6), reading only, is running. Then: its record `...-words28-62f1b76b.md`, a lane line, and the
-  new head to the CTO with `ack atrio-20261222-6/cto/5` in that message. A later finding goes to the backlog.
 - A FAIL of either is a stop: tell the CTO, who asks the CEO about signing on Windows only. If both pass: tell the CTO, then the signings.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
 - Public checks: all of tonight's runs on GitHub were still queued at 02:29 UTC, and at 03:02 the last 40 on `main`. One must be read green at the cut's commit before the tag.
 
 **Next, in this order:**
-1. **Lane Words28 (2.8 A): READY FOR THE CEO after its last clause** (above); PASS at eff3746886d0d6c21c5bee9dadb0340075213ffb; sent to the CTO as `atrio-20261222-6/tl/3`. It waits
+1. **Lane Words28 (2.8 A): READY FOR THE CEO,** PASS-WITH-MINORS at 62f1b76b5befd600982ed162362de7a0e519b6ec (record on main); sent to the CTO as `atrio-20261222-6/tl/4`. It waits
    for the CEO's go at that head and merges after v2.7.2's tag. A changed gated word sends it back to the CEO.
 2. **Lane Templates28 (2.8 B): READY** at 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7 (record on main); merges after A, both after v2.7.2's tag.
 3. **The merges:** CIGate1 (c53c4c9), Monitor149 (9822878), Spend127 (d8fa334) and Checker79 (7fe176b) and Gauge272 (7f109de) are in.
@@ -72,12 +69,13 @@ the facts page, the README platforms line (go in advance: `2026-12-19-go-v2-7-1-
 note. The note says GuardQuote moved to 2.8 and its forms stay open (settle the outside review's three more forms with the CTO first).
 
 **For the backlog, not yet given to the CTO:** Gauge272's items 3 and 8 and its Nices (records at 5e85486e, 29178139, 5c11fd2f, 136931c1); Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's
-nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the form check not knowing the new parts (Templates28) and its "Not done" tie.
+nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1b76b); the form check not knowing the new parts (Templates28) and its "Not done" tie.
 
 ## Messages received, not yet handled
 - None.
 
 ## Messages sent, not yet acknowledged
+- 2026-12-22 03:58 UTC to the CTO, `atrio-20261222-6/tl/4`: lane A's new head 62f1b76, with the ack of `/cto/5`.
 - 2026-12-22 03:51 UTC to the CTO `atrio-20261219-1/tl/9` (merged, the trial next) and to the Architect `tl/10` (released): no reply needed.
 - 2026-12-22 03:18 UTC to the CTO and the Architect: booted again, the merge run starts (no reply needed); `/cto/18` acked with it.
 - 2026-12-22 01:55 UTC to the CTO and the Architect: handed over in place (no reply needed).
