@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 00:57 local: the ten-minute limit on a headless window told to the TL (`-22/architect/16`). The contract (`joined-2.md` with its section 16, `task-command.md`, `role-texts.md`) is with the builders; I change it only for a misfit or a real loss.** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
+**Last event covered: 2026-12-23, 01:03 local: the CEO holds his go until the Team Lead and the Architect have a place in the engine's flow (`/cto/10`); my proposal `flow-tl-architect.md` is with the CTO (`-22/architect/17`). On its yes: into the contract, by lane, to the TL. Until then the contract changes only for a misfit or a real loss.** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
 timed out, nothing merged; it runs again after the engine's test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -37,7 +37,7 @@ timed out, nothing merged; it runs again after the engine's test version.**
 - **Leave alone:** `docs/proposals/`; the question in `board/briefs/atrio-20261222-1.md`; in the checkout, `merged.tar` and the settings backup.
 
 ## Work in flight (agent task ids, brief ids)
-None runs. Six attackers and three designers ended, their texts are saved (`attack-1`, `-2`, `attack2-1` to `-3`).
+A docs lookup, `a22da6e06771665af` (answers held to a schema; goes into `flow-tl-architect.md` section 3). Six attackers and three designers ended, texts saved.
 - `atrio-20261222-10`, consult `-10-1`: answered, filed in atrio-bench (`d86373d`); points 3, 5 and 6 are ruled when that lane reopens.
 - `atrio-20261222-11`: the mend is item 158. `-17`: done but for the TL's merge of the README and manual.
 - **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`; seen for 45 s, the ten-minute ceiling not); the live-boot rows for `boot_gate` in `docs/harness-facts.md` (consult `-18-1`); one forward line on `-17-2` before the benchmark's
@@ -49,15 +49,15 @@ None runs. Six attackers and three designers ended, their texts are saved (`atta
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-None that waits for an answer (`atrio-20261222-22/architect/13` to `/16`).
+`atrio-20261222-22/architect/17` to the CTO, 01:03: waits for its yes or no.
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: an allow list; the bench TL files it.
 
 ## Message ids handled since the last hand-over
-- The CTO: `atrio-20261222-22/cto/1` (acked), `/cto/2`, `/cto/3`, `/cto/4` to `/cto/9` (9: the six mends, done, and the `dev` consult, owed; 8: seat names and the CTO's check are in; its point 3, item 176, on paper after tonight); `atrio-20261222-20/cto/3`; `atrio-20261222-17/cto/7`; the hold `benchmark-figures`, no id.
+- The CTO: `atrio-20261222-22/cto/1` (acked), `/cto/2`, `/cto/3`, `/cto/4` to `/cto/10` (10: answered by `/architect/17`; 9: the six mends, done, and the `dev` consult, owed; 8: seat names and the CTO's check are in; its point 3, item 176, on paper after tonight); `atrio-20261222-20/cto/3`; `atrio-20261222-17/cto/7`; the hold `benchmark-figures`, no id.
 - The TL: `atrio-20261222-6/tl/40`, `tl/47`, `tl/48`, `tl/49`, all answered (`/architect/12`, `/13`, acked); `tl/50`, the merge run's hold; `atrio-20261223-1/tl/1`, `tl/5`, `tl/8`, `tl/10`, `tl/11` (answered), `tl/14`, `tl/17`.
 - The bench TL: none.
 - Earlier ids: this file at `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/17`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
+- Next ids of mine: `-22-22/architect/18`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
   `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`; `seat/architect/27`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
