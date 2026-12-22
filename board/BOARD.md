@@ -12,7 +12,7 @@ Refreshed: 2026-12-22 07:00 local.
 
 - v2.7.2's release note and the commit to tag: his go, once the cut is final and the public check is green there. He has decided how it ships and its platform words, and 2.8's wording (`board/decisions/2026-12-22-*`).
 - When he has a minute: the text of the outside review of v2.7.1 that he holds (three more ways past the guard); 2.8's guard lane needs it (`atrio-20261219-1/cto/23`).
-- The public check still lags (84 runs waiting at 07:01, about 8 an hour): his yes to clear the old waiting runs, which v2.7.2's release waits behind, with a GitHub sign-in on this machine; and his go on the small mend to `check.yml` (item 154). Recommended: yes to both.
+- The public check still lags (84 runs waiting at 07:01, about 8 an hour): his yes to clear the old waiting runs, which v2.7.2's release waits behind (the sign-in is there already); and his go on the small mend to `check.yml` (item 154). Recommended: yes to both.
 - A fresh `/bench-tl` window (close the old one): its next brief is ready, `atrio-20261222-10`, 20M / 30M, no key and no run.
 - With 2.8's tag: 2.8.1's grant, the faster merge check (item 22), and who the first outside user is (`docs/consults/atrio-20261222-9.md`).
 - The AGENTS.md text of PR 14: his go; the text is ready with the Architect's added line, not urgent.
