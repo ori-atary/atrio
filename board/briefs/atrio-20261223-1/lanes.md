@@ -24,6 +24,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-22 23:51 UTC World DONE at ca72c46c (Linux 105 passed), Engine round 2 closed at 034a709e (Linux 141 passed, 2 failed: the kill test in its own file), Task version two closed at b2865cb5. All parts JOINED for the first time at 0135c7dd (issue/atrio-20261223-1-joined). On Linux there: leash 30, run 41, world 74, stand-in 22 pass; the engine's own tests fail on cards of the old form. Fresh builders: Engine round 3 a827d58fe952917aa (Opus; section 17 on the joined branch, first a plain job from end to end), Task version three a8921073dc94aec24. Tests run in the Linux container only.
 - 2026-12-22 23:46 UTC Run: DONE at 48137dee (Linux 70 passed, Windows 64 passed; its guard check gives no wrong answer against the new guard). Joined.
 - 2026-12-22 23:46 UTC Setup: DONE at f9810d61 (every proof passes on Linux on a small project of the product's shape; 17 of its 35 tests not run again on the last code). Joined. For unittest projects it places a small runner, tools/atrio_run_tests.py; a test's name there is path::Class::method, matched exactly.
 - 2026-12-22 23:17 UTC Words round 3: DONE at 2c858a44a38d4e7058625497459f1e9bfca4fc4f (189 passed). Setup's first head: 9ab4c5f8. Four live jobs are drafted with a rules table of two lines.
