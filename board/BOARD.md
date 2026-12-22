@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 23:17 local.
+Refreshed: 2026-12-23 00:36 local.
 
 ## Decisions waiting
 
@@ -10,7 +10,7 @@ Refreshed: 2026-12-22 23:17 local.
 
 ## Next for the CEO
 
-- **Tonight:** the team engine is built on a branch and the full long test is the goal for the morning (`2026-12-23-clutch-build-the-engine-tonight-full-test.md`; brief `atrio-20261223-1`). Next for him: the engine's design page, whose yes lets it merge, and the credit for the full test. So what: it is the first fair measure of 2.9.
+- **Tonight:** the team engine is built on a branch and the full long test is the goal for the morning (`2026-12-23-clutch-build-the-engine-tonight-full-test.md`; brief `atrio-20261223-1`). The standard stays its compass (`2026-12-23-the-standard-stays-the-compass-of-the-engine.md`). Next for him: the credit for the full test; then the engine, once he has seen it held against the standard. So what: it is the first fair measure of 2.9.
 - **The long test** is on (brief `atrio-20261222-24`, private). So what: it shows whether ATRIO earns its cost on long work.
 - **2.9: the trio stays, the meetings go.** He said yes to the shape at 22:06 (`2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`) and to the probe at 22:07 (`2026-12-22-go-probe-of-the-line.md`; brief `atrio-20261222-21`). The probe's answer (22:52): go on, with changes. Next for him: the page on the engine's design, build it or not. So what: it decides how the roles talk, and what every job costs.
 - **The early private look at 2.9** is over and told to him privately; the engine's design goes on from it (brief `atrio-20261222-22`).
