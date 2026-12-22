@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 03:11 UTC (`/cto/18` read; five signing tests failed on 5c11fd2, a worker mends the two test files). Seat generation 3.
+Last event covered: 2026-12-22 03:13 UTC (four of the five signing tests mended at 8ccc554; the last needs one marker in `sign_marks.py`, approved). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -28,7 +28,9 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 ## Work in flight (agent task ids, brief ids)
 **One sub-agent is running** (below). No shell task is.
 - **Gauge272's merge WAITS:** 5 of 1300 tests failed on 5c11fd2f, all in `tools/signing/test_signing_tables.py` and `test_signing_marks.py` (stale tests; the gauge is right).
-  **RUNNING: a Sonnet 5.6 worker** ("Fix two stale signing tests"), those two files only. When it reports: a short fresh Opus check of that commit, its record at the
+  **RUNNING: a Sonnet 5.6 worker,** agent `a6ad560d85a981001`: both files mended at 8ccc554d (184 of 185). The last failure was real: the gauge's new fault text holds the words of
+  the hand-over order's marker, so I approved ONE line in `tools/signing/sign_marks.py`, `TEXT_MARKERS['hand_over']` = `past the hand-over line (`. It makes the mark stricter, so
+  `/cto/17`'s "the marks stay" holds; the check's brief and the record name it. When it reports: a short fresh Opus check of 5c11fd2f to the new head, its record at the
   new head with a new merging line, then `tools/merge.py issue/atrio-20261219-1-gauge272 <new head> --brief atrio-20261219-1` AT ONCE: the machine is quiet
   (`/cto/18`: no further word is needed; the bench TL has no open brief) and the Architect's docs are in (f840d8b, it holds). Tell the CTO when that run has ended.
 - **Gauge272,** branch `issue/atrio-20261219-1-gauge272`, head 5c11fd2fcb5b81cc771af5f9198f5459c89da3d4, worktree clean. Parts 1 to 5 built; part 6 (the late reading, `/cto/17`, on
