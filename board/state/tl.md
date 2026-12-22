@@ -3,9 +3,11 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 06:48 UTC (item 154 is built and in review; three workers run beside the cut's merge; two lab jobs follow it). Seat generation 3.
+Last event covered: 2026-12-22 06:50 UTC (re-boot in place; ONE release, v2.8, no v2.8.1; item 154 has its PASS; SeatWords is built, with one gap to close). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
-**`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (2.8.1 and MergeFast's page; 40M / 62M, and 3M / 5M apart; the CEO's yes is in). Order wherever they compete: v2.7.2, 2.8, 2.8.1.
+**`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
+**ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
+**Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. A FAIL, a gated text and a hard line still stop. Nothing of this enters a text that ships.
 
 ## Decisions and where each is recorded
 - **Records:** lane plans, contracts, states, figures and spend in `board/briefs/atrio-20261219-1/lanes.md` and
@@ -26,12 +28,12 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **6
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**Three workers, one reviewer and one shell task are running** (workers Sonnet 5.6; local commits only, NO push before v2.7.2's tag; each branch and worktree has the lane's name):
+**Two workers and one shell task are running** (Sonnet 5.6; local commits only, NO push before v2.7.2's tag; each branch and worktree has the lane's name):
 - **GuardQuote28** `ad2bf36fb98314a4e`, `atrio-20261222-6-guardquote28`: then two fresh Opus reviews (one hunts passes, one hunts wrong refusals). Never pushed before its merge.
-- **PublicCheck154** built at 3eeca7d291c967782ade19bc022e71fed310f4f6 (local), worktree `atrio-20261222-6-publiccheck154`; reviewer `adc9adcd82d5a6bdd` (Opus 5.6). Then the diff of `check.yml` to the CTO for the CEO's go. After its first push, see that its run starts: the group's expression has never run on GitHub.
-- **SeatWords** `a776aff893b855bc0`, `atrio-20261222-12-seatwords` (from eff3746): then one Opus review and the Architect's reading. SeatWords and `check.yml` go to the CTO as ONE page (SeatWords alone if the other is late).
+- **PublicCheck154**: PASS-WITH-MINORS at 3eeca7d (local). To start right after `booted`: a fresh worker for S1, N1, N2 of its record. Then the diff of `check.yml` to the CTO for the CEO's go. **Condition of its merge:** after its first push, a run is seen to start and a second push ends the first.
+- **SeatWords** built at bb4476a (local). To start right after `booted`: a fresh worker for the gap in ensures 4 (2.8.1's lane file). Then one Opus review and the Architect's reading. SeatWords and `check.yml` go to the CTO as ONE page (SeatWords alone if the other is late).
 - **SeatForms** `abe958b53b5207264`, `atrio-20261222-12-seatforms` (from 93dcbea): then one Opus review.
-- **The named seat's live cycle:** the how is in `<scratchpad>/named-cycle-plan.md` (two turns, on WINDOWS in a scratch project, a second session holds plain `tl`), its pass conditions in 2.8.1's lane file. It starts when the joined head exists; no room for a second run.
+- **The named seat's live cycle:** the how is in `<scratchpad>/named-cycle-plan.md` (two turns, on WINDOWS in a scratch project, a second session holds plain `tl`), its pass conditions in 2.8.1's lane file. It starts when the joined head exists. A second run only if the first fails for a reason that is not the seat's own, 24M in all (`/cto/4`).
 - **PR 15 (ed815f8) and PR 12 (ec019d2) are merged.** The Architect's docs for v2.7.2 are in (1cba18c) and its docs line for the cut is given. It HOLDS docs until my "released", after the tag.
 - **THE CUT'S MERGE RUN,** task `b2oemow8p`, since 2026-12-22 06:07 UTC (a first start, `bszhhbhtf`, ended at once: its fetch met another fetch; nothing changed), about 40 min: `tools/merge.py issue/atrio-20261219-1-cut272 001c1cf46daf63afc42d69bfab4427236c8f31b7 --brief atrio-20261219-1` (PASS, record and merging line on main; the merge go: `board/decisions/2026-12-22-go-v2-7-2-cut-merge.md`, last gated commit 3c47bca). The Architect holds docs until "released".
   **THE MOMENT it ends, before anything else: the merge commit to the CTO** (the bench TL waits for the machine); then the public check THERE, green on Linux, Windows and macOS. **No push of docs or code to `main` between that merge and the tag.** Then the CEO's go on the note with that commit, the tag (today: the docs say "since 2026-12-22"), "released" to the Architect, the final spend with 2.8's share apart. No detail of the three guard forms anywhere public.
@@ -45,12 +47,12 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **6
 - **Evidence** (keep; it holds the account's address, never publish it): `<scratch>/atrio-linux-run2-evidence`, `<scratch>/atrio-signing-v272-win-20261222` (session 97c9a1b4),
   `<scratch>/atrio-signing-v272-win2-20261222` (session dc1a3b13); in the lab `~/atrio-trial/run1`, `run2`, `bootopen`, `bootopen2`, `bootopen3`. The lab's folders and sign-in stay until
   the bench TL's isolation check is planned (`/cto/19` (e)).
-- **Public checks:** 70 waiting runs of replaced commits are cancelled on the CEO's yes (list in the lane file); 12 are left at 05:27 UTC. The yes covered that one clearing. The tag needs a green run on Linux, Windows and macOS at its own commit (the README's last sentence rests on it). Tell the CTO the count (70) with the next message.
+- **Public checks:** 70 waiting runs of replaced commits are cancelled on the CEO's yes (list in the lane file); 12 are left at 05:27 UTC. The yes covered that one clearing. The tag needs a green run on Linux, Windows and macOS at its own commit (the README's last sentence rests on it). The CTO has the count.
 
 **Next, in this order** (CEO's word through `atrio-20261222-6/cto/8`: until the weekly reset at least TWO workers build side by side; v2.7.2 stays first):
 1. **v2.8.1 is to be tagged TODAY** (`atrio-20261222-6/cto/9`): one joined branch for 2.8 and 2.8.1, one review, one merge run; merging it waits for the CEO's yes. Told the CTO: joined head about 08:45 UTC at the earliest, 10:15 with a second guard round.
    Joining: from A's head eff3746, then B, SeatWords, 154, SeatForms, and **GuardQuote28 LAST, so it can be left out** without a new review of the rest; by cherry-pick (the merge tool refuses merge commits). Show A's texts unchanged by an empty diff of each gated file against eff3746, or the exact lines SeatWords added; the CTO then writes one new go record.
-   **GuardQuote28 is decided at 09:30 UTC (11:30 local):** not clean by then, one line to the CTO with what is open. **Before the tag, no exception: one live cycle of a named Team Lead** on the joined head, beside its review (`atrio-20261222-12/cto/2`; contract in 2.8.1's lane file; 10M / 15M; an unclear record is a fail; if it fails the named seat does not ship today). After the tag, with the note saying so: the output trial, the `/atrio` window, the pilot's figures. The window's text (D and 2.8.1's part) is ready by the tag; the window never moves `main` between a merge and its tag.
+   **GuardQuote28 is decided at 09:30 UTC (11:30 local):** not clean by then, one line to the CTO with what is open. **Before the tag, no exception: one live cycle of a named Team Lead** on the joined head, beside its review (`atrio-20261222-12/cto/2`; contract in 2.8.1's lane file; an unclear record is a fail; if it fails the named seat does not ship today). After the tag, with the note saying so: the output trial, the `/atrio` window, the pilot's figures. The window's text (D and 2.8.1's part) is ready by the tag; the window never moves `main` between a merge and its tag.
    **When the merge run is over:** reviewers of PR 16 (df53066f5f8c91589f523300e9b2285e11531d27, no live start), PR 14 (fbc33afb942f836c44b8efe9a6134a218e59de3f, a document) and PR 11 (fc7f99432e5a1bdf829b62a1631743814c668e21); they merge after the tag. Then MergeFast's page (2.8.1's brief).
    Matcher28 waits with D for the release after 2.8.1. All these tokens count against 2.8 and 2.8.1.
    **Two lab jobs right after the merge commit's message** (`/cto/11`, `/cto/12`, in 2.8's brief): (1) one probe, 0.5M, 1M at most, on the lab's own sign-in, never the benchmark's key: can two long-lived print-mode sessions (stream-json input held open, cheapest tier, scratch folder) wake each other by message, and does a skill command sent afterwards run; one line to "ATRIO benchmark TL in atrio-bench" and the CTO, later to the Architect.
@@ -82,18 +84,17 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
-- 2026-12-22 06:48 UTC to the CTO: `ack atrio-20261222-6/cto/11` and `/cto/12` (no reply needed).
-- 2026-12-22 06:44 UTC to the CTO: `ack atrio-20261222-12/cto/2`, `ack atrio-20261222-6/cto/10` (no reply needed).
+- 2026-12-22 06:50 UTC to the CTO and the Architect: the re-boot's check-in, with `ack atrio-20261222-6/cto/13`, `ack atrio-20261222-12/cto/3`, `/cto/4` (no reply needed).
 - The Architect holds docs (`atrio-20261219-1/tl/20`). All older messages are answered.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/12`; `atrio-20261222-12/cto/1`, `/cto/2`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/13`; `atrio-20261222-12/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
 
 ## Files outside the repo
-- **`merged.tar` in the main checkout's root,** untracked, 8.4 MB, left by the cut's reviewer by mistake: the guard refuses me its removal (it holds copies of governing files). Never stage it; the CTO or the CEO removes it.
+- **`merged.tar` in the main checkout's root,** untracked, 8.4 MB, left by the cut's reviewer by mistake: the guard refuses me its removal (it holds copies of governing files). Never stage it; the CTO or the CEO removes it (the CTO is told).
 - **The installation profile** (private): the machine rules for every sub-agent brief.
 - **`<scratchpad>/sign_config_run3.json`** the tuned config; **`<scratchpad>/signing-prep.md`** the signing checklist.
 - **`<scratch>/atrio-signing-run2-20261219`** and the older signing fixtures; **`<scratch>/cigate1-live/`** the gate-1 live fixture (`run.sh`, `check.sh`).

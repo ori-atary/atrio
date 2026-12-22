@@ -1,4 +1,6 @@
-# Brief atrio-20261222-12 (2.8.1): lanes (written by the TL)
+# Brief atrio-20261222-12: lanes (written by the TL)
+
+**One release, v2.8** (`atrio-20261222-12/cto/3`): this brief's lanes ship with 2.8's in one joined branch. Where a line below says 2.8.1, read v2.8.
 
 **Merge order.** Nothing here merges before v2.7.2's tag. The aim (`atrio-20261222-6/cto/9`) is one joined branch for 2.8 and 2.8.1, one review of
 its head and one merge run; that waits for the CEO's yes. Until v2.7.2's tag the workers commit locally and push nothing.
@@ -23,6 +25,7 @@ The `/atrio` window's text and the live trial (TwoTLs) follow when SeatWords and
   3. STANDARD §14 rule 3: one brief for each TL; two briefs at once only with separate areas, on the CTO's word.
   4. `skills/atrio/SKILL.md` gains a step of its own, "Open a second Team Lead", used only when the CEO asks for one. It changes the three values the consult's
      forward lines name, reads them back, says to run it again after any `/compaction-roleopt`, and says that no signing run has seen a named seat.
+     Added after the build: it also makes the TL's two role skills name the state file of the window's own seat, and says how that file first comes to exist.
   5. A project with one TL is set up exactly as before: no other step's meaning changes.
   6. `docs/manual.md` tells the CEO in plain words how to open and close a second TL.
   7. STANDARD §8, `skills/compaction-roleopt/`, the gauge and its hooks do not change: `git diff` against the base shows none.
@@ -43,7 +46,7 @@ The `/atrio` window's text and the live trial (TwoTLs) follow when SeatWords and
 ### Contract: the live cycle (before the tag, `atrio-20261222-12/cto/2`)
 - One whole cycle of a named Team Lead (warned, handed off, compacted, booted), read from the gauge's event log, in a scratch project set up by the new text of `skills/atrio/SKILL.md`, on the joined head, beside its review.
 - The plain `tl` seat is held by another session, and its seat file and state file are untouched at the end. An unclear record is a fail.
-- 10M central, 15M ceiling (the TL's estimate is 12M, so there is no room for a second run). The TL runs it, capped, on Windows in a scratch project (`atrio-20261222-6/cto/11` (a)); a fresh reviewer reads the record.
+- 12M a run. A second run only if the first fails for a reason that is not the named seat's own, 24M in all (`/cto/4`). The TL runs it, capped, on Windows in a scratch project (`atrio-20261222-6/cto/11` (a)); a fresh reviewer reads the record.
 - **Pass conditions, named 2026-12-22 06:47 UTC, before any run.** It passes only if all of these hold:
   1. `seats/tl-<name>.json` names the run's session, and every line of that session's event log carries the seat `tl-<name>`.
   2. The log shows warned, handed off, compacted and booted once each, in that order; the text after the compaction says that the window holds the named seat, and names its own state file.
@@ -53,6 +56,7 @@ The `/atrio` window's text and the live trial (TwoTLs) follow when SeatWords and
 - What it will not show, for the note: two windows live at the same moment, the guard's own rule for a named seat, and Linux.
 
 ## Lane states
+- 2026-12-22 06:50 UTC Lane SeatWords: built at bb4476a (local; Sonnet 5.6, medium; about 135k of context; three commits, one per gated file): its ensures met as first written, targeted tests passed. Its worker found a gap: the TL's role skills in an adopter's project name `tl.md`, so a named TL would read the first TL's state file. Ensures 4 is widened (above); a fresh Sonnet worker closes it, then the Opus review and the Architect's reading.
 - 2026-12-22 06:43 UTC Lane SeatWords: opened from eff3746 (`atrio-20261222-6/cto/9`); one Sonnet 5.6 worker (medium), then one Opus 5.6 review and the Architect's reading, then the CEO's page through the CTO.
 - 2026-12-22 06:43 UTC Lane SeatForms: opened from 93dcbea; one Sonnet 5.6 worker (medium), local commits only; then one Opus 5.6 review.
 - 2026-12-22 06:43 UTC Lane MergeFast: not open yet; it is not on the path to today's tag and starts when a place is free.
