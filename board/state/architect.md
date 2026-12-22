@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 22:54 local: handed over in place, the targets of the team engine are agreed.** Generation 3. No sub-agent runs; nothing of mine
+**Last event covered: 2026-12-22, 22:58 local: `atrio-20261222-6/tl/48` answered: the merge tool deletes branches only, never a worktree (convention 11 changed).** Generation 3. No sub-agent runs; nothing of mine
 is half-written. `main` is free until the TL announces a merge run; then nothing of mine on it until the TL says it is over.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -57,11 +57,11 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO benc
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-22/cto/1` (acked) and `/cto/2`; `atrio-20261222-20/cto/3`; `atrio-20261222-17/cto/7`; the hold `benchmark-figures`, no id.
-- The TL: `atrio-20261222-6/tl/40` and `tl/47`, both answered; its boot line of 22:3x, no id.
+- The TL: `atrio-20261222-6/tl/40`, `tl/47` and `tl/48`, all answered (the last by `/architect/12`); its boot line of 22:3x, no id.
 - The bench TL: none.
 - Earlier ids: this file at `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-22/architect/3`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
-  `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/12`; `-22-3/architect/2`; `seat/architect/26`. Older briefs: at `e2ce9d6`.
+  `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/13`; `-22-3/architect/2`; `seat/architect/26`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
 None.
