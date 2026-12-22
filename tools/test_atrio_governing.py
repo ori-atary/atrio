@@ -364,7 +364,8 @@ def test_the_backlog_is_the_ctos_alone_and_each_role_has_its_own_state_file():
         if seat == "tl":  # {seat}.md is each window's own file, for a project with a second Team Lead
             state = [p for p in allow[role] if p.startswith("board/state/")]
             assert state in (["board/state/tl.md"], ["board/state/{seat}.md"]), \
-                "%s must list one state file, its own (tl.md or {seat}.md), not %s" % (role, state)
+                "%s must list one state file, its own (tl.md or {seat}.md), not %s: " \
+                "mend write_allowlist in .claude/atrio.json" % (role, state)
             continue
         assert "board/state/%s.md" % seat in allow[role]
         assert not any("board/state/%s.md" % o in allow[role] for o in ("cto", "architect", "tl") if o != seat)
