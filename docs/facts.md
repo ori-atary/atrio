@@ -15,8 +15,8 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
 
 ## Version
 
-- **The standard:** v2.8, in force from its release tag. v2.7 was in force from its release tag of 2026-12-19 until
-  then, and v2.6 from 2026-12-15 until v2.7. Releases v2.7.1 and v2.7.2 leave v2.7's text unchanged.
+- **The standard:** v2.8, in force since its release tag of 2026-12-22. v2.7 was in force from its release tag of
+  2026-12-19 until then, and v2.6 from 2026-12-15 until v2.7. Releases v2.7.1 and v2.7.2 leave v2.7's text unchanged.
 - **Releases:**
   - `v2.6`, the first, tagged on 2026-12-15;
   - `v2.6.1`, tagged on 2026-12-17. Its one change: the guard refuses the command forms that the machine's private
@@ -34,7 +34,7 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
     judges large reads on a truer size and says when it cannot keep its own record. Because it changes the hand-over
     mechanism it was signed again: on Linux only, by one headless session in WSL 2. Two signing runs on Windows 11 did
     not pass every check (`skills/atrio/RELEASE.md`, "Release 2.7.2"; `docs/releases.md`, "How a release is cut");
-  - `v2.8`, cut on 2026-12-22 and out from its tag on. It brings standard v2.8. It changes no part of the hand-over
+  - `v2.8`, the newest, tagged on 2026-12-22. It brings standard v2.8. It changes no part of the hand-over
     mechanism (the gauge, its hooks' setup text and §8 of the standard are as at `v2.7.2`), so it stands on v2.7.2's
     signature, on Linux only (`skills/atrio/RELEASE.md`, "Release 2.8").
 
@@ -79,7 +79,7 @@ pytest is needed only to run ATRIO's own tests.
    On Windows, `.\install.ps1 -Python <python>` does the same. The installer installs a numbered release, the
    newest tag in the clone, and says which one; it checks first, prints its plan, then acts; a failed check changes
    nothing. `--dry-run` shows the plan only. `--uninstall` removes its links. The first release, `v2.6`,
-   is tagged since 2026-12-15, and the newest, `v2.8`, from its tag on (`docs/releases.md`).
+   is tagged since 2026-12-15, and the newest, `v2.8`, since 2026-12-22 (`docs/releases.md`).
 3. Complete the private installation profile the installer created, `atrio/LOCAL.md` in your Claude Code config
    folder.
 4. In your project, open Claude Code and type `/atrio`.
@@ -102,7 +102,7 @@ tests passed there, and nothing live. **Untested:** neither.
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
 | The installer | verified | verified, before releases | tests only; an outside review installed a release once | tests only |
-| The test suite | passes (6207 tests at `5d3e75f`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
+| The test suite | passes (6250 tests at `cbc69bd`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
 | Role guard and sub-agent guard | verified | untested | tests only | tests only |
 | Seat files and their lock | verified | verified: one seat claimed, in the run below | tests only | tests only |
 | The context gauge and the hand-over in place | verified; `v2.7.2`'s newer gauge is not signed here | verified: one signed run of `v2.7.2`'s gauge, no window | tests only | tests only |
@@ -128,7 +128,8 @@ tests passed there, and nothing live. **Untested:** neither.
   there. One question stays open: whether the guard recognises a path typed with the wrong letter case, which a
   macOS disk accepts (`docs/architect-findings.md`, A13).
 - **What "tests only" rests on for both:** the public check at `882976c`, where the suite and the plugin check each
-  passed on all three systems (read on GitHub on 2026-12-22). A test for a Windows form is skipped there, and so is
+  passed on all three systems (read on GitHub on 2026-12-22). At `cbc69bd`, v2.8's commit, it was green on all three
+  again (`board/decisions/2026-12-22-go-v2-8-release-note-and-tag.md`). A test for a Windows form is skipped there, and so is
   one that needs a signed-in Claude Code. The plugin check also arms the guard in a scratch project and shows it
   refuse two governing writes, with sample events and not in a session.
 - **The guards and the merge tool are armed in this repository only.** Since 2026-12-14 `/atrio` can copy them
@@ -181,6 +182,6 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-22, for v2.8's cut. The whole page was read that day at `5d3e75f`, the commit tagged `v2.7.2`; for v2.8,
-"Version", "Install" and the public check under "Limitations" were changed. Kept by the Architect of this
+2026-12-22, after v2.8's tag (`cbc69bd`). The whole page was read that day at `5d3e75f`, the commit tagged `v2.7.2`;
+for v2.8, "Version", "Install", the test count and the public check were changed. Kept by the Architect of this
 repository.
