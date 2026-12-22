@@ -1409,8 +1409,9 @@ def _delete_on_origin(repo, branch, head):
               % (branch, REMOTE, at, head))
         return
     else:
-        pushed = git(["push", "--quiet", "--force-with-lease=%s:%s" % (ref, head), REMOTE, ":" + ref], repo,
-                     check=False)
+        # --no-follow-tags, as in _push: the delete must not publish a tag
+        pushed = git(["push", "--quiet", "--no-follow-tags", "--force-with-lease=%s:%s" % (ref, head), REMOTE,
+                      ":" + ref], repo, check=False)
         if pushed.returncode != 0:
             _warn("kept %s on %s: the delete was refused (%s). It is merged at %s; delete it by hand once nothing "
                   "needs it: git push %s --delete %s" % (

@@ -593,6 +593,14 @@ def test_the_removal_names_the_ignored_files_it_took(fx, tmp_path, capsys):
 # ----------------------------------------------------------------------------- what is pushed, and the local ref
 
 
+def test_the_delete_on_origin_publishes_no_tag(fx, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    git(fx.main, "config", "push.followTags", "true")
+    git(fx.main, "tag", "-a", "v9-private", "-m", "not published", "HEAD")
+    out = tidy(fx, head, capsys)
+    assert on_origin(fx) is None and git(fx.remote, "tag", "--list") == "", out
+
+
 def test_a_commit_made_between_the_look_and_the_local_delete_keeps_the_branch(fx, monkeypatch, capsys):
     head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
     git(fx.main, "fetch", "-q", "origin", "+refs/heads/%s:refs/heads/%s" % (BRANCH, BRANCH))
