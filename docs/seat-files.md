@@ -1,7 +1,8 @@
 # Seat files
 
 The context gauge (`skills/compaction-roleopt/roleopt_gauge.py`) writes one seat file per role seat. A seat file
-names the session that holds the seat. The design record is `docs/consults/ceo-trio-20261211-1-3.md` §1 to §4.
+names the session that holds the seat; a named TL seat (`tl-<name>`, below) has a file of its own. The design record is
+`docs/consults/ceo-trio-20261211-1-3.md` §1 to §4.
 
 ## Format
 
@@ -21,9 +22,10 @@ a seat (`docs/atrio-guard.md`, "The entry points"). The contract's record is
 
 - **Which files.** `<seat>.json` in the seats folder, where `<seat>` is `cto`, `architect`, `tl`, or `tl-<name>`
   with the name a lower-case letter and up to 15 more lower-case letters or digits. Every other name there (a lock
-  file, a temp file, `.gitignore`) is ignored. The gauge writes no `tl-<name>` file today.
+  file, a temp file, `.gitignore`) is ignored. The gauge writes a `tl-<name>` file only where the
+  project's config switches named TL seats on ("When the gauge writes it").
 - **Which fields.** Two: `session_id`, the holder, and `replaced`, a list of session ids the holder replaced, where
-  a missing list means none. The gauge does not write `replaced` yet; that is the other half of the same brief.
+  a missing list means none. The gauge writes both since `ddb624b` (2026-12-13).
 - **A file it cannot read** is one that is not JSON, not an object, without a `session_id` string, or with a
   `replaced` that is not a list of strings. A file held open by a claim is read again, five times.
 - **The lookup, in this order,** for the settings file's `session` entry:
@@ -60,12 +62,15 @@ and the part of the key after its last `-` is `cto`, `architect` or `tl`. Exampl
 - **One window holds one seat.** A session that is the holder in another seat file claims nothing and is told
   which seat it holds. A seat file that cannot be read is skipped in that check, so a broken file never blocks
   the claim that repairs another.
-- **Named TL seats exist in the code and are switched off.** With `"named": true` on the TL's entry in
+- **Named TL seats are off until a project's config switches them on.** With `"named": true` on the TL's entry in
   `roleopt.json`, `/<p>-tl <name>` claims the seat `tl-<name>`; a bad name, or more than one word, claims nothing
-  and says why; a bare TL command in a window that holds a named seat is that seat. No project's config sets the
-  key, and it is a governing file, so the switch is the standard's revision. Since `7f109de` (2026-12-22) the gauge
-  fills `{seat}` in a role's `state_file` with the window's seat, so that each named seat can have its own state file
-  (`docs/gauge-failures.md`, "The gates"), and its "type it again" lines name a named seat's own command.
+  and says why; a bare TL command in a window that holds a named seat is that seat, and in a window that holds
+  no seat it claims the plain seat `tl`. Without the key the name is ignored, and the command claims the plain seat.
+  `roleopt.json` is a governing file, so only a window the CEO opens sets the key. This repository's config does not
+  set it. Since `7f109de` (2026-12-22) the gauge fills `{seat}` in a role's `state_file` with the window's seat, so
+  that each named seat can have its own state file (`docs/gauge-failures.md`, "The gates"), and its "type it again"
+  lines name a named seat's own command. The guard fills `{seat}` in a role's `write_allowlist` patterns in
+  `.claude/atrio.json` with the calling seat's name. No signing run has seen a named seat.
 
 `<python> roleopt_gauge.py seats`, from a role's own shell, prints the seat this session holds and each seat
 file's holder, generation and time.
@@ -74,7 +79,7 @@ The gauge's line after a compaction now names the seat the window holds, and the
 resumed session. That line is heard only where the SessionStart hook's matcher admits a resume. The skill
 prescribes `compact|resume` since `3fd4af7` (2026-12-13, `skills/compaction-roleopt/SKILL.md`); a project set up
 before that keeps `compact` in its untracked local settings until a window the CEO opens changes it. This
-repository's own still says `compact`.
+repository's own says `compact|resume` (read on 2026-12-22).
 
 `/clear` gives a window a new session id, so its next role command raises the generation. Seat files are per
 checkout. A role command typed anywhere (a headless run too) takes the seat there.
