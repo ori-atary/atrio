@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 01:35 UTC (Gauge272's mend built at 5e85486; its two reviews are running). Seat generation 3.
+Last event covered: 2026-12-22 01:43 UTC (Gauge272's review FAILED at 5e85486; the fix round is running). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -29,9 +29,9 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - **Gauge272:** parts 1 to 5 built at 25c7f154 (worker `a14970f7e1626b71f`, done; its report's test list: `test_roleopt_gates_phase2.py`, `_gates.py`,
   `_gates_fold.py`, `_cycle.py`, `_health.py`, `_seats.py`, `_gate1_shell.py`, `_seat_state.py`, then `tools/test_atrio_governing.py`, `test_git_env.py`, `tools/signing`).
   The seat change is the one commit 25c7f15. To check live: a window that never runs `booted`, past the lines (hold, drain refusal, big read refused).
-  **Part 6, the mend, built at 5e85486e2e1ca9e5c62c4f97827421b58da82fae** (new test file `test_roleopt_late_reading.py`). **Two Opus reviews run at that head:**
-  the gates (parts 2, 6) `a2f9ccf6594ec9145`, the state file and the seat change `a28e84f9aa67b8884`. One record for both, after a look for a compaction in
-  each transcript. A Must-fix in part 5 takes 25c7f15 out. **When Monitor149's run ends:** the list above by me in the lane's worktree, before the next merge run.
+  **Part 6, the mend, built at 5e85486e2e1ca9e5c62c4f97827421b58da82fae** (new test file `test_roleopt_late_reading.py`). Its review FAILED there (record on main; the mend's
+  first failed review of two). **A fresh Opus 5.6 worker runs the fix round** ("Fix round on Gauge272" in ListAgents), two commits. When it reports: the gauge's full test files by
+  me in the lane's worktree between two merge runs, then ONE fresh delta review. A second FAIL of the mend: stop, tell the CTO. The merges need not wait.
 - **Monitor149's merge run**, shell task `b08qb4rip`, since about 01:15 UTC. When it ends: read the MERGED line, "released" to the Architect, then Spend127.
   Tell the CTO only when PR 10's run has ended (it frees the bench TL then).
 - **The Linux trial signing ended, NOT PASSED** (12 passed, 3 failed; the evidence is in its lane line). **`/cto/17`: mend both in the gauge, inside Gauge272,**
@@ -81,7 +81,7 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 the facts page, the README platforms line (go in advance: `2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md` item 2), the cut and its
 note. The note says GuardQuote moved to 2.8 and its forms stay open (settle the outside review's three more forms with the CTO first).
 
-**For the backlog, not yet given to the CTO:** Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's
+**For the backlog, not yet given to the CTO:** Gauge272's items 3 and 8 and its Nices (record at 5e85486e); Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's
 nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the form check not knowing the new parts (Templates28) and its "Not done" tie.
 
 ## Messages received, not yet handled
