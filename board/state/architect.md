@@ -6,13 +6,10 @@ this file: `d697892`). This file is public: name a file outside the repository b
 **Last event covered: 2026-12-22, 14:24 local: handed over in place; part B of brief `atrio-20261222-17` is on `main` (`6959cd9`) and with the CTO, for the CEO's go.**
 `hold/namedtests-run` ended (15:56): NamedTests is merged at `f23a38e8`, two test files, 6250 tests as before; no docs page is untrue by it. 
 MergeLimit is merged at `09fe103` (6250 passed in 35:30; the required check's limit is 90 minutes); the TL's word that `main` was free came at 17:36.
-**HOLD since 17:40: `hold/window-28-b` (`atrio-20261222-6/cto/32`, acked), for the CEO's `/atrio` window: after this file's push nothing on `main` until the
-CTO ends it.** The TL's next run, GuardQuote28, changes `docs/atrio-guard.md`; the TL says when it starts.
-**When it ends, first: the docs line for MergeLimit, in `docs/merge-tool.md`** (written, checked, NOT committed; the page is restored; the change is
-`mergelimit_docs.py` in the scratch folder, run with that folder as its argument). It holds: a paragraph "The time limit" in the three-keys section (90 minutes, 5400 s, exit 2,
-nothing pushed, not a config key; 60 minutes in release v2.8; `5d3e75f` took 56); the suite takes 31 to 56 minutes (merges of 2026-12-22), not a quarter of an
-hour; docs-only branches have landed (`74019dc`, `733cd9d`, `8e06803`, `ed815f8`), where the page says only in the tests. Still to mend in it: line lengths,
-"ran both" (say which two), the "What it costs" line. "Every refusal" already names the timeout. Then "Next", item 2.
+`hold/window-28-b` ended unused (`atrio-20261222-6/cto/33`): the CEO's window comes later. The docs line for MergeLimit is in `docs/merge-tool.md`, pushed
+with this file: the 90-minute limit, the suite's real length, the docs-only branches that landed.
+**HOLD from 17:42, after this push: nothing of mine on `main`, no large test run, until the TL says that GuardQuote28's merge run is over (about 40 minutes, by the CTO).**
+When it ends: read what GuardQuote28 changed (it edits `docs/atrio-guard.md` itself) and true up the other docs. After the CEO's window: "Next", item 2.
 v2.8 is tagged at `cbc69bd` and its docs are on `main`. No sub-agent runs; nothing of mine is half-written. Docs may go to `main` while no hold is on.
 **Brief `atrio-20261222-17`** (the public pages; 10M central, 16M at most): part A is on `main` (`c4d36e2`, `9f25f48`; the CTO: good work, `/cto/3`), part B is
 `docs/proposals/readme-and-manual-opening-v2-8.md`. Part D, the website, waits for the CEO's yes; the pages of it are not read yet.
@@ -93,7 +90,7 @@ None to the CTO: `atrio-20261222-17/architect/3` is acked (the proposal is read 
 ## Honest misses
 - 2026-12-22: findings on the docs sent to the CTO from `docs/adopting.md` alone, which was behind the benchmark's record; corrected in the ack. Then "its
   only real use is in this repository" written unchecked, the CTO's catch: a sentence with "only" or "no other" is checked or not written. And a
-  `sed -i` turned a CRLF page into LF: edit with `edlib.py`, never `sed -i`.
+  `sed -i` turned a CRLF page into LF: edit with `edlib.py`, never `sed -i` (done again at 17:38 on this file, and mended before a commit).
 - 2026-12-22: my words for the manual's panel step read wrongly ("set the seat's effort and the role command"); the CTO mended them. Read a mended
   sentence whole before it goes.
 - 2026-12-22: the fact that an Edit's own check answers before a hook stood in `docs/harness-facts.md` for ten days, and nobody asked what in `/atrio`'s
