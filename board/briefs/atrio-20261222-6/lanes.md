@@ -240,6 +240,7 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 21:07 UTC Lane TidyBranch87: the worktree removal is out, pushed at f0d628ba0821d570c7d432ee1c85d5b77359194e (43 passed: its own tests and the copy comparison). A fresh Opus 5.6 review of that head is on, the third; it also shows whether a test fails when the removal is brought back, which the worker could not try.
 - 2026-12-22 21:03 UTC Lane HarnessMap43: PASS-WITH-MINORS at c2be42da2cd1ae3a718ad78747cfef524f60c2d5; the one minor is a line of the Architect's consult, not of the branch. Merging on its verdict board/reviews/issue-duet-43-harness-map-c2be42da.md, once the bench's hold ends.
 - 2026-12-22 21:01 UTC Lane HarnessMap43 (PR 14): free since cto/43; a worker makes the one edit (judging unlisted tools comes with v2.9), then a short fresh check and the merge run, which waits for the bench's early look. The footers of PR 14 and PR 11 are taken off.
 - 2026-12-22 20:58 UTC Lane TidyBranch87: narrowed to the two branch deletes (architect/12, cto/44); the contract's ensures 1, 2 and 6 are replaced, dated. One fresh Sonnet 5.6 worker takes the worktree removal out of the code, the tests and the page; then a fresh Opus 5.6 review. 2M central, 3M at most for both.
