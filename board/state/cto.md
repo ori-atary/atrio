@@ -12,7 +12,7 @@ Last event covered: 2026-12-22 08:18 local. Re-booted in place. THE CEO IS AWAKE
 - **Spend on v2.7.2:** about 596M at 07:15, central 611M, ceiling 630M (`/cto/25`). From the tag on, 2.8 counts on its own 85M / 125M.
 - **2.8** (`atrio-20261222-6`): lane A has the CEO's go at eff3746 (`2026-12-22-go-v2-8-wording.md`) and merges after the tag; lane B is ready beside it; then lane C and PR 16's run (`/cto/7`).
 - **Models** (`2026-12-22-go-models-5-6.md`): CTO and TL Opus 5.6 medium; Architect and reviewers Opus 5.6 high; workers and helpers Sonnet 5.6 medium. Claude Code 2.1.354.
-- **Forecast:** 2.8.1 about 40M / 62M (no new signing); the mend of gate 1 with two signings about 36M / 53M (item 158); the benchmark priced again on 12-22, a draft on one measured lane: 194M / 292M to the smoke run (145M / 216M before), the smoke run 110M / 165M extra and still a guess; recommended to him: stage 1a alone, about 85M / 127M, the plain arm working end to end, then priced again (atrio-bench `board/plans/prices.md`, in review); on the CEO's grant only.
+- **Forecast:** 2.8.1 about 40M / 62M (no new signing); the mend of gate 1 with two signings about 36M / 53M (item 158); the benchmark priced again on 12-22, a draft on one measured lane: 194M / 292M to the smoke run (145M / 216M before), the smoke run about 147M / 220M extra and still a guess (110M / 165M assumed shorter tasks); recommended to him: stage 1a alone, about 85M / 127M, the plain arm working end to end, then priced again (atrio-bench `board/plans/prices.md`: its review checked 1a's sums, 84.6M / 126.9M; about 6M more if the Claude Code version changes after 1a; the page failed on the smoke run and is being fixed); on the CEO's grant only.
 
 ## Mine next, in this order
 1. **The cut:** the merge go is written at 3c47bca (`2026-12-22-go-v2-7-2-cut-merge.md`; both texts match). It passed its review there; the note's mended sentences passed at 001c1cf (`/cto/26`, `/tl/21`), and the merge was cleared to start at 08:06 on main 56e8af6. 70 old public check runs are cancelled. The Architect's docs line for the note is given: docs and manual true at main d5cdb1d with 3c47bca; the line now stands for main at 1cba18c (the Architect, 08:02; the note's last commit 001c1cf not read by it); the manual's section 8 leaves out the gate 1 limit, which the note names (its sentence goes with item 158).
@@ -64,7 +64,7 @@ Last event covered: 2026-12-22 08:18 local. Re-booted in place. THE CEO IS AWAKE
 - `atrio-20261222-4/cto/8` to the vscode TL, sent 07:39; the ack comes with its next message.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/5`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/5`. Next brief id: `atrio-20261222-12`.
+- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/5`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/6` (the split page passed, so `/cto/4` binds; the picking rule is being fixed). Next brief id: `atrio-20261222-12`.
 
 ## Messages drafted, not sent
 
