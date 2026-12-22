@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 06:02 UTC (the note's last commit is in its short review; the Architect holds docs; then the merge). Seat generation 3.
+Last event covered: 2026-12-22 06:05 UTC (the cut passed at 001c1cf with no finding and merges now). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -26,10 +26,10 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **6
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**One sub-agent is running, no shell task.** Gauge272, PR 15 and PR 12 are merged.
+**One shell task is running, no sub-agent.** Gauge272, PR 15 and PR 12 are merged.
 - **PR 15 (ed815f8) and PR 12 (ec019d2) are merged.** The Architect's docs for v2.7.2 are in (d5cdb1d) and it plans no push before the cut's merge; still ask for the hold when that merge starts.
-- **The cut's last reviewer** `a5820961035aa8be2` (Opus 5.6), lane Cut272, branch and worktree `atrio-20261219-1-cut272`: 3c47bca (PASS-WITH-MINORS, record on main) to 001c1cf46daf63afc42d69bfab4427236c8f31b7, one commit, the note only, the texts of `/cto/26`.
-  Then its record, a merging line, and the merge WITHOUT asking again on a PASS or PASS-WITH-MINORS (`/cto/26` (d)); **the merge go stands** (`board/decisions/2026-12-22-go-v2-7-2-cut-merge.md`; 3c47bca stays the last gated commit). Only an untrue sentence stops it; a wording minor goes to 2.8's note. The Architect's docs are corrected (1cba18c) and it holds docs until "released". Then to the CTO, with `ack atrio-20261219-1/cto/26`: the merge commit, and later the public check there, green on all three systems. **No push of docs or code to `main` between that merge and the tag.** Then the CEO's go on the note, the tag, the final spend with 2.8's share apart. No detail of the three guard forms anywhere public.
+- **THE CUT'S MERGE RUN,** from 2026-12-22 06:05 UTC, about 40 min: `tools/merge.py issue/atrio-20261219-1-cut272 001c1cf46daf63afc42d69bfab4427236c8f31b7 --brief atrio-20261219-1` (PASS, record and merging line on main; the merge go: `board/decisions/2026-12-22-go-v2-7-2-cut-merge.md`, last gated commit 3c47bca). The Architect holds docs until "released".
+  After it, to the CTO with `ack atrio-20261219-1/cto/26`: the merge commit; then the public check THERE, green on Linux, Windows and macOS. **No push of docs or code to `main` between that merge and the tag.** Then the CEO's go on the note with that commit, the tag (today: the docs say "since 2026-12-22"), "released" to the Architect, the final spend with 2.8's share apart. No detail of the three guard forms anywhere public.
   The two docs phrases say "since 2026-12-22": check the date at the tag; merge and tag on one day. The Architect's `docs/facts.md` lines (29, 111, 115, 118, 158) land with the cut or before the tag.
 - **The release note** is `skills/atrio/RELEASE.md` on the cut's branch; the draft in the brief's folder is superseded. The support matrix is done (`docs/facts.md`). Stale docs rows at the tag, for the Architect when the hold ends: `docs/facts.md` "Version", "Install", "Platforms"; `docs/adopting.md` line 18 and its release rows.
 - **THE CEO CHOSE A** (`board/decisions/2026-12-22-v2-7-2-signed-on-linux-only.md`): v2.7.2 ships signed on Linux only, then 2.8. The mend of gate 1 (item 158) goes into the next signed release; no run and no mend before that.
