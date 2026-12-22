@@ -22,6 +22,7 @@ Role windows are measured apart: the pilot's line is a share of 40% or less.
 
 - **Lane GuardQuote28**: `issue/atrio-20261222-6-guardquote28`, the brief's lane C, high-assurance: `tools/atrio_guard.py`, its copy, tests and page. One worker: every part changes the same file. No CEO-gated path. NOT pushed before its merge (`/cto/7` (e)).
 - **Lane PublicCheck154**: `issue/atrio-20261222-6-publiccheck154`, item 154. CEO-gated: `.github/workflows/check.yml`; its text goes to the CTO for the CEO's go.
+- **Lane Joined28**: `issue/atrio-20261222-6-joined28`, from `main` after v2.7.2's tag: lanes Words28, Templates28, SeatWords, PublicCheck154, SeatForms and SeatGuard by cherry-pick, one review, one merge run (`/cto/13`, `/cto/14`, `/cto/15`). CEO-gated texts, all approved.
 - **Lane Matcher28**: `issue/atrio-20261222-6-matcher28`, `ROLE_MATCHER` with Monitor in `tools/atrio_check.py`, its copy and tests. Opens when PublicCheck154 is built; merges together with D, since the check would otherwise fault the role skills.
 
 D is text for the CEO's `/atrio` window.
@@ -208,6 +209,7 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
   skills): the check in C, the skills in D, together.
 
 ## Lane states
+- 2026-12-22 08:50 UTC Lane Joined28: opened on the CTO's "tagged" and the CEO's three goes; one Sonnet 5.6 worker (medium).
 - 2026-12-22 08:17 UTC Lane GuardQuote28: OUT of v2.8 (`/cto/14`). The second review (Opus 5.6, high; about 150k of context) also fails 404daa2: one must-fix, ordinary work wrongly refused, and two should-fixes; it had a compaction, so it counts as findings and not as a verdict. All findings are kept privately; one fix round and a fresh review follow once the joined branch is in review.
 - 2026-12-22 08:17 UTC The probe of `/cto/12` (for the Architect, `docs/harness-facts.md`): Claude Code 2.1.354, Linux, Haiku 5.5, two print-mode sessions with `--input-format stream-json` held open, each with `--name`, `--settings` holding `crossSessionInbound: "accept"`, bypassPermissions, one configuration folder. A message sent by the one with SendMessage started a turn in the other, idle one, with no input of its own (the stream shows the message's origin as `peer`); a user line "/ping" sent afterwards on its input ran that project skill. Seen once; not tried: two messages at once, a message inside a turn, a compaction. About 0.15M tokens, counted for `atrio-20261222-14`.
 - 2026-12-22 08:17 UTC The lab's leftovers are gone (`/cto/11`): 1,188 files of evidence checked by hash against a private copy first.
