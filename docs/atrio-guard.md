@@ -12,6 +12,16 @@ The design record is `docs/consults/ceo-trio-20261211-1-3.md` section 5.
 Guards stop drift and accidents, not a determined agent, and are never a security boundary. The bar a review judges
 them against is `board/decisions/2026-12-11-guard-review-bar.md`.
 
+**The reading of shell text is frozen** (the CTO's ruling `atrio-20261222-6/cto/39` of 2026-12-22, on
+[`atrio-20261222-6-2`](consults/atrio-20261222-6-2.md)). The guard reads the plain forms this page lists, and it does not
+read every spelling a shell accepts. That is a limit by decision, not a fault to mend at sight:
+- **A form is added only when it passed the guard and was either typed for real or did harm.** A shape that only a
+  deliberate try would produce stays a named limit.
+- **A review of a guard change** finds a must-fix in a true slip that passes, in ordinary work newly refused, or in
+  anything looser than before. It has two rounds at most.
+- What a branch changes is judged once more at the merge, by its files and not by the command that wrote them
+  (`docs/merge-tool.md`). A direct push and an untracked file have no such second look.
+
 ## The entry points
 
 The hook command, in a role skill's frontmatter or in `.claude/settings.json`:
