@@ -54,6 +54,13 @@ into another checkout's git directory, is still not a main checkout.
 
 ## What each rule is
 
+A command, in the rules below, is what `Bash`, `PowerShell` or `Monitor` runs. A `Monitor` call's `command` is read
+as `Bash`'s is, for a role and for a sub-agent, whichever entry gets the call (backlog item 149). `Monitor`'s
+web-socket form has no `command` and is not read as one. A sub-agent with a `tools` list is refused `Monitor`, in
+either form, unless the list names it. An entry gets only the calls its hook's matcher names: the settings file's
+`session` hook matches every tool, but a role skill's own `role` hook lists its tools, and `Monitor` is not among
+them, so without the `session` hook a role window's `Monitor` call is not judged.
+
 - A role's Write, Edit, MultiEdit and NotebookEdit only on its `write_allowlist` (exact case), never on a governing or
   CEO-gated path. Held: I1, I2, I6. Strength: enforced for the file tools.
 - A role starts only the sub-agent types of its own list, `spawn_agent_types.<seat kind>` (Agent and Task). Where that
@@ -144,9 +151,9 @@ into another checkout's git directory, is still not a main checkout.
   `push`, `merge`, `rebase`, `cherry-pick`, `am`, `revert`, `checkout`, `reset`, `switch`, `restore`, `stash`,
   `clean`, `apply`, `pull` or `worktree remove --force`. Held: I4. Strength: drift guard.
 - A replaced holder's `git merge`, `git push`, `gh pr merge` or `merge.py`. Held: I8. Strength: drift guard.
-- A shell command (Bash or PowerShell) that runs a form the machine forbids, from the `forbidden_commands` entry of
-  the private installation profile (below, "The installation profile the guard reads"). A form names program
-  words and, optionally, one script word. It matches the program word of each simple command, past wrappers such as
+- A shell command (Bash, PowerShell or Monitor) that runs a form the machine forbids, from the
+  `forbidden_commands` entry of the private installation profile (below, "The installation profile the guard
+  reads"). A form names program words and, optionally, one script word. It matches the program word of each simple command, past wrappers such as
   `env`, `nohup` and `exec`; a word inside a path or a quoted string, or an argument elsewhere, does not match. A
   form whose script word is `-` also matches the interpreter given no program at all, which reads stdin from a
   here-document or a pipe. Judged for every role, session and sub-agent call (lane G2 of brief `atrio-20261215-1`,
@@ -335,8 +342,8 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
 
 ## Shell writes to a governing path
 
-The file-tool rules above cover `Write` and `Edit`. A Bash or PowerShell command can write the same files, so both
-guards also read the command text for the plain write forms and refuse one that aims at a protected path. This guards
+The file-tool rules above cover `Write` and `Edit`. A Bash, PowerShell or Monitor command can write the same files, so
+both guards also read the command text for the plain write forms and refuse one that aims at a protected path. This guards
 against a mistake (an agent that redirects into `.claude/settings.local.json` to "fix" a setting), not against a
 determined agent.
 
