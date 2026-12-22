@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 22:16 local.
+Refreshed: 2026-12-22 22:29 local.
 
 ## Decisions waiting
 
@@ -11,6 +11,7 @@ Refreshed: 2026-12-22 22:16 local.
 ## Next for the CEO
 
 - **2.9: the trio stays, the meetings go.** He said yes to the shape at 22:06 (`2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`) and to the probe at 22:07 (`2026-12-22-go-probe-of-the-line.md`; brief `atrio-20261222-21`). Next for him: the probe's answer, go on or stop. So what: it decides how the roles talk, and what every job costs.
+- **An early private look at 2.9, tonight** (`2026-12-22-go-early-private-look-at-2-9.md`): hidden tests on the fixes we have, now; the same three bugs the new way, once the probe shows that the guard holds. No result, nothing public. So what: the design starts from real numbers.
 - **The guard** stays as it is until 2.9, on his yes of 22:12; the program of 2.9 is named **the team engine** and gets the deepest design work (`2026-12-22-the-guard-waits-and-the-team-engine-gets-deep-design.md`). Its design step is granted, 100M at most, and starts on a good answer from the probe (`2026-12-22-yes-team-engine-design-budget.md`). So what: every job of 2.9 runs through it.
 - **No benchmark data in public before ATRIO improves** (`2026-12-22-no-benchmark-data-in-public-before-improving.md`): the benchmark's repository is private, the current files are cleaned, the new README is live (`2026-12-22-go-readme-r2.md`).
 - **Today's goal** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`): **v2.8 is released** (14:05); **ATRIO's second benchmark run ended by itself, three bugs of three** (16:56; not scored). The role changes are in (19:20); a second Team Lead and the plugin's work: not now, on his word (`2026-12-22-role-texts-yes-second-team-lead-not-now.md`).
