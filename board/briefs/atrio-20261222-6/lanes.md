@@ -25,6 +25,8 @@ Role windows are measured apart: the pilot's line is a share of 40% or less.
 - **Lane PublicCheck154**: `issue/atrio-20261222-6-publiccheck154`, item 154. CEO-gated: `.github/workflows/check.yml`; its text goes to the CTO for the CEO's go.
 - **Lane Joined28**: `issue/atrio-20261222-6-joined28`, from `main` after v2.7.2's tag: lanes Words28, Templates28, SeatWords, PublicCheck154, SeatForms and SeatGuard by cherry-pick, one review, one merge run (`/cto/13`, `/cto/14`, `/cto/15`). CEO-gated texts, all approved.
 - **Lane MergeLimit**: `issue/atrio-20261222-6-mergelimit`: the merge tool's limit for the full suite goes from 60 to 90 minutes, one number with its page. High class. Merges before the joined branch, on the CTO's yes (`atrio-20261222-6/tl/8`). No CEO-gated path.
+- **Lane LocalMerge**: `issue/atrio-20261222-6-localmerge`: the merge tool takes, by a named option, a branch that is only in this repository, with its tests and page. High class (`/cto/35`); its merge waits for the CEO's go.
+- **Lane GuardGaps171**: `issue/atrio-20261222-6-guardgaps171`, item 171, high-assurance: the guard's follow-up, from GuardQuote28's one commit. NOT pushed before its merge (`/cto/34`).
 - **Lane Matcher28**: `issue/atrio-20261222-6-matcher28`, `ROLE_MATCHER` with Monitor in `tools/atrio_check.py`, its copy and tests. Opens when PublicCheck154 is built; merges together with D, since the check would otherwise fault the role skills.
 
 D is text for the CEO's `/atrio` window.
