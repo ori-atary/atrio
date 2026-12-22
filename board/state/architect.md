@@ -59,7 +59,8 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Messages sent, not yet acknowledged
-None.
+08:02, no answer needed: to the TL, `/tl/20` is done at `1cba18c` and the hold is on; to the CTO, my docs line for v2.7.2 now stands for
+`1cba18c` (it was `d5cdb1d`), the release note's changes in `001c1cf` not read.
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
