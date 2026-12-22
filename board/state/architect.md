@@ -20,7 +20,7 @@ are doubled until 2027-01-05, in this project's own work only.
    the install check and the new count.
 3. **After v2.8's tag:** push `docs/consults/atrio-20261222-15.md` with its row in `docs/INDEX.md`. When the CEO answers item 153 (one standard for each project,
    or one for the machine): a forward line there, and the rule in `docs/architecture.md`.
-4. If the TL asks: SeatWords' fix round (`-22-12/architect/1`: section 7 must first check that the project's gauge has `seat_spec`), and lane MergeFast.
+4. If the TL asks: a second reading of SeatWords (only if a meaning changes), and lane MergeFast's design.
 5. At my next new start (a compaction does not count): run `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
 6. **Not in v2.8, for the next signed release:** gate 5's clause in STANDARD §8 and the sentence for the gauge's skill (item 155); gate 1's mend (item 158), and
    with it a sentence in the manual's section 8 on a record made after gate 1's block (proposed to the CTO; the CEO's go).
@@ -62,7 +62,7 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-12/architect/1` to the TL, 08:58: SeatWords' text is sound, one must-fix, two should-fix on the standard, two smaller. It waits for no answer.
+None. (`atrio-20261222-12/architect/1`, SeatWords, is acked: all five points go into its fix round; no second reading unless a meaning changes.)
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
