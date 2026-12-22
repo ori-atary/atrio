@@ -209,6 +209,7 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
 
 ## Lane states
 - 2026-12-22 06:42 UTC Lane GuardQuote28: opened (`/cto/9`), one Sonnet 5.6 worker (medium), local commits only; then two fresh Opus 5.6 reviews. The reviews of PR 16, 14 and 11 start when v2.7.2's merge run is over.
+- 2026-12-22 06:48 UTC Lane PublicCheck154: built at 3eeca7d (local; Sonnet 5.6, medium; two commits, `check.yml` alone in the first): board-only pushes start no run, a newer push to an issue branch ends the older run, `main`'s runs share no group. Its test, 3 passed, fails on seven ways of undoing the rules. In review (Opus 5.6, high). Not seen live yet: that needs a push, after v2.7.2's tag.
 - 2026-12-22 06:42 UTC Lane PublicCheck154: opened, one Sonnet 5.6 worker (medium), local commits only; then one Opus 5.6 review and its page for the CEO.
 - 2026-12-22 06:43 UTC Lane Matcher28: not opened; it needs D's text in the same step, so it waits with D for the release after 2.8.1 (`atrio-20261222-12/cto/2`).
 - 2026-12-22 04:07 UTC Lane Words28: `/cto/5` is withdrawn by `/cto/6`. The branch is put back to eff3746886d0d6c21c5bee9dadb0340075213ffb, here and on origin (no new commit); its verdict stands (`board/reviews/issue-atrio-20261222-6-words28-eff37468.md`), and it is READY FOR THE CEO at that head. The withdrawn commit is 62f1b76b5befd600982ed162362de7a0e519b6ec, kept for item 155 under a local ref in the main checkout's repository, `refs/keep/item155-gate5-clause`; its review record stays on main.
