@@ -17,7 +17,8 @@ lane gets a written contract. **The hand-over cycle is unchanged:** the context 
 (`board/reviews/signing-v2.7.2-linux-20261222.md` in the ATRIO repository). **That signature is for Linux (Ubuntu under
 WSL 2) only; Windows 11 is not signed.** The release holds everything of release 2.7.2 below.
 
-SUITE-COUNT: to be filled in
+The whole suite runs on this release before it merges, and that merge's record holds the count. At release 2.7.2 it was
+6207 passed, 5 skipped.
 
 **What you get.**
 - Everything release 2.7.2 gives, below.
