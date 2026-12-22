@@ -7,6 +7,7 @@ with a local bare remote (test_merge.Fixture); none touches this repository's ow
 """
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -37,9 +38,16 @@ def local_ref(fx, branch=BRANCH):
     return out or None
 
 
+def lane_path(fx, name="lane"):
+    exclude = fx.main / ".git" / "info" / "exclude"  # as a project's .gitignore does
+    exclude.parent.mkdir(exist_ok=True)
+    exclude.write_text(".worktrees/\n", encoding="utf-8")
+    return fx.main / ".worktrees" / name
+
+
 def worktree_on_branch(fx, tmp_path, name="lane", branch=BRANCH):
-    """A linked worktree of the main checkout with `branch` checked out at origin's head, as a TL lane has it."""
-    path = tmp_path / name
+    """A linked worktree under the main checkout's .worktrees/ with `branch` at origin's head, as a TL lane has it."""
+    path = lane_path(fx, name)
     git(fx.main, "fetch", "-q", "origin", "+refs/heads/%s:refs/heads/%s" % (branch, branch))
     git(fx.main, "worktree", "add", "-q", str(path), branch)
     return path
@@ -431,3 +439,171 @@ def test_branch_worktrees_reads_the_porcelain_listing(fx, tmp_path):
     assert main_holds is False
     assert [(Path(p).resolve(), sha, locked) for p, sha, locked in holders] == [(lane.resolve(), head, False)]
     assert mt.branch_worktrees(str(fx.main), "issue/none") == (False, [])
+
+
+# ------------------------------------------------------------------------------------- whose worktree, and in use
+
+
+def renames(monkeypatch, fail=None):
+    """Record the tool's renames; the call numbered `fail` (from 1) is refused."""
+    real, calls = os.rename, []
+
+    def rename(old, new):
+        calls.append((str(old), str(new)))
+        if len(calls) == fail:
+            raise PermissionError("injected")
+        real(old, new)
+    monkeypatch.setattr(mt.os, "rename", rename)
+    return calls
+
+
+def test_a_worktree_outside_dot_worktrees_is_somebodys_own(fx, tmp_path, monkeypatch, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    own = tmp_path / "elsewhere"
+    git(fx.main, "fetch", "-q", "origin", "+refs/heads/%s:refs/heads/%s" % (BRANCH, BRANCH))
+    git(fx.main, "worktree", "add", "-q", str(own), BRANCH)
+    calls = renames(monkeypatch)
+    out = tidy(fx, head, capsys)
+    assert own.is_dir() and local_ref(fx) == head and calls == [], out
+    assert "it is not under the main checkout's .worktrees/" in out and "kept the local" in out, out
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows refuses to rename a folder in use")
+@pytest.mark.parametrize("hold", ["", "f = open('docs/new.md'); "], ids=["a process inside", "a file open"])
+def test_a_worktree_in_use_loses_nothing(fx, tmp_path, capsys, hold):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    (lane / "run.local").write_text("ignored result\n", encoding="utf-8")
+    before = sorted(str(p.relative_to(lane)) for p in lane.rglob("*"))
+    code = "import time; %sprint('up', flush=True); time.sleep(120)" % hold
+    child = subprocess.Popen([sys.executable, "-c", code], cwd=str(lane), stdout=subprocess.PIPE)
+    try:
+        assert child.stdout.readline().strip() == b"up"
+        out = tidy(fx, head, capsys)
+        assert sorted(str(p.relative_to(lane)) for p in lane.rglob("*")) == before, out
+        assert local_ref(fx) == head and fx.worktrees() == 2 and "it is in use" in out, out
+    finally:
+        child.kill()
+        child.wait()
+        child.stdout.close()
+
+
+def test_a_refused_rename_keeps_the_worktree_and_its_branch(fx, tmp_path, monkeypatch, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    renames(monkeypatch, fail=1)
+    out = tidy(fx, head, capsys)
+    assert (lane / "docs" / "new.md").is_file() and local_ref(fx) == head and "it is in use" in out, out
+
+
+def test_a_rename_that_cannot_be_undone_says_where_the_folder_is(fx, tmp_path, monkeypatch, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    calls = renames(monkeypatch, fail=2)
+    out = tidy(fx, head, capsys)
+    was, now = calls[0]
+    assert os.path.isfile(os.path.join(now, "docs", "new.md")) and not lane.exists(), out
+    assert "could not rename it back" in out and "the folder %s is now at %s;" % (was, now) in out, out
+    assert local_ref(fx) == head and "removed the worktree" not in out, out
+
+
+def test_something_in_the_way_of_the_rename_is_not_replaced(fx, tmp_path, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    other = lane_path(fx, "lane.atrio-in-use")
+    other.mkdir()
+    out = tidy(fx, head, capsys)
+    assert lane.is_dir() and other.is_dir() and local_ref(fx) == head and "is in the way" in out, out
+
+
+@pytest.mark.parametrize("why", ["changes", "locked", "moved on"])
+def test_a_worktree_kept_for_another_reason_is_never_renamed(fx, tmp_path, monkeypatch, capsys, why):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    if why == "changes":
+        (lane / "notes.txt").write_text("untracked\n", encoding="utf-8")
+    elif why == "locked":
+        git(fx.main, "worktree", "lock", str(lane))
+    else:
+        git(lane, "commit", "-q", "--allow-empty", "-m", "later")
+    calls = renames(monkeypatch)
+    out = tidy(fx, head, capsys)
+    assert calls == [] and lane.is_dir() and "kept the worktree" in out, out
+
+
+def test_untracked_files_hidden_by_the_users_config_still_keep_the_worktree(fx, tmp_path, capsys):
+    # `git worktree remove` asks `git status`, which status.showUntrackedFiles=no makes blind to them
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    git(fx.main, "config", "status.showUntrackedFiles", "no")
+    (lane / "notes.txt").write_text("untracked\n", encoding="utf-8")
+    out = tidy(fx, head, capsys)
+    assert (lane / "notes.txt").exists() and local_ref(fx) == head and "changes or untracked" in out, out
+
+
+def test_a_worktree_with_a_checked_out_submodule_is_kept_without_a_rename(fx, tmp_path, monkeypatch, capsys):
+    seed = fx.origin_main()
+    fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    git(fx.work, "update-index", "--add", "--cacheinfo", "160000,%s,sub" % seed)
+    git(fx.work, "commit", "-qm", "a submodule")
+    head = git(fx.work, "rev-parse", "HEAD")
+    git(fx.work, "push", "-q", "origin", "HEAD:refs/heads/" + BRANCH)
+    lane = worktree_on_branch(fx, tmp_path)
+    git(tmp_path, "clone", "-q", str(fx.remote), str(lane / "sub"))
+    git(lane / "sub", "checkout", "-q", seed)
+    calls = renames(monkeypatch)
+    out = tidy(fx, head, capsys)
+    assert calls == [] and lane.is_dir() and "submodule" in out, out
+
+
+def test_a_worktree_moved_by_hand_keeps_its_entry_and_its_branch(fx, tmp_path, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    (lane / "docs" / "new.md").write_text("uncommitted\n", encoding="utf-8")
+    lane.rename(tmp_path / "lane-moved")
+    out = tidy(fx, head, capsys)
+    assert local_ref(fx) == head and fx.worktrees() == 2, out
+    assert "its folder is not there" in out and "removed the worktree" not in out, out
+
+
+def test_a_name_in_another_letter_case_keeps_a_checked_out_branch(fx, tmp_path, capsys):
+    # Windows has one ref file for both, so a --local-branch run can hand the tidy-up such a name
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    (lane / "docs" / "new.md").write_text("uncommitted\n", encoding="utf-8")
+    out = tidy(fx, head, capsys, branch="issue/DOCS")
+    assert local_ref(fx) == head and "kept the worktree" in out, out
+    assert [Path(p).resolve() for p, _sha, _locked in mt.branch_worktrees(str(fx.main), "issue/DOCS")[1]] == [
+        lane.resolve()]
+    git(lane, "checkout", "-q", "--", "docs/new.md")
+    git(lane, "bisect", "start")
+    assert mt.busy_on_branch(str(fx.main), "issue/DOCS"), "a bisect under the other case was not seen"
+
+
+def test_the_removal_names_the_ignored_files_it_took(fx, tmp_path, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    lane = worktree_on_branch(fx, tmp_path)
+    for name in "abcd":
+        (lane / (name + ".local")).write_text("ignored\n", encoding="utf-8")
+    out = tidy(fx, head, capsys)
+    assert not lane.exists(), out
+    assert "its 4 ignored files or folders went with it: a.local, b.local, c.local, ..." in out, out
+
+
+# ----------------------------------------------------------------------------- what is pushed, and the local ref
+
+
+def test_a_commit_made_between_the_look_and_the_local_delete_keeps_the_branch(fx, monkeypatch, capsys):
+    head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
+    git(fx.main, "fetch", "-q", "origin", "+refs/heads/%s:refs/heads/%s" % (BRANCH, BRANCH))
+    later = fx.commit({"docs/race.md": "committed during the run\n"}, push=False)
+    git(fx.main, "fetch", "-q", str(fx.work), "refs/heads/" + BRANCH)
+    real = mt.git
+
+    def git_with_a_race(args, cwd, **kw):
+        if args[:3] == ["update-ref", "-d", "refs/heads/" + BRANCH]:
+            git(fx.main, "update-ref", "refs/heads/" + BRANCH, later)
+        return real(args, cwd, **kw)
+    monkeypatch.setattr(mt, "git", git_with_a_race)
+    out = tidy(fx, head, capsys)
+    assert local_ref(fx) == later and "kept the local %s" % BRANCH in out, out
