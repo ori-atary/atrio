@@ -15,6 +15,7 @@ Written by the Team lead. Figures, the script, the journal and the answer's page
 
 ## Lane states
 
+- 2026-12-22 20:37 UTC Lane Probe29: the scripts are written and tried with stand-ins only (straight pass, one mend, stop and restart at every step, a killed run, the limits); the bug, the request and the scripts are checked by the Team lead. The live checks start now.
 - 2026-12-22 20:09 UTC Lane Probe29: the brief is acknowledged. Next: the challenge and the contract here, then one Sonnet 5.6 worker writes the script and tries it with stand-ins that start nothing; the Team lead starts the live runs, the cheap checks first.
 - 2026-12-22 20:12 UTC Lane Probe29: challenged and contracted; the bug is being chosen.
 - 2026-12-22 20:14 UTC Lane Probe29: one Sonnet 5.6 worker writes the scripts and tries them with stand-ins; it starts nothing live and confirms the bug by criteria, which the Team lead checks.
