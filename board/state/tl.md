@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 01:02 UTC (CIGate1 MERGED at c53c4c9; `/cto/15` acked; Gauge272's worker started). Seat generation 3.
+Last event covered: 2026-12-22 01:05 UTC (the Architect's docs are pushed and it holds again; the trial's fixture is built; `atrio-20261219-1/tl/3` on spend sent). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M central, 550M ceiling, every window counted) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -28,8 +28,8 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M centra
 - **Gauge272's worker** (Sonnet 5.6), agent `a14970f7e1626b71f`, worktree `.worktrees/atrio-20261219-1-gauge272`, five parts, the seat change last. When it
   reports: run the gauge's test files myself in a gap between merge runs, then the two fresh Opus reviews of `v2-7-2-prep.md`.
 - **No shell task is running.** CIGate1 merged at c53c4c9 in 31 min 22 s on a quiet machine (times by file in its lane line).
-- **Ruling `/cto/15`:** the machine stays quiet for the next three merge runs. **Monitor149 starts when BOTH are in:** the Architect's word that its docs
-  commits are pushed (it was "released" at 01:00 UTC and holds again after them), and the CTO's word that the bench TL is "quiet". From then until PR 10's run
+- **Ruling `/cto/15`:** the machine stays quiet for the next three merge runs. **Monitor149 starts on the CTO's word that
+  the bench TL is "quiet"**; the Architect's docs are pushed (bc4b9c9) and it holds until my next "released". From then until PR 10's run
   ends the bench TL runs nothing; tell the CTO when each run ends. During a run my own agents run a few named tests only.
 
 **Next, in this order:**
@@ -58,10 +58,11 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M centra
 
 **Linux trial signing (14M / 20M), nothing launched; ruling `/cto/12`:** no lab run may spend on the benchmark's key.
 - Every run sets its config folder variable to `~/atrio-lab/signin` for that run only. The CEO signed in there; my check of the folder and the
-  login shell holds (lane line). LEFT: the built fixture's settings name no key and no helper; right after the start the stream's
+  login shell holds (lane line). The fixture is built in `~/atrio-trial/run1` and names no key and no helper.
+  LEFT: the CTO's answer on spend (`tl/3`), and right after the start the stream's
   first event must show the key source as none, else stop the run at once and tell the CTO. Never read or change the lab user's own settings.
-- Ready in `~/atrio-lab`: `cpython-3.14.11`, `venv` (pytest), `atrio` (a clone: pull it first). Config
-  `<scratchpad>/sign_config_run3.json` with `subagent_model` as a full id. The launch needs the program's folder on PATH,
+- Ready in `~/atrio-lab`: `cpython-3.14.11`, `venv` (pytest), `atrio` (a clone: pull it first). The sub-agent's alias `haiku` is pinned by `ANTHROPIC_DEFAULT_HAIKU_MODEL`
+  for the run only (the Agent tool takes no full id); the transcript must show the full id. The launch needs the program's folder on PATH,
   DISABLE_AUTOUPDATER=1 and medium effort through the environment (confirm it from the transcript).
 - The first Linux fault stops it and goes to the CTO. The trial's lane line goes to the bench TL (faults, tokens). After the Linux
   signing run is recorded: remove the scratch folders and the sign-in, tell the CTO. The run sheet's step 3 and A5 pass `-`: refused.
@@ -79,6 +80,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 ## Messages sent, not yet acknowledged
 - 2026-12-21 23:55 UTC to the CTO and the Architect: handed over in place (no reply needed). The Architect holds docs commits until "released".
 - 2026-12-22 00:09 UTC to the CTO, `atrio-20261222-6/tl/2`: lane A ready for the CEO; acked with `/cto/4`.
+- 2026-12-22 01:03 UTC to the CTO, `atrio-20261219-1/tl/3`: spend past 400M central; keep or drop the trial signing? NO ANSWER YET.
 - 2026-12-22 01:00 UTC to the CTO, `atrio-20261219-1/tl/2`: CIGate1 merged; acked with `/cto/15`.
 
 ## Message ids handled since the last hand-over
