@@ -293,7 +293,10 @@ def _refuse_two_holders(held):
     if len(held) > 1:
         raise Refuse("this session is the holder in %d seat files (%s), and a window holds one seat, so the guard "
                      "cannot tell whose rules apply: in the window that should hold one of those seats, type its "
-                     "role command to take it there" % (len(held), ", ".join(_seat_file(n) for n in held)))
+                     "role command%s to take it there" % (
+                         len(held), ", ".join(_seat_file(n) for n in held),
+                         " (for a seat tl-<name>, the Team Lead's command followed by <name>)"
+                         if any("-" in n for n in held) else ""))
 
 
 def _seat_file(name):
@@ -303,6 +306,12 @@ def _seat_file(name):
 def _role_command(role, name):
     """The command that claims seat `name` for the role key `role`: `/atrio-tl`, or `/atrio-tl backend`."""
     return "/%s%s" % (role, " " + name.split("-", 1)[1] if "-" in name else "")
+
+
+def _typed_command(role, name):
+    """`_role_command` as a refusal says it: for the bare `tl`, also the form a window with a named seat types."""
+    command = _role_command(role, name)
+    return "%s; a window with a named seat: %s <name>" % (command, command) if name == "tl" else command
 
 
 def seat_lookup(session_id, root):
@@ -341,6 +350,8 @@ def _broken_reason(broken, root):
             how = "type %s there" % _role_command(_allowlist_key(config, seat_kind(name)), name) if config else None
         except Refuse:
             how = None
+        if how is None and "-" in name:
+            how = "type its role command followed by %s there" % name.split("-", 1)[1]
         parts.append("%s %s (the %s seat%s)" % (_seat_file(name), UNREADABLE[problem], name,
                                                  ": " + how if how else ""))
     return ("a seat file cannot be read, so the guard cannot tell which seat this window holds and refuses the call: "
@@ -374,7 +385,7 @@ def _check_seat(role, session_id, root):
     _refuse_two_holders(held)
     if held:
         return held[0]
-    type_it = "type your role command (/%s) in this window to take the seat" % role
+    type_it = "type your role command (%s) in this window to take the seat" % _typed_command(role, kind)
     own = [(record, problem) for name, record, problem in seats if name == kind]
     if not own:
         raise Refuse("no seat file for %s: %s" % (kind, type_it))
@@ -391,7 +402,7 @@ def _check_seat(role, session_id, root):
 def _refuse_not_holder(name, role):
     raise Refuse("this window no longer holds the %s seat (a newer window claimed it, or this session was "
                  "cleared): type your role command (%s) in this window to take the seat"
-                 % (name, _role_command(role, name)))
+                 % (name, _typed_command(role, name)))
 
 
 # -- commands (a drift guard) --------------------------------------------------------------------------------

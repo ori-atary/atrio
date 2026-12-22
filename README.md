@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.7-blue" alt="Standard"></a>
+  <a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.8-blue" alt="Standard"></a>
   <a href="https://github.com/ori-atary/atrio/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
   <img src="https://img.shields.io/badge/Reference-Claude%20Code-orange" alt="Claude Code">
   <img src="https://img.shields.io/badge/Status-Experimental-yellow" alt="Experimental">
@@ -30,7 +30,7 @@
 <p align="center">
   <strong>New here? Start with <a href="https://github.com/ori-atary/atrio/blob/main/docs/manual.md">Working with a trio</a></strong>,
   the one-page manual, from install to upgrade.<br>
-  v2.7 is the working version (<a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/RELEASE.md">what it brings</a>);
+  v2.8 is the working version (<a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/RELEASE.md">what it brings</a>);
   v3.0, the public one, follows the benchmarks.
 </p>
 
@@ -202,7 +202,7 @@ briefs, decisions and every review verdict.
 
 ATRIO is experimental. Before adopting it:
 
-- **Platforms:** Windows 11 is the only platform with real use, and v2.7's role cycle was signed there. v2.7.2 changes that cycle and is signed on Linux only ([signature record](https://github.com/ori-atary/atrio/blob/main/board/reviews/signing-v2.7.2-linux-20261222.md)): one headless role session, in Ubuntu under WSL. Both of its signing runs on Windows 11 failed: in one, the test's own task filled the context twice where the check expects once; in the other, a turn ended with the role's state file one decision behind, a known limit that the next signed release is planned to fix. On Linux and macOS the test suite passes in the public check, but no interactive role window has run on either.
+- **Platforms:** Windows 11 is the only platform with real use, and v2.7's role cycle was signed there. v2.7.2 changes that cycle and is signed on Linux only ([signature record](https://github.com/ori-atary/atrio/blob/main/board/reviews/signing-v2.7.2-linux-20261222.md)): one headless role session, in Ubuntu under WSL. Both of its signing runs on Windows 11 failed: in one, the test's own task filled the context twice where the check expects once; in the other, a turn ended with the role's state file one decision behind, a known limit that the next signed release is planned to fix. v2.8 leaves the cycle as it is in v2.7.2. On Linux and macOS the test suite passes in the public check, but no interactive role window has run on either.
 - **Guards are not a sandbox.** They prevent drift and mistakes, not a determined agent. Roles share one OS user and
   Git credential.
 - **Persistence** survives compaction in tested cases, but uninterrupted operation is not guaranteed.

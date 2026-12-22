@@ -1,7 +1,7 @@
 # Working with a trio
 
 This is the manual for a person who runs one project with ATRIO and will be its CEO. Read it once from start to
-end. Each part says what you do and what you will see, and ends with where to read more. It describes v2.7. The
+end. Each part says what you do and what you will see, and ends with where to read more. It describes v2.8. The
 rules themselves are in the standard (`skills/atrio/STANDARD.md`): where this page and the standard differ, the
 standard is right.
 
@@ -12,7 +12,7 @@ Three Claude Code windows that stay open on your project. One of them is yours t
 | Window | What it does for you | You talk to it |
 |---|---|---|
 | The CTO | drives the work: keeps the backlog, writes the briefs, tells you what matters | always |
-| The Architect | keeps the architecture sound and the docs true; advises before building | only when you ask for a deep view |
+| The Architect | keeps the architecture sound and the docs true; advises when asked | only when you ask for a deep view |
 | The team lead (TL) | runs each brief: starts the builders and the reviewers, merges, reports | never |
 
 The TL starts workers, which build, and reviewers, which read each change before it merges. Each role also has a
@@ -93,9 +93,10 @@ More: `docs/adopting.md`; `docs/releases.md`.
    question says how many remain. The most it asks is 6 questions for a mature project, 8 for an early one and 15
    for an empty folder, with two more in a team repository, and you can say "enough" at any point. How long a
    sitting takes is not measured yet.
-4. **One page before anything is written:** the charter as drafted, the first backlog, who decides what, the
-   files to be written and the three launch commands. You confirm it or edit it. Nothing is written in the project
-   before your yes.
+4. **One page before the project's files are written:** the charter as drafted, the first backlog, who decides what,
+   the files to be written, the push to your remote, where there is one, and the three launch commands. You confirm
+   it or edit it. Before your yes, only one machine-local setting may be written, on a yes of its own; `/atrio` may
+   then ask you to open a new window and type `/atrio` again.
 5. **What it writes:** the charter (`<board>/CHARTER.md`), the board with its first backlog, the project profile,
    the three role skills with their hand-over skills, the worker, reviewer and helper definitions, and the guard's
    config. The guard is armed on a go of its own.
@@ -111,15 +112,15 @@ More: `skills/atrio/SKILL.md`; `skills/atrio/templates/intake.md` (the questions
 
 ## 5. The three windows
 
-**Launch.** Each seat's window is launched with its model and its auto-compact setting, both from your profile:
+**Launch.** Each seat's window is launched with its model, its effort and its auto-compact setting, all from your profile:
 
 ```text
-claude --model <model id> --autocompact <autocompact>
+claude --model <model id> --effort <effort> --autocompact <autocompact>
 ```
 
 Then type the role command: `/<p>-cto`, `/<p>-architect` or `/<p>-tl`, where `<p>` is the project folder's name in
-lower case, with hyphens for spaces. The CTO and the TL run on a strong model, the Architect on the deepest you have. Typing the role
-command is what gives the window its seat.
+lower case, with hyphens for spaces. The CTO and the TL run on a strong model, the Architect on a strong model at
+high effort. Typing the role command is what gives the window its seat.
 
 **Which numbers.** `/atrio` gives you the three launch commands at the end of its sitting: use those. The number
 after `--autocompact` is the project's auto-compact setting, which the setup writes into `.claude/roleopt.json`;
@@ -131,14 +132,15 @@ messages for your approval.
 
 **What is Claude Code's own.** Which model ids your account offers, how a window's effort is set, and how its
 permission mode is chosen are Claude Code's settings, and its own documentation is their home. ATRIO asks only
-that the profile names a model id for each seat and that the three windows share one permission mode. With a
-config folder other than the default (`--config-dir`, or `CLAUDE_CONFIG_DIR`), read `docs/adopting.md` first: its
-install steps say that the skills still read the profile under your home folder, and "Another config folder" says
+that the profile names a model id and an effort for each seat and that the three windows share one permission mode.
+With a config folder other than the default (`--config-dir`, or `CLAUDE_CONFIG_DIR`), read `docs/adopting.md` first:
+its install steps say that the skills still read the profile under your home folder, and "Another config folder" says
 what has not been shown yet.
 
 **In the VS Code panel** there is no launch line. Once per machine, set the auto-compact value in the user
 settings (typing `/autocompact <tokens>` in a window saves it for that window's model) and the permission mode the
-panel starts in. Then, in each new window, type `/model <the seat's model>` and the role command.
+panel starts in. Then, in each new window, type `/model <the seat's model>`, set the seat's effort,
+and type the role command.
 
 **What a role does when it starts.** Where `/atrio` armed the guard, the role tests it with one write that must be
 refused; where none is armed, it says so in its check-in. It reads the profile
@@ -150,7 +152,18 @@ records show those steps. You will see the check-ins arrive in the other windows
 the TL tell the CTO, and the CTO tells you. Let nothing be built in that window. Open an `/atrio` window: it audits
 the guard and says what is missing.
 
-More: STANDARD §8 ("The boot"); `docs/adopting.md` (the windows, the panel); `docs/seat-files.md`.
+**A second team lead.** Ask for one only when two pieces of work share no code.
+
+- **Open:** in an `/atrio` window, ask for a second team lead. It shows you three settings and the changes to the
+  TL's two skills, and waits for your yes. Then open a new window with the TL's launch line, name it after the new
+  seat, and type `/<p>-tl <name>`, for example `/<p>-tl backend`. The first TL keeps working as before.
+- **Close:** when its brief is accepted and its state file is committed, tell the CTO and close that window. Keep the
+  first TL's window. The changes may stay.
+- **Know:** no signing run has seen a second, named team lead. Merges still run one at a time, so one team lead may
+  wait for the other's. If `/compaction-roleopt` or an `/atrio` audit has run since you opened it, ask `/atrio` to open
+  it again at once, before anyone types the command.
+
+More: STANDARD §8 ("The boot"), §1 and §14; `docs/adopting.md` (the windows, the panel); `docs/seat-files.md`.
 
 ## 6. Your day as CEO
 
@@ -181,8 +194,9 @@ More: STANDARD §2 (who decides what), §3 (the CTO).
 - **Governing files** (the standard, the role skills, the guard's config, the settings) never merge from a
   branch. They change only in an `/atrio` window that you open.
 - **Budgets.** Every estimate is a central figure and a buffered one, in tokens unless your profile names another
-  unit. Spend is read from the harness, never from an agent's guess, and an alarm is raised at 1.5 times the
-  estimate. You set the milestones.
+  unit. Spend is read from the harness, never from an agent's guess. A part at 1.5 times its estimate is a
+  dated line in its record; the alarm goes to the CTO when the whole forecast passes the grant.
+  You set the milestones.
 - **What the CTO grants alone.** It may raise a lane's grant once per milestone, by at most half. Any other raise
   comes to you in one line, unless you have set a standing envelope: so many tokens per item and per period.
   Inside the envelope the CTO grants without asking, records each grant and reports each period. The project
@@ -249,9 +263,9 @@ More: STANDARD §1 (a helper), §2 (invariant I9).
 | What you see | What it means | Who moves |
 |---|---|---|
 | A role says a write was refused, with a reason that begins `atrio guard:` | the guard did its job: the role tried something its seat may not do | the role: it says what was refused and takes the allowed road, or asks. Nobody works around a refusal |
-| A refusal that says "no seat file" or "this window no longer holds the ... seat" | the window lost its seat, or a newer window took it | you: type the role command again in the window that should hold the seat |
+| A refusal that says "no seat file" or "this window no longer holds the ... seat" | the window lost its seat, or a newer window took it | you: type the role command again in the window that should hold the seat, with its name for a second team lead |
 | A window has been quiet for hours | it was compacted while idle (part 8) and waits for a message | the CTO messages the other two; you message the CTO. It boots again, then answers |
-| The TL reports a merge `REFUSED` or a red suite | the merge tool found a condition unmet, and names it | the TL. It reaches you only as a go you owe, or when a lane stops after two failed rounds and the CTO brings you options |
+| The TL reports a merge `REFUSED` or a red suite | the merge tool found a condition unmet, and names it | the TL. It reaches you only as a go you owe, or when a lane's next round needs more than its brief allows and the CTO brings you options |
 | Every shell command is refused, and the reason names the installation profile | the profile's values block does not parse | you: mend the file in any editor. No guard stands in the way |
 | No gauge notice ever appears, or a line says "context monitoring failed" | the gauge is not running or hit a fault. Work continues: the gauge fails open | the role runs the gauge's `status` and tells the CTO; `docs/gauge-failures.md`, "Failure channels" |
 | Every tool call in every window of the project is refused, with a failed hook as the reason | the guard itself cannot start | you: `docs/atrio-guard.md`, "Locked out". The repair is made from a window one folder up |
@@ -275,7 +289,8 @@ More: `docs/releases.md`.
 
 ## 12. Words
 
-- **Seat:** one of the three roles, held by one window at a time.
+- **Seat:** a role's place, held by one window at a time: the CTO's, the Architect's, the TL's, and one more for
+  each further team lead.
 - **Brief:** the CTO's written order for a piece of work, with its outcome, its budget and what is out of scope.
 - **Lane:** one part of a brief, built by one worker on its own branch.
 - **Consult:** a question to the Architect, answered as a page in the docs.

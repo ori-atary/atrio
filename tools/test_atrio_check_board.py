@@ -6,6 +6,7 @@ same-day tests use a temp git repository and fixed commit times.
 """
 import datetime
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -238,6 +239,94 @@ def test_board_a_brief_without_items_is_a_warning_whatever_its_date(tmp_path, ca
 
 ACCEPTED = ("\n## Product acceptance (CTO), 2026-12-14 02:41\n"
           "**Accepted,** on the TL's report and its evidence.\n- **Met:** x\n")
+
+
+def area_brief(n, to, area=None, tail="", kind=""):
+    head = "---\nid: atrio-20261299-%d\nfrom: CTO\nto: %s\nitems: []\n%s" % (n, to, kind)
+    head += "area: %s\n" % area if area else ""
+    return head + "---\n# Brief atrio-20261299-%d: x\n" % n + tail
+
+
+def shared_lines(root, capsys, *briefs):
+    for n, args in enumerate(briefs, 1):
+        put(root, "board/briefs/atrio-20261299-%d.md" % n, area_brief(n, *args[:2], **(args[2] if args[2:] else {})))
+    code, out = board_run(root, capsys)
+    assert code == 0 and "STALE" not in out, out
+    return [e for e in out.splitlines() if e.startswith("WARN")]
+
+
+@pytest.mark.parametrize("first, second, shared", [
+    ("[tools/a.py]", "[docs, tools/a.py]", "tools/a.py"),
+    ("[tools]", "[tools/a.py]", "tools/a.py"),
+    ("[./tools/sub/a.py]", "[tools\\sub/**]", "./tools/sub/a.py")])
+def test_board_two_seats_that_share_a_path_are_warned_once(tmp_path, capsys, first, second, shared):
+    warned = shared_lines(tmp_path, capsys, ("TL", first), ("TL backend", second))
+    assert warned == ["WARN  board/briefs/atrio-20261299-2.md:6: area: %s is shared with "
+                      "board/briefs/atrio-20261299-1.md; both briefs are in work, this one to: TL backend, that one "
+                      "to: TL (owner: CTO)" % shared]
+
+
+@pytest.mark.parametrize("first, second", [
+    (("TL a", "[tools]"), ("TL a", "[tools]")),                  # one seat
+    (("TL", "[tools]"), ("TL b", "[tool, tools.md]")),           # no shared path
+    (("TL", "[tools]"), ("TL b", None)),                         # no area:
+    (("TL", "[tools]"), ("Architect", "[tools]")),               # not a Team Lead's seat
+    (("TL", "[tools]"), ("bench TL", "[tools]")),
+    (("TL", "[tools]"), ("TL b", "[tools]", {"tail": ACCEPTED})),
+    (("TL", "[tools]"), ("TL b", "[tools]", {"kind": "kind: consult\n"}))])
+def test_board_areas_that_are_no_clash_are_not_warned(tmp_path, capsys, first, second):
+    assert shared_lines(tmp_path, capsys, first, second) == []
+
+
+@pytest.mark.parametrize("first, second, shared", [
+    ("[tools]", "[/tools/a.py]", "/tools/a.py"),                  # a leading /
+    ("[tools/a.py]", "[.]", "tools/a.py"),                        # each of these is the whole repository
+    ("[tools/a.py]", "[./]", "tools/a.py"),
+    ("[tools/a.py]", "[/]", "tools/a.py"),
+    ("[tools/a.py]", "[*]", "tools/a.py"),
+    ("[tools/a.py]", "[**]", "tools/a.py"),
+    ("[tools/a.py]", "[/**]", "tools/a.py"),
+    ('[""]', "[tools/a.py]", "tools/a.py"),
+    ("[.]", "[**]", "**"),
+    ("[Tools/A.py]", "[tools/a.py]", "tools/a.py"),               # letter case
+    ("[tools/]", "[tools/a.py]", "tools/a.py"),                   # a closing /
+    ("['tools/a.py']", '["tools"]', "tools/a.py"),                # quotes
+    ("tools", "tools/a.py", "tools/a.py")])                       # a value that is not a list
+def test_board_an_area_is_read_as_the_paths_it_means(tmp_path, capsys, first, second, shared):
+    warned = shared_lines(tmp_path, capsys, ("TL", first), ("TL backend", second))
+    assert len(warned) == 1 and "area: %s is shared with" % shared in warned[0], warned
+
+
+@pytest.mark.parametrize("first, second", [
+    ("[]", "[tools]"), ("[]", "[.]"), ("[none]", "[none]"), ("[None]", "[.]"), ("[tools, ]", "[docs, ]")])
+def test_board_an_empty_area_or_none_is_no_area(tmp_path, capsys, first, second):
+    assert shared_lines(tmp_path, capsys, ("TL", first), ("TL backend", second)) == []
+
+
+@pytest.mark.parametrize("named", ["tl-backend", "TL-Backend", "TL backend"])
+def test_board_both_forms_of_a_named_seat_are_one_seat(tmp_path, capsys, named):
+    warned = shared_lines(tmp_path, capsys, (named, "[tools]"), ("TL", "[tools]"))
+    assert len(warned) == 1 and "this one to: TL, that one to: TL backend" in warned[0], warned
+    put(tmp_path, "board/briefs/atrio-20261299-2.md", area_brief(2, "TL backend", "[tools]"))
+    assert "WARN" not in board_run(tmp_path, capsys)[1]
+
+
+def test_board_three_briefs_at_once_are_warned_pair_by_pair(tmp_path, capsys):
+    warned = shared_lines(tmp_path, capsys, ("TL", "[tools]"), ("TL a", "[tools]"), ("TL b", "[tools]"))
+    named = [re.findall(r"atrio-20261299-(\d)\.md", line) for line in warned]
+    assert named == [["2", "1"], ["3", "1"], ["3", "2"]], warned
+
+
+def test_board_a_shared_area_is_not_cut_off_by_other_warnings(tmp_path, capsys):
+    for n in range(10, 10 + ck.MAX_STALE_SHOWN + 1):
+        put(tmp_path, "board/briefs/atrio-20261299-%d.md" % n, brief_text(NEW))
+    put(tmp_path, "board/briefs/atrio-20261299-90.md", area_brief(90, "TL", "[tools]"))
+    put(tmp_path, "board/briefs/atrio-20261299-91.md", area_brief(91, "TL backend", "[tools]"))
+    put(tmp_path, LANES, lane_file(["- **Lane S**: `issue/s`."], []))
+    lines = board_run(tmp_path, capsys)[1].splitlines()
+    assert lines[0].startswith("STALE"), lines
+    assert lines[1].startswith("WARN") and "area: tools is shared with" in lines[1], lines
+    assert any(e.startswith("WARN  and ") for e in lines), lines
 
 
 def test_board_a_brief_with_its_acceptance_recorded_is_history_and_not_warned(tmp_path, capsys):

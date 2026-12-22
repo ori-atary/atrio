@@ -15,8 +15,8 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
 
 ## Version
 
-- **The standard:** v2.7, in force since its release tag of 2026-12-19. v2.6 was in force from 2026-12-15 until
-  then. Releases v2.7.1 and v2.7.2 leave its text unchanged.
+- **The standard:** v2.8, in force from its release tag. v2.7 was in force from its release tag of 2026-12-19 until
+  then, and v2.6 from 2026-12-15 until v2.7. Releases v2.7.1 and v2.7.2 leave v2.7's text unchanged.
 - **Releases:**
   - `v2.6`, the first, tagged on 2026-12-15;
   - `v2.6.1`, tagged on 2026-12-17. Its one change: the guard refuses the command forms that the machine's private
@@ -33,7 +33,10 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
   - `v2.7.2`, tagged on 2026-12-22. A correction release that changes the context gauge: it
     judges large reads on a truer size and says when it cannot keep its own record. Because it changes the hand-over
     mechanism it was signed again: on Linux only, by one headless session in WSL 2. Two signing runs on Windows 11 did
-    not pass every check (`skills/atrio/RELEASE.md`, "Release 2.7.2"; `docs/releases.md`, "How a release is cut").
+    not pass every check (`skills/atrio/RELEASE.md`, "Release 2.7.2"; `docs/releases.md`, "How a release is cut");
+  - `v2.8`, cut on 2026-12-22 and out from its tag on. It brings standard v2.8. It changes no part of the hand-over
+    mechanism (the gauge, its hooks' setup text and §8 of the standard are as at `v2.7.2`), so it stands on v2.7.2's
+    signature, on Linux only (`skills/atrio/RELEASE.md`, "Release 2.8").
 
   The installer installs the newest release tag (`docs/releases.md`).
 - **Claude Code:** the reference runs were on versions 2.1.340 to 2.1.346; v2.7.2's signing run was on 2.1.354.
@@ -76,7 +79,7 @@ pytest is needed only to run ATRIO's own tests.
    On Windows, `.\install.ps1 -Python <python>` does the same. The installer installs a numbered release, the
    newest tag in the clone, and says which one; it checks first, prints its plan, then acts; a failed check changes
    nothing. `--dry-run` shows the plan only. `--uninstall` removes its links. The first release, `v2.6`,
-   is tagged since 2026-12-15, and the newest, `v2.7.2`, since 2026-12-22 (`docs/releases.md`).
+   is tagged since 2026-12-15, and the newest, `v2.8`, from its tag on (`docs/releases.md`).
 3. Complete the private installation profile the installer created, `atrio/LOCAL.md` in your Claude Code config
    folder.
 4. In your project, open Claude Code and type `/atrio`.
@@ -87,7 +90,7 @@ else. The detail is in `docs/adopting.md`, "Install".
 
 **A plugin install is not available yet.** The sources of a plugin for Claude Code are on `main` since 2026-12-21
 (`882976c`), and the public check builds it, installs it and runs its setup steps on Ubuntu, Windows and macOS, with
-no sign-in and no model. No release publishes it: `v2.7.1` is older, and `v2.7.2` skips that step. It is to be built
+no sign-in and no model. No release publishes it: `v2.7.1` is older, and `v2.7.2` and `v2.8` skip that step. It is to be built
 from a release's tag and published beside it (`docs/releases.md`, "How a release is cut", step 6). A package for
 Codex is built the same way and is packaging only: no ATRIO skill has run under Codex.
 
@@ -167,7 +170,8 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 - **The three role windows run in the same permission mode,** or messages between them wait for approval
   (`docs/adopting.md`, "One rule for the windows").
 - **The public check is new, and it is not what decides a merge.** Since 2026-12-20 the suite runs on a clean
-  Ubuntu runner and a clean Windows runner at each push to `main` and to a lane's branch
+  Ubuntu runner and a clean Windows runner at each pull request and at each push to `main` or to a lane's branch
+  that changes anything outside `board/`; on a lane's branch a newer push ends the older run
   (`.github/workflows/check.yml`, merged at `ed349fd`), and since 2026-12-21 on a clean macOS runner too, with a
   second job for the plugins (`882976c`). It holds no secrets; a test that needs a signed-in Claude Code is skipped
   there. The merge tool does not read it: a merge still waits for the tool's own required check on the
@@ -177,7 +181,6 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-22, at `5d3e75f`, the commit tagged `v2.7.2`. The whole page was read again that day. "Version", "Install" (the
-plugin), "Platforms", and the public check and the late context line under "Limitations" were changed for what merged
-after `v2.7.1` and for the signing runs of that day; nothing else needed a change. Kept by the Architect of this
+2026-12-22, for v2.8's cut. The whole page was read that day at `5d3e75f`, the commit tagged `v2.7.2`; for v2.8,
+"Version", "Install" and the public check under "Limitations" were changed. Kept by the Architect of this
 repository.

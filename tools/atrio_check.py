@@ -35,7 +35,9 @@ check's own folder.
                     `date:` line, else its file name; on the page's own day, against the latest git time of every
                     decision dated that day, so a later commit of the page is no refresh), every brief has an `items:`
                     line (a WARN line, as under --record, never a failure) unless its product acceptance is recorded,
-                    and every lane in a lane file's "## Lanes" list has a state line. One `STALE` line per fault:
+                    and every lane in a lane file's "## Lanes" list has a state line. A WARN line too for two briefs,
+                    neither with a recorded acceptance, to different Team Lead seats, whose `area:` lines share a path;
+                    these lead the WARN lines. One `STALE` line per fault:
                     file, line, what is stale, and its owner (the CTO for the page; the TL for lane files), then the
                     WARN lines. A refresh time is local time; a zone after it (`Z`, `UTC`, `+02:00`), other text after
                     the date that is not a clock, or a clock out of range cannot be read and is a STALE line. Exit 0
@@ -803,6 +805,48 @@ def _items_fault(keys, front):
                 % ("absent" if value is None else "is not a list"))
 
 
+# `to:` of a brief: TL, or a named seat as `TL <name>` or `tl-<name>`
+_SEAT_TO = re.compile(r"TL(?:[\s-]+([a-z][a-z0-9]{0,15}))?", re.I)
+_WHOLE_AREA = ("", ".", "*", "**")  # an `area:` entry that reads as one of these means the whole repository
+
+
+def _area_of(text):
+    """(seat, {path as compared: path as written}, line of `area:`) of a brief in work that is addressed to a Team
+    Lead's seat and lists an area; else None. In work: not a consult's request, and no recorded acceptance."""
+    front, _ = _split_front(text or "")
+    keys = _keys(front)
+    seat = _SEAT_TO.fullmatch(keys.get("to", ""))
+    if not seat or keys.get("kind") == "consult" or _accepted(text):
+        return None
+    paths = {}
+    for entry in keys.get("area", "").strip("[]").split(","):
+        given = entry.strip()
+        written = given.strip("`'\"").replace("\\", "/")
+        compared = re.sub(r"^(?:\./|/)+|(?:/\**)+$", "", written).casefold()
+        if given and compared != "none":  # `[none]`, like `[]`, is no area
+            paths["" if compared in _WHOLE_AREA else compared] = written or given
+    if not paths:
+        return None
+    at = next(i for i, entry in enumerate(front) if entry.startswith("area:")) + 2
+    return "TL %s" % seat.group(1).lower() if seat.group(1) else "TL", paths, at
+
+
+def _shared_areas(areas):
+    """[(file, line, message)]: one for each pair of briefs of different seats whose areas share a path, a file in a
+    folder included. `areas` is [(file, what `_area_of` gave)]; the line is the later brief's."""
+    out = []
+    for n, (rel, (seat, paths, at)) in enumerate(areas):
+        for other, (its_seat, its_paths, _at) in areas[:n]:
+            if seat == its_seat:
+                continue
+            shared = sorted({paths[a] if len(a) >= len(b) else its_paths[b] for a in paths for b in its_paths
+                             if a == b or not a or not b or a.startswith(b + "/") or b.startswith(a + "/")})
+            if shared:
+                out.append((rel, at, "area: %s is shared with %s; both briefs are in work, this one to: %s, that one "
+                                     "to: %s" % (", ".join(shared), other, seat, its_seat)))
+    return out
+
+
 ACCEPTANCE_HEADING = re.compile(r"^## Product acceptance \(CTO\)(?:\W.*)?$")
 
 
@@ -1456,6 +1500,7 @@ def board_faults(project):
         entries = sorted(os.listdir(briefs))
     except OSError:
         entries = []
+    areas = []
     for name in entries:
         full = os.path.join(briefs, name)
         rel = "%s/briefs/%s" % (board, name)
@@ -1465,10 +1510,14 @@ def board_faults(project):
             missing = _items_fault(_keys(front), front) if front is not None else None
             if missing and not _accepted(text):  # an accepted brief is history; its missing items: is not a warning
                 out.append((rel, missing[0], missing[1], OWNER_CTO, "WARN"))
+            area = _area_of(text)
+            if area:
+                areas.append((rel, area))
         elif os.path.isfile(os.path.join(full, "lanes.md")):
             text = _read_text(os.path.join(full, "lanes.md"))
             for at, message in _lane_gaps(text or ""):
                 out.append((rel + "/lanes.md", at, message, OWNER_TL, "STALE"))
+    out = [fault + (OWNER_CTO, "WARN") for fault in _shared_areas(areas)] + out  # first: the cap cuts from the end
     return sorted(out, key=lambda fault: fault[4] == "WARN")
 
 
@@ -1514,7 +1563,8 @@ SIDE_MODES = {"caps": ({"action": "store_true",
               "board": ({"action": "store_true",
                          "help": "report the board's stale records and each one's owner: BOARD.md's refresh time "
                                  "against the newest decision, go or grant; a brief with no items: line; a lane "
-                                 "with no state line; exit 1 when one is stale"},
+                                 "with no state line; two briefs with no recorded acceptance, for different Team Lead "
+                                 "seats, whose area: paths are shared (a warning); exit 1 when one is stale"},
                         run_board)}
 
 

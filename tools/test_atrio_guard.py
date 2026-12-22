@@ -1526,11 +1526,13 @@ def test_step_2_the_holder_in_two_seat_files_is_refused_naming_both(root):
     seat_file(root, "tl")
     reason = refused(sess, call("Write", file_path=p(root, "docs/a.md")), root)
     assert ".claude/atrio/seats/cto.json" in reason and ".claude/atrio/seats/tl.json" in reason
+    assert "<name>" not in reason  # neither is a named seat
     sess(call("Write", session="s2", file_path=p(root, "tools/x.py")), root)  # only that session is affected
     seat_file(root, "tl-backend", session="s3")
     seat_file(root, "tl-front", session="s3")
     reason = refused(sess, call("Bash", session="s3", command="git merge x"), root)
     assert "tl-backend.json" in reason and "tl-front.json" in reason
+    assert "followed by <name>" in reason  # two named seats
 
 
 def test_holder_comes_before_replaced(root):
@@ -1605,6 +1607,10 @@ def test_step_3_a_broken_config_still_gives_the_named_refusal(root):
     (root / ".claude" / "atrio.json").write_text("{", encoding="utf-8")
     reason = refused(sess, call("Write", file_path=p(root, "docs/a.md")), root)
     assert ".claude/atrio/seats/tl.json" in reason and "type its role command" in reason
+    raw_seat(root, "tl-backend", "{")
+    reason = refused(sess, call("Write", file_path=p(root, "docs/a.md")), root)
+    assert "(the tl-backend seat: type its role command followed by backend there)" in reason
+    assert "(the tl seat)" in reason  # the bare seat's part says no more than it did
 
 
 def test_step_3_a_locked_seat_file_is_read_again_then_refused_by_name(root, monkeypatch):
@@ -1635,7 +1641,8 @@ def test_step_4_a_replaced_holder_is_refused_as_the_skills_hook_refuses_a_non_ho
                      call("PowerShell", session=session, command="git push origin main")):
             reason = refused(sess, hook, root)
             assert reason == refused(tg.role_decide, "atrio-tl", hook, str(root))  # the same code, the same words
-            assert "no longer holds the tl seat" in reason and "(/atrio-tl)" in reason
+            assert "no longer holds the tl seat" in reason
+            assert "(/atrio-tl; a window with a named seat: /atrio-tl <name>)" in reason
         sess(call("Bash", session=session, command="git status"), root)  # a plain command, as today
         sess(call("Read", session=session, file_path=p(root, "tools/x.py")), root)
         assert "governing" in refused(sess, call("Bash", session=session, command="echo x > .claude/atrio.json"),
@@ -1648,7 +1655,7 @@ def test_step_4_in_two_replaced_lists_the_strictest_seat_is_taken(root, scratch)
     seat_file(root, "cto", session="c-new", replaced=["old"])
     seat_file(root, "tl", session="t-new", replaced=["old"])
     reason = refused(sess, call("Write", session="old", file_path=p(root, "docs/a.md")), root)
-    assert "no longer holds the cto seat" in reason and "(/atrio-cto)" in reason
+    assert "no longer holds the cto seat" in reason and "(/atrio-cto)" in reason and "<name>" not in reason
     capped = call("Bash", session="old", command="claude -p hi --max-budget-usd 1", cwd=scratch)
     tg.role_decide("atrio-tl", call("Bash", session="t-new", command="claude -p hi --max-budget-usd 1", cwd=scratch),
                    str(root))  # the form itself is the TL's allowed one
@@ -1659,6 +1666,7 @@ def test_step_4_a_replaced_named_holder_is_told_its_own_command(root):
     seat_file(root, "tl-backend", session="new", replaced=["old"])
     reason = refused(sess, call("Write", session="old", file_path=p(root, "docs/a.md")), root)
     assert "no longer holds the tl-backend seat" in reason and "(/atrio-tl backend)" in reason
+    assert "<name>" not in reason
 
 
 @pytest.mark.parametrize("replaced", [[], ["someone-else"]])
@@ -1788,10 +1796,22 @@ def test_the_role_entry_ignores_another_kinds_broken_seat_file(root):
 def test_the_role_entry_keeps_todays_reasons(root, content, why):
     raw_seat(root, "tl", content)
     reason = refused(tg.role_decide, "atrio-tl", call("Write", file_path=p(root, "docs/a.md")), str(root))
-    assert reason == "the tl seat file is %s: type your role command (/atrio-tl) in this window to take the seat" % why
+    both = "(/atrio-tl; a window with a named seat: /atrio-tl <name>)"
+    assert reason == "the tl seat file is %s: type your role command %s in this window to take the seat" % (why, both)
     (root / ".claude" / "atrio" / "seats" / "tl.json").unlink()
     assert refused(tg.role_decide, "atrio-tl", call("Write", file_path=p(root, "docs/a.md")), str(root)) == (
-        "no seat file for tl: type your role command (/atrio-tl) in this window to take the seat")
+        "no seat file for tl: type your role command %s in this window to take the seat" % both)
+
+
+@pytest.mark.parametrize("kind", ["cto", "architect"])
+def test_the_role_entry_shows_no_seat_name_to_a_kind_that_cannot_be_named(root, kind):
+    hook = call("Write", file_path=p(root, "docs/a.md"))
+    command = "type your role command (/atrio-%s) in this window" % kind
+    reason = refused(tg.role_decide, "atrio-" + kind, hook, str(root))  # no seat file
+    assert command in reason and "<name>" not in reason
+    raw_seat(root, kind, "{")
+    reason = refused(tg.role_decide, "atrio-" + kind, hook, str(root))
+    assert command in reason and "<name>" not in reason
 
 
 # -- the entry point

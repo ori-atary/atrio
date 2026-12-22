@@ -42,6 +42,9 @@ before the tag.
 
 1. **The content is on `main`.** Everything the release should hold has merged through the merge road, with its
    verdicts. A release is never cut from a branch.
+   **One exception, decided by the Architect on 2026-12-22:** v2.8's content and its cut are one branch, with one
+   review and one merge run (brief `atrio-20261222-6`). What the rule protects still holds: the tag is on a merge
+   commit on `main`.
 
    **The docs are true for it.** This holds for every release: the CEO set the gate for v2.7
    (`board/decisions/2026-12-17-docs-ready-before-v2-7-tag.md`), and the CTO made it standing (consult
@@ -101,15 +104,17 @@ before the tag.
 5. **Shown before it is announced:** a scratch clone of the public repository, `git fetch --tags`, then
    `<python> install.py --config-dir <scratch folder> --release v2.6`. The output says which release it installed.
 6. **The plugins, built from the tag.** Only for a release that carries them; its note says whether it does.
-   **v2.7.2 skips this step:** it ships without the plugin files, and its note says that no release carries the plugin
-   yet (`atrio-20261219-1/cto/16`, (e)). Findings A20 and A21 come first. The version in the two manifests is still
+   **v2.7.2 and v2.8 skip this step:** they ship without the plugin files, and their notes say that no release carries the
+   plugin yet (v2.7.2: `atrio-20261219-1/cto/16`, (e); v2.8: the CEO,
+   `board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`, point 5). Findings A20 and A21 come first. The version in the two manifests is still
    set (step 2), because the test asks for it.
    - **The check is the public check's, and no role runs it.** Before the tag is made (step 4), the CTO reads the
      `plugins` job of the `check` workflow on GitHub, in the run for the very commit to be tagged. It must be green on
      Ubuntu, Windows and macOS. The job builds both plugins from that commit. It validates the Claude Code plugin with
      `--strict`, installs it in a scratch config folder and runs its setup steps, and it checks the Codex package; no
-     sign-in, no model. The workflow runs for the last commit of a push, so a commit pushed together with later ones
-     has no run of its own: start the workflow by hand on the tag, and read it before anything is published.
+     sign-in, no model. The workflow runs for the last commit of a push, unless the push
+     changes only `board/` or that commit says `[skip ci]`; so push a release's merge commit alone. If the commit to
+     be tagged has no run of its own, start the workflow by hand on the tag, and read it before anything is published.
    - **Why not a role:** the check starts Claude Code, and the guard refuses that start to the CTO and the TL. The
      CTO ruled on 2026-12-22 that the job carries it (finding A20, backlog item 152). So no role types the `validate`
      command, nor `tools/plugin_check.py`, which starts the same program from inside a script.
@@ -211,4 +216,5 @@ it is the CEO's next `/atrio` in a fresh window.
 - This repository has seen the install of a release on Windows only. An outside review installed one on Linux once,
   in December 2026, and the installer's tests pass on Ubuntu and macOS in the public check (`docs/adopting.md`,
   "Supported today").
-- No plugin has been published from a tag yet: step 6 was written on 2026-12-21, after `v2.7.1`, and v2.7.2 skips it.
+- No plugin has been published from a tag yet: step 6 was written on 2026-12-21, after `v2.7.1`, and v2.7.2 and v2.8
+  skip it.

@@ -66,7 +66,8 @@ and the part of the key after its last `-` is `cto`, `architect` or `tl`. Exampl
   `roleopt.json`, `/<p>-tl <name>` claims the seat `tl-<name>`; a bad name, or more than one word, claims nothing
   and says why; a bare TL command in a window that holds a named seat is that seat, and in a window that holds
   no seat it claims the plain seat `tl`. Without the key the name is ignored, and the command claims the plain seat.
-  `roleopt.json` is a governing file, so only a window the CEO opens sets the key. This repository's config does not
+  `roleopt.json` is a governing file, so only a window the CEO opens sets the key: since v2.8 `/atrio` does it, with the
+  two `{seat}` paths below, when the CEO asks for a second Team Lead (`skills/atrio/SKILL.md`, section 7). This repository's config does not
   set it. Since `7f109de` (2026-12-22) the gauge fills `{seat}` in a role's `state_file` with the window's seat, so
   that each named seat can have its own state file (`docs/gauge-failures.md`, "The gates"), and its "type it again"
   lines name a named seat's own command. The guard fills `{seat}` in a role's `write_allowlist` patterns in

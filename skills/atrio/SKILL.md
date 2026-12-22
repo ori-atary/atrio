@@ -62,13 +62,13 @@ never silence.
 - **Sub-agents read and draft; this window writes every governing file,** in every mode. A sub-agent's governing
   write is refused where the guards are armed.
 
-## 1. Inventory, read-only
+## 1. Inventory, read-only, then the interpreter variable
 List, with paths:
 - **role skills:**
   - the standard names (`.claude/skills/<p>-{cto,architect,tl}` and their `-oldtonew`);
   - any other skill whose description makes it a CTO, orchestrator, architect or team lead (read the frontmatter of
     every `.claude/skills/*/SKILL.md`).
-- **sub-agent definitions** in `.claude/agents/`, with their `model:` and `tools:` lines.
+- **sub-agent definitions** in `.claude/agents/`, with their `model:`, `effort:` and `tools:` lines.
 - **guards and gauge:** `.claude/atrio.json`, `.claude/roleopt.json`, and every hook, each listed as found: in
   `.claude/settings.json` and `.claude/settings.local.json`, and `hooks:` in the frontmatter of every skill under
   `.claude/skills/` and every agent under `.claude/agents/`.
@@ -100,6 +100,10 @@ the human to confirm the case, with the guess as the recommended answer.
 - **Mature (mode B):** every other project.
 - **Team, added to any case:** more than one human author in the last 90 days (bots left out), or a `CODEOWNERS`
   file.
+
+**In either mode, before any study or audit,** write the `ATRIO_PY` variable where it is missing, as section 4 step 1
+says, on the CEO's yes. The restart that step asks for costs nothing here: there is no work yet to lose. The case
+picked before a restart is picked the same way after it.
 
 ## 2. Mode A: audit an existing trio
 1. **Check** the project against every section of STANDARD.md, with one Opus sub-agent per role for a large project.
@@ -181,10 +185,12 @@ the human to confirm the case, with the guess as the recommended answer.
    as drafted from the gap questions (section 3 step 3, with the budget for mode A) and what step 7 adds: one
    confirmation, not two. Where it has one, section 3 step 5's re-run rule applies.
    For each existing file the window will change, the page shows each line it will change as it is and as it will
-   be; a move shows as the move. Wait for the go; the CEO may exclude items by number.
+   be; a move shows as the move. Where a remote exists, it names the push of this window's commits (section 6), says
+   that the record goes too, where git does not ignore it, and lists every other commit on the branch that the remote
+   does not have, since the push would publish those too. Wait for the go; the CEO may exclude items by number.
 7. **On go, this window applies, in this order,** skipping every name step 3 holds back:
    1. renames and their sweep;
-   2. sub-agent `model:`, `tools:` and `autoCompactWindow` lines;
+   2. sub-agent `model:`, `effort:`, `tools:` and `autoCompactWindow` lines;
    3. the profile, `.claude/atrio/PROFILE.md`, written as mode B step 1 writes it, from this audit's findings and
       `<skill>/templates/profile-section.md`; a profile already there is kept and only its missing sections are
       appended. Its P0 to P3 section and its architecture line are read from the project's board, or the CEO is
@@ -208,7 +214,7 @@ the human to confirm the case, with the guess as the recommended answer.
    Before editing ignored `.claude/` files in place, copy them to `.claude/atrio_backup_<date>/`. Tracked files go
    by the project's own road: governing files (everything under `.claude/`) by its road for those, and where the
    merge tool is that road, this window commits them itself, since the tool refuses every governing path on a
-   branch; other files through the project's own branch and PR road.
+   branch; other files through the project's own branch and PR road. `.claude/settings.local.json` is never committed.
 8. **A fresh Opus reviewer,** never the writer, reads the result against STANDARD.md file by file and returns
    findings. Fold them, then section 4, then report (section 6).
 
@@ -243,7 +249,14 @@ the human to confirm the case, with the guess as the recommended answer.
      4. the boot, in the order of STANDARD §8 "The boot", which it cites for the steps, giving only this project's
         commands: test the guard, run the cap check, read the installation profile, the state file and the charter,
         reconcile, check in, and last run the gauge's `booted` (`skills/compaction-roleopt/SKILL.md`, "The skills").
-        Where no guard is recorded, it skips the test and says so in the check-in (STANDARD §8). The cap check is
+        Where no guard is recorded, it skips the test and says so in the check-in (STANDARD §8). The skill words the
+        guard's test exactly: with the Write tool, never Edit, write a new file `.claude/guard-test.md`, by its full
+        path. An Edit's own check of its text can answer before the guard does, and shows nothing about it. A pass is
+        a refusal that begins `atrio guard:` and names that path. A refusal that says "no seat file" is no pass: type
+        the role command and test again. Any other error is no result: test again with a new file name there. Only a
+        write that went through means that the guard is not live: leave the file, name it in the check-in and work
+        read-only.
+        The cap check is
         `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py --caps`, run from the project folder after arming the
         guard, or at once where none is armed: it runs either way. It warns and never blocks. A WARN on the role's own
         state file: rewrite it at the next hand-over, or at once if idle, and say so in the check-in. A WARN on
@@ -267,8 +280,9 @@ the human to confirm the case, with the guess as the recommended answer.
      both the charter (item 5) and STANDARD §8 (items 4 and 7).
    - **Each `-oldtonew` skill** holds what `skills/compaction-roleopt/SKILL.md` ("The skills") gives it, under about
      30 lines: its in-place steps end with the gauge's `handed-off`.
-   - **The worker, reviewer and helper definitions** name `model:` and set `autoCompactWindow` to a declared
-     backstop: 684,000 for the 1,000,000-token models the agents run on here (the CEO's decision of 2026-12-18 on
+   - **The worker, reviewer and helper definitions** name `model:` and `effort:` (medium for the worker and the
+     helpers, high for the reviewer, STANDARD §12) and set `autoCompactWindow` to a declared backstop:
+     684,000 for the 1,000,000-token models the agents run on here (the CEO's decision of 2026-12-18 on
      consult `atrio-20261218-3`, part 4). A sub-agent has no hand-over line: its record is its pushed branch or its
      final answer (STANDARD §5), so for it a compaction is an accident the plan avoids. The TL sizes each lane so
      that its sub-agent ends under the roles' hand-over line (STANDARD §8), and the backstop sits above that; the
@@ -286,10 +300,10 @@ the human to confirm the case, with the guess as the recommended answer.
      same backstop, and the harness caps any value at the model's window. A project measures its own transcripts
      the same way and replaces the figures; these are this repository's. The TL reads each reviewer's transcript for a
      compaction; when one shows, a fresh reviewer reads
-     a smaller scope (STANDARD §5), the TL tells the CTO, and nothing raises the value. A worker and a reviewer
-     point to STANDARD §5. An agent file already in `.claude/agents/` is never replaced: list it for the CEO.
+     a smaller scope (STANDARD §5), the TL notes it in the lane file, and nothing raises the value. A worker and a
+     reviewer point to STANDARD §5. An agent file already in `.claude/agents/` is never replaced: list it for the CEO.
    - **The helper definitions** `.claude/agents/<p>-{cto,architect,tl}-helper.md` (STANDARD §1, §12): the economical
-     tier in `model:`, and `tools:` Read, Grep, Glob and Bash, with WebFetch and WebSearch added for the Architect's;
+     tier in `model:`, its `effort:`, and `tools:` Read, Grep, Glob and Bash, with WebFetch and WebSearch added for the Architect's;
      no tool that writes a file, starts an agent, sends a message, notifies the user or reaches a connector. The body
      is `<skill>/templates/helper.md`: its core, word for word the same in all three, then the one part fitted to
      the role.
@@ -364,9 +378,12 @@ the human to confirm the case, with the guess as the recommended answer.
      be written (for each existing file the window will change, each line it will change, as it is and as it will
      be); the README seed,
      where no README exists (at most about 10 lines, the first one marking it a seed,
-     from the charter's "What it is" and "For whom" only, never over a README); and the three launch commands. The
-     human confirms or edits it; "yes" accepts it. Nothing is written in the project before this. Keep each edit for
-     the record.
+     from the charter's "What it is" and "For whom" only, never over a README); and the three launch commands.
+     Where a remote exists, it names the push of this window's commits (section 6), says that the record goes too,
+     where git does not ignore it, and lists every other commit on the branch that the remote does not have, since
+     the push would publish those
+     too. The human confirms or edits it; "yes" accepts it. Nothing is written in the project before this, the
+     `ATRIO_PY` variable above excepted. Keep each edit for the record.
    - **The writes,** in this order: with no repository, `git init` and an empty first commit
      (`git commit --allow-empty -m "<message>"`: there are no files yet, and a bare commit opens an editor),
      listed on the page, so on the human's yes; the charter from its template to `<board>/CHARTER.md`, with the
@@ -376,7 +393,9 @@ the human to confirm the case, with the guess as the recommended answer.
      files of step 2. The window changes no other line and no file the page does not list. Where a repository exists
      before the writes, it records `git status --porcelain --ignored` before them; after them it compares
      `git status --porcelain --ignored` with that record and `git diff` with the page, and reports any other changed
-     line or file as a fault. Then section 4, then the report (section 6).
+     line or file as a fault. Commit every file the page lists that git does not ignore, `.claude/atrio.json` among
+     them, by the road section 2 step 7 gives; never force-add one, and never commit `.claude/settings.local.json`. Then
+     section 4, then the report (section 6).
      The drafts of step 2 sit in a scratch folder
      outside the project until then.
    - **A re-run,** where `<board>/CHARTER.md` exists: show it and ask one question, "what changed?". Record the
@@ -453,7 +472,14 @@ usually takes reads "not measured yet" until a measured run of an adopter exists
 numbers as an adopter's.
 
 **The record, before the window closes.** Write `.claude/atrio_record_<YYYY-MM-DD>.md` (a later window of the same
-day adds `-2`), in this window, and commit it by the road section 2 step 7 gives for governing files. It holds:
+day adds `-2`), in this window, and, where git does not ignore it, commit it by the road section 2 step 7 gives for
+governing files; never force-add it. Then, where a
+remote exists, push the setup's commits, as the one page named: the merge tool reads its config from the remote's
+integration branch. Push only if the page named it and the CEO did not exclude it. If other commits would go with
+them and the page did not list them, ask first. Never force a push. If `.claude/atrio.json` is not on the remote's
+integration branch when the window ends (the remote refused the push, the CEO excluded it, the page did not name it,
+git ignores the file, or it waits on a branch or a PR), tell the CEO so in the window's last message, and that the
+merge tool refuses every merge until it is there. The record holds:
 - what the CEO asked for, in the CEO's words;
 - each file this window wrote or changed, with its commit, and each change outside the repository (machine settings,
   the installation profile) with where its backup is;
@@ -471,3 +497,39 @@ the record, and the CEO relays nothing.
 
 Then name the launch commands and the one decision left, if any. A command rule is a drift guard, never "enforced".
 **End by telling the CEO to close this window:** its authority ends there.
+
+## 7. Open a second Team Lead
+Only when the CEO asks for one, in a project that is already set up. Do this section alone: no audit, no study, no
+arming. STANDARD §1 says what a second TL is.
+1. **Three values and two skills.** First check the gauge: the file that the gauge's hooks in
+   `.claude/settings.local.json` run must hold `def seat_spec`. If it does not, change nothing, and tell the CEO that the
+   gauge must be updated first. `<p>-tl` is the TL's role and `<board>` the board folder:
+   - `.claude/roleopt.json`, on the role `<p>-tl`: `"named": true`;
+   - on the same role: `"state_file": "<board>/state/{seat}.md"`;
+   - `.claude/atrio.json`, in `write_allowlist` for `<p>-tl`: `<board>/state/tl.md` becomes `<board>/state/{seat}.md`;
+     where it is the list's first entry, move it to the end, since the setup check tries the first.
+
+   `{seat}` is written as it stands: the tools fill it with the window's seat.
+
+   No tool fills a skill's text. So in `.claude/skills/<p>-tl/SKILL.md` and `.claude/skills/<p>-tl-oldtonew/SKILL.md`,
+   every `<board>/state/tl.md` becomes `<board>/state/<seat>.md` and every `seats/tl.json` becomes
+   `seats/<seat>.json`, and each says once that `<seat>` is this window's seat: `tl` for `/<p>-tl`, `tl-<name>` for
+   `/<p>-tl <name>`, and that a named seat uses `/<p>-tl <name>` wherever the skill names the command to type, to
+   launch or to boot again with. The boot of `<p>-tl` also gets: where that file is missing, first write it with the
+   headings STANDARD §8 lists for a state file, then read it.
+2. **One page, then the writes.** Show each line as it is and as it will be, and the push as section 3 step 5 names
+   it. On the CEO's yes, change those lines only, commit by the road section 2 step 7 gives for governing files, and
+   push where a remote exists.
+3. **Read the three values and the two skills back** from the files. If one differs from step 1, open no second TL.
+4. **Tell the CEO,** in plain words:
+   - open a new window with the TL's launch line, name the window after the seat, and type `/<p>-tl <name>`; the name
+     is a lower-case letter, then up to 15 lower-case letters or digits;
+   - to close it: when its brief is accepted and its state file is committed, tell the CTO and close that window; the
+     changes may stay, and the same name opens it again from that file;
+   - run this step again after any `/compaction-roleopt`: it may write `roleopt.json` without these values, and then
+     `/<p>-tl <name>` would take the first TL's seat. It may also change the two skills;
+   - run it again, too, after an `/atrio` audit of this project: it may write `atrio.json` or the two skills without
+     these changes;
+   - no signing run has seen a named seat.
+
+Then write the record (section 6) and end.

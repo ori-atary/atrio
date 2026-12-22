@@ -207,7 +207,7 @@ def test_the_launch_line_uses_the_flag_the_standard_and_the_gauge_name():
     assert "--autocompact <tokens>" in (HERE / "roleopt_gauge.py").read_text(encoding="utf-8")
 
 
-# the manual's other numbers and its version, each read from STANDARD: v2.7, a 1,000,000-token window, 1.5 times,
+# the manual's other numbers and its version, each read from STANDARD: v2.8, a 1,000,000-token window, 1.5 times,
 # at most half, about 60 lines, 55 minutes
 
 def _standard(pattern: str) -> str:
@@ -219,7 +219,7 @@ def _standard(pattern: str) -> str:
 MANUAL_TIES = [
     pytest.param(r"^# The ATRIO standard \(v(\d+\.\d+)", "It describes v%s", id="version"),
     pytest.param(r"([\d,]+)-token window: the auto-compact setting", "%s-token window with the setting at", id="window"),
-    pytest.param(r"raise an alarm at ([\d.]+)x", "an alarm is raised at %s times the estimate", id="alarm"),
+    pytest.param(r"A part at ([\d.]+)x of its estimate", "A part at %s times its estimate", id="alarm"),
     pytest.param(r"by at most (\w+) the original", "by at most %s", id="raise"),
     pytest.param(r"The CEO's page:\*\* about (\d+) lines", "about %s lines, kept by the CTO", id="page-lines"),
     pytest.param(r"under the (\d+) minutes at which the shortest idle", "the shortest wait measured was %s minutes",

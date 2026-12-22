@@ -392,18 +392,27 @@ def test_the_brief_holds_the_short_parts_and_the_full_form_adds_five():
     said = lowered(section(STANDARD, "## 4.", "## 5."))
     text = template("brief.md")
     parts = bold_parts(text)
-    short = ["Status and authority", "Grounding", "The short version", "Definition of Done", "Out of scope",
+    short = ["Status and authority", "Grounding", "Requires", "The short version", "Definition of Done", "Out of scope",
              "Decisions for the CEO"]
     full = ["Definitions", "Findings to fix first", "Hard lines", "Operations and privacy", "Weak spots"]
     assert parts[:len(short)] == short
     assert parts[len(short):len(short) + len(full)] == full
-    for name in short[:2] + short[3:]:
+    assert parts[len(short) + len(full):][:2] == ["Messages", "Reporting"]  # Reporting is section 7's
+    for name in [n for n in short if n != "The short version"]:
         assert name.lower().replace("decisions for the ceo", "decisions") in said, name
     for name in full:
         assert name.lower() in said, "%r is a part of the full form in section 4 step 1" % name
     for mark in ("exists", "designed", "new", "inferred", "unverified"):
         assert "(%s" % mark in text and "%s (" % mark in said, mark
     assert "Not authorised:" in text and "Default:" in text
+
+
+def test_the_brief_names_a_seat_and_an_area():
+    front, rest = template("brief.md").split("\n---\n", 1)
+    assert "\nto: TL\n" in front and "\narea: [<" in front
+    note = one_line(rest)
+    assert "`to:` names a seat in this repository: `TL`, or `TL` followed by the name for a named one" in note
+    assert "`area:` lists" in note and "(`[]` for none)" in note
 
 
 def test_the_lane_file_holds_the_challenge_the_five_tl_parts_and_the_report():
@@ -428,6 +437,72 @@ def test_a_merged_lanes_line_names_the_docs_the_merge_made_untrue():
     assert "names in the lane file the docs the merge made untrue" in lowered(section(STANDARD, "## 4.", "## 5."))
     lane_states = template("lanes.md").split("## Lane states", 1)[1].split("## Report", 1)[0]
     assert "docs the merge made untrue" in " ".join(lane_states.split()) and '"none"' in lane_states
+
+
+# ------------------------------------------------------------------------------------- v2.8: the task contracts
+# Brief atrio-20261222-6, lane Templates28. Each phrase is held in the standard's part and in the template, so a change
+# on either side fails (docs/architecture.md, convention 14).
+
+def one_line(text):
+    return " ".join(text.split())
+
+
+def held(part, name, *phrases):
+    said, form = one_line(part).lower(), one_line(template(name)).lower()
+    for phrase in phrases:
+        assert phrase.lower() in said, "the standard no longer says %r" % phrase
+        assert phrase.lower() in form, "%s no longer says %r" % (name, phrase)
+
+
+def test_the_brief_holds_its_requires_its_ensures_and_its_reporting():
+    step = section(STANDARD, "1. **Brief", "2. **Challenge")
+    held(step, "brief.md", "The Grounding facts marked exists or designed that the work cannot start without",
+         "numbered items, each a check someone can run or read", "written in the project's glossary words")
+    for words in ("are the brief's requires", "Its Definition of Done is its ensures"):
+        assert words in one_line(step), words
+    text = template("brief.md")
+    assert text.index("**Grounding.**") < text.index("**Requires.**") < text.index("**The short version.**")
+    assert "**Definition of Done.** <The brief's ensures." in text and re.search(r"^1\. <", text, re.M)
+    assert "**Reporting.** Milestones only (STANDARD §7)." in text
+    # below Messages: the record check does not know "Reporting" as a part, so higher up its line would count as the
+    # text of the part above it, and that part could be emptied unnoticed
+    assert text.index("**Messages.**") < text.index("**Reporting.**")
+    coordination = one_line(section(STANDARD, "## 7.", "## 8."))
+    assert "**Milestones, not steps.** Inside a brief the TL messages the CTO only at" in coordination
+
+
+def test_the_lane_file_holds_one_contract_per_lane_and_the_reports_ensures():
+    steps = section(STANDARD, "2. **Challenge", "3. **Class.**")
+    held(steps, "lanes.md", "or outside calls beyond",
+         "citing the Definition-of-Done item, consult or request line it serves",
+         "Only a line's writer changes it, with a dated line: the TL for its own lines, the CTO, the Architect or the "
+         "CEO for a line it inherited",
+         "For an inherited line, its writer rules in its own file (§13 rule 3) and the TL copies the change in, "
+         "citing it")
+    for word in ("what the lane may touch", "its requires", "its ensures", "invariants it is checked against (all"):
+        assert word in one_line(steps), word
+    block = template("lanes.md").split("### Contract: lane <name>\n", 1)[1].split("\n\n", 1)[0]
+    assert re.findall(r"^- ([^:]+):", block, re.M) == ["May touch", "Requires", "Ensures", "Invariants"]
+    assert "- Invariants: all " in block
+    held(section(STANDARD, "## 4.", "## 5."), "lanes.md", "the lane ensures that met it")
+    reported = one_line(section(STANDARD, "## 4.", "## 5."))
+    assert "each item of the Definition of Done, met or not, with its evidence" in reported
+    report = template("lanes.md").split("## Report", 1)[1]
+    line = one_line(report.split("**Definition of Done:**", 1)[1].split("**Merged:**", 1)[0])
+    assert "each item, met or not, with the lane ensures that met it" in line and "evidence" in line
+
+
+def test_the_review_record_holds_the_contract_part():
+    reviewer = section(STANDARD, "### The reviewer", "## 6.")
+    held(reviewer, "review.md", "contract, after Stage 1",
+         "each ensures line of the lane's contract, met or not met, with its evidence", "invariant the lane touches",
+         "assumed and did not check", "change to the contract since the lane opened, with its writer",
+         "An unmet ensures line, an ensures line or a check the worker left undone and did not say so, and an "
+         "unexplained change to the contract are each a Must-fix")
+    text = template("review.md")
+    assert text.index("**Stage 1") < text.index("## Contract") < text.index("## Must fix")
+    for label in ("Assumed", "Not checked"):
+        assert re.search(r"^\*\*%s\.\*\*\n- <" % label, text, re.M), "%s is not a list" % label
 
 
 def test_the_consult_form_holds_what_section_3_asks_of_an_answer():
@@ -465,8 +540,10 @@ def test_the_review_record_has_the_merge_tools_header_and_no_other():
 def test_the_review_record_follows_the_reviewers_output_in_the_standard():
     said = lowered(section(STANDARD, "### The reviewer", "## 6."))
     body = template("review.md").split("\n---\n", 1)[1]
-    assert headings(body) == ["Must fix", "Should fix", "Nice to have", "Evidence"]
-    for word in ("what this change does", "must fix / should fix / nice to have", "not checked", "head commit"):
+    assert headings(body) == ["Contract", "Must fix", "Should fix", "Nice to have", "Evidence",
+                              "Assumed and not checked"]
+    for word in ("what this change does", "must fix / should fix / nice to have", "head commit",
+                 "what it assumed and what it did not check, each on its own line"):
         assert word in said, word
     for part in ("What this change does", "Read", "Stage 1, value and placement", "Not checked", "Verdict"):
         assert part in bold_parts(body), part
@@ -571,6 +648,7 @@ def faults_of(check, text, path, form):
 def brief_fills(text, form, keep=None):
     text = fill(text, [(r"^id: <p>-<yyyymmdd>-<n>", "id: t-20261201-1"), (r"^date: <yyyy-mm-dd>", "date: 2026-12-01"),
                        (r"^form: short", "form: " + form), (r"# Brief <id>:", "# Brief t-20261201-1:"),
+                       (r"^area: \[<[^\]\n]*>\]", "area: [src/x]"), (r"^<The front matter[^\0]*?Delete this note\.>\n", ""),
                        (r"<New work[^<>]*>", "New work, asked by the CEO. The budget is 5M tokens."),
                        (r'<"None", or at most[^<>]*>', "None.")]
                 + ([(r"<Accepted or Sent back>", "Accepted"), (r"<the report's id>", "the report in the lane file"),
@@ -619,6 +697,19 @@ def test_a_brief_missing_a_part_of_its_form_fails_the_check(tmp_path):
         assert faults_of(check, gone, path, "brief"), part
 
 
+def test_a_brief_whose_done_items_were_all_deleted_fails_the_check(tmp_path):
+    check = record_check()
+    path = tmp_path / "t-20261201-1.md"
+    whole = template("brief.md").split("<At acceptance the CTO adds")[0]
+    short = drop(whole, "<The full form adds", "**Messages.**")
+    for text, form in ((short, "short"), (whole, "full")):
+        emptied, count = re.subn(r"(?<=^\*\*Definition of Done\.\*\*) <[^<>]*>\n1\. <the check>$", "", text,
+                                 flags=re.M)
+        assert count == 1, "the template's hint and item are not where this test removes them"
+        got = faults_of(check, brief_fills(emptied, form), path, "brief")
+        assert got == [("FAIL", "Definition of Done: empty")], (form, got)
+
+
 def test_a_filled_lane_file_holds_its_form_short_and_full(tmp_path):
     check = record_check()
     folder = tmp_path / "t-20261201-1"
@@ -627,7 +718,7 @@ def test_a_filled_lane_file_holds_its_form_short_and_full(tmp_path):
     full = fill(template("lanes.md"), [(r"# Lanes of brief <id>", "# Lanes of brief t-20261201-1")] + COMMON)
     assert faults_of(check, full, path, "lanes") == []
     short = template("lanes.md")
-    short = drop(short, "<A full brief adds", "<The TL's own question")
+    short = drop(short, "<A full brief adds", "<One contract per lane")
     short = fill(short, [(r"# Lanes of brief <id>", "# Lanes of brief t-20261201-1")] + COMMON)
     assert faults_of(check, short, path, "lanes") == []
     assert faults_of(check, full.replace("**Testing.**", "**Tests.**"), path, "lanes"), "a full part gone"
@@ -727,8 +818,8 @@ def numbers_in(text):
     return [int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", text)]
 
 
-def test_the_standard_names_v2_7_and_keeps_to_its_character_set_and_words():
-    assert STANDARD.splitlines()[0].startswith("# The ATRIO standard (v2.7,")
+def test_the_standard_names_v2_8_and_keeps_to_its_character_set_and_words():
+    assert STANDARD.splitlines()[0].startswith("# The ATRIO standard (v2.8,")
     allowed = set("\n\t§…≠→·─│└├")
     for char in STANDARD:
         assert char in allowed or 0x20 <= ord(char) <= 0x7E, "the standard holds %r" % char
@@ -782,12 +873,13 @@ def test_the_charter_is_read_at_the_boot_cited_by_the_brief_and_has_its_handoff_
 
 def test_the_standing_envelope_sits_in_section_10_beside_the_alarm_it_does_not_replace():
     spend = flat(section(STANDARD, "## 10.", "## 11.")).replace("**", "")
-    assert "raise an alarm at 1.5x" in spend
+    assert "A part at 1.5x of its estimate is a dated line in its record" in spend
+    assert "the alarm goes to the CTO when the whole forecast passes the grant" in spend
     assert "A standing envelope. The CEO may set one: tokens per item and per period." in spend
     assert "Inside it the CTO grants and raises without asking" in spend
     assert "Any other raise, outside a standing envelope, goes to the CEO in one line" in spend
     assert "reports each period" in spend
-    assert "does not replace the 1.5x alarm" in spend
+    assert "It answers those raises in advance; the dated line at 1.5x and the alarm at the grant stay" in spend
     assert "The project profile names it and where its current figures live" in spend
 
 
@@ -1051,7 +1143,7 @@ def test_invariant_i9_is_held_by_the_definition_and_the_guard_and_i1_i2_name_the
 def test_section_12_lists_the_three_helper_definitions_on_the_economical_tier():
     files = section(STANDARD, "## 12.", "## 13.")
     row = table_row(files, ".claude/agents/<p>-{cto,architect,tl}-helper.md")
-    assert "(model: sonnet)" in row and "leave out every tool that reaches anyone" in row
+    assert "(model: sonnet, effort: medium)" in row and "leave out every tool that reaches anyone" in row
     assert "a spawn list per role" in flat(files) and "each helper's tool list" in flat(files)
 
 

@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="../skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.7-blue" alt="Standard"></a>
+  <a href="../skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.8-blue" alt="Standard"></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
   <img src="https://img.shields.io/badge/Reference-Claude%20Code-orange" alt="Claude Code">
   <img src="https://img.shields.io/badge/Status-Experimental-yellow" alt="Experimental">
@@ -170,7 +170,7 @@ The standard allocates models according to the nature of each role's work.
 | Role      | Model tier                                    | Reference model |
 | --------- | --------------------------------------------- | --------------- |
 | CTO       | Strong strategic reasoning                    | Opus            |
-| Architect | Deep technical reasoning                      | Fable           |
+| Architect | Deep technical reasoning, at high effort      | Opus            |
 | Team Lead | Strong engineering and coordination reasoning | Opus            |
 | Worker    | Economical implementation                     | Sonnet          |
 | Reviewer  | Strong critical reasoning                     | Opus            |
@@ -564,7 +564,7 @@ Verified observations and unresolved questions are maintained in [Harness facts]
 
 ### Installation and platform support
 
-The installer runs on Windows and on Linux. Windows 11 is the only platform with real use, and the hand-over cycle of version 2.7 was signed there. Version 2.7.2 changes that cycle and is signed on Linux only, by one headless role session in Ubuntu under WSL. Both of its signing runs on Windows 11 failed: in one, the test's own task filled the context twice where the check expects once; in the other, a turn ended with the role's state file one decision behind. On Linux and macOS the test suite passes in the public check, but no interactive role window has run on either.
+The installer runs on Windows and on Linux. Windows 11 is the only platform with real use, and the hand-over cycle of version 2.7 was signed there. Version 2.7.2 changes that cycle and is signed on Linux only, by one headless role session in Ubuntu under WSL. Both of its signing runs on Windows 11 failed: in one, the test's own task filled the context twice where the check expects once; in the other, a turn ended with the role's state file one decision behind. Version 2.8 leaves the cycle as it is in version 2.7.2. On Linux and macOS the test suite passes in the public check, but no interactive role window has run on either.
 
 The installation profile is created from an example and still has to be completed by hand. A fully guided first-time installation and broader platform support remain areas for improvement.
 
@@ -578,7 +578,7 @@ I do not currently claim that it is universally faster, cheaper or more reliable
 
 ## Project status and roadmap
 
-Version 2.7 of the operating standard is the working version. Version 3.0, the public one, follows the benchmarks.
+Version 2.8 of the operating standard is the working version. Version 3.0, the public one, follows the benchmarks.
 The first tagged release was version 2.6.
 
 The organisational philosophy is established. My intention is to evolve it based on practical experience and observed failures rather than continuously adding rules for hypothetical problems.

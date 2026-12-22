@@ -566,7 +566,8 @@ what the entry does, as the code, its tests and the patch's drill have it.
   is refused its writes, commands, spawns and messages: the broken seat's own window, and every window that
   holds no seat. Reads still work.
 - **What the refusal says.** It names the file, says why it cannot be read (not JSON, not an object, no holder, a
-  replaced list that is not a list of strings, or locked), and names the role command of that seat.
+  replaced list that is not a list of strings, or locked), and names the role command of that seat. For a named
+  Team Lead's seat that is, since v2.8, the command followed by the seat's name.
 - **The way back needs no tool.** In the window that holds that seat, type its role command: the claim is made
   by the prompt hook, which no refusal stops, and it rewrites the file. Typed in another window, the command would
   take the seat there, so the refusal says where to type it.
