@@ -53,7 +53,7 @@ Last event covered: 2026-12-22 17:36 local: MergeLimit is merged (09fe1035); Gua
 - None.
 
 ## Messages sent, not yet acknowledged
-- Awaited: `atrio-20261222-6/cto/32` from the TL. The CEO was told that 0.6.0 waits: a reload ends every role panel.
+- Awaited: `atrio-20261222-6/cto/32` from the TL and the Architect (sent 17:36); the CEO was given the window's line again and told that the guard fix goes first if his window is not open when its tests end. The CEO was told that 0.6.0 waits: a reload ends every role panel.
 - His page "ATRIO Near Future" was refreshed at 17:00 (asked by him; plan in this session's scratchpad, `near/plan.json`): fill and publish it again when the second Team Lead opens.
 - To the CEO, open: the three answers of item 1 above; item 153; `merged.tar` to delete.
 
