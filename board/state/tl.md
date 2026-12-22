@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 00:13 UTC (Words28 PASS at its final head, sent to the CTO; CIGate1's second merge run at its limit). Seat generation 3.
+Last event covered: 2026-12-22 00:26 UTC (CIGate1's second merge run timed out; waiting for the CTO's word that the other TLs are quiet, then the third run). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M central, 550M ceiling, every window counted) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -25,8 +25,10 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M centra
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**No sub-agent is running.** One shell task: `bagfsho2j`, CIGate1's merge (`tools/merge.py` at 8fdf73e, started 23:16 UTC; the
-first run hit the suite's 3,600 s limit, no test failed; if this one does too, find the cause before a third).
+**No sub-agent and no shell task is running.** CIGate1's merge was refused twice at the suite's 3,600 s limit (evidence in its lane line). **FIRST: on the
+CTO's word that the other TLs are quiet (`atrio-20261219-1/tl/1`), start the third run** with nothing of mine beside it: `tools/merge.py
+issue/atrio-20261219-1-cigate1 8fdf73e457ae3c6174526f12eeeb1ad829b84a84 --brief atrio-20261219-1`, a background task. If the quiet run times out too, no fourth: the
+choices are the antivirus exclusion (the CEO's word), a longer limit in the merge tool, or item 22; the CTO decides.
 
 **Next, in this order:**
 1. **Lane Words28 (2.8 A): READY FOR THE CEO,** PASS at eff3746886d0d6c21c5bee9dadb0340075213ffb, nothing open; sent to the CTO as `atrio-20261222-6/tl/3`. It waits
@@ -76,6 +78,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 ## Messages sent, not yet acknowledged
 - 2026-12-21 23:55 UTC to the CTO and the Architect: handed over in place (no reply needed). The Architect holds docs commits until "released".
 - 2026-12-22 00:09 UTC to the CTO, `atrio-20261222-6/tl/2`: lane A ready for the CEO; acked with `/cto/4`.
+- 2026-12-22 00:26 UTC to the CTO, `atrio-20261219-1/tl/1`: the hold on the other TLs' long test runs; an answer is owed.
 
 ## Message ids handled since the last hand-over
 - `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`; `atrio-20261222-6/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; the night plan.
@@ -90,7 +93,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 
 ## Honest misses
 - 2026-12-21: I recorded three verdicts before looking for a compaction in the reviewer's transcript (STANDARD §5); checked after, none.
-- 2026-12-21: two agents' long test runs beside a merge; the merge timed out after an hour (the cause is likely, not measured).
+- 2026-12-21: two agents' long test runs beside a merge; the merge timed out after an hour (their load was not the main cause: see CIGate1's lane line).
 - 2026-12-21, 12-20, 12-19: a push check and the push in one command, or another role's commit carried by my push. Two calls, always.
 - 2026-12-20: lane lines stamped by hand, a day late. Stamp from `date -u`.
 - 2026-12-19: a merge refused on a record's form, and one on a test that pins a replaced sentence. Run the tests that read the changed
