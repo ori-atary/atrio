@@ -3,29 +3,28 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 06:31 local: the consult `atrio-20261222-11` (gate 1 and a new record in a continued turn) is answered**
-(`docs/consults/atrio-20261222-11.md`): yes, at most three blocks by the gauge's own count; the limit is fair as it stands; a mend costs
-8M / 13M plus both signings. The choice is the CEO's this morning; no lane opens before it. Before it: v2.7.2 is signed on Linux at
-`7f109de`, not on Windows 11 (two runs), and the docs say so (`765646f`, `805f55e`). No hold is on. Bash, not PowerShell (`fee4416`).
-**Generation 3;** the CTO is generation 4, the TL generation 3.
+**Last event covered: 2026-12-22, 06:34 local: handed over in place at the line. The TL's docs hold is ON** (`atrio-20261219-1/tl/14`: PR 15's page
+merges, about 35 minutes, then PR 12): no push of docs until its "released"; board-only pushes may go, with `[skip ci]`.
+**On disk and not committed, on purpose: `docs/consults/atrio-20261222-11.md`,** its forward lines with the README and vision wording
+for the CEO. The CTO is told to read it there (`atrio-20261222-11/architect/2`, no ack yet). Do not lose it.
+**Where v2.7.2 stands:** signed on Linux at `7f109de`, not on Windows 11 (two runs failed); the docs say so (`765646f`, `805f55e`). The CEO chooses
+this morning: ship it so (the CTO's recommendation), or mend gate 1 first. No lane for the mend opens before his word.
+**Generation 3;** the CTO is generation 4, the TL generation 3. Bash, not PowerShell (`fee4416`).
 
 **Next, in order:**
-1. **If gate 1 is mended:** its bound goes into `docs/architecture.md` as a rule when the lane merges; `docs/gauge-failures.md` (gate 1's row, "One
-   miss"). **To the CTO with a wording, not sent yet:** `README.md` line 205 and `docs/vision.md` line 567 say no role has run on Linux; both are
-   the CEO's, so the CTO gets the wording. After any later signing run or merge: the docs it makes untrue, `docs/facts.md` alone.
-2. At my next new start (a compaction does not count: after this one the connectors and PowerShell were still loaded): run
-   `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
-3. **2.8, before its docs line:** the pages the new standard makes untrue (`docs/architecture.md`, `docs/adopting.md`,
-   `docs/standard-vs-readme.md`; v2.7.2 in `docs/facts.md`'s version line).
-   Not in 2.8: STANDARD §8 gate 5's missing clause (the installation profile is let through during a boot) and the sentence for
-   the gauge's skill (`-22-9`) wait for the next release that is signed anyway (`atrio-20261222-6/cto/6`, item 155). Part D's text on the TL's or the CTO's word.
-4. On the CTO's word: the harness-facts rows from signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.7; a
+1. **On the TL's "released":** fetch; commit and push that consult, with `docs/INDEX.md`: its `proposals/` row must also name `role-start-load.md`
+   (item 55; ruled on in `-22-7`; `tl/14`). With it `docs/facts.md` alone with the new count, `docs/adopting.md`'s count, and what PR 15 and PR 12
+   make untrue. Then tell the TL and the CTO.
+2. **On the CEO's choice.** Ships on Linux only: when the platforms wording is on the cut's branch or merged, `docs/adopting.md` line 18, and
+   `docs/facts.md`'s pointer to the review figures that the README then drops; R10 and V7 on `docs/readme-vision-wording-v2-7.md` get
+   a line that the consult's text replaced them. The docs line for v2.7.2's cut (`docs/releases.md` step 1). Mend first: the wording is written
+   again; the bound goes into `docs/architecture.md` as a rule at the merge; `docs/gauge-failures.md`, gate 1's row and "One miss".
+3. At my next new start (a compaction does not count): run `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
+4. **2.8, before its docs line:** the pages the new standard makes untrue (`docs/architecture.md`, `docs/adopting.md`,
+   `docs/standard-vs-readme.md`; v2.7.2 in `docs/facts.md`'s version line). Part D's text on the TL's or the CTO's word. Not in 2.8, for the
+   next signed release: gate 5's clause in STANDARD §8 and the sentence for the gauge's skill (item 155), gate 1's mend (item 158).
+5. On the CTO's word: the harness-facts rows from v2.7's signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.7; a
    sighting of gate 1 counting a shell commit; A18 with item 134; the health audit.
-5. v2.7.2 and 2.8 each need a docs line at their cut (`docs/releases.md` step 1).
-
-**What the docs pass covers** (since v2.7.1): the plugin; the public check on macOS (six jobs passed at `882976c`); the
-status rows; two boundaries in `docs/architecture.md`; A20 (release step 6 has a command the guard refuses); A21 (a
-plugin install keeps one standard per machine, against the CEO's decision of 2026-12-13); R10 and V7 on the wording page.
 
 ## Decisions and where each is recorded
 - **The standard is v2.7.** For this seat: I decide the architecture's standing rules and record each in the docs before
@@ -43,16 +42,15 @@ plugin install keeps one standard per machine, against the CEO's decision of 202
   `board/briefs/atrio-20261222-1.md`.
 
 ## Work in flight (agent task ids, brief ids)
-No sub-agent of mine runs (the docs lookup `ad7a9341b57f94dc1` ended; its answer is used in `-22-7`).
-- `atrio-20261219-1` (the late reading): merged (`7f109de`), both rules recorded, seen live on Linux; done.
+No sub-agent of mine runs.
+- `atrio-20261222-11` (gate 1): answered and accepted (`/cto/2`): a mend is possible, three blocks at most, by the gauge's own count; the limit
+  is fair as it stands. The wording asked there is written (above). The line for the Linux record (its part 4) is the TL's to add.
+- `atrio-20261219-1` (the late reading): merged (`7f109de`), rules 18 and 19 of `docs/architecture.md`, section 2, seen live on Linux; done.
 - `atrio-20261222-3`: five rulings, answered, gist with the CTO. The `Monitor` lane joins v2.7.2 (item 149).
 - `atrio-20261222-7`: accepted. Part 1 goes into 2.8 (`atrio-20261222-6/cto/3`; the state-file cap only in
   the hand-over skills, §8 untouched); part 3 is applied. PR 15 is ruled on there: merge as a document, one dated line first.
-- `atrio-20261222-9` (2.8.1 and the first outside user): accepted by the CTO (`/cto/3`), its one point answered as a forward line
-  (the second TL's setup words go into `skills/atrio/SKILL.md`, never the gauge's setup text; no new signing). The
-  gauge's `{seat}` goes into Gauge272 (`atrio-20261219-1/cto/13`): the TL may ask me for its contract. Owed after 2.8's tag:
-  lane SeatWords' wording read before the CEO. The sentence that makes
-  `/compaction-roleopt` keep both values is written there for v2.7.2 (the CEO's go in the morning, before the final signing).
+- `atrio-20261222-9` (2.8.1 and the first outside user): accepted. The gauge's `{seat}` is merged and switched off. Owed after 2.8's tag:
+  lane SeatWords' wording read before the CEO.
 - **Owed later:** the live-boot rows for `boot_gate` in `docs/harness-facts.md` (consult `-18-1`); one forward line on
   `-17-2` before the benchmark's gate 3 (`-17-2/cto/1`; what is frozen, what the pilot measures); the old gauge keys go
   in v3.0 (item 130); both adoption pages follow the record of the CEO's first `/atrio` in an adopting project.
@@ -63,18 +61,13 @@ No sub-agent of mine runs (the docs lookup `ad7a9341b57f94dc1` ended; its answer
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Messages sent, not yet acknowledged
-- None that needs an ack (`atrio-20261222-9/architect/3`, the sentence, is the answer to `/cto/3`).
+- `atrio-20261222-11/architect/2` to the CTO (the wording).
 
 ## Message ids handled since the last hand-over
-- The CTO, 05:05: `atrio-20261219-1/cto/18` (c), the `[skip ci]` rule (under Local procedures; no reply needed).
-- The CTO: `atrio-20261222-11/cto/1` (answered by `/architect/1`).
-- The CTO, 06:06: `atrio-20261222-6/cto/6` (handled: under Next, 1 and 3; no reply needed).
-- The TL: `atrio-20261219-1/tl/10`, released after Gauge272 (done).
-- The TL, about 05:03: its release after PR 9 and PR 10 (no id; done).
-- The TL, 03:17 to 03:22: `atrio-20261219-1/tl/5` and `/tl/6` (answered by `/architect/5`, acked; its one correction, a booting window is not exempt from gate 5, is a forward line there).
-- The CTO: `atrio-20261222-7/cto/1` (acked), its acceptance of `/architect/1`, its ruling on `-22-3` (the `Monitor` lane), `atrio-20261222-9/cto/1` to `/cto/3` (acked). The TL: the docs-commit hold of
-  about 00:45 (acked) and its release at about 03:00; `atrio-20261222-6/tl/1` (answered). The bench TL: `atrio-20261218-5/bench-tl/1` (answered). The CTO's word on A20, A21 and step 6 (03:05, no id; done). Earlier ids: this file at `d697892`.
-- Next ids of mine: `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
+- The TL: `atrio-20261219-1/tl/14` (acked, the hold is on), `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
+- Earlier ids: this file at `0c14f7c` and `d697892`.
+- Next ids of mine: `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/6`; `seat/architect/26`
@@ -87,6 +80,8 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
   (the measures of `-22-7`: run them again after the settings window to see what each row saved). Rebuilt if lost.
 
 ## Honest misses
+- 2026-12-22: I wrote that `docs/gauge-failures.md` needed no correction; gate 5's table row left out the installation profile. Read the table too,
+  not only the paragraphs a merge changed.
 - 2026-12-22: the harness-facts row of 2026-12-19 on the late reading named the wrong reader: I had read `used_tokens` and not who
   calls it. Read the caller too.
 - 2026-12-22: `-22-7` first gave the role-skill rules as 1,200 tokens; counted, they are about 500. Mended before it went.
