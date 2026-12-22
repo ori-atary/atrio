@@ -220,7 +220,7 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 7. `docs/manual.md`, part 5: "is launched with its model and its auto-compact setting, both from your profile" becomes "is launched with its model, its effort and its auto-compact setting, all from your profile"; in "In the VS Code panel", after "type `/model <the seat's model>`": ", set the seat's effort".
 8. `docs/manual.md`, part 12: "**Seat:** one of the three roles, held by one window at a time." becomes "**Seat:** a role's place, held by one window at a time: the CTO's, the Architect's, the TL's, and one more for each further team lead."
 9. `skills/atrio/RELEASE.md`, the `/atrio` bullet, one more sentence: "It also sets the interpreter variable first, so that the restart this needs comes before any work."
-10. The note, from the CTO (`/cto/18`): the live run's result; the weak spot under "Several Team leads"; the 90 minutes only if MergeLimit merged first.
+10. The note, from the CTO (`/cto/18`): the live run's result and the weak spot are in at deaf5b2b; the 90 minutes only if MergeLimit merged first.
 
 ## Lane states
 - 2026-12-22 09:24 UTC Lane Joined28: v2.8's cut is on it, head 6d2708c, pushed (Sonnet 5.6, medium; about 172k of context; five commits, the version lines alone in 099379b). Moved onto today's `main`; one docs conflict, settled with the Architect's v2.8 words. The gauge's code and section 8 are unchanged since v2.7.2. The public check starts on a push and a second push ended the first run, as the CEO asked to see. In its one review (Opus 5.6) and with the Architect for the docs line.
