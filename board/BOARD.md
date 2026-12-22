@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 10:37 local.
+Refreshed: 2026-12-22 10:49 local.
 
 ## Decisions waiting
 
@@ -10,13 +10,10 @@ Refreshed: 2026-12-22 10:37 local.
 
 ## Next for the CEO
 
-- **Today's goal** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): one release, v2.8, several Team Leads included, tagged today; then ATRIO at v2.8 against plain on one benchmark task, running by about 20:45. His part: the go on v2.7.2, the new wording, the go on v2.8, then 15 minutes for the role changes. So what: each late answer moves the tag by as much.
+- **Today's goal** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): one release, v2.8, several Team Leads included, tagged today; then ATRIO at v2.8 against plain on one benchmark task, running by about 20:45. v2.7.2 is out and v2.8's wording is approved. His part left: the go on v2.8, then 15 minutes for the role changes. So what: each late answer moves the tag by as much.
 
-- After v2.7.2's tag: three fresh role windows, on lines the CTO hands him. So what: each role starts lighter, and every step after it costs less.
+- With v2.8: moving this machine's skills from v2.6 to it, for every project here; and three fresh role windows, on lines the CTO hands him. So what: each role starts lighter, and every step after it costs less.
 - **VS Code 0.6.0,** the screens for several Team Leads: one click for its pull request (asked 10:25), then his yes to release it. 0.5.0 is tagged and has no release page; 0.6.0's page can take its place. So what: he sees each Team Lead by name, and hands a role over from the panel.
-- **v2.7.2's go** (asked 10:07): merged at 5d3e75f, and its public check is green on Linux, Windows and macOS. On his go the CTO tags it at once. So what: nothing of 2.8 merges before this release is out.
-- **The benchmark's two measured runs without the dollar cap** (asked 10:30, `atrio-20261222-14/cto/15`): the agent can see that cap; token stops of 9M and 90M take its place. Recommended: yes, for these two runs only. So what: with the cap in sight, the runs would not show normal work.
-- **v2.8's wording, three texts** (asked 10:10, `atrio-20261222-12/tl/2`): the standard and `/atrio` for several Team Leads (c5dc429), and when the public check runs (54a574e). Recommended: yes to all three. So what: without them v2.8 cannot merge.
 - With v2.8's tag: who the first outside user is (`docs/consults/atrio-20261222-9.md`). Later: the exact change to the merge check. So what: they decide when a stranger first tries ATRIO, and how fast releases go out.
 - The AGENTS.md text of PR 14: his go; not urgent. So what: people who use other tools than Claude Code find their way in.
 - The plugin comes with version 3; what can move now is asked of the Architect (`atrio-20261222-15`). Still his: one standard for each project, as he decided on 12-13, or one for the machine, as the plugin does it now (item 153). Recommended: one for each project. So what: with one for the machine, an update changes every project at once.
