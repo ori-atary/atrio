@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-22 22:12 local: the CEO's YES on the guard (stays as it is until 2.9; item 173 with 2.9) and his direction for 2.9's program, now named THE TEAM ENGINE: heavy thinking and great performance (`2026-12-22-the-guard-waits-and-the-team-engine-gets-deep-design.md`; sent to the TL as `-6/cto/43`, not yet acked). ASKED OF HIM: the design step's budget, 25M / 45M, to start when the probe's answer is good. Before that: THE CEO SAID YES to 2.9's shape (22:06) and to the probe (22:07); both recorded; brief `atrio-20261222-21` (3M / 6M) is with the TL, acked, and comes first; its cheap checks' answer is awaited. He asked if he should open an `/atrio` window: answered not yet, one window after the probe. PR 14 is free, behind the probe. README, manual and site are live and accepted (3ea9fc03, `-18/vscode-tl/6`); the public check on 3ea9fc03 is green on all three systems. A spare copy of the untracked settings and seat files: the private folder, `checkout-copies-20261222`.
+Last event covered: 2026-12-22 22:12 local: the CEO's YES on the guard (stays as it is until 2.9; item 173 with 2.9) and his direction for 2.9's program, now named THE TEAM ENGINE: heavy thinking and great performance (`2026-12-22-the-guard-waits-and-the-team-engine-gets-deep-design.md`; sent to the TL as `-6/cto/43`, acked). ASKED OF HIM: the design step's budget, 25M / 45M, to start when the probe's answer is good. Before that: THE CEO SAID YES to 2.9's shape (22:06) and to the probe (22:07); both recorded; brief `atrio-20261222-21` (3M / 6M) is with the TL, acked, and comes first; its cheap checks' answer is awaited. He asked if he should open an `/atrio` window: answered not yet, one window after the probe. PR 14 is free, behind the probe. README, manual and site are live and accepted (3ea9fc03, `-18/vscode-tl/6`); the public check on 3ea9fc03 is green on all three systems. A spare copy of the untracked settings and seat files: the private folder, `checkout-copies-20261222`.
 
 ## Now
 - **2.9: the shape is decided** (`2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`; item 174). The three role windows stay; the Team Lead's line, a program, carries each job; the roles talk only to decide or to direct. The design: consult `atrio-20261222-20` (on disk and in the private folder; NEVER committed as it is), with my change, sent to the Architect (`-20/cto/3`). The page he read, with its figures: the private folder, `benchmark-records-20261222/page-2-9-design-review.html`; https://claude.ai/artifact/2eSCVYBU2YHEQK9Mu7rEui.
@@ -44,7 +44,7 @@ Last event covered: 2026-12-22 22:12 local: the CEO's YES on the guard (stays as
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-6/cto/43` to the TL.
+- None that needs one.
 
 ## Message ids handled since the last hand-over
 - Up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/46`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/61`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-22`.
