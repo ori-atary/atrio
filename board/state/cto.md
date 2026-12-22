@@ -66,7 +66,7 @@ Last event covered: 2026-12-22 08:53 local: THE CEO ANSWERED (`2026-12-22-one-re
 - To the TL, 08:42: send the merge commit the moment the run ends, then the public check there. Its lanes GuardQuote28, PublicCheck154 and SeatWords are open since about 08:41. It may push my board commits with its own.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/3`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/5`; `atrio-20261222-14/architect/2`; the acks of `-12/cto/1` and `-14/cto/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/3`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/5`; `atrio-20261222-14/architect/2`; `atrio-20261222-15/architect/1`; `atrio-20261222-6` and `-12`: the TL's acks to `/cto/13` and `/cto/4`; the acks of `-12/cto/1` and `-14/cto/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
