@@ -226,6 +226,7 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 11:27 UTC Lane Joined28: the public check on cbc69bdf is green on Windows, Linux and macOS (run 51041111003, six jobs). The tag waits for the CEO's go.
 - 2026-12-22 11:04 UTC Lane Joined28: MERGED at cbc69bdf2e2a4f2cc5b4f19c8b9436c4ef83c5ae. The suite: 6250 passed, 5 skipped, in 34 minutes 6 seconds. The TL's two board commits during the run made the tool merge once more onto the new base; its 45 marked tests passed there. The public check on the merge runs (51041111003). Spend of this day so far, all seats and all work (v2.7.2 and v2.8 together, not told apart): 413.6M, of it the TL's sub-agents 75.6M; the named seat's live run, 12.2M, is not in that figure.
 - 2026-12-22 10:28 UTC Lane Joined28: Merging on its verdict `board/reviews/issue-atrio-20261222-6-joined28-1995a319.md` at 1995a3194783cd942f535a96d65098f2614d9ea1 and the CEO's go `board/decisions/2026-12-22-go-v2-8-joined-branch.md` (`/cto/25`).
 - 2026-12-22 10:22 UTC Lane Joined28: PASS-WITH-MINORS at 1995a319 (Opus 5.6, high; about 78k of context), no must-fix; record `board/reviews/issue-atrio-20261222-6-joined28-1995a319.md`. One should-fix in the gated paragraph (its retry has no end in rare states): the CTO decides, with the TL's advice to leave it for the backlog unless the benchmark's practice shows a stall.
