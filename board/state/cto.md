@@ -4,14 +4,14 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 00:51 local, `atrio-20261223-1/tl/16`. Handed over in place. The night's push is on.
+Last event covered: 2026-12-23 00:58 local: THE CEO GRANTED 360M of the credit (kept off git with brief -24; `-24/cto/4` SENT). HE HOLDS HIS GO ON THE ENGINE for four points (`2026-12-23-request-team-lead-and-architect-in-the-engines-flow.md`); `-22/cto/10` SENT to the Architect: exact form and hours. **Side C waits for one line from me (`-24/cto/5`), given only once the Team Lead and the Architect are in its flow, or he says otherwise:** `task-command.md` runs it without both. The proposal is told to him; his answer is awaited.
 
 ## Now
 - **THE PUSH** (`2026-12-23-clutch-build-the-engine-tonight-full-test.md`): the CEO wants the full long test by about 07:00. No check gives way to the hour; he is told each delay within the hour, times marked as guesses. He reads this window: plain words, no token budgets but his own credit.
-- **ASKED OF HIM, both open** (last at 00:46): (1) **the credit for the full test, 360M at most, his 30M inside** (about 215M expected); without it ATRIO's side cannot start and the plain sides stop near task 8. On a yes: a decision record (kept off git, as below), `-24/cto/4` to the bench TL. "You got the budget" was not taken as this yes. (2) **Is this the engine he wants?** recommended: yes, and it joins `main` only once the six mends stand and a fresh review passes. On a yes: a decision record of kind go needs branch, head and paths, so it is completed when the head exists. It can wait for the morning.
+- **ASKED OF HIM:** the flow I proposed (the Team Lead starts and ends each task, the Architect in three places, the card as a schema, ready cards on the board), and with it: **is this the engine he wants?** recommended: yes, and it joins `main` only once the six mends stand and a fresh review passes. On a yes: a decision record of kind go needs branch, head and paths, so it is completed when the head exists. It can wait for the morning.
 - **The engine** (brief `atrio-20261223-1`; its contract: the private folder, `team-engine/joined-2.md`, with `role-texts.md`, `plan.md`, `task-command.md`): local branches only. The TL, after reading the second attack's 36 findings (`tl/16`): ATRIO's first run about 04:15, 05:30 if the join or the live jobs show real faults; the reviewed version, for runs 2 and 3, about 1.5 hours later. The Architect guesses later (06:00 to 07:15). Role texts stand on the branch as a template file (the guard keeps `.claude/` closed); the windows' own texts need an `/atrio` window after his yes. The CEO is told of 04:15 in the message after this hand-over.
 - **Rulings in force there:** `/cto/3` Linux tonight; `/cto/4` six mends (the card with requires and ensures, both review stages, the class, the record's form, the builder's duties, the role texts), what misses the first live jobs is named to me by number; `/cto/5` fast checks first, one early run beside the full suite and the review, void if they change the version, runs 2 and 3 after the PASS.
-- **The long test** (brief `-24`; `-24/tl/2`): freeze about 02:15; sides A and B then run to about 05:30 inside the 30M; ATRIO's side 3 to 4 hours from its start. I see no task and no result before ATRIO's version is frozen. To him: the freeze, the starts, the ends.
+- **The long test** (brief `-24`; `-24/tl/2`): freeze about 02:15; sides A and B then run to about 05:30 inside the 360M; ATRIO's side 3 to 4 hours from its start. I see no task and no result before ATRIO's version is frozen. To him: the freeze, the starts, the ends.
 - **NOT COMMITTED, on purpose:** brief `-24`, the two decisions of 2026-12-22 on the long test, consult `-20`. On disk, with copies in the private folder, `long-test/`. The test stays private.
 - **His decisions of this night:** the standard stays the compass (`2026-12-23-the-standard-stays-the-compass-of-the-engine.md`); every task opens with its card, and a `dev` branch with a check of 5 to 7 minutes is an idea for the Architect's consult after the test version (`2026-12-23-requires-ensures-first-and-a-fast-lane.md`).
 - **His pages, private:** the diagram https://claude.ai/artifact/EbLxujD1rMUbARaKh6Zhk2; the design page https://claude.ai/artifact/Ud2vkvJv4WQEtYWMPio9az (older: Linux and the six mends came after it). Sources: the private folder, `team-engine/diagram` and `/page`.
@@ -33,8 +33,8 @@ Last event covered: 2026-12-23 00:51 local, `atrio-20261223-1/tl/16`. Handed ove
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261223-1/cto/6`, `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
-- **Architect** ("Atrio architect agent"): next rulings `-22/cto/10`, `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): merges its driver; next rulings `-24/cto/4`, `-10/cto/14`, `-14/cto/42`.
+- **Architect** ("Atrio architect agent"): next rulings `-22/cto/11`, `-19/cto/2`, `-20/cto/4`.
+- **bench TL** ("ATRIO bench team leader"): merges its driver; next rulings `-24/cto/5`, `-10/cto/14`, `-14/cto/42`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): idle; the site holds no trial result; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
