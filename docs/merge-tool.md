@@ -136,8 +136,9 @@ docs-only branch, which has no verdict to take the brief from. When a verdict ex
 - Everything else is as for a branch on `origin`: the records, the verdict, the classes, the CEO's go, the required
   check, the run lock, the board-only re-merge and the merge commit's two parents. The merge commit also says
   `Branch taken from: this repository, not origin`.
-- The tool pushes the merge commit to the integration branch and nothing else, never the branch. A run that is
-  refused, or whose required check fails, pushes nothing.
+- The tool pushes the merge commit to the integration branch and nothing else, never the branch. Its push never
+  sends tags along, with or without the option, also where git's `push.followTags` is set. A run that is refused
+  before its push, or whose required check fails, pushes nothing.
 
 **What becomes public with the merge:** every commit of the branch, with its message and every version of every file
 in it, a later-removed line included. Fold the branch into the commits you are willing to publish before it is
@@ -145,7 +146,9 @@ reviewed, since a fold changes the head.
 
 **Limits:**
 - The records the tool reads are on `origin` before the merge: the verdict, the lane's state line and any waiver or
-  go name the branch and its head. Write them, and the brief, so that they say nothing that must stay private.
+  go name the branch and its head. A go also lists every CEO-gated file it covers, and a waiver gives its
+  finding's number and reason, so a record can show which file is affected before the fix is in. Write them, and
+  the brief, so that they say nothing that must stay private, and choose a branch name that says nothing.
 - When `origin` receives a push and then rejects it (the base moved in that instant, or a rule on the host), the
   branch gets no ref there, but what was uploaded is the host's to discard.
 - The tool only asks about a branch of that name. It does not look for the same commits under another name, tag or
