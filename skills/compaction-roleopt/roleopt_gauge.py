@@ -55,9 +55,10 @@ a key of the role in .claude/roleopt.json; with no key a role behaves as before:
   - gate 4, the pre-tool hook on the agent tool: from the short-step line to `handed-off`, no spawn for a TL (the
     drain), and none for another seat while the state file is older than the short-step line.
   - gate 5, the pre-tool hook on the read tool: between the short-step line and the hand-over line, a Read larger
-    than the room left before the hand-over line is refused, except of the state file.
-    While booting with the boot gate on, gates 2, 4 and 5 take the line the reading has crossed (gate_cycle), so a
-    role that never runs `booted` is still held at them; its state stays `booting`.
+    than the room left before the hand-over line is refused, except of the state file. It reads the transcript itself
+    and acts on the size, not on the cycle's state (gate_size).
+    While booting with the boot gate on, gates 2 and 4 take the line the reading has crossed (gate_cycle), so a
+    role that never runs `booted` is still held at them and at gate 5; its state stays `booting`.
   - the step limit, after the fact: past the short-step line, the context added since the last record (a sent
     message, or a commit or push in the git logs after a shell call) over S_TOKENS is logged as `step over` and said
     once a step. `check` shows it.
@@ -115,6 +116,12 @@ re-boot after a compaction or a resume) and again at most every 30 minutes on a 
 `atrio_check.py --board` and prints each stale record it reports, with its owner, one line each, at most five. It
 adds a line and nothing else: a check that is absent, slow or broken adds nothing and never fails the hook.
 
+A tool hook can start before its own call's entry is in the transcript, so the newest reading there is then one
+request old. Both tool hooks tell this by the call's id (look). Gate 5 then judges on an estimate and never waits.
+The post-tool hook waits, at most ENTRY_WAIT_S and before the state lock, only when the estimate has crossed a line
+not yet said and the old reading has not (await_entry); when the time runs out it keeps the old reading, logs
+`reading late` and says no line from the estimate.
+
 A hook run never gets in the way (monitoring fails open) and never goes quiet about it: a fault the
 gauge catches adds one line of context to the window and is kept in the session's state, and a gauge
 that cannot run exits 1 so that the harness shows its own notice. It never exits 2, which would reject
@@ -150,6 +157,17 @@ USAGE_KEYS = ('input_tokens', 'cache_read_input_tokens', 'cache_creation_input_t
 EVENT = {'prompt': 'UserPromptSubmit', 'post-tool': 'PostToolUse', 'session-start': 'SessionStart', 'stop': 'Stop',
          'pre-tool': 'PreToolUse'}
 TAILS = (256 * 1024, 4 * 1024 * 1024)  # most readings sit near the end: keep the sync hook fast
+# The harness writes a reply to the transcript only when the whole reply is complete, so a hook can start before its
+# own call's entry is there (consult atrio-20261219-1). The post-tool hook then waits for it, only near a line: at
+# most ENTRY_WAIT_S in all, looking again every ENTRY_LOOK_S.
+ENTRY_WAIT_S = 1.0
+ENTRY_LOOK_S = 0.05
+CLOCK, PAUSE = time.monotonic, time.sleep  # the wait's own, so that a test never really waits
+# An image is billed by its pixels, so the length of its base64 says nothing. The largest one image costs is 4,784
+# tokens (the vendor's vision documentation, its high-resolution limit): rounded up.
+IMAGE_TOKENS = 5_000
+# Attachment entries that record something and add nothing to the context. A hook_success adds its `content` only.
+UNSENT = ('prompt_snapshot', 'thinking_drop', 'credential_org', 'command_permissions', 'deferred_tools_record')
 STALE_LOCK_S = 30.0
 SEAT_NAME = re.compile(r'(cto|architect|tl|tl-[a-z][a-z0-9]{0,15})')
 REPLACED_MAX = 16
@@ -287,10 +305,13 @@ SHELL_GIT_TIMEOUT_S = 3  # each git call around a shell call; one takes a few te
 SHELL_KEEP_S = 6 * 3600  # a pre-tool snapshot whose post-tool hook never came (a refused call) is dropped after this
 SHELL_KEEP_N = 32  # and only the newest this many snapshots are kept
 SHELL_LOG_MAX = 50  # the most commits one shell call's range is read for
-# Gate 5 sizes a read before it runs from the bytes of the lines it asks for. Three bytes a token is on the high side
-# for English and code, so the size is rather over than under. Files of these kinds are not text and are not sized;
-# nor is a file whose lines would mean scanning more than READ_SCAN_MAX bytes.
-BYTES_PER_TOKEN = 3
+# Gate 5 sizes a read before it runs from the bytes of the lines it asks for, and LINE_BYTES for each line, the number
+# the Read tool puts before it. Two bytes a token is on the safe side for most text, not all: of 362 large requests
+# measured the median was 2.44 and about nine in ten were at 2.03 or more, so three was under the real cost (consult
+# atrio-20261219-1, part 4). The same two size what an estimate adds to an old reading. Files of these kinds are not
+# text and are not sized; nor is a file whose lines would mean scanning more than READ_SCAN_MAX bytes.
+BYTES_PER_TOKEN = 2
+LINE_BYTES = 6
 NOT_TEXT = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.pdf', '.ipynb')
 READ_SCAN_MAX = 16 * 1024 * 1024
 
@@ -578,6 +599,139 @@ def _reading(transcript: str, size: int, tail: int) -> int | str:
         if n:
             return n
     return 'none'
+
+
+def look(transcript: str, call_id: str) -> tuple[str, int, int] | None:
+    """The size as a tool hook can know it: (kind, used, estimate). 'own': the call's own entry is in the tail, and
+    its usage is the current size (with no call id, the newest usage is taken as current, as before). 'old': it is not
+    there yet, so `used` is an earlier request's and `estimate` adds what came since. 'compacted': no size since the
+    compaction. None when there is no reading, or on any fault: the caller then goes on as before."""
+    try:
+        size = os.path.getsize(transcript)
+        for tail in TAILS:
+            got = _look(transcript, size, tail, call_id)
+            if got is not None or tail >= size:
+                return got
+    except Exception:  # noqa: BLE001 - a fault here falls back to the earlier reading
+        return None
+    return None
+
+
+def _look(transcript: str, size: int, tail: int, call_id: str) -> tuple[str, int, int] | None:
+    with open(transcript, 'rb') as f:
+        f.seek(max(0, size - tail))
+        lines = f.read().split(b'\n')
+    cid = call_id.encode()
+    old = out = added = pending = 0
+    reply: Any = None
+    closed = False  # the newest reply's first entry is passed: only the call's own entry is still looked for
+    for raw in reversed(lines):
+        if closed and cid not in raw and b'compact_boundary' not in raw:
+            continue
+        try:
+            o: Any = json.loads(raw)
+        except ValueError:  # the tail's first line, or a last line still being written
+            continue
+        if not isinstance(o, dict):
+            continue
+        e = cast(Json, o)
+        kind = e.get('type')
+        if kind == 'system' and e.get('subtype') == 'compact_boundary':
+            if not old:
+                return 'compacted', 0, 0
+            break  # never past a boundary
+        if e.get('isSidechain'):
+            continue
+        if kind in ('user', 'attachment') and not closed:
+            n = entry_bytes(e)
+            if old:
+                pending += n  # before the usage entry: it counts only if the same reply began earlier still
+            else:
+                added += n
+            continue
+        if kind != 'assistant':
+            continue
+        msg = cast(Json, e.get('message') or {})
+        usage: Any = msg.get('usage')
+        n = sum(int(cast(Json, usage).get(k) or 0) for k in USAGE_KEYS) if isinstance(usage, dict) else 0
+        if not n:
+            continue
+        content: Any = msg.get('content')
+        if call_id and isinstance(content, list) and any(
+                isinstance(b, dict) and b.get('type') == 'tool_use' and b.get('id') == call_id for b in content):
+            return 'own', n, n
+        if closed:
+            continue
+        mid = msg.get('id')
+        if not old:
+            old, reply = n, mid
+        elif mid is None or mid != reply:  # one reply is several entries that share the message id
+            closed = True
+            continue
+        else:
+            added, pending = added + pending, 0
+        out = max(out, int(cast(Json, usage).get('output_tokens') or 0))
+    if not old:
+        return None
+    if not call_id:
+        return 'own', old, old
+    return 'old', old, old + out + -(-added // BYTES_PER_TOKEN)
+
+
+def entry_bytes(e: Json) -> int:
+    """The bytes a user or attachment entry adds to the next request."""
+    if e.get('type') == 'user':
+        return content_bytes(cast(Json, e.get('message') or {}).get('content'))
+    a = cast(Json, e.get('attachment') or {})
+    if a.get('type') in UNSENT:
+        return 0
+    return content_bytes(a.get('content') if a.get('type') == 'hook_success' else a)
+
+
+def content_bytes(v: Any) -> int:
+    if isinstance(v, str):
+        return len(v.encode('utf-8', 'replace'))
+    if isinstance(v, list):
+        return sum(content_bytes(x) for x in v)
+    if not isinstance(v, dict):
+        return 0
+    d = cast(Json, v)
+    source: Any = d.get('source')
+    if d.get('type') == 'image' or (isinstance(source, dict) and source.get('type') == 'base64'):
+        return IMAGE_TOKENS * BYTES_PER_TOKEN
+    return sum(content_bytes(x) for x in d.values())
+
+
+def await_entry(hook: Json, sid: str) -> Json | None:
+    """The post-tool hook's short wait for its call's own entry, taken before the state lock and never inside it:
+    only where the old reading is under a line not yet said and the estimate is at or over it. Returns what the event
+    log says when the time ran out, else None. Never raises."""
+    try:
+        call_id = str(hook.get('tool_use_id') or '')
+        transcript = str(hook.get('transcript_path') or '')
+        if not call_id or not transcript:
+            return None
+        st = read_state(state_path(sid))
+        ln: Any = st.get('lines')
+        if not st.get('role') or st.get('handed_off') or not isinstance(ln, dict):
+            return None
+        fired = cast(list[Any], st.get('fired') or [])
+        unsaid = [cast(Json, ln).get(k) for k, tag in (('warning', 'soon'), ('hand_over', 'line')) if tag not in fired]
+        unsaid = [x for x in unsaid if _posint(x)]
+        got = look(transcript, call_id) if unsaid else None
+        if got is None or got[0] != 'old' or not any(got[1] < x <= got[2] for x in unsaid):
+            return None
+        start, estimate = CLOCK(), got[2]
+        for _ in range(round(ENTRY_WAIT_S / ENTRY_LOOK_S)):  # a count too, should the clock not move
+            if CLOCK() - start >= ENTRY_WAIT_S:
+                break
+            PAUSE(ENTRY_LOOK_S)
+            got = look(transcript, call_id)
+            if got is None or got[0] != 'old':
+                return None
+        return {'waited_ms': int((CLOCK() - start) * 1000), 'estimate': estimate}
+    except Exception:  # noqa: BLE001 - the wait never fails a hook
+        return None
 
 
 class Lock:
@@ -1496,8 +1650,9 @@ def stop_hook(hook: Json, sid: str) -> str | None:
 
 
 def gate_cycle(st: Json, spec: Json) -> str:
-    """The cycle's state as gates 2, 4 and 5 take it. With the boot gate on, only `booted` ends a boot, so a role that
-    never runs it stays `booting` past the lines; while booting, the gates take the line its reading has crossed
+    """The cycle's state as gates 2 and 4 take it (gate 5 goes by the size, and asks this only about
+    `handed-off`). With the boot gate on, only `booted` ends a boot, so a role that never runs it stays `booting` past
+    the lines; while booting, the gates take the line its reading has crossed
     (`boot_line`), or the one a resume left (`resume_from`). The state itself stays `booting`, so gate 6 still holds."""
     cyc = cycle_of(st)
     if cyc != 'booting' or spec.get('boot_gate') is not True:
@@ -1583,18 +1738,35 @@ def read_tokens(path: str, offset: Any, limit: Any, room: int) -> int | None:
             if i >= hi or scanned > READ_SCAN_MAX:
                 return size // BYTES_PER_TOKEN if i >= hi else None
             if i >= lo:
-                size += len(raw)
+                size += len(raw) + LINE_BYTES
                 if size // BYTES_PER_TOKEN > room:
                     break
     return size // BYTES_PER_TOKEN
 
 
-def gate5(st: Json, sfile: str, hook: Json, spec: Json) -> str | None:
-    """Gate 5, the big read: between the short-step line and the hand-over line, a Read larger than the room left
-    before the hand-over line is refused. The state file is never refused, nor any read past the hand-over line,
-    where the hand-over itself reads; nor, while booting, the installation profile, which gate 6 asks to have read.
+def gate_size(st: Json, hook: Json) -> tuple[int, int, str] | None:
+    """What gate 5 judges on: (the size, the newest usage it rests on, 'exact', 'estimate' or 'saved'). It reads the
+    transcript itself and never waits. Without a reading there, the one the last hook saved; None after a compaction
+    with no reply since, or with no reading at all."""
+    transcript = str(hook.get('transcript_path') or '')
+    got = look(transcript, str(hook.get('tool_use_id') or '')) if transcript else None
+    if got is not None:
+        if got[0] == 'compacted':
+            return None
+        return got[2], got[1], 'exact' if got[0] == 'own' else 'estimate'
+    rd: Any = st.get('reading')
+    used: Any = cast(Json, rd).get('used') if isinstance(rd, dict) else None
+    return (used, used, 'saved') if isinstance(used, int) else None
+
+
+def gate5(st: Json, sfile: str, hook: Json, spec: Json, detail: Json) -> str | None:
+    """Gate 5, the big read: from the short-step line to the hand-over line, a Read larger than the room left before
+    the hand-over line is refused. It acts on the size, not on the state `warned`, which can be set late. Where only
+    the estimate is over the hand-over line, no room is left. The state file is never refused, nor any read past an
+    exact reading over the hand-over line, where the hand-over itself reads, nor one after `handed-off`; nor, while
+    booting, the installation profile, which gate 6 asks to have read. A refusal notes in `detail` what it judged on.
     Raises on a fault."""
-    if gate_cycle(st, spec) != 'warned':
+    if st.get('handed_off') or cycle_of(st) == 'handed off' or gate_cycle(st, spec) == 'handed off':
         return None
     ti: Any = hook.get('tool_input')
     fp: Any = cast(Json, ti).get('file_path') if isinstance(ti, dict) else None
@@ -1602,18 +1774,26 @@ def gate5(st: Json, sfile: str, hook: Json, spec: Json) -> str | None:
         return None
     if st.get('cycle') == 'booting' and same_file(fp, profile_path()):
         return None
-    rd: Any = st.get('reading')
     ln: Any = st.get('lines')
-    used: Any = cast(Json, rd).get('used') if isinstance(rd, dict) else None
+    warn: Any = cast(Json, ln).get('warning') if isinstance(ln, dict) else None
     hand: Any = cast(Json, ln).get('hand_over') if isinstance(ln, dict) else None
-    if not isinstance(used, int) or not _posint(hand) or hand <= used:
+    got = gate_size(st, hook) if _posint(warn) and _posint(hand) else None
+    if got is None:
         return None
-    room = hand - used
+    size, used, source = got
+    if used >= hand or size < warn:
+        return None
+    room = max(0, hand - size)
     est = read_tokens(fp, cast(Json, ti).get('offset'), cast(Json, ti).get('limit'), room)
     if est is None or est <= room:
         return None
-    return (f'this read is refused (gate 5): it adds more than the {room} tokens of room left before '
-            f'{NAMES["hand_over"]}. Read it in parts, with offset and limit')
+    detail.update(size_from=source, size=size)
+    left = (f'the {room} tokens of room left before {NAMES["hand_over"]}' if source != 'estimate' else
+            f'the room left before {NAMES["hand_over"]}, about {room} tokens (an estimate: this call\'s own entry is '
+            'not in the transcript yet)')
+    advice = 'Read it in parts, with offset and limit' if room else \
+        f'By that estimate {NAMES["hand_over"]} is reached: a read after your next reply is judged on its own size'
+    return f'this read is refused (gate 5): it adds more than {left}. {advice}'
 
 
 def shell_pre(hook: Json, sid: str) -> None:
@@ -1664,13 +1844,15 @@ def pre_tool_hook(hook: Json, sid: str) -> str | None:
     if not sfile and spec.get('boot_gate') is not True:
         return None
     gate, why = (4 if name in SPAWN_TOOLS else 5), None
+    detail: Json = {}
     try:
-        why = gate4(st, sid, role, spec, sfile) if gate == 4 else gate5(st, sfile, hook, spec) if sfile else None
+        why = gate4(st, sid, role, spec, sfile) if gate == 4 else \
+            gate5(st, sfile, hook, spec, detail) if sfile else None
     except Exception as e:  # noqa: BLE001 - a gate fails open
         say_later(st, gate_fault(st, sid, role, gate, e))
     if why:
         write_json(path, st)  # saved before the log says so; a failure lets the call run
-        say_later(st, log_event(st, sid, role, 'refused', {'gate': gate, 'call': name, 'why': [why]}))
+        say_later(st, log_event(st, sid, role, 'refused', {'gate': gate, 'call': name, 'why': [why], **detail}))
     st.setdefault('seen', {})['pre-tool'] = time.time()
     write_json(path, st)
     return f'[roleopt {role}] {why}.' if why else None
@@ -1856,9 +2038,11 @@ def run(mode: str, hook: Json, may_hold: bool = False) -> str | None:
             except StateUnreadable:
                 return None  # the gate fails open; a hook that carries a line says it
     note, seat, refused = claim(hook) if mode == 'prompt' else (None, None, False)  # before, and apart from, the state lock
+    late = await_entry(hook, sid) if mode == 'post-tool' else None  # before the state lock too
     with Lock(state_path(sid) + '.lock') as held:
         try:
-            text = _run(mode, hook, sid, seat, refused, may_hold) if held else None  # held elsewhere: skip one reading
+            # held elsewhere: skip one reading
+            text = _run(mode, hook, sid, seat, refused, may_hold, late) if held else None
         except StateUnreadable as e:
             text = unreadable(mode, hook, sid, seat, refused, e) if held else None
     return text if not note else '\n'.join(t for t in (text, note) if t)
@@ -1944,11 +2128,11 @@ def board_note(root: str, head: str) -> str | None:
 
 
 def _run(mode: str, hook: Json, sid: str, seat: str | None = None, refused: bool = False,
-         may_hold: bool = False) -> str | None:
+         may_hold: bool = False, late: Json | None = None) -> str | None:
     if mode == 'session-start' and hook.get('source') in ('compact', 'resume'):
         # the board is looked at first: the session-start text is budgeted as a whole, and its note is dropped first
         return _run_core(mode, hook, sid, seat, refused, board=board_for(mode, hook, sid))
-    text = _run_core(mode, hook, sid, seat, refused, may_hold=may_hold)
+    text = _run_core(mode, hook, sid, seat, refused, may_hold=may_hold, late=late)
     if mode != 'prompt':
         return text
     ran, note = board_for(mode, hook, sid)
@@ -2007,7 +2191,8 @@ def boot_detail(spec: Json, detail: Json) -> Json:
 
 
 def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused: bool = False,
-              board: tuple[bool, str | None] = (False, None), may_hold: bool = False) -> str | None:
+              board: tuple[bool, str | None] = (False, None), may_hold: bool = False,
+              late: Json | None = None) -> str | None:
     cfg = project_config(hook)
     roles: Any = cfg.get('roles')
     if not isinstance(roles, dict):
@@ -2155,7 +2340,13 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         except Exception as e:  # noqa: BLE001 - a gate fails open
             logs.append(gate_fault(st, sid, role, 1, e) or '')
     transcript = str(hook.get('transcript_path') or '')
-    used = used_tokens(transcript) if transcript and os.path.isfile(transcript) else None
+    used = None
+    if transcript and os.path.isfile(transcript):
+        seen = look(transcript, str(hook.get('tool_use_id') or '')) if mode == 'post-tool' else None
+        own = seen is not None and seen[0] == 'own'
+        used = seen[1] if seen is not None and own else used_tokens(transcript)
+        if late and not own and used is not None:  # the reading stays the old one: no line is said from an estimate
+            logs.append(log_event(st, sid, role, 'reading late', late, used) or '')
     if used is None:
         write_json(path, st)  # keeps the note that this hook ran
         return '\n'.join(logs) or None
@@ -2184,7 +2375,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     # on, that reading is stamped at once, and the transition after `booted` keeps the stamp.
     if used >= warn_at and gate6 and cyc == 'booting' and 'warned_at' not in st:
         st.update(warned_at=time.time(), warned_booting=True)
-    if gate6 and cyc == 'booting' and used >= warn_at:  # what gates 2, 4 and 5 act on until `booted` (gate_cycle)
+    if gate6 and cyc == 'booting' and used >= warn_at:  # what gates 2 and 4 act on until `booted` (gate_cycle)
         st['boot_line'] = 'at the line' if used >= hand_at else 'warned'
     else:
         st.pop('boot_line', None)

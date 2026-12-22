@@ -520,12 +520,12 @@ def big(g: G, lines: int = 200, width: int = 60) -> Path:
 
 def test_past_the_warning_a_read_larger_than_the_room_is_refused(g: G) -> None:
     warned(g, 'R1', HAND - 1000)  # 1000 tokens of room before the hand-over line
-    p = big(g)  # 12,000 bytes: about 4000 tokens
+    p = big(g)  # 12,000 bytes and 200 lines: about 6600 tokens
     why = read(g, 'R1', p)
     assert 'this read is refused (gate 5): it adds more than the 1000 tokens of room left before the hand-over line' in why
     assert 'Read it in parts' in why and not PERCENT.search(why)
     assert g.named('R1', 'refused')[-1]['detail']['gate'] == 5
-    assert read(g, 'R1', p, offset=10, limit=40) == '', '40 lines: about 800 tokens'
+    assert read(g, 'R1', p, offset=10, limit=20) == '', '20 lines: about 660 tokens'
     assert read(g, 'R1', p, offset=150, limit=60), 'the range is read from its offset'
     g.write_state(state_text(200))  # 12,000 bytes: past the room, as any other file would be
     assert read(g, 'R1', g.sfile) == '', 'the state file is never refused'
@@ -563,14 +563,14 @@ def test_read_tokens_counts_the_lines_asked_and_stops_early(tmp_path: Path, monk
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     p = tmp_path / 'f.txt'
-    p.write_bytes(b'abcdefghi\n' * 3000)  # 10 bytes a line
-    assert mod.read_tokens(str(p), None, None, 10**9) == 2000 * 10 // 3, 'the tool reads 2000 lines by default'
-    assert mod.read_tokens(str(p), 2991, 50, 10**9) == 10 * 10 // 3, 'from its offset to the end'
-    assert mod.read_tokens(str(p), 1, 5, 10**9) == 5 * 10 // 3
+    p.write_bytes(b'abcdefghi\n' * 3000)  # 10 bytes a line, sized with 6 more for the line's number
+    assert mod.read_tokens(str(p), None, None, 10**9) == 2000 * 16 // 2, 'the tool reads 2000 lines by default'
+    assert mod.read_tokens(str(p), 2991, 50, 10**9) == 10 * 16 // 2, 'from its offset to the end'
+    assert mod.read_tokens(str(p), 1, 5, 10**9) == 5 * 16 // 2
     assert mod.read_tokens(str(p), None, None, 30) <= 40, 'counting stops once past the room'
     one = tmp_path / 'one.txt'
     one.write_bytes(b'x' * (3 << 20))  # one line of 3 MiB: read in pieces
-    assert mod.read_tokens(str(one), None, None, 10**9) == (3 << 20) // 3
+    assert mod.read_tokens(str(one), None, None, 10**9) == ((3 << 20) + 3 * 6) // 2
     monkeypatch.setattr(mod, 'READ_SCAN_MAX', 1000)
     assert mod.read_tokens(str(p), 2000, 10, 10**9) is None, 'past the scan cap: not sized'
 

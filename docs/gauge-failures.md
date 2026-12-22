@@ -61,11 +61,11 @@ It divides nothing now. It takes three numbers, all in tokens:
 - **The reading:** the input, cache-read and cache-creation tokens of the newest main-thread reply in the
   transcript, the three counts the harness sums as `total_input_tokens`. A sub-agent's reply is not counted. A
   transcript whose newest record is a compaction gives no reading until the next reply.
-  **The reading can be one request old.** A pre-tool hook has found the transcript without the current
-  request's entry (inferred from timings in the signing run of 2026-12-19, not proven; `docs/harness-facts.md`). A
-  line is then said one reading late, and gate 5 sizes the room from the older, lower number, so a read can pass
-  that is larger than the room by one request's growth (2,444 tokens in that run). Nothing in the gauge corrects
-  for it; above the hand-over line stand the hand-over room (16,000) and the reserve (20,000).
+  **The reading can be one request old.** The harness writes a reply to the transcript only when the whole reply is
+  complete, so a tool hook can start before its own call's entry is there (`docs/consults/atrio-20261219-1.md`, seen
+  on Windows and on Linux). Before v2.7.2 a line was then said one request late, and gate 5 judged on the older
+  number: in a signing run on Linux it let through a read of 37,917 tokens where 29,283 were left. How the gauge
+  takes it now is under "A late reading", below.
 - **The setting:** the auto-compact setting. The three lines are placed down from it ("The lines, by the rule",
   above), and each reading is compared with them.
 - **The window:** the seat's `context_window` in the installation profile; where the profile gives none, the
@@ -136,6 +136,37 @@ The project's own numbers also apply, with a fault said, when the profile was ex
 A role key that names no seat reads no profile. In every fault the gauge goes on with the project's own numbers
 and says so.
 
+## A late reading
+
+Both tool hooks carry the call's id. Where a main-thread reply in the transcript's tail holds that call, its usage is
+the current size. Where none does, the newest usage is an older request's, and the gauge can estimate the current one:
+that usage, plus the reply's output tokens, plus the tool results, messages and attachments after it at 2 bytes a
+token, with 5,000 tokens for each image or other base64 block (the most one image costs is 4,784). Nothing is read
+past a compaction's boundary, a half-written last line is skipped, and a fault here leaves the reading as it was
+before this part. Over 9,492 pairs of consecutive requests in this repository's own transcripts the estimate was too
+low by 228 tokens at the 99th percentile. A few misses were far larger, both ways (the largest 53,615 low and 46,263
+high), so it is an estimate and no more.
+
+- **Gate 5** reads the transcript itself, for a Read only, and never waits. It acts by the size, on the exact one or
+  on the estimate, not on the state `warned`, which a late hook sets late. Where only the estimate is over the
+  hand-over line there is no room and the read is refused. The refusal says "about" when it rests on an estimate, and
+  its line in the log says which it was (`size_from`: `exact`, `estimate`, or `saved` where the transcript gave no
+  reading and the last hook's was taken). A read is sized at 2 bytes a token, plus 6 bytes for each line for the
+  number the Read tool puts before it. This can refuse a read that would have fitted.
+- **The post-tool hook** waits only when the old reading is under a line not yet said and the estimate is at or over
+  it: at most 1 second in all, looking every 50 ms, before the state lock and never inside it. When the entry comes,
+  its exact number is used. When the time runs out the old reading stands, no line is said from the estimate, and the
+  log gets one `reading late` line.
+- **The other hooks** do not wait and do not estimate: the prompt, stop, pre-compact and session-start hooks, gate 2
+  and gate 4 read as before.
+
+**What stays open:**
+- A reply that streams on for longer than the bound: the line is said at a later call, one with the entry there, and
+  each call near the line in such a reply can cost the full second.
+- Two large reads in one reply are judged against the same room, and together can pass the line.
+- A prompt hook can still say a line from a reading one request old.
+- Above the hand-over line stand the hand-over room (16,000) and the reserve (20,000).
+
 ## The cycle's states and the event log
 
 Since `357814f` (brief `atrio-20261216-2`, backlog item 114; the design is `docs/consults/atrio-20261218-1.md`, part 1)
@@ -199,13 +230,13 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
 | 2 | The compaction | the pre-compact hook, run with `--may-hold` | an automatic compaction during a turn, past the short-step line and before `handed-off`, is held | run the hand-over. After 10 holds every try of that cycle passes and is logged as a miss. An idle compaction is never held |
 | 3 | The hand-over | the `handed-off` command | it refuses a state file that is missing, written before the short-step line, without the template's headings, over 1.5 times its cap, or not committed | mend the file and run the command again |
 | 4 | The spawn | the pre-tool hook, on the agent tool only | from the short-step line to `handed-off`: no spawn for a TL, and none for another seat while its state file is older than that line | `handed-off`; for the other seats, a current state file |
-| 5 | The big read | the pre-tool hook, on the read tool only | between the short-step line and the hand-over line, a Read larger than the room left before the hand-over line. The state file is always let through | read the file in parts |
+| 5 | The big read | the pre-tool hook, on the read tool only | from the short-step line to the hand-over line, a Read larger than the room left before the hand-over line, by the exact size or an estimate ("A late reading"). The state file is always let through | read the file in parts |
 | 6 | The boot | the `booted` command, with gates 1 and 4 | a boot does not end until the records show its steps; while it is open no spawn passes and the turn does not end | do the steps, then run `booted` |
 
 - **A boot that never ends** (v2.7.2). With the boot gate on, only `booted` ends a boot, so a role that never ran it
   stayed `booting` past the lines, and gates 2, 4 and 5 did not act there. While booting they now take the line the
-  newest reading has crossed, or the line a resume left. The state stays `booting` and no crossing is logged until
-  `booted`, so gate 6 refuses as before. Gate 2 keeps its bound of 10 holds. Gate 4's rule past the short-step line
+  newest reading has crossed, or the line a resume left (gate 5 goes by the size itself). The state stays `booting`
+  and no crossing is logged until `booted`, so gate 6 refuses as before. Gate 2 keeps its bound of 10 holds. Gate 4's rule past the short-step line
   needs no event log, so it stands even where the boot's own rule fails open. Gate 5 also lets the installation
   profile be read while booting, since gate 6 asks for that read. The step measure still waits for the boot to end.
 - **The keys.** `state_file`, a path from the project folder, switches on gates 1 to 5 and the step measure for
