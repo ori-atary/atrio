@@ -32,7 +32,7 @@ Last event covered: 2026-12-22 08:36 local, booted again in place; the bench rul
 - **TL** ("Atrio team lead orchestration"): writes at the cut's head, a stop, or when 630M is at risk. Next rulings: `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/9`, `atrio-20261222-12/cto/2`.
 - **Architect** ("Atrio architect agent"): pushes its consult's forward lines when the TL's docs hold ends; its page `docs/gauge-failures.md`, gate 5, is owed at its next docs pass (item 155).
 - **bench TL:** runs `-10` and `-14`; see 4 above. It waits for my word on: a gap for the full suite, the Linux machine (after PR 16's run is recorded), the benchmark's key (after 2.8's tag). Next rulings `-10/cto/9`, `-14/cto/6`.
-- **vscode TL** ("ATRIO VS Code team lead"): `-4` is accepted; 0.5.0 is tagged at 91ba2fa, with no release page on GitHub yet (the CEO makes it and adds the .vsix; the TL then compares the file). `-13` runs, 6.0M of 23M: D built and A's reader, both in review; it hands over in place after they merge, before B. Next ruling `-13/cto/3`.
+- **vscode TL** ("ATRIO VS Code team lead"): `-4` is accepted; 0.5.0 is tagged at 91ba2fa, with no release page on GitHub yet (the CEO makes it and adds the .vsix; the TL then compares the file). `-13` runs, 6.0M of 23M: D built and A's reader, both in review; it hands over in place after they merge, before B. Part D may go to 4M (`-13/cto/3`). Next ruling `-13/cto/4`.
 - **Both sub-project TLs** bring questions to me, not to the CEO; a publishing yes they take only from the CEO in their own window.
 
 ## Work in flight
@@ -60,11 +60,11 @@ Last event covered: 2026-12-22 08:36 local, booted again in place; the bench rul
 
 ## Messages sent, not yet acknowledged
 - `atrio-20261222-14/cto/5` to the bench TL, sent 08:36; the ack comes with the block's price.
-- `atrio-20261222-4/cto/11` to the vscode TL, sent 08:36; the ack comes with its next message.
+- `atrio-20261222-4/cto/11` and `-13/cto/3` to the vscode TL, sent 08:36; the ack comes with its next message.
 - To the TL, 08:06: start the merge; it answers with the merge commit, then with the public check there. It may push my board commits with its own.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/1`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/11`; `atrio-20261222-14/tl/3`; `atrio-20261222-14/architect/2`; the acks of `-12/cto/1` and `-14/cto/1`. Next brief id: `atrio-20261222-15`.
+- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/2`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/11`; `atrio-20261222-14/tl/3`; `atrio-20261222-14/architect/2`; the acks of `-12/cto/1` and `-14/cto/1`. Next brief id: `atrio-20261222-15`.
 
 ## Messages drafted, not sent
 
