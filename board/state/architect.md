@@ -3,9 +3,9 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 12:17 local: handed over in place; the bench TL's `/bench-tl/5` is in.** No sub-agent runs; nothing of mine is half-written.
+**Last event covered: 2026-12-22, 13:05 local: v2.8 is MERGED at `cbc69bd`; `hold/v28-run` is ended (`atrio-20261222-6/cto/27`). Board pushes are free; docs and the plugin consult wait for the tag, which the CEO is asked for.** No sub-agent runs; nothing of mine is half-written.
 **NO docs to `main` until v2.8 is tagged** (the TL's `/tl/18`; the tag rests on the public check of the merged commit). Board-only pushes may go, with `[skip ci]`.
-**v2.8 is not merged yet; it waits for the CEO.** Its docs line is GIVEN (`atrio-20261222-6/architect/6`) for `1cdb712` (`issue/atrio-20261222-6-joined28`), and it
+**v2.8 is merged at `cbc69bd` and not tagged yet.** Its docs line is GIVEN (`atrio-20261222-6/architect/6`) for `1cdb712` (`issue/atrio-20261222-6-joined28`), and it
 covers two additions and nothing else (`/architect/7`, taken word for word by `/cto/23`, the CEO is asked): one paragraph in `skills/atrio/SKILL.md`, section 3, the
 role skill's item 4, that names the guard's boot test exactly (a Write of a new `.claude/guard-test.md`, never an Edit; a pass begins `atrio guard:` and names the
 path); and one sentence on it in the note. Any other change to docs, the manual or the note comes to me as a diff, and I give the line again.
