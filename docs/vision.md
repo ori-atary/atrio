@@ -564,7 +564,7 @@ Verified observations and unresolved questions are maintained in [Harness facts]
 
 ### Installation and platform support
 
-The installer runs on Windows and on Linux. Windows 11 is the only platform with full tests and real use. On Linux in WSL, the installer and its tests pass, but no role has been run there. macOS is untested.
+The installer runs on Windows and on Linux. Windows 11 is the only platform with real use, and the hand-over cycle of version 2.7 was signed there. Version 2.7.2 changes that cycle and is signed on Linux only, by one headless role session in Ubuntu under WSL. Both of its signing runs on Windows 11 failed: in one, the test's own task filled the context twice where the check expects once; in the other, a turn ended with the role's state file one decision behind. On Linux and macOS the test suite passes in the public check, but no interactive role window has run on either.
 
 The installation profile is created from an example and still has to be completed by hand. A fully guided first-time installation and broader platform support remain areas for improvement.
 

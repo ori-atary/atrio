@@ -26,7 +26,7 @@ Architect and changes with every merge.
    `<python> install.py` (on Windows also `.\install.ps1 -Python <python>`, which calls it). It installs the newest
    release tag, or the one `--release <tag>` names, and says which. It checks first, prints its plan, then acts; a
    failed check changes nothing. Add `--dry-run` to see the plan only.
-   **The first release, `v2.6`, is tagged since 2026-12-15; the newest, `v2.7.1`, since 2026-12-20.** In a clone that holds no release tag (one made
+   **The first release, `v2.6`, is tagged since 2026-12-15; the newest, `v2.7.2`, since 2026-12-22.** In a clone that holds no release tag (one made
    before it, and not fetched since) the same command says "No release is tagged yet, so this installs from this
    checkout" and links the clone's own skills: run `git pull --tags` there first.
 3. **Edit the installation profile,** `atrio/LOCAL.md` in your Claude Code config folder (`~/.claude`, or the
