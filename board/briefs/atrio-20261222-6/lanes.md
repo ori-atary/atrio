@@ -226,6 +226,7 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 09:38 UTC Lane Joined28: head 1cdb712a, pushed: since 0f66a4e9 only three docs places (the manual's clearer sentence, `/cto/20`; two from the Architect). THE DOCS LINE for v2.8 is given (`atrio-20261222-6/architect/6`), and it holds for this head. The small review is sent the new head.
 - 2026-12-22 09:36 UTC Lane Joined28: the one fix round is in at 0f66a4e9, pushed (Sonnet 5.6, medium; about 106k of context; three commits, the manual last and alone). All items are placed; the TL mended one sentence of the note (its known defects are all in 2.7.2 too). Its tests pass. A fresh Opus 5.6 reviewer reads the delta from deaf5b2b.
 - 2026-12-22 09:36 UTC Lane MergeLimit: its public check is green at a8e0632d. It waits for the CEO's yes.
 - 2026-12-22 09:32 UTC Lane Joined28: REVIEWED PASS-WITH-MINORS at deaf5b2b (Opus 5.6, high; about 160k of context), no must-fix; record `board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`. All 28 undone rules were caught; no guard decision changed over 22,500 cases. The one fix round is with a fresh Sonnet 5.6 worker: wording only, the manual in a commit of its own; then a small review of that delta, since the release note ships.
