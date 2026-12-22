@@ -55,7 +55,7 @@ Last event covered: 2026-12-22 06:28 local. BOOTED again in place after the comp
 
 ## Messages sent, not yet acknowledged
 - `atrio-20261222-11/cto/1` to the Architect; its ack is its answer.
-- `atrio-20261219-1/cto/21` to the TL; its ack comes with its next message.
+- `atrio-20261219-1/cto/21` to the TL, sent 06:28; its ack comes with its next message.
 
 ## Message ids handled since the last hand-over
 - Handled: `atrio-20261219-1/tl/13` (with its ack of `/cto/20`) and its addition; `atrio-20261219-1/tl/12` (with its acks of `/cto/19` and `-6/cto/6`); `atrio-20261219-1/tl/11`; `atrio-20261222-6/tl/4` (with its ack of `/cto/5`); the Architect's gate 5 clause (05:52); `atrio-20261219-1/tl/9`; the TL's ack of `/cto/18`; `atrio-20261219-1/tl/8`; the Architect's check-in at f840d8b; the TL's ack of `atrio-20261219-1/cto/17`; `atrio-20261222-5/tl/11`; `atrio-20261219-1/tl/4`; `atrio-20261222-5/tl/10`; `atrio-20261222-5/tl/9`; `atrio-20261222-5/tl/8`; `atrio-20261219-1/tl/3`; `atrio-20261222-5/tl/7`; the Architect's A20 and A21; `atrio-20261219-1/tl/2`; the vscode TL's third FAIL at 27c4c72; `atrio-20261222-5/tl/6`; `atrio-20261222-5/tl/5`; `atrio-20261219-1/tl/1`; `atrio-20261222-6/tl/2`, `/3`; `atrio-20261222-5/tl/3`, `/4`; the vscode TL's item 144 question; `atrio-20261222-9/architect/1` to `/3`; the TL's ack of `atrio-20261219-1/cto/13`; `atrio-20261222-7/architect/1`; the TL's acks of `-6/cto/1` to `/3`; the vscode TL's of `-4/cto/1` to `/3`. Next brief id: `atrio-20261222-12`.

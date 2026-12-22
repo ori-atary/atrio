@@ -12,7 +12,6 @@ Refreshed: 2026-12-22 06:28 local.
 ## Next for the CEO
 
 - First of all: how v2.7.2 ships. Linux is signed; both Windows runs failed, the second on a known limit of the gauge. Ship it signed on Linux only, or mend the limit and sign both again (`atrio-20261219-1/cto/21`). The CTO brings the recommendation with two checks that are running.
-
 - 2.8's wording: one go for all of it, at head `eff3746`.
 - If the public check still lags in the morning: his yes to clear the old waiting runs, which v2.7.2's release would wait behind (`atrio-20261219-1/cto/18`); and his go on the small mend to `check.yml` (item 154). Recommended: yes to both.
 - A fresh `/bench-tl` window (close the old one): its next brief is ready, `atrio-20261222-10`, 20M / 30M, no key and no run.
