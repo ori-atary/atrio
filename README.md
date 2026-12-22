@@ -202,7 +202,7 @@ briefs, decisions and every review verdict.
 
 ATRIO is experimental. Before adopting it:
 
-- **Platforms:** Windows 11 has full tests and real use; its signed role cycle is for release 2.7's gauge, not for this release's. On Linux, one role cycle is signed: Ubuntu under WSL 2, one headless session ([signature record](https://github.com/ori-atary/atrio/blob/main/board/reviews/signing-v2.7.2-linux-20261222.md)). macOS has tests only.
+- **Platforms:** Windows 11 is the only platform with real use, and v2.7's role cycle was signed there. v2.7.2 changes that cycle and is signed on Linux only ([signature record](https://github.com/ori-atary/atrio/blob/main/board/reviews/signing-v2.7.2-linux-20261222.md)): one headless role session, in Ubuntu under WSL. Both of its signing runs on Windows 11 failed: in one, the test's own task filled the context twice where the check expects once; in the other, a turn ended with the role's state file one decision behind, a known limit that the next signed release is planned to fix. On Linux and macOS the test suite passes in the public check, but no interactive role window has run on either.
 - **Guards are not a sandbox.** They prevent drift and mistakes, not a determined agent. Roles share one OS user and
   Git credential.
 - **Persistence** survives compaction in tested cases, but uninterrupted operation is not guaranteed.
