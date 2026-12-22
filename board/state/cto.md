@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 10:14 local: the guard lane is out of v2.8 (`-6/cto/14`); the CEO is asked for v2.7.2's go and for v2.8's three gated texts. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 10:15 local: the guard lane is out of v2.8 (`-6/cto/14`), and the CEO is told; the CEO is asked for v2.7.2's go and for v2.8's three gated texts. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, then `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: ONE release named **v2.8** (no v2.8.1; several Team Leads included), tagged; the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -20,7 +20,7 @@ Last event covered: 2026-12-22 10:14 local: the guard lane is out of v2.8 (`-6/c
 1. `hold/quiet-0901` is over (told both teams 10:06). **Before v2.8's merge run: a new hold,** to the bench TL and the vscode TL.
 2. **v2.7.2's note to the CEO** (`skills/atrio/RELEASE.md` at the merge commit): the commit to tag, the suite's count, the green public check, the Architect's docs line (given for main at 1cba18c). On his go the tag is mine (`docs/releases.md` step 4), then the scratch install (step 5), then the TL's joined merge may start.
 3. **The gated texts of v2.8** (`atrio-20261222-12/tl/2`): read whole and brought to him 10:10: STANDARD (last gated commit e9fcc5a) and `skills/atrio/SKILL.md` (c5dc429) on `issue/atrio-20261222-12-seatwords` at c5dc429; `check.yml` (e8e3e25) on `issue/atrio-20261222-6-publiccheck154` at 54a574e. Checked: §8 is the signed text; lane A changes only these two and the manual against eff3746. On his yes: the go records, then ONE for the joined head (`branch:`, `head:`, `paths:`). Conditions: the named seat's live cycle, else lane A stays out; `check.yml` seen live on GitHub before its merge.
-4. **The guard lane is out of v2.8** (both first reviews FAIL; `atrio-20261222-6/cto/14`): tell the CEO; its fix round starts once the joined branch is in review; v2.8's note must say that it moved again; the details stay private.
+4. **The guard lane is out of v2.8** (both first reviews FAIL; `atrio-20261222-6/cto/14`; the CEO is told): its fix round starts once the joined branch is in review; v2.8's note must say that it moved again; the details stay private.
 5. **Brief `atrio-20261222-16`,** before the second Team Lead opens: the plugin's pieces 1 to 3 of `docs/consults/atrio-20261222-15.md`, 13M / 21M, limit 26M, seat `tl-plugin`, branches only until v2.8's tag, nothing published without his yes. That page is untracked on disk until v2.8's tag: never commit it; the Architect pushes it.
 6. **At v2.8's tag:** the note to him, his go, the tag, the install; his `/atrio` window (15 minutes; the TL has the text ready), the second Team Lead's line, fresh role windows (the CTO's drops the reference skill), the benchmark's swap to v2.8, a refresh of his page "ATRIO Near Future".
 7. **His open answer, item 153:** the plugin keeps one standard for each project (recommended) or one for the machine. Asked at 08:54 with both ways side by side. Piece 4 (12M / 18M) waits for it.
