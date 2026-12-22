@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 02:29 UTC (Gauge272's minors round built at 5c11fd2; its narrow check is running). Seat generation 3.
+Last event covered: 2026-12-22 02:35 UTC (Gauge272 PASSED at 5c11fd2, its merging line is on main; Checker79's merge run is going). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -26,7 +26,7 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-One sub-agent and one shell task are running:
+**No sub-agent is running.** One shell task is:
 - **RUNNING: Checker79's merge run** (PR 10; the background shell task started at 02:29 UTC), about 36 min. When it ends: read the MERGED line, write a lane line, **tell the
   CTO at once (it frees the bench TL)**, and "released" to the Architect (it holds since c2e2bf7; its count in docs/facts.md follows the last merge). By `/cto/15` the
   machine is quiet until then: my agents run a few named tests only. Then the gauge's full test files (below), then Gauge272's merge run, for which I ask the CTO for quiet.
@@ -35,7 +35,7 @@ One sub-agent and one shell task are running:
   1. Done: the fix round, its delta review (PASS-WITH-MINORS at 29178139, record on main) and the minors round (5c11fd2f).
   2. The gauge's full test files by me in the lane's worktree, BETWEEN two merge runs: `test_roleopt_late_reading.py`, `_state_writes.py`, `_gates_phase2.py`, `_gates.py`, `_gates_fold.py`,
      `_cycle.py`, `_health.py`, `_seats.py`, `_gate1_shell.py`, `_seat_state.py`, then `tools/test_atrio_governing.py`, `tools/test_git_env.py`, `tools/signing`.
-  3. **RUNNING: a narrow Opus check** of 29178139 to 5c11fd2f, since 02:31 UTC. Then a look for a compaction in its transcript, its record at that head, then the "Merging on its verdict" line.
+  3. Done: PASS-WITH-MINORS at 5c11fd2f, record and merging line on main.
   4. Its merge; then the **second Linux trial** on a NEW fixture (10M / 15M), checking also a window past the lines with its boot open. A FAIL there is the same stop.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
 - Public checks: all of tonight's runs on GitHub were still queued at 02:29 UTC, the last 30 on `main`. One must be read green at the cut's commit before the tag.
@@ -71,7 +71,7 @@ One sub-agent and one shell task are running:
 the facts page, the README platforms line (go in advance: `2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md` item 2), the cut and its
 note. The note says GuardQuote moved to 2.8 and its forms stay open (settle the outside review's three more forms with the CTO first).
 
-**For the backlog, not yet given to the CTO:** Gauge272's items 3 and 8 and its Nices (records at 5e85486e and 29178139); Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's
+**For the backlog, not yet given to the CTO:** Gauge272's items 3 and 8 and its Nices (records at 5e85486e, 29178139, 5c11fd2f); Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's
 nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the form check not knowing the new parts (Templates28) and its "Not done" tie.
 
 ## Messages received, not yet handled
