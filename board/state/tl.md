@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 01:43 UTC (Gauge272's review FAILED at 5e85486; the fix round is running). Seat generation 3.
+Last event covered: 2026-12-22 01:52 UTC (Monitor149 MERGED at 9822878; the short-step line reached: draining, no new sub-agent). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -30,9 +30,10 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
   `_gates_fold.py`, `_cycle.py`, `_health.py`, `_seats.py`, `_gate1_shell.py`, `_seat_state.py`, then `tools/test_atrio_governing.py`, `test_git_env.py`, `tools/signing`).
   The seat change is the one commit 25c7f15. To check live: a window that never runs `booted`, past the lines (hold, drain refusal, big read refused).
   **Part 6, the mend, built at 5e85486e2e1ca9e5c62c4f97827421b58da82fae** (new test file `test_roleopt_late_reading.py`). Its review FAILED there (record on main; the mend's
-  first failed review of two). **A fresh Opus 5.6 worker runs the fix round** ("Fix round on Gauge272" in ListAgents), two commits. When it reports: the gauge's full test files by
+  first failed review of two). **A fresh Opus 5.6 worker runs the fix round**, agent `a16a4a646daa62c03`, branch
+  `issue/atrio-20261219-1-gauge272`, drained at 01:52 UTC (it ends its phase; its report is in its last commit message; what it left goes to a fresh worker). When it reports: the gauge's full test files by
   me in the lane's worktree between two merge runs, then ONE fresh delta review. A second FAIL of the mend: stop, tell the CTO. The merges need not wait.
-- **Monitor149's merge run**, shell task `b08qb4rip`, since about 01:15 UTC. When it ends: read the MERGED line, "released" to the Architect, then Spend127.
+- **Monitor149 MERGED** at 9822878. **NEXT: Spend127's merge run** (PR 9), when the Architect says its docs are pushed ("released" at 01:52 UTC, it holds again after).
   Tell the CTO only when PR 10's run has ended (it frees the bench TL then).
 - **The Linux trial signing ended, NOT PASSED** (12 passed, 3 failed; the evidence is in its lane line). **`/cto/17`: mend both in the gauge, inside Gauge272,**
   before any signing; the marks stay. In order: part 6 (above; the cause is shown by my probes, the lane line); then the two
