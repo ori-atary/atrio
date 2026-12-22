@@ -24,6 +24,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-22 23:52 UTC Stand-in round 1 closed at 76b8e5ec: 22 stand-in tests and an unbroken job pass on Linux; the whole-engine file is not yet seen green; the kill loop ran once on an older engine and found two leftovers. Three faults between the parts named, with the engine's builder. Section 17's scenarios are not written: a fresh stand-in builder after the Team lead's hand-over.
 - 2026-12-22 23:51 UTC World DONE at ca72c46c (Linux 105 passed), Engine round 2 closed at 034a709e (Linux 141 passed, 2 failed: the kill test in its own file), Task version two closed at b2865cb5. All parts JOINED for the first time at 0135c7dd (issue/atrio-20261223-1-joined). On Linux there: leash 30, run 41, world 74, stand-in 22 pass; the engine's own tests fail on cards of the old form. Fresh builders: Engine round 3 a827d58fe952917aa (Opus; section 17 on the joined branch, first a plain job from end to end), Task version three a8921073dc94aec24. Tests run in the Linux container only.
 - 2026-12-22 23:46 UTC Run: DONE at 48137dee (Linux 70 passed, Windows 64 passed; its guard check gives no wrong answer against the new guard). Joined.
 - 2026-12-22 23:46 UTC Setup: DONE at f9810d61 (every proof passes on Linux on a small project of the product's shape; 17 of its 35 tests not run again on the last code). Joined. For unittest projects it places a small runner, tools/atrio_run_tests.py; a test's name there is path::Class::method, matched exactly.
