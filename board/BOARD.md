@@ -11,7 +11,7 @@ Refreshed: 2026-12-22 08:25 local.
 ## Next for the CEO
 
 - After v2.7.2's tag: three fresh role windows, on lines the CTO hands him. So what: each role starts lighter, and every step after it costs less.
-- VS Code, in the VS Code window: his yes to release 0.5.0, the hand-over buttons (its public check is green), and his yes to push the finished CEO page (`atrio-20261222-4/cto/10`). So what: he can hand a role over from the panel, in two safe steps.
+- VS Code 0.5.0 is tagged on his yes: he attaches the .vsix to the release, on the VS Code TL's words. So what: he can hand a role over from the panel, in two safe steps.
 - v2.7.2's release note and the commit to tag: his go, when the cut is final and its public check is green. So what: nothing of 2.8 merges before this release is out.
 - The small mend to `check.yml` (item 154): the exact text comes to him; he agreed to the aim (`2026-12-22-clear-old-public-check-runs.md`). So what: releases stop waiting behind check runs that prove nothing.
 - 2.8.1 is granted, with its screens and the faster merge check's design (`2026-12-22-go-2-8-1-merge-check-and-benchmark-stage-1a.md`). To come: 2.8.1's gated text, and the exact change to the merge check. With 2.8's tag: who the first outside user is (`docs/consults/atrio-20261222-9.md`). So what: they decide how soon two teams can build at once, and when a stranger first tries ATRIO.
