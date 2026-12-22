@@ -226,6 +226,7 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 10:28 UTC Lane Joined28: Merging on its verdict `board/reviews/issue-atrio-20261222-6-joined28-1995a319.md` at 1995a3194783cd942f535a96d65098f2614d9ea1 and the CEO's go `board/decisions/2026-12-22-go-v2-8-joined-branch.md` (`/cto/25`).
 - 2026-12-22 10:22 UTC Lane Joined28: PASS-WITH-MINORS at 1995a319 (Opus 5.6, high; about 78k of context), no must-fix; record `board/reviews/issue-atrio-20261222-6-joined28-1995a319.md`. One should-fix in the gated paragraph (its retry has no end in rare states): the CTO decides, with the TL's advice to leave it for the backlog unless the benchmark's practice shows a stall.
 - 2026-12-22 10:18 UTC Lane Joined28: one commit on 1cdb712a, head 1995a319, pushed: the Architect's paragraph on the guard's test in `skills/atrio/SKILL.md` (gated; `/cto/23`, word for word by script) and one line in the note. It comes out alone on the CEO's no. In a short review (Opus 5.6).
 - 2026-12-22 09:41 UTC Lane GuardQuote28: fix round 1 is written, local (Opus 5.6; about 209k of context): all must-fixes mended, each with a test; 1527, 628 and 1271 tests pass in the guard's four test files. One kind of command stays refused although it can be ordinary work: the TL rules that this stands, since the refusal says why and what to type. Next, after v2.8's merge: the move onto `main`, then a fresh review.
