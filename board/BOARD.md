@@ -1,12 +1,12 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 02:10 local.
+Refreshed: 2026-12-22 02:13 local.
 
 ## Decisions waiting
 
 - One sentence in the gauge's setup text, for v2.7.2: early, because it must merge before the final signing runs (the last forward line of `docs/consults/atrio-20261222-9.md`). Recommended: yes.
-- 2.8's wording, all of it in one go, at the head the CTO names (`atrio-20261222-6`; the new models' wording is in it). Recommended: yes.
+- 2.8's wording, all of it in one go, at head `eff3746` (`atrio-20261222-6`; the new models' wording is in it). Recommended: yes.
 - The six unmerged remote branches (four `design/*`, `issue/atrio-20261214-11-standard`, `issue/atrio-20261215-2-readme`) and the 12 `ceo-trio` branches kept locally (their remotes deleted, `atrio-20261219-1/cto/3`): keep or delete. Recommendation after v2.7.1.
 - Where the records live after the tag (A a `board` branch, B a separate repository, C batched commits). Recommended: A, decided in the brief.
 
@@ -14,7 +14,7 @@ Refreshed: 2026-12-22 02:10 local.
 
 
 - The one sentence for the gauge's setup text (v2.7.2): his go, early in the morning.
-- 2.8's wording: one go for all of it, when the CTO brings the final head.
+- 2.8's wording: one go for all of it, at head `eff3746`.
 - A fresh `/atrio-vscode-tl` window, once the hand-over buttons are merged; there, his yes to push its state file.
 - With 2.8's tag: 2.8.1's grant, the faster merge check (item 22), and who the first outside user is (`docs/consults/atrio-20261222-9.md`).
 - The AGENTS.md text of PR 14: his go, when the CTO brings it with the Architect's added line.
