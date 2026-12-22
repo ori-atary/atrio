@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 04:59 UTC (the CEO chose A; PR 15 is merging, PR 12 is ready after it; the cut waits for the suite count, a delta review and the go on its gated texts). Seat generation 3.
+Last event covered: 2026-12-22 05:03 UTC (the CEO approved v2.7.2's platform texts and 2.8's wording; PR 15 is merging, PR 12 is ready after it; the public check's queue is with the CTO). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620M ceiling since `/cto/20`, every window counted; about 553M at 04:27 UTC: the spend tool's 502.3M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -33,10 +33,10 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620
   Architect HOLDS docs pushes until my "released" (which then names `docs/INDEX.md`'s proposals row). After it: PR 12 in the same hold if its review passed, else "released". Close PR 15 by naming the merge.
 - **The cut,** lane Cut272, branch and worktree `atrio-20261219-1-cut272`: the fix round is in at ed4023e5d59d33315bc99aae6cd2ad240763330f (on a0f8ea3, FAIL, record on main). No agent runs on it; it waits for PR 12's merge, whose suite count is the note's last [OPEN].
   After PR 12's merge: put its suite count in the note's [OPEN], then ONE delta review of the whole change since a0f8ea3, then the head to the CTO with `ack atrio-20261219-1/cto/23`. **NOT MERGED before the CEO's word** (`/cto/22` (c)); the CTO writes the README's merge go.
-  The README line and `docs/vision.md` (the Architect's wording plus the record's link) are swapped only AFTER the CEO's go on both texts. The two docs phrases say "since 2026-12-22": check the date at the tag; merge and tag on one day. The Architect's `docs/facts.md` lines (29, 111, 115, 118, 158) land with the cut or before the tag.
+  The two docs phrases say "since 2026-12-22": check the date at the tag; merge and tag on one day. The Architect's `docs/facts.md` lines (29, 111, 115, 118, 158) land with the cut or before the tag.
 - **The release note** is `skills/atrio/RELEASE.md` on the cut's branch; the draft in the brief's folder is superseded. The support matrix is done (`docs/facts.md`). Stale docs rows at the tag, for the Architect when the hold ends: `docs/facts.md` "Version", "Install", "Platforms"; `docs/adopting.md` line 18 and its release rows.
 - **THE CEO CHOSE A** (`board/decisions/2026-12-22-v2-7-2-signed-on-linux-only.md`): v2.7.2 ships signed on Linux only, then 2.8. The mend of gate 1 (item 158) goes into the next signed release; no run and no mend before that.
-  **Swap no gated text and merge no gated path before the CTO sends the go record** (asked now: the exact README and vision texts, and 2.8's wording at eff3746).
+  **The CEO's yes to both platform texts:** `board/decisions/2026-12-22-go-v2-7-2-platform-words.md`. They go into the cut word for word, `README.md` and `docs/vision.md` in ONE LAST commit of their own; that head goes to the CTO, who compares and writes the merge go. His go on the note comes last, with the commit to tag.
 - **LINUX IS SIGNED** at 7f109de: `board/reviews/signing-v2.7.2-linux-20261222.md`. It holds while nothing of the signed mechanism changes (the gauge, its hooks, their setup text,
   STANDARD §8): **until the tag nothing touches them**.
 - **Evidence** (keep; it holds the account's address, never publish it): `<scratch>/atrio-linux-run2-evidence`, `<scratch>/atrio-signing-v272-win-20261222` (session 97c9a1b4),
@@ -44,11 +44,11 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620
   the bench TL's isolation check is planned (`/cto/19` (e)).
 - **Whatever is chosen, the release note says:** the Linux run was named a trial beforehand and the first Linux run failed (`/cto/19` (a)); the failed Windows runs, their causes and the
   added sentence (`/cto/20` (d)); gate 5's clause in §8 as a known small untruth (`/cto/19` (d)). Then the cut and its draft note, to the CTO.
-- Public checks: all of tonight's runs on GitHub were still queued at 03:02 UTC. One must be read green at the cut's commit before the tag.
+- **Public checks:** about 90 of our own runs wait at 05:02 UTC, macOS five at a time, so about 4 hours deep. Asked the CTO (`tl/16`) to let me cancel the 77 out-of-date ones (66 on old commits of `main`, 11 replaced branch heads), but not 7f109de's. The tag needs a green run on all three systems at its commit.
 
 **Next, in this order:**
-1. **Lane Words28 (2.8 A): READY FOR THE CEO,** PASS at eff3746886d0d6c21c5bee9dadb0340075213ffb (`/cto/5` withdrawn by `/cto/6`; 62f1b76 kept for item 155); sent to the CTO as `atrio-20261222-6/tl/4`. It waits
-   for the CEO's go at that head and merges after v2.7.2's tag. A changed gated word sends it back to the CEO.
+1. **Lane Words28 (2.8 A): THE CEO'S GO IS IN** at eff3746886d0d6c21c5bee9dadb0340075213ffb (`board/decisions/2026-12-22-go-v2-8-wording.md`; PASS, record on main). It merges after v2.7.2's tag, not before.
+   A changed gated word sends it back to the CEO.
 2. **Lane Templates28 (2.8 B): READY** at 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7 (record on main); merges after A, both after v2.7.2's tag.
 3. **The merges:** CIGate1 (c53c4c9), Monitor149 (9822878), Spend127 (d8fa334) and Checker79 (7fe176b) and Gauge272 (7f109de) are in.
 4. **Monitor149 is in, so:** a capped live test that a Monitor call reaches the hook; size lane C of 2.8 (GuardQuote, unlisted tools,
@@ -80,6 +80,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
+- 2026-12-22 05:03 UTC to the CTO, `atrio-20261219-1/tl/16`: the public check's queue; may I cancel the out-of-date runs. WAITING.
 - 2026-12-22 04:41 UTC to the CTO, `atrio-20261219-1/tl/15` (acks `/cto/21`, `/cto/22`): answered by `/cto/23`, whose ack goes with the cut's reviewed head.
 - 2026-12-22 04:34 UTC to the Architect, `atrio-20261219-1/tl/14`: hold docs; acked, it holds.
 - 2026-12-22 04:27 UTC to the CTO, `atrio-20261219-1/tl/13` and its addition (option B changes a sentence of §8), with the ack of `/cto/20`: the stop; answered by `/cto/21`: the CEO chose A.
