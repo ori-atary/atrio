@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 05:03 UTC (the CEO approved v2.7.2's platform texts and 2.8's wording; PR 15 is merging, PR 12 is ready after it; the public check's queue is with the CTO). Seat generation 3.
+Last event covered: 2026-12-22 05:03 UTC (`/cto/24`: no public check run is cancelled before the CEO's yes; PR 15 is merging, PR 12 is ready after it, then the cut). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620M ceiling since `/cto/20`, every window counted; about 553M at 04:27 UTC: the spend tool's 502.3M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -44,7 +44,7 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620
   the bench TL's isolation check is planned (`/cto/19` (e)).
 - **Whatever is chosen, the release note says:** the Linux run was named a trial beforehand and the first Linux run failed (`/cto/19` (a)); the failed Windows runs, their causes and the
   added sentence (`/cto/20` (d)); gate 5's clause in §8 as a known small untruth (`/cto/19` (d)). Then the cut and its draft note, to the CTO.
-- **Public checks:** about 90 of our own runs wait at 05:02 UTC, macOS five at a time, so about 4 hours deep. Asked the CTO (`tl/16`) to let me cancel the 77 out-of-date ones (66 on old commits of `main`, 11 replaced branch heads), but not 7f109de's. The tag needs a green run on all three systems at its commit.
+- **Public checks:** about 90 of our own runs wait at 05:02 UTC, macOS five at a time, so about 4 hours deep. **CANCEL NOTHING before the CTO passes on the CEO's yes** (`/cto/24`). Then only waiting runs of replaced commits, never 7f109de, a current head or a running one, and only through the GitHub sign-in the CEO makes for it, no other credential. The tag needs a green run on all three systems at its commit.
 
 **Next, in this order:**
 1. **Lane Words28 (2.8 A): THE CEO'S GO IS IN** at eff3746886d0d6c21c5bee9dadb0340075213ffb (`board/decisions/2026-12-22-go-v2-8-wording.md`; PASS, record on main). It merges after v2.7.2's tag, not before.
@@ -80,14 +80,14 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
-- 2026-12-22 05:03 UTC to the CTO, `atrio-20261219-1/tl/16`: the public check's queue; may I cancel the out-of-date runs. WAITING.
+- 2026-12-22 05:03 UTC to the CTO, `atrio-20261219-1/tl/16`: the public check's queue; may I cancel the out-of-date runs. Answered by `/cto/24`: wait for the CEO's yes.
 - 2026-12-22 04:41 UTC to the CTO, `atrio-20261219-1/tl/15` (acks `/cto/21`, `/cto/22`): answered by `/cto/23`, whose ack goes with the cut's reviewed head.
 - 2026-12-22 04:34 UTC to the Architect, `atrio-20261219-1/tl/14`: hold docs; acked, it holds.
 - 2026-12-22 04:27 UTC to the CTO, `atrio-20261219-1/tl/13` and its addition (option B changes a sentence of §8), with the ack of `/cto/20`: the stop; answered by `/cto/21`: the CEO chose A.
 - 2026-12-22 04:37 UTC to the CTO and the Architect: booted again in place, `booted` passed (no reply needed). All older messages are answered.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23` (ack still owed, with the head); `atrio-20261222-6/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24` (both acks still owed, with the next message); `atrio-20261222-6/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
