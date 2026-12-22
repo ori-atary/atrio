@@ -3,8 +3,7 @@
 **What the CEO asked for,** in the CEO's words: "/atrio Follow (the prepared folder)/window-steps.md. No audit." The
 steps put three questions to the CEO. The answer, at about 19:20 local:
 
-> Yes to 1 and 3, and not now for 2, as the benchmark presented poor results that we need to stop for a second and not
-> expand the current situation.
+> Yes to 1 and 3, and not now for 2, [...] we need to stop for a second and not expand the current situation.
 
 | Question | Answer |
 |---|---|

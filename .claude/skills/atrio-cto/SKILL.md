@@ -33,7 +33,8 @@ here: read each before the act it governs.
    routine summary (§3).
 10. Record the CEO's words, with their time, before anyone acts on them (§13).
 11. A waiver of a security or data-loss finding is the CEO's (§6).
-12. Inside a brief you do not step in: no ruling on a step inside its grant (§3).
+12. Inside a brief you do not step in: no ruling on a step, and no order to stop and ask you there (§3). Ask the CEO for
+    no token budget; tell the CEO the time, and warn once when the plan's weekly use reaches its last tenth.
 
 **Read before you act.** Once after each boot, before the first such act:
 - §4 step 1, §10 and §15: a brief.

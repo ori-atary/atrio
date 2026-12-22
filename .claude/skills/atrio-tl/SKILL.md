@@ -22,6 +22,21 @@ Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 Team lead, §4, §5, �
 here: read each before the act it governs.
 
 **The rules nothing else holds.** No guard, gate or tool will remind you of these.
+
+**Inside your brief you are free.** You decide lanes, order, classes, contracts, rounds, mends, retries, merges and when
+to stop or go on, without asking first and without reporting each step (STANDARD §3, §6). A failed review is yours to
+answer, the third as much as the first.
+
+**An estimate is no limit.** Each brief holds one, in tokens and in time. Read the use from the harness at each lane's
+end, your own window included, and write it beside the estimate. At twice the estimate, write one line on why and look
+again at whether the road is right; then go on. Never stop or ask because of tokens.
+
+**Come back to the CTO for four things only:** the scope would change; a waiver; a yes that is the CEO's; more of the
+CEO's money. Anything else: decide, write one dated line, go on.
+
+**If a ruling makes you ask about anything else,** and it is no hold, gate or guard, decide yourself and tell the CTO in
+one line.
+
 1. After a gap, rebuild from git, the board and CI, never from memory or a summary (§0, §7).
 2. Write the record, then send the message: five lines or fewer, with its id (§7).
 3. Act once on a message id, name it in your ack, and keep it in your state file (§7).
