@@ -55,6 +55,8 @@ a key of the role in .claude/roleopt.json; with no key a role behaves as before:
     drain), and none for another seat while the state file is older than the short-step line.
   - gate 5, the pre-tool hook on the read tool: between the short-step line and the hand-over line, a Read larger
     than the room left before the hand-over line is refused, except of the state file.
+    While booting with the boot gate on, gates 2, 4 and 5 take the line the reading has crossed (gate_cycle), so a
+    role that never runs `booted` is still held at them; its state stays `booting`.
   - the step limit, after the fact: past the short-step line, the context added since the last record (a sent
     message, or a commit or push in the git logs after a shell call) over S_TOKENS is logged as `step over` and said
     once a step. `check` shows it.
@@ -1402,7 +1404,22 @@ def stop_hook(hook: Json, sid: str) -> str | None:
             + '. Then end the turn.') if why else None
 
 
-def gate2(st: Json, sid: str, role: str, facts: Json, trigger: Any, oldtonew: str) -> str | None:
+def gate_cycle(st: Json, spec: Json) -> str:
+    """The cycle's state as gates 2, 4 and 5 take it. With the boot gate on, only `booted` ends a boot, so a role that
+    never runs it stays `booting` past the lines; while booting, the gates take the line its reading has crossed
+    (`boot_line`), or the one a resume left (`resume_from`). The state itself stays `booting`, so gate 6 still holds."""
+    cyc = cycle_of(st)
+    if cyc != 'booting' or spec.get('boot_gate') is not True:
+        return cyc
+    if st.get('handed_off'):
+        return 'handed off'
+    for key in ('boot_line', 'resume_from'):
+        if st.get(key) in ('warned', 'at the line'):
+            return str(st[key])
+    return cyc
+
+
+def gate2(st: Json, sid: str, role: str, facts: Json, trigger: Any, oldtonew: str, spec: Json) -> str | None:
     """Gate 2, the compaction, at the line only: an automatic compaction during a turn, past the short-step line and
     before `handed-off`, is held (the hold's text returned) at most GATE2_HOLDS times; every later try is let through
     and logged as a miss. The count is not cleared here: only where the cycle moves on (the compaction's
@@ -1410,8 +1427,9 @@ def gate2(st: Json, sid: str, role: str, facts: Json, trigger: Any, oldtonew: st
     P5: it cannot be tested headless), nor a manual one. A held try did not happen: the state goes back at once.
     Raises on a fault."""
     left = st.get('compact_from')
+    past = gate_cycle({**st, 'cycle': left}, spec) if left == 'booting' else left
     if trigger != 'auto' or facts.get('kind') != 'at the line' or st.get('handed_off') \
-            or left not in ('warned', 'at the line'):
+            or past not in ('warned', 'at the line'):
         return None
     n = int(st.get('holds') or 0)
     if n >= GATE2_HOLDS:
@@ -1434,14 +1452,20 @@ def log_writable(sid: str) -> None:
 
 
 def gate4(st: Json, sid: str, role: str, spec: Json, sfile: str | None) -> str | None:
-    """Gate 4, the spawn: no spawn while booting with the boot gate on; for a role with a state file, from the
-    short-step line to `handed-off` none for a TL (the drain), and none for the others while the state file is older
-    than the short-step line. Raises on a fault."""
+    """Gate 4, the spawn: for a role with a state file, from the short-step line to `handed-off` none for a TL (the
+    drain), and none for the others while the state file is older than the short-step line, booting or not; and no
+    spawn while booting with the boot gate on. The line's rule comes first: it needs no event log. Raises on a fault."""
+    why = drain_refusal(st, role, spec, sfile) if sfile and gate_cycle(st, spec) in ('warned', 'at the line') else None
+    if why:
+        return why
     if spec.get('boot_gate') is True and st.get('cycle') == 'booting':
         boot_log(st, sid)  # a log that cannot answer for the boot raises: the gate's fault lets the spawn run
         return 'no spawn while booting (gate 4): end the boot first, with booted once its checks are in the records'
-    if not sfile or cycle_of(st) not in ('warned', 'at the line'):
-        return None
+    return None
+
+
+def drain_refusal(st: Json, role: str, spec: Json, sfile: str) -> str | None:
+    """Gate 4's rule past the short-step line."""
     if seat_of(role) == 'tl':
         return (f'no spawn from {NAMES["warning"]} to the hand-over (gate 4): drain your sub-agents and hand over; '
                 'the window that boots again spawns')
@@ -1473,15 +1497,18 @@ def read_tokens(path: str, offset: Any, limit: Any, room: int) -> int | None:
     return size // BYTES_PER_TOKEN
 
 
-def gate5(st: Json, sfile: str, hook: Json) -> str | None:
+def gate5(st: Json, sfile: str, hook: Json, spec: Json) -> str | None:
     """Gate 5, the big read: between the short-step line and the hand-over line, a Read larger than the room left
     before the hand-over line is refused. The state file is never refused, nor any read past the hand-over line,
-    where the hand-over itself reads. Raises on a fault."""
-    if st.get('cycle') != 'warned':
+    where the hand-over itself reads; nor, while booting, the installation profile, which gate 6 asks to have read.
+    Raises on a fault."""
+    if gate_cycle(st, spec) != 'warned':
         return None
     ti: Any = hook.get('tool_input')
     fp: Any = cast(Json, ti).get('file_path') if isinstance(ti, dict) else None
     if not isinstance(fp, str) or not fp or same_file(fp, sfile):
+        return None
+    if st.get('cycle') == 'booting' and same_file(fp, profile_path()):
         return None
     rd: Any = st.get('reading')
     ln: Any = st.get('lines')
@@ -1543,7 +1570,7 @@ def pre_tool_hook(hook: Json, sid: str) -> str | None:
         return None
     gate, why = (4 if name in SPAWN_TOOLS else 5), None
     try:
-        why = gate4(st, sid, role, spec, sfile) if gate == 4 else gate5(st, sfile, hook) if sfile else None
+        why = gate4(st, sid, role, spec, sfile) if gate == 4 else gate5(st, sfile, hook, spec) if sfile else None
     except Exception as e:  # noqa: BLE001 - a gate fails open
         say_later(st, gate_fault(st, sid, role, gate, e))
     if why:
@@ -1891,7 +1918,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         hold = None
         if sfile and may_hold:
             try:
-                hold = gate2(st, sid, role, facts, hook.get('trigger'), oldtonew)
+                hold = gate2(st, sid, role, facts, hook.get('trigger'), oldtonew, spec)
             except Exception as e:  # noqa: BLE001 - a gate fails open
                 say_later(st, gate_fault(st, sid, role, 2, e))
         write_json(path, st)
@@ -1957,6 +1984,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         st.pop('hoa_said', None)  # and so is the note on a role's old hand_off_at
         st.pop('resume_from', None)  # a compaction ends the cycle: its boot ends in working
         st.pop('compact_from', None)
+        st.pop('boot_line', None)  # the old context's reading arms no gate of this boot
         for k in ('holds', 'held', 'step_from', 'step_over'):  # a new context: gate 2 and the step limit start again
             st.pop(k, None)
         write_json(path, st)
@@ -2006,6 +2034,10 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     # on, that reading is stamped at once, and the transition after `booted` keeps the stamp.
     if used >= warn_at and gate6 and cyc == 'booting' and 'warned_at' not in st:
         st.update(warned_at=time.time(), warned_booting=True)
+    if gate6 and cyc == 'booting' and used >= warn_at:  # what gates 2, 4 and 5 act on until `booted` (gate_cycle)
+        st['boot_line'] = 'at the line' if used >= hand_at else 'warned'
+    else:
+        st.pop('boot_line', None)
     if used >= warn_at and cyc in ('working', 'booting') and not (gate6 and cyc == 'booting'):
         logs.append(set_cycle(st, sid, role, 'warned', 'warning', used) or '')
         if not st.pop('warned_booting', None):
@@ -2140,7 +2172,11 @@ def handed_off(args: list[str]) -> int:
         if st.get('cycle') == 'compacting':  # a try with no post-tool hook since: it did not happen, logged first
             back = set_cycle(st, sid, role, left_state(st, 'compact_from'), 'no compaction', listed=True,
                              detail={'by': 'handed-off'})
-        said = set_cycle(st, sid, role, 'handed off', 'handed-off', detail={'retire': '--retire' in args})
+        # past a line while booting, gates 2 and 4 send the role here: that change is no `unexpected` one
+        sent = st.get('cycle') == 'booting' and any(st.get(k) in ('warned', 'at the line')
+                                                    for k in ('boot_line', 'resume_from'))
+        said = set_cycle(st, sid, role, 'handed off', 'handed-off', detail={'retire': '--retire' in args}, listed=sent)
+        st.pop('boot_line', None)
         said = '\n'.join(x for x in (fault, back, said) if x) or None
         if '--retire' in args:  # handed to a new window: this one never boots the role again
             st['role'] = None
@@ -2303,6 +2339,7 @@ def booted(args: list[str]) -> int:
                       'is. ' + '; '.join(miss) + '. Then run booted again.', file=sys.stderr)
                 return 1
         to = end_boot(st) if booting else cycle_of(st)
+        st.pop('boot_line', None)
         st.pop('boot_blocked', None)  # the boot is over: the next one may be blocked once
         said = set_cycle(st, sid, role, to, 'booted', listed=True, detail=detail)
         said = '\n'.join(x for x in (fault, said) if x) or None

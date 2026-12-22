@@ -822,3 +822,65 @@ def test_a_resume_during_an_open_boot_blocks_the_stop_again(tmp_path: Path) -> N
     assert 'the boot is not done' in stop(g, 'B22')
     assert not boot_misses(g, 'B22')
     assert stop(g, 'B22') == '' and len(boot_misses(g, 'B22')) == 1
+
+
+# ---- finding 7: a boot that never ends with `booted` is still held at the lines ----
+
+def booting_past(tmp_path: Path, sid: str, used: int = WARN + 10) -> G:
+    g = gated(tmp_path)
+    g.boot(sid)
+    g.said('post-tool', sid, used)
+    assert g.state(sid)['cycle'] == 'booting'
+    return g
+
+
+def test_past_the_line_while_booting_the_compaction_is_held_and_bounded(tmp_path: Path) -> None:
+    g = booting_past(tmp_path, 'F1', HAND + 10)
+    r = compact(g, 'F1', '--may-hold')
+    assert r.returncode == 75 and 'held for the hand-over' in r.stderr
+    assert g.state('F1')['cycle'] == 'booting', 'only `booted` ends the boot'
+    assert [compact(g, 'F1', '--may-hold').returncode for _ in range(9)] == [75] * 9
+    assert compact(g, 'F1', '--may-hold').returncode == 0, 'the bound stands: no window can be locked'
+    assert g.named('F1', 'gate miss')[-1]['detail']['gate'] == 2
+    assert not g.named('F1', 'unexpected')
+    g.said('post-tool', 'F1', HAND + 20)  # a tool call: that compaction did not happen, the boot goes on
+    assert g.cli('booted', 'F1', sid='F1').returncode == 1, 'gate 6 still refuses a boot with checks missing'
+
+
+def test_while_booting_below_the_line_the_compaction_is_not_held(tmp_path: Path) -> None:
+    g = booting_past(tmp_path, 'F2', 90_000)
+    assert compact(g, 'F2', '--may-hold').returncode == 0
+
+
+def test_a_resume_of_a_warned_window_is_held_before_its_first_reading(tmp_path: Path) -> None:
+    g = gated(tmp_path)
+    g.boot('F3')
+    boot_steps(g, 'F3')
+    assert g.cli('booted', 'F3', sid='F3').returncode == 0
+    g.said('post-tool', 'F3', WARN + 10)
+    g.said('session-start', 'F3', source='resume')
+    assert compact(g, 'F3', '--may-hold').returncode == 75
+
+
+def test_past_the_line_while_booting_gate_4_holds_a_tl_without_the_event_log(tmp_path: Path) -> None:
+    g = booting_past(tmp_path, 'F4')
+    assert 'drain your sub-agents' in spawn(g, 'F4')
+    (g.states / 'F4.events.jsonl').unlink()  # gate 4's boot rule cannot answer and lets through; the drain stands
+    assert 'drain your sub-agents' in spawn(g, 'F4')
+
+
+def test_past_the_warning_while_booting_gate_5_refuses_a_big_read_but_no_boot_read(tmp_path: Path) -> None:
+    g = booting_past(tmp_path, 'F5', HAND - 1000)
+    p = big(g)
+    assert 'this read is refused (gate 5)' in read(g, 'F5', p)
+    g.profile.write_bytes(p.read_bytes())
+    assert read(g, 'F5', g.profile) == '' and read(g, 'F5', g.sfile) == ''
+
+
+def test_a_hand_over_from_a_boot_past_the_line_is_no_unexpected_change(tmp_path: Path) -> None:
+    g = booting_past(tmp_path, 'F6')
+    fresh(g)
+    r = g.cli('handed-off', 'F6', sid='F6')
+    assert r.returncode == 0, r.stderr
+    assert g.state('F6')['cycle'] == 'handed off' and not g.named('F6', 'unexpected')
+    assert 'boot_line' not in g.state('F6')

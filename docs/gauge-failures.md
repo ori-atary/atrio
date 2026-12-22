@@ -202,6 +202,12 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
 | 5 | The big read | the pre-tool hook, on the read tool only | between the short-step line and the hand-over line, a Read larger than the room left before the hand-over line. The state file is always let through | read the file in parts |
 | 6 | The boot | the `booted` command, with gates 1 and 4 | a boot does not end until the records show its steps; while it is open no spawn passes and the turn does not end | do the steps, then run `booted` |
 
+- **A boot that never ends** (v2.7.2). With the boot gate on, only `booted` ends a boot, so a role that never ran it
+  stayed `booting` past the lines, and gates 2, 4 and 5 did not act there. While booting they now take the line the
+  newest reading has crossed, or the line a resume left. The state stays `booting` and no crossing is logged until
+  `booted`, so gate 6 refuses as before. Gate 2 keeps its bound of 10 holds. Gate 4's rule past the short-step line
+  needs no event log, so it stands even where the boot's own rule fails open. Gate 5 also lets the installation
+  profile be read while booting, since gate 6 asks for that read. The step measure still waits for the boot to end.
 - **The keys.** `state_file`, a path from the project folder, switches on gates 1 to 5 and the step measure for
   that role. `boot_gate: true` switches on gate 6. A role with neither behaves as before the gates.
 - **The hook entries.** Gate 1 needs a Stop entry, and a third PreToolUse entry (`Bash|PowerShell`) to see a
