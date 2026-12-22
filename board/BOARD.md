@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 16:57 local.
+Refreshed: 2026-12-22 18:39 local.
 
 ## Decisions waiting
 
@@ -11,7 +11,6 @@ Refreshed: 2026-12-22 16:57 local.
 ## Next for the CEO
 
 - **Today's goal** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`): **v2.8 is released** (14:05); **ATRIO's second benchmark run ended by itself, three bugs of three** (16:56; not scored). His part left, asked now: 15 minutes for the role changes. So what: the role changes let a second Team Lead open here.
-- **The public pages** (asked 14:25, `atrio-20261222-17`): the new README text and the manual's opening (`docs/proposals/readme-and-manual-opening-v2-8.md`), and the website's outdated facts. Recommended: yes to each. So what: a newcomer finds how to try ATRIO at once, reads how early it is, and no page says something untrue.
 
 - With v2.8: moving this machine's skills from v2.6 to it, for every project here; and three fresh role windows, on lines the CTO hands him. So what: each role starts lighter, and every step after it costs less.
 - **VS Code 0.6.0** is released: he installs it from its release page when no role window works, because installing can reload VS Code and end every role panel. So what: he sees each Team Lead by name, and hands a role over from the panel.

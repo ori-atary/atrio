@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 17:44 local: GuardQuote28's merge run was refused at once (the tool takes a branch only from the public remote; the branch is private); nothing changed; the CEO is asked (`-6/cto/34`). The CEO's last word: about 15:43. He wants progress today.
+Last event covered: 2026-12-22 18:39 local: the CEO, "Yes to all, ill be restarting the bench tl now": the go for LocalMerge and the yes for README, manual and website are recorded; briefs and rulings `-6/cto/36`, `-17/cto/4`, `-18/cto/1`. HE IS AT THE DESK NOW.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: v2.8 tagged (DONE 14:05); the VS Code panel good (0.6.0 released, DONE); the benchmark, ATRIO at v2.8 against plain on ONE task, running; two Team Leads at work; the plugin forward.
@@ -16,9 +16,9 @@ Last event covered: 2026-12-22 17:44 local: GuardQuote28's merge run was refused
 - **Models** (`2026-12-22-go-models-5-6.md`): CTO and TL Opus 5.6 medium; Architect and reviewers Opus 5.6 high; workers and helpers Sonnet 5.6 medium. Claude Code 2.1.354.
 
 ## Mine next, in this order
-1. **The CEO's three answers, asked 14:25,** recommended yes to each: (1) the new README text and "Docs" at the top leading to this repository; (2) the manual's opening and its links; both as `docs/proposals/readme-and-manual-opening-v2-8.md` words them (main, 6959cd9); (3) the website's outdated facts corrected and published. On yes: decision files with his words. (1) and (2): the TL builds them on a branch, a fresh review, a go record with `paths: [README.md, docs/manual.md]`, and one merge run with others of its kind. (3): the vscode TL is free and takes it, repository `atriostandard-website` (not cloned here): the platform box (v2.7.1, "no role has run on Linux", "macOS is untested"), "two skills", "a fix for resumed sessions is in progress", the docs' "v2.7", and each page's copy of facts.md checked first.
+1. **The public pages, on his yes** (`2026-12-22-yes-readme-manual-and-website.md`): the first TL builds README and manual (`-17/cto/4`, 3M / 5M); its head comes to me, I write the go record with `paths: [README.md, docs/manual.md]`; merge run after GuardQuote28's. The website: the vscode TL, brief `atrio-20261222-18` (5M / 8M), published on his yes.
 2. **The benchmark:** the three runs' record is read and accepted (atrio-bench 406445c, `-14/cto/35`). Asked of the CEO at 16:58: close the old bench window, open a fresh one with `/bench-tl`; it merges the driver, cleans up and reports by part (5M / 8M). Then gate 3's list, before any scored run. Ask about the setups: facts.md says one of seven ended unarmed, `-14/tl/38` said two of six late or not at all.
-3. **The CEO's `/atrio` window has the machine and `main` from 17:44 until it is done** (`hold/window-28-c`, `-6/cto/34`: binds the TL, the Architect and ME; end it when its record line arrives). He types `/atrio Follow <folder>/window-steps.md. No audit.`, the folder being `atrio-window-28` in the projects drive's `tmp`; three questions; told at 17:44 that it may open now. **GuardQuote28 (reviewed at c8f0b2ca) waits for his answer:** A, its branch public about 40 minutes before the fix is in; B, wait some hours for a merge tool that takes a local branch. Recommended to him: B. Item 171 (P1) builds on a local branch now, the older gap first.
+3. **The CEO's `/atrio` window has the machine and `main` until it is done** (`hold/window-28-c`, `-6/cto/34`: binds the TL, the Architect and ME; end it when its record line arrives). He types `/atrio Follow <folder>/window-steps.md. No audit.`, the folder being `atrio-window-28` in the projects drive's `tmp`; three questions. **Then the merge runs, in this order** (`-6/cto/36`): LocalMerge (go recorded, 6a1c4337), GuardQuote28 by the private road (local head 161a0a88), README. Item 171 (P1) builds on a local branch, never pushed.
 4. **Brief `atrio-20261222-16`** (the plugin's pieces 1 to 3, seat `tl-plugin`) is on `main`; send `-16/cto/1` when the window has opened the seat. Nothing published without his yes. Its merge runs are asked of me (STANDARD §1), never of the first Team Lead.
 5. **Then with him:** fresh role windows (the CTO's drops the reference skill), the .vsix of 0.6.0 installed at that moment (a reload ends every role panel), this machine's skills from v2.6 to v2.8 (every project here).
 6. **Item 153, his answer:** the plugin keeps one standard for each project (recommended) or one for the machine. Piece 4 (12M / 18M) waits for it.
@@ -26,10 +26,10 @@ Last event covered: 2026-12-22 17:44 local: GuardQuote28's merge run was refused
 8. **Later:** PR 14's AGENTS.md text (recommended yes; the page itself is ready to merge); item 170 (`/atrio` can close with the guard not armed) with 166; STANDARD.md's title line "in force from its release tag" with the next gated change; MergeFast's page with tests in parallel and why the machine's speed varies (item 22); the first outside user (`docs/consults/atrio-20261222-9.md`); whether the gated list should hold the manual; the weekly envelope line, about 2026-12-24. **Gate 3's list for the benchmark's counted runs:** the driver's gaps of `-14/cto/29`, the shared answer that widens a task and the number of runs for each arm (`-14/cto/35`), readings 3 and 5 of `-10/cto/2`, C2 of `/cto/3`, A and B of `/cto/8`, the unscorable chain of `/cto/9`; the advisor tool (`-14/cto/15`), a floor for a bug's text (`/cto/19`), a task's size and repeated bugs (`/cto/20`), the answer pattern frozen before either arm (`/cto/23`), the same test command for both arms (`-14/tl/35`), the Architect's effort (medium tonight, high in ATRIO's own launch lines), no internet, long-lived seats, setup's tokens, one model tier, the question to ChainSWE's authors.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration", tl generation 3): in work: the window's texts in a fix round, NamedTests, GuardQuote28, PR 14. Next rulings `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/35`, `atrio-20261222-12/cto/8`. PR 16's run needs a new sign-in by the CEO.
-- **Architect** ("Atrio architect agent", generation 3): parts A and B of `-17` are done (10M / 16M). Next ruling `atrio-20261222-17/cto/4`.
+- **TL** ("Atrio team lead orchestration", tl generation 3): in work: the window's texts in a fix round, NamedTests, GuardQuote28, PR 14. Next rulings `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/37`, `atrio-20261222-12/cto/8`. PR 16's run needs a new sign-in by the CEO.
+- **Architect** ("Atrio architect agent", generation 3): parts A and B of `-17` are done (10M / 16M). Next ruling `atrio-20261222-17/cto/5`.
 - **bench TL** ("ATRIO bench TL agent", its old window, kept open for the second attempt; a fresh one after it): writes the record. The measured runs carry no dollar cap, every other session does. Next rulings `-10/cto/10`, `-14/cto/36`.
-- **vscode TL** ("Atrio-vscode-tl team lead"): `-13` is accepted, no brief now; free for the website. Next ruling `-13/cto/13`.
+- **vscode TL** ("Atrio-vscode-tl team lead"): `-13` is accepted, in work on `-18` (the website). Next rulings `-13/cto/13`, `-18/cto/2`.
 - **Sub-project TLs** bring questions to me, not to the CEO; a publishing yes they take from him in their own window, or in his plain words recorded by me.
 
 ## Work in flight
@@ -53,12 +53,12 @@ Last event covered: 2026-12-22 17:44 local: GuardQuote28's merge run was refused
 - None.
 
 ## Messages sent, not yet acknowledged
-- Awaited: `atrio-20261222-6/cto/34` from the TL and the Architect. The CEO was told that 0.6.0 waits: a reload ends every role panel.
+- Awaited: `atrio-20261222-6/cto/36` and `atrio-20261222-17/cto/4` from the TL, `atrio-20261222-18/cto/1` from the vscode TL. The CEO was told that 0.6.0 waits: a reload ends every role panel.
 - His page "ATRIO Near Future" was refreshed at 17:00 (asked by him; plan in this session's scratchpad, `near/plan.json`): fill and publish it again when the second Team Lead opens.
-- To the CEO, open: the three answers of item 1 above; item 153; `merged.tar` to delete.
+- To the CEO, open: his 15-minute window; item 153; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/35`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/33`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/56`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`; `atrio-20261222-17/architect/3`. Next brief id: `atrio-20261222-18` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/36`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/33`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/56`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`; `atrio-20261222-17/architect/3`. Next brief id: `atrio-20261222-19` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
