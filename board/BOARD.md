@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 12:16 local.
+Refreshed: 2026-12-22 12:27 local.
 
 ## Decisions waiting
 
@@ -10,14 +10,11 @@ Refreshed: 2026-12-22 12:16 local.
 
 ## Next for the CEO
 
-- **Today's goal** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): one release, v2.8, several Team Leads included, tagged today; then ATRIO at v2.8 against plain on one benchmark task, running by about 20:45. v2.7.2 is out and v2.8's wording is approved. His part left: the go on v2.8, then 15 minutes for the role changes. So what: each late answer moves the tag by as much.
+- **Today's goal** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): one release, v2.8, several Team Leads included, tagged today; then ATRIO at v2.8 against plain on one benchmark task, running by about 20:45. v2.7.2 is out; all of v2.8's text is approved (`2026-12-22-go-v2-8-joined-branch.md`) and its merge check runs. His part left: the go on the tag, then 15 minutes for the role changes. So what: each late answer moves the tag by as much.
 
 - With v2.8: moving this machine's skills from v2.6 to it, for every project here; and three fresh role windows, on lines the CTO hands him. So what: each role starts lighter, and every step after it costs less.
 - **VS Code 0.6.0,** the screens for several Team Leads: one click for its pull request (asked 10:25), then his yes to release it. 0.5.0 is tagged and has no release page; 0.6.0's page can take its place. So what: he sees each Team Lead by name, and hands a role over from the panel.
 - **The merge tool's time limit,** 60 to 90 minutes (`atrio-20261222-6/cto/21`): after v2.8, no longer urgent. Recommended: yes. So what: later runs are not cut off on a slow day.
-- **One paragraph in `/atrio`** (asked 12:16, `atrio-20261222-6/cto/23`): how a new project's roles test their guard. Recommended: yes. So what: without it a new team can take a working guard for a dead one and stand still at its first start, as it did in the benchmark's rehearsal.
-- **v2.8's manual** (asked 11:26, `atrio-20261222-6/cto/19`): the changes that follow from the wording he approved. Recommended: yes. So what: without them the manual describes v2.7.
-- **v2.8's version lines** in the README and the vision page (asked 10:53, `atrio-20261222-6/cto/16`): "v2.7" becomes "v2.8" in four places, and one sentence each says that the hand-over cycle is as in v2.7.2. Recommended: yes. So what: without them the front page names the old version.
 - With v2.8's tag: who the first outside user is (`docs/consults/atrio-20261222-9.md`). Later: the exact change to the merge check. So what: they decide when a stranger first tries ATRIO, and how fast releases go out.
 - The AGENTS.md text of PR 14: his go; not urgent. So what: people who use other tools than Claude Code find their way in.
 - The plugin comes with version 3; what can move now is asked of the Architect (`atrio-20261222-15`). Still his: one standard for each project, as he decided on 12-13, or one for the machine, as the plugin does it now (item 153). Recommended: one for each project. So what: with one for the machine, an update changes every project at once.
