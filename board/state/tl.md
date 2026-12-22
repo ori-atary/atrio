@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 12:07 UTC (v2.8 IS TAGGED at cbc69bdf; `/tl/23` to the CTO: the `/atrio` window is being prepared, the second Team Lead's name is asked). Seat generation 3.
+Last event covered: 2026-12-22 12:07 UTC (the CTO proposes the seat name `plugin`, acked; the `/atrio` window is being prepared). Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs:
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -29,7 +29,7 @@ v2.7.2 and v2.8 are tagged. Open briefs:
 
 ## Work in flight (agent task ids, brief ids)
 **v2.8 IS TAGGED** at cbc69bdf2e2a4f2cc5b4f19c8b9436c4ef83c5ae (14:05 local; `board/decisions/2026-12-22-go-v2-8-release-note-and-tag.md`); the CTO told the Architect and the bench TL. Docs and code may go to `main` again. Left: its final spend to the CTO; the merged lanes' worktrees and branches may go.
-**Running: worker `abeb628815bfea701` (Sonnet) prepares the CEO's `/atrio` window** (lane D's role texts and section 7's first real run), only in `<scratch>/atrio-window-28/` (`window-steps.md`, the `.new` texts, `changes.diff`, `sources.md`, `watch.md`, `check.py`); it changes nothing in the repository. Then: the Architect reads the texts, an Opus reviewer checks them, the CTO gets the steps and the questions for the CEO (it asks him for the 15 minutes). The seat's name is the CEO's.
+**Running: worker `abeb628815bfea701` (Sonnet) prepares the CEO's `/atrio` window** (lane D's role texts and section 7's first real run), only in `<scratch>/atrio-window-28/` (`window-steps.md`, the `.new` texts, `changes.diff`, `sources.md`, `watch.md`, `check.py`); it changes nothing in the repository. Then: the Architect reads the texts, an Opus reviewer checks them, the CTO gets the steps and the questions for the CEO (it asks him for the 15 minutes). Section 7 is prepared with the CTO's proposal: seat `tl-plugin`, `/atrio-tl plugin`, for brief `atrio-20261222-16`; one question to the CEO, on a no the role changes only. The CTO asks him for no time before my word that the window is ready.
 
 **Lane MergeLimit IS READY** (60 to 90 minutes): `issue/atrio-20261222-6-mergelimit`, a8e0632deea1c9e173f5dd9cd9052ab07884da04, pushed, PASS-WITH-MINORS, its public check green. The CEO said yes at a8e0632d (`/cto/26`); the go record comes from the CTO before its run. **It waits for a time the CTO names (`/cto/26`),** the benchmark needs the machine first; it then moves onto the new `main` if the merge tool asks for it. During its run push nothing to `main`: two board commits made v2.8's run merge twice.
 
