@@ -2045,3 +2045,155 @@ def test_a_lock_error_that_is_not_busy_is_an_error_not_exit_5(fx, monkeypatch, c
 
 def test_plain_keeps_a_short_name_with_a_tilde():
     assert mt._plain(r"C:\Users\RUNNER~1\x") == r"C:\Users\RUNNER~1\x"
+
+
+# ------------------------------------------------------------------------- a branch from this repository
+
+LOCAL = ("--local-branch",)
+FROM_HERE = "Branch taken from: this repository, not origin"
+
+
+def private_branch(fx, name, files):
+    """A branch that only the main checkout's refs/heads and the worker clone hold: never pushed."""
+    git(fx.work, "fetch", "-q", "origin")
+    git(fx.work, "checkout", "-q", "-B", name, "origin/" + fx.base)
+    head = fx.commit(files, name, push=False)
+    git(fx.main, "fetch", "-q", str(fx.work), "+refs/heads/%s:refs/heads/%s" % (name, name))
+    return head
+
+
+def origin_refs(fx):
+    return git(fx.remote, "for-each-ref", "--format=%(refname)").split()
+
+
+def not_on_origin(fx, head):
+    """No ref and no object: the branch's head never left this repository."""
+    assert origin_refs(fx) == ["refs/heads/" + fx.base]
+    there = atrio_paths.run_git(["cat-file", "-e", head], cwd=str(fx.remote), stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE)
+    assert there.returncode != 0, "the branch's commit is on origin"
+
+
+def private_code(fx, files=None, verdict=True):
+    head = private_branch(fx, "issue/private", files or {"tools/thing.py": "X = 1\n"})
+    if verdict:
+        fx.records({"board/reviews/v.md": verdict_text("issue/private", head)})
+    return head
+
+
+def test_a_local_branch_merges_and_the_branch_is_not_pushed(fx):
+    head = private_code(fx)
+    before = fx.origin_main()
+    proc = fx.run("issue/private", head, extra=LOCAL)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    merged = fx.origin_main()
+    assert git(fx.remote, "rev-list", "--parents", "-n1", merged).split()[1:] == [before, head]
+    assert FROM_HERE in git(fx.remote, "log", "-1", "--format=%B", merged).splitlines()
+    assert origin_refs(fx) == ["refs/heads/main"]
+    assert git(fx.main, "rev-parse", "HEAD") == merged and fx.worktrees() == 1
+
+
+def test_a_branch_from_origin_is_not_called_local_in_the_message(fx):
+    head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
+    assert fx.run("issue/docs", head).returncode == 0
+    assert "Branch taken from" not in git(fx.remote, "log", "-1", "--format=%B", fx.origin_main())
+
+
+def test_a_local_branch_refused_by_the_verdict_leaves_nothing_on_origin(fx):
+    head = private_code(fx, verdict=False)
+    refused(fx.run("issue/private", head, extra=LOCAL), fx, fx.origin_main(), "no verdict names issue/private")
+    not_on_origin(fx, head)
+
+
+def test_a_local_branch_with_a_failed_required_check_leaves_nothing_on_origin(fx):
+    head = private_code(fx, {"tools/test_failing_one.py": "def test_x():\n    assert 0\n"})
+    refused(fx.run("issue/private", head, extra=LOCAL), fx, fx.origin_main(), "required check failed")
+    not_on_origin(fx, head)
+
+
+def local_moving_merge(fx, monkeypatch, move):
+    for key, value in IDENT.items():
+        monkeypatch.setenv(key, value)
+    head = private_code(fx)
+
+    def check(path, *_args):
+        move(fx)
+        return "7 passed in 0.01s"
+    monkeypatch.setattr(mt, "run_required_check", check)
+    return head, lambda: mt.merge(str(fx.main), "issue/private", head, BRIEF, local=True)
+
+
+def test_a_local_branch_is_merged_again_after_a_board_only_move(fx, monkeypatch, capsys):
+    head, run = local_moving_merge(fx, monkeypatch, lambda f: f.records({"board/state/tl.md": "moved\n"}))
+    assert run() == mt.EXIT_OK, capsys.readouterr().out
+    message = git(fx.remote, "log", "-1", "--format=%B", fx.origin_main())
+    assert FROM_HERE in message and "moved on the board only" in message
+    assert git(fx.remote, "rev-parse", fx.origin_main() + "^2") == head
+    assert origin_refs(fx) == ["refs/heads/main"]
+
+
+def test_a_rejected_push_of_a_local_branch_puts_no_ref_of_it_on_origin(fx, monkeypatch, capsys):
+    def move(f):
+        git(f.work, "tag", "-a", "-m", "a tag on the branch", "private-tag", "issue/private")
+        git(f.main, "fetch", "-q", str(f.work), "refs/tags/private-tag:refs/tags/private-tag")
+        git(f.main, "config", "push.followTags", "true")
+        f.records({"tools/race.py": "X = 1\n"})
+    _head, run = local_moving_merge(fx, monkeypatch, move)
+    assert run() == mt.EXIT_PUSH_REJECTED, capsys.readouterr().out
+    assert origin_refs(fx) == ["refs/heads/main"]
+
+
+def test_a_local_branch_not_at_the_named_head_is_refused(fx):
+    first = private_code(fx)
+    fx.commit({"tools/thing.py": "X = 2\n"}, push=False)
+    git(fx.main, "fetch", "-q", str(fx.work), "+refs/heads/issue/private:refs/heads/issue/private")
+    refused(fx.run("issue/private", first, extra=LOCAL), fx, fx.origin_main(),
+            "the local branch issue/private is at", "not at the head you named")
+    not_on_origin(fx, first)
+
+
+def test_a_missing_local_branch_is_refused(fx):
+    refused(fx.run("issue/none", "a" * 40, extra=LOCAL), fx, fx.origin_main(), "no local branch issue/none")
+
+
+@pytest.mark.parametrize("name", ["issue/private", "issue/Private"])
+def test_local_branch_is_refused_when_origin_has_the_branch(fx, name):
+    head = private_code(fx)
+    git(fx.work, "push", "-q", "origin", "issue/private:refs/heads/" + name)  # the main checkout has not fetched it
+    refused(fx.run("issue/private", head, extra=LOCAL), fx, fx.origin_main(), "public already",
+            "without --local-branch")
+
+
+def test_a_stale_tracking_ref_does_not_count_as_a_branch_on_origin(fx):
+    head = private_code(fx)
+    git(fx.main, "update-ref", "refs/remotes/origin/issue/private", head)
+    proc = fx.run("issue/private", head, extra=LOCAL)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_local_branch_is_refused_when_origin_cannot_be_asked(fx, monkeypatch):
+    head = private_code(fx)
+    real = mt.git
+
+    def failing(args, cwd, *rest, **kw):
+        if args[0] == "ls-remote":
+            return subprocess.CompletedProcess(args, 128, b"", b"fatal: unreachable")
+        return real(args, cwd, *rest, **kw)
+    monkeypatch.setattr(mt, "git", failing)
+    before = fx.origin_main()
+    with pytest.raises(mt.Refusal) as caught:
+        mt.merge(str(fx.main), "issue/private", head, BRIEF, local=True)
+    assert "cannot ask origin" in str(caught.value) and "fatal: unreachable" in str(caught.value)
+    assert fx.origin_main() == before
+    not_on_origin(fx, head)
+
+
+def test_without_the_option_a_branch_that_is_only_local_is_refused_and_the_option_named(fx):
+    head = private_code(fx)
+    refused(fx.run("issue/private", head), fx, fx.origin_main(), "cannot fetch", "--local-branch")
+    not_on_origin(fx, head)
+
+
+def test_a_branch_that_is_nowhere_is_not_told_about_the_option(fx):
+    out = refused(fx.run("issue/none", "a" * 40), fx, fx.origin_main(), "cannot fetch")
+    assert "--local-branch" not in out
