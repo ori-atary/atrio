@@ -108,8 +108,9 @@ before the tag.
      `plugins` job of the `check` workflow on GitHub, in the run for the very commit to be tagged. It must be green on
      Ubuntu, Windows and macOS. The job builds both plugins from that commit. It validates the Claude Code plugin with
      `--strict`, installs it in a scratch config folder and runs its setup steps, and it checks the Codex package; no
-     sign-in, no model. The workflow runs for the last commit of a push, so a commit pushed together with later ones
-     has no run of its own: start the workflow by hand on the tag, and read it before anything is published.
+     sign-in, no model. The workflow runs for the last commit of a push, unless the push
+     changes only `board/` or that commit says `[skip ci]`; so push a release's merge commit alone. If the commit to
+     be tagged has no run of its own, start the workflow by hand on the tag, and read it before anything is published.
    - **Why not a role:** the check starts Claude Code, and the guard refuses that start to the CTO and the TL. The
      CTO ruled on 2026-12-22 that the job carries it (finding A20, backlog item 152). So no role types the `validate`
      command, nor `tools/plugin_check.py`, which starts the same program from inside a script.
