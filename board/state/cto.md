@@ -62,7 +62,7 @@ Last event covered: 2026-12-22 08:41 local: THE CEO'S GOAL FOR TONIGHT, about 20
 ## Messages sent, not yet acknowledged
 - `atrio-20261222-14/cto/8` to the bench TL, sent 08:41 (`/cto/7` acked: 8 to 9 hours to both arms, 6 to plain alone); `atrio-20261222-6/cto/9` to the TL, sent 08:40: each answers with its longest chain in hours. Asked of the CEO: the key before the tag and tonight's run; no separate 2.8 tag, and the guard lane not waited for past 14:00; the plugin with one standard for each project.
 - `atrio-20261222-4/cto/11` and `-13/cto/3` to the vscode TL, sent 08:36; the ack comes with its next message.
-- To the TL, 08:06: start the merge; it answers with the merge commit, then with the public check there. It may push my board commits with its own.
+- To the TL, 08:42: send the merge commit the moment the run ends, then the public check there. Its lanes GuardQuote28, PublicCheck154 and SeatWords are open since about 08:41. It may push my board commits with its own.
 
 ## Message ids handled since the last hand-over
 - Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/2`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/11`; `atrio-20261222-14/tl/3`; `atrio-20261222-14/architect/2`; the acks of `-12/cto/1` and `-14/cto/1`. Next brief id: `atrio-20261222-15`.
