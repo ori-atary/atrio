@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 10:15 local: the guard lane is out of v2.8 (`-6/cto/14`), and the CEO is told; the CEO is asked for v2.7.2's go and for v2.8's three gated texts. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 10:16 local: the guard lane is out of v2.8 (`-6/cto/14`), and the CEO is told; the CEO is asked for v2.7.2's go and for v2.8's three gated texts. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, then `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: ONE release named **v2.8** (no v2.8.1; several Team Leads included), tagged; the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -53,7 +53,7 @@ Last event covered: 2026-12-22 10:15 local: the guard lane is out of v2.8 (`-6/c
 
 ## Messages sent, not yet acknowledged
 - `hold/quiet-0901` is ended: told the bench TL and the vscode TL at 10:06, no ack needed.
-- `atrio-20261222-6/cto/14` to the TL, sent 10:14; the ack is awaited. Acked: `atrio-20261222-14/cto/12` to `/cto/14`, `atrio-20261222-12/cto/5` (lane SeatGuard, its own branch from main).
+- No ack is awaited; `atrio-20261222-6/cto/14` is acked. The TL waits for my "tagged" before the joined branch. Acked: `atrio-20261222-14/cto/12` to `/cto/14`, `atrio-20261222-12/cto/5` (lane SeatGuard, its own branch from main).
 - To the CEO, open: the go on v2.7.2 (asked 10:07); v2.8's three texts (asked 10:10); item 153 (asked again 09:58); one click for the pull request of the panel's parts D and A; the 0.5.0 release page; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
