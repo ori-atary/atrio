@@ -488,7 +488,7 @@ def test_a_worktree_in_use_loses_nothing(fx, tmp_path, capsys, hold):
         child.stdout.close()
 
 
-def test_a_refused_rename_keeps_the_worktree_and_its_branch(fx, tmp_path, monkeypatch, capsys):
+def test_a_folder_that_cannot_be_renamed_stays_with_its_branch(fx, tmp_path, monkeypatch, capsys):
     head = fx.branch(BRANCH, {"docs/new.md": "new\n"})
     lane = worktree_on_branch(fx, tmp_path)
     renames(monkeypatch, fail=1)
