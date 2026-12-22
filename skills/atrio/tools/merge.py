@@ -7,9 +7,9 @@ per main checkout), fetches, refuses unless `origin`'s branch is at that head, c
 acceptance conditions at that exact head (and that the lane's state line in the brief's lane file is not older
 than the verdict it merges on), merges in a scratch worktree, runs the required check on the merge result,
 pushes that exact commit to `origin`'s integration branch with a plain push, then fast-forwards the main checkout
-and deletes the merged branch: on `origin` (not with `--local-branch`), its clean worktrees under the main checkout's
-`.worktrees/` and its local ref, each only while it is still at the merged head (a step it cannot take is a warning,
-never a failure).
+and deletes the merged branch: on `origin` (not with `--local-branch`) and its local ref, each only while it is still
+at the merged head (a step it cannot take is a line that says what was kept, never a failure). It removes no worktree,
+so a local branch that a worktree has checked out stays.
 When the push is rejected because that branch moved on the board only, it merges again on the new base, runs every
 check but the suite again there, and pushes that (at most three times). The contract, every refusal and the record formats are in
 `docs/merge-tool.md`; this docstring only fixes the exit codes.
@@ -1330,24 +1330,12 @@ def _warn(text):
 
 
 def branch_worktrees(repo, branch):
-    """(the main checkout holds `branch`, [(path, its HEAD sha, locked)] for every other worktree that has it
-    checked out), from `git worktree list --porcelain`. The main checkout is the first entry git lists."""
-    holders, main_holds = [], False
+    """The paths of the worktrees, the main checkout included, that have `branch` checked out, from
+    `git worktree list --porcelain`."""
     want = ("branch refs/heads/%s" % branch).translate(_FOLD)  # a case-insensitive filesystem has one ref for both
     blocks = git_text(["worktree", "list", "--porcelain"], repo).split("\n\n")
-    for index, block in enumerate(blocks):
-        lines = block.splitlines()
-        if not lines or not lines[0].startswith("worktree "):
-            continue
-        if all(line.translate(_FOLD) != want for line in lines):
-            continue
-        if index == 0:
-            main_holds = True
-            continue
-        sha = next((line[len("HEAD "):] for line in lines if line.startswith("HEAD ")), "")
-        locked = any(line == "locked" or line.startswith("locked ") for line in lines)
-        holders.append((lines[0][len("worktree "):], sha, locked))
-    return main_holds, holders
+    return [lines[0][len("worktree "):] for lines in (block.splitlines() for block in blocks)
+            if lines and lines[0].startswith("worktree ") and any(line.translate(_FOLD) == want for line in lines)]
 
 
 _BUSY_FILES = ("rebase-merge/head-name", "rebase-apply/head-name", "BISECT_START", "rebase-merge/update-refs")
@@ -1424,107 +1412,26 @@ def _delete_on_origin(repo, branch, head):
     git(["update-ref", "-d", "refs/remotes/%s/%s" % (REMOTE, branch), head], repo, check=False)
 
 
-def _keeps_worktree(lanes, path, sha, head, locked):
-    """Why the linked worktree at `path` is not the tidy-up's to remove, or None. `lanes` is the main checkout's
-    `.worktrees/`, resolved: a worktree anywhere else is somebody's own."""
-    if not os.path.normcase(os.path.realpath(path)).startswith(lanes + os.sep):
-        return "it is not under the main checkout's .worktrees/, so it is somebody's own"
-    if sha != head:
-        return "it is at %s, not at the merged head %s" % (sha or "an unknown commit", head)
-    if locked:
-        return "it is locked (git worktree unlock, then remove it by hand)"
-    if not os.path.isdir(path):
-        # git would drop the entry and report it removed, and edits in a folder moved by hand would be cut off
-        return "its folder is not there (moved or deleted by hand: git worktree repair <new path>, or prune)"
-    # asked here and not left to `worktree remove`: the user's status.showUntrackedFiles would hide files from it
-    status = git(["status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none"], path, check=False)
-    if status.returncode != 0:
-        return "git cannot read its state (%s)" % status.stderr.decode("utf-8", "replace").strip()
-    if status.stdout:
-        return "it has changes or untracked files"
-    staged = git(["ls-files", "--stage", "-z"], path).stdout.decode("utf-8", "surrogateescape")
-    for entry in staged.split("\0"):
-        if entry.startswith("160000 ") and os.path.exists(os.path.join(path, entry.partition("\t")[2], ".git")):
-            return "it holds a checked-out submodule"
-    return None
-
-
-def _in_use(path):
-    """Why the folder cannot be shown to be free, or None. Windows refuses to rename a folder that a process sits in
-    or holds a file of, while `git worktree remove` empties as much of it as it can; so the folder is renamed and
-    renamed back. Elsewhere the rename succeeds on a folder in use: a known limit, on the page."""
-    other = path + ".atrio-in-use"
-    if os.path.lexists(other):  # a rename onto an empty folder would replace it
-        return "%s is in the way of the test whether it is in use" % other
-    try:
-        os.rename(path, other)
-    except OSError as exc:
-        return "it is in use (the folder cannot be renamed: %s)" % exc
-    try:
-        os.rename(other, path)
-    except OSError as exc:
-        return ("the test whether it is in use renamed it and could not rename it back (%s): the folder %s is now at "
-                "%s; rename it back by hand" % (exc, path, other))
-    return None
-
-
-def _ignored_in(path):
-    """The ignored files and folders of a worktree, to name what its removal takes with it."""
-    listed = git(["ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"], path, check=False)
-    return [name for name in listed.stdout.decode("utf-8", "replace").split("\0") if name]
-
-
 def _delete_here(repo, branch, head):
-    """Remove the worktrees under `.worktrees/` that hold `branch` at `head`, are clean and are not in use, then the
-    local branch, only when no worktree holds it any more and it is still at `head`. `git worktree remove` without
-    --force still refuses a worktree with changes or a lock: nothing here is forced."""
-    main_holds, holders = branch_worktrees(repo, branch)
-    kept = main_holds
-    if main_holds:
-        _warn("kept the local %s: the main checkout has it checked out" % branch)
-    # git lists the main checkout first
-    main = git_text(["worktree", "list", "--porcelain"], repo).splitlines()[0][len("worktree "):]
-    lanes = os.path.normcase(os.path.realpath(os.path.join(main, ".worktrees")))
-    for path, sha, locked in holders:
-        why = _keeps_worktree(lanes, path, sha, head, locked)
-        if why is None:
-            ignored = _ignored_in(path)
-            why = _in_use(path)  # last before the removal: never run on a worktree that is kept for another reason
-        if why is not None:
-            _warn("kept the worktree %s: %s" % (path, why))
-            kept = True
-            continue
-        proc = git(["worktree", "remove", path], repo, check=False)
-        if proc.returncode != 0:
-            why = proc.stderr.decode("utf-8", "replace").strip().replace("\n", " | ")
-            # git checks that the worktree is clean, then deletes its folder and, even when it could not delete the
-            # whole folder (a file open on Windows, a busy mount), its entry: the folder is then left in part
-            if any(other == path for other, _sha, _locked in branch_worktrees(repo, branch)[1]):
-                _warn("kept the worktree %s: %s" % (path, why))
-                kept = True
-            else:
-                _warn("partly removed the worktree %s: git dropped it but could not delete the whole folder (%s); "
-                      "delete the folder by hand" % (path, why))
-            continue
-        say("removed the worktree %s" % path)
-        if ignored:
-            say("its %d ignored files or folders went with it: %s%s" % (
-                len(ignored), ", ".join(ignored[:3]), ", ..." if len(ignored) > 3 else ""))
-    if kept:
-        if not main_holds:
-            _warn("kept the local %s: a worktree above still has it checked out" % branch)
-        return
-    for path in busy_on_branch(repo, branch):
-        _warn("kept the local %s: a rebase or a bisect of it, or a rebase that will move it, is under way in %s"
-              % (branch, path))
-        return
+    """Delete the local branch, only when no worktree has it checked out and it is still at `head`. No worktree is
+    removed: `git worktree remove` can delete more than git knows of (docs/merge-tool.md, "The merged branch")."""
     ref = "refs/heads/" + branch
     local = git(["rev-parse", "--verify", "-q", ref + "^{commit}"], repo, check=False)
     if local.returncode != 0:
         return  # no local branch, nothing to delete
     at = local.stdout.decode("utf-8", "replace").strip()
+    holders = branch_worktrees(repo, branch)
+    if holders and at == head:  # the normal case after a lane's merge, so no warning
+        say("kept the local %s, checked out in %s; once no worktree has it checked out, the same merge command "
+            "deletes it" % (branch, ", ".join(holders)))
+        return
     if at != head:
-        _warn("kept the local %s: it is at %s, not at the merged head %s" % (branch, at, head))
+        where = ", checked out in %s" % ", ".join(holders) if holders else ""
+        _warn("kept the local %s%s: it is at %s, not at the merged head %s" % (branch, where, at, head))
+        return
+    for path in busy_on_branch(repo, branch):
+        _warn("kept the local %s: a rebase or a bisect of it, or a rebase that will move it, is under way in %s"
+              % (branch, path))
         return
     # update-ref with the old value deletes only while the ref still holds it
     proc = git(["update-ref", "-d", ref, head], repo, check=False)
@@ -1562,9 +1469,9 @@ def _tool_merge(repo, branch, head, tip):
 
 
 def tidy_merged_branch(repo, branch, head, tip=None, local=False):
-    """After a merge (backlog item 87): delete the merged branch on origin, its worktrees in this repository and its
-    local ref, each only while it still points at `head`, the commit the merge took. Whatever cannot be done is a
-    warning that says what was kept and why, never a failure: the merge has landed, and the exit code stays the
+    """After a merge (backlog item 87): delete the merged branch on origin and its local ref, each only while it
+    still points at `head`, the commit the merge took. Whatever cannot be done is a line that says what was kept and
+    why, never a failure: the merge has landed, and the exit code stays the
     merge's own. A re-run that finds the branch already merged passes the integration branch's `tip`, and tidies
     only when this tool merged `branch` at `head` into it (merged_by_this_tool), so a step that failed is retried by
     running the same command again, and a branch that was never merged in is left as it is. A `local` branch (merged

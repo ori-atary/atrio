@@ -139,7 +139,7 @@ docs-only branch, which has no verdict to take the brief from. When a verdict ex
 - The tool pushes the merge commit to the integration branch and never the branch. No push of the tool sends tags
   along, with or without the option, also where git's `push.followTags` is set. A run that is refused before its
   push, or whose required check fails, pushes nothing.
-- After the merge, the local branch and its clean worktree under `.worktrees/` are removed ("The merged branch").
+- After the merge, the local branch is deleted, unless a worktree has it checked out ("The merged branch").
   The tidy-up asks `origin` nothing about the branch and deletes nothing there, on a re-run too, with or without
   the option (the merge commit says where the branch was taken from).
 
@@ -273,10 +273,9 @@ reviewed again.
 Each refusal to merge prints `REFUSED: <reason>` and exits 2. The only thing a refusal changes is the fetched
 remote-tracking refs.
 A run that ends by itself always removes its own scratch worktree; a run that is killed cannot, and the next run
-removes it ("The run lock"). The tool never prunes any other worktree's entry but the merged branch's own, after a
-merge has landed ("The merged branch"), and a failed clean-up is a warning, never a failure after a push. A refusal
-deletes no branch and no worktree. (A re-run that finds the branch already merged is not a refusal to merge: it may
-still fast-forward the main checkout. A busy lock is not a refusal either: it prints `BUSY:` and exits 5.)
+removes it ("The run lock"). The tool removes no other worktree and prunes no other worktree's entry, and a failed
+clean-up is a warning, never a failure after a push. A refusal deletes no branch. (A re-run that finds the branch
+already merged is not a refusal to merge: it may still fast-forward the main checkout. A busy lock is not a refusal either: it prints `BUSY:` and exits 5.)
 
 - The branch is not `issue/<slug>`, the head is not a full lower-case sha, or the brief id is malformed.
 - `origin` has no such branch, or the branch is not at the head named. When the branch is only in this repository,
@@ -580,41 +579,40 @@ lists tracked files or opens a path under `board/` marks it.
 ## The merged branch
 
 Since backlog item 87, a merge that lands also deletes the branch it merged, so merged branches no longer pile up on
-`origin`. After the push and the fast-forward, still under the run lock, the tool takes three steps, each only while
-what it deletes still points at the merged head, so no commit that the merge did not take is lost:
+`origin`. After the push and the fast-forward, still under the run lock, the tool takes two steps, each only while what it
+deletes still points at the merged head, so no commit that the merge did not take is lost:
 
 1. **On `origin`** (skipped whole for a `--local-branch` merge): it reads the branch with `git ls-remote`. At the
    merged head, it deletes it with a push whose lease names that head
    (`--force-with-lease=refs/heads/<branch>:<head>`), so a commit pushed between the look and the delete keeps the
    branch; the push sends no tags. At another commit, the branch is kept. Already gone, nothing is said but that. Its
    remote-tracking ref goes too, only while it is at the head.
-2. **Its worktrees:** a linked worktree that has the branch checked out (names compare without letter case) is removed
-   with a plain `git worktree remove`, never `--force`. It is kept when:
-   - it is not under the main checkout's `.worktrees/`: a worktree anywhere else is somebody's own;
-   - it is at another commit, or locked;
-   - its folder is not there (moved or deleted by hand), so git's entry for it is left alone;
-   - it has a change or an untracked file (also where `status.showUntrackedFiles` hides them from git), or a
-     checked-out submodule;
-   - it is in use. Before the removal the tool renames the folder to `<folder>.atrio-in-use` and back, which Windows
-     refuses while a process sits in it or holds a file of it open. If the way back fails, the warning names both
-     paths, and you rename it back by hand. **Known limit:** elsewhere a folder in use can be renamed, so it is
-     removed like any other.
+2. **The local branch:** deleted with `git update-ref -d refs/heads/<branch> <head>`, which deletes it only while it
+   still holds the head, and only when no worktree has it checked out (the main checkout included; names compare
+   without letter case) and none is in the middle of a rebase or a bisect of it, or of a `rebase --update-refs`
+   that will move it (git lists such a worktree as detached). Its upstream lines in `.git/config` go with it.
 
-   Ignored files (`*.local`, `__pycache__/`) do not keep it: they go with the folder, and a line says how many and
-   names the first three. The main checkout is never removed. When git drops a worktree's entry but cannot delete its
-   whole folder (a read-only file, a file opened since the rename), the warning says "partly removed" and names the
-   folder to delete by hand.
-3. **The local branch:** deleted with `git update-ref -d refs/heads/<branch> <head>`, which deletes it only while it
-   still holds the head, and only when no worktree has it checked out any more (the main checkout included) and
-   none is in the middle of a rebase or a bisect of it, or of a `rebase --update-refs` that will move it (git
-   lists such a worktree as detached). Its upstream lines in `.git/config` go with it.
+**The tool removes no worktree,** and deletes, moves or renames no folder but its own scratch. After a lane's merge
+its worktree usually still has the branch checked out, so the local branch stays and one line says so, naming the
+branch and each such worktree: `kept the local issue/<slug>, checked out in <path>; ...`. Once no worktree has it
+checked out, the same merge command deletes it. A worktree whose folder was deleted by hand is still listed by git,
+and so still counts, until `git worktree prune`.
 
-So `git worktree lock` keeps a worktree and its local branch, but not the branch on `origin`.
+**Before you clear a lane's worktree by hand,** look for what `git worktree remove` loses without a word or deletes
+beyond the folder:
 
-**A step it cannot take is a warning** on stderr, `warning: kept ...`, which names what was kept and why: the branch
-moved on, origin refused the delete (a protected branch, say), a worktree kept for a reason above, the main checkout
-on the branch. For a refused delete on origin it prints the command to run by hand. The steps are independent: a
-delete that origin refuses still lets the local ones run. The exit code stays the merge's own (0, or 4 when the main
+- a junction to a folder outside: the removal can empty the folder it points to;
+- a worktree or a repository nested inside: it goes with the folder, uncommitted work included;
+- ignored files (`git status --ignored` lists them): they go with the folder;
+- edits hidden by assume-unchanged or skip-worktree (`git ls-files -v` marks them with a lower-case letter or `S`):
+  `git status` does not show them;
+- a shell or a program still open in the folder.
+
+**A step it cannot take is said** in a line that starts `kept ...` and names what was kept and why. A checked-out
+branch at the merged head is the normal case and is a plain line on stdout. The rest are warnings on stderr,
+`warning: kept ...`: the branch moved on, origin refused the delete (a protected branch, say), a rebase or a bisect
+under way. For a refused delete on origin the warning prints the command to run by hand. The steps are independent: a
+delete that origin refuses still lets the local one run. The exit code stays the merge's own (0, or 4 when the main
 checkout was not advanced), because the merge has landed whatever the tidy-up does.
 
 **A re-run tidies the same way.** A run that finds the branch already merged takes the same steps too, so running
@@ -622,7 +620,7 @@ the same command again retries a step that failed. It tidies only when `main`'s 
 commit of this tool that took the head as its second parent and names this branch and head (its `Branch:` and
 `Head:` lines). A head that is merely in `main` was not necessarily merged as this branch: a lane cut at `main`'s
 tip with no commit yet, a lane stacked on a merged lane's head, a mistyped head, or a merge made outside the tool.
-Its branch and worktree are left as they are. A refusal (exit 2), a rejected push (exit 3) and a busy lock (exit 5)
+Its branch is left as it is. A refusal (exit 2), a rejected push (exit 3) and a busy lock (exit 5)
 delete nothing.
 
 The branches merged before this change, and branches merged outside the tool (on GitHub, say), are not touched: the
