@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-22 20:40 local: the go for the README at eb15686e is recorded (`2026-12-22-go-readme-r2.md`) and its merge run starts: PUSH NOTHING on `main` until the TL says it is over. GuardQuote28's one fix is being built (`-6/cto/38`, acked); item 171 rests, the Architect has the question on the root. THE CEO IS AT THE DESK; two answers of his are awaited (below).
+Last event covered: 2026-12-22 21:20 local: the README and the manual's opening are MERGED at 3ea9fc03 (`-17/tl/6`), part B accepted; `main` is free until the TL announces PR 14's run (a document only; its AGENTS.md text still waits for the CEO). The site follows: `-18/cto/4`, sent to the vscode TL, its line awaited. The public check on 3ea9fc03 (51147077962) was still running: look once. Both guard lanes are stopped unmerged (`-6/cto/41`). ASKED of the CEO at 21:12, in one list: (1) the guard: leave what stays open until 2.9, with item 173 in it (recommended), or one more round now (3M / 5M); (2) and (3) the two answers on 2.9. The guard's lists are in the private folder's requests (`...-171-left-open.md`, `...-guardquote28-left-open.md`). A spare copy of the untracked settings and seat files: the private folder, `checkout-copies-20261222`. THE CEO IS AT THE DESK.
 
 ## Now
 - **2.9 is with the CEO.** His words: `2026-12-22-request-2-9-a-lighter-organisation.md`, `-what-atrio-is-for-and-the-2-9-design-review.md`, `-clean-public-records-and-the-readme-wording.md` (20:30). He read doubt in my first telling and missed the tie to ATRIO's philosophy; the page is rewritten: "ATRIO 2.9 design review" ("The trio stays. The meetings go."), https://claude.ai/artifact/2eSCVYBU2YHEQK9Mu7rEui, source in the scratchpad, `review29/index.html`.
@@ -19,8 +19,8 @@ Last event covered: 2026-12-22 20:40 local: the go for the README at eb15686e is
 
 ## Mine next, in this order
 1. **The CEO's two answers on 2.9.**
-2. **The README:** go recorded for eb15686e (`-17/tl/5`), merge run on. After it, one line to the vscode TL: run the site's build, read the live page. For the CEO, later: `docs/vision.md:125` and `:400` speak of small work without the new caution (his text; with "two skills").
-3. **The guard:** GuardQuote28's fix, review and run (`-6/cto/38`); item 171 rests until the Architect answers the TL's question on the root.
+2. **The README** is live. Left: the vscode TL's line on the site (`-18/cto/4`), and for the CEO, later: `docs/vision.md:125` and `:400` speak of small work without the new caution (his text; with "two skills").
+3. **The guard:** both lanes stopped unmerged (`-6/cto/39`, `/cto/41`); the CEO's answer is awaited. On "leave it": record his words, items 172 and 173 go with 2.9. On "one more round": record, grant 3M / 5M, one round, then stop for good. The forms in the TL's list, item 2, were never typed as real work in this project (my search of its transcripts, 21:10).
 4. **The Architect:** the cleaned docs are in (85af3fdd); consult -20 stays uncommitted.
 5. **The benchmark** rests: the results lane's fix failed its third review (`-10/cto/12`); the Architect's advice is in (`-10/architect/1`), I lean yes to all of it; not ruled, it waits for 2.9. The bench TL's list for gate 3 is in its state file.
 6. **Acceptances owed:** `atrio-20261219-1`, `-22-6`, `-22-12`, `-22-14`, each against its Definition of Done line by line.
@@ -28,10 +28,10 @@ Last event covered: 2026-12-22 20:40 local: the go for the README at eb15686e is
 8. **Later:** item 153 (one standard for each project, recommended, or one for the machine); PR 14's AGENTS.md text (recommended yes); item 170; `docs/vision.md`'s "two skills" (his text); the first outside user (`docs/consults/atrio-20261222-9.md`); the weekly envelope line, about 2026-12-24; the retro (item 123). Not pressed: the private look at the patches of both arms; the launch needs his go in any case.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261222-6/cto/39`, `-17/cto/8`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
+- **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261222-6/cto/42`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
 - **Architect** ("Atrio architect agent"): next rulings `-19/cto/2`, `-20/cto/3`.
 - **bench TL** ("ATRIO bench team leader"): idle; next rulings `-10/cto/13`, `-14/cto/37`.
-- **vscode TL** ("Atrio-vscode-tl team lead"): idle; the site holds no trial result; my ruling `-18/cto/3` (the setups' passage stays) stands in the brief, not sent, since it changes nothing. Next `-18/cto/4`.
+- **vscode TL** ("Atrio-vscode-tl team lead"): the site holds no trial result; has `-18/cto/4` (the site after the README); `-18/cto/3` stands in the brief, not sent. Next `-18/cto/5`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
 ## Work in flight
@@ -45,10 +45,10 @@ Last event covered: 2026-12-22 20:40 local: the go for the README at eb15686e is
 - None.
 
 ## Messages sent, not yet acknowledged
-- None that needs one.
+- `atrio-20261222-18/cto/4` to the vscode TL.
 
 ## Message ids handled since the last hand-over
-- Up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/39`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/61`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/5`; `-18/vscode-tl/4`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-21`.
+- Up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/45`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/61`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/4`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-21`.
 
 ## Messages drafted, not sent
 - None.
@@ -67,7 +67,7 @@ Last event covered: 2026-12-22 20:40 local: the go for the README at eb15686e is
 
 ## Lessons
 - A push during a merge run: board-only, commit and push in one act, and few; none at all when the TL asks.
-- One command never holds both `git commit` and `git tag -a`. Never search the whole temp folder.
+- One command never holds both `git commit` and `git tag -a`. Never search the temp folder by `find` or a wide pattern (done again on 2026-12-22, during a merge run): ask the owner for the path.
 - An ack or a message that asks nothing is not sent.
 - Say a date to the CEO in words. Read a brief's hard lines before each ruling on it, and every file of a diff before a go.
 - "Passed" is not "works": say what was not checked live.
