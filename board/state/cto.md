@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 00:21 local. **THE PUSH** (`2026-12-23-clutch-build-the-engine-tonight-full-test.md`): the CEO wants the full long test by about 07:00; no check gives way to the hour, and he is told each delay.
+Last event covered: 2026-12-23 00:26 local (`-22/cto/8` SENT, on the CEO's two questions: a fresh check of each request before the engine; seat names for a second Team Lead; item 176). **THE PUSH** (`2026-12-23-clutch-build-the-engine-tonight-full-test.md`): the CEO wants the full long test by about 07:00; no check gives way to the hour, and he is told each delay.
 - **The engine** (`atrio-20261223-1/tl/2`): six builders at work on local branches; the first live try is met on Windows; the test version about 03:30, or 04:30 to 05:00 with one mend round. The Architect re-reads `joined-2.md`, then the second attack, then the role texts and the hours for each part.
 - **The long test** (`-24/tl/2`): freeze about 02:15; the plain sides after it to about 05:30; ATRIO's side 3 to 4 hours from the test version.
 - **ASKED OF THE CEO, 00:17:** (1) the engine's page, https://claude.ai/artifact/Ud2vkvJv4WQEtYWMPio9az: a yes lets it merge once built, crash tests green, a fresh PASS, one merge tool option and the guard's added rules included; the standard's texts, the `/atrio` window and the release stay apart; (2) the credit for the full test. On each yes: a decision record, then a line to the TL or `-24/cto/4` to the bench TL.
@@ -33,7 +33,7 @@ Last event covered: 2026-12-23 00:21 local. **THE PUSH** (`2026-12-23-clutch-bui
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261223-1/cto/4`, `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
-- **Architect** ("Atrio architect agent"): next rulings `-22/cto/8`, `-19/cto/2`, `-20/cto/4`.
+- **Architect** ("Atrio architect agent"): next rulings `-22/cto/9`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): merges its driver; next rulings `-24/cto/4`, `-10/cto/14`, `-14/cto/42`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): idle; the site holds no trial result; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`.
 - Sub-project TLs bring questions to me, not to the CEO.
