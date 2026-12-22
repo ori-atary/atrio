@@ -22,6 +22,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-22 22:27 UTC The Architect's ten corrections to the contract (atrio-20261222-22/architect/9) are passed to the engine, run, world, words and standin lanes, each its own; the guard's lane has none. The bench gave a Linux container for the leash and the kill test.
 - 2026-12-22 22:20 UTC All six workers run since 22:20 UTC: engine a9d15e081501a873a (Opus), world abfdb69934161c8fb, run a8776bb3d24a8d8e1, words a718d7a0c8fd56fd9, standin afde786486d908bc9, guard a357d9123ec5d8865. To add once the first files stand: the one command around the engine that the long test's side C needs (tools/atrio_task.py).
 - 2026-12-22 22:17 UTC All lanes: opened; one worker each, started together; the bench and these lanes share the machine, targeted tests only.
 - 2026-12-22 22:17 UTC The first live try (Definition of Done 2): MET on Windows: allowed acts run once the tools are named in the start line, refused ones are refused, one last answer comes back, the hook sees the folder.
