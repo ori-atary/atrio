@@ -4,7 +4,7 @@ Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
 Last event covered: 2026-12-22 08:50 UTC (v2.7.2 is TAGGED at 5d3e75f; v2.8's joined branch is being built; the Architect is released). Seat generation 3.
-v2.7.2 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
+v2.7.2 is tagged. Open briefs: 
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. A FAIL, a gated text and a hard line still stop. Nothing of this enters a text that ships.
@@ -29,7 +29,7 @@ v2.7.2 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **6
 
 ## Work in flight (agent task ids, brief ids)
 **Two agents are running:** worker `a8e8bd42e819178b9`, lane **Joined28**, `issue/atrio-20261222-6-joined28` from `main`: cherry-picks the six lanes, proves the gated texts word for word, tests, and pushes ONCE. Helper `a932a0f550c826e3b`: why the full suite took 56 minutes, and the remedy.
-**v2.7.2 IS TAGGED at 5d3e75f** (10:48 local, `atrio-20261222-6/cto/15`; the public check green on all three systems); "released" to the Architect as `atrio-20261222-12/tl/3`, with two docs items for v2.8 (`docs/seat-files.md`, `docs/harness-facts.md`). Left of it: the final spend.
+**v2.7.2 IS TAGGED at 5d3e75f** (10:48 local, `atrio-20261222-6/cto/15`; the public check green on all three systems); "released" to the Architect as `atrio-20261222-12/tl/3`, with two docs items for v2.8 (`docs/seat-files.md`, `docs/harness-facts.md`). Its final spend is told (`atrio-20261219-1/tl/23`): about 640M of 752M, an estimate.
 **THE CEO'S THREE GOES ARE IN:** `board/decisions/2026-12-22-go-v2-8-several-team-leads-wording.md` (c5dc429), `2026-12-22-go-v2-8-public-check-triggers.md` (e8e3e25), beside `2026-12-22-go-v2-8-wording.md` (eff3746). His conditions: the named Team Lead's whole live cycle before the tag, or both of its texts stay out;
 `check.yml` seen working on GitHub before its merge. **When the joined head stands: its hash to the CTO at once** (it writes the one go record), then the review and the live cycle side by side, and look that the push's run started; a gated line that had to change goes to the CTO first.
 **Before the merge run:** the 60-minute proposal to the CTO, and the CTO's hold on the other teams.
@@ -129,5 +129,5 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 
 ## Checklist
 - [x] v2.7 and v2.7.1 tagged; the CTO's 12-21 scope accepted.
-- [ ] v2.7.2: TAGGED; left: the final spend.
+- [x] v2.7.2: tagged at 5d3e75f, final spend told.
 - [ ] 2.8: six lanes built and reviewed; left: the CEO's three goes, the joined branch and its review, the live cycle, the time limit, the merge, the cut, the tag.
