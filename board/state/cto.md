@@ -4,19 +4,20 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 10:01 local: booted again after the compaction; v2.7.2's second merge run still goes; the CEO is told the state, the key relay and his three open points. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 10:07 local: v2.7.2's cut is MERGED at 5d3e75f; the CEO is asked for the go on its note. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, then `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: ONE release named **v2.8** (no v2.8.1; several Team Leads included), tagged; the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
 - **His answers:** one joined release; the benchmark's key from today, before the tag; until 2027-01-05 a limit is twice the central estimate and crossing it is reported, not a stop (never in a text that ships, never told to the benchmark's arms); the plugin comes with version 3.
-- **v2.7.2** (`atrio-20261219-1`): the cut `issue/atrio-20261219-1-cut272` at 001c1cf was refused at 09:08 for time only (3,600 s; no failed test); its second run goes since 09:08, to about 10:09 at the latest. If that times out too, the TL brings me the choice, no further try. Then the public check at the merge commit (about 30 minutes, green on Linux, Windows and macOS), his go on the note, the tag. NOTHING touches the gauge, its hooks, their setup text or STANDARD §8 before that tag, nor in v2.8.
+- **v2.7.2** (`atrio-20261219-1`): MERGED at 5d3e75f5b976f9af6566286f313c4c01257e30c9 (required check 6207 passed, 5 skipped, 56 min 15 s; `/tl/22`). The note is read whole; the gauge and STANDARD §8 are the same as at the signed 7f109de. The public check there, run 51006931805, goes since 10:06. Asked 10:07: his go, to tag when it is green on all three systems. Until the tag no docs or code to main. NOTHING touches the gauge, its hooks, their setup text or STANDARD §8 before that tag, nor in v2.8.
 - **v2.8** (`atrio-20261222-6` and `-12`): lanes Words28 (go at eff3746) and Templates28 (93dcbea) are ready; GuardQuote28, SeatWords (gated; one must-fix from the Architect), SeatForms and PublicCheck154 (gated; in review) are in work. One joined branch, one fresh review, one merge run after v2.7.2's tag. Matcher28, PR 16's run and PR 14, 11, 13 come after v2.8. The TL's times: the joined head reviewed 10:45 to 12:15 local, then about 70 minutes.
 - **Before v2.8's tag, no exception:** one whole live cycle of a named Team Lead, on Windows, beside the review (12M, limit 24M; `-12/cto/2`, `/cto/4`). After the tag: the output trial, his `/atrio` window, the pilot's figures.
+- **v2.8's merge run may not fit its 60 minutes:** v2.7.2's took 56 on a quiet machine, against 32 last night; the TL looks for the cause and brings a proposal before that merge.
 - **Merge runs need a quiet machine:** three teams beside a run made it slow. Hold everybody's tests, builds and containers from the start of v2.8's run.
 - **Models** (`2026-12-22-go-models-5-6.md`): CTO and TL Opus 5.6 medium; Architect and reviewers Opus 5.6 high; workers and helpers Sonnet 5.6 medium. Claude Code 2.1.354.
 
 ## Mine next, in this order
-1. **End `hold/quiet-0901`** the moment the TL says that the merge run is over: one line to the bench TL (the Linux machine is then its own: the way back, the OS half, the network try) and one to the vscode TL.
+1. `hold/quiet-0901` is over (told both teams 10:06). **Before v2.8's merge run: a new hold,** to the bench TL and the vscode TL.
 2. **v2.7.2's note to the CEO** (`skills/atrio/RELEASE.md` at the merge commit): the commit to tag, the suite's count, the green public check, the Architect's docs line (given for main at 1cba18c). On his go the tag is mine (`docs/releases.md` step 4), then the scratch install (step 5), then the TL's joined merge may start.
 3. **The gated texts of v2.8,** SeatWords and `check.yml`, one page, expected about 09:30: read, bring to him, then ONE go record for the joined head (`branch:`, `head:`, `paths:`), with the proof that lane A's texts are unchanged against eff3746.
 4. **11:30: the guard lane.** Not clean: v2.8 ships without it (his yes covers it); its three gaps stay private.
@@ -33,7 +34,7 @@ Last event covered: 2026-12-22 10:01 local: booted again after the compaction; v
 - **Sub-project TLs** bring questions to me, not to the CEO; a publishing yes they take only from him in their own window.
 
 ## Work in flight
-- No sub-agent and no background task of mine runs.
+- One background task of mine: it waits for run 51006931805 and lists its jobs. No sub-agent.
 - The briefs in work: `atrio-20261219-1` (v2.7.2), `-22-6` and `-22-12` (v2.8), `-22-13` (the panel), `-22-10` and `-22-14` (the benchmark). Accepted today: `-22-4`, `-22-15`.
 
 ## Decisions and where each is recorded (`board/decisions/`)
@@ -51,12 +52,12 @@ Last event covered: 2026-12-22 10:01 local: booted again after the compaction; v
 - None.
 
 ## Messages sent, not yet acknowledged
-- `hold/quiet-0901` GOES ON (told the bench TL and the vscode TL at 09:10). The stray search is gone (`-14/tl/10`), the TL knows; the machine was at 6% at 09:09. It ends with the TL's message that the run is over.
+- `hold/quiet-0901` is ended: told the bench TL and the vscode TL at 10:06, no ack needed.
 - No ack is awaited. Acked: `atrio-20261222-14/cto/12` to `/cto/14`, `atrio-20261222-12/cto/5` (lane SeatGuard, its own branch from main).
-- To the CEO, open: item 153 (asked again 09:58); one click for the pull request of the panel's parts D and A; the 0.5.0 release page; `merged.tar` to delete.
+- To the CEO, open: the go on v2.7.2 (asked 10:07); item 153 (asked again 09:58); one click for the pull request of the panel's parts D and A; the 0.5.0 release page; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/5`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/14`; `atrio-20261222-14/architect/3`; `atrio-20261222-12/architect/1`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/22`; `atrio-20261222-6/tl/5` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/5`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/14`; `atrio-20261222-14/architect/3`; `atrio-20261222-12/architect/1`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
