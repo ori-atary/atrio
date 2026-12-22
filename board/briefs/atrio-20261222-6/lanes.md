@@ -208,6 +208,7 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
   skills): the check in C, the skills in D, together.
 
 ## Lane states
+- 2026-12-22 07:12 UTC Lane GuardQuote28: both reviewers have read 404daa2 whole and hold their probes for the quiet hold's end; no verdict yet. Each expects to confirm at least one must-fix.
 - 2026-12-22 07:04 UTC Lane GuardQuote28: built at 404daa2 (local; Sonnet 5.6, medium; about 227k of context; four commits): its worker reports all six ensures met; the six guard and copy test files pass at the last full run. Replaying this machine's own commands through both guards, six of 66,782 answers were newly refused: two rightly, two mended, two not yet confirmed as mended. In two reviews (Opus 5.6, high), reading first. Left for after the quiet hold: `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, and the replay.
 - 2026-12-22 06:42 UTC Lane GuardQuote28: opened (`/cto/9`), one Sonnet 5.6 worker (medium), local commits only; then two fresh Opus 5.6 reviews. The reviews of PR 16, 14 and 11 start when v2.7.2's merge run is over.
 - 2026-12-22 06:52 UTC Lane PublicCheck154: S1, N1 and N2 are in, head 54a574e (local; Sonnet 5.6, medium; about 80k of context; two commits, one comment line in `check.yml` alone in the first); targeted tests passed. Its diff goes to the CTO on one page with SeatWords; the joined branch's review reads the three changes.
