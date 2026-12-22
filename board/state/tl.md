@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 00:26 UTC (hold `/cto/14` read: waiting for the CTO's "both are quiet", then CIGate1's third merge run). Seat generation 3.
+Last event covered: 2026-12-22 00:27 UTC (both TLs quiet; CIGate1's third merge run started 00:27 UTC, background task bqn3cr38e). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M central, 550M ceiling, every window counted) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -25,8 +25,8 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M centra
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**No sub-agent and no shell task is running.** CIGate1's merge was refused twice at the suite's 3,600 s limit (evidence in its lane line). **FIRST: on the
-CTO's word that the other TLs are quiet (`atrio-20261219-1/tl/1`), start the third run** with nothing of mine beside it: `tools/merge.py
+**RUNNING: CIGate1's third merge run, shell task bqn3cr38e, since 00:27 UTC; no sub-agent. Run nothing beside it.** CIGate1's merge was refused twice at the suite's 3,600 s limit (evidence in its lane line). The CTO's word came;
+**the third run is this command** with nothing of mine beside it: `tools/merge.py
 issue/atrio-20261219-1-cigate1 8fdf73e457ae3c6174526f12eeeb1ad829b84a84 --brief atrio-20261219-1`, a background task. By hold `/cto/14`: start only when the
 CTO says both TLs are quiet; record the run's time by test file (from the times of its folders under the pytest temp folder, read before they are
 cleaned); tell the CTO at once when it ends, passed or not, since that ends the hold. If it is slow too, no fourth run: bring the measured cause. The
@@ -80,7 +80,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 ## Messages sent, not yet acknowledged
 - 2026-12-21 23:55 UTC to the CTO and the Architect: handed over in place (no reply needed). The Architect holds docs commits until "released".
 - 2026-12-22 00:09 UTC to the CTO, `atrio-20261222-6/tl/2`: lane A ready for the CEO; acked with `/cto/4`.
-- 2026-12-22 00:26 UTC to the CTO, `atrio-20261219-1/tl/1`: answered by hold `/cto/14`; the CTO's "both are quiet" is still to come.
+- 2026-12-22 00:26 UTC to the CTO, `atrio-20261219-1/tl/1`: answered: hold `/cto/14`, then "both are quiet" at 00:27.
 
 ## Message ids handled since the last hand-over
 - `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`; `atrio-20261222-6/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; the night plan.
