@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 02:31 local.
+Refreshed: 2026-12-22 03:05 local.
 
 ## Decisions waiting
 
@@ -17,7 +17,8 @@ Refreshed: 2026-12-22 02:31 local.
 - 2.8's wording: one go for all of it, at head `eff3746`.
 - First thing: a fresh `/atrio-vscode-tl` window, which ends the hand-over buttons (one small fault left). There, his yes to push its state file, and to two small edits its Team Lead made to its own role skill (12-19 and 12-22; `atrio-20261222-4/cto/6`).
 - With 2.8's tag: 2.8.1's grant, the faster merge check (item 22), and who the first outside user is (`docs/consults/atrio-20261222-9.md`).
-- The AGENTS.md text of PR 14: his go, when the CTO brings it with the Architect's added line.
+- The AGENTS.md text of PR 14: his go; the text is ready with the Architect's added line, not urgent.
+- Before a release carries the plugin: one standard for each project, as he decided on 12-13, or one for the machine, as the plugin does it now (item 153). Recommended: one for each project.
 - The benchmark's grant, when the CTO brings the numbers, with four points on its method (`2026-12-22-request-multi-agent-research.md`).
 - The portal Validate on `plugins/claude-code` (`2026-12-21-duet-report-choices.md`): no date.
 
