@@ -464,7 +464,8 @@ usually takes reads "not measured yet" until a measured run of an adopter exists
 numbers as an adopter's.
 
 **The record, before the window closes.** Write `.claude/atrio_record_<YYYY-MM-DD>.md` (a later window of the same
-day adds `-2`), in this window, and commit it by the road section 2 step 7 gives for governing files. Then, where a
+day adds `-2`), in this window, and, where git does not ignore it, commit it by the road section 2 step 7 gives for
+governing files; never force-add it. Then, where a
 remote exists, push the setup's commits, as the one page named: the merge tool reads its config from the remote's
 integration branch. Push only if the page named it and the CEO did not exclude it. If other commits would go with
 them and the page did not list them, ask first. Never force a push. If `.claude/atrio.json` is not on the remote's
