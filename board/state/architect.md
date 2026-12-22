@@ -3,15 +3,15 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 06:28 local: v2.7.2 is signed on Linux at `7f109de` and not on Windows 11 (two runs); the docs say so**
-(`docs/facts.md` alone; releases, adopting, gauge-failures with gate 5's table row, seat-files, harness-facts, forward lines on `-19-1` and
-`-22-9`). **OPEN, urgent, for the CEO's morning: the consult `atrio-20261222-11`** (the CTO's brief: can gate 1 hold a new record in a continued
-turn and never loop; four questions, 80 lines, nothing built): answer in `docs/consults/atrio-20261222-11.md`, ack with it.
-No hold is on. Bash, not PowerShell (`fee4416`).
+**Last event covered: 2026-12-22, 06:31 local: the consult `atrio-20261222-11` (gate 1 and a new record in a continued turn) is answered**
+(`docs/consults/atrio-20261222-11.md`): yes, at most three blocks by the gauge's own count; the limit is fair as it stands; a mend costs
+8M / 13M plus both signings. The choice is the CEO's this morning; no lane opens before it. Before it: v2.7.2 is signed on Linux at
+`7f109de`, not on Windows 11 (two runs), and the docs say so (`765646f`, `805f55e`). No hold is on. Bash, not PowerShell (`fee4416`).
 **Generation 3;** the CTO is generation 4, the TL generation 3.
 
 **Next, in order:**
-1. **Consult `atrio-20261222-11`** (above). Then: `README.md` line 205 and `docs/vision.md` line 567 say no role has run on Linux; both are
+1. **If gate 1 is mended:** its bound goes into `docs/architecture.md` as a rule when the lane merges; `docs/gauge-failures.md` (gate 1's row, "One
+   miss"). **To the CTO with a wording, not sent yet:** `README.md` line 205 and `docs/vision.md` line 567 say no role has run on Linux; both are
    the CEO's, so the CTO gets the wording. After any later signing run or merge: the docs it makes untrue, `docs/facts.md` alone.
 2. At my next new start (a compaction does not count: after this one the connectors and PowerShell were still loaded): run
    `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
@@ -67,6 +67,7 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Message ids handled since the last hand-over
 - The CTO, 05:05: `atrio-20261219-1/cto/18` (c), the `[skip ci]` rule (under Local procedures; no reply needed).
+- The CTO: `atrio-20261222-11/cto/1` (answered by `/architect/1`).
 - The CTO, 06:06: `atrio-20261222-6/cto/6` (handled: under Next, 1 and 3; no reply needed).
 - The TL: `atrio-20261219-1/tl/10`, released after Gauge272 (done).
 - The TL, about 05:03: its release after PR 9 and PR 10 (no id; done).
