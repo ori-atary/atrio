@@ -3,13 +3,13 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 23:05 local: `atrio-20261222-6/tl/49` answered: nothing held against PR 14; consult `-22-3` has its line to v2.9 (`06a3a2ed`).** Generation 3. No sub-agent runs; nothing of mine
+**Last event covered: 2026-12-22, 23:05 local: `atrio-20261222-6/tl/49` answered (PR 14: no objection); the CEO's word on budgets taken in.** Generation 3. No sub-agent runs; nothing of mine
 is half-written. `main` is free until the TL announces a merge run; then nothing of mine on it until the TL says it is over.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
 
 **Next, in order:**
-0. **First: brief `atrio-20261222-22`, the design of 2.9's team engine** (40M central, 100M at most, this window counted: few, large steps). Step 1 is done: the targets,
+0. **First: brief `atrio-20261222-22`, the design of 2.9's team engine** (estimate 40M; no limit since `2026-12-22-budgets-go-quiet-estimates-stay.md`: at twice it, one dated line on why; few, large steps). Step 1 is done: the targets,
    `team-engine/targets.md` in the installation's private folder, are agreed (`-22/cto/2`). **Step 2 starts only on a line from the CTO,** with the early look's numbers, or without them on the morning of 2026-12-23.
    Read then `architect-notes.md` beside it: what to read first, the plan for the three designers, my leaning (never shown to them). **Who they are is ruled** (`/cto/3`, the brief's end):
    designers and attackers are my helper, each fresh, on Opus 5.6 at extra-high effort; I save each text whole before I read the next. "A person decides" means the TL. Clearing worktrees is part of this design. Figures, the designs and any guard gap stay in the private folder; the public design is `docs/consults/atrio-20261222-22.md`.
@@ -32,7 +32,7 @@ is half-written. `main` is free until the TL announces a merge run; then nothing
 - **The CEO, 2026-12-22:** the README, the manual's opening with its links and the website: yes
   (`board/decisions/2026-12-22-yes-readme-manual-and-website.md`); this seat on Opus 5.6 at high effort, helpers on Sonnet 5.6 at medium, stated in the spawn
   (`2026-12-22-go-models-5-6.md`); the sub-projects' TLs may consult me directly, one message back, filed by them
-  (`2026-12-22-sub-project-tls-consult-the-architect.md`); one release that day, v2.8; budgets doubled until 2027-01-05, in this project's own work.
+  (`2026-12-22-sub-project-tls-consult-the-architect.md`); one release that day, v2.8; **no work stops or asks for tokens,** estimates and retros stay.
 - **Standing:** no co-author or attribution line in any commit; milestones only with the TL; the manual, README, vision and standard are under the
   CEO's gos; tokens, never dollars, to the CEO; no side quests.
 - **Leave alone:** `docs/proposals/`; the question in `board/briefs/atrio-20261222-1.md`; in the checkout, `merged.tar` and the settings backup.
@@ -50,7 +50,7 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-`seat/architect/26` to the CTO, 23:05: booted; the role skills' own hook does not list `Monitor`, a suggestion for item 173. No answer is due.
+`seat/architect/26` to the CTO, 23:05: booted; the role skills' own hook does not list `Monitor`, a suggestion for item 173. Acked, the CTO's in-place line: it goes into brief `-23` and item 173.
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: an allow list; the bench TL files it.
 
 ## Message ids handled since the last hand-over
@@ -69,13 +69,13 @@ The scratch folder: `doccheck.py`, `linkcheck.py`, `edlib.py`, `part_a.py` (`lin
 `b_split.py`, `b_use.py`, `b_rev.py` (the measures of `-22-7`). Rebuilt if lost.
 
 ## Honest misses
-- 2026-12-22: `-20` cost 33.4M against a ceiling of 24M and I did not stop or say so: read the spend at half the grant.
+- 2026-12-22: `-20` cost 33.4M against 24M and I did not say so: read the spend at half the estimate.
 - 2026-12-22: `sed -i` turned a CRLF page into LF, twice: edit with `edlib.py`. A trial was priced at another project's context size, caught before it went:
-  a price names the size it rests on. Times written before the clock was read.
+  a price names the size it rests on.
 - 2026-12-22: a sentence with "only" or "no other" written unchecked (the CTO's catch). A new harness fact not held against the texts that rest on it: a
   trio stood still. A "did not act before" not read in the older version's code. A table not read, only its paragraphs.
 - 2026-12-19: a docs line for a release given without reading `docs/facts.md`: grep `docs/**` for the release before it and for "not released".
-- 2026-12-16 to 12-18: a path made CEO-gated without asking what else reads the class; a docs check run on no paths; an id made up by me.
+- 2026-12-16 to 12-18: a path made CEO-gated without asking what else reads the class; an id made up by me.
 
 ## Lessons
 - A check that finds nothing is tried on a known-bad input, and stops the commit by its exit code in the same chain, never through a pipe.
