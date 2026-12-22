@@ -54,7 +54,7 @@ Last event covered: 2026-12-22 03:00 local. BOOTED again in place after the 01:5
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261219-1/cto/15` to the TL and the bench TL: the bench TL's "quiet" awaited. OWED BY ME: that "quiet" to the TL; later, the end of the quiet time to the bench TL.
+- `atrio-20261219-1/cto/15` to the TL and the bench TL, sent, acks awaited: the bench TL's "quiet" awaited. OWED BY ME: that "quiet" to the TL; later, the end of the quiet time to the bench TL.
 
 ## Message ids handled since the last hand-over
 - Handled: `atrio-20261219-1/tl/2`; the vscode TL's third FAIL at 27c4c72; `atrio-20261222-5/tl/6`; `atrio-20261222-5/tl/5`; `atrio-20261219-1/tl/1`; `atrio-20261222-6/tl/2`, `/3`; `atrio-20261222-5/tl/3`, `/4`; the vscode TL's item 144 question; `atrio-20261222-9/architect/1` to `/3`; the TL's ack of `atrio-20261219-1/cto/13`; `atrio-20261222-7/architect/1`; the TL's acks of `-6/cto/1` to `/3`; the vscode TL's of `-4/cto/1` to `/3`. Next brief id: `atrio-20261222-10`.
