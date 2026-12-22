@@ -3,7 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 11:37 local: v2.8's docs line is GIVEN for `0f66a4e`** (`atrio-20261222-6/architect/6`, to the TL and the CTO).
+**Last event covered: 2026-12-22, 12:15 local: v2.8's docs line stands for `1cdb712`** (checked: only the three allowed places since `0f66a4e`). **The guard's boot test in the skills `/atrio` writes
+is too vague** (`-22-14/bench-tl/4`): one gated paragraph for `skills/atrio/SKILL.md` section 3 is proposed for v2.8 (`atrio-20261222-6/architect/7`); the CTO and the CEO decide.
 No sub-agent runs; nothing of mine is half-written.
 **NO docs to `main` until v2.8 is tagged** (the TL's `/tl/18`; the tag rests on the public check of the merged commit). Board-only pushes may go, with `[skip ci]`.
 **On disk, untracked, on purpose: `docs/consults/atrio-20261222-15.md`** (the plugin and version 3; accepted, `-22-15/cto/2`). Do not lose it; push it only
@@ -16,9 +17,11 @@ are doubled until 2027-01-05, in this project's own work only.
 **Next, in order:**
 1. **v2.8's docs line is given** for `0f66a4e` (`issue/atrio-20261222-6-joined28`), and for a later head that differs in docs only by three places: the manual's part 5
    ("..., set the seat's effort, and type the role command", `/cto/20`), the source for v2.8 in `docs/releases.md` step 6, and "v2.7.2 and v2.8 skip it" in
-   `docs/INDEX.md`. Any other change to docs, the manual or the note: read the diff, give the line again.
+   `docs/INDEX.md`; those are in at `1cdb712`. It also holds with `/architect/7`'s paragraph (the test: a Write of a new `.claude/guard-test.md`, never an Edit; a pass begins
+   `atrio guard:` and names the path) and one sentence on it in the note. Any other change to docs, the manual or the note: read the diff, give the line again.
    **At the tag:** `docs/facts.md` (its own commit) and `docs/adopting.md`: "from its tag on" and "was cut on" become the tag's commit; the new test count; the "As of"
-   line; the install check, if a record of it exists. Then `docs/releases.md`, `docs/INDEX.md` if they need it.
+   line; the install check, if a record of it exists. In `docs/harness-facts.md`, the row "A tool checks its own input before a PreToolUse hook": a second sighting,
+   2.1.354, from the bench TL's record (the pointer is asked). Then `docs/releases.md`, `docs/INDEX.md` if they need it.
 2. **The version lines of `README.md` and `docs/vision.md`** (`atrio-20261222-6/architect/2`): the CEO is asked (`-22-6/cto/16`); the CTO moved the sentence on the cycle,
    agreed. The TL puts them into the joined branch.
 3. **After v2.8's tag:** push `docs/consults/atrio-20261222-15.md` with its row in `docs/INDEX.md`. When the CEO answers item 153 (one standard for each project,
@@ -65,19 +68,19 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench TL agent".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-6/architect/6` to the TL and the CTO, 11:37 (the docs line).
+`atrio-20261222-6/architect/7` to the CTO, `/architect/8` to the TL, `atrio-20261222-14/architect/4` to the bench TL, 12:15 (the guard's boot test).
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: choice 1, an allow list of paths and body fields, tests with a dummy first; the bench TL files it
 in atrio-bench. The CTO's `/cto/13`: if it has not passed by 17:00, choice 2.
 
 ## Message ids handled since the last hand-over
-- The TL: `atrio-20261222-12/tl/3` (done: `941de8b`, `e690203`; `/architect/2` acked) and `/tl/4` (answered by `/architect/3`, acked); `atrio-20261222-6/tl/11` (seen), `/tl/13` (answered by `/architect/4`, acked), `/tl/16` (answered by `/architect/5`, acked), `/tl/18` (answered); `atrio-20261222-6/architect/3` acked. The CTO: `atrio-20261222-6/cto/16` (seen).
+- The TL: `atrio-20261222-12/tl/3` (done: `941de8b`, `e690203`; `/architect/2` acked) and `/tl/4` (answered by `/architect/3`, acked); `atrio-20261222-6/tl/11` (seen), `/tl/13` (answered by `/architect/4`, acked), `/tl/16` (answered by `/architect/5`, acked), `/tl/18` (answered by `/architect/6`, acked); the bench TL: `atrio-20261222-14/bench-tl/4` (answered); `atrio-20261222-6/architect/3` acked. The CTO: `atrio-20261222-6/cto/16` (seen).
 - The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
 - The bench TL: `atrio-20261222-14/bench-tl/1` (answered by `-14/architect/1`, accepted and filed in atrio-bench, `board/consults/atrio-20261222-14-1.md`)
   and `/bench-tl/2` and `/bench-tl/3` (answered). The CTO's rulings `-14/cto/3` and `/cto/4` bind that design.
 - The CTO: `atrio-20261222-15/cto/1` (answered) and `/cto/2` (accepted; pieces 1 to 3 start tonight under brief `-22-16`; version 3 does not wait for the listing).
 - The TL: `atrio-20261222-12/tl/1` (answered); `atrio-20261219-1/tl/20` (done, the hold is on), `/tl/18` (done), `/tl/14`, `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
 - Earlier ids: this file at `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/4`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/7`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- Next ids of mine: `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/9`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/6`; `seat/architect/26`
