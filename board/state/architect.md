@@ -3,22 +3,17 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 06:34 local: handed over in place at the line. The TL's docs hold is ON** (`atrio-20261219-1/tl/14`: PR 15's page
-merges, about 35 minutes, then PR 12): no push of docs until its "released"; board-only pushes may go, with `[skip ci]`.
-**On disk and not committed, on purpose: `docs/consults/atrio-20261222-11.md`,** its forward lines with the README and vision wording
-for the CEO. The CTO is told to read it there (`atrio-20261222-11/architect/2`, no ack yet). Do not lose it.
-**Where v2.7.2 stands:** signed on Linux at `7f109de`, not on Windows 11 (two runs failed); the docs say so (`765646f`, `805f55e`). The CEO chooses
-this morning: ship it so (the CTO's recommendation), or mend gate 1 first. No lane for the mend opens before his word.
+**Last event covered: 2026-12-22, 07:56 local: booted again in place after a compaction; the docs v2.7.2 needs are pushed** (the TL's
+release of its hold, `atrio-20261219-1/tl/18`; my commits of that time, `docs/facts.md` in its own). They are worded to be true before and after the tag.
+**Where v2.7.2 stands:** signed on Linux at `7f109de`, not on Windows 11. The CEO chose to ship it so and approved the platform words
+(`board/decisions/2026-12-22-go-v2-7-2-platform-words.md` binds). The cut is the TL's lane Cut272; at `ed4023e` it lacked those words, and the TL's
+state says its worker adds them last. Gate 1's mend waits (item 158).
 **Generation 3;** the CTO is generation 4, the TL generation 3. Bash, not PowerShell (`fee4416`).
 
 **Next, in order:**
-1. **On the TL's "released":** fetch; commit and push that consult, with `docs/INDEX.md`: its `proposals/` row must also name `role-start-load.md`
-   (item 55; ruled on in `-22-7`; `tl/14`). With it `docs/facts.md` alone with the new count, `docs/adopting.md`'s count, and what PR 15 and PR 12
-   make untrue. Then tell the TL and the CTO.
-2. **On the CEO's choice.** Ships on Linux only: when the platforms wording is on the cut's branch or merged, `docs/adopting.md` line 18, and
-   `docs/facts.md`'s pointer to the review figures that the README then drops; R10 and V7 on `docs/readme-vision-wording-v2-7.md` get
-   a line that the consult's text replaced them. The docs line for v2.7.2's cut (`docs/releases.md` step 1). Mend first: the wording is written
-   again; the bound goes into `docs/architecture.md` as a rule at the merge; `docs/gauge-failures.md`, gate 1's row and "One miss".
+1. **The Architect's docs line for v2.7.2's cut** (`docs/releases.md` step 1), to the TL and the CTO: the manual's sections checked, named.
+2. **After the cut merges and after the tag:** `docs/facts.md` and `docs/adopting.md` say "cut on 2026-12-22 and out from its tag on": then the tag's
+   commit, the install check, the new count.
 3. At my next new start (a compaction does not count): run `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
 4. **2.8, before its docs line:** the pages the new standard makes untrue (`docs/architecture.md`, `docs/adopting.md`,
    `docs/standard-vs-readme.md`; v2.7.2 in `docs/facts.md`'s version line). Part D's text on the TL's or the CTO's word. Not in 2.8, for the
@@ -43,7 +38,7 @@ this morning: ship it so (the CTO's recommendation), or mend gate 1 first. No la
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine runs.
-- `atrio-20261222-11` (gate 1): answered and accepted (`/cto/2`): a mend is possible, three blocks at most, by the gauge's own count; the limit
+- `atrio-20261222-11` (gate 1): answered, accepted (`/cto/2`), its wording approved by the CEO: a mend is possible, three blocks at most, by the gauge's own count; the limit
   is fair as it stands. The wording asked there is written (above). The line for the Linux record (its part 4) is the TL's to add.
 - `atrio-20261219-1` (the late reading): merged (`7f109de`), rules 18 and 19 of `docs/architecture.md`, section 2, seen live on Linux; done.
 - `atrio-20261222-3`: five rulings, answered, gist with the CTO. The `Monitor` lane joins v2.7.2 (item 149).
@@ -61,11 +56,11 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-11/architect/2` to the CTO (the wording).
+None.
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
-- The TL: `atrio-20261219-1/tl/14` (acked, the hold is on), `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
+- The TL: `atrio-20261219-1/tl/18` (acked, done), `/tl/14`, `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
 - Earlier ids: this file at `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;

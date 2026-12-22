@@ -397,9 +397,16 @@ and no longer holds: the merge tool's `_DROPPED_ENV` is gone. Read on `main` at 
   run; the two copies stay equal to their home; and a scan of the source fails on a git start outside `run_git`.
 - The limits, as the test and the review name them: the scan sees a command written in the call or assigned in
   the same function, not one built elsewhere or with `+=`, an annotated assignment or at module level (the
-  review's should-fix, for the backlog). And the helper covers the tools' own git calls only: a command a role
+  review's should-fix, for the backlog; closed on 2026-12-22, the last paragraph). And the helper covers the tools' own git calls only: a command a role
   or a reviewer types with `GIT_DIR` set still obeys it, which is what layers 2 and 3 are for. Layer 3 is not
   built.
+
+**The scan's gap is closed** (2026-12-22, `ec019d2`, backlog item 125, pull request 12). The scan now also sees a
+command held by a name through `+=`, an annotated assignment, a `for` target, a parameter's default or a `global` or
+`nonlocal` write, and follows it from name to name in the function, an enclosing function or the module. Still beyond
+it, as the test's own text lists: an attribute, a `:=` or tuple target, an argument passed in by a caller, a command
+changed in place (`cmd.extend(...)`), and one run through a runner of another name. A few local bindings can raise a
+false alarm, which fails loudly and names the line.
 
 ## A17 (2026-12-19): a role window compacted further under its setting than the gap the standard calls the largest measured
 

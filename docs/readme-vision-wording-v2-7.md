@@ -380,3 +380,6 @@ On Linux and macOS the test suite passes in the public check, but no role has be
 
 **When:** the lines understate and mislead no adopter into a failure, so they can wait. v2.7.2 plans a signed role
 cycle on Linux, which changes both again. Recommended: one change, with v2.7.2.
+
+**Replaced on 2026-12-22, both R10 and V7.** Neither is applied. The CEO approved other texts for v2.7.2, and those
+bind: `board/decisions/2026-12-22-go-v2-7-2-platform-words.md`.

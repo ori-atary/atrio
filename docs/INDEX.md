@@ -42,7 +42,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `architecture.md` | **the architecture's standing rules,** in one place: the module map and its boundaries, the conventions, the interfaces between modules, the dependency list, the decisions in force, each with where it was decided. STANDARD §2 and §3 make this the page where a rule starts to bind |
 | `facts.md` | the public facts the website quotes: what ATRIO is, version, prerequisites, install, the platform table, limitations. Its headings are fixed; each change is one commit, pointed to the CTO |
 | `manual.md` | "Working with a trio": the one page for a person new to ATRIO who will be a project's CEO, in twelve short parts with links to the deep pages (consult `atrio-20261217-8`, part 2). Released with v2.7 on 2026-12-19, and the README links it. It changes only on the CEO's go |
-| `readme-vision-wording-v2-7.md` | the exact replacement text for `README.md` and `docs/vision.md`, place by place, for v2.7: a proposal for the CEO's one go with the manual (consult `atrio-20261217-8`, part 3; scope `atrio-20261216-2/cto/74`). Applied with v2.7; a record since, except for the open proposals at its end (R10 and V7, 2026-12-22) |
+| `readme-vision-wording-v2-7.md` | the exact replacement text for `README.md` and `docs/vision.md`, place by place, for v2.7: a proposal for the CEO's one go with the manual (consult `atrio-20261217-8`, part 3; scope `atrio-20261216-2/cto/74`). Applied with v2.7; a record since; the two proposals at its end (R10 and V7, 2026-12-22) were replaced by the texts the CEO approved for v2.7.2 |
 | `adopting.md` | install, the status of every part, the test count, the detail behind the platform table, the repository's layout |
 | `adopting-existing-roles.md` | for the CEO of a project that already runs its own roles: what `/atrio` does there, in order, what it keeps, what the CEO decides, how to go back; each step traced to the skill's section |
 | `atrio-guard.md` | the guards: each rule and its strength, the named limits, the lock-out roads, the live-test record |
@@ -56,7 +56,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `harness-facts.md` | each Claude Code behaviour the standard rests on, with its source and version, and what is still open |
 | `migrating-to-atrio.md` | the rename to ATRIO: what changed, how to move over and back, what ran here |
 | `vision.md` | the long README, moved here on 2026-12-15 when the CEO's short README replaced it: why ATRIO exists, the five principles, the full getting-started walkthrough and the known limitations. **The CEO's text:** the README links its principles and limitations here |
-| `proposals/` | plans for a coming release, written outside the role windows and kept as dated records: `v2-7-2-trimmed.md` (adopted as v2.7.2's plan on 2026-12-21; its Claude Code version was replaced by 2.1.354 on 2026-12-22), `2-8-tl-independence-and-task-contracts.md` (items 142 and 143). Not kept true by the Architect |
+| `proposals/` | plans for a coming release, written outside the role windows and kept as dated records: `v2-7-2-trimmed.md` (adopted as v2.7.2's plan on 2026-12-21; its Claude Code version was replaced by 2.1.354 on 2026-12-22), `2-8-tl-independence-and-task-contracts.md` (items 142 and 143), `role-start-load.md` (item 55: what a role loads at its start; an input to consult `atrio-20261222-7`, whose part 1 replaces its section 8). Not kept true by the Architect |
 
 ## Records
 

@@ -138,7 +138,7 @@ and says so.
 
 ## A late reading
 
-Merged on 2026-12-22 (`7f109de`) for v2.7.2, which is not tagged yet, as is all that this page marks "v2.7.2". Tested
+Merged on 2026-12-22 (`7f109de`) for v2.7.2. What this page marks "v2.7.2" is not in v2.7.1 or older. Tested
 in the suite, and read against the merged code that day. **Seen live the same day, headless, on Linux in WSL 2,** in the
 run that signed it there (`board/reviews/signing-v2.7.2-linux-20261222.md`): both lines were said at the first reading past
 them, and gate 5 refused four reads, one of them on an estimate 1,762 tokens too high. The wait running out was not seen. On
