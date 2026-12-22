@@ -395,16 +395,38 @@ step of the role's own cycle ("The gates", above); a fault inside a gate lets th
      kept in the state, and `status` does not show it. The seat files are an authority matter: `docs/seat-files.md`.
    - **A state file that cannot be written** (v2.7.2). After ten refused replaces the write raises and its temporary
      file is removed. Before, the state was dropped in silence. A change of the cycle's state is saved before its
-     event is logged, so no line claims a change the state did not take, and a gate's refusal is saved before it is
-     logged or given. A gate then fails open: the turn ends, the call runs, the compaction is not held. `booted` and
-     `handed-off` exit 1. A prompt or post-tool hook says the fault at each run while it lasts. The session-start hook
-     still gives its order to boot again, with the fault line. The Stop, pre-tool and pre-compact hooks cannot carry
+     event is logged, so no line claims a change the state did not take. A refusal of gates 1, 2, 4 and 5 is saved
+     before it is logged or given.
+     - **A gate whose refusal cannot be saved** fails open: the turn ends, the call runs, the compaction is not held.
+     - **Once the refusal is saved it is given,** also when a later write of the same run fails. A hold of gate 2 is saved
+       with its count, so its bound of 10 stands. Where the write that puts the state back then fails, the state stays
+       compacting, with the state it left kept beside it, and the next tool call puts it back; until then gate 4's rule
+       past the short-step line does not act.
+     - **No window is held for good.** With a file that can never be written, gates 1, 2, 4 and 5 refuse nothing. With one
+       that fails at a run's second write, gate 1 blocks once for a record and once for a boot, gate 2 holds at most 10
+       times, and gates 4 and 5 open by their own acts.
+     - **`booted` and `handed-off`** exit 1 and say to run the command again. A `handed-off` whose save failed has marked
+       nothing. Where the mark, or the end of the boot, is saved, the command exits 0, also when the write after it fails.
+       Gates 3 and 6 say what is wrong whether or not the state can be written. With a file that can never be written
+       neither command can pass, and nothing waits for them: the other gates refuse nothing then.
+     - **A prompt or post-tool hook** says the fault at each run while it lasts, after its own text: the short-step line,
+       the hand-over line and the line of a held compaction are still said. A crossing the state could not take is made
+       and logged at the next reading.
+     - **The session-start hook** still gives its order to boot again. When its state cannot be saved, the state on the
+       disk is the last cycle's, and **the coming cycle may go unwatched.** After a hand-over no line comes, gates 2, 4 and
+       5 do not hold until the next compaction, and `booted` passes with no checks. Without one, those gates can act on the
+       old cycle's line, and the hand-over opens them. The fault line says so and names the act: run `status` between
+       steps, and hand over when its last reading is past the hand-over line it prints. The compaction after that hand-over
+       starts a watched cycle again. `status` prints the reading's age: one that stays old means that the file still cannot
+       be written.
+
+     The Stop, pre-tool and pre-compact hooks cannot carry
      a line: they leave it in `<session id>.json.say` beside the state, and the next prompt or post-tool hook says it.
      One write is still dropped in silence: the board note's time, whose loss only repeats the look.
    - **A state file that cannot be read** (v2.7.2). A session's state that is there and cannot be read (cut short,
      no JSON object, or a read refused) is no longer taken for a missing one, which left the gauge silent and wrote
      over the file. It is left as it is. A prompt or post-tool hook says so once for those bytes, and a session-start
-     hook every time, since its context has not heard it; the Stop, pre-tool and pre-compact hooks let the call
+     hook and a typed role command every time; the Stop, pre-tool and pre-compact hooks let the call
      through without a line. `status` names the file and exits 1; `booted` and `handed-off` exit 1. A typed role
      command says it, moves a file whose bytes are no state to `<session id>.json.unreadable` and starts a new one:
      what the old state held, the cycle and a hand-over among it, is lost. A missing file behaves as before, and the
