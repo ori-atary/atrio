@@ -66,6 +66,7 @@ From the Architect (`atrio-20261222-12/architect/1`), all taken; the reviewer's 
 6. To find out: can a later `/atrio` audit write the two role skills back? If so, step 4 also says to run the section again after an audit that changed them.
 
 ## Lane states
+- 2026-12-22 09:10 UTC The live cycle: STARTED on af18d839, Windows, a scratch project set up by section 7 of `skills/atrio/SKILL.md`, its three values read back. The plain seat was claimed by a real session first, its seat file and `tl.md` hashed. The named seat claimed its own seat file, wrote its own missing state file and booted (one `booted` refused first: the new state file had not been read back). The workload is running; the pass conditions are those above, unchanged.
 - 2026-12-22 08:20 UTC Lane SeatForms: READY at 3dd6a4f: its twelve test files are green (650 passed), and `--board` gives the same output at the base and at the head. Not done: undoing each new rule once; the joined branch's review is asked to do it.
 - 2026-12-22 08:10 UTC Lane SeatWords: READY at c5dc429: eight text tests green; the page for the CEO's go is with the CTO (`atrio-20261222-12/tl/2`).
 - 2026-12-22 08:10 UTC Lane SeatGuard: READY at d84fca0: six test files green (1206, 398, 6, 1271, 628 passed); each of its five changes undone fails its test. The joined branch's review reads it.
