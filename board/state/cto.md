@@ -54,7 +54,7 @@ Last event covered: 2026-12-22 10:25 local: the panel's 0.6.0 is built and waits
 ## Messages sent, not yet acknowledged
 - `hold/quiet-0901` is ended: told the bench TL and the vscode TL at 10:06, no ack needed.
 - No ack is awaited; `atrio-20261222-6/cto/14` is acked. The TL waits for my "tagged" before the joined branch. Acked: `atrio-20261222-14/cto/12` to `/cto/14`, `atrio-20261222-12/cto/5` (lane SeatGuard, its own branch from main).
-- To the CEO, open: the go on v2.7.2 (asked 10:07); v2.8's three texts (asked 10:10); item 153 (asked again 09:58); one click for the panel's pull request, D, A and B in one (`design/0.6.0-tls-screens`, asked 10:25), later the yes to release 0.6.0; the 0.5.0 release page; `merged.tar` to delete.
+- To the CEO, open: the go on v2.7.2 (asked 10:07); v2.8's three texts (asked 10:10); item 153 (asked again 09:58); one click for the panel's pull request, D, A and B in one (`design/0.6.0-tls-screens`, asked 10:25), later the yes to release 0.6.0; the 0.5.0 release page is dropped (told him: 0.6.0's takes its place); `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
 - Handled up to: `atrio-20261219-1/tl/22`; `atrio-20261222-6/tl/6` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/6`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/15`; `atrio-20261222-12/tl/2`; `atrio-20261222-14/architect/3`; `atrio-20261222-12/architect/1`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
