@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-22 22:09 local: THE CEO SAID YES to 2.9's shape (22:06) and to the probe (22:07); both recorded; brief `atrio-20261222-21` (3M / 6M) is with the TL, not yet acked. He asked if he should open an `/atrio` window: answered not yet, one window after the probe. STILL ASKED OF HIM: the guard, leave what stays open until 2.9 with item 173 in it (recommended), or one more round now (3M / 5M); its lists are in the private folder's requests (`...-171-left-open.md`, `...-guardquote28-left-open.md`). PR 14 waits for that answer (`-6/cto/42`). README, manual and site are live and accepted (3ea9fc03, `-18/vscode-tl/6`); the public check on 3ea9fc03 (51147077962) was still running at 21:28: look once. A spare copy of the untracked settings and seat files: the private folder, `checkout-copies-20261222`.
+Last event covered: 2026-12-22 22:10 local: THE CEO SAID YES to 2.9's shape (22:06) and to the probe (22:07); both recorded; brief `atrio-20261222-21` (3M / 6M) is with the TL, acked, and comes first; its cheap checks' answer is awaited. He asked if he should open an `/atrio` window: answered not yet, one window after the probe. STILL ASKED OF HIM: the guard, leave what stays open until 2.9 with item 173 in it (recommended), or one more round now (3M / 5M); its lists are in the private folder's requests (`...-171-left-open.md`, `...-guardquote28-left-open.md`). PR 14 waits for that answer (`-6/cto/42`). README, manual and site are live and accepted (3ea9fc03, `-18/vscode-tl/6`); the public check on 3ea9fc03 is green on all three systems. A spare copy of the untracked settings and seat files: the private folder, `checkout-copies-20261222`.
 
 ## Now
 - **2.9: the shape is decided** (`2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`; item 174). The three role windows stay; the Team Lead's line, a program, carries each job; the roles talk only to decide or to direct. The design: consult `atrio-20261222-20` (on disk and in the private folder; NEVER committed as it is), with my change, sent to the Architect (`-20/cto/3`). The page he read, with its figures: the private folder, `benchmark-records-20261222/page-2-9-design-review.html`; https://claude.ai/artifact/2eSCVYBU2YHEQK9Mu7rEui.
@@ -44,7 +44,7 @@ Last event covered: 2026-12-22 22:09 local: THE CEO SAID YES to 2.9's shape (22:
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-21/cto/1` to the TL.
+- None that needs one.
 
 ## Message ids handled since the last hand-over
 - Up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/46`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/61`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-22`.
