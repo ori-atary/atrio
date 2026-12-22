@@ -54,7 +54,7 @@ Last event covered: 2026-12-22 02:31 local. BOOTED again in place after the 01:5
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-4/cto/6` to the vscode TL: ack awaited. OWED BY ME: the end of the hold `atrio-20261219-1/cto/14`, to the bench TL and the vscode TL.
+- `atrio-20261222-4/cto/6` to the vscode TL, sent: ack awaited. OWED BY ME: the end of the hold `atrio-20261219-1/cto/14`, to the bench TL and the vscode TL.
 
 ## Message ids handled since the last hand-over
 - Handled: the vscode TL's third FAIL at 27c4c72; `atrio-20261222-5/tl/6`; `atrio-20261222-5/tl/5`; `atrio-20261219-1/tl/1`; `atrio-20261222-6/tl/2`, `/3`; `atrio-20261222-5/tl/3`, `/4`; the vscode TL's item 144 question; `atrio-20261222-9/architect/1` to `/3`; the TL's ack of `atrio-20261219-1/cto/13`; `atrio-20261222-7/architect/1`; the TL's acks of `-6/cto/1` to `/3`; the vscode TL's of `-4/cto/1` to `/3`. Next brief id: `atrio-20261222-10`.
