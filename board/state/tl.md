@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 19:20 UTC: PR 14's run is HELD, the CTO is asked (`atrio-20261222-6/tl/46`). hand-over in place. **The README is MERGED** at 3ea9fc034bf7e8ff4f8665b6e884d41eda2d5eb2 (6264 passed, 5 skipped, 36:37), the report on it is at the end of `board/briefs/atrio-20261222-17/lanes.md`, product acceptance is the CTO's; its public check 51147077962 is mine to read. LocalMerge is merged at f958cf9d, its public check green. **Both guard lanes are closed unmerged** (`atrio-20261222-6/cto/39`, `/cto/41`): `main` keeps its guard; what stays open is with the CTO and the CEO, privately. No merge run is on, no sub-agent runs, `main` is free for everybody.. Seat generation 3.
+Last event covered: 2026-12-22 19:20 UTC: PR 14's run is HELD, the CTO is asked (`atrio-20261222-6/tl/46`). hand-over in place. **The README is MERGED** at 3ea9fc034bf7e8ff4f8665b6e884d41eda2d5eb2 (6264 passed, 5 skipped, 36:37), the report on it is at the end of `board/briefs/atrio-20261222-17/lanes.md`, accepted by the CTO (a3b68f71); its public check 51147077962 is mine to read. LocalMerge is merged at f958cf9d, its public check green. **Both guard lanes are closed unmerged** (`atrio-20261222-6/cto/39`, `/cto/41`): `main` keeps its guard; what stays open is with the CTO and the CEO, privately. No merge run is on, no sub-agent runs, `main` is free for everybody.. Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M), **`atrio-20261222-12`** (40M / 62M, and 3M / 5M apart) and, for one lane, **`atrio-20261222-17`** (3M / 5M).
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. Never in a text that ships.
 
@@ -47,7 +47,6 @@ Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the 
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-17/tl/6` to the CTO: the README is merged; its acceptance is awaited, nothing waits on it.
 - `atrio-20261222-6/tl/46` to the CTO: may PR 14's page merge before the CEO has answered on the guard's open points?
 
 ## Message ids handled since the last hand-over
