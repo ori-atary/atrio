@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-22 22:53 local: THE PROBE IS ACCEPTED: go on, with changes (`-21/tl/4`; its page: the private folder, `probe-2-9/answer.md`; about 14M against 6M at most, the CEO is told). The team engine's design brief `atrio-20261222-22` is SENT to the Architect (40M / 100M, his grant): step 1, the targets, now, for my agreement; step 2 after it and the early look's numbers. The early look (`-14/cto/38`; 12M, 24M at most, to 48M) waits only for the TL's "quiet", after PR 11's reviewer; then three bugs, the bench TL tells me start and end. The checker's answer: the private folder's requests, `early-look-checker-answer.md`. Nothing is asked of the CEO. One `/atrio` window later, for all governing changes. The guard stays as it is until 2.9 (his yes); PR 14 and PR 11 are with the TL.
+Last event covered: 2026-12-22 22:53 local: THE PROBE IS ACCEPTED: go on, with changes (`-21/tl/4`; its page: the private folder, `probe-2-9/answer.md`; about 14M against 6M at most, the CEO is told). The team engine's design brief `atrio-20261222-22` is SENT to the Architect (40M / 100M, his grant): acked; step 1, the targets, is being written, for my agreement; step 2 after it and the early look's numbers. The early look (`-14/cto/38`; 12M, 24M at most, to 48M) waits only for the TL's "quiet", after PR 11's reviewer; then three bugs, the bench TL tells me start and end. The checker's answer: the private folder's requests, `early-look-checker-answer.md`. Nothing is asked of the CEO. One `/atrio` window later, for all governing changes. The guard stays as it is until 2.9 (his yes); PR 14 and PR 11 are with the TL.
 
 ## Now
 - **2.9: the shape is decided** (`2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`; item 174). The three role windows stay; the Team Lead's line, a program, carries each job; the roles talk only to decide or to direct. The design: consult `atrio-20261222-20` (on disk and in the private folder; NEVER committed as it is), with my change, sent to the Architect (`-20/cto/3`). The page he read, with its figures: the private folder, `benchmark-records-20261222/page-2-9-design-review.html`; https://claude.ai/artifact/2eSCVYBU2YHEQK9Mu7rEui.
@@ -44,7 +44,7 @@ Last event covered: 2026-12-22 22:53 local: THE PROBE IS ACCEPTED: go on, with c
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-22/cto/1` to the Architect.
+- None that needs one.
 
 ## Message ids handled since the last hand-over
 - Up to: `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/46`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/63`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-23`.
