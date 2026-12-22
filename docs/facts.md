@@ -81,7 +81,11 @@ What the installer changes: it puts the release's skills in a folder of their ow
 folder, links each of them into your personal skills folder and creates the profile if you have none. Nothing
 else. The detail is in `docs/adopting.md`, "Install".
 
-A plugin install is planned and not available yet.
+**A plugin install is not available yet.** The sources of a plugin for Claude Code are on `main` since 2026-12-21
+(`882976c`), and the public check builds it, installs it and runs its setup steps on Ubuntu, Windows and macOS, with
+no sign-in and no model. No release carries it: `v2.7.1` is older. It is built from a release's tag and published
+beside it (`docs/releases.md`, "How a release is cut", step 6). A package for Codex is built the same way and is
+packaging only: no ATRIO skill has run under Codex.
 
 ## Platforms
 
@@ -90,14 +94,14 @@ tests passed there, and nothing live. **Untested:** neither.
 
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
-| The installer | verified | verified, before releases | run once by an outside review, not by this repository | untested |
-| The test suite | passes (5867 tests at `ed349fd`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | never run |
-| Role guard and sub-agent guard | verified | untested | untested | untested |
-| Seat files and their lock | verified | tests only | untested | untested |
-| The context gauge and the hand-over in place | verified | untested | untested | untested |
-| The merge tool | verified | untested | untested | untested |
+| The installer | verified | verified, before releases | tests only; an outside review installed a release once | tests only |
+| The test suite | passes (5899 tests at `c53c4c9`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
+| Role guard and sub-agent guard | verified | untested | tests only | tests only |
+| Seat files and their lock | verified | tests only | tests only | tests only |
+| The context gauge and the hand-over in place | verified | untested | tests only | tests only |
+| The merge tool | verified | untested | tests only | tests only |
 | Messages between role windows | verified | untested | untested | untested |
-| `/atrio` | verified | untested | untested | untested |
+| `/atrio` | verified | untested | tests only: its scripts, no model | tests only: its scripts, no model |
 | Role windows in the VS Code panel | verified, one check open | untested | untested | untested |
 
 - **Windows 11** means Windows 11 with Git for Windows. It is the only system ATRIO is used on today.
@@ -105,10 +109,16 @@ tests passed there, and nothing live. **Untested:** neither.
   was before it installed releases; the install of a release has run on Windows only. No role session has run
   there.
 - **Linux:** since 2026-12-20 the suite runs there in the public check, on a clean Ubuntu runner
-  (`.github/workflows/check.yml`); the board recorded it green at its merge, and the Architect has not read the
-  runs. An outside review in December 2026 also installed a release there and ran the suite; its figures are in
-  the README's "Known limitations". Nothing live has run there: no guard armed, no role window.
-- **macOS:** nothing has run there yet.
+  (`.github/workflows/check.yml`). An outside review in December 2026 also installed a release there and ran the
+  suite; its figures are in the README's "Known limitations". Nothing live has run there: no role window, and no
+  hand-over cycle.
+- **macOS:** since 2026-12-21 the suite runs there in the same check, on a clean macOS runner. Nothing live has run
+  there. One question stays open: whether the guard recognises a path typed with the wrong letter case, which a
+  macOS disk accepts (`docs/architect-findings.md`, A13).
+- **What "tests only" rests on for both:** the public check at `882976c`, where the suite and the plugin check each
+  passed on all three systems (read on GitHub on 2026-12-22). A test for a Windows form is skipped there, and so is
+  one that needs a signed-in Claude Code. The plugin check also arms the guard in a scratch project and shows it
+  refuse two governing writes, with sample events and not in a session.
 - **The guards and the merge tool are armed in this repository only.** Since 2026-12-14 `/atrio` can copy them
   into another project and arm them there; that has run in a scratch project, and no real project has adopted them
   yet (see "Limitations"). Their row says where they have been seen to work.
@@ -147,15 +157,15 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
   (`docs/adopting.md`, "One rule for the windows").
 - **The public check is new, and it is not what decides a merge.** Since 2026-12-20 the suite runs on a clean
   Ubuntu runner and a clean Windows runner at each push to `main` and to a lane's branch
-  (`.github/workflows/check.yml`, merged at `ed349fd`), with no secrets; a test that needs a signed-in Claude Code
-  is skipped there. The merge tool does not read it: a merge still waits for the tool's own required check on the
+  (`.github/workflows/check.yml`, merged at `ed349fd`), and since 2026-12-21 on a clean macOS runner too, with a
+  second job for the plugins (`882976c`). It holds no secrets; a test that needs a signed-in Claude Code is skipped
+  there. The merge tool does not read it: a merge still waits for the tool's own required check on the
   reference machine (`docs/merge-tool.md`).
 - **The spend gate is not built, and the one measurement tool is this repository's own:** `tools/atrio_spend.py`
   reports tokens from a project's transcripts and no release delivers it (`docs/adopting.md`, "Status").
 
 ## As of
 
-2026-12-19, for the tag `v2.7` (`f8d0edd`): "Version", the numbers of "Prerequisites", the release named under
-"Install" and the suite's count under "Platforms" were brought to the tag that evening, after an outside review
-found them stale at it. The other statements stand as of 2026-12-14 (commit `3ceb297`) and their own later dates,
-and were not read again for the tag. Kept by the Architect of this repository.
+2026-12-22, at `c53c4c9`. The whole page was read again that day. "Install" (the plugin), "Platforms" and the public
+check under "Limitations" were changed for what merged after `v2.7.1`; nothing else needed a change. Kept by the
+Architect of this repository.
