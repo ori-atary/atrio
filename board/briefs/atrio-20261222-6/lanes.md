@@ -176,6 +176,7 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
 
 ## Lane states
 
+- 2026-12-22 00:12 UTC Lane Words28: item 35 is in, head eff3746886d0d6c21c5bee9dadb0340075213ffb (Sonnet 5.6, medium; about 51k of context; one commit, one file); 176 targeted tests passed, 1 skipped. In its one-commit check (Opus 5.6, high).
 - 2026-12-22 00:11 UTC Lane Words28: `/cto/4`: the open should-fix goes in before the CEO reads (item 35). A fresh Sonnet 5.6 worker from a7c7cfb, one commit; then one short check, and the new head to the CTO.
 - 2026-12-22 00:09 UTC Lane Words28: PASS-WITH-MINORS at a7c7cfb46c119aa5eeee2fdc561a261224afd6d5 (Opus 5.6, high; about 53k of context), no must-fix; record `board/reviews/issue-atrio-20261222-6-words28-a7c7cfb4.md`, with the list of gated files. READY FOR THE CEO, through the CTO. One should-fix is left open on purpose: the setup's page says that its record is pushed, also where git ignores it; it promises more than is sent and leaks nothing. The lane merges after v2.7.2's tag, on the CEO's go at this head.
 - 2026-12-22 00:08 UTC Lane Words28: items 32 to 34 are in, head a7c7cfb (Sonnet 5.6, medium; about 63k of context; two commits); 540 targeted tests passed, 1 skipped. In its last, tiny check (Opus 5.6, high); on a pass the head goes to the CTO for the CEO.
