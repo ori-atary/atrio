@@ -156,11 +156,11 @@ the guard and says what is missing.
 - **Open:** in an `/atrio` window, ask for a second team lead. It shows you three settings and the changes to the
   TL's two skills, and waits for your yes. Then open a new window with the TL's launch line, name it after the new
   seat, and type `/<p>-tl <name>`, for example `/<p>-tl backend`. The first TL keeps working as before.
-- **Close:** when its brief is done, tell the CTO and close that window. Keep the first TL's window. The changes
-  may stay.
+- **Close:** when its brief is accepted and its state file is committed, tell the CTO and close that window. Keep the
+  first TL's window. The changes may stay.
 - **Know:** no signing run has seen a second, named team lead. Merges still run one at a time, so one team lead may
-  wait for the other's. If `/compaction-roleopt` has run since you opened it, ask `/atrio` to open it again at once,
-  before anyone types the command.
+  wait for the other's. If `/compaction-roleopt` or an `/atrio` audit has run since you opened it, ask `/atrio` to open
+  it again at once, before anyone types the command.
 
 More: STANDARD §8 ("The boot"), §1 and §14; `docs/adopting.md` (the windows, the panel); `docs/seat-files.md`.
 
