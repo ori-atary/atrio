@@ -48,7 +48,14 @@ seat with its own brief and state file. Ask only when two pieces of work share n
 **Not measured or shown:** no gain in speed was measured. Two Team lead windows live at once, the guard's own rule for a
 named seat and a named seat on Linux were not shown live, and no signing run has seen a named seat.
 
-LIVE-RUN-RESULT: to be filled in before the review
+**One live run was made.** In one headless trial on Windows 11, in a scratch project, a named Team lead went through one whole
+context cycle (warned, handed off, compacted, booted again) on its own seat and state file, and the first Team lead's two
+files stayed byte-identical. A script had made the setup's changes; no `/atrio` window did them. The trial is not a
+signing: its last turn ended with the state file one record behind, the known limit of gate 1 below
+(`board/reviews/live-cycle-named-tl-20261222.md` in the ATRIO repository).
+
+**The weak spot.** A later `/compaction-roleopt` or `/atrio` audit of the project can undo the settings that a named Team
+lead needs. `/<p>-tl <name>` would then take the first Team lead's seat. After either, run section 7 again.
 
 **What changed for a project.**
 - Nothing in your files changes until you run `/atrio` and give your word item by item, as for any release.
