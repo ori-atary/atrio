@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 09:39 UTC (v2.8 is READY at 1cdb712a and waits for the CEO; `/tl/19` says so to the CTO; draining for the hand-over). Seat generation 3.
+Last event covered: 2026-12-22 09:39 UTC (`/cto/21` acked; handed over in place; v2.8 is READY at 1cdb712a and waits for the CTO's word). Seat generation 3.
 v2.7.2 is tagged. Open briefs: 
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -32,10 +32,10 @@ v2.7.2 is tagged. Open briefs:
 Verdict at that head: PASS, `board/reviews/issue-atrio-20261222-6-joined28-1cdb712a.md`; the whole branch at deaf5b2b: PASS-WITH-MINORS, `...-deaf5b2b.md`. The Architect's docs line is in (`atrio-20261222-6/architect/6`); any other change to docs, the manual or the note goes to it as a diff first.
 The CEO's conditions are met: `check.yml` was seen on GitHub (run 51021231584 started, and the older 51017703965 was cancelled by it); the named seat's live cycle is ruled PASSED (`atrio-20261222-12/cto/6`; `board/reviews/live-cycle-named-tl-20261222.md`).
 **Still needed, both through the CTO:** the CEO's yes on the version lines (099379b, README and vision; comes out alone on a no) and on ALL of v2.8's manual changes (the last commit, 1cdb712a, comes out alone; earlier ones sit in the lanes' commits, a no there needs a new commit); then the CTO's one go record.
-**Then the merge run, in this order:** "quiet" to any running worker; ask the CTO for the quiet hold (`/cto/17`); a line "Merging on its verdict `board/reviews/issue-atrio-20261222-6-joined28-1cdb712a.md`" on lane Joined28 in the lane file, pushed; the public check of 1cdb712a looked at; the merge tool in the background. Its limit is 60 minutes, and the same suite took 36 and 56 minutes on this machine.
+**The run starts on the CTO's word only (`/cto/21`):** the CEO's yes, the go record, the hold, and no measured benchmark run going (the plain arm may run from 11:53 local; the CTO says when it ends). **Then, in this order:** "quiet" to any running worker; ask the CTO for the quiet hold (`/cto/17`); a line "Merging on its verdict `board/reviews/issue-atrio-20261222-6-joined28-1cdb712a.md`" on lane Joined28 in the lane file, pushed; the public check of 1cdb712a looked at; the merge tool in the background. Its limit is 60 minutes, and the same suite took 36 and 56 minutes on this machine.
 **After it:** the suite's count and the spend in the lane file; the tag as `docs/releases.md` says, after the CEO's go on the note through the CTO; no docs or code to `main` between merge and tag; "v2.8 is tagged" to the Architect (it pushes no docs until then; the dates and commit in `docs/facts.md` and `docs/adopting.md` are its).
 
-**Lane MergeLimit IS READY** (60 to 90 minutes): `issue/atrio-20261222-6-mergelimit`, a8e0632deea1c9e173f5dd9cd9052ab07884da04, pushed, PASS-WITH-MINORS, its public check green. NO merge before the CEO's yes, which the CTO sends. v2.8 never waits for it. It goes first only if the CTO says so (`/tl/19`): v2.8 then moves onto the new `main`, and its note says that the merge tool waits 90 minutes.
+**Lane MergeLimit IS READY** (60 to 90 minutes): `issue/atrio-20261222-6-mergelimit`, a8e0632deea1c9e173f5dd9cd9052ab07884da04, pushed, PASS-WITH-MINORS, its public check green. NO merge before the CEO's yes, which the CTO sends. It merges AFTER v2.8, or before a second try if v2.8's run is refused for time (`/cto/21`); the note does not name the 90 minutes.
 
 **Running: worker `a825b527bacb7adaa`,** lane **GuardQuote28**, fix round 1 (Opus), worktree and branch `issue/atrio-20261222-6-guardquote28`, from 404daa2, OUT of v2.8, local, NEVER pushed before its merge. It was told at 09:39 UTC to commit, write its report to `<scratch>/atrio-guardquote28-private/fixround1-report.md` and end. Findings are kept ONLY in that folder (`passes.md`, `refusals.md`).
 Next for it: what the report leaves open, by a fresh worker; its base moves onto `main` after v2.8's merge (SeatGuard changed four texts in the same file); a fresh review. On the head that will merge, mine: `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, the replay in `<scratch>/gq` (delete that folder at the end).
@@ -69,10 +69,10 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 
 ## Messages sent, not yet acknowledged
 
-- `/tl/19` to the CTO (v2.8 is ready; the order with MergeLimit). **Promised to the Architect:** a line when v2.8 is tagged.
+- None. **Promised to the Architect:** a line when v2.8 is tagged.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/20`; `atrio-20261222-12/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261222-12/architect/1`, `/architect/2`; `atrio-20261222-6/architect/3`, `/architect/4`, `/architect/5`, `/architect/6`; `atrio-20261222-12/architect/3`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/21`; `atrio-20261222-12/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261222-12/architect/1`, `/architect/2`; `atrio-20261222-6/architect/3`, `/architect/4`, `/architect/5`, `/architect/6`; `atrio-20261222-12/architect/3`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
