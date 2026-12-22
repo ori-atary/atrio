@@ -15,7 +15,7 @@ again.
 for it. **It is signed on Linux (Ubuntu under WSL 2) and not on Windows 11:** two signing runs on Windows did not pass
 every check. "The signing", below, says what happened. The signature is
 `board/reviews/signing-v2.7.2-linux-20261222.md` in the ATRIO repository. The release holds everything of release 2.7.1
-below. The suite: [OPEN: the count at the cut; at the gauge's last merge, `7f109de`, it was 6163 passed, 5 skipped].
+below. The suite at the last merge before this note: 6207 passed, 5 skipped.
 
 **What you get.**
 - Everything release 2.7.1 gives, below.
