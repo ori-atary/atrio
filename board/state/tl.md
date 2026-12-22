@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 00:01 UTC (Words28 passed at 51db5cc, its last three items being folded; Templates28 in its delta review; CIGate1's second merge run going). Seat generation 3.
+Last event covered: 2026-12-22 00:06 UTC (Templates28 reviewed and ready; Words28's last three items being folded; CIGate1's second merge run going). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M central, 550M ceiling, every window counted) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -25,16 +25,14 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M centra
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**Running agents:** `aadcdfcec63b6307f` (Sonnet, Words28's items 32 to 34 from 51db5cc; it pushes itself) and `ad65f4ad9798b4c89` (the Opus delta
-review of Templates28 at 93dcbea). One shell task: `bagfsho2j`, CIGate1's merge (`tools/merge.py` at 8fdf73e, started 23:16 UTC; the
+**Running agents:** `aadcdfcec63b6307f` (Sonnet, Words28's items 32 to 34 from 51db5cc; it pushes itself). One shell task: `bagfsho2j`, CIGate1's merge (`tools/merge.py` at 8fdf73e, started 23:16 UTC; the
 first run hit the suite's 3,600 s limit, no test failed; if this one does too, find the cause before a third).
 
 **Next, in this order:**
 1. **Lane Words28 (2.8 A):** PASS-WITH-MINORS at 51db5cc8339665601ae821e8f20f51e03cfcffe2 (record on main, with the list of gated files for the CEO's
    page). Items 32 to 34 are being folded; then a tiny Opus check of those three at the new head, its record, and that head to the CTO
    TONIGHT with the list. Nothing more is folded after it unless it is a must-fix. A changed gated word after the CEO's go sends it back to him.
-2. **Lane Templates28 (2.8 B):** head 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7, in its delta review (last record PASS-WITH-MINORS at e384ed8).
-   On a PASS: its record; it merges after A.
+2. **Lane Templates28 (2.8 B): READY** at 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7 (record on main); merges after A, both after v2.7.2's tag.
 3. **When CIGate1 lands:** read its MERGED line and the public check at that commit, then:
    - merge **Monitor149** (`issue/atrio-20261219-1-monitor149`, 69d73196335f273bf12a4788865e8ad5ea9685b6), then **Spend127** (PR 9,
      `issue/atrio-20261219-1-spend127`, f76b7ebe1c39168c5626775339c08d8c17ef6c27), then **Checker79** (PR 10,
@@ -71,7 +69,7 @@ the facts page, the README platforms line (go in advance: `2026-12-19-go-v2-7-1-
 note. The note says GuardQuote moved to 2.8 and its forms stay open (settle the outside review's three more forms with the CTO first).
 
 **For the backlog, not yet given to the CTO:** Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's
-nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the form check not knowing the new parts (Templates28).
+nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the form check not knowing the new parts (Templates28) and its "Not done" tie.
 
 ## Messages received, not yet handled
 - None.
