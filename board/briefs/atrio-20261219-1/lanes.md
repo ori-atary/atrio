@@ -60,6 +60,7 @@ next. GaugeFix starts when a v2.7.1 lane has merged and a slot is free. Signing 
 - **Lane Gauge272**: `issue/atrio-20261219-1-gauge272`, findings 7, 8, 9, the expected-failure mark's removal, and last, switched off and removable, the seat change (`/cto/13`). `roleopt_gauge.py`, its tests, `conftest.py`, `tools/test_public_check_conftest.py`, `docs/gauge-failures.md`. No CEO-gated path.
 
 ## Lane states
+- 2026-12-22 04:40 UTC Lane Cut272: built at a0f8ea3 (the note, 2.7.2 in three files, the README platforms line, two docs phrases a test asks for); the worker corrected the draft against the code in 17 places. A fresh Opus 5.6 reviewer checks every claim. Open for the CTO (`tl/15`): the README wording and the outside review's three guard forms. Not merged before the CEO's word.
 - 2026-12-22 04:37 UTC Lane GitScan125: the small fix round is in at 4da6c7d (one test file, 72 passed, the 3 new samples fail without the fix; the worker names one new stated limit). A fresh Opus 5.6 reviewer reads the delta.
 - 2026-12-22 04:34 UTC Lane GitScan125: PASS-WITH-MINORS at 1b63628 (Opus 5.6, high; no compaction), no must-fix; its one Should-fix (a git call the old scan caught is missed in one `nonlocal` shape) and three Nices are folded by a Sonnet 5.6 worker before the merge; then a delta review.
 - 2026-12-22 04:34 UTC Lane Cut272: opened from `main` (`/cto/22` (c)), for "signed on Linux only"; one Sonnet 5.6 worker (medium), 3M / 5M. It is prepared and reviewed, and merges only on the CEO's word.
