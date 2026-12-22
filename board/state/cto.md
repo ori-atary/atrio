@@ -4,14 +4,14 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 08:28 local, the VS Code TL's start on brief -13. HANDED OVER in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1. Until the weekly reset (about 2026-12-23, night) every TL keeps at least two workers building side by side (`2026-12-22-use-the-week-run-workers-in-parallel.md`).
+Last event covered: 2026-12-22 08:29 local, the bench TL's plan for stage 1a. HANDED OVER in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1. Until the weekly reset (about 2026-12-23, night) every TL keeps at least two workers building side by side (`2026-12-22-use-the-week-run-workers-in-parallel.md`).
 
 ## Now
 - **v2.7.2** (`atrio-20261219-1`): the CEO chose to ship it signed on Linux only (`2026-12-22-v2-7-2-signed-on-linux-only.md`) and approved the platform words (`2026-12-22-go-v2-7-2-platform-words.md`). Linux is signed at 7f109de; both Windows runs failed, causes confirmed (`/cto/19` to `/cto/22`). NOTHING may change the gauge, its hooks, their setup text or STANDARD §8 before the tag, nor in 2.8. The cut, `issue/atrio-20261219-1-cut272` at 001c1cf, is in its merge run since 08:07.
 - **The public check:** 70 old waiting runs are cancelled. One green run at the commit to tag, on all three systems, is still required. Board-only pushes end with `[skip ci]`.
 - **Spend on v2.7.2:** about 596M at 07:15, central 611M, ceiling 630M (`/cto/25`). 2.8's new lanes count on 2.8's own 85M / 125M already.
 - **2.8** (`atrio-20261222-6`): lane A has the CEO's go at eff3746 (`2026-12-22-go-v2-8-wording.md`), lane B is ready; both merge after the tag. After the TL's re-boot: lane C (12M / 20M) and item 154 side by side, then the reviews of PR 16, 14, 11; local commits only until the tag.
-- **Granted on the CEO's three yeses** (`2026-12-22-go-2-8-1-merge-check-and-benchmark-stage-1a.md`): `atrio-20261222-12` (2.8.1, 40M / 62M, and MergeFast's design page 3M / 5M; SeatForms follows 2.8's lane Matcher28), `-13` (the panel's screens, 23M / 35M), `-14` (the benchmark's stage 1a, 85M / 127M).
+- **Granted on the CEO's three yeses** (`2026-12-22-go-2-8-1-merge-check-and-benchmark-stage-1a.md`): `atrio-20261222-12` (2.8.1, 40M / 62M, and MergeFast's design page 3M / 5M; SeatForms follows 2.8's lane Matcher28), `-13` (the panel's screens, 23M / 35M), `-14` (the benchmark's stage 1a, granted 85M / 127M, now expected at 94.7M; the CEO is told).
 - **Role windows' start:** the settings of `docs/consults/atrio-20261222-7.md` show no saving in windows that were open (TL 77.7k, Architect 85.1k, CTO 101.4k, 24k of it a reference skill). Only a fresh window can show it.
 - **Models** (`2026-12-22-go-models-5-6.md`): CTO and TL Opus 5.6 medium; Architect and reviewers Opus 5.6 high; workers and helpers Sonnet 5.6 medium. Claude Code 2.1.354.
 - **Forecast:** 2.8.1 about 40M / 62M (no new signing); the mend of gate 1 with two signings about 36M / 53M (item 158); the benchmark priced again on 12-22, a draft on one measured lane: 204M / 306M to the smoke run (145M / 216M before), the smoke run about 147M / 220M extra and still a guess (110M / 165M assumed shorter tasks); recommended to him: stage 1a alone, about 85M / 127M, the plain arm working end to end, then priced again (atrio-bench `board/plans/prices.md`: its review checked 1a's sums, 84.6M / 126.9M; about 6M more if the Claude Code version changes after 1a; the page passed its second review); on the CEO's grant only.
@@ -31,7 +31,7 @@ Last event covered: 2026-12-22 08:28 local, the VS Code TL's start on brief -13.
 ## The windows
 - **TL** ("Atrio team lead orchestration"): writes at the cut's head, a stop, or when 630M is at risk. Next rulings: `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/9`, `atrio-20261222-12/cto/2`.
 - **Architect** ("Atrio architect agent"): pushes its consult's forward lines when the TL's docs hold ends; its page `docs/gauge-failures.md`, gate 5, is owed at its next docs pass (item 155).
-- **bench TL:** runs `-10` and `-14`; see 4 above. It waits for my word on: a gap for the full suite, the Linux machine (after PR 16's run is recorded), the benchmark's key (after 2.8's tag). Next rulings `-10/cto/8`, `-14/cto/2`.
+- **bench TL:** runs `-10` and `-14`; see 4 above. It waits for my word on: a gap for the full suite, the Linux machine (after PR 16's run is recorded), the benchmark's key (after 2.8's tag). Next rulings `-10/cto/8`, `-14/cto/3`.
 - **vscode TL** ("ATRIO VS Code team lead"): 0.5.0 is tagged at 91ba2fa on the CEO's yes (he attaches the .vsix himself); the CEO page is pushed on atrio-vscode PR 13 (bcdf460) and merges when its check is green; then `-4` closes with its report. `atrio-20261222-13` runs: D, then A, then B. Next rulings `-4/cto/11`, `-13/cto/3`.
 - **Both sub-project TLs** bring questions to me, not to the CEO; a publishing yes they take only from the CEO in their own window.
 
@@ -59,12 +59,12 @@ Last event covered: 2026-12-22 08:28 local, the VS Code TL's start on brief -13.
 - None. The CEO's page "ATRIO Near Future" (private artifact, slug b3b11a81-2f2b-4157-a08d-36edcb0f7a12) was last updated at 08:19; his three answers are in; refresh it at v2.7.2's tag.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-10/cto/7` to the bench TL, sent 08:27; the ack comes with its next message.
+- `atrio-20261222-14/cto/2` to the bench TL, sent 08:29; the ack comes with its next message. The Architect designs how Claude Code gets into the task images.
 - `atrio-20261222-13/cto/2` to the vscode TL, sent 08:28; the ack comes with its next message.
 - To the TL, 08:06: start the merge; it answers with the merge commit, then with the public check there. It may push my board commits with its own.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/5`; `atrio-20261222-13/vscode-tl/1`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/9`; the acks of `-12/cto/1` and `-14/cto/1`. Next brief id: `atrio-20261222-15`.
+- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/5`; `atrio-20261222-13/vscode-tl/1`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/9`; `atrio-20261222-14/tl/1`; the acks of `-12/cto/1` and `-14/cto/1`. Next brief id: `atrio-20261222-15`.
 
 ## Messages drafted, not sent
 
