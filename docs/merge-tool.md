@@ -64,7 +64,8 @@ file. The same test had failed once before in a worker's run and passed when run
 - **What to do when the failing test is not the branch's:** run the same command again. The tool is safe to
   re-run, and nothing was pushed. The refusal's advice, a rebase and a new review, fits a branch whose own change
   fails on the new base; for a test that fails by itself it is the wrong road.
-- **What it costs:** a whole run, about a quarter of an hour, with the board held still for it (finding A11).
+- **What it cost:** a whole run, about a quarter of an hour at that time, with the board held still for it (finding
+  A11). A run takes half an hour or more now.
   The same test refused three more runs that night. Of that night's seven runs, four were lost to it, about an
   hour of held board; the other three landed lanes A, B and S of the brief (`6a95529`, `ddb624b`, `3fd4af7`), the
   tool's fifth, sixth and seventh merges. The seventh carried a CEO-gated file under the CEO's go. The last lane
@@ -99,9 +100,11 @@ commit, byte for byte, for a plain merge (`board/reviews/issue-atrio-20261214-1-
 themselves have run only in the tests and in the reviewer's fixture of an adopter; no adopting project exists yet.
 The suite took 1241 s on that run, with 2857 tests.
 
-A waiver, a docs-only branch and a checkout that could not be advanced have still run only in the tests. So have a
-busy lock and the clean-up after a dead run; the lane's reviewer ran both against the tool as a subprocess, with
-its own fixtures (`board/reviews/issue-atrio-20261213-4-merge-road-eda11e02.md`).
+At that merge, a waiver, a docs-only branch and a checkout that could not be advanced had run only in the tests. So
+had a busy lock and the clean-up after a dead run; the lane's reviewer ran those two against the tool as a
+subprocess, with its own fixtures (`board/reviews/issue-atrio-20261213-4-merge-road-eda11e02.md`).
+Docs-only branches have landed since: `74019dc` later the same day, then `733cd9d`, `8e06803` and `ed815f8` by
+2026-12-22.
 
 ## Use
 
@@ -493,8 +496,8 @@ Named limits:
 
 ## When `main` moves during a run
 
-The suite takes about a quarter of an hour, and three role windows commit to `main` all day. A push to `main`
-during a run rejects the tool's push. What happens next depends on what moved.
+The suite takes half an hour or more (31 to 56 minutes in the merges of 2026-12-22), and three role windows commit
+to `main` all day. A push to `main` during a run rejects the tool's push. What happens next depends on what moved.
 
 **The board only: the tool merges again, without the suite.** This holds for the built-in suite only; with a
 project's own required check every rejected push is exit 3 ("The three keys for an adopting project"). No branch can
@@ -584,10 +587,16 @@ malformed refuses every merge.
 | `records` | `{"path": "board"}` | where verdicts, waivers and gos are read: `<path>/reviews/` and `<path>/decisions/`, on the integration branch, or on the branch `{"branch": ..., "path": ...}` names |
 
 **The required check.** The words are run as given, with no shell, in the scratch worktree, with nothing on standard
-input and the same time limit as the suite. `{python}` as the first word stands for the tool's own interpreter, so
-no tracked file holds a machine path. A project's own command passes on exit 0 and on nothing else: the project
+input and the same time limit as the suite ("The time limit", below). `{python}` as the first word stands for the
+tool's own interpreter, so no tracked file holds a machine path. A project's own command passes on exit 0 and on nothing else: the project
 is the judge of what passing means, and the last line it prints goes into the merge commit. The built-in suite
 keeps its stricter rule (exit 0 and a `N passed` line).
+
+**The time limit.** One run of the required check may take 90 minutes (`SUITE_TIMEOUT` in `tools/merge.py`, 5400
+seconds). Past that the tool stops it and refuses the merge with exit 2, "timed out after 5400 s", and nothing is
+pushed. The limit is there to end a run that hangs, not to judge a slow machine. It was 60 minutes until 2026-12-22
+(`09fe103`), and it still is in release v2.8; one passing run that day had taken 56 minutes (`5d3e75f`). It is not a
+config key.
 
 **No re-merge with a project's own check.** The re-merge runs "the tests that read the checkout" again by a pytest
 marker of the built-in suite. For another command the tool cannot pick those tests out, so a rejected push is
