@@ -36,6 +36,7 @@ The whole suite runs on this release before it merges, and that merge's record h
   commits on your yes, after naming any other unpushed commit that would go with them. It never adds a file git
   ignores, never commits `.claude/settings.local.json` and never forces a push. It also sets the interpreter
   variable first, so that the restart this needs comes before any work.
+- The role skills `/atrio` writes now name the guard's test exactly.
 - **A warning for overlapping briefs.** The board check warns when two briefs in work, for different Team lead seats,
   share a path in their `area:` lines. It warns only, and compares only briefs that have the line. The gauge's own
   line counts it under the words for a brief with no `items:` line.

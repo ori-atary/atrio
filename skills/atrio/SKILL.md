@@ -249,7 +249,14 @@ picked before a restart is picked the same way after it.
      4. the boot, in the order of STANDARD §8 "The boot", which it cites for the steps, giving only this project's
         commands: test the guard, run the cap check, read the installation profile, the state file and the charter,
         reconcile, check in, and last run the gauge's `booted` (`skills/compaction-roleopt/SKILL.md`, "The skills").
-        Where no guard is recorded, it skips the test and says so in the check-in (STANDARD §8). The cap check is
+        Where no guard is recorded, it skips the test and says so in the check-in (STANDARD §8). The skill words the
+        guard's test exactly: with the Write tool, never Edit, write a new file `.claude/guard-test.md`, by its full
+        path. An Edit's own check of its text can answer before the guard does, and shows nothing about it. A pass is
+        a refusal that begins `atrio guard:` and names that path. A refusal that says "no seat file" is no pass: type
+        the role command and test again. Any other error is no result: test again with a new file name there. Only a
+        write that went through means that the guard is not live: leave the file, name it in the check-in and work
+        read-only.
+        The cap check is
         `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py --caps`, run from the project folder after arming the
         guard, or at once where none is armed: it runs either way. It warns and never blocks. A WARN on the role's own
         state file: rewrite it at the next hand-over, or at once if idle, and say so in the check-in. A WARN on
