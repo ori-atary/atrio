@@ -24,6 +24,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-22 23:03 UTC Words round 2: DONE at d7f32e588518754a7fc7a464778bd3166d033f6a (162 passed, the real record check included; no live agent has read its pages). Its six needs are with the engine's worker. The three live jobs are drafted (helper a57d334247b50f737): one fault to mend, one already solved, one that must stop.
 - 2026-12-22 23:01 UTC The CTO's planning word: the CEO wants the Team Lead at the start and the end of each task and the Architect inside the flow; the Architect works out the form (atrio-20261222-22/cto/10). The first run waits for it. The task lane finishes only its frame; the role texts wait; all other lanes go on.
 - 2026-12-22 22:56 UTC Guard round 2: DONE at fab87504 (3286 passed; local). Seen live: a headless window is woken when its background command ends, and exits only after that turn.
 - 2026-12-22 22:51 UTC PR 14's merge run ended REFUSED: the full suite timed out after 5400 s under tonight's load; it runs again on a quiet machine. Forecast for the first run: 04:15 local, 05:30 with real faults (tl/16). Role texts go on the branch as a template file; the setup command writes the two agents' definitions; .claude/ stays for an /atrio window. Three live jobs are being drafted by a helper.
