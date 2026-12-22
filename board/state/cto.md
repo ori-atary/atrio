@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 12:22 local: v2.8's head 1995a31 (with the paragraph) is reviewed, PASS-WITH-MINORS, no must-fix; its one should-fix is item 166 (`-6/cto/24`); the bench TL builds that head for its practice (`-14/tl/28`); booted again in place, both roles told; the three v2.8 answers asked of the CEO together; the rehearsal of ATRIO's team stood still (it took a live guard for a dead one); one gated paragraph more, the Architect's words, goes into v2.8 (`-6/cto/23`), asked of the CEO with the version lines and the manual. The plain arm's measured run is over (344,688 tokens). HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 12:26 local: the first practice on 1995a31 passed /atrio's setup, then the bench driver's own save refused it (theirs to mend, then again; `-14/tl/29`), all three role skills name the guard's test exactly; v2.8's head 1995a31 (with the paragraph) is reviewed, PASS-WITH-MINORS, no must-fix; its one should-fix is item 166 (`-6/cto/24`); the bench TL builds that head for its practice (`-14/tl/28`); booted again in place, both roles told; the three v2.8 answers asked of the CEO together; the rehearsal of ATRIO's team stood still (it took a live guard for a dead one); one gated paragraph more, the Architect's words, goes into v2.8 (`-6/cto/23`), asked of the CEO with the version lines and the manual. The plain arm's measured run is over (344,688 tokens). HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: v2.8 tagged (one release, several Team Leads included); the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -26,7 +26,7 @@ Last event covered: 2026-12-22 12:22 local: v2.8's head 1995a31 (with the paragr
 4. **Brief `atrio-20261222-16`,** before the second Team Lead opens: the plugin's pieces 1 to 3 of `docs/consults/atrio-20261222-15.md`, 13M / 21M, limit 26M, seat `tl-plugin`, branches only until v2.8's tag, nothing published without his yes. That page is untracked on disk until v2.8's tag: never commit it; the Architect pushes it.
 5. **Item 153, his answer:** the plugin keeps one standard for each project (recommended) or one for the machine. Piece 4 (12M / 18M) waits for it.
 6. **v2.7.2's acceptance** (`atrio-20261219-1`), against its Definition of Done line by line; spend about 640M, an estimate, against the 630M ceiling (`/tl/23`).
-7. **Later:** PR 14's AGENTS.md text (recommended yes); MergeFast's page with tests in parallel and why the machine's speed varies (item 22); the first outside user (`docs/consults/atrio-20261222-9.md`); gate 3's list for the benchmark (readings 3 and 5 of `-10/cto/2`, C2 of `/cto/3`, A and B of `/cto/8`, the unscorable chain of `/cto/9`, the advisor tool of `-14/cto/15`, a floor for a bug's text of `-14/cto/19`, a task's size and repeated bugs of `-14/cto/20`, no internet, long-lived seats, setup's tokens, one model tier, the question to ChainSWE's authors); whether the gated list should hold the manual; the weekly envelope line, about 2026-12-24.
+7. **Later:** PR 14's AGENTS.md text (recommended yes); MergeFast's page with tests in parallel and why the machine's speed varies (item 22); the first outside user (`docs/consults/atrio-20261222-9.md`); gate 3's list for the benchmark (readings 3 and 5 of `-10/cto/2`, C2 of `/cto/3`, A and B of `/cto/8`, the unscorable chain of `/cto/9`, the advisor tool of `-14/cto/15`, a floor for a bug's text of `-14/cto/19`, a task's size and repeated bugs of `-14/cto/20`, the Architect's effort (medium tonight in both arms, high in ATRIO's own launch lines: the record says so), no internet, long-lived seats, setup's tokens, one model tier, the question to ChainSWE's authors); whether the gated list should hold the manual; the weekly envelope line, about 2026-12-24.
 
 ## The windows
 - **TL** ("Atrio team lead orchestration", tl generation 3): acked all to `-12/cto/6`. Next rulings `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/25`, `atrio-20261222-12/cto/7`. After v2.8's joined review: the guard lane's fix round. PR 16's run needs a new sign-in by the CEO.
@@ -55,11 +55,11 @@ Last event covered: 2026-12-22 12:22 local: v2.8's head 1995a31 (with the paragr
 - None.
 
 ## Messages sent, not yet acknowledged
-- Sent 12:22, the ack awaited: `atrio-20261222-6/cto/24` to the TL. `atrio-20261222-14/cto/22` is acked. `atrio-20261222-6/cto/22` and `/cto/23` are acked. `atrio-20261222-14/cto/21` is acked. `atrio-20261222-6/cto/21` is acked (TL handed over in place).
+- No ack awaited: `atrio-20261222-6/cto/24` is acked. `atrio-20261222-14/cto/22` is acked. `atrio-20261222-6/cto/22` and `/cto/23` are acked. `atrio-20261222-14/cto/21` is acked. `atrio-20261222-6/cto/21` is acked (TL handed over in place).
 - To the CEO, open: v2.8's three answers (above); the fresh bench window (asked again 12:16); the click for the panel's pull request, later the yes to release 0.6.0; item 153; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/20`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/9`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/28`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/20`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/9`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/29`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
