@@ -23,6 +23,7 @@ Role windows are measured apart: the pilot's line is a share of 40% or less.
 - **Lane GuardQuote28**: `issue/atrio-20261222-6-guardquote28`, the brief's lane C, high-assurance: `tools/atrio_guard.py`, its copy, tests and page. One worker: every part changes the same file. No CEO-gated path. NOT pushed before its merge (`/cto/7` (e)).
 - **Lane PublicCheck154**: `issue/atrio-20261222-6-publiccheck154`, item 154. CEO-gated: `.github/workflows/check.yml`; its text goes to the CTO for the CEO's go.
 - **Lane Joined28**: `issue/atrio-20261222-6-joined28`, from `main` after v2.7.2's tag: lanes Words28, Templates28, SeatWords, PublicCheck154, SeatForms and SeatGuard by cherry-pick, one review, one merge run (`/cto/13`, `/cto/14`, `/cto/15`). CEO-gated texts, all approved.
+- **Lane MergeLimit**: `issue/atrio-20261222-6-mergelimit`: the merge tool's limit for the full suite goes from 60 to 90 minutes, one number with its page. High class. Merges before the joined branch, on the CTO's yes (`atrio-20261222-6/tl/8`). No CEO-gated path.
 - **Lane Matcher28**: `issue/atrio-20261222-6-matcher28`, `ROLE_MATCHER` with Monitor in `tools/atrio_check.py`, its copy and tests. Opens when PublicCheck154 is built; merges together with D, since the check would otherwise fault the role skills.
 
 D is text for the CEO's `/atrio` window.
@@ -209,6 +210,7 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
   skills): the check in C, the skills in D, together.
 
 ## Lane states
+- 2026-12-22 08:57 UTC Lane MergeLimit: opened, one Sonnet 5.6 worker (medium). Why: the same 6,207 tests took 36 minutes at 05:51 UTC and 56 at 07:09 UTC, every part 1.6 to 2.2 times slower; the machine's speed varies, the virus scanner is the likeliest cause and not proven, and the new tests cost a few minutes at most. Running the tests in parallel is for the next release.
 - 2026-12-22 08:52 UTC Lane Joined28: the worker stopped where `main` had changed a gated file too (`docs/vision.md`, 3c47bca, approved by the CEO for v2.7.2). The two approved changes stand on different lines and need no new words, so both are kept; the same for `check.yml` (Words28's version line, PublicCheck154's rules). It goes on.
 - 2026-12-22 08:50 UTC Lane Joined28: opened on the CTO's "tagged" and the CEO's three goes; one Sonnet 5.6 worker (medium).
 - 2026-12-22 08:17 UTC Lane GuardQuote28: OUT of v2.8 (`/cto/14`). The second review (Opus 5.6, high; about 150k of context) also fails 404daa2: one must-fix, ordinary work wrongly refused, and two should-fixes; it had a compaction, so it counts as findings and not as a verdict. All findings are kept privately; one fix round and a fresh review follow once the joined branch is in review.
