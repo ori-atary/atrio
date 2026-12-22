@@ -8,8 +8,9 @@ this file: `d697892`). This file is public: name a file outside the repository b
 MergeLimit is merged at `09fe103` (6250 passed in 35:30; the required check's limit is 90 minutes); the TL's word that `main` was free came at 17:36.
 `hold/window-28-b` ended unused (`atrio-20261222-6/cto/33`): the CEO's window comes later. The docs line for MergeLimit is in `docs/merge-tool.md`, pushed
 with this file: the 90-minute limit, the suite's real length, the docs-only branches that landed.
-**HOLD from 17:42, after this push: nothing of mine on `main`, no large test run, until the TL says that GuardQuote28's merge run is over (about 40 minutes, by the CTO).**
-When it ends: read what GuardQuote28 changed (it edits `docs/atrio-guard.md` itself) and true up the other docs. After the CEO's window: "Next", item 2.
+Pushed at 17:42 (`81e3e72`, `28910de`). GuardQuote28's merge run does not go: it waits for the CEO (`atrio-20261222-6/cto/34`). I have not read that branch.
+**HOLD from 17:44, with this push: `hold/window-28-c` (`/cto/34`, acked): nothing of mine on `main`, no large test run, until the CTO says the CEO's `/atrio` window is done.**
+When it ends: "Next", item 2. When GuardQuote28 merges: read its change to `docs/atrio-guard.md` against the code, and true up the other docs.
 v2.8 is tagged at `cbc69bd` and its docs are on `main`. No sub-agent runs; nothing of mine is half-written. Docs may go to `main` while no hold is on.
 **Brief `atrio-20261222-17`** (the public pages; 10M central, 16M at most): part A is on `main` (`c4d36e2`, `9f25f48`; the CTO: good work, `/cto/3`), part B is
 `docs/proposals/readme-and-manual-opening-v2-8.md`. Part D, the website, waits for the CEO's yes; the pages of it are not read yet.
