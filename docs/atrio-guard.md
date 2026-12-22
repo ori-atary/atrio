@@ -330,7 +330,8 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
   `board/reviews/issue-ceo-trio-20261211-1-guard-fixes-45770636.md`.
 - Under `claude --agent` (backlog item 6) a role window might carry an `agent_type` and be treated as an unnamed
   sub-agent type; untested.
-- Not tested on Linux or macOS.
+- On Linux and macOS its tests pass in the public check (since 2026-12-20 and 2026-12-21; the Windows forms are skipped
+  there). No session has run with it on either system.
 
 ## Shell writes to a governing path
 

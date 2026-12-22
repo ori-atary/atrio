@@ -152,7 +152,7 @@ record and block nothing; the gates that can hold a step are the next section.
 - **A compaction that did not happen:** a tool call seen while the state is compacting means it did not, and the
   state goes back to the one it left.
 - **`booted`,** run in the role's shell at the end of its boot, ends the boot. It is refused in a window that holds
-  no role. No role skill runs it yet: while the boot gate is off, the first reading over the short-step line while
+  no role. This repository's role skills run it since 2026-12-19 (`c08b12a`). While the boot gate is off, the first reading over the short-step line while
   booting ends the boot by itself, logged as "boot implied".
 - **A compaction's kind,** idle or at the line, is decided by the pre-compact hook: idle when the newest prompt or
   post-tool hook is 30 minutes old or more (the idle compactions measured came 54 minutes after the last request,
@@ -173,6 +173,10 @@ record and block nothing; the gates that can hold a step are the next section.
   safe side: a first hold with no reading, and a compaction that has the harness's count but no reading of the
   gauge. Not seen live: a held compaction judged by the merged rule.
 - **`status`** shows the state.
+- **`stable-copy`** (since `882976c`) is for a plugin install only: it copies the gauge to
+  `atrio/gauge/roleopt_gauge.py` in the config folder and prints that path, which the hooks then name, because a
+  plugin's own folder moves at every update. The copy is refreshed only when `/compaction-roleopt` runs again, so
+  after a plugin update the hooks run the older gauge until then. Seen in the public check, not in a session.
 
 **Named limits.** The log is outside every repository, so a role's shell can change it: it stops drift, not an
 attack. It records what the hooks saw; a window whose hooks did not run has no log.

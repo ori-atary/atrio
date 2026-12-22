@@ -361,3 +361,22 @@ again.
 (`board/decisions/2026-12-19-go-v2-7-1-readme-platforms.md`; the merge go, bound to the commit, is
 `2026-12-19-go-v2-7-1-docsfix-readme.md`). It is written on the branch of Lane DocsFix of brief `atrio-20261219-1`,
 not on `main`, and merges with that lane. The go covers no other change to the README.
+
+## Proposed on 2026-12-22, after the public check gained macOS
+
+**R10. The platforms line again.** It needs the CEO's go. Its last words, "macOS is untested", are no longer true:
+since 2026-12-21 (`882976c`) the public check runs the suite on a macOS runner too, and it passed there and on Ubuntu
+(read on GitHub on 2026-12-22). Proposed:
+
+```text
+- **Platforms:** Windows 11 is the only platform with full tests, real use and a signed role cycle. On Linux and macOS the test suite passes in the public check; no role has run on either yet.
+```
+
+**V7. The same fact in `docs/vision.md`,** line 567. Its last two sentences become:
+
+```text
+On Linux and macOS the test suite passes in the public check, but no role has been run there.
+```
+
+**When:** the lines understate and mislead no adopter into a failure, so they can wait. v2.7.2 plans a signed role
+cycle on Linux, which changes both again. Recommended: one change, with v2.7.2.

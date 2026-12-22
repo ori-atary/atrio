@@ -16,7 +16,8 @@ A release is a git tag on a commit of `main`. Nothing else makes one: no branch,
   first line) when the release carries that standard; a release that changes skills or tools but no rule adds a third
   number (`v2.6.1`). A tag is never moved or deleted: a mistake is fixed by the next release.
 - **What it holds:** the whole repository at that commit. What an adopter receives is the `skills/` folder of the tag
-  and nothing else, because the installer delivers the skill folders only. Every folder under `skills/` that holds a
+  and nothing else, because the installer delivers the skill folders only. A plugin is built from the same folder at
+  the tag, with its manifest, README, licence and notice beside it (step 6 below). Every folder under `skills/` that holds a
   `SKILL.md` is delivered, so a new skill ships with the next release without a change to the installer.
 - **Its version and note:** one small file inside the payload, `skills/atrio/RELEASE.md`. Its `version:` line is the
   number; below it, one section per release, newest first, in plain words for an adopter. The installer checks that
@@ -79,9 +80,9 @@ before the tag.
      exercised:** a role that ignores the warning and pushes on. The role did not push on, so no gate had to refuse
      it. The CTO ruled that the run signs with that leg named as unproven live, covered by unit tests only
      (`atrio-20261216-2/cto/90`); the record and the release note both say so.
-2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top. The same change sets `version` in both tracked plugin
-   manifests, `plugins/claude-code/.claude-plugin/plugin.json` and `plugins/codex/plugin.json`: the plugin check
-   and its test fail while they differ from `RELEASE.md`.
+2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
+   The same change sets `version` in both tracked plugin manifests, `plugins/claude-code/.claude-plugin/plugin.json`
+   and `plugins/codex/plugin.json`: the plugin check and its test fail while they differ from `RELEASE.md`.
    It is code-class (it lives under `skills/`), so it merges like any code, on a fresh reviewer's verdict.
 3. **The CTO brings the CEO the note** with the commit it would tag, and asks for the go. The note is the thing the
    CEO decides on.
@@ -98,6 +99,9 @@ before the tag.
    - `claude plugin validate --strict <scratch>/plugins/claude-code` must exit 0, and
      `<python> tools/plugin_check.py claude-code` must end "all checks passed" (it builds again, installs the plugin
      in a scratch config folder and runs its setup steps; no sign-in, no model).
+   - **Not runnable by a role as written, today** (2026-12-22, finding A20): the guard refuses the `validate` command
+     for the CTO and the TL alike. Until that is settled, the evidence is the public check's `plugins` job at the
+     tagged commit, which builds the same plugin, validates it with `--strict` and runs the plugin check.
    - **Where it is published:** the two zips, `atrio-claude-code-plugin-<version>.zip` and
      `atrio-codex-plugin-<version>.zip`, are attached to the tag's GitHub Release by the CTO, on the Release page.
      The Codex zip is marked "experimental: packaging only; no ATRIO skill has run under Codex" in the Release text.
@@ -189,5 +193,7 @@ it is the CEO's next `/atrio` in a fresh window.
 - The install steps of `docs/vision.md` (the long README, until 2026-12-15) still describe the checkout as the thing
   that is linked ("Keep this installation checkout on the `main` branch"). That page is the CEO's text; a wording is drafted for him in
   `board/briefs/atrio-20261214-2/lanes.md`. `docs/adopting.md` and `docs/facts.md` describe the installer as it is.
-- The install of a release has run on Windows only; in WSL the installer ran before it learned releases
-  (`docs/adopting.md`, "Supported today").
+- This repository has seen the install of a release on Windows only. An outside review installed one on Linux once,
+  in December 2026, and the installer's tests pass on Ubuntu and macOS in the public check (`docs/adopting.md`,
+  "Supported today").
+- No plugin has been published from a tag yet: step 6 was written on 2026-12-21, after `v2.7.1`.

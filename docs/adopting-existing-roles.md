@@ -215,5 +215,5 @@ guard is one such item.
 ## What this page does not cover
 
 - A project with no trio (the skill's §3).
-- Linux and macOS: the skill says "Windows first", and nothing has run elsewhere (`docs/facts.md`, "Platforms").
+- Linux and macOS: the skill says "Windows first", and only tests have run elsewhere (`docs/facts.md`, "Platforms").
 - Your project's own release road, CI and branch protection: `/atrio` reads them for the audit and changes none.

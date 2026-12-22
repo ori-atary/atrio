@@ -296,6 +296,9 @@ system and not by text (compare what the two paths resolve to), with the same te
 **Recommended:** fix and test it in the first lane of backlog item 48, before any claim of macOS support, and say
 in the public facts that a WSL checkout lives in the Linux file system.
 
+**2026-12-22:** the macOS runner this finding waited for exists since `882976c`: the public check runs the suite there.
+The one test that would confirm or clear it is still not written, so the green run says nothing about it.
+
 ## A14 (2026-12-15): the setup check stops with a traceback on a name its output cannot encode
 
 Found while answering the TL on the cap check's review (`atrio-20261214-8/tl/5`). Read on `main`, and the failing
@@ -475,3 +478,47 @@ entry waits for an `/atrio` window after the tag.
 **Closed on 2026-12-19:** the sentence merged at `f8d0edd` with the docs branch, on the CEO's go
 (`board/decisions/2026-12-19-go-v2-7-readme-vision-manual.md`), and was read on `main` by the Architect at 16:14
 local: the standard now says what the gauge does.
+
+## A20 (2026-12-22): a release step tells a role to type a command the guard refuses
+
+Found by the Architect on reading `docs/releases.md` step 6 (merged with the plugin, `882976c`) against the guard.
+
+Step 6 has the CTO, or the TL for the CTO, run Claude Code's `plugin validate --strict` on the built plugin. The
+guard's rule on starting Claude Code refuses it for both: the CTO may name the program in no shell command, and the
+TL only in the capped print form. Run through the rule itself (`refuse_claude_starts` in `tools/atrio_guard.py`) on
+2026-12-22: refused for both. The CEO allowed exactly this command for the TL on 2026-12-13
+(`board/decisions/2026-12-13-launch-2027-and-platforms.md`, point 2 and its forward line: a code lane of backlog item
+49). That lane was not built with the plugin.
+
+A second point in the same step: `tools/plugin_check.py` starts the same program from inside a Python script, which
+the guard does not see. It runs no model, but it is a start the rule is meant to cover, so a role should not take it
+as the way round.
+
+What it costs. Nothing until the first release that ships a plugin, v2.7.2 if it does. Then the step stops the role.
+
+**Recommended:** let the public check carry it. Its `plugins` job already builds, validates and checks the same plugin at
+the tagged commit on three systems, so step 6 becomes "read that job green at the tag", and no role starts the
+program. No code, no new allowance. The other road is the allowance as decided, a small guard lane with its review.
+Until the CTO rules, `docs/releases.md` says what stands.
+
+## A21 (2026-12-22): a plugin install keeps one standard per machine, where the CEO decided one per project
+
+Found by the Architect on reading the merged plugin against the decisions behind it.
+
+On 2026-12-13 the CEO decided that with the plugin "`/atrio` copies `STANDARD.md` into each project and records its
+version", so that a project moves to a new standard on purpose
+(`board/decisions/2026-12-13-ci-standard-copy-credential-and-percent.md`, point 2). What merged at `882976c` writes one
+copy for the whole machine, `atrio/STANDARD.md` in the config folder, and refreshes it at the start of every run of
+`/atrio`, in any project (`skills/atrio/SKILL.md`, "A plugin install"; `atrio_adopt.py`, `standard_copy`).
+
+What it does. After a plugin update, running `/atrio` in one project gives every other project's roles the new
+standard at their next boot, with no one having chosen it there. The guard does not move with it: each project keeps
+its own tracked copy. So a project can run a new standard with an old guard. The installer has the same shape today,
+since its one link serves every project, so this is not worse than now; it is the thing the decision meant to end.
+
+The CEO approved the skill's exact text on 2026-12-21, but no record says he was told it departs from his earlier
+decision.
+
+**Recommended:** ask him, before a release carries the plugin. Either the decision stands, and `/atrio` writes the
+standard's copy beside the guard's, tracked in the project and compared by `drift`; or he accepts one standard per
+machine, and the decision gains a line saying so. The first is the better design: one act upgrades a project whole.

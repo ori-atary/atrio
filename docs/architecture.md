@@ -29,6 +29,8 @@ here changes only together with the template, on a branch, and never in a docs-o
 | `skills/roadmap-page/` | the roadmap page: a template, a fill script, a check | its own `SKILL.md` |
 | `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `atrio_check.py`; the path module is also the one way the tools run git), the spend report (`atrio_spend.py`), the signing run's harness (`signing/`), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md` |
 | `install.py`, `install.ps1` | the installer | `adopting.md`, `releases.md` |
+| `plugins/`, with `tools/build_plugin.py` and `tools/plugin_check.py` | the tracked sources of the plugins (a manifest, a README, the licence), the builder that adds the skills, the check | `adopting.md`, `releases.md` |
+| `.github/workflows/check.yml` | the public check: the suite and the plugins on Ubuntu, Windows and macOS runners | `adopting.md`, "Status" |
 | `docs/`, `board/` | the architecture's record; the organisation's records | `INDEX.md`; STANDARD §13 |
 | `.claude/` | this repository's own trio: role skills, agent definitions, the guard's config, the profile | STANDARD §12 |
 
@@ -47,7 +49,10 @@ The boundaries:
    Decided: `consults/atrio-20261214-1-tl-1.md` (forward line of 2026-12-14); the CTO's brief `atrio-20261214-1`.
 3. **A release delivers `skills/` and nothing else.** Every folder there that holds a `SKILL.md` is a skill and is
    linked; anything a project needs from this repository travels inside a skill folder. Decided: brief
-   `atrio-20261214-2`; `releases.md`.
+   `atrio-20261214-2`; `releases.md`. Since 2026-12-21 (`882976c`) a plugin is a second carrier of the same folder:
+   it is built from `skills/` at the release's tag, its skills are never tracked a second time, and it ships no hook.
+   Held by: `tools/test_build_plugin.py`, for the sources. Decided: the CEO,
+   `board/decisions/2026-12-21-duet-report-choices.md` and `2026-12-21-go-plugin-pr6.md`.
 4. **The gauge holds a role's own cycle and fails open; the guard, the merge tool and the setup check hold
    authority, refuse and never guess, and fail closed.** The two kinds are not put in one script. Until
    2026-12-18 the rule was that the gauge only watches and that no check that can refuse is added to it
@@ -83,6 +88,15 @@ The boundaries:
     classes `README.md` and `docs/vision.md` CEO-gated (backlog item 75), so a change to either merges only on his
     recorded go; `docs/diagrams/` is docs-class, so this rule holds it as policy only. Decided: the CEO,
     `board/decisions/2026-12-14-ceo-duet-merges.md`, `2026-12-15-readme-replacement.md`, `2026-12-15-readme-picks.md`.
+11. **No file written into a project names a plugin's own folder,** because that folder moves at every update. What a
+    project must reach on the machine is copied to a stable path under `atrio/` in the config folder, and the project
+    names that path: `STANDARD.md` and `gauge/roleopt_gauge.py` today. Held by: `tools/plugin_check.py`, for the
+    gauge's hooks across an update; for the standard's path, by the skill's text only. Decided: the CEO's go on that
+    text, `2026-12-21-go-plugin-pr6.md`. Whether each project should keep its own copy of the standard instead is open
+    (finding A21).
+12. **The public check is evidence, not a gate.** It holds no secret, signs in nowhere and calls no model, and the merge
+    tool does not read it: a merge rests on the tool's own required check. Decided: `merge-tool.md`; the CEO,
+    `board/decisions/2026-12-13-launch-2027-and-platforms.md`, for running it.
 
 ## 2. Conventions
 
@@ -159,10 +173,10 @@ A change to any of these is a change to a public interface: the Architect is con
 | The front matter of a verdict, a waiver and a go | the TL; the CTO | the merge tool | `merge-tool.md`, "Record formats" |
 | The merge tool's command line and its exit codes 0 to 5 | - | the TL, the role skills | `merge-tool.md`, "Use" |
 | The guard's entries (`role`, `subagent`, `session`), its hook command and the form of its refusal | - | the tracked hooks, the merge tool's probe, the setup check | `atrio-guard.md`, `atrio-check.md` |
-| The gauge's modes and commands (`prompt`, `post-tool`, `pre-compact`, `session-start`; `status`, `seats`, `handed-off`) | - | the local hooks, the role skills | `gauge-failures.md`, `seat-files.md` |
+| The gauge's modes and commands (`prompt`, `post-tool`, `pre-compact`, `session-start`, `stop`, `pre-tool`; `status`, `seats`, `handed-off`, `booted`, `check`, `hooks`, `stable-copy`) | - | the local hooks, the role skills | `gauge-failures.md`, `seat-files.md` |
 | The setup check's modes (`--before-arming`, `--print-hooks`, `--caps`, `--record FILE`) and its exit codes | - | `/atrio`, `atrio_adopt.py`, a role skill's boot, a role before it points to a record | `atrio-check.md` |
 | A record's form: the header keys and the part names of a brief, a lane file, a review record, a consult's answer and a decision file | the record's one writer (the CTO, the TL, the Architect) | the setup check's record mode; for a review's, a go's and a waiver's header, the merge tool | `atrio-check.md`, "The record mode"; `merge-tool.md`, "Record formats" |
-| `atrio_adopt.py`'s commands (`copy`, `drift`, `arm`, `board`) and its list of templates | - | `/atrio` | `adopting.md` |
+| `atrio_adopt.py`'s commands (`copy`, `drift`, `arm`, `board`, `profile`) and its list of templates | - | `/atrio` | `adopting.md` |
 | A board template's headings, which carry the standard's words (§8, §13 rule 6, §14 rule 1) | a lane, tied by a test | `atrio_adopt.py board`; the cap check reads `BOARD.md` by name | `adopting.md`, `atrio-check.md` |
 | `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json` | a release's branch; the installer; `atrio_adopt.py` | the installer, `/atrio` | `releases.md`, `adopting.md` |
 | The installer's command line | - | the README, adopters | `adopting.md`, `releases.md` |
@@ -198,6 +212,9 @@ Five rules about them (the fifth is at the end of this list):
 - **Nothing else, and a new dependency needs the CEO's go.** Decided: the project profile.
 - **No Node, and no package from a registry.** The roadmap page's scripts were ported to Python for this, and its
   render test, which needed one, is not shipped. Decided: the CTO, brief `atrio-20261214-3`, ruling `cto/3`.
+  **One exception, for the public check only:** its plugin job installs Claude Code and the Codex command line from
+  npm, each pinned to a version, to check that the plugins install. Nothing delivered needs either. Decided: the CEO,
+  `board/decisions/2026-12-21-go-plugin-pr6.md`.
 - **A page the product draws makes no network request.** Decided: brief `atrio-20261214-3`; shown by its reviewer.
 - **Ideas taken from others come with their notice** (`NOTICE`: Ponytail, MIT). Decided: `CLAUDE.md`.
 - Not read for this page: the render script in `docs/diagrams/`, which is the CEO's and no part of the product.
@@ -240,4 +257,5 @@ hand-overs (§8).
 ## Not covered
 
 - The rules of the organisation itself: they are the standard's.
-- A rule for a part not built yet (the plugin, CI, Linux and macOS): it is written here when the part merges.
+- A rule for a part not built yet (a live role on Linux or macOS, the plugin's listing): it is written here when the
+  part merges.

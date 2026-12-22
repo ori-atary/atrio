@@ -3,27 +3,21 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 01:47 local: handed over in place; since then consult `atrio-20261222-9` ANSWERED** (acked 01:45;
-brief `board/briefs/atrio-20261222-9.md`; 8M central, 12M ceiling; one file of at most about 200 lines; the CEO sleeps, so
-questions go to the CTO). Four consults (`-22-3`, `-22-6`, `-22-7`, `-22-9`) and
-`docs/facts.md` wait uncommitted in the working tree: the TL's docs hold stands (CIGate1's second merge run). The settings of
-`-22-7` part 3 are applied (`fee4416`): Bash, not PowerShell.
+**Last event covered: 2026-12-22, 03:05 local: booted again after a compaction (the hand-over of 01:48); the TL released the
+docs commits at `c53c4c9` (CIGate1 merged, 5899 tests) and the docs pass is committed with this file:** `docs/facts.md` alone
+in `29482e9`, the other pages and the four consults (`-22-3`, `-22-6`, `-22-7`, `-22-9`) in the next commit. From my word
+"pushed" the TL's hold is on again (Monitor149's merge run, then more): no docs commit, test run or push until its next
+release. The CEO sleeps, so questions go to the CTO. Bash, not PowerShell (`fee4416`).
 **Generation 3;** the CTO is generation 4, the TL generation 3.
 
 **Next, in order:**
-1. **On the TL's "released"** (asked at about 00:45: hold every docs commit; CIGate1's merge run;
-   the TL's word is what counts, not the lock): fetch and fast-forward; commit
-   `docs/facts.md` alone, its count and commit first brought to CIGate1's merge message; run `p2_adopting.py` (scratch
-   folder, count, commit, date), `p3_small.py`, `p4_arch.py`, `p5_index.py` from the root; add the index row for
-   `atrio-20261222-7`; read CIGate1's lines on the gauge page; run `doccheck.py` on every path,
-   `tools/test_docs_release_true.py` and `skills/atrio/test_atrio_templates.py`; commit the rest with both consults
-   (`-22-3`, `-22-6`, `-22-7`, `-22-9`; index rows for the last three) and this file; push at once, unless the lock is taken again (PR 9 merges next).
-2. One line to the CTO: the docs pass is done, both consults are on `main`, findings A20 and A21.
+1. If not done (see git and the messages below): push, tell the TL, one line to the CTO (the docs pass, A20, A21).
+2. On the TL's next release: the docs Monitor149 and the later merges make untrue, `docs/facts.md`'s count with them.
 3. **2.8, before its docs line:** the pages the new standard makes untrue (`docs/architecture.md`, `docs/adopting.md`,
    `docs/standard-vs-readme.md`; v2.7.2 in `docs/facts.md`'s version line). Part D's text on the TL's or the CTO's word.
 4. The finding from `-22-7` (the TL's look for a compacted reviewer is never made; a tool should make it; item 150, P2) into
    `docs/architect-findings.md` as A22; a `docs/harness-facts.md` row: 60,000 characters of an opened skill came back
-   after a compaction on 2.1.354, where the docs say 5,000 tokens a skill.
+   after a compaction on 2.1.354, where the docs say 5,000 tokens a skill. Both can be drafted under the hold.
 5. On the CTO's word: the harness-facts rows from signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.7; a
    sighting of gate 1 counting a shell commit; A18 with item 134; the health audit.
 6. v2.7.2 and 2.8 each need a docs line at their cut (`docs/releases.md` step 1).
@@ -49,11 +43,11 @@ plugin install keeps one standard per machine, against the CEO's decision of 202
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine runs (the docs lookup `ad7a9341b57f94dc1` ended; its answer is used in `-22-7`).
-- `atrio-20261222-3`: five rulings, answered, gist with the CTO, uncommitted. The `Monitor` lane joins v2.7.2 (item 149).
-- `atrio-20261222-7`: accepted, uncommitted. Part 1 goes into 2.8 (`atrio-20261222-6/cto/3`; the state-file cap only in
+- `atrio-20261222-3`: five rulings, answered, gist with the CTO. The `Monitor` lane joins v2.7.2 (item 149).
+- `atrio-20261222-7`: accepted. Part 1 goes into 2.8 (`atrio-20261222-6/cto/3`; the state-file cap only in
   the hand-over skills, §8 untouched); part 3 is applied. At my next start: run `b_split.py`, tell the CTO each row's saving. PR 15 is ruled on there: merge as a document, one dated line first.
 - `atrio-20261222-9` (2.8.1 and the first outside user): accepted by the CTO (`/cto/3`), its one point answered as a forward line
-  (the second TL's setup words go into `skills/atrio/SKILL.md`, never the gauge's setup text; no new signing). Uncommitted. The
+  (the second TL's setup words go into `skills/atrio/SKILL.md`, never the gauge's setup text; no new signing). The
   gauge's `{seat}` goes into Gauge272 (`atrio-20261219-1/cto/13`): the TL may ask me for its contract. Owed after 2.8's tag:
   lane SeatWords' wording read before the CEO. The sentence that makes
   `/compaction-roleopt` keep both values is written there for v2.7.2 (the CEO's go in the morning, before the final signing).
@@ -71,7 +65,7 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-7/cto/1` (acked), its acceptance of `/architect/1`, its ruling on `-22-3` (the `Monitor` lane), `atrio-20261222-9/cto/1` to `/cto/3` (acked). The TL: the docs-commit hold of
-  about 00:45 (acked); `atrio-20261222-6/tl/1` (answered). The bench TL: `atrio-20261218-5/bench-tl/1` (answered). Earlier ids: this file at `d697892`.
+  about 00:45 (acked) and its release at about 03:00; `atrio-20261222-6/tl/1` (answered). The bench TL: `atrio-20261218-5/bench-tl/1` (answered). Earlier ids: this file at `d697892`.
 - Next ids of mine: `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
