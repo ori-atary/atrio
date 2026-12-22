@@ -12,9 +12,8 @@ Refreshed: 2026-12-22 07:00 local.
 
 - v2.7.2's release note and the commit to tag: his go, once the cut is final and the public check is green there. He has decided how it ships and its platform words, and 2.8's wording (`board/decisions/2026-12-22-*`).
 - When he has a minute: the text of the outside review of v2.7.1 that he holds (three more ways past the guard); 2.8's guard lane needs it (`atrio-20261219-1/cto/23`).
-- If the public check still lags in the morning: his yes to clear the old waiting runs, which v2.7.2's release would wait behind (`atrio-20261219-1/cto/18`); and his go on the small mend to `check.yml` (item 154). Recommended: yes to both.
+- The public check still lags (84 runs waiting at 07:01, about 8 an hour): his yes to clear the old waiting runs, which v2.7.2's release waits behind, with a GitHub sign-in on this machine; and his go on the small mend to `check.yml` (item 154). Recommended: yes to both.
 - A fresh `/bench-tl` window (close the old one): its next brief is ready, `atrio-20261222-10`, 20M / 30M, no key and no run.
-- First thing: a fresh `/atrio-vscode-tl` window, which ends the hand-over buttons (one small fault left). There, his yes to push its state file, and to two small edits its Team Lead made to its own role skill (12-19 and 12-22; `atrio-20261222-4/cto/6`).
 - With 2.8's tag: 2.8.1's grant, the faster merge check (item 22), and who the first outside user is (`docs/consults/atrio-20261222-9.md`).
 - The AGENTS.md text of PR 14: his go; the text is ready with the Architect's added line, not urgent.
 - Before a release carries the plugin: one standard for each project, as he decided on 12-13, or one for the machine, as the plugin does it now (item 153). Recommended: one for each project.
