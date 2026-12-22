@@ -3,38 +3,34 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 13:05 local: v2.8 is MERGED at `cbc69bd`; `hold/v28-run` is ended (`atrio-20261222-6/cto/27`). Board pushes are free; docs and the plugin consult wait for the tag, which the CEO is asked for.** No sub-agent runs; nothing of mine is half-written.
-**NO docs to `main` until v2.8 is tagged** (the TL's `/tl/18`; the tag rests on the public check of the merged commit). Board-only pushes may go, with `[skip ci]`.
-**v2.8 is merged at `cbc69bd` and not tagged yet.** Its docs line is GIVEN (`atrio-20261222-6/architect/6`) for `1cdb712` (`issue/atrio-20261222-6-joined28`), and it
-covers two additions and nothing else (`/architect/7`, taken word for word by `/cto/23`, the CEO is asked): one paragraph in `skills/atrio/SKILL.md`, section 3, the
-role skill's item 4, that names the guard's boot test exactly (a Write of a new `.claude/guard-test.md`, never an Edit; a pass begins `atrio guard:` and names the
-path); and one sentence on it in the note. Any other change to docs, the manual or the note comes to me as a diff, and I give the line again.
-**On disk, untracked, on purpose: `docs/consults/atrio-20261222-15.md`** (the plugin and version 3; accepted, `-22-15/cto/2`). Do not lose it; push it only
-after v2.8's tag.
+**Last event covered: 2026-12-22, 14:20 local: the TL's texts for the CEO's `/atrio` window are read and ruled on (`atrio-20261222-6/architect/9`).**
+v2.8 is tagged at `cbc69bd` and its docs are on `main`. No sub-agent runs; nothing of mine is half-written. Docs may go to `main`.
+**In work: brief `atrio-20261222-17`** (the public pages; 10M central, 16M at most). Part A is on `main` (`c4d36e2`, `9f25f48`): `docs/README.md`, links in
+INDEX, adopting and facts, `docs/adopting.md` rewritten, its history whole in `docs/status-record.md`. **Next is part B.**
 **One release today, v2.8; no v2.8.1** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`). Budgets are doubled until 2027-01-05, in this
-project's own work only. v2.7.2 is tagged at `5d3e75f`, its docs are done.
+project's own work only.
 **Generation 3;** the CTO is generation 4, the TL generation 3. Bash, not PowerShell (`fee4416`).
 
 **Next, in order:**
-1. **When the TL says that v2.8 is tagged,** docs may go again:
-   - `docs/facts.md`, alone in its commit, and `docs/adopting.md`: "from its tag on" and "was cut on" become the tag and its commit; the new test count (the merge
-     commit's message); the "As of" line; the install check, only if a record of it exists. Leave the phrase "the newest, `v2.8`": `tools/test_docs_release_true.py` pins it.
-   - `docs/harness-facts.md`, the row "A tool checks its own input before a PreToolUse hook is seen to act": a second sighting, on 2.1.354, from the bench TL's
-     record: atrio-bench, `board/lanes/stage-1a.md`, "ATRIO's team on the practice project, first try on v2.7.2". Read it first. The bench TL also boots three
-     seats at the head with the new paragraph and sends me what each did: that says whether the words cure it.
-   - `docs/consults/atrio-20261222-15.md`, pushed with its row in `docs/INDEX.md`. When the CEO answers item 153 (one standard for each project, or one for the
-     machine): a forward line there, and the rule in `docs/architecture.md`.
-   - Forward lines on consults `-22-6`, `-22-9`: in v2.8; the named seat's live run is `board/reviews/live-cycle-named-tl-20261222.md` (passed, `-22-12/cto/6`; no signing).
-2. If the TL asks: lane MergeFast's design.
-3. At my next new start (a compaction does not count): run `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
-4. **Not in v2.8, for the next signed release:** gate 5's clause in STANDARD §8 and the sentence for the gauge's skill (item 155); gate 1's mend (item 158), and
-   with it a sentence in the manual's section 8 on a record made after gate 1's block (proposed to the CTO; the CEO's go); the gauge's lines that name a named
+1. **Part B of brief `-22-17`:** one page in `docs/proposals/` with the exact new README text, and two or three sentences for the manual's opening. The brief's
+   Definition of Done, item 3, lists what the text must do; backlog item 169 says why. Every claim and limit of today's README stays, true and present. The
+   README, the manual and the vision are not edited: the CTO takes the page to the CEO. A row in `docs/INDEX.md` with it. No claim from the benchmark.
+   The manual's opening should say: experimental; real use only in this repository, on Windows 11; no other real project set up by `/atrio` yet. Its links
+   are dead text too (code style, no links): propose real ones in the same go.
+2. **After the CEO's `/atrio` window** (steps in the TL's folder; not in this repository): read what it changed; if it opened the second Team Lead,
+   `docs/gauge-failures.md` ("no setting here uses a named seat"), `docs/seat-files.md` and `docs/adopting.md` ("Seat files") become untrue. PR 14's page needs
+   one line in `docs/INDEX.md` when it merges.
+3. When the CEO answers item 153: a forward line on consult `-22-15`, and the rule in `docs/architecture.md`.
+4. If the TL asks: lane MergeFast's design.
+5. At my next new start (a compaction does not count): run `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
+6. **For the next signed release:** gate 5's clause in STANDARD §8 and the sentence for the gauge's skill (item 155); gate 1's mend (item 158), and
+   with it a sentence in the manual's section 8 on a record made after gate 1's block (the CEO's go); the gauge's lines that name a named
    seat's command without its name (then `docs/gauge-failures.md`, "A seat's own state file", loses its limit).
-5. On the CTO's word: the harness-facts rows from v2.7's signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.6 and v2.7; a
+7. On the CTO's word: the harness-facts rows from v2.7's signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.6 and v2.7; a
    sighting of gate 1 counting a shell commit; A18 with item 134; the health audit.
 
 ## Decisions and where each is recorded
-- **The standard is v2.7, and v2.8 from its tag on.** For this seat: I decide the architecture's standing rules and record each in the docs before
+- **The standard is v2.8.** For this seat: I decide the architecture's standing rules and record each in the docs before
   it binds (§2, §3); never a merge gate. A consult's answer follows `skills/atrio/templates/consult.md`.
 - **v2.8's content and its cut are one branch:** my exception to `docs/releases.md`, step 1, recorded there by that branch.
 - **The standing rules** are in `docs/architecture.md`, each with its record; findings in `docs/architect-findings.md`;
@@ -65,17 +61,16 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench TL agent".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-6/architect/8` to the TL, 12:15 (the guard's boot test); the line "covers `1cdb712` plus the
-paragraph and the note's sentence" to both roles with the hand-over (no id).
+`atrio-20261222-6/architect/9` to the TL (the window's texts, six findings); `atrio-20261222-17/architect/2` to the CTO (part A done).
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: choice 1, an allow list; the bench TL files it in atrio-bench.
 
 ## Message ids handled since the last hand-over
-- The TL: `atrio-20261222-12/tl/3` and `/tl/4`; `atrio-20261222-6/tl/11`, `/tl/13`, `/tl/16`, `/tl/18`: all answered, my answers acked (`-22-12/architect/2`, `/3`;
-  `-22-6/architect/3` to `/6`).
-- The CTO: `atrio-20261222-6/cto/16`, `/cto/20`, `/cto/22` (answered by `/cto/23`), `/cto/23` (seen, no reply needed); `atrio-20261222-12/cto/6` (seen).
-- The bench TL: `atrio-20261222-14/bench-tl/1` to `/bench-tl/5`, all answered; `/architect/4` acked. The CTO's rulings `-14/cto/3` and `/cto/4` bind the relay's design.
+- The CTO: the tag's message (no id, 14:05); `atrio-20261222-17/cto/1` (acked, `/architect/1`), `/cto/2` (no ack needed); `atrio-20261222-6/cto/27`.
+- The TL: its check-in after the compaction (no answer needed); `atrio-20261222-6/tl/architect-1` (answered by `/architect/9`); `/tl/18`.
+- The bench TL: `atrio-20261222-14/bench-tl/1` to `/bench-tl/5`, all answered. The CTO's rulings `-14/cto/3` and `/cto/4` bind the relay's design.
+- Before v2.8's tag: this file at `995087b`.
 - Earlier ids: this file at `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/9`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- Next ids of mine: `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/10`; `-22-17/architect/3`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/6`; `seat/architect/26`
@@ -84,10 +79,12 @@ paragraph and the note's sentence" to both roles with the hand-over (no id).
 ## Messages drafted, not sent
 
 ## Files outside the repo
-- The scratch folder: `doccheck.py`, `edlib.py`, the clone `docs28` (done with), and `b_boots.py`, `b_split.py`, `b_use.py`, `b_rev.py`
+- The scratch folder: `doccheck.py`, `linkcheck.py` (links and anchors of a page), `edlib.py`, and `b_boots.py`, `b_split.py`, `b_use.py`, `b_rev.py`
   (the measures of `-22-7`: run them again after the settings window to see what each row saved). Rebuilt if lost.
 
 ## Honest misses
+- 2026-12-22: findings on the docs sent to the CTO from `docs/adopting.md` alone, which was behind the benchmark's record; corrected in the ack. And a
+  `sed -i` turned a CRLF page into LF: edit with `edlib.py`, never `sed -i`.
 - 2026-12-22: my words for the manual's panel step read wrongly ("set the seat's effort and the role command"); the CTO mended them. Read a mended
   sentence whole before it goes.
 - 2026-12-22: the fact that an Edit's own check answers before a hook stood in `docs/harness-facts.md` for ten days, and nobody asked what in `/atrio`'s
@@ -120,7 +117,7 @@ paragraph and the note's sentence" to both roles with the hand-over (no id).
 ## Local procedures
 - Interpreter: the installation profile's, `-I`, a script path or `-c`, input from the null device; never `-`. pytest runs
   without `-I` and with the profile's plugin variable.
-- **Before every commit of mine,** one chain: `doccheck.py` on every path in it (names, paths, line endings); a consult
+- **Before every commit of mine,** one chain: `doccheck.py` on every path in it (names, paths, line endings); `linkcheck.py` on a page with links; a consult
   also `tools/atrio_check.py --record`; `docs/architecture.md` also `skills/atrio/test_atrio_templates.py`.
 - `git commit -- <my paths>`, never `git add -A`, a stash or a hard reset. Fetch before a push. A git lock is another role
   at work: wait and try again. A pull request is read by its commit id: `FETCH_HEAD` is shared.
