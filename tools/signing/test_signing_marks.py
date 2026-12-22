@@ -624,10 +624,13 @@ def test_mark_9_passes_the_gauges_cut_when_the_next_line_overflows_by_one(monkey
     """The line after the cut is one character too long to fit. Before the cut, a blank line: the gauge then drops
     two line ends, not one, and the checker counts both."""
     size = {'L': 4000}
+    gauge = sm.load_gauge()
+    # Lines of 100 characters up to about 1000 short of the gauge's budget: room for its own lines and the state's head.
+    filler = (gauge.TEXT_MAX - gauge.LOG_ROOM - 1000) // 100
 
     def change(t: str) -> str:
         base = t.split('\n- lesson 000')[0]
-        return base + ('f' * 99 + '\n') * 75 + ('\n' if blank else 'g\n') + 'X' * size['L'] + '\n' + 'tail\n' * 30
+        return base + ('f' * 99 + '\n') * filler + ('\n' if blank else 'g\n') + 'X' * size['L'] + '\n' + 'tail\n' * 30
     _state_with(monkeypatch, change)
     cut = _cut_lines(sc.run(head_cut_budget=True))  # X far too long: the cut is just before it
     lo, hi = 1, size['L']
