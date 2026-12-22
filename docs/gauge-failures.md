@@ -142,16 +142,31 @@ Both tool hooks carry the call's id. Where a main-thread reply in the transcript
 the current size. Where none does, the newest usage is an older request's, and the gauge can estimate the current one:
 that usage, plus the reply's output tokens, plus the tool results, messages and attachments after it at 2 bytes a
 token, with 5,000 tokens for each image or other base64 block (the most one image costs is 4,784). Nothing is read
-past a compaction's boundary, a half-written last line is skipped, and a fault here leaves the reading as it was
-before this part. Over 9,492 pairs of consecutive requests in this repository's own transcripts the estimate was too
-low by 228 tokens at the 99th percentile. A few misses were far larger, both ways (the largest 53,615 low and 46,263
-high), so it is an estimate and no more.
+past a compaction's boundary, and a half-written last line is skipped.
+
+- **How far back it reads.** The gauge reads the last 256 KiB of the file, then the last 4 MiB. A reply's entries can
+  have results between them (entry, result, entry, result), so an estimate counts only when the part read reaches back to
+  an earlier reply, a compaction's boundary or the start of the file. Else the larger part is read.
+- **Where even 4 MiB does not reach,** every byte left unread is counted as if it had come since, at 2 bytes a token.
+  For text that is too high and never too low. If those 4 MiB hold no reply at all, the count is put on the last saved
+  reading. The estimate is then mostly over the hand-over line: gate 5 can refuse a read that would have fitted, until
+  two later replies are in the file, and the post-tool hook can wait its full second. The state file is still never
+  refused, and no line is said from the estimate. It happened in none of the pairs below.
+- **How good it is.** Measured on 2026-12-22 over 12,604 pairs of consecutive requests in 30 of this repository's own
+  transcripts: too low by 236 tokens at the 99th percentile and by 5,100 at the worst, too high by 3,092 at the 99th
+  percentile and by 46,263 at the worst. The second part was read for 124 pairs. For 13 of them the first build of this
+  reading, which took the first part's answer, had left results out, by up to 53,615 tokens.
+- **A fault in it** leaves the reading as it was before this part, and the log gets one `reading fault` line for the
+  call, whichever of its hooks meets it. A call that carries no id cannot be told from another: each of its hooks logs.
+- **The saved reading** ends with its context: the session-start hook after a compaction clears it, so that no read of
+  the boot is judged on the old number. A resume keeps it.
 
 - **Gate 5** reads the transcript itself, for a Read only, and never waits. It acts by the size, on the exact one or
   on the estimate, not on the state `warned`, which a late hook sets late. Where only the estimate is over the
   hand-over line there is no room and the read is refused. The refusal says "about" when it rests on an estimate, and
   its line in the log says which it was (`size_from`: `exact`, `estimate`, or `saved` where the transcript gave no
-  reading and the last hook's was taken). A read is sized at 2 bytes a token, plus 6 bytes for each line for the
+  reading and the last hook's was taken). A call that carries no id is judged on the estimate too, and is never called
+  exact. A read is sized at 2 bytes a token, plus 6 bytes for each line for the
   number the Read tool puts before it. This can refuse a read that would have fitted.
 - **The post-tool hook** waits only when the old reading is under a line not yet said and the estimate is at or over
   it: at most 1 second in all, looking every 50 ms, before the state lock and never inside it. When the entry comes,

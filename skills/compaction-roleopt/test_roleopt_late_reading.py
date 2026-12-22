@@ -363,3 +363,170 @@ def test_a_reading_late_line_leaves_check_working(mod: ModuleType, g: G, monkeyp
     post(mod, g, 'W8')
     r = g.cli('check', 'W8')
     assert r.returncode == 0 and r.stdout and 'Traceback' not in r.stderr
+
+
+# ---- a tail that starts inside the newest reply (review of 5e85486e, must-fix 1) ----
+
+def stored_twice(call_id: str, content: str) -> Entry:
+    """A Read's result as the harness writes it: once for the model, once in the line's own record."""
+    return {**result(call_id, content), 'toolUseResult': {'file': {'content': content}}}
+
+
+def between(g: G, old: int, tokens: int) -> None:
+    """The harness's order for a reply of two calls: entry A, result A, entry B, result B; no entry yet for the next
+    call. Each result adds `tokens`; from about 33,000 on, the first 256 KiB tail starts inside this reply."""
+    a, b = reply(old, 'A', 'A2')
+    write(g, reply(old - 9_000, 'z', mid='m0'), result('z', 'r'), a, stored_twice('A', text(tokens)), b,
+          stored_twice('A2', text(tokens)))
+    assert g.transcript.stat().st_size > 256 * 1024
+
+
+def test_a_reply_that_began_before_the_first_tail_is_counted_whole(mod: ModuleType, g: G) -> None:
+    between(g, 100_000, 36_000)
+    kind, used, estimate = seen(mod, g)
+    assert (kind, used) == ('old', 100_000) and 172_000 <= estimate < 172_100, 'both results'
+
+
+def test_gate_5_refuses_on_results_between_the_replys_entries_past_the_first_tail(g: G) -> None:
+    working(g, 'C1')
+    between(g, HAND - 77_000, 36_000)  # about 5,000 tokens are left; without the first result, 41,000
+    why = read(g, 'C1', big(g, 600))  # about 19,800 tokens
+    assert 'this read is refused (gate 5)' in why and 'an estimate' in why
+    assert HAND - 5_100 < g.named('C1', 'refused')[-1]['detail']['size'] <= HAND - 4_900
+
+
+def test_the_post_tool_hook_waits_on_results_between_the_replys_entries(mod: ModuleType, g: G,
+                                                                        monkeypatch: pytest.MonkeyPatch) -> None:
+    working(g, 'C2')
+    between(g, WARN - 50_000, 36_000)  # over the line with both results, under it with the last alone
+    c = Clock(mod, monkeypatch)
+    c.on_pause = lambda: write(g, reply(WARN + 22_000, 'B', mid='m2'))
+    assert f'context {WARN + 22_000} tokens used, past the short-step line' in post(mod, g, 'C2')
+    assert c.pauses == 1
+
+
+def test_a_compaction_before_the_reply_is_reached_in_the_next_tail(mod: ModuleType, g: G) -> None:
+    a, b = reply(100_000, 'A', 'A2')
+    write(g, result('z', text(9_000)), BOUNDARY, a, stored_twice('A', text(36_000)), b, stored_twice('A2', text(36_000)))
+    assert 172_000 <= seen(mod, g)[2] < 172_100
+
+
+def images(n: int) -> list[Entry]:
+    """`n` images of 400,000 bytes, each worth 5,000 tokens: many bytes and few tokens."""
+    return [result('A', [IMAGE]) for _ in range(n)]
+
+
+def test_a_reply_past_the_largest_tail_counts_every_unread_byte(mod: ModuleType, g: G) -> None:
+    a, b = reply(100_000, 'A', 'A2', out=10)
+    write(g, reply(90_000, 'z', mid='m0'), a, images(6), b, images(6))
+    size, largest = g.transcript.stat().st_size, mod.TAILS[-1]
+    assert size > largest
+    kind, used, estimate = seen(mod, g)
+    assert (kind, used) == ('old', 100_000)
+    assert estimate >= 100_010 + 10 * mod.IMAGE_TOKENS + (size - largest) // 2, 'never less than what is unread'
+    assert seen(mod, g, 'A2')[:2] == ('own', 100_000), 'the own entry is exact in any tail'
+
+
+def test_no_usage_within_the_largest_tail_is_an_estimate_with_no_old_reading(mod: ModuleType, g: G) -> None:
+    write(g, reply(100_000, 'A'), images(12))
+    kind, used, estimate = seen(mod, g)
+    assert (kind, used) == ('old', 0) and estimate >= 10 * mod.IMAGE_TOKENS
+    assert seen(mod, g, '') is None, 'with no call id: no reading, as before'
+
+
+@pytest.mark.parametrize('shape', ['the reply is cut', 'no usage at all'])
+def test_past_the_largest_tail_gate_5_refuses_until_later_replies_are_there(g: G, shape: str) -> None:
+    working(g, 'C3')  # the saved reading is 90,000: far under the lines
+    a, b = reply(100_000, 'A', 'A2')
+    if shape == 'the reply is cut':
+        huge: list[Any] = [a, images(8), b, images(8)]
+    else:
+        huge = [a, b, images(16)]
+    write(g, *huge)
+    why = read(g, 'C3', big(g))
+    assert 'about 0 tokens' in why and 'after your next reply' in why
+    assert read(g, 'C3', g.sfile) == '', 'the state file is never refused'
+    write(g, *huge, reply(180_000, 'B', mid='m2'), result('B', 'r'), reply(180_100, 'D', mid='m3'), result('D', 'r'))
+    assert read(g, 'C3', big(g), call_id='E') == '', 'two later replies: a new count'
+
+
+def test_with_no_usage_in_the_largest_tail_what_came_since_is_put_on_the_saved_reading(mod: ModuleType, g: G) -> None:
+    write(g, reply(100_000, 'A'), images(11))
+    hook = {'transcript_path': str(g.transcript), 'tool_use_id': 'B'}
+    since = seen(mod, g)[2]
+    assert mod.gate_size({'reading': {'used': HAND - 9}}, hook, []) == (HAND - 9 + since, HAND - 9, 'estimate')
+    assert mod.gate_size({}, hook, []) == (since, 0, 'estimate')
+
+
+def test_past_the_largest_tail_a_saved_reading_over_the_line_still_lets_reads_pass(g: G) -> None:
+    at_the_line(g, 'C4')
+    write(g, reply(HAND + 10, 'A'), images(12))
+    assert read(g, 'C4', big(g, 5_000)) == '', 'the hand-over itself reads'
+
+
+def test_past_the_largest_tail_the_wait_is_bounded_and_no_line_is_said(mod: ModuleType, g: G,
+                                                                       monkeypatch: pytest.MonkeyPatch) -> None:
+    working(g, 'C5')
+    write(g, reply(100_000, 'A'), images(16))
+    c = Clock(mod, monkeypatch)
+    assert 'tokens used' not in post(mod, g, 'C5')
+    assert c.pauses == 20 and len(g.named('C5', 'reading late')) == 1
+
+
+# ---- a call with no id, a fault in the reading, the reading a compaction leaves ----
+
+def test_without_a_call_id_gate_5_takes_the_estimate_and_says_so(g: G) -> None:
+    working(g, 'D1')
+    late(g, WARN - 100, HAND - WARN - 900)  # about 1,000 tokens are left; by the old reading, over 50,000
+    why = read(g, 'D1', big(g), call_id='')
+    assert 'tokens of room left' in why and 'an estimate: this call carries no id' in why
+    detail = g.named('D1', 'refused')[-1]['detail']
+    assert detail['size_from'] == 'estimate' and HAND - 1_000 <= detail['size'] < HAND - 900
+
+
+def pre_read(mod: ModuleType, g: G, sid: str, call_id: str = 'B') -> str:
+    return mod.run('pre-tool', {'session_id': sid, 'transcript_path': str(g.transcript), 'tool_name': 'Read',
+                                'tool_use_id': call_id, 'tool_input': {'file_path': str(big(g))}}) or ''
+
+
+@pytest.mark.parametrize('order', ['both hooks', 'another call between'])
+def test_a_fault_in_the_reading_is_logged_once_for_a_call(mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch,
+                                                          order: str) -> None:
+    warned(g, 'D2', HAND - 1_000)
+    monkeypatch.setattr(mod, '_look', boom)
+    assert 'refused (gate 5)' in pre_read(mod, g, 'D2'), 'it falls back to the saved reading'
+    assert g.named('D2', 'refused')[-1]['detail']['size_from'] == 'saved'
+    if order == 'another call between':
+        pre_read(mod, g, 'D2', 'C')
+    assert 'failed' not in post(mod, g, 'D2') and 'failed' not in post(mod, g, 'D2')
+    logged = g.named('D2', 'reading fault')
+    assert len(logged) == (1 if order == 'both hooks' else 2)
+    assert logged[0]['detail'] == {'why': 'RuntimeError: forced'} and logged[0]['event'] == 'reading fault'
+    assert not g.named('D2', 'gate fault')
+
+
+@pytest.mark.parametrize('broken', ['PAUSE', '_look'])
+def test_a_fault_in_the_wait_is_logged_once(mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch,
+                                            broken: str) -> None:
+    near(g, 'D3')
+    Clock(mod, monkeypatch)
+    monkeypatch.setattr(mod, broken, boom)
+    post(mod, g, 'D3')
+    assert len(g.named('D3', 'reading fault')) == 1 and not g.named('D3', 'reading late')
+    assert g.state('D3')['reading']['used'] == WARN - 1_000
+
+
+def test_the_saved_reading_does_not_outlive_a_compaction(g: G) -> None:
+    warned(g, 'D4', HAND - 1_000)
+    call(g, 'pre-compact', 'D4', trigger='auto')
+    g.said('session-start', 'D4', source='compact')
+    assert g.named('D4', 'session-start')[-1]['reading'] == HAND - 1_000, 'the log keeps the number it had'
+    assert 'no reading yet' in g.cli('status', 'D4', sid='D4').stdout
+    g.transcript.write_text('no reading here\n', 'utf-8')
+    assert read(g, 'D4', big(g)) == '', "the boot's reads are not judged on the old context"
+
+
+def test_a_resume_keeps_the_saved_reading(g: G) -> None:
+    warned(g, 'D5', HAND - 1_000)
+    g.said('session-start', 'D5', source='resume')
+    assert g.state('D5')['reading']['used'] == HAND - 1_000
