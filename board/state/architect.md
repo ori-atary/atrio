@@ -3,20 +3,19 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 14:20 local: the TL's texts for the CEO's `/atrio` window are read and ruled on (`atrio-20261222-6/architect/9`).**
+**Last event covered: 2026-12-22, 14:23 local: part B of brief `atrio-20261222-17` is written and on `main`, for the CEO's go.**
 v2.8 is tagged at `cbc69bd` and its docs are on `main`. No sub-agent runs; nothing of mine is half-written. Docs may go to `main`.
-**In work: brief `atrio-20261222-17`** (the public pages; 10M central, 16M at most). Part A is on `main` (`c4d36e2`, `9f25f48`): `docs/README.md`, links in
-INDEX, adopting and facts, `docs/adopting.md` rewritten, its history whole in `docs/status-record.md`. **Next is part B.**
+**Brief `atrio-20261222-17`** (the public pages; 10M central, 16M at most): part A is on `main` (`c4d36e2`, `9f25f48`; the CTO: good work, `/cto/3`), part B is
+`docs/proposals/readme-and-manual-opening-v2-8.md`. Part D, the website, waits for the CEO's yes; the pages of it are not read yet.
 **One release today, v2.8; no v2.8.1** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`). Budgets are doubled until 2027-01-05, in this
 project's own work only.
 **Generation 3;** the CTO is generation 4, the TL generation 3. Bash, not PowerShell (`fee4416`).
 
 **Next, in order:**
-1. **Part B of brief `-22-17`:** one page in `docs/proposals/` with the exact new README text, and two or three sentences for the manual's opening. The brief's
-   Definition of Done, item 3, lists what the text must do; backlog item 169 says why. Every claim and limit of today's README stays, true and present. The
-   README, the manual and the vision are not edited: the CTO takes the page to the CEO. A row in `docs/INDEX.md` with it. No claim from the benchmark.
-   The manual's opening should say: experimental; real use only in this repository, on Windows 11; no other real project set up by `/atrio` yet. Its links
-   are dead text too (code style, no links): propose real ones in the same go.
+1. **Brief `-22-17`:** the CTO takes part B's page to the CEO. On his go: apply the README text and the manual's opening word for word, by the road the
+   CTO names (both need his recorded go; `README.md` is CEO-gated in `.claude/atrio.json`), then the manual's file names become links by script (tool: `part_a.py`,
+   `linkify`, in the scratch folder), and the proposal's row in `docs/INDEX.md` says applied. The bench TL is asked by the CTO for the second setup whose guard was
+   armed late: if it is real and recorded, `docs/facts.md` ("one of seven", twice) and `docs/status-record.md`, "Added since", change.
 2. **After the CEO's `/atrio` window** (steps in the TL's folder; not in this repository): read what it changed; if it opened the second Team Lead,
    `docs/gauge-failures.md` ("no setting here uses a named seat"), `docs/seat-files.md` and `docs/adopting.md` ("Seat files") become untrue. PR 14's page needs
    one line in `docs/INDEX.md` when it merges.
@@ -61,16 +60,16 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench TL agent".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-6/architect/9` to the TL (the window's texts, six findings); `atrio-20261222-17/architect/2` to the CTO (part A done).
+`atrio-20261222-17/architect/3` to the CTO (part B is ready).
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: choice 1, an allow list; the bench TL files it in atrio-bench.
 
 ## Message ids handled since the last hand-over
-- The CTO: the tag's message (no id, 14:05); `atrio-20261222-17/cto/1` (acked, `/architect/1`), `/cto/2` (no ack needed); `atrio-20261222-6/cto/27`.
-- The TL: its check-in after the compaction (no answer needed); `atrio-20261222-6/tl/architect-1` (answered by `/architect/9`); `/tl/18`.
+- The CTO: the tag's message (no id, 14:05); `atrio-20261222-17/cto/1` (acked, `/architect/1`), `/cto/2` and `/cto/3` (no ack needed); `atrio-20261222-6/cto/27`.
+- The TL: its check-in after the compaction (no answer needed); `atrio-20261222-6/tl/architect-1` (answered by `/architect/9`, acked: all six go into the one fix round); `/tl/18`.
 - The bench TL: `atrio-20261222-14/bench-tl/1` to `/bench-tl/5`, all answered. The CTO's rulings `-14/cto/3` and `/cto/4` bind the relay's design.
 - Before v2.8's tag: this file at `995087b`.
 - Earlier ids: this file at `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/10`; `-22-17/architect/3`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- Next ids of mine: `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/10`; `-22-17/architect/4`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/6`; `seat/architect/26`
@@ -83,7 +82,8 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO benc
   (the measures of `-22-7`: run them again after the settings window to see what each row saved). Rebuilt if lost.
 
 ## Honest misses
-- 2026-12-22: findings on the docs sent to the CTO from `docs/adopting.md` alone, which was behind the benchmark's record; corrected in the ack. And a
+- 2026-12-22: findings on the docs sent to the CTO from `docs/adopting.md` alone, which was behind the benchmark's record; corrected in the ack. Then "its
+  only real use is in this repository" written unchecked, the CTO's catch: a sentence with "only" or "no other" is checked or not written. And a
   `sed -i` turned a CRLF page into LF: edit with `edlib.py`, never `sed -i`.
 - 2026-12-22: my words for the manual's panel step read wrongly ("set the seat's effort and the role command"); the CTO mended them. Read a mended
   sentence whole before it goes.

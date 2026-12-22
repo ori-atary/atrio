@@ -60,6 +60,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | [`migrating-to-atrio.md`](migrating-to-atrio.md) | the rename to ATRIO: what changed, how to move over and back, what ran here |
 | [`vision.md`](vision.md) | the long README, moved here on 2026-12-15 when the CEO's short README replaced it: why ATRIO exists, the five principles, the full getting-started walkthrough and the known limitations. **The CEO's text:** the README links its principles and limitations here |
 | [`proposals/`](proposals) | plans for a coming release, written outside the role windows and kept as dated records: `v2-7-2-trimmed.md` (adopted as v2.7.2's plan on 2026-12-21; its Claude Code version was replaced by 2.1.354 on 2026-12-22), `2-8-tl-independence-and-task-contracts.md` (items 142 and 143), `role-start-load.md` (item 55: what a role loads at its start; an input to consult [`atrio-20261222-7`](consults/atrio-20261222-7.md), whose part 1 replaces its section 8). Not kept true by the Architect |
+| [`proposals/readme-and-manual-opening-v2-8.md`](proposals/readme-and-manual-opening-v2-8.md) | the exact text of a lighter `README.md` and an opening for the manual, for the CEO's go (brief `atrio-20261222-17`, part B); not applied |
 
 ## Records
 

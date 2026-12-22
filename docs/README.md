@@ -1,8 +1,8 @@
 # ATRIO's docs
 
 ATRIO is a small standing organisation of Claude Code sessions (a CTO, an Architect and a Team Lead) that works on
-your repository while you keep the decisions. It is experimental: its only real use so far is in this repository, on
-Windows 11.
+your repository while you keep the decisions. It is experimental: nobody outside its author's own work has
+adopted it yet, and its real use is on Windows 11.
 
 ## Start here
 

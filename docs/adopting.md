@@ -5,8 +5,8 @@ How to install ATRIO, what works today and what does not, and where things live 
 **New to ATRIO?** Start with [`docs/manual.md`](manual.md), "Working with a trio": one page, read from start to end.
 This page is the detail behind it. Why ATRIO exists is in [`docs/vision.md`](vision.md).
 
-**What to know before you start.** ATRIO is experimental. Its only real use is in this repository, on Windows 11. No
-other real project has been set up with it yet.
+**What to know before you start.** ATRIO is experimental. Nobody outside its author's own work has adopted it, and
+its real use is on Windows 11. `/atrio` has set up practice projects so far, and no real project yet.
 
 **As of 2026-12-22,** for release `v2.8`. How each part was built and tried is in [`docs/status-record.md`](status-record.md).
 
