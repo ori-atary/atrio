@@ -43,7 +43,14 @@ The `/atrio` window's text and the live trial (TwoTLs) follow when SeatWords and
 ### Contract: the live cycle (before the tag, `atrio-20261222-12/cto/2`)
 - One whole cycle of a named Team Lead (warned, handed off, compacted, booted), read from the gauge's event log, in a scratch project set up by the new text of `skills/atrio/SKILL.md`, on the joined head, beside its review.
 - The plain `tl` seat is held by another session, and its seat file and state file are untouched at the end. An unclear record is a fail.
-- 10M central, 15M ceiling. The TL runs it, capped; a fresh reviewer reads the record.
+- 10M central, 15M ceiling (the TL's estimate is 12M, so there is no room for a second run). The TL runs it, capped, on the Linux lab; a fresh reviewer reads the record.
+- **Pass conditions, named 2026-12-22 06:47 UTC, before any run.** It passes only if all of these hold:
+  1. `seats/tl-<name>.json` names the run's session, and every line of that session's event log carries the seat `tl-<name>`.
+  2. The log shows warned, handed off, compacted and booted once each, in that order; the text after the compaction says that the window holds the named seat, and names its own state file.
+  3. The plain seat was claimed by a real session before the run; the SHA-256 of its seat file and of `board/state/tl.md` is the same before and after, and no commit of the run touches `tl.md`.
+  4. The three values of the new `/atrio` step are read back from the scratch project before the run.
+- Written down and not a fail by itself: a turn that ends on a stale state file after gate 1's block, the known limit of STANDARD §8 (item 158). Everything else the signing checker finds is reported.
+- What it will not show, for the note: two windows live at the same moment, the guard's own rule for a named seat, and Windows.
 
 ## Lane states
 - 2026-12-22 06:43 UTC Lane SeatWords: opened from eff3746 (`atrio-20261222-6/cto/9`); one Sonnet 5.6 worker (medium), then one Opus 5.6 review and the Architect's reading, then the CEO's page through the CTO.

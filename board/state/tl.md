@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 06:44 UTC (handed over in place and working on; four workers and a helper run beside the cut's merge; the rulings for today's v2.8.1 tag are in). Seat generation 3.
+Last event covered: 2026-12-22 06:47 UTC (the named seat's live cycle is planned and its pass conditions are written; four workers run beside the cut's merge). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (2.8.1 and MergeFast's page; 40M / 62M, and 3M / 5M apart; the CEO's yes is in). Order wherever they compete: v2.7.2, 2.8, 2.8.1.
 
@@ -26,12 +26,12 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **6
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**Four workers, one helper and one shell task are running** (workers Sonnet 5.6; local commits only, NO push before v2.7.2's tag; each branch and worktree has the lane's name):
+**Four workers and one shell task are running** (workers Sonnet 5.6; local commits only, NO push before v2.7.2's tag; each branch and worktree has the lane's name):
 - **GuardQuote28** `ad2bf36fb98314a4e`, `atrio-20261222-6-guardquote28`: then two fresh Opus reviews (one hunts passes, one hunts wrong refusals). Never pushed before its merge.
 - **PublicCheck154** `a6b9a9e7b08b5055f`, `atrio-20261222-6-publiccheck154`: then one Opus review, and the diff of `check.yml` to the CTO for the CEO's go.
 - **SeatWords** `a776aff893b855bc0`, `atrio-20261222-12-seatwords` (from eff3746): then one Opus review and the Architect's reading. SeatWords and `check.yml` go to the CTO as ONE page (SeatWords alone if the other is late).
 - **SeatForms** `abe958b53b5207264`, `atrio-20261222-12-seatforms` (from 93dcbea): then one Opus review.
-- **Helper** `a69a2663ba8e103cf`: how to run the named seat's live cycle with the signing tools.
+- **The named seat's live cycle:** the how is in `<scratchpad>/named-cycle-plan.md` (two turns, the Linux lab, a second session holds plain `tl`), its pass conditions in 2.8.1's lane file. It starts when the joined head exists; no room for a second run.
 - **PR 15 (ed815f8) and PR 12 (ec019d2) are merged.** The Architect's docs for v2.7.2 are in (1cba18c) and its docs line for the cut is given. It HOLDS docs until my "released", after the tag.
 - **THE CUT'S MERGE RUN,** task `b2oemow8p`, since 2026-12-22 06:07 UTC (a first start, `bszhhbhtf`, ended at once: its fetch met another fetch; nothing changed), about 40 min: `tools/merge.py issue/atrio-20261219-1-cut272 001c1cf46daf63afc42d69bfab4427236c8f31b7 --brief atrio-20261219-1` (PASS, record and merging line on main; the merge go: `board/decisions/2026-12-22-go-v2-7-2-cut-merge.md`, last gated commit 3c47bca). The Architect holds docs until "released".
   **THE MOMENT it ends, before anything else: the merge commit to the CTO** (the bench TL waits for the machine); then the public check THERE, green on Linux, Windows and macOS. **No push of docs or code to `main` between that merge and the tag.** Then the CEO's go on the note with that commit, the tag (today: the docs say "since 2026-12-22"), "released" to the Architect, the final spend with 2.8's share apart. No detail of the three guard forms anywhere public.
