@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-22 22:12 local: the CEO's YES on the guard (stays as it is until 2.9; item 173 with 2.9) and his direction for 2.9's program, now named THE TEAM ENGINE: heavy thinking and great performance (`2026-12-22-the-guard-waits-and-the-team-engine-gets-deep-design.md`; sent to the TL as `-6/cto/43`, acked). ASKED OF HIM: the design step's budget, 25M / 45M, to start when the probe's answer is good. Before that: THE CEO SAID YES to 2.9's shape (22:06) and to the probe (22:07); both recorded; brief `atrio-20261222-21` (3M / 6M) is with the TL, acked, and comes first; its cheap checks' answer is awaited. He asked if he should open an `/atrio` window: answered not yet, one window after the probe. PR 14 is free, behind the probe. README, manual and site are live and accepted (3ea9fc03, `-18/vscode-tl/6`); the public check on 3ea9fc03 is green on all three systems. A spare copy of the untracked settings and seat files: the private folder, `checkout-copies-20261222`.
+Last event covered: 2026-12-22 22:16 local: the CEO GRANTED the design step, 100M at most for quality (`2026-12-22-yes-team-engine-design-budget.md`); brief `atrio-20261222-22` is written, 40M / 100M, to the Architect, NOT SENT: it goes out on a good answer from the probe, its Grounding brought up to date first. Nothing is asked of him now. Before that: the CEO's YES on the guard (stays as it is until 2.9; item 173 with 2.9) and his direction for 2.9's program, now named THE TEAM ENGINE: heavy thinking and great performance (`2026-12-22-the-guard-waits-and-the-team-engine-gets-deep-design.md`; sent to the TL as `-6/cto/43`, acked). Before that: THE CEO SAID YES to 2.9's shape (22:06) and to the probe (22:07); both recorded; brief `atrio-20261222-21` (3M / 6M) is with the TL, acked, and comes first; its cheap checks' answer is awaited. He asked if he should open an `/atrio` window: answered not yet, one window after the probe. PR 14 is free, behind the probe. README, manual and site are live and accepted (3ea9fc03, `-18/vscode-tl/6`); the public check on 3ea9fc03 is green on all three systems. A spare copy of the untracked settings and seat files: the private folder, `checkout-copies-20261222`.
 
 ## Now
 - **2.9: the shape is decided** (`2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`; item 174). The three role windows stay; the Team Lead's line, a program, carries each job; the roles talk only to decide or to direct. The design: consult `atrio-20261222-20` (on disk and in the private folder; NEVER committed as it is), with my change, sent to the Architect (`-20/cto/3`). The page he read, with its figures: the private folder, `benchmark-records-20261222/page-2-9-design-review.html`; https://claude.ai/artifact/2eSCVYBU2YHEQK9Mu7rEui.
@@ -19,7 +19,7 @@ Last event covered: 2026-12-22 22:12 local: the CEO's YES on the guard (stays as
 ## Mine next, in this order
 1. **The probe's answer** (`-21`), then the CEO's word: go on or stop.
 2. **The README and the site** are live. With 2.9: the site's roadmap and its "Fast" column (end of brief `-18`). For the CEO, later: `docs/vision.md:125` and `:400` speak of small work without the new caution (his text; with "two skills").
-3. **The team engine's design step** (item 174): three independent designs by fresh Opus 5.6 agents at a higher effort, each from its own angle (the smallest, the surest after a crash, the fastest and cheapest); the Architect chooses and joins them; a fresh agent tries to break the result; one page to the CEO before any build. Numbers it must meet are set first. My guess 25M / 45M. The brief is written on his yes and the probe's answer. The guard's open points: closed as a question; the lists are in the private folder's requests.
+3. **The team engine's design step** (item 174, brief `atrio-20261222-22`, prepared): on a good probe, bring its Grounding up to date, send it to the Architect, agree to its page of targets first. The guard's open points are closed as a question until 2.9; the lists are in the private folder's requests.
 4. **The Architect:** the cleaned docs are in (85af3fdd); consult -20 stays uncommitted.
 5. **The benchmark** rests: the results lane's fix failed its third review (`-10/cto/12`); the Architect's advice is in (`-10/architect/1`), I lean yes to all of it; not ruled, it waits for 2.9. The bench TL's list for gate 3 is in its state file.
 6. **Acceptances owed:** `atrio-20261219-1`, `-22-6`, `-22-12`, `-22-14`, each against its Definition of Done line by line.
@@ -35,7 +35,7 @@ Last event covered: 2026-12-22 22:12 local: the CEO's YES on the guard (stays as
 
 ## Work in flight
 - No sub-agent and no background task of mine runs.
-- Briefs in work: **`atrio-20261222-21` (the probe)**, `atrio-20261219-1`, `-22-6`, `-22-12` (to be accepted), `-22-10`, `-22-14` (resting), `-22-17`; `-22-16` (the plugin) waits, not sent.
+- Briefs in work: **`atrio-20261222-21` (the probe)**, `atrio-20261219-1`, `-22-6`, `-22-12` (to be accepted), `-22-10`, `-22-14` (resting), `-22-17`; `-22-16` (the plugin) and `-22-22` (the design) wait, not sent.
 
 ## Decisions and where each is recorded
 - `board/decisions/`, by date. The envelope: `2026-12-17-standing-token-envelope.md` (passed this week; raises are the CEO's).
@@ -47,7 +47,7 @@ Last event covered: 2026-12-22 22:12 local: the CEO's YES on the guard (stays as
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/46`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/61`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-22`.
+- Up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/46`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/61`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-23`.
 
 ## Messages drafted, not sent
 - None.
