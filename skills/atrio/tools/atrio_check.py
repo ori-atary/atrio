@@ -35,8 +35,9 @@ check's own folder.
                     `date:` line, else its file name; on the page's own day, against the latest git time of every
                     decision dated that day, so a later commit of the page is no refresh), every brief has an `items:`
                     line (a WARN line, as under --record, never a failure) unless its product acceptance is recorded,
-                    and every lane in a lane file's "## Lanes" list has a state line. A WARN line too for two briefs in work, to
-                    different Team Lead seats, whose `area:` lines share a path. One `STALE` line per fault:
+                    and every lane in a lane file's "## Lanes" list has a state line. A WARN line too for two briefs,
+                    neither with a recorded acceptance, to different Team Lead seats, whose `area:` lines share a path;
+                    these lead the WARN lines. One `STALE` line per fault:
                     file, line, what is stale, and its owner (the CTO for the page; the TL for lane files), then the
                     WARN lines. A refresh time is local time; a zone after it (`Z`, `UTC`, `+02:00`), other text after
                     the date that is not a clock, or a clock out of range cannot be read and is a STALE line. Exit 0
@@ -804,7 +805,9 @@ def _items_fault(keys, front):
                 % ("absent" if value is None else "is not a list"))
 
 
-_SEAT_TO = re.compile(r"TL(?:\s+([a-z][a-z0-9]{0,15}))?", re.I)  # `to:` of a brief: TL, or TL <name>
+# `to:` of a brief: TL, or a named seat as `TL <name>` or `tl-<name>`
+_SEAT_TO = re.compile(r"TL(?:[\s-]+([a-z][a-z0-9]{0,15}))?", re.I)
+_WHOLE_AREA = ("", ".", "*", "**")  # an `area:` entry that reads as one of these means the whole repository
 
 
 def _area_of(text):
@@ -817,10 +820,11 @@ def _area_of(text):
         return None
     paths = {}
     for entry in keys.get("area", "").strip("[]").split(","):
-        written = entry.strip().strip("`'\"").replace("\\", "/")
-        compared = re.sub(r"^(?:\./)+|(?:/\**)+$", "", written).casefold()
-        if compared:
-            paths[compared] = written
+        given = entry.strip()
+        written = given.strip("`'\"").replace("\\", "/")
+        compared = re.sub(r"^(?:\./|/)+|(?:/\**)+$", "", written).casefold()
+        if given and compared != "none":  # `[none]`, like `[]`, is no area
+            paths["" if compared in _WHOLE_AREA else compared] = written or given
     if not paths:
         return None
     at = next(i for i, entry in enumerate(front) if entry.startswith("area:")) + 2
@@ -836,7 +840,7 @@ def _shared_areas(areas):
             if seat == its_seat:
                 continue
             shared = sorted({paths[a] if len(a) >= len(b) else its_paths[b] for a in paths for b in its_paths
-                             if a == b or a.startswith(b + "/") or b.startswith(a + "/")})
+                             if a == b or not a or not b or a.startswith(b + "/") or b.startswith(a + "/")})
             if shared:
                 out.append((rel, at, "area: %s is shared with %s; both briefs are in work, this one to: %s, that one "
                                      "to: %s" % (", ".join(shared), other, seat, its_seat)))
@@ -1513,7 +1517,7 @@ def board_faults(project):
             text = _read_text(os.path.join(full, "lanes.md"))
             for at, message in _lane_gaps(text or ""):
                 out.append((rel + "/lanes.md", at, message, OWNER_TL, "STALE"))
-    out += [fault + (OWNER_CTO, "WARN") for fault in _shared_areas(areas)]
+    out = [fault + (OWNER_CTO, "WARN") for fault in _shared_areas(areas)] + out  # first: the cap cuts from the end
     return sorted(out, key=lambda fault: fault[4] == "WARN")
 
 
@@ -1559,7 +1563,8 @@ SIDE_MODES = {"caps": ({"action": "store_true",
               "board": ({"action": "store_true",
                          "help": "report the board's stale records and each one's owner: BOARD.md's refresh time "
                                  "against the newest decision, go or grant; a brief with no items: line; a lane "
-                                 "with no state line; exit 1 when one is stale"},
+                                 "with no state line; two briefs with no recorded acceptance, for different Team Lead "
+                                 "seats, whose area: paths are shared (a warning); exit 1 when one is stale"},
                         run_board)}
 
 

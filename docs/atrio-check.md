@@ -207,11 +207,15 @@ board note").
   such part, still warns.
 
 - **Two briefs with a shared area, as a warning** (brief `atrio-20261222-12`). A brief's `to:` names a Team Lead's
-  seat (`TL`, or `TL <name>`), and its `area:` line lists the folders and files it may change. Two briefs in work, for
-  different seats, whose areas share a path get one `WARN` line: it names both briefs, both seats and the path, and
-  its owner is the CTO. A folder and a file in it are shared. A brief is in work until its product acceptance is
-  recorded, as above; a consult's request is not one. A brief with no `area:` is never compared, so write it on both.
-  Patterns are not read (a closing `/**` apart), and `--record` does not look at `area:`.
+  seat (`TL`, or a named one as `TL <name>` or `tl-<name>`), and its `area:` line lists the folders and files it may
+  change. Two briefs, neither with a recorded acceptance, for different seats, whose areas share a path get one `WARN`
+  line: it names both briefs, both seats and the path, and its owner is the CTO. These lines lead the other warnings.
+  A folder and a file in it are shared. A leading or closing `/` and a closing `/**` are not part of a path, and an
+  entry that is then empty, `.`, `*` or `**` means the whole repository. `[]` and `[none]` mean no area. A product
+  acceptance is read as above; a consult's request is not compared. A brief with no `area:` is never compared, so
+  write it on both. Patterns are not read otherwise, and `--record` does not look at `area:`. The gauge only counts
+  this warning, and its line calls every warning a brief with no `items:`, so with two Team Leads the CTO runs
+  `--board` after writing a brief.
 
 **What it prints.** One `STALE` line for each fault, then one `WARN` line for each warning, each as
 `<file>:<line>: <message> (<owner>)`. The owner is the CTO for the page and the briefs, and the TL for a lane file.
