@@ -3,13 +3,13 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 18:37 UTC: **GuardQuote28's merge run was STOPPED by me at 18:34 UTC,** nothing merged or pushed: a later review found a must-fix (a regression against `main`) in 161a0a88 itself; I reproduced it, and its record says FAIL. Both delta reviews of GuardGaps171's fix round FAILED; the lane is challenged again and the CTO has options A, B, C (`atrio-20261222-6/tl/39`, the lane line of 18:35 UTC): **no guard round starts before the answer.** The README's old heads are void; lane README-r2 is open (`atrio-20261222-17/cto/7`). LocalMerge is merged at f958cf9d, its public check green. The Architect's e3b81a0b (consult 19 cleaned) is pushed, and its public check is not read yet. No merge run is on; before the README's run I wait for the CTO's push. Seat generation 3.
+Last event covered: 2026-12-22 18:38 UTC: **`atrio-20261222-6/cto/38`: option A** (GuardQuote28's one fix, 3M / 5M; item 171 rests; the Architect is asked, `tl/40`). Before it: **GuardQuote28's merge run was STOPPED by me at 18:34 UTC,** nothing merged or pushed: a later review found a must-fix (a regression against `main`) in 161a0a88 itself; I reproduced it, and its record says FAIL. Both delta reviews of GuardGaps171's fix round FAILED; the lane is challenged again. The README's old heads are void; lane README-r2 is open (`atrio-20261222-17/cto/7`). LocalMerge is merged at f958cf9d, its public check green. The Architect's e3b81a0b (consult 19 cleaned) is pushed, and its public check is not read yet. No merge run is on; the CTO's push is in; the Architect's cleaned docs are in (85af3fdd) and it holds its pushes until I say the runs are over. Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M), **`atrio-20261222-12`** (40M / 62M, and 3M / 5M apart) and, for one lane, **`atrio-20261222-17`** (3M / 5M).
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. Never in a text that ships.
 
 ## Decisions and where each is recorded
 - **Records:** lanes, contracts, dated state lines and spend in `board/briefs/<brief>/lanes.md`; reviews in `board/reviews/<branch with / as ->-<head8>.md` with the merge tool's front matter.
-- **The order:** 1. the CEO's `/atrio` window (done). 2. LocalMerge (done). 3. GuardQuote28's (stopped, waits on the CTO's answer to `tl/39`). 4. README-r2's, after its review, the CTO's go and the CTO's push. PR 14 in a free gap.
+- **The order:** README-r2's run or GuardQuote28's, whichever is ready first, each after its review; the README also needs the CTO's go record. PR 14 in a free gap.
 - **Models:** workers and helpers Sonnet 5.6 medium, reviewers Opus 5.6 high; a worker may go to Opus after a failed round.
 - **Tokens** to the CEO central and buffered, never dollars. `--max-budget-usd` is a technical cap only.
 - **Messages to the CTO:** milestones only (STANDARD §7); all else is a lane line.
@@ -18,8 +18,8 @@ v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M), **
 - **Private guard gaps:** no detail in the board, a commit, a pull request or a pushed branch before the fix merges.
 
 ## Work in flight (agent task ids, brief ids)
-**Running:** README-r2's worker (a61ba715afc11ff1d, since 18:36 UTC). No merge run is on.
-**Next steps:** 1. README-r2: review, head to the CTO, delete the old branch here and on `origin` once the new one is pushed. 2. The CTO's answer on the guard. 3. PR 14's run in the free gap.
+**Running:** README-r2's reviewer (its head eb15686e2c3a90004721d69e68fb25560a3297c5); GuardQuote28's fix worker (a498451f015b248d9). No merge run is on.
+**Next steps:** 1. README-r2: review, head to the CTO, delete the old branch and worktree here after the review (gone on `origin`). 2. GuardQuote28's fix: worker, a short review of the delta from 161a0a88, its run with `--local-branch`. Item 171: nothing before the Architect's answer. 3. PR 14's run in the free gap.
 
 **The CEO's `/atrio` window is DONE:** d836ea3, record 3bfc42e. No second Team Lead now (`82fb539`).
 
@@ -51,10 +51,10 @@ Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the 
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-6/tl/39` to the CTO: the stopped run and the guard's options A, B, C: the answer is awaited.
+- `atrio-20261222-6/tl/40` to the Architect: the question on the guard's root (`architect-question-root.md` in the private folder); the answer comes to `architect-answer-root.md`.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261222-6/cto/31` to `/cto/37`; `atrio-20261222-17/cto/4` to `/cto/7`. Mine: up to `atrio-20261222-6/tl/39` and `atrio-20261222-17/tl/4`.
+- `atrio-20261222-6/cto/31` to `/cto/38`; `atrio-20261222-17/cto/4` to `/cto/7`. Mine: up to `atrio-20261222-6/tl/40` and `atrio-20261222-17/tl/4`.
 
 ## Messages drafted, not sent
 - None.
