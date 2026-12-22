@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 01:08 local: the CEO's yes to the whole flow, and its rule for core tasks (`atrio-20261223-1/cto/7`), are in the contract (`joined-2.md` section 17; also `task-command.md`, `role-texts.md`; why: `flow-tl-architect.md`); told to the TL (`-22/architect/18`, `/19`).** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
+**Last event covered: 2026-12-23, 01:08 local: the CEO's yes to the whole flow, and its rule for core tasks (`atrio-20261223-1/cto/7`), are in the contract (`joined-2.md` section 17; also `task-command.md`, `role-texts.md`; why: `flow-tl-architect.md`); told to the TL (`-22/architect/18` to `/20`). The TL's time for the first run: about 04:45.** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
 timed out, nothing merged; it runs again after the engine's test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -54,10 +54,10 @@ None that waits for an answer.
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-22/cto/1` (acked), `/cto/2`, `/cto/3`, `/cto/4` to `/cto/10` `/cto/11` (10: answered by `/architect/17`; 11: done, `/architect/18`), `atrio-20261223-1/cto/7` (done, `/19`; 9: the six mends, done, and the `dev` consult, owed; 8: seat names and the CTO's check are in; its point 3, item 176, on paper after tonight); `atrio-20261222-20/cto/3`; `atrio-20261222-17/cto/7`; the hold `benchmark-figures`, no id.
-- The TL: `atrio-20261222-6/tl/40`, `tl/47`, `tl/48`, `tl/49`, all answered (`/architect/12`, `/13`, acked); `tl/50`, the merge run's hold; `atrio-20261223-1/tl/1`, `tl/5`, `tl/8`, `tl/10`, `tl/11` (answered), `tl/14`, `tl/17`.
+- The TL: `atrio-20261222-6/tl/40`, `tl/47`, `tl/48`, `tl/49`, all answered (`/architect/12`, `/13`, acked); `tl/50`, the merge run's hold; `atrio-20261223-1/tl/1`, `tl/5`, `tl/8`, `tl/10`, `tl/11` (answered), `tl/14`, `tl/17`, `tl/20` (answered).
 - The bench TL: none.
 - Earlier ids: this file at `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/20`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
+- Next ids of mine: `-22-22/architect/21`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
   `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`; `seat/architect/27`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
