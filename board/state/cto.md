@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 01:00 local: the TL is told that only the unattended command and the role texts may change. THE CEO GRANTED 360M of the credit (kept off git with brief -24; `-24/cto/4` SENT). HE HOLDS HIS GO ON THE ENGINE for four points (`2026-12-23-request-team-lead-and-architect-in-the-engines-flow.md`); `-22/cto/10` SENT to the Architect: exact form and hours. **Side C waits for one line from me (`-24/cto/5`), given only once the Team Lead and the Architect are in its flow, or he says otherwise:** `task-command.md` runs it without both. The proposal is told to him; his answer is awaited.
+Last event covered: 2026-12-23 01:03 local: `-22/architect/17` answered; `-22/cto/11` and `atrio-20261223-1/cto/6` SENT: the Team Lead's two calls (the second before the merge), the Architect's call and its rules on every card go into the test version now, on the CEO's words; he is told and may still change it. The first start moves by 1 to 1.5 hours (about 05:15 to 05:45, a guess); the TL's new time is awaited. When it stands: `-24/cto/5` opens side C. Before that: the TL is told that only the unattended command and the role texts may change. THE CEO GRANTED 360M of the credit (kept off git with brief -24; `-24/cto/4` SENT). HE HOLDS HIS GO ON THE ENGINE for four points (`2026-12-23-request-team-lead-and-architect-in-the-engines-flow.md`); `-22/cto/10` SENT to the Architect: exact form and hours. **Side C waits for one line from me (`-24/cto/5`), given only once the Team Lead and the Architect are in its flow, or he says otherwise:** `task-command.md` runs it without both. The proposal is told to him; his answer is awaited.
 
 ## Now
 - **THE PUSH** (`2026-12-23-clutch-build-the-engine-tonight-full-test.md`): the CEO wants the full long test by about 07:00. No check gives way to the hour; he is told each delay within the hour, times marked as guesses. He reads this window: plain words, no token budgets but his own credit.
@@ -32,8 +32,8 @@ Last event covered: 2026-12-23 01:00 local: the TL is told that only the unatten
 8. **Later:** item 153 (one standard for each project, recommended, or one for the machine); PR 14's AGENTS.md text (recommended yes); item 170; `docs/vision.md`'s "two skills" (his text); the first outside user (`docs/consults/atrio-20261222-9.md`); the retro (item 123). The launch needs his go in any case.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261223-1/cto/6`, `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
-- **Architect** ("Atrio architect agent"): next rulings `-22/cto/11`, `-19/cto/2`, `-20/cto/4`.
+- **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261223-1/cto/7`, `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
+- **Architect** ("Atrio architect agent"): next rulings `-22/cto/12`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): merges its driver; next rulings `-24/cto/5`, `-10/cto/14`, `-14/cto/42`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): idle; the site holds no trial result; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`.
 - Sub-project TLs bring questions to me, not to the CEO.
@@ -52,7 +52,7 @@ Last event covered: 2026-12-23 01:00 local: the TL is told that only the unatten
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/26`; `atrio-20261222-22/architect/15`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/tl/2`; `atrio-20261223-1/tl/16`. Next brief id: `atrio-20261223-2`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/17`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/tl/2`; `atrio-20261223-1/tl/16`. Next brief id: `atrio-20261223-2`.
 
 ## Messages drafted, not sent
 - None.
