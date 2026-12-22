@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 04:07 UTC (`atrio-20261219-1/cto/19`: the Windows signing run is going and the Linux run is with its reviewer; lane A is back at eff3746). Seat generation 3.
+Last event covered: 2026-12-22 04:11 UTC (LINUX IS SIGNED, record on main; the Windows signing run is near its end). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 479.2M at 03:50 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -26,13 +26,15 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**One sub-agent and one shell task are running** (below). Gauge272 is MERGED (7f109de). **Until the tag nothing touches the gauge, its hooks, their setup text or STANDARD §8.**
+**One shell task is running** (the Windows signing run); no sub-agent. Gauge272 is MERGED (7f109de). **Until the tag nothing touches the gauge, its hooks, their setup text or STANDARD §8.**
 - **The Windows signing run,** task `bcakx4pz5`, since about 04:06 UTC, about 9 min: `<scratch>/atrio-signing-v272-win-20261222`, session 97c9a1b4-104c-40c5-a550-ea92a967976b;
   key source `none`, checked. When it ends: `sign_marks.py run --work <it> --claude-version 2.1.354 --json <it>/marks.json`; tokens, models, effort from the stream and transcript. A pass:
   one fresh Opus reviewer, then `sign_marks.py record`. Not signed: diagnose, mend nothing, to the CTO.
-- **The Linux signing** (`/cto/19` (a), (b)): the second trial's run counts (15 of 15; `~/atrio-trial/run2`, copied to `<scratch>/atrio-linux-run2-evidence`). Reviewer `a7ca31880c7c18d10`
-  (Opus 5.6) is reading it. On its PASS: `sign_marks.py record --mechanism-commit 7f109ded461b44aceb4833d7f3e8362aae47bb5f` to `board/reviews/`, and the record says in plain words that
-  the run was named a trial beforehand and counted after its result was known, that the first Linux run failed three checks and what was mended, and what was not exercised.
+- **LINUX IS SIGNED:** `board/reviews/signing-v2.7.2-linux-20261222.md` (reviewer PASS-WITH-MINORS), history included. The evidence copy `<scratch>/atrio-linux-run2-evidence` holds the
+  account's address: never publish it; remove it after the tag.
+- **Watch in the Windows run:** at 04:11 UTC it was near the hand-over line a SECOND time; a second compaction would fail mark 8 ("one expected"). Then: diagnose, mend nothing, to the CTO.
+- **Token counts:** sum only inputTokens, outputTokens, cacheReadInputTokens and cacheCreationInputTokens; `labmarks*.sh` adds the 1h cache part twice (corrected in the lane file).
+  In the message to the CTO correct my 14.8M to 14.3M.
 - **Then the message to the CTO** (the Windows result or a stop) with `ack atrio-20261219-1/cto/19` and `ack atrio-20261222-6/cto/6`; both records to the Architect; then the cut and its
   draft note, which also names gate 5's clause as a known small untruth (`/cto/19` (d)). The lab's folders and sign-in STAY until the bench TL's isolation check is planned.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
