@@ -226,6 +226,7 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 12:13 UTC Lane GuardQuote28: moved onto `main` at 451b1b1d with no conflict, its five commits unchanged; head 30a73acb, local. Two fresh Opus 5.6 reviews are running (what gets past; ordinary work refused), reading and small probes only while `hold/bench-atrio-run` is on. The guard's larger test files run after the hold. PR 14's document review runs beside them.
 - 2026-12-22 12:07 UTC Lane Joined28: v2.8 IS TAGGED at cbc69bdf (the CTO, on the CEO's go). Lane D's texts and the steps for the CEO's `/atrio` window are being prepared outside the repository by a Sonnet 5.6 worker.
 - 2026-12-22 11:27 UTC Lane Joined28: the public check on cbc69bdf is green on Windows, Linux and macOS (run 51041111003, six jobs). The tag waits for the CEO's go.
 - 2026-12-22 11:04 UTC Lane Joined28: MERGED at cbc69bdf2e2a4f2cc5b4f19c8b9436c4ef83c5ae. The suite: 6250 passed, 5 skipped, in 34 minutes 6 seconds. The TL's two board commits during the run made the tool merge once more onto the new base; its 45 marked tests passed there. The public check on the merge runs (51041111003). Spend of this day so far, all seats and all work (v2.7.2 and v2.8 together, not told apart): 413.6M, of it the TL's sub-agents 75.6M; the named seat's live run, 12.2M, is not in that figure.

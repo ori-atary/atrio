@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 12:11 UTC (booted again in place after the compaction, guard test passed, both roles told; `hold/bench-atrio-run` is ON, acked: until it ends by name no merge run, no large test run, no container). Seat generation 3.
+Last event covered: 2026-12-22 12:13 UTC (GuardQuote28 is on `main`, its two reviews and PR 14's are running; `hold/bench-atrio-run` is ON, acked: until it ends by name no merge run, no large test run, no container). Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs:
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -33,13 +33,14 @@ v2.7.2 and v2.8 are tagged. Open briefs:
 
 **Lane MergeLimit IS READY** (60 to 90 minutes): `issue/atrio-20261222-6-mergelimit`, a8e0632deea1c9e173f5dd9cd9052ab07884da04, pushed, PASS-WITH-MINORS, its public check green. The CEO said yes at a8e0632d (`/cto/26`); the go record comes from the CTO before its run. **It waits for a time the CTO names (`/cto/26`),** the benchmark needs the machine first; it then moves onto the new `main` if the merge tool asks for it. During its run push nothing to `main`: two board commits made v2.8's run merge twice.
 
-Lane **GuardQuote28**, worktree and branch `issue/atrio-20261222-6-guardquote28`, head 4a62e60706f86cb9857ae6dd28119a2086670600, OUT of v2.8, local, NEVER pushed before its merge. Fix round 1 is done and its four test files pass (1527, 628, 1271 with 1 skipped). Findings and the report ONLY in `<scratch>/atrio-guardquote28-private/` (`passes.md`, `refusals.md`, `fixround1-report.md`; the report also holds one new gap outside the lane: read, the CTO told in general words). My ruling on its S2: it stays refused, a named limit.
-Next for it: v2.8 is merged, so a fresh worker may now move it onto `main` (SeatGuard changed four texts in the same file); then two fresh reviews, one for what gets past and one for ordinary work refused. On the head that will merge, mine: `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, the replay in `<scratch>/gq` (delete that folder at the end).
+Lane **GuardQuote28**, worktree and branch `issue/atrio-20261222-6-guardquote28`, head 30a73acb5506d2a67be71ec121faa6ed6497a346 (rebased onto `main` 451b1b1d; before it 4a62e607), OUT of v2.8, local, NEVER pushed before its merge. Fix round 1 is done and its four test files pass (1527, 628, 1271 with 1 skipped). Findings and the report ONLY in `<scratch>/atrio-guardquote28-private/` (`passes.md`, `refusals.md`, `fixround1-report.md`; the report also holds one new gap outside the lane: read, the CTO told in general words). My ruling on its S2: it stays refused, a named limit.
+**Running: its two fresh Opus reviews at 30a73acb:** `a4a6e0f401c352b80` (what gets past) and `aa478ad57c017b667` (ordinary work refused); their findings go only into `review2-passes.md` and `review2-refusals.md` in the private folder, the board record names no form. AFTER the hold, mine on this head: its four guard test files again, `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, the replay in `<scratch>/gq` (delete that folder at the end).
+**Running: PR 14's review** `ad098cbac7e67a493` at fbc33afb.
 
 **Next, after v2.8's tag:**
 1. The CEO's `/atrio` window (above); backlog items 164 to 167.
 2. The output trial; the `/atrio` window (lane D and 2.8.1's part; its text is ready by the tag; it never moves `main` between a merge and its tag); the pilot's figures; Matcher28 with D. Parallel tests and why the machine's speed varies: with MergeFast's page.
-3. **Reviews whenever a place is free:** PR 16 (df53066f5f8c91589f523300e9b2285e11531d27, no live start), PR 14 (fbc33afb942f836c44b8efe9a6134a218e59de3f, a document), PR 11 (fc7f99432e5a1bdf829b62a1631743814c668e21); then MergeFast's page (2.8.1's brief). PR 16's capped run now needs a NEW sign-in by the CEO.
+3. **Reviews whenever a place is free:** PR 16 (df53066f5f8c91589f523300e9b2285e11531d27, no live start), PR 11 (fc7f99432e5a1bdf829b62a1631743814c668e21); then MergeFast's page (2.8.1's brief). PR 16's capped run now needs a NEW sign-in by the CEO.
 4. **A capped live test that a Monitor call reaches the hook** (Monitor149 is in). Until the guard lane is merged, no agent uses the Monitor tool to change files or push.
 
 
