@@ -4,13 +4,13 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 11:37 local: the Architect's docs line for v2.8 is given; v2.8's joined review passed, its head is 0f66a4e. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 11:38 local: v2.8's head is now 1cdb712a, docs only since 0f66a4e; the Architect's docs line for v2.8 is given; v2.8's joined review passed, its head is 0f66a4e. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: v2.8 tagged (one release, several Team Leads included); the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
 - **His standing answers:** the benchmark's key may be used; until 2027-01-05 a limit is twice the central estimate and crossing it is reported, not a stop (never in a text that ships, never told to the benchmark's arms); the plugin comes with version 3.
 - **v2.7.2 is released** (tag at 5d3e75f, 10:48; clean install shown; release page out). This machine's skills links still run v2.6: moving them is asked with v2.8. NOTHING touches the gauge, its hooks, their setup text or STANDARD §8 in v2.8: it stands on v2.7.2's signature.
-- **v2.8:** branch `issue/atrio-20261222-6-joined28`, head 0f66a4e (`-6/tl/17`), checked by me: STANDARD and SKILL.md equal c5dc429, CLAUDE.md equals eff3746, check.yml equals af18d83's, README.md and docs/vision.md equal 099379b (version lines only). The joined review is PASS-WITH-MINORS, no must-fix; a small review of the fix round runs. The note is read (`-6/cto/18`). The named seat's live cycle is passed (`-12/cto/6`). `check.yml` is seen working on GitHub. The guard lane is out (`-6/cto/14`).
+- **v2.8:** branch `issue/atrio-20261222-6-joined28`, head 1cdb712a (since 0f66a4e docs only; its last commit is the manual's three wordings, alone), checked by me: STANDARD and SKILL.md equal c5dc429, CLAUDE.md equals eff3746, check.yml equals af18d83's, README.md and docs/vision.md equal 099379b (version lines only). The joined review is PASS-WITH-MINORS, no must-fix; a small review of the fix round runs. The note is read (`-6/cto/18`). The named seat's live cycle is passed (`-12/cto/6`). `check.yml` is seen working on GitHub. The guard lane is out (`-6/cto/14`).
 - **The merge run may need 58 of its 60 minutes** (36 to 38 at the machine's good speed): lane MergeLimit, a8e0632, reviewed, its public check green, raises the limit to 90; it merges only on the CEO's yes, and v2.8 never waits for it (`-6/cto/17`).
 - **The benchmark tonight:** the plain arm's measured run on candidate 2 (pypa/packaging) is next; ATRIO's arm waits for v2.8's tag. No tag by 19:00: I take the choice to the CEO, v2.7.2 tonight or v2.8 later.
 - **Merge runs need a quiet machine,** and the plain arm never runs beside one.
@@ -55,7 +55,7 @@ Last event covered: 2026-12-22 11:37 local: the Architect's docs line for v2.8 i
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-6/cto/20` to the TL, sent 11:37.
+- No ack is awaited; `atrio-20261222-6/cto/20` is acked.
 - To the CEO, open: v2.8's three answers (above); the fresh bench window (before 11:53, else after the plain run ends); the click for the panel's pull request, later the yes to release 0.6.0; item 153; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
