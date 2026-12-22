@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 00:27 UTC (both TLs quiet; CIGate1's third merge run started 00:27 UTC, background task bqn3cr38e). Seat generation 3.
+Last event covered: 2026-12-22 01:02 UTC (CIGate1 MERGED at c53c4c9; `/cto/15` acked; Gauge272's worker started). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M central, 550M ceiling, every window counted) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -25,25 +25,24 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M centra
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**RUNNING: CIGate1's third merge run, shell task bqn3cr38e, since 00:27 UTC; no sub-agent. Run nothing beside it.** CIGate1's merge was refused twice at the suite's 3,600 s limit (evidence in its lane line). The CTO's word came;
-**the third run is this command** with nothing of mine beside it: `tools/merge.py
-issue/atrio-20261219-1-cigate1 8fdf73e457ae3c6174526f12eeeb1ad829b84a84 --brief atrio-20261219-1`, a background task. By hold `/cto/14`: start only when the
-CTO says both TLs are quiet; record the run's time by test file (from the times of its folders under the pytest temp folder, read before they are
-cleaned); tell the CTO at once when it ends, passed or not, since that ends the hold. If it is slow too, no fourth run: bring the measured cause. The
-security program's settings are the CEO's alone: change nothing, look for no way round.
+- **Gauge272's worker** (Sonnet 5.6), agent `a14970f7e1626b71f`, worktree `.worktrees/atrio-20261219-1-gauge272`, five parts, the seat change last. When it
+  reports: run the gauge's test files myself in a gap between merge runs, then the two fresh Opus reviews of `v2-7-2-prep.md`.
+- **No shell task is running.** CIGate1 merged at c53c4c9 in 31 min 22 s on a quiet machine (times by file in its lane line).
+- **Ruling `/cto/15`:** the machine stays quiet for the next three merge runs. **Monitor149 starts when BOTH are in:** the Architect's word that its docs
+  commits are pushed (it was "released" at 01:00 UTC and holds again after them), and the CTO's word that the bench TL is "quiet". From then until PR 10's run
+  ends the bench TL runs nothing; tell the CTO when each run ends. During a run my own agents run a few named tests only.
 
 **Next, in this order:**
 1. **Lane Words28 (2.8 A): READY FOR THE CEO,** PASS at eff3746886d0d6c21c5bee9dadb0340075213ffb, nothing open; sent to the CTO as `atrio-20261222-6/tl/3`. It waits
    for the CEO's go at that head and merges after v2.7.2's tag. A changed gated word sends it back to the CEO.
 2. **Lane Templates28 (2.8 B): READY** at 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7 (record on main); merges after A, both after v2.7.2's tag.
-3. **When CIGate1 lands:** read its MERGED line and the public check at that commit, then:
+3. **The merges, one at a time** (read each MERGED line and the public check at that commit; CIGate1's is run 50940349377, queued at 01:01 UTC):
    - merge **Monitor149** (`issue/atrio-20261219-1-monitor149`, 69d73196335f273bf12a4788865e8ad5ea9685b6), then **Spend127** (PR 9,
      `issue/atrio-20261219-1-spend127`, f76b7ebe1c39168c5626775339c08d8c17ef6c27), then **Checker79** (PR 10,
      `issue/atrio-20261219-1-checker79`, 1ee5d6a199b12c3ca7aaad9f8783af80c064c434). All reviewed, merging lines on main, no compaction in their
      reviewers. Each is `tools/merge.py <branch> <head> --brief atrio-20261219-1` as a background task of its own;
    - **"released" to the Architect** between merge runs, so its docs commits can go (it holds docs/facts.md and four consults), then a new
      hold before the next run. After Monitor149 it adds "or in a role window that no seat file names" to `docs/atrio-guard.md`;
-   - open **Gauge272** from `main` (18M / 31M; `v2-7-2-prep.md`: findings 7, 8, 9 and, last and removable, `/cto/13`'s seat change);
    - the **Linux trial signing** (below).
 4. **After Monitor149:** a capped live test that a Monitor call reaches the hook; size lane C of 2.8 (GuardQuote, unlisted tools,
    `ROLE_MATCHER` with Monitor) from Monitor149's measured spend, in the lane file, then open it. Until it is merged, no agent uses the
@@ -80,10 +79,10 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 ## Messages sent, not yet acknowledged
 - 2026-12-21 23:55 UTC to the CTO and the Architect: handed over in place (no reply needed). The Architect holds docs commits until "released".
 - 2026-12-22 00:09 UTC to the CTO, `atrio-20261222-6/tl/2`: lane A ready for the CEO; acked with `/cto/4`.
-- 2026-12-22 00:26 UTC to the CTO, `atrio-20261219-1/tl/1`: answered: hold `/cto/14`, then "both are quiet" at 00:27.
+- 2026-12-22 01:00 UTC to the CTO, `atrio-20261219-1/tl/2`: CIGate1 merged; acked with `/cto/15`.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`; `atrio-20261222-6/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`; `atrio-20261222-6/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; the night plan.
 
 ## Messages drafted, not sent
 - None.
