@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 10:00 local: booted again after the compaction; v2.7.2's second merge run still goes; the CEO is told the state, the key relay and his three open points. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 10:01 local: booted again after the compaction; v2.7.2's second merge run still goes; the CEO is told the state, the key relay and his three open points. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, then `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: ONE release named **v2.8** (no v2.8.1; several Team Leads included), tagged; the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -52,7 +52,7 @@ Last event covered: 2026-12-22 10:00 local: booted again after the compaction; v
 
 ## Messages sent, not yet acknowledged
 - `hold/quiet-0901` GOES ON (told the bench TL and the vscode TL at 09:10). The stray search is gone (`-14/tl/10`), the TL knows; the machine was at 6% at 09:09. It ends with the TL's message that the run is over.
-- `atrio-20261222-14/cto/14` to the bench TL, sent 10:00; the ack is awaited. Acked: `-14/cto/12`, `/cto/13`, `atrio-20261222-12/cto/5` (lane SeatGuard, its own branch from main).
+- No ack is awaited. Acked: `atrio-20261222-14/cto/12` to `/cto/14`, `atrio-20261222-12/cto/5` (lane SeatGuard, its own branch from main).
 - To the CEO, open: item 153 (asked again 09:58); one click for the pull request of the panel's parts D and A; the 0.5.0 release page; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
