@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 02:29 UTC (Spend127 MERGED at d8fa334; Checker79's merge run is going). Seat generation 3.
+Last event covered: 2026-12-22 02:29 UTC (Gauge272's minors round built at 5c11fd2; its narrow check is running). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -30,13 +30,12 @@ One sub-agent and one shell task are running:
 - **RUNNING: Checker79's merge run** (PR 10; the background shell task started at 02:29 UTC), about 36 min. When it ends: read the MERGED line, write a lane line, **tell the
   CTO at once (it frees the bench TL)**, and "released" to the Architect (it holds since c2e2bf7; its count in docs/facts.md follows the last merge). By `/cto/15` the
   machine is quiet until then: my agents run a few named tests only. Then the gauge's full test files (below), then Gauge272's merge run, for which I ask the CTO for quiet.
-- **Gauge272,** branch `issue/atrio-20261219-1-gauge272`, head 29178139d806332a9884247aa336d65ea81a9ab5, worktree clean. Parts 1 to 5 built; part 6 (the late reading, `/cto/17`, on
+- **Gauge272,** branch `issue/atrio-20261219-1-gauge272`, head 5c11fd2fcb5b81cc771af5f9198f5459c89da3d4, worktree clean. Parts 1 to 5 built; part 6 (the late reading, `/cto/17`, on
   `docs/consults/atrio-20261219-1.md`) FAILED its first review at 5e85486e (record on main). The fix round is built (0fe3eff, 2917813). In order:
-  1. Done: the fix round and its delta review (PASS-WITH-MINORS at 29178139, record on main). **RUNNING: a minors round,** Sonnet 5.6 worker `a272dad06a1fbb0f2`, three small
-     changes (the record's Should-fixes 1 and 2, Nice 1), since 02:24 UTC.
+  1. Done: the fix round, its delta review (PASS-WITH-MINORS at 29178139, record on main) and the minors round (5c11fd2f).
   2. The gauge's full test files by me in the lane's worktree, BETWEEN two merge runs: `test_roleopt_late_reading.py`, `_state_writes.py`, `_gates_phase2.py`, `_gates.py`, `_gates_fold.py`,
      `_cycle.py`, `_health.py`, `_seats.py`, `_gate1_shell.py`, `_seat_state.py`, then `tools/test_atrio_governing.py`, `tools/test_git_env.py`, `tools/signing`.
-  3. A narrow fresh Opus check of the minors round (29178139 to the new head), its record at that head, then the "Merging on its verdict" line.
+  3. **RUNNING: a narrow Opus check** of 29178139 to 5c11fd2f, since 02:31 UTC. Then a look for a compaction in its transcript, its record at that head, then the "Merging on its verdict" line.
   4. Its merge; then the **second Linux trial** on a NEW fixture (10M / 15M), checking also a window past the lines with its boot open. A FAIL there is the same stop.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
 - Public checks: all of tonight's runs on GitHub were still queued at 02:29 UTC, the last 30 on `main`. One must be read green at the cut's commit before the tag.
