@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 08:14 local.
+Refreshed: 2026-12-22 08:25 local.
 
 ## Decisions waiting
 
@@ -14,10 +14,10 @@ Refreshed: 2026-12-22 08:14 local.
 - VS Code, in the VS Code window: his yes to release 0.5.0, the hand-over buttons (its public check is green), and his yes to push the finished CEO page (`atrio-20261222-4/cto/10`). So what: he can hand a role over from the panel, in two safe steps.
 - v2.7.2's release note and the commit to tag: his go, when the cut is final and its public check is green. So what: nothing of 2.8 merges before this release is out.
 - The small mend to `check.yml` (item 154): the exact text comes to him; he agreed to the aim (`2026-12-22-clear-old-public-check-runs.md`). So what: releases stop waiting behind check runs that prove nothing.
-- **Asked on 12-22 in the morning:** 2.8.1's grant (40M / 62M) with the VS Code screens for several Team Leads (23M / 35M with part D, `atrio-20261222-4/cto/10`), and the faster merge check (item 22). With 2.8's tag: who the first outside user is (`docs/consults/atrio-20261222-9.md`). So what: they decide how soon two teams can build at once, and when a stranger first tries ATRIO.
+- 2.8.1 is granted, with its screens and the faster merge check's design (`2026-12-22-go-2-8-1-merge-check-and-benchmark-stage-1a.md`). To come: 2.8.1's gated text, and the exact change to the merge check. With 2.8's tag: who the first outside user is (`docs/consults/atrio-20261222-9.md`). So what: they decide how soon two teams can build at once, and when a stranger first tries ATRIO.
 - The AGENTS.md text of PR 14: his go; not urgent. So what: people who use other tools than Claude Code find their way in.
 - Before a release carries the plugin: one standard for each project, as he decided on 12-13, or one for the machine, as the plugin does it now (item 153). Recommended: one for each project. So what: with one for the machine, an update changes every project at once.
-- **Asked on 12-22 in the morning:** the benchmark's stage 1a alone, about 85M / 127M, a draft in review. Later, with the rest of its grant: the task set, which models each arm runs, and four points on its method (`2026-12-22-request-multi-agent-research.md`). So what: it is the first public proof of what ATRIO gains, and the largest single spend ahead.
+- The benchmark's stage 1a is granted (`atrio-20261222-14`). Later, with the rest: the task set, which models each arm runs, and four points on its method (`2026-12-22-request-multi-agent-research.md`). So what: it is the first public proof of what ATRIO gains, and the largest single spend ahead.
 - The portal Validate on `plugins/claude-code` (`2026-12-21-duet-report-choices.md`): no date. So what: it is needed only when the plugin is published.
 
 Done items are in `board/decisions/` and this file's history.

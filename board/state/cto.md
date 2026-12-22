@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 08:22 local. Re-booted in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1; the benchmark, adoption and VS Code beside them.
+Last event covered: 2026-12-22 08:25 local. Re-booted in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1; the benchmark, adoption and VS Code beside them.
 
 ## Now
 - **v2.7.2** (`atrio-20261219-1`): the CEO chose to ship it signed on Linux only (`2026-12-22-v2-7-2-signed-on-linux-only.md`) and approved the platform words (`2026-12-22-go-v2-7-2-platform-words.md`). Linux is signed at 7f109de; both Windows runs failed, causes confirmed (`/cto/19` to `/cto/22`). NOTHING may change the gauge, its hooks, their setup text or STANDARD §8 before the tag, nor in 2.8. The cut is branch `issue/atrio-20261219-1-cut272` (a0f8ea3 before the approved texts). PR 15 is merged; PR 12 is merging.
@@ -17,7 +17,7 @@ Last event covered: 2026-12-22 08:22 local. Re-booted in place. THE CEO IS AWAKE
 ## Mine next, in this order
 1. **The cut:** the merge go is written at 3c47bca (`2026-12-22-go-v2-7-2-cut-merge.md`; both texts match). It passed its review there; the note's mended sentences passed at 001c1cf (`/cto/26`, `/tl/21`), and the merge was cleared to start at 08:06 on main 56e8af6. 70 old public check runs are cancelled. The Architect's docs line for the note is given: docs and manual true at main d5cdb1d with 3c47bca; the line now stands for main at 1cba18c (the Architect, 08:02; the note's last commit 001c1cf not read by it); the manual's section 8 leaves out the gate 1 limit, which the note names (its sentence goes with item 158).
 2. **The release note to the CEO,** with the commit to tag, the suite's count and a green public check there. On his go: the tag is mine (`docs/releases.md` step 4), then the scratch install (step 5).
-3. **At the tag:** tell the TL to open 2.8's merges; bring the CEO 2.8.1's grant, item 22, the first outside user (`docs/consults/atrio-20261222-9.md`).
+3. **At the tag:** tell the TL to open 2.8's merges; bring the CEO MergeFast's page when it is ready, and the first outside user (`docs/consults/atrio-20261222-9.md`).
 4. **The bench TL** ("ATRIO bench team leader"): lanes A and B are built and go to review; the picking rule gets one last round (`atrio-20261222-10/cto/6`; next `/cto/7`), then the CTO recommends on the lengths. 26M central, ceiling 30M, it reports at 22M. It asks me for a gap before a full test run or a build; give it when no merge run goes. Its isolation check waits until after PR 16's run.
 5. **Item 154:** the exact text for `check.yml`, so that redundant runs never start; he agreed to the aim, the text goes to him. A small lane after the tag.
 6. **The lighter start, measured:** the fresh VS Code window, and each fresh one after it, against the 75,900 average (`docs/consults/atrio-20261222-7.md`); a compaction does not show it.
@@ -54,18 +54,18 @@ Last event covered: 2026-12-22 08:22 local. Re-booted in place. THE CEO IS AWAKE
   week turns). v2.7 the working version, v3.0 the public one (`2026-12-17-v2-7-the-working-version-v3-0-public.md`).
 
 ## Messages received, not yet handled
-- None. The CEO's page "ATRIO Near Future" (private artifact, slug b3b11a81-2f2b-4157-a08d-36edcb0f7a12) was last updated at 08:19; his three answers are awaited.
+- None. The CEO's page "ATRIO Near Future" (private artifact, slug b3b11a81-2f2b-4157-a08d-36edcb0f7a12) was last updated at 08:19; his three answers are in; refresh it at v2.7.2's tag.
 
 ## Messages sent, not yet acknowledged
 - **At least two workers side by side** until the weekly reset (`2026-12-22-use-the-week-run-workers-in-parallel.md`): `atrio-20261222-6/cto/8` to the TL, `atrio-20261222-4/cto/9` to the vscode TL, `atrio-20261222-10/cto/5` to the bench TL, sent 08:12.
 - The TL opens 2.8's lane C (12M / 20M, its size) and item 154 after its re-boot, commits locally until the tag, and counts them against 2.8. On his yes to 2.8.1: SeatWords on lane A's head and SeatForms on lane B's head may be built before 2.8's tag; SeatWords leaves the gauge's skill alone.
-- Asked of the CEO at about 08:12: 2.8.1's grant (40M / 62M), the VS Code screens (21M / 32M; with part D 23M / 35M), the benchmark's stage 1a (85M / 127M), the faster merge check (item 22); and fresh role windows after the tag, because the settings of `docs/consults/atrio-20261222-7.md` show no saving in windows that were open (TL 77.7k, Architect 85.1k, CTO 101.4k at the last re-boot).
+- **The CEO's three yeses** (`2026-12-22-go-2-8-1-merge-check-and-benchmark-stage-1a.md`): briefs `atrio-20261222-12` (2.8.1 and MergeFast's design, the TL), `-13` (the panel's screens, the vscode TL), `-14` (stage 1a, the bench TL), each `/cto/1`, sent 08:25; acks awaited. Still his: fresh role windows after the tag, because the settings of `docs/consults/atrio-20261222-7.md` show no saving in windows that were open (TL 77.7k, Architect 85.1k, CTO 101.4k at the last re-boot).
 - `atrio-20261222-10/cto/6` to the bench TL and `atrio-20261222-4/cto/10` to the vscode TL; the acks come with their next messages.
 - To the TL, 08:06: the board is pushed, start the merge; it answers with the merge commit, then with the public check there. It may push my board commits with its own. No gap for the bench TL until the merge run is over.
 - `atrio-20261222-4/cto/8` to the vscode TL, sent 07:39; the ack comes with its next message.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/5`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/7`. Next brief id: `atrio-20261222-12`.
+- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/5`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/7`. Next brief id: `atrio-20261222-15`.
 
 ## Messages drafted, not sent
 
