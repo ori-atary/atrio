@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 07:00 local.
+Refreshed: 2026-12-22 07:26 local.
 
 ## Decisions waiting
 
@@ -11,13 +11,12 @@ Refreshed: 2026-12-22 07:00 local.
 ## Next for the CEO
 
 - v2.7.2's release note and the commit to tag: his go, once the cut is final and the public check is green there. He has decided how it ships and its platform words, and 2.8's wording (`board/decisions/2026-12-22-*`).
-- When he has a minute: the text of the outside review of v2.7.1 that he holds (three more ways past the guard); 2.8's guard lane needs it (`atrio-20261219-1/cto/23`).
 - The small mend to `check.yml` (item 154), so that redundant runs never start: he agreed to the aim on 12-22 (`2026-12-22-clear-old-public-check-runs.md`); the exact text comes to him.
 - A fresh `/bench-tl` window (close the old one): its next brief is ready, `atrio-20261222-10`, 20M / 30M, no key and no run.
 - With 2.8's tag: 2.8.1's grant, the faster merge check (item 22), and who the first outside user is (`docs/consults/atrio-20261222-9.md`).
 - The AGENTS.md text of PR 14: his go; the text is ready with the Architect's added line, not urgent.
 - Before a release carries the plugin: one standard for each project, as he decided on 12-13, or one for the machine, as the plugin does it now (item 153). Recommended: one for each project.
-- The benchmark's grant, when the CTO brings the numbers, with four points on its method (`2026-12-22-request-multi-agent-research.md`).
+- The benchmark's grant, when the CTO brings the numbers, with four points on its method (`2026-12-22-request-multi-agent-research.md`). Beside it: the task set, and which models each arm runs.
 - The portal Validate on `plugins/claude-code` (`2026-12-21-duet-report-choices.md`): no date.
 
 Done items are in `board/decisions/` and this file's history.
