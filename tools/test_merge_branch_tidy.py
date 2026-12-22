@@ -607,3 +607,31 @@ def test_a_commit_made_between_the_look_and_the_local_delete_keeps_the_branch(fx
     monkeypatch.setattr(mt, "git", git_with_a_race)
     out = tidy(fx, head, capsys)
     assert local_ref(fx) == later and "kept the local %s" % BRANCH in out, out
+
+
+# ------------------------------------------------------------------------------------------ --local-branch
+
+
+def test_a_local_branch_run_tidies_here_and_never_names_the_branch_to_origin(fx):
+    head = tm.private_branch(fx, BRANCH, {"docs/new.md": "new\n"})
+    lane = lane_path(fx)
+    git(fx.main, "worktree", "add", "-q", str(lane), BRANCH)
+    out = merged_ok(fx.run(BRANCH, head, extra=tm.LOCAL))
+    assert not lane.exists() and local_ref(fx) is None and tm.origin_refs(fx) == ["refs/heads/main"], out
+    origin_words = ("no longer on origin", "%s on origin" % BRANCH, "warning")
+    assert not any(word in out for word in origin_words), out
+    again = merged_ok(fx.run(BRANCH, head, extra=tm.LOCAL))
+    assert "already merged" in again and not any(word in again for word in origin_words), again
+    # a branch of that name that origin gets later is not this run's: the origin step is skipped whole, and a re-run
+    # without the option reads from the merge commit that the branch was never on origin
+    git(fx.main, "push", "-q", "origin", "%s:refs/heads/%s" % (head, BRANCH))
+    for extra in (tm.LOCAL, ()):
+        later = merged_ok(fx.run(BRANCH, head, extra=extra))
+        assert on_origin(fx) == head and not any(word in later for word in origin_words), later
+
+
+def test_a_local_branch_merged_again_after_a_board_only_move_skips_origin(fx, monkeypatch, capsys):
+    _head, run = tm.local_moving_merge(fx, monkeypatch, lambda f: f.records({"board/state/tl.md": "moved\n"}))
+    assert run() == mt.EXIT_OK, capsys.readouterr().out
+    out = capsys.readouterr()
+    assert "no longer on origin" not in out.out + out.err and local_ref(fx, "issue/private") is None, out.out

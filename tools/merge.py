@@ -7,7 +7,7 @@ per main checkout), fetches, refuses unless `origin`'s branch is at that head, c
 acceptance conditions at that exact head (and that the lane's state line in the brief's lane file is not older
 than the verdict it merges on), merges in a scratch worktree, runs the required check on the merge result,
 pushes that exact commit to `origin`'s integration branch with a plain push, then fast-forwards the main checkout
-and deletes the merged branch: on `origin`, its clean worktrees under the main checkout's
+and deletes the merged branch: on `origin` (not with `--local-branch`), its clean worktrees under the main checkout's
 `.worktrees/` and its local ref, each only while it is still at the merged head (a step it cannot take is a warning,
 never a failure).
 When the push is rejected because that branch moved on the board only, it merges again on the new base, runs every
@@ -1322,6 +1322,9 @@ def finish_merged(repo, sha, base=BASE):
 # ---------------------------------------------------------------------------------- the merged branch's tidy-up
 
 
+_FROM_HERE = "Branch taken from: this repository, not %s" % REMOTE  # the merge message's line for --local-branch
+
+
 def _warn(text):
     print("warning: %s" % text, file=sys.stderr, flush=True)
 
@@ -1538,9 +1541,14 @@ def merged_by_this_tool(repo, branch, head, tip):
     commits `head` already has, so it is bounded by what landed after it. A head on that line itself (a lane cut at
     the tip, a mistyped head), a commit merged as another branch's head (a lane stacked on a merged one) and a merge
     made outside the tool all answer False. A git error answers False too: the branch is then left as it is."""
+    return _tool_merge(repo, branch, head, tip) is not None
+
+
+def _tool_merge(repo, branch, head, tip):
+    """The message lines of the merge that merged_by_this_tool describes, or None."""
     walk = git(["rev-list", "--first-parent", "--parents", tip, "^" + head], repo, check=False)
     if walk.returncode != 0:
-        return False
+        return None
     for line in walk.stdout.decode("ascii", "replace").splitlines():
         commit, *parents = line.split()
         if parents[1:2] != [head]:
@@ -1548,26 +1556,29 @@ def merged_by_this_tool(repo, branch, head, tip):
         message = git(["log", "-1", "--format=%B", commit], repo, check=False)
         lines = message.stdout.decode("utf-8", "replace").splitlines()
         if "Branch: %s" % branch in lines and "Head: %s" % head in lines and "Merged by tools/merge.py" in lines:
-            return True
-    return False
+            return lines
+    return None
 
 
-def tidy_merged_branch(repo, branch, head, tip=None):
+def tidy_merged_branch(repo, branch, head, tip=None, local=False):
     """After a merge (backlog item 87): delete the merged branch on origin, its worktrees in this repository and its
     local ref, each only while it still points at `head`, the commit the merge took. Whatever cannot be done is a
     warning that says what was kept and why, never a failure: the merge has landed, and the exit code stays the
     merge's own. A re-run that finds the branch already merged passes the integration branch's `tip`, and tidies
     only when this tool merged `branch` at `head` into it (merged_by_this_tool), so a step that failed is retried by
-    running the same command again, and a branch that was never merged in is left as it is."""
+    running the same command again, and a branch that was never merged in is left as it is. A `local` branch (merged
+    with --local-branch, as the run or the merge commit says) was never on origin, so nothing is asked of origin."""
     try:
         if tip is not None and not merged_by_this_tool(repo, branch, head, tip):
             say("no merge of %s at %s by this tool is on the integration branch, so %s is left as it is" % (
                 branch, head[:8], branch))
             return
+        # a re-run without the option of a branch merged with it
+        local = local or (tip is not None and _FROM_HERE in (_tool_merge(repo, branch, head, tip) or []))
     except (GitError, OSError) as exc:
         _warn("the tidy-up of %s stopped: %s" % (branch, exc))
         return
-    for step in (_delete_on_origin, _delete_here):
+    for step in ((_delete_here,) if local else (_delete_on_origin, _delete_here)):
         try:
             step(repo, branch, head)
         except (GitError, OSError) as exc:
@@ -1663,7 +1674,7 @@ def merge_message(branch, head, built, result, moved=None, local=False):
              "Brief: %s" % built.brief, "Branch: %s" % branch, "Head: %s" % head,
              "Verdict: %s" % (built.verdict_file or "none (docs-only branch)")]
     if local:
-        lines += ["Branch taken from: this repository, not %s" % REMOTE]
+        lines += [_FROM_HERE]
     lines += ["Record: %s" % r for r in built.named]
     if built.records_at:  # records on another branch: the commit they were read at (ruling atrio-20261214-1/cto/3)
         lines += ["Records: %s/%s at %s" % (REMOTE, built.settings.records_branch, built.records_at)]
@@ -1893,12 +1904,12 @@ def _push(scratch_path, merged, base=BASE):
     return push.returncode == 0, push.stderr.decode("utf-8", "replace").strip()
 
 
-def _landed(repo, branch, head, merged, result, base=BASE):
+def _landed(repo, branch, head, merged, result, base=BASE, local=False):
     say("merged %s into %s on origin at %s" % (branch, base, merged))
     say("required check: %s" % result)
     git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
     code = finish_merged(repo, merged, base)
-    tidy_merged_branch(repo, branch, head)
+    tidy_merged_branch(repo, branch, head, local=local)
     return code
 
 
@@ -2011,7 +2022,7 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
             pushed, err = _push(again.path, merged, base)
             if pushed:
                 say("tested base %s, merged onto %s; marked tests: %s" % (tested.base, new_base, marked))
-                return _landed(repo, branch, head, merged, result, base)
+                return _landed(repo, branch, head, merged, result, base, local)
             say("push rejected again, so the base moved again: %s" % err)
         finally:
             again.close()
@@ -2089,7 +2100,7 @@ def _merge(repo, branch, head, brief, scratch, local=False):
     if is_ancestor(repo, head, base_sha):
         say("already merged: %s is in %s/%s at %s" % (head, REMOTE, base, base_sha))
         code = finish_merged(repo, base_sha, base)
-        tidy_merged_branch(repo, branch, head, base_sha)
+        tidy_merged_branch(repo, branch, head, base_sha, local)
         return code
 
     at = local_branch_head(repo, branch) if local else fetched_branch_head(repo, branch)
@@ -2106,7 +2117,7 @@ def _merge(repo, branch, head, brief, scratch, local=False):
                       input_bytes=message.encode("utf-8"))
     pushed, err = _push(scratch.path, merged, base)
     if pushed:
-        return _landed(repo, branch, head, merged, result, base)
+        return _landed(repo, branch, head, merged, result, base, local)
     say("push rejected, so the base moved or origin refused it; nothing changed on origin.")
     say(err)
     return remerge(repo, branch, head, brief, built, result, scratch, local)
