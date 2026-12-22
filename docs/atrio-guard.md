@@ -59,7 +59,8 @@ as `Bash`'s is, for a role and for a sub-agent, whichever entry gets the call (b
 web-socket form has no `command` and is not read as one. A sub-agent with a `tools` list is refused `Monitor`, in
 either form, unless the list names it. An entry gets only the calls its hook's matcher names: the settings file's
 `session` hook matches every tool, but a role skill's own `role` hook lists its tools, and `Monitor` is not among
-them, so without the `session` hook a role window's `Monitor` call is not judged.
+them, so without the `session` hook, or when no seat file names the window, a role window's `Monitor` call
+is not judged.
 
 - A role's Write, Edit, MultiEdit and NotebookEdit only on its `write_allowlist` (exact case), never on a governing or
   CEO-gated path. Held: I1, I2, I6. Strength: enforced for the file tools.

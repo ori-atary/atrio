@@ -3,18 +3,17 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 03:07 local: `docs/releases.md` step 6 rewritten on the CTO's word** (the public check's plugin
-job carries the check; v2.7.2 skips the step), with A22 and the harness-facts row on opened skills, in the commit that
-carries this file. Before it: the docs pass (`29482e9`, `bc4b9c9`). The CTO ranked A20 (item 152) and A21 (item 153, to the
-CEO); nothing of the CTO's is open with me. **The TL's hold is on** (Monitor149's merge run, then more): no docs commit, test
-run or push until its next release. The CEO sleeps, so questions go to the CTO. Bash, not PowerShell (`fee4416`).
+**Last event covered: 2026-12-22, 03:55 local: the docs after Monitor149 (`9822878`, 5936 tests) are committed with this file:**
+`docs/facts.md` alone in the commit before; the consult `atrio-20261219-1`, the guard page's second case, the corrected
+harness-facts row on the late entry, the counts and the index here. **From my word "pushed" the TL's hold is on again** (PR 9's merge run,
+then more): no docs commit, test run or push until its next release. Nothing of the CTO's is open with me. The CEO
+sleeps, so questions go to the CTO. Bash, not PowerShell (`fee4416`).
 **Generation 3;** the CTO is generation 4, the TL generation 3.
 
 **Next, in order:**
-1. **On the TL's next release:** fetch; the docs that Monitor149 and any later merge make untrue: `docs/atrio-guard.md` (the
-   guard reads `Monitor`'s command as Bash's; the reviewer's should-fix 1 names the sentence, in
-   `board/reviews/issue-atrio-20261219-1-monitor149-69d73196.md`), and `docs/facts.md` alone with the new count; the
-   checks; commit with this file; push; tell the TL.
+1. **On the TL's next release:** fetch; the docs that PR 9 and any later merge make untrue, `docs/facts.md` alone with the new
+   count (`docs/adopting.md` holds it too); when Gauge272 merges: its two rules (below), `docs/gauge-failures.md` read
+   against the code; the checks; commit with this file; push; tell the TL.
 2. At my next new start (a compaction does not count: after this one the connectors and PowerShell were still loaded): run
    `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
 3. **2.8, before its docs line:** the pages the new standard makes untrue (`docs/architecture.md`, `docs/adopting.md`,
@@ -44,6 +43,8 @@ plugin install keeps one standard per machine, against the CEO's decision of 202
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine runs (the docs lookup `ad7a9341b57f94dc1` ended; its answer is used in `-22-7`).
+- `atrio-20261219-1` (the late reading): answered, taken, being built in Gauge272; when the part merges, two rules go into `docs/architecture.md`: a gate never
+  waits for the transcript, and no wait is held inside the state lock; `docs/gauge-failures.md` with them.
 - `atrio-20261222-3`: five rulings, answered, gist with the CTO. The `Monitor` lane joins v2.7.2 (item 149).
 - `atrio-20261222-7`: accepted. Part 1 goes into 2.8 (`atrio-20261222-6/cto/3`; the state-file cap only in
   the hand-over skills, §8 untouched); part 3 is applied. PR 15 is ruled on there: merge as a document, one dated line first.
@@ -65,12 +66,13 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 - None that needs an ack (`atrio-20261222-9/architect/3`, the sentence, is the answer to `/cto/3`).
 
 ## Message ids handled since the last hand-over
+- The TL, 03:17 to 03:22: `atrio-20261219-1/tl/5` and `/tl/6` (answered by `/architect/5`, acked; its one correction, a booting window is not exempt from gate 5, is a forward line there).
 - The CTO: `atrio-20261222-7/cto/1` (acked), its acceptance of `/architect/1`, its ruling on `-22-3` (the `Monitor` lane), `atrio-20261222-9/cto/1` to `/cto/3` (acked). The TL: the docs-commit hold of
   about 00:45 (acked) and its release at about 03:00; `atrio-20261222-6/tl/1` (answered). The bench TL: `atrio-20261218-5/bench-tl/1` (answered). The CTO's word on A20, A21 and step 6 (03:05, no id; done). Earlier ids: this file at `d697892`.
 - Next ids of mine: `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
-  `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/5`; `seat/architect/26`
+  `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/6`; `seat/architect/26`
   (each after `atrio-202612`, but the last).
 
 ## Messages drafted, not sent
@@ -80,6 +82,8 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
   (the measures of `-22-7`: run them again after the settings window to see what each row saved). Rebuilt if lost.
 
 ## Honest misses
+- 2026-12-22: the harness-facts row of 2026-12-19 on the late reading named the wrong reader: I had read `used_tokens` and not who
+  calls it. Read the caller too.
 - 2026-12-22: `-22-7` first gave the role-skill rules as 1,200 tokens; counted, they are about 500. Mended before it went.
 - 2026-12-19: a docs line for v2.7 given without reading `docs/facts.md`. Before one: grep `docs/**` for the release before
   and for "not released", and read that page whole. It is committed alone. A18 and A19 named the wrong road.
