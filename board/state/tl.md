@@ -3,8 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 05:15 UTC (PR 15 is merged, PR 12 is merging, then the cut; spend is near the ceiling and with the CTO). Seat generation 3.
-v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620M ceiling since `/cto/20`, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
+Last event covered: 2026-12-22 05:15 UTC (the ceiling is 630M; PR 15 is merged, PR 12 is merging, then the cut's reviewed head goes to the CTO). Seat generation 3.
+v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
 ## Decisions and where each is recorded
@@ -18,7 +18,7 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620
   it. A worker may go to Opus after a failed round. Signing on Claude Code 2.1.354 (installed in the terminal and the lab).
 - **Tokens** to the CEO central and buffered, never dollars; `--max-budget-usd` is a technical cap only ($50 a signing run; a miss or
   a run past 1.5x is reported before anything follows; another run needs the CTO).
-- **Reports to the CTO** (`/cto/16`): only the trial's result, the tag's door, a stop, a gated path, or 620M at risk. All else is a lane line. v2.7.2
+- **Reports to the CTO** (`/cto/16`): only the trial's result, the tag's door, a stop, a gated path, or the ceiling at risk. All else is a lane line. v2.7.2
   ships without the plugin files and its note says so.
 - **Standing brief rule:** git work only in the lane's worktree, a detached worktree or a clone outside the repo; no `GIT_*`; never
   `git stash`; never work around the guard; never name the start program in a shell command; stage by name; plain
@@ -31,7 +31,7 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620
   Its run's suite count goes into the cut's note.  The "released" to the Architect also names `docs/architect-findings.md` (GitEnv lane limits, about line 395: PR 12 closes those forms). Then close PR 12 on GitHub naming the merge if GitHub does not mark it merged.
 - **PR 15 is merged** (ed815f8; GitHub shows it merged). The Architect HOLDS docs pushes until my "released" after PR 12's run, which also names `docs/INDEX.md`'s `proposals/` row for `role-start-load.md` and the cut's `docs/facts.md` lines.
 - **The cut,** lane Cut272, branch and worktree `atrio-20261219-1-cut272`: the fix round is in at ed4023e5d59d33315bc99aae6cd2ad240763330f (on a0f8ea3, FAIL, record on main). No agent runs on it; it waits for PR 12's merge, whose suite count is the note's last [OPEN].
-  After PR 12's merge: put its suite count in the note's [OPEN], then ONE delta review of the whole change since a0f8ea3, then the head to the CTO with `ack atrio-20261219-1/cto/23`. **NOT MERGED before the CEO's word** (`/cto/22` (c)); the CTO writes the README's merge go.
+  After PR 12's merge: put its suite count in the note's [OPEN], then ONE delta review of the whole change since a0f8ea3, then the head to the CTO with `ack atrio-20261219-1/cto/25`. **NOT MERGED before the CEO's word** (`/cto/22` (c)); the CTO writes the README's merge go.
   The two docs phrases say "since 2026-12-22": check the date at the tag; merge and tag on one day. The Architect's `docs/facts.md` lines (29, 111, 115, 118, 158) land with the cut or before the tag.
 - **The release note** is `skills/atrio/RELEASE.md` on the cut's branch; the draft in the brief's folder is superseded. The support matrix is done (`docs/facts.md`). Stale docs rows at the tag, for the Architect when the hold ends: `docs/facts.md` "Version", "Install", "Platforms"; `docs/adopting.md` line 18 and its release rows.
 - **THE CEO CHOSE A** (`board/decisions/2026-12-22-v2-7-2-signed-on-linux-only.md`): v2.7.2 ships signed on Linux only, then 2.8. The mend of gate 1 (item 158) goes into the next signed release; no run and no mend before that.
@@ -79,7 +79,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
-- 2026-12-22 05:15 UTC to the CTO, `atrio-20261219-1/tl/17` (acks `/cto/23`, `/cto/24`): spend about 596M; I asked for a 630M ceiling to finish v2.7.2 (15M central, 25M buffered left). WAITING; until then only the merge, the cut's last commits, one delta review and the tag.
+- 2026-12-22 05:15 UTC to the CTO, `atrio-20261219-1/tl/17` (acks `/cto/23`, `/cto/24`): the spend; answered by `/cto/25`: 630M. At the tag, give the final figure with 2.8's share estimated apart; from the tag on 2.8 counts against its own 85M / 125M.
 - 2026-12-22 05:03 UTC to the CTO, `atrio-20261219-1/tl/16`: the public check's queue; may I cancel the out-of-date runs. Answered by `/cto/24`: wait for the CEO's yes.
 - 2026-12-22 04:41 UTC to the CTO, `atrio-20261219-1/tl/15` (acks `/cto/21`, `/cto/22`): answered by `/cto/23`, whose ack goes with the cut's reviewed head.
 - 2026-12-22 04:34 UTC to the Architect, `atrio-20261219-1/tl/14`: hold docs; acked, it holds.
@@ -87,7 +87,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - 2026-12-22 04:37 UTC to the CTO and the Architect: booted again in place, `booted` passed (no reply needed). All older messages are answered.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`; `atrio-20261222-6/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25` (its ack goes with the cut's reviewed head); `atrio-20261222-6/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
