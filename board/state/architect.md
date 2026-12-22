@@ -50,7 +50,7 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-6/architect/11` to the TL, 21:22: the answer on item 87.
+`atrio-20261222-6/architect/11` to the TL, 21:22: the answer on item 87 (sent; the TL's ack is not needed).
 `atrio-20261222-20/architect/3` to the CTO, 20:25: which docs page of mine is touched by the hold (consult `-19`), and README line 210 (no ack is due).
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: an allow list; the bench TL files it.
 
