@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 03:03 UTC (Checker79 MERGED at 7fe176b; the gauge's full test files are running on Gauge272). Seat generation 3.
+Last event covered: 2026-12-22 03:11 UTC (`/cto/18` read; five signing tests failed on 5c11fd2, a worker mends the two test files). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -26,14 +26,15 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**No sub-agent is running.** One shell task is:
-- **RUNNING: the gauge's full test files** on 5c11fd2f in the lane's worktree (background shell task, since 03:03 UTC, about 10 min). If green: **Gauge272's merge run**,
-  `tools/merge.py issue/atrio-20261219-1-gauge272 5c11fd2fcb5b81cc771af5f9198f5459c89da3d4 --brief atrio-20261219-1`, when BOTH are in: the Architect's word that its docs are pushed
-  ("released" at 03:03 UTC) and the CTO's word that the bench TL is quiet (asked, `tl/8`). If red: the cause first; a changed head needs a new check and record.
+**One sub-agent is running** (below). No shell task is.
+- **Gauge272's merge WAITS:** 5 of 1300 tests failed on 5c11fd2f, all in `tools/signing/test_signing_tables.py` and `test_signing_marks.py` (stale tests; the gauge is right).
+  **RUNNING: a Sonnet 5.6 worker** ("Fix two stale signing tests"), those two files only. When it reports: a short fresh Opus check of that commit, its record at the
+  new head with a new merging line, then `tools/merge.py issue/atrio-20261219-1-gauge272 <new head> --brief atrio-20261219-1` AT ONCE: the machine is quiet
+  (`/cto/18`: no further word is needed; the bench TL has no open brief) and the Architect's docs are in (f840d8b, it holds). Tell the CTO when that run has ended.
 - **Gauge272,** branch `issue/atrio-20261219-1-gauge272`, head 5c11fd2fcb5b81cc771af5f9198f5459c89da3d4, worktree clean. Parts 1 to 5 built; part 6 (the late reading, `/cto/17`, on
   `docs/consults/atrio-20261219-1.md`) FAILED its first review at 5e85486e (record on main). The fix round is built (0fe3eff, 2917813). In order:
   1. Done: the fix round, its delta review (PASS-WITH-MINORS at 29178139, record on main) and the minors round (5c11fd2f).
-  2. The gauge's full test files: running (above).
+  2. The gauge's full test files: all green on 5c11fd2f; five of the signing tests were not (above).
   3. Done: PASS-WITH-MINORS at 5c11fd2f, record and merging line on main.
   4. Its merge; then the **second Linux trial** on a NEW fixture (10M / 15M), checking also a window past the lines with its boot open. A FAIL there is the same stop.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
@@ -77,7 +78,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 - None.
 
 ## Messages sent, not yet acknowledged
-- 2026-12-22 03:03 UTC to the CTO, `atrio-20261219-1/tl/8`: PR 10 merged; quiet asked for Gauge272's run. NO ANSWER YET.
+- 2026-12-22 03:03 UTC to the CTO, `atrio-20261219-1/tl/8`: PR 10 merged; answered by `/cto/18`, whose ack goes WITH my next message to the CTO, not alone.
 - 2026-12-22 01:55 UTC to the CTO and the Architect: handed over in place (no reply needed).
 - 2026-12-22 00:09 UTC to the CTO, `atrio-20261222-6/tl/2`: lane A ready for the CEO; acked with `/cto/4`.
 - 2026-12-22 01:17 UTC to the CTO, `atrio-20261219-1/tl/4`: the trial's result; answered by `/cto/17`.
@@ -86,7 +87,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 - 2026-12-22 01:00 UTC to the CTO, `atrio-20261219-1/tl/2`: CIGate1 merged; acked with `/cto/15`.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`; `atrio-20261222-6/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`; `atrio-20261222-6/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
@@ -105,6 +106,8 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
   paths; after any record fix, a new merging line.
 
 ## Lessons
+- **[skip ci]** ends the subject of the last commit of a push that holds board files only (`/cto/18`); never on code, docs, merges, issue branches or the cut.
+- **A gauge lane's tests include `tools/signing`:** its tests read the gauge's source. Say so in each brief. A background task's exit code is its last command's.
 - **Before a push,** `git fetch`, then `git log origin/main..main` in its own call. Another role's commit there is usually a race: look again
   after a few seconds; never push it on purpose.
 - **The shared main checkout:** if behind, `git merge --ff-only`. Leave others' uncommitted files alone. A new file needs `git add` first.
