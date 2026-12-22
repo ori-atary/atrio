@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 09:39 UTC (`/cto/21` acked; handed over in place; v2.8 is READY at 1cdb712a and waits for the CTO's word). Seat generation 3.
+Last event covered: 2026-12-22 09:41 UTC (GuardQuote28's fix round is written and tested, local; no agent is running; v2.8 is READY at 1cdb712a and waits for the CTO's word). Seat generation 3.
 v2.7.2 is tagged. Open briefs: 
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -37,8 +37,8 @@ The CEO's conditions are met: `check.yml` was seen on GitHub (run 51021231584 st
 
 **Lane MergeLimit IS READY** (60 to 90 minutes): `issue/atrio-20261222-6-mergelimit`, a8e0632deea1c9e173f5dd9cd9052ab07884da04, pushed, PASS-WITH-MINORS, its public check green. NO merge before the CEO's yes, which the CTO sends. It merges AFTER v2.8, or before a second try if v2.8's run is refused for time (`/cto/21`); the note does not name the 90 minutes.
 
-**Running: worker `a825b527bacb7adaa`,** lane **GuardQuote28**, fix round 1 (Opus), worktree and branch `issue/atrio-20261222-6-guardquote28`, from 404daa2, OUT of v2.8, local, NEVER pushed before its merge. It was told at 09:39 UTC to commit, write its report to `<scratch>/atrio-guardquote28-private/fixround1-report.md` and end. Findings are kept ONLY in that folder (`passes.md`, `refusals.md`).
-Next for it: what the report leaves open, by a fresh worker; its base moves onto `main` after v2.8's merge (SeatGuard changed four texts in the same file); a fresh review. On the head that will merge, mine: `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, the replay in `<scratch>/gq` (delete that folder at the end).
+**No agent is running.** Lane **GuardQuote28**, worktree and branch `issue/atrio-20261222-6-guardquote28`, head 4a62e60706f86cb9857ae6dd28119a2086670600, OUT of v2.8, local, NEVER pushed before its merge. Fix round 1 is done and its four test files pass (1527, 628, 1271 with 1 skipped). Findings and the report ONLY in `<scratch>/atrio-guardquote28-private/` (`passes.md`, `refusals.md`, `fixround1-report.md`; the report also holds one new gap outside the lane: read it, tell the CTO in general words only). My ruling on its S2: it stays refused, a named limit.
+Next for it: after v2.8's merge a fresh worker moves it onto `main` (SeatGuard changed four texts in the same file); then two fresh reviews, one for what gets past and one for ordinary work refused. On the head that will merge, mine: `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, the replay in `<scratch>/gq` (delete that folder at the end).
 
 **Next, after v2.8's tag:**
 1. **To prepare by the tag** (`atrio-20261222-12/cto/6`): the steps for section 7's first real run in the CEO's `/atrio` window, and what to watch (no window has done section 7 yet; its sentence for a missing state file is untested; backlog items 164 and 165).
