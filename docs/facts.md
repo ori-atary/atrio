@@ -16,7 +16,7 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
 ## Version
 
 - **The standard:** v2.7, in force since its release tag of 2026-12-19. v2.6 was in force from 2026-12-15 until
-  then. Release v2.7.1 leaves its text unchanged.
+  then. Releases v2.7.1 and v2.7.2 leave its text unchanged.
 - **Releases:**
   - `v2.6`, the first, tagged on 2026-12-15;
   - `v2.6.1`, tagged on 2026-12-17. Its one change: the guard refuses the command forms that the machine's private
@@ -26,13 +26,17 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
     also brings a helper for each role, a charter, a start-load check and a longer `/atrio`. Its hand-over
     mechanism is signed by one live run on Windows 11, with one leg named as unproven live
     (`skills/atrio/RELEASE.md`, "Release 2.7"; `docs/releases.md`, "How a release is cut").
-  - `v2.7.1`, the newest, tagged on 2026-12-20. A correction release on v2.7: a stricter guard, path fixes, true docs
+  - `v2.7.1`, tagged on 2026-12-20. A correction release on v2.7: a stricter guard, path fixes, true docs
     and a public check on Ubuntu and Windows. It changes no part of the hand-over mechanism (the gauge, its hooks'
     setup text and §8 of the standard are as at `v2.7`), so it stands on v2.7's signature (`docs/releases.md`, "How a
-    release is cut").
+    release is cut");
+  - `v2.7.2`, cut on 2026-12-22 and out from its tag on. A correction release that changes the context gauge: it
+    judges large reads on a truer size and says when it cannot keep its own record. Because it changes the hand-over
+    mechanism it was signed again: on Linux only, by one headless session in WSL 2. Two signing runs on Windows 11 did
+    not pass every check (`skills/atrio/RELEASE.md`, "Release 2.7.2"; `docs/releases.md`, "How a release is cut").
 
   The installer installs the newest release tag (`docs/releases.md`).
-- **Claude Code:** the reference runs were on versions 2.1.340 to 2.1.346.
+- **Claude Code:** the reference runs were on versions 2.1.340 to 2.1.346; v2.7.2's signing run was on 2.1.354.
 
 ## Prerequisites
 
@@ -83,9 +87,9 @@ else. The detail is in `docs/adopting.md`, "Install".
 
 **A plugin install is not available yet.** The sources of a plugin for Claude Code are on `main` since 2026-12-21
 (`882976c`), and the public check builds it, installs it and runs its setup steps on Ubuntu, Windows and macOS, with
-no sign-in and no model. No release carries it: `v2.7.1` is older. It is built from a release's tag and published
-beside it (`docs/releases.md`, "How a release is cut", step 6). A package for Codex is built the same way and is
-packaging only: no ATRIO skill has run under Codex.
+no sign-in and no model. No release publishes it: `v2.7.1` is older, and `v2.7.2` skips that step. It is to be built
+from a release's tag and published beside it (`docs/releases.md`, "How a release is cut", step 6). A package for
+Codex is built the same way and is packaging only: no ATRIO skill has run under Codex.
 
 ## Platforms
 
@@ -95,10 +99,10 @@ tests passed there, and nothing live. **Untested:** neither.
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
 | The installer | verified | verified, before releases | tests only; an outside review installed a release once | tests only |
-| The test suite | passes (6163 tests at `7f109de`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
+| The test suite | passes (6207 tests at `ec019d2`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
 | Role guard and sub-agent guard | verified | untested | tests only | tests only |
 | Seat files and their lock | verified | verified: one seat claimed, in the run below | tests only | tests only |
-| The context gauge and the hand-over in place | verified; the newer gauge on `main` is not signed here yet | verified: one signed run on `main`, no window | tests only | tests only |
+| The context gauge and the hand-over in place | verified; `v2.7.2`'s newer gauge is not signed here | verified: one signed run of `v2.7.2`'s gauge, no window | tests only | tests only |
 | The merge tool | verified | untested | tests only | tests only |
 | Messages between role windows | verified | untested | untested | untested |
 | `/atrio` | verified | untested | tests only: its scripts, no model | tests only: its scripts, no model |
@@ -108,14 +112,14 @@ tests passed there, and nothing live. **Untested:** neither.
 - **Linux in WSL 2:** the installer was run on Ubuntu 26.04 on 2026-12-11, with the suite as it was that day. That
   was before it installed releases; the install of a release has run on Windows only. On 2026-12-22 one whole
   hand-over cycle ran there live and is signed (`board/reviews/signing-v2.7.2-linux-20261222.md`): one headless
-  session in a scratch project, with the gauge on `main` at `7f109de`, which no release carries yet. The run was named
+  session in a scratch project, with the gauge as `v2.7.2` holds it (`7f109de`). The run was named
   a trial beforehand and counted as the signing after its result was known; an earlier run that night had failed, and
   the gauge was mended between them. No role window has been open there, and no message has passed between roles.
-- **The same gauge on Windows 11 is not signed yet:** two signing runs on 2026-12-22 did not pass every check (14 of
-  15, then 13 of 15). `v2.7.1`, the newest release, stands on `v2.7`'s signature on Windows 11.
+- **The same gauge on Windows 11 is not signed:** two signing runs on 2026-12-22 did not pass every check (14 of
+  15, then 13 of 15). So `v2.7.2` is signed on Linux only. `v2.7.1` stands on `v2.7`'s signature on Windows 11.
 - **Linux:** since 2026-12-20 the suite runs there in the public check, on a clean Ubuntu runner
   (`.github/workflows/check.yml`). An outside review in December 2026 also installed a release there and ran the
-  suite; its figures are in the README's "Known limitations". Nothing live has run there: no role window, and no
+  suite: 5,626 of 5,650 tests passed. Nothing live has run there: no role window, and no
   hand-over cycle.
 - **macOS:** since 2026-12-21 the suite runs there in the same check, on a clean macOS runner. Nothing live has run
   there. One question stays open: whether the guard recognises a path typed with the wrong letter case, which a
@@ -155,7 +159,7 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 - **A context line can come one request late.** The gauge takes its reading from Claude Code's transcript, which
   gets a reply only when the whole reply is complete, so a hook can find it one request behind (seen on Windows and
   Linux, 2026-12-22). In `v2.7.1` the line is then said at the next reading, and the check on a large read uses the
-  older number. On `main` since `7f109de`, in no release yet, that check uses an estimate, and the hook after a tool
+  older number. From `v2.7.2` on (`7f109de`) that check uses an estimate, and the hook after a tool
   call waits up to one second near a line. A line can still come late in a long reply, or at a prompt
   (`docs/harness-facts.md`; `docs/gauge-failures.md`, "A late reading").
 - **One checkout, one operating system.** A project's local settings name one machine's interpreter, so the same
@@ -173,7 +177,7 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-22, at `7f109de`. The whole page was read again that day. "Install" (the plugin), "Platforms", and the public
-check and the late context line under "Limitations" were changed for what merged after `v2.7.1`, and "Platforms" again
-for the signing runs of that day; nothing else needed a change. Kept by the
-Architect of this repository.
+2026-12-22, at `ec019d2`, for the cut of `v2.7.2`. The whole page was read again that day. "Version", "Install" (the
+plugin), "Platforms", and the public check and the late context line under "Limitations" were changed for what merged
+after `v2.7.1` and for the signing runs of that day; nothing else needed a change. Kept by the Architect of this
+repository.
