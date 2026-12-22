@@ -11,26 +11,38 @@ Usage (the project is the working directory, or --project PATH; the transcript f
            One row per sub-agent transcript: total, first and last time, first prompt line cut to 80 characters.
   measures atrio_spend.py measures [--cutoff ISO] [--json]
            The role windows' boot load, hand-over cost, step sizes, growth per request, spend per request and a
-           cost model against the hand-over line (consult docs/consults/atrio-20261218-3.md section 2).
+           cost model against the hand-over line (consult docs/consults/atrio-20261218-3.md section 2). It reads
+           whole role windows, so it takes no --since; --cutoff is read as a time like --since.
 
 Rules
   - A message counts once. A message streams in several records with the same id; each of the four fields takes
     the largest value seen. The count is over the whole folder: an id met again in another file (a resumed or
-    forked session) is not added twice; it stays with the first file that held it (sessions in name order, then
-    sub-agents). A record with no message id counts by its record uuid; with neither it is not counted.
+    forked session) is not added twice; it stays with the first file that held it (each session in name order,
+    followed by its own sub-agents). A record with no message id counts by its record uuid; with neither it is not
+    counted.
   - `since` filters records by their own timestamp (a date, or a time; no zone means UTC). A record with no
     readable timestamp is left out when `since` is given.
-  - A malformed line, or a line that is not a JSON object, is skipped.
+  - A malformed line, or a line that is not a JSON object, is skipped. A field of the wrong type in a valid line
+    reads as absent: a `message`, `usage`, `input` or `compactMetadata` that is not an object is empty, `content`
+    that is not a list or a string holds nothing, a usage value that is not a positive integer below 2**63 is 0
+    (a string "5" too), in spend and agents a message id that is not a string gives way to the record uuid, and
+    a timestamp that is not a string (or names a time out of range) is unreadable. A character the output cannot
+    encode is printed escaped. One odd record never stops a run.
   - The transcript folder is named from the project path the way Claude Code names it: every character that is
     not a letter or a digit becomes "-" (see project_folder). It lies under <config folder>/projects, where the
     config folder is --config-dir, else CLAUDE_CONFIG_DIR, else ~/.claude.
   - Seats come from <project>/.claude/atrio/seats/<seat>.json (`session_id` the holder, `replaced` the sessions
     it replaced; the gauge keeps at most 16). That is the reliable source and wins. The gauge's per-session state
-    files (<config folder>/roleopt-state/<session>.json, field `seat`, or `role` "atrio-<seat>") add sessions
-    older than the 16; a session found only there is marked as such in the JSON. A session in neither is "other".
-    A seat window that was never recorded by either is counted as other: the text says how many sessions each
-    source named, so a reader can see when it is thin.
+    files (<state folder>/<session>.json, field `seat`, or `role` "atrio-<seat>") add sessions older than the 16;
+    a session found only there is marked as such in the JSON. The state folder is found as the gauge finds it:
+    --state-dir, else ROLEOPT_STATE_DIR, else <config folder>/roleopt-state. The state folder is shared by every
+    project on the machine, so only state files of sessions in this transcript folder are read. A session in
+    neither is "other". A seat window that was never recorded by either is counted as other: the text says how
+    many sessions each source named, so a reader can see when it is thin.
   - Tokens: text shows M with one decimal, JSON exact integers. Never money.
+  - What may go into a tracked file: only the `spend` text view, which holds no session id and no prompt text.
+    `spend --json` lists full session ids, and `agents` prints a session prefix and each sub-agent's first prompt
+    line; keep those out of tracked files (the repository is public).
 """
 import argparse
 import glob
@@ -50,6 +62,8 @@ PROMPT_WIDTH = 80
 # token five. An ASSUMPTION from published price ratios, named in docs/consults/atrio-20261218-3.md section 2;
 # a change of price ratios changes only these three.
 W_READ, W_WRITE, W_OUT = 0.1, 2.0, 5.0
+# The compaction's own output in the cost model, in tokens: an ASSUMPTION of the same consult, not a measure.
+COMPACT_OUT_TOKENS = 23_000
 
 
 # ---------------------------------------------------------------- finding the folder
@@ -93,7 +107,7 @@ def read_records(path, skip_sidechain=False):
                 continue
             try:
                 rec = json.loads(line)
-            except ValueError:
+            except (ValueError, RecursionError):     # a line nested too deep to decode is malformed too
                 continue
             if isinstance(rec, dict):
                 yield n, rec
@@ -108,13 +122,29 @@ def parse_time(s):
         s = s[:-1] + "+00:00"
     try:
         d = datetime.fromisoformat(s)
-    except ValueError:
+        return d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d.astimezone(timezone.utc)
+    except (ValueError, OverflowError):      # a zone that moves the time past year 1 or 9999 is unreadable too
         return None
-    return d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d.astimezone(timezone.utc)
+
+
+def _obj(x):
+    """x if it is a JSON object, else an empty one: a field of the wrong type reads as absent (rule 3)."""
+    return x if isinstance(x, dict) else {}
+
+
+def _count(x):
+    """A usage value: a positive integer below 2**63, else 0 (a string, a float, a bool, a negative, a missing or an
+    impossibly large value)."""
+    return x if isinstance(x, int) and not isinstance(x, bool) and 0 < x < 2 ** 63 else 0
+
+
+def _stamp(x):
+    """A record's timestamp as given if it is a string, else None (an unreadable time)."""
+    return x if isinstance(x, str) else None
 
 
 def _prompt_line(rec):
-    c = (rec.get("message") or {}).get("content")
+    c = _obj(rec.get("message")).get("content")
     if isinstance(c, list):
         c = "\n".join(x.get("text", "") for x in c if isinstance(x, dict) and isinstance(x.get("text"), str))
     if not isinstance(c, str):
@@ -131,7 +161,6 @@ def scan_file(path, since, seen):
     the folder), the first and last time of the counted records and the first prompt line.
     Returns {"tokens", "messages", "first", "last", "prompt"}; `tokens` holds the four fields."""
     mine = {}            # key -> usage fields this file holds the first or a larger value for
-    times = {}
     first = last = prompt = None
     for n, rec in read_records(path):
         if prompt is None and rec.get("type") == "user":
@@ -143,13 +172,11 @@ def scan_file(path, since, seen):
         usage = msg.get("usage") if isinstance(msg, dict) else None
         if not isinstance(usage, dict):
             continue
-        key = (msg.get("id") if isinstance(msg, dict) else None) or rec.get("uuid")
+        mid = msg.get("id")
+        key = (mid if isinstance(mid, str) else None) or rec.get("uuid")
         if not isinstance(key, str) or not key:
             continue
-        vals = {}
-        for f in FIELDS:
-            v = usage.get(f)
-            vals[f] = v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else 0
+        vals = {f: _count(usage.get(f)) for f in FIELDS}
         if key in seen and key not in mine:
             owner = seen[key]
             if owner["path"] != path:
@@ -161,7 +188,6 @@ def scan_file(path, since, seen):
             cur["vals"][f] = max(cur["vals"][f], vals[f])
         mine[key] = cur
         if ts is not None:
-            times[key] = ts
             first = ts if first is None or ts < first else first
             last = ts if last is None or ts > last else last
     tokens = {f: 0 for f in FIELDS}
@@ -210,8 +236,17 @@ def _strings(x):
     return [s for s in x if isinstance(s, str) and s] if isinstance(x, list) else []
 
 
-def load_seats(seats_dir, state_dir=None):
-    """(map session id -> {"seat", "source"}, counts per source). Seat files win over the state folder."""
+def state_folder(given=None, cfg=None, env=None):
+    """The gauge's state folder, found as the gauge finds it: the given folder, else ROLEOPT_STATE_DIR, else
+    roleopt-state under the config folder."""
+    env = os.environ if env is None else env
+    return given or env.get("ROLEOPT_STATE_DIR") or os.path.join(config_dir(cfg, env), "roleopt-state")
+
+
+def load_seats(seats_dir, state_dir=None, sessions=None):
+    """(map session id -> {"seat", "source"}, counts per source). Seat files win over the state folder. When
+    `sessions` is given, a state file is read only for a session in it: the state folder is shared by every project
+    on the machine, and another project's sessions are not this one's."""
     m, counts = {}, {"seat_files": 0, "state_files": 0}
     names = []
     if seats_dir and os.path.isdir(seats_dir):
@@ -220,7 +255,7 @@ def load_seats(seats_dir, state_dir=None):
             try:
                 with open(p, encoding="utf-8") as fh:
                     d = json.load(fh)
-            except (OSError, ValueError):
+            except (OSError, ValueError, RecursionError):
                 continue
             if not isinstance(d, dict):
                 continue
@@ -233,12 +268,12 @@ def load_seats(seats_dir, state_dir=None):
     if state_dir and os.path.isdir(state_dir):
         for p in sorted(glob.glob(os.path.join(state_dir, "*.json"))):
             sid = os.path.basename(p)[:-len(".json")]
-            if sid in m:
+            if sid in m or (sessions is not None and sid not in sessions):
                 continue
             try:
                 with open(p, encoding="utf-8") as fh:
                     d = json.load(fh)
-            except (OSError, ValueError):
+            except (OSError, ValueError, RecursionError):
                 continue
             if not isinstance(d, dict):
                 continue
@@ -355,9 +390,9 @@ def load_events(path):
         t = e.get("type")
         if t == "system":
             if e.get("subtype") == "compact_boundary":
-                ev.append(("compact", e.get("compactMetadata") or {}, e.get("timestamp")))
+                ev.append(("compact", _obj(e.get("compactMetadata")), _stamp(e.get("timestamp"))))
         elif t == "user":
-            c = (e.get("message") or {}).get("content")
+            c = _obj(e.get("message")).get("content")
             texts = []
             if isinstance(c, str):
                 texts = [c]
@@ -366,25 +401,26 @@ def load_events(path):
             for s in texts:
                 m = CMD.search(s) if isinstance(s, str) else None
                 if m:
-                    ev.append(("cmd", m.group(2), bool(m.group(3)), e.get("timestamp")))
+                    ev.append(("cmd", m.group(2), bool(m.group(3)), _stamp(e.get("timestamp"))))
         elif t == "assistant":
-            m = e.get("message") or {}
-            u = m.get("usage") or {}
-            i, cr, cc = (u.get("input_tokens") or 0, u.get("cache_read_input_tokens") or 0,
-                         u.get("cache_creation_input_tokens") or 0)
+            m = _obj(e.get("message"))
+            u = _obj(m.get("usage"))
+            i, cr, cc = (_count(u.get("input_tokens")), _count(u.get("cache_read_input_tokens")),
+                         _count(u.get("cache_creation_input_tokens")))
             if not (i + cr + cc):
                 continue
             mid = m.get("id")
             if mid != cur_id or cur is None:
-                cur = {"ctx": i + cr + cc, "in": i, "cr": cr, "cc": cc, "out": u.get("output_tokens") or 0,
-                       "tools": [], "ts": e.get("timestamp")}
+                cur = {"ctx": i + cr + cc, "in": i, "cr": cr, "cc": cc, "out": _count(u.get("output_tokens")),
+                       "tools": [], "ts": _stamp(e.get("timestamp"))}
                 ev.append(("req", cur))
                 cur_id = mid
             else:
-                cur["out"] = max(cur["out"], u.get("output_tokens") or 0)
-            for b in m.get("content") or []:
+                cur["out"] = max(cur["out"], _count(u.get("output_tokens")))
+            blocks = m.get("content")
+            for b in blocks if isinstance(blocks, list) else []:
                 if isinstance(b, dict) and b.get("type") == "tool_use":
-                    nm, inp = b.get("name"), b.get("input") or {}
+                    nm, inp = b.get("name"), _obj(b.get("input"))
                     if nm == "Skill":
                         cur["tools"].append(("skill", str(inp.get("skill", ""))))
                     elif nm in ("Bash", "PowerShell"):
@@ -408,13 +444,20 @@ def wt(r):
 
 def collect_measures(folder, cutoff=None):
     """Per role (and over all): the lists the report is made of. A role is found by its role command in the
-    transcript; sidechain lines are skipped."""
+    transcript; sidechain lines are skipped. `cutoff` is an ISO date or time (or a datetime) read like --since; a
+    step whose request has no readable time counts as before it; an unreadable cutoff raises ValueError. A role's
+    first and last time are the earliest and latest readable request times, whatever the file order."""
     R = {}
+    cut = parse_time(cutoff) if isinstance(cutoff, str) else cutoff
+    if isinstance(cutoff, str) and cutoff.strip() and cut is None:
+        raise ValueError("unreadable cutoff: %s" % cutoff)
+    if cut is not None and cut.tzinfo is None:
+        cut = cut.replace(tzinfo=timezone.utc)          # a datetime with no zone is UTC, as a string is
 
     def bucket(role):
-        return R.setdefault(role, {"sessions": 0, "reqs": 0, "first": None, "last": None, "cycles": [],
-                                   "compacts": [], "boots": [], "hos": [], "handed_no_start": 0, "steps": [],
-                                   "steps_cut": [], "work": [], "grow": []})
+        return R.setdefault(role, {"sessions": 0, "reqs": 0, "first": None, "last": None, "first_t": None,
+                                   "last_t": None, "cycles": [], "compacts": [], "boots": [], "hos": [],
+                                   "handed_no_start": 0, "steps": [], "steps_cut": [], "work": [], "grow": []})
     for path in sorted(glob.glob(os.path.join(folder, "*.jsonl"))):
         ev = load_events(path)
         role, seg, last_rec, boot, ho, prev = None, [], None, None, None, None
@@ -434,7 +477,7 @@ def collect_measures(folder, cutoff=None):
                 continue
             if x[0] == "compact":
                 meta = x[1]
-                b["compacts"].append({"idle": bool(meta.get("precomputed")), "pre": meta.get("preTokens") or 0,
+                b["compacts"].append({"idle": bool(meta.get("precomputed")), "pre": _count(meta.get("preTokens")),
                                       "trigger": meta.get("trigger"), "ts": x[2], "handed": bool(seg and seg[-1][1])})
                 if seg:
                     b["cycles"].append((seg[0][0], seg[-1][0], len(seg)))
@@ -444,8 +487,12 @@ def collect_measures(folder, cutoff=None):
             r = x[1]
             ctx, tools = r["ctx"], [t[0] for t in r["tools"]]
             b["reqs"] += 1
-            b["first"] = b["first"] or r["ts"]
-            b["last"] = r["ts"] or b["last"]
+            when = parse_time(r["ts"])
+            if when is not None:
+                if b["first_t"] is None or when < b["first_t"]:
+                    b["first"], b["first_t"] = r["ts"], when
+                if b["last_t"] is None or when > b["last_t"]:
+                    b["last"], b["last_t"] = r["ts"], when
             handed_before = bool(seg and seg[-1][1])
             seg.append((ctx, handed_before or "handed" in tools))
             in_boot, in_ho = boot is not None, ho is not None
@@ -476,7 +523,7 @@ def collect_measures(folder, cutoff=None):
             if "record" in tools or "msg" in tools:
                 if ctx >= last_rec:
                     b["steps"].append(ctx - last_rec)
-                    if cutoff and (r["ts"] or "") < cutoff:
+                    if cut is not None and (when is None or when < cut):
                         b["steps_cut"].append(ctx - last_rec)
                 last_rec = ctx
             if not in_boot and not in_ho:
@@ -564,6 +611,9 @@ def model(b, out):
         out.append("model: not enough data")
         return
     g = sum(c[1] - c[0] for c in cy) / max(1, sum(c[2] - 1 for c in cy))
+    if g <= 0:                      # a context that never grows never reaches a line: nothing to model
+        out.append("model: the context does not grow (growth per request %s)" % k(g))
+        return
     mctx = mean([x[0] for x in w])
     a_raw = mean([x[1] for x in w]) - mctx
     a_wt = mean([x[2] for x in w]) - W_READ * mctx
@@ -582,7 +632,7 @@ def model(b, out):
         work_raw = n * ((B + H) / 2 + a_raw)
         work_wt = n * (W_READ * (B + H) / 2 + a_wt)
         ho_raw, ho_wt = nh * (H + h / 2 + a_raw), nh * (W_READ * (H + h / 2) + a_wt)
-        co_raw, co_wt = H + h + 23_000, W_READ * (H + h) + W_OUT * 23_000
+        co_raw, co_wt = H + h + COMPACT_OUT_TOKENS, W_READ * (H + h) + W_OUT * COMPACT_OUT_TOKENS
         u_raw = (work_raw + ho_raw + co_raw + cb_raw) / room
         u_wt = (work_wt + ho_wt + co_wt + cb_wt) / room
         fixed = (ho_raw + co_raw + cb_raw) / (work_raw + ho_raw + co_raw + cb_raw)
@@ -617,12 +667,27 @@ def build_parser():
     p.add_argument("--folder", help="the transcript folder itself, instead of finding it from the project")
     p.add_argument("--config-dir", help="Claude Code's config folder (default: CLAUDE_CONFIG_DIR, else ~/.claude)")
     p.add_argument("--seats-dir", help="the seat files (default: <project>/.claude/atrio/seats)")
-    p.add_argument("--state-dir", help="the gauge's per-session state files (default: <config folder>/roleopt-state)")
-    p.add_argument("--since", help="an ISO date or time; no zone means UTC")
+    p.add_argument("--state-dir", help="the gauge's per-session state files (default: ROLEOPT_STATE_DIR, else "
+                   "<config folder>/roleopt-state)")
+    p.add_argument("--since", help="spend and agents: an ISO date or time; no zone means UTC")
     p.add_argument("--parent", help="agents: only sub-agents of this seat or of a session id starting so")
-    p.add_argument("--cutoff", help="measures: an ISO time; steps before it are also counted apart")
+    p.add_argument("--cutoff", help="measures: an ISO date or time (no zone means UTC); steps before it are also "
+                   "counted apart")
     p.add_argument("--json", action="store_true", help="exact integers as JSON")
     return p
+
+
+def _emit(text):
+    """Print a view. A character the output cannot encode (a lone surrogate in a transcript, or Hebrew in a prompt
+    on a Windows code page) is written escaped instead of stopping the run."""
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    try:
+        text.encode(enc)
+    except UnicodeEncodeError:
+        text = text.encode(enc, "backslashreplace").decode(enc)
+    except LookupError:
+        text = text.encode("ascii", "backslashreplace").decode("ascii")
+    print(text)
 
 
 def main(argv=None):
@@ -638,26 +703,34 @@ def main(argv=None):
             print("unreadable --since: %s" % a.since, file=sys.stderr)
             return 2
     if a.view == "measures":
-        R = collect_measures(folder, a.cutoff)
-        print(json.dumps(measures_json(R), indent=1) if a.json else measures_text(R))
+        if a.since:
+            print("--since does not apply to measures, which reads whole role windows; use --cutoff",
+                  file=sys.stderr)
+            return 2
+        try:
+            R = collect_measures(folder, a.cutoff)
+        except ValueError:
+            print("unreadable --cutoff: %s" % a.cutoff, file=sys.stderr)
+            return 2
+        _emit(json.dumps(measures_json(R), indent=1) if a.json else measures_text(R))
         return 0
+    rows = scan_folder(folder, since)
     seats_dir = a.seats_dir or os.path.join(a.project, ".claude", "atrio", "seats")
-    state_dir = a.state_dir or os.path.join(config_dir(a.config_dir), "roleopt-state")
-    seat_map, counts = load_seats(seats_dir, state_dir)
+    seat_map, counts = load_seats(seats_dir, state_folder(a.state_dir, a.config_dir),
+                                  {r["session"] for r in rows})
     names = sorted({v["seat"] for v in seat_map.values()} | set(
         os.path.basename(p)[:-5] for p in glob.glob(os.path.join(seats_dir, "*.json")))) or list(DEFAULT_SEATS)
-    rows = scan_folder(folder, since)
     since_label = iso(since) if since else None
     if a.view == "spend":
         groups, grand = spend_report(rows, seat_map, names)
         if a.json:
-            print(json.dumps({"since": since_label, "total": grand, "total_tokens": total(grand), "seats": groups,
+            _emit(json.dumps({"since": since_label, "total": grand, "total_tokens": total(grand), "seats": groups,
                               "seat_sources": counts}, indent=1))
         else:
-            print(spend_text(since_label, groups, grand, counts))
+            _emit(spend_text(since_label, groups, grand, counts))
     else:
         ar = agents_rows(rows, seat_map, a.parent)
-        print(json.dumps({"since": since_label, "agents": ar}, indent=1) if a.json else agents_text(since_label, ar))
+        _emit(json.dumps({"since": since_label, "agents": ar}, indent=1) if a.json else agents_text(since_label, ar))
     return 0
 
 
