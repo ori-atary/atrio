@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 12:47 UTC (past the short-step line: no new sub-agent before the hand-over; NO sub-agent runs; the window's texts are READY; GuardQuote28's delta FAILED and waits for the CTO's answer to `tl/32`). **`hold/bench-atrio-run` IS ON** (acked): until it ends by name no merge run, no large test run, no container; it may last longer, the benchmark's setup is being repeated. Seat generation 3.
+Last event covered: 2026-12-22 12:47 UTC (handed over in place, both roles told; no new sub-agent before the re-boot; NO sub-agent runs; the window's texts are READY; GuardQuote28's delta FAILED and waits for the CTO's answer to `tl/32`). **`hold/bench-atrio-run` IS ON** (acked): until it ends by name no merge run, no large test run, no container; it may last longer, the benchmark's setup is being repeated. Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M) and **`atrio-20261222-12`** (40M / 62M, and 3M / 5M apart).
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. Never in a text that ships.
 
