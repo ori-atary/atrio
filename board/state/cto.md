@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 11:59 local: the plain arm's measured run ENDED cleanly (11:53 to 11:55, 344,688 tokens, both counts equal; `-14/tl/23`); the machine is free, so v2.8's run may start on the CEO's yes; the fresh bench window is asked of him now. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 12:09 local: ATRIO's team practice on v2.7.2 goes in the old bench window (`-14/tl/25`; the window must not be closed while it goes); the plain arm's measured run ENDED cleanly (11:53 to 11:55, 344,688 tokens, both counts equal; `-14/tl/23`); the machine is free, so v2.8's run may start on the CEO's yes; the fresh bench window is asked of him now. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: v2.8 tagged (one release, several Team Leads included); the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -31,7 +31,7 @@ Last event covered: 2026-12-22 11:59 local: the plain arm's measured run ENDED c
 ## The windows
 - **TL** ("Atrio team lead orchestration", tl generation 3): acked all to `-12/cto/6`. Next rulings `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/22`, `atrio-20261222-12/cto/7`. After v2.8's joined review: the guard lane's fix round. PR 16's run needs a new sign-in by the CEO.
 - **Architect** ("Atrio architect agent", generation 3): gave v2.8's docs line, `atrio-20261222-6/architect/6`: docs and the manual are true at 0f66a4e, and with three small changes on top; cite it with the note. Any other docs change goes to it first. It pushes no docs until the tag, then the plugin consult.
-- **bench TL** ("ATRIO bench TL agent"; a fresh `/bench-tl` window was asked of the CEO at 11:38): the plain run is over, so the hand-over is NOW. While a measured run goes, its window is not closed. The key sits in the relay container alone; its checks pass; the two-seat probe passed. The two measured runs carry no dollar cap, every other session does (`2026-12-22-benchmark-measured-runs-without-the-dollar-cap.md`). ATRIO's team must run one whole brief on the practice project on v2.7.2, and again on v2.8, before its measured run. Spend 174.7M at 11:20 plus the key's; 200M central, 215M at most to the start of both runs (`-14/cto/18`). Next rulings `-10/cto/10`, `-14/cto/21`.
+- **bench TL** ("ATRIO bench TL agent"; a fresh `/bench-tl` window was asked of the CEO at 11:38): the plain run is over; the hand-over comes when its practice has ended. While a measured run goes, its window is not closed. The key sits in the relay container alone; its checks pass; the two-seat probe passed. The two measured runs carry no dollar cap, every other session does (`2026-12-22-benchmark-measured-runs-without-the-dollar-cap.md`). ATRIO's team must run one whole brief on the practice project on v2.7.2, and again on v2.8, before its measured run. Spend 174.7M at 11:20 plus the key's; 200M central, 215M at most to the start of both runs (`-14/cto/18`). Next rulings `-10/cto/10`, `-14/cto/21`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): 0.6.0 is built, head d947c1c on `design/0.6.0-tls-screens`, frozen (`-13/cto/8`); it waits for the CEO's click on the pull request, then seven checks, then it merges on his earlier yes. The release is a separate yes: the page's six steps are in `-13/vscode-tl/7`, the .vsix's SHA-256 begins a8ff2a99, the note is in its scratch folder. Next ruling `-13/cto/9`. Tell it if v2.8's brief form changes in meaning (it has not).
 - **Sub-project TLs** bring questions to me, not to the CEO; a publishing yes they take only from him in their own window.
 
@@ -55,11 +55,11 @@ Last event covered: 2026-12-22 11:59 local: the plain arm's measured run ENDED c
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-14/cto/20` to the bench TL, sent 11:59; the ack is awaited. `atrio-20261222-6/cto/21` is acked (TL handed over in place).
+- No ack is awaited; `atrio-20261222-14/cto/20` is acked. `atrio-20261222-6/cto/21` is acked (TL handed over in place).
 - To the CEO, open: v2.8's three answers (above); the fresh bench window (asked 11:59); the click for the panel's pull request, later the yes to release 0.6.0; item 153; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/19`; `atrio-20261222-6/architect/6`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/9`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/23`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/19`; `atrio-20261222-6/architect/6`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/9`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/25`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
