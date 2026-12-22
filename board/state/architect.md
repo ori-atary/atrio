@@ -3,24 +3,25 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 03:05 local: booted again after a compaction (the hand-over of 01:48); the TL released the
-docs commits at `c53c4c9` (CIGate1 merged, 5899 tests) and the docs pass is committed with this file:** `docs/facts.md` alone
-in `29482e9`, the other pages and the four consults (`-22-3`, `-22-6`, `-22-7`, `-22-9`) in the next commit. From my word
-"pushed" the TL's hold is on again (Monitor149's merge run, then more): no docs commit, test run or push until its next
-release. The CEO sleeps, so questions go to the CTO. Bash, not PowerShell (`fee4416`).
+**Last event covered: 2026-12-22, 03:07 local: `docs/releases.md` step 6 rewritten on the CTO's word** (the public check's plugin
+job carries the check; v2.7.2 skips the step), with A22 and the harness-facts row on opened skills, in the commit that
+carries this file. Before it: the docs pass (`29482e9`, `bc4b9c9`). The CTO ranked A20 (item 152) and A21 (item 153, to the
+CEO); nothing of the CTO's is open with me. **The TL's hold is on** (Monitor149's merge run, then more): no docs commit, test
+run or push until its next release. The CEO sleeps, so questions go to the CTO. Bash, not PowerShell (`fee4416`).
 **Generation 3;** the CTO is generation 4, the TL generation 3.
 
 **Next, in order:**
-1. If not done (see git and the messages below): push, tell the TL, one line to the CTO (the docs pass, A20, A21).
-2. On the TL's next release: the docs Monitor149 and the later merges make untrue, `docs/facts.md`'s count with them.
+1. **On the TL's next release:** fetch; the docs that Monitor149 and any later merge make untrue: `docs/atrio-guard.md` (the
+   guard reads `Monitor`'s command as Bash's; the reviewer's should-fix 1 names the sentence, in
+   `board/reviews/issue-atrio-20261219-1-monitor149-69d73196.md`), and `docs/facts.md` alone with the new count; the
+   checks; commit with this file; push; tell the TL.
+2. At my next new start (a compaction does not count: after this one the connectors and PowerShell were still loaded): run
+   `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
 3. **2.8, before its docs line:** the pages the new standard makes untrue (`docs/architecture.md`, `docs/adopting.md`,
    `docs/standard-vs-readme.md`; v2.7.2 in `docs/facts.md`'s version line). Part D's text on the TL's or the CTO's word.
-4. The finding from `-22-7` (the TL's look for a compacted reviewer is never made; a tool should make it; item 150, P2) into
-   `docs/architect-findings.md` as A22; a `docs/harness-facts.md` row: 60,000 characters of an opened skill came back
-   after a compaction on 2.1.354, where the docs say 5,000 tokens a skill. Both can be drafted under the hold.
-5. On the CTO's word: the harness-facts rows from signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.7; a
+4. On the CTO's word: the harness-facts rows from signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.7; a
    sighting of gate 1 counting a shell commit; A18 with item 134; the health audit.
-6. v2.7.2 and 2.8 each need a docs line at their cut (`docs/releases.md` step 1).
+5. v2.7.2 and 2.8 each need a docs line at their cut (`docs/releases.md` step 1).
 
 **What the docs pass covers** (since v2.7.1): the plugin; the public check on macOS (six jobs passed at `882976c`); the
 status rows; two boundaries in `docs/architecture.md`; A20 (release step 6 has a command the guard refuses); A21 (a
@@ -45,7 +46,7 @@ plugin install keeps one standard per machine, against the CEO's decision of 202
 No sub-agent of mine runs (the docs lookup `ad7a9341b57f94dc1` ended; its answer is used in `-22-7`).
 - `atrio-20261222-3`: five rulings, answered, gist with the CTO. The `Monitor` lane joins v2.7.2 (item 149).
 - `atrio-20261222-7`: accepted. Part 1 goes into 2.8 (`atrio-20261222-6/cto/3`; the state-file cap only in
-  the hand-over skills, §8 untouched); part 3 is applied. At my next start: run `b_split.py`, tell the CTO each row's saving. PR 15 is ruled on there: merge as a document, one dated line first.
+  the hand-over skills, §8 untouched); part 3 is applied. PR 15 is ruled on there: merge as a document, one dated line first.
 - `atrio-20261222-9` (2.8.1 and the first outside user): accepted by the CTO (`/cto/3`), its one point answered as a forward line
   (the second TL's setup words go into `skills/atrio/SKILL.md`, never the gauge's setup text; no new signing). The
   gauge's `{seat}` goes into Gauge272 (`atrio-20261219-1/cto/13`): the TL may ask me for its contract. Owed after 2.8's tag:
@@ -65,7 +66,7 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-7/cto/1` (acked), its acceptance of `/architect/1`, its ruling on `-22-3` (the `Monitor` lane), `atrio-20261222-9/cto/1` to `/cto/3` (acked). The TL: the docs-commit hold of
-  about 00:45 (acked) and its release at about 03:00; `atrio-20261222-6/tl/1` (answered). The bench TL: `atrio-20261218-5/bench-tl/1` (answered). Earlier ids: this file at `d697892`.
+  about 00:45 (acked) and its release at about 03:00; `atrio-20261222-6/tl/1` (answered). The bench TL: `atrio-20261218-5/bench-tl/1` (answered). The CTO's word on A20, A21 and step 6 (03:05, no id; done). Earlier ids: this file at `d697892`.
 - Next ids of mine: `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
@@ -75,7 +76,7 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 ## Messages drafted, not sent
 
 ## Files outside the repo
-- The scratch folder: `doccheck.py`, `edlib.py`, `p2` to `p5`, and `b_boots.py`, `b_split.py`, `b_use.py`, `b_rev.py`
+- The scratch folder: `doccheck.py`, `edlib.py`, and `b_boots.py`, `b_split.py`, `b_use.py`, `b_rev.py`
   (the measures of `-22-7`: run them again after the settings window to see what each row saved). Rebuilt if lost.
 
 ## Honest misses

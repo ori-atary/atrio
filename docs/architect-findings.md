@@ -501,6 +501,9 @@ the tagged commit on three systems, so step 6 becomes "read that job green at th
 program. No code, no new allowance. The other road is the allowance as decided, a small guard lane with its review.
 Until the CTO rules, `docs/releases.md` says what stands.
 
+**2026-12-22, settled:** the CTO took this road (backlog item 152), and step 6 of `docs/releases.md` is rewritten to it.
+v2.7.2 ships without the plugin files, so the first release that carries them is the first to use it.
+
 ## A21 (2026-12-22): a plugin install keeps one standard per machine, where the CEO decided one per project
 
 Found by the Architect on reading the merged plugin against the decisions behind it.
@@ -522,3 +525,21 @@ decision.
 **Recommended:** ask him, before a release carries the plugin. Either the decision stands, and `/atrio` writes the
 standard's copy beside the guard's, tracked in the project and compared by `drift`; or he accepts one standard per
 machine, and the decision gains a line saying so. The first is the better design: one act upgrades a project whole.
+
+**2026-12-22, ranked by the CTO** (backlog item 153): it goes to the CEO with this recommendation before any release
+carries the plugin.
+
+## A22 (2026-12-22): nothing holds the look for a compacted reviewer
+
+Found by the Architect while measuring the boots (`docs/consults/atrio-20261222-7.md`, part 1).
+
+STANDARD §5 says a compacted reviewer's verdict does not count, and has the TL look in the reviewer's transcript for a
+compaction before it records the verdict. No code makes that look or asks for it, and the TL's role skill does not name
+it. A search of the TL's own commands, over the 118 reviewers it started in its present window, found no such look.
+
+What it did so far: nothing. None of the 117 of those transcripts that are on disk holds a compaction, so no recorded
+verdict falls for it. What it can do: a reviewer that lost part of its reading passes a head, and the merge rests on it.
+
+**Recommended:** a tool makes the look, because a rule that is never missed when it is skipped stays skipped. The CTO
+has ranked it: backlog item 150, P2. From 2.8 the TL's role skill is planned to name the look; that is a reminder, not a
+guarantee.

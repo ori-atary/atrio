@@ -91,17 +91,23 @@ before the tag.
    pushes a tag.
 5. **Shown before it is announced:** a scratch clone of the public repository, `git fetch --tags`, then
    `<python> install.py --config-dir <scratch folder> --release v2.6`. The output says which release it installed.
-6. **The plugins, built from the tag.** The CTO, or the TL for the CTO, in a scratch clone at the tag (never the
-   main checkout):
-   - `<python> tools/build_plugin.py --out <scratch>/plugins --zip` builds the Claude Code plugin and the Codex
-     package from the tagged commit's `skills/` and `plugins/` sources, with the manifests' version set from
-     `skills/atrio/RELEASE.md`. It writes nothing in the repository.
-   - `claude plugin validate --strict <scratch>/plugins/claude-code` must exit 0, and
-     `<python> tools/plugin_check.py claude-code` must end "all checks passed" (it builds again, installs the plugin
-     in a scratch config folder and runs its setup steps; no sign-in, no model).
-   - **Not runnable by a role as written, today** (2026-12-22, finding A20): the guard refuses the `validate` command
-     for the CTO and the TL alike. Until that is settled, the evidence is the public check's `plugins` job at the
-     tagged commit, which builds the same plugin, validates it with `--strict` and runs the plugin check.
+6. **The plugins, built from the tag.** Only for a release that carries them; its note says whether it does.
+   **v2.7.2 skips this step:** it ships without the plugin files, and its note says that no release carries the plugin
+   yet (`atrio-20261219-1/cto/16`, (e)). Findings A20 and A21 come first. The version in the two manifests is still
+   set (step 2), because the test asks for it.
+   - **The check is the public check's, and no role runs it.** Before the tag is made (step 4), the CTO reads the
+     `plugins` job of the `check` workflow on GitHub, in the run for the very commit to be tagged. It must be green on
+     Ubuntu, Windows and macOS. The job builds both plugins from that commit. It validates the Claude Code plugin with
+     `--strict`, installs it in a scratch config folder and runs its setup steps, and it checks the Codex package; no
+     sign-in, no model. The workflow runs for the last commit of a push, so a commit pushed together with later ones
+     has no run of its own: start the workflow by hand on the tag, and read it before anything is published.
+   - **Why not a role:** the check starts Claude Code, and the guard refuses that start to the CTO and the TL. The
+     CTO ruled on 2026-12-22 that the job carries it (finding A20, backlog item 152). So no role types the `validate`
+     command, nor `tools/plugin_check.py`, which starts the same program from inside a script.
+   - **The build is a role's:** the CTO, or the TL for the CTO, in a scratch clone at the tag, never the main
+     checkout: `<python> tools/build_plugin.py --out <scratch>/plugins --zip`. It builds the Claude Code plugin and the
+     Codex package from the tagged commit's `skills/` and `plugins/` sources, with the version from
+     `skills/atrio/RELEASE.md`, and writes nothing in the repository. It starts no other program.
    - **Where it is published:** the two zips, `atrio-claude-code-plugin-<version>.zip` and
      `atrio-codex-plugin-<version>.zip`, are attached to the tag's GitHub Release by the CTO, on the Release page.
      The Codex zip is marked "experimental: packaging only; no ATRIO skill has run under Codex" in the Release text.
@@ -196,4 +202,4 @@ it is the CEO's next `/atrio` in a fresh window.
 - This repository has seen the install of a release on Windows only. An outside review installed one on Linux once,
   in December 2026, and the installer's tests pass on Ubuntu and macOS in the public check (`docs/adopting.md`,
   "Supported today").
-- No plugin has been published from a tag yet: step 6 was written on 2026-12-21, after `v2.7.1`.
+- No plugin has been published from a tag yet: step 6 was written on 2026-12-21, after `v2.7.1`, and v2.7.2 skips it.
