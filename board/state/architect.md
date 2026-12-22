@@ -13,7 +13,7 @@ timed out, nothing merged; it runs again after the engine's test version.**
    the Architect's place and the rule for core tasks; a later section wins. `task-command.md` (third version) is contract too. Beside them: `role-texts.md`, `flow-tl-architect.md` (why section 17), `mends.md` (rulings on the attacks), `plan.md`, `attacker-brief.md`, `choices.md` (never shown to an attacker), `targets.md`, `facts.md`.
    **NEXT, in this order:**
    (a) **always first: a lane's misfit or a question on the test version.** The contract changes only for a misfit or a real loss; each change goes to the TL by its line, and a change to the journal's fields also to the vscode Team Lead (`atrio-20261223-2/cto/1`);
-   (b) **for the CEO's morning, two proposals** (the ruling: `/cto/12`, end of brief `-22`): `team-engine/helpers.md`, from my helper's measures (below), and `team-engine/protocol.md`, from sections 14, 16, 17 and `role-texts.md` read whole; a gap found in the test version goes to the TL at once. Then the short list of what the CEO would say yes to;
+   (b) **for the CEO's morning, two proposals** (the ruling: `/cto/12`, end of brief `-22`): `team-engine/helpers.md`, from my helper's measures (below), and `team-engine/protocol.md`: DRAFT 1 stands, written from memory; **hold it against sections 14, 16, 17 and `role-texts.md` line by line,** then take the draft mark off; a gap found in the test version goes to the TL at once. Then the short list of what the CEO would say yes to;
    (c) when the TL says that the lanes are joined: a third attack, on sections 16 and 17 and `task-command.md`, beside the fresh review. Attackers are my helper, fresh, Opus 5.6 at extra-high effort;
    (d) `docs/architecture-rules.json` for this repository (form: section 17, Engine 5), before the engine's merge; (e) the consult on a `dev` branch (`/cto/9`); (f) the public text `docs/consults/atrio-20261222-22.md`: no benchmark figure, no guard gap; (g) item 176 on paper.
    Nobody who designs or builds sees a task or result of the long test.
@@ -62,7 +62,7 @@ None that waits for an answer.
 - The TL: `atrio-20261223-1/tl/5`, `tl/8`, `tl/10`, `tl/11`, `tl/14`, `tl/17`, `tl/20`, all answered or taken.
 - The bench TL: none.
 - Earlier ids: this file at `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/22`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
+- Next ids of mine: `-22-22/architect/23`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
   `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`; `seat/architect/27`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
