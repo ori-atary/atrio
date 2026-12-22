@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 01:17 UTC (`/cto/17` acked: both faults are mended in Gauge272; the Architect asked, `tl/5`). Seat generation 3.
+Last event covered: 2026-12-22 01:22 UTC (Gauge272's parts 1 to 5 built at 25c7f15; the late reading's cause shown on Linux, `tl/6` to the Architect). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -26,14 +26,15 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Gauge272's worker** (Sonnet 5.6), agent `a14970f7e1626b71f`, worktree `.worktrees/atrio-20261219-1-gauge272`, five parts, the seat change last. When it
-  reports: run the gauge's test files myself in a gap between merge runs, then the two fresh Opus reviews of `v2-7-2-prep.md`.
+- **Gauge272:** parts 1 to 5 built at 25c7f154 (worker `a14970f7e1626b71f`, done; its report's test list: `test_roleopt_gates_phase2.py`, `_gates.py`,
+  `_gates_fold.py`, `_cycle.py`, `_health.py`, `_seats.py`, `_gate1_shell.py`, `_seat_state.py`, then `tools/test_atrio_governing.py`, `test_git_env.py`, `tools/signing`).
+  The seat change is the one commit 25c7f15. To check live: a window that never runs `booted`, past the lines (hold, drain refusal, big read refused).
+  No agent is running.
 - **Monitor149's merge run**, shell task `b08qb4rip`, since about 01:15 UTC. When it ends: read the MERGED line, "released" to the Architect, then Spend127.
   Tell the CTO only when PR 10's run has ended (it frees the bench TL then).
 - **The Linux trial signing ended, NOT PASSED** (12 passed, 3 failed; the evidence is in its lane line). **`/cto/17`: mend both in the gauge, inside Gauge272,**
-  before any signing; the marks stay. In order: the Architect's answer to `tl/5` (a bounded wait, or a way that needs none); Gauge272's first worker reports; a
-  fresh narrow worker adds the part (its commits BEFORE or apart from the seat change, which must stay removable), whose first step shows the cause on
-  Linux (a probe there is mine to run); gate 5 at 2 bytes a token; any wait has a fixed upper bound, falls through to today's reading and is logged; then the two
+  before any signing; the marks stay. In order: the Architect's answer to `tl/5` (a bounded wait, or a way that needs none); Gauge272's first worker reported; a
+  fresh narrow worker adds the part (its commits BEFORE or apart from the seat change, which must stay removable), the cause is shown (my probes, the lane line); gate 5 at 2 bytes a token; any wait has a fixed upper bound, falls through to today's reading and is logged; then the two
   reviews, the merge, and a second trial on a NEW fixture (10M / 15M). The signings only after it passes. The mend failing two reviews, or the second trial
   failing: stop, tell the CTO (it asks the CEO about signing on Windows only).
 - CIGate1 merged at c53c4c9 in 31 min 22 s on a quiet machine (times by file in its lane line).
