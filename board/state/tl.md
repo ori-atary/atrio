@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 19:22 UTC: `/cto/42`: PR 14 waits for the CEO's answer on the guard, then one edit, one short check, one run; PR 11's review is opened. The hand-over in place is marked. **The README is MERGED** at 3ea9fc034bf7e8ff4f8665b6e884d41eda2d5eb2 (6264 passed, 5 skipped, 36:37), the report on it is at the end of `board/briefs/atrio-20261222-17/lanes.md`, accepted by the CTO (a3b68f71); its public check 51147077962 is mine to read. LocalMerge is merged at f958cf9d, its public check green. **Both guard lanes are closed unmerged** (`atrio-20261222-6/cto/39`, `/cto/41`): `main` keeps its guard; what stays open is with the CTO and the CEO, privately. No merge run is on, no sub-agent runs, `main` is free for everybody.. Seat generation 3.
+Last event covered: 2026-12-22 19:24 UTC: `/cto/42`: PR 14 waits for the CEO's answer on the guard, then one edit, one short check, one run; PR 11's review is opened. The hand-over in place is marked. **The README is MERGED** at 3ea9fc034bf7e8ff4f8665b6e884d41eda2d5eb2 (6264 passed, 5 skipped, 36:37), the report on it is at the end of `board/briefs/atrio-20261222-17/lanes.md`, accepted by the CTO (a3b68f71); its public check 51147077962 is mine to read. LocalMerge is merged at f958cf9d, its public check green. **Both guard lanes are closed unmerged** (`atrio-20261222-6/cto/39`, `/cto/41`): `main` keeps its guard; what stays open is with the CTO and the CEO, privately. No merge run is on, no sub-agent runs, `main` is free for everybody.. Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M), **`atrio-20261222-12`** (40M / 62M, and 3M / 5M apart) and, for one lane, **`atrio-20261222-17`** (3M / 5M).
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. Never in a text that ships.
 
@@ -18,7 +18,7 @@ v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M), **
 - **Private guard gaps:** no detail in the board, a commit, a pull request or a pushed branch before the fix merges.
 
 ## Work in flight (agent task ids, brief ids)
-**Running:** PR 11's reviewer (a682356724f1433c7, since 19:21 UTC), lane TidyBranch87, contract in brief 6's lane file; its verdict goes to `board/reviews/issue-duet-87-merge-deletes-branch-fc7f9943.md`. Before its merge: the Architect's answer to `tl/47`.
+**Running:** PR 11's reviewer (a682356724f1433c7, since 19:21 UTC), lane TidyBranch87, contract in brief 6's lane file; its verdict goes to `board/reviews/issue-duet-87-merge-deletes-branch-fc7f9943.md`. The Architect said yes on two conditions (`/architect/11`, ensures 6 and 7 of the contract), so a fix round on today's `main` follows the review in any case (a fresh Sonnet worker, a fresh review).
 **Next steps:** 1. The public check on 3ea9fc03. 2. PR 11's verdict. 3. The list "Next, when a place is free".
 
 **Lane GuardQuote28 STOPPED** unmerged at e68c21050954cab9cdaa81509387d43144d3a7f5 (`/cto/39`): `issue/atrio-20261222-6-guardquote28` stays LOCAL as a source, **never pushed**; one must-fix with a tried fix (`gq28-review.md`, `<scratch>/gq28-rv/fix`). It is taken up again only on a word of the CTO.
@@ -47,10 +47,10 @@ Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the 
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-6/tl/47` to the Architect: may the merge tool remove a merged lane's worktree and branches (PR 11)?
+- None.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261222-6/cto/31` to `/cto/42`; `atrio-20261222-17/cto/4` to `/cto/8`; `atrio-20261222-6/architect/10`. Mine: up to `atrio-20261222-6/tl/47` and `atrio-20261222-17/tl/6`.
+- `atrio-20261222-6/cto/31` to `/cto/42`; `atrio-20261222-17/cto/4` to `/cto/8`; `atrio-20261222-6/architect/10`, `/architect/11`. Mine: up to `atrio-20261222-6/tl/47` and `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.

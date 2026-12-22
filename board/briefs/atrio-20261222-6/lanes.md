@@ -103,6 +103,7 @@ The TL pushes the branches after the tag. These agents' tokens count against thi
 - May touch: `tools/merge.py` and its copy, `tools/test_merge_branch_tidy.py`, `docs/merge-tool.md`.
 - Requires: item 87 in `board/BACKLOG.md`; `main` with LocalMerge (f958cf9d); the Architect's word on removing a lane's worktree and local branch, before the merge.
 - Ensures: 1. After a merge the tool deletes the merged branch on origin, its clean worktree and its local ref, each only while it points at the merged head (item 87). 2. Nothing unmerged, changed, locked or in use is ever deleted; what is kept is named with its reason (item 87). 3. Exit codes, refusals and the pushed result are as on `main` in every case. 4. It holds together with `--local-branch` as `main` has it: a branch that was never on origin is not pushed, named to origin or lost. 5. The copies are byte-identical, the page is true, risky paths have tests that fail without them.
+  Added 2026-12-22 19:24 UTC by the Team lead, copied from the Architect's ruling (`atrio-20261222-6/architect/11`; `docs/architecture.md`, convention 11): 6. Only the lane's own worktree, under the main checkout's `.worktrees/`, is removed; one kept elsewhere stays with a warning, and the local branch with it; with a test. 7. A `--local-branch` run skips the origin step whole.
 - Invariants: all.
 
 ### Contract: lane PublicCheck154
@@ -238,6 +239,7 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 19:24 UTC Lane TidyBranch87 (PR 11): the Architect says yes to the rule, on two conditions (ensures 6 and 7); the head predates both, so a fix round on today's `main` follows its review in any case. The Team lead ends a lane's worker before its merge run.
 - 2026-12-22 19:21 UTC Lane TidyBranch87 (PR 11): opened for our own review at fc7f99432e5a1bdf829b62a1631743814c668e21; it merges into `main` without a conflict. One fresh Opus 5.6 review, on the head and on its merge with `main`; the author's own reviews do not stand for ours.
 - 2026-12-22 19:21 UTC Lane HarnessMap43 (PR 14): by `/cto/42` it waits for the CEO's answer on the guard, then one edit, one short check, one merge run.
 - 2026-12-22 19:20 UTC Lane HarnessMap43 (PR 14): HELD by the Team lead before its merge run; the reason is with the CTO (`atrio-20261222-6/tl/46`). One sentence of the page, on what the guard is to do next, is also no longer true since GuardQuote28 stopped, so it needs one small edit and a short check first.
