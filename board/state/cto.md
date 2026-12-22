@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 09:11 local, v2.7.2's merge run refused for time and started again. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 09:24 local, v2.7.2's merge run refused for time and started again. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, then `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: ONE release named **v2.8** (no v2.8.1; several Team Leads included), tagged; the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -29,7 +29,7 @@ Last event covered: 2026-12-22 09:11 local, v2.7.2's merge run refused for time 
 - **TL** ("Atrio team lead orchestration"): acked everything to `atrio-20261222-6/cto/13` and `-12/cto/4`. After the merge commit's message it runs a 0.5M probe on the lab's sign-in (can two long-lived headless seats wake each other), then removes its trial folders and that sign-in from the Linux machine, aimed at 11:00 (`-6/cto/11`, `/cto/12`); PR 16's run then needs a new sign-in by the CEO. Next rulings `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/14`, `atrio-20261222-12/cto/5`.
 - **Architect** ("Atrio architect agent"): `-15` is accepted. Owes v2.8's docs line around midday; holds docs until the TL's "released".
 - **bench TL** ("ATRIO bench TL agent", the fresh window): acked to `-14/cto/11` and `-10/cto/9`. Builds tonight's code on fakes; its two plans failed their review and are mended in atrio-bench `board/plans/tonight-contract.md` (`-14/tl/8`; no ruling needed). Early risk: if the agent's user cannot make a PID namespace in the container, the key check has no footing; it brings choices at once. Tonight: both arms on Opus 5.6 medium, one task, never a result; no session on the key before the dummy-key check and the full isolation check (`-14/cto/5`, `/cto/9` to `/cto/11`). The adding-up code gets one more narrow fix after tonight's run is on its way. Next rulings `-10/cto/10`, `-14/cto/12`.
-- **vscode TL** ("ATRIO VS Code team lead"): `-13`: D passed (d2acf5e), A in its last review, then an in-place hand-over, then B. It waits for the CEO's yes to push and merge, in its own window, and one click by him for each pull request. **Owed to it before B's review:** any change by SeatWords or SeatForms to how a seat, a brief's "to:" or a Team Lead's state file is written. Next ruling `-13/cto/5`.
+- **vscode TL** ("ATRIO VS Code team lead"): `-13`: D passed (d2acf5e), and A are reviewed (9b83bac), B is written (9426bf3), untested; a fresh window runs ("Atrio-vscode-tl team lead"). It waits for the CEO's yes to push and merge, in its own window, and one click by him for each pull request. The forms of v2.8 are given (`/cto/5`); **tell it at once if the joined branch changes `to:`, `area:` or the state file's name.** Next ruling `-13/cto/6`.
 - **Sub-project TLs** bring questions to me, not to the CEO; a publishing yes they take only from him in their own window.
 
 ## Work in flight
@@ -52,10 +52,11 @@ Last event covered: 2026-12-22 09:11 local, v2.7.2's merge run refused for time 
 
 ## Messages sent, not yet acknowledged
 - `hold/quiet-0901` GOES ON (told the bench TL and the vscode TL at 09:10). The stray search is gone (`-14/tl/10`), the TL knows; the machine was at 6% at 09:09. It ends with the TL's message that the run is over.
+- `atrio-20261222-13/cto/5` to the vscode TL, sent 09:24.
 - To the CEO, open: item 153; the VS Code Team Lead's push; the 0.5.0 release page; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/3`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/10`; `atrio-20261222-14/architect/2`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/4`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/10`; `atrio-20261222-14/architect/2`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
