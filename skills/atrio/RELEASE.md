@@ -1,6 +1,6 @@
 # ATRIO releases
 
-version: 2.7.2
+version: 2.8
 
 This file says which ATRIO release this copy of the skills is, and what each release changed for a project that
 adopts ATRIO. The first line after the title, `version:`, is the release's number; the release's tag is `v` and that
@@ -8,6 +8,59 @@ number. The newest release is first. How a release is made: `docs/releases.md` i
 
 An upgrade is your choice, never automatic. A project runs the release it was set up with until you run `/atrio` in it
 again.
+
+## Release 2.8
+
+**What this release is.** It brings standard v2.8: the Team lead runs its brief with less asking and reporting, and each
+lane gets a written contract. **The hand-over cycle is unchanged:** the context gauge, its hooks, their setup text and
+§8 of the standard are as in release 2.7.2, so this release stands on that release's signature
+(`board/reviews/signing-v2.7.2-linux-20261222.md` in the ATRIO repository). **That signature is for Linux (Ubuntu under
+WSL 2) only; Windows 11 is not signed.** The release holds everything of release 2.7.2 below.
+
+SUITE-COUNT: to be filled in
+
+**What you get.**
+- Everything release 2.7.2 gives, below.
+- **The Team lead's independence** (standard §2, §3, §7, §10). Inside its brief and its grant the Team lead decides
+  lanes, order, fix rounds, overruns and merges without asking, and messages the CTO at milestones, not at each step.
+  A part at 1.5 times its estimate is now a line in its record; the alarm goes to the CTO when the whole forecast
+  passes the grant.
+- **Task contracts** (§4, §5). A brief names what it requires, and its Definition of Done is numbered checks. Each lane
+  has a contract: what it may touch, what it requires, what it ensures and the invariants. The worker checks the
+  requires before it writes, and the reviewer checks each ensures. The brief, lane and review forms carry this.
+- **Models and effort** (§1, §12). The standard now puts the Architect on a strong model at high effort, where it put
+  it on the deepest one. Every sub-agent definition names its `effort:`, and the example profile's launch lines name
+  each seat's.
+- **`/atrio` commits and pushes.** It commits the files its page lists and, where there is a remote, pushes those
+  commits on your yes, after naming any other unpushed commit that would go with them. It never adds a file git
+  ignores, never commits `.claude/settings.local.json` and never forces a push.
+- **A warning for overlapping briefs.** The board check warns when two briefs in work, for different Team lead seats,
+  share a path in their `area:` lines. It warns only, and compares only briefs that have the line. The gauge's own
+  line counts it under the words for a brief with no `items:` line.
+- The guard's seat refusals now name the right command for a window that holds a named Team lead seat.
+- In the ATRIO repository only, not installed by a release: the public check no longer runs for a push that changes
+  only `board/`, and a newer push to an issue branch ends that branch's older run.
+
+**What changed for a project.**
+- Nothing in your files changes until you run `/atrio` and give your word item by item, as for any release.
+- Your role skills cite the standard and do not copy it. With the installer they read the installed one, so v2.8's
+  rules reach your role windows when you install this release. Close and reopen the role windows afterwards.
+- The installer never edits your installation profile. Add `--effort` to its launch lines yourself.
+- A project keeps its own copy of the guard and of the checks: run `/atrio` after you install to compare them.
+
+**Known defects, carried over from 2.7.2.**
+- Gate 1 does not guard a turn that goes on after its block, and it still misses a state file written, but not
+  committed, in the same second as a decision. The mend of the first goes into the next release that is signed.
+- The guard's open forms are not mended: the guard work moved again, to a later release.
+- The two places in §8 that are not exact, and the busy lock that skips a hook silently, stand as release 2.7.2's note
+  describes them.
+
+**The limits.** The limits of release 2.7.2 stand, below. No release publishes a plugin yet, this one included.
+
+**How to upgrade.**
+- On the machine: in your ATRIO clone run `git pull --tags`, then `<python> install.py`. Run
+  `<python> install.py --dry-run` first to read the plan. To go back, run `<python> install.py --release v2.7.2`.
+- In a project: run `/atrio` in it, as for any release.
 
 ## Release 2.7.2
 
