@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 00:12 UTC (Words28's phrase in at eff3746, in its one-commit check; CIGate1's second merge run at its limit). Seat generation 3.
+Last event covered: 2026-12-22 00:13 UTC (Words28 PASS at its final head, sent to the CTO; CIGate1's second merge run at its limit). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M central, 550M ceiling, every window counted) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -25,13 +25,12 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M centra
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**Running agent:** the one-commit Opus check of Words28 at eff3746 (its id is in the agents list). One shell task: `bagfsho2j`, CIGate1's merge (`tools/merge.py` at 8fdf73e, started 23:16 UTC; the
+**No sub-agent is running.** One shell task: `bagfsho2j`, CIGate1's merge (`tools/merge.py` at 8fdf73e, started 23:16 UTC; the
 first run hit the suite's 3,600 s limit, no test failed; if this one does too, find the cause before a third).
 
 **Next, in this order:**
-1. **Lane Words28 (2.8 A):** passed at a7c7cfb46c119aa5eeee2fdc561a261224afd6d5; the CTO read it whole and agrees. `/cto/4`: item 35's phrase is in at eff3746886d0d6c21c5bee9dadb0340075213ffb; now one short
-   Opus check of that commit, its record (copy the gated-files list from the a7c7cfb record), and the new FULL head to the CTO. Nothing else is folded.
-   Then it waits for the CEO's go at that head and merges after v2.7.2's tag.
+1. **Lane Words28 (2.8 A): READY FOR THE CEO,** PASS at eff3746886d0d6c21c5bee9dadb0340075213ffb, nothing open; sent to the CTO as `atrio-20261222-6/tl/3`. It waits
+   for the CEO's go at that head and merges after v2.7.2's tag. A changed gated word sends it back to the CEO.
 2. **Lane Templates28 (2.8 B): READY** at 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7 (record on main); merges after A, both after v2.7.2's tag.
 3. **When CIGate1 lands:** read its MERGED line and the public check at that commit, then:
    - merge **Monitor149** (`issue/atrio-20261219-1-monitor149`, 69d73196335f273bf12a4788865e8ad5ea9685b6), then **Spend127** (PR 9,
