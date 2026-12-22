@@ -45,12 +45,16 @@ without giving up correctness, security or maintainability.
 | CEO | the human owner | - | the CTO |
 | CTO | a window, `/<p>-cto` | strong (Opus) | the CEO, the TL, the Architect, its helper |
 | Architect | a window, `/<p>-architect` | strong, at high effort (Opus) | the CTO and the TL, its helper; the CEO when asked for a deep view |
-| Team lead (TL) | a window, `/<p>-tl` | strong (Opus) | the CTO, the Architect, its sub-agents |
+| Team lead (TL) | one or more windows, `/<p>-tl` | strong (Opus) | the CTO, the Architect, its sub-agents |
 | Worker | TL sub-agent, `<p>-worker` | economical (Sonnet) | the TL |
 | Reviewer | TL sub-agent, `<p>-reviewer` | strong, other than the worker's (Opus) | the TL |
 | Helper | a role's own sub-agent, `<p>-<role>-helper` | economical (Sonnet) | its role only |
 
 - `<p>` is the project's folder name, in lower case.
+- **A second TL,** opened only on the CEO's word, is a named seat: `/<p>-tl <name>` claims `tl-<name>`, and the first
+  TL keeps the bare seat `tl`. For a TL, "each other role" in §7 and §8 means the CTO and the Architect. For the CTO
+  and the Architect, what is said of the TL holds for each TL and its own brief, and each TL is one of their other
+  roles.
 - **A helper** is a personal assistant for research, checks and lookups, neither a worker nor a reviewer. It has no
   worktree and writes nothing, and its final answer is its only output. The role judges when to use it, and may run
   several at once. Its answer is inferred until the role checks, at its pointer, each fact it builds a decision on,
@@ -439,7 +443,8 @@ session but carries no read receipt, and it can be lost when that session ends (
 - **Identity.**
   - A brief has an id (§4). Each consequential message has its own id, `<brief-id>/<n>`, and a kind: brief, scope,
     ruling, stop, hold, seat. A seat message has no brief, so it uses `seat/<role>/<generation>`. A hold names what
-    must wait; the message that ends it names the hold.
+    must wait; the message that ends it names the hold. A named seat (§1) puts its seat in its own ids:
+    `<brief-id>/<seat>/<n>` and `seat/<seat>/<generation>`.
   - The ack names the message id. A retry resends the same id, and the receiver acts once per message id.
   - The receiver keeps the ids it handled in its state file, so a retry that arrives after a compaction is not acted
     on twice.
@@ -708,7 +713,8 @@ The records the roles keep, and who writes each, are the board contract of §13.
    or drop. The TL writes each lane's state in the brief's lane file: in flight, blocked (by what, cleared by whom),
    held (for which decision or item), merged. Neither copies the other; each cites by id.
 2. **Every id has one issuer.** The CTO issues item and brief ids. Each sender numbers its own messages:
-   `<brief-id>/<role>/<n>`.
+   `<brief-id>/<role>/<n>`. A named TL seat (§1) writes `<brief-id>/<seat>/<n>`, keeps the lane file of its own brief
+   and has its own state file, `<board>/state/<seat>.md`. The bare seat `tl` keeps today's ids and files.
 3. **A ruling is recorded by its maker, in the maker's own file, before it is sent.** It names what it supersedes,
    and the lane file cites it. A change that reverses a recorded ruling without citing it is a review finding.
    The CEO has no file of his own. The CTO records the CEO's words, with their time, before any role acts on them:
@@ -745,10 +751,10 @@ The records the roles keep, and who writes each, are the board contract of §13.
    | in flight, blocked, held, merged | the brief's lane file | TL |
    | accepted, or sent back with what is missing | the brief's last part; the backlog cites it | CTO |
 
-3. **Work in progress.** A TL seat holds one brief at a time. It takes the next when its brief is at engineering
+3. **Work in progress.** Each TL seat holds one brief at a time. It takes the next when its brief is at engineering
    acceptance, or when every lane of it waits on someone else. Two briefs run side by side only when the CTO says
-   so, and the CTO says so only when they share no code path. Inside a brief, lanes run side by side when they share
-   no file; merges are serial.
+   so, and the CTO says so only when their areas are separate: they share no code path. Inside a brief, lanes run
+   side by side when they share no file; merges are serial.
 4. **Ranking again.** The CTO ranks again at each acceptance, when a P0 finding arrives, and when the CEO changes
    direction. At each milestone the CTO reads every item that has no brief: it is kept with its reason, joined to
    another, or dropped. Items never pile up.
