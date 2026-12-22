@@ -6,6 +6,12 @@
 (`board/decisions/2026-12-13-launch-2027-and-platforms.md`, P4), and the README calls support for Codex "planned, not
 built". Nothing here says that ATRIO supports another tool.
 
+**Ruled on since (2026-12-22).** The Architect's consult `docs/consults/atrio-20261222-3.md` answers the four questions
+of section 1, and where this page differs from it, the consult wins. Codex is the second environment to look at first, as
+design only, after the launch. The guard is to judge an unlisted tool by the shape of its input, which is not in v2.8.
+There is no live Codex run yet: its source is read first. By that ruling the AGENTS.md draft in section 6 gains one
+bullet (its words are in the consult; the draft below is left as written), and it waits for the CEO's go.
+
 **What this rests on.** The makers' own documentation, read on 2026-12-21; the addresses are in section 7 and each
 cell names its page. **No ATRIO role, skill or hook was run in Codex or in Cursor.** One small check was run here: this
 repository's guard was given hand-written hook inputs in the other tools' documented shapes (section 4).
@@ -28,8 +34,9 @@ it. *Inferred* marks a conclusion of this page that no source states.
 4. **The guard passes what it does not recognise.** Given a Codex file edit or a Grok Build tool call, it can let a
    write to a governing path through without a word (section 4). Grok Build's docs say that both its forms load a
    project's Claude Code hooks by default. So this may matter before any port, to anyone who opens an ATRIO project
-   there.
-5. **AGENTS.md: yes, but short.** Codex reads `AGENTS.md` and not `CLAUDE.md` by default. The proposed text is in
+   there: what could be lost is the guard on role windows and sub-agents. A window that holds no seat passes in Claude
+   Code too, by design.
+5. **AGENTS.md: proposed, and short.** Codex reads `AGENTS.md` and not `CLAUDE.md` by default. The proposed text is in
    section 6, for the CEO's go: `**/AGENTS.md` is a CEO-gated path.
 
 **What the Architect is asked to rule:**
@@ -70,7 +77,7 @@ Page names in brackets are the keys of section 7.
 
 | | What the docs say |
 |---|---|
-| Claude Code | `PreToolUse` blocks a call, by its JSON decision or exit code 2; `UserPromptSubmit` can reject a prompt. A failing hook lets the call run unless `onFailure` is `block`, or, on Windows, Git Bash is missing [CC hooks] |
+| Claude Code | `PreToolUse` blocks a call, by its JSON decision or exit code 2; `UserPromptSubmit` can reject a prompt. A failing hook lets the call run unless `onFailure` is `block` [CC hooks] |
 | Codex | `PreToolUse` covers shell commands, `apply_patch`, MCP tools and other local tools. It does not cover hosted tools such as web search. The page calls tool hooks "a useful guardrail, not a complete enforcement boundary", and exit code 2 blocks a call [CX hooks]. In its part on managed hooks the page says that a "`PreToolUse` error, timeout, or malformed response can let the tool run"; for a project's own command hooks it does not say what a crash or a timeout does. The changelog for 0.173.0 (2026-12-02) adds a switch: synchronous command and MCP tool hooks "can set onFailure to block", and a failed `PreToolUse` check then stops the tool [CX changelog]. `UserPromptSubmit` can block a prompt. A new or changed hook is skipped until the user has reviewed and trusted it [CX hooks] |
 | Grok Build desktop app | `preToolUse` runs before any tool and can deny. `beforeSubmitPrompt` can stop a prompt. An invalid answer blocks on `preToolUse` (not stated for `beforeSubmitPrompt`); a crash or a timeout lets the action run unless the hook sets `failClosed` [GB desktop hooks] |
 | Grok Build Terminal UI | `PreToolUse` can deny and `UserPromptSubmit` can block. Timeouts, crashes and malformed output let the call run unless `failClosed` is set (or `onFailure: block` in a Claude settings file). `PreToolUse` has 5 seconds by default. Project hooks need the user's trust first [GB terminal hooks] |
@@ -110,7 +117,8 @@ the receiver goes idle (`notify_when_idle`, STANDARD section 7).
 **A check run here.** On 2026-12-21 the guard's `session` entry (`tools/atrio_guard.py` at `7cbc0f0`) was run in a
 scratch copy, with a seat file that made session `x` the Team lead. The inputs were written by hand from the docs'
 field names. They show what the guard does with such an input, not what the other tools really send. The script was
-run directly, with `CLAUDE_PROJECT_DIR` set, and not through the hook command in `.claude/settings.json`.
+run directly, with `CLAUDE_PROJECT_DIR` set, and not through the hook command in `.claude/settings.json`. In what it
+judges, v2.8's guard differs from that one only by also reading `Monitor`.
 
 | Input | The guard |
 |---|---|
@@ -121,18 +129,25 @@ run directly, with `CLAUDE_PROJECT_DIR` set, and not through the hook command in
 | Grok Build Terminal UI shape (`toolName`, `sessionId`): a write to `.claude/settings.json` | **passes, silently** |
 | Grok Build desktop shape (`conversation_id`, no `session_id`): the same write | **passes, silently** |
 
-What follows, all *inferred*:
+The two Grok Build rows matter for a role window or a sub-agent: a Claude Code window that holds no seat passes such a
+write too, by design.
+
+What follows, all *inferred*. I1 to I9 are the invariants of STANDARD section 2. Those named here: the CTO and the
+Architect write no code and start no builder (I1); the Team lead writes no code (I2); a worker never merges, never pushes
+the integration branch and never edits a governing file (I3); a reviewer never changes what it reviews (I4); no role or
+sub-agent edits the governing files (I6); only a seat's current holder acts as that seat (I8); a helper talks only to the
+role it serves (I9).
 
 | Gap | What it touches in ATRIO | What a port would have to answer |
 |---|---|---|
 | Codex edits files with `apply_patch`, a tool the guard does not know | I1 to I4, I6 and I8 for file edits | Read the paths out of the patch, and refuse a file tool or an input shape the guard does not know |
-| No sub-agent identity on a Codex tool call, and the parent's session id | I3, I4 and I9, which key on `agent_type`. A worker's edit would look like the Team lead's: refuse it and nobody can build; allow it and the Team lead can write code | First, one live run that logs the input. If the fields are absent, workers could run as sessions of their own |
+| No sub-agent identity on a Codex tool call, and the parent's session id | I3, I4 and I9, which key on `agent_type`, and I1, which the consult names too. A worker's edit would look like the Team lead's: refuse it and nobody can build; allow it and the Team lead can write code | First, one live run that logs the input. If the fields are absent, workers could run as sessions of their own |
 | A Codex definition cannot carry its own sandbox or a tool list | The reviewer's and the helpers' limits (I4, I9) would rest on the guard, plus the feature groups a definition can switch off | Whether switching feature groups off, with the guard, is limit enough; the guard's part needs the sub-agent's identity (the row above) |
 | A failed Codex hook blocks only where `onFailure` is `block` | The guard fails closed today, through `exit 2` and `onFailure: block`. Codex has both | Codex 0.173.0 as the floor, and a run that shows a hook that times out or cannot start does block |
 | Codex skips a changed hook until it is trusted | After an ATRIO update the guard would be off until the user approves it | `/atrio` would have to check for that and say so |
 | No text into Codex's summary from `PreCompact` | The gauge gives the summary its instructions there today | `compact_prompt` could hold fixed instructions |
 | Codex's `PreCompact` can stop a compaction, but the docs do not say what happens to the turn | The gauge's hold (gate 2) | One live run |
-| Codex's transcript format is called unstable in its docs | The gauge reads the context size from the transcript | Another source for the number |
+| Codex's transcript format is called unstable in its docs (not sourced on this page) | The gauge reads the context size from the transcript | Another source for the number |
 | No idle notice | Delivery in STANDARD section 7: the sender's check for an ack, and its one resend. The file stays the record, so a lost message delays work and does not change it | A `Stop` hook that runs `codex queue` towards the waiting role is one idea. Untested |
 
 **Outside the five capabilities,** a port also needs these:
@@ -144,9 +159,9 @@ What follows, all *inferred*:
   What Codex's prompt hook gets when a skill is invoked: not documented.
 
 **Grok Build, in short.** For the Terminal UI the docs give a hook no way to add text to the model's context, so
-neither the gauge's lines nor the re-boot line has a way in. In the desktop app `postToolUse` can add context, so
-the lines have a way in, but no documented event marks that a compaction has just ended. Neither documents messages
-between role windows.
+neither the gauge's lines nor the re-boot line has a way in. In the desktop app `postToolUse` can add context (not
+sourced on this page), so the lines have a way in, but no documented event marks that a compaction has just ended.
+Neither documents messages between role windows.
 
 **Before any port: ATRIO projects opened in Grok Build** (*inferred*). Both forms load a project's hooks from
 `.claude/settings.json` by default: the desktop app through a setting under Third-Party Imports [GB third-party hooks],
@@ -156,9 +171,12 @@ If it is rewritten, the guard may work there as it does in Claude Code; no run h
 are possible:
 - **The hook's environment lacks `ATRIO_PY`,** which sits in untracked local settings, **or `CLAUDE_PROJECT_DIR`.** The
   hook command then fails with exit code 2, and every tool call is blocked. The desktop app documents that it sets
-  `CLAUDE_PROJECT_DIR`; the Terminal UI's page does not list it.
+  `CLAUDE_PROJECT_DIR`; the Terminal UI's page does not list it (neither statement is sourced on this page).
 - **Both are set, and the input is not rewritten.** The guard passes the writes in the table, and the project looks
   guarded when it is not.
+
+In Claude Code too a window that holds no seat passes, by design. So what would be lost in Grok Build is the guard on
+role windows and sub-agents.
 
 A small fix would be for the guard to refuse an input that has no `tool_name` or no `session_id`. That covers
 the two Grok Build shapes in the table. It does not cover Codex's `apply_patch`, which carries both: that needs the
