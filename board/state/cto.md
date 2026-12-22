@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-22 20:37 local: the TL stopped GuardQuote28's run on a must-fix; ruling `-6/cto/38` (option A) given; my clean-up and this file pushed; HANDED OVER in place. THE CEO IS AT THE DESK; two answers of his are awaited (below).
+Last event covered: 2026-12-22 20:40 local: the go for the README at eb15686e is recorded (`2026-12-22-go-readme-r2.md`) and its merge run starts: PUSH NOTHING on `main` until the TL says it is over. GuardQuote28's one fix is being built (`-6/cto/38`, acked); item 171 rests, the Architect has the question on the root. THE CEO IS AT THE DESK; two answers of his are awaited (below).
 
 ## Now
 - **2.9 is with the CEO.** His words: `2026-12-22-request-2-9-a-lighter-organisation.md`, `-what-atrio-is-for-and-the-2-9-design-review.md`, `-clean-public-records-and-the-readme-wording.md` (20:30). He read doubt in my first telling and missed the tie to ATRIO's philosophy; the page is rewritten: "ATRIO 2.9 design review" ("The trio stays. The meetings go."), https://claude.ai/artifact/2eSCVYBU2YHEQK9Mu7rEui, source in the scratchpad, `review29/index.html`.
@@ -19,9 +19,9 @@ Last event covered: 2026-12-22 20:37 local: the TL stopped GuardQuote28's run on
 
 ## Mine next, in this order
 1. **The CEO's two answers on 2.9.**
-2. **The README** (`-17/cto/7`, acked): the TL builds a fresh branch, `issue/atrio-20261222-17-readme-r2`, with a short review; the head comes to me: read the diff, write a NEW go record (the older two README goes are void), then its merge run. After it, one line to the vscode TL: run the site's build, read the live page.
+2. **The README:** go recorded for eb15686e (`-17/tl/5`), merge run on. After it, one line to the vscode TL: run the site's build, read the live page. For the CEO, later: `docs/vision.md:125` and `:400` speak of small work without the new caution (his text; with "two skills").
 3. **The guard:** GuardQuote28's fix, review and run (`-6/cto/38`); item 171 rests until the Architect answers the TL's question on the root.
-4. **The Architect:** commits the cleaned consult -19 and the corrected `docs/status-record.md:151-156` (it calls atrio-bench public) before the README's run.
+4. **The Architect:** the cleaned docs are in (85af3fdd); consult -20 stays uncommitted.
 5. **The benchmark** rests: the results lane's fix failed its third review (`-10/cto/12`); the Architect's advice is in (`-10/architect/1`), I lean yes to all of it; not ruled, it waits for 2.9. The bench TL's list for gate 3 is in its state file.
 6. **Acceptances owed:** `atrio-20261219-1`, `-22-6`, `-22-12`, `-22-14`, each against its Definition of Done line by line.
 7. **Then with him:** fresh role windows; the .vsix of 0.6.0 when no role window works (a reload ends every role panel); this machine's skills to v2.8.
@@ -48,7 +48,7 @@ Last event covered: 2026-12-22 20:37 local: the TL stopped GuardQuote28's run on
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/39`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/61`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/4`; `-18/vscode-tl/4`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-21`.
+- Up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/39`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/61`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/5`; `-18/vscode-tl/4`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-21`.
 
 ## Messages drafted, not sent
 - None.
