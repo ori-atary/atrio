@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 09:02 UTC (v2.7.2 is TAGGED at 5d3e75f; v2.8's joined branch is being built; the Architect is released). Seat generation 3.
+Last event covered: 2026-12-22 09:06 UTC (re-booted in place after a compaction; v2.8's joined branch is pushed at af18d839; the cut and the live cycle come next). Seat generation 3.
 v2.7.2 is tagged. Open briefs: 
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -28,7 +28,7 @@ v2.7.2 is tagged. Open briefs:
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**Two agents are running:** worker `a8e8bd42e819178b9`, lane **Joined28**, `issue/atrio-20261222-6-joined28` from `main`: cherry-picks the six lanes, proves the gated texts word for word, tests, and pushes ONCE. Lane **MergeLimit**, pushed at a8e0632deea1c9e173f5dd9cd9052ab07884da04, READY (PASS-WITH-MINORS, record on the board; before its run add the line "Merging on its verdict" to the lane file), `issue/atrio-20261222-6-mergelimit`, the limit from 60 to 90 minutes; then, on the CEO's yes (asked by the CTO; NO merge before it), its merge run, told to the CTO when ready, BESIDE the joined review and the live cycle.
+**No agent is running at this line.** Lane **Joined28** is built and pushed: `issue/atrio-20261222-6-joined28` at af18d839ee4f81a2d67ede6d6b04e69eaa72de45 (public run 51017703965 started by the push), its hash told to the CTO (`/tl/10`) and the Architect (`/tl/11`). NEXT: a worker puts the cut on top (item 4 below; exact words in the brief's ruling `/cto/16`), and beside it the named seat's live cycle on af18d839. Lane **MergeLimit**, pushed at a8e0632deea1c9e173f5dd9cd9052ab07884da04, READY (PASS-WITH-MINORS, record on the board; before its run add the line "Merging on its verdict" to the lane file), `issue/atrio-20261222-6-mergelimit`, the limit from 60 to 90 minutes: NO merge before the CEO's yes, which the CTO sends; then its merge run BESIDE the joined review and the live cycle.
 **v2.7.2 IS TAGGED at 5d3e75f** (10:48 local, `atrio-20261222-6/cto/15`; the public check green on all three systems); "released" to the Architect as `atrio-20261222-12/tl/3`; both of its docs items are done. Its final spend is told (`atrio-20261219-1/tl/23`): about 640M of 752M, an estimate.
 **THE CEO'S THREE GOES ARE IN:** `board/decisions/2026-12-22-go-v2-8-several-team-leads-wording.md` (c5dc429), `2026-12-22-go-v2-8-public-check-triggers.md` (e8e3e25), beside `2026-12-22-go-v2-8-wording.md` (eff3746). His conditions: the named Team Lead's whole live cycle before the tag, or both of its texts stay out;
 `check.yml` seen working on GitHub before its merge. **When the joined head stands: its hash to the CTO at once** (it writes the one go record), then the review and the live cycle side by side, and look that the push's run started; a gated line that had to change goes to the CTO first.
@@ -45,7 +45,7 @@ v2.7.2 is tagged. Open briefs:
   On the head that will merge, mine: `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, the replay in `<scratch>/gq` (delete that folder at the end).
 
 **Next, in this order:**
-1. **The joined branch** (running, above): from today's `main`, Words28, Templates28, SeatWords, PublicCheck154, SeatForms, SeatGuard, by cherry-pick (the merge tool refuses merge commits); `docs/facts.md` conflicts in the "The standard" lines
+1. **The joined branch** (built, above): I compared its gated files with their approved heads myself, all equal but for `main`'s own approved lines. Left: the CTO's one go record; the cut on top; a second push seen to end the first run (`check.yml`'s condition); the one review and the merge run. How it was built and what the review reads:
    (`main` says v2.7, eff3746 says v2.8). Show each gated file equal to its approved head by an empty diff; the CTO then writes one new go record. Every "2.8.1" in a text that ships becomes "2.8". Push; one Opus 5.6 review, which also reads the late deltas of SeatWords (c66face..c5dc429), PublicCheck154
    (3eeca7d..54a574e), SeatForms (c390255..) and all of SeatGuard; one merge run.
 2. **Beside that review: the named Team Lead's live cycle,** the condition of the tag. The how: `<scratchpad>/named-cycle-plan.md`, copy in `<scratch>/atrio-named-cycle-plan.md`; the pass conditions: 2.8.1's lane file. On WINDOWS in a scratch project, 12M; a second run only if the first fails for a reason that is not the
