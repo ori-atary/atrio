@@ -165,7 +165,8 @@ def go(place, mode, ceiling=5_000_000, minutes=2.0):
 
 def test_a_whole_sitting_passes_every_mark_and_leaves_a_record(place):
     info, code, marks, work = go(place, 'good')
-    assert 'release file 9, its source' in es.render({**info, 'release': '9', 'installed': None}, [], str(work))
+    old = {k: v for k, v in {**info, 'release': '9'}.items() if k != 'installed'}  # a run.json from before that key
+    assert 'release file 9, its source' in es.render(old, [], str(work))
     assert set(marks.values()) == {es.PASS}, marks
     assert code == 0 and info['ended'] == es.WRITTEN
     assert [t['kind'] for t in info['turns']] == ['command'] + ['answer'] * 5 + ['page']
