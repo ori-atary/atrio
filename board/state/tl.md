@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 08:17 UTC (v2.7.2's cut is merged and waits for its public check and the CEO's go; the probe and the lab's clean-up are done; GuardQuote28 is out of v2.8; hand-over in place). Seat generation 3.
+Last event covered: 2026-12-22 08:20 UTC (v2.7.2's cut is merged and waits for its public check and the CEO's go; the probe and the lab's clean-up are done; GuardQuote28 is out of v2.8; hand-over in place). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -28,6 +28,7 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **6
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
+**No agent and no shell task is running** (the last one, `ac03c33bac2796049`, ended at 08:20 UTC).
 **v2.7.2's CUT IS MERGED at 5d3e75f5b976f9af6566286f313c4c01257e30c9** (`atrio-20261219-1/tl/22`). Its public check is run 51006931805: read it about every 20 minutes. **THE CTO TAGS** on the CEO's go and
 a green check on Linux, Windows and macOS, and then writes "tagged" to me. **Until then no docs or code to `main`** (board files are fine) and no push of an issue branch. After "tagged": "released" to the
 Architect (it holds docs), with `docs/seat-files.md` (it still says that named seats are switched off; mend it before v2.8's tag) and the probe's answer for `docs/harness-facts.md` (2.8's lane file); the final
@@ -37,7 +38,7 @@ spend of v2.7.2 with 2.8's share apart. Merge and tag on one day: two docs phras
 - **Words28** eff3746886d0d6c21c5bee9dadb0340075213ffb: PASS, the CEO's go is `board/decisions/2026-12-22-go-v2-8-wording.md`. **Templates28** 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7: PASS.
 - **SeatWords** c5dc4293ac523608683643fcf8ea69215d9a446e (from eff3746): reviewed, all findings in, eight text tests green. With the CEO.
 - **PublicCheck154** 54a574e7c4d8cfd8b99026b77b836c710d0ab57c (from 32eee6b): reviewed, small findings in. `check.yml` is with the CEO. **Condition of the merge:** after the first push a run is seen to start, and a second push ends the first.
-- **SeatForms** (from 93dcbea), 3dd6a4f30a64dc9da80cd474aaa4dd8cb657c764 or later: worker `ac03c33bac2796049` was told at 08:12 UTC to finish its phase, commit locally and report; phase: running its twelve test files, the comparison on the real board, each rule undone once.
+- **SeatForms** 3dd6a4f30a64dc9da80cd474aaa4dd8cb657c764 (from 93dcbea): twelve test files green. Ask the joined review to undo each new rule once (`tl-<name>`, the leading `/`, whole-repository entries, `[none]`, clashes first).
 - **SeatGuard** d84fca0e042d013a6f99d4ab367418744dd41332 (from main fb8cc4f; item 161): six test files green.
 - **The page for the CEO:** `atrio-20261222-12/tl/2`, three goes, each by its own commit (e9fcc5a `STANDARD.md`, c5dc429 `skills/atrio/SKILL.md`, e8e3e25 `check.yml`); with him since 08:10 UTC.
 - **GuardQuote28 IS OUT OF v2.8** (`atrio-20261222-6/cto/14`): 404daa2492e8d579013c57cf375ce57c637c9284, local, NEVER pushed before its merge. Both first reviews fail it: 5 must-fixes, 10 should-fixes, kept ONLY in `<scratch>/atrio-guardquote28-private/`
