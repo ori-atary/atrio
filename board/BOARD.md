@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 07:32 local.
+Refreshed: 2026-12-22 07:39 local.
 
 ## Decisions waiting
 
@@ -10,15 +10,15 @@ Refreshed: 2026-12-22 07:32 local.
 
 ## Next for the CEO
 
-- VS Code 0.5.0, the hand-over buttons: his yes to release it, given in the VS Code window; best once its public check is green (`atrio-20261222-4/cto/7`).
-- v2.7.2's release note and the commit to tag: his go, once the cut is final and the public check is green there. He has decided how it ships and its platform words, and 2.8's wording (`board/decisions/2026-12-22-*`).
-- The small mend to `check.yml` (item 154), so that redundant runs never start: he agreed to the aim on 12-22 (`2026-12-22-clear-old-public-check-runs.md`); the exact text comes to him.
-- A fresh `/bench-tl` window (close the old one): its next brief is ready, `atrio-20261222-10`, 20M / 30M, no key and no run.
-- With 2.8's tag: 2.8.1's grant, the faster merge check (item 22), and who the first outside user is (`docs/consults/atrio-20261222-9.md`).
-- The AGENTS.md text of PR 14: his go; the text is ready with the Architect's added line, not urgent.
-- Before a release carries the plugin: one standard for each project, as he decided on 12-13, or one for the machine, as the plugin does it now (item 153). Recommended: one for each project.
-- The benchmark's grant, when the CTO brings the numbers, with four points on its method (`2026-12-22-request-multi-agent-research.md`). Beside it: the task set, and which models each arm runs.
-- The portal Validate on `plugins/claude-code` (`2026-12-21-duet-report-choices.md`): no date.
+- A fresh `/bench-tl` window, and close the old one: its next brief is ready, `atrio-20261222-10`, 20M / 30M, no key and no run. So what: the benchmark stands still until it opens.
+- VS Code 0.5.0, the hand-over buttons: his yes to release it, given in the VS Code window, once its public check is green (`atrio-20261222-4/cto/7`). So what: he can hand a role over from the panel, in two safe steps.
+- v2.7.2's release note and the commit to tag: his go, when the cut is final and its public check is green. So what: nothing of 2.8 merges before this release is out.
+- The small mend to `check.yml` (item 154): the exact text comes to him; he agreed to the aim (`2026-12-22-clear-old-public-check-runs.md`). So what: releases stop waiting behind check runs that prove nothing.
+- With 2.8's tag: 2.8.1's grant, the VS Code screens for several Team Leads (21M / 32M, `atrio-20261222-4/cto/8`), the faster merge check, and who the first outside user is (`docs/consults/atrio-20261222-9.md`). So what: they decide how soon two teams can build at once, and when a stranger first tries ATRIO.
+- The AGENTS.md text of PR 14: his go; not urgent. So what: people who use other tools than Claude Code find their way in.
+- Before a release carries the plugin: one standard for each project, as he decided on 12-13, or one for the machine, as the plugin does it now (item 153). Recommended: one for each project. So what: with one for the machine, an update changes every project at once.
+- The benchmark's grant, when the CTO brings the numbers: the task set, which models each arm runs, and four points on its method (`2026-12-22-request-multi-agent-research.md`). So what: it is the first public proof of what ATRIO gains, and the largest single spend ahead.
+- The portal Validate on `plugins/claude-code` (`2026-12-21-duet-report-choices.md`): no date. So what: it is needed only when the plugin is published.
 
 Done items are in `board/decisions/` and this file's history.
 

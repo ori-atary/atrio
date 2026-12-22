@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 07:33 local. HANDED OVER in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1; the benchmark, adoption and VS Code beside them.
+Last event covered: 2026-12-22 07:39 local. HANDED OVER in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1; the benchmark, adoption and VS Code beside them.
 
 ## Now
 - **v2.7.2** (`atrio-20261219-1`): the CEO chose to ship it signed on Linux only (`2026-12-22-v2-7-2-signed-on-linux-only.md`) and approved the platform words (`2026-12-22-go-v2-7-2-platform-words.md`). Linux is signed at 7f109de; both Windows runs failed, causes confirmed (`/cto/19` to `/cto/22`). NOTHING may change the gauge, its hooks, their setup text or STANDARD §8 before the tag, nor in 2.8. The cut is branch `issue/atrio-20261219-1-cut272` (a0f8ea3 before the approved texts). PR 15 is merged; PR 12 is merging.
@@ -30,7 +30,7 @@ Last event covered: 2026-12-22 07:33 local. HANDED OVER in place. THE CEO IS AWA
 - **TL** ("Atrio team lead orchestration"): writes at the cut's head, a stop, or when 630M is at risk. Next rulings: `atrio-20261219-1/cto/26`, `atrio-20261222-6/cto/8`.
 - **Architect** ("Atrio architect agent"): pushes its consult's forward lines when the TL's docs hold ends; its page `docs/gauge-failures.md`, gate 5, is owed at its next docs pass (item 155).
 - **bench TL:** the old window is idle and to be closed; its next brief is written, not sent.
-- **vscode TL** ("ATRIO VS Code team lead", fresh): item 144 merged at 88214d9, accepted once its public check is green; now PR 13's review, then the screens sized (`atrio-20261222-4/cto/7`, ceiling 116M). Release 0.5.0 waits for the CEO's yes there. Next ruling `/cto/8`.
+- **vscode TL** ("ATRIO VS Code team lead", fresh): item 144 merged at 88214d9, accepted once its public check is green. Now PR 13's fix round by its own worker, then part D (5M / 8M each, ceiling 129M, `atrio-20261222-4/cto/8`); then the brief closes. Parts A and B (21M / 32M) go to the CEO with 2.8.1's grant. Next ruling `/cto/9`.
 - **Both sub-project TLs** bring questions to me, not to the CEO; a publishing yes they take only from the CEO in their own window.
 
 ## Work in flight
@@ -57,11 +57,11 @@ Last event covered: 2026-12-22 07:33 local. HANDED OVER in place. THE CEO IS AWA
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-4/cto/7` to the vscode TL, sent 07:33; the ack comes with its next message.
+- `atrio-20261222-4/cto/8` to the vscode TL, sent 07:39; the ack comes with its next message.
 - `atrio-20261219-1/cto/25` and `atrio-20261222-6/cto/7` to the TL; the acks come with its next message.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/17`; `atrio-20261222-6/tl/4`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/3`; `atrio-20261222-5/tl/11`. Next brief id: `atrio-20261222-12`.
+- Handled up to: `atrio-20261219-1/tl/17`; `atrio-20261222-6/tl/4`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/4`; `atrio-20261222-5/tl/11`. Next brief id: `atrio-20261222-12`.
 
 ## Messages drafted, not sent
 - `atrio-20261222-10/cto/1` to the bench TL's fresh window: the path of its brief.
@@ -105,6 +105,7 @@ Last event covered: 2026-12-22 07:33 local. HANDED OVER in place. THE CEO IS AWA
   origin/main`, push. No push during a TL merge hold or a CEO `/atrio` window.
 - Fencing: check `.claude/atrio/seats/cto.json` names this session before a brief, a ruling or a go.
 - A go record carries `branch:`, `head:` (the last commit on a gated path) and `paths:`, quoting the CEO's words.
+- Each ask on `board/BOARD.md` carries a "So what:"; an answered question is marked answered in its brief too, or the VS Code page asks it again.
 - Refresh `board/BOARD.md` at every decision, go or grant that touches the CEO; re-tell him its "Next for the CEO" on
   every re-boot.
 - Two sub-project TLs report to me ("bench TL:", "vscode TL:"); their briefs live on this board; nothing of them in
