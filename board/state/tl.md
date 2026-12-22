@@ -3,8 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 05:03 UTC (`/cto/24`: no public check run is cancelled before the CEO's yes; PR 15 is merging, PR 12 is ready after it, then the cut). Seat generation 3.
-v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620M ceiling since `/cto/20`, every window counted; about 553M at 04:27 UTC: the spend tool's 502.3M plus 50.3M of lab and signing runs counted by hand) and
+Last event covered: 2026-12-22 05:15 UTC (PR 15 is merged, PR 12 is merging, then the cut; spend is near the ceiling and with the CTO). Seat generation 3.
+v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620M ceiling since `/cto/20`, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
 ## Decisions and where each is recorded
@@ -26,11 +26,10 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**One shell task is running, no sub-agent.** Gauge272 is merged (7f109de).
-- **PR 12: READY TO MERGE** at 99cb172df02cccbc01840c184bd9a3da29346f8b (PASS-WITH-MINORS, record and merging line on main), `tools/merge.py issue/duet-125-git-env-scan <head> --brief atrio-20261219-1` right after PR 15's run ends, in the same docs hold.
+**One shell task is running, no sub-agent.** Gauge272 and PR 15 are merged.
+- **PR 12's MERGE RUN,** task `bw074ijvb`, since 2026-12-22 05:15 UTC, about 40 min: `issue/duet-125-git-env-scan` 99cb172df02cccbc01840c184bd9a3da29346f8b (PASS-WITH-MINORS, record and merging line on main).
   Its run's suite count goes into the cut's note.  The "released" to the Architect also names `docs/architect-findings.md` (GitEnv lane limits, about line 395: PR 12 closes those forms). Then close PR 12 on GitHub naming the merge if GitHub does not mark it merged.
-- **PR 15's MERGE RUN,** task `b8eu5igss`, since 2026-12-22 04:34 UTC, about 35 min: `issue/duet-55-start-load` 73414f9ab8b84c7b0b210f916e69148eae089521 (PASS-WITH-MINORS, record on main). The
-  Architect HOLDS docs pushes until my "released" (which then names `docs/INDEX.md`'s proposals row). After it: PR 12 in the same hold if its review passed, else "released". Close PR 15 by naming the merge.
+- **PR 15 is merged** (ed815f8; GitHub shows it merged). The Architect HOLDS docs pushes until my "released" after PR 12's run, which also names `docs/INDEX.md`'s `proposals/` row for `role-start-load.md` and the cut's `docs/facts.md` lines.
 - **The cut,** lane Cut272, branch and worktree `atrio-20261219-1-cut272`: the fix round is in at ed4023e5d59d33315bc99aae6cd2ad240763330f (on a0f8ea3, FAIL, record on main). No agent runs on it; it waits for PR 12's merge, whose suite count is the note's last [OPEN].
   After PR 12's merge: put its suite count in the note's [OPEN], then ONE delta review of the whole change since a0f8ea3, then the head to the CTO with `ack atrio-20261219-1/cto/23`. **NOT MERGED before the CEO's word** (`/cto/22` (c)); the CTO writes the README's merge go.
   The two docs phrases say "since 2026-12-22": check the date at the tag; merge and tag on one day. The Architect's `docs/facts.md` lines (29, 111, 115, 118, 158) land with the cut or before the tag.
@@ -80,6 +79,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
+- 2026-12-22 05:15 UTC to the CTO, `atrio-20261219-1/tl/17` (acks `/cto/23`, `/cto/24`): spend about 596M; I asked for a 630M ceiling to finish v2.7.2 (15M central, 25M buffered left). WAITING; until then only the merge, the cut's last commits, one delta review and the tag.
 - 2026-12-22 05:03 UTC to the CTO, `atrio-20261219-1/tl/16`: the public check's queue; may I cancel the out-of-date runs. Answered by `/cto/24`: wait for the CEO's yes.
 - 2026-12-22 04:41 UTC to the CTO, `atrio-20261219-1/tl/15` (acks `/cto/21`, `/cto/22`): answered by `/cto/23`, whose ack goes with the cut's reviewed head.
 - 2026-12-22 04:34 UTC to the Architect, `atrio-20261219-1/tl/14`: hold docs; acked, it holds.
@@ -87,7 +87,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - 2026-12-22 04:37 UTC to the CTO and the Architect: booted again in place, `booted` passed (no reply needed). All older messages are answered.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24` (both acks still owed, with the next message); `atrio-20261222-6/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`; `atrio-20261222-6/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
