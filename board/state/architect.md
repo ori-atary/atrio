@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 01:32 local: handed over in place; `atrio-20261222-22/cto/12` taken (two texts for the CEO's morning).** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
+**Last event covered: 2026-12-23, 01:41 local: handed over in place; `helpers.md` is written, `protocol.md` waits for its check.** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
 timed out, nothing merged; it runs again after the engine's test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -13,7 +13,7 @@ timed out, nothing merged; it runs again after the engine's test version.**
    the Architect's place and the rule for core tasks; a later section wins. `task-command.md` (third version) is contract too. Beside them: `role-texts.md`, `flow-tl-architect.md` (why section 17), `mends.md` (rulings on the attacks), `plan.md`, `attacker-brief.md`, `choices.md` (never shown to an attacker), `targets.md`, `facts.md`.
    **NEXT, in this order:**
    (a) **always first: a lane's misfit or a question on the test version.** The contract changes only for a misfit or a real loss; each change goes to the TL by its line, and a change to the journal's fields also to the vscode Team Lead (`atrio-20261223-2/cto/1`);
-   (b) **for the CEO's morning, two proposals** (the ruling: `/cto/12`, end of brief `-22`): `team-engine/helpers.md`, from my helper's measures (below), and `team-engine/protocol.md`: DRAFT 1 stands, written from memory; **hold it against sections 14, 16, 17 and `role-texts.md` line by line,** then take the draft mark off; a gap found in the test version goes to the TL at once. Then the short list of what the CEO would say yes to;
+   (b) **for the CEO's morning, two proposals** (the ruling: `/cto/12`, end of brief `-22`): `team-engine/helpers.md` is done (measures: `helpers-measured.md`); `team-engine/protocol.md`: DRAFT 1 stands, written from memory; **hold it against sections 14, 16, 17 and `role-texts.md` line by line,** then take the draft mark off; a gap found in the test version goes to the TL at once. Then the short list of what the CEO would say yes to;
    (c) when the TL says that the lanes are joined: a third attack, on sections 16 and 17 and `task-command.md`, beside the fresh review. Attackers are my helper, fresh, Opus 5.6 at extra-high effort;
    (d) `docs/architecture-rules.json` for this repository (form: section 17, Engine 5), before the engine's merge; (e) the consult on a `dev` branch (`/cto/9`); (f) the public text `docs/consults/atrio-20261222-22.md`: no benchmark figure, no guard gap; (g) item 176 on paper.
    Nobody who designs or builds sees a task or result of the long test.
@@ -42,7 +42,7 @@ timed out, nothing merged; it runs again after the engine's test version.**
 - **Leave alone:** `docs/proposals/`; the question in `board/briefs/atrio-20261222-1.md`; in the checkout, `merged.tar` and the settings backup.
 
 ## Work in flight (agent task ids, brief ids)
-**`aee97f933de14a79d`**, my helper: how the three roles used their helpers (started 01:29; Sonnet; its answer goes into `helpers.md`). Attackers and designers ended, texts saved.
+None runs. Attackers and designers ended, texts saved.
 - `atrio-20261222-10`, consult `-10-1`: answered, filed in atrio-bench (`d86373d`); points 3, 5 and 6 are ruled when that lane reopens.
 - `atrio-20261222-11`: the mend is item 158. `-17`: done but for the TL's merge of the README and manual.
 - **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`; seen for 45 s, the ten-minute ceiling not); the live-boot rows for `boot_gate` in `docs/harness-facts.md` (consult `-18-1`); one forward line on `-17-2` before the benchmark's
@@ -71,6 +71,8 @@ None.
 ## Files outside the repo
 The scratch folder: `doccheck.py`, `linkcheck.py`, `edlib.py`, `part_a.py` (`linkify`), `calls29.py` (what a window's requests were for), `b_boots.py`,
 `b_split.py`, `b_use.py`, `b_rev.py` (the measures of `-22-7`). Rebuilt if lost.
+
+**For a person to delete:** the temporary folder `helper-use-20261223` (my helper's extracts of transcripts, private; the removal was refused to me by a safety check: tell the CEO in the morning, never work around it).
 
 ## Honest misses
 - 2026-12-22: `-20` cost 33.4M against 24M and I did not say so: read the spend at half the estimate.
