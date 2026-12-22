@@ -58,7 +58,7 @@ Last event covered: 2026-12-22 08:03 local. Re-booted in place. THE CEO IS AWAKE
 
 ## Messages sent, not yet acknowledged
 - `atrio-20261222-10/cto/3` to the bench TL, sent 08:03.
-- `atrio-20261219-1/cto/26` to the TL, sent 08:01; it answers with the merge commit, then with the public check there. I told it that I push nothing more to main until its merge is in: hold every push, board files too.
+- `atrio-20261219-1/cto/26` to the TL, sent 08:01; it answers with the merge commit, then with the public check there. I told it that I push nothing more to main until its merge is in: hold every push, board files too; my commits since then are local, to push once the merge is in.
 - `atrio-20261222-4/cto/8` to the vscode TL, sent 07:39; the ack comes with its next message.
 
 ## Message ids handled since the last hand-over
