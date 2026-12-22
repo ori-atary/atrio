@@ -3,31 +3,28 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 07:56 local: the docs v2.7.2 needs are pushed** (`6d7adc2`, `d5cdb1d`; the TL's `atrio-20261219-1/tl/18`)
-**and the docs line for the cut is given** to the CTO and the TL, for `d5cdb1d` with the cut at `3c47bca`. At 08:02 one more correction went out on
-the TL's `/tl/20` (what gate 4 already did during a boot in v2.7.1). **The TL's docs hold is ON from that push** until its "released", after the
-tag: no docs push. The pages are worded to be true before and after the tag.
-**Where v2.7.2 stands:** signed on Linux at `7f109de`, not on Windows 11. The CEO chose to ship it so and approved the platform words
-(`board/decisions/2026-12-22-go-v2-7-2-platform-words.md` binds). The cut is the TL's lane Cut272; at `3c47bca` it holds both texts
-word for word, and a trial merge was clean. Gate 1's mend waits (item 158).
+**Last event covered: 2026-12-22, 08:58 local: handed over in place at the line.** No sub-agent runs; nothing of mine is half-written.
+**The TL's docs hold is ON** (`atrio-20261219-1/tl/20`) until its "released", which comes after v2.7.2's tag: no docs push. Board-only pushes may go, with `[skip ci]`.
+**On disk, untracked, on purpose: `docs/consults/atrio-20261222-15.md`** (the plugin and version 3; accepted, `-22-15/cto/2`). Do not lose it; push it only
+after v2.8's tag.
+**v2.7.2:** its docs are pushed (`6d7adc2`, `d5cdb1d`, `1cba18c`), true before and after the tag; my docs line stands for `1cba18c`. The cut's merge runs since 08:07.
+**One release today, named v2.8; no v2.8.1** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): several Team Leads ship in it. Budgets
+are doubled until 2027-01-05, in this project's own work only.
 **Generation 3;** the CTO is generation 4, the TL generation 3. Bash, not PowerShell (`fee4416`).
 
-**Written and sent at 08:53: the answer to brief `atrio-20261222-15`** (`-22-15/architect/1`, no ack yet): `docs/consults/atrio-20261222-15.md`, what the plugin
-still needs before version 3, with item 153 for the CEO. **On disk, untracked, on purpose: do not lose it, do not push it before v2.8's tag.** After the tag:
-commit it with its row in `docs/INDEX.md`, and give it a forward line with the CEO's answer; then the rule for the standard's copy goes into `docs/architecture.md`.
-**One release, v2.8, today; no v2.8.1** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): several Team Leads ship in it, and
-my docs line for it is wanted around midday. Budgets are doubled until 2027-01-05, in this project's own work only.
-
 **Next, in order:**
-1. **On the TL's "released", after the tag:** step 2. Proposed to the CTO: manual section 8 says nothing of a record made after gate 1's block;
-   its sentence goes with item 158's mend, on the CEO's go. The manual's sections 6, 7, 9 and 12 were not read again for v2.7.2.
-2. **Then:** `docs/facts.md` and `docs/adopting.md` say "cut on 2026-12-22 and out from its tag on": then the tag's
-   commit, the install check, the new count.
-3. At my next new start (a compaction does not count): run `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
-4. **2.8, before its docs line:** the pages the new standard makes untrue (`docs/architecture.md`, `docs/adopting.md`,
-   `docs/standard-vs-readme.md`; v2.7.2 in `docs/facts.md`'s version line). Part D's text on the TL's or the CTO's word. Not in 2.8, for the
-   next signed release: gate 5's clause in STANDARD §8 and the sentence for the gauge's skill (item 155), gate 1's mend (item 158).
-5. On the CTO's word: the harness-facts rows from v2.7's signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.7; a
+1. **v2.8's docs line, wanted around midday.** The pages its texts make untrue: `docs/architecture.md`, `docs/adopting.md`, `docs/standard-vs-readme.md`,
+   `docs/seat-files.md` (named seats), `docs/facts.md`'s version lines. Before a line: grep `docs/**` for the release before and for "did not act before", and
+   check such a claim in the older version's code. Its lanes: the lane files of briefs `atrio-20261222-6` and `-22-12`. A docs push still waits for "released".
+2. **On the TL's "released":** in `docs/facts.md` (its own commit) and `docs/adopting.md`, "cut on 2026-12-22 and out from its tag on" becomes the tag's commit,
+   the install check and the new count.
+3. **After v2.8's tag:** push `docs/consults/atrio-20261222-15.md` with its row in `docs/INDEX.md`. When the CEO answers item 153 (one standard for each project,
+   or one for the machine): a forward line there, and the rule in `docs/architecture.md`.
+4. If the TL asks: SeatWords' fix round (`-22-12/architect/1`: section 7 must first check that the project's gauge has `seat_spec`), and lane MergeFast.
+5. At my next new start (a compaction does not count): run `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
+6. **Not in v2.8, for the next signed release:** gate 5's clause in STANDARD §8 and the sentence for the gauge's skill (item 155); gate 1's mend (item 158), and
+   with it a sentence in the manual's section 8 on a record made after gate 1's block (proposed to the CTO; the CEO's go).
+7. On the CTO's word: the harness-facts rows from v2.7's signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.7; a
    sighting of gate 1 counting a shell commit; A18 with item 134; the health audit.
 
 ## Decisions and where each is recorded
@@ -65,15 +62,16 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-15/architect/1` to the CTO, 08:53. (`atrio-20261222-14/architect/2` is accepted; the bench TL filed it as `board/consults/atrio-20261222-14-2.md` in atrio-bench.)
+`atrio-20261222-12/architect/1` to the TL, 08:58: SeatWords' text is sound, one must-fix, two should-fix on the standard, two smaller. It waits for no answer.
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
 - The bench TL: `atrio-20261222-14/bench-tl/1` (answered by `-14/architect/1`, accepted and filed in atrio-bench, `board/consults/atrio-20261222-14-1.md`)
   and `/bench-tl/2` (answered). The CTO's rulings `-14/cto/3` and `/cto/4` bind that design.
-- The TL: `atrio-20261219-1/tl/20` (done, the hold is on), `/tl/18` (done), `/tl/14`, `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
+- The CTO: `atrio-20261222-15/cto/1` (answered) and `/cto/2` (accepted; pieces 1 to 3 start tonight under brief `-22-16`; version 3 does not wait for the listing).
+- The TL: `atrio-20261222-12/tl/1` (answered); `atrio-20261219-1/tl/20` (done, the hold is on), `/tl/18` (done), `/tl/14`, `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
 - Earlier ids: this file at `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-15/architect/2`; `-22-14/architect/3`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- Next ids of mine: `-22-12/architect/2`; `-22-15/architect/2`; `-22-14/architect/3`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/6`; `seat/architect/26`
