@@ -186,8 +186,8 @@ picked before a restart is picked the same way after it.
    confirmation, not two. Where it has one, section 3 step 5's re-run rule applies.
    For each existing file the window will change, the page shows each line it will change as it is and as it will
    be; a move shows as the move. Where a remote exists, it names the push of this window's commits (section 6), says
-   that the record goes too, and lists every other commit on the branch that the remote does not have, since the push
-   would publish those too. Wait for the go; the CEO may exclude items by number.
+   that the record goes too, where git does not ignore it, and lists every other commit on the branch that the remote
+   does not have, since the push would publish those too. Wait for the go; the CEO may exclude items by number.
 7. **On go, this window applies, in this order,** skipping every name step 3 holds back:
    1. renames and their sweep;
    2. sub-agent `model:`, `effort:`, `tools:` and `autoCompactWindow` lines;
@@ -373,7 +373,8 @@ picked before a restart is picked the same way after it.
      where no README exists (at most about 10 lines, the first one marking it a seed,
      from the charter's "What it is" and "For whom" only, never over a README); and the three launch commands.
      Where a remote exists, it names the push of this window's commits (section 6), says that the record goes too,
-     and lists every other commit on the branch that the remote does not have, since the push would publish those
+     where git does not ignore it, and lists every other commit on the branch that the remote does not have, since
+     the push would publish those
      too. The human confirms or edits it; "yes" accepts it. Nothing is written in the project before this, the
      `ATRIO_PY` variable above excepted. Keep each edit for the record.
    - **The writes,** in this order: with no repository, `git init` and an empty first commit
