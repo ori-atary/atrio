@@ -59,6 +59,7 @@ Last event covered: 2026-12-22 08:27 local. HANDED OVER in place. THE CEO IS AWA
 - None. The CEO's page "ATRIO Near Future" (private artifact, slug b3b11a81-2f2b-4157-a08d-36edcb0f7a12) was last updated at 08:19; his three answers are in; refresh it at v2.7.2's tag.
 
 ## Messages sent, not yet acknowledged
+- `atrio-20261222-10/cto/7` to the bench TL, sent 08:27; the ack comes with its next message.
 - `atrio-20261222-13/cto/1` (the brief) and `atrio-20261222-4/cto/10` to the vscode TL; the acks come with its next message.
 - To the TL, 08:06: start the merge; it answers with the merge commit, then with the public check there. It may push my board commits with its own.
 
