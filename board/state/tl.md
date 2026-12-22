@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 04:40 UTC (the cut is built and in review; two questions on it are with the CTO; PR 12's fix is in its delta review; PR 15 is merging). Seat generation 3.
+Last event covered: 2026-12-22 04:41 UTC (`/cto/23` answers both questions on the cut; the cut and PR 12's fix are in review; PR 15 is merging). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620M ceiling since `/cto/20`, every window counted; about 553M at 04:27 UTC: the spend tool's 502.3M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -32,7 +32,8 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620
 - **PR 15's MERGE RUN,** task `b8eu5igss`, since 2026-12-22 04:34 UTC, about 35 min: `issue/duet-55-start-load` 73414f9ab8b84c7b0b210f916e69148eae089521 (PASS-WITH-MINORS, record on main). The
   Architect HOLDS docs pushes until my "released" (which then names `docs/INDEX.md`'s proposals row). After it: PR 12 in the same hold if its review passed, else "released". Close PR 15 by naming the merge.
 - **The cut's reviewer** `a0e967e76c4683e00` (Opus 5.6), lane Cut272, branch and worktree `atrio-20261219-1-cut272` at a0f8ea3aa124241a02a7fa847f2070515c5a18a6 (the worker is done). **NOT MERGED before the CEO's word** (`/cto/22` (c)); the CTO writes the README's merge go.
-  Left for one fix round after the review: its findings; the README line (and `docs/vision.md`) as the CEO approves it; the [OPEN] marks (suite count, PR 12, the outside review's three guard forms); "the newest, `v2.7.2`." lacks its verb in `docs/adopting.md` and `docs/facts.md`. Then a delta review.
+  Left for one fix round after the review (`/cto/23`, in the brief): its findings; the two sentences of `/cto/23` (b) in place of the guard-forms [OPEN]; PR 12's line and the suite count; "the newest, `v2.7.2`." lacks its verb in
+  `docs/adopting.md` and `docs/facts.md`. Then a delta review, then the head to the CTO with `ack atrio-20261219-1/cto/23`. The README line and `docs/vision.md` (the Architect's wording plus the record's link) are swapped only AFTER the CEO's go on both texts.
 - **The release note** is `skills/atrio/RELEASE.md` on the cut's branch; the draft in the brief's folder is superseded. The support matrix is done (`docs/facts.md`). Stale docs rows at the tag, for the Architect when the hold ends: `docs/facts.md` "Version", "Install", "Platforms"; `docs/adopting.md` line 18 and its release rows.
 - **THE SIGNINGS ARE STOPPED** (`/cto/20` (e)). Windows failed twice: run 1 on mark 8 (the workload), run 2 on mark 12 and the leg "stale state file" (gate 1 never blocks twice in one
   continued turn; STANDARD §8 says so). Causes in the lane lines, both confirmed by the CTO's helper. The CTO recommends A; the mend (item 158) goes into the next signed release (`/cto/22`, `docs/consults/atrio-20261222-11.md`). **WAITING for the CTO, who asks the CEO:** A ship signed on Linux only; B mend gate 1 (also a
@@ -80,13 +81,13 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
-- 2026-12-22 04:40 UTC to the CTO, `atrio-20261219-1/tl/15` (acks `/cto/21`, `/cto/22`): the cut's head; which README wording (I recommend the Architect's plus the record's link), and what the note says of the outside review's three guard forms. WAITING.
+- 2026-12-22 04:41 UTC to the CTO, `atrio-20261219-1/tl/15` (acks `/cto/21`, `/cto/22`): answered by `/cto/23`, whose ack goes with the cut's reviewed head.
 - 2026-12-22 04:34 UTC to the Architect, `atrio-20261219-1/tl/14`: hold docs; acked, it holds.
 - 2026-12-22 04:27 UTC to the CTO, `atrio-20261219-1/tl/13` and its addition (option B changes a sentence of §8), with the ack of `/cto/20`: the stop; answered by `/cto/21`: the CEO chooses this morning.
 - 2026-12-22 04:37 UTC to the CTO and the Architect: booted again in place, `booted` passed (no reply needed). All older messages are answered.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`; `atrio-20261222-6/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23` (ack still owed, with the head); `atrio-20261222-6/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
