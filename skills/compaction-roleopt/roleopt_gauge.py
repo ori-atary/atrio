@@ -950,12 +950,13 @@ def gauge_git(args: list[str], cwd: str, timeout: float = GIT_TIMEOUT_S) -> subp
                    timeout=timeout, check=False)
 
 
-def committed(path: str) -> bool:
+def committed(path: str, timeout: float = GIT_TIMEOUT_S) -> bool:
     """Whether the file is committed as it stands: tracked, with no change staged or not. Raises when git cannot say."""
+    # --no-optional-locks: a read-only status takes no index lock, so it cannot collide with the seat's own git call
     # --ignored: an ignored file is not committed; --untracked-files=all: an untracked file is listed even where the
     # repository's status.showUntrackedFiles is no
-    r = gauge_git(['status', '--porcelain', '--ignored', '--untracked-files=all', '--', os.path.basename(path)],
-                  os.path.dirname(path))
+    r = gauge_git(['--no-optional-locks', 'status', '--porcelain', '--ignored', '--untracked-files=all', '--', os.path.basename(path)],
+                  os.path.dirname(path), timeout)
     if r.returncode:
         err = r.stderr.decode('utf-8', 'replace').strip().splitlines()
         raise OSError(f'git status exited {r.returncode}' + (f': {err[0][:120]}' if err else ''))
@@ -1267,7 +1268,14 @@ def shell_record(st: Json, hook: Json, root: str, sfile: str) -> Json | None:
     and touches a path of this seat's own write list other than the state file (any path but the state file when the
     project has no guard config). The commits are read newest first; the first that carries the state file ends the
     walk with no record, for that state file covers itself and every commit older in the range. Otherwise the record's
-    time is the newest counting commit's, and never before the call began."""
+    time is the newest counting commit's, and never before the call began; but when the state file on disk is still
+    the one committed (`committed`: last committed in or before this call, not rewritten since), its content is older
+    than the counting commit and cannot cover it, so the record is timed at the call's end, past any write of the
+    state file in the call. A commit time is cut to the second: without this, a state file committed and then a
+    decision committed in the same second would look current. That extra git call runs only when a record is found;
+    if it fails, the commit's time stands. Open case, not closed here: a state file written but not committed earlier
+    in the same call, in the decision commit's second (also staged and not committed, or untracked), is not seen; the
+    record is timed at that commit's second and the state write can pass as current."""
     snaps: Any = st.get('shell_heads')
     snap: Any = cast(Json, snaps).pop(str(hook.get('tool_use_id') or ''), None) if isinstance(snaps, dict) else None
     if isinstance(snaps, dict) and not snaps:
@@ -1303,7 +1311,13 @@ def shell_record(st: Json, hook: Json, root: str, sfile: str) -> Json | None:
             continue  # committed outside this call: an older commit brought in, or a clock that is not this one
         paths = [p for p in lines[1:] if p != srel]
         if any(allow is None or any(path_matches(p, x) for x in allow) for p in paths):
-            return {'at': max(float(ct), float(start)), 'what': f'a commit in a shell ({short})'}
+            at = max(float(ct), float(start))
+            try:
+                if committed(os.path.abspath(sfile), SHELL_GIT_TIMEOUT_S):
+                    at = max(at, end)  # its content predates this commit, whatever its file time says
+            except Exception:  # noqa: BLE001 - git cannot say: the commit's time stands
+                pass
+            return {'at': at, 'what': f'a commit in a shell ({short})'}
     return None
 
 
