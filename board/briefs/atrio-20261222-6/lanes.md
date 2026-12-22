@@ -146,6 +146,15 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
    own remote, where it has one, on your yes".
 31. `skills/atrio/SKILL.md` section 1's heading: "## 1. Inventory, read-only, then the interpreter variable"; every reference to it follows.
 
+**Added 2026-12-22 00:00 UTC, from the check of 51db5cc** (`board/reviews/issue-atrio-20261222-6-words28-51db5cc8.md`): the last three.
+32. The sample launch line in `skills/atrio/LOCAL.example.md` and `docs/manual.md`, the same in both:
+   `claude --model <model id> --effort <effort> --autocompact <autocompact>`.
+33. `skills/atrio/SKILL.md` section 6, the record: "in this window, and commit it by the road section 2 step 7 gives for governing files"
+   becomes "in this window, and, where git does not ignore it, commit it by the road section 2 step 7 gives for governing files;
+   never force-add it".
+34. `plugins/claude-code/README.md`, "It sends": after "at the setup and at any later run," comes "and any earlier unpushed commits the page
+   lists,".
+
 ## Notes for the lanes
 
 - **A:** find each place in the standard by its words, not by the proposal's line numbers. Claude Code 2.1.354, not
@@ -163,6 +172,7 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
 
 ## Lane states
 
+- 2026-12-22 00:00 UTC Lane Words28: checked PASS-WITH-MINORS at 51db5cc (Opus 5.6, high; about 81k of context), no must-fix; record `board/reviews/issue-atrio-20261222-6-words28-51db5cc8.md`, with the list of gated files for the CEO's page. Items 32 to 34 are folded before the CEO reads: 33 keeps a private record from being force-added and pushed. A fresh Sonnet 5.6 worker, then a check of those three; nothing more is folded after it unless it is a must-fix.
 - 2026-12-21 23:59 UTC Lane Templates28: the two should-fixes and nice 1 are in, head 93dcbea (Sonnet 5.6, medium; about 73k of context; one commit). Each of the lane's ties was tried on a scratch copy, on both sides where it has two, and its test failed each time; one tie that was held on the template only is now held on the standard too. 134 targeted tests passed. In a small delta review (Opus 5.6, high), which also reads it against lane Words28's 51db5cc.
 - 2026-12-21 23:55 UTC Lane Templates28: REVIEWED PASS-WITH-MINORS at e384ed8 (Opus 5.6, high; about 97k of context), no must-fix; record `board/reviews/issue-atrio-20261222-6-templates28-e384ed8c.md`. The TL cut the review short at its hand-over: ensures 4 was read and not tried. Next, by a fresh Sonnet worker: its two should-fixes and first nice; then a delta review that also changes each tied phrase to see its test fail.
 - 2026-12-21 23:55 UTC Lane Words28: items 24 to 31 are in, head 51db5cc (Sonnet 5.6, medium; about 76k of context; four commits); section 8 and the gauge's folder unchanged; 471 targeted tests passed, 1 skipped; one pin changed in `test_atrio_charter.py`. For the check to weigh: item 27 says that each launch line names its effort, and the sample line in `skills/atrio/LOCAL.example.md` and `docs/manual.md` (held equal by a test) shows none. A fresh Opus 5.6 reviewer checks 541f935..51db5cc after the TL's re-boot; then the head goes to the CTO.
