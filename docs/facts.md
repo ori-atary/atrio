@@ -72,7 +72,7 @@ pytest is needed only to run ATRIO's own tests.
    On Windows, `.\install.ps1 -Python <python>` does the same. The installer installs a numbered release, the
    newest tag in the clone, and says which one; it checks first, prints its plan, then acts; a failed check changes
    nothing. `--dry-run` shows the plan only. `--uninstall` removes its links. The first release, `v2.6`,
-   is tagged since 2026-12-15, and the newest, `v2.7.2` (`docs/releases.md`).
+   is tagged since 2026-12-15, and the newest, `v2.7.2`, since 2026-12-22 (`docs/releases.md`).
 3. Complete the private installation profile the installer created, `atrio/LOCAL.md` in your Claude Code config
    folder.
 4. In your project, open Claude Code and type `/atrio`.

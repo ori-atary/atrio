@@ -19,26 +19,30 @@ below. The suite: [OPEN: the count at the cut; at the gauge's last merge, `7f109
 
 **What you get.**
 - Everything release 2.7.1 gives, below.
-- A gauge that no longer goes quiet (lane Gauge272):
+- A gauge that reports two faults it used to hide, and judges large reads better (lane Gauge272):
   - The gate on large reads (gate 5) judges a read on the newest size it can know, and says "about" when that size is an
-    estimate. On Linux the gauge could read the window's size one reply late, so both context lines came late and a read
-    could pass that did not fit. Near a line the gauge now waits up to one second for that reply; when the wait runs
-    out, a line can still come one reply late.
+    estimate. The gauge could read the window's size one reply late, on Windows and on Linux. In the first Linux run
+    both context lines came late for that reason, and a read passed that did not fit. Near a line the gauge now waits
+    up to one second for that reply; when the wait runs out, a line can still come one reply late. A line said at a
+    prompt can also be one reply late, and two large reads in one reply can together pass the line.
   - A read is sized at 2 bytes a token plus 6 bytes for each line, where it was 3 bytes a token. A read that would just
     have fitted can now be refused. Read it in parts.
-  - With the boot gate on, a window that passes its context lines before its boot is finished is told so, and gates 2,
-    4 and 5 act there.
+  - With the boot gate on, gates 2, 4 and 5 now also act in a window that passes its context lines before its boot is
+    finished. Gates 4 and 5 were seen doing so in small live runs on Linux; gate 2 was not tried there.
   - When the gauge cannot save its own record of a window, or cannot read it, it now says so. Before, both passed in
-    silence.
+    silence. While the record cannot be saved, gates 1, 2, 4 and 5 refuse nothing, `handed-off` and `booted` cannot
+    pass, and the lines may not come (`docs/gauge-failures.md`).
 - Gate 1 sees a decision committed after the state file's own commit in one shell call within the same second (lane
   CIGate1). Release 2.7.1 named this defect. Still open: a state file written in that second but not committed.
-- The guard judges a command given to the Monitor tool as it judges one given to Bash (lane Monitor149).
+- The guard judges a command given to the Monitor tool as it judges one given to Bash (lane Monitor149). In a role
+  window this needs the guard's `session` hook and a window that holds its seat, and it reaches a project only when
+  `/atrio` updates its copy of the guard.
 - The board and record checks give truer reasons and read a refresh line with Markdown around it (items 79, 84 and
   117).
 - In the repository's spend tool, which no release installs: it goes on past a transcript line with a field of the wrong
   type, and finds the gauge's state folder where `ROLEOPT_STATE_DIR` names it (item 127).
-- [OPEN: PR 12, a stricter test that the tools' own git calls run in a clean environment (item 125); this line stays
-  only if it is merged before the cut.]
+- A stricter test that this repository's own tools start git in a clean environment (item 125). It changes nothing in
+  an adopting project.
 - In the gauge, unused so far: `{seat}` in a role's `state_file` setting is filled with the window's own seat, for
   several Team leads side by side. No ATRIO text sets it up yet.
 - Steps for a plugin install in `/atrio` and `/compaction-roleopt`. No plugin is published yet (see "The limits").
@@ -52,12 +56,12 @@ compacted and boots again. A checker then judges 15 points. All four runs were m
 | Linux, first (a trial) | 12 of 15 | Both context lines came one reply late, and a read that did not fit was let through. The gauge was mended. |
 | Linux, second | **15 of 15, signed** | It was named a trial before it started, and was counted as the signing after its result was known. |
 | Windows, first | 14 of 15 | The window was compacted twice where the check expects once. After its boot the role tried again a large read that had been refused before. There was room by then, so the gauge was right to allow it. The test's instructions had not ruled it out. |
-| Windows, second | 13 of 15 | One sentence was added to the instructions: do not try a refused step again. The Linux runs had no such sentence. The window was compacted once, as expected, but its last turn ended with an out-of-date state file. See the first known defect. |
+| Windows, second | 13 of 15 | One sentence was added to the instructions: do not try a refused step again. The Linux runs had no such sentence. The window was compacted once, as expected, but its last turn ended with an out-of-date state file. Both failed checks came from that one event. See the first known defect. |
 
-In all three later runs every one of the 25 test decisions was right (in the last one compared by hand, since the
-checker stops at the out-of-date state file). Between the two Linux runs no pass condition was loosened; one search text
-of the checker was made stricter. A second reader confirmed the causes of both Windows results from the runs' logs,
-their transcripts and the gauge.
+In all four runs every one of the 25 test decisions was right (in the last one compared by hand, since the checker
+stops at the out-of-date state file). Between the two Linux runs no pass condition was loosened; one search text of the
+checker was made stricter. Another agent, the CTO's helper, confirmed the causes of both Windows results from the runs'
+logs, their transcripts and the gauge.
 
 **What changed for a project.**
 - Nothing in your files changes until you run `/atrio` and give your word item by item, as for any release.
@@ -73,12 +77,18 @@ their transcripts and the gauge.
 - **The guard's three quoting forms are still open.** Release 2.7.1's note said they would be fixed in v2.7.2. They are
   not: the work moved to v2.8. They are Bash's unquoted backslash escapes (`rm -rf .cla\ude`), quoted `GIT_` names in
   front of a helper's git, and PowerShell's backtick-escaped quote.
-  [OPEN: the outside review's three further forms, to be settled with the CTO.]
+  An outside review of release 2.7.1 reported three further forms, and said that one line of that release's note, on
+  `/tmp` and linked worktrees, claims more than its tests show. We have not checked these reports yet. They go to
+  v2.8's guard lane.
 - **Two places in the standard are not exact** (§8). It names the state file as the one read gate 5 does not refuse;
   during a boot the gauge does not refuse the installation profile either. And it says the `booted` command ends every
   boot; with the boot gate off, the first reading past the short-step line ends it too.
+- **A busy lock skips a hook silently.** When hooks of one window run at once and the lock on its state stays busy
+  (about 2.5 seconds), the hook that does not get it is skipped without a word: a reading or a gate check is lost.
 
-**The limits.** The limits of release 2.7 stand, below, and also:
+**The limits.** The limits of release 2.7 stand, below, with two exceptions: the role that ignores the warning has now
+been seen live, on Linux, where gates 4 and 5 refused it, and this release's signature is for Claude Code 2.1.354. And
+also:
 - **Not signed on Windows 11,** the only system ATRIO is used on today. Release 2.7's signature there is for the older
   gauge.
 - **What the Linux signature does not cover:** it was one headless session, with no window open, and one role. It did
@@ -125,7 +135,7 @@ passed, 5 skipped, 1 xpassed.
   keep behaves as it did, with the gaps below.
 - The gates, their keys and their hook entries are as in release 2.7, below.
 
-**Known defects, fixed in v2.7.2.**
+**Known defects, fixed in v2.7.2** (the guard's three forms were not: see release 2.7.2).
 - The guard does not yet read three forms: Bash's unquoted backslash escapes (`rm -rf .cla\ude` is `rm -rf .claude`
   to Bash), quoted `GIT_` names in front of a helper's git, and PowerShell's backtick-escaped quote. A command written
   in one of these forms can pass where it should be refused. The record is
