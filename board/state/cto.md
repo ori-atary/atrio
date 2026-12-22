@@ -4,7 +4,12 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-22 23:17 local: THE EARLY LOOK IS OVER (`-14/tl/66`; the private folder's requests, `early-look-result.md`, never in public) and the CEO is told; the bench TL's record follows, with why the third bug's miss came back. `-22/cto/3` is SENT: the Architect runs steps 2 to 7 of the engine's design alone; next from it: the joined design after the attack. The CEO's `/atrio` window works on brief `-23` and has my word that the machine is free; one line when done, then each role reads the new text at its next boot. BUDGETS ARE QUIET (`2026-12-22-budgets-go-quiet-estimates-stay.md`): no token budget is asked or shown to him; time, and one warning at the last tenth of the weekly use; his own money is asked. PR 11 (narrowed) and PR 14 are with the TL. Nothing is asked of the CEO now.
+Last event covered: 2026-12-23 00:21 local. **THE PUSH** (`2026-12-23-clutch-build-the-engine-tonight-full-test.md`): the CEO wants the full long test by about 07:00; no check gives way to the hour, and he is told each delay.
+- **The engine** (`atrio-20261223-1/tl/2`): six builders at work on local branches; the first live try is met on Windows; the test version about 03:30, or 04:30 to 05:00 with one mend round. The Architect re-reads `joined-2.md`, then the second attack, then the role texts and the hours for each part.
+- **The long test** (`-24/tl/2`): freeze about 02:15; the plain sides after it to about 05:30; ATRIO's side 3 to 4 hours from the test version.
+- **ASKED OF THE CEO, 00:17:** (1) the engine's page, https://claude.ai/artifact/Ud2vkvJv4WQEtYWMPio9az: a yes lets it merge once built, crash tests green, a fresh PASS, one merge tool option and the guard's added rules included; the standard's texts, the `/atrio` window and the release stay apart; (2) the credit for the full test. On each yes: a decision record, then a line to the TL or `-24/cto/4` to the bench TL.
+- **NOT COMMITTED, on purpose, as consult -20:** brief `-24` and the two decisions of 2026-12-22 on the long test (its three answers; its first amount): the test stays private. They are on disk, copied to the private folder, `long-test/`.
+- **PR 14's merge run is still on:** board-only pushes are allowed (the TL, 00:2x); all else waits. When it ends: the `/atrio` window's last commit (the worker's tools list, proven by the TL), then the CEO may close that window. PR 11 passed its review and waits, with PR 16.
 
 ## Now
 - **2.9: the shape is decided** (`2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`; item 174). The three role windows stay; the Team Lead's line, a program, carries each job; the roles talk only to decide or to direct. The design: consult `atrio-20261222-20` (on disk and in the private folder; NEVER committed as it is), with my change, sent to the Architect (`-20/cto/3`). The page he read, with its figures: the private folder, `benchmark-records-20261222/page-2-9-design-review.html`; https://claude.ai/artifact/2eSCVYBU2YHEQK9Mu7rEui.
@@ -17,25 +22,25 @@ Last event covered: 2026-12-22 23:17 local: THE EARLY LOOK IS OVER (`-14/tl/66`;
 - **Models** (`2026-12-22-go-models-5-6.md`): CTO and TL Opus 5.6 medium; Architect and reviewers high; workers and helpers Sonnet 5.6 medium.
 
 ## Mine next, in this order
-1. **The bench TL's record** of the early look: read it; what explains the repeated miss goes to the Architect in one line.
+1. **The long test** (`-24`): the plain half may run (`/cto/2`). ATRIO's side: a later ruling, once the engine is built. I do not read tasks or results before the freeze (hard line 3).
 2. **The README and the site** are live. With 2.9: the site's roadmap and its "Fast" column (end of brief `-18`). For the CEO, later: `docs/vision.md:125` and `:400` speak of small work without the new caution (his text; with "two skills").
 3. **The team engine's design** (item 174, `-22`): on its end, the CEO's page. It must hold what the probe asks for (end of brief `-21`), first the guard's rule on starting agents, before any real project.
 4. **The Architect:** the cleaned docs are in (85af3fdd); consult -20 stays uncommitted.
-5. **The benchmark** rests: the results lane's fix failed its third review (`-10/cto/12`); the Architect's advice is in (`-10/architect/1`), I lean yes to all of it; not ruled, it waits for 2.9. The bench TL's list for gate 3 is in its state file.
+5. **The benchmark:** the driver merges (`-10/cto/13`); its list for gate 3 is in the bench TL's state file; the long test is point 1.
 6. **Acceptances owed:** `atrio-20261219-1`, `-22-6`, `-22-12`, `-22-14`, each against its Definition of Done line by line.
 7. **Then with him:** in his next `/atrio` window, the one quote left in `.claude/` (above); fresh role windows; the .vsix of 0.6.0 when no role window works (a reload ends every role panel); this machine's skills to v2.8.
 8. **Later:** item 153 (one standard for each project, recommended, or one for the machine); PR 14's AGENTS.md text (recommended yes); item 170; `docs/vision.md`'s "two skills" (his text); the first outside user (`docs/consults/atrio-20261222-9.md`); the retro (item 123). The launch needs his go in any case.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next rulings `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
-- **Architect** ("Atrio architect agent"): next rulings `-22/cto/4`, `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): writes the early look's record; next rulings `-10/cto/13`, `-14/cto/42`.
+- **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261223-1/cto/4`, `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
+- **Architect** ("Atrio architect agent"): next rulings `-22/cto/8`, `-19/cto/2`, `-20/cto/4`.
+- **bench TL** ("ATRIO bench team leader"): merges its driver; next rulings `-24/cto/4`, `-10/cto/14`, `-14/cto/42`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): idle; the site holds no trial result; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
 ## Work in flight
 - No sub-agent and no background task of mine runs.
-- Briefs in work: **`atrio-20261222-22` (the design)**, `atrio-20261219-1`, `-22-6`, `-22-12` (to be accepted), `-22-10`, `-22-14` (resting), `-22-17`; `-22-16` (the plugin) waits, not sent.
+- Briefs in work: **`atrio-20261223-1` (the engine)**, **`atrio-20261222-24` (the long test)**, **`atrio-20261222-22` (the design)**, `atrio-20261219-1`, `-22-6`, `-22-12` (to be accepted), `-22-10`, `-22-14` (resting), `-22-17`; `-22-16` (the plugin) waits, not sent.
 
 ## Decisions and where each is recorded
 - `board/decisions/`, by date. The envelope: `2026-12-17-standing-token-envelope.md` (passed this week; raises are the CEO's).
@@ -47,7 +52,7 @@ Last event covered: 2026-12-22 23:17 local: THE EARLY LOOK IS OVER (`-14/tl/66`;
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/26`; `atrio-20261222-22/architect/2`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/48`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/66`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-24`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/5`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/tl/2`; `atrio-20261223-1/tl/2`. Next brief id: `atrio-20261223-2`.
 
 ## Messages drafted, not sent
 - None.
