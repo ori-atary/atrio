@@ -210,6 +210,7 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
   skills): the check in C, the skills in D, together.
 
 ## Lane states
+- 2026-12-22 08:58 UTC Lane MergeLimit: built and pushed at a8e0632 (Sonnet 5.6, medium; about 74k of context; one commit): 3600 becomes 5400 in the tool and its copy, one dated docs line follows it. Nothing else depends on the limit by its worker's search. In a short review (Opus 5.6, high); its merge waits for the CEO's yes.
 - 2026-12-22 08:57 UTC Lane MergeLimit: opened, one Sonnet 5.6 worker (medium). Why: the same 6,207 tests took 36 minutes at 05:51 UTC and 56 at 07:09 UTC, every part 1.6 to 2.2 times slower; the machine's speed varies, the virus scanner is the likeliest cause and not proven, and the new tests cost a few minutes at most. Running the tests in parallel is for the next release.
 - 2026-12-22 08:52 UTC Lane Joined28: the worker stopped where `main` had changed a gated file too (`docs/vision.md`, 3c47bca, approved by the CEO for v2.7.2). The two approved changes stand on different lines and need no new words, so both are kept; the same for `check.yml` (Words28's version line, PublicCheck154's rules). It goes on.
 - 2026-12-22 08:50 UTC Lane Joined28: opened on the CTO's "tagged" and the CEO's three goes; one Sonnet 5.6 worker (medium).
