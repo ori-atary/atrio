@@ -95,7 +95,9 @@ The boundaries:
     text, `2026-12-21-go-plugin-pr6.md`. Whether each project should keep its own copy of the standard instead is open
     (finding A21).
 12. **The public check is evidence, not a gate.** It holds no secret, signs in nowhere and calls no model, and the merge
-    tool does not read it: a merge rests on the tool's own required check. Decided: `merge-tool.md`; the CEO,
+    tool does not read it: a merge rests on the tool's own required check. By v2.8's workflow file a push that changes
+    only `board/` starts no run, and a newer push to an issue branch ends that branch's older run; a run on `main` is
+    never ended by a newer one (`board/decisions/2026-12-22-go-v2-8-public-check-triggers.md`). Decided: `merge-tool.md`; the CEO,
     `board/decisions/2026-12-13-launch-2027-and-platforms.md`, for running it.
 
 ## 2. Conventions
@@ -178,6 +180,7 @@ A change to any of these is a change to a public interface: the Architect is con
 |---|---|---|---|
 | `.claude/atrio.json`: the path lists, `main_only`, `allowed_text`, the write allowlists, the read-only agent types, the sub-agent entries, and the merge tool's three keys | the CEO's `/atrio` window | the guard, the merge tool, the setup check | `path-classes.md`, `merge-tool.md` |
 | The seat file: `session_id` and `replaced` | the gauge | the guard | `seat-files.md` |
+| The name `{seat}` in a role's `state_file` and in its `write_allowlist` patterns, filled with the window's own seat | `/atrio`, when it opens a second Team Lead (v2.8) | the gauge; the guard | `seat-files.md` |
 | The installation profile's block "Values the tools read" | the CEO | the gauge; the guard, for its `forbidden_commands` entry (since `e212cc8`), the guard's one file outside the project | `gauge-failures.md`, `atrio-guard.md` |
 | `.claude/roleopt.json` | `/compaction-roleopt` | the gauge | `gauge-failures.md` |
 | The front matter of a verdict, a waiver and a go | the TL; the CTO | the merge tool | `merge-tool.md`, "Record formats" |
@@ -191,7 +194,7 @@ A change to any of these is a change to a public interface: the Architect is con
 | `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json` | a release's branch; the installer; `atrio_adopt.py` | the installer, `/atrio` | `releases.md`, `adopting.md` |
 | The installer's command line | - | the README, adopters | `adopting.md`, `releases.md` |
 | The roadmap page's plan | a CTO | the fill and check scripts | `skills/roadmap-page/references/data.md` |
-| A message's id, `<brief-id>/<role>/<n>` | each sender | every role | STANDARD §7, §13 rule 2 |
+| A message's id, `<brief-id>/<role>/<n>`; since v2.8 a named Team Lead seat writes its seat's name in the role's place | each sender | every role | STANDARD §7, §13 rule 2 |
 
 Five rules about them (the fifth is at the end of this list):
 1. **A record's header is the merge tool's; its body is the setup check's.** The merge tool reads the header of a
@@ -236,6 +239,7 @@ kept in its record, not here.
 
 | Decided | By | Record |
 |---|---|---|
+| Standard v2.8, in force from its release tag: the Team Lead runs its brief alone and reports at milestones; each lane has a contract of what it requires and ensures; a further Team Lead is a named seat, opened only on the CEO's word | the CEO, 2026-12-22 | `board/decisions/2026-12-22-go-v2-8-wording.md`, `2026-12-22-go-v2-8-several-team-leads-wording.md`; `consults/atrio-20261222-6.md`, `atrio-20261222-9.md`; briefs `atrio-20261222-6` and `atrio-20261222-12` |
 | Standard v2.6: a brief in two halves (the CTO's file, the TL's lane file), the full form by the size of the work, a protocol at every handoff, three habits as rules. In force since 2026-12-15, with its four templates and the check's record mode | the CEO, 2026-12-14 | `board/decisions/2026-12-14-brief-building-for-the-release.md`; `consults/atrio-20261214-10.md`, `atrio-20261214-12.md`, `atrio-20261214-11-tl-1.md`; brief `atrio-20261214-11` |
 | Each role has the last word by scope: the Architect on these rules, the TL inside its brief, the CTO on spend and order | the CEO, 2026-12-14 | `board/decisions/2026-12-14-standard-v2-5.md`; `consults/atrio-20261214-4.md` |
 | The board's skeleton and the cap check: templates tied to the standard by a test; the cap check a mode of the setup check that warns and never blocks. Built: merged on 2026-12-15 at `a289abd` and `205d6db` | the CTO, 2026-12-14 | `consults/atrio-20261214-9.md`; brief `atrio-20261214-8` |

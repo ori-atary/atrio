@@ -276,7 +276,7 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   cannot leave the board; a window with no seat gets the plain one. Where the role is `named` and its window holds no
   seat (a claim that failed), the path stays unfilled and names no file, never another seat's: `handed-off` then
   refuses it as missing, until the role command is typed again. With no `{seat}` the setting is taken as it is. No
-  setting of this repository uses it, and no named seat has been run live.
+  setting of this repository uses it, and no signing run has seen a named seat.
 - **The hook entries.** Gate 1 needs a Stop entry, and a third PreToolUse entry (`Bash|PowerShell`) to see a
   commit made in a shell: a project keeps today's gate 1 until its settings have the shell entry. Gates 4 and 5 need
   two PreToolUse entries, on the agent tool and the read tool. None of the three is on `*`; gate 2 needs the PreCompact entry in its new form. `/compaction-roleopt`

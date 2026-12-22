@@ -41,6 +41,17 @@ a wording and not a gap: "The Architect advises rather than manages." It is stil
 reader could take it to cover the standing rules too, which the Architect now decides. The README has no section
 on the work cycle, and needs none: it describes the flow of one request, and §14 is the standard's detail.
 
+**Compared for v2.8** on 2026-12-22: what v2.8 changes in the standard, against `docs/vision.md` with v2.8's own row in
+it. The versions between, v2.6 and v2.7, were not compared on this page. No gap is open:
+- **The Architect's model.** The standard's §1 and the vision's table change together: Opus, at high effort.
+- **The Team Lead runs its brief alone** (§3, §7). The vision's governance table already gives it "Engineering decisions
+  within an approved brief", and the CTO still owns product acceptance.
+- **The Architect acts when asked** (§3). The vision has it consulted "when deeper technical judgment is needed".
+- **A contract for each lane** (§4, §5). The vision is silent, and needs no line: it is the standard's detail.
+- **Further Team Leads** (§1). The vision speaks of "three persistent leadership agents" and one Team Lead. That is still
+  what every project starts with, and a further one opens only on the CEO's word. It is worth a second look by the CEO
+  as a wording, not as a gap: a reader could take three for the limit.
+
 **The short answer.** The two agree on the purpose, the five principles, the roles, the two review stages, the
 execution classes, the three layers and the hand-over cycle. "Getting started" matches what `/atrio` and
 `/compaction-roleopt` do. Five gaps needed a decision. Three more are wording, where the standard is the stricter

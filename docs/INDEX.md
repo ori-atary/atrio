@@ -19,7 +19,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | Why did the merge tool refuse, and how is a verdict, a waiver or a go written? | `merge-tool.md`, "Every refusal" and "Record formats" |
 | What does a merge run do when another run is on, when `main` moves under it, or after exit 4? | `merge-tool.md`, "The run lock", "When `main` moves during a run" and "Re-runs" |
 | Is this path governing, CEO-gated, code or docs? | `path-classes.md`; the lists are in `.claude/atrio.json` |
-| Who holds a seat, and how does a seat change hands? | `seat-files.md` |
+| Who holds a seat, how does a seat change hands, and what is a named Team Lead seat? | `seat-files.md`; how the CEO opens a second Team Lead: `manual.md` |
 | Why is the gauge silent, or its percentage not the status line's? | `gauge-failures.md` |
 | What can the gauge hold a role to, how is each gate cleared, and is any gate on? | `gauge-failures.md`, "The gates" |
 | What exit status does a hook command see on Windows? | `harness-facts.md`, "The exit status a hook command sees on Windows" |
@@ -32,7 +32,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | What may be said in public about ATRIO, and what is supported where today? | `facts.md` |
 | What is needed for Linux and macOS, and for a plugin? | `consults/atrio-20261213-1.md` |
 | How is a plugin built, and what does it do differently from the installer? | `adopting.md`, "As a Claude Code plugin"; `releases.md`, "How a release is cut", step 6 |
-| What is planned for v2.7.2 and 2.8? | `proposals/`; the CTO's briefs and the backlog decide what is built |
+| What was planned for v2.7.2 and v2.8? | `proposals/`; what each release holds is in `skills/atrio/RELEASE.md` |
 | Why was it designed this way? | `consults/`, below |
 
 ## Active pages
@@ -122,10 +122,10 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | `atrio-20261218-4` | names with meaning for the context lines (the CEO's words of 2026-12-18): the criteria, what aviation, diving, mountaineering, hospitals, plants, ships and computing call the same structure, the candidates, a recommended set of twelve names tested on the persistence principle | answered for the CTO on 2026-12-18; the CEO picked the set the same day, with the short-step line and a second picture; in the standard since `63beb2d` |
 | `atrio-20261222-3` | four rulings on the harness capability map (the guard and unknown tools, Codex as the second environment, the AGENTS.md text, a live Codex run), and whether a new project's setup needs its restart | answered for the CTO on 2026-12-22: `Monitor` runs a command the guard does not judge, built and merged the same day (`9822878`); unlisted tools by input shape in 2.8 |
 | `atrio-20261219-1` | why the gauge reads its context one request late, and whether a wait mends it | answered for the TL on 2026-12-22: gate 5 judges on an estimate and never waits; one short wait after a tool call, only next to a line; merged the same day (`7f109de`); signed on Linux, not on Windows 11 |
-| `atrio-20261222-6` | the Architect's reading of 2.8's gated wording, before the CEO reads it | answered for the TL on 2026-12-22: four places to change and four small ones; the TL took changes 1 to 7 into the lane; they are part of v2.8 |
+| `atrio-20261222-6` | the Architect's reading of 2.8's gated wording, before the CEO reads it | answered for the TL on 2026-12-22: four places to change and four small ones; the TL took changes 1 to 7 into the lane; the CEO approved the text the same day (`board/decisions/2026-12-22-go-v2-8-wording.md`); in v2.8 |
 | `atrio-20261222-7` | a lighter boot: what a role must have read, which settings take weight away, and what waits | accepted by the CTO on 2026-12-22; the settings are applied (`fee4416`), the saving is not measured yet; the rules of part 1 go into 2.8 |
 | `atrio-20261222-11` | can gate 1 hold a new record in a turn that already goes on after a block, and never loop | answered for the CTO on 2026-12-22: yes, at most three blocks by the gauge's own count; the limit is fair as it stands, and a mend costs both signings again; nothing built, the choice is the CEO's |
-| `atrio-20261222-9` | 2.8: two or more Team Leads, what would show that a second one pays, and the short road to the first outside user | accepted by the CTO on 2026-12-22; the gauge's part, `{seat}` in `state_file`, is merged (`7f109de`) and switched off; the words for a second Team Lead and the warning when two Team Leads' briefs share an area are built for v2.8 |
+| `atrio-20261222-9` | 2.8.1: two or more Team Leads, what would show that a second one pays, and the short road to the first outside user | accepted by the CTO on 2026-12-22; the gauge's part, `{seat}` in `state_file`, is merged (`7f109de`) and off until a project's config sets it; the words, the forms, the guard's refusals for named seats and the warning when two Team Leads' briefs share an area are in v2.8 |
 | `atrio-20261214-4` | two clarity fixes to the standard, for v2.5: who has the last word on an architecture question (§2 against §3 and §6), and a short "work cycle" section | answered for the CTO on 2026-12-14, the first consult under v2.4's §4 step 1; the CEO chose its recommended reading and v2.5 the same day; merged at `3ceb297` as brief `atrio-20261214-5`, with the page's text and one sentence more (its forward line) |
 | `atrio-20261214-1-tl-1` | for pricing three briefs (the guard and merge tool in an adopting project, numbered releases, the roadmap-page skill): where the tracked copy lives, whether to rebase the parked setup check, what the drill must run live, how this repository's windows stay on `main`, where release notes live, Node or Python, and which files the lanes share | answered on 2026-12-14 for the TL's estimate; nothing built; one scope question in it is the CTO's (the merge tool's values fixed to this repository) |
 

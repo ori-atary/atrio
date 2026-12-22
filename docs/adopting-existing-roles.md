@@ -47,6 +47,10 @@ queue or backlog, roadmap, lane files, decision log, progress notes, and the wor
 whether a copy of the guard is already there. Finding role skills is what makes this an audit of an existing trio
 and not a new set-up.
 
+From v2.8, one machine setting comes before the audit: the variable that names the Python interpreter for the guard's
+hooks. Where it is missing, `/atrio` asks for your yes, writes it to the machine-local settings, and asks you to close the
+window and type `/atrio` again in a new one. It comes first because no work is lost by a restart there.
+
 ### 2. It audits, and writes one file [§2 steps 1 to 5]
 
 It checks the project against every section of the standard and writes the differences to
@@ -91,14 +95,18 @@ list. From v2.7, where your project has no charter, the page also holds the char
 on its gaps (six at most, eight in a team's repository), so one confirmation covers both; where it has one, you
 are asked only what changed. The page also shows the start load's total and any proposal to move rule bodies
 (only from files git tracks, above 10,000 estimated tokens), and for each file of yours that the window will
-change, each line as it is and as it will be. After its writes the window compares what changed with the page and
+change, each line as it is and as it will be. From v2.8, where your project has a remote, the page also names the push of
+this window's commits, says whether the window's record goes with them, and lists every other commit on the branch that
+the remote does not have, because the push would publish those too. After its writes the window compares what changed with the page and
 reports any other changed line or file as a fault.
-**This is your decision point.** You say go, and you may leave items out by number. Nothing governing has changed before this.
+**This is your decision point.** You say go, and you may leave items out by number, the push among them. Nothing
+governing has changed before this but the variable above, on its own yes.
 
 ### 4. On your go, it applies, in a fixed order [§2 step 7]
 
 1. the renames and their sweep, without the held-back names;
-2. the sub-agents' model and tool lines, and from v2.7 their compaction setting, `autoCompactWindow`: 65 % of the
+2. the sub-agents' model and tool lines, from v2.8 their effort (medium for a worker and a helper, high for a
+   reviewer), and from v2.7 their compaction setting, `autoCompactWindow`: 65 % of the
    model's window plus 34,000 tokens, which is 684,000 for a 1,000,000-token model;
 3. the project's profile, `.claude/atrio/PROFILE.md`, from the audit's findings. One already there is kept, and
    only its missing sections are added. What P0 to P3 mean in your project, and the line that names the page of
@@ -142,8 +150,8 @@ This step has its own go from you. It first runs `/compaction-roleopt` for the t
 context gauge. Then:
 
 1. **A check that the hooks can start at all.** Every guard hook runs through one variable that names the Python
-   interpreter. If the window does not have it, `/atrio` adds it to the machine-local settings and asks you to
-   close the window and type `/atrio` again in a new one. Arming waits for that.
+   interpreter. From v2.8 it is written before the audit (step 1 above), and this only checks it. If the window still does
+   not have it, `/atrio` adds it and asks for a new window as there. Arming waits for that.
 2. **The copy.** The guard, its path rules, the merge tool and the setup check are copied into
    `.claude/atrio/tools/`, with a record beside them of where they came from: the release, the commit, the date
    and a fingerprint of each file. The copy is tracked in your repository, so your guard changes only when you
@@ -169,7 +177,9 @@ It tells you, in four parts: what is installed and seen working (only beside a l
 installed and not yet seen working, with the event that will show it; what is unavailable and why; and what is
 policy only. It writes its own record, `.claude/atrio_record_<date>.md`: your words, each file it changed with its
 commit, each change outside the repository with where the backup is, the report, what it left undone, and what
-each role must do next. Then it asks you to close the window.
+each role must do next. From v2.8 it then pushes the window's commits to your project's remote, where it has one, if the page
+named the push and you did not leave it out; it never forces one. The merge tool reads its settings from the remote's integration branch, so if they are not there when
+the window ends, `/atrio` says so, and that every merge is refused until they are. Then it asks you to close the window.
 
 ## How your roles keep working through it
 
@@ -198,7 +208,7 @@ The skill has no step called "hand-over". What it does and leaves:
 
 The skill has no "undo" step. What it leaves makes going back an ordinary act:
 - **Every tracked change is a commit, and the record lists each one.** Reverting those commits, in a window with no
-  role, takes the project back.
+  role, takes the project back. Where they were pushed, push the reverts too.
 - **Every ignored file it edited has a copy** in `.claude/atrio_backup_<date>/`.
 - **If an armed guard ever refuses every call,** the repair is yours and is written down: `docs/atrio-guard.md`,
   "Locked out".
