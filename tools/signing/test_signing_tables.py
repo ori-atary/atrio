@@ -55,18 +55,36 @@ def _assigned(fn: ast.AST) -> dict[str, set | None]:
     return out
 
 
+def _move() -> tuple[ast.AST, int, int]:
+    """_run_core, and where its helper `move` takes the event and the detail it hands to set_cycle. A helper that is
+    gone, renamed or no longer hands both on fails here: its callers' events would not reach the log."""
+    cores = [n for n in ast.walk(TREE) if isinstance(n, ast.FunctionDef) and n.name == '_run_core']
+    assert len(cores) == 1, f'the gauge has {len(cores)} _run_core'
+    moves = [n for n in ast.walk(cores[0]) if isinstance(n, ast.FunctionDef) and n.name == 'move']
+    assert len(moves) == 1, f'_run_core has {len(moves)} helper named move'
+    params = [a.arg for a in moves[0].args.args]
+    assert any(isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id == 'set_cycle' and len(c.args) > 6
+               and [getattr(c.args[i], 'id', None) for i in (4, 6)] == ['event', 'detail']
+               for c in ast.walk(moves[0])), 'move no longer hands its event and detail to set_cycle'
+    return cores[0], params.index('event'), params.index('detail')
+
+
 def _events() -> list[tuple[str, dict[str, Any] | None]]:
-    """(event, its detail's literal fields, or None) for every set_cycle and log_event call in the gauge. A field
-    holds the set of constants it can take; a name the function sets only to constants counts as those, anything
-    else as ANY."""
+    """(event, its detail's literal fields, or None) for every set_cycle and log_event call in the gauge, and every
+    call of _run_core's `move`. A field holds the set of constants it can take; a name the function sets only to
+    constants counts as those, anything else as ANY."""
     out = []
+    core, move_at, move_dat = _move()
     for fn in (n for n in ast.walk(TREE) if isinstance(n, ast.FunctionDef)):
         names = _assigned(fn)
+        takes = {'set_cycle': (4, 6), 'log_event': (3, 4)}
+        if fn is core:
+            takes['move'] = (move_at, move_dat)
         for n in ast.walk(fn):
             if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
-                    and n.func.id in ('set_cycle', 'log_event')):
+                    and n.func.id in takes):
                 continue
-            at, dat = (4, 6) if n.func.id == 'set_cycle' else (3, 4)
+            at, dat = takes[n.func.id]
             if len(n.args) <= at or not isinstance(n.args[at], ast.Constant):
                 continue
             det = n.args[dat] if len(n.args) > dat else next((k.value for k in n.keywords if k.arg == 'detail'), None)

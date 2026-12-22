@@ -520,12 +520,12 @@ def big(g: G, lines: int = 200, width: int = 60) -> Path:
 
 def test_past_the_warning_a_read_larger_than_the_room_is_refused(g: G) -> None:
     warned(g, 'R1', HAND - 1000)  # 1000 tokens of room before the hand-over line
-    p = big(g)  # 12,000 bytes: about 4000 tokens
+    p = big(g)  # 12,000 bytes and 200 lines: about 6600 tokens
     why = read(g, 'R1', p)
     assert 'this read is refused (gate 5): it adds more than the 1000 tokens of room left before the hand-over line' in why
     assert 'Read it in parts' in why and not PERCENT.search(why)
     assert g.named('R1', 'refused')[-1]['detail']['gate'] == 5
-    assert read(g, 'R1', p, offset=10, limit=40) == '', '40 lines: about 800 tokens'
+    assert read(g, 'R1', p, offset=10, limit=20) == '', '20 lines: about 660 tokens'
     assert read(g, 'R1', p, offset=150, limit=60), 'the range is read from its offset'
     g.write_state(state_text(200))  # 12,000 bytes: past the room, as any other file would be
     assert read(g, 'R1', g.sfile) == '', 'the state file is never refused'
@@ -563,14 +563,14 @@ def test_read_tokens_counts_the_lines_asked_and_stops_early(tmp_path: Path, monk
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     p = tmp_path / 'f.txt'
-    p.write_bytes(b'abcdefghi\n' * 3000)  # 10 bytes a line
-    assert mod.read_tokens(str(p), None, None, 10**9) == 2000 * 10 // 3, 'the tool reads 2000 lines by default'
-    assert mod.read_tokens(str(p), 2991, 50, 10**9) == 10 * 10 // 3, 'from its offset to the end'
-    assert mod.read_tokens(str(p), 1, 5, 10**9) == 5 * 10 // 3
+    p.write_bytes(b'abcdefghi\n' * 3000)  # 10 bytes a line, sized with 6 more for the line's number
+    assert mod.read_tokens(str(p), None, None, 10**9) == 2000 * 16 // 2, 'the tool reads 2000 lines by default'
+    assert mod.read_tokens(str(p), 2991, 50, 10**9) == 10 * 16 // 2, 'from its offset to the end'
+    assert mod.read_tokens(str(p), 1, 5, 10**9) == 5 * 16 // 2
     assert mod.read_tokens(str(p), None, None, 30) <= 40, 'counting stops once past the room'
     one = tmp_path / 'one.txt'
     one.write_bytes(b'x' * (3 << 20))  # one line of 3 MiB: read in pieces
-    assert mod.read_tokens(str(one), None, None, 10**9) == (3 << 20) // 3
+    assert mod.read_tokens(str(one), None, None, 10**9) == ((3 << 20) + 3 * 6) // 2
     monkeypatch.setattr(mod, 'READ_SCAN_MAX', 1000)
     assert mod.read_tokens(str(p), 2000, 10, 10**9) is None, 'past the scan cap: not sized'
 
@@ -822,3 +822,212 @@ def test_a_resume_during_an_open_boot_blocks_the_stop_again(tmp_path: Path) -> N
     assert 'the boot is not done' in stop(g, 'B22')
     assert not boot_misses(g, 'B22')
     assert stop(g, 'B22') == '' and len(boot_misses(g, 'B22')) == 1
+
+
+# ---- finding 7: a boot that never ends with `booted` is still held at the lines ----
+
+def booting_past(tmp_path: Path, sid: str, used: int = WARN + 10) -> G:
+    g = gated(tmp_path)
+    g.boot(sid)
+    g.said('post-tool', sid, used)
+    assert g.state(sid)['cycle'] == 'booting'
+    return g
+
+
+def test_past_the_line_while_booting_the_compaction_is_held_and_bounded(tmp_path: Path) -> None:
+    g = booting_past(tmp_path, 'F1', HAND + 10)
+    r = compact(g, 'F1', '--may-hold')
+    assert r.returncode == 75 and 'held for the hand-over' in r.stderr
+    assert g.state('F1')['cycle'] == 'booting', 'only `booted` ends the boot'
+    assert [compact(g, 'F1', '--may-hold').returncode for _ in range(9)] == [75] * 9
+    assert compact(g, 'F1', '--may-hold').returncode == 0, 'the bound stands: no window can be locked'
+    assert g.named('F1', 'gate miss')[-1]['detail']['gate'] == 2
+    assert not g.named('F1', 'unexpected')
+    g.said('post-tool', 'F1', HAND + 20)  # a tool call: that compaction did not happen, the boot goes on
+    assert g.cli('booted', 'F1', sid='F1').returncode == 1, 'gate 6 still refuses a boot with checks missing'
+
+
+def test_while_booting_below_the_line_the_compaction_is_not_held(tmp_path: Path) -> None:
+    g = booting_past(tmp_path, 'F2', 90_000)
+    assert compact(g, 'F2', '--may-hold').returncode == 0
+
+
+def test_a_resume_of_a_warned_window_is_held_before_its_first_reading(tmp_path: Path) -> None:
+    g = gated(tmp_path)
+    g.boot('F3')
+    boot_steps(g, 'F3')
+    assert g.cli('booted', 'F3', sid='F3').returncode == 0
+    g.said('post-tool', 'F3', WARN + 10)
+    g.said('session-start', 'F3', source='resume')
+    assert compact(g, 'F3', '--may-hold').returncode == 75
+
+
+def test_past_the_line_while_booting_gate_4_holds_a_tl_without_the_event_log(tmp_path: Path) -> None:
+    g = booting_past(tmp_path, 'F4')
+    assert 'drain your sub-agents' in spawn(g, 'F4')
+    (g.states / 'F4.events.jsonl').unlink()  # gate 4's boot rule cannot answer and lets through; the drain stands
+    assert 'drain your sub-agents' in spawn(g, 'F4')
+
+
+def test_past_the_warning_while_booting_gate_5_refuses_a_big_read_but_no_boot_read(tmp_path: Path) -> None:
+    g = booting_past(tmp_path, 'F5', HAND - 1000)
+    p = big(g)
+    assert 'this read is refused (gate 5)' in read(g, 'F5', p)
+    g.profile.write_bytes(p.read_bytes())
+    assert read(g, 'F5', g.profile) == '' and read(g, 'F5', g.sfile) == ''
+
+
+def test_a_hand_over_from_a_boot_past_the_line_is_no_unexpected_change(tmp_path: Path) -> None:
+    g = booting_past(tmp_path, 'F6')
+    fresh(g)
+    r = g.cli('handed-off', 'F6', sid='F6')
+    assert r.returncode == 0, r.stderr
+    assert g.state('F6')['cycle'] == 'handed off' and not g.named('F6', 'unexpected')
+    assert 'boot_line' not in g.state('F6')
+
+
+# ---- finding 8: a state write that fails is said, and no log line claims what the state did not take ----
+
+def held_state(mod: ModuleType, monkeypatch: pytest.MonkeyPatch, sid: str) -> None:
+    """Every replace of the session's state file is refused, as while a reader holds it on Windows."""
+    real = os.replace
+
+    def replace(src: str, dst: str) -> None:
+        if os.path.basename(dst) == f'{sid}.json':
+            raise PermissionError('held')
+        real(src, dst)
+
+    monkeypatch.setattr(mod.os, 'replace', replace)
+
+
+def log_bytes(g: G, sid: str) -> bytes:
+    return (g.states / f'{sid}.events.jsonl').read_bytes()
+
+
+def test_write_json_raises_after_its_tries_and_leaves_no_temporary_file(g: G, monkeypatch: pytest.MonkeyPatch,
+                                                                       tmp_path: Path) -> None:
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'x')
+    with pytest.raises(PermissionError):
+        mod.write_json(str(tmp_path / 'x.json'), {'a': 1})
+    assert not list(tmp_path.glob('x.json*'))
+
+
+@pytest.mark.parametrize('command', ['booted', 'handed-off'])
+def test_a_command_whose_state_write_fails_exits_nonzero_and_logs_nothing(
+        g: G, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], command: str) -> None:
+    g.boot('E1')
+    if command == 'handed-off':
+        assert g.cli('booted', 'E1', sid='E1').returncode == 0
+    before = log_bytes(g, 'E1')
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'E1')
+    monkeypatch.setenv('CLAUDE_CODE_SESSION_ID', 'E1')
+    assert mod.main(['gauge', command, 'E1']) == 1
+    out = capsys.readouterr()
+    assert 'PermissionError' in out.err and 'marked' not in out.out
+    assert log_bytes(g, 'E1') == before
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='only Windows refuses to replace a file that is held open')
+def test_booted_on_a_state_file_held_open_exits_nonzero_and_logs_nothing(g: G) -> None:
+    g.boot('E2')
+    before = log_bytes(g, 'E2')
+    with open(g.states / 'E2.json', 'rb'):
+        r = g.cli('booted', 'E2', sid='E2')
+    assert r.returncode == 1 and 'PermissionError' in r.stderr
+    assert log_bytes(g, 'E2') == before and not list(g.states.glob('*.tmp'))
+
+
+def test_a_stop_hook_that_cannot_save_lets_the_turn_end_and_the_next_hook_says_it(
+        g: G, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    working(g, 'E3')
+    g.tool('E3', 'SendMessage', to='x', message='y')
+    before = log_bytes(g, 'E3')
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'E3')
+    assert main_in(mod, monkeypatch, capsys, 'stop', {'session_id': 'E3', 'cwd': str(g.proj)}) == (0, '', '')
+    assert log_bytes(g, 'E3') == before
+    monkeypatch.undo()
+    assert 'context monitoring failed: PermissionError' in g.said('post-tool', 'E3', 90_000)
+    assert 'PermissionError' not in g.said('post-tool', 'E3', 90_000)
+
+
+def test_a_compaction_the_state_cannot_count_is_not_held(g: G, monkeypatch: pytest.MonkeyPatch,
+                                                         capsys: pytest.CaptureFixture[str]) -> None:
+    warned(g, 'E4')
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'E4')
+    hook = {'session_id': 'E4', 'cwd': str(g.proj), 'transcript_path': str(g.transcript), 'trigger': 'auto'}
+    assert main_in(mod, monkeypatch, capsys, 'pre-compact', hook, '--may-hold') == (0, '', '')
+    assert not g.named('E4', 'refused') and not g.named('E4', 'compaction')
+    assert (g.states / 'E4.json.say').is_file()
+
+
+@pytest.mark.parametrize('source', ['compact', 'resume'])
+def test_the_order_to_boot_survives_a_state_that_cannot_be_saved(
+        g: G, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], source: str) -> None:
+    working(g, 'E5')
+    before = log_bytes(g, 'E5')
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'E5')
+    hook = {'session_id': 'E5', 'cwd': str(g.proj), 'transcript_path': str(g.transcript), 'source': source}
+    code, out, _ = main_in(mod, monkeypatch, capsys, 'session-start', hook)
+    assert code == 0 and 'boot again in place now' in out and 'state file could not be written' in out
+    assert log_bytes(g, 'E5') == before
+
+
+def test_a_refusal_the_state_cannot_keep_is_not_made(g: G, monkeypatch: pytest.MonkeyPatch,
+                                                     capsys: pytest.CaptureFixture[str]) -> None:
+    warned(g, 'E6')
+    before = log_bytes(g, 'E6')
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'E6')
+    hook = {'session_id': 'E6', 'cwd': str(g.proj), 'tool_name': 'Agent', 'tool_input': {}}
+    assert main_in(mod, monkeypatch, capsys, 'pre-tool', hook) == (0, '', '')
+    assert log_bytes(g, 'E6') == before
+
+
+# ---- finding 9: a state file that cannot be read is not taken for a missing one ----
+
+def truncated(g: G, sid: str) -> bytes:
+    working(g, sid)
+    p = g.states / f'{sid}.json'
+    bad = p.read_bytes()[:40]
+    p.write_bytes(bad)
+    return bad
+
+
+def test_a_truncated_state_file_is_said_once_named_by_status_and_not_overwritten(g: G) -> None:
+    bad = truncated(g, 'U1')
+    p = g.states / 'U1.json'
+    assert stop(g, 'U1') == '' and spawn(g, 'U1') == '' and compact(g, 'U1', '--may-hold').returncode == 0
+    assert p.read_bytes() == bad and not (g.states / 'U1.json.said').exists(), 'no line yet, so nothing marked said'
+    out = g.said('post-tool', 'U1', 90_000)
+    assert 'context monitoring failed' in out and 'cannot be read' in out
+    assert g.said('post-tool', 'U1', 90_000) == ''
+    r = g.cli('status', 'U1', sid='U1')
+    assert r.returncode == 1 and 'cannot be read' in r.stdout and 'U1.json' in r.stdout
+    for command in ('booted', 'handed-off'):
+        r = g.cli(command, 'U1', sid='U1')
+        assert r.returncode == 1 and 'cannot be read' in r.stderr
+    assert p.read_bytes() == bad
+    assert 'cannot be read' in g.said('session-start', 'U1', source='compact'), 'a new context hears it again'
+    assert p.read_bytes() == bad
+
+
+def test_a_typed_role_command_keeps_the_unreadable_file_aside_and_watches_again(g: G) -> None:
+    bad = truncated(g, 'U2')
+    out = g.said('prompt', 'U2', prompt='/demo-tl')
+    assert 'cannot be read' in out and 'kept as' in out
+    assert (g.states / 'U2.json.unreadable').read_bytes() == bad
+    assert g.state('U2')['role'] == 'demo-tl' and g.state('U2')['cycle'] == 'booting'
+
+
+def test_a_missing_state_file_is_as_before(g: G) -> None:
+    working(g, 'U3')
+    (g.states / 'U3.json').unlink()
+    assert g.said('post-tool', 'U3', 90_000) == '' and stop(g, 'U3') == ''
+    out = g.said('prompt', 'U3', prompt='/demo-tl')
+    assert 'cannot be read' not in out and g.state('U3')['role'] == 'demo-tl'
+    assert not list(g.states.glob('U3.json.*'))

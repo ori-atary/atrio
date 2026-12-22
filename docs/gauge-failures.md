@@ -61,11 +61,11 @@ It divides nothing now. It takes three numbers, all in tokens:
 - **The reading:** the input, cache-read and cache-creation tokens of the newest main-thread reply in the
   transcript, the three counts the harness sums as `total_input_tokens`. A sub-agent's reply is not counted. A
   transcript whose newest record is a compaction gives no reading until the next reply.
-  **The reading can be one request old.** A pre-tool hook has found the transcript without the current
-  request's entry (inferred from timings in the signing run of 2026-12-19, not proven; `docs/harness-facts.md`). A
-  line is then said one reading late, and gate 5 sizes the room from the older, lower number, so a read can pass
-  that is larger than the room by one request's growth (2,444 tokens in that run). Nothing in the gauge corrects
-  for it; above the hand-over line stand the hand-over room (16,000) and the reserve (20,000).
+  **The reading can be one request old.** The harness writes a reply to the transcript only when the whole reply is
+  complete, so a tool hook can start before its own call's entry is there (`docs/consults/atrio-20261219-1.md`, seen
+  on Windows and on Linux). Before v2.7.2 a line was then said one request late, and gate 5 judged on the older
+  number: in a signing run on Linux it let through a read of 37,917 tokens where 29,283 were left. How the gauge
+  takes it now is under "A late reading", below.
 - **The setting:** the auto-compact setting. The three lines are placed down from it ("The lines, by the rule",
   above), and each reading is compared with them.
 - **The window:** the seat's `context_window` in the installation profile; where the profile gives none, the
@@ -136,6 +136,52 @@ The project's own numbers also apply, with a fault said, when the profile was ex
 A role key that names no seat reads no profile. In every fault the gauge goes on with the project's own numbers
 and says so.
 
+## A late reading
+
+Both tool hooks carry the call's id. Where a main-thread reply in the transcript's tail holds that call, its usage is
+the current size. Where none does, the newest usage is an older request's, and the gauge can estimate the current one:
+that usage, plus the reply's output tokens, plus the tool results, messages and attachments after it at 2 bytes a
+token, with 5,000 tokens for each image or other base64 block (the most one image costs is 4,784). Nothing is read
+past a compaction's boundary, and a half-written last line is skipped.
+
+- **How far back it reads.** The gauge reads the last 256 KiB of the file, then the last 4 MiB. A reply's entries can
+  have results between them (entry, result, entry, result), so an estimate counts only when the part read reaches back to
+  an earlier reply, a compaction's boundary or the start of the file. Else the larger part is read.
+- **Where even 4 MiB does not reach,** every byte left unread is counted as if it had come since, at 2 bytes a token.
+  For text that is too high and never too low. If those 4 MiB hold no reply at all, the count is put on the last saved
+  reading. The estimate is then mostly over the hand-over line: gate 5 can refuse a read that would have fitted, until
+  two later replies are in the file, and the post-tool hook can wait its full second. The state file is still never
+  refused, and no line is said from the estimate. It happened in none of the pairs below.
+- **How good it is.** Measured on 2026-12-22 over 12,604 pairs of consecutive requests in 30 of this repository's own
+  transcripts: too low by 236 tokens at the 99th percentile and by 5,100 at the worst, too high by 3,092 at the 99th
+  percentile and by 46,263 at the worst. The second part was read for 124 pairs. For 13 of them the first build of this
+  reading, which took the first part's answer, had left results out, by up to 53,615 tokens.
+- **A fault in it** leaves the reading as it was before this part, and the log gets one `reading fault` line for the
+  call, whichever of its hooks meets it. A call that carries no id cannot be told from another: each of its hooks logs.
+- **The saved reading** ends with its context: the session-start hook after a compaction clears it, so that no read of
+  the boot is judged on the old number. A resume keeps it.
+
+- **Gate 5** reads the transcript itself, for a Read only, and never waits. It acts by the size, on the exact one or
+  on the estimate, not on the state `warned`, which a late hook sets late. Where only the estimate is over the
+  hand-over line there is no room and the read is refused. The refusal says "about" when it rests on an estimate, and
+  its line in the log says which it was (`size_from`: `exact`, `estimate`, or `saved` where the transcript gave no
+  reading and the last hook's was taken). A call that carries no id is judged on the estimate too, and is never called
+  exact. A read is sized at 2 bytes a token, plus 6 bytes for each line for the
+  number the Read tool puts before it. This can refuse a read that would have fitted.
+- **The post-tool hook** waits only when the old reading is under a line not yet said and the estimate is at or over
+  it: at most 1 second in all, looking every 50 ms, before the state lock and never inside it. When the entry comes,
+  its exact number is used. When the time runs out the old reading stands, no line is said from the estimate, and the
+  log gets one `reading late` line.
+- **The other hooks** do not wait and do not estimate: the prompt, stop, pre-compact and session-start hooks, gate 2
+  and gate 4 read as before.
+
+**What stays open:**
+- A reply that streams on for longer than the bound: the line is said at a later call, one with the entry there, and
+  each call near the line in such a reply can cost the full second.
+- Two large reads in one reply are judged against the same room, and together can pass the line.
+- A prompt hook can still say a line from a reading one request old.
+- Above the hand-over line stand the hand-over room (16,000) and the reserve (20,000).
+
 ## The cycle's states and the event log
 
 Since `357814f` (brief `atrio-20261216-2`, backlog item 114; the design is `docs/consults/atrio-20261218-1.md`, part 1)
@@ -203,11 +249,24 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
 | 2 | The compaction | the pre-compact hook, run with `--may-hold` | an automatic compaction during a turn, past the short-step line and before `handed-off`, is held | run the hand-over. After 10 holds every try of that cycle passes and is logged as a miss. An idle compaction is never held |
 | 3 | The hand-over | the `handed-off` command | it refuses a state file that is missing, written before the short-step line, without the template's headings, over 1.5 times its cap, or not committed | mend the file and run the command again |
 | 4 | The spawn | the pre-tool hook, on the agent tool only | from the short-step line to `handed-off`: no spawn for a TL, and none for another seat while its state file is older than that line | `handed-off`; for the other seats, a current state file |
-| 5 | The big read | the pre-tool hook, on the read tool only | between the short-step line and the hand-over line, a Read larger than the room left before the hand-over line. The state file is always let through | read the file in parts |
+| 5 | The big read | the pre-tool hook, on the read tool only | from the short-step line to the hand-over line, a Read larger than the room left before the hand-over line, by the exact size or an estimate ("A late reading"). The state file is always let through | read the file in parts |
 | 6 | The boot | the `booted` command, with gates 1 and 4 | a boot does not end until the records show its steps; while it is open no spawn passes and the turn does not end | do the steps, then run `booted` |
 
+- **A boot that never ends** (v2.7.2). With the boot gate on, only `booted` ends a boot, so a role that never ran it
+  stayed `booting` past the lines, and gates 2, 4 and 5 did not act there. While booting they now take the line the
+  newest reading has crossed, or the line a resume left (gate 5 goes by the size itself). The state stays `booting`
+  and no crossing is logged until `booted`, so gate 6 refuses as before. Gate 2 keeps its bound of 10 holds. Gate 4's rule past the short-step line
+  needs no event log, so it stands even where the boot's own rule fails open. Gate 5 also lets the installation
+  profile be read while booting, since gate 6 asks for that read. The step measure still waits for the boot to end.
 - **The keys.** `state_file`, a path from the project folder, switches on gates 1 to 5 and the step measure for
   that role. `boot_gate: true` switches on gate 6. A role with neither behaves as before the gates.
+- **A seat's own state file** (v2.7.2). `{seat}` in `state_file` is filled with the window's own seat, so that
+  several named TL seats each have a file (`board/state/{seat}.md`). One function fills it, and the gates, the
+  session-start text and the log take the filled path. Only a seat's name of the role's own kind is filled, so the path
+  cannot leave the board; a window with no seat gets the plain one. Where the role is `named` and its window holds no
+  seat (a claim that failed), the path stays unfilled and names no file, never another seat's: `handed-off` then
+  refuses it as missing, until the role command is typed again. With no `{seat}` the setting is taken as it is. No
+  setting of this repository uses it, and no named seat has been run live.
 - **The hook entries.** Gate 1 needs a Stop entry, and a third PreToolUse entry (`Bash|PowerShell`) to see a
   commit made in a shell: a project keeps today's gate 1 until its settings have the shell entry. Gates 4 and 5 need
   two PreToolUse entries, on the agent tool and the read tool. None of the three is on `*`; gate 2 needs the PreCompact entry in its new form. `/compaction-roleopt`
@@ -338,6 +397,45 @@ step of the role's own cycle ("The gates", above); a fault inside a gate lets th
    the state only. A window that is not a role hears nothing. Input that is not JSON stays silent.
    - **A failed seat claim is not on this channel.** Its line comes each time the role command is typed, it is not
      kept in the state, and `status` does not show it. The seat files are an authority matter: `docs/seat-files.md`.
+   - **A state file that cannot be written** (v2.7.2). After ten refused replaces the write raises and its temporary
+     file is removed. Before, the state was dropped in silence. A change of the cycle's state is saved before its
+     event is logged, so no line claims a change the state did not take. A refusal of gates 1, 2, 4 and 5 is saved
+     before it is logged or given.
+     - **A gate whose refusal cannot be saved** fails open: the turn ends, the call runs, the compaction is not held.
+     - **Once the refusal is saved it is given,** also when a later write of the same run fails. A hold of gate 2 is saved
+       with its count, so its bound of 10 stands. Where the write that puts the state back then fails, the state stays
+       compacting, with the state it left kept beside it, and the next tool call puts it back; until then gate 4 judges on
+       that kept state, so its refusals stand, and `handed-off` still opens it.
+     - **No window is held for good.** With a file that can never be written, gates 1, 2, 4 and 5 refuse nothing. With one
+       that fails at a run's second write, gate 1 blocks once for a record and once for a boot, gate 2 holds at most 10
+       times, and gates 4 and 5 open by their own acts.
+     - **`booted` and `handed-off`** exit 1 and say to run the command again. A `handed-off` whose save failed has marked
+       nothing. Where the mark, or the end of the boot, is saved, the command exits 0, also when the write after it fails.
+       Gates 3 and 6 say what is wrong whether or not the state can be written. With a file that can never be written
+       neither command can pass, and nothing waits for them: the other gates refuse nothing then.
+     - **A prompt or post-tool hook** says the fault at each run while it lasts, after its own text: the short-step line,
+       the hand-over line and the line of a held compaction are still said. A crossing the state could not take is made
+       and logged at the next reading. A typed role command does the same for a role the state already holds; at a role's
+       first boot there is no such text, and only the fault line is said.
+     - **The session-start hook** still gives its order to boot again. When its state cannot be saved, the state on the
+       disk is the last cycle's, and **the coming cycle may go unwatched.** After a hand-over no line comes, gates 2, 4 and
+       5 do not hold until the next compaction, and `booted` passes with no checks. Without one, those gates can act on the
+       old cycle's line, and the hand-over opens them. The fault line says so and names the act: run `status` between
+       steps, and hand over when its last reading is past the hand-over line it prints. The compaction after that hand-over
+       starts a watched cycle again. `status` prints the reading's age: one that stays old means that the file still cannot
+       be written.
+
+     The Stop, pre-tool and pre-compact hooks cannot carry
+     a line: they leave it in `<session id>.json.say` beside the state, and the next prompt or post-tool hook says it.
+     One write is still dropped in silence: the board note's time, whose loss only repeats the look.
+   - **A state file that cannot be read** (v2.7.2). A session's state that is there and cannot be read (cut short,
+     no JSON object, or a read refused) is no longer taken for a missing one, which left the gauge silent and wrote
+     over the file. It is left as it is. A prompt or post-tool hook says so once for those bytes, and a session-start
+     hook and a typed role command every time; the Stop, pre-tool and pre-compact hooks let the call
+     through without a line. `status` names the file and exits 1; `booted` and `handed-off` exit 1. A typed role
+     command says it, moves a file whose bytes are no state to `<session id>.json.unreadable` and starts a new one:
+     what the old state held, the cycle and a hand-over among it, is lost. A missing file behaves as before, and the
+     config files (`roleopt.json`, `atrio.json`, the settings files) are read as before.
 2. **A gauge that cannot run: the harness's notice.** The hook command ends in `|| exit 1`, and a missing interpreter
    exits 1 with a line on stderr. A hook that fails with a code other than 2 does not block; the harness shows the
    user its hook-failed notice (Claude Code docs, hooks reference, "Exit code output"; `docs/harness-facts.md`). The
@@ -353,7 +451,7 @@ step of the role's own cycle ("The gates", above); a fault inside a gate lets th
    given. It prints one line and exits 1 when unhealthy: the session and its role, the hook modes that have run and
    when, the last reading and its age, the capacity and its source (`profile` or `legacy`), the last fault. It is
    unhealthy when it finds no session, when no hook has run for the session, when no prompt hook has run (the hooks
-   are not installed), or when a fault is unresolved. It reads the per-session state in `roleopt-state` under the config folder
+   are not installed), when its state file cannot be read, or when a fault is unresolved. It reads the per-session state in `roleopt-state` under the config folder
    (`ROLEOPT_STATE_DIR` when set, else `CLAUDE_CONFIG_DIR`, else `~/.claude`), not a file in the repository.
 
 Projects keep their old hook command (`2>/dev/null || true`) until `/compaction-roleopt` runs there again; it still
