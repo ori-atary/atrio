@@ -59,22 +59,20 @@ No sub-agent of mine runs.
   install off Windows. Open with the CTO: findings A13, A15; items 86, 92.
 
 ## Messages received, not yet handled
-- `atrio-20261222-14/bench-tl/3`, 09:55, for tonight, one message back: atrio-bench `board/proposals/key-relay.md` (read only): the real API key held by
-  the chain's proxy, which ends TLS for the model service's host. Four questions: choice 1 or 2, with Claude Code as shipped; does `NODE_EXTRA_CA_CERTS` suffice
-  for the 2.1.354 binary and does behaviour change; which paths and body fields the relay refuses and lets through; what breaks for ATRIO. Mark read, inferred,
-  not known. It follows `-14/architect/2` (atrio-bench `board/consults/atrio-20261222-14-2.md`). Windows: "ATRIO bench TL agent" or "ATRIO bench team leader".
+None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench TL agent".
 
 ## Messages sent, not yet acknowledged
-None. (`atrio-20261222-12/architect/1`, SeatWords, is acked: all five points go into its fix round; no second reading unless a meaning changes.)
+`atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: choice 1, an allow list of paths and body fields, tests with a dummy first; the bench TL files it
+in atrio-bench. The CTO's `/cto/13`: if it has not passed by 17:00, choice 2. Left to the CTO: the subprocess scrub off once the relay has passed.
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
 - The bench TL: `atrio-20261222-14/bench-tl/1` (answered by `-14/architect/1`, accepted and filed in atrio-bench, `board/consults/atrio-20261222-14-1.md`)
-  and `/bench-tl/2` (answered). The CTO's rulings `-14/cto/3` and `/cto/4` bind that design.
+  and `/bench-tl/2` and `/bench-tl/3` (answered). The CTO's rulings `-14/cto/3` and `/cto/4` bind that design.
 - The CTO: `atrio-20261222-15/cto/1` (answered) and `/cto/2` (accepted; pieces 1 to 3 start tonight under brief `-22-16`; version 3 does not wait for the listing).
 - The TL: `atrio-20261222-12/tl/1` (answered); `atrio-20261219-1/tl/20` (done, the hold is on), `/tl/18` (done), `/tl/14`, `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
 - Earlier ids: this file at `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-12/architect/2`; `-22-15/architect/2`; `-22-14/architect/3`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- Next ids of mine: `-22-12/architect/2`; `-22-15/architect/2`; `-22-14/architect/4`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/6`; `seat/architect/26`
