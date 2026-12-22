@@ -1,19 +1,17 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 06:32 local.
+Refreshed: 2026-12-22 07:00 local.
 
 ## Decisions waiting
 
-- 2.8's wording, all of it in one go, at head `eff3746` (`atrio-20261222-6`; the new models' wording is in it). Recommended: yes.
 - The six unmerged remote branches (four `design/*`, `issue/atrio-20261214-11-standard`, `issue/atrio-20261215-2-readme`) and the 12 `ceo-trio` branches kept locally (their remotes deleted, `atrio-20261219-1/cto/3`): keep or delete. Recommendation after v2.7.1.
 - Where the records live after the tag (A a `board` branch, B a separate repository, C batched commits). Recommended: A, decided in the brief.
 
 ## Next for the CEO
 
-- His go on the exact platform words in README.md and docs/vision.md for v2.7.2 (`docs/consults/atrio-20261222-11.md`, with the link of `atrio-20261219-1/cto/23`). He chose on 12-22: v2.7.2 ships signed on Linux only, then 2.8 (`2026-12-22-v2-7-2-signed-on-linux-only.md`).
+- v2.7.2's release note and the commit to tag: his go, once the cut is final and the public check is green there. He has decided how it ships and its platform words, and 2.8's wording (`board/decisions/2026-12-22-*`).
 - When he has a minute: the text of the outside review of v2.7.1 that he holds (three more ways past the guard); 2.8's guard lane needs it (`atrio-20261219-1/cto/23`).
-- 2.8's wording: one go for all of it, at head `eff3746`.
 - If the public check still lags in the morning: his yes to clear the old waiting runs, which v2.7.2's release would wait behind (`atrio-20261219-1/cto/18`); and his go on the small mend to `check.yml` (item 154). Recommended: yes to both.
 - A fresh `/bench-tl` window (close the old one): its next brief is ready, `atrio-20261222-10`, 20M / 30M, no key and no run.
 - First thing: a fresh `/atrio-vscode-tl` window, which ends the hand-over buttons (one small fault left). There, his yes to push its state file, and to two small edits its Team Lead made to its own role skill (12-19 and 12-22; `atrio-20261222-4/cto/6`).
