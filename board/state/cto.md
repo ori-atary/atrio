@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 14:25 local: v2.8 is released; the README proposal (part B of `-17`) is read whole and taken to the CEO with the manual's opening and the website; ATRIO's measured benchmark run is about to start or goes. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 14:26 local: the measured setup is repeated once; v2.8 is released; the README proposal (part B of `-17`) is read whole and taken to the CEO with the manual's opening and the website; ATRIO's measured benchmark run is about to start or goes. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: v2.8 tagged (DONE 14:05); the VS Code panel good (0.6.0 released, DONE); the benchmark, ATRIO at v2.8 against plain on ONE task, running; two Team Leads at work; the plugin forward.
@@ -17,7 +17,7 @@ Last event covered: 2026-12-22 14:25 local: v2.8 is released; the README proposa
 
 ## Mine next, in this order
 1. **The CEO's three answers, asked 14:25,** recommended yes to each: (1) the new README text and "Docs" at the top leading to this repository; (2) the manual's opening and its links; both as `docs/proposals/readme-and-manual-opening-v2-8.md` words them (main, 6959cd9); (3) the website's outdated facts corrected and published. On yes: decision files with his words. (1) and (2): the TL builds them on a branch, a fresh review, a go record with `paths: [README.md, docs/manual.md]`, and one merge run with others of its kind. (3): the vscode TL is free and takes it, repository `atriostandard-website` (not cloned here): the platform box (v2.7.1, "no role has run on Linux", "macOS is untested"), "two skills", "a fix for resumed sessions is in progress", the docs' "v2.7", and each page's copy of facts.md checked first.
-2. **The bench TL's next word:** the measured setup saved, the run started, the run over. Then: end the hold, the figures to the CEO in tokens with their limits, and ask about the setups (facts.md says one of seven ended unarmed; `-14/tl/38` said two of six late or not at all). A setup that the save refuses is not repeated before my word. Preparation: 271.7M at 14:10, up to 290M (`-14/cto/25`).
+2. **The bench TL's next word:** the first measured setup was refused by our own save (`-14/tl/44`, our fault); it is repeated once (`-14/cto/27`), then the run starts by itself; a second refusal goes to the CEO. Next: the setup saved, the run started, the run over. Then: end the hold, the figures to the CEO in tokens with their limits, and ask about the setups (facts.md says one of seven ended unarmed; `-14/tl/38` said two of six late or not at all). Preparation: 280.6M at 14:26, up to 295M.
 3. **After the hold** (`-6/cto/28`): NamedTests' merge run; then the CEO's `/atrio` window of 15 minutes (role changes and section 7, its first real run, watched as a test). **Ask him for no time before the TL's word that it is ready.** He confirms there the second Team Lead, proposed as `plugin`. Then MergeLimit's run (his yes: `2026-12-22-go-merge-limit-90-minutes.md`).
 4. **Brief `atrio-20261222-16`** (the plugin's pieces 1 to 3, seat `tl-plugin`) is on `main`; send `-16/cto/1` when the window has opened the seat. Nothing published without his yes. Its merge runs are asked of me (STANDARD §1), never of the first Team Lead.
 5. **Then with him:** fresh role windows (the CTO's drops the reference skill), the .vsix of 0.6.0 installed at that moment (a reload ends every role panel), this machine's skills from v2.6 to v2.8 (every project here), a refresh of his page "ATRIO Near Future".
@@ -28,7 +28,7 @@ Last event covered: 2026-12-22 14:25 local: v2.8 is released; the README proposa
 ## The windows
 - **TL** ("Atrio team lead orchestration", tl generation 3): in work: the window's texts in a fix round, NamedTests, GuardQuote28, PR 14. Next rulings `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/29`, `atrio-20261222-12/cto/7`. PR 16's run needs a new sign-in by the CEO.
 - **Architect** ("Atrio architect agent", generation 3): parts A and B of `-17` are done (10M / 16M). Next ruling `atrio-20261222-17/cto/4`.
-- **bench TL** ("ATRIO bench TL agent", still its old window): its code is frozen at the reviewed head after d34af65; the last practice ended in a merge on Opus 5.6 (`-14/tl/42`: setup 4.05M, team 5.7M, all three seats passed the guard's test). **Its window stays until the measured run has ended;** then a fresh one is asked of the CEO. The two measured runs carry no dollar cap, every other session does. Next rulings `-10/cto/10`, `-14/cto/27`.
+- **bench TL** ("ATRIO bench TL agent", still its old window): its code is frozen at the reviewed head after d34af65; the last practice ended in a merge on Opus 5.6 (`-14/tl/42`: setup 4.05M, team 5.7M, all three seats passed the guard's test). **Its window stays until the measured run has ended;** then a fresh one is asked of the CEO. The two measured runs carry no dollar cap, every other session does. Next rulings `-10/cto/10`, `-14/cto/28`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): `-13` is accepted, no brief now; free for the website. Next ruling `-13/cto/13`.
 - **Sub-project TLs** bring questions to me, not to the CEO; a publishing yes they take from him in their own window, or in his plain words recorded by me.
 
@@ -53,11 +53,11 @@ Last event covered: 2026-12-22 14:25 local: v2.8 is released; the README proposa
 - None.
 
 ## Messages sent, not yet acknowledged
-- None. `atrio-20261222-14/cto/26`, `atrio-20261222-6/cto/28` are acked; `atrio-20261222-17/cto/3` is done.
+- Sent 14:26, the ack awaited: `atrio-20261222-14/cto/27` to the bench TL. `atrio-20261222-14/cto/26`, `atrio-20261222-6/cto/28` are acked; `atrio-20261222-17/cto/3` is done.
 - To the CEO, open: the three answers of item 1 above; item 153; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/29`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/43`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`; `atrio-20261222-17/architect/3`. Next brief id: `atrio-20261222-18` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/29`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/44`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`; `atrio-20261222-17/architect/3`. Next brief id: `atrio-20261222-18` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
