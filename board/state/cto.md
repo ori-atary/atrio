@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 10:53 local: **v2.7.2 is RELEASED** (tag at 5d3e75f, 10:48; clean install from the public copy shown; release page out). The CEO said "Yes to 1,2,3": the release, v2.8's three texts, the benchmark's two measured runs without the dollar cap. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 10:54 local: **v2.7.2 is RELEASED** (tag at 5d3e75f, 10:48; clean install from the public copy shown; release page out). The CEO said "Yes to 1,2,3": the release, v2.8's three texts, the benchmark's two measured runs without the dollar cap. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, then `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: ONE release named **v2.8** (no v2.8.1; several Team Leads included), tagged; the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -18,7 +18,7 @@ Last event covered: 2026-12-22 10:53 local: **v2.7.2 is RELEASED** (tag at 5d3e7
 
 ## Mine next, in this order
 1. **Before v2.8's merge run: a new hold,** to the bench TL, the vscode TL and the Architect; and the TL's proposal on the 60 minutes.
-2. **v2.8's joined branch** may start since 10:48 (`atrio-20261222-6/cto/15`): its head comes to me early; I write ONE go record (`branch:`, `head:`, `paths:`) from the three records below, with the proof that the approved texts are word for word in it.
+2. **v2.8's joined branch** is in work since 10:48 and holds the cut too (`/tl/7`: one review, one merge run; the note's text comes to me; its line on the live cycle waits for the result): its head comes to me early; I write ONE go record (`branch:`, `head:`, `paths:`) from the three records below, with the proof that the approved texts are word for word in it.
 3. **The CEO's go on v2.8's texts is recorded:** `2026-12-22-go-v2-8-wording.md` (eff3746), `-go-v2-8-several-team-leads-wording.md` (c5dc429), `-go-v2-8-public-check-triggers.md` (e8e3e25). Conditions: the named seat's live cycle before the tag, else its two texts stay out; `check.yml` seen working on GitHub before its merge.
 4. **The guard lane is out of v2.8** (both first reviews FAIL; `atrio-20261222-6/cto/14`; the CEO is told): its fix round starts once the joined branch is in review; v2.8's note must say that it moved again; the details stay private.
 5. **Brief `atrio-20261222-16`,** before the second Team Lead opens: the plugin's pieces 1 to 3 of `docs/consults/atrio-20261222-15.md`, 13M / 21M, limit 26M, seat `tl-plugin`, branches only until v2.8's tag, nothing published without his yes. That page is untracked on disk until v2.8's tag: never commit it; the Architect pushes it.
@@ -57,7 +57,7 @@ Last event covered: 2026-12-22 10:53 local: **v2.7.2 is RELEASED** (tag at 5d3e7
 - To the CEO, open: v2.8's version lines in README.md and docs/vision.md (asked 10:53, `atrio-20261222-6/cto/16`); item 153 (asked again 09:58); one click for the panel's pull request, D, A and B in one (`design/0.6.0-tls-screens`, asked 10:25), later the yes to release 0.6.0; the 0.5.0 release page is dropped (told him: 0.6.0's takes its place); `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/6`; `atrio-20261222-6/architect/2` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/9`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/16`; `atrio-20261222-12/tl/2`; `atrio-20261222-14/architect/3`; `atrio-20261222-12/architect/1`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/7`; `atrio-20261222-6/architect/2` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/9`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/16`; `atrio-20261222-12/tl/2`; `atrio-20261222-14/architect/3`; `atrio-20261222-12/architect/1`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
