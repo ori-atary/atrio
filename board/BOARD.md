@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 03:05 local.
+Refreshed: 2026-12-22 05:04 local.
 
 ## Decisions waiting
 
@@ -15,6 +15,7 @@ Refreshed: 2026-12-22 03:05 local.
 
 - The one sentence for the gauge's setup text (v2.7.2): his go, early in the morning.
 - 2.8's wording: one go for all of it, at head `eff3746`.
+- If the public check still lags in the morning: his yes to clear the old waiting runs, which v2.7.2's release would wait behind (`atrio-20261219-1/cto/18`); and his go on the small mend to `check.yml` (item 154). Recommended: yes to both.
 - First thing: a fresh `/atrio-vscode-tl` window, which ends the hand-over buttons (one small fault left). There, his yes to push its state file, and to two small edits its Team Lead made to its own role skill (12-19 and 12-22; `atrio-20261222-4/cto/6`).
 - With 2.8's tag: 2.8.1's grant, the faster merge check (item 22), and who the first outside user is (`docs/consults/atrio-20261222-9.md`).
 - The AGENTS.md text of PR 14: his go; the text is ready with the Architect's added line, not urgent.
