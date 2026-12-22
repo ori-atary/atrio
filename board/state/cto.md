@@ -4,12 +4,12 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 10:50 local: **v2.7.2 is RELEASED** (tag at 5d3e75f, 10:48; clean install from the public copy shown; release page out). The CEO said "Yes to 1,2,3": the release, v2.8's three texts, the benchmark's two measured runs without the dollar cap. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 10:51 local: **v2.7.2 is RELEASED** (tag at 5d3e75f, 10:48; clean install from the public copy shown; release page out). The CEO said "Yes to 1,2,3": the release, v2.8's three texts, the benchmark's two measured runs without the dollar cap. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, then `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: ONE release named **v2.8** (no v2.8.1; several Team Leads included), tagged; the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
 - **His answers:** one joined release; the benchmark's key from today, before the tag; until 2027-01-05 a limit is twice the central estimate and crossing it is reported, not a stop (never in a text that ships, never told to the benchmark's arms); the plugin comes with version 3.
-- **v2.7.2** (`atrio-20261219-1`): released; go `2026-12-22-go-v2-7-2-release-note.md`. NOTHING touches the gauge, its hooks, their setup text or STANDARD §8 in v2.8: it stands on this signature. This machine's skills links still run v2.6: moving them is asked with v2.8. The brief's acceptance is still to be written, on the TL's report.
+- **v2.7.2** (`atrio-20261219-1`): released; go `2026-12-22-go-v2-7-2-release-note.md`. NOTHING touches the gauge, its hooks, their setup text or STANDARD §8 in v2.8: it stands on this signature. This machine's skills links still run v2.6: moving them is asked with v2.8. Its spend is in (`/tl/23`): about 640M, an estimate, against 611M central and the 630M ceiling. Its acceptance is still to be written, against its Definition of Done, line by line.
 - **v2.8** (`atrio-20261222-6` and `-12`): Words28 (go at eff3746), Templates28 (93dcbea), SeatWords (c5dc429), SeatForms, SeatGuard and PublicCheck154 (54a574e) are built and green (10:20); GuardQuote28 is out. One joined branch, one fresh review, one merge run after v2.7.2's tag. Matcher28, PR 16's run and PR 14, 11, 13 come after v2.8. The TL's times: the joined head reviewed 10:45 to 12:15 local, then about 70 minutes.
 - **Before v2.8's tag, no exception:** one whole live cycle of a named Team Lead, on Windows, beside the review (12M, limit 24M; `-12/cto/2`, `/cto/4`). After the tag: the output trial, his `/atrio` window, the pilot's figures.
 - **v2.8's merge run may not fit its 60 minutes:** v2.7.2's took 56 on a quiet machine, against 32 last night; the TL looks for the cause and brings a proposal before that merge.
@@ -57,7 +57,7 @@ Last event covered: 2026-12-22 10:50 local: **v2.7.2 is RELEASED** (tag at 5d3e7
 - To the CEO, open: item 153 (asked again 09:58); one click for the panel's pull request, D, A and B in one (`design/0.6.0-tls-screens`, asked 10:25), later the yes to release 0.6.0; the 0.5.0 release page is dropped (told him: 0.6.0's takes its place); `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/22`; `atrio-20261222-6/tl/6` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/9`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/16`; `atrio-20261222-12/tl/2`; `atrio-20261222-14/architect/3`; `atrio-20261222-12/architect/1`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/6` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/9`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/16`; `atrio-20261222-12/tl/2`; `atrio-20261222-14/architect/3`; `atrio-20261222-12/architect/1`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
@@ -86,6 +86,7 @@ Last event covered: 2026-12-22 10:50 local: **v2.7.2 is RELEASED** (tag at 5d3e7
 - A rebase with `--autostash` in the shared checkout sets aside other roles' unsaved files too: at 10:20 on 2026-12-22 it met the TL's commit, died unseen behind a hidden error and left the checkout "rebasing" for 11 minutes. Nothing was lost. Rebase only when a push is refused.
 - Never search the whole temp folder: it took over two minutes and loaded the disk during a merge run (2026-12-22). Look at named paths, with a `timeout`.
 - Write a date to the CEO in words: he read "12-13" as January.
+- This window used 61M in the 3.6 hours to 10:52 on 2026-12-22, more than any other: each tool call re-reads the whole context. An ack that asks nothing goes into the state file with the next real event, not in a round of its own.
 - Open no large reference skill in this window: it comes back after every compaction (about 22,000 tokens). Send the helper.
 - At each boot read the standard's sections before `booted`: a boot skipped them on 2026-12-22.
 - Price work as calls times the context carried, for workers and reviewers alike; cap both near 150k by sizing.
