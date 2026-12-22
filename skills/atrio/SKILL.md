@@ -494,7 +494,9 @@ Then name the launch commands and the one decision left, if any. A command rule 
 ## 7. Open a second Team Lead
 Only when the CEO asks for one, in a project that is already set up. Do this section alone: no audit, no study, no
 arming. STANDARD §1 says what a second TL is.
-1. **Three values and two skills.** `<p>-tl` is the TL's role and `<board>` the board folder:
+1. **Three values and two skills.** First check the gauge: the file that the gauge's hooks in
+   `.claude/settings.local.json` run must hold `def seat_spec`. If it does not, change nothing, and tell the CEO that the
+   gauge must be updated first. `<p>-tl` is the TL's role and `<board>` the board folder:
    - `.claude/roleopt.json`, on the role `<p>-tl`: `"named": true`;
    - on the same role: `"state_file": "<board>/state/{seat}.md"`;
    - `.claude/atrio.json`, in `write_allowlist` for `<p>-tl`: `<board>/state/tl.md` becomes `<board>/state/{seat}.md`;
