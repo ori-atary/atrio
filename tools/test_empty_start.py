@@ -165,6 +165,7 @@ def go(place, mode, ceiling=5_000_000, minutes=2.0):
 
 def test_a_whole_sitting_passes_every_mark_and_leaves_a_record(place):
     info, code, marks, work = go(place, 'good')
+    assert 'release file 9, its source' in es.render({**info, 'release': '9', 'installed': None}, [], str(work))
     assert set(marks.values()) == {es.PASS}, marks
     assert code == 0 and info['ended'] == es.WRITTEN
     assert [t['kind'] for t in info['turns']] == ['command'] + ['answer'] * 5 + ['page']
@@ -193,6 +194,7 @@ def commit_all(folder):
 def test_the_record_names_a_linked_clone_by_its_commit(place, tmp_path):
     clone, skills = tmp_path / 'clone', Path(os.environ['CLAUDE_CONFIG_DIR'], 'skills')
     shutil.move(skills, clone / 'skills')
+    (clone / 'install.py').write_text('x', encoding='utf-8')
     head = commit_all(clone)
     try:
         skills.symlink_to(clone / 'skills', target_is_directory=True)
@@ -209,10 +211,9 @@ def test_only_the_installers_release_folder_is_called_a_release(tmp_path):
     skill = tmp_path / 'skills' / 'atrio'
     skill.mkdir(parents=True)
     assert 'commit unknown' in es.installed_text(str(tmp_path), '9')
-    (tmp_path / 'other').mkdir()
-    (tmp_path / 'other' / 'x').write_text('x', encoding='utf-8')
+    (skill / 'RELEASE.md').write_text('x', encoding='utf-8')
     commit_all(tmp_path)
-    assert 'the clone at' in es.installed_text(str(tmp_path), '9')  # the layout of a clone: nothing tells them apart
+    assert 'commit unknown' in es.installed_text(str(tmp_path), '9')
     kept = tmp_path / 'atrio-releases' / 'v9' / 'skills'
     kept.mkdir(parents=True)
     shutil.move(skill, kept / 'atrio')
@@ -346,6 +347,15 @@ def test_the_tool_works_through_a_link_to_its_folder(place, tmp_path):
     done = subprocess.run([sys.executable, str(link / 'tools' / 'empty_start.py'), 'run', '--model', 'm',
                            '--work', str(link.parent / 'w'), '--max-budget-usd', '7'], capture_output=True, text=True)
     assert 'add --yes' in done.stderr, done.stderr
+
+
+def test_without_git_nothing_is_made(place, monkeypatch):
+    work = place('good')
+    which = shutil.which
+    monkeypatch.setattr(es.shutil, 'which', lambda name: None if name == 'git' else which(name))
+    with pytest.raises(es.Refused, match='git is not on PATH'):
+        es.run(work, 'm', 7, 1, 1)
+    assert not os.path.exists(work)
 
 
 def test_run_without_yes_starts_nothing(place, capsys):

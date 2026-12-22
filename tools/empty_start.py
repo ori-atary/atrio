@@ -106,8 +106,8 @@ NUMBERED = re.compile(r'question\s+(\d+)\s+of\s+(?:at most\s+)?(\d+)', re.I)  # 
 NOT_TESTED = (
     "The setup's first step (from 2.8), which writes the `ATRIO_PY` variable and may ask for a new window: it was set "
     "in the run's environment, so that the step finds it done. A newcomer without it meets that step first.",
-    'The commits of the setup and its own record under `.claude/`: the run ends once the charter is on disk, which may '
-    'be before them, and no mark looks at them.',
+    'The commits of the setup after the first, empty one, and its own record under `.claude/`: the run ends once the '
+    'charter is on disk, which may be before them, and no mark looks at them.',
     'The push of the setup to a remote: the made-up project has none.',
     'Arming the guard, `/compaction-roleopt` and the first start of a role: the person asked for the files only.')
 PAGE_WORDS = ('CHARTER.md', 'BACKLOG.md', 'PROFILE.md', 'README', 'git init', 'launch')
@@ -210,7 +210,8 @@ def installed_text(cfg: str, release: str) -> str:
     if os.path.normcase(skill).startswith(os.path.normcase(releases + os.sep)):
         return f'release {release}'
     commit = _git(skill, 'rev-parse', '--verify', 'HEAD')
-    if not commit or _git(skill, 'rev-parse', '--show-prefix') != 'skills/atrio/':
+    ours = _git(skill, 'ls-files', '--', 'RELEASE.md', '../../install.py').split()  # not just any repository around it
+    if not commit or len(ours) != 2 or _git(skill, 'rev-parse', '--show-prefix') != 'skills/atrio/':
         return f'a folder of its own, commit unknown (its release file says {release})'
     changed = ', with uncommitted changes' if _git(skill, 'status', '--porcelain', '--', '..') else ''
     return f'the clone at {commit}{changed} (its release file says {release})'
