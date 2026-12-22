@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 13:04 local: v2.8 is merged at cbc69bdf, its public check runs on GitHub, the hold is ended; the note and the tag are asked of the CEO. The panel's 0.6.0 is released and accepted. MergeLimit has his yes and waits for a time I name. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 13:04 local: v2.8 is merged at cbc69bdf, its public check is green, the hold is ended; the note and the tag are asked of the CEO. The panel's 0.6.0 is released and accepted. MergeLimit has his yes and waits for a time I name. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: v2.8 tagged (one release, several Team Leads included); the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -17,7 +17,7 @@ Last event covered: 2026-12-22 13:04 local: v2.8 is merged at cbc69bdf, its publ
 - **Models** (`2026-12-22-go-models-5-6.md`): CTO and TL Opus 5.6 medium; Architect and reviewers Opus 5.6 high; workers and helpers Sonnet 5.6 medium. Claude Code 2.1.354.
 
 ## Mine next, in this order
-1. **v2.8 is merged at cbc69bdf2e2a4f2cc5b4f19c8b9436c4ef83c5ae** (13:04; 6250 passed, 5 skipped), the hold is ended (`-6/cto/27`). The public check there: run 51041111003, in progress; the TL tells me when all three systems are green. **The CEO is asked for the note and the tag, given green.** On his yes: his go record, then item 2 from the tag on.
+1. **v2.8 is merged at cbc69bdf2e2a4f2cc5b4f19c8b9436c4ef83c5ae** (13:04; 6250 passed, 5 skipped), the hold is ended (`-6/cto/27`). The public check there, run 51041111003, is green on all three systems (`-6/tl/22`, read by me 13:27). **Only the CEO's yes to the note and the tag is missing** (asked 13:04). On his yes: his go record, then item 2 from the tag on.
 2. **Then v2.8's road:** the public check (about 30 minutes), the note with the commit to him, his go, the tag (`docs/releases.md` step 4), the scratch install, the release page (`gh release create` with the note's section), then "tagged" to the TL, the bench TL (its swap) and the Architect.
 3. **After v2.8's tag, with him:** his `/atrio` window (15 minutes: role changes and section 7, its first real run, watched as a test; the TL has the steps), the second Team Lead's line, fresh role windows (the CTO's drops the reference skill), this machine's skills from v2.6 to v2.8 (every project here), a refresh of his page "ATRIO Near Future".
 4. **Brief `atrio-20261222-16`,** before the second Team Lead opens: the plugin's pieces 1 to 3 of `docs/consults/atrio-20261222-15.md`, 13M / 21M, limit 26M, seat `tl-plugin`, branches only until v2.8's tag, nothing published without his yes. That page is untracked on disk until v2.8's tag: never commit it; the Architect pushes it.
@@ -52,11 +52,11 @@ Last event covered: 2026-12-22 13:04 local: v2.8 is merged at cbc69bdf, its publ
 - None.
 
 ## Messages sent, not yet acknowledged
-- Sent 13:04, the end of `hold/v28-run` (`-6/cto/27`) to all; no ack needed but the bench TL's; `atrio-20261222-6/cto/26` is acked. `atrio-20261222-13/cto/9` is acked: the vscode TL quotes the CEO's "Go" (10:47 local) to a two-part message, the pull request and the release; he has now said it plainly. `atrio-20261222-14/cto/22` is acked. `atrio-20261222-6/cto/22` and `/cto/23` are acked. `atrio-20261222-14/cto/21` is acked. `atrio-20261222-6/cto/21` is acked (TL handed over in place).
+- Sent 13:04, the end of `hold/v28-run` (`-6/cto/27`) to all, acked by the bench TL (still its old window; its code is final and frozen at 92103f3, reviewed; the practice on 1995a31 runs in it, so it is not cleared before the end); `atrio-20261222-6/cto/26` is acked. `atrio-20261222-13/cto/9` is acked: the vscode TL quotes the CEO's "Go" (10:47 local) to a two-part message, the pull request and the release; he has now said it plainly. `atrio-20261222-14/cto/22` is acked. `atrio-20261222-6/cto/22` and `/cto/23` are acked. `atrio-20261222-14/cto/21` is acked. `atrio-20261222-6/cto/21` is acked (TL handed over in place).
 - To the CEO, open: **the note and the tag of v2.8** (asked 13:04); the fresh bench window (he is clearing the old one, about 12:29); item 153; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/21`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/30`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/22`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/32`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
