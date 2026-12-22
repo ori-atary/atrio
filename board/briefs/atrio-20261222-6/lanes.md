@@ -227,6 +227,7 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 12:19 UTC Lane HarnessMap43: the fixes are in at 9e7eb21 (Sonnet 5.6; about 86k of context); a fresh Opus 5.6 delta review is running.
 - 2026-12-22 12:17 UTC Lane HarnessMap43: opened on `/cto/28` (3): the AGENTS.md draft stays in the page, with a note on top; one Sonnet 5.6 worker makes should-fixes 1, 3, 4, 5 and the three Nices of `board/reviews/duet-item-43-harness-map-fbc33afb.md`.
 - 2026-12-22 12:16 UTC PR 14: PASS-WITH-MINORS at fbc33afb, no must-fix, five should-fixes; record `board/reviews/duet-item-43-harness-map-fbc33afb.md`. One question on its AGENTS.md draft is with the CTO; the fixes follow the answer.
 - 2026-12-22 12:16 UTC Lane D: the `/atrio` window's texts are drafted outside the repository and in review (the Architect; a fresh Opus 5.6 reviewer). Nothing is applied before the CEO's window.
