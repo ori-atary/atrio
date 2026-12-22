@@ -167,7 +167,8 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 - **The three role windows run in the same permission mode,** or messages between them wait for approval
   (`docs/adopting.md`, "One rule for the windows").
 - **The public check is new, and it is not what decides a merge.** Since 2026-12-20 the suite runs on a clean
-  Ubuntu runner and a clean Windows runner at each push to `main` and to a lane's branch
+  Ubuntu runner and a clean Windows runner at each pull request and at each push to `main` or to a lane's branch
+  that changes anything outside `board/`; on a lane's branch a newer push ends the older run
   (`.github/workflows/check.yml`, merged at `ed349fd`), and since 2026-12-21 on a clean macOS runner too, with a
   second job for the plugins (`882976c`). It holds no secrets; a test that needs a signed-in Claude Code is skipped
   there. The merge tool does not read it: a merge still waits for the tool's own required check on the
