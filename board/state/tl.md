@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 18:40 UTC: **README-r2 is READY** at eb15686e2c3a90004721d69e68fb25560a3297c5 (PASS-WITH-MINORS, record `...-readme-r2-eb15686e.md`); its go is asked of the CTO, sent (`atrio-20261222-17/tl/5`); then a "Merging on its verdict" lane line, pushed, and its run. `tl/40` and the ack of `/cto/38` are sent; the withdrawn README branch is gone from `origin`. **`atrio-20261222-6/cto/38`: option A** (GuardQuote28's one fix, 3M / 5M; item 171 rests; the Architect is asked, `tl/40`). Before it: **GuardQuote28's merge run was STOPPED by me at 18:34 UTC,** nothing merged or pushed: a later review found a must-fix (a regression against `main`) in 161a0a88 itself; I reproduced it, and its record says FAIL. Both delta reviews of GuardGaps171's fix round FAILED; the lane is challenged again. The README's old heads are void; lane README-r2 is open (`atrio-20261222-17/cto/7`). LocalMerge is merged at f958cf9d, its public check green. The Architect's e3b81a0b (consult 19 cleaned) is pushed, and its public check is not read yet. No merge run is on; the CTO's push is in; the Architect's cleaned docs are in (85af3fdd) and it holds its pushes until I say the runs are over. Seat generation 3.
+Last event covered: 2026-12-22 18:41 UTC: **README-r2's merge run is on** (eb15686e2c3a90004721d69e68fb25560a3297c5, the go of `atrio-20261222-17/cto/8`), output `<scratch>/atrio-merge-readme-r2.txt`; after a compaction look there and at `git log origin/main` first; no commit or push on `main` during it. When it is over: the lane line, one line to the CTO and the Architect (docs/INDEX.md:63 is the Architect's), the public check. `tl/40` and the ack of `/cto/38` are sent; the withdrawn README branch is gone from `origin`. **`atrio-20261222-6/cto/38`: option A** (GuardQuote28's one fix, 3M / 5M; item 171 rests; the Architect is asked, `tl/40`). Before it: **GuardQuote28's merge run was STOPPED by me at 18:34 UTC,** nothing merged or pushed: a later review found a must-fix (a regression against `main`) in 161a0a88 itself; I reproduced it, and its record says FAIL. Both delta reviews of GuardGaps171's fix round FAILED; the lane is challenged again. The README's old heads are void; lane README-r2 is open (`atrio-20261222-17/cto/7`). LocalMerge is merged at f958cf9d, its public check green. The Architect's e3b81a0b (consult 19 cleaned) is pushed, and its public check is not read yet. No merge run is on; the CTO's push is in; the Architect's cleaned docs are in (85af3fdd) and it holds its pushes until I say the runs are over. Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M), **`atrio-20261222-12`** (40M / 62M, and 3M / 5M apart) and, for one lane, **`atrio-20261222-17`** (3M / 5M).
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. Never in a text that ships.
 
@@ -18,8 +18,8 @@ v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M), **
 - **Private guard gaps:** no detail in the board, a commit, a pull request or a pushed branch before the fix merges.
 
 ## Work in flight (agent task ids, brief ids)
-**Running:** GuardQuote28's fix worker (a498451f015b248d9). No merge run is on.
-**Next steps:** 1. README-r2's run on the CTO's go (its old branch is deleted everywhere). 2. GuardQuote28's fix: worker, a short review of the delta from 161a0a88, its run with `--local-branch`. Item 171: nothing before the Architect's answer. 3. PR 14's run in the free gap.
+**Running:** GuardQuote28's fix worker (a498451f015b248d9). README-r2's merge run.
+**Next steps:** 1. README-r2's run ends. 2. GuardQuote28's fix: worker, a short review of the delta from 161a0a88, its run with `--local-branch`. Item 171: nothing before the Architect's answer. 3. PR 14's run in the free gap.
 
 **The CEO's `/atrio` window is DONE:** d836ea3, record 3bfc42e. No second Team Lead now (`82fb539`).
 
@@ -51,11 +51,10 @@ Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the 
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-17/tl/5` to the CTO: README-r2's head, for the go record.
 - `atrio-20261222-6/tl/40` to the Architect: the question on the guard's root (`architect-question-root.md` in the private folder); the answer comes to `architect-answer-root.md`.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261222-6/cto/31` to `/cto/38`; `atrio-20261222-17/cto/4` to `/cto/7`. Mine: up to `atrio-20261222-6/tl/40` and `atrio-20261222-17/tl/5`.
+- `atrio-20261222-6/cto/31` to `/cto/38`; `atrio-20261222-17/cto/4` to `/cto/8`. Mine: up to `atrio-20261222-6/tl/40` and `atrio-20261222-17/tl/5`.
 
 ## Messages drafted, not sent
 - None.
