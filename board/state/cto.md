@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 10:57 local: **v2.7.2 is RELEASED** (tag at 5d3e75f, 10:48; clean install from the public copy shown; release page out). The CEO said "Yes to 1,2,3": the release, v2.8's three texts, the benchmark's two measured runs without the dollar cap. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 10:58 local: **v2.7.2 is RELEASED** (tag at 5d3e75f, 10:48; clean install from the public copy shown; release page out). The CEO said "Yes to 1,2,3": the release, v2.8's three texts, the benchmark's two measured runs without the dollar cap. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, then `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: ONE release named **v2.8** (no v2.8.1; several Team Leads included), tagged; the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -97,7 +97,7 @@ Last event covered: 2026-12-22 10:57 local: **v2.7.2 is RELEASED** (tag at 5d3e7
 - Read the Definition of Done line by line before accepting; run `atrio_check.py --record` on every record.
 
 ## Local procedures
-- Write a ruling, scope or hold into the brief first, then send it.
+- Write a ruling, scope or hold into the brief first, then send it; the state file is the LAST write of a turn, after the messages, or gate 1 holds the turn.
 - A push of board files only ends its last commit's subject with `[skip ci]`; never one with docs, code or a merge.
 - Time: `date -u -d '+2 hours'` in the command that writes a time; never type one.
 - Shared checkout: commit only own paths (`git add -- <path>` for new files), then push. Only when the push is refused:
