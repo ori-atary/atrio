@@ -6,6 +6,8 @@ text only and waits for the CEO's go.
 **Asked by:** the CEO, 2026-12-21, with seven other pieces of work; not yet recorded in `board/decisions/`.
 **Written:** 2026-12-21, on `main` at `7cbc0f0`, outside the role windows. No role window and no live run stands
 behind it.
+**Settled since (2026-12-22):** L1 and L2 are measured in consult `atrio-20261222-7`: today's average boot is 94,000
+tokens, so 1.4 and the figures of 2.3 built on it are too high, and part 1 of that consult replaces section 8's texts.
 
 **Marks.** *Measured*: read from this repository's transcripts or runs, by the record named. *Counted*: characters
 counted here at `7cbc0f0`. *Estimate*: characters divided by 2.7, rounded up, the ratio of consult
