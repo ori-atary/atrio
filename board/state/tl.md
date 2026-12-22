@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 08:52 UTC (v2.7.2 is TAGGED at 5d3e75f; v2.8's joined branch is being built; the Architect is released). Seat generation 3.
+Last event covered: 2026-12-22 08:53 UTC (v2.7.2 is TAGGED at 5d3e75f; v2.8's joined branch is being built; the Architect is released). Seat generation 3.
 v2.7.2 is tagged. Open briefs: 
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -29,7 +29,7 @@ v2.7.2 is tagged. Open briefs:
 
 ## Work in flight (agent task ids, brief ids)
 **Two agents are running:** worker `a8e8bd42e819178b9`, lane **Joined28**, `issue/atrio-20261222-6-joined28` from `main`: cherry-picks the six lanes, proves the gated texts word for word, tests, and pushes ONCE. Helper `a932a0f550c826e3b`: why the full suite took 56 minutes, and the remedy.
-**v2.7.2 IS TAGGED at 5d3e75f** (10:48 local, `atrio-20261222-6/cto/15`; the public check green on all three systems); "released" to the Architect as `atrio-20261222-12/tl/3`, with two docs items for v2.8 (`docs/seat-files.md`, `docs/harness-facts.md`). Its final spend is told (`atrio-20261219-1/tl/23`): about 640M of 752M, an estimate.
+**v2.7.2 IS TAGGED at 5d3e75f** (10:48 local, `atrio-20261222-6/cto/15`; the public check green on all three systems); "released" to the Architect as `atrio-20261222-12/tl/3`; both of its docs items are done. Its final spend is told (`atrio-20261219-1/tl/23`): about 640M of 752M, an estimate.
 **THE CEO'S THREE GOES ARE IN:** `board/decisions/2026-12-22-go-v2-8-several-team-leads-wording.md` (c5dc429), `2026-12-22-go-v2-8-public-check-triggers.md` (e8e3e25), beside `2026-12-22-go-v2-8-wording.md` (eff3746). His conditions: the named Team Lead's whole live cycle before the tag, or both of its texts stay out;
 `check.yml` seen working on GitHub before its merge. **When the joined head stands: its hash to the CTO at once** (it writes the one go record), then the review and the live cycle side by side, and look that the push's run started; a gated line that had to change goes to the CTO first.
 **Before the merge run:** the 60-minute proposal to the CTO, and the CTO's hold on the other teams.
@@ -78,10 +78,10 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
-- None that needs an answer. The CTO has `atrio-20261222-12/tl/2` (the page) and `atrio-20261222-6/tl/6` (the probe), and read both. The Architect: `atrio-20261222-12/tl/3` (released; two docs items, an answer is due before v2.8's merge run).
+- None that needs an answer. **Promised to the Architect:** the live cycle's record when it is in (it then corrects `docs/gauge-failures.md`), and a line BEFORE v2.8's merge run starts (it pushes no docs from then on). Its two docs pages are on `main` (941de8b, e690203).
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/15`; `atrio-20261222-12/cto/1` to `/cto/5`; `atrio-20261222-6/architect/1`; `atrio-20261222-12/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/15`; `atrio-20261222-12/cto/1` to `/cto/5`; `atrio-20261222-6/architect/1`; `atrio-20261222-12/architect/1`, `/architect/2`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
