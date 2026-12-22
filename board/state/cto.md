@@ -60,12 +60,13 @@ Last event covered: 2026-12-22 08:48 local: THE CEO ANSWERED (`2026-12-22-one-re
 - None. The CEO's page "ATRIO Near Future" (private artifact, slug b3b11a81-2f2b-4157-a08d-36edcb0f7a12) was last updated at 08:19; his three answers are in; refresh it at v2.7.2's tag.
 
 ## Messages sent, not yet acknowledged
+- `atrio-20261222-15/cto/1` to the Architect (the plugin's road to version 3; wanted by 14:00), `atrio-20261222-6/cto/13`, `atrio-20261222-12/cto/3` and `/cto/4` to the TL, `atrio-20261222-13/cto/4` to the vscode TL: sent by 08:49.
 - `atrio-20261222-14/cto/9` and `/cto/10` to the bench TL, `atrio-20261222-6/cto/11` and `/cto/12` to the TL (a 0.5M probe of long-lived headless seats on the lab's sign-in once the merge run ends, then its trial folders and that sign-in leave the Linux machine, aimed at 11:00; PR 16's run then needs a new sign-in by the CEO), all four acked; `-14/cto/8` sent before (`/cto/7` acked: 8 to 9 hours to both arms, 6 to plain alone); `atrio-20261222-6/cto/10` and `atrio-20261222-12/cto/2` to the TL, sent 08:42, both acked (SeatForms is open; Matcher28 waits for the next release with the role skills' text; the guard lane goes last on the joined branch; `/cto/9` acked: the joined head 10:45 to 12:15 local, then about 70 minutes; its page of gated texts about 09:30; the guard lane decided at 11:30; one named live cycle before the tag, 10M / 15M; the output trial and the `/atrio` window after it). Asked of the CEO: the key before the tag and tonight's run; no separate 2.8 tag, and the guard lane not waited for past 14:00; the plugin with one standard for each project.
 - `atrio-20261222-4/cto/11` and `-13/cto/3` to the vscode TL, sent 08:36; the ack comes with its next message.
 - To the TL, 08:42: send the merge commit the moment the run ends, then the public check there. Its lanes GuardQuote28, PublicCheck154 and SeatWords are open since about 08:41. It may push my board commits with its own.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/2`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/5`; `atrio-20261222-14/architect/2`; the acks of `-12/cto/1` and `-14/cto/1`. Next brief id: `atrio-20261222-15`.
+- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/2`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/5`; `atrio-20261222-14/architect/2`; the acks of `-12/cto/1` and `-14/cto/1`. Next brief id: `atrio-20261222-16`.
 
 ## Messages drafted, not sent
 
