@@ -493,21 +493,26 @@ Then name the launch commands and the one decision left, if any. A command rule 
 
 ## 7. Open a second Team Lead
 Only when the CEO asks for one, in a project that is already set up. STANDARD §1 says what a second TL is.
-1. **Three values.** `<p>-tl` is the TL's role and `<board>` the board folder:
+1. **Three values and two skills.** `<p>-tl` is the TL's role and `<board>` the board folder:
    - `.claude/roleopt.json`, on the role `<p>-tl`: `"named": true`;
    - on the same role: `"state_file": "<board>/state/{seat}.md"`;
    - `.claude/atrio.json`, in `write_allowlist` for `<p>-tl`: `<board>/state/tl.md` becomes `<board>/state/{seat}.md`.
 
    `{seat}` is written as it stands: the tools fill it with the window's seat.
+
+   No tool fills a skill's text. So in `.claude/skills/<p>-tl/SKILL.md` and `.claude/skills/<p>-tl-oldtonew/SKILL.md`,
+   every `<board>/state/tl.md` becomes `<board>/state/<seat>.md`, and each says once that `<seat>` is this window's
+   seat: `tl` for `/<p>-tl`, `tl-<name>` for `/<p>-tl <name>`. The boot of `<p>-tl` also gets: where that file is
+   missing, first write it with the headings STANDARD §8 lists for a state file, then read it.
 2. **One page, then the writes.** Show each line as it is and as it will be, and the push as section 3 step 5 names
    it. On the CEO's yes, change those lines only, commit by the road section 2 step 7 gives for governing files, and
    push where a remote exists.
-3. **Read the three values back** from the files. If one differs from step 1, open no second TL.
+3. **Read the three values and the two skills back** from the files. If one differs from step 1, open no second TL.
 4. **Tell the CEO,** in plain words:
    - open a new window with the TL's launch line, name the window after the seat, and type `/<p>-tl <name>`; the name
      is a lower-case letter, then up to 15 lower-case letters or digits;
    - run this step again after any `/compaction-roleopt`: it may write `roleopt.json` without these values, and then
-     `/<p>-tl <name>` would take the first TL's seat;
+     `/<p>-tl <name>` would take the first TL's seat. It may also change the two skills;
    - no signing run has seen a named seat.
 
 Then write the record (section 6) and end.
