@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 08:00 local. Re-booted in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1; the benchmark, adoption and VS Code beside them.
+Last event covered: 2026-12-22 08:01 local. Re-booted in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1; the benchmark, adoption and VS Code beside them.
 
 ## Now
 - **v2.7.2** (`atrio-20261219-1`): the CEO chose to ship it signed on Linux only (`2026-12-22-v2-7-2-signed-on-linux-only.md`) and approved the platform words (`2026-12-22-go-v2-7-2-platform-words.md`). Linux is signed at 7f109de; both Windows runs failed, causes confirmed (`/cto/19` to `/cto/22`). NOTHING may change the gauge, its hooks, their setup text or STANDARD §8 before the tag, nor in 2.8. The cut is branch `issue/atrio-20261219-1-cut272` (a0f8ea3 before the approved texts). PR 15 is merged; PR 12 is merging.
@@ -57,7 +57,7 @@ Last event covered: 2026-12-22 08:00 local. Re-booted in place. THE CEO IS AWAKE
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261219-1/cto/26` to the TL, sent 08:00; it answers with the merge commit, then with the public check there.
+- `atrio-20261219-1/cto/26` to the TL, sent 08:01; it answers with the merge commit, then with the public check there. I told it that I push nothing more to main until its merge is in: hold every push, board files too.
 - `atrio-20261222-4/cto/8` to the vscode TL, sent 07:39; the ack comes with its next message.
 
 ## Message ids handled since the last hand-over
