@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 00:09 UTC (Words28 ready for the CEO and sent to the CTO; Templates28 ready; CIGate1's second merge run going). Seat generation 3.
+Last event covered: 2026-12-22 00:11 UTC (`atrio-20261222-6/cto/4` acked: one phrase of Words28 being changed; CIGate1's second merge run going). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M central, 550M ceiling, every window counted) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -25,13 +25,13 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; grant 400M centra
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**No sub-agent is running.** One shell task: `bagfsho2j`, CIGate1's merge (`tools/merge.py` at 8fdf73e, started 23:16 UTC; the
+**Running agent:** Words28's one-phrase worker (Sonnet, item 35, from a7c7cfb; its id is in the agents list). One shell task: `bagfsho2j`, CIGate1's merge (`tools/merge.py` at 8fdf73e, started 23:16 UTC; the
 first run hit the suite's 3,600 s limit, no test failed; if this one does too, find the cause before a third).
 
 **Next, in this order:**
-1. **Lane Words28 (2.8 A): READY FOR THE CEO** at a7c7cfb46c119aa5eeee2fdc561a261224afd6d5 (record on main, with the list for the CEO's page); sent to the CTO
-   as `atrio-20261222-6/tl/2`. It waits for the CEO's go at that head, then merges after v2.7.2's tag. One should-fix is open on purpose (the record,
-   "where git does not ignore it", SKILL.md 188-189 and 375): fold it only with a change the CEO asks for.
+1. **Lane Words28 (2.8 A):** passed at a7c7cfb46c119aa5eeee2fdc561a261224afd6d5; the CTO read it whole and agrees. `/cto/4`: item 35's one phrase goes in, then one short
+   Opus check of that commit, its record (copy the gated-files list from the a7c7cfb record), and the new FULL head to the CTO. Nothing else is folded.
+   Then it waits for the CEO's go at that head and merges after v2.7.2's tag.
 2. **Lane Templates28 (2.8 B): READY** at 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7 (record on main); merges after A, both after v2.7.2's tag.
 3. **When CIGate1 lands:** read its MERGED line and the public check at that commit, then:
    - merge **Monitor149** (`issue/atrio-20261219-1-monitor149`, 69d73196335f273bf12a4788865e8ad5ea9685b6), then **Spend127** (PR 9,
@@ -76,10 +76,10 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 
 ## Messages sent, not yet acknowledged
 - 2026-12-21 23:55 UTC to the CTO and the Architect: handed over in place (no reply needed). The Architect holds docs commits until "released".
-- 2026-12-22 00:09 UTC to the CTO, `atrio-20261222-6/tl/2`: lane A ready for the CEO; an ack is owed.
+- 2026-12-22 00:09 UTC to the CTO, `atrio-20261222-6/tl/2`: lane A ready for the CEO; acked with `/cto/4`.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`; `atrio-20261222-6/cto/1` to `/cto/3`; `atrio-20261222-6/architect/1`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`; `atrio-20261222-6/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; the night plan.
 
 ## Messages drafted, not sent
 - None.
