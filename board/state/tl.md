@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 04:53 UTC (PR 12 passed at 99cb172 and merges after PR 15, which is merging; the cut waits for PR 12's suite count). Seat generation 3.
+Last event covered: 2026-12-22 04:59 UTC (the CEO chose A; PR 15 is merging, PR 12 is ready after it; the cut waits for the suite count, a delta review and the go on its gated texts). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620M ceiling since `/cto/20`, every window counted; about 553M at 04:27 UTC: the spend tool's 502.3M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -35,11 +35,10 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, 620
   After PR 12's merge: put its suite count in the note's [OPEN], then ONE delta review of the whole change since a0f8ea3, then the head to the CTO with `ack atrio-20261219-1/cto/23`. **NOT MERGED before the CEO's word** (`/cto/22` (c)); the CTO writes the README's merge go.
   The README line and `docs/vision.md` (the Architect's wording plus the record's link) are swapped only AFTER the CEO's go on both texts. The two docs phrases say "since 2026-12-22": check the date at the tag; merge and tag on one day. The Architect's `docs/facts.md` lines (29, 111, 115, 118, 158) land with the cut or before the tag.
 - **The release note** is `skills/atrio/RELEASE.md` on the cut's branch; the draft in the brief's folder is superseded. The support matrix is done (`docs/facts.md`). Stale docs rows at the tag, for the Architect when the hold ends: `docs/facts.md` "Version", "Install", "Platforms"; `docs/adopting.md` line 18 and its release rows.
-- **THE SIGNINGS ARE STOPPED** (`/cto/20` (e)). Windows failed twice: run 1 on mark 8 (the workload), run 2 on mark 12 and the leg "stale state file" (gate 1 never blocks twice in one
-  continued turn; STANDARD §8 says so). Causes in the lane lines, both confirmed by the CTO's helper. The CTO recommends A; the mend (item 158) goes into the next signed release (`/cto/22`, `docs/consults/atrio-20261222-11.md`). **WAITING for the CTO, who asks the CEO:** A ship signed on Linux only; B mend gate 1 (also a
-  sentence of §8, so a CEO go on the text; Linux signed again too; about 28M / 40M and a lane, my guess 3M / 6M); C a rerun, which I advised against. Start no run, no mend, no reviewer before the answer.
+- **THE CEO CHOSE A** (`board/decisions/2026-12-22-v2-7-2-signed-on-linux-only.md`): v2.7.2 ships signed on Linux only, then 2.8. The mend of gate 1 (item 158) goes into the next signed release; no run and no mend before that.
+  **Swap no gated text and merge no gated path before the CTO sends the go record** (asked now: the exact README and vision texts, and 2.8's wording at eff3746).
 - **LINUX IS SIGNED** at 7f109de: `board/reviews/signing-v2.7.2-linux-20261222.md`. It holds while nothing of the signed mechanism changes (the gauge, its hooks, their setup text,
-  STANDARD §8): **until the tag nothing touches them** unless the CEO chooses B.
+  STANDARD §8): **until the tag nothing touches them**.
 - **Evidence** (keep; it holds the account's address, never publish it): `<scratch>/atrio-linux-run2-evidence`, `<scratch>/atrio-signing-v272-win-20261222` (session 97c9a1b4),
   `<scratch>/atrio-signing-v272-win2-20261222` (session dc1a3b13); in the lab `~/atrio-trial/run1`, `run2`, `bootopen`, `bootopen2`, `bootopen3`. The lab's folders and sign-in stay until
   the bench TL's isolation check is planned (`/cto/19` (e)).
@@ -83,7 +82,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 ## Messages sent, not yet acknowledged
 - 2026-12-22 04:41 UTC to the CTO, `atrio-20261219-1/tl/15` (acks `/cto/21`, `/cto/22`): answered by `/cto/23`, whose ack goes with the cut's reviewed head.
 - 2026-12-22 04:34 UTC to the Architect, `atrio-20261219-1/tl/14`: hold docs; acked, it holds.
-- 2026-12-22 04:27 UTC to the CTO, `atrio-20261219-1/tl/13` and its addition (option B changes a sentence of §8), with the ack of `/cto/20`: the stop; answered by `/cto/21`: the CEO chooses this morning.
+- 2026-12-22 04:27 UTC to the CTO, `atrio-20261219-1/tl/13` and its addition (option B changes a sentence of §8), with the ack of `/cto/20`: the stop; answered by `/cto/21`: the CEO chose A.
 - 2026-12-22 04:37 UTC to the CTO and the Architect: booted again in place, `booted` passed (no reply needed). All older messages are answered.
 
 ## Message ids handled since the last hand-over
