@@ -206,6 +206,13 @@ board note").
   a `## Product acceptance (CTO)` heading whose first paragraph begins `**Accepted`. A brief sent back, or with no
   such part, still warns.
 
+- **Two briefs with a shared area, as a warning** (brief `atrio-20261222-12`). A brief's `to:` names a Team Lead's
+  seat (`TL`, or `TL <name>`), and its `area:` line lists the folders and files it may change. Two briefs in work, for
+  different seats, whose areas share a path get one `WARN` line: it names both briefs, both seats and the path, and
+  its owner is the CTO. A folder and a file in it are shared. A brief is in work until its product acceptance is
+  recorded, as above; a consult's request is not one. A brief with no `area:` is never compared, so write it on both.
+  Patterns are not read (a closing `/**` apart), and `--record` does not look at `area:`.
+
 **What it prints.** One `STALE` line for each fault, then one `WARN` line for each warning, each as
 `<file>:<line>: <message> (<owner>)`. The owner is the CTO for the page and the briefs, and the TL for a lane file.
 At most 50 lines are printed and the rest are counted. The closing line is `ok    board records: none stale` or

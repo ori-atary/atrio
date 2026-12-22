@@ -407,6 +407,13 @@ def test_the_brief_holds_the_short_parts_and_the_full_form_adds_five():
     assert "Not authorised:" in text and "Default:" in text
 
 
+def test_the_brief_names_a_seat_and_an_area():
+    front, rest = template("brief.md").split("\n---\n", 1)
+    assert "\nto: TL\n" in front and "\narea: [<" in front
+    note = one_line(rest)
+    assert "`to:` names a seat: `TL`, or `TL <name>` for a named one" in note and "`area:` lists" in note
+
+
 def test_the_lane_file_holds_the_challenge_the_five_tl_parts_and_the_report():
     handoffs_say("brief-building lives in section 4 step 1 of v2.6")
     said = lowered(section(STANDARD, "## 4.", "## 5."))
@@ -640,6 +647,7 @@ def faults_of(check, text, path, form):
 def brief_fills(text, form, keep=None):
     text = fill(text, [(r"^id: <p>-<yyyymmdd>-<n>", "id: t-20261201-1"), (r"^date: <yyyy-mm-dd>", "date: 2026-12-01"),
                        (r"^form: short", "form: " + form), (r"# Brief <id>:", "# Brief t-20261201-1:"),
+                       (r"^area: \[<[^\]\n]*>\]", "area: [src/x]"), (r"^<The front matter[^\0]*?Delete this note\.>\n", ""),
                        (r"<New work[^<>]*>", "New work, asked by the CEO. The budget is 5M tokens."),
                        (r'<"None", or at most[^<>]*>', "None.")]
                 + ([(r"<Accepted or Sent back>", "Accepted"), (r"<the report's id>", "the report in the lane file"),
