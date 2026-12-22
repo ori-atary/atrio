@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 12:41 UTC (the short-step warning came at 281k: no new sub-agent; the window's texts are READY, the CTO told; one reviewer finishes; next events: its verdict, the CTO's answer to `tl/31`, the end of the hold). **`hold/bench-atrio-run` IS ON** (acked): until it ends by name no merge run, no large test run, no container; it may last longer, the benchmark's setup is being repeated. Seat generation 3.
+Last event covered: 2026-12-22 12:47 UTC (past the short-step line: no new sub-agent before the hand-over; NO sub-agent runs; the window's texts are READY; GuardQuote28's delta FAILED and waits for the CTO's answer to `tl/32`). **`hold/bench-atrio-run` IS ON** (acked): until it ends by name no merge run, no large test run, no container; it may last longer, the benchmark's setup is being repeated. Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M) and **`atrio-20261222-12`** (40M / 62M, and 3M / 5M apart).
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. Never in a text that ships.
 
@@ -18,9 +18,7 @@ v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M) and
 - **Private guard gaps:** no detail in the board, a commit, a pull request or a pushed branch before the fix merges.
 
 ## Work in flight (agent task ids, brief ids)
-**One reviewer runs (Opus), asked to finish:**
-- `a9d1d44d017510909`: GuardQuote28's delta at e170db3c, both sides; verdict also in `review3-verdict.md`, findings only in `review3.md`, both in the private folder.
-Look for a compaction in its transcript, then record the verdict.
+**No sub-agent runs.**
 
 **The CEO's `/atrio` window** (brief 6 lane D; brief 12 section 7). All in `<scratch>/atrio-window-28/`: `window-steps.md`, `sources.md`, `apply.py`, `check.py`, the `.new` texts. Part A: role texts. Part B: seat `tl-plugin`, `/atrio-tl plugin`, brief `atrio-20261222-16` (on `main`; its area meets none of my work). Both fix rounds are in, both commits and both ways back were tried. **The texts are READY** (last check passed; the CTO told, `tl/31`). **Next:** NamedTests' merge, then my word to the CTO, who sets the hold on the other roles (step 1) and asks the CEO for the time. `apply.py` stops if `main` changes one of its 11 targets.
 
@@ -28,7 +26,7 @@ Look for a compaction in its transcript, then record the verdict.
 
 **Lane MergeLimit READY** (60 to 90 min): `issue/atrio-20261222-6-mergelimit`, a8e0632deea1c9e173f5dd9cd9052ab07884da04, PASS-WITH-MINORS; the CEO's yes is in `board/decisions/2026-12-22-go-merge-limit-90-minutes.md`. Push nothing to `main` during its run.
 
-**Lane GuardQuote28:** `issue/atrio-20261222-6-guardquote28`, e170db3ca1ebc2d024805a8c46966744e4db61b8, LOCAL, never pushed before its merge. 30a73acb passed two reviews with minors (`board/reviews/issue-atrio-20261222-6-guardquote28-30a73acb.md`); round 2 was the last (`/cto/29`): a must-fix now goes to the CTO. My rulings: a few forms stay refused, named on the page. After the hold, mine on this head: `tools/test_atrio_guard*.py` (four files), `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, the replay in `<scratch>/gq` (then delete that folder).
+**Lane GuardQuote28:** `issue/atrio-20261222-6-guardquote28`, e170db3ca1ebc2d024805a8c46966744e4db61b8, LOCAL, never pushed before its merge. 30a73acb passed two reviews with minors (`board/reviews/issue-atrio-20261222-6-guardquote28-30a73acb.md`); **e170db3c FAILED** its delta review: three must-fixes, all in the one loosened reading (`board/reviews/issue-atrio-20261222-6-guardquote28-e170db3c.md`; `review3.md` in the private folder, with tried mends). `/cto/29` allows no further round, so the CTO decides (`tl/32`): A, my advice, a fresh worker takes that reading out and keeps the rest, then a short delta review; B, the three tried mends and a delta review. My rulings: a few forms stay refused, named on the page. After the hold, mine on this head: `tools/test_atrio_guard*.py` (four files), `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, the replay in `<scratch>/gq` (then delete that folder).
 Private folder: `<scratch>/atrio-guardquote28-private/`.
 
 **Item 171, P1,** the guard's follow-up: 9M / 14M, limit 18M, a lane of brief 6, opened when GuardQuote28 is merged, private until its fix merges. Its list: OUT in `fixround2-rulings.md`, and `review3.md`.
@@ -49,9 +47,10 @@ Private folder: `<scratch>/atrio-guardquote28-private/`.
 
 ## Messages sent, not yet acknowledged
 - `atrio-20261222-6/tl/31` to the CTO (the window's texts are ready; what it needs).
+- `atrio-20261222-6/tl/32` to the CTO (GuardQuote28: A or B).
 
 ## Message ids handled since the last hand-over
-- `atrio-20261222-6/cto/26` to `/cto/29`; `atrio-20261222-14/cto/26`; `atrio-20261222-6/architect/9`. Mine: up to `atrio-20261222-6/tl/31`.
+- `atrio-20261222-6/cto/26` to `/cto/29`; `atrio-20261222-14/cto/26`; `atrio-20261222-6/architect/9`. Mine: up to `atrio-20261222-6/tl/32`.
 
 ## Messages drafted, not sent
 - None.
