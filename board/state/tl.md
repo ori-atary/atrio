@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 06:50 UTC (re-boot in place; ONE release, v2.8, no v2.8.1; item 154 has its PASS; SeatWords is built, with one gap to close). Seat generation 3.
+Last event covered: 2026-12-22 06:51 UTC (re-boot in place; ONE release, v2.8, no v2.8.1; item 154 has its PASS; SeatWords is built, with one gap to close). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -28,10 +28,10 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **6
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**Two workers and one shell task are running** (Sonnet 5.6; local commits only, NO push before v2.7.2's tag; each branch and worktree has the lane's name):
+**Four workers and one shell task are running** (Sonnet 5.6; local commits only, NO push before v2.7.2's tag; each branch and worktree has the lane's name):
 - **GuardQuote28** `ad2bf36fb98314a4e`, `atrio-20261222-6-guardquote28`: then two fresh Opus reviews (one hunts passes, one hunts wrong refusals). Never pushed before its merge.
-- **PublicCheck154**: PASS-WITH-MINORS at 3eeca7d (local). To start right after `booted`: a fresh worker for S1, N1, N2 of its record. Then the diff of `check.yml` to the CTO for the CEO's go. **Condition of its merge:** after its first push, a run is seen to start and a second push ends the first.
-- **SeatWords** built at bb4476a (local). To start right after `booted`: a fresh worker for the gap in ensures 4 (2.8.1's lane file). Then one Opus review and the Architect's reading. SeatWords and `check.yml` go to the CTO as ONE page (SeatWords alone if the other is late).
+- **PublicCheck154**: PASS-WITH-MINORS at 3eeca7d (local). Worker `a37eb2e1ada52e5cd` folds S1, N1, N2 of its record. Then the diff of `check.yml` to the CTO for the CEO's go. **Condition of its merge:** after its first push, a run is seen to start and a second push ends the first.
+- **SeatWords** built at bb4476a (local). Worker `a0d6e9fb628c4be2c` closes the gap in ensures 4 (2.8.1's lane file). Then one Opus review and the Architect's reading. SeatWords and `check.yml` go to the CTO as ONE page (SeatWords alone if the other is late).
 - **SeatForms** `abe958b53b5207264`, `atrio-20261222-12-seatforms` (from 93dcbea): then one Opus review.
 - **The named seat's live cycle:** the how is in `<scratchpad>/named-cycle-plan.md` (two turns, on WINDOWS in a scratch project, a second session holds plain `tl`), its pass conditions in 2.8.1's lane file. It starts when the joined head exists. A second run only if the first fails for a reason that is not the seat's own, 24M in all (`/cto/4`).
 - **PR 15 (ed815f8) and PR 12 (ec019d2) are merged.** The Architect's docs for v2.7.2 are in (1cba18c) and its docs line for the cut is given. It HOLDS docs until my "released", after the tag.
