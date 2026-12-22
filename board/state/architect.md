@@ -12,6 +12,14 @@ tag: no docs push. The pages are worded to be true before and after the tag.
 word for word, and a trial merge was clean. Gate 1's mend waits (item 158).
 **Generation 3;** the CTO is generation 4, the TL generation 3. Bash, not PowerShell (`fee4416`).
 
+**In flight since 08:50: brief `atrio-20261222-15`** (acked; wanted by about 14:00 local; 3M central, 6M ceiling): one page, `docs/consults/atrio-20261222-15.md`,
+what the plugin still needs before version 3, for the CTO and the CEO's eyes. Kept on disk, not pushed, until v2.8's tag. Nothing written yet. Read
+so far: findings A20 and A21, `docs/releases.md` step 6, `docs/adopting.md` (the plugin section), consult `-1213-1` part 2. Still to read: the publish and
+marketplace pages of Claude Code's docs (a `web-fetch` agent), `board/decisions/2026-12-13-ci-standard-copy-credential-and-percent.md` point 2 and
+`2026-12-13-launch-2027-and-platforms.md`, `standard_copy` and `drift` in `skills/atrio/atrio_adopt.py`, `board/BACKLOG.md` items 49, 53, 103, 153.
+**One release, v2.8, today; no v2.8.1** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): several Team Leads ship in it, and
+my docs line for it is wanted around midday. Budgets are doubled until 2027-01-05, in this project's own work only.
+
 **Next, in order:**
 1. **On the TL's "released", after the tag:** step 2. Proposed to the CTO: manual section 8 says nothing of a record made after gate 1's block;
    its sentence goes with item 158's mend, on the CEO's go. The manual's sections 6, 7, 9 and 12 were not read again for v2.7.2.
@@ -47,7 +55,7 @@ No sub-agent of mine runs.
 - `atrio-20261222-3`: five rulings, answered, gist with the CTO. The `Monitor` lane joins v2.7.2 (item 149).
 - `atrio-20261222-7`: accepted. Part 1 goes into 2.8 (`atrio-20261222-6/cto/3`; the state-file cap only in
   the hand-over skills, §8 untouched); part 3 is applied. PR 15 is ruled on there: merge as a document, one dated line first.
-- `atrio-20261222-9` (2.8.1 and the first outside user): accepted. The gauge's `{seat}` is merged and switched off. Owed after 2.8's tag:
+- `atrio-20261222-9` (several Team Leads, now in v2.8, and the first outside user): accepted. The gauge's `{seat}` is merged and switched off. Owed after 2.8's tag:
   lane SeatWords' wording read before the CEO.
 - **Owed later:** the live-boot rows for `boot_gate` in `docs/harness-facts.md` (consult `-18-1`); one forward line on
   `-17-2` before the benchmark's gate 3 (`-17-2/cto/1`; what is frozen, what the pilot measures); the old gauge keys go
@@ -59,8 +67,7 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 
 ## Messages sent, not yet acknowledged
-08:35, to the bench TL: `atrio-20261222-14/architect/2`, what the agents' containers may reach: an internal network per chain, a proxy that allows the
-model service's one host, the web tools denied, a probe from inside; it holds only if the key check (its L3.6) passes. The CTO has the gist.
+None. (`atrio-20261222-14/architect/2` is accepted; the bench TL filed it as `board/consults/atrio-20261222-14-2.md` in atrio-bench.)
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
@@ -68,7 +75,7 @@ model service's one host, the web tools denied, a probe from inside; it holds on
   and `/bench-tl/2` (answered). The CTO's rulings `-14/cto/3` and `/cto/4` bind that design.
 - The TL: `atrio-20261219-1/tl/20` (done, the hold is on), `/tl/18` (done), `/tl/14`, `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
 - Earlier ids: this file at `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-14/architect/3`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- Next ids of mine: `-22-15/architect/1`; `-22-14/architect/3`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/6`; `seat/architect/26`
