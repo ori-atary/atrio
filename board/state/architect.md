@@ -57,7 +57,7 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO benc
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-22/cto/1` (acked) and `/cto/2`; `atrio-20261222-20/cto/3`; `atrio-20261222-17/cto/7`; the hold `benchmark-figures`, no id.
-- The TL: `atrio-20261222-6/tl/40`, `tl/47` and `tl/48`, all answered (the last by `/architect/12`); its boot line of 22:3x, no id.
+- The TL: `atrio-20261222-6/tl/40`, `tl/47` and `tl/48`, all answered (the last by `/architect/12`, sent; no ack is due); its boot line of 22:3x, no id.
 - The bench TL: none.
 - Earlier ids: this file at `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-22/architect/3`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
