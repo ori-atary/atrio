@@ -80,6 +80,15 @@ before the tag.
      exercised:** a role that ignores the warning and pushes on. The role did not push on, so no gate had to refuse
      it. The CTO ruled that the run signs with that leg named as unproven live, covered by unit tests only
      (`atrio-20261216-2/cto/90`); the record and the release note both say so.
+   - **v2.7.2 is signed on Linux and not on Windows 11** (written on 2026-12-22). It changes the gauge, so it needs its own
+     signature, and its brief asks for one on each system. **Linux** (Ubuntu in WSL 2):
+     `board/reviews/signing-v2.7.2-linux-20261222.md`, for the mechanism at `7f109de`, on Claude Code 2.1.354, every mark
+     passed. The record says that the run was named a trial beforehand and counted afterwards (`atrio-20261219-1/cto/19`),
+     and that a first run had failed on the late reading. **Windows 11:** two runs, neither signed. In the first the run's
+     own task filled the window twice, so there were two compactions where mark 8 expects one. In the second a turn ended
+     with the state file older than the last decision, inside gate 1's known bound. The signings then stopped, by the CTO's
+     ruling `/cto/20`; the causes are in the lane file of brief `atrio-20261219-1`, the lines of 04:16 and 04:27 UTC. A
+     signature holds only while nothing of the mechanism differs between `7f109de` and the release's commit.
 2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
    The same change sets `version` in both tracked plugin manifests, `plugins/claude-code/.claude-plugin/plugin.json`
    and `plugins/codex/plugin.json`: the plugin check and its test fail while they differ from `RELEASE.md`.

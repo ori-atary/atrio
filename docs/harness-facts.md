@@ -28,8 +28,8 @@ relying on one.
   `docs/consults/atrio-20261212-2.md`. Long pages were read in windows, not whole; the settings reference was not
   opened. Paraphrases, none tested unless the row says so.
 - **Rows marked "for the platforms consult"** were read on 2026-12-13 through the docs agent for
-  `docs/consults/atrio-20261213-1.md`: paraphrases, long pages read in part, none tested. Every live row on this
-  page is from Windows 11; nothing here has been seen on Linux or macOS.
+  `docs/consults/atrio-20261213-1.md`: paraphrases, long pages read in part, none tested. A live row on this
+  page is from Windows 11 unless it says otherwise; nothing here has been seen on macOS.
 - **"docs" rows** name the page and section of the Claude Code documentation. Rows marked "read 2026-12-11" were read
   that day through a fetch that extracts page text, so their wording here is a paraphrase, not a quotation.
 

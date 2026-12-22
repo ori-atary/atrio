@@ -139,7 +139,10 @@ and says so.
 ## A late reading
 
 Merged on 2026-12-22 (`7f109de`) for v2.7.2, which is not tagged yet, as is all that this page marks "v2.7.2". Tested
-in the suite; read against the merged code that day; not yet seen in a live run. The two rules under it are
+in the suite, and read against the merged code that day. **Seen live the same day, headless, on Linux in WSL 2,** in the
+run that signed it there (`board/reviews/signing-v2.7.2-linux-20261222.md`): both lines were said at the first reading past
+them, and gate 5 refused four reads, one of them on an estimate 1,762 tokens too high. The wait running out was not seen. On
+Windows 11 two signing runs that day did not sign, for other causes (`docs/releases.md`, step 1). The two rules under it are
 `docs/architecture.md`, section 2, rules 18 and 19.
 
 Both tool hooks carry the call's id. Where a main-thread reply in the transcript's tail holds that call, its usage is
@@ -253,7 +256,7 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
 | 2 | The compaction | the pre-compact hook, run with `--may-hold` | an automatic compaction during a turn, past the short-step line and before `handed-off`, is held | run the hand-over. After 10 holds every try of that cycle passes and is logged as a miss. An idle compaction is never held |
 | 3 | The hand-over | the `handed-off` command | it refuses a state file that is missing, written before the short-step line, without the template's headings, over 1.5 times its cap, or not committed | mend the file and run the command again |
 | 4 | The spawn | the pre-tool hook, on the agent tool only | from the short-step line to `handed-off`: no spawn for a TL, and none for another seat while its state file is older than that line | `handed-off`; for the other seats, a current state file |
-| 5 | The big read | the pre-tool hook, on the read tool only | from the short-step line to the hand-over line, a Read larger than the room left before the hand-over line, by the exact size or an estimate ("A late reading"). The state file is always let through | read the file in parts |
+| 5 | The big read | the pre-tool hook, on the read tool only | from the short-step line to the hand-over line, a Read larger than the room left before the hand-over line, by the exact size or an estimate ("A late reading"). The state file is always let through, and during a boot the installation profile too | read the file in parts |
 | 6 | The boot | the `booted` command, with gates 1 and 4 | a boot does not end until the records show its steps; while it is open no spawn passes and the turn does not end | do the steps, then run `booted` |
 
 - **A boot that never ends** (v2.7.2). With the boot gate on, only `booted` ends a boot, so a role that never ran it
@@ -262,6 +265,8 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   and no crossing is logged until `booted`, so gate 6 refuses as before. Gate 2 keeps its bound of 10 holds. Gate 4's rule past the short-step line
   needs no event log, so it stands even where the boot's own rule fails open. Gate 5 also lets the installation
   profile be read while booting, since gate 6 asks for that read. The step measure still waits for the boot to end.
+  Seen live in three small runs on Linux on 2026-12-22: gates 4 and 5 refused past the lines with the boot open. Gate 2 was
+  not tried there.
 - **The keys.** `state_file`, a path from the project folder, switches on gates 1 to 5 and the step measure for
   that role. `boot_gate: true` switches on gate 6. A role with neither behaves as before the gates.
 - **A seat's own state file** (v2.7.2). `{seat}` in `state_file` is filled with the window's own seat, so that
@@ -361,7 +366,9 @@ logged; and a resumed session started a new boot whose first stop was blocked. T
 - **One miss, which is gate 1's bound seen live.** A turn that gate 1 had blocked for its open boot went on, made a
   record (a spawn), and ended 27 seconds after the block with the state file older than that record: let through and
   logged. The gate never blocks a turn that already goes on after a block, so a block spent on the boot leaves a later
-  record of the same turn unguarded. The next turn's end is checked again.
+  record of the same turn unguarded. The next turn's end is checked again. **Seen again on 2026-12-22,** in the second
+  Windows signing run: a sub-agent's answer arrived in a turn that gate 1 had already blocked, the role committed a decision
+  after its state file, and the turn ended. That run did not sign.
 - **A resume.** All three windows were resumed within a minute. Each kept its session and its event log, and the
   gauge started a new boot in each. The Architect's window, handed off, was compacted five seconds after its resume;
   gate 2 let that through, the hand-over being done (`docs/harness-facts.md`, the rows of 2026-12-19).
