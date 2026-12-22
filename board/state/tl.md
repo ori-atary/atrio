@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 03:54 UTC (the second Linux trial is running; lane A's last clause is being written, `atrio-20261222-6/cto/5`). Seat generation 3.
+Last event covered: 2026-12-22 03:57 UTC (the second Linux trial is in its last turn; lane A's clause is built at 62f1b76, its check is running). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 479.2M at 03:50 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -26,15 +26,16 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**One sub-agent is running:** lane A's worker (below). One shell task is: the second Linux trial. Gauge272 is MERGED (7f109de), told to the CTO, released to the Architect.
+**One sub-agent is running:** lane A's reviewer (below). One shell task is: the second Linux trial. Gauge272 is MERGED (7f109de), told to the CTO, released to the Architect.
 - **The second Linux trial signing,** task `bzs1zzqh4`, since about 03:52 UTC, about 7 min; fixture `~/atrio-trial/run2`, session dd018163-a035-4075-b46d-4c9e129c4d27;
   key source `none`, checked. When it ends: copy `<scratchpad>/trial-run2.err.txt` to `~/atrio-trial/run2/out/run.err.txt`; then `<scratchpad>/labmarks.sh` with run1 and the
   old session id changed: `sign_marks.py run --work ~/atrio-trial/run2 --claude-version 2.1.354`, the tokens, the sub-agent's model id, the effort. No record is written.
   The marks and trace scripts for run 2 are ready: `<scratchpad>/labmarks2.sh`, `labtrace2.sh`.
 - **Then the boot-open probe,** built and NOT started: `~/atrio-trial/bootopen`, session 7b54e7ad-ecf4-4cbc-98bc-363d4b1c2349, same launch form with its own paths. Its prompt
   leaves the boot open and passes both lines. Pass: `warning` and the hand-over line logged while `booting`; gate 4 refuses both spawns with the drain's words; gate 5 refuses the appendix.
-- **Lane A's last clause** (`atrio-20261222-6/cto/5`, 1M / 2M): worker `a0779b1e0ffbf58e0` (Sonnet 5.6) adds one commit on eff3746 in STANDARD §8, gate 5, and its test. Then one fresh
-  reviewer, reading only, on that commit; its record; then the new head to the CTO, with `ack atrio-20261222-6/cto/5` in that message. A later finding goes to the backlog.
+- **Lane A's last clause** (`atrio-20261222-6/cto/5`, 1M / 2M): BUILT and pushed at 62f1b76b5befd600982ed162362de7a0e519b6ec (one commit on eff3746, the ordered words only;
+  `skills/atrio` 208 passed). Reviewer `ae8e809b07c6680e5` (Opus 5.6), reading only, is running. Then: its record `...-words28-62f1b76b.md`, a lane line, and the
+  new head to the CTO with `ack atrio-20261222-6/cto/5` in that message. A later finding goes to the backlog.
 - A FAIL of either is a stop: tell the CTO, who asks the CEO about signing on Windows only. If both pass: tell the CTO, then the signings.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
 - Public checks: all of tonight's runs on GitHub were still queued at 02:29 UTC, and at 03:02 the last 40 on `main`. One must be read green at the cut's commit before the tag.

@@ -175,6 +175,7 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
   skills): the check in C, the skills in D, together.
 
 ## Lane states
+- 2026-12-22 03:57 UTC Lane Words28: the last clause of `/cto/5` is built at 62f1b76 (Sonnet 5.6, medium; one commit on eff3746): STANDARD §8, gate 5, the ordered words only, and the test that pins the sentence, now to its full stop; `skills/atrio` 208 passed, the test fails on the old text. One fresh Opus 5.6 reviewer is reading that commit.
 
 - 2026-12-22 00:13 UTC Lane Words28: PASS at eff3746886d0d6c21c5bee9dadb0340075213ffb (Opus 5.6, high; about 31k of context), nothing open; record `board/reviews/issue-atrio-20261222-6-words28-eff37468.md`. READY FOR THE CEO, sent to the CTO (`atrio-20261222-6/tl/3`). It merges on the CEO's go at this head, after v2.7.2's tag.
 - 2026-12-22 00:12 UTC Lane Words28: item 35 is in, head eff3746886d0d6c21c5bee9dadb0340075213ffb (Sonnet 5.6, medium; about 51k of context; one commit, one file); 176 targeted tests passed, 1 skipped. In its one-commit check (Opus 5.6, high).
