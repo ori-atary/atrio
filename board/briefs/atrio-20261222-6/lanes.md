@@ -304,3 +304,19 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 - 2026-12-21 23:12 UTC Lane Words28: BUILT at e910c74 (Sonnet 5.6, medium; about 172k of context; six commits, one per gated file). Ensures 1 to 4 and 7 met. Ensures 5 was written too wide (corrected above). Ensures 6 is open: `tools/test_docs_release_true.py` fails on the version line of `docs/facts.md`, which was outside the lane. A fresh Sonnet worker does ensures 8, 9 and 10 and closes 6; then the review.
 - 2026-12-21 23:01 UTC Lane Words28: ensures 8 and 9 added (`/cto/3`), before its review. The first worker built ensures 1 to 7 (six commits, tests running, about 162k of context); a fresh narrow Sonnet worker adds these two.
 - 2026-12-21 22:44 UTC Lane Words28: opened from main; a Sonnet 5.6 worker, then one Opus 5.6 review, the Architect's reading, then the CEO's page through the CTO. Merges after v2.7.2's tag.
+
+## Left for the backlog
+
+Not yet given to the CTO; moved here from the TL's state file on 2026-12-22.
+
+- From the merged lanes: the guard-test paragraph's three nices (record at 1995a319); the worker's and reviewer's definitions ask for one "not checked" line where v2.8's §5 asks for a line each (governing, an `/atrio` window); a project's own check with a hung child is not ended at the merge tool's limit on Windows (MergeLimit's record); the two-seats refusal's way back may not work in the same window (SeatGuard's lane line); PR 12's two Shoulds and three nices (record at 99cb172d); finding 18's smaller gauge faults, first the gate skipped without a word when the state lock is busy (`docs/proposals/v2-7-2-trimmed.md`; no entry in the backlog today); Gauge272's items 3 and 8 and its Nices (records at 5e85486e, 29178139, 5c11fd2f, 136931c1); Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1b76b); the form check not knowing the new parts (Templates28) and its "Not done" tie.
+- From the `/atrio` window's Open list: item 166's rest (who removes a test file that went through; the skill's hook off with no seat file); section 7 of `skills/atrio/SKILL.md` lists neither the sentence on another Team Lead's work nor the seat's name in the hand-over lines, so another project gets neither; "`install.ps1` links `skills/`" is out of date in the skills, the worker and the profile; `Monitor` in the role hooks' matcher; item 49's guard allowance, overtaken by item 152.
+
+## How a signing run is started
+
+- Config `<scratchpad>/sign_config_run3.json` (tuned; not the tracked one). Build a new folder, read the launch by `sign_fixture.py command`, start it capped in the background with
+  DISABLE_AUTOUPDATER=1, medium effort and `ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5` in its environment; read the key source (`none`) from the first event at once.
+- In the lab also: `env -i`, the config folder variable `~/atrio-lab/signin`, the program's folder on PATH; the clone `~/atrio-lab/atrio` pulled first. Launch lines: tasks `bzs1zzqh4` (lab), `bkp9dbp3l` (Windows).
+- Then `sign_marks.py run`; one fresh reviewer; `sign_marks.py record`. Tokens: only input, output, cacheRead and cacheCreation of the stream's last `modelUsage`; add them by hand to every spend figure.
+- **A lab run's launch:** the program in its plain capped form on the visible command line, `env -i` with each variable named, the prompt piped in and the stream
+  piped out through `tee` in the lab (the shell cannot open the lab's file share); lab scripts go in by `bash -s < file`. The line is in the transcript, task `bab24chz0`.
