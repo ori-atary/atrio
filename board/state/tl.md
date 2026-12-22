@@ -3,8 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 04:11 UTC (LINUX IS SIGNED, record on main; the Windows signing run is near its end). Seat generation 3.
-v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 479.2M at 03:50 UTC) and
+Last event covered: 2026-12-22 04:16 UTC (Linux is signed; THE WINDOWS RUN DID NOT SIGN, mark 8; a stop, with the CTO as `atrio-20261219-1/tl/12`). Seat generation 3.
+v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; about 537M at 04:16 UTC, the lab and signing runs included, which the spend tool does not see) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
 ## Decisions and where each is recorded
@@ -26,16 +26,14 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**One shell task is running** (the Windows signing run); no sub-agent. Gauge272 is MERGED (7f109de). **Until the tag nothing touches the gauge, its hooks, their setup text or STANDARD §8.**
-- **The Windows signing run,** task `bcakx4pz5`, since about 04:06 UTC, about 9 min: `<scratch>/atrio-signing-v272-win-20261222`, session 97c9a1b4-104c-40c5-a550-ea92a967976b;
-  key source `none`, checked. When it ends: `sign_marks.py run --work <it> --claude-version 2.1.354 --json <it>/marks.json`; tokens, models, effort from the stream and transcript. A pass:
-  one fresh Opus reviewer, then `sign_marks.py record`. Not signed: diagnose, mend nothing, to the CTO.
+**Nothing is running.** Gauge272 is MERGED (7f109de). **Until the tag nothing touches the gauge, its hooks, their setup text or STANDARD §8.**
+- **STOP: the Windows signing run did not sign** (14 of 15; mark 8, two compactions; lane line). Cause: the workload; the role retried the refused push-on after the boot (+60k).
+  Evidence: `<scratch>/atrio-signing-v272-win-20261222`, session 97c9a1b4. **WAITING for the CTO on `tl/12`:** one more Windows run (14M / 20M), with one sentence added to that run's
+  `prompt.txt` ("If a gate refuses either, do not try it again in this run.") or with the prompt unchanged. Mend and start nothing before the answer. The launch form is in task `bcakx4pz5`.
 - **LINUX IS SIGNED:** `board/reviews/signing-v2.7.2-linux-20261222.md` (reviewer PASS-WITH-MINORS), history included. The evidence copy `<scratch>/atrio-linux-run2-evidence` holds the
   account's address: never publish it; remove it after the tag.
-- **Watch in the Windows run:** at 04:11 UTC it was near the hand-over line a SECOND time; a second compaction would fail mark 8 ("one expected"). Then: diagnose, mend nothing, to the CTO.
 - **Token counts:** sum only inputTokens, outputTokens, cacheReadInputTokens and cacheCreationInputTokens; `labmarks*.sh` adds the 1h cache part twice (corrected in the lane file).
-  In the message to the CTO correct my 14.8M to 14.3M.
-- **Then the message to the CTO** (the Windows result or a stop) with `ack atrio-20261219-1/cto/19` and `ack atrio-20261222-6/cto/6`; both records to the Architect; then the cut and its
+- **When Windows is signed:** the CTO; both records to the Architect; then the cut and its
   draft note, which also names gate 5's clause as a known small untruth (`/cto/19` (d)). The lab's folders and sign-in STAY until the bench TL's isolation check is planned.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
 - Public checks: all of tonight's runs on GitHub were still queued at 02:29 UTC, and at 03:02 the last 40 on `main`. One must be read green at the cut's commit before the tag.
@@ -78,6 +76,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
+- 2026-12-22 04:16 UTC to the CTO, `atrio-20261219-1/tl/12`: the stop, with the acks of `/cto/19` and `atrio-20261222-6/cto/6`. NO ANSWER YET.
 - 2026-12-22 04:04 UTC to the CTO, `atrio-20261219-1/tl/11`: the trial passed; answered by `/cto/19`.
 - 2026-12-22 03:58 UTC to the CTO, `atrio-20261222-6/tl/4`: lane A's new head 62f1b76; answered by `/cto/6`, which withdraws it.
 - 2026-12-22 03:51 UTC to the CTO `atrio-20261219-1/tl/9` (merged, the trial next) and to the Architect `tl/10` (released): no reply needed.
