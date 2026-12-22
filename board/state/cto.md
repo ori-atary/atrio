@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 09:10 local, v2.7.2's merge run refused for time and started again. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 09:11 local, v2.7.2's merge run refused for time and started again. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, then `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: ONE release named **v2.8** (no v2.8.1; several Team Leads included), tagged; the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -51,11 +51,11 @@ Last event covered: 2026-12-22 09:10 local, v2.7.2's merge run refused for time 
 - None.
 
 ## Messages sent, not yet acknowledged
-- `hold/quiet-0901` GOES ON (told the bench TL and the vscode TL at 09:10). The bench TL is asked to end a stray search, process 16804, if it is its own. It ends with the TL's message that the run is over.
+- `hold/quiet-0901` GOES ON (told the bench TL and the vscode TL at 09:10). The stray search is gone (`-14/tl/10`), the TL knows; the machine was at 6% at 09:09. It ends with the TL's message that the run is over.
 - To the CEO, open: item 153; the VS Code Team Lead's push; the 0.5.0 release page; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/3`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/8`; `atrio-20261222-14/architect/2`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/5` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/3`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/10`; `atrio-20261222-14/architect/2`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
