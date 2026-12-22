@@ -40,7 +40,7 @@ timed out, nothing merged; it runs again after the engine's test version.**
 None runs. Six attackers and three designers ended, their texts are saved (`attack-1`, `-2`, `attack2-1` to `-3`).
 - `atrio-20261222-10`, consult `-10-1`: answered, filed in atrio-bench (`d86373d`); points 3, 5 and 6 are ruled when that lane reopens.
 - `atrio-20261222-11`: the mend is item 158. `-17`: done but for the TL's merge of the README and manual.
-- **Owed later:** the live-boot rows for `boot_gate` in `docs/harness-facts.md` (consult `-18-1`); one forward line on `-17-2` before the benchmark's
+- **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`; seen for 45 s, the ten-minute ceiling not); the live-boot rows for `boot_gate` in `docs/harness-facts.md` (consult `-18-1`); one forward line on `-17-2` before the benchmark's
   gate 3; the old gauge keys go in v3.0 (item 130); both adoption pages follow the CEO's first `/atrio` in an adopting project.
 - **Later, unranked:** item 69; the revision `-12-2`; lane T of `-13-4`; a poisoned board file; the install off Windows. With the CTO: findings A13, A15;
   items 86, 92.
@@ -54,10 +54,10 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO benc
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-22/cto/1` (acked), `/cto/2`, `/cto/3`, `/cto/4` to `/cto/9` (9: the six mends, done, and the `dev` consult, owed; 8: seat names and the CTO's check are in; its point 3, item 176, on paper after tonight); `atrio-20261222-20/cto/3`; `atrio-20261222-17/cto/7`; the hold `benchmark-figures`, no id.
-- The TL: `atrio-20261222-6/tl/40`, `tl/47`, `tl/48`, `tl/49`, all answered (`/architect/12`, `/13`, acked); `tl/50`, the merge run's hold; `atrio-20261223-1/tl/1`, `tl/5`, `tl/8`, `tl/10`, `tl/11` (answered), `tl/14`.
+- The TL: `atrio-20261222-6/tl/40`, `tl/47`, `tl/48`, `tl/49`, all answered (`/architect/12`, `/13`, acked); `tl/50`, the merge run's hold; `atrio-20261223-1/tl/1`, `tl/5`, `tl/8`, `tl/10`, `tl/11` (answered), `tl/14`, `tl/17`.
 - The bench TL: none.
 - Earlier ids: this file at `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/15`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
+- Next ids of mine: `-22-22/architect/17`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
   `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`; `seat/architect/27`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
