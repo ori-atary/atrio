@@ -7,7 +7,9 @@ brief: atrio-20261222-16
 
 **The CEO's words** (2026-12-22, about 19:20 local, in his `/atrio` window; recorded there in `.claude/atrio_record_2026-12-22-3.md`):
 
-> Yes to 1 and 3, and not now for 2, as the benchmark presented poor results that we need to stop for a second and not expand the current situation.
+> Yes to 1 and 3, and not now for 2, [...] we need to stop for a second and not expand the current situation.
+
+The cut words are kept privately (`2026-12-22-no-benchmark-data-in-public-before-improving.md`).
 
 **What it decides:** (1) the shorter role texts are applied (d836ea3); (2) the second Team Lead, `plugin`, is not opened: brief `atrio-20261222-16` waits and is not sent; (3) two passages of the private profile are corrected.
 
