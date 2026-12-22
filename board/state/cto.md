@@ -52,11 +52,11 @@ Last event covered: 2026-12-22 13:04 local: v2.8 is merged at cbc69bdf, its publ
 - None.
 
 ## Messages sent, not yet acknowledged
-- Sent 13:04, the end of `hold/v28-run` (`-6/cto/27`) to all, acked by the bench TL (still its old window; its code is final and frozen at 92103f3, reviewed; the practice on 1995a31 runs in it, so it is not cleared before the end); `atrio-20261222-6/cto/26` is acked. `atrio-20261222-13/cto/9` is acked: the vscode TL quotes the CEO's "Go" (10:47 local) to a two-part message, the pull request and the release; he has now said it plainly. `atrio-20261222-14/cto/22` is acked. `atrio-20261222-6/cto/22` and `/cto/23` are acked. `atrio-20261222-14/cto/21` is acked. `atrio-20261222-6/cto/21` is acked (TL handed over in place).
+- Sent 13:04, the end of `hold/v28-run` (`-6/cto/27`) to all, acked by the bench TL (still its old window; its code is final and frozen at 92103f3, reviewed; the practice on 1995a31 runs in it, so it is not cleared before the end; **the guard test is cured there, all three seats, on Haiku 5.5 (`-14/tl/33`)**; next a whole brief, the boot on Opus 5.6, one short review of the setup's prepared answers); `atrio-20261222-6/cto/26` is acked. `atrio-20261222-13/cto/9` is acked: the vscode TL quotes the CEO's "Go" (10:47 local) to a two-part message, the pull request and the release; he has now said it plainly. `atrio-20261222-14/cto/22` is acked. `atrio-20261222-6/cto/22` and `/cto/23` are acked. `atrio-20261222-14/cto/21` is acked. `atrio-20261222-6/cto/21` is acked (TL handed over in place).
 - To the CEO, open: **the note and the tag of v2.8** (asked 13:04); the fresh bench window (he is clearing the old one, about 12:29); item 153; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/22`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/32`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/22`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/33`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
