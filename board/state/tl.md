@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 02:11 UTC (Gauge272's fix round built at 2917813; its delta review is running). Seat generation 3.
+Last event covered: 2026-12-22 02:24 UTC (Gauge272's delta review PASSED at 2917813; a minors round is running). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -32,11 +32,11 @@ One sub-agent and one shell task are running:
   ended: my agents run a few named tests only, the bench TL runs nothing. **Tell the CTO when PR 10's run has ended:** it frees the bench TL then.
 - **Gauge272,** branch `issue/atrio-20261219-1-gauge272`, head 29178139d806332a9884247aa336d65ea81a9ab5, worktree clean. Parts 1 to 5 built; part 6 (the late reading, `/cto/17`, on
   `docs/consults/atrio-20261219-1.md`) FAILED its first review at 5e85486e (record on main). The fix round is built (0fe3eff, 2917813). In order:
-  1. Done: the fix round. One sub-agent runs: the delta review of step 3.
+  1. Done: the fix round and its delta review (PASS-WITH-MINORS at 29178139, record on main). **RUNNING: a minors round,** Sonnet 5.6 worker `a272dad06a1fbb0f2`, three small
+     changes (the record's Should-fixes 1 and 2, Nice 1), since 02:24 UTC.
   2. The gauge's full test files by me in the lane's worktree, BETWEEN two merge runs: `test_roleopt_late_reading.py`, `_state_writes.py`, `_gates_phase2.py`, `_gates.py`, `_gates_fold.py`,
      `_cycle.py`, `_health.py`, `_seats.py`, `_gate1_shell.py`, `_seat_state.py`, then `tools/test_atrio_governing.py`, `tools/test_git_env.py`, `tools/signing`.
-  3. **RUNNING: the Opus delta review** (5e85486e to 29178139). When it reports: look for a compaction in its transcript, then the record. **A second FAIL of the mend is a stop: tell the CTO,** who asks the CEO about
-     signing on Windows only. Nothing more is spent on Linux then.
+  3. A narrow fresh Opus check of the minors round (29178139 to the new head), its record at that head, then the "Merging on its verdict" line.
   4. Its merge; then the **second Linux trial** on a NEW fixture (10M / 15M), checking also a window past the lines with its boot open. A FAIL there is the same stop.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
 - Public checks: every run on GitHub since 01:00 UTC was still queued at 01:52 (CIGate1's 50940349377, Monitor149's 50948503032). Read them before the cut.
@@ -73,7 +73,7 @@ One sub-agent and one shell task are running:
 the facts page, the README platforms line (go in advance: `2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md` item 2), the cut and its
 note. The note says GuardQuote moved to 2.8 and its forms stay open (settle the outside review's three more forms with the CTO first).
 
-**For the backlog, not yet given to the CTO:** Gauge272's items 3 and 8 and its Nices (record at 5e85486e); Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's
+**For the backlog, not yet given to the CTO:** Gauge272's items 3 and 8 and its Nices (records at 5e85486e and 29178139); Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's
 nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the form check not knowing the new parts (Templates28) and its "Not done" tie.
 
 ## Messages received, not yet handled
