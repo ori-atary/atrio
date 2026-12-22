@@ -24,6 +24,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-22 22:45 UTC Guard: DONE at 400c540f (3229 guard tests pass; local only; not run live or on Linux). Two old test lines that let a sub-agent start an agent were removed, as the contract's section 7 asks. The CTO's six mends (/cto/4) wait for the Architect's exact form, then the words lane builds them. New order (/cto/5): lanes' tests, kill test on Linux and three live jobs, then the first run; forecast 03:15 local, 04:00 with a mend round.
 - 2026-12-22 22:39 UTC Words: DONE at 5d0eda8f71fe2c09abe543fcf2c4e1928ccd6790 (113 passed; Linux not run, no live agent has read its prompts). Opened: Task aa3bf2a2bf7618e9a and Setup ac5da14efb58be1dc, both since 22:35 UTC. The contract's C11 to C13 and the runner's six needs are passed on.
 - 2026-12-22 22:27 UTC The Architect's ten corrections to the contract (atrio-20261222-22/architect/9) are passed to the engine, run, world, words and standin lanes, each its own; the guard's lane has none. The bench gave a Linux container for the leash and the kill test.
 - 2026-12-22 22:20 UTC All six workers run since 22:20 UTC: engine a9d15e081501a873a (Opus), world abfdb69934161c8fb, run a8776bb3d24a8d8e1, words a718d7a0c8fd56fd9, standin afde786486d908bc9, guard a357d9123ec5d8865. To add once the first files stand: the one command around the engine that the long test's side C needs (tools/atrio_task.py).
