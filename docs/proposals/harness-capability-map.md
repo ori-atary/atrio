@@ -8,9 +8,10 @@ built". Nothing here says that ATRIO supports another tool.
 
 **Ruled on since (2026-12-22).** The Architect's consult `docs/consults/atrio-20261222-3.md` answers the four questions
 of section 1, and where this page differs from it, the consult wins. Codex is the second environment to look at first, as
-design only, after the launch. The guard is to judge an unlisted tool by the shape of its input, which is not in v2.8.
-There is no live Codex run yet: its source is read first. By that ruling the AGENTS.md draft in section 6 gains one
-bullet (its words are in the consult; the draft below is left as written), and it waits for the CEO's go.
+design only, after the launch. The guard is to judge an unlisted tool by the shape of its input; that comes with v2.9,
+and until then the guard stays as it is. There is no live Codex run yet: its source is read first. By that ruling the
+AGENTS.md draft in section 6 gains one bullet (its words are in the consult; the draft below is left as written), and it
+waits for the CEO's go.
 
 **What this rests on.** The makers' own documentation, read on 2026-12-21; the addresses are in section 7 and each
 cell names its page. **No ATRIO role, skill or hook was run in Codex or in Cursor.** One small check was run here: this
