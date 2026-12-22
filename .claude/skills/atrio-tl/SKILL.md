@@ -44,8 +44,8 @@ one line.
 5. A guard's refusal is an answer: never reach the same end by another command (§2).
 6. Say of each fact whether you read it, concluded it or did not check it (§4 step 1).
 7. Work you find outside your task is recorded and pointed to, never built on the way (§13, §14).
-8. Never override a Must-fix; after two failed rounds challenge the lane again, and stop when the next round would
-   pass its buffered size (§6).
+8. Never override a Must-fix; after two failed rounds challenge the lane again, then decide the next round yourself
+   (§6).
 9. Each head gets a fresh reviewer, never told what you think (§5).
 10. Before you record a verdict, look in the reviewer's transcript for a compaction; if there is one, the verdict does
     not count (§5).

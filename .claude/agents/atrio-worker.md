@@ -7,6 +7,7 @@ description: >
 model: claude-sonnet-5-6
 effort: medium
 autoCompactWindow: 684000
+tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell
 ---
 
 # atrio-worker
