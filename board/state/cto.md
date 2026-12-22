@@ -85,6 +85,8 @@ Last event covered: 2026-12-22 14:25 local: v2.8 is released; the README proposa
 - Older: this file's history.
 
 ## Lessons
+- A hook on this machine refuses one command that holds both `git commit` and `git tag -a`: run them apart (2026-12-22, at the tag).
+- While a merge run goes, commit nothing on `main` locally: the tool then cannot move the checkout forward. Keep files on disk, commit after the hold.
 - A rebase with `--autostash` in the shared checkout sets aside other roles' unsaved files too: at 10:20 on 2026-12-22 it met the TL's commit, died unseen behind a hidden error and left the checkout "rebasing" for 11 minutes. Nothing was lost. Rebase only when a push is refused.
 - Never search the whole temp folder: it took over two minutes and loaded the disk during a merge run (2026-12-22). Look at named paths, with a `timeout`.
 - Write a date to the CEO in words: he read "12-13" as January.
