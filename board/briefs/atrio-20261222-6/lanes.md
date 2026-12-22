@@ -226,6 +226,8 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 09:36 UTC Lane Joined28: the one fix round is in at 0f66a4e9, pushed (Sonnet 5.6, medium; about 106k of context; three commits, the manual last and alone). All items are placed; the TL mended one sentence of the note (its known defects are all in 2.7.2 too). Its tests pass. A fresh Opus 5.6 reviewer reads the delta from deaf5b2b.
+- 2026-12-22 09:36 UTC Lane MergeLimit: its public check is green at a8e0632d. It waits for the CEO's yes.
 - 2026-12-22 09:32 UTC Lane Joined28: REVIEWED PASS-WITH-MINORS at deaf5b2b (Opus 5.6, high; about 160k of context), no must-fix; record `board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`. All 28 undone rules were caught; no guard decision changed over 22,500 cases. The one fix round is with a fresh Sonnet 5.6 worker: wording only, the manual in a commit of its own; then a small review of that delta, since the release note ships.
 - 2026-12-22 09:24 UTC Lane Joined28: v2.8's cut is on it, head 6d2708c, pushed (Sonnet 5.6, medium; about 172k of context; five commits, the version lines alone in 099379b). Moved onto today's `main`; one docs conflict, settled with the Architect's v2.8 words. The gauge's code and section 8 are unchanged since v2.7.2. The public check starts on a push and a second push ended the first run, as the CEO asked to see. In its one review (Opus 5.6) and with the Architect for the docs line.
 - 2026-12-22 09:24 UTC Lane GuardQuote28: fix round 1 is open (Opus 5.6, after a failed review); local, never pushed before its merge.
