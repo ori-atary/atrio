@@ -96,7 +96,7 @@ HEAD_FIELD = ('sizes', 'head_lines')
 # A gate's refusal is a tool result marked an error that holds REFUSAL_MARK. `read_on` is the pointer a cut head ends
 # with, found with its closing `]` (the head's top line says it too, capitalised). `gate_1` opens gate 1's block;
 # `gate_1_record` is its reason for a record.
-TEXT_MARKERS = {'warning': 'Start no long step', 'hand_over': 'past the hand-over line',
+TEXT_MARKERS = {'warning': 'Start no long step', 'hand_over': 'past the hand-over line (',
                 'session_start': 'this window was just compacted', 'read_on': 'read on from line {n}',
                 'gate_1': 'the turn does not end yet (gate 1', 'gate_1_record': "older than this turn's newest record"}
 REFUSAL_MARK = '[roleopt'
