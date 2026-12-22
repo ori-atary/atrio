@@ -26,6 +26,7 @@ Role windows are measured apart: the pilot's line is a share of 40% or less.
 - **Lane Joined28**: `issue/atrio-20261222-6-joined28`, from `main` after v2.7.2's tag: lanes Words28, Templates28, SeatWords, PublicCheck154, SeatForms and SeatGuard by cherry-pick, one review, one merge run (`/cto/13`, `/cto/14`, `/cto/15`). CEO-gated texts, all approved.
 - **Lane MergeLimit**: `issue/atrio-20261222-6-mergelimit`: the merge tool's limit for the full suite goes from 60 to 90 minutes, one number with its page. High class. Merges before the joined branch, on the CTO's yes (`atrio-20261222-6/tl/8`). No CEO-gated path.
 - **Lane LocalMerge**: `issue/atrio-20261222-6-localmerge`: the merge tool takes, by a named option, a branch that is only in this repository, with its tests and page. High class (`/cto/35`); its merge waits for the CEO's go.
+- **Lane TidyBranch87**: `issue/duet-87-merge-deletes-branch`, atrio PR 11 (item 87), from outside: the merge tool deletes the branch it merged. `tools/merge.py`, its copy, a new test file, `docs/merge-tool.md`. High-assurance: it deletes. Its review here: 2M central, 4M buffered.
 - **Lane GuardGaps171**: `issue/atrio-20261222-6-guardgaps171`, item 171, high-assurance: the guard's follow-up, from GuardQuote28's one commit. NOT pushed before its merge (`/cto/34`).
 - **Lane Matcher28**: `issue/atrio-20261222-6-matcher28`, `ROLE_MATCHER` with Monitor in `tools/atrio_check.py`, its copy and tests. Opens when PublicCheck154 is built; merges together with D, since the check would otherwise fault the role skills.
 
@@ -96,6 +97,13 @@ The TL pushes the branches after the tag. These agents' tokens count against thi
   7. (added 2026-12-22 18:38 UTC by the Team lead, on `/cto/38`) No command that `main`'s guard refuses to a seat passes for that seat, but for the forms the Team lead has ruled right to pass; the regression that stopped the run is refused again, with tests that fail at 161a0a88.
 - Invariants: all. Nothing under `skills/compaction-roleopt/` and no governing path changes.
 - Review: two fresh reviewers at the first full head, one to pass commands that must be refused, one to find ordinary work that is refused.
+
+### Contract: lane TidyBranch87
+- Challenge: item 87 asks for it and merged branches pile up; the simpler road, GitHub's own setting, does not see merges made by this tool.
+- May touch: `tools/merge.py` and its copy, `tools/test_merge_branch_tidy.py`, `docs/merge-tool.md`.
+- Requires: item 87 in `board/BACKLOG.md`; `main` with LocalMerge (f958cf9d); the Architect's word on removing a lane's worktree and local branch, before the merge.
+- Ensures: 1. After a merge the tool deletes the merged branch on origin, its clean worktree and its local ref, each only while it points at the merged head (item 87). 2. Nothing unmerged, changed, locked or in use is ever deleted; what is kept is named with its reason (item 87). 3. Exit codes, refusals and the pushed result are as on `main` in every case. 4. It holds together with `--local-branch` as `main` has it: a branch that was never on origin is not pushed, named to origin or lost. 5. The copies are byte-identical, the page is true, risky paths have tests that fail without them.
+- Invariants: all.
 
 ### Contract: lane PublicCheck154
 - May touch: `.github/workflows/check.yml`, one new test file under `tools/`, the lines of `docs/releases.md` or `docs/facts.md` that describe when the check runs (named to the Architect); no outside call.
@@ -230,6 +238,8 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 19:21 UTC Lane TidyBranch87 (PR 11): opened for our own review at fc7f99432e5a1bdf829b62a1631743814c668e21; it merges into `main` without a conflict. One fresh Opus 5.6 review, on the head and on its merge with `main`; the author's own reviews do not stand for ours.
+- 2026-12-22 19:21 UTC Lane HarnessMap43 (PR 14): by `/cto/42` it waits for the CEO's answer on the guard, then one edit, one short check, one merge run.
 - 2026-12-22 19:20 UTC Lane HarnessMap43 (PR 14): HELD by the Team lead before its merge run; the reason is with the CTO (`atrio-20261222-6/tl/46`). One sentence of the page, on what the guard is to do next, is also no longer true since GuardQuote28 stopped, so it needs one small edit and a short check first.
 - 2026-12-22 19:09 UTC Lane GuardQuote28: STOPPED, unmerged, by `/cto/39`: the short review FAILS e68c21050954cab9cdaa81509387d43144d3a7f5 with one must-fix; record `board/reviews/issue-atrio-20261222-6-guardquote28-e68c2105.md` (Opus 5.6, 111k tokens of context, no compaction). `main` keeps its guard; the branch stays local, never pushed. This round measured 2.2M against 3M / 5M. What stays open, with a proposal, is with the CTO, privately.
 - 2026-12-22 18:45 UTC Lane GuardGaps171: CLOSED unmerged by `/cto/39`; its branch stays local at 8d5005afef61500aa14c4ea0e61ab50ceb5def2f, never pushed. Measured 37.6M tokens against 9M central, 14M buffered. The Team lead went once through what it leaves open against the CEO's bar (72 commands judged): five kinds could be typed by mistake; they are named to the CTO privately, with a recommendation; the rest are named limits. The guard's page gets the freeze from the Architect.
