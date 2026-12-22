@@ -79,7 +79,7 @@ pytest is needed only to run ATRIO's own tests.
    On Windows, `.\install.ps1 -Python <python>` does the same. The installer installs a numbered release, the
    newest tag in the clone, and says which one; it checks first, prints its plan, then acts; a failed check changes
    nothing. `--dry-run` shows the plan only. `--uninstall` removes its links. The first release, `v2.6`,
-   is tagged since 2026-12-15, and the newest, `v2.8` (`docs/releases.md`).
+   is tagged since 2026-12-15, and the newest, `v2.8`, from its tag on (`docs/releases.md`).
 3. Complete the private installation profile the installer created, `atrio/LOCAL.md` in your Claude Code config
    folder.
 4. In your project, open Claude Code and type `/atrio`.
@@ -181,7 +181,6 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-22, at `5d3e75f`, the commit tagged `v2.7.2`. The whole page was read again that day. "Version", "Install" (the
-plugin), "Platforms", and the public check and the late context line under "Limitations" were changed for what merged
-after `v2.7.1` and for the signing runs of that day; nothing else needed a change. Kept by the Architect of this
+2026-12-22, for v2.8's cut. The whole page was read that day at `5d3e75f`, the commit tagged `v2.7.2`; for v2.8,
+"Version", "Install" and the public check under "Limitations" were changed. Kept by the Architect of this
 repository.

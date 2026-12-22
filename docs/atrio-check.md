@@ -213,7 +213,10 @@ board note").
   A folder and a file in it are shared. A leading or closing `/` and a closing `/**` are not part of a path, and an
   entry that is then empty, `.`, `*` or `**` means the whole repository. `[]` and `[none]` mean no area. A product
   acceptance is read as above; a consult's request is not compared. A brief with no `area:` is never compared, so
-  write it on both. Patterns are not read otherwise, and `--record` does not look at `area:`. The gauge only counts
+  write it on both. An `area:` written as a YAML block list reads as empty,
+  and a `to:` with an invalid seat name (not a letter and then at most 15 letters or digits) reads as no Team Lead's
+  seat, so neither brief is compared. Patterns are not read otherwise, and `--record` does not look at `area:`. The
+  gauge only counts
   this warning, and its line calls every warning a brief with no `items:`, so with two Team Leads the CTO runs
   `--board` after writing a brief.
 
