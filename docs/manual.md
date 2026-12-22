@@ -2,8 +2,12 @@
 
 This is the manual for a person who runs one project with ATRIO and will be its CEO. Read it once from start to
 end. Each part says what you do and what you will see, and ends with where to read more. It describes v2.8. The
-rules themselves are in the standard (`skills/atrio/STANDARD.md`): where this page and the standard differ, the
+rules themselves are in the standard ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)): where this page and the standard differ, the
 standard is right.
+
+> **How far this has been tried.** ATRIO is experimental. Nobody outside its author's own work has adopted it, its real
+> use is on Windows 11, and `/atrio` has set up practice projects so far, no real project yet. This page describes each
+> step as it is built, and [`docs/facts.md`](facts.md) says on which system each part has been seen to work.
 
 ## 1. What you get
 
@@ -38,10 +42,10 @@ More: STANDARD §1 (the seats), §3 (the roles).
   JSON. The example's forbidden forms are placeholders that match nothing, so nothing is refused until you write
   your own.
 
-The versions and the context plan's numbers on this page come from `docs/facts.md`. Every other number comes from
+The versions and the context plan's numbers on this page come from [`docs/facts.md`](facts.md). Every other number comes from
 the page or the section named under "More" in its own part.
 
-More: `docs/facts.md`; `docs/adopting.md`; the example profile, `skills/atrio/LOCAL.example.md`.
+More: [`docs/facts.md`](facts.md); [`docs/adopting.md`](adopting.md); the example profile, [`skills/atrio/LOCAL.example.md`](../skills/atrio/LOCAL.example.md).
 
 ## 3. Install
 
@@ -71,7 +75,7 @@ then run `/atrio` in your project. `--dry-run` prints the plan and changes nothi
 
 If a run stops halfway, run it again: it finishes from wherever it stopped.
 
-More: `docs/adopting.md`; `docs/releases.md`.
+More: [`docs/adopting.md`](adopting.md); [`docs/releases.md`](releases.md).
 
 ## 4. The first sitting: `/atrio`
 
@@ -107,8 +111,8 @@ More: `docs/adopting.md`; `docs/releases.md`.
 
 Run `/atrio` again later and it audits the project against the installed release (part 11).
 
-More: `skills/atrio/SKILL.md`; `skills/atrio/templates/intake.md` (the questions, word for word);
-`skills/atrio/templates/charter.md`.
+More: [`skills/atrio/SKILL.md`](../skills/atrio/SKILL.md); [`skills/atrio/templates/intake.md`](../skills/atrio/templates/intake.md) (the questions, word for word);
+[`skills/atrio/templates/charter.md`](../skills/atrio/templates/charter.md).
 
 ## 5. The three windows
 
@@ -133,7 +137,7 @@ messages for your approval.
 **What is Claude Code's own.** Which model ids your account offers, how a window's effort is set, and how its
 permission mode is chosen are Claude Code's settings, and its own documentation is their home. ATRIO asks only
 that the profile names a model id and an effort for each seat and that the three windows share one permission mode.
-With a config folder other than the default (`--config-dir`, or `CLAUDE_CONFIG_DIR`), read `docs/adopting.md` first:
+With a config folder other than the default (`--config-dir`, or `CLAUDE_CONFIG_DIR`), read [`docs/adopting.md`](adopting.md) first:
 its install steps say that the skills still read the profile under your home folder, and "Another config folder" says
 what has not been shown yet.
 
@@ -163,7 +167,7 @@ the guard and says what is missing.
   wait for the other's. If `/compaction-roleopt` or an `/atrio` audit has run since you opened it, ask `/atrio` to open
   it again at once, before anyone types the command.
 
-More: STANDARD §8 ("The boot"), §1 and §14; `docs/adopting.md` (the windows, the panel); `docs/seat-files.md`.
+More: STANDARD §8 ("The boot"), §1 and §14; [`docs/adopting.md`](adopting.md) (the windows, the panel); [`docs/seat-files.md`](seat-files.md).
 
 ## 6. Your day as CEO
 
@@ -204,7 +208,7 @@ More: STANDARD §2 (who decides what), §3 (the CTO).
 - **Your page** is `<board>/BOARD.md`, about 60 lines, kept by the CTO: the milestone and what remains to it, what
   is blocked, the decisions waiting for you with recommendations, the risks, and spend against grant.
 
-More: STANDARD §2, §6 (path classes, the go), §10 (spend), §13 (the board); `docs/merge-tool.md`.
+More: STANDARD §2, §6 (path classes, the go), §10 (spend), §13 (the board); [`docs/merge-tool.md`](merge-tool.md).
 
 ## 8. Hand-over and compaction, seen from outside
 
@@ -243,7 +247,7 @@ message, and then boots again before it answers.
 **When you act: almost never.** The exceptions: a window that was closed or has crashed, where you launch it
 again and type its role command (part 5); and the cases of part 10.
 
-More: STANDARD §8; `docs/gauge-failures.md` (what the gauge does, line by line); `docs/harness-facts.md` (the idle
+More: STANDARD §8; [`docs/gauge-failures.md`](gauge-failures.md) (what the gauge does, line by line); [`docs/harness-facts.md`](harness-facts.md) (the idle
 compaction: its threshold and the waits measured).
 
 ## 9. Helpers
@@ -267,14 +271,14 @@ More: STANDARD §1 (a helper), §2 (invariant I9).
 | A window has been quiet for hours | it was compacted while idle (part 8) and waits for a message | the CTO messages the other two; you message the CTO. It boots again, then answers |
 | The TL reports a merge `REFUSED` or a red suite | the merge tool found a condition unmet, and names it | the TL. It reaches you only as a go you owe, or when a lane's next round needs more than its brief allows and the CTO brings you options |
 | Every shell command is refused, and the reason names the installation profile | the profile's values block does not parse | you: mend the file in any editor. No guard stands in the way |
-| No gauge notice ever appears, or a line says "context monitoring failed" | the gauge is not running or hit a fault. Work continues: the gauge fails open | the role runs the gauge's `status` and tells the CTO; `docs/gauge-failures.md`, "Failure channels" |
-| Every tool call in every window of the project is refused, with a failed hook as the reason | the guard itself cannot start | you: `docs/atrio-guard.md`, "Locked out". The repair is made from a window one folder up |
+| No gauge notice ever appears, or a line says "context monitoring failed" | the gauge is not running or hit a fault. Work continues: the gauge fails open | the role runs the gauge's `status` and tells the CTO; [`docs/gauge-failures.md`](gauge-failures.md#failure-channels), "Failure channels" |
+| Every tool call in every window of the project is refused, with a failed hook as the reason | the guard itself cannot start | you: [`docs/atrio-guard.md`](atrio-guard.md#locked-out), "Locked out". The repair is made from a window one folder up |
 
-More: `docs/atrio-guard.md`; `docs/seat-files.md`; `docs/merge-tool.md`; `docs/gauge-failures.md`.
+More: [`docs/atrio-guard.md`](atrio-guard.md); [`docs/seat-files.md`](seat-files.md); [`docs/merge-tool.md`](merge-tool.md); [`docs/gauge-failures.md`](gauge-failures.md).
 
 ## 11. Upgrading to a release
 
-1. **Read the release note,** `skills/atrio/RELEASE.md`, newest first. Each release's section ends with "How to
+1. **Read the release note,** [`skills/atrio/RELEASE.md`](../skills/atrio/RELEASE.md), newest first. Each release's section ends with "How to
    upgrade".
 2. **The machine:** in the clone, `git pull --tags`, then `<python> install.py --dry-run` to read the plan, then
    `<python> install.py`. The new release is put beside the old one and the links move.
@@ -285,7 +289,7 @@ More: `docs/atrio-guard.md`; `docs/seat-files.md`; `docs/merge-tool.md`; `docs/g
 5. **The way back:** `<python> install.py --release <the earlier tag>`. The earlier release is still on disk, so
    only the links are remade.
 
-More: `docs/releases.md`.
+More: [`docs/releases.md`](releases.md).
 
 ## 12. Words
 
