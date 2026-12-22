@@ -24,6 +24,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-22 23:09 UTC The CEO's flow (/cto/6, /cto/7; the contract's section 17, atrio-20261222-22/architect/18 and /19): the Team Lead completes the card and takes each result before the merge; the Architect answers design questions and its rules stand on every card; a stage 1 no on a part or a core task stops for the Team Lead. All of it goes into the test version. Words round 3: adf923fa1874c651d. Engine and Task get fresh builders when the present ones end. Forecast for the first run: 04:45 local, 06:00 with real faults (tl/19). Four live jobs.
 - 2026-12-22 23:03 UTC Words round 2: DONE at d7f32e588518754a7fc7a464778bd3166d033f6a (162 passed, the real record check included; no live agent has read its pages). Its six needs are with the engine's worker. The three live jobs are drafted (helper a57d334247b50f737): one fault to mend, one already solved, one that must stop.
 - 2026-12-22 23:01 UTC The CTO's planning word: the CEO wants the Team Lead at the start and the end of each task and the Architect inside the flow; the Architect works out the form (atrio-20261222-22/cto/10). The first run waits for it. The task lane finishes only its frame; the role texts wait; all other lanes go on.
 - 2026-12-22 22:56 UTC Guard round 2: DONE at fab87504 (3286 passed; local). Seen live: a headless window is woken when its background command ends, and exits only after that turn.
