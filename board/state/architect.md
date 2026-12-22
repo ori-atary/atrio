@@ -60,7 +60,7 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench TL agent".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-17/architect/3` to the CTO (part B is ready).
+None to the CTO: `atrio-20261222-17/architect/3` is acked (the proposal is read whole and good; the CTO takes it to the CEO).
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: choice 1, an allow list; the bench TL files it in atrio-bench.
 
 ## Message ids handled since the last hand-over
