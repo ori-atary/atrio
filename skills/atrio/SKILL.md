@@ -501,9 +501,11 @@ Only when the CEO asks for one, in a project that is already set up. STANDARD §
    `{seat}` is written as it stands: the tools fill it with the window's seat.
 
    No tool fills a skill's text. So in `.claude/skills/<p>-tl/SKILL.md` and `.claude/skills/<p>-tl-oldtonew/SKILL.md`,
-   every `<board>/state/tl.md` becomes `<board>/state/<seat>.md`, and each says once that `<seat>` is this window's
-   seat: `tl` for `/<p>-tl`, `tl-<name>` for `/<p>-tl <name>`. The boot of `<p>-tl` also gets: where that file is
-   missing, first write it with the headings STANDARD §8 lists for a state file, then read it.
+   every `<board>/state/tl.md` becomes `<board>/state/<seat>.md` and every `seats/tl.json` becomes
+   `seats/<seat>.json`, and each says once that `<seat>` is this window's seat: `tl` for `/<p>-tl`, `tl-<name>` for
+   `/<p>-tl <name>`, and that a named seat types `/<p>-tl <name>` wherever the skill says to type `/<p>-tl`. The boot
+   of `<p>-tl` also gets: where that file is missing, first write it with the headings STANDARD §8 lists for a state
+   file, then read it.
 2. **One page, then the writes.** Show each line as it is and as it will be, and the push as section 3 step 5 names
    it. On the CEO's yes, change those lines only, commit by the road section 2 step 7 gives for governing files, and
    push where a remote exists.
