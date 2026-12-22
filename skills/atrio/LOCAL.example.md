@@ -81,7 +81,7 @@ Keep the block valid JSON: no comments, no trailing commas.
 Each seat's window is launched with its model and compaction value from the block above, then the role's command:
 
 ```text
-claude --model <model id> --autocompact <autocompact>
+claude --model <model id> --effort <effort> --autocompact <autocompact>
 ```
 
 then `/<project>-cto`, `/<project>-architect` or `/<project>-tl`. Launch the three windows in the same permission
