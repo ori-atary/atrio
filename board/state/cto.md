@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 08:40 local: THE CEO'S GOAL FOR TONIGHT, about 20:45 (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`): v2.8.1 tagged, the panel good, two Team Leads, the plugin forward, and first of all ATRIO at v2.8.1 against plain on one benchmark task, running. Budgets may be raised for it.5.0. HANDED OVER in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1. Until the weekly reset (about 2026-12-23, night) every TL keeps at least two workers building side by side (`2026-12-22-use-the-week-run-workers-in-parallel.md`).
+Last event covered: 2026-12-22 08:41 local: THE CEO'S GOAL FOR TONIGHT, about 20:45 (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`): v2.8.1 tagged, the panel good, two Team Leads, the plugin forward, and first of all ATRIO at v2.8.1 against plain on one benchmark task, running. Budgets may be raised for it.5.0. HANDED OVER in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1. Until the weekly reset (about 2026-12-23, night) every TL keeps at least two workers building side by side (`2026-12-22-use-the-week-run-workers-in-parallel.md`).
 
 ## Now
 - **THE DAY PLAN, told to the CEO at 08:41** (his three answers awaited; the times are the CTO's estimates): v2.7.2 tagged about 09:30; all of 2.8 and 2.8.1 joined, reviewed and merged once by about 13:00; his `/atrio` window about 14:00, then the named Team Lead's live cycle; v2.8.1 tagged 16:00 to 18:00; the benchmark's one task, two arms, started after it. Guard lane not passed by 14:00: next release. Plugin (item 153, then a brief `atrio-20261222-15`): the second Team Lead's first job. He is asked for: 09:15 the bench window, 09:30 the v2.7.2 go, 11:30 the 2.8.1 wording, 14:00 the window, 16:00 to 18:00 the last go. About 380M / 540M in all, part of it spent.
@@ -32,7 +32,7 @@ Last event covered: 2026-12-22 08:40 local: THE CEO'S GOAL FOR TONIGHT, about 20
 ## The windows
 - **TL** ("Atrio team lead orchestration"): writes at the cut's head, a stop, or when 630M is at risk. Next rulings: `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/9`, `atrio-20261222-12/cto/2`.
 - **Architect** ("Atrio architect agent"): pushes its consult's forward lines when the TL's docs hold ends; its page `docs/gauge-failures.md`, gate 5, is owed at its next docs pass (item 155).
-- **bench TL:** runs `-10` and `-14`; see 4 above. It waits for my word on: a gap for the full suite, the Linux machine (after PR 16's run is recorded), the benchmark's key (after 2.8's tag). Next rulings `-10/cto/9`, `-14/cto/8`.
+- **bench TL:** runs `-10` and `-14`; see 4 above. It waits for my word on: a gap for the full suite, the Linux machine (after PR 16's run is recorded), the benchmark's key (after 2.8's tag). Next rulings `-10/cto/9`, `-14/cto/9`. **It needs the Linux machine by about 11:00 (say so the moment the merge run ends) and the key by about 14:00**.
 - **vscode TL** ("ATRIO VS Code team lead"): `-4` is accepted; 0.5.0 is tagged at 91ba2fa, with no release page on GitHub yet (the CEO makes it and adds the .vsix; the TL then compares the file). `-13` runs, 6.0M of 23M: D built and A's reader, both in review; it hands over in place after they merge, before B. Part D may go to 4M (`-13/cto/3`). Next ruling `-13/cto/4`.
 - **Both sub-project TLs** bring questions to me, not to the CEO; a publishing yes they take only from the CEO in their own window.
 
@@ -60,7 +60,7 @@ Last event covered: 2026-12-22 08:40 local: THE CEO'S GOAL FOR TONIGHT, about 20
 - None. The CEO's page "ATRIO Near Future" (private artifact, slug b3b11a81-2f2b-4157-a08d-36edcb0f7a12) was last updated at 08:19; his three answers are in; refresh it at v2.7.2's tag.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-14/cto/6` and `/cto/7` to the bench TL, `atrio-20261222-6/cto/9` to the TL, sent 08:40: each answers with its longest chain in hours. Asked of the CEO: the key before the tag and tonight's run; no separate 2.8 tag, and the guard lane not waited for past 14:00; the plugin with one standard for each project.
+- `atrio-20261222-14/cto/8` to the bench TL, sent 08:41 (`/cto/7` acked: 8 to 9 hours to both arms, 6 to plain alone); `atrio-20261222-6/cto/9` to the TL, sent 08:40: each answers with its longest chain in hours. Asked of the CEO: the key before the tag and tonight's run; no separate 2.8 tag, and the guard lane not waited for past 14:00; the plugin with one standard for each project.
 - `atrio-20261222-4/cto/11` and `-13/cto/3` to the vscode TL, sent 08:36; the ack comes with its next message.
 - To the TL, 08:06: start the merge; it answers with the merge commit, then with the public check there. It may push my board commits with its own.
 
