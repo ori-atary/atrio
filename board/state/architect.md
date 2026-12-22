@@ -9,8 +9,9 @@ MergeLimit is merged at `09fe103` (6250 passed in 35:30; the required check's li
 `hold/window-28-b` ended unused (`atrio-20261222-6/cto/33`): the CEO's window comes later. The docs line for MergeLimit is in `docs/merge-tool.md`, pushed
 with this file: the 90-minute limit, the suite's real length, the docs-only branches that landed.
 Pushed at 17:42 (`81e3e72`, `28910de`). GuardQuote28's merge run does not go: it waits for the CEO (`atrio-20261222-6/cto/34`). I have not read that branch.
-**HOLD from 17:44, with this push: `hold/window-28-c` (`/cto/34`, acked): nothing of mine on `main`, no large test run, until the CTO says the CEO's `/atrio` window is done.**
-When it ends: "Next", item 2. When GuardQuote28 merges: read its change to `docs/atrio-guard.md` against the code, and true up the other docs.
+`hold/window-28-c` ended (`atrio-20261222-6/cto/37`, `82fb539`): the CEO's `/atrio` window is done; the new role texts hold from my next boot.
+**HOLD from 19:23, with this push: nothing of mine on `main`, no large test run, while the TL's merge runs go, until the TL says so.** The order has GuardQuote28, LocalMerge and the README.
+During it, reading only: what the window changed ("Next", item 2). After it: that item's docs, then each merged lane's docs read against the code.
 v2.8 is tagged at `cbc69bd` and its docs are on `main`. No sub-agent runs; nothing of mine is half-written. Docs may go to `main` while no hold is on.
 **Brief `atrio-20261222-17`** (the public pages; 10M central, 16M at most): part A is on `main` (`c4d36e2`, `9f25f48`; the CTO: good work, `/cto/3`), part B is
 `docs/proposals/readme-and-manual-opening-v2-8.md`. Part D, the website, waits for the CEO's yes; the pages of it are not read yet.
@@ -19,15 +20,17 @@ project's own work only.
 **Generation 3;** the CTO is generation 4, the TL generation 3. Bash, not PowerShell (`fee4416`).
 
 **Next, in order:**
-1. **Brief `-22-17`:** the CTO takes part B's page to the CEO. On his go: apply the README text and the manual's opening word for word, by the road the
-   CTO names (both need his recorded go; `README.md` is CEO-gated in `.claude/atrio.json`), then the manual's file names become links by script (tool: `part_a.py`,
-   `linkify`, in the scratch folder), and the proposal's row in `docs/INDEX.md` says applied. The bench TL is asked by the CTO for the second setup whose guard was
+1. **Brief `-22-17`:** the CEO said yes to the README, the manual's opening with its links, and the website
+   (`board/decisions/2026-12-22-yes-readme-manual-and-website.md`). The first two are one branch of the TL's, `issue/atrio-20261222-17-readme` (`0d648d1f`), fourth
+   in the TL's merge order; I compared it with the proposal: the README is equal, the manual has the opening word for word and links only (the TL told). **Mine, after that run, on the TL's
+   word:** the proposal's row in `docs/INDEX.md` (line 63) says applied. The CTO asks the bench TL for the second setup whose guard was
    armed late: if it is real and recorded, `docs/facts.md` ("one of seven", twice) and `docs/status-record.md`, "Added since", change.
 2. **After the CEO's `/atrio` window** (steps in the TL's folder; not in this repository): read what it changed; if it opened the second Team Lead,
    `docs/gauge-failures.md` ("no setting here uses a named seat"), `docs/seat-files.md` and `docs/adopting.md` ("Seat files") become untrue. PR 14's page needs
    one line in `docs/INDEX.md` when it merges.
 3. When the CEO answers item 153: a forward line on consult `-22-15`, and the rule in `docs/architecture.md`.
-4. If the TL asks: lane MergeFast's design.
+4. If the TL asks: lane MergeFast's design. **Brief `atrio-20261222-19` (2.9, the lighter organisation): answered and accepted,** `docs/consults/atrio-20261222-19.md`;
+   the CEO has the page and has not answered. My counting script: `calls29.py`. If the CEO approves 2.9: "a public interface changes when a caller must change" goes into `docs/architecture.md`.
 5. At my next new start (a compaction does not count): run `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
 6. **For the next signed release:** gate 5's clause in STANDARD §8 and the sentence for the gauge's skill (item 155); gate 1's mend (item 158), and
    with it a sentence in the manual's section 8 on a record made after gate 1's block (the CEO's go); the gauge's lines that name a named
@@ -67,7 +70,9 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench TL agent".
 
 ## Messages sent, not yet acknowledged
-None to the CTO: `atrio-20261222-17/architect/3` is acked (the proposal is read whole and good; the CTO takes it to the CEO).
+None. `atrio-20261222-19/architect/1` (accepted by the CTO), 19:15: the consult on 2.9. Else none to the CTO: `atrio-20261222-17/architect/3` is acked (the proposal is read whole and good; the CTO takes it to the CEO).
+`atrio-20261222-10/architect/1`, 19:08, consult `-10-1` (a chain the scorer cannot score), to the bench TL, who files it in atrio-bench; its points 3, 5 and 6 to the CTO
+in short, for his ruling after `/cto/12`: the image by digest in `predictions.jsonl`, equal tries, no hand-written record, the real scorer run before the build.
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: choice 1, an allow list; the bench TL files it in atrio-bench.
 
 ## Message ids handled since the last hand-over
@@ -76,7 +81,8 @@ None to the CTO: `atrio-20261222-17/architect/3` is acked (the proposal is read 
 - The bench TL: `atrio-20261222-14/bench-tl/1` to `/bench-tl/5`, all answered. The CTO's rulings `-14/cto/3` and `/cto/4` bind the relay's design.
 - Before v2.8's tag: this file at `995087b`.
 - Earlier ids: this file at `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/10`; `-22-17/architect/4`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- The bench TL: `-22-10/bench-tl/1`, answered and filed (atrio-bench `d86373d`); `-22-14/tl/61`, the count of the seats' requests, used in `-22-19`.
+- Next ids of mine: `-22-19/architect/2`; `-22-10/architect/2`; `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/10`; `-22-17/architect/4`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/6`; `seat/architect/26`
