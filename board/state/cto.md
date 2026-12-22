@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 08:10 local. Re-booted in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1; the benchmark, adoption and VS Code beside them.
+Last event covered: 2026-12-22 08:12 local. Re-booted in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1; the benchmark, adoption and VS Code beside them.
 
 ## Now
 - **v2.7.2** (`atrio-20261219-1`): the CEO chose to ship it signed on Linux only (`2026-12-22-v2-7-2-signed-on-linux-only.md`) and approved the platform words (`2026-12-22-go-v2-7-2-platform-words.md`). Linux is signed at 7f109de; both Windows runs failed, causes confirmed (`/cto/19` to `/cto/22`). NOTHING may change the gauge, its hooks, their setup text or STANDARD §8 before the tag, nor in 2.8. The cut is branch `issue/atrio-20261219-1-cut272` (a0f8ea3 before the approved texts). PR 15 is merged; PR 12 is merging.
@@ -27,10 +27,10 @@ Last event covered: 2026-12-22 08:10 local. Re-booted in place. THE CEO IS AWAKE
 10. **No Windows signing for now:** so ask an `/atrio` window to take `DISABLE_AUTOUPDATER` out only after the next signed release is planned. The weekly envelope line is owed for the week that ended 2026-12-21.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): writes at the cut's head, a stop, or when 630M is at risk. Next rulings: `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/8`.
+- **TL** ("Atrio team lead orchestration"): writes at the cut's head, a stop, or when 630M is at risk. Next rulings: `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/9`.
 - **Architect** ("Atrio architect agent"): pushes its consult's forward lines when the TL's docs hold ends; its page `docs/gauge-failures.md`, gate 5, is owed at its next docs pass (item 155).
 - **bench TL:** runs `atrio-20261222-10`; see 4 above.
-- **vscode TL** ("ATRIO VS Code team lead", fresh): item 144 merged at 88214d9, accepted once its public check is green. Now PR 13's fix round by its own worker, then part D (5M / 8M each, ceiling 129M, `atrio-20261222-4/cto/8`); then the brief closes. Parts A and B (21M / 32M) go to the CEO with 2.8.1's grant. Next ruling `/cto/9`.
+- **vscode TL** ("ATRIO VS Code team lead", fresh): item 144 merged at 88214d9, accepted once its public check is green. Now PR 13's fix round by its own worker, then part D (5M / 8M each, ceiling 129M, `atrio-20261222-4/cto/8`); then the brief closes. Parts A and B (21M / 32M) go to the CEO with 2.8.1's grant. Next ruling `/cto/10`.
 - **Both sub-project TLs** bring questions to me, not to the CEO; a publishing yes they take only from the CEO in their own window.
 
 ## Work in flight
@@ -57,7 +57,8 @@ Last event covered: 2026-12-22 08:10 local. Re-booted in place. THE CEO IS AWAKE
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-10/cto/4` to the bench TL, sent 08:10.
+- **At least two workers side by side** until the weekly reset (`2026-12-22-use-the-week-run-workers-in-parallel.md`): `atrio-20261222-6/cto/8` to the TL, `atrio-20261222-4/cto/9` to the vscode TL, `atrio-20261222-10/cto/5` to the bench TL, sent 08:12.
+- Asked of the CEO at about 08:12: 2.8.1's grant (40M / 62M), the VS Code screens (21M / 32M), the benchmark's stage 1a (85M / 127M), the faster merge check (item 22); and fresh role windows after the tag, because the settings of `docs/consults/atrio-20261222-7.md` show no saving in windows that were open (TL 77.7k, Architect 85.1k, CTO 101.4k at the last re-boot).
 - To the TL, 08:06: the board is pushed, start the merge; it answers with the merge commit, then with the public check there. It may push my board commits with its own. No gap for the bench TL until the merge run is over.
 - `atrio-20261222-4/cto/8` to the vscode TL, sent 07:39; the ack comes with its next message.
 
