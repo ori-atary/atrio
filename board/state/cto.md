@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-22 23:03 local: the CEO: the TL "was not aware" of its freedom nor its budget; checked, true: no TL's role skill says it. Brief `atrio-20261222-23` holds the exact text, checked, for an `/atrio` window he opens (ASKED, any time; not during the three bugs' run is safest); it also takes the builder's tools list and the leftover quote. Before that: THE CEO: "classic example of push back and forth in vain": my stop rules inside a grant are lifted (`-14/cto/40`, sent, no ack needed; addendum in `2026-12-20-tl-independence.md`); the bench TL decides its rounds alone inside 30M. Before that: the early look's preparation failed its second review (`-14/tl/64`); ruled one more round tonight, a third FAIL ends it, up to 30M (`-14/cto/39`, sent); THE CEO WANTS THE RESULT AT ONCE when the three bugs end. Before that: PR 11 is narrowed to merged branches (`-6/tl/48`, `-6/cto/44`, in the brief, not sent, none needed); the bench has its quiet machine: the early look may start. Before that: the Architect asks who designs (`-22/architect/2`): its helper, fresh, Opus 5.6 at extra-high effort; ruled as `-22/cto/3`, written, NOT SENT: it goes in one message with the early look's numbers. Before that: the engine's TARGETS are agreed with four changes (`-22/architect/1`, my `-22/cto/2`, sent; the page: the private folder, `team-engine/targets.md`); step 2 waits for my line with the early look's numbers, or for the morning of 2026-12-23. Before that: THE PROBE IS ACCEPTED: go on, with changes (`-21/tl/4`; its page: the private folder, `probe-2-9/answer.md`; about 14M against 6M at most, the CEO is told). The team engine's design brief `atrio-20261222-22` is SENT to the Architect (40M / 100M, his grant): acked; step 1, the targets, is being written, for my agreement; step 2 after it and the early look's numbers. The early look (`-14/cto/38`; 12M, 24M at most, to 48M) waits only for the TL's "quiet", after PR 11's reviewer; then three bugs, the bench TL tells me start and end. The checker's answer: the private folder's requests, `early-look-checker-answer.md`. Nothing is asked of the CEO. One `/atrio` window later, for all governing changes. The guard stays as it is until 2.9 (his yes); PR 14 and PR 11 are with the TL.
+Last event covered: 2026-12-22 23:06 local: THE CEO: BUDGETS GO QUIET (`2026-12-22-budgets-go-quiet-estimates-stay.md`): ask him for no token budget and show him none; tell him TIME, and warn once at the last tenth of the plan's weekly use; estimates and retros stay inside until within 30%; his own money is still asked. Both Team Leads are told (`-6/cto/45`, `-14/cto/41`, no ack needed); the Architect is not yet: say it with `-22/cto/3`. ASKED OF HIM: open an `/atrio` window with brief `atrio-20261222-23` (each TL reads its freedom at the start; the builder's tools; the leftover quote; `Monitor` in the hook lists), best after the three bugs' run. The early look: the bench TL mends, reviews, practises and runs it alone; HE WANTS THE RESULT AT ONCE when the third bug ends. The engine's targets are agreed (`-22/cto/2`); step 2 waits for the numbers, or the morning of 2026-12-23. The probe is accepted (`-21`). PR 11 (narrowed) and PR 14 are with the TL, behind the bench's quiet machine.
 
 ## Now
 - **2.9: the shape is decided** (`2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`; item 174). The three role windows stay; the Team Lead's line, a program, carries each job; the roles talk only to decide or to direct. The design: consult `atrio-20261222-20` (on disk and in the private folder; NEVER committed as it is), with my change, sent to the Architect (`-20/cto/3`). The page he read, with its figures: the private folder, `benchmark-records-20261222/page-2-9-design-review.html`; https://claude.ai/artifact/2eSCVYBU2YHEQK9Mu7rEui.
@@ -13,7 +13,7 @@ Last event covered: 2026-12-22 23:03 local: the CEO: the TL "was not aware" of i
   - Not designed yet: how the CTO's memory stays small. Not answered by the docs: how headless runs count on a plan, and whether a line that ships may run on its users' own logins.
 - **No benchmark data in public before ATRIO improves** (`2026-12-22-no-benchmark-data-in-public-before-improving.md`): `hold/benchmark-figures` binds every role. atrio-bench is private since 20:31. The originals of the cleaned files are in the installation's private folder, `benchmark-records-20261222`.
 - **v2.8** is released at cbc69bdf. This machine's skills links still run v2.6. The three role skills took new texts at 19:20 (d836ea3): they hold from each role's next boot.
-- **His standing answers:** until 2027-01-05 a limit is twice the central estimate and crossing it is reported, not a stop (never in a text that ships, never told to the benchmark's arms); the plugin comes with version 3, and no second Team Lead now (`-role-texts-yes-second-team-lead-not-now.md`).
+- **His standing answers:** budgets are quiet (above); the plugin comes with version 3, and no second Team Lead now (`-role-texts-yes-second-team-lead-not-now.md`).
 - **Models** (`2026-12-22-go-models-5-6.md`): CTO and TL Opus 5.6 medium; Architect and reviewers high; workers and helpers Sonnet 5.6 medium.
 
 ## Mine next, in this order
@@ -24,12 +24,12 @@ Last event covered: 2026-12-22 23:03 local: the CEO: the TL "was not aware" of i
 5. **The benchmark** rests: the results lane's fix failed its third review (`-10/cto/12`); the Architect's advice is in (`-10/architect/1`), I lean yes to all of it; not ruled, it waits for 2.9. The bench TL's list for gate 3 is in its state file.
 6. **Acceptances owed:** `atrio-20261219-1`, `-22-6`, `-22-12`, `-22-14`, each against its Definition of Done line by line.
 7. **Then with him:** in his next `/atrio` window, the one quote left in `.claude/` (above); fresh role windows; the .vsix of 0.6.0 when no role window works (a reload ends every role panel); this machine's skills to v2.8.
-8. **Later:** item 153 (one standard for each project, recommended, or one for the machine); PR 14's AGENTS.md text (recommended yes); item 170; `docs/vision.md`'s "two skills" (his text); the first outside user (`docs/consults/atrio-20261222-9.md`); the weekly envelope line, about 2026-12-24; the retro (item 123). The launch needs his go in any case.
+8. **Later:** item 153 (one standard for each project, recommended, or one for the machine); PR 14's AGENTS.md text (recommended yes); item 170; `docs/vision.md`'s "two skills" (his text); the first outside user (`docs/consults/atrio-20261222-9.md`); the retro (item 123). The launch needs his go in any case.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next rulings `-21/cto/3`, `atrio-20261222-6/cto/45`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
+- **TL** ("Atrio team lead orchestration"): next rulings `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
 - **Architect** ("Atrio architect agent"): next rulings `-22/cto/3`, `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): builds the checker and prepares the early look (`-14/cto/38`); next rulings `-10/cto/13`, `-14/cto/41`.
+- **bench TL** ("ATRIO bench team leader"): builds the checker and prepares the early look (`-14/cto/38`); next rulings `-10/cto/13`, `-14/cto/42`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): idle; the site holds no trial result; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
@@ -47,7 +47,7 @@ Last event covered: 2026-12-22 23:03 local: the CEO: the TL "was not aware" of i
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `atrio-20261222-22/architect/2`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/48`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/64`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-24`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/2`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/48`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/64`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-24`.
 
 ## Messages drafted, not sent
 - `atrio-20261222-22/cto/3` to the Architect, with the early look's numbers.
@@ -56,7 +56,7 @@ Last event covered: 2026-12-22 23:03 local: the CEO: the TL "was not aware" of i
 - The CEO's private requests, the guard's private list, the benchmark's originals and the measuring scripts: the installation's private folder.
 
 ## Owed to the CEO
-- `merged.tar` in the checkout's root: a reviewer's leftover that he deletes. The weekly envelope line.
+- `merged.tar` in the checkout's root: a reviewer's leftover that he deletes.
 
 ## Honest misses
 - 2026-12-22: I did not ask him early enough what of the benchmark may be public. Ask before a result of any kind is written where outsiders read.
@@ -81,5 +81,5 @@ Last event covered: 2026-12-22 23:03 local: the CEO: the TL "was not aware" of i
 - GitHub's program is not on the shell's path: call it by its full path. The product's lowercase name in a shell command is refused.
 
 ## Checklist
-- [ ] The weekly envelope line to the CEO (about 2026-12-24).
+- [ ] The weekly line is now a retro of estimates against use, kept inside; read the plan's weekly use each day.
 - [ ] The private item's discovery.
