@@ -30,7 +30,7 @@ ATRIO is an operating standard (`skills/atrio/STANDARD.md`) and the tools that r
     and a public check on Ubuntu and Windows. It changes no part of the hand-over mechanism (the gauge, its hooks'
     setup text and §8 of the standard are as at `v2.7`), so it stands on v2.7's signature (`docs/releases.md`, "How a
     release is cut");
-  - `v2.7.2`, cut on 2026-12-22 and out from its tag on. A correction release that changes the context gauge: it
+  - `v2.7.2`, tagged on 2026-12-22. A correction release that changes the context gauge: it
     judges large reads on a truer size and says when it cannot keep its own record. Because it changes the hand-over
     mechanism it was signed again: on Linux only, by one headless session in WSL 2. Two signing runs on Windows 11 did
     not pass every check (`skills/atrio/RELEASE.md`, "Release 2.7.2"; `docs/releases.md`, "How a release is cut").
@@ -99,7 +99,7 @@ tests passed there, and nothing live. **Untested:** neither.
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
 | The installer | verified | verified, before releases | tests only; an outside review installed a release once | tests only |
-| The test suite | passes (6207 tests at `ec019d2`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
+| The test suite | passes (6207 tests at `5d3e75f`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
 | Role guard and sub-agent guard | verified | untested | tests only | tests only |
 | Seat files and their lock | verified | verified: one seat claimed, in the run below | tests only | tests only |
 | The context gauge and the hand-over in place | verified; `v2.7.2`'s newer gauge is not signed here | verified: one signed run of `v2.7.2`'s gauge, no window | tests only | tests only |
@@ -177,7 +177,7 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-22, at `ec019d2`, for the cut of `v2.7.2`. The whole page was read again that day. "Version", "Install" (the
+2026-12-22, at `5d3e75f`, the commit tagged `v2.7.2`. The whole page was read again that day. "Version", "Install" (the
 plugin), "Platforms", and the public check and the late context line under "Limitations" were changed for what merged
 after `v2.7.1` and for the signing runs of that day; nothing else needed a change. Kept by the Architect of this
 repository.
