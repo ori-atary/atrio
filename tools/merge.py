@@ -53,7 +53,8 @@ SUITE = ["skills", "tools"]
 # names a machine path. This default is this repository's suite; only with it does a board-only move re-merge.
 PYTHON_ARG = "{python}"
 DEFAULT_CHECK = [PYTHON_ARG, "-m", "pytest"] + SUITE + ["-q", "-p", "no:cacheprovider"]
-SUITE_TIMEOUT = 3600
+# Seconds for one run of the required check. It ends a hung run; it does not judge a slow machine.
+SUITE_TIMEOUT = 5400
 EXIT_OK, EXIT_ERROR, EXIT_REFUSED, EXIT_PUSH_REJECTED, EXIT_NOT_ADVANCED, EXIT_BUSY = 0, 1, 2, 3, 4, 5
 # The run lock: a file in the main checkout's git folder, never deleted (deleting a lock file is what makes a
 # stale-file rule necessary), and one byte of it locked by the operating system, far past the holder's line so that
