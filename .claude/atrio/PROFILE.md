@@ -8,7 +8,9 @@ Apache-2.0.
 dependencies. A new dependency needs the CEO's go.
 
 **Tests:** `<PY> -m pytest skills tools -q -p no:cacheprovider` (`<PY>` from `~/.claude/atrio/LOCAL.md`). Tests run on
-the machine; there is no CI yet. Every tool change has tests, and one that touches hooks also has a live test. Live
+the machine. The public check runs on GitHub at each push to `main` or `issue/**` that changes more than
+`board/`, unless its last commit says `[skip ci]`. Every tool change has tests, and one that touches hooks also has a
+live test. Live
 tests are the TL's alone: workers and reviewers never start `claude`. The TL starts it only in the capped form,
 `claude -p` with `--max-budget-usd` set, the working folder inside a scratch fixture outside the project and its
 parent, and each run announced to the CTO (`board/decisions/2026-12-11-guard-claude-starts.md`). A live test costs
@@ -35,7 +37,7 @@ says how a path gets its class. What each class means here:
 - code: the tools, the gauge and the installer. A path in no list counts as code.
 - docs: the notice, `docs/` (but for `docs/vision.md`) and `board/`.
 - CEO-gated: the standard, each skill's `SKILL.md`, the README and `docs/vision.md` (the CEO's own text), the
-  instruction files at any depth and the licence. Workers may
+  instruction files at any depth, `.github/` and the licence. Workers may
   edit them on a branch under a brief; the merge needs the CEO's go recorded in `board/decisions/`, because once
   merged they govern every project on the machine.
 - governing: any `.claude/` folder, the `.git` and `.worktrees` folders, and the files that configure a session or a
@@ -65,8 +67,7 @@ CTO: the benchmark (`atrio-bench`, its TL `bench-tl`) and the VS Code extension 
 **Token envelope:** the CEO lets the CTO grant and raise tokens without asking, inside a standing envelope with one
 limit per item and one per week. The current figures, how they step down, what still needs the CEO's word, and the
 weekly line to the CEO are in `board/decisions/2026-12-17-standing-token-envelope.md`, their one home; no figure is
-copied here. STANDARD §10 ("A standing envelope") carries the general rule; this paragraph names the envelope and
-where its figures live, as that rule asks.
+copied here.
 
 **Hard rules:**
 - Public repository: no personal data, machine paths, secrets or other projects' internals in tracked files or
@@ -82,7 +83,8 @@ sub-agents at once.
 commands and board. The code of the tools and the gauge was not re-read for it. Added since, and not checked against
 the tree: the gauge note, the README's class and the P0 to P3 meanings (2026-12-16, the CEO's `/atrio` window); the
 "Token envelope" paragraph (2026-12-17); the "Sub-projects" paragraph (2026-12-18); the gauge note's seven hooks and
-the "Token envelope" paragraph's last sentence (2026-12-19, the CEO's `/atrio` window).
+the "Token envelope" paragraph's last sentence (2026-12-19, the CEO's `/atrio` window); that sentence taken out
+again, `.github/` added under "Paths" and the public check named under "Tests" (2026-12-22, the CEO's `/atrio` window).
 
 ## What P0 to P3 mean
 

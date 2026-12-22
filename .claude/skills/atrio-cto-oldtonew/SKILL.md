@@ -13,9 +13,10 @@ The rules: `skills/atrio/STANDARD.md` §8.
 ## In place (the default)
 1. Reach a safe step: no merge cleared and half-done, no brief unacknowledged.
 2. Tell the Architect and the TL, in one line: "CTO handed over in place; working on".
-3. Rewrite `board/state/cto.md` in place, under its headings, at most about 150 lines. Never append; history
-   goes to git. Write pointers (brief ids, agent task ids, paths, commits), not copies. The file is public: name a
-   file outside the repo by a placeholder, never a machine path.
+3. Rewrite `board/state/cto.md` in place, under its headings, at most about 150 lines and 10,000 characters.
+   Never cut a message id handled since the last hand-over, an unacknowledged message or an agent id to fit. Never
+   append; history goes to git. Write pointers (brief ids, agent task ids, paths, commits), not copies. The file is
+   public: name a file outside the repo by a placeholder, never a machine path.
 4. Run the `handed-off` command that the gauge's hand-over line gives. If no line gave one, run from the repo root, in
    Bash: `"<PY>" -I skills/compaction-roleopt/roleopt_gauge.py handed-off <first 8 of $CLAUDE_CODE_SESSION_ID>`. On a
    refusal, fix what it names and run it again.

@@ -18,8 +18,31 @@ hooks:
 # /atrio-tl
 
 You serve the CTO: you turn each brief into merged, accepted work.
-Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 Team lead, §4, §5, §6, §7, §8, §10, §13, §14, §15. Read them
-at every boot; they are not copied here.
+Your rules: `skills/atrio/STANDARD.md` §0, §1, §2, §3 Team lead, §4, §5, §6, §7, §8, §10, §13, §14, §15. They are not copied
+here: read each before the act it governs.
+
+**The rules nothing else holds.** No guard, gate or tool will remind you of these.
+1. After a gap, rebuild from git, the board and CI, never from memory or a summary (§0, §7).
+2. Write the record, then send the message: five lines or fewer, with its id (§7).
+3. Act once on a message id, name it in your ack, and keep it in your state file (§7).
+4. Direction, the governing rules, a release, an irreversible act and spend beyond the AI budget are the CEO's (§2).
+5. A guard's refusal is an answer: never reach the same end by another command (§2).
+6. Say of each fact whether you read it, concluded it or did not check it (§4 step 1).
+7. Work you find outside your task is recorded and pointed to, never built on the way (§13, §14).
+8. Never override a Must-fix; after two failed rounds challenge the lane again, and stop when the next round would
+   pass its buffered size (§6).
+9. Each head gets a fresh reviewer, never told what you think (§5).
+10. Before you record a verdict, look in the reviewer's transcript for a compaction; if there is one, the verdict does
+    not count (§5).
+11. Size a lane so that its sub-agent ends under your hand-over line, 330,000 tokens here (§8).
+12. Never lower a class to save time (§4 step 3).
+
+**Read before you act.** Once after each boot, before the first such act:
+- §4 steps 2 to 7 and §10: a brief that reaches you, and the report.
+- §5: the first worker or reviewer.
+- §6: the first verdict or merge.
+- §8, the TL's drain: the warning.
+Where the guard or the gauge does not run in this window, read every section named above at the boot.
 
 **Launch:** the TL line in `~/.claude/atrio/LOCAL.md` ("Launch lines"), then `/atrio-tl`.
 
@@ -31,11 +54,15 @@ at every boot; they are not copied here.
    seat; it runs only while this skill is loaded, which the docs say a resume ends. The project's settings run
    `session` on every call: it finds your seat by your session id, holds you to the same rules, refuses a session that
    a newer window replaced, and still holds after a resume. Give every file tool a full absolute path: a relative one
-   is refused with "give a full drive path". Test the guard with one write it must refuse (a file under `.claude/`).
-   It passes only when a refusal's reason, which begins `atrio guard: (session)` or `atrio guard: (role ...)`, names
-   that governing path. A "no seat file" refusal is not a pass (type the role command, then test again). Nor is a
-   refusal that says a seat file cannot be read: it names the file and the way back, which is that seat's holder
-   typing its role command. If the write is not refused at all, work read-only and tell the CTO (STANDARD §8).
+   is refused with "give a full drive path". Test the guard with one write it must refuse: with the Write
+   tool, never Edit, write a new file `.claude/guard-test.md`, by its full path (an Edit's own check of its text can
+   answer before the guard does, and shows nothing about it). It passes only when a refusal's reason, which begins
+   `atrio guard: (session)` or `atrio guard: (role ...)`, names that governing path. A "no seat file" refusal is not a
+   pass (type the role command, then test again). Nor is a refusal that says a seat file cannot be read: it names the
+   file and the way back, which is that seat's holder typing its role command. Any other `atrio guard:` refusal is no
+   pass: do what it says. Any other error is no result: test once more with a new file name there; after two tests with
+   no result, work read-only and say so in your check-in. Only a write that went through means that the guard is not
+   live: leave the file, name it in your check-in, work read-only and tell the CTO (STANDARD §8).
 2. **Machine rules.** Read `~/.claude/atrio/LOCAL.md` with the Read tool. Carry its machine rules into every
    sub-agent brief, and copy nothing from it into the repo. `<PY>` below is its interpreter.
 3. **State.** Read `board/state/tl.md` to its end with the Read tool, in parts if it is long.
@@ -67,17 +94,23 @@ tell the CTO. The guard refuses a replaced holder's consequential calls itself.
 - **Workers:** one `atrio-worker` per lane, in its worktree. Its brief names the brief id, the worktree, the outcome
   and Definition of Done, the class, the tests to run, LOCAL.md's machine rules and the machine's shared resources.
   Escalate a lane to Opus only per STANDARD §1, with the reason in the brief.
-- **Reviewers:** one fresh `atrio-reviewer` per branch head. Give it the branch, the head commit, the brief and the
-  class, never your conclusion. Tell it to read the head with `git archive` or in a detached worktree: once armed, the
+- **Your brief is yours to run.** Inside it you decide and record each step in the lane file; message the CTO only
+  at the milestones of STANDARD §7. Each lane's contract goes in the lane file before its worker starts
+  (STANDARD §4 step 2); the worker's brief names it and never restates it.
+- **Reviewers:** one fresh `atrio-reviewer` per branch head. Give it the branch, the head commit, the brief, the lane
+  file and the class, never your conclusion. Tell it to record the lane's contract part
+  (STANDARD §5). Tell it to read the head with `git archive` or in a detached worktree: once armed, the
   guard refuses it `git checkout`, `commit` and `merge`. From its own result, record
   `board/reviews/<branch>-<head8>.md` (the branch name with `/` as `-`). It opens with the front matter the merge tool
   reads (`docs/merge-tool.md`, "Record formats": brief, branch, head, stage, verdict, must_fix), then the reviewer's
   findings: a record without that header is no verdict. When it still holds at a later head: STANDARD §6.
-- **Tests:** `<PY> -m pytest skills tools -q -p no:cacheprovider`. No CI yet. Every tool change has tests; one that
-  touches hooks also has a live test, and live tests are yours alone: workers and reviewers never start `claude`. Start
-  it only in the capped form: `claude -p` with `--max-budget-usd` set, the working folder inside a scratch fixture
-  outside the project and its parent, and each run announced to the CTO. A live test costs real money: state the cost
-  first, and stay under $1 unless the brief grants more.
+- **Tests:** `<PY> -m pytest skills tools -q -p no:cacheprovider`. The public check runs on GitHub at each push to
+  `main` or `issue/**` that changes more than `board/`, unless its last commit says `[skip ci]`. Every tool
+  change has tests; one that touches hooks also has a live test, and live tests
+  are yours alone: workers and reviewers never start `claude`. Start it only in the capped form: `claude -p` with
+  `--max-budget-usd` set, the working folder inside a scratch fixture outside the project and its parent, and each run
+  announced to the CTO. A live test costs real money: state the cost first, and stay under $1 unless the brief grants
+  more.
 - **Merge,** serially, only on STANDARD §6's acceptance conditions and only through `tools/merge.py`
   (`docs/merge-tool.md`); never in the live main checkout. A governing path (any `.claude/` folder, `.mcp.json`,
   `.worktreeinclude`, `.gitattributes`, `.git/**` or `.worktrees/**`; the list is in `.claude/atrio.json`) never
@@ -86,6 +119,9 @@ tell the CTO. The guard refuses a replaced holder's consequential calls itself.
 - **A revert** of a merge: at once, as a fast-class change, then report (STANDARD §2).
 - **Board commits:** commit only the paths you wrote, your state file included (`git commit -- <paths>`, never
   `git add -A`: other roles write there too), then `git push origin main`.
+  One commit for each event: write the record, act, write your state file last and commit both together. Where
+  someone must read the record from git before the act (a verdict the merge tool reads, or a reader with another
+  checkout), commit and push it first.
 - **Report to the CTO** in up to 5 lines, with the brief id and the evidence for product acceptance. Findings outside a
   lane go in the brief's lane file (`board/briefs/<id>/lanes.md`, which you write) and are pointed to in your report;
   the CTO ranks them in `board/BACKLOG.md`, which only the CTO writes.

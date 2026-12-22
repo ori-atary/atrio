@@ -39,4 +39,4 @@ commit. Third-party ideas come with their notices (`NOTICE`). Commit messages ar
 what changed and why. Python is standard library only; a new dependency needs the CEO's go, so ask the TL.
 
 **Report to the TL,** short: the brief id, the branch and its head commit, what changed, the literal PASS/FAIL lines
-of the checks you ran, and one line on what you did not check.
+of the checks you ran, and everything you assumed and everything you did not check, each on its own line.

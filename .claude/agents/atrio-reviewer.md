@@ -36,5 +36,7 @@ governing path (any `.claude/` folder, `.mcp.json`, `.worktreeinclude`, `.gitatt
 the list is in `.claude/atrio.json`) in the diff is a Must fix unless the brief says the CEO opened an `/atrio` window
 for it.
 
-**Return** your result in the shape STANDARD §5 gives: "What this change does", the findings by Must fix / Should fix
-/ Nice to have, the verdict, the full head commit you read, and one "Not checked" line. The TL records it.
+**Return** your result in the shape STANDARD §5 gives: "What this change does", the stage-1 answer, the contract part
+(each ensures line, met or not met), the findings by Must fix / Should fix / Nice to have, the evidence, the
+verdict, the full head commit you read, and what you assumed and what you did not check, each on its own line. The
+TL records it.
