@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-22 21:24 local (my records are pushed to 6ee07f53; the CEO is told of the site and the cleaned places): the README and the manual's opening are MERGED at 3ea9fc03 (`-17/tl/6`), part B accepted; PR 14 is held by me until the CEO answers on the guard, then one edit, a short check and its run (`-6/cto/42`); `main` is free. Item 173 (tools the guard does not know) is NOT private: it is on `main` since this morning (consult `-3`, item 149); tell the CEO so. The site was rebuilt and read (`-18/vscode-tl/5`); `-18/cto/5` puts the README's limits on it, its line awaited. Two more places that spoke of the trial are cleaned (a decision record, brief -18; originals in the private folder); ONE IS LEFT in `.claude/atrio_record_2026-12-22-3.md`, for his next `/atrio` window. The public check on 3ea9fc03 (51147077962) was still running: look once. Both guard lanes are stopped unmerged (`-6/cto/41`). ASKED of the CEO at 21:12, in one list: (1) the guard: leave what stays open until 2.9, with item 173 in it (recommended), or one more round now (3M / 5M); (2) and (3) the two answers on 2.9. The guard's lists are in the private folder's requests (`...-171-left-open.md`, `...-guardquote28-left-open.md`). A spare copy of the untracked settings and seat files: the private folder, `checkout-copies-20261222`. THE CEO IS AT THE DESK.
+Last event covered: 2026-12-22 21:28 local (the site's limits are live and accepted, `-18/vscode-tl/6`): the README and the manual's opening are MERGED at 3ea9fc03 (`-17/tl/6`), part B accepted; PR 14 is held by me until the CEO answers on the guard, then one edit, a short check and its run (`-6/cto/42`); `main` is free. Item 173 (tools the guard does not know) is NOT private: it is on `main` since this morning (consult `-3`, item 149); tell the CEO so. The site was rebuilt and read (`-18/vscode-tl/5`); `-18/cto/5` is live and accepted. Two more places that spoke of the trial are cleaned (a decision record, brief -18; originals in the private folder); ONE IS LEFT in `.claude/atrio_record_2026-12-22-3.md`, for his next `/atrio` window. The public check on 3ea9fc03 (51147077962) was still running: look once. Both guard lanes are stopped unmerged (`-6/cto/41`). ASKED of the CEO at 21:12, in one list: (1) the guard: leave what stays open until 2.9, with item 173 in it (recommended), or one more round now (3M / 5M); (2) and (3) the two answers on 2.9. The guard's lists are in the private folder's requests (`...-171-left-open.md`, `...-guardquote28-left-open.md`). A spare copy of the untracked settings and seat files: the private folder, `checkout-copies-20261222`. THE CEO IS AT THE DESK.
 
 ## Now
 - **2.9 is with the CEO.** His words: `2026-12-22-request-2-9-a-lighter-organisation.md`, `-what-atrio-is-for-and-the-2-9-design-review.md`, `-clean-public-records-and-the-readme-wording.md` (20:30). He read doubt in my first telling and missed the tie to ATRIO's philosophy; the page is rewritten: "ATRIO 2.9 design review" ("The trio stays. The meetings go."), https://claude.ai/artifact/2eSCVYBU2YHEQK9Mu7rEui, source in the scratchpad, `review29/index.html`.
@@ -19,7 +19,7 @@ Last event covered: 2026-12-22 21:24 local (my records are pushed to 6ee07f53; t
 
 ## Mine next, in this order
 1. **The CEO's two answers on 2.9.**
-2. **The README** is live. Left: the vscode TL's line on the site (`-18/cto/5`), and for the CEO, later: `docs/vision.md:125` and `:400` speak of small work without the new caution (his text; with "two skills").
+2. **The README and the site** are live. With 2.9: the site's roadmap and its "Fast" column (end of brief `-18`). For the CEO, later: `docs/vision.md:125` and `:400` speak of small work without the new caution (his text; with "two skills").
 3. **The guard:** both lanes stopped unmerged (`-6/cto/39`, `/cto/41`); the CEO's answer is awaited. On "leave it": record his words, items 172 and 173 go with 2.9. On "one more round": record, grant 3M / 5M, one round, then stop for good. The forms in the TL's list, item 2, were never typed as real work in this project (my search of its transcripts, 21:10).
 4. **The Architect:** the cleaned docs are in (85af3fdd); consult -20 stays uncommitted.
 5. **The benchmark** rests: the results lane's fix failed its third review (`-10/cto/12`); the Architect's advice is in (`-10/architect/1`), I lean yes to all of it; not ruled, it waits for 2.9. The bench TL's list for gate 3 is in its state file.
@@ -31,7 +31,7 @@ Last event covered: 2026-12-22 21:24 local (my records are pushed to 6ee07f53; t
 - **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261222-6/cto/43`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
 - **Architect** ("Atrio architect agent"): next rulings `-19/cto/2`, `-20/cto/3`.
 - **bench TL** ("ATRIO bench team leader"): idle; next rulings `-10/cto/13`, `-14/cto/37`.
-- **vscode TL** ("Atrio-vscode-tl team lead"): the site holds no trial result; has `-18/cto/5` (the README's limits on the site); `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`.
+- **vscode TL** ("Atrio-vscode-tl team lead"): idle; the site holds no trial result; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
 ## Work in flight
@@ -45,10 +45,10 @@ Last event covered: 2026-12-22 21:24 local (my records are pushed to 6ee07f53; t
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-18/cto/5` to the vscode TL.
+- None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/46`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/61`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/5`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-21`.
+- Up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/46`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/61`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-21`.
 
 ## Messages drafted, not sent
 - None.
