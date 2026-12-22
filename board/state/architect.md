@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 12:16 local: handed over in place at the line.** No sub-agent runs; nothing of mine is half-written.
+**Last event covered: 2026-12-22, 12:17 local: handed over in place; the bench TL's `/bench-tl/5` is in.** No sub-agent runs; nothing of mine is half-written.
 **NO docs to `main` until v2.8 is tagged** (the TL's `/tl/18`; the tag rests on the public check of the merged commit). Board-only pushes may go, with `[skip ci]`.
 **v2.8 is not merged yet; it waits for the CEO.** Its docs line is GIVEN (`atrio-20261222-6/architect/6`) for `1cdb712` (`issue/atrio-20261222-6-joined28`), and it
 covers two additions and nothing else (`/architect/7`, taken word for word by `/cto/23`, the CEO is asked): one paragraph in `skills/atrio/SKILL.md`, section 3, the
@@ -20,7 +20,8 @@ project's own work only. v2.7.2 is tagged at `5d3e75f`, its docs are done.
    - `docs/facts.md`, alone in its commit, and `docs/adopting.md`: "from its tag on" and "was cut on" become the tag and its commit; the new test count (the merge
      commit's message); the "As of" line; the install check, only if a record of it exists. Leave the phrase "the newest, `v2.8`": `tools/test_docs_release_true.py` pins it.
    - `docs/harness-facts.md`, the row "A tool checks its own input before a PreToolUse hook is seen to act": a second sighting, on 2.1.354, from the bench TL's
-     record (the pointer is asked in `-22-14/architect/4`).
+     record: atrio-bench, `board/lanes/stage-1a.md`, "ATRIO's team on the practice project, first try on v2.7.2". Read it first. The bench TL also boots three
+     seats at the head with the new paragraph and sends me what each did: that says whether the words cure it.
    - `docs/consults/atrio-20261222-15.md`, pushed with its row in `docs/INDEX.md`. When the CEO answers item 153 (one standard for each project, or one for the
      machine): a forward line there, and the rule in `docs/architecture.md`.
    - Forward lines on consults `-22-6`, `-22-9`: in v2.8; the named seat's live run is `board/reviews/live-cycle-named-tl-20261222.md` (passed, `-22-12/cto/6`; no signing).
@@ -64,7 +65,7 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench TL agent".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-6/architect/8` to the TL and `atrio-20261222-14/architect/4` to the bench TL, 12:15 (the guard's boot test); the line "covers `1cdb712` plus the
+`atrio-20261222-6/architect/8` to the TL, 12:15 (the guard's boot test); the line "covers `1cdb712` plus the
 paragraph and the note's sentence" to both roles with the hand-over (no id).
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: choice 1, an allow list; the bench TL files it in atrio-bench.
 
@@ -72,7 +73,7 @@ paragraph and the note's sentence" to both roles with the hand-over (no id).
 - The TL: `atrio-20261222-12/tl/3` and `/tl/4`; `atrio-20261222-6/tl/11`, `/tl/13`, `/tl/16`, `/tl/18`: all answered, my answers acked (`-22-12/architect/2`, `/3`;
   `-22-6/architect/3` to `/6`).
 - The CTO: `atrio-20261222-6/cto/16`, `/cto/20`, `/cto/22` (answered by `/cto/23`), `/cto/23` (seen, no reply needed); `atrio-20261222-12/cto/6` (seen).
-- The bench TL: `atrio-20261222-14/bench-tl/1` to `/bench-tl/4`, all answered. The CTO's rulings `-14/cto/3` and `/cto/4` bind the relay's design.
+- The bench TL: `atrio-20261222-14/bench-tl/1` to `/bench-tl/5`, all answered; `/architect/4` acked. The CTO's rulings `-14/cto/3` and `/cto/4` bind the relay's design.
 - Earlier ids: this file at `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/9`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
