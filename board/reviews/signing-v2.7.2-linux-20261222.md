@@ -60,3 +60,9 @@ PASS: One fresh Opus 5.6 reviewer (brief atrio-20261219-1): PASS-WITH-MINORS, no
 **The reviewer's minors:** mark 6's figure is the gauge's last saved reading, and the request that handed over read 224,965, still inside the allowance.
 One of gate 5's four refusals was over-cautious, on an estimate 1,762 tokens too high; the role read in smaller parts. Mark 11 does not show that the first
 item after the boot was read again. One sub-agent took the drain's wording as "stop" and was resumed.
+
+## Dated addition, 2026-12-22 04:33 UTC (ruling `atrio-20261219-1/cto/22`; the words are `docs/consults/atrio-20261222-11.md`, part 4)
+
+**Added after the Windows runs:** not exercised here either: a record made in a turn that gate 1 has already blocked. The gate then
+lets the turn end and logs a miss, as STANDARD §8 says. In this run the sub-agent's count came in a turn of its own; in the second Windows run
+it did not, and that run failed. So this signature does not show that every turn ends with a current state file.
