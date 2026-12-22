@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 10:07 local: v2.7.2's cut is MERGED at 5d3e75f; the CEO is asked for the go on its note. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 10:10 local: v2.7.2 merged at 5d3e75f; the CEO is asked for its go and for v2.8's three gated texts. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, then `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: ONE release named **v2.8** (no v2.8.1; several Team Leads included), tagged; the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -19,7 +19,7 @@ Last event covered: 2026-12-22 10:07 local: v2.7.2's cut is MERGED at 5d3e75f; t
 ## Mine next, in this order
 1. `hold/quiet-0901` is over (told both teams 10:06). **Before v2.8's merge run: a new hold,** to the bench TL and the vscode TL.
 2. **v2.7.2's note to the CEO** (`skills/atrio/RELEASE.md` at the merge commit): the commit to tag, the suite's count, the green public check, the Architect's docs line (given for main at 1cba18c). On his go the tag is mine (`docs/releases.md` step 4), then the scratch install (step 5), then the TL's joined merge may start.
-3. **The gated texts of v2.8,** SeatWords and `check.yml`, one page, expected about 09:30: read, bring to him, then ONE go record for the joined head (`branch:`, `head:`, `paths:`), with the proof that lane A's texts are unchanged against eff3746.
+3. **The gated texts of v2.8** (`atrio-20261222-12/tl/2`): read whole and brought to him 10:10: STANDARD (last gated commit e9fcc5a) and `skills/atrio/SKILL.md` (c5dc429) on `issue/atrio-20261222-12-seatwords` at c5dc429; `check.yml` (e8e3e25) on `issue/atrio-20261222-6-publiccheck154` at 54a574e. Checked: §8 is the signed text; lane A changes only these two and the manual against eff3746. On his yes: the go records, then ONE for the joined head (`branch:`, `head:`, `paths:`). Conditions: the named seat's live cycle, else lane A stays out; `check.yml` seen live on GitHub before its merge.
 4. **11:30: the guard lane.** Not clean: v2.8 ships without it (his yes covers it); its three gaps stay private.
 5. **Brief `atrio-20261222-16`,** before the second Team Lead opens: the plugin's pieces 1 to 3 of `docs/consults/atrio-20261222-15.md`, 13M / 21M, limit 26M, seat `tl-plugin`, branches only until v2.8's tag, nothing published without his yes. That page is untracked on disk until v2.8's tag: never commit it; the Architect pushes it.
 6. **At v2.8's tag:** the note to him, his go, the tag, the install; his `/atrio` window (15 minutes; the TL has the text ready), the second Team Lead's line, fresh role windows (the CTO's drops the reference skill), the benchmark's swap to v2.8, a refresh of his page "ATRIO Near Future".
@@ -49,15 +49,15 @@ Last event covered: 2026-12-22 10:07 local: v2.7.2's cut is MERGED at 5d3e75f; t
   week turns). v2.7 the working version, v3.0 the public one (`2026-12-17-v2-7-the-working-version-v3-0-public.md`).
 
 ## Messages received, not yet handled
-- None.
+- `atrio-20261222-14/tl/15` (bench TL): the certificate is accepted, choice 1 goes on; the isolation check's OS half passes; 692 tests pass, 2 being mended. Its FULL list of extra paths comes; then I rule by `/cto/14` point 2.
 
 ## Messages sent, not yet acknowledged
 - `hold/quiet-0901` is ended: told the bench TL and the vscode TL at 10:06, no ack needed.
 - No ack is awaited. Acked: `atrio-20261222-14/cto/12` to `/cto/14`, `atrio-20261222-12/cto/5` (lane SeatGuard, its own branch from main).
-- To the CEO, open: the go on v2.7.2 (asked 10:07); item 153 (asked again 09:58); one click for the pull request of the panel's parts D and A; the 0.5.0 release page; `merged.tar` to delete.
+- To the CEO, open: the go on v2.7.2 (asked 10:07); v2.8's three texts (asked 10:10); item 153 (asked again 09:58); one click for the pull request of the panel's parts D and A; the 0.5.0 release page; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/22`; `atrio-20261222-6/tl/5` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/5`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/14`; `atrio-20261222-14/architect/3`; `atrio-20261222-12/architect/1`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/22`; `atrio-20261222-6/tl/5` and the TL's acks to `/cto/13`; `atrio-20261222-12`: acks to `/cto/4`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/5`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/15`; `atrio-20261222-12/tl/2`; `atrio-20261222-14/architect/3`; `atrio-20261222-12/architect/1`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
