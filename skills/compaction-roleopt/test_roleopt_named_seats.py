@@ -78,9 +78,17 @@ def test_only_true_switches_it_on(tmp_path: Path, value: Any) -> None:
     assert [f.name for f in q.seats.glob('*.json')] == ['tl.json']
 
 
-def test_the_repository_config_stays_off() -> None:
-    cfg = json.loads((Path(__file__).resolve().parents[2] / '.claude' / 'roleopt.json').read_text('utf-8'))
-    assert not any(isinstance(r, dict) and r.get('named') for r in cfg['roles'].values())
+def test_only_the_team_lead_of_this_repository_may_be_named() -> None:
+    claude = Path(__file__).resolve().parents[2] / '.claude'
+    cfg = json.loads((claude / 'roleopt.json').read_text('utf-8'))
+    allow = json.loads((claude / 'atrio.json').read_text('utf-8'))['write_allowlist']
+    own = 'board/state/{seat}.md'
+    for key, r in cfg['roles'].items():
+        if isinstance(r, dict) and r.get('named'):
+            assert key == 'atrio-tl', f'{key} is named, but only the Team Lead may be: mend .claude/roleopt.json'
+            assert r['named'] is True, f'{key}: named must be exactly true: mend .claude/roleopt.json'
+            assert r.get('state_file') == own, f'{key} is named, so state_file must be {own}: mend .claude/roleopt.json'
+            assert own in allow[key], f'{key} is named but may not write {own}: mend write_allowlist in .claude/atrio.json'
 
 
 def test_a_good_name_claims_its_file(p: P) -> None:
