@@ -6,7 +6,7 @@ Refreshed: 2026-12-22 05:51 local.
 ## Decisions waiting
 
 - One sentence in the gauge's setup text, for v2.7.2: early, because it must merge before the final signing runs (the last forward line of `docs/consults/atrio-20261222-9.md`). Recommended: yes.
-- 2.8's wording, all of it in one go, at head `eff3746` (`atrio-20261222-6`; the new models' wording is in it). Recommended: yes.
+- 2.8's wording, all of it in one go, at the head after `eff3746` that `atrio-20261222-6/cto/5` makes (`atrio-20261222-6`; the new models' wording is in it). Recommended: yes.
 - The six unmerged remote branches (four `design/*`, `issue/atrio-20261214-11-standard`, `issue/atrio-20261215-2-readme`) and the 12 `ceo-trio` branches kept locally (their remotes deleted, `atrio-20261219-1/cto/3`): keep or delete. Recommendation after v2.7.1.
 - Where the records live after the tag (A a `board` branch, B a separate repository, C batched commits). Recommended: A, decided in the brief.
 
@@ -14,7 +14,7 @@ Refreshed: 2026-12-22 05:51 local.
 
 
 - The one sentence for the gauge's setup text (v2.7.2): his go, early in the morning.
-- 2.8's wording: one go for all of it, at head `eff3746`.
+- 2.8's wording: one go for all of it, at the head after `eff3746` that `atrio-20261222-6/cto/5` makes.
 - If the public check still lags in the morning: his yes to clear the old waiting runs, which v2.7.2's release would wait behind (`atrio-20261219-1/cto/18`); and his go on the small mend to `check.yml` (item 154). Recommended: yes to both.
 - A fresh `/bench-tl` window (close the old one): its next brief is ready, `atrio-20261222-10`, 20M / 30M, no key and no run.
 - First thing: a fresh `/atrio-vscode-tl` window, which ends the hand-over buttons (one small fault left). There, his yes to push its state file, and to two small edits its Team Lead made to its own role skill (12-19 and 12-22; `atrio-20261222-4/cto/6`).
