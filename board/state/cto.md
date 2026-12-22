@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 14:17 local: the /atrio window's texts are in review, brief -16 is written; the benchmark's last practice ended in a merge, the measured setup runs; the Architect's five findings on `docs/` are in, brief `atrio-20261222-17` (the public pages) is written and sent to it; v2.8 is released (tag and page); the CEO asked whether the README and docs fit a public reader and look right: item 169, answered with the website's correction asked of him. HANDED OVER in place at 11:36. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 14:21 local: the docs' public pages are mended (part A of -17); the /atrio window's texts are in review, brief -16 is written; the benchmark's last practice ended in a merge, the measured setup runs; the Architect's five findings on `docs/` are in, brief `atrio-20261222-17` (the public pages) is written and sent to it; v2.8 is released (tag and page); the CEO asked whether the README and docs fit a public reader and look right: item 169, answered with the website's correction asked of him. HANDED OVER in place at 11:36. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: v2.8 tagged (one release, several Team Leads included); the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -34,7 +34,7 @@ Last event covered: 2026-12-22 14:17 local: the /atrio window's texts are in rev
 
 ## Work in flight
 - No sub-agent and no background task of mine runs.
-- The briefs in work: `atrio-20261219-1` (v2.7.2), `-22-17` (the public pages; part D, the website, waits for his yes, then goes to the vscode TL, who is free), `-22-6` and `-22-12` (v2.8: released, to be accepted), `-22-10` and `-22-14` (the benchmark). Accepted today: `-22-4`, `-22-13`, `-22-15`.
+- The briefs in work: `atrio-20261219-1` (v2.7.2), `-22-17` (the public pages; part A is on `main`, c4d36e2 and 9f25f48, B is being written; facts.md says one of seven setups ended unarmed, `-14/tl/38` said two of six late or not at all: ask the bench TL after its run; part D, the website, waits for his yes, then goes to the vscode TL, who is free), `-22-6` and `-22-12` (v2.8: released, to be accepted), `-22-10` and `-22-14` (the benchmark). Accepted today: `-22-4`, `-22-13`, `-22-15`.
 
 ## Decisions and where each is recorded (`board/decisions/`)
 - Earlier ones: this file's git history and `board/decisions/` by date.
@@ -52,11 +52,11 @@ Last event covered: 2026-12-22 14:17 local: the /atrio window's texts are in rev
 - None.
 
 ## Messages sent, not yet acknowledged
-- Sent 14:17, the ack awaited: `atrio-20261222-6/cto/28` to the TL. "v2.8 is tagged" is acked by all. `atrio-20261222-17/cto/1` is acked; sent 14:09: `-17/cto/2` to the Architect. The bench TL acked (`-14/tl/41`). Sent 13:04, the end of `hold/v28-run` (`-6/cto/27`) to all, acked by the bench TL (still its old window; its code is final and frozen at 92103f3, reviewed; the practice on 1995a31 runs in it, so it is not cleared before the end; **the guard test is cured there, all three seats, on Haiku 5.5 (`-14/tl/33`)**; a whole brief went up to the merge, held on the driver's own fault; `-14/cto/23` answers it (the shared answer's last change, and what must pass before the measured run)); `atrio-20261222-6/cto/26` is acked. `atrio-20261222-13/cto/9` is acked: the vscode TL quotes the CEO's "Go" (10:47 local) to a two-part message, the pull request and the release; he has now said it plainly. `atrio-20261222-14/cto/22` is acked. `atrio-20261222-6/cto/22` and `/cto/23` are acked. `atrio-20261222-14/cto/21` is acked. `atrio-20261222-6/cto/21` is acked (TL handed over in place).
+- No ack awaited: `atrio-20261222-6/cto/28` is acked. "v2.8 is tagged" is acked by all. `atrio-20261222-17/cto/1` is acked; sent 14:09: `-17/cto/2` to the Architect. The bench TL acked (`-14/tl/41`). Sent 13:04, the end of `hold/v28-run` (`-6/cto/27`) to all, acked by the bench TL (still its old window; its code is final and frozen at 92103f3, reviewed; the practice on 1995a31 runs in it, so it is not cleared before the end; **the guard test is cured there, all three seats, on Haiku 5.5 (`-14/tl/33`)**; a whole brief went up to the merge, held on the driver's own fault; `-14/cto/23` answers it (the shared answer's last change, and what must pass before the measured run)); `atrio-20261222-6/cto/26` is acked. `atrio-20261222-13/cto/9` is acked: the vscode TL quotes the CEO's "Go" (10:47 local) to a two-part message, the pull request and the release; he has now said it plainly. `atrio-20261222-14/cto/22` is acked. `atrio-20261222-6/cto/22` and `/cto/23` are acked. `atrio-20261222-14/cto/21` is acked. `atrio-20261222-6/cto/21` is acked (TL handed over in place).
 - To the CEO, open: **the website's correction** (asked 14:07); then his 15-minute `/atrio` window; item 153; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/28`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/43`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`; `atrio-20261222-17/architect/1`. Next brief id: `atrio-20261222-18` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/28`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/43`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`; `atrio-20261222-17/architect/2`. Next brief id: `atrio-20261222-18` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
