@@ -34,10 +34,15 @@ The whole suite runs on this release before it merges, and that merge's record h
   each seat's.
 - **`/atrio` commits and pushes.** It commits the files its page lists and, where there is a remote, pushes those
   commits on your yes, after naming any other unpushed commit that would go with them. It never adds a file git
-  ignores, never commits `.claude/settings.local.json` and never forces a push.
+  ignores, never commits `.claude/settings.local.json` and never forces a push. It also sets the interpreter
+  variable first, so that the restart this needs comes before any work.
 - **A warning for overlapping briefs.** The board check warns when two briefs in work, for different Team lead seats,
   share a path in their `area:` lines. It warns only, and compares only briefs that have the line. The gauge's own
   line counts it under the words for a brief with no `items:` line.
+- **Three smaller changes to the standard.** The Architect corrects the docs that merges made untrue before it gives
+  a release's docs line, or sooner when it chooses, not at each merge (§3). A role skill may state up to twelve rules
+  that nothing else holds, one line each (§11). When the CTO records your answer, it closes the ask where it was
+  asked (§13).
 - The guard's seat refusals now name the right command for a window that holds a named Team lead seat.
 - In the ATRIO repository only, not installed by a release: the public check no longer runs for a push that changes
   only `board/`, and a newer push to an issue branch ends that branch's older run.
@@ -55,7 +60,8 @@ signing: its last turn ended with the state file one record behind, the known li
 (`board/reviews/live-cycle-named-tl-20261222.md` in the ATRIO repository).
 
 **The weak spot.** A later `/compaction-roleopt` or `/atrio` audit of the project can undo the settings that a named Team
-lead needs. `/<p>-tl <name>` would then take the first Team lead's seat. After either, run section 7 again.
+lead needs. `/<p>-tl <name>` would then take the first Team lead's seat. After either, run section 7 again,
+before anyone types that command.
 
 **What changed for a project.**
 - Nothing in your files changes until you run `/atrio` and give your word item by item, as for any release.
@@ -64,12 +70,14 @@ lead needs. `/<p>-tl <name>` would then take the first Team lead's seat. After e
 - The installer never edits your installation profile. Add `--effort` to its launch lines yourself.
 - A project keeps its own copy of the guard and of the checks: run `/atrio` after you install to compare them.
 
-**Known defects, carried over from 2.7.2.**
+**Known defects.** All are in 2.7.2 too; the last is listed here for the first time.
 - Gate 1 does not guard a turn that goes on after its block, and it still misses a state file written, but not
   committed, in the same second as a decision. The mend of the first goes into the next release that is signed.
 - The guard's open forms are not mended: the guard work moved again, to a later release.
 - The two places in §8 that are not exact, and the busy lock that skips a hook silently, stand as release 2.7.2's note
   describes them.
+- The gauge's lines at a hand-over, a compaction and a resume name a named seat's command without its name. In a new
+  window type `/<p>-tl <name>`; without the name it takes the first Team lead's seat.
 
 **The limits.** The limits of release 2.7.2 stand, below. No release publishes a plugin yet, this one included.
 
