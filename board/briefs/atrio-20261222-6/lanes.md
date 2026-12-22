@@ -208,8 +208,8 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
   skills): the check in C, the skills in D, together.
 
 ## Lane states
-- 2026-12-22 06:26 UTC Lane GuardQuote28: planned on `/cto/8`, not open yet: the TL window hands over in place first. It opens beside PublicCheck154 and the reviews of PR 16 (df53066), PR 14 (fbc33af) and PR 11 (fc7f994).
-- 2026-12-22 06:26 UTC Lane PublicCheck154: planned on `/cto/8`, not open yet; opens with GuardQuote28.
+- 2026-12-22 06:42 UTC Lane GuardQuote28: opened (`/cto/9`), one Sonnet 5.6 worker (medium), local commits only; then two fresh Opus 5.6 reviews. The reviews of PR 16, 14 and 11 start when v2.7.2's merge run is over.
+- 2026-12-22 06:42 UTC Lane PublicCheck154: opened, one Sonnet 5.6 worker (medium), local commits only; then one Opus 5.6 review and its page for the CEO.
 - 2026-12-22 06:26 UTC Lane Matcher28: planned, not open yet; opens when PublicCheck154 is built, and before 2.8.1's SeatForms, which changes the same file.
 - 2026-12-22 04:07 UTC Lane Words28: `/cto/5` is withdrawn by `/cto/6`. The branch is put back to eff3746886d0d6c21c5bee9dadb0340075213ffb, here and on origin (no new commit); its verdict stands (`board/reviews/issue-atrio-20261222-6-words28-eff37468.md`), and it is READY FOR THE CEO at that head. The withdrawn commit is 62f1b76b5befd600982ed162362de7a0e519b6ec, kept for item 155 under a local ref in the main checkout's repository, `refs/keep/item155-gate5-clause`; its review record stays on main.
 - 2026-12-22 03:58 UTC Lane Words28: PASS-WITH-MINORS at 62f1b76 (Opus 5.6, high; no compaction), no Must-fix and no Should-fix, two Nices for the backlog; record `board/reviews/issue-atrio-20261222-6-words28-62f1b76b.md`. READY FOR THE CEO at 62f1b76b5befd600982ed162362de7a0e519b6ec, sent to the CTO (`atrio-20261222-6/tl/4`). It merges after his go and after v2.7.2's tag.
