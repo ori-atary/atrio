@@ -18,3 +18,4 @@ Written by the Team lead. Figures, the script, the journal and the answer's page
 - 2026-12-22 20:09 UTC Lane Probe29: the brief is acknowledged. Next: the challenge and the contract here, then one Sonnet 5.6 worker writes the script and tries it with stand-ins that start nothing; the Team lead starts the live runs, the cheap checks first.
 - 2026-12-22 20:12 UTC Lane Probe29: challenged and contracted; the bug is being chosen.
 - 2026-12-22 20:14 UTC Lane Probe29: one Sonnet 5.6 worker writes the scripts and tries them with stand-ins; it starts nothing live and confirms the bug by criteria, which the Team lead checks.
+- 2026-12-22 20:29 UTC Lane Probe29: `/cto/2`: two of its answers go to the bench's Team Lead as well, the guard checks and whether the script carried its bug; `hold/bench-early-look` keeps the machine quiet for the bench's run, from its word to its word.
