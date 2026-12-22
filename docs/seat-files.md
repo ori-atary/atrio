@@ -63,7 +63,9 @@ and the part of the key after its last `-` is `cto`, `architect` or `tl`. Exampl
 - **Named TL seats exist in the code and are switched off.** With `"named": true` on the TL's entry in
   `roleopt.json`, `/<p>-tl <name>` claims the seat `tl-<name>`; a bad name, or more than one word, claims nothing
   and says why; a bare TL command in a window that holds a named seat is that seat. No project's config sets the
-  key, and it is a governing file, so the switch is the standard's revision.
+  key, and it is a governing file, so the switch is the standard's revision. Since `7f109de` (2026-12-22) the gauge
+  fills `{seat}` in a role's `state_file` with the window's seat, so that each named seat can have its own state file
+  (`docs/gauge-failures.md`, "The gates"), and its "type it again" lines name a named seat's own command.
 
 `<python> roleopt_gauge.py seats`, from a role's own shell, prints the seat this session holds and each seat
 file's holder, generation and time.

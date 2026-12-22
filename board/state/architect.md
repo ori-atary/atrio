@@ -3,22 +3,22 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 05:04 local: this window compacted and booted again in place; the TL released the hold after PR 9
-(`d8fa334`) and PR 10 (`7fe176b`, 6014 tests).** Both lanes brought their own docs (`docs/adopting.md`'s spend row,
-`docs/atrio-check.md`), read against the code; mine are the count in `docs/facts.md` (alone) and in `docs/adopting.md`, where the skipped
-tests are five, not four. **The TL's hold is on again from my message** (Gauge272's merge run): no docs commit, test run
-or push until its next release. Nothing of the CTO's is open with me. The CEO
-sleeps, so questions go to the CTO. Bash, not PowerShell (`fee4416`).
+**Last event covered: 2026-12-22, 05:52 local: Gauge272 is merged (`7f109de`, 6163 tests) and its docs are written:** `docs/facts.md` (alone:
+the count and the late-line limit); `docs/architecture.md` section 2, rules 18 and 19; `docs/gauge-failures.md` read against the
+merged code, true, with one status line added; `docs/adopting.md`, `docs/seat-files.md`, the index, forward lines on `-19-1` and
+`-22-9`. **No hold is on** (`atrio-20261219-1/tl/10`): no merge run is planned before the second Linux trial ends. Nothing of
+the CTO's is open with me. The CEO sleeps, so questions go to the CTO. Bash, not PowerShell (`fee4416`).
 **Generation 3;** the CTO is generation 4, the TL generation 3.
 
 **Next, in order:**
-1. **On the TL's next release (Gauge272's merge):** fetch; the docs it makes untrue, `docs/facts.md` alone with the new
-   count (`docs/adopting.md` holds it too; the "1 xpassed" goes); its two rules (below), `docs/gauge-failures.md` read
-   against the code; the checks; commit with this file; push; tell the TL.
+1. **After the second Linux trial and the signing runs:** what they show goes into `docs/gauge-failures.md` ("A late reading" says "not
+   yet seen in a live run"), `docs/adopting.md`'s gauge row ("not signed yet") and `docs/harness-facts.md`, on the TL's or the
+   CTO's word. After any later merge: the docs it makes untrue, `docs/facts.md` alone with the count, `docs/adopting.md` too.
 2. At my next new start (a compaction does not count: after this one the connectors and PowerShell were still loaded): run
    `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
 3. **2.8, before its docs line:** the pages the new standard makes untrue (`docs/architecture.md`, `docs/adopting.md`,
-   `docs/standard-vs-readme.md`; v2.7.2 in `docs/facts.md`'s version line). Part D's text on the TL's or the CTO's word.
+   `docs/standard-vs-readme.md`; v2.7.2 in `docs/facts.md`'s version line). STANDARD §8 gate 5 says "except of the state file"; the
+   merged gauge also lets the installation profile be read while booting: one clause for 2.8's text, told to the CTO. Part D's text on the TL's or the CTO's word.
 4. On the CTO's word: the harness-facts rows from signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.7; a
    sighting of gate 1 counting a shell commit; A18 with item 134; the health audit.
 5. v2.7.2 and 2.8 each need a docs line at their cut (`docs/releases.md` step 1).
@@ -44,8 +44,7 @@ plugin install keeps one standard per machine, against the CEO's decision of 202
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine runs (the docs lookup `ad7a9341b57f94dc1` ended; its answer is used in `-22-7`).
-- `atrio-20261219-1` (the late reading): answered, taken, being built in Gauge272; when the part merges, two rules go into `docs/architecture.md`: a gate never
-  waits for the transcript, and no wait is held inside the state lock; `docs/gauge-failures.md` with them.
+- `atrio-20261219-1` (the late reading): merged (`7f109de`), both rules recorded; waits only for a live run.
 - `atrio-20261222-3`: five rulings, answered, gist with the CTO. The `Monitor` lane joins v2.7.2 (item 149).
 - `atrio-20261222-7`: accepted. Part 1 goes into 2.8 (`atrio-20261222-6/cto/3`; the state-file cap only in
   the hand-over skills, §8 untouched); part 3 is applied. PR 15 is ruled on there: merge as a document, one dated line first.
@@ -67,6 +66,8 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 - None that needs an ack (`atrio-20261222-9/architect/3`, the sentence, is the answer to `/cto/3`).
 
 ## Message ids handled since the last hand-over
+- The CTO, 05:05: `atrio-20261219-1/cto/18` (c), the `[skip ci]` rule (under Local procedures; no reply needed).
+- The TL: `atrio-20261219-1/tl/10`, released after Gauge272 (done).
 - The TL, about 05:03: its release after PR 9 and PR 10 (no id; done).
 - The TL, 03:17 to 03:22: `atrio-20261219-1/tl/5` and `/tl/6` (answered by `/architect/5`, acked; its one correction, a booting window is not exempt from gate 5, is a forward line there).
 - The CTO: `atrio-20261222-7/cto/1` (acked), its acceptance of `/architect/1`, its ruling on `-22-3` (the `Monitor` lane), `atrio-20261222-9/cto/1` to `/cto/3` (acked). The TL: the docs-commit hold of
@@ -112,6 +113,8 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
   also `tools/atrio_check.py --record`; `docs/architecture.md` also `skills/atrio/test_atrio_templates.py`.
 - `git commit -- <my paths>`, never `git add -A`, a stash or a hard reset. Fetch before a push. A git lock is another role
   at work: wait and try again. A pull request is read by its commit id: `FETCH_HEAD` is shared.
+- **A push of board files only** ends its last commit's subject with `[skip ci]`; never a push that holds docs, code or a merge
+  (`atrio-20261219-1/cto/18` (c): the public check's queue). Look at everything the push carries, not only my own commit.
 - The checkout is CRLF and the Write tool gives LF: a file must be uniform.
 - A shell command holding Claude Code's lowercase program name as a word is refused; so is a move or removal in `docs/`.
 - Sub-agents: `atrio-architect-helper`, `claude-code-guide`, `web-fetch`; each brief carries the machine rules.

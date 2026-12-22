@@ -158,6 +158,16 @@ The boundaries:
     `board/decisions/2026-12-18-named-context-lines.md` (consult `atrio-20261218-3`); built in Lane Lines
     (`6d5dff9`). The old keys are read through the v2.7 releases only; v3.0 drops them, and
     its release note says so (the CTO, `atrio-20261218-3/cto`, 2026-12-18; backlog item 130).
+18. **A gate never waits for the transcript.** The harness writes a reply there only when the whole reply is complete,
+    so a tool hook can start before its own call's entry exists, and a wait would last as long as the reply does. A
+    gate judges at once: on its own call's entry where that is there, else on an estimate that leans high, and its
+    refusal says which. Held by: `skills/compaction-roleopt/test_roleopt_late_reading.py`. Decided: the Architect,
+    2026-12-22 (`consults/atrio-20261219-1.md`); built in Lane Gauge272 (`7f109de`).
+19. **No wait for the transcript is held inside the gauge's state lock.** The lock gives up after about 2.5 seconds, and
+    a hook that does not get it skips its reading, so a wait inside it would cost parallel calls theirs without a word.
+    The one such wait, the post-tool hook's, is taken before the lock, only next to a line, for 1 second at most, and
+    never in a sub-agent's call. Short retries of the state file's own read and write stay inside the lock. Held by:
+    the same tests. Decided and built with rule 18.
 
 ## 3. The interfaces between modules
 

@@ -138,6 +138,10 @@ and says so.
 
 ## A late reading
 
+Merged on 2026-12-22 (`7f109de`) for v2.7.2, which is not tagged yet, as is all that this page marks "v2.7.2". Tested
+in the suite; read against the merged code that day; not yet seen in a live run. The two rules under it are
+`docs/architecture.md`, section 2, rules 18 and 19.
+
 Both tool hooks carry the call's id. Where a main-thread reply in the transcript's tail holds that call, its usage is
 the current size. Where none does, the newest usage is an older request's, and the gauge can estimate the current one:
 that usage, plus the reply's output tokens, plus the tool results, messages and attachments after it at 2 bytes a
