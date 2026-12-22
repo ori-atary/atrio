@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 03:58 UTC (lane A passed at 62f1b76 and is with the CTO; the second Linux trial is in its last turn). Seat generation 3.
+Last event covered: 2026-12-22 03:59 UTC (`atrio-20261222-6/tl/4` sent: lane A with the CTO at 62f1b76; the second Linux trial waits for its last sub-agent, Q-08). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 479.2M at 03:50 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
