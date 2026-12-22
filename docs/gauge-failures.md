@@ -210,6 +210,13 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   profile be read while booting, since gate 6 asks for that read. The step measure still waits for the boot to end.
 - **The keys.** `state_file`, a path from the project folder, switches on gates 1 to 5 and the step measure for
   that role. `boot_gate: true` switches on gate 6. A role with neither behaves as before the gates.
+- **A seat's own state file** (v2.7.2). `{seat}` in `state_file` is filled with the window's own seat, so that
+  several named TL seats each have a file (`board/state/{seat}.md`). One function fills it, and the gates, the
+  session-start text and the log take the filled path. Only a seat's name of the role's own kind is filled, so the path
+  cannot leave the board; a window with no seat gets the plain one. Where the role is `named` and its window holds no
+  seat (a claim that failed), the path stays unfilled and names no file, never another seat's: `handed-off` then
+  refuses it as missing, until the role command is typed again. With no `{seat}` the setting is taken as it is. No
+  setting of this repository uses it, and no named seat has been run live.
 - **The hook entries.** Gate 1 needs a Stop entry, and a third PreToolUse entry (`Bash|PowerShell`) to see a
   commit made in a shell: a project keeps today's gate 1 until its settings have the shell entry. Gates 4 and 5 need
   two PreToolUse entries, on the agent tool and the read tool. None of the three is on `*`; gate 2 needs the PreCompact entry in its new form. `/compaction-roleopt`

@@ -40,6 +40,7 @@ a key of the role in .claude/roleopt.json; with no key a role behaves as before:
   state, refuses a state file that is missing, written before the warning, without the template's headings
   (`state_headings`, default STATE_HEADINGS), far over its cap (`state_cap_lines`, default 150) or not committed. Each
   refusal is logged and says what to do. The session-start hook also gives the file's head (below).
+  `{seat}` in the path is the window's own seat (seat_spec), so that named TL seats each have their own file.
   The same key switches on gates 1, 2, 4 and 5 and the step limit's measure (Lane Gates, phase 2):
   - gate 1, the Stop hook: a turn does not end while the state file is older than the turn's newest record (a sent
     message, a spawn, a write of a project file, or a commit of this seat's made in a shell, each noted by the
@@ -755,6 +756,7 @@ def claim(hook: Json) -> tuple[str | None, str | None, bool]:
     if not words or not words[0].startswith('/'):
         return None, None, False
     key = words[0][1:]
+    seat: str | None = None
     try:
         roles: Any = project_config(hook).get('roles')
         spec: Any = cast(Json, roles).get(key) if isinstance(roles, dict) else None
@@ -786,7 +788,7 @@ def claim(hook: Json) -> tuple[str | None, str | None, bool]:
         return None, seat, False
     except Exception as e:
         return (f'[roleopt {key}] the {seat_of(key)} seat claim failed ({type(e).__name__}: {e}). '
-                f'Type /{key} again.'), None, False
+                f'Type {typed_cmd(key, seat)} again.'), None, False
 
 
 def fault_line(role: str, why: str, going_on: str) -> str:
@@ -985,6 +987,26 @@ def state_file_of(root: str, spec: Json) -> str | None:
     return os.path.normpath(os.path.join(root, rel))
 
 
+def seat_spec(spec: Json, st: Json, role: str) -> Json:
+    """The role's entry with `{seat}` in its `state_file` filled with the window's own seat. Every reader of
+    `state_file` takes the entry from here. Only a name seat_name_ok takes, of the role's own kind, is filled, so it
+    cannot leave the board; a window with none is its kind's plain seat. Where the role is `named` and the window
+    holds no seat (a claim that failed), the path stays unfilled: it names no file, never another seat's."""
+    rel: Any = spec.get('state_file')
+    if not isinstance(rel, str) or '{seat}' not in rel:
+        return spec
+    kind = seat_of(role)
+    seat: Any = st.get('seat')
+    if seat_kind(seat) != kind or kind is None:
+        seat = None if spec.get('named') is True else kind
+    return {**spec, 'state_file': rel.replace('{seat}', seat)} if seat else spec
+
+
+def typed_cmd(key: str, seat: str | None) -> str:
+    """The command that claims `seat` for the role `key`: a named seat's takes its name."""
+    return f'/{key} {seat[3:]}' if seat and seat_name_ok(seat) and seat.startswith('tl-') else f'/{key}'
+
+
 def same_file(a: str, b: str) -> bool:
     def norm(x: str) -> str:
         return os.path.normcase(os.path.normpath(os.path.expanduser(x)))
@@ -1054,7 +1076,7 @@ def gate3(st: Json, role: str) -> tuple[str, list[str]]:
     """Gate 3, the hand-over: (the state file as the role names it, what is wrong with it). Nothing is wrong when the
     role has no `state_file` key. Raises on a fault, which the caller logs and lets through."""
     root = shell_root(st)
-    spec = role_spec(root, role)
+    spec = seat_spec(role_spec(root, role), st, role)
     path = state_file_of(root, spec)
     if path is None:
         return '', []
@@ -1171,11 +1193,11 @@ def boot_missing(st: Json, sid: str, role: str, counts: Json | None = None) -> l
     A named limit: the log sees a message's recipient, not its role, so the check-in is counted as one recipient for
     each other role in the project's config."""
     root = shell_root(st)
-    spec = role_spec(root, role)
+    spec = seat_spec(role_spec(root, role), st, role)
     miss: list[str] = []
     seat = str(st.get('seat') or '') or seat_of(role)
     if seat and root and seat_holder(os.path.join(seats_dir(root), f'{seat}.json')) != sid:
-        miss.append(f'the {seat} seat file does not name this session: type /{role} again')
+        miss.append(f'the {seat} seat file does not name this session: type {typed_cmd(role, seat)} again')
     evs, start = boot_log(st, sid)
     since = evs[start + 1:]
     steps = [cast(Json, e.get('detail') or {}) for e in since if e.get('event') == 'boot read']
@@ -1459,7 +1481,8 @@ def stop_hook(hook: Json, sid: str) -> str | None:
     st.setdefault('seen', {})['stop'] = time.time()
     why: list[str] = []
     try:
-        why = gate1(st, sid, role, cast(Json, spec), hook_root(hook), bool(hook.get('stop_hook_active')))
+        why = gate1(st, sid, role, seat_spec(cast(Json, spec), st, role), hook_root(hook),
+                    bool(hook.get('stop_hook_active')))
     except Exception as e:  # noqa: BLE001 - a gate fails open
         say_later(st, gate_fault(st, sid, role, 1, e))
     if why:
@@ -1605,7 +1628,7 @@ def shell_pre(hook: Json, sid: str) -> None:
         role = str(st.get('role') or '')
         spec: Any = cast(Json, roles).get(role)
         root = hook_root(hook)
-        if not role or not isinstance(spec, dict) or not state_file_of(root, cast(Json, spec)):
+        if not role or not isinstance(spec, dict) or not state_file_of(root, seat_spec(cast(Json, spec), st, role)):
             return
         shell_start(st, hook, root)
         st.setdefault('seen', {})['pre-tool'] = time.time()
@@ -1636,7 +1659,7 @@ def pre_tool_hook(hook: Json, sid: str) -> str | None:
     spec: Any = cast(Json, roles).get(role)
     if not role or not isinstance(spec, dict):
         return None
-    spec = cast(Json, spec)
+    spec = seat_spec(cast(Json, spec), st, role)
     sfile = state_file_of(hook_root(hook), spec)
     if not sfile and spec.get('boot_gate') is not True:
         return None
@@ -2003,7 +2026,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
             st['role'] = typed
             if 'cycle' not in st:  # the role's first boot in this session
                 st['transcript'] = str(hook.get('transcript_path') or '') or None
-                tspec = cast(Json, roles[typed])
+                tspec = seat_spec(cast(Json, roles[typed]), st, typed)
                 role_files(st, hook_root(hook), tspec)
                 if (said := set_cycle(st, sid, typed, 'booting', 'boot',
                                       detail=boot_detail(tspec, {'by': 'the typed command'}))):
@@ -2013,7 +2036,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     spec: Any = roles.get(role)
     if not role or not isinstance(spec, dict):
         return None
-    spec = cast(Json, spec)
+    spec = seat_spec(cast(Json, spec), st, role)
     root = hook_root(hook)
     sfile = role_files(st, root, spec)
     gate6 = spec.get('boot_gate') is True
