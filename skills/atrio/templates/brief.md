@@ -11,9 +11,9 @@ area: [<the paths this brief may change>]
 ---
 # Brief <id>: <the outcome in one line>
 
-<The front matter's `to:` names a seat in this repository: `TL`, or `TL <name>` for a named one. Its `area:` lists
-the folders and files this brief may change (`[]` for none), as paths from the repository's root, with no patterns.
-Delete this note.>
+<The front matter's `to:` names a seat in this repository: `TL`, or `TL` followed by the name for a named one. Its
+`area:` lists the folders and files this brief may change (`[]` for none), as paths from the repository's root, with no
+patterns. Delete this note.>
 
 **Status and authority.** <New work, a fix, or the follow-up of which brief. Who asked, and the record that holds
 their words. The budget, in the installation's unit (§10).> Not authorised: <what this brief does not permit>.

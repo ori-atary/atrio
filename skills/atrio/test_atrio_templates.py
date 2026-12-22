@@ -411,7 +411,7 @@ def test_the_brief_names_a_seat_and_an_area():
     front, rest = template("brief.md").split("\n---\n", 1)
     assert "\nto: TL\n" in front and "\narea: [<" in front
     note = one_line(rest)
-    assert "`to:` names a seat in this repository: `TL`, or `TL <name>` for a named one" in note
+    assert "`to:` names a seat in this repository: `TL`, or `TL` followed by the name for a named one" in note
     assert "`area:` lists" in note and "(`[]` for none)" in note
 
 
