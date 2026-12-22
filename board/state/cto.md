@@ -4,15 +4,15 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 01:14 local: booted again in place; THE NEW DIAGRAM IS DRAWN at the same address (columns by role, his stage 1 rule in red) and told to him, with how the rule is read: the Team Lead decides, the Architect advises on place, the CTO on value; he may correct it. `atrio-20261223-1/tl/19`: ATRIO's first run about 04:45, 06:00 with real faults, a forecast; the stage 1 stop goes in with the same round; four live jobs first; the reviewed version about 1.5 hours after the first start. Told to him. **Side C waits for one line from me (`-24/cto/5`)**: I send it when the TL names the head of a frozen version that holds both Team Lead calls, the Architect's call and the stage 1 stop (asked of the TL at 01:13).
+Last event covered: 2026-12-23 01:28 local: THE CEO GOES TO SLEEP AND LETS THE CTO DRIVE ("hopefully reaching 6 am with ability to rerun the bench"). He confirmed the reading of his stage 1 rule. He raised the long test's limit (decision `2026-12-23-yes-600m-long-test.md`, kept off git; `-24/cto/5` SENT): reruns of side C need no further word from him. **Side C still waits for one line from me, now `-24/cto/6`:** I send it when the TL names the head of a frozen version that holds both Team Lead calls, the Architect's call and the stage 1 stop. His request on the helpers and one protocol of the flow: `2026-12-23-what-the-helpers-are-for-and-one-protocol-of-the-flow.md`; `-22/cto/12` SENT to the Architect, two proposals for the morning. The panel 0.7.0, which he asked of the vscode TL directly: brief `atrio-20261223-2`, `/cto/1` SENT; his own words for it are awaited from that TL, to be recorded. Not done while he sleeps: the merge to `main`, the standard, the role texts, anything published. An hourly check wakes this window in the night (a session timer; after a restart it is gone).
 
 ## Now
 - **THE PUSH** (`2026-12-23-clutch-build-the-engine-tonight-full-test.md`): the CEO wants the full long test by about 07:00. No check gives way to the hour; he is told each delay within the hour, times marked as guesses. He reads this window: plain words, no token budgets but his own credit.
 - **ASKED OF HIM, for the morning:** **is this the engine he wants?** recommended: yes, and it joins `main` only once the six mends stand and a fresh review passes. On a yes: a decision record of kind go needs branch, head and paths, so it is completed when the head exists. It can wait for the morning.
 - **The engine** (brief `atrio-20261223-1`; its contract: the private folder, `team-engine/joined-2.md`, with `role-texts.md`, `plan.md`, `task-command.md`): local branches only. The TL's time with the CEO's flow in it (`tl/19`): ATRIO's first run about 04:45, 06:00 with real faults; the reviewed version, for runs 2 and 3, about 1.5 hours later. Role texts stand on the branch as a template file (the guard keeps `.claude/` closed); the windows' own texts need an `/atrio` window after his yes.
 - **Rulings in force there:** `/cto/3` Linux tonight; `/cto/4` six mends (the card with requires and ensures, both review stages, the class, the record's form, the builder's duties, the role texts), what misses the first live jobs is named to me by number; `/cto/5` fast checks first, one early run beside the full suite and the review, void if they change the version, runs 2 and 3 after the PASS.
-- **The long test** (brief `-24`; `-24/tl/2`): freeze about 02:15; sides A and B then run to about 05:30 inside the 360M; ATRIO's side 3 to 4 hours from its start. I see no task and no result before ATRIO's version is frozen. To him: the freeze, the starts, the ends.
-- **NOT COMMITTED, on purpose:** brief `-24`, the two decisions of 2026-12-22 on the long test, consult `-20`. On disk, with copies in the private folder, `long-test/`. The test stays private.
+- **The long test** (brief `-24`; `-24/tl/2`): freeze about 02:15; sides A and B then run to about 05:30; ATRIO's side 3 to 4 hours from its start; a rerun of it by 06:00 is less likely than not, 07:00 to 08:00 is the TL's guess (`tl/22`). I see no task and no result before ATRIO's version is frozen. To him: the freeze, the starts, the ends.
+- **NOT COMMITTED, on purpose:** brief `-24`, the two decisions of 2026-12-22 on the long test, the two of 2026-12-23 on its credit, consult `-20`. On disk, with copies in the private folder, `long-test/`. The test stays private.
 - **His decisions of this night:** the standard stays the compass (`2026-12-23-the-standard-stays-the-compass-of-the-engine.md`); every task opens with its card, and a `dev` branch with a check of 5 to 7 minutes is an idea for the Architect's consult after the test version (`2026-12-23-requires-ensures-first-and-a-fast-lane.md`).
 - **His pages, private:** the diagram https://claude.ai/artifact/EbLxujD1rMUbARaKh6Zhk2; the design page https://claude.ai/artifact/Ud2vkvJv4WQEtYWMPio9az (older: Linux and the six mends came after it). Sources: the private folder, `team-engine/diagram` and `/page`.
 - **`main` is free.** PR 14 did not merge: the full suite passed its 90 minutes on a loaded machine; the TL runs it again when it is quiet, after the test version. The same can happen to the full suite on the engine's head, which runs 2 and 3 of ATRIO wait for: ask the TL how it keeps the machine free for it. The `/atrio` window ("Atrio apply board brief 20261222-23") may make its last commit now (the TL tells it; the worker's tools list, proven by the TL; the TL skill's rule 8), then he may close it. PR 11 passed its review and waits, with PR 16.
@@ -33,14 +33,14 @@ Last event covered: 2026-12-23 01:14 local: booted again in place; THE NEW DIAGR
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261223-1/cto/8`, `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
-- **Architect** ("Atrio architect agent"): next rulings `-22/cto/12`, `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): merges its driver; next rulings `-24/cto/5`, `-10/cto/14`, `-14/cto/42`.
-- **vscode TL** ("Atrio-vscode-tl team lead"): idle; the site holds no trial result; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`.
+- **Architect** ("Atrio architect agent"): next rulings `-22/cto/13`, `-19/cto/2`, `-20/cto/4`.
+- **bench TL** ("ATRIO bench team leader"): merges its driver; next rulings `-24/cto/6`, `-10/cto/14`, `-14/cto/42`.
+- **vscode TL** ("Atrio-vscode-tl team lead"): idle; the site holds no trial result; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`, `atrio-20261223-2/cto/2`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
 ## Work in flight
 - No sub-agent and no background task of mine runs.
-- Briefs in work: **`atrio-20261223-1` (the engine)**, **`atrio-20261222-24` (the long test)**, **`atrio-20261222-22` (the design)**, `atrio-20261219-1`, `-22-6`, `-22-12` (to be accepted), `-22-10`, `-22-14` (resting), `-22-17`; `-22-16` (the plugin) waits, not sent.
+- Briefs in work: **`atrio-20261223-1` (the engine)**, **`atrio-20261222-24` (the long test)**, **`atrio-20261222-22` (the design; the protocol and the helpers)**, `atrio-20261223-2` (the panel 0.7.0), `atrio-20261219-1`, `-22-6`, `-22-12` (to be accepted), `-22-10`, `-22-14` (resting), `-22-17`; `-22-16` (the plugin) waits, not sent.
 
 ## Decisions and where each is recorded
 - `board/decisions/`, by date. The envelope: `2026-12-17-standing-token-envelope.md` (passed this week; raises are the CEO's).
@@ -52,7 +52,7 @@ Last event covered: 2026-12-23 01:14 local: booted again in place; THE NEW DIAGR
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/26`; `atrio-20261222-22/architect/17`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/tl/2`; `atrio-20261223-1/tl/19`. Next brief id: `atrio-20261223-2`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/21`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/4`; `atrio-20261223-1/tl/22`. Next brief id: `atrio-20261223-3`.
 
 ## Messages drafted, not sent
 - None.
