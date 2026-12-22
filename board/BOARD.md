@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 13:45 local.
+Refreshed: 2026-12-22 13:51 local.
 
 ## Decisions waiting
 
@@ -66,7 +66,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 |---|---|---|---|
 | `atrio-20261216-2` (v2.7) | all sessions since 12-16: 2,247.5M at the tag, less the benchmark and the CEO's `/atrio` windows (about 235M): about 2.0B | re-based to count the role windows; forecast 1.4B to 1.55B at the tag | |
 | `atrio-20261219-1` (v2.7.1, v2.7.2), released | about 640M, an estimate (`/tl/23`); all windows together 752M since 12-19, v2.8, the benchmark and the panel included | 611M, every window counted; raised (`/cto/16`, `/cto/20`, `/cto/25`) | 630M |
-| `atrio-20261222-14` (benchmark, stage 1a) | about 248M at 13:45, 24.6M of it on the key | 85M; now up to 280M to the start of ATRIO's measured run (`/cto/24`) | reported, not a stop, until 2027-01-05 |
+| `atrio-20261222-14` (benchmark, stage 1a) | about 255M at 13:51, 27.3M of it on the key | 85M; now up to 290M to the start of ATRIO's measured run (`/cto/25`) | reported, not a stop, until 2027-01-05 |
 | `atrio-20261217-9` (benchmark) | 182.7M, closed | 175M | 187.5M |
 
 ## The CEO's page
