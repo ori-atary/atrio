@@ -162,7 +162,8 @@ on Windows.
 Why it matters. The merge tool runs the whole suite on every merge, and again whenever the base moved under it
 (`docs/merge-tool.md`, "What stands in for a PR and a required check"). Once the tool is in use, each merge costs
 that long at least, with every other lane waiting, and each worker and reviewer that runs the suite pays the same.
-Nothing is wrong today: the tool's time limit is an hour, and the count is not the problem; the time per test is.
+Nothing is wrong today: the tool's time limit is an hour (90 minutes, 5400 s, since 2026-12-22), and the count
+is not the problem; the time per test is.
 
 **Recommended, after the cut-over, as a small lane:** measure first (`pytest --durations`), then let the merge
 tool's tests share one prepared repository per test module instead of building one per test. No test is dropped.
