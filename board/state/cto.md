@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 08:12 local. Re-booted in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1; the benchmark, adoption and VS Code beside them.
+Last event covered: 2026-12-22 08:14 local. Re-booted in place. THE CEO IS AWAKE. Order: finish v2.7.2, then 2.8, then 2.8.1; the benchmark, adoption and VS Code beside them.
 
 ## Now
 - **v2.7.2** (`atrio-20261219-1`): the CEO chose to ship it signed on Linux only (`2026-12-22-v2-7-2-signed-on-linux-only.md`) and approved the platform words (`2026-12-22-go-v2-7-2-platform-words.md`). Linux is signed at 7f109de; both Windows runs failed, causes confirmed (`/cto/19` to `/cto/22`). NOTHING may change the gauge, its hooks, their setup text or STANDARD §8 before the tag, nor in 2.8. The cut is branch `issue/atrio-20261219-1-cut272` (a0f8ea3 before the approved texts). PR 15 is merged; PR 12 is merging.
@@ -54,7 +54,7 @@ Last event covered: 2026-12-22 08:12 local. Re-booted in place. THE CEO IS AWAKE
   week turns). v2.7 the working version, v3.0 the public one (`2026-12-17-v2-7-the-working-version-v3-0-public.md`).
 
 ## Messages received, not yet handled
-- None.
+- `atrio-20261222-10/tl/5`, its last point: equal chain lengths allow at most 81 tasks, 69 with two for each repository, where the design assumed about 100 (atrio-bench `board/proposals/chainswe-pick-rule.md`). Not urgent; it goes to the CEO with the task set. The CEO's page "ATRIO Near Future" was published privately at 08:14.
 
 ## Messages sent, not yet acknowledged
 - **At least two workers side by side** until the weekly reset (`2026-12-22-use-the-week-run-workers-in-parallel.md`): `atrio-20261222-6/cto/8` to the TL, `atrio-20261222-4/cto/9` to the vscode TL, `atrio-20261222-10/cto/5` to the bench TL, sent 08:12.
@@ -63,7 +63,7 @@ Last event covered: 2026-12-22 08:12 local. Re-booted in place. THE CEO IS AWAKE
 - `atrio-20261222-4/cto/8` to the vscode TL, sent 07:39; the ack comes with its next message.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/4`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/4`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/4`. Next brief id: `atrio-20261222-12`.
+- Handled up to: `atrio-20261219-1/tl/21`; `atrio-20261222-6/tl/4`; `atrio-20261222-11/architect/2`; `atrio-20261222-4/vscode-tl/4`; `atrio-20261222-5/tl/11`; `atrio-20261222-10/tl/5`. Next brief id: `atrio-20261222-12`.
 
 ## Messages drafted, not sent
 
