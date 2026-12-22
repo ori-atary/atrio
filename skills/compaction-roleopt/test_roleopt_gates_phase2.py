@@ -986,3 +986,48 @@ def test_a_refusal_the_state_cannot_keep_is_not_made(g: G, monkeypatch: pytest.M
     hook = {'session_id': 'E6', 'cwd': str(g.proj), 'tool_name': 'Agent', 'tool_input': {}}
     assert main_in(mod, monkeypatch, capsys, 'pre-tool', hook) == (0, '', '')
     assert log_bytes(g, 'E6') == before
+
+
+# ---- finding 9: a state file that cannot be read is not taken for a missing one ----
+
+def truncated(g: G, sid: str) -> bytes:
+    working(g, sid)
+    p = g.states / f'{sid}.json'
+    bad = p.read_bytes()[:40]
+    p.write_bytes(bad)
+    return bad
+
+
+def test_a_truncated_state_file_is_said_once_named_by_status_and_not_overwritten(g: G) -> None:
+    bad = truncated(g, 'U1')
+    p = g.states / 'U1.json'
+    assert stop(g, 'U1') == '' and spawn(g, 'U1') == '' and compact(g, 'U1', '--may-hold').returncode == 0
+    assert p.read_bytes() == bad and not (g.states / 'U1.json.said').exists(), 'no line yet, so nothing marked said'
+    out = g.said('post-tool', 'U1', 90_000)
+    assert 'context monitoring failed' in out and 'cannot be read' in out
+    assert g.said('post-tool', 'U1', 90_000) == ''
+    r = g.cli('status', 'U1', sid='U1')
+    assert r.returncode == 1 and 'cannot be read' in r.stdout and 'U1.json' in r.stdout
+    for command in ('booted', 'handed-off'):
+        r = g.cli(command, 'U1', sid='U1')
+        assert r.returncode == 1 and 'cannot be read' in r.stderr
+    assert p.read_bytes() == bad
+    assert 'cannot be read' in g.said('session-start', 'U1', source='compact'), 'a new context hears it again'
+    assert p.read_bytes() == bad
+
+
+def test_a_typed_role_command_keeps_the_unreadable_file_aside_and_watches_again(g: G) -> None:
+    bad = truncated(g, 'U2')
+    out = g.said('prompt', 'U2', prompt='/demo-tl')
+    assert 'cannot be read' in out and 'kept as' in out
+    assert (g.states / 'U2.json.unreadable').read_bytes() == bad
+    assert g.state('U2')['role'] == 'demo-tl' and g.state('U2')['cycle'] == 'booting'
+
+
+def test_a_missing_state_file_is_as_before(g: G) -> None:
+    working(g, 'U3')
+    (g.states / 'U3.json').unlink()
+    assert g.said('post-tool', 'U3', 90_000) == '' and stop(g, 'U3') == ''
+    out = g.said('prompt', 'U3', prompt='/demo-tl')
+    assert 'cannot be read' not in out and g.state('U3')['role'] == 'demo-tl'
+    assert not list(g.states.glob('U3.json.*'))

@@ -348,6 +348,14 @@ step of the role's own cycle ("The gates", above); a fault inside a gate lets th
      still gives its order to boot again, with the fault line. The Stop, pre-tool and pre-compact hooks cannot carry
      a line: they leave it in `<session id>.json.say` beside the state, and the next prompt or post-tool hook says it.
      One write is still dropped in silence: the board note's time, whose loss only repeats the look.
+   - **A state file that cannot be read** (v2.7.2). A session's state that is there and cannot be read (cut short,
+     no JSON object, or a read refused) is no longer taken for a missing one, which left the gauge silent and wrote
+     over the file. It is left as it is. A prompt or post-tool hook says so once for those bytes, and a session-start
+     hook every time, since its context has not heard it; the Stop, pre-tool and pre-compact hooks let the call
+     through without a line. `status` names the file and exits 1; `booted` and `handed-off` exit 1. A typed role
+     command says it, moves a file whose bytes are no state to `<session id>.json.unreadable` and starts a new one:
+     what the old state held, the cycle and a hand-over among it, is lost. A missing file behaves as before, and the
+     config files (`roleopt.json`, `atrio.json`, the settings files) are read as before.
 2. **A gauge that cannot run: the harness's notice.** The hook command ends in `|| exit 1`, and a missing interpreter
    exits 1 with a line on stderr. A hook that fails with a code other than 2 does not block; the harness shows the
    user its hook-failed notice (Claude Code docs, hooks reference, "Exit code output"; `docs/harness-facts.md`). The
@@ -363,7 +371,7 @@ step of the role's own cycle ("The gates", above); a fault inside a gate lets th
    given. It prints one line and exits 1 when unhealthy: the session and its role, the hook modes that have run and
    when, the last reading and its age, the capacity and its source (`profile` or `legacy`), the last fault. It is
    unhealthy when it finds no session, when no hook has run for the session, when no prompt hook has run (the hooks
-   are not installed), or when a fault is unresolved. It reads the per-session state in `roleopt-state` under the config folder
+   are not installed), when its state file cannot be read, or when a fault is unresolved. It reads the per-session state in `roleopt-state` under the config folder
    (`ROLEOPT_STATE_DIR` when set, else `CLAUDE_CONFIG_DIR`, else `~/.claude`), not a file in the repository.
 
 Projects keep their old hook command (`2>/dev/null || true`) until `/compaction-roleopt` runs there again; it still

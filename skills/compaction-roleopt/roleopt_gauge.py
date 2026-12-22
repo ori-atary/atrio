@@ -303,6 +303,38 @@ def read_json(path: str) -> Json:
     return cast(Json, o) if isinstance(o, dict) else {}
 
 
+class StateUnreadable(Exception):
+    """A session's state file that is there and cannot be read. `content` is true when its bytes are no state, so no
+    later read will mend it."""
+
+    def __init__(self, path: str, why: str, content: bool) -> None:
+        super().__init__(f'the state file {path} cannot be read ({why})')
+        self.path, self.why, self.content = path, why, content
+
+
+def read_state(path: str) -> Json:
+    """A session's state: {} when there is no file. A file that cannot be read raises, so that no hook takes it for a
+    missing one and writes over it. The config files are read by read_json, which takes both for empty."""
+    for i in range(4):
+        try:
+            with open(path, 'rb') as f:
+                raw = f.read()
+            break
+        except FileNotFoundError:
+            return {}
+        except OSError as e:
+            if i == 3:
+                raise StateUnreadable(path, type(e).__name__, False) from e
+            time.sleep(0.05)
+    try:
+        o: Any = json.loads(raw.decode('utf-8'))
+    except (ValueError, RecursionError) as e:
+        raise StateUnreadable(path, type(e).__name__, True) from e
+    if not isinstance(o, dict):
+        raise StateUnreadable(path, 'not a JSON object', True)
+    return cast(Json, o)
+
+
 def write_json(path: str, obj: Json) -> None:
     """Replace the file with `obj`. Raises when it cannot: a write dropped in silence would let a hook or a command act
     as if the state had taken it."""
@@ -785,7 +817,7 @@ def report_fault(mode: str, hook: Json, exc: Exception) -> str | None:
         from_prompt = words[0][1:] if words and words[0].startswith('/') else ''
         try:
             path = state_path(sid)
-            role = str(read_json(path).get('role') or from_prompt)
+            role = str(read_state(path).get('role') or from_prompt)
         except Exception:  # the state folder cannot be made: the role can still be known from the prompt
             path, role = '', from_prompt
         if not role or not isinstance(cast(Json, project_config(hook).get('roles')).get(role), dict):
@@ -797,7 +829,7 @@ def report_fault(mode: str, hook: Json, exc: Exception) -> str | None:
             with Lock(path + '.lock') as held:
                 if not held:
                     raise OSError('state busy')  # never write through a lock that was not taken: say it only
-                st = read_json(path)
+                st = read_state(path)
                 st['role'] = st.get('role') or role
                 st.setdefault('seen', {})[mode] = time.time()  # so `status` shows the fault, not "no hook ran"
                 if not st.get('role'):
@@ -1419,7 +1451,7 @@ def stop_hook(hook: Json, sid: str) -> str | None:
     if not isinstance(roles, dict):
         return None
     path = state_path(sid)
-    st = read_json(path)
+    st = read_state(path)
     role = str(st.get('role') or '')
     spec: Any = cast(Json, roles).get(role)
     if not role or not isinstance(spec, dict):
@@ -1569,7 +1601,7 @@ def shell_pre(hook: Json, sid: str) -> None:
         if not isinstance(roles, dict):
             return
         path = state_path(sid)
-        st = read_json(path)
+        st = read_state(path)
         role = str(st.get('role') or '')
         spec: Any = cast(Json, roles).get(role)
         root = hook_root(hook)
@@ -1599,7 +1631,7 @@ def pre_tool_hook(hook: Json, sid: str) -> str | None:
     if not isinstance(roles, dict):
         return None
     path = state_path(sid)
-    st = read_json(path)
+    st = read_state(path)
     role = str(st.get('role') or '')
     spec: Any = cast(Json, roles).get(role)
     if not role or not isinstance(spec, dict):
@@ -1796,11 +1828,59 @@ def run(mode: str, hook: Json, may_hold: bool = False) -> str | None:
         return None
     if mode in ('stop', 'pre-tool'):  # the gates' own hooks: a refusal, or nothing
         with Lock(state_path(sid) + '.lock') as held:
-            return (stop_hook if mode == 'stop' else pre_tool_hook)(hook, sid) if held else None
+            try:
+                return (stop_hook if mode == 'stop' else pre_tool_hook)(hook, sid) if held else None
+            except StateUnreadable:
+                return None  # the gate fails open; a hook that carries a line says it
     note, seat, refused = claim(hook) if mode == 'prompt' else (None, None, False)  # before, and apart from, the state lock
     with Lock(state_path(sid) + '.lock') as held:
-        text = _run(mode, hook, sid, seat, refused, may_hold) if held else None  # held elsewhere: skip one reading
+        try:
+            text = _run(mode, hook, sid, seat, refused, may_hold) if held else None  # held elsewhere: skip one reading
+        except StateUnreadable as e:
+            text = unreadable(mode, hook, sid, seat, refused, e) if held else None
     return text if not note else '\n'.join(t for t in (text, note) if t)
+
+
+def unreadable(mode: str, hook: Json, sid: str, seat: str | None, refused: bool, e: StateUnreadable) -> str | None:
+    """A hook that found its session's state file unreadable (under the state lock). The file is left as it is, and the
+    fault is said once for those bytes, and again at a session-start, whose context has not heard it. A typed role
+    command says it, moves a file whose bytes are no state aside, and starts a new one, so the window is watched
+    again. The pre-compact hook says nothing: its stdout is the summary's brief."""
+    roles: Any = project_config(hook).get('roles')
+    if mode == 'pre-compact' or not isinstance(roles, dict):
+        return None
+    words = str(hook.get('prompt') or '').split() if mode == 'prompt' else []
+    typed = words[0][1:] if words and words[0].startswith('/') else ''
+    said_at = e.path + '.said'
+    if e.content and not refused and isinstance(roles.get(typed), dict):
+        kept = e.path + '.unreadable'
+        try:
+            os.replace(e.path, kept)
+        except OSError:
+            pass  # it cannot be moved: it stays, and the line below says so
+        else:
+            with contextlib.suppress(OSError):
+                os.remove(said_at)
+            line = fault_line(typed, f'{e}'[:WHY_MAX * 2],
+                              f'It is kept as {kept}, and a new state starts with this command: what the old one held '
+                              '(the cycle, a hand-over) is lost.')
+            return '\n'.join(t for t in (line, _run(mode, hook, sid, seat, refused)) if t)
+    try:
+        s = os.stat(e.path)
+        stamp = f'{s.st_mtime_ns}:{s.st_size}'.encode()
+    except OSError:
+        stamp = b'?'
+    if mode != 'session-start':
+        with contextlib.suppress(OSError):
+            with open(said_at, 'rb') as f:
+                if f.read() == stamp:
+                    return None
+    with contextlib.suppress(OSError):
+        with open(said_at, 'wb') as f:
+            f.write(stamp)
+    return fault_line(typed or 'gauge', f'{e}'[:WHY_MAX * 2],
+                      'The file is left as it is and context is not being watched in this window: type this window\'s '
+                      'role command again (and boot again if it was just compacted or resumed).')
 
 
 def board_script(root: str) -> str | None:
@@ -1853,7 +1933,7 @@ def _run(mode: str, hook: Json, sid: str, seat: str | None = None, refused: bool
         return text  # no board check here: the state is left exactly as it was
     try:
         path = state_path(sid)
-        st = read_json(path)  # the core's own write is in it; ours adds one key
+        st = read_state(path)  # the core's own write is in it; ours adds one key
         st['board_at'] = time.time()
         write_json(path, st)
     except Exception:  # noqa: BLE001 - never fail the hook for the board's sake
@@ -1865,7 +1945,7 @@ def board_for(mode: str, hook: Json, sid: str) -> tuple[bool, str | None]:
     """(whether the board check ran, its note) for a role's hook: at the boot (its role command, and the re-boot after
     a compaction or a resume), and on a prompt when the last look is BOARD_EVERY_S old. Never raises."""
     try:
-        st = read_json(state_path(sid))
+        st = read_state(state_path(sid))
         role = str(st.get('role') or '')
         roles: Any = project_config(hook).get('roles')
         if not role or not isinstance(roles, dict) or not isinstance(roles.get(role), dict):
@@ -1911,7 +1991,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         return None
     roles = cast(Json, roles)
     path = state_path(sid)
-    st = read_json(path)
+    st = read_state(path)
     if seat:
         st['seat'] = seat
     logs: list[str] = []  # an event log fault, said once
@@ -2196,7 +2276,7 @@ def handed_off(args: list[str]) -> int:
         if not held:
             print('roleopt: the state is busy; run it again', file=sys.stderr)
             return 1
-        st = read_json(path)
+        st = read_state(path)
         role = str(st.get('role') or '')
         fault = None
         if role:  # gate 3: the one door into the handed-off state
@@ -2297,7 +2377,12 @@ def status(args: list[str]) -> int:
     if not sid:
         print('roleopt status: UNHEALTHY no session id (run it from the role window\'s own shell)')
         return 1
-    st = read_json(state_path(sid))
+    try:
+        st = read_state(state_path(sid))
+    except StateUnreadable as e:
+        print(f'roleopt status: UNHEALTHY session {sid[:8]}: {e}; context is not being watched: type the window\'s '
+              'role command again')
+        return 1
     seen: Any = st.get('seen')
     now = time.time()
 
@@ -2359,7 +2444,7 @@ def booted(args: list[str]) -> int:
         if not held:
             print('roleopt: the state is busy; run it again', file=sys.stderr)
             return 1
-        st = read_json(path)
+        st = read_state(path)
         role = str(st.get('role') or '')
         if not role:
             print('roleopt: this window holds no role: booted is the end of a role\'s boot', file=sys.stderr)
