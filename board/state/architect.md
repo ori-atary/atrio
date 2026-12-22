@@ -4,7 +4,8 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
 **Last event covered: 2026-12-22, 14:24 local: handed over in place; part B of brief `atrio-20261222-17` is on `main` (`6959cd9`) and with the CTO, for the CEO's go.**
-v2.8 is tagged at `cbc69bd` and its docs are on `main`. No sub-agent runs; nothing of mine is half-written. Docs may go to `main`.
+`hold/namedtests-run` ended (15:56): NamedTests is merged at `f23a38e8`, two test files, 6250 tests as before; no docs page is untrue by it. **Next the CTO sends a hold for the CEO's `/atrio` window.**
+v2.8 is tagged at `cbc69bd` and its docs are on `main`. No sub-agent runs; nothing of mine is half-written. Docs may go to `main` while no hold is on.
 **Brief `atrio-20261222-17`** (the public pages; 10M central, 16M at most): part A is on `main` (`c4d36e2`, `9f25f48`; the CTO: good work, `/cto/3`), part B is
 `docs/proposals/readme-and-manual-opening-v2-8.md`. Part D, the website, waits for the CEO's yes; the pages of it are not read yet.
 **One release today, v2.8; no v2.8.1** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`). Budgets are doubled until 2027-01-05, in this
@@ -65,7 +66,7 @@ None to the CTO: `atrio-20261222-17/architect/3` is acked (the proposal is read 
 
 ## Message ids handled since the last hand-over
 - The CTO: the tag's message (no id, 14:05); `atrio-20261222-17/cto/1` (acked, `/architect/1`), `/cto/2` and `/cto/3` (no ack needed); `atrio-20261222-6/cto/27`.
-- The TL: its check-in after the compaction (no answer needed); `atrio-20261222-6/tl/architect-1` (answered by `/architect/9`, acked: all six go into the one fix round); `/tl/18`.
+- The TL: its check-in after the compaction (no answer needed); `atrio-20261222-6/tl/architect-1` (answered by `/architect/9`, acked: all six are in the window's texts, which passed their reviews); `/tl/18`.
 - The bench TL: `atrio-20261222-14/bench-tl/1` to `/bench-tl/5`, all answered. The CTO's rulings `-14/cto/3` and `/cto/4` bind the relay's design.
 - Before v2.8's tag: this file at `995087b`.
 - Earlier ids: this file at `4579707`, `0c14f7c` and `d697892`.
