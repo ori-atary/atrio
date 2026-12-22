@@ -3,13 +3,13 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 19:18 UTC: **the README is MERGED** at 3ea9fc034bf7e8ff4f8665b6e884d41eda2d5eb2; its public check is 51147077962. `atrio-20261222-6/cto/41`: the stop stands, nothing of the open points is built, the details stay private till the CEO answers; unknown tools are item 173, for 2.9. **GuardQuote28 is STOPPED unmerged:** its short review FAILED e68c2105 (record `...-guardquote28-e68c2105.md`), so `main` keeps its guard (`/cto/39`); what stays open is with the CTO (`tl/45`, in the installation's private folder). No sub-agent runs; the short-step warning came at 281k: hand over in place when the README's run is over. both private files are copied for the CTO (`/cto/40`, `tl/44`). **item 171 is CLOSED unmerged** (`atrio-20261222-6/cto/39`); what stays open is with the CTO (`tl/42`, `171-left-open.md` in the private folder) and `tl/43` (none of the five kinds was ever typed for real); the Architect is told that it may write the freeze, after GuardQuote28's merge or stop. GuardQuote28's fix is built at e68c21050954cab9cdaa81509387d43144d3a7f5 (LOCAL, one commit; my rulings `gq28-rulings.md`), its short review is running (`gq28-review.md`, private folder). the Architect answered `tl/40` (`atrio-20261222-6/architect/10`): freeze the reader; the CTO has it with my recommendation (`atrio-20261222-6/tl/41`, sent 18:43 UTC); item 171 stays at rest till the ruling. **README-r2's merge run is on** (background task bgzy264yb, started 18:42 UTC; the Architect is told to hold; this text is on disk only until it ends; eb15686e2c3a90004721d69e68fb25560a3297c5, the go of `atrio-20261222-17/cto/8`), output `<scratch>/atrio-merge-readme-r2.txt`; after a compaction look there and at `git log origin/main` first; no commit or push on `main` during it. When it is over: the lane line, one line to the CTO and the Architect (docs/INDEX.md:63 is the Architect's), the public check. `tl/40` and the ack of `/cto/38` are sent; the withdrawn README branch is gone from `origin`. **`atrio-20261222-6/cto/38`: option A** (GuardQuote28's one fix, 3M / 5M; item 171 rests; the Architect is asked, `tl/40`). Before it: **GuardQuote28's merge run was STOPPED by me at 18:34 UTC,** nothing merged or pushed: a later review found a must-fix (a regression against `main`) in 161a0a88 itself; I reproduced it, and its record says FAIL. Both delta reviews of GuardGaps171's fix round FAILED; the lane is challenged again. The README's old heads are void; lane README-r2 is open (`atrio-20261222-17/cto/7`). LocalMerge is merged at f958cf9d, its public check green. The Architect's e3b81a0b (consult 19 cleaned) is pushed, and its public check is not read yet. No merge run is on; the CTO's push is in; the Architect's cleaned docs are in (85af3fdd) and it holds its pushes until I say the runs are over. Seat generation 3.
+Last event covered: 2026-12-22 19:19 UTC: hand-over in place. **The README is MERGED** at 3ea9fc034bf7e8ff4f8665b6e884d41eda2d5eb2 (6264 passed, 5 skipped, 36:37), the report on it is at the end of `board/briefs/atrio-20261222-17/lanes.md`, product acceptance is the CTO's; its public check 51147077962 is mine to read. LocalMerge is merged at f958cf9d, its public check green. **Both guard lanes are closed unmerged** (`atrio-20261222-6/cto/39`, `/cto/41`): `main` keeps its guard; what stays open is with the CTO and the CEO, privately. No merge run is on, no sub-agent runs, `main` is free for everybody. **Next: PR 14's merge run,** announced first. Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M), **`atrio-20261222-12`** (40M / 62M, and 3M / 5M apart) and, for one lane, **`atrio-20261222-17`** (3M / 5M).
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. Never in a text that ships.
 
 ## Decisions and where each is recorded
 - **Records:** lanes, contracts, dated state lines and spend in `board/briefs/<brief>/lanes.md`; reviews in `board/reviews/<branch with / as ->-<head8>.md` with the merge tool's front matter.
-- **The order:** README-r2's run (on), then PR 14's. Both guard lanes are stopped.
+- **The order:** PR 14's run, then the reviews of PR 16 and PR 11. Both guard lanes are stopped.
 - **Models:** workers and helpers Sonnet 5.6 medium, reviewers Opus 5.6 high; a worker may go to Opus after a failed round.
 - **Tokens** to the CEO central and buffered, never dollars. `--max-budget-usd` is a technical cap only.
 - **Messages to the CTO:** milestones only (STANDARD §7); all else is a lane line.
@@ -18,21 +18,17 @@ v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M), **
 - **Private guard gaps:** no detail in the board, a commit, a pull request or a pushed branch before the fix merges.
 
 ## Work in flight (agent task ids, brief ids)
-**Running:** README-r2's merge run (bgzy264yb). No sub-agent.
-**Next steps:** 1. README-r2's run ends: lane line, state, commit, push, one line to the CTO and the Architect (the Architect then writes the guard's freeze and `docs/INDEX.md:63`), the public check. 2. The hand-over in place. 3. PR 14's run. 4. The list "Next, when a place is free".
-
-**The CEO's `/atrio` window is DONE:** d836ea3, record 3bfc42e. No second Team Lead now (`82fb539`).
-
-**Lane LocalMerge MERGED** at f958cf9d.
+**Running:** nothing.
+**Next steps:** 1. The public check on 3ea9fc03. 2. PR 14's run (below). 3. The list "Next, when a place is free".
 
 **Lane GuardQuote28 STOPPED** unmerged at e68c21050954cab9cdaa81509387d43144d3a7f5 (`/cto/39`): `issue/atrio-20261222-6-guardquote28` stays LOCAL as a source, **never pushed**; one must-fix with a tried fix (`gq28-review.md`, `<scratch>/gq28-rv/fix`). It is taken up again only on a word of the CTO.
 
 **Before each merge run:** the review record and a "Merging on its verdict <record>" lane line on `origin/main`, the Architect asked for holds, everybody told to push nothing; after it one line to the CTO and the Architect.
 
 **Item 171, lane GuardGaps171 CLOSED** unmerged (`/cto/39`): `issue/atrio-20261222-6-guardgaps171` stays local at 8d5005afef61500aa14c4ea0e61ab50ceb5def2f as a source, **never pushed**. The guard's reader is frozen: a form is added only when it was typed for real or did harm, and passed. Every guard review: the CEO's bar, about 1M, two rounds at most. The two readings and the push check are backlog item 172, not now.
-Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the board, in a commit, a PR or a pushed branch. Delete `<scratch>/gq` when item 171 is done.
+Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the board, in a commit, a PR or a pushed branch.
 
-**Lane README-r2** (`atrio-20261222-17/cto/7`; 1M / 2M): `issue/atrio-20261222-17-readme-r2` from `main`, contract in `board/briefs/atrio-20261222-17/lanes.md`. Then a fresh Opus review of the difference, the head to the CTO for the go record, the CTO's push, its merge run. The old branch (8e521e0a) is deleted here and on `origin` on the CEO's yes, once the new one is pushed. No benchmark figure or comparison in any push. At the merge the Architect changes `docs/INDEX.md:63`.
+**Lane README-r2 MERGED** at 3ea9fc03. The CEO's text, for the CTO: docs/vision.md:125 and :400 lack the README's new caution. No benchmark figure or comparison goes into any push (`atrio-20261222-17/cto/6`).
 
 **Lane HarnessMap43 (PR 14) READY:** `issue/duet-43-harness-map`, 9e7eb21ec2d9f46a6cb835314e7d36e5ddbfd448, PASS (`board/reviews/issue-duet-43-harness-map-9e7eb21e.md`). It still needs a suite run. Take the "Generated by" footer off PR 14 first; its line in `docs/INDEX.md` is the Architect's, at the merge.
 
@@ -51,20 +47,22 @@ Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the 
 - None.
 
 ## Messages sent, not yet acknowledged
-- None.
+- `atrio-20261222-17/tl/6` to the CTO: the README is merged; its acceptance is awaited, nothing waits on it.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261222-6/cto/31` to `/cto/41`; `atrio-20261222-17/cto/4` to `/cto/8`. `atrio-20261222-6/architect/10`. Mine: up to `atrio-20261222-6/tl/45` and `atrio-20261222-17/tl/5`.
+- `atrio-20261222-6/cto/31` to `/cto/41`; `atrio-20261222-17/cto/4` to `/cto/8`; `atrio-20261222-6/architect/10`. Mine: up to `atrio-20261222-6/tl/45` and `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
 
 ## Files outside the repo
+- **The private guard folder** `<scratch>/atrio-guardquote28-private/` and the tried fixes (`<scratch>/gg171-*`, `gq28-*`): keep until the CEO has answered on the open points; copies of the answers are in the installation's `private/requests` folder.
 - **`merged.tar`** and `.claude/settings.local.json.bak-*` in the main checkout: not mine, never stage them (the CTO is told).
 - **Evidence, never published** (it holds the account's address): `<scratch>/atrio-linux-evidence-20261222`, `atrio-linux-run2-evidence`, `atrio-signing-v272-win-20261222`, `atrio-signing-v272-win2-20261222`, `atrio-named-run1` (its tools: `atrio-named-tools`, `atrio-named-src`).
 - **Helpers in `<scratchpad>`:** `lane.py <brief> "<text>"` (a dated lane line), `compact.py <agent id>` (real compactions), `last.py <agent id> <file>` (an agent's last message).
 
 ## Honest misses
+- 2026-12-22: item 171's review briefs did not carry the CEO's bar of 2026-12-11, so crafted shapes were counted as must-fixes. Every guard review's brief names that bar.
 - 2026-12-22: GuardGaps171 passed its 18M limit inside one fix round (14.2M) and I told nobody until both reviews were in. Read a lane's spend at each round's end, before its review starts.
 - 2026-12-22: I called GuardQuote28 ready without seeing that the merge tool cannot take a branch that is only local. Check the road before "ready".
 - 2026-12-22: I wrote "no compaction" into PR 14's review record before looking; checked before the push, none.
@@ -74,6 +72,7 @@ Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the 
 - 2026-12-19: a merge refused on a record's form, and one on a test that pins a replaced sentence: run the tests that read the changed paths.
 
 ## Lessons
+- **A reviewer of a later lane reads the base too:** a must-fix in the base stops the base's merge; reproduce it at once, then stop the run.
 - **Before a push:** `git fetch`, then `git log origin/main..main` in its own call; push in the next. Another role's commit there is usually a race: look again after some seconds. The CTO's board commits may go with mine.
 - **`[skip ci]`** ends the subject of a push of board files only; never on code, docs, merges, issue branches or the cut.
 - **"Wildcard staging" refusals** come from a hook in the CEO's user settings, not from our guard.
