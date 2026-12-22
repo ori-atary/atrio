@@ -60,6 +60,7 @@ Last event covered: 2026-12-22 08:22 local. Re-booted in place. THE CEO IS AWAKE
 - **At least two workers side by side** until the weekly reset (`2026-12-22-use-the-week-run-workers-in-parallel.md`): `atrio-20261222-6/cto/8` to the TL, `atrio-20261222-4/cto/9` to the vscode TL, `atrio-20261222-10/cto/5` to the bench TL, sent 08:12.
 - The TL opens 2.8's lane C (12M / 20M, its size) and item 154 after its re-boot, commits locally until the tag, and counts them against 2.8. On his yes to 2.8.1: SeatWords on lane A's head and SeatForms on lane B's head may be built before 2.8's tag; SeatWords leaves the gauge's skill alone.
 - Asked of the CEO at about 08:12: 2.8.1's grant (40M / 62M), the VS Code screens (21M / 32M; with part D 23M / 35M), the benchmark's stage 1a (85M / 127M), the faster merge check (item 22); and fresh role windows after the tag, because the settings of `docs/consults/atrio-20261222-7.md` show no saving in windows that were open (TL 77.7k, Architect 85.1k, CTO 101.4k at the last re-boot).
+- `atrio-20261222-10/cto/6` to the bench TL and `atrio-20261222-4/cto/10` to the vscode TL; the acks come with their next messages.
 - To the TL, 08:06: the board is pushed, start the merge; it answers with the merge commit, then with the public check there. It may push my board commits with its own. No gap for the bench TL until the merge run is over.
 - `atrio-20261222-4/cto/8` to the vscode TL, sent 07:39; the ack comes with its next message.
 
