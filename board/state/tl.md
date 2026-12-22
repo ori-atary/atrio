@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 05:55 UTC (the cut is complete at 3c47bca and in its delta review; the Architect writes v2.7.2's docs lines). Seat generation 3.
+Last event covered: 2026-12-22 05:55 UTC (the cut is complete at 3c47bca and in its delta review; the Architect's docs lines for v2.7.2 are landing, first 6d7adc2). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
