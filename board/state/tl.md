@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 23:29 UTC: **brief `atrio-20261223-1` (the team engine, built tonight on local branches) goes before all else;** booted again in place 22:43 UTC. The CEO wants the full long test by about 07:00 local on 2026-12-23; the brief wants a reviewed commit by about 03:30 local (01:30 UTC). Seat generation 3.
+Last event covered: 2026-12-22 23:42 UTC: **brief `atrio-20261223-1` (the team engine, built tonight on local branches) goes before all else;** booted again in place 22:43 UTC. The CEO wants the full long test by about 07:00 local on 2026-12-23; the brief wants a reviewed commit by about 03:30 local (01:30 UTC). Seat generation 3.
 **What I owe:** the install lines to the bench (a folder is easier than a bundle: which folder, which path, who owns it, then the setup line). Told: my times to the CTO (`tl/19`: first run about 04:45 local, 06:00 with real faults; say a delay at once) and the rough command to the bench (`tl/6`, `tl/7`: `atrio_task.py start --message --reply [--seconds]`, no `answer`, exits 0, 10, 1; being built, my extra lane, a seventh worker as soon as the Architect saves its content page (asked, `tl/5`); a NEW message after a cut job must work; the Linux container, its only three command forms and the real container's paths are in `<private>/team-engine/build/linux.md`; three questions of the bench answered as aims in `tl/4`).
 **PR 14's merge run is over (refused: timed out);** the "over" is told to all three (`tl/13` to `tl/15`); main is free.
 Open briefs: `atrio-20261223-1` (first), `atrio-20261222-6`, `atrio-20261222-12`; `atrio-20261222-21` (the probe) is done and accepted.
@@ -25,6 +25,8 @@ Open briefs: `atrio-20261223-1` (first), `atrio-20261222-6`, `atrio-20261222-12`
 **The CEO's flow is in the contract's section 17** (it wins over 1 to 16; `/architect/18`, `/19`; `task-command.md` third version): call 1 and call 2 of the Team Lead, the Architect's rules, core tasks. Words round 3 is DONE at 2c858a44; the engine's and the task's present workers finish the old form and report, then FRESH workers build section 17 on their heads. Four live jobs: plain with both calls, solved, must stop, one that asks the Architect. A headless role window, if used, starts with `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`.
 **The join** is `issue/atrio-20261223-1-joined` in its own worktree (not the engine branch): guard, words and setup are in; merge the rest there as each reports. To pass on with the task lane's next round (`atrio-20261222-24/bench-tl/3`): a reply at exit 0 asks nothing; nothing works on after the command ends.
 **The live jobs' repository:** `<private>/team-engine/live/make.py <commit> [name]` makes it (tried; cards in `<scratchpad>/live-jobs/`).
+**Words, at its next touch (`/architect/22`):** one sentence on the reviewer's page under THE CONTRACT, "A change that does what the card does not authorise is a must finding.", and a test. **When all is joined: tell the Architect** (its attack on sections 16 and 17 runs beside the review).
+**Tests go to the Linux container** (told to engine, world, task, stand-in at 23:39 UTC): starting a process on Windows takes about 4 s tonight, 0.1 s there; pytest is in `/work/run/pylib`.
 **Owed to the CTO at the freeze:** the head, with my word that it holds both Team Lead calls, the Architect's call and the stage 1 stop; side C opens on that.
 **After the workers:** join on `issue/atrio-20261223-1-engine`; the kill loop on Windows and in a Linux container; the role texts (DoD 5; `.claude/` paths, on the branch only, content from the Architect); three live small jobs in a copy; the full suite on the joined head; a fresh Opus reviewer; the test version to the bench.
 **PR 11** (item 87): PASS-WITH-MINORS at f0d628ba0821d570c7d432ee1c85d5b77359194e (`board/reviews/issue-atrio-20261222-6-tidybranch87-f0d628ba.md`), ready for its merge run after the engine. Its pull request's text still describes the worktree removal: correct it at the merge.
@@ -57,7 +59,7 @@ Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the 
 - None.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261223-1/cto/1` to `/cto/7`; `atrio-20261222-22/architect/4` to `/architect/19` (its C1 to C13 passed on); `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24/bench-tl/1`, `/bench-tl/3`. Mine: up to `atrio-20261223-1/tl/22`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/50`, `atrio-20261222-17/tl/6`.
+- `atrio-20261223-1/cto/1` to `/cto/7`; `atrio-20261222-22/architect/4` to `/architect/22` (its C1 to C13 passed on); `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24/bench-tl/1`, `/bench-tl/3`. Mine: up to `atrio-20261223-1/tl/22`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/50`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
