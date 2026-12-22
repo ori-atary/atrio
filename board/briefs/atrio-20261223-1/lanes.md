@@ -12,6 +12,8 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 - **Words**: `issue/atrio-20261223-1-words`: `tools/atrio_engine_words.py`, tests.
 - **Standin**: `issue/atrio-20261223-1-standin`: the stand-in agents, the stand-in merge tool and the loop that kills the engine at each step.
 - **Guard**: `issue/atrio-20261223-1-guard`: the guard's one small change that the design needs, with its copy, page and tests.
+- **Task**: `issue/atrio-20261223-1-task`: `tools/atrio_task.py`, the one command from the owner's message to the end of the task, and its tests. Its contract is the Architect's second page. Opened after the first six.
+- **Setup**: `issue/atrio-20261223-1-setup`: `tools/atrio_engine_setup.py`, which makes a plain repository one that the engine can work in, with nobody there, and its tests.
 
 ### Contract: every lane
 - Challenge: it serves the CEO's direct order for tonight; one engine in five files, because five can be built at once; a wrong choice costs the night, never `main`, since nothing merges before the CEO's yes.
@@ -22,6 +24,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-22 22:39 UTC Words: DONE at 5d0eda8f71fe2c09abe543fcf2c4e1928ccd6790 (113 passed; Linux not run, no live agent has read its prompts). Opened: Task aa3bf2a2bf7618e9a and Setup ac5da14efb58be1dc, both since 22:35 UTC. The contract's C11 to C13 and the runner's six needs are passed on.
 - 2026-12-22 22:27 UTC The Architect's ten corrections to the contract (atrio-20261222-22/architect/9) are passed to the engine, run, world, words and standin lanes, each its own; the guard's lane has none. The bench gave a Linux container for the leash and the kill test.
 - 2026-12-22 22:20 UTC All six workers run since 22:20 UTC: engine a9d15e081501a873a (Opus), world abfdb69934161c8fb, run a8776bb3d24a8d8e1, words a718d7a0c8fd56fd9, standin afde786486d908bc9, guard a357d9123ec5d8865. To add once the first files stand: the one command around the engine that the long test's side C needs (tools/atrio_task.py).
 - 2026-12-22 22:17 UTC All lanes: opened; one worker each, started together; the bench and these lanes share the machine, targeted tests only.
