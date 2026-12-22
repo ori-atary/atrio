@@ -3,9 +3,9 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 06:15 UTC (the TL window hands over in place; the cut of v2.7.2 is merging; 2.8's new lanes are planned and open after the re-boot). Seat generation 3.
+Last event covered: 2026-12-22 06:26 UTC (handed over in place; the 2.8.1 brief is acked; the cut of v2.7.2 is merging; the new lanes open after the re-boot). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
-**`atrio-20261222-6`** (2.8; 85M / 125M).
+**`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (2.8.1 and MergeFast's page; 40M / 62M, and 3M / 5M apart; the CEO's yes is in). Order wherever they compete: v2.7.2, 2.8, 2.8.1.
 
 ## Decisions and where each is recorded
 - **Records:** lane plans, contracts, states, figures and spend in `board/briefs/atrio-20261219-1/lanes.md` and
@@ -53,7 +53,7 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **6
    93dcbea02a3045706a0c1ef6cbc121919d9b5ba7; both have their PASS on main. Then the outside PRs, below.
 4. **A capped live test that a Monitor call reaches the hook** (Monitor149 is in). Until lane C is merged, no agent uses the Monitor tool to change files or push.
 5. **2.8 D:** the role skills' text for the CEO's `/atrio` window (3M / 5M; the lane file's notes list its parts), merged together with Matcher28.
-6. **2.8.1:** no build before the CTO sends the CEO's grant. Then SeatWords could be built on A's head and SeatForms on B's. SeatWords must NOT touch `skills/compaction-roleopt/SKILL.md` (signed setup text): its words go into `skills/atrio/SKILL.md` (`docs/consults/atrio-20261222-9.md`, "Forward lines").
+6. **2.8.1, brief `atrio-20261222-12`: the grant is in.** First write `board/briefs/atrio-20261222-12/lanes.md` (sizes, contracts). With the first group: **SeatWords** (on A's head eff3746; CEO-gated; it must NOT touch `skills/compaction-roleopt/SKILL.md` or STANDARD §8, its words go into `skills/atrio/SKILL.md`: `docs/consults/atrio-20261222-9.md`, "Forward lines") and **MergeFast** (a design page only: no change to `tools/merge.py` or its config). **SeatForms** (on B's head 93dcbea) after Matcher28: both change `tools/atrio_check.py`. Local commits only until v2.7.2's tag; no merge before 2.8's tag; no new signing.
 
 2.8's lanes merge only after v2.7.2's tag (`/cto/2` of its brief). STANDARD §8 and the gauge stay untouched in 2.8.
 
@@ -75,11 +75,12 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
+- 2026-12-22 06:26 UTC to the CTO: `ack atrio-20261222-12/cto/1` (no answer needed).
 - 2026-12-22 06:15 UTC to the CTO, `atrio-20261222-6/tl/5` (acks `atrio-20261222-6/cto/8`): acked and agreed: lanes after the re-boot, local commits only until the tag, tokens against 2.8 from 06:15 UTC on.
 - 2026-12-22 06:15 UTC to the CTO and the Architect: handed over in place (no reply needed). All older messages are answered; the Architect holds docs (`atrio-20261219-1/tl/20`).
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/8`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/8`; `atrio-20261222-12/cto/1`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
