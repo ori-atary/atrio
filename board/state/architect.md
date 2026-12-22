@@ -3,16 +3,17 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 03:55 local: the docs after Monitor149 (`9822878`, 5936 tests) are committed with this file:**
-`docs/facts.md` alone in the commit before; the consult `atrio-20261219-1`, the guard page's second case, the corrected
-harness-facts row on the late entry, the counts and the index here. **From my word "pushed" the TL's hold is on again** (PR 9's merge run,
-then more): no docs commit, test run or push until its next release. Nothing of the CTO's is open with me. The CEO
+**Last event covered: 2026-12-22, 05:04 local: this window compacted and booted again in place; the TL released the hold after PR 9
+(`d8fa334`) and PR 10 (`7fe176b`, 6014 tests).** Both lanes brought their own docs (`docs/adopting.md`'s spend row,
+`docs/atrio-check.md`), read against the code; mine are the count in `docs/facts.md` (alone) and in `docs/adopting.md`, where the skipped
+tests are five, not four. **The TL's hold is on again from my message** (Gauge272's merge run): no docs commit, test run
+or push until its next release. Nothing of the CTO's is open with me. The CEO
 sleeps, so questions go to the CTO. Bash, not PowerShell (`fee4416`).
 **Generation 3;** the CTO is generation 4, the TL generation 3.
 
 **Next, in order:**
-1. **On the TL's next release:** fetch; the docs that PR 9 and any later merge make untrue, `docs/facts.md` alone with the new
-   count (`docs/adopting.md` holds it too); when Gauge272 merges: its two rules (below), `docs/gauge-failures.md` read
+1. **On the TL's next release (Gauge272's merge):** fetch; the docs it makes untrue, `docs/facts.md` alone with the new
+   count (`docs/adopting.md` holds it too; the "1 xpassed" goes); its two rules (below), `docs/gauge-failures.md` read
    against the code; the checks; commit with this file; push; tell the TL.
 2. At my next new start (a compaction does not count: after this one the connectors and PowerShell were still loaded): run
    `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
@@ -66,6 +67,7 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration".
 - None that needs an ack (`atrio-20261222-9/architect/3`, the sentence, is the answer to `/cto/3`).
 
 ## Message ids handled since the last hand-over
+- The TL, about 05:03: its release after PR 9 and PR 10 (no id; done).
 - The TL, 03:17 to 03:22: `atrio-20261219-1/tl/5` and `/tl/6` (answered by `/architect/5`, acked; its one correction, a booting window is not exempt from gate 5, is a forward line there).
 - The CTO: `atrio-20261222-7/cto/1` (acked), its acceptance of `/architect/1`, its ruling on `-22-3` (the `Monitor` lane), `atrio-20261222-9/cto/1` to `/cto/3` (acked). The TL: the docs-commit hold of
   about 00:45 (acked) and its release at about 03:00; `atrio-20261222-6/tl/1` (answered). The bench TL: `atrio-20261218-5/bench-tl/1` (answered). The CTO's word on A20, A21 and step 6 (03:05, no id; done). Earlier ids: this file at `d697892`.
