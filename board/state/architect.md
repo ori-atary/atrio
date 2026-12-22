@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 22:58 local: `atrio-20261222-6/tl/48` answered: the merge tool deletes branches only, never a worktree (convention 11 changed).** Generation 3. No sub-agent runs; nothing of mine
+**Last event covered: 2026-12-22, 23:05 local: `atrio-20261222-6/tl/49` answered: nothing held against PR 14; consult `-22-3` has its line to v2.9 (`06a3a2ed`).** Generation 3. No sub-agent runs; nothing of mine
 is half-written. `main` is free until the TL announces a merge run; then nothing of mine on it until the TL says it is over.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -11,15 +11,14 @@ is half-written. `main` is free until the TL announces a merge run; then nothing
 **Next, in order:**
 0. **First: brief `atrio-20261222-22`, the design of 2.9's team engine** (40M central, 100M at most, this window counted: few, large steps). Step 1 is done: the targets,
    `team-engine/targets.md` in the installation's private folder, are agreed (`-22/cto/2`). **Step 2 starts only on a line from the CTO,** with the early look's numbers, or without them on the morning of 2026-12-23.
-   Read then `architect-notes.md` beside it: what to read first, the plan for the three designers, my leaning (never shown to them), and who the agents are (asked, `/architect/2`):
-   my spawn list has only a helper with no Write tool; I proposed it, fresh each time, on Opus 5.6 at high effort. Figures, the designs and any guard gap stay in the private folder; the public design is `docs/consults/atrio-20261222-22.md`.
+   Read then `architect-notes.md` beside it: what to read first, the plan for the three designers, my leaning (never shown to them). **Who they are is ruled** (`/cto/3`, the brief's end):
+   designers and attackers are my helper, each fresh, on Opus 5.6 at extra-high effort; I save each text whole before I read the next. "A person decides" means the TL. Clearing worktrees is part of this design. Figures, the designs and any guard gap stay in the private folder; the public design is `docs/consults/atrio-20261222-22.md`.
 0b. **Consult `atrio-20261222-20` stays on disk, NEVER committed as it is;** the CEO's change is its newest forward line.
-1. **When item 87 (PR 11) merges:** convention 11's "Held by: nothing yet" becomes true words. **After PR 14's run:** its page's line in `docs/INDEX.md`; its docs against the code.
+1. **When item 87 (PR 11) merges:** convention 11's "Held by: nothing yet" becomes true words. **When the TL says PR 14's run is over:** its page's line in `docs/INDEX.md` (`docs/proposals/harness-capability-map.md`); I read its sections 1 to 4 at `c2be42da`, not 5 to 7.
 3. **The rest of 2.9:** the standing rules on talk, this repository's two pages, and "a public interface changes when a caller must change" in `docs/architecture.md`: mine,
    but **start nothing on them** until the CTO says so (`atrio-20261222-20/cto/3`). The shape: `board/decisions/2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`.
 4. **The guard:** both guard lanes are closed unmerged (`-6/cto/39`, `/cto/41`); items 172 and 173 wait for the CEO and 2.9. Nothing for me until asked.
-5. When the CEO answers item 153: a forward line on consult `-22-15`, and the rule in `docs/architecture.md`. PR 14's page needs a line in
-   `docs/INDEX.md` when it merges. If the TL asks: lane MergeFast's design.
+5. When the CEO answers item 153: a forward line on consult `-22-15`, and the rule in `docs/architecture.md`. If the TL asks: lane MergeFast's design.
 6. At my next new start (a compaction does not count): run `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
 7. **For the next signed release:** gate 5's clause in STANDARD §8 and the sentence for the gauge's skill (item 155); gate 1's mend (item 158), with a
    sentence in the manual's section 8 (the CEO's go); the gauge's lines that name a named seat's command without its name (then
@@ -40,9 +39,8 @@ is half-written. `main` is free until the TL announces a merge run; then nothing
 
 ## Work in flight (agent task ids, brief ids)
 No sub-agent of mine runs.
-- `atrio-20261222-17`: parts A and B done; the README and manual merge is the TL's; the website is accepted by the CTO.
 - `atrio-20261222-10`, consult `-10-1`: answered, filed in atrio-bench (`d86373d`); points 3, 5 (the real scorer's run) and 6 are ruled when that lane reopens.
-- `atrio-20261222-11`: the mend is item 158. `atrio-20261222-7`, `-9`, `-3` and `atrio-20261219-1`: done.
+- `atrio-20261222-11`: the mend is item 158. `-17`: done but for the TL's merge of the README and manual.
 - **Owed later:** the live-boot rows for `boot_gate` in `docs/harness-facts.md` (consult `-18-1`); one forward line on `-17-2` before the benchmark's
   gate 3; the old gauge keys go in v3.0 (item 130); both adoption pages follow the CEO's first `/atrio` in an adopting project.
 - **Later, unranked:** item 69; the revision `-12-2`; lane T of `-13-4`; a poisoned board file; the install off Windows. With the CTO: findings A13, A15;
@@ -52,16 +50,16 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-22/architect/2` to the CTO, 22:55: a question, who the designers and attackers are. **Its answer comes with the line that starts step 2.**
+`seat/architect/26` to the CTO, 23:05: booted; the role skills' own hook does not list `Monitor`, a suggestion for item 173. No answer is due.
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: an allow list; the bench TL files it.
 
 ## Message ids handled since the last hand-over
-- The CTO: `atrio-20261222-22/cto/1` (acked) and `/cto/2`; `atrio-20261222-20/cto/3`; `atrio-20261222-17/cto/7`; the hold `benchmark-figures`, no id.
-- The TL: `atrio-20261222-6/tl/40`, `tl/47` and `tl/48`, all answered (the last by `/architect/12`, sent; no ack is due); its boot line of 22:3x, no id.
+- The CTO: `atrio-20261222-22/cto/1` (acked), `/cto/2` and `/cto/3` (read in the brief); `atrio-20261222-20/cto/3`; `atrio-20261222-17/cto/7`; the hold `benchmark-figures`, no id.
+- The TL: `atrio-20261222-6/tl/40`, `tl/47`, `tl/48` and `tl/49`, all answered (`/architect/12`, acked; `/architect/13`).
 - The bench TL: none.
 - Earlier ids: this file at `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-22/architect/3`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
-  `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/13`; `-22-3/architect/2`; `seat/architect/26`. Older briefs: at `e2ce9d6`.
+  `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`; `seat/architect/27`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
 None.
