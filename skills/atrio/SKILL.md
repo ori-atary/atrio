@@ -490,3 +490,24 @@ the record, and the CEO relays nothing.
 
 Then name the launch commands and the one decision left, if any. A command rule is a drift guard, never "enforced".
 **End by telling the CEO to close this window:** its authority ends there.
+
+## 7. Open a second Team Lead
+Only when the CEO asks for one, in a project that is already set up. STANDARD §1 says what a second TL is.
+1. **Three values.** `<p>-tl` is the TL's role and `<board>` the board folder:
+   - `.claude/roleopt.json`, on the role `<p>-tl`: `"named": true`;
+   - on the same role: `"state_file": "<board>/state/{seat}.md"`;
+   - `.claude/atrio.json`, in `write_allowlist` for `<p>-tl`: `<board>/state/tl.md` becomes `<board>/state/{seat}.md`.
+
+   `{seat}` is written as it stands: the tools fill it with the window's seat.
+2. **One page, then the writes.** Show each line as it is and as it will be, and the push as section 3 step 5 names
+   it. On the CEO's yes, change those lines only, commit by the road section 2 step 7 gives for governing files, and
+   push where a remote exists.
+3. **Read the three values back** from the files. If one differs from step 1, open no second TL.
+4. **Tell the CEO,** in plain words:
+   - open a new window with the TL's launch line, name the window after the seat, and type `/<p>-tl <name>`; the name
+     is a lower-case letter, then up to 15 lower-case letters or digits;
+   - run this step again after any `/compaction-roleopt`: it may write `roleopt.json` without these values, and then
+     `/<p>-tl <name>` would take the first TL's seat;
+   - no signing run has seen a named seat.
+
+Then write the record (section 6) and end.
