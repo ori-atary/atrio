@@ -3,21 +3,23 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 08:58 local: handed over in place at the line.** No sub-agent runs; nothing of mine is half-written.
-**The TL's docs hold is ON** (`atrio-20261219-1/tl/20`) until its "released", which comes after v2.7.2's tag: no docs push. Board-only pushes may go, with `[skip ci]`.
+**Last event covered: 2026-12-22, 10:57 local: v2.8's docs words are with the TL, for the joined branch.** No sub-agent runs; nothing of mine is half-written.
+**Docs may go to `main` until v2.8's merge run,** which the TL announces with a line (the CTO too); from then on none, and none between the merge and the tag:
+the tag rests on the public check of the merged commit. v2.8's docs go INTO the joined branch.
 **On disk, untracked, on purpose: `docs/consults/atrio-20261222-15.md`** (the plugin and version 3; accepted, `-22-15/cto/2`). Do not lose it; push it only
 after v2.8's tag.
-**v2.7.2:** its docs are pushed (`6d7adc2`, `d5cdb1d`, `1cba18c`), true before and after the tag; my docs line stands for `1cba18c`. The cut's merge runs since 08:07.
+**v2.7.2 is tagged at `5d3e75f`** (10:48); its docs are done (`b93ea47`, `b33131b`).
 **One release today, named v2.8; no v2.8.1** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): several Team Leads ship in it. Budgets
 are doubled until 2027-01-05, in this project's own work only.
 **Generation 3;** the CTO is generation 4, the TL generation 3. Bash, not PowerShell (`fee4416`).
 
 **Next, in order:**
-1. **v2.8's docs line, wanted around midday.** The pages its texts make untrue: `docs/architecture.md`, `docs/adopting.md`, `docs/standard-vs-readme.md`,
-   `docs/seat-files.md` (named seats), `docs/facts.md`'s version lines. Before a line: grep `docs/**` for the release before and for "did not act before", and
-   check such a claim in the older version's code. Its lanes: the lane files of briefs `atrio-20261222-6` and `-22-12`. A docs push still waits for "released".
-2. **On the TL's "released":** in `docs/facts.md` (its own commit) and `docs/adopting.md`, "cut on 2026-12-22 and out from its tag on" becomes the tag's commit,
-   the install check and the new count.
+1. **v2.8's docs line.** The words are commit `027d85b` on `a579f2b`, eight pages, in the scratch clone `docs28` (scratch folder), sent to the TL at 10:57 for a
+   cherry-pick into `issue/atrio-20261222-6-joined28`. When the TL sends the joined head with the cut in: read its `docs/**`, `README.md`, `docs/vision.md`
+   and `RELEASE.md` against the texts, grep for the release before, then give the line. Do not touch those eight pages on `main` until the merge.
+   If the named seat's live cycle fails, its texts leave v2.8: give the TL the words without them. If it passes: its record goes to `docs/gauge-failures.md`.
+2. **The version lines of `README.md` and `docs/vision.md`** (`atrio-20261222-6/architect/2`): the CEO is asked (`-22-6/cto/16`); the CTO moved the sentence on the cycle,
+   agreed. The TL puts them into the joined branch.
 3. **After v2.8's tag:** push `docs/consults/atrio-20261222-15.md` with its row in `docs/INDEX.md`. When the CEO answers item 153 (one standard for each project,
    or one for the machine): a forward line there, and the rule in `docs/architecture.md`.
 4. If the TL asks: a second reading of SeatWords (only if a meaning changes), and lane MergeFast's design.
@@ -62,18 +64,19 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench TL agent".
 
 ## Messages sent, not yet acknowledged
+`atrio-20261222-12/architect/3` to the TL, 10:57 (v2.8's docs commit).
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: choice 1, an allow list of paths and body fields, tests with a dummy first; the bench TL files it
-in atrio-bench. The CTO's `/cto/13`: if it has not passed by 17:00, choice 2. Left to the CTO: the subprocess scrub off once the relay has passed;
-the CTO was told so at 09:58, with the gist (no id, no answer needed).
+in atrio-bench. The CTO's `/cto/13`: if it has not passed by 17:00, choice 2.
 
 ## Message ids handled since the last hand-over
+- The TL: `atrio-20261222-12/tl/3` (done: `941de8b`, `e690203`; `/architect/2` acked) and `/tl/4` (answered); `atrio-20261222-6/architect/3` acked. The CTO: `atrio-20261222-6/cto/16` (seen).
 - The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
 - The bench TL: `atrio-20261222-14/bench-tl/1` (answered by `-14/architect/1`, accepted and filed in atrio-bench, `board/consults/atrio-20261222-14-1.md`)
   and `/bench-tl/2` and `/bench-tl/3` (answered). The CTO's rulings `-14/cto/3` and `/cto/4` bind that design.
 - The CTO: `atrio-20261222-15/cto/1` (answered) and `/cto/2` (accepted; pieces 1 to 3 start tonight under brief `-22-16`; version 3 does not wait for the listing).
 - The TL: `atrio-20261222-12/tl/1` (answered); `atrio-20261219-1/tl/20` (done, the hold is on), `/tl/18` (done), `/tl/14`, `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
 - Earlier ids: this file at `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-12/architect/2`; `-22-15/architect/2`; `-22-14/architect/4`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
+- Next ids of mine: `-22-12/architect/4`; `-22-15/architect/2`; `-22-14/architect/4`; `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/4`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
   `-17-7/architect/8`; `-17-6/architect/2`; `-17-2/architect/3`; `-17-1/architect/2`; `-16-2/architect/44`;
   `-16-1/architect/6`; `-15-1/architect/4`; `-14-8/architect/3`; `-19-1/architect/6`; `seat/architect/26`
