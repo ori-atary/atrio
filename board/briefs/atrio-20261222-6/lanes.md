@@ -239,6 +239,7 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 20:49 UTC Lane TidyBranch87: the fix round is done and pushed at db912a86f3e2905f56dad0992a152acef8ad3432; the merge tests at 84e848c0: 417 passed, 3 skipped, 2 failed on one test's name, renamed since and passing. A fresh Opus 5.6 review of that head is on, beside the probe; it runs no large test set. Open question from the worker: outside Windows a worktree in use is still removed.
 - 2026-12-22 20:12 UTC Lane HarnessMap43: free by `/cto/43`: one edit (judging unlisted tools comes with 2.9), one short check, its merge run, behind the probe of brief `atrio-20261222-21`.
 - 2026-12-22 19:52 UTC Lane TidyBranch87: our review FAILS fc7f9943 (Opus 5.6, 99k tokens of context, no compaction): five must-fixes, two should-fixes; record `board/reviews/issue-duet-87-merge-deletes-branch-fc7f9943.md`. Its six commits are moved onto today's `main` without a conflict, on `issue/atrio-20261222-6-tidybranch87`; a fix round is open there (a fresh Sonnet 5.6 worker), then a fresh Opus 5.6 review of the merged result. Fix round and review: 3M central, 5M buffered.
 - 2026-12-22 19:24 UTC Lane TidyBranch87: the Architect says yes to the rule, on two conditions (ensures 6 and 7); the head predates both, so a fix round on today's `main` follows its review in any case. The Team lead ends a lane's worker before its merge run.
