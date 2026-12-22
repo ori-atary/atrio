@@ -53,6 +53,7 @@ The `/atrio` window's text and the live trial (TwoTLs) follow when SeatWords and
   2. The Team lead's write list names exactly one state file of its own, `tl.md` or `{seat}.md`, and never another role's; the CTO's and the Architect's checks do not change.
   3. Only the Team lead's role may be `named`, and only with `{seat}` in its `state_file`; a `named` CTO or Architect, or a `named` Team lead whose state file has no `{seat}`, fails the test.
   4. No other test changes, and none is removed or skipped.
+  5. (added 2026-12-22 after the review of 3cba2b6) Settings with only one half of section 7 step 1 fail: a `named` Team lead whose write list does not hold `board/state/{seat}.md`. `named` counts only as `true`, and each message names the file to mend.
 - Invariants: all. No governing path changes: section 7's values themselves are written only in the CEO's `/atrio` window.
 
 ### Contract: the live cycle (before the tag, `atrio-20261222-12/cto/2`)
@@ -77,6 +78,7 @@ From the Architect (`atrio-20261222-12/architect/1`), all taken; the reviewer's 
 6. To find out: can a later `/atrio` audit write the two role skills back? If so, step 4 also says to run the section again after an audit that changed them.
 
 ## Lane states
+- 2026-12-22 12:22 UTC Lane NamedTests: PASS-WITH-MINORS at 3cba2b6 (Opus 5.6, high; no compaction), no must-fix; record `board/reviews/issue-atrio-20261222-12-namedtests-3cba2b64.md`. Its should-fix and three Nices go to a fresh Sonnet worker now (the merge waits for the hold anyway), then a delta review.
 - 2026-12-22 12:19 UTC Lane NamedTests: built at 3cba2b6 (Sonnet 5.6; about 84k of context), all four ensures reported met in both states of the settings; a fresh Opus 5.6 review is running.
 - 2026-12-22 12:15 UTC Lane NamedTests: opened, one Sonnet 5.6 worker; its text comes from the `/atrio` window's preparation, which found that section 7's values turn two tests red here. Its merge run waits for the end of `hold/bench-atrio-run`; the window's part with the second Team Lead waits for that merge.
 - 2026-12-22 09:27 UTC The live cycle: PASS-WITH-MINORS, no must-fix (Opus 5.6, high; about 157k of context); record `board/reviews/live-cycle-named-tl-20261222.md`. Conditions 1, 3 and 4 are met. Condition 2 is met read as ONE cycle (warning 09:11:55 to booted 09:13:48 UTC, each once and in order); in the strictest reading it is not: the whole log also holds the opening boot (09:10:08), which every run has, and a second warning (09:15:23) that opens a next cycle. Its words stay as written; the CTO decides on the reading. 12,196,847 tokens in all, just over the 12M of a run; no second run is asked for.

@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 12:21 UTC (the Architect's findings on the window's texts are in; PR 14 is ready; PR 14's fixes are with a worker; `hold/bench-atrio-run` is ON, acked: until it ends by name no merge run, no large test run, no container). **Order after the hold (`/cto/28`): NamedTests' merge run, then the CEO's window (both parts), then MergeLimit's run.** Seat generation 3.
+Last event covered: 2026-12-22 12:22 UTC (NamedTests has its verdict and one small fix round; PR 14 is ready; PR 14 is ready; PR 14's fixes are with a worker; `hold/bench-atrio-run` is ON, acked: until it ends by name no merge run, no large test run, no container). **Order after the hold (`/cto/28`): NamedTests' merge run, then the CEO's window (both parts), then MergeLimit's run.** Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs:
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -30,13 +30,13 @@ v2.7.2 and v2.8 are tagged. Open briefs:
 ## Work in flight (agent task ids, brief ids)
 **v2.8 IS TAGGED** at cbc69bdf2e2a4f2cc5b4f19c8b9436c4ef83c5ae (14:05 local; `board/decisions/2026-12-22-go-v2-8-release-note-and-tag.md`); the CTO told the Architect and the bench TL. Docs and code may go to `main` again. Left: its final spend to the CTO; the merged lanes' worktrees and branches may go.
 **The CEO's `/atrio` window** (part A: lane D's role texts with item 167; part B: section 7, seat `tl-plugin`, `/atrio-tl plugin`, brief `atrio-20261222-16`): the texts, `window-steps.md`, `sources.md` (its Open list), `apply.py` and `check.py` are in `<scratch>/atrio-window-28/`, drafted by worker `abeb628815bfea701` (done). **Running: reviewer `a42a2ae625e3ca654` (Opus);** the Architect's six findings are in (`findings-architect.md` there; two are needed before part B). Then one fix round by a fresh worker, then my "ready" to the CTO, who asks the CEO for no time before it. On a no to part B, part A alone. Its Open list: items for the CTO's backlog when the window is over.
-**Running: lane NamedTests, built at 3cba2b64a9b7362ff1de641985a70227c27b99cc, reviewer `a2345fcbc36f3a8c4` (Opus),** brief `atrio-20261222-12`, `issue/atrio-20261222-12-namedtests`: two tests part B turns red. Its review, then its merge after the hold; the window waits for that merge. Brief 16 is on `main`; its area meets none of my open work.
+**Running: lane NamedTests, PASS-WITH-MINORS at 3cba2b64; worker `ad05d7a45abdd54e2` (Sonnet) closes its should-fix and Nices (ensure 5), then a delta review;** brief `atrio-20261222-12`, `issue/atrio-20261222-12-namedtests`: two tests part B turns red. Its review, then its merge after the hold; the window waits for that merge. Brief 16 is on `main`; its area meets none of my open work.
 
 **Lane MergeLimit IS READY** (60 to 90 minutes): `issue/atrio-20261222-6-mergelimit`, a8e0632deea1c9e173f5dd9cd9052ab07884da04, pushed, PASS-WITH-MINORS, its public check green. The CEO said yes at a8e0632d (`/cto/26`); the go record comes from the CTO before its run. **It waits for a time the CTO names (`/cto/26`),** the benchmark needs the machine first; it then moves onto the new `main` if the merge tool asks for it. During its run push nothing to `main`: two board commits made v2.8's run merge twice.
 
 Lane **GuardQuote28**, worktree and branch `issue/atrio-20261222-6-guardquote28`, head 30a73acb5506d2a67be71ec121faa6ed6497a346 (rebased onto `main` 451b1b1d; before it 4a62e607), OUT of v2.8, local, NEVER pushed before its merge. Fix round 1 is done and its four test files pass (1527, 628, 1271 with 1 skipped). Findings and the report ONLY in `<scratch>/atrio-guardquote28-private/` (`passes.md`, `refusals.md`, `fixround1-report.md`; the report also holds one new gap outside the lane: read, the CTO told in general words). My ruling on its S2: it stays refused, a named limit.
 **Running: its two fresh Opus reviews at 30a73acb:** `a4a6e0f401c352b80` (what gets past) and `aa478ad57c017b667` (ordinary work refused); their findings go only into `review2-passes.md` and `review2-refusals.md` in the private folder, the board record names no form. AFTER the hold, mine on this head: its four guard test files again, `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, the replay in `<scratch>/gq` (delete that folder at the end).
-**Lane HarnessMap43 (PR 14) IS READY:** `issue/duet-43-harness-map`, 9e7eb21ec2d9f46a6cb835314e7d36e5ddbfd448, PASS (`board/reviews/issue-duet-43-harness-map-9e7eb21e.md`). It merges last in the order after the hold; take the "Generated by" footer off PR 14 first. The line in `docs/INDEX.md` is the Architect's (told).
+**Lane HarnessMap43 (PR 14) IS READY:** `issue/duet-43-harness-map`, 9e7eb21ec2d9f46a6cb835314e7d36e5ddbfd448, PASS (`board/reviews/issue-duet-43-harness-map-9e7eb21e.md`). It merges after NamedTests (the CTO), when no other run waits; take the "Generated by" footer off PR 14 first. The line in `docs/INDEX.md` is the Architect's (told).
 
 **Next, after v2.8's tag:**
 1. The CEO's `/atrio` window (above); backlog items 164 to 167.
@@ -67,7 +67,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 
 ## Messages sent, not yet acknowledged
 
-- `atrio-20261222-6/tl/29` to the CTO (brief 16's last line contradicts STANDARD §1).
+- None.
 
 ## Message ids handled since the last hand-over
 - `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/28`; `atrio-20261222-12/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261222-12/architect/1`, `/architect/2`; `atrio-20261222-6/architect/3`, `/architect/4`, `/architect/5`, `/architect/6`, `/architect/8`, `/architect/9`; `atrio-20261222-12/architect/3`; `atrio-20261219-1/architect/5`; the night plan.
