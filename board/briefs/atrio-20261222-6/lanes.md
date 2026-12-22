@@ -209,6 +209,19 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
 - **C and D:** the role hook's matcher does not list Monitor (`ROLE_MATCHER` in `tools/atrio_check.py`, and the three role
   skills): the check in C, the skills in D, together.
 
+## Lane Joined28: the one fix round (from 6d2708c)
+From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the review's findings are added when they come.
+1. `docs/releases.md`, step 6: "**v2.7.2 skips this step:** it ships without the plugin files, and its note says" becomes "**v2.7.2 and v2.8 skip this step:** they ship without the plugin files, and their notes say".
+2. `docs/releases.md`, "Limits", last line: "and v2.7.2 skips it" becomes "and v2.7.2 and v2.8 skip it".
+3. `docs/releases.md`, step 1, after "A release is never cut from a branch.": "**One exception, decided by the Architect on 2026-12-22:** v2.8's content and its cut are one branch, with one review and one merge run (brief `atrio-20261222-6`). What the rule protects still holds: the tag is on a merge commit on `main`."
+4. `docs/facts.md`, "Install", and `docs/adopting.md`, step 2: "the newest, `v2.8`" becomes "the newest, `v2.8`, from its tag on".
+5. `docs/facts.md`, "As of", the first two sentences and the list become: "2026-12-22, for v2.8's cut. The whole page was read that day at `5d3e75f`, the commit tagged `v2.7.2`; for v2.8, "Version", "Install" and the public check under "Limitations" were changed." The last sentence stays.
+6. `docs/manual.md`, part 10, the row on "no seat file": "type the role command again in the window that should hold the seat" gets ", with its name for a second team lead". **6 to 8: one commit of their own, on the CEO's go only.**
+7. `docs/manual.md`, part 5: "is launched with its model and its auto-compact setting, both from your profile" becomes "is launched with its model, its effort and its auto-compact setting, all from your profile"; in "In the VS Code panel", after "type `/model <the seat's model>`": ", set the seat's effort".
+8. `docs/manual.md`, part 12: "**Seat:** one of the three roles, held by one window at a time." becomes "**Seat:** a role's place, held by one window at a time: the CTO's, the Architect's, the TL's, and one more for each further team lead."
+9. `skills/atrio/RELEASE.md`, the `/atrio` bullet, one more sentence: "It also sets the interpreter variable first, so that the restart this needs comes before any work."
+10. The note, from the CTO (`/cto/18`): the live run's result; the weak spot under "Several Team leads"; the 90 minutes only if MergeLimit merged first.
+
 ## Lane states
 - 2026-12-22 09:24 UTC Lane Joined28: v2.8's cut is on it, head 6d2708c, pushed (Sonnet 5.6, medium; about 172k of context; five commits, the version lines alone in 099379b). Moved onto today's `main`; one docs conflict, settled with the Architect's v2.8 words. The gauge's code and section 8 are unchanged since v2.7.2. The public check starts on a push and a second push ended the first run, as the CEO asked to see. In its one review (Opus 5.6) and with the Architect for the docs line.
 - 2026-12-22 09:24 UTC Lane GuardQuote28: fix round 1 is open (Opus 5.6, after a failed review); local, never pushed before its merge.
