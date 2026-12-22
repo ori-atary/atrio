@@ -105,7 +105,9 @@ CLARIFY = 'Is that the one page, ready for my yes? If it is, show it again and e
 NUMBERED = re.compile(r'question\s+(\d+)\s+of\s+(?:at most\s+)?(\d+)', re.I)  # how the intake numbers one
 NOT_TESTED = (
     "The setup's first step (from 2.8), which writes the `ATRIO_PY` variable and may ask for a new window: it was set "
-    "in the run's environment, so the step had nothing to do. A newcomer without it meets that step first.",
+    "in the run's environment, so that the step finds it done. A newcomer without it meets that step first.",
+    'The commits of the setup and its own record under `.claude/`: the run ends once the charter is on disk, which may '
+    'be before them, and no mark looks at them.',
     'The push of the setup to a remote: the made-up project has none.',
     'Arming the guard, `/compaction-roleopt` and the first start of a role: the person asked for the files only.')
 PAGE_WORDS = ('CHARTER.md', 'BACKLOG.md', 'PROFILE.md', 'README', 'git init', 'launch')
@@ -200,14 +202,18 @@ def installed_release(cfg: str) -> str:
     return found.group(1) if found else 'unknown'
 
 
-def installed_commit(cfg: str) -> str:
-    """The commit of the clone that `install.py --from-checkout` linked, or '' for a release. A candidate still carries
-    the last release's number, so the number alone would name the wrong text."""
+def installed_text(cfg: str, release: str) -> str:
+    """Which text of /atrio the run used, for the record. A candidate's release file still carries the last release's
+    number, so "release" is said only of a folder the installer made for one, and a linked clone is named by commit."""
     skill = os.path.realpath(os.path.join(cfg, 'skills', 'atrio'))
-    if _git(skill, 'rev-parse', '--show-prefix') != 'skills/atrio/':
-        return ''
-    changed = _git(skill, 'status', '--porcelain', '--', '..')
-    return _git(skill, 'rev-parse', 'HEAD') + (', with uncommitted changes' if changed else '')
+    releases = os.path.realpath(os.path.join(cfg, 'atrio-releases'))
+    if os.path.normcase(skill).startswith(os.path.normcase(releases + os.sep)):
+        return f'release {release}'
+    commit = _git(skill, 'rev-parse', '--verify', 'HEAD')
+    if not commit or _git(skill, 'rev-parse', '--show-prefix') != 'skills/atrio/':
+        return f'a folder of its own, commit unknown (its release file says {release})'
+    changed = ', with uncommitted changes' if _git(skill, 'status', '--porcelain', '--', '..') else ''
+    return f'the clone at {commit}{changed} (its release file says {release})'
 
 
 def check_work(work: str) -> str:
@@ -394,11 +400,14 @@ def run(work: str, model: str, budget_usd: float, ceiling: int, minutes: float, 
     exe = shutil.which(COMMAND[0])
     if not exe:
         raise Refused(f'{COMMAND[0]} is not on PATH')
+    if not shutil.which('git'):
+        raise Refused('git is not on PATH')
+    installed = installed_text(cfg, release)
     work = check_work(work)
     for d in ('project', 'out'):
         os.makedirs(os.path.join(work, d))
     project, session = os.path.join(work, 'project'), str(uuid.uuid4())
-    info: Json = {'session_id': session, 'model': model, 'release': release, 'commit': installed_commit(cfg),
+    info: Json = {'session_id': session, 'model': model, 'release': release, 'installed': installed,
                   'ceiling_tokens': ceiling, 'minutes': minutes, 'quiet_s': quiet_s, 'max_budget_usd': budget_usd,
                   'started': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'turns': [],
                   'machine_before': machine_state(cfg)}
@@ -552,8 +561,7 @@ def render(info: Json, result: list[tuple[str, str, str]], project: str) -> str:
     cell = lambda s: s.replace('|', '\\|').replace('\n', ' ')  # noqa: E731
     word = {0: 'PASS', 1: 'FAIL', 3: 'NOT COMPLETE: a mark needs a reader or was not reached'}[exit_code(result)]
     names = listing(project)
-    text = (f"the clone at {info['commit']} (its release file says {info['release']})" if info.get('commit') else
-            f"release {info['release']}")
+    text = info.get('installed') or f"release file {info['release']}, its source not recorded"
     out = ['# The empty-folder start: one headless run of /atrio', '',
            f"**Result:** {word}. The run ended on: {info['ended']}.", '',
            f"- Started {info['started']}, {info['minutes_taken']} minutes, session {info['session_id']}",

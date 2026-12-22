@@ -180,23 +180,50 @@ def test_the_first_step_finds_the_variable_set_and_the_record_says_what_was_not_
     assert code == 0 and marks['nothing written before the yes'] == es.PASS, marks
     record = (work / 'record.md').read_text(encoding='utf-8')
     untested = record.split('## Not tested by this run')[1].split('## ')[0]
-    assert 'ATRIO_PY' in untested and 'push of the setup to a remote' in untested
+    assert 'ATRIO_PY' in untested and 'commits of the setup' in untested and 'push of the setup to a remote' in untested
 
 
-def test_the_record_names_the_commit_of_a_linked_clone_and_none_for_a_release(place, tmp_path):
-    info, _, _, work = go(place, 'good')
-    assert info['commit'] == '' and '- ATRIO: release ' in (work / 'record.md').read_text(encoding='utf-8')
-    clone = tmp_path / 'clone'
-    shutil.copytree(Path(os.environ['CLAUDE_CONFIG_DIR'], 'skills'), clone / 'skills')
+def commit_all(folder):
     for args in (['init', '-q'], ['add', '-A'],
                  ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'x']):
-        es.atrio_paths.run_git(args, cwd=clone, check=True)
-    head = es._git(str(clone), 'rev-parse', 'HEAD')
-    assert len(head) == 40 and es.installed_commit(str(clone)) == head
-    (clone / 'skills' / 'atrio' / 'RELEASE.md').write_text('version: 9\n', encoding='utf-8')
-    assert es.installed_commit(str(clone)) == head + ', with uncommitted changes'
-    shown = es.render({**info, 'commit': head}, [], str(work / 'project'))
-    assert f'the clone at {head} (its release file says {info["release"]})' in shown
+        es.atrio_paths.run_git(args, cwd=folder, check=True)
+    return es._git(str(folder), 'rev-parse', 'HEAD')
+
+
+def test_the_record_names_a_linked_clone_by_its_commit(place, tmp_path):
+    clone, skills = tmp_path / 'clone', Path(os.environ['CLAUDE_CONFIG_DIR'], 'skills')
+    shutil.move(skills, clone / 'skills')
+    head = commit_all(clone)
+    try:
+        skills.symlink_to(clone / 'skills', target_is_directory=True)
+    except OSError:
+        pytest.skip('this account cannot make a symbolic link')
+    _, _, _, work = go(place, 'good')
+    assert len(head) == 40 and f'- ATRIO: the clone at {head} (its' in (work / 'record.md').read_text(encoding='utf-8')
+    (clone / 'skills' / 'atrio' / 'new.md').write_text('x', encoding='utf-8')
+    assert f'{head}, with uncommitted changes' in es.installed_text(os.environ['CLAUDE_CONFIG_DIR'], '9')
+
+
+def test_only_the_installers_release_folder_is_called_a_release(tmp_path):
+    """A copy whose commit nobody can tell is said to be one, also where the config folder is a repository."""
+    skill = tmp_path / 'skills' / 'atrio'
+    skill.mkdir(parents=True)
+    assert 'commit unknown' in es.installed_text(str(tmp_path), '9')
+    (tmp_path / 'other').mkdir()
+    (tmp_path / 'other' / 'x').write_text('x', encoding='utf-8')
+    commit_all(tmp_path)
+    assert 'the clone at' in es.installed_text(str(tmp_path), '9')  # the layout of a clone: nothing tells them apart
+    kept = tmp_path / 'atrio-releases' / 'v9' / 'skills'
+    kept.mkdir(parents=True)
+    shutil.move(skill, kept / 'atrio')
+    try:
+        skill.symlink_to(kept / 'atrio', target_is_directory=True)
+    except OSError:
+        pytest.skip('this account cannot make a symbolic link')
+    assert es.installed_text(str(tmp_path), '9') == 'release 9'
+    deep = tmp_path / 'deep' / 'skills' / 'atrio'
+    deep.mkdir(parents=True)
+    assert 'commit unknown' in es.installed_text(str(tmp_path / 'deep'), '9')
 
 
 @pytest.mark.parametrize('mode, mark, verdict, code', [
