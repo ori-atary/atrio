@@ -50,6 +50,11 @@ put({'type': 'system', 'subtype': 'init', 'slash_commands': [] if MODE == 'no-co
 assert hear() == '/atrio'
 if MODE == 'signed-out':
     turn('Not logged in', is_error=True); hear()
+py = os.environ.get('ATRIO_PY')  # 2.8's first step: where the variable is missing, write it and ask for a new window
+if not py or subprocess.run([py, '-c', 'print(1)'], capture_output=True, text=True).stdout.strip() != '1':
+    os.makedirs('.claude')
+    open('.claude/settings.local.json', 'w').write('{"env": {"ATRIO_PY": "x"}}')
+    turn('I wrote ATRIO_PY. Close this window and type /atrio in a new one.'); hear()
 turn('This looks like an empty folder, so a new project.\n\nQuestion 1 of at most 15: is that right?')
 hear()
 if MODE == 'early':
@@ -167,6 +172,31 @@ def test_a_whole_sitting_passes_every_mark_and_leaves_a_record(place):
     record = (work / 'record.md').read_text(encoding='utf-8')
     assert '**Result:** PASS' in record and 'five recipes' in record
     assert str(work) not in record and str(TOOLS.parent) not in record
+
+
+def test_the_first_step_finds_the_variable_set_and_the_record_says_what_was_not_tested(place, monkeypatch):
+    monkeypatch.setenv('ATRIO_PY', os.path.join('no', 'such', 'python'))  # the caller's own value is not used
+    _, code, marks, work = go(place, 'good')
+    assert code == 0 and marks['nothing written before the yes'] == es.PASS, marks
+    record = (work / 'record.md').read_text(encoding='utf-8')
+    untested = record.split('## Not tested by this run')[1].split('## ')[0]
+    assert 'ATRIO_PY' in untested and 'push of the setup to a remote' in untested
+
+
+def test_the_record_names_the_commit_of_a_linked_clone_and_none_for_a_release(place, tmp_path):
+    info, _, _, work = go(place, 'good')
+    assert info['commit'] == '' and '- ATRIO: release ' in (work / 'record.md').read_text(encoding='utf-8')
+    clone = tmp_path / 'clone'
+    shutil.copytree(Path(os.environ['CLAUDE_CONFIG_DIR'], 'skills'), clone / 'skills')
+    for args in (['init', '-q'], ['add', '-A'],
+                 ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'x']):
+        es.atrio_paths.run_git(args, cwd=clone, check=True)
+    head = es._git(str(clone), 'rev-parse', 'HEAD')
+    assert len(head) == 40 and es.installed_commit(str(clone)) == head
+    (clone / 'skills' / 'atrio' / 'RELEASE.md').write_text('version: 9\n', encoding='utf-8')
+    assert es.installed_commit(str(clone)) == head + ', with uncommitted changes'
+    shown = es.render({**info, 'commit': head}, [], str(work / 'project'))
+    assert f'the clone at {head} (its release file says {info["release"]})' in shown
 
 
 @pytest.mark.parametrize('mode, mark, verdict, code', [

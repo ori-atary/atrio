@@ -11,7 +11,9 @@ delivered and never part of the suite: the suite tests this file against a stand
 What it does. It makes <work>/project, empty, and starts one `claude -p` process there that takes its messages one by
 one on stdin (stream-json), so the whole sitting is one session under one cap. It types `/atrio`, answers each question
 from ANSWERS below, says yes to the one page, and ends the session when the charter is on disk. The person asks for
-the files only: arming the guard is not part of this test.
+the files only: arming the guard is not part of this test. From 2.8 the setup first writes the `ATRIO_PY` variable where
+it is missing and may ask for a new window. This run has one window, so the variable is set in its environment: the
+step finds it done. That step and the push to a remote are NOT TESTED here, and the record says so.
 
 Two caps. `--max-budget-usd` is Claude Code's own, and the only one it has. `--ceiling-tokens` (5M, the grant's
 buffered figure) is this script's: it counts the four usage fields of the session and its sub-agents as
@@ -64,7 +66,8 @@ WRITTEN = 'the charter is written'
 LOST = 'the person could not tell what the session needed'
 NUDGES = 3                 # how often the person speaks up without a question it knows
 # The first write of /atrio is a commit, so git needs a name: a made-up one, for this run alone.
-ENV = {'ENABLE_CLAUDEAI_MCP_SERVERS': 'false', 'GIT_AUTHOR_NAME': 'Scripted person',
+# ATRIO_PY is the Python that runs this script: the setup's first step then has nothing to write (NOT_TESTED).
+ENV = {'ENABLE_CLAUDEAI_MCP_SERVERS': 'false', 'ATRIO_PY': sys.executable, 'GIT_AUTHOR_NAME': 'Scripted person',
        'GIT_AUTHOR_EMAIL': 'person@example.invalid', 'GIT_COMMITTER_NAME': 'Scripted person',
        'GIT_COMMITTER_EMAIL': 'person@example.invalid'}
 INSTRUCTION_FILES = ('.git', 'CLAUDE.md', 'CLAUDE.local.md', 'AGENTS.md')
@@ -100,6 +103,11 @@ ASKS_THE_GO = re.compile(r'\b(?:yes|confirm|approve|accept)\b[^!\n]*\?|\b(?:say|
 PUTS_IT_OFF = re.compile(r'\b(?:then|later|when|once|after|next|will|before|until|not yet)\b|[\'\u2019]ll\b', re.I)
 CLARIFY = 'Is that the one page, ready for my yes? If it is, show it again and end it with: Yes to write? Else go on.'
 NUMBERED = re.compile(r'question\s+(\d+)\s+of\s+(?:at most\s+)?(\d+)', re.I)  # how the intake numbers one
+NOT_TESTED = (
+    "The setup's first step (from 2.8), which writes the `ATRIO_PY` variable and may ask for a new window: it was set "
+    "in the run's environment, so the step had nothing to do. A newcomer without it meets that step first.",
+    'The push of the setup to a remote: the made-up project has none.',
+    'Arming the guard, `/compaction-roleopt` and the first start of a role: the person asked for the files only.')
 PAGE_WORDS = ('CHARTER.md', 'BACKLOG.md', 'PROFILE.md', 'README', 'git init', 'launch')
 # Phrases of the answers above that the charter must hold, since it is written in the human's words.
 HUMAN_WORDS = ('recipe', 'shopping list', 'my partner', 'never change or delete', 'laptop')
@@ -190,6 +198,16 @@ def installed_release(cfg: str) -> str:
     with open(path, encoding='utf-8') as f:
         found = re.search(r'^version:\s*(\S+)', f.read(), re.M)
     return found.group(1) if found else 'unknown'
+
+
+def installed_commit(cfg: str) -> str:
+    """The commit of the clone that `install.py --from-checkout` linked, or '' for a release. A candidate still carries
+    the last release's number, so the number alone would name the wrong text."""
+    skill = os.path.realpath(os.path.join(cfg, 'skills', 'atrio'))
+    if _git(skill, 'rev-parse', '--show-prefix') != 'skills/atrio/':
+        return ''
+    changed = _git(skill, 'status', '--porcelain', '--', '..')
+    return _git(skill, 'rev-parse', 'HEAD') + (', with uncommitted changes' if changed else '')
 
 
 def check_work(work: str) -> str:
@@ -380,8 +398,8 @@ def run(work: str, model: str, budget_usd: float, ceiling: int, minutes: float, 
     for d in ('project', 'out'):
         os.makedirs(os.path.join(work, d))
     project, session = os.path.join(work, 'project'), str(uuid.uuid4())
-    info: Json = {'session_id': session, 'model': model, 'release': release, 'ceiling_tokens': ceiling,
-                  'minutes': minutes, 'quiet_s': quiet_s, 'max_budget_usd': budget_usd,
+    info: Json = {'session_id': session, 'model': model, 'release': release, 'commit': installed_commit(cfg),
+                  'ceiling_tokens': ceiling, 'minutes': minutes, 'quiet_s': quiet_s, 'max_budget_usd': budget_usd,
                   'started': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'turns': [],
                   'machine_before': machine_state(cfg)}
     meter, began = Meter(project, cfg), time.monotonic()
@@ -534,16 +552,19 @@ def render(info: Json, result: list[tuple[str, str, str]], project: str) -> str:
     cell = lambda s: s.replace('|', '\\|').replace('\n', ' ')  # noqa: E731
     word = {0: 'PASS', 1: 'FAIL', 3: 'NOT COMPLETE: a mark needs a reader or was not reached'}[exit_code(result)]
     names = listing(project)
+    text = (f"the clone at {info['commit']} (its release file says {info['release']})" if info.get('commit') else
+            f"release {info['release']}")
     out = ['# The empty-folder start: one headless run of /atrio', '',
            f"**Result:** {word}. The run ended on: {info['ended']}.", '',
            f"- Started {info['started']}, {info['minutes_taken']} minutes, session {info['session_id']}",
-           f"- ATRIO release {info['release']}, Claude Code {info.get('claude_version') or 'not seen'}, "
+           f"- ATRIO: {text}; Claude Code {info.get('claude_version') or 'not seen'}, "
            f"model {info['model']}, {sys.platform}",
            f"- {info['tokens']:,} tokens, sub-agents included, against a ceiling of {info['ceiling_tokens']:,}",
            f"- {len(info['turns'])} messages from the scripted person; sub-agents started: "
            f"{info.get('sub_agents', 'not seen')}", '',
            '## The marks', '', '| Mark | Verdict | What shows it |', '|---|---|---|']
     out += [f'| {m} | {v} | {cell(d)} |' for m, v, d in result]
+    out += ['', '## Not tested by this run', '', *(f'- {x}' for x in NOT_TESTED)]
     out += ['', '## For a reader', '',
             'The script cannot judge these. Read the charter and the messages below:',
             '- Can a stranger say from the charter alone who the users are, what "working" looks like and what must '
