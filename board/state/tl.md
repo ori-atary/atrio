@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 01:17 UTC (the trial ended, 3 checks failed, `tl/4` asks the CTO; Monitor149's merge run is going). Seat generation 3.
+Last event covered: 2026-12-22 01:17 UTC (`/cto/17` acked: both faults are mended in Gauge272; the Architect asked, `tl/5`). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -30,9 +30,12 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
   reports: run the gauge's test files myself in a gap between merge runs, then the two fresh Opus reviews of `v2-7-2-prep.md`.
 - **Monitor149's merge run**, shell task `b08qb4rip`, since about 01:15 UTC. When it ends: read the MERGED line, "released" to the Architect, then Spend127.
   Tell the CTO only when PR 10's run has ended (it frees the bench TL then).
-- **The Linux trial signing ended, NOT PASSED** (12 passed, 3 failed; the evidence is in its lane line). The CTO's answer to `tl/4` is owed: fix the late
-  reading and gate 5's sizing in the gauge as one more part of Gauge272 (my advice), or let the marks accept one late reading. Nothing is fixed before it.
-  If yes: a fresh narrow worker on Gauge272's branch after its first worker reports, before the two reviews; then a second trial on a NEW fixture.
+- **The Linux trial signing ended, NOT PASSED** (12 passed, 3 failed; the evidence is in its lane line). **`/cto/17`: mend both in the gauge, inside Gauge272,**
+  before any signing; the marks stay. In order: the Architect's answer to `tl/5` (a bounded wait, or a way that needs none); Gauge272's first worker reports; a
+  fresh narrow worker adds the part (its commits BEFORE or apart from the seat change, which must stay removable), whose first step shows the cause on
+  Linux (a probe there is mine to run); gate 5 at 2 bytes a token; any wait has a fixed upper bound, falls through to today's reading and is logged; then the two
+  reviews, the merge, and a second trial on a NEW fixture (10M / 15M). The signings only after it passes. The mend failing two reviews, or the second trial
+  failing: stop, tell the CTO (it asks the CEO about signing on Windows only).
 - CIGate1 merged at c53c4c9 in 31 min 22 s on a quiet machine (times by file in its lane line).
 - **Ruling `/cto/15`:** the machine stays quiet for the next three merge runs. **Monitor149 starts on the CTO's word that
   the bench TL is "quiet"**; the Architect's docs are pushed (bc4b9c9) and it holds until my next "released". From then until PR 10's run
@@ -85,12 +88,13 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 ## Messages sent, not yet acknowledged
 - 2026-12-21 23:55 UTC to the CTO and the Architect: handed over in place (no reply needed). The Architect holds docs commits until "released".
 - 2026-12-22 00:09 UTC to the CTO, `atrio-20261222-6/tl/2`: lane A ready for the CEO; acked with `/cto/4`.
-- 2026-12-22 01:17 UTC to the CTO, `atrio-20261219-1/tl/4`: the trial's result and the choice of fix. NO ANSWER YET.
+- 2026-12-22 01:17 UTC to the CTO, `atrio-20261219-1/tl/4`: the trial's result; answered by `/cto/17`.
+- 2026-12-22 01:17 UTC to the Architect, `atrio-20261219-1/tl/5`: is a bounded wait the right mend? NO ANSWER YET.
 - 2026-12-22 01:03 UTC to the CTO, `atrio-20261219-1/tl/3`: answered by `/cto/16`.
 - 2026-12-22 01:00 UTC to the CTO, `atrio-20261219-1/tl/2`: CIGate1 merged; acked with `/cto/15`.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`; `atrio-20261222-6/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`; `atrio-20261222-6/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; the night plan.
 
 ## Messages drafted, not sent
 - None.
