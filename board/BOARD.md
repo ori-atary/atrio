@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 07:39 local.
+Refreshed: 2026-12-22 07:56 local.
 
 ## Decisions waiting
 
@@ -10,7 +10,6 @@ Refreshed: 2026-12-22 07:39 local.
 
 ## Next for the CEO
 
-- A fresh `/bench-tl` window, and close the old one: its next brief is ready, `atrio-20261222-10`, 20M / 30M, no key and no run. So what: the benchmark stands still until it opens.
 - VS Code 0.5.0, the hand-over buttons: his yes to release it, given in the VS Code window, once its public check is green (`atrio-20261222-4/cto/7`). So what: he can hand a role over from the panel, in two safe steps.
 - v2.7.2's release note and the commit to tag: his go, when the cut is final and its public check is green. So what: nothing of 2.8 merges before this release is out.
 - The small mend to `check.yml` (item 154): the exact text comes to him; he agreed to the aim (`2026-12-22-clear-old-public-check-runs.md`). So what: releases stop waiting behind check runs that prove nothing.
