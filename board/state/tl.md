@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 06:08 UTC (the cut of v2.7.2 is merging). Seat generation 3.
+Last event covered: 2026-12-22 06:15 UTC (the TL window hands over in place; the cut of v2.7.2 is merging; 2.8's new lanes are planned and open after the re-boot). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -27,31 +27,33 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **6
 
 ## Work in flight (agent task ids, brief ids)
 **One shell task is running, no sub-agent.** Gauge272, PR 15 and PR 12 are merged.
-- **PR 15 (ed815f8) and PR 12 (ec019d2) are merged.** The Architect's docs for v2.7.2 are in (d5cdb1d) and it plans no push before the cut's merge; still ask for the hold when that merge starts.
+- **PR 15 (ed815f8) and PR 12 (ec019d2) are merged.** The Architect's docs for v2.7.2 are in (1cba18c) and its docs line for the cut is given. It HOLDS docs until my "released", after the tag.
 - **THE CUT'S MERGE RUN,** task `b2oemow8p`, since 2026-12-22 06:07 UTC (a first start, `bszhhbhtf`, ended at once: its fetch met another fetch; nothing changed), about 40 min: `tools/merge.py issue/atrio-20261219-1-cut272 001c1cf46daf63afc42d69bfab4427236c8f31b7 --brief atrio-20261219-1` (PASS, record and merging line on main; the merge go: `board/decisions/2026-12-22-go-v2-7-2-cut-merge.md`, last gated commit 3c47bca). The Architect holds docs until "released".
   After it, to the CTO: the merge commit, and that the run is over (the bench TL waits for that gap); then the public check THERE, green on Linux, Windows and macOS. **No push of docs or code to `main` between that merge and the tag.** Then the CEO's go on the note with that commit, the tag (today: the docs say "since 2026-12-22"), "released" to the Architect, the final spend with 2.8's share apart. No detail of the three guard forms anywhere public.
-  The two docs phrases say "since 2026-12-22": check the date at the tag; merge and tag on one day. The Architect's `docs/facts.md` lines (29, 111, 115, 118, 158) land with the cut or before the tag.
-- **The release note** is `skills/atrio/RELEASE.md` on the cut's branch; the draft in the brief's folder is superseded. The support matrix is done (`docs/facts.md`). Stale docs rows at the tag, for the Architect when the hold ends: `docs/facts.md` "Version", "Install", "Platforms"; `docs/adopting.md` line 18 and its release rows.
+  If the run ended while this window was away: read its output first. If it was refused, read why; a fetch that met another fetch is simply run again.
+  The two docs phrases say "since 2026-12-22": check the date at the tag; merge and tag on one day.
+- **The release note** is `skills/atrio/RELEASE.md` on the cut's branch; the draft in the brief's folder is superseded.
 - **THE CEO CHOSE A** (`board/decisions/2026-12-22-v2-7-2-signed-on-linux-only.md`): v2.7.2 ships signed on Linux only, then 2.8. The mend of gate 1 (item 158) goes into the next signed release; no run and no mend before that.
-  **The CEO's yes to both platform texts:** `board/decisions/2026-12-22-go-v2-7-2-platform-words.md`. They go into the cut word for word, `README.md` and `docs/vision.md` in ONE LAST commit of their own; that head goes to the CTO, who compares and writes the merge go. His go on the note comes last, with the commit to tag.
+  His yes to both platform texts: `board/decisions/2026-12-22-go-v2-7-2-platform-words.md`; they are in the cut, word for word.
 - **LINUX IS SIGNED** at 7f109de: `board/reviews/signing-v2.7.2-linux-20261222.md`. It holds while nothing of the signed mechanism changes (the gauge, its hooks, their setup text,
   STANDARD §8): **until the tag nothing touches them**.
 - **Evidence** (keep; it holds the account's address, never publish it): `<scratch>/atrio-linux-run2-evidence`, `<scratch>/atrio-signing-v272-win-20261222` (session 97c9a1b4),
   `<scratch>/atrio-signing-v272-win2-20261222` (session dc1a3b13); in the lab `~/atrio-trial/run1`, `run2`, `bootopen`, `bootopen2`, `bootopen3`. The lab's folders and sign-in stay until
   the bench TL's isolation check is planned (`/cto/19` (e)).
-- **Whatever is chosen, the release note says:** the Linux run was named a trial beforehand and the first Linux run failed (`/cto/19` (a)); the failed Windows runs, their causes and the
-  added sentence (`/cto/20` (d)); gate 5's clause in §8 as a known small untruth (`/cto/19` (d)). Then the cut and its draft note, to the CTO.
 - **Public checks:** 70 waiting runs of replaced commits are cancelled on the CEO's yes (list in the lane file); 12 are left at 05:27 UTC. The yes covered that one clearing. The tag needs a green run on Linux, Windows and macOS at its own commit (the README's last sentence rests on it). Tell the CTO the count (70) with the next message.
 
-**Next, in this order:**
-1. **Lane Words28 (2.8 A): THE CEO'S GO IS IN** at eff3746886d0d6c21c5bee9dadb0340075213ffb (`board/decisions/2026-12-22-go-v2-8-wording.md`; PASS, record on main). It merges after v2.7.2's tag, not before.
-   A changed gated word sends it back to the CEO.
-2. **Lane Templates28 (2.8 B): READY** at 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7 (record on main); merges after A, both after v2.7.2's tag.
-3. **The merges:** CIGate1 (c53c4c9), Monitor149 (9822878), Spend127 (d8fa334) and Checker79 (7fe176b) and Gauge272 (7f109de) are in.
-4. **Monitor149 is in, so:** a capped live test that a Monitor call reaches the hook; size lane C of 2.8 (GuardQuote, unlisted tools,
-   `ROLE_MATCHER` with Monitor) from Monitor149's measured spend, in the lane file, then open it. Until it is merged, no agent uses the
-   Monitor tool to change files or push.
-5. **2.8 D:** the role skills' text for the CEO's `/atrio` window (3M / 5M; the lane file's notes list its parts).
+**Next, in this order** (CEO's word through `atrio-20261222-6/cto/8`: until the weekly reset at least TWO workers build side by side; v2.7.2 stays first):
+1. **At once after the re-boot, all five in one go** (contracts, sizes and rules in 2.8's lane file; briefs from the contracts, with the standing brief rule):
+   - worker, lane **GuardQuote28** (2.8 C): `git worktree add .worktrees/atrio-20261222-6-guardquote28 -b issue/atrio-20261222-6-guardquote28 origin/main`. Its private list is in the installation folder, `/cto/7` (e): give the worker the path, write no detail anywhere.
+   - worker, lane **PublicCheck154**: the same with `atrio-20261222-6-publiccheck154`. When it is built, lane Matcher28 opens as the second worker.
+   - reviewers of PR 16 (df53066f5f8c91589f523300e9b2285e11531d27, no live start; its own test file only), PR 14 (fbc33afb942f836c44b8efe9a6134a218e59de3f, a document) and PR 11 (fc7f99432e5a1bdf829b62a1631743814c668e21; its own new test file only, never `test_merge.py` during a merge run). They merge after the tag.
+   **These workers push NOTHING until v2.7.2 is tagged** (a push starts six public jobs in the queue its check needs); lane C is not pushed before its merge at all. Their tokens count against 2.8's 85M / 125M.
+2. **The cut's merge ends:** as said above. Then the public check at the merge commit, read about every 20 minutes and not in a loop.
+3. **After the tag:** lane A (Words28) at eff3746886d0d6c21c5bee9dadb0340075213ffb, the CEO's go is `board/decisions/2026-12-22-go-v2-8-wording.md` (a changed gated word sends it back to him); then B (Templates28) at
+   93dcbea02a3045706a0c1ef6cbc121919d9b5ba7; both have their PASS on main. Then the outside PRs, below.
+4. **A capped live test that a Monitor call reaches the hook** (Monitor149 is in). Until lane C is merged, no agent uses the Monitor tool to change files or push.
+5. **2.8 D:** the role skills' text for the CEO's `/atrio` window (3M / 5M; the lane file's notes list its parts), merged together with Matcher28.
+6. **2.8.1:** no build before the CTO sends the CEO's grant. Then SeatWords could be built on A's head and SeatForms on B's. SeatWords must NOT touch `skills/compaction-roleopt/SKILL.md` (signed setup text): its words go into `skills/atrio/SKILL.md` (`docs/consults/atrio-20261222-9.md`, "Forward lines").
 
 2.8's lanes merge only after v2.7.2's tag (`/cto/2` of its brief). STANDARD §8 and the gauge stay untouched in 2.8.
 
@@ -66,10 +68,6 @@ sign-in stays until PR 16's run and the bench TL's isolation check are recorded.
 - In the lab also: `env -i`, the config folder variable `~/atrio-lab/signin`, the program's folder on PATH; the clone `~/atrio-lab/atrio` pulled first. Launch lines: tasks `bzs1zzqh4` (lab), `bkp9dbp3l` (Windows).
 - Then `sign_marks.py run`; one fresh reviewer; `sign_marks.py record`. Tokens: only input, output, cacheRead and cacheCreation of the stream's last `modelUsage`; add them by hand to every spend figure.
 
-**v2.7.2 after Gauge272** (`docs/proposals/v2-7-2-trimmed.md`, with 2.1.354): the signing on Linux and Windows 11 on one mechanism commit,
-the facts page, the README platforms line (go in advance: `2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md` item 2), the cut and its
-note. The note says GuardQuote moved to 2.8 and its forms stay open (settle the outside review's three more forms with the CTO first).
-
 **For the backlog, not yet given to the CTO:** PR 12's two Shoulds and three nices (record at 99cb172d); finding 18's smaller gauge faults, first the gate skipped without a word when the state lock is busy (`docs/proposals/v2-7-2-trimmed.md`; no entry in the backlog today); Gauge272's items 3 and 8 and its Nices (records at 5e85486e, 29178139, 5c11fd2f, 136931c1); Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's
 nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1b76b); the form check not knowing the new parts (Templates28) and its "Not done" tie.
 
@@ -77,19 +75,11 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
-- 2026-12-22 06:06 UTC to the CTO, `atrio-20261219-1/tl/21` (acks `/cto/26`): answered; its commits are pushed.
-- 2026-12-22 06:01 UTC to the Architect, `atrio-20261219-1/tl/20`: correct `docs/gauge-failures.md` 262-264 (gate 4), push, then hold docs until "released" after the tag. Done at 1cba18c; it HOLDS docs until my "released".
-- 2026-12-22 06:00 UTC to the CTO, `atrio-20261219-1/tl/19` (acks `/cto/25` and `atrio-20261222-6/cto/7`; the 70 cancelled runs): the note's two sentences. Answered by `/cto/26`: yes to all.
-- 2026-12-22 05:52 UTC to the Architect, `atrio-20261219-1/tl/18`: done: v2.7.2's docs are on `main` at d5cdb1d, no further docs push before the cut's merge. **Its docs line for the cut is GIVEN** (05:56 UTC, for `main` at d5cdb1d with the cut at 3c47bca: docs and manual true; the CTO has it). Its state file stays uncommitted on disk until the merge is in: leave it.
-- 2026-12-22 05:15 UTC to the CTO, `atrio-20261219-1/tl/17` (acks `/cto/23`, `/cto/24`): the spend; answered by `/cto/25`: 630M. At the tag, give the final figure with 2.8's share estimated apart; from the tag on 2.8 counts against its own 85M / 125M.
-- 2026-12-22 05:03 UTC to the CTO, `atrio-20261219-1/tl/16`: the public check's queue; may I cancel the out-of-date runs. Answered by `/cto/24`: wait for the CEO's yes.
-- 2026-12-22 04:41 UTC to the CTO, `atrio-20261219-1/tl/15` (acks `/cto/21`, `/cto/22`): answered by `/cto/23`, whose ack goes with the cut's reviewed head.
-- 2026-12-22 04:34 UTC to the Architect, `atrio-20261219-1/tl/14`: hold docs; acked, it holds.
-- 2026-12-22 04:27 UTC to the CTO, `atrio-20261219-1/tl/13` and its addition (option B changes a sentence of §8), with the ack of `/cto/20`: the stop; answered by `/cto/21`: the CEO chose A.
-- 2026-12-22 04:37 UTC to the CTO and the Architect: booted again in place, `booted` passed (no reply needed). All older messages are answered.
+- 2026-12-22 06:15 UTC to the CTO, `atrio-20261222-6/tl/5` (acks `atrio-20261222-6/cto/8`): acked and agreed: lanes after the re-boot, local commits only until the tag, tokens against 2.8 from 06:15 UTC on.
+- 2026-12-22 06:15 UTC to the CTO and the Architect: handed over in place (no reply needed). All older messages are answered; the Architect holds docs (`atrio-20261219-1/tl/20`).
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/7`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/8`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
@@ -136,5 +126,5 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 
 ## Checklist
 - [x] v2.7 and v2.7.1 tagged; the CTO's 12-21 scope accepted.
-- [ ] v2.7.2: merged CIGate1, Monitor149, PRs 9 and 10, Gauge272; Linux signed; Windows stopped; left: the CEO's choice, the support matrix, PR 12, the cut.
-- [ ] 2.8: A to the CEO; B's delta; C; D; merges after v2.7.2's tag; the pilot's figures.
+- [ ] v2.7.2: all lanes merged but the cut, which is merging; left: the green public check at the merge commit, the CEO's go on the note, the tag, the final spend.
+- [ ] 2.8: A has the CEO's go, B its PASS; C, item 154, Matcher28 and three PR reviews open after the re-boot; D; merges after v2.7.2's tag; the pilot's figures.

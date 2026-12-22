@@ -8,9 +8,10 @@ the CTO (`/cto/2`); put to it on 2026-12-21 22:42 UTC as the TL's one objection 
 - A 8M / 14M, its additions included (items 147 and 148, the models, 2.1.354): they are on the same branch, with the same
   worker and review, so they have no figure of their own.
 - B 4M / 7M.
-- C 25M / 38M is the brief's guess, not a size. The TL sizes C from lane Monitor149's measured spend and the forms to
-  close, and writes it here before C opens.
+- C 12M / 20M (the TL, 2026-12-22, replacing the brief's guess of 25M / 38M): lane agents that evening measured 1.5M for a small build and 0.9M for its
+  review; the largest build so far, Gauge272's, 5.6M. C is one large build, two reviews and up to two fix rounds. An estimate.
 - D 3M / 5M: text only, no build (2M / 4M before `/cto/3` added to it).
+- PublicCheck154 2M / 3M (`/cto/8`). The reviews of PR 16, 14 and 11: about 1M each, an estimate.
 
 Role windows are measured apart: the pilot's line is a share of 40% or less.
 
@@ -19,7 +20,15 @@ Role windows are measured apart: the pilot's line is a share of 40% or less.
 - **Lane Words28**: `issue/atrio-20261222-6-words28`, the brief's lane A: all of 2.8's gated wording on one branch. CEO-gated: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`, `docs/vision.md`, `.github/workflows/check.yml`, `CLAUDE.md` (`/cto/3`).
 - **Lane Templates28**: `issue/atrio-20261222-6-templates28`, the brief's lane B, opened from lane A's head when A is built: its tests tie the templates to the standard's new words (convention 14 of `docs/architecture.md`), so they cannot pass without them. No CEO-gated path.
 
-C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` window.
+- **Lane GuardQuote28**: `issue/atrio-20261222-6-guardquote28`, the brief's lane C, high-assurance: `tools/atrio_guard.py`, its copy, tests and page. One worker: every part changes the same file. No CEO-gated path. NOT pushed before its merge (`/cto/7` (e)).
+- **Lane PublicCheck154**: `issue/atrio-20261222-6-publiccheck154`, item 154. CEO-gated: `.github/workflows/check.yml`; its text goes to the CTO for the CEO's go.
+- **Lane Matcher28**: `issue/atrio-20261222-6-matcher28`, `ROLE_MATCHER` with Monitor in `tools/atrio_check.py`, its copy and tests. Opens when PublicCheck154 is built; merges together with D, since the check would otherwise fault the role skills.
+
+D is text for the CEO's `/atrio` window.
+
+**While v2.7.2 is not tagged** (`/cto/8`: nothing may slow its merge run, public check or tag): workers commit locally and push NOTHING, because each push of an
+`issue/*` branch starts six public jobs in the queue v2.7.2's check needs; during a merge run they run only the test files of what they change, one at a time.
+The TL pushes the branches after the tag. These agents' tokens count against this brief, not v2.7.2's 630M.
 
 ### Contract: lane Words28
 - May touch: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`, `docs/vision.md`, `docs/manual.md`, `.github/workflows/check.yml`, `CLAUDE.md`, the version line of `docs/facts.md`, the "It sends" line of `plugins/claude-code/README.md`, the launch lines of `skills/atrio/LOCAL.example.md`, and the tests that pin their words; no outside call.
@@ -67,6 +76,30 @@ C opens after lane Monitor149 has merged; D is text for the CEO's `/atrio` windo
   4. Each standard's phrase a template now carries is tied to `skills/atrio/STANDARD.md` by a test that fails when either side changes (convention 14 of `docs/architecture.md`). (DoD B)
   5. A brief, a lane file and a review record written from the new templates still pass the checks that read them (the brief form check, the board check, the merge tool's record reader); no tool changes. (DoD B)
   6. No CEO-gated path, and nothing under `skills/compaction-roleopt/`, changes against the base.
+- Invariants: all.
+
+### Contract: lane GuardQuote28
+- May touch: `tools/atrio_guard.py` and its copy under `skills/atrio/tools/`, `tools/test_atrio_guard*.py`, `docs/atrio-guard.md`; no outside call.
+- Requires: `main` at ec019d2 or later (Monitor149 is in); `board/reviews/issue-atrio-20261219-1-guardfix-9a9cd501.md`; ruling 1 of `docs/consults/atrio-20261222-3.md`; the private list named in `/cto/7` (e), readable on this machine.
+- Ensures:
+  1. One reader gives a command's words as its shell gives them: Bash's quote removal (unquoted, in double and in single quotes) and PowerShell's (the backtick included), and the path, program and `GIT_` name rules judge that reading beside the raw one.
+  2. Every input under Must 1, Should 2 and "Outside this delta" 4 of the 9a9cd501 record is refused for the seats it names; Nice 3's three plain reads pass.
+  3. Each item of the private list is reproduced first against `main`, then refused, with a test. Its details stand in no board file, message, report line, or pushed commit before the merge.
+  4. An unlisted tool is judged by its input's shape, as ruling 1 part 2 says, its five points each with a test; an unknown name alone is never refused.
+  5. Each refusal test fails on `main`'s guard. A table of ordinary commands of every seat (the guard's own existing passing tests, and the board, git, test and `gh` commands of the state files' procedures) still passes: a wrong refusal stops every role.
+  6. The two guard copies are byte-identical; `docs/atrio-guard.md` says what is read, and what stays open.
+- Invariants: all. Nothing under `skills/compaction-roleopt/` and no governing path changes.
+- Review: two fresh reviewers at the first full head, one to pass commands that must be refused, one to find ordinary work that is refused.
+
+### Contract: lane PublicCheck154
+- May touch: `.github/workflows/check.yml`, one new test file under `tools/`, the lines of `docs/releases.md` or `docs/facts.md` that describe when the check runs (named to the Architect); no outside call.
+- Requires: item 154 in `board/BACKLOG.md`; `board/decisions/2026-12-22-clear-old-public-check-runs.md`.
+- Ensures:
+  1. A push that changes only files under `board/` starts no run; one that changes anything else, a merge into `main` included, does.
+  2. A newer push to an `issue/*` branch ends that branch's older run. No run on `main` is ever ended by a newer one, so a release's own commit keeps its run.
+  3. `pull_request` and `workflow_dispatch` runs still start, and the jobs themselves do not change.
+  4. A test reads the file and fails when 1 or 2 is undone; each GitHub rule it rests on is cited from GitHub's docs in the report.
+  5. The finished text, as a diff, is ready for the CEO's page, in a commit of its own.
 - Invariants: all.
 
 ## Lane Words28: the fix round
@@ -175,6 +208,7 @@ the CEO reads the text. Where 24, 25 or 30 replaces a sentence of items 14, 16 o
   skills): the check in C, the skills in D, together.
 
 ## Lane states
+- 2026-12-22 06:14 UTC Lanes GuardQuote28, PublicCheck154, Matcher28: planned on `/cto/8`, not open yet: the TL window hands over in place first, then opens GuardQuote28 and PublicCheck154 side by side, with the reviews of PR 16 (df53066f5f8c91589f523300e9b2285e11531d27), PR 14 (fbc33afb942f836c44b8efe9a6134a218e59de3f) and PR 11 (fc7f99432e5a1bdf829b62a1631743814c668e21) beside them.
 - 2026-12-22 04:07 UTC Lane Words28: `/cto/5` is withdrawn by `/cto/6`. The branch is put back to eff3746886d0d6c21c5bee9dadb0340075213ffb, here and on origin (no new commit); its verdict stands (`board/reviews/issue-atrio-20261222-6-words28-eff37468.md`), and it is READY FOR THE CEO at that head. The withdrawn commit is 62f1b76b5befd600982ed162362de7a0e519b6ec, kept for item 155 under a local ref in the main checkout's repository, `refs/keep/item155-gate5-clause`; its review record stays on main.
 - 2026-12-22 03:58 UTC Lane Words28: PASS-WITH-MINORS at 62f1b76 (Opus 5.6, high; no compaction), no Must-fix and no Should-fix, two Nices for the backlog; record `board/reviews/issue-atrio-20261222-6-words28-62f1b76b.md`. READY FOR THE CEO at 62f1b76b5befd600982ed162362de7a0e519b6ec, sent to the CTO (`atrio-20261222-6/tl/4`). It merges after his go and after v2.7.2's tag.
 - 2026-12-22 03:57 UTC Lane Words28: the last clause of `/cto/5` is built at 62f1b76 (Sonnet 5.6, medium; one commit on eff3746): STANDARD §8, gate 5, the ordered words only, and the test that pins the sentence, now to its full stop; `skills/atrio` 208 passed, the test fails on the old text. One fresh Opus 5.6 reviewer is reading that commit.
