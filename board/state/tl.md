@@ -18,7 +18,7 @@ v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M), **
 - **Private guard gaps:** no detail in the board, a commit, a pull request or a pushed branch before the fix merges.
 
 ## Work in flight (agent task ids, brief ids)
-**Running:** README-r2's worker (its id is in the lane's next line). No merge run is on.
+**Running:** README-r2's worker (a61ba715afc11ff1d, since 18:36 UTC). No merge run is on.
 **Next steps:** 1. README-r2: review, head to the CTO, delete the old branch here and on `origin` once the new one is pushed. 2. The CTO's answer on the guard. 3. PR 14's run in the free gap.
 
 **The CEO's `/atrio` window is DONE:** d836ea3, record 3bfc42e. No second Team Lead now (`82fb539`).
