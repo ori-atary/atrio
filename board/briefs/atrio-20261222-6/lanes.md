@@ -17,6 +17,7 @@ Role windows are measured apart: the pilot's line is a share of 40% or less.
 
 ## Lanes
 
+- **Lane HarnessMap43**: `issue/duet-43-harness-map`, atrio PR 14 (item 43) as a document, from fbc33afb with its review's should-fixes. Only `docs/proposals/harness-capability-map.md`; the line in `docs/INDEX.md` is the Architect's. Fast class; 0.5M, 1M at most. No CEO-gated path.
 - **Lane Words28**: `issue/atrio-20261222-6-words28`, the brief's lane A: all of 2.8's gated wording on one branch. CEO-gated: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`, `docs/vision.md`, `.github/workflows/check.yml`, `CLAUDE.md` (`/cto/3`).
 - **Lane Templates28**: `issue/atrio-20261222-6-templates28`, the brief's lane B, opened from lane A's head when A is built: its tests tie the templates to the standard's new words (convention 14 of `docs/architecture.md`), so they cannot pass without them. No CEO-gated path.
 
@@ -226,6 +227,7 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 12:17 UTC Lane HarnessMap43: opened on `/cto/28` (3): the AGENTS.md draft stays in the page, with a note on top; one Sonnet 5.6 worker makes should-fixes 1, 3, 4, 5 and the three Nices of `board/reviews/duet-item-43-harness-map-fbc33afb.md`.
 - 2026-12-22 12:16 UTC PR 14: PASS-WITH-MINORS at fbc33afb, no must-fix, five should-fixes; record `board/reviews/duet-item-43-harness-map-fbc33afb.md`. One question on its AGENTS.md draft is with the CTO; the fixes follow the answer.
 - 2026-12-22 12:16 UTC Lane D: the `/atrio` window's texts are drafted outside the repository and in review (the Architect; a fresh Opus 5.6 reviewer). Nothing is applied before the CEO's window.
 - 2026-12-22 12:13 UTC Lane GuardQuote28: moved onto `main` at 451b1b1d with no conflict, its five commits unchanged; head 30a73acb, local. Two fresh Opus 5.6 reviews are running (what gets past; ordinary work refused), reading and small probes only while `hold/bench-atrio-run` is on. The guard's larger test files run after the hold. PR 14's document review runs beside them.
