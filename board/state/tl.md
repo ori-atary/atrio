@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 12:48 UTC (handed over in place, both roles told; NO sub-agent runs; **first step after the re-boot: GuardQuote28, choice A, below**). **`hold/bench-atrio-run` IS ON** (acked): until it ends by name no merge run, no large test run, no container; ATRIO's measured run started about 12:45 UTC. Seat generation 3.
+Last event covered: 2026-12-22 13:20 UTC (handed over in place; `hold/bench-atrio-run` ENDED by `atrio-20261222-14/cto/28`, the machine is free). **NamedTests' MERGE RUN IS ON** (`tools/merge.py` in the background, output in `<scratchpad>/merge-namedtests.log`; `hold/namedtests-run` sent to the Architect, and the CTO pushes nothing): push nothing to `main`, start no large test, until it ends. Then: the result to the CTO, who asks the CEO for the window's time; "hold/namedtests-run ends" to the Architect. **First sub-agent after the re-boot: GuardQuote28, choice A, below.** Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M) and **`atrio-20261222-12`** (40M / 62M, and 3M / 5M apart).
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. Never in a text that ships.
 
@@ -49,7 +49,7 @@ Private folder: `<scratch>/atrio-guardquote28-private/`.
 - `atrio-20261222-6/tl/31` to the CTO (the window's texts are ready; what it needs).
 
 ## Message ids handled since the last hand-over
-- `atrio-20261222-6/cto/26` to `/cto/30`; `atrio-20261222-14/cto/26`; `atrio-20261222-6/architect/9`. Mine: up to `atrio-20261222-6/tl/32`.
+- `atrio-20261222-6/cto/26` to `/cto/30`; `atrio-20261222-14/cto/26`, `/cto/28`; `atrio-20261222-6/architect/9`. Mine: up to `atrio-20261222-6/tl/32`.
 
 ## Messages drafted, not sent
 - None.
