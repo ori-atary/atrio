@@ -3,8 +3,8 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 11:27 UTC (the public check on cbc69bdf is GREEN on all three systems, told as `/tl/22`; the tag waits for the CEO's go; no agent is running). Seat generation 3.
-v2.7.2 is tagged. Open briefs: 
+Last event covered: 2026-12-22 12:07 UTC (v2.8 IS TAGGED at cbc69bdf, 14:05 local; the steps for the CEO's `/atrio` window are being prepared). Seat generation 3.
+v2.7.2 and v2.8 are tagged. Open briefs:
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. A FAIL, a gated text and a hard line still stop. Nothing of this enters a text that ships.
@@ -28,17 +28,16 @@ v2.7.2 is tagged. Open briefs:
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**v2.8 IS MERGED** at cbc69bdf2e2a4f2cc5b4f19c8b9436c4ef83c5ae (6250 passed, 5 skipped, 34 minutes). It is NOT tagged. The public check on it is GREEN on Windows, Linux and macOS (run 51041111003), told to the CTO (`/tl/22`). **NOW:** wait for the CTO's word that the tag is out.
-**The tag** is the CTO's, after the CEO's go on the note (`docs/releases.md`: no worker, reviewer or TL makes a tag). No docs or code to `main` between merge and tag. After it: "v2.8 is tagged" to the Architect (the dates and the commit in `docs/facts.md` and `docs/adopting.md`, and the test count 6250, are its); the final spend to the CTO; the worktrees and branches of the merged lanes may go.
-Records: the reviews at deaf5b2b, 1cdb712a and 1995a319 (`board/reviews/issue-atrio-20261222-6-joined28-*.md`); the go `board/decisions/2026-12-22-go-v2-8-joined-branch.md`; the live cycle `board/reviews/live-cycle-named-tl-20261222.md`. Backlog items 164 to 167. If the benchmark's practice stalls at the guard's test now, the mend is a next release's.
+**v2.8 IS TAGGED** at cbc69bdf2e2a4f2cc5b4f19c8b9436c4ef83c5ae (14:05 local; `board/decisions/2026-12-22-go-v2-8-release-note-and-tag.md`); the CTO told the Architect and the bench TL. Docs and code may go to `main` again. Left: its final spend to the CTO; the merged lanes' worktrees and branches may go.
+**Running: one Sonnet worker prepares the CEO's `/atrio` window** (lane D's role texts and section 7's first real run), only in `<scratch>/atrio-window-28/` (`window-steps.md`, the `.new` texts, `changes.diff`, `sources.md`, `watch.md`, `check.py`); it changes nothing in the repository. Then: the Architect reads the texts, an Opus reviewer checks them, the CTO gets the steps and the questions for the CEO (it asks him for the 15 minutes). The seat's name is the CEO's.
 
-**Lane MergeLimit IS READY** (60 to 90 minutes): `issue/atrio-20261222-6-mergelimit`, a8e0632deea1c9e173f5dd9cd9052ab07884da04, pushed, PASS-WITH-MINORS, its public check green. The CEO said yes at a8e0632d (`/cto/26`); the go record comes from the CTO before its run. **It waits for a time the CTO names (`/cto/26`),** after v2.8's tag, so that tonight's benchmark keeps the quiet machine; it then moves onto the new `main` if the merge tool asks for it. During its run push nothing to `main`: two board commits made v2.8's run merge twice.
+**Lane MergeLimit IS READY** (60 to 90 minutes): `issue/atrio-20261222-6-mergelimit`, a8e0632deea1c9e173f5dd9cd9052ab07884da04, pushed, PASS-WITH-MINORS, its public check green. The CEO said yes at a8e0632d (`/cto/26`); the go record comes from the CTO before its run. **It waits for a time the CTO names (`/cto/26`),** the benchmark needs the machine first; it then moves onto the new `main` if the merge tool asks for it. During its run push nothing to `main`: two board commits made v2.8's run merge twice.
 
 Lane **GuardQuote28**, worktree and branch `issue/atrio-20261222-6-guardquote28`, head 4a62e60706f86cb9857ae6dd28119a2086670600, OUT of v2.8, local, NEVER pushed before its merge. Fix round 1 is done and its four test files pass (1527, 628, 1271 with 1 skipped). Findings and the report ONLY in `<scratch>/atrio-guardquote28-private/` (`passes.md`, `refusals.md`, `fixround1-report.md`; the report also holds one new gap outside the lane: read it, tell the CTO in general words only). My ruling on its S2: it stays refused, a named limit.
 Next for it: v2.8 is merged, so a fresh worker may now move it onto `main` (SeatGuard changed four texts in the same file); then two fresh reviews, one for what gets past and one for ordinary work refused. On the head that will merge, mine: `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, the replay in `<scratch>/gq` (delete that folder at the end).
 
 **Next, after v2.8's tag:**
-1. **To prepare by the tag** (`atrio-20261222-12/cto/6`): the steps for section 7's first real run in the CEO's `/atrio` window, and what to watch (no window has done section 7 yet; its sentence for a missing state file is untested; backlog items 164 and 165).
+1. The CEO's `/atrio` window (above); backlog items 164 to 167.
 2. The output trial; the `/atrio` window (lane D and 2.8.1's part; its text is ready by the tag; it never moves `main` between a merge and its tag); the pilot's figures; Matcher28 with D. Parallel tests and why the machine's speed varies: with MergeFast's page.
 3. **Reviews whenever a place is free:** PR 16 (df53066f5f8c91589f523300e9b2285e11531d27, no live start), PR 14 (fbc33afb942f836c44b8efe9a6134a218e59de3f, a document), PR 11 (fc7f99432e5a1bdf829b62a1631743814c668e21); then MergeFast's page (2.8.1's brief). PR 16's capped run now needs a NEW sign-in by the CEO.
 4. **A capped live test that a Monitor call reaches the hook** (Monitor149 is in). Until the guard lane is merged, no agent uses the Monitor tool to change files or push.
@@ -66,7 +65,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 
 ## Messages sent, not yet acknowledged
 
-- None. **Promised to the Architect:** a line when v2.8 is tagged.
+- None.
 
 ## Message ids handled since the last hand-over
 - `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/27`; `atrio-20261222-12/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261222-12/architect/1`, `/architect/2`; `atrio-20261222-6/architect/3`, `/architect/4`, `/architect/5`, `/architect/6`, `/architect/8`; `atrio-20261222-12/architect/3`; `atrio-20261219-1/architect/5`; the night plan.
@@ -118,4 +117,4 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 ## Checklist
 - [x] v2.7 and v2.7.1 tagged; the CTO's 12-21 scope accepted.
 - [x] v2.7.2: tagged at 5d3e75f, final spend told.
-- [ ] v2.8: merged at cbc69bdf, public check green; left: the CEO's go on the note, the tag.
+- [x] v2.8: tagged at cbc69bdf, public check green.
