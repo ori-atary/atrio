@@ -12,4 +12,6 @@ paths: [README.md, docs/manual.md]
 
 **Why it covers this head:** against 0d648d1f, the head of `2026-12-22-go-readme-and-manual-opening.md`, which this go replaces, only those two lines changed, word for word as he read them (the diff read by the CTO; `atrio-20261222-17/tl/2`).
 
-**Asked of him, not part of this go:** a link from "first small trial" to the benchmark's public report, and "path" in place of "one" in the sentence after the first line. A yes makes a new head and a new go.
+**Asked of him, not part of this go:** two small wordings.
+
+**Withdrawn** the same evening by `2026-12-22-no-benchmark-data-in-public-before-improving.md`: this head does not merge.

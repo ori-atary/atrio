@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 19:46 local.
+Refreshed: 2026-12-22 20:33 local.
 
 ## Decisions waiting
 
@@ -10,7 +10,8 @@ Refreshed: 2026-12-22 19:46 local.
 
 ## Next for the CEO
 
-- **2.9, the lighter organisation** (`2026-12-22-request-2-9-a-lighter-organisation.md`): a first small, unscored trial took far more tokens than one plain session. The Architect's page is in (`docs/consults/atrio-20261222-19.md`): a role is woken only when it must act, small is the default, one request file. He decided at 19:24 (`2026-12-22-what-atrio-is-for-and-the-2-9-design-review.md`): ATRIO is for long projects and says in public what it is not good at; a full design review comes first (`atrio-20261222-20`). Its page is ready ("ATRIO 2.9 design review", private; `docs/consults/atrio-20261222-20.md`). His now: the shape as a direction, and a probe of 3M tokens, 6M at most, that can kill the idea. Recommended: yes to both. So what: it decides how the roles talk, and what every job costs.
+- **2.9, the lighter organisation** (`2026-12-22-request-2-9-a-lighter-organisation.md`, `2026-12-22-what-atrio-is-for-and-the-2-9-design-review.md`): ATRIO is for long projects and says in public what it is not good at. The design review is done; he asked at 20:30 to see the idea again, tied to ATRIO's philosophy and vision, before he decides on the shape and on a small probe. So what: it decides how the roles talk, and what every job costs.
+- **No benchmark data in public before ATRIO improves** (`2026-12-22-no-benchmark-data-in-public-before-improving.md`): the benchmark's repository is private, the current files are cleaned, the README goes out with a wording of its own (`2026-12-22-clean-public-records-and-the-readme-wording.md`).
 - **Today's goal** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`): **v2.8 is released** (14:05); **ATRIO's second benchmark run ended by itself, three bugs of three** (16:56; not scored). The role changes are in (19:20); a second Team Lead and the plugin's work: not now, on his word (`2026-12-22-role-texts-yes-second-team-lead-not-now.md`).
 
 - With v2.8: moving this machine's skills from v2.6 to it, for every project here; and three fresh role windows, on lines the CTO hands him. So what: each role starts lighter, and every step after it costs less.
