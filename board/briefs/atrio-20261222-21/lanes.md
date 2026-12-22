@@ -2,6 +2,18 @@
 
 Written by the Team lead. Figures, the script, the journal and the answer's page are in the installation's private folder; this file holds each check as met or not met.
 
+## Lanes
+
+- **Lane Probe29**: no branch: nothing of it enters this repository but these records. Standard class. One Sonnet 5.6 worker for the script (0.8M central, 1.5M buffered), then the Team lead's live runs; the brief's 3M central, 6M at most, holds for all of it.
+
+### Contract: lane Probe29
+- Challenge: it serves the CEO's yes to the probe; it must come before the line is built, since it can end it; the simplest road is one script, one bug, one copy. A wrong choice costs at most the grant.
+- May touch: the installation's private folder (the script, its journal, the page); a scratch copy outside the project and its parent. Live runs: the Team lead's alone, each capped (0.50 a check, 3 a builder or a reviewer, 15 for all).
+- Requires: consult `atrio-20261222-20` readable on this machine; the decision on the shape; a small bug this repository has mended, with one code file and a test, no gated or governing path and not the guard.
+- Ensures, each citing the brief's Definition of Done: 1. The cheap checks (a) to (e) each answered yes or no with evidence, before any builder meets the bug (1). 2. At most one small change in the copy if the guard does not hold, else the probe stops there (2). 3. The copy stands at the mend's parent, has no remote and holds no later commit; the request does not tell the mend (3). 4. The script alone carries the job, each step one line in a journal, and merges into the copy's `main` exactly what passed (4). 5. Requests and tokens read from the transcripts (5). 6. The real test run on the result (6). 7. Stopped once and started again, no step done twice (7). 8. The page (8).
+- Invariants: all; nothing here changes the guard, the standard or this repository's code.
+
 ## Lane states
 
 - 2026-12-22 20:09 UTC Lane Probe29: the brief is acknowledged. Next: the challenge and the contract here, then one Sonnet 5.6 worker writes the script and tries it with stand-ins that start nothing; the Team lead starts the live runs, the cheap checks first.
+- 2026-12-22 20:12 UTC Lane Probe29: challenged and contracted; the bug is being chosen.
