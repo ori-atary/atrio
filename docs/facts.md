@@ -97,8 +97,8 @@ tests passed there, and nothing live. **Untested:** neither.
 | The installer | verified | verified, before releases | tests only; an outside review installed a release once | tests only |
 | The test suite | passes (6163 tests at `7f109de`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
 | Role guard and sub-agent guard | verified | untested | tests only | tests only |
-| Seat files and their lock | verified | tests only | tests only | tests only |
-| The context gauge and the hand-over in place | verified | untested | tests only | tests only |
+| Seat files and their lock | verified | verified: one seat claimed, in the run below | tests only | tests only |
+| The context gauge and the hand-over in place | verified; the newer gauge on `main` is not signed here yet | verified: one signed run on `main`, no window | tests only | tests only |
 | The merge tool | verified | untested | tests only | tests only |
 | Messages between role windows | verified | untested | untested | untested |
 | `/atrio` | verified | untested | tests only: its scripts, no model | tests only: its scripts, no model |
@@ -106,8 +106,13 @@ tests passed there, and nothing live. **Untested:** neither.
 
 - **Windows 11** means Windows 11 with Git for Windows. It is the only system ATRIO is used on today.
 - **Linux in WSL 2:** the installer was run on Ubuntu 26.04 on 2026-12-11, with the suite as it was that day. That
-  was before it installed releases; the install of a release has run on Windows only. No role session has run
-  there.
+  was before it installed releases; the install of a release has run on Windows only. On 2026-12-22 one whole
+  hand-over cycle ran there live and is signed (`board/reviews/signing-v2.7.2-linux-20261222.md`): one headless
+  session in a scratch project, with the gauge on `main` at `7f109de`, which no release carries yet. The run was named
+  a trial beforehand and counted as the signing after its result was known; an earlier run that night had failed, and
+  the gauge was mended between them. No role window has been open there, and no message has passed between roles.
+- **The same gauge on Windows 11 is not signed yet:** two signing runs on 2026-12-22 did not pass every check (14 of
+  15, then 13 of 15). `v2.7.1`, the newest release, stands on `v2.7`'s signature on Windows 11.
 - **Linux:** since 2026-12-20 the suite runs there in the public check, on a clean Ubuntu runner
   (`.github/workflows/check.yml`). An outside review in December 2026 also installed a release there and ran the
   suite; its figures are in the README's "Known limitations". Nothing live has run there: no role window, and no
@@ -169,6 +174,6 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 ## As of
 
 2026-12-22, at `7f109de`. The whole page was read again that day. "Install" (the plugin), "Platforms", and the public
-check and the late context line under "Limitations" were changed for what merged after `v2.7.1`; nothing else needed a
-change. Kept by the
+check and the late context line under "Limitations" were changed for what merged after `v2.7.1`, and "Platforms" again
+for the signing runs of that day; nothing else needed a change. Kept by the
 Architect of this repository.
