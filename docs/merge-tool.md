@@ -136,9 +136,12 @@ docs-only branch, which has no verdict to take the brief from. When a verdict ex
 - Everything else is as for a branch on `origin`: the records, the verdict, the classes, the CEO's go, the required
   check, the run lock, the board-only re-merge and the merge commit's two parents. The merge commit also says
   `Branch taken from: this repository, not origin`.
-- The tool pushes the merge commit to the integration branch and nothing else, never the branch. Its push never
-  sends tags along, with or without the option, also where git's `push.followTags` is set. A run that is refused
-  before its push, or whose required check fails, pushes nothing.
+- The tool pushes the merge commit to the integration branch and never the branch. No push of the tool sends tags
+  along, with or without the option, also where git's `push.followTags` is set. A run that is refused before its
+  push, or whose required check fails, pushes nothing.
+- After the merge, the local branch and its clean worktree under `.worktrees/` are removed ("The merged branch").
+  The tidy-up asks `origin` nothing about the branch and deletes nothing there, on a re-run too, with or without
+  the option (the merge commit says where the branch was taken from).
 
 **What becomes public with the merge:** every commit of the branch, with its message and every version of every file
 in it, a later-removed line included. Fold the branch into the commits you are willing to publish before it is
@@ -163,7 +166,8 @@ reviewed, since a fold changes the head.
   `python -m pytest skills tools -q -p no:cacheprovider`, run by the tool
   with its own interpreter and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, in a scratch worktree, on the merge of that head
   into the current `origin/main`. It must exit 0 and end in a `N passed` line, and must leave no tracked file
-  changed. The tool then pushes that exact merge commit with a plain push. A rejected push means the base moved.
+  changed. The tool then pushes that exact merge commit with a plain push (after the merge it also deletes the branch
+  on `origin`, "The merged branch"). A rejected push means the base moved.
   When it moved on the board only, the tool merges again on the new base, runs every check but the suite again there
   and pushes that; after any other move the run ends with exit 3 and the next run does the whole check on the new
   base ("When `main` moves during a run"). Either way no merge is pushed onto a base its checks did not see. The
@@ -577,31 +581,43 @@ lists tracked files or opens a path under `board/` marks it.
 
 Since backlog item 87, a merge that lands also deletes the branch it merged, so merged branches no longer pile up on
 `origin`. After the push and the fast-forward, still under the run lock, the tool takes three steps, each only while
-what it deletes still points at the merged head, so nothing that the merge did not take is lost:
+what it deletes still points at the merged head, so no commit that the merge did not take is lost:
 
-1. **On `origin`:** it reads the branch with `git ls-remote`. At the merged head, it deletes it with a push whose
-   lease names that head (`--force-with-lease=refs/heads/<branch>:<head>`), so a commit pushed between the look and
-   the delete keeps the branch. At another commit, the branch is kept. Already
-   gone, nothing is said but that.
-2. **Its worktrees:** every linked worktree of the main checkout's repository that has the branch checked out at the
-   merged head is removed with a plain `git worktree remove`, never `--force`: git keeps a worktree with a change,
-   an untracked file or a lock, and the tool keeps it too. Ignored files (`*.local`, `__pycache__/`) do not keep
-   it: they go with the folder. A worktree at another commit is kept. The main checkout is never removed. When git
-   drops a worktree's entry but cannot delete its whole folder (a file held open on Windows, a read-only file), the
-   warning says "partly removed" and names the folder to delete by hand.
+1. **On `origin`** (skipped whole for a `--local-branch` merge): it reads the branch with `git ls-remote`. At the
+   merged head, it deletes it with a push whose lease names that head
+   (`--force-with-lease=refs/heads/<branch>:<head>`), so a commit pushed between the look and the delete keeps the
+   branch; the push sends no tags. At another commit, the branch is kept. Already gone, nothing is said but that. Its
+   remote-tracking ref goes too, only while it is at the head.
+2. **Its worktrees:** a linked worktree that has the branch checked out (names compare without letter case) is removed
+   with a plain `git worktree remove`, never `--force`. It is kept when:
+   - it is not under the main checkout's `.worktrees/`: a worktree anywhere else is somebody's own;
+   - it is at another commit, or locked;
+   - its folder is not there (moved or deleted by hand), so git's entry for it is left alone;
+   - it has a change or an untracked file (also where `status.showUntrackedFiles` hides them from git), or a
+     checked-out submodule;
+   - it is in use. Before the removal the tool renames the folder to `<folder>.atrio-in-use` and back, which Windows
+     refuses while a process sits in it or holds a file of it open. If the way back fails, the warning names both
+     paths, and you rename it back by hand. **Known limit:** elsewhere a folder in use can be renamed, so it is
+     removed like any other.
+
+   Ignored files (`*.local`, `__pycache__/`) do not keep it: they go with the folder, and a line says how many and
+   names the first three. The main checkout is never removed. When git drops a worktree's entry but cannot delete its
+   whole folder (a read-only file, a file opened since the rename), the warning says "partly removed" and names the
+   folder to delete by hand.
 3. **The local branch:** deleted with `git update-ref -d refs/heads/<branch> <head>`, which deletes it only while it
    still holds the head, and only when no worktree has it checked out any more (the main checkout included) and
    none is in the middle of a rebase or a bisect of it, or of a `rebase --update-refs` that will move it (git
-   lists such a worktree as detached). Its upstream lines
-   in `.git/config` go with it, and its remote-tracking ref goes only while it too is at the head.
+   lists such a worktree as detached). Its upstream lines in `.git/config` go with it.
+
+So `git worktree lock` keeps a worktree and its local branch, but not the branch on `origin`.
 
 **A step it cannot take is a warning** on stderr, `warning: kept ...`, which names what was kept and why: the branch
-moved on, origin refused the delete (a protected branch, say), a worktree with changes or a lock, the main checkout
+moved on, origin refused the delete (a protected branch, say), a worktree kept for a reason above, the main checkout
 on the branch. For a refused delete on origin it prints the command to run by hand. The steps are independent: a
 delete that origin refuses still lets the local ones run. The exit code stays the merge's own (0, or 4 when the main
 checkout was not advanced), because the merge has landed whatever the tidy-up does.
 
-**A re-run tidies the same way.** A run that finds the branch already merged takes the three steps too, so running
+**A re-run tidies the same way.** A run that finds the branch already merged takes the same steps too, so running
 the same command again retries a step that failed. It tidies only when `main`'s first-parent line holds a merge
 commit of this tool that took the head as its second parent and names this branch and head (its `Branch:` and
 `Head:` lines). A head that is merely in `main` was not necessarily merged as this branch: a lane cut at `main`'s
