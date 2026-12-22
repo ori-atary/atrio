@@ -158,8 +158,9 @@ the guard and says what is missing.
   seat, and type `/<p>-tl <name>`, for example `/<p>-tl backend`. The first TL keeps working as before.
 - **Close:** when its brief is done, tell the CTO and close that window. Keep the first TL's window. The changes
   may stay.
-- **Know:** no signing run has seen a second, named team lead. If `/compaction-roleopt` has run since you opened it,
-  ask `/atrio` to open it again before you type the command.
+- **Know:** no signing run has seen a second, named team lead. Merges still run one at a time, so one team lead may
+  wait for the other's. If `/compaction-roleopt` has run since you opened it, ask `/atrio` to open it again at once,
+  before anyone types the command.
 
 More: STANDARD §8 ("The boot"), §1 and §14; `docs/adopting.md` (the windows, the panel); `docs/seat-files.md`.
 
