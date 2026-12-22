@@ -151,7 +151,17 @@ records show those steps. You will see the check-ins arrive in the other windows
 the TL tell the CTO, and the CTO tells you. Let nothing be built in that window. Open an `/atrio` window: it audits
 the guard and says what is missing.
 
-More: STANDARD §8 ("The boot"); `docs/adopting.md` (the windows, the panel); `docs/seat-files.md`.
+**A second team lead.** Ask for one only when two pieces of work share no code.
+
+- **Open:** in an `/atrio` window, ask for a second team lead. It shows you three settings to change and waits for
+  your yes. Then open a new window with the TL's launch line, name it after the new seat, and type `/<p>-tl <name>`,
+  for example `/<p>-tl backend`. The first TL keeps working as before.
+- **Close:** when its brief is done, tell the CTO and close that window. Keep the first TL's window. The three
+  settings may stay.
+- **Know:** no signing run has seen a second, named team lead. If `/compaction-roleopt` has run since you opened it,
+  ask `/atrio` to open it again before you type the command.
+
+More: STANDARD §8 ("The boot"), §1 and §14; `docs/adopting.md` (the windows, the panel); `docs/seat-files.md`.
 
 ## 6. Your day as CEO
 
