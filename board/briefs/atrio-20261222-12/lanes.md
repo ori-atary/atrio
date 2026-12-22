@@ -13,6 +13,7 @@ agents measured about 12M for a much larger text); SeatForms 5M / 8M; MergeFast'
 - **Lane SeatWords**: `issue/atrio-20261222-12-seatwords`, from lane Words28's head eff3746: the words for several Team Leads. CEO-gated: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`.
 - **Lane SeatForms**: `issue/atrio-20261222-12-seatforms`, from lane Templates28's head; lane Matcher28 of 2.8, which changes the same tool, waits for the next release. No CEO-gated path.
 - **Lane SeatGuard**: `issue/atrio-20261222-12-seatguard`, item 161 (`/cto/5`): the guard's seat refusals name a named seat's command. High class, words and tests only; from `main`, so it ships with or without lane GuardQuote28. 1M, 2M at most. No CEO-gated path.
+- **Lane NamedTests**: `issue/atrio-20261222-12-namedtests`, two tests that would fail once this repository opens a named Team Lead. Fast class, tests only; from `main`. 0.5M, 1M at most. No CEO-gated path.
 - **Lane MergeFast**: `issue/atrio-20261222-12-mergefast`, a design page only. No change to `tools/merge.py` or its config.
 
 The `/atrio` window's text and the live trial (TwoTLs) follow when SeatWords and SeatForms are in.
@@ -44,6 +45,16 @@ The `/atrio` window's text and the live trial (TwoTLs) follow when SeatWords and
   5. No CEO-gated path, nothing under `skills/compaction-roleopt/`, and no line of `ROLE_MATCHER` changes.
 - Invariants: all.
 
+### Contract: lane NamedTests
+- May touch: `tools/test_atrio_governing.py` and `skills/compaction-roleopt/test_roleopt_named_seats.py`; no outside call.
+- Requires: section 7 of `skills/atrio/SKILL.md` as it is at `v2.8`.
+- Ensures:
+  1. Both files pass on this repository's settings as they are today, and as they are after section 7 step 1 (tried on a scratch copy).
+  2. The Team lead's write list names exactly one state file of its own, `tl.md` or `{seat}.md`, and never another role's; the CTO's and the Architect's checks do not change.
+  3. Only the Team lead's role may be `named`, and only with `{seat}` in its `state_file`; a `named` CTO or Architect, or a `named` Team lead whose state file has no `{seat}`, fails the test.
+  4. No other test changes, and none is removed or skipped.
+- Invariants: all. No governing path changes: section 7's values themselves are written only in the CEO's `/atrio` window.
+
 ### Contract: the live cycle (before the tag, `atrio-20261222-12/cto/2`)
 - One whole cycle of a named Team Lead (warned, handed off, compacted, booted), read from the gauge's event log, in a scratch project set up by the new text of `skills/atrio/SKILL.md`, on the joined head, beside its review.
 - The plain `tl` seat is held by another session, and its seat file and state file are untouched at the end. An unclear record is a fail.
@@ -66,6 +77,7 @@ From the Architect (`atrio-20261222-12/architect/1`), all taken; the reviewer's 
 6. To find out: can a later `/atrio` audit write the two role skills back? If so, step 4 also says to run the section again after an audit that changed them.
 
 ## Lane states
+- 2026-12-22 12:15 UTC Lane NamedTests: opened, one Sonnet 5.6 worker; its text comes from the `/atrio` window's preparation, which found that section 7's values turn two tests red here. Its merge run waits for the end of `hold/bench-atrio-run`; the window's part with the second Team Lead waits for that merge.
 - 2026-12-22 09:27 UTC The live cycle: PASS-WITH-MINORS, no must-fix (Opus 5.6, high; about 157k of context); record `board/reviews/live-cycle-named-tl-20261222.md`. Conditions 1, 3 and 4 are met. Condition 2 is met read as ONE cycle (warning 09:11:55 to booted 09:13:48 UTC, each once and in order); in the strictest reading it is not: the whole log also holds the opening boot (09:10:08), which every run has, and a second warning (09:15:23) that opens a next cycle. Its words stay as written; the CTO decides on the reading. 12,196,847 tokens in all, just over the 12M of a run; no second run is asked for.
 - 2026-12-22 09:24 UTC The live cycle: the run ended after about nine minutes (about 12.2M tokens with the plain seat's session). The gauge's log shows the named seat warned, handed off, compacted and booted; the plain seat's two files have the same hashes and no commit touches `tl.md`. The signing checker passes 13 of 15; both failures are the turn's end on a stale state file after gate 1's block (item 158), which the conditions name as no fail by itself. NO VERDICT YET: a fresh Opus 5.6 reviewer judges it.
 - 2026-12-22 09:10 UTC The live cycle: STARTED on af18d839, Windows, a scratch project set up by section 7 of `skills/atrio/SKILL.md`, its three values read back. The plain seat was claimed by a real session first, its seat file and `tl.md` hashed. The named seat claimed its own seat file, wrote its own missing state file and booted (one `booted` refused first: the new state file had not been read back). The workload is running; the pass conditions are those above, unchanged.
