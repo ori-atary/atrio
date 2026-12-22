@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 11:39 local: v2.8 is READY to merge (last review PASS, no finding) and waits for the CEO; v2.8's head is now 1cdb712a, docs only since 0f66a4e; the Architect's docs line for v2.8 is given; v2.8's joined review passed, its head is 0f66a4e. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 11:53 local: **the plain arm's measured run STARTED at about 11:54** in the old bench window (`-14/tl/22`; its end comes in one line; until then no merge run, and nobody closes that window or opens a new one); v2.8 is READY to merge (last review PASS, no finding) and waits for the CEO; v2.8's head is now 1cdb712a, docs only since 0f66a4e; the Architect's docs line for v2.8 is given; v2.8's joined review passed, its head is 0f66a4e. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: v2.8 tagged (one release, several Team Leads included); the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
@@ -55,11 +55,11 @@ Last event covered: 2026-12-22 11:39 local: v2.8 is READY to merge (last review 
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-6/cto/21` to the TL, sent 11:39; the ack is awaited.
-- To the CEO, open: v2.8's three answers (above); the fresh bench window (before 11:53, else after the plain run ends); the click for the panel's pull request, later the yes to release 0.6.0; item 153; `merged.tar` to delete.
+- No ack is awaited; `atrio-20261222-6/cto/21` is acked (TL handed over in place).
+- To the CEO, open: v2.8's three answers (above); the fresh bench window (only after the plain run ends: tell him then); the click for the panel's pull request, later the yes to release 0.6.0; item 153; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/19`; `atrio-20261222-6/architect/6`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/9`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/21`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/19`; `atrio-20261222-6/architect/6`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/9`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/22`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`. Next brief id: `atrio-20261222-17` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
