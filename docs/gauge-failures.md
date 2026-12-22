@@ -400,8 +400,8 @@ step of the role's own cycle ("The gates", above); a fault inside a gate lets th
      - **A gate whose refusal cannot be saved** fails open: the turn ends, the call runs, the compaction is not held.
      - **Once the refusal is saved it is given,** also when a later write of the same run fails. A hold of gate 2 is saved
        with its count, so its bound of 10 stands. Where the write that puts the state back then fails, the state stays
-       compacting, with the state it left kept beside it, and the next tool call puts it back; until then gate 4's rule
-       past the short-step line does not act.
+       compacting, with the state it left kept beside it, and the next tool call puts it back; until then gate 4 judges on
+       that kept state, so its refusals stand, and `handed-off` still opens it.
      - **No window is held for good.** With a file that can never be written, gates 1, 2, 4 and 5 refuse nothing. With one
        that fails at a run's second write, gate 1 blocks once for a record and once for a boot, gate 2 holds at most 10
        times, and gates 4 and 5 open by their own acts.
@@ -411,7 +411,8 @@ step of the role's own cycle ("The gates", above); a fault inside a gate lets th
        neither command can pass, and nothing waits for them: the other gates refuse nothing then.
      - **A prompt or post-tool hook** says the fault at each run while it lasts, after its own text: the short-step line,
        the hand-over line and the line of a held compaction are still said. A crossing the state could not take is made
-       and logged at the next reading.
+       and logged at the next reading. A typed role command does the same for a role the state already holds; at a role's
+       first boot there is no such text, and only the fault line is said.
      - **The session-start hook** still gives its order to boot again. When its state cannot be saved, the state on the
        disk is the last cycle's, and **the coming cycle may go unwatched.** After a hand-over no line comes, gates 2, 4 and
        5 do not hold until the next compaction, and `booted` passes with no checks. Without one, those gates can act on the

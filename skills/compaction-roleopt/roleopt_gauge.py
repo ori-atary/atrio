@@ -1787,7 +1787,10 @@ def log_writable(sid: str) -> None:
 def gate4(st: Json, sid: str, role: str, spec: Json, sfile: str | None) -> str | None:
     """Gate 4, the spawn: for a role with a state file, from the short-step line to `handed-off` none for a TL (the
     drain), and none for the others while the state file is older than the short-step line, booting or not; and no
-    spawn while booting with the boot gate on. The line's rule comes first: it needs no event log. Raises on a fault."""
+    spawn while booting with the boot gate on. The line's rule comes first: it needs no event log. A state still
+    `compacting` at a tool call is judged as the one it left: that compaction did not happen. Raises on a fault."""
+    if st.get('cycle') == 'compacting' and st.get('compact_from') and not st.get('handed_off'):
+        st = {**st, 'cycle': st['compact_from']}  # a copy: the post-tool hook is what puts the state back
     why = drain_refusal(st, role, spec, sfile) if sfile and gate_cycle(st, spec) in ('warned', 'at the line') else None
     if why:
         return why
@@ -1881,7 +1884,8 @@ def gate5(st: Json, sfile: str, hook: Json, spec: Json, detail: Json, faults: li
             f'the room left before {NAMES["hand_over"]}, about {room} tokens (an estimate: this call\'s own entry is '
             'not in the transcript yet)')
     advice = 'Read it in parts, with offset and limit' if room else \
-        f'By that estimate {NAMES["hand_over"]} is reached: a read after your next reply is judged on its own size'
+        (f'By that estimate {NAMES["hand_over"]} is reached: '
+         'a read after your next two replies is judged on its own size')
     return f'this read is refused (gate 5): it adds more than {left}. {advice}'
 
 
@@ -2297,10 +2301,12 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     if seat:
         st['seat'] = seat
     logs: list[str] = []  # an event log fault, said once
+    lost: list[str] = []  # a typed command's failed write; apart from `unkept`, so it holds back no crossing
     words = str(hook.get('prompt') or '').split() if mode == 'prompt' else []
     if words and words[0].startswith('/') and isinstance(roles.get(words[0][1:]), dict):
         typed = words[0][1:]
         other = bool(seat) and seat_kind(str(seat)) != seat_of(typed)  # the window holds another kind of seat
+        was_role = st.get('role')
         if not (refused or other):  # a refused command takes no role
             st['role'] = typed
             if 'cycle' not in st:  # the role's first boot in this session
@@ -2310,7 +2316,12 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
                 if (said := set_cycle(st, sid, typed, 'booting', 'boot',
                                       detail=boot_detail(tspec, {'by': 'the typed command'}))):
                     logs.append(said)
-        write_json(path, st)
+        try:
+            write_json(path, st)
+        except OSError as e:
+            if not was_role or st.get('role') != was_role:  # a role new here has no text of its own to give
+                raise
+            lost.append(unsaved(was_role, e))
     role = str(st.get('role') or '')
     spec: Any = roles.get(role)
     if not role or not isinstance(spec, dict):
@@ -2350,7 +2361,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
             write_json(path, st)
         except OSError as e:
             unkept.append(unsaved(role, e))
-        return '\n'.join(t for t in (*said, *logs, *unkept[:1]) if t) or None
+        return '\n'.join(t for t in (*said, *logs, *(lost + unkept)[:1]) if t) or None
 
     if mode in ('prompt', 'post-tool'):  # the lines the gates' own hooks could not say
         logs.extend(str(x) for x in cast(list[Any], st.pop('pending', None) or []))

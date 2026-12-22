@@ -444,7 +444,7 @@ def test_past_the_largest_tail_gate_5_refuses_until_later_replies_are_there(g: G
         huge = [a, b, images(16)]
     write(g, *huge)
     why = read(g, 'C3', big(g))
-    assert 'about 0 tokens' in why and 'after your next reply' in why
+    assert 'about 0 tokens' in why and 'after your next two replies' in why
     assert read(g, 'C3', g.sfile) == '', 'the state file is never refused'
     write(g, *huge, reply(180_000, 'B', mid='m2'), result('B', 'r'), reply(180_100, 'D', mid='m3'), result('D', 'r'))
     assert read(g, 'C3', big(g), call_id='E') == '', 'two later replies: a new count'

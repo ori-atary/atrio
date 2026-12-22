@@ -285,6 +285,68 @@ def test_a_held_compactions_line_is_said_without_a_reading(g: G) -> None:
     assert 'held for your hand-over' in said and 'could not be written' in said
 
 
+@pytest.mark.parametrize('fail', ['1', 'all'])
+@pytest.mark.parametrize('used,line', [(WARN + 1, 'past the short-step line'), (HAND + 1, 'past the hand-over line')])
+def test_a_typed_role_command_says_its_line_when_its_first_write_fails(g: G, fail: str, used: int,
+                                                                        line: str) -> None:
+    working(g, 'H6')
+    said = text(run(g, fail, 'prompt', 'H6', used=used, prompt='/demo-tl'))
+    assert line in said and said.count('could not be written') == 1
+    assert said.index(line) < said.index('could not be written')
+
+
+def test_a_typed_role_command_says_a_held_compactions_line_when_nothing_can_be_saved(g: G) -> None:
+    at_the_line(g, 'H7')
+    assert compact(g, 'H7', '--may-hold').returncode == 75
+    said = text(run(g, 'all', 'prompt', 'H7', prompt='/demo-tl'))
+    assert 'held for your hand-over' in said and 'could not be written' in said
+
+
+def test_a_first_boot_that_cannot_be_saved_says_the_fault_only(g: G) -> None:
+    said = text(run(g, 'all', 'prompt', 'H8', used=HAND + 1, prompt='/demo-tl'))
+    assert 'context monitoring failed' in said and 'not being watched' in said and 'past the' not in said
+
+
+# ---- a state stuck in compacting: gate 4 judges on the state it left ----
+
+def stuck(g: G, sid: str) -> None:
+    """A held compaction whose write back failed."""
+    assert run(g, '3', 'pre-compact', sid, '--may-hold', trigger='auto').returncode == 75
+    st = g.state(sid)
+    assert st['cycle'] == 'compacting' and st['holds'] == 1
+
+
+@pytest.mark.parametrize('used', [WARN + 1, HAND])
+def test_gate_4_judges_a_stuck_compaction_on_the_state_it_left(g: G, used: int) -> None:
+    warned(g, 'G1', WARN + 1)
+    g.said('post-tool', 'G1', used)
+    stuck(g, 'G1')
+    assert 'gate 4' in spawn(g, 'G1')
+    st = g.state('G1')
+    assert st['cycle'] == 'compacting' and st['compact_from'] and st['holds'] == 1, 'judged, not changed'
+    fresh(g)
+    assert run(g, '', 'handed-off', 'G1').returncode == 0 and spawn(g, 'G1') == ''
+
+
+def test_gate_4_judges_a_stuck_compaction_of_an_open_boot(tmp_path: Path) -> None:
+    g = gated(tmp_path)
+    g.boot('G2')
+    compact(g, 'G2')
+    assert g.state('G2')['compact_from'] == 'booting'
+    assert 'no spawn while booting' in spawn(g, 'G2')
+    fresh(g)
+    assert run(g, '', 'handed-off', 'G2').returncode == 0 and spawn(g, 'G2') == ''
+
+
+@pytest.mark.parametrize('left', [None, 'working', 'handed off'])
+def test_gate_4_lets_a_spawn_through_in_compacting_with_nothing_to_judge(g: G, left: str | None) -> None:
+    working(g, 'G3')
+    path = g.states / 'G3.json'
+    st = {**g.state('G3'), 'cycle': 'compacting', **({'compact_from': left} if left else {})}
+    path.write_text(json.dumps(st), 'utf-8')
+    assert spawn(g, 'G3') == ''
+
+
 # ---- item 3: a session-start that cannot be saved says what it costs, and an act that works ----
 
 def test_an_unwatched_cycle_is_said_and_status_carries_the_role_to_its_hand_over(g: G) -> None:
