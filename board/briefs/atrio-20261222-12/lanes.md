@@ -56,6 +56,7 @@ The `/atrio` window's text and the live trial (TwoTLs) follow when SeatWords and
 - What it will not show, for the note: two windows live at the same moment, the guard's own rule for a named seat, and Linux.
 
 ## Lane states
+- 2026-12-22 06:54 UTC Lane SeatWords: the state-file gap is closed at c78ce0d (local; Sonnet 5.6, medium; about 116k of context; two commits); targeted tests passed. Its worker found the same fault for the seat file: a role skill that names `seats/tl.json` would stop a named TL. A fresh Sonnet worker adds it and reads this repository's two TL skills once as a named TL; then the Opus review and the Architect's reading.
 - 2026-12-22 06:50 UTC Lane SeatWords: built at bb4476a (local; Sonnet 5.6, medium; about 135k of context; three commits, one per gated file): its ensures met as first written, targeted tests passed. Its worker found a gap: the TL's role skills in an adopter's project name `tl.md`, so a named TL would read the first TL's state file. Ensures 4 is widened (above); a fresh Sonnet worker closes it, then the Opus review and the Architect's reading.
 - 2026-12-22 06:43 UTC Lane SeatWords: opened from eff3746 (`atrio-20261222-6/cto/9`); one Sonnet 5.6 worker (medium), then one Opus 5.6 review and the Architect's reading, then the CEO's page through the CTO.
 - 2026-12-22 06:43 UTC Lane SeatForms: opened from 93dcbea; one Sonnet 5.6 worker (medium), local commits only; then one Opus 5.6 review.
