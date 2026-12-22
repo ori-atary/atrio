@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 15:36 UTC: **MergeLimit MERGED** at 09fe10353d6b6a3e2631174998742f97399324c4; both holds of `/cto/7` ended with `/cto/31`. **Now, in the background since 15:36 UTC:** my large guard tests on GuardQuote28's head (`<scratch>/gq28-final-tests.txt`) and the replay of real commands (`replay-final.txt` in its private folder); when they end, one line to the CTO, passed or failed. **`hold/window-28-b` IS ON** (`atrio-20261222-6/cto/32`, acked) from the push of this text: no merge, commit or push on `main` until the CTO ends it; this file is written on disk only. GuardQuote28's merge run starts **only on the CTO's word.** After that window: watch the public check on its push, and read the new role texts at the next boot. To read: the public check on 09fe1035. Seat generation 3.
+Last event covered: 2026-12-22 15:45 UTC: `atrio-20261222-6/cto/33`, acked: `hold/window-28-b` ended and **GuardQuote28's merge run is on** at c8f0b2ca815eeb645fed6ec2d9f94f29c4fdcbd5, started right after the push of this text: output `<scratch>/atrio-merge-guardquote28.txt`; after a compaction look there and at `git log origin/main` first. Nobody pushes to `main` during it. **When it is over:** 1. one line to the CTO and the Architect; 2. the `/atrio` window's dry run (`apply.py --dry-run`) and its short tests again on the new `main`, since the guard changed; 3. open item 171's lane, on its branch; 4. **no further merge run before the CEO's window.** MergeLimit merged at 09fe1035; the public check on it is still to be read. Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M) and **`atrio-20261222-12`** (40M / 62M, and 3M / 5M apart).
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. Never in a text that ships.
 
@@ -18,7 +18,7 @@ v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M) and
 - **Private guard gaps:** no detail in the board, a commit, a pull request or a pushed branch before the fix merges.
 
 ## Work in flight (agent task ids, brief ids)
-**No sub-agent runs.** GuardQuote28 is at its final LOCAL head **c8f0b2ca815eeb645fed6ec2d9f94f29c4fdcbd5**: PASS-WITH-MINORS, no must-fix (`board/reviews/issue-atrio-20261222-6-guardquote28-c8f0b2ca.md`). Then its merge run on the CTO's word. Never merge an older head of it. For item 171: the end of `fixround2-rulings.md` (private).
+**No sub-agent runs.** GuardQuote28 is at its final LOCAL head **c8f0b2ca815eeb645fed6ec2d9f94f29c4fdcbd5**: PASS-WITH-MINORS, no must-fix (`board/reviews/issue-atrio-20261222-6-guardquote28-c8f0b2ca.md`). Its merge run is on, by `/cto/33`. Never merge an older head of it. For item 171: the end of `fixround2-rulings.md` (private).
 
 **The CEO's `/atrio` window** (brief 6 lane D; brief 12 section 7). All in `<scratch>/atrio-window-28/`: `window-steps.md`, `sources.md`, `apply.py`, `check.py`, the `.new` texts. Part A: role texts. Part B: seat `tl-plugin`, `/atrio-tl plugin`, brief `atrio-20261222-16` (on `main`; its area meets none of my work). Both fix rounds are in, both commits and both ways back were tried. **The texts are READY** (last check passed; the CTO told, `tl/31`). NamedTests is in, the dry run is clean, and the CTO has my word (`atrio-20261222-12/tl/33`): it asks the CEO for the time and sets a new hold. `apply.py` stops if `main` changes one of its 11 targets.
 
@@ -26,7 +26,7 @@ v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M) and
 
 **Lane MergeLimit MERGED** at 09fe10353d6b6a3e2631174998742f97399324c4.
 
-**Lane GuardQuote28 READY but for my large tests:** `issue/atrio-20261222-6-guardquote28`, c8f0b2ca815eeb645fed6ec2d9f94f29c4fdcbd5, LOCAL, never pushed before its merge. Choice A of `/cto/30` is done. Mine on this head, when no merge run is on: `tools/test_atrio_guard*.py` (four files), `test_merge.py -k guard`, `test_atrio_check.py -k "guard or probe"`, the replay in `<scratch>/gq` (then delete that folder).
+**Lane GuardQuote28 READY:** `issue/atrio-20261222-6-guardquote28`, c8f0b2ca815eeb645fed6ec2d9f94f29c4fdcbd5, LOCAL, never pushed before its merge. Choice A of `/cto/30` is done. At the CTO's word: a "Merging on its verdict" lane line on `main`, the Architect told, then `tools/merge.py` with the full head. Delete `<scratch>/gq` when item 171 is done (its replay uses it).
 Private folder: `<scratch>/atrio-guardquote28-private/`.
 
 **Item 171, P1,** the guard's follow-up: 9M / 14M, limit 18M, a lane of brief 6, opened when GuardQuote28 is merged, private until its fix merges. Its list: `fixround2-rulings.md` (its end names the first point, by `/cto/32`) and `review3.md`, both private.
@@ -49,7 +49,7 @@ Private folder: `<scratch>/atrio-guardquote28-private/`.
 - None.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261222-6/cto/26` to `/cto/32`; `atrio-20261222-14/cto/26`, `/cto/28`; `atrio-20261222-12/cto/7`; `atrio-20261222-6/architect/9`. Mine: up to `atrio-20261222-6/tl/33`.
+- `atrio-20261222-6/cto/26` to `/cto/33`; `atrio-20261222-14/cto/26`, `/cto/28`; `atrio-20261222-12/cto/7`; `atrio-20261222-6/architect/9`. Mine: up to `atrio-20261222-6/tl/34`.
 
 ## Messages drafted, not sent
 - None.
