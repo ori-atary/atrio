@@ -227,6 +227,7 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 12:24 UTC Lane D: the `/atrio` window's texts: the Opus 5.6 review (high; about 191k of context, no compaction) gives part A PASS-WITH-MINORS, part B FAIL and the steps FAIL, one must-fix each: a Team Lead is not told to leave another's lanes alone, and the CEO is not asked in words about two settings files. The Architect's six findings (`atrio-20261222-6/architect/9`) overlap. One fix round for both lists is with a fresh Sonnet 5.6 worker; then a fresh delta review.
 - 2026-12-22 12:21 UTC Lane HarnessMap43: PASS at 9e7eb21 (Opus 5.6, high; no compaction), nothing to fix; record `board/reviews/issue-duet-43-harness-map-9e7eb21e.md`. READY; it merges after `hold/bench-atrio-run`, behind NamedTests and MergeLimit, since nothing waits for it.
 - 2026-12-22 12:19 UTC Lane HarnessMap43: the fixes are in at 9e7eb21 (Sonnet 5.6; about 86k of context); a fresh Opus 5.6 delta review is running.
 - 2026-12-22 12:17 UTC Lane HarnessMap43: opened on `/cto/28` (3): the AGENTS.md draft stays in the page, with a note on top; one Sonnet 5.6 worker makes should-fixes 1, 3, 4, 5 and the three Nices of `board/reviews/duet-item-43-harness-map-fbc33afb.md`.
