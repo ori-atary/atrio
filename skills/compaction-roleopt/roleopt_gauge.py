@@ -304,17 +304,48 @@ def read_json(path: str) -> Json:
 
 
 def write_json(path: str, obj: Json) -> None:
+    """Replace the file with `obj`. Raises when it cannot: a write dropped in silence would let a hook or a command act
+    as if the state had taken it."""
     tmp = f'{path}.{os.getpid()}.tmp'
-    with open(tmp, 'wb') as f:
-        f.write(json.dumps(obj, indent=1, sort_keys=True).encode('utf-8'))
-    for _ in range(10):  # on Windows a reader holding the file makes os.replace fail briefly
-        try:
-            os.replace(tmp, path)
-            return
-        except PermissionError:
-            time.sleep(0.05)
+    try:
+        with open(tmp, 'wb') as f:
+            f.write(json.dumps(obj, indent=1, sort_keys=True).encode('utf-8'))
+        for i in range(10):  # on Windows a reader holding the file makes os.replace fail briefly
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:
+                if i == 9:
+                    raise
+                time.sleep(0.05)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.remove(tmp)
+        raise
+
+
+def unsaved(role: str, e: OSError) -> str:
+    """The fault line of a hook whose state write failed and that still has its own text to give."""
+    return fault_line(role or 'gauge', f'the state file could not be written ({type(e).__name__})',
+                      'What this hook would have recorded is not kept, and no gate refused on it.')
+
+
+def say_aside(path: str, line: str) -> None:
+    """A fault line that neither the hook's output nor its state can carry: kept in a file of its own beside the
+    state, for the next prompt or post-tool hook. Never raises."""
     with contextlib.suppress(OSError):
-        os.remove(tmp)
+        with open(path + '.say', 'wb') as f:
+            f.write(line.encode('utf-8'))
+
+
+def take_aside(path: str) -> list[str]:
+    try:
+        with open(path + '.say', 'rb') as f:
+            line = f.read().decode('utf-8', 'replace')
+        os.remove(path + '.say')
+    except OSError:
+        return []
+    return [line] if line else []
 
 
 def state_dir() -> str:
@@ -781,6 +812,8 @@ def report_fault(mode: str, hook: Json, exc: Exception) -> str | None:
                 write_json(path, st)
         except Exception:
             say = mode not in ('pre-compact', *QUIET)  # the state is unusable: say it where it can be said
+            if not say and path:
+                say_aside(path, line)
         return line if say else None
     except Exception:
         return None
@@ -813,13 +846,15 @@ def file_time(path: Any) -> str | None:
 
 def set_cycle(st: Json, sid: str, role: str, to: str, event: str, reading: int | None = None,
               detail: Json | None = None, say: bool = True, listed: bool = False) -> str | None:
-    """The one place the cycle's state changes. It appends the event, and an `unexpected` line when the earlier
-    state was known and the change is neither in the table nor `listed` (a return the rules make legal); the state
-    follows either way. Returns a fault line once per session when the log cannot be written (never with say=False,
-    the pre-compact hook's case), and never raises."""
+    """The one place the cycle's state changes. It saves the state, then appends the event, and an `unexpected` line
+    when the earlier state was known and the change is neither in the table nor `listed` (a return the rules make
+    legal). Returns a fault line once per session when the log cannot be written (never with say=False, the
+    pre-compact hook's case). Raises OSError when the state cannot be written, and then logs nothing: no line claims
+    a change the state did not take."""
     known = st.get('cycle') in CYCLE  # not known: a session whose log began in the middle, so nothing to judge
     frm = cycle_of(st)
     st['cycle'] = to
+    write_json(state_path(sid), st)
 
     def recs(base: Json) -> list[Json]:
         out = [{**base, 'event': event, 'from': frm if known else None, 'to': to, 'detail': detail or {}}]
@@ -1396,6 +1431,7 @@ def stop_hook(hook: Json, sid: str) -> str | None:
     except Exception as e:  # noqa: BLE001 - a gate fails open
         say_later(st, gate_fault(st, sid, role, 1, e))
     if why:
+        write_json(path, st)  # saved before the log says so; a failure lets the turn end
         say_later(st, log_event(st, sid, role, 'refused', {'gate': 1, 'call': 'stop', 'why': why}))
     else:
         st['stop_at'] = time.time()
@@ -1436,6 +1472,7 @@ def gate2(st: Json, sid: str, role: str, facts: Json, trigger: Any, oldtonew: st
         say_later(st, log_event(st, sid, role, 'gate miss', {'gate': 2, 'call': 'compaction', 'holds': n}, say=False))
         return None
     st['holds'] = st['held'] = n + 1
+    write_json(state_path(sid), st)  # a hold the state cannot count is no hold: the bound would never be reached
     log_event(st, sid, role, 'refused', {'gate': 2, 'call': 'compaction', 'hold': n + 1, 'of': GATE2_HOLDS}, say=False)
     set_cycle(st, sid, role, left_state(st, 'compact_from'), 'no compaction', listed=True, detail={'by': 'gate 2'},
               say=False)
@@ -1540,7 +1577,10 @@ def shell_pre(hook: Json, sid: str) -> None:
             return
         shell_start(st, hook, root)
         st.setdefault('seen', {})['pre-tool'] = time.time()
-        write_json(path, st)
+        try:
+            write_json(path, st)
+        except OSError as e:
+            say_aside(path, unsaved(role, e))
     except Exception:  # noqa: BLE001 - the gate fails open: this call's commit is not seen
         return
 
@@ -1574,6 +1614,7 @@ def pre_tool_hook(hook: Json, sid: str) -> str | None:
     except Exception as e:  # noqa: BLE001 - a gate fails open
         say_later(st, gate_fault(st, sid, role, gate, e))
     if why:
+        write_json(path, st)  # saved before the log says so; a failure lets the call run
         say_later(st, log_event(st, sid, role, 'refused', {'gate': gate, 'call': name, 'why': [why]}))
     st.setdefault('seen', {})['pre-tool'] = time.time()
     write_json(path, st)
@@ -1907,6 +1948,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     head = f'[roleopt {role}]'
     if mode in ('prompt', 'post-tool'):  # the lines the gates' own hooks could not say
         logs.extend(str(x) for x in cast(list[Any], st.pop('pending', None) or []))
+        logs.extend(take_aside(path))
         if (held := st.pop('held', None)) is not None:
             logs.append(f'{head} a compaction came past {NAMES["warning"]} and was held for your hand-over '
                         f'(gate 2, hold {held} '
@@ -1952,12 +1994,15 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
                 st['resume_from'] = left
             st.pop('boot_blocked', None)  # a boot starts: gate 1 may block it once
             text, sizes = boot_body(text, role, spec, root, sfile, board[1], sid)
-            logs.append(set_cycle(st, sid, role, 'booting', 'session-start', listed=True,
-                                  detail=boot_detail(spec, start_detail(sizes, {'source': source, 'chars': len(text),
-                                                                                'left': left}))) or '')
             if board[0]:
                 st['board_at'] = time.time()
-            write_json(path, st)
+            try:  # the order to boot is given whether or not the state can be written
+                logs.append(set_cycle(st, sid, role, 'booting', 'session-start', listed=True,
+                                      detail=boot_detail(spec, start_detail(sizes, {
+                                          'source': source, 'chars': len(text), 'left': left}))) or '')
+                write_json(path, st)
+            except OSError as e:
+                logs.append(unsaved(role, e))
             return '\n'.join(t for t in (text, *logs) if t)
         text = (f'{head} this window was just compacted: boot again in place now.{seat_s} Invoke the '
                 f'{role} skill and follow its boot as an in-place re-boot; this window and its '
@@ -1969,10 +2014,8 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
             text += (' An idle compaction found your state file older than your last records: they are not in it, '
                      'so reconcile it from git and your messages first.')
         text, sizes = boot_body(text, role, spec, root, sfile, board[1], sid)
-        logs.append(set_cycle(st, sid, role, 'booting', 'session-start',
-                              detail=boot_detail(spec, start_detail(sizes, {
-                                  'source': source, 'chars': len(text),
-                                  'handed_off': bool(st.get('handed_off'))}))) or '')
+        detail = boot_detail(spec, start_detail(sizes, {'source': source, 'chars': len(text),
+                                                        'handed_off': bool(st.get('handed_off'))}))
         if board[0]:
             st['board_at'] = time.time()
         st.update(handed_off=False, fired=[], alarm=False)
@@ -1987,7 +2030,11 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         st.pop('boot_line', None)  # the old context's reading arms no gate of this boot
         for k in ('holds', 'held', 'step_from', 'step_over'):  # a new context: gate 2 and the step limit start again
             st.pop(k, None)
-        write_json(path, st)
+        try:  # the order to boot is given whether or not the state can be written
+            logs.append(set_cycle(st, sid, role, 'booting', 'session-start', detail=detail) or '')
+            write_json(path, st)
+        except OSError as e:
+            logs.append(unsaved(role, e))
         return '\n'.join(t for t in (text, *logs) if t)
 
     if mode == 'post-tool' and st.get('cycle') == 'compacting':
@@ -2039,9 +2086,9 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     else:
         st.pop('boot_line', None)
     if used >= warn_at and cyc in ('working', 'booting') and not (gate6 and cyc == 'booting'):
-        logs.append(set_cycle(st, sid, role, 'warned', 'warning', used) or '')
         if not st.pop('warned_booting', None):
             st['warned_at'] = time.time()
+        logs.append(set_cycle(st, sid, role, 'warned', 'warning', used) or '')
     if used >= hand_at and cycle_of(st) == 'warned':
         logs.append(set_cycle(st, sid, role, 'at the line', 'hand-over line', used) or '')
     if mode == 'post-tool' and sfile:
@@ -2175,11 +2222,11 @@ def handed_off(args: list[str]) -> int:
         # past a line while booting, gates 2 and 4 send the role here: that change is no `unexpected` one
         sent = st.get('cycle') == 'booting' and any(st.get(k) in ('warned', 'at the line')
                                                     for k in ('boot_line', 'resume_from'))
-        said = set_cycle(st, sid, role, 'handed off', 'handed-off', detail={'retire': '--retire' in args}, listed=sent)
         st.pop('boot_line', None)
-        said = '\n'.join(x for x in (fault, back, said) if x) or None
         if '--retire' in args:  # handed to a new window: this one never boots the role again
             st['role'] = None
+        said = set_cycle(st, sid, role, 'handed off', 'handed-off', detail={'retire': '--retire' in args}, listed=sent)
+        said = '\n'.join(x for x in (fault, back, said) if x) or None
         write_json(path, st)
     if said:
         print(said, file=sys.stderr)

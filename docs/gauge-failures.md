@@ -340,6 +340,14 @@ step of the role's own cycle ("The gates", above); a fault inside a gate lets th
    the state only. A window that is not a role hears nothing. Input that is not JSON stays silent.
    - **A failed seat claim is not on this channel.** Its line comes each time the role command is typed, it is not
      kept in the state, and `status` does not show it. The seat files are an authority matter: `docs/seat-files.md`.
+   - **A state file that cannot be written** (v2.7.2). After ten refused replaces the write raises and its temporary
+     file is removed. Before, the state was dropped in silence. A change of the cycle's state is saved before its
+     event is logged, so no line claims a change the state did not take, and a gate's refusal is saved before it is
+     logged or given. A gate then fails open: the turn ends, the call runs, the compaction is not held. `booted` and
+     `handed-off` exit 1. A prompt or post-tool hook says the fault at each run while it lasts. The session-start hook
+     still gives its order to boot again, with the fault line. The Stop, pre-tool and pre-compact hooks cannot carry
+     a line: they leave it in `<session id>.json.say` beside the state, and the next prompt or post-tool hook says it.
+     One write is still dropped in silence: the board note's time, whose loss only repeats the look.
 2. **A gauge that cannot run: the harness's notice.** The hook command ends in `|| exit 1`, and a missing interpreter
    exits 1 with a line on stderr. A hook that fails with a code other than 2 does not block; the harness shows the
    user its hook-failed notice (Claude Code docs, hooks reference, "Exit code output"; `docs/harness-facts.md`). The

@@ -884,3 +884,105 @@ def test_a_hand_over_from_a_boot_past_the_line_is_no_unexpected_change(tmp_path:
     assert r.returncode == 0, r.stderr
     assert g.state('F6')['cycle'] == 'handed off' and not g.named('F6', 'unexpected')
     assert 'boot_line' not in g.state('F6')
+
+
+# ---- finding 8: a state write that fails is said, and no log line claims what the state did not take ----
+
+def held_state(mod: ModuleType, monkeypatch: pytest.MonkeyPatch, sid: str) -> None:
+    """Every replace of the session's state file is refused, as while a reader holds it on Windows."""
+    real = os.replace
+
+    def replace(src: str, dst: str) -> None:
+        if os.path.basename(dst) == f'{sid}.json':
+            raise PermissionError('held')
+        real(src, dst)
+
+    monkeypatch.setattr(mod.os, 'replace', replace)
+
+
+def log_bytes(g: G, sid: str) -> bytes:
+    return (g.states / f'{sid}.events.jsonl').read_bytes()
+
+
+def test_write_json_raises_after_its_tries_and_leaves_no_temporary_file(g: G, monkeypatch: pytest.MonkeyPatch,
+                                                                       tmp_path: Path) -> None:
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'x')
+    with pytest.raises(PermissionError):
+        mod.write_json(str(tmp_path / 'x.json'), {'a': 1})
+    assert not list(tmp_path.glob('x.json*'))
+
+
+@pytest.mark.parametrize('command', ['booted', 'handed-off'])
+def test_a_command_whose_state_write_fails_exits_nonzero_and_logs_nothing(
+        g: G, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], command: str) -> None:
+    g.boot('E1')
+    if command == 'handed-off':
+        assert g.cli('booted', 'E1', sid='E1').returncode == 0
+    before = log_bytes(g, 'E1')
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'E1')
+    monkeypatch.setenv('CLAUDE_CODE_SESSION_ID', 'E1')
+    assert mod.main(['gauge', command, 'E1']) == 1
+    out = capsys.readouterr()
+    assert 'PermissionError' in out.err and 'marked' not in out.out
+    assert log_bytes(g, 'E1') == before
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='only Windows refuses to replace a file that is held open')
+def test_booted_on_a_state_file_held_open_exits_nonzero_and_logs_nothing(g: G) -> None:
+    g.boot('E2')
+    before = log_bytes(g, 'E2')
+    with open(g.states / 'E2.json', 'rb'):
+        r = g.cli('booted', 'E2', sid='E2')
+    assert r.returncode == 1 and 'PermissionError' in r.stderr
+    assert log_bytes(g, 'E2') == before and not list(g.states.glob('*.tmp'))
+
+
+def test_a_stop_hook_that_cannot_save_lets_the_turn_end_and_the_next_hook_says_it(
+        g: G, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    working(g, 'E3')
+    g.tool('E3', 'SendMessage', to='x', message='y')
+    before = log_bytes(g, 'E3')
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'E3')
+    assert main_in(mod, monkeypatch, capsys, 'stop', {'session_id': 'E3', 'cwd': str(g.proj)}) == (0, '', '')
+    assert log_bytes(g, 'E3') == before
+    monkeypatch.undo()
+    assert 'context monitoring failed: PermissionError' in g.said('post-tool', 'E3', 90_000)
+    assert 'PermissionError' not in g.said('post-tool', 'E3', 90_000)
+
+
+def test_a_compaction_the_state_cannot_count_is_not_held(g: G, monkeypatch: pytest.MonkeyPatch,
+                                                         capsys: pytest.CaptureFixture[str]) -> None:
+    warned(g, 'E4')
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'E4')
+    hook = {'session_id': 'E4', 'cwd': str(g.proj), 'transcript_path': str(g.transcript), 'trigger': 'auto'}
+    assert main_in(mod, monkeypatch, capsys, 'pre-compact', hook, '--may-hold') == (0, '', '')
+    assert not g.named('E4', 'refused') and not g.named('E4', 'compaction')
+    assert (g.states / 'E4.json.say').is_file()
+
+
+@pytest.mark.parametrize('source', ['compact', 'resume'])
+def test_the_order_to_boot_survives_a_state_that_cannot_be_saved(
+        g: G, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], source: str) -> None:
+    working(g, 'E5')
+    before = log_bytes(g, 'E5')
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'E5')
+    hook = {'session_id': 'E5', 'cwd': str(g.proj), 'transcript_path': str(g.transcript), 'source': source}
+    code, out, _ = main_in(mod, monkeypatch, capsys, 'session-start', hook)
+    assert code == 0 and 'boot again in place now' in out and 'state file could not be written' in out
+    assert log_bytes(g, 'E5') == before
+
+
+def test_a_refusal_the_state_cannot_keep_is_not_made(g: G, monkeypatch: pytest.MonkeyPatch,
+                                                     capsys: pytest.CaptureFixture[str]) -> None:
+    warned(g, 'E6')
+    before = log_bytes(g, 'E6')
+    mod = load(monkeypatch, g)
+    held_state(mod, monkeypatch, 'E6')
+    hook = {'session_id': 'E6', 'cwd': str(g.proj), 'tool_name': 'Agent', 'tool_input': {}}
+    assert main_in(mod, monkeypatch, capsys, 'pre-tool', hook) == (0, '', '')
+    assert log_bytes(g, 'E6') == before
