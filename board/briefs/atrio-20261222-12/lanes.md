@@ -66,6 +66,9 @@ From the Architect (`atrio-20261222-12/architect/1`), all taken; the reviewer's 
 6. To find out: can a later `/atrio` audit write the two role skills back? If so, step 4 also says to run the section again after an audit that changed them.
 
 ## Lane states
+- 2026-12-22 08:10 UTC Lane SeatWords: READY at c5dc429: eight text tests green; the page for the CEO's go is with the CTO (`atrio-20261222-12/tl/2`).
+- 2026-12-22 08:10 UTC Lane SeatGuard: READY at d84fca0: six test files green (1206, 398, 6, 1271, 628 passed); each of its five changes undone fails its test. The joined branch's review reads it.
+- 2026-12-22 08:02 UTC Lane SeatGuard: written at d84fca0 (local; Sonnet 5.6, medium; about 101k of context; one commit, 17 lines of the guard and their tests): four refusals name both forms for a Team Lead's seat; who is refused does not change. Nothing of it has run yet: six test files after the quiet hold. Outside the lane, by reading only: a window that holds two seats may not be freed by typing the command again, as its refusal says.
 - 2026-12-22 07:59 UTC Lane SeatGuard: opened; one Sonnet 5.6 worker (medium), writing only until the quiet hold ends; the joined branch's review reads it, and the live cycle runs on a head that has it.
 - 2026-12-22 07:13 UTC Lane SeatWords: the text is complete at c5dc429 (local; Sonnet 5.6, medium; about 69k of context; two commits): the gauge check names `.claude/settings.local.json`, true for an installer's and a plugin's gauge. The protected paths are unchanged against eff3746. Left before the CEO's page: eight text tests, after the quiet hold.
 - 2026-12-22 07:12 UTC Lane SeatForms: the fix round is written at 3dd6a4f (local; Sonnet 5.6, medium; about 89k of context; one commit): four should-fixes and the nices. NOTHING of it has run yet: its twelve test files, the comparison on the real board and the undone rules wait for the quiet hold's end.
