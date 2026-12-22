@@ -95,7 +95,7 @@ tests passed there, and nothing live. **Untested:** neither.
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
 | The installer | verified | verified, before releases | tests only; an outside review installed a release once | tests only |
-| The test suite | passes (6014 tests at `7fe176b`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
+| The test suite | passes (6163 tests at `7f109de`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
 | Role guard and sub-agent guard | verified | untested | tests only | tests only |
 | Seat files and their lock | verified | tests only | tests only | tests only |
 | The context gauge and the hand-over in place | verified | untested | tests only | tests only |
@@ -147,10 +147,12 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
   repository does, has neither (`docs/merge-tool.md`, "The three keys for an adopting project").
 - **There is no spend ceiling.** Claude Code has none for interactive sessions; ATRIO measures spend and does not
   cap it (`skills/atrio/STANDARD.md`, sections 2 and 10).
-- **A context line can come one request late.** The gauge takes its reading from Claude Code's transcript, and a
-  hook has found that file one request behind (inferred from one run's timings, 2026-12-19, not proven). The line
-  is then said at the next reading, and the check on a large read uses the older number
-  (`docs/harness-facts.md`; `docs/gauge-failures.md`, "Capacity").
+- **A context line can come one request late.** The gauge takes its reading from Claude Code's transcript, which
+  gets a reply only when the whole reply is complete, so a hook can find it one request behind (seen on Windows and
+  Linux, 2026-12-22). In `v2.7.1` the line is then said at the next reading, and the check on a large read uses the
+  older number. On `main` since `7f109de`, in no release yet, that check uses an estimate, and the hook after a tool
+  call waits up to one second near a line. A line can still come late in a long reply, or at a prompt
+  (`docs/harness-facts.md`; `docs/gauge-failures.md`, "A late reading").
 - **One checkout, one operating system.** A project's local settings name one machine's interpreter, so the same
   checkout is not opened from Windows and from WSL (`docs/consults/atrio-20261213-1.md`, section 1.1).
 - **The three role windows run in the same permission mode,** or messages between them wait for approval
@@ -166,6 +168,7 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-22, at `7fe176b`. The whole page was read again that day. "Install" (the plugin), "Platforms" and the public
-check under "Limitations" were changed for what merged after `v2.7.1`; nothing else needed a change. Kept by the
+2026-12-22, at `7f109de`. The whole page was read again that day. "Install" (the plugin), "Platforms", and the public
+check and the late context line under "Limitations" were changed for what merged after `v2.7.1`; nothing else needed a
+change. Kept by the
 Architect of this repository.
