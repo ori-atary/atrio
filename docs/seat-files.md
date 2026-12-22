@@ -113,7 +113,7 @@ the generation. There is no vacant state.
 ## Limits
 
 - The `fcntl.flock` branch has run only inside the seat tests, which carry no platform skip: in WSL on 2026-12-11
-  (`docs/adopting.md`, "What ran in WSL"), and in the public check on Ubuntu since 2026-12-20 and on macOS since
+  (`docs/status-record.md`, "What ran in WSL"), and in the public check on Ubuntu since 2026-12-20 and on macOS since
   2026-12-21. One live claim was seen on Linux: a headless session took the `tl` seat in WSL on 2026-12-22
   (`board/reviews/signing-v2.7.2-linux-20261222.md`, mark 1). No two sessions have competed for a seat there, and no
   session has claimed one on macOS.
