@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 04:04 UTC (the second Linux trial PASSED 15 of 15; `atrio-20261219-1/tl/11` sent, its answer is awaited). Seat generation 3.
+Last event covered: 2026-12-22 04:07 UTC (`atrio-20261219-1/cto/19`: the Windows signing run is going and the Linux run is with its reviewer; lane A is back at eff3746). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 479.2M at 03:50 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -26,17 +26,20 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**Nothing is running:** no sub-agent, no shell task. Gauge272 is MERGED (7f109de), told to the CTO, released to the Architect.
-- **The second Linux trial PASSED** (15 of 15, 11.2M; `~/atrio-trial/run2`, session dd018163, marks in its `marks.json`), and the boot-open probes too (3.6M). Lane lines.
-- **WAITING for the CTO on `atrio-20261219-1/tl/11`:** (1) may run 2 count as v2.7.2's Linux signing (then one fresh reviewer reads the run, then `sign_marks.py record`, which says that it was
-  named a trial beforehand), or is a new Linux run made; (2) the word to start the Windows signing run (about 11M to 14M, cap $50, `<scratchpad>/sign_config_run3.json`).
-  Meanwhile, needing no word: the Windows fixture can be built, not started; `skills/` and `tools/` must not change before both signings are recorded.
-- After both are recorded: their records to the Architect (it changes the "not signed yet" lines).
+**One sub-agent and one shell task are running** (below). Gauge272 is MERGED (7f109de). **Until the tag nothing touches the gauge, its hooks, their setup text or STANDARD §8.**
+- **The Windows signing run,** task `bcakx4pz5`, since about 04:06 UTC, about 9 min: `<scratch>/atrio-signing-v272-win-20261222`, session 97c9a1b4-104c-40c5-a550-ea92a967976b;
+  key source `none`, checked. When it ends: `sign_marks.py run --work <it> --claude-version 2.1.354 --json <it>/marks.json`; tokens, models, effort from the stream and transcript. A pass:
+  one fresh Opus reviewer, then `sign_marks.py record`. Not signed: diagnose, mend nothing, to the CTO.
+- **The Linux signing** (`/cto/19` (a), (b)): the second trial's run counts (15 of 15; `~/atrio-trial/run2`, copied to `<scratch>/atrio-linux-run2-evidence`). Reviewer `a7ca31880c7c18d10`
+  (Opus 5.6) is reading it. On its PASS: `sign_marks.py record --mechanism-commit 7f109ded461b44aceb4833d7f3e8362aae47bb5f` to `board/reviews/`, and the record says in plain words that
+  the run was named a trial beforehand and counted after its result was known, that the first Linux run failed three checks and what was mended, and what was not exercised.
+- **Then the message to the CTO** (the Windows result or a stop) with `ack atrio-20261219-1/cto/19` and `ack atrio-20261222-6/cto/6`; both records to the Architect; then the cut and its
+  draft note, which also names gate 5's clause as a known small untruth (`/cto/19` (d)). The lab's folders and sign-in STAY until the bench TL's isolation check is planned.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
 - Public checks: all of tonight's runs on GitHub were still queued at 02:29 UTC, and at 03:02 the last 40 on `main`. One must be read green at the cut's commit before the tag.
 
 **Next, in this order:**
-1. **Lane Words28 (2.8 A): READY FOR THE CEO,** PASS-WITH-MINORS at 62f1b76b5befd600982ed162362de7a0e519b6ec (record on main); sent to the CTO as `atrio-20261222-6/tl/4`. It waits
+1. **Lane Words28 (2.8 A): READY FOR THE CEO,** PASS at eff3746886d0d6c21c5bee9dadb0340075213ffb (`/cto/5` withdrawn by `/cto/6`; 62f1b76 kept for item 155); sent to the CTO as `atrio-20261222-6/tl/4`. It waits
    for the CEO's go at that head and merges after v2.7.2's tag. A changed gated word sends it back to the CEO.
 2. **Lane Templates28 (2.8 B): READY** at 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7 (record on main); merges after A, both after v2.7.2's tag.
 3. **The merges:** CIGate1 (c53c4c9), Monitor149 (9822878), Spend127 (d8fa334) and Checker79 (7fe176b) and Gauge272 (7f109de) are in.
@@ -73,8 +76,8 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
-- 2026-12-22 04:04 UTC to the CTO, `atrio-20261219-1/tl/11`: the trial passed; count it as the Linux signing? start Windows? NO ANSWER YET.
-- 2026-12-22 03:58 UTC to the CTO, `atrio-20261222-6/tl/4`: lane A's new head 62f1b76, with the ack of `/cto/5`.
+- 2026-12-22 04:04 UTC to the CTO, `atrio-20261219-1/tl/11`: the trial passed; answered by `/cto/19`.
+- 2026-12-22 03:58 UTC to the CTO, `atrio-20261222-6/tl/4`: lane A's new head 62f1b76; answered by `/cto/6`, which withdraws it.
 - 2026-12-22 03:51 UTC to the CTO `atrio-20261219-1/tl/9` (merged, the trial next) and to the Architect `tl/10` (released): no reply needed.
 - 2026-12-22 03:18 UTC to the CTO and the Architect: booted again, the merge run starts (no reply needed); `/cto/18` acked with it.
 - 2026-12-22 01:55 UTC to the CTO and the Architect: handed over in place (no reply needed).
@@ -85,7 +88,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - 2026-12-22 01:00 UTC to the CTO, `atrio-20261219-1/tl/2`: CIGate1 merged; acked with `/cto/15`.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`; `atrio-20261222-6/cto/1` to `/cto/5`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`; `atrio-20261222-6/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
