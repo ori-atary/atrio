@@ -112,7 +112,7 @@ More: `skills/atrio/SKILL.md`; `skills/atrio/templates/intake.md` (the questions
 
 ## 5. The three windows
 
-**Launch.** Each seat's window is launched with its model and its auto-compact setting, both from your profile:
+**Launch.** Each seat's window is launched with its model, its effort and its auto-compact setting, all from your profile:
 
 ```text
 claude --model <model id> --effort <effort> --autocompact <autocompact>
@@ -139,7 +139,8 @@ what has not been shown yet.
 
 **In the VS Code panel** there is no launch line. Once per machine, set the auto-compact value in the user
 settings (typing `/autocompact <tokens>` in a window saves it for that window's model) and the permission mode the
-panel starts in. Then, in each new window, type `/model <the seat's model>` and the role command.
+panel starts in. Then, in each new window, type `/model <the seat's model>`, set the seat's effort,
+and type the role command.
 
 **What a role does when it starts.** Where `/atrio` armed the guard, the role tests it with one write that must be
 refused; where none is armed, it says so in its check-in. It reads the profile
@@ -262,7 +263,7 @@ More: STANDARD §1 (a helper), §2 (invariant I9).
 | What you see | What it means | Who moves |
 |---|---|---|
 | A role says a write was refused, with a reason that begins `atrio guard:` | the guard did its job: the role tried something its seat may not do | the role: it says what was refused and takes the allowed road, or asks. Nobody works around a refusal |
-| A refusal that says "no seat file" or "this window no longer holds the ... seat" | the window lost its seat, or a newer window took it | you: type the role command again in the window that should hold the seat |
+| A refusal that says "no seat file" or "this window no longer holds the ... seat" | the window lost its seat, or a newer window took it | you: type the role command again in the window that should hold the seat, with its name for a second team lead |
 | A window has been quiet for hours | it was compacted while idle (part 8) and waits for a message | the CTO messages the other two; you message the CTO. It boots again, then answers |
 | The TL reports a merge `REFUSED` or a red suite | the merge tool found a condition unmet, and names it | the TL. It reaches you only as a go you owe, or when a lane's next round needs more than its brief allows and the CTO brings you options |
 | Every shell command is refused, and the reason names the installation profile | the profile's values block does not parse | you: mend the file in any editor. No guard stands in the way |
@@ -288,7 +289,8 @@ More: `docs/releases.md`.
 
 ## 12. Words
 
-- **Seat:** one of the three roles, held by one window at a time.
+- **Seat:** a role's place, held by one window at a time: the CTO's, the Architect's, the TL's, and one more for
+  each further team lead.
 - **Brief:** the CTO's written order for a piece of work, with its outcome, its budget and what is out of scope.
 - **Lane:** one part of a brief, built by one worker on its own branch.
 - **Consult:** a question to the Architect, answered as a page in the docs.
