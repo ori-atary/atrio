@@ -59,6 +59,13 @@ Private folder: `<scratch>/atrio-guardquote28-private/`.
 - **Evidence, never published** (it holds the account's address): `<scratch>/atrio-linux-evidence-20261222`, `atrio-linux-run2-evidence`, `atrio-signing-v272-win-20261222`, `atrio-signing-v272-win2-20261222`, `atrio-named-run1` (its tools: `atrio-named-tools`, `atrio-named-src`).
 - **Helpers in `<scratchpad>`:** `lane.py <brief> "<text>"` (a dated lane line), `compact.py <agent id>` (real compactions), `last.py <agent id> <file>` (an agent's last message).
 
+## Honest misses
+- 2026-12-22: I wrote "no compaction" into PR 14's review record before looking; checked before the push, none.
+- 2026-12-22: twice another role's commit went out with my push, landing between the check and the push; both were meant for main.
+- 2026-12-21: two agents' long test runs beside a merge; the merge timed out after an hour (their load was not the main cause).
+- 2026-12-20: lane lines stamped by hand, a day late. Stamp from `date -u`.
+- 2026-12-19: a merge refused on a record's form, and one on a test that pins a replaced sentence: run the tests that read the changed paths.
+
 ## Lessons
 - **Before a push:** `git fetch`, then `git log origin/main..main` in its own call; push in the next. Another role's commit there is usually a race: look again after some seconds. The CTO's board commits may go with mine.
 - **`[skip ci]`** ends the subject of a push of board files only; never on code, docs, merges, issue branches or the cut.
