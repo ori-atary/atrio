@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 14:26 local.
+Refreshed: 2026-12-22 14:45 local.
 
 ## Decisions waiting
 
@@ -10,7 +10,7 @@ Refreshed: 2026-12-22 14:26 local.
 
 ## Next for the CEO
 
-- **Today's goal** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`): **v2.8 is released** (14:05); next ATRIO at v2.8 against plain on one benchmark task, running by about 20:45. His part left: 15 minutes for the role changes. So what: the role changes let a second Team Lead open here.
+- **Today's goal** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`): **v2.8 is released** (14:05); **ATRIO's benchmark run goes since 14:45.** His part left: 15 minutes for the role changes. So what: the role changes let a second Team Lead open here.
 - **The public pages** (asked 14:25, `atrio-20261222-17`): the new README text and the manual's opening (`docs/proposals/readme-and-manual-opening-v2-8.md`), and the website's outdated facts. Recommended: yes to each. So what: a newcomer finds how to try ATRIO at once, reads how early it is, and no page says something untrue.
 
 - With v2.8: moving this machine's skills from v2.6 to it, for every project here; and three fresh role windows, on lines the CTO hands him. So what: each role starts lighter, and every step after it costs less.
@@ -67,7 +67,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 |---|---|---|---|
 | `atrio-20261216-2` (v2.7) | all sessions since 12-16: 2,247.5M at the tag, less the benchmark and the CEO's `/atrio` windows (about 235M): about 2.0B | re-based to count the role windows; forecast 1.4B to 1.55B at the tag | |
 | `atrio-20261219-1` (v2.7.1, v2.7.2), released | about 640M, an estimate (`/tl/23`); all windows together 752M since 12-19, v2.8, the benchmark and the panel included | 611M, every window counted; raised (`/cto/16`, `/cto/20`, `/cto/25`) | 630M |
-| `atrio-20261222-14` (benchmark, stage 1a) | 280.6M at 14:26, 43.7M of it on the key | 85M; now up to 295M to the start of ATRIO's measured run (`/cto/27`) | reported, not a stop, until 2027-01-05 |
+| `atrio-20261222-14` (benchmark, stage 1a) | 291.5M at 14:45, 50.3M of it on the key, before ATRIO's measured run | 85M; now up to 295M to the start of ATRIO's measured run (`/cto/27`) | reported, not a stop, until 2027-01-05 |
 | `atrio-20261217-9` (benchmark) | 182.7M, closed | 175M | 187.5M |
 
 ## The CEO's page
