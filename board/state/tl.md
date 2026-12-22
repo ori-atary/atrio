@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 15:36 UTC: **MergeLimit MERGED** at 09fe10353d6b6a3e2631174998742f97399324c4; both holds of `/cto/7` ended with `/cto/31`. **Now:** my large guard tests on GuardQuote28's head, in the background; then its merge run, but **only on the CTO's word:** the CEO's `/atrio` window goes first if they are there. After that window: watch the public check on its push, and read the new role texts at the next boot. To read: the public check on 09fe1035. Seat generation 3.
+Last event covered: 2026-12-22 15:36 UTC: **MergeLimit MERGED** at 09fe10353d6b6a3e2631174998742f97399324c4; both holds of `/cto/7` ended with `/cto/31`. **Now, in the background since 15:36 UTC:** my large guard tests on GuardQuote28's head (`<scratch>/gq28-final-tests.txt`) and the replay of real commands (`replay-final.txt` in its private folder); then its merge run, but **only on the CTO's word:** the CEO's `/atrio` window goes first if they are there. After that window: watch the public check on its push, and read the new role texts at the next boot. To read: the public check on 09fe1035. Seat generation 3.
 v2.7.2 and v2.8 are tagged. Open briefs: **`atrio-20261222-6`** (85M / 125M) and **`atrio-20261222-12`** (40M / 62M, and 3M / 5M apart).
 **Limits until 2027-01-05:** twice a lane's central estimate; at it, one line to the CTO and go on. Never in a text that ships.
 
@@ -46,10 +46,10 @@ Private folder: `<scratch>/atrio-guardquote28-private/`.
 - None.
 
 ## Messages sent, not yet acknowledged
-- None.
+- `atrio-20261222-6/tl/33` to the CTO: MergeLimit merged, the window's dry run clean on it; asks which goes first, the window or GuardQuote28's run, and that the older guard gap be item 171's first point.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261222-6/cto/26` to `/cto/31`; `atrio-20261222-14/cto/26`, `/cto/28`; `atrio-20261222-12/cto/7`; `atrio-20261222-6/architect/9`. Mine: up to `atrio-20261222-6/tl/32`.
+- `atrio-20261222-6/cto/26` to `/cto/31`; `atrio-20261222-14/cto/26`, `/cto/28`; `atrio-20261222-12/cto/7`; `atrio-20261222-6/architect/9`. Mine: up to `atrio-20261222-6/tl/33`.
 
 ## Messages drafted, not sent
 - None.
