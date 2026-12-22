@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 00:47 local: the second attack (three texts) and the CTO's six mends (`-23-1/cto/4`) are ruled and in `joined-2.md` (its section 16), `task-command.md` (second version) and `role-texts.md`; the TL told (`-22/architect/13`, `/14`).** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
+**Last event covered: 2026-12-23, 00:57 local: the ten-minute limit on a headless window told to the TL (`-22/architect/16`). The contract (`joined-2.md` with its section 16, `task-command.md`, `role-texts.md`) is with the builders; I change it only for a misfit or a real loss.** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
 timed out, nothing merged; it runs again after the engine's test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -49,7 +49,7 @@ None runs. Six attackers and three designers ended, their texts are saved (`atta
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-22/architect/4` to the TL and `/architect/5` to the CTO, 00:12: `joined-2.md` stands. No ack is due.
+None that waits for an answer (`atrio-20261222-22/architect/13` to `/16`).
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: an allow list; the bench TL files it.
 
 ## Message ids handled since the last hand-over
