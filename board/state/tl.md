@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 02:35 UTC (Gauge272 PASSED at 5c11fd2, its merging line is on main; Checker79's merge run is going). Seat generation 3.
+Last event covered: 2026-12-22 03:03 UTC (Checker79 MERGED at 7fe176b; the gauge's full test files are running on Gauge272). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -27,24 +27,23 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 
 ## Work in flight (agent task ids, brief ids)
 **No sub-agent is running.** One shell task is:
-- **RUNNING: Checker79's merge run** (PR 10; the background shell task started at 02:29 UTC), about 36 min. When it ends: read the MERGED line, write a lane line, **tell the
-  CTO at once (it frees the bench TL)**, and "released" to the Architect (it holds since c2e2bf7; its count in docs/facts.md follows the last merge). By `/cto/15` the
-  machine is quiet until then: my agents run a few named tests only. Then the gauge's full test files (below), then Gauge272's merge run, for which I ask the CTO for quiet.
+- **RUNNING: the gauge's full test files** on 5c11fd2f in the lane's worktree (background shell task, since 03:03 UTC, about 10 min). If green: **Gauge272's merge run**,
+  `tools/merge.py issue/atrio-20261219-1-gauge272 5c11fd2fcb5b81cc771af5f9198f5459c89da3d4 --brief atrio-20261219-1`, when BOTH are in: the Architect's word that its docs are pushed
+  ("released" at 03:03 UTC) and the CTO's word that the bench TL is quiet (asked, `tl/8`). If red: the cause first; a changed head needs a new check and record.
 - **Gauge272,** branch `issue/atrio-20261219-1-gauge272`, head 5c11fd2fcb5b81cc771af5f9198f5459c89da3d4, worktree clean. Parts 1 to 5 built; part 6 (the late reading, `/cto/17`, on
   `docs/consults/atrio-20261219-1.md`) FAILED its first review at 5e85486e (record on main). The fix round is built (0fe3eff, 2917813). In order:
   1. Done: the fix round, its delta review (PASS-WITH-MINORS at 29178139, record on main) and the minors round (5c11fd2f).
-  2. The gauge's full test files by me in the lane's worktree, BETWEEN two merge runs: `test_roleopt_late_reading.py`, `_state_writes.py`, `_gates_phase2.py`, `_gates.py`, `_gates_fold.py`,
-     `_cycle.py`, `_health.py`, `_seats.py`, `_gate1_shell.py`, `_seat_state.py`, then `tools/test_atrio_governing.py`, `tools/test_git_env.py`, `tools/signing`.
+  2. The gauge's full test files: running (above).
   3. Done: PASS-WITH-MINORS at 5c11fd2f, record and merging line on main.
   4. Its merge; then the **second Linux trial** on a NEW fixture (10M / 15M), checking also a window past the lines with its boot open. A FAIL there is the same stop.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
-- Public checks: all of tonight's runs on GitHub were still queued at 02:29 UTC, the last 30 on `main`. One must be read green at the cut's commit before the tag.
+- Public checks: all of tonight's runs on GitHub were still queued at 02:29 UTC, and at 03:02 the last 40 on `main`. One must be read green at the cut's commit before the tag.
 
 **Next, in this order:**
 1. **Lane Words28 (2.8 A): READY FOR THE CEO,** PASS at eff3746886d0d6c21c5bee9dadb0340075213ffb, nothing open; sent to the CTO as `atrio-20261222-6/tl/3`. It waits
    for the CEO's go at that head and merges after v2.7.2's tag. A changed gated word sends it back to the CEO.
 2. **Lane Templates28 (2.8 B): READY** at 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7 (record on main); merges after A, both after v2.7.2's tag.
-3. **The merges:** CIGate1 (c53c4c9), Monitor149 (9822878) and Spend127 (d8fa334) are in; Checker79 (PR 10, 1ee5d6a) is running; then Gauge272.
+3. **The merges:** CIGate1 (c53c4c9), Monitor149 (9822878), Spend127 (d8fa334) and Checker79 (7fe176b) are in; Gauge272 is next.
 4. **Monitor149 is in, so:** a capped live test that a Monitor call reaches the hook; size lane C of 2.8 (GuardQuote, unlisted tools,
    `ROLE_MATCHER` with Monitor) from Monitor149's measured spend, in the lane file, then open it. Until it is merged, no agent uses the
    Monitor tool to change files or push.
@@ -78,6 +77,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 - None.
 
 ## Messages sent, not yet acknowledged
+- 2026-12-22 03:03 UTC to the CTO, `atrio-20261219-1/tl/8`: PR 10 merged; quiet asked for Gauge272's run. NO ANSWER YET.
 - 2026-12-22 01:55 UTC to the CTO and the Architect: handed over in place (no reply needed).
 - 2026-12-22 00:09 UTC to the CTO, `atrio-20261222-6/tl/2`: lane A ready for the CEO; acked with `/cto/4`.
 - 2026-12-22 01:17 UTC to the CTO, `atrio-20261219-1/tl/4`: the trial's result; answered by `/cto/17`.
