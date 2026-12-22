@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 01:56 UTC (handed over in place, `handed-off` passed; Gauge272's commit B is being built). Seat generation 3.
+Last event covered: 2026-12-22 02:11 UTC (Gauge272's fix round built at 2917813; its delta review is running). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -30,13 +30,12 @@ One sub-agent and one shell task are running:
 - **RUNNING: Spend127's merge run** (PR 9), shell task `bg71s2ag4`, since 01:53 UTC, about 36 min. When it ends: read the MERGED line, write a lane line, "released"
   to the Architect (it holds since c2e2bf7), wait for its word, then **Checker79** (PR 10) the same way. By `/cto/15` the machine is quiet until PR 10's run has
   ended: my agents run a few named tests only, the bench TL runs nothing. **Tell the CTO when PR 10's run has ended:** it frees the bench TL then.
-- **Gauge272,** branch `issue/atrio-20261219-1-gauge272`, head 0fe3effb2a3f5fceb339bf2f548dd8b7b3fe2ebb, worktree clean. Parts 1 to 5 built; part 6 (the late reading, `/cto/17`, on
-  `docs/consults/atrio-20261219-1.md`) FAILED its first review at 5e85486e (record on main). The fix round's commit A is done. In order:
-  1. **RUNNING: a fresh Opus 5.6 worker builds commit B,** agent `a31641c09b41bc675`, since 01:57 UTC: items 3 (words only) to 7 of the record and "run it again", each
-     gate's way out tested under a state that cannot be written, then the revert check of 25c7f15. Its report comes as its result.
-  2. The gauge's full test files by me in the lane's worktree, BETWEEN two merge runs: `test_roleopt_late_reading.py`, `_gates_phase2.py`, `_gates.py`, `_gates_fold.py`,
+- **Gauge272,** branch `issue/atrio-20261219-1-gauge272`, head 29178139d806332a9884247aa336d65ea81a9ab5, worktree clean. Parts 1 to 5 built; part 6 (the late reading, `/cto/17`, on
+  `docs/consults/atrio-20261219-1.md`) FAILED its first review at 5e85486e (record on main). The fix round is built (0fe3eff, 2917813). In order:
+  1. Done: the fix round. One sub-agent runs: the delta review of step 3.
+  2. The gauge's full test files by me in the lane's worktree, BETWEEN two merge runs: `test_roleopt_late_reading.py`, `_state_writes.py`, `_gates_phase2.py`, `_gates.py`, `_gates_fold.py`,
      `_cycle.py`, `_health.py`, `_seats.py`, `_gate1_shell.py`, `_seat_state.py`, then `tools/test_atrio_governing.py`, `tools/test_git_env.py`, `tools/signing`.
-  3. ONE fresh Opus delta review (5e85486e to the new head, with the record). **A second FAIL of the mend is a stop: tell the CTO,** who asks the CEO about
+  3. **RUNNING: the Opus delta review** (5e85486e to 29178139). When it reports: look for a compaction in its transcript, then the record. **A second FAIL of the mend is a stop: tell the CTO,** who asks the CEO about
      signing on Windows only. Nothing more is spent on Linux then.
   4. Its merge; then the **second Linux trial** on a NEW fixture (10M / 15M), checking also a window past the lines with its boot open. A FAIL there is the same stop.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
