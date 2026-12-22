@@ -78,9 +78,12 @@ def test_only_true_switches_it_on(tmp_path: Path, value: Any) -> None:
     assert [f.name for f in q.seats.glob('*.json')] == ['tl.json']
 
 
-def test_the_repository_config_stays_off() -> None:
+def test_only_the_team_lead_of_this_repository_may_be_named() -> None:
     cfg = json.loads((Path(__file__).resolve().parents[2] / '.claude' / 'roleopt.json').read_text('utf-8'))
-    assert not any(isinstance(r, dict) and r.get('named') for r in cfg['roles'].values())
+    for key, r in cfg['roles'].items():
+        if isinstance(r, dict) and r.get('named'):
+            assert key == 'atrio-tl', f'{key} is named: only the Team Lead may be'
+            assert '{seat}' in r.get('state_file', ''), f'{key} is named, so its state_file needs {{seat}}'
 
 
 def test_a_good_name_claims_its_file(p: P) -> None:
