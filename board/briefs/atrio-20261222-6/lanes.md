@@ -227,6 +227,9 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 17:23 UTC Lane LocalMerge: Merging on its verdict `board/reviews/issue-atrio-20261222-6-localmerge-6a1c4337.md` at 6a1c43379450a644eff499f3abed459120d7b5f1 (branch head 0ec1f9b63d6f3b95fea687ec0b374d99c52ff409, one docs commit on top) and the CEO's go `board/decisions/2026-12-22-go-local-branches-in-the-merge-tool.md`, on `atrio-20261222-6/cto/37`.
+- 2026-12-22 17:02 UTC Lane README (brief atrio-20261222-17, part B): built by a Sonnet 5.6 worker (104k tokens of context) and reviewed (Opus 5.6, 97k): PASS-WITH-MINORS at 0d648d1fc5c67b89c12877e09d28af258453a96a, no must-fix; both texts equal the approved page. READY; it waits for the go record and its turn.
+- 2026-12-22 16:58 UTC Lane GuardGaps171: phase 1's fix round is open: a fresh worker on Opus 5.6, since the first round failed both reviews.
 - 2026-12-22 16:41 UTC Lane GuardGaps171: side A's review FAILED phase 1 too (Opus 5.6, 227k tokens of context): two must-fixes, both with tried fixes. One fix round for both reviews is next.
 - 2026-12-22 16:41 UTC Lane GuardGaps171: side B's review FAILED phase 1 (ordinary work refused; Opus 5.6, 172k tokens of context): one must-fix with a tried fix. Side A still runs. One fix round for both follows, after the Team lead's hand-over.
 - 2026-12-22 16:37 UTC Lane LocalMerge: PASS-WITH-MINORS at 6a1c43379450a644eff499f3abed459120d7b5f1 (Opus 5.6, 100k tokens of context), no must-fix; record `board/reviews/issue-atrio-20261222-6-localmerge-6a1c4337.md`. Its three docs points are in at 0ec1f9b63d6f3b95fea687ec0b374d99c52ff409. READY; it waits for the CEO's go.
