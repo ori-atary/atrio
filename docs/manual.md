@@ -115,7 +115,7 @@ More: `skills/atrio/SKILL.md`; `skills/atrio/templates/intake.md` (the questions
 **Launch.** Each seat's window is launched with its model and its auto-compact setting, both from your profile:
 
 ```text
-claude --model <model id> --autocompact <autocompact>
+claude --model <model id> --effort <effort> --autocompact <autocompact>
 ```
 
 Then type the role command: `/<p>-cto`, `/<p>-architect` or `/<p>-tl`, where `<p>` is the project folder's name in
