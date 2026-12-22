@@ -55,7 +55,17 @@ The `/atrio` window's text and the live trial (TwoTLs) follow when SeatWords and
 - Written down and not a fail by itself: a turn that ends on a stale state file after gate 1's block, the known limit of STANDARD §8 (item 158). Everything else the signing checker finds is reported.
 - What it will not show, for the note: two windows live at the same moment, the guard's own rule for a named seat, and Linux.
 
+## Lane SeatWords: the one fix round (from c66face)
+From the Architect (`atrio-20261222-12/architect/1`), all taken; the reviewer's findings are added when they come:
+1. MUST, `skills/atrio/SKILL.md` section 7, before step 1's writes: "First check the gauge: the file that the hooks in `.claude/settings.json` run must hold `def seat_spec`. If it does not, change nothing, and tell the CEO that the gauge must be updated first."
+2. Section 7, step 1: "and that a named seat uses `/<p>-tl <name>` wherever the skill names the command to type, to launch or to boot again with".
+3. STANDARD §1, after "means the CTO and the Architect.": "TLs do not message each other: what one needs from another goes through the CTO."
+4. STANDARD §1, the bullet: "**A further TL,** opened only on the CEO's word, is a named seat:". Section 7 and the manual keep "second".
+5. Manual, part 5, "Know": "Merges still run one at a time, so one team lead may wait for the other's."
+6. To find out: can a later `/atrio` audit write the two role skills back? If so, step 4 also says to run the section again after an audit that changed them.
+
 ## Lane states
+- 2026-12-22 06:58 UTC Lane SeatWords: the Architect read c66face: sound, one change before the CEO sees it and four smaller ones, all taken (above). The fix round waits for the reviewer.
 - 2026-12-22 06:56 UTC Lane SeatWords: the seat file and the typed command are covered too, head c66face (local; Sonnet 5.6, medium; about 77k of context; one commit). In review (Opus 5.6, high) and with the Architect for its reading, side by side; both lists go into one fix round. Outside the lane, for the CTO to rank: the guard's refusals for a missing or unreadable seat file say "type your role command (/<role>)" with no seat name, so a named TL that obeys would claim the first TL's seat.
 - 2026-12-22 06:54 UTC Lane SeatWords: the state-file gap is closed at c78ce0d (local; Sonnet 5.6, medium; about 116k of context; two commits); targeted tests passed. Its worker found the same fault for the seat file: a role skill that names `seats/tl.json` would stop a named TL. A fresh Sonnet worker adds it and reads this repository's two TL skills once as a named TL; then the Opus review and the Architect's reading.
 - 2026-12-22 06:50 UTC Lane SeatWords: built at bb4476a (local; Sonnet 5.6, medium; about 135k of context; three commits, one per gated file): its ensures met as first written, targeted tests passed. Its worker found a gap: the TL's role skills in an adopter's project name `tl.md`, so a named TL would read the first TL's state file. Ensures 4 is widened (above); a fresh Sonnet worker closes it, then the Opus review and the Architect's reading.

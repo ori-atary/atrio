@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 06:56 UTC (re-boot in place; ONE release, v2.8, no v2.8.1; item 154 has its PASS; SeatWords is built, with one gap to close). Seat generation 3.
+Last event covered: 2026-12-22 06:58 UTC (re-boot in place; ONE release, v2.8, no v2.8.1; item 154 has its PASS; SeatWords is built, with one gap to close). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -31,7 +31,7 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **6
 **Two workers, one reviewer and one shell task are running** (Sonnet 5.6; local commits only, NO push before v2.7.2's tag; each branch and worktree has the lane's name):
 - **GuardQuote28** `ad2bf36fb98314a4e`, `atrio-20261222-6-guardquote28`: then two fresh Opus reviews (one hunts passes, one hunts wrong refusals). Never pushed before its merge.
 - **PublicCheck154**: PASS-WITH-MINORS at 3eeca7d; S1, N1, N2 folded, head 54a574e7c4d8cfd8b99026b77b836c710d0ab57c (local; read by the joined review). Next the diff of `check.yml` to the CTO for the CEO's go. **Condition of its merge:** after its first push, a run is seen to start and a second push ends the first.
-- **SeatWords** built at c66face78cfc3e8590ae969cd962f1f3fd02653c (local). Reviewer `a21d321fd79591d45` (Opus 5.6), and the Architect reads it (`atrio-20261222-12/tl/1`); both lists go into ONE fix round by a fresh worker. Then SeatWords and `check.yml` go to the CTO as ONE page (SeatWords alone if the other is late).
+- **SeatWords** built at c66face78cfc3e8590ae969cd962f1f3fd02653c (local). Reviewer `a21d321fd79591d45` (Opus 5.6), the Architect's findings are in (2.8.1's lane file, "the one fix round"); the reviewer's join them, then ONE fix round by a fresh worker. Then SeatWords and `check.yml` go to the CTO as ONE page (SeatWords alone if the other is late).
 - **SeatForms** `abe958b53b5207264`, `atrio-20261222-12-seatforms` (from 93dcbea): then one Opus review.
 - **The named seat's live cycle:** the how is in `<scratchpad>/named-cycle-plan.md` (two turns, on WINDOWS in a scratch project, a second session holds plain `tl`), its pass conditions in 2.8.1's lane file. It starts when the joined head exists. A second run only if the first fails for a reason that is not the seat's own, 24M in all (`/cto/4`).
 - **PR 15 (ed815f8) and PR 12 (ec019d2) are merged.** The Architect's docs for v2.7.2 are in (1cba18c) and its docs line for the cut is given. It HOLDS docs until my "released", after the tag.
@@ -85,11 +85,10 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 
 ## Messages sent, not yet acknowledged
 - 2026-12-22 06:50 UTC to the CTO and the Architect: the re-boot's check-in, with `ack atrio-20261222-6/cto/13`, `ack atrio-20261222-12/cto/3`, `/cto/4` (no reply needed).
-- 2026-12-22 06:56 UTC to the Architect: `atrio-20261222-12/tl/1`, read SeatWords (an answer is due, about 07:20 UTC).
 - The Architect holds docs (`atrio-20261219-1/tl/20`). All older messages are answered.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/13`; `atrio-20261222-12/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/13`; `atrio-20261222-12/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; `atrio-20261222-12/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
