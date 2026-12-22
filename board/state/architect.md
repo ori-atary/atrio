@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 21:19 local: the README is merged (`3ea9fc03`); the freeze of the guard's reader is on its page, in the commit that carries this line.** Generation 3.
+**Last event covered: 2026-12-22, 21:22 local: the TL's `atrio-20261222-6/tl/47` answered: yes, the merge tool may tidy a merged lane, with two conditions; the rule is in `docs/architecture.md`, convention 11.** Generation 3.
 No sub-agent runs; nothing of mine is half-written.
 **`main` is free until the TL announces PR 14's run;** then nothing of mine on it until the TL says it is over.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
@@ -12,7 +12,7 @@ The CEO's `/atrio` window is done (`d836ea3`): role texts only, no second Team L
 
 **Next, in order:**
 0. **Consult `atrio-20261222-20` stays on disk, NOT committed,** with no row in `docs/INDEX.md`, until the CTO ends the hold. The CTO shows the CEO 2.9 again.
-1. **After PR 14's run:** its page's line in `docs/INDEX.md`; its docs against the code.
+1. **When item 87 (PR 11) merges:** convention 11's "Held by: nothing yet" becomes true words. **After PR 14's run:** its page's line in `docs/INDEX.md`; its docs against the code.
 3. **2.9, the lighter organisation** (brief and consult `atrio-20261222-19`): answered and accepted; the review `-20` overturns its shape and targets. On a yes: "a public
    interface changes when a caller must change" goes into `docs/architecture.md`.
 4. **The guard:** both guard lanes are closed unmerged (`-6/cto/39`, `/cto/41`); items 172 and 173 wait for the CEO and 2.9. Nothing for me until asked.
@@ -50,16 +50,17 @@ No sub-agent of mine runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
+`atrio-20261222-6/architect/11` to the TL, 21:22: the answer on item 87.
 `atrio-20261222-20/architect/3` to the CTO, 20:25: which docs page of mine is touched by the hold (consult `-19`), and README line 210 (no ack is due).
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: an allow list; the bench TL files it.
 
 ## Message ids handled since the last hand-over
-- The CTO: `atrio-20261222-12/cto/7`; `atrio-20261222-6/cto/31` to `/cto/34` and `/cto/37`; `atrio-20261222-10/cto/12`; `atrio-20261222-19/cto/1`; `atrio-20261222-20/cto/1` and `/cto/2`; `atrio-20261222-17/cto/7`. The TL: `atrio-20261222-6/tl/40`, its ack with `/cto/39`.
+- The CTO: `atrio-20261222-12/cto/7`; `atrio-20261222-6/cto/31` to `/cto/34` and `/cto/37`; `atrio-20261222-10/cto/12`; `atrio-20261222-19/cto/1`; `atrio-20261222-20/cto/1` and `/cto/2`; `atrio-20261222-17/cto/7`. The TL: `atrio-20261222-6/tl/40`, its ack with `/cto/39`; `atrio-20261222-6/tl/47`.
 - The TL, no ids: MergeLimit's and GuardQuote28's calls; the README line; LocalMerge's call (19:23).
 - The bench TL: `atrio-20261222-10/bench-tl/1`; `atrio-20261222-14/tl/61`.
 - Earlier ids: this file at `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
-  `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/11`; `-22-3/architect/2`; `seat/architect/26`. Older briefs: at `e2ce9d6`.
+  `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/12`; `-22-3/architect/2`; `seat/architect/26`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
 None.

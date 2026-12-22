@@ -129,6 +129,13 @@ The boundaries:
     `board/decisions/2026-12-12-tokens-and-org-shape.md`.
 11. **Work happens on `issue/<slug>` branches in worktrees; a branch stays linear** (it is never updated by
     merging `main` into it). Held by: the merge tool. Decided: the project profile; `merge-tool.md`.
+    **A lane's worktree is disposable once its head is merged:** what must survive is committed, on the board, or outside
+    the worktree, an ignored file included. So the merge tool may remove what the trio made for the lane, after the
+    merge has landed: the branch on origin, the worktree under the main checkout's `.worktrees/`, and the local branch, each only
+    while it is at the merged head. A worktree anywhere else is somebody's own and is kept, with its local branch. A
+    branch that was never on origin is not named to origin. The lane's worker has ended before the merge run starts.
+    Held by: nothing yet; the change that removes them is in review (backlog item 87). Decided: the Architect, on
+    `atrio-20261222-6/tl/47`, 2026-12-22.
 12. **A test that lists or walks this repository's own checkout carries the `real_checkout` marker.** Decided:
     `consults/atrio-20261213-4-tl-2.md`; `pytest.ini`.
 13. **`docs/facts.md` has fixed headings and changes one commit at a time; a page in `docs/` is not renamed or
