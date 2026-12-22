@@ -41,6 +41,14 @@ SUITE-COUNT: to be filled in
 - In the ATRIO repository only, not installed by a release: the public check no longer runs for a push that changes
   only `board/`, and a newer push to an issue branch ends that branch's older run.
 
+**Several Team leads, new.** A project may now open a further Team lead, and only on the CEO's word: ask for one in an
+`/atrio` window (`skills/atrio/SKILL.md`, section 7; in the ATRIO repository, `docs/manual.md`, part 5). It is a named
+seat with its own brief and state file. Ask only when two pieces of work share no code; merges still run one at a time.
+**Not measured or shown:** no gain in speed was measured. Two Team lead windows live at once, the guard's own rule for a
+named seat and a named seat on Linux were not shown live, and no signing run has seen a named seat.
+
+LIVE-RUN-RESULT: to be filled in before the review
+
 **What changed for a project.**
 - Nothing in your files changes until you run `/atrio` and give your word item by item, as for any release.
 - Your role skills cite the standard and do not copy it. With the installer they read the installed one, so v2.8's
