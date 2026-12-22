@@ -4,12 +4,12 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 09:08 local, the hand-over lines sent to the Architect and the TL. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 09:10 local, v2.7.2's merge run refused for time and started again. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, then `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: ONE release named **v2.8** (no v2.8.1; several Team Leads included), tagged; the VS Code panel good; two Team Leads at work; the plugin forward; and first of all ATRIO at v2.8 against plain on ONE benchmark task, running.
 - **His answers:** one joined release; the benchmark's key from today, before the tag; until 2027-01-05 a limit is twice the central estimate and crossing it is reported, not a stop (never in a text that ships, never told to the benchmark's arms); the plugin comes with version 3.
-- **v2.7.2** (`atrio-20261219-1`): the cut `issue/atrio-20261219-1-cut272` at 001c1cf is in its merge run since 08:07; the run stops itself at 3,600 s, about 09:08. If refused for time with no failed test, the TL starts it again at once (about 40 minutes). Then the public check at the merge commit (about 30 minutes, green on Linux, Windows and macOS), his go on the note, the tag. NOTHING touches the gauge, its hooks, their setup text or STANDARD §8 before that tag, nor in v2.8.
+- **v2.7.2** (`atrio-20261219-1`): the cut `issue/atrio-20261219-1-cut272` at 001c1cf was refused at 09:08 for time only (3,600 s; no failed test); its second run goes since 09:08, to about 10:09 at the latest. If that times out too, the TL brings me the choice, no further try. Then the public check at the merge commit (about 30 minutes, green on Linux, Windows and macOS), his go on the note, the tag. NOTHING touches the gauge, its hooks, their setup text or STANDARD §8 before that tag, nor in v2.8.
 - **v2.8** (`atrio-20261222-6` and `-12`): lanes Words28 (go at eff3746) and Templates28 (93dcbea) are ready; GuardQuote28, SeatWords (gated; one must-fix from the Architect), SeatForms and PublicCheck154 (gated; in review) are in work. One joined branch, one fresh review, one merge run after v2.7.2's tag. Matcher28, PR 16's run and PR 14, 11, 13 come after v2.8. The TL's times: the joined head reviewed 10:45 to 12:15 local, then about 70 minutes.
 - **Before v2.8's tag, no exception:** one whole live cycle of a named Team Lead, on Windows, beside the review (12M, limit 24M; `-12/cto/2`, `/cto/4`). After the tag: the output trial, his `/atrio` window, the pilot's figures.
 - **Merge runs need a quiet machine:** three teams beside a run made it slow. Hold everybody's tests, builds and containers from the start of v2.8's run.
@@ -51,7 +51,7 @@ Last event covered: 2026-12-22 09:08 local, the hand-over lines sent to the Arch
 - None.
 
 ## Messages sent, not yet acknowledged
-- `hold/quiet-0901` to the vscode TL (no ack asked). The TL and the bench TL acked it. It ends with the TL's message that the run is over.
+- `hold/quiet-0901` GOES ON (told the bench TL and the vscode TL at 09:10). The bench TL is asked to end a stray search, process 16804, if it is its own. It ends with the TL's message that the run is over.
 - To the CEO, open: item 153; the VS Code Team Lead's push; the 0.5.0 release page; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
