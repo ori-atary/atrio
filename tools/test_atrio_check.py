@@ -753,6 +753,21 @@ def test_caps_a_print_that_fails_gives_one_line_and_exit_0(tmp_path, capsys, mon
     assert out.count("\n") == 1 and "could not be checked (OSError)" in out
 
 
+def test_caps_when_every_print_fails_it_still_exits_0_and_raises_nothing(tmp_path, capsys, monkeypatch):
+    """Backlog item 79: the inner guard of the "could not be checked" line. Every print fails, that line's too."""
+    _board(tmp_path, {"cto": 1})
+    calls = []
+
+    def broken(*args, **kwargs):
+        calls.append(args)
+        raise OSError("closed")
+    monkeypatch.setattr(ck, "print", broken, raising=False)
+    assert ck.main(["--project", str(tmp_path), "--caps"]) == 0
+    assert len(calls) == 2  # the first line, then the "could not be checked" line, and no third try
+    assert "could not be checked (OSError)" in calls[1][0]
+    assert capsys.readouterr().out == ""
+
+
 def test_caps_an_unencodable_name_is_shown_escaped_and_the_stream_is_left_alone(tmp_path, monkeypatch):
     put(tmp_path, "board/state/\u05e9\u05dc.md", "x\n")
     raw = io.BytesIO()
@@ -1256,6 +1271,50 @@ def test_record_a_single_word_placeholder_in_front_matter_or_on_a_heading_is_fla
 def test_record_a_less_than_sign_in_prose_is_not_a_placeholder(tmp_path, capsys):
     for prose in ("n<5 so x > 3.", "a < b and c > d.", "x <= y and y -> z, and <file>."):
         assert _brief_file(tmp_path, capsys, _brief(out="**Out of scope.** " + prose))[0] == 0, prose
+
+
+# backlog item 84, the record check's minors (review issue-atrio-20261214-11-record-2eaf133c)
+
+def test_record_a_name_in_the_ids_shape_is_compared_exactly(tmp_path, capsys):
+    """Should fix 1: a name that begins in the id's shape is held to the whole id, and a longer id is no prefix."""
+    assert ck._named_by("foo", "foo-bar-20261201-1") is False      # the name is another id, not foo plus a suffix
+    assert ck._named_by("t-20261201-1-x", "t-20261201-1-x-y") is True
+    assert ck._named_by("t-20261201-1", "t-20261201-1-x") is True
+    assert ck._named_by("t-20261201", "t-20261201-1-x") is False
+    code, out = _rec(tmp_path, capsys, _short_id_brief("foo", "foo"), "foo-bar-20261201-1.md")
+    assert code == 1 and "not the file's name" in out
+    assert _rec(tmp_path, capsys, _short_id_brief("t-20261201-1-x", "t-20261201-1-x"), "t-20261201-1-x-y.md")[0] == 0
+
+
+@pytest.mark.parametrize("prose", ["x <y -> z.", "a <b => c.", "x <y -> z and a <b => c."])
+def test_record_an_arrow_closing_a_less_than_is_not_a_placeholder(tmp_path, capsys, prose):
+    """Should fix 2: the closing `>` of `->` and `=>` is no placeholder's end (the pattern's lookbehind)."""
+    assert _brief_file(tmp_path, capsys, _brief(out="**Out of scope.** " + prose))[0] == 0, prose
+    assert not ck._PLACEHOLDER.search(prose)
+
+
+def test_record_a_placeholder_inside_code_is_the_checks_known_limit(tmp_path, capsys):
+    """Code is never read: a record may quote `git diff <recorded HEAD>`. The same text in prose fails."""
+    quoted = _brief(out="**Out of scope.** The command `git diff <recorded HEAD>` and nothing else.")
+    assert _brief_file(tmp_path, capsys, quoted)[0] == 0
+    code, out = _brief_file(tmp_path, capsys, _brief(out="**Out of scope.** <recorded HEAD> and nothing else."))
+    assert code == 1 and "angle brackets" in out
+
+
+def test_record_a_consult_named_consult_and_its_id_passes(tmp_path, capsys):
+    """Nice 1: `consult-<id>.md` is the consult's own id with a prefix, not another consult's id."""
+    assert _rec(tmp_path, capsys, _consult(), "consult-atrio-20261299-2.md")[0] == 0
+    assert _rec(tmp_path, capsys, _consult(), "consult-atrio-20261299-2-answer.md")[0] == 0
+    code, out = _rec(tmp_path, capsys, _consult(), "consult-atrio-20261299-7.md")   # another consult's id
+    assert code == 1 and "not the file's name" in out
+
+
+def test_record_the_name_message_reads_right_when_the_id_starts_the_name(tmp_path, capsys):
+    """Nice 2: `B-7` starts `B-7-2`, so the message must not say "(or its start)"."""
+    code, out = _rec(tmp_path, capsys, _short_id_brief("B-7", "B-7"), "B-7-2.md")
+    assert code == 1 and "or its start" not in out
+    assert "id B-7 is not the file's name B-7-2 (a name may add to the id a dash and a suffix that does not begin " \
+           "with a digit and does not make it another id)" in out
 
 
 def test_caps_a_front_page_at_the_root_is_held_by_the_same_cap(tmp_path, capsys):

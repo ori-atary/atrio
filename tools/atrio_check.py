@@ -664,7 +664,10 @@ def _placeholders(faults, text, what="the record", front=False):
     """A template line left in angle brackets. Outside code, a span `<...>` is a left-over placeholder when it holds
     a space or a line break (a sentence of the template, wrapped or not, whatever its first character), or when it is
     one word on a heading line or in the front matter (`<id>`, `<yyyy-mm-dd>`). One word in prose, such as `<file>`,
-    is the project's own text and is not flagged. A link `<https://...>` is not a placeholder."""
+    is the project's own text and is not flagged. A link `<https://...>` is not a placeholder. A limit, by design:
+    nothing inside a code span or block is read, since records quote commands and template lines there
+    (`git diff <recorded HEAD>`), so a placeholder written inside code is not caught; the record templates put
+    none there (a test holds them to it)."""
     text = _without_code(text)
     for match in _PLACEHOLDER.finditer(text):
         span = match.group(0)
@@ -844,7 +847,9 @@ def check_brief(text, path):
     stem = os.path.splitext(os.path.basename(path))[0]
     if keys.get("id") and not _named_by(keys["id"], stem):
         # a project's own legacy brief keeps its own name (B-7-export.md): the id, then a dash and more, is its name
-        faults.append(("FAIL", "front matter: id %s is not the file's name %s (or its start)" % (keys["id"], stem)))
+        faults.append(("FAIL", "front matter: id %s is not the file's name %s (a name may add to the id a dash and a "
+                               "suffix that does not begin with a digit and does not make it another id)"
+                               % (keys["id"], stem)))
     if keys.get("date") and _bad_date(keys["date"]):
         faults.append(("FAIL", "front matter: date is not yyyy-mm-dd"))
     _placeholders(faults, "\n".join(front), "the front matter", front=True)
@@ -939,6 +944,8 @@ def check_consult(text, path):
     # a consult is named by its id; another name is the project's own layout, and the title's id stands, unless the
     # name is itself another consult's id (the same shape as the id: letters, a date, a number)
     cid = match.group(1)
+    if stem.startswith("consult-") and _named_by(cid, stem[len("consult-"):]):
+        stem = stem[len("consult-"):]  # a project that names its answers consult-<id>.md
     if not _named_by(cid, stem) and _ID_SHAPE.match(stem):
         faults.append(("FAIL", "the title's id %s is not the file's name %s" % (cid, stem)))
     asked = re.search(r"^Asked by\b.*?(?:\n\n|\Z)", text, re.M | re.S)
@@ -1224,6 +1231,10 @@ ZONE_WORD = re.compile(r"^\(?(?:z|ut|utc|gmt|[ecmp][sd]t|cest|eest|bst|ist|jst|[
                        r"\)?[.,;:]*$", re.I)
 REFRESH_HEADING = re.compile(r"^##\s+Refresh time\s*$", re.I)
 DATED = re.compile(r"(\d{4}-\d{2}-\d{2})(.*)$")
+# Markdown around a refresh line: list and quote marks before it, and bold, italic or code marks in it
+MARK_LEAD = re.compile(r"^\s*(?:[-*+>]\s+)*")
+MARK_INLINE = re.compile(r"\*+|`+|(?<![\w])_+|_+(?![\w])")
+CODED_LABEL = re.compile(r"^[\s>*+\-_]*`[^`]*Refreshed:")
 MAX_STALE_SHOWN = 50
 
 
@@ -1263,7 +1274,7 @@ def _zone_in(tail):
             nxt = skip + 1  # `local, UTC` and `local time UTC` carry the zone after the punctuation or `time`
             if nxt < len(words) and words[nxt].rstrip(".,;:").lower() == "time":
                 nxt += 1
-            if nxt < len(words) and ZONE_WORD.match(words[nxt]):
+            if nxt < len(words) and _is_zone(words[nxt]):
                 return " " + words[nxt]
         return None
     return (tail[:len(tail) - len(tail.lstrip())] if skip == 0 else " ") + word
@@ -1286,24 +1297,65 @@ def _read_tail(day, rest):
     return clock, _zone_in(match.group(2)), None
 
 
+def _plain(line):
+    """A page line without its Markdown: `- **Refreshed:** 2026-12-18 `08:30`` reads `Refreshed: 2026-12-18 08:30`.
+    An underscore inside a word stays."""
+    return MARK_INLINE.sub("", MARK_LEAD.sub("", line, count=1))
+
+
+# zone abbreviations ZONE_WORD does not hold, matched in upper case only (`west`, `eat` or `AM` is no zone)
+MORE_ZONES = frozenset(("WET", "WEST", "CET", "EET", "IDT", "MSK", "WAT", "CAT", "EAT", "SAST", "PKT", "SGT", "HKT",
+                        "KST", "AEST", "AEDT", "ACST", "AWST", "NZST", "NZDT", "HST", "AKST", "AKDT", "ET", "CT", "MT",
+                        "PT"))
+
+
+def _is_zone(word):
+    """True when a word names a time zone: ZONE_WORD's forms (`UTC`, `Z`, `+02:00`, `(GMT)`), or an upper-case
+    abbreviation from MORE_ZONES (`CET`, `(IDT)`)."""
+    return bool(ZONE_WORD.match(word.strip())) or word.strip().strip("()[].,;:") in MORE_ZONES
+
+
+def _not_local(word):
+    """The reason text for a word after the clock that is not `local`: a zone when it is one (`UTC`, `Z`, `+02:00`,
+    `CET`), else the word as written, which names no zone (`AM`, `(after`)."""
+    if _is_zone(word):
+        return "names a zone"
+    return 'has "%s" after the time' % word.strip()
+
+
 def _refresh_of(page):
     """(line number, date, time or None, the zone as written or None, the fault text or None) of the page's refresh
     time: its first `Refreshed: <date> [<time> [local]]` line, else the first line under the shipped template's
-    `## Refresh time` heading that begins with a date; None when it has neither. The zone is the word after the time
-    when it is anything but `local` (`Z`, `UTC`, `+02:00`, ...): only the machine's local clock can be read."""
+    `## Refresh time` heading that begins with a date; None when it has neither. A plain line of either form is
+    looked for first; only a page with none is read with its Markdown stripped, so a marked-up line (a quote, an
+    example) never hides a plain one. The zone is the word after the time when it is anything but `local` (`Z`,
+    `UTC`, `+02:00`, ...): only the machine's local clock can be read."""
     lines = page.split("\n")
+    found = _refresh_line(lines, lambda line: line, lambda line: re.sub(r"^\s*(?:[-*]\s+)?", "", line))
+    if found is None:
+        # a `Refreshed:` label inside code is an example or a quote, not the page's refresh time
+        found = _refresh_line(lines, lambda line: "" if CODED_LABEL.match(line) else _plain(line), _plain)
+    if found is None:
+        return None
+    at, pattern = found
+    match = pattern.match(_plain(lines[at]))  # the chosen line's marks never count against its time
+    return (at + 1, match.group(1)) + _read_tail(match.group(1), match.group(2))
+
+
+def _refresh_line(lines, labelled, dated):
+    """(index, the pattern that matched) of the refresh line, or None. `labelled` and `dated` give the text of a line
+    that is judged as a `Refreshed:` line and as a line under the heading."""
     for at, entry in enumerate(lines):
-        match = REFRESHED.match(entry)
-        if match:
-            return (at + 1, match.group(1)) + _read_tail(match.group(1), match.group(2))
+        if REFRESHED.match(labelled(entry)):
+            return at, REFRESHED
     for at, entry in enumerate(lines):
         if REFRESH_HEADING.match(entry):
             for later in range(at + 1, len(lines)):
                 if lines[later].startswith("## "):
                     break
-                match = DATED.match(re.sub(r"^\s*(?:[-*]\s+)?", "", lines[later]))
+                match = DATED.match(dated(lines[later]))
                 if match and not _bad_date(match.group(1)):
-                    return (later + 1, match.group(1)) + _read_tail(match.group(1), match.group(2))
+                    return later, DATED
             break
     return None
 
@@ -1370,8 +1422,11 @@ def board_faults(project):
             if unreadable:
                 out.append((page_rel, at, unreadable, OWNER_CTO, "STALE"))
             elif zone:
-                out.append((page_rel, at, 'the refresh time "%s" names a zone; write local time (yyyy-mm-dd '
-                                          'hh:mm, or hh:mm:ss)' % (shown + zone), OWNER_CTO, "STALE"))
+                # a tab or more spaces before the word is shown as one space
+                written = shown + (" " + zone.strip() if zone[:1].isspace() else zone)
+                out.append((page_rel, at, 'the refresh time "%s" %s; write local time (yyyy-mm-dd hh:mm, or '
+                                          'hh:mm:ss, with nothing after it or "local")' % (written, _not_local(zone)),
+                            OWNER_CTO, "STALE"))
             elif day < newest[0]:
                 culprit = newest
             elif day == newest[0]:
