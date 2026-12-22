@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 00:58 local: THE CEO GRANTED 360M of the credit (kept off git with brief -24; `-24/cto/4` SENT). HE HOLDS HIS GO ON THE ENGINE for four points (`2026-12-23-request-team-lead-and-architect-in-the-engines-flow.md`); `-22/cto/10` SENT to the Architect: exact form and hours. **Side C waits for one line from me (`-24/cto/5`), given only once the Team Lead and the Architect are in its flow, or he says otherwise:** `task-command.md` runs it without both. The proposal is told to him; his answer is awaited.
+Last event covered: 2026-12-23 01:00 local: the TL is told that only the unattended command and the role texts may change. THE CEO GRANTED 360M of the credit (kept off git with brief -24; `-24/cto/4` SENT). HE HOLDS HIS GO ON THE ENGINE for four points (`2026-12-23-request-team-lead-and-architect-in-the-engines-flow.md`); `-22/cto/10` SENT to the Architect: exact form and hours. **Side C waits for one line from me (`-24/cto/5`), given only once the Team Lead and the Architect are in its flow, or he says otherwise:** `task-command.md` runs it without both. The proposal is told to him; his answer is awaited.
 
 ## Now
 - **THE PUSH** (`2026-12-23-clutch-build-the-engine-tonight-full-test.md`): the CEO wants the full long test by about 07:00. No check gives way to the hour; he is told each delay within the hour, times marked as guesses. He reads this window: plain words, no token budgets but his own credit.
