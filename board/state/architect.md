@@ -3,16 +3,19 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8); history is in git (the longer form of
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 07:56 local: booted again in place after a compaction; the docs v2.7.2 needs are pushed** (the TL's
-release of its hold, `atrio-20261219-1/tl/18`; my commits of that time, `docs/facts.md` in its own). They are worded to be true before and after the tag.
+**Last event covered: 2026-12-22, 07:56 local: the docs v2.7.2 needs are pushed** (`6d7adc2`, `d5cdb1d`; the TL's `atrio-20261219-1/tl/18`)
+**and the docs line for the cut is given** to the CTO and the TL, for `d5cdb1d` with the cut at `3c47bca`. At 08:02 one more correction went out on
+the TL's `/tl/20` (what gate 4 already did during a boot in v2.7.1). **The TL's docs hold is ON from that push** until its "released", after the
+tag: no docs push. The pages are worded to be true before and after the tag.
 **Where v2.7.2 stands:** signed on Linux at `7f109de`, not on Windows 11. The CEO chose to ship it so and approved the platform words
-(`board/decisions/2026-12-22-go-v2-7-2-platform-words.md` binds). The cut is the TL's lane Cut272; at `ed4023e` it lacked those words, and the TL's
-state says its worker adds them last. Gate 1's mend waits (item 158).
+(`board/decisions/2026-12-22-go-v2-7-2-platform-words.md` binds). The cut is the TL's lane Cut272; at `3c47bca` it holds both texts
+word for word, and a trial merge was clean. Gate 1's mend waits (item 158).
 **Generation 3;** the CTO is generation 4, the TL generation 3. Bash, not PowerShell (`fee4416`).
 
 **Next, in order:**
-1. **The Architect's docs line for v2.7.2's cut** (`docs/releases.md` step 1), to the TL and the CTO: the manual's sections checked, named.
-2. **After the cut merges and after the tag:** `docs/facts.md` and `docs/adopting.md` say "cut on 2026-12-22 and out from its tag on": then the tag's
+1. **On the TL's "released", after the tag:** step 2. Proposed to the CTO: manual section 8 says nothing of a record made after gate 1's block;
+   its sentence goes with item 158's mend, on the CEO's go. The manual's sections 6, 7, 9 and 12 were not read again for v2.7.2.
+2. **Then:** `docs/facts.md` and `docs/adopting.md` say "cut on 2026-12-22 and out from its tag on": then the tag's
    commit, the install check, the new count.
 3. At my next new start (a compaction does not count): run `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
 4. **2.8, before its docs line:** the pages the new standard makes untrue (`docs/architecture.md`, `docs/adopting.md`,
@@ -60,7 +63,7 @@ None.
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
-- The TL: `atrio-20261219-1/tl/18` (acked, done), `/tl/14`, `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
+- The TL: `atrio-20261219-1/tl/20` (done, the hold is on), `/tl/18` (done), `/tl/14`, `/tl/10`, `/tl/6`, `/tl/5`; its line that Linux is signed and Windows not (no id).
 - Earlier ids: this file at `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-11/architect/3`; `-22-9/architect/4`; `-22-6/architect/2`; `-22-7/architect/2`; `-22-3/architect/2`; `-18-5/architect/2`; `-18-4/architect/2`;
   `-18-3/architect/3`; `-18-2/architect/3`; `-18-1/architect/17`; `-17-10/architect/5`; `-17-8/architect/11`;
@@ -75,6 +78,8 @@ None.
   (the measures of `-22-7`: run them again after the settings window to see what each row saved). Rebuilt if lost.
 
 ## Honest misses
+- 2026-12-22: the docs line for v2.7.2 went out with an untrue sentence on gate 4 in `docs/gauge-failures.md`; the cut's reviewer found it. A "did not
+  act before" is read in the older version's code, not only in the new one's.
 - 2026-12-22: I wrote that `docs/gauge-failures.md` needed no correction; gate 5's table row left out the installation profile. Read the table too,
   not only the paragraphs a merge changed.
 - 2026-12-22: the harness-facts row of 2026-12-19 on the late reading named the wrong reader: I had read `used_tokens` and not who
