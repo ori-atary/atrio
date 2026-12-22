@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 07:26 local.
+Refreshed: 2026-12-22 07:32 local.
 
 ## Decisions waiting
 
@@ -10,6 +10,7 @@ Refreshed: 2026-12-22 07:26 local.
 
 ## Next for the CEO
 
+- VS Code 0.5.0, the hand-over buttons: his yes to release it, given in the VS Code window; best once its public check is green (`atrio-20261222-4/cto/7`).
 - v2.7.2's release note and the commit to tag: his go, once the cut is final and the public check is green there. He has decided how it ships and its platform words, and 2.8's wording (`board/decisions/2026-12-22-*`).
 - The small mend to `check.yml` (item 154), so that redundant runs never start: he agreed to the aim on 12-22 (`2026-12-22-clear-old-public-check-runs.md`); the exact text comes to him.
 - A fresh `/bench-tl` window (close the old one): its next brief is ready, `atrio-20261222-10`, 20M / 30M, no key and no run.
