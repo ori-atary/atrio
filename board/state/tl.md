@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 11:04 UTC (v2.8 is MERGED at cbc69bdf, told as `/tl/21`; its public check runs; the tag waits for the CEO's go). Seat generation 3.
+Last event covered: 2026-12-22 11:05 UTC (`/cto/27`: the hold is ended, the CEO is asked for the note and the tag; the public check on cbc69bdf runs). Seat generation 3.
 v2.7.2 is tagged. Open briefs: 
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -28,7 +28,7 @@ v2.7.2 is tagged. Open briefs:
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**v2.8 IS MERGED** at cbc69bdf2e2a4f2cc5b4f19c8b9436c4ef83c5ae (6250 passed, 5 skipped, 34 minutes). It is NOT tagged. **NOW:** the public check on it, run 51041111003 (watcher task `bd7er9mx7`): when it is green on all three systems, one line to the CTO; if it is red, the CTO at once, and no tag.
+**v2.8 IS MERGED** at cbc69bdf2e2a4f2cc5b4f19c8b9436c4ef83c5ae (6250 passed, 5 skipped, 34 minutes). It is NOT tagged. **NOW:** the public check on it, run 51041111003 (a watcher wakes me at its end or its first failed job): when it is green on all three systems, one line to the CTO; if it is red, the CTO at once, and no tag.
 **The tag** is the CTO's, after the CEO's go on the note (`docs/releases.md`: no worker, reviewer or TL makes a tag). No docs or code to `main` between merge and tag. After it: "v2.8 is tagged" to the Architect (the dates and the commit in `docs/facts.md` and `docs/adopting.md`, and the test count 6250, are its); the final spend to the CTO; the worktrees and branches of the merged lanes may go.
 Records: the reviews at deaf5b2b, 1cdb712a and 1995a319 (`board/reviews/issue-atrio-20261222-6-joined28-*.md`); the go `board/decisions/2026-12-22-go-v2-8-joined-branch.md`; the live cycle `board/reviews/live-cycle-named-tl-20261222.md`. Backlog items 164 to 167. If the benchmark's practice stalls at the guard's test now, the mend is a next release's.
 
@@ -69,7 +69,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None. **Promised to the Architect:** a line when v2.8 is tagged.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/26`; `atrio-20261222-12/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261222-12/architect/1`, `/architect/2`; `atrio-20261222-6/architect/3`, `/architect/4`, `/architect/5`, `/architect/6`, `/architect/8`; `atrio-20261222-12/architect/3`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/27`; `atrio-20261222-12/cto/1` to `/cto/6`; `atrio-20261222-6/architect/1`; `atrio-20261222-12/architect/1`, `/architect/2`; `atrio-20261222-6/architect/3`, `/architect/4`, `/architect/5`, `/architect/6`, `/architect/8`; `atrio-20261222-12/architect/3`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
