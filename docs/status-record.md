@@ -148,9 +148,8 @@ in the installer needed a change for Linux.
 
 ## Added since
 
-- **2026-12-22, `/atrio`'s setup in a practice project.** Before its own runs the benchmark ran the setup seven times,
-  headless in a Linux container in WSL 2, with prepared answers in place of a person: six times on the cheapest model
-  tier and once on Opus 5.6. One setup was cut short by an answer that did not fit its question. One ended with the
-  guard not armed and the gauge not installed: its page called arming a separate go, and the prepared yes did not name
-  it. In two practice runs after a setup, each of the three roles had its test write refused by the guard. The record
-  is in the public repository `atrio-bench`, `board/lanes/stage-1a.md`; read there, not run here.
+- **2026-12-22, `/atrio`'s setup in a practice project.** It has run headless in a Linux container in WSL 2, with
+  prepared answers in place of a person. **A known limit was seen there:** a setup can end with the guard not armed,
+  because arming asks for a yes of its own and a prepared yes that does not name it does not count. Read the guard's
+  line in the setup's report. In practice runs after a setup, each of the three roles had its test write refused by
+  the guard. The full record is kept private.

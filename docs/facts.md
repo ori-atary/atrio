@@ -118,10 +118,9 @@ tests passed there, and nothing live. **Untested:** neither.
   session in a scratch project, with the gauge as `v2.7.2` holds it (`7f109de`). The run was named
   a trial beforehand and counted as the signing after its result was known; an earlier run that night had failed, and
   the gauge was mended between them. No role window has been open there.
-- **`/atrio` in a container, in WSL 2:** on 2026-12-22, before its own runs, the benchmark ran the setup seven times on
-  a practice project: headless, with prepared answers in place of a person, six times on the cheapest model tier and
-  once on Opus 5.6. One setup was cut short by an answer that did not fit its question, and one ended with the guard
-  not armed ([`docs/status-record.md`](status-record.md#added-since), "Added since").
+- **`/atrio` in a container, in WSL 2:** on 2026-12-22 it set up a practice project there: headless, with prepared
+  answers in place of a person. A setup can end with the guard not armed
+  ([`docs/status-record.md`](status-record.md#added-since), "Added since").
 - **The same gauge on Windows 11 is not signed:** two signing runs on 2026-12-22 did not pass every check (14 of
   15, then 13 of 15). So `v2.7.2` is signed on Linux only. `v2.7.1` stands on `v2.7`'s signature on Windows 11.
 - **Linux:** since 2026-12-20 the suite runs there in the public check, on a clean Ubuntu runner
@@ -154,8 +153,8 @@ Evidence: [`docs/adopting.md`](adopting.md#status), "Status"; [`docs/status-reco
   The profile is outside every repository, so a role's file tool can edit it, and a broken entry refuses every shell
   call on the machine until the CEO mends it ([`docs/atrio-guard.md`](atrio-guard.md)).
 - **No real project has been set up by `/atrio` yet.** It has run in this repository (an audit) and in scratch and
-  practice projects (setups). A setup can end with the guard not armed: one of seven did on 2026-12-22, because arming
-  asks for a yes of its own. Read the guard's line in its report ([`docs/status-record.md`](status-record.md#added-since), "Added since").
+  practice projects (setups). A setup can end with the guard not armed, because arming
+  asks for a yes of its own; it was seen on 2026-12-22. Read the guard's line in its report ([`docs/status-record.md`](status-record.md#added-since), "Added since").
 - **No real project has adopted the guards and the merge tool yet.** `/atrio` copies them into a project and
   switches them on only after a check passes; this was shown in a scratch project on 2026-12-14. Until a project
   has been through that, every limit on its roles is a rule the roles follow, not a mechanism. A project that

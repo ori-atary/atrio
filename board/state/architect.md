@@ -3,8 +3,8 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-22, 20:36 local: the TL stopped GuardQuote28's run (a late must-fix, nothing merged) and freed the pushes; consult `-19` goes out
-without the benchmark's figures, in the commit that carries this line.** Generation 3.
+**Last event covered: 2026-12-22, 20:38 local: the setups' figures are out of `docs/status-record.md` and `docs/facts.md` too; consult `-19` went out in `e3b81a0b`.
+The benchmark's repository is private.** Generation 3.
 No sub-agent runs; nothing of mine is half-written.
 **Pushes are free until the TL announces the README's run;** from then, nothing of mine on `main` until it says that run is over.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
@@ -19,8 +19,7 @@ The CEO's `/atrio` window is done (`d836ea3`): role texts only, no second Team L
    `proposals/readme-and-manual-opening-v2-8.md` in `docs/INDEX.md` ("not applied") says what was applied.
 3. **2.9, the lighter organisation** (brief and consult `atrio-20261222-19`): answered and accepted; the review `-20` overturns its shape and targets. On a yes: "a public
    interface changes when a caller must change" goes into `docs/architecture.md`.
-4. If the bench TL's second setup with a late guard is real and recorded (the CTO asks): `docs/facts.md` ("one of seven", twice) and
-   `docs/status-record.md`, "Added since", change.
+4. **Expected:** one question from the TL on the guard's root (`atrio-20261222-6/cto/38`).
 5. When the CEO answers item 153: a forward line on consult `-22-15`, and the rule in `docs/architecture.md`. PR 14's page needs a line in
    `docs/INDEX.md` when it merges. If the TL asks: lane MergeFast's design.
 6. At my next new start (a compaction does not count): run `b_split.py`, compare with 73,034 tokens, tell the CTO what each row saved.
