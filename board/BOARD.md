@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-22 18:39 local.
+Refreshed: 2026-12-22 19:23 local.
 
 ## Decisions waiting
 
@@ -10,7 +10,8 @@ Refreshed: 2026-12-22 18:39 local.
 
 ## Next for the CEO
 
-- **Today's goal** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`): **v2.8 is released** (14:05); **ATRIO's second benchmark run ended by itself, three bugs of three** (16:56; not scored). His part left, asked now: 15 minutes for the role changes. So what: the role changes let a second Team Lead open here.
+- **2.9, the lighter organisation** (`2026-12-22-request-2-9-a-lighter-organisation.md`): a first small, unscored trial took far more tokens than one plain session. The Architect's page is in (`docs/consults/atrio-20261222-19.md`): a role is woken only when it must act, small is the default, one request file. His now: the shape, with a trial in words on five small jobs (35M tokens, at most 55M; recommended yes); the launch and the plugin on hold until it is tested; the README's lines on cost. So what: it decides what ATRIO is for.
+- **Today's goal** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`): **v2.8 is released** (14:05); **ATRIO's second benchmark run ended by itself, three bugs of three** (16:56; not scored). The role changes are in (19:20); a second Team Lead and the plugin's work: not now, on his word (`2026-12-22-role-texts-yes-second-team-lead-not-now.md`).
 
 - With v2.8: moving this machine's skills from v2.6 to it, for every project here; and three fresh role windows, on lines the CTO hands him. So what: each role starts lighter, and every step after it costs less.
 - **VS Code 0.6.0** is released: he installs it from its release page when no role window works, because installing can reload VS Code and end every role panel. So what: he sees each Team Lead by name, and hands a role over from the panel.
