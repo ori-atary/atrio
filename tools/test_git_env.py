@@ -15,11 +15,15 @@ Three kinds of test:
     value, a `for` target, a parameter's default, a `global` or `nonlocal` write), followed from name to name, in
     the same function, an enclosing function or the module (backlog item 125). A command built elsewhere and run
     through a runner of another name (the rehearsal's Target.run, which cleans its own environment and has a test
-    below), an attribute (`self.cmd`), a `:=`, a tuple target, a comprehension's own variable, a lambda's default
-    and an argument passed in by a caller are beyond it, and a call written in a parameter's default or a decorator
-    is read in the function's own scope, not the one it runs in. A local name bound only by a tuple target, an `import`, an
-    `except ... as`, a comprehension, a lambda's parameter or a `match` capture does not hide a module name of the
-    same spelling, so such a call can be flagged when it runs no git: the test then fails loudly and names the line.
+    below), an attribute (`self.cmd`), a value bound by a `:=` or a tuple target, a comprehension's own variable, a
+    lambda's default and an argument passed in by a caller are beyond it, and so is a change made to a command in
+    place (`cmd.extend([...])`, `cmd.insert(0, ...)`, `cmd[0] = ...`), which passes. A call written in a parameter's
+    default or a decorator is read in the function's own scope, not the one it runs in. A local name bound only by an
+    `import`, an `except ... as`, a lambda's parameter or a `match` capture does not hide a module name of the same
+    spelling, so such a call can be flagged when it runs no git: the test then fails loudly and names the line. For
+    the same reason a `nonlocal` write to a name the outer function binds only in one of these ways is missed. A
+    comprehension's own variable does hide the module's name in the function around it, though Python keeps it
+    inside the comprehension, so a read of the module's git command there passes.
 """
 import ast
 import importlib.util
@@ -371,7 +375,8 @@ def _assigned(scope, nodes):
     """{name: [the values it may be bound to]} over `nodes`, the scope's own: a plain `=` (each target that is a
     name), an augmented one (`cmd += [...]`, which adds its value to what the name held), an annotated one with a
     value (`cmd: list = [...]`), a `for` target (its iterable), and, binding a name with no value it can read, a
-    `with ... as` target and the scope's own parameters (a default value counts)."""
+    `with ... as` target, any other name stored to (a bare annotation, a tuple target, `:=`) and the scope's own
+    parameters (a default value counts)."""
     found = {}
     if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
         args = scope.args
@@ -381,6 +386,8 @@ def _assigned(scope, nodes):
         for arg in positional + args.kwonlyargs + [a for a in (args.vararg, args.kwarg) if a]:
             found.setdefault(arg.arg, []).extend([defaults[arg]] if arg in defaults else [])
     for node in nodes:
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            found.setdefault(node.id, [])
         if isinstance(node, ast.Assign):
             pairs = [(t, node.value) for t in node.targets]
         elif isinstance(node, (ast.AugAssign, ast.AnnAssign)) and node.value is not None:
@@ -481,6 +488,17 @@ SAMPLES = [
      '            subprocess.run(cmd)\n', "x.py", [10]),
     ('import subprocess\nCMD = ["git"]\ndef b():\n    global CMD\n    def c():\n        subprocess.run(CMD)\n',
      "x.py", [6]),
+    # a `nonlocal` write to a name the outer function binds with no value the scan reads: a bare annotation, a tuple
+    # target, `:=`
+    ('import subprocess\ndef o():\n    c: list\n    def i():\n        nonlocal c\n        c = ["git", "log"]\n'
+     '        subprocess.run(c)\n', "x.py", [7]),
+    ('import subprocess\ndef o():\n    c, d = None, None\n    def i():\n        nonlocal c\n'
+     '        c = ["git", "log"]\n        subprocess.run(c)\n', "x.py", [7]),
+    ('import subprocess\ndef o():\n    (c := None)\n    def i():\n        nonlocal c\n        c = ["git", "log"]\n'
+     '        subprocess.run(c)\n', "x.py", [7]),
+    # an outer function's `global` sends an inner read to the module's name, past a local one further out
+    ('import subprocess, sys\nCMD = ["git"]\ndef a():\n    CMD = [sys.executable]\n    def b():\n'
+     '        global CMD\n        def c():\n            subprocess.run(CMD)\n', "x.py", [8]),
     # and what they must not catch: a local name shadows the module's, a class body is no enclosing scope, an
     # annotation with no value assigns nothing, and a module constant that names no git stays quiet
     ('import subprocess, sys\nCMD = ["git", "log"]\ndef f():\n    CMD = [sys.executable, "-V"]\n'
@@ -523,4 +541,5 @@ def test_no_git_call_bypasses_run_git():
         except (SyntaxError, RecursionError, ValueError) as exc:  # name the file a failure comes from
             pytest.fail("the scan could not read %s: %r" % (rel, exc))
     assert not found, ("git started without atrio_paths.run_git (or a held copy), so an inherited GIT_DIR could point "
-                       "it at another repository:\n  " + "\n  ".join(found))
+                       "it at another repository. The command may reach git through a name set elsewhere; if the call "
+                       "is meant to stay as it is, mark it `%s`:\n  " % RAW_ON_PURPOSE + "\n  ".join(found))
