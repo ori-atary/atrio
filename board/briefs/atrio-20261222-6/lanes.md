@@ -226,6 +226,8 @@ From the Architect (`atrio-20261222-6/architect/4`), all taken as written; the r
 13. From the review (`board/reviews/issue-atrio-20261222-6-joined28-deaf5b2b.md`): S1, N1 and N2.
 
 ## Lane states
+- 2026-12-22 12:16 UTC PR 14: PASS-WITH-MINORS at fbc33afb, no must-fix, five should-fixes; record `board/reviews/duet-item-43-harness-map-fbc33afb.md`. One question on its AGENTS.md draft is with the CTO; the fixes follow the answer.
+- 2026-12-22 12:16 UTC Lane D: the `/atrio` window's texts are drafted outside the repository and in review (the Architect; a fresh Opus 5.6 reviewer). Nothing is applied before the CEO's window.
 - 2026-12-22 12:13 UTC Lane GuardQuote28: moved onto `main` at 451b1b1d with no conflict, its five commits unchanged; head 30a73acb, local. Two fresh Opus 5.6 reviews are running (what gets past; ordinary work refused), reading and small probes only while `hold/bench-atrio-run` is on. The guard's larger test files run after the hold. PR 14's document review runs beside them.
 - 2026-12-22 12:07 UTC Lane Joined28: v2.8 IS TAGGED at cbc69bdf (the CTO, on the CEO's go). Lane D's texts and the steps for the CEO's `/atrio` window are being prepared outside the repository by a Sonnet 5.6 worker.
 - 2026-12-22 11:27 UTC Lane Joined28: the public check on cbc69bdf is green on Windows, Linux and macOS (run 51041111003, six jobs). The tag waits for the CEO's go.
