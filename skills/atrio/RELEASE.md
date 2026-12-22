@@ -27,11 +27,12 @@ below. The suite at the last merge before this note: 6207 passed, 5 skipped.
     prompt can also be one reply late, and two large reads in one reply can together pass the line.
   - A read is sized at 2 bytes a token plus 6 bytes for each line, where it was 3 bytes a token. A read that would just
     have fitted can now be refused. Read it in parts.
-  - With the boot gate on, gates 2, 4 and 5 now also act in a window that passes its context lines before its boot is
-    finished. Gates 4 and 5 were seen doing so in small live runs on Linux; gate 2 was not tried there.
+  - With the boot gate on, gates 2 and 5 now also act in a window that passes its context lines before its boot is
+    finished. Gate 4 already refused every spawn there; it now applies its rule for the short-step line first. Gates 4
+    and 5 were seen refusing there in small live runs on Linux; gate 2 was not tried.
   - When the gauge cannot save its own record of a window, or cannot read it, it now says so. Before, both passed in
-    silence. While the record cannot be saved, gates 1, 2, 4 and 5 refuse nothing, `handed-off` and `booted` cannot
-    pass, and the lines may not come (`docs/gauge-failures.md`).
+    silence. While the record cannot be saved or read, gates 1, 2, 4 and 5 refuse nothing, `handed-off` and `booted`
+    cannot pass, and the lines may not come (`docs/gauge-failures.md`).
 - Gate 1 sees a decision committed after the state file's own commit in one shell call within the same second (lane
   CIGate1). Release 2.7.1 named this defect. Still open: a state file written in that second but not committed.
 - The guard judges a command given to the Monitor tool as it judges one given to Bash (lane Monitor149). In a role
@@ -77,14 +78,15 @@ logs, their transcripts and the gauge.
 - **The guard's three quoting forms are still open.** Release 2.7.1's note said they would be fixed in v2.7.2. They are
   not: the work moved to v2.8. They are Bash's unquoted backslash escapes (`rm -rf .cla\ude`), quoted `GIT_` names in
   front of a helper's git, and PowerShell's backtick-escaped quote.
-  An outside review of release 2.7.1 reported three further forms, and said that one line of that release's note, on
-  `/tmp` and linked worktrees, claims more than its tests show. We have not checked these reports yet. They go to
-  v2.8's guard lane.
+  A review of release 2.7.1 by the CEO's own AI assistant, made outside this team, reported three further forms, and
+  said that one line of that release's note, on `/tmp` and linked worktrees, claims more than its tests show. We have
+  not checked these reports yet. They go to v2.8's guard lane.
 - **Two places in the standard are not exact** (§8). It names the state file as the one read gate 5 does not refuse;
   during a boot the gauge does not refuse the installation profile either. And it says the `booted` command ends every
   boot; with the boot gate off, the first reading past the short-step line ends it too.
 - **A busy lock skips a hook silently.** When hooks of one window run at once and the lock on its state stays busy
-  (about 2.5 seconds), the hook that does not get it is skipped without a word: a reading or a gate check is lost.
+  (about 2.5 seconds), the hook that does not get it is skipped without a word: a reading, a gate check or the order to
+  boot again is lost.
 
 **The limits.** The limits of release 2.7 stand, below, with two exceptions: the role that ignores the warning has now
 been seen live, on Linux, where gates 4 and 5 refused it, and this release's signature is for Claude Code 2.1.354. And
