@@ -4,7 +4,10 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 this file: `d697892`). This file is public: name a file outside the repository by a placeholder, never a machine path.
 
 **Last event covered: 2026-12-22, 14:24 local: handed over in place; part B of brief `atrio-20261222-17` is on `main` (`6959cd9`) and with the CTO, for the CEO's go.**
-`hold/namedtests-run` ended (15:56): NamedTests is merged at `f23a38e8`, two test files, 6250 tests as before; no docs page is untrue by it. **Next the CTO sends a hold for the CEO's `/atrio` window.**
+`hold/namedtests-run` ended (15:56): NamedTests is merged at `f23a38e8`, two test files, 6250 tests as before; no docs page is untrue by it. 
+`hold/window-28` ended unused (`atrio-20261222-6/cto/31`, on `bd3938b`): the CEO's window comes later, with a new hold. Booted again in place, 16:57.
+**HOLD from 16:59, after this file's push: nothing of mine on `main` until the TL says that lane MergeLimit's merge run is over (about 35 minutes, by the CTO). No large test run either.**
+When it ends: read what MergeLimit made untrue in the docs (the merge check's longer limit: `docs/merge-tool.md` first).
 v2.8 is tagged at `cbc69bd` and its docs are on `main`. No sub-agent runs; nothing of mine is half-written. Docs may go to `main` while no hold is on.
 **Brief `atrio-20261222-17`** (the public pages; 10M central, 16M at most): part A is on `main` (`c4d36e2`, `9f25f48`; the CTO: good work, `/cto/3`), part B is
 `docs/proposals/readme-and-manual-opening-v2-8.md`. Part D, the website, waits for the CEO's yes; the pages of it are not read yet.
