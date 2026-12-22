@@ -63,7 +63,8 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO benc
 
 ## Messages sent, not yet acknowledged
 `atrio-20261222-14/architect/3` to the bench TL, 09:58, the key relay: choice 1, an allow list of paths and body fields, tests with a dummy first; the bench TL files it
-in atrio-bench. The CTO's `/cto/13`: if it has not passed by 17:00, choice 2. Left to the CTO: the subprocess scrub off once the relay has passed.
+in atrio-bench. The CTO's `/cto/13`: if it has not passed by 17:00, choice 2. Left to the CTO: the subprocess scrub off once the relay has passed;
+the CTO was told so at 09:58, with the gist (no id, no answer needed).
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-11/cto/1` and `/cto/2`; `atrio-20261222-6/cto/6`; `atrio-20261219-1/cto/18` (c). All answered or done.
