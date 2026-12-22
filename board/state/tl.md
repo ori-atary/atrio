@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 06:58 UTC (re-boot in place; ONE release, v2.8, no v2.8.1; item 154 has its PASS; SeatWords is built, with one gap to close). Seat generation 3.
+Last event covered: 2026-12-22 07:02 UTC (re-boot in place; ONE release, v2.8, no v2.8.1; item 154 has its PASS; SeatWords is built, with one gap to close). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **630M ceiling** since `/cto/25`, only for PR 12's merge, the cut's last commits, one delta review and the tag; anything more is asked first, every window counted; about 596M at 05:15 UTC: the spend tool's 546.1M plus 50.3M of lab and signing runs counted by hand) and
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -28,6 +28,7 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 580M central, **6
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
+**HOLD `hold/quiet-0901` (the CTO, acked): no test run, build or install by me or my agents until the cut's merge run has ended; its limit is about 07:08 UTC. My three agents are told and must be told when it ends. Refused for time with no failed test: start it again AT ONCE, one line to the CTO. The hold ends with my message to the CTO that the run is over; until then no fetch by me.**
 **Two workers, one reviewer and one shell task are running** (Sonnet 5.6; local commits only, NO push before v2.7.2's tag; each branch and worktree has the lane's name):
 - **GuardQuote28** `ad2bf36fb98314a4e`, `atrio-20261222-6-guardquote28`: then two fresh Opus reviews (one hunts passes, one hunts wrong refusals). Never pushed before its merge.
 - **PublicCheck154**: PASS-WITH-MINORS at 3eeca7d; S1, N1, N2 folded, head 54a574e7c4d8cfd8b99026b77b836c710d0ab57c (local; read by the joined review). Next the diff of `check.yml` to the CTO for the CEO's go. **Condition of its merge:** after its first push, a run is seen to start and a second push ends the first.
