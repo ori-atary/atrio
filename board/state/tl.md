@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 01:53 UTC (the Architect's docs are in, c2e2bf7; Spend127's merge run is going; draining). Seat generation 3.
+Last event covered: 2026-12-22 01:55 UTC (Gauge272's fix round half done at 0fe3eff; handing over in place). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -26,38 +26,32 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Gauge272:** parts 1 to 5 built at 25c7f154 (worker `a14970f7e1626b71f`, done; its report's test list: `test_roleopt_gates_phase2.py`, `_gates.py`,
-  `_gates_fold.py`, `_cycle.py`, `_health.py`, `_seats.py`, `_gate1_shell.py`, `_seat_state.py`, then `tools/test_atrio_governing.py`, `test_git_env.py`, `tools/signing`).
-  The seat change is the one commit 25c7f15. To check live: a window that never runs `booted`, past the lines (hold, drain refusal, big read refused).
-  **Part 6, the mend, built at 5e85486e2e1ca9e5c62c4f97827421b58da82fae** (new test file `test_roleopt_late_reading.py`). Its review FAILED there (record on main; the mend's
-  first failed review of two). **A fresh Opus 5.6 worker runs the fix round**, agent `a16a4a646daa62c03`, branch
-  `issue/atrio-20261219-1-gauge272`, drained at 01:52 UTC (it ends its phase; its report is in its last commit message; what it left goes to a fresh worker). When it reports: the gauge's full test files by
-  me in the lane's worktree between two merge runs, then ONE fresh delta review. A second FAIL of the mend: stop, tell the CTO. The merges need not wait.
-- **Monitor149 MERGED** at 9822878. **RUNNING: Spend127's merge run** (PR 9), shell task `bg71s2ag4`, since 01:54 UTC; about 36 min. When it ends: read the MERGED
-  line, a lane line, "released" to the Architect, then Checker79 (PR 10). The Architect holds again.
-  Tell the CTO only when PR 10's run has ended (it frees the bench TL then).
-- **The Linux trial signing ended, NOT PASSED** (12 passed, 3 failed; the evidence is in its lane line). **`/cto/17`: mend both in the gauge, inside Gauge272,**
-  before any signing; the marks stay. In order: part 6 (above; the cause is shown by my probes, the lane line); then the two
-  reviews, the merge, and a second trial on a NEW fixture (10M / 15M). The signings only after it passes. The mend failing two reviews, or the second trial
-  failing: stop, tell the CTO (it asks the CEO about signing on Windows only).
-- CIGate1 merged at c53c4c9 in 31 min 22 s on a quiet machine (times by file in its lane line).
-- **Ruling `/cto/15`:** the machine stays quiet for the next three merge runs. **Monitor149 starts on the CTO's word that
-  the bench TL is "quiet"**; the Architect's docs are pushed (bc4b9c9) and it holds until my next "released". From then until PR 10's run
-  ends the bench TL runs nothing; tell the CTO when each run ends. During a run my own agents run a few named tests only.
+**No sub-agent is running.** One shell task is:
+- **RUNNING: Spend127's merge run** (PR 9), shell task `bg71s2ag4`, since 01:53 UTC, about 36 min. When it ends: read the MERGED line, write a lane line, "released"
+  to the Architect (it holds since c2e2bf7), wait for its word, then **Checker79** (PR 10) the same way. By `/cto/15` the machine is quiet until PR 10's run has
+  ended: my agents run a few named tests only, the bench TL runs nothing. **Tell the CTO when PR 10's run has ended:** it frees the bench TL then.
+- **Gauge272,** branch `issue/atrio-20261219-1-gauge272`, head 0fe3effb2a3f5fceb339bf2f548dd8b7b3fe2ebb, worktree clean. Parts 1 to 5 built; part 6 (the late reading, `/cto/17`, on
+  `docs/consults/atrio-20261219-1.md`) FAILED its first review at 5e85486e (record on main). The fix round's commit A is done. In order:
+  1. **NOW: a fresh Opus 5.6 worker builds commit B:** items 3 to 7 of the record and "run it again" on the bare error. Item 3 in words only (the fault line and
+     the docs say the coming cycle may go unwatched, and an act that works); no marker. The last worker's notes on each item are in the message of 0fe3eff: read them
+     into the brief. The first save must succeed before any refusal; a later failure must not cancel it; no window held for good under a state that cannot be
+     written, tested gate by gate. Item 7 has two places: the final write and `set_cycle` raising at the crossing. Then the revert check of 25c7f15 again.
+     The brief to copy: agent `a16a4a646daa62c03`'s first message in this session's `subagents` folder.
+  2. The gauge's full test files by me in the lane's worktree, BETWEEN two merge runs: `test_roleopt_late_reading.py`, `_gates_phase2.py`, `_gates.py`, `_gates_fold.py`,
+     `_cycle.py`, `_health.py`, `_seats.py`, `_gate1_shell.py`, `_seat_state.py`, then `tools/test_atrio_governing.py`, `tools/test_git_env.py`, `tools/signing`.
+  3. ONE fresh Opus delta review (5e85486e to the new head, with the record). **A second FAIL of the mend is a stop: tell the CTO,** who asks the CEO about
+     signing on Windows only. Nothing more is spent on Linux then.
+  4. Its merge; then the **second Linux trial** on a NEW fixture (10M / 15M), checking also a window past the lines with its boot open. A FAIL there is the same stop.
+- **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
+- Public checks: every run on GitHub since 01:00 UTC was still queued at 01:52 (CIGate1's 50940349377, Monitor149's 50948503032). Read them before the cut.
 
 **Next, in this order:**
 1. **Lane Words28 (2.8 A): READY FOR THE CEO,** PASS at eff3746886d0d6c21c5bee9dadb0340075213ffb, nothing open; sent to the CTO as `atrio-20261222-6/tl/3`. It waits
    for the CEO's go at that head and merges after v2.7.2's tag. A changed gated word sends it back to the CEO.
 2. **Lane Templates28 (2.8 B): READY** at 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7 (record on main); merges after A, both after v2.7.2's tag.
-3. **The merges, one at a time** (read each MERGED line and the public check at that commit; CIGate1's is run 50940349377, queued at 01:01 UTC):
-   - merge **Monitor149** (`issue/atrio-20261219-1-monitor149`, 69d73196335f273bf12a4788865e8ad5ea9685b6), then **Spend127** (PR 9,
-     `issue/atrio-20261219-1-spend127`, f76b7ebe1c39168c5626775339c08d8c17ef6c27), then **Checker79** (PR 10,
-     `issue/atrio-20261219-1-checker79`, 1ee5d6a199b12c3ca7aaad9f8783af80c064c434). All reviewed, merging lines on main, no compaction in their
-     reviewers. Each is `tools/merge.py <branch> <head> --brief atrio-20261219-1` as a background task of its own;
-   - **"released" to the Architect** between merge runs, so its docs commits can go (it holds docs/facts.md and four consults), then a new
-     hold before the next run. After Monitor149 it adds "or in a role window that no seat file names" to `docs/atrio-guard.md`;
-   - the **Linux trial signing** (below).
-4. **After Monitor149:** a capped live test that a Monitor call reaches the hook; size lane C of 2.8 (GuardQuote, unlisted tools,
+3. **The merges:** CIGate1 (c53c4c9) and Monitor149 (9822878) are in. Then **Checker79** (PR 10, `issue/atrio-20261219-1-checker79`,
+   1ee5d6a199b12c3ca7aaad9f8783af80c064c434), reviewed, its merging line on main: `tools/merge.py <branch> <head> --brief atrio-20261219-1`, a background task of its own.
+4. **Monitor149 is in, so:** a capped live test that a Monitor call reaches the hook; size lane C of 2.8 (GuardQuote, unlisted tools,
    `ROLE_MATCHER` with Monitor) from Monitor149's measured spend, in the lane file, then open it. Until it is merged, no agent uses the
    Monitor tool to change files or push.
 5. **2.8 D:** the role skills' text for the CEO's `/atrio` window (3M / 5M; the lane file's notes list its parts).
@@ -90,7 +84,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 - None.
 
 ## Messages sent, not yet acknowledged
-- 2026-12-21 23:55 UTC to the CTO and the Architect: handed over in place (no reply needed). The Architect holds docs commits until "released".
+- 2026-12-22 01:55 UTC to the CTO and the Architect: handed over in place (no reply needed).
 - 2026-12-22 00:09 UTC to the CTO, `atrio-20261222-6/tl/2`: lane A ready for the CEO; acked with `/cto/4`.
 - 2026-12-22 01:17 UTC to the CTO, `atrio-20261219-1/tl/4`: the trial's result; answered by `/cto/17`.
 - 2026-12-22 01:17 UTC to the Architect, `atrio-20261219-1/tl/5`: answered by `architect/5`.
