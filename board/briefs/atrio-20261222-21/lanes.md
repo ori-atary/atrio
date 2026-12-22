@@ -15,6 +15,7 @@ Written by the Team lead. Figures, the script, the journal and the answer's page
 
 ## Lane states
 
+- 2026-12-22 20:52 UTC Lane Probe29: DONE, reported to the CTO (tl/4). Definition of Done: 1 met (check b only with the one small change); 2 met, one change; 3 met; 4 met; 5 met, both under their bars; 6 met, the real test passes; 7 met; 8 met, the page is in the private folder. The mend round was tried with stand-ins only: the live job needed none. The brief's limit was passed (tl/3).
 - 2026-12-22 20:50 UTC Lane Probe29: the brief's limit is passed, told to the CTO (tl/3); the cost is the Team lead's window and the script's worker, not the headless runs. The job goes on: built, tests pass, its review is running.
 - 2026-12-22 20:43 UTC Lane Probe29: the job's first start did no work: the guard takes only the main checkout as a session's project folder, and the script had started the builder in its worktree. The script now starts each run in the main checkout and stops if a run changes it; the stand-in tries pass again, and the job is started afresh.
 - 2026-12-22 20:40 UTC Lane Probe29: the cheap checks: (a) met; (b) not met in full as main stands, met with the one small change in the scratch copy; (c) met, two acts not tried because the reviewer has no tool for them; (d) and (e) read, in the private folder. The one job has started, with its planned stop after the first build. The CTO and the bench are told (tl/1).
