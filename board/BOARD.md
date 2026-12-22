@@ -15,7 +15,7 @@ Refreshed: 2026-12-22 02:31 local.
 
 - The one sentence for the gauge's setup text (v2.7.2): his go, early in the morning.
 - 2.8's wording: one go for all of it, at head `eff3746`.
-- First thing: a fresh `/atrio-vscode-tl` window, which ends the hand-over buttons (one small fault left). There, his yes to push its state file and to three lines its Team Lead added to its own role skill (`atrio-20261222-4/cto/6`).
+- First thing: a fresh `/atrio-vscode-tl` window, which ends the hand-over buttons (one small fault left). There, his yes to push its state file, and to two small edits its Team Lead made to its own role skill (12-19 and 12-22; `atrio-20261222-4/cto/6`).
 - With 2.8's tag: 2.8.1's grant, the faster merge check (item 22), and who the first outside user is (`docs/consults/atrio-20261222-9.md`).
 - The AGENTS.md text of PR 14: his go, when the CTO brings it with the Architect's added line.
 - The benchmark's grant, when the CTO brings the numbers, with four points on its method (`2026-12-22-request-multi-agent-research.md`).
