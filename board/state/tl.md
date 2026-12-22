@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 03:14 UTC (the signing tests mended at 136931c, 185 passed; a short check is running). Seat generation 3.
+Last event covered: 2026-12-22 03:18 UTC (Gauge272 passed its last check at 136931c; its merge run is going). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 411.5M at 01:03 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -26,17 +26,16 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**One sub-agent is running** (below). No shell task is.
-- **Gauge272's merge WAITS:** 5 of 1300 tests failed on 5c11fd2f, all in `tools/signing/test_signing_tables.py` and `test_signing_marks.py` (stale tests; the gauge is right).
-  Mended at 136931c19c2b3b2ef4d405c540f3174e1bfc38e7: `tools/signing` 185 passed, the gauge unchanged; one marker in `sign_marks.py` made stricter.
-  **RUNNING: a short Opus check** of 5c11fd2f to that head. When it reports, its record at the
-  new head with a new merging line, then `tools/merge.py issue/atrio-20261219-1-gauge272 <new head> --brief atrio-20261219-1` AT ONCE: the machine is quiet
-  (`/cto/18`: no further word is needed; the bench TL has no open brief) and the Architect's docs are in (f840d8b, it holds). Tell the CTO when that run has ended.
+**No sub-agent is running.** One shell task is: the merge tool.
+- **Gauge272's MERGE RUN is going** since 2026-12-22 03:18 UTC (task `bfkzw5k2d`, about 35 min): `tools/merge.py issue/atrio-20261219-1-gauge272
+  136931c19c2b3b2ef4d405c540f3174e1bfc38e7 --brief atrio-20261219-1`, on the record `...-gauge272-136931c1.md` (PASS-WITH-MINORS, no must-fix).
+  After an interruption look at `origin/main` and the task's output first, never assume. When it ends: a lane line with the figures, tell the CTO,
+  "released" to the Architect (it then writes the two rules in `docs/architecture.md`), then the second Linux trial.
 - **Gauge272,** branch `issue/atrio-20261219-1-gauge272`, head 136931c19c2b3b2ef4d405c540f3174e1bfc38e7, worktree clean. Parts 1 to 5 built; part 6 (the late reading, `/cto/17`, on
   `docs/consults/atrio-20261219-1.md`) FAILED its first review at 5e85486e (record on main). The fix round is built (0fe3eff, 2917813). In order:
   1. Done: the fix round, its delta review (PASS-WITH-MINORS at 29178139, record on main) and the minors round (5c11fd2f).
-  2. The gauge's full test files: all green on 5c11fd2f; five of the signing tests were not (above).
-  3. Done: PASS-WITH-MINORS at 5c11fd2f, record and merging line on main.
+  2. The gauge's full test files: all green on 5c11fd2f; five of the signing tests were not; mended at 136931c, `tools/signing` 185 passed.
+  3. Done: PASS-WITH-MINORS at 5c11fd2f and at 136931c1, records and merging line on main.
   4. Its merge; then the **second Linux trial** on a NEW fixture (10M / 15M), checking also a window past the lines with its boot open. A FAIL there is the same stop.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
 - Public checks: all of tonight's runs on GitHub were still queued at 02:29 UTC, and at 03:02 the last 40 on `main`. One must be read green at the cut's commit before the tag.
@@ -72,14 +71,14 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 the facts page, the README platforms line (go in advance: `2026-12-19-go-v2-7-1-readme-floor-and-linux-line.md` item 2), the cut and its
 note. The note says GuardQuote moved to 2.8 and its forms stay open (settle the outside review's three more forms with the CTO first).
 
-**For the backlog, not yet given to the CTO:** Gauge272's items 3 and 8 and its Nices (records at 5e85486e, 29178139, 5c11fd2f); Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's
+**For the backlog, not yet given to the CTO:** Gauge272's items 3 and 8 and its Nices (records at 5e85486e, 29178139, 5c11fd2f, 136931c1); Monitor149's two nices; Checker79's two; Spend127's three; CIGate1's open case; PathsFix's
 nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the form check not knowing the new parts (Templates28) and its "Not done" tie.
 
 ## Messages received, not yet handled
 - None.
 
 ## Messages sent, not yet acknowledged
-- 2026-12-22 03:03 UTC to the CTO, `atrio-20261219-1/tl/8`: PR 10 merged; answered by `/cto/18`, whose ack goes WITH my next message to the CTO, not alone.
+- 2026-12-22 03:18 UTC to the CTO and the Architect: booted again, the merge run starts (no reply needed); `/cto/18` acked with it.
 - 2026-12-22 01:55 UTC to the CTO and the Architect: handed over in place (no reply needed).
 - 2026-12-22 00:09 UTC to the CTO, `atrio-20261222-6/tl/2`: lane A ready for the CEO; acked with `/cto/4`.
 - 2026-12-22 01:17 UTC to the CTO, `atrio-20261219-1/tl/4`: the trial's result; answered by `/cto/17`.
