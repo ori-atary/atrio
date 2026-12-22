@@ -11,7 +11,7 @@ Refreshed: 2026-12-22 06:32 local.
 
 ## Next for the CEO
 
-- First of all: how v2.7.2 ships. Linux is signed; both Windows runs failed, the second on a known limit of the gauge. Recommended: ship it signed on Linux only, say so openly, and mend the limit in the next signed release (item 158). The other way: mend it now and sign both again, about 36M / 53M more, past the 620M ceiling, with 2.8 waiting (`atrio-20261219-1/cto/22`). With the first: his go on the words about platforms in README.md and docs/vision.md, ready at the end of `docs/consults/atrio-20261222-11.md`. The release note's draft is ready but for two counts.
+- His go on the exact platform words in README.md and docs/vision.md for v2.7.2 (`docs/consults/atrio-20261222-11.md`, with the link of `atrio-20261219-1/cto/23`). He chose on 12-22: v2.7.2 ships signed on Linux only, then 2.8 (`2026-12-22-v2-7-2-signed-on-linux-only.md`).
 - When he has a minute: the text of the outside review of v2.7.1 that he holds (three more ways past the guard); 2.8's guard lane needs it (`atrio-20261219-1/cto/23`).
 - 2.8's wording: one go for all of it, at head `eff3746`.
 - If the public check still lags in the morning: his yes to clear the old waiting runs, which v2.7.2's release would wait behind (`atrio-20261219-1/cto/18`); and his go on the small mend to `check.yml` (item 154). Recommended: yes to both.
