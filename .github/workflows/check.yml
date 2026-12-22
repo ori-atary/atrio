@@ -8,8 +8,17 @@ on:
     branches:
       - main
       - 'issue/**'
+    # Board files are the organisation's records: a push that changes nothing else has nothing to check.
+    paths-ignore:
+      - 'board/**'
   pull_request:
   workflow_dispatch:
+
+# A newer push to an issue branch ends that branch's older run. Every other run gets a group of its own (its run id),
+# so nothing ends or replaces a run on main, a pull request's run or a run started by hand.
+concurrency:
+  group: check-${{ case(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/issue/'), github.ref, github.run_id) }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
