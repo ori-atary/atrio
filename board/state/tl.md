@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 03:52 UTC (Gauge272 merged at 7f109de; the second Linux trial is running). Seat generation 3.
+Last event covered: 2026-12-22 03:54 UTC (the second Linux trial is running; lane A's last clause is being written, `atrio-20261222-6/cto/5`). Seat generation 3.
 v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620M ceiling since `/cto/16`, every window counted; 479.2M at 03:50 UTC) and
 **`atrio-20261222-6`** (2.8; 85M / 125M).
 
@@ -26,17 +26,21 @@ v2.7.1 is tagged. Open briefs: **`atrio-20261219-1`** (v2.7.2; 510M central, 620
 - `/cto/2`, `/cto/3` of the open brief: keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-**No sub-agent is running.** One shell task is: the second Linux trial. Gauge272 is MERGED (7f109de), told to the CTO, released to the Architect.
+**One sub-agent is running:** lane A's worker (below). One shell task is: the second Linux trial. Gauge272 is MERGED (7f109de), told to the CTO, released to the Architect.
 - **The second Linux trial signing,** task `bzs1zzqh4`, since about 03:52 UTC, about 7 min; fixture `~/atrio-trial/run2`, session dd018163-a035-4075-b46d-4c9e129c4d27;
   key source `none`, checked. When it ends: copy `<scratchpad>/trial-run2.err.txt` to `~/atrio-trial/run2/out/run.err.txt`; then `<scratchpad>/labmarks.sh` with run1 and the
   old session id changed: `sign_marks.py run --work ~/atrio-trial/run2 --claude-version 2.1.354`, the tokens, the sub-agent's model id, the effort. No record is written.
-- **Then a small probe:** a window past the lines with its gated boot still open (part 2: the gates must act), in a scratch fixture with low lines, same launch form.
+  The marks and trace scripts for run 2 are ready: `<scratchpad>/labmarks2.sh`, `labtrace2.sh`.
+- **Then the boot-open probe,** built and NOT started: `~/atrio-trial/bootopen`, session 7b54e7ad-ecf4-4cbc-98bc-363d4b1c2349, same launch form with its own paths. Its prompt
+  leaves the boot open and passes both lines. Pass: `warning` and the hand-over line logged while `booting`; gate 4 refuses both spawns with the drain's words; gate 5 refuses the appendix.
+- **Lane A's last clause** (`atrio-20261222-6/cto/5`, 1M / 2M): worker `a0779b1e0ffbf58e0` (Sonnet 5.6) adds one commit on eff3746 in STANDARD §8, gate 5, and its test. Then one fresh
+  reviewer, reading only, on that commit; its record; then the new head to the CTO, with `ack atrio-20261222-6/cto/5` in that message. A later finding goes to the backlog.
 - A FAIL of either is a stop: tell the CTO, who asks the CEO about signing on Windows only. If both pass: tell the CTO, then the signings.
 - **The first Linux trial ended NOT PASSED** (12 of 15; lane lines). Its fixture and marks: `~/atrio-trial/run1` in the lab; my timing probes: `~/atrio-trial/probe`.
 - Public checks: all of tonight's runs on GitHub were still queued at 02:29 UTC, and at 03:02 the last 40 on `main`. One must be read green at the cut's commit before the tag.
 
 **Next, in this order:**
-1. **Lane Words28 (2.8 A): READY FOR THE CEO,** PASS at eff3746886d0d6c21c5bee9dadb0340075213ffb, nothing open; sent to the CTO as `atrio-20261222-6/tl/3`. It waits
+1. **Lane Words28 (2.8 A): READY FOR THE CEO after its last clause** (above); PASS at eff3746886d0d6c21c5bee9dadb0340075213ffb; sent to the CTO as `atrio-20261222-6/tl/3`. It waits
    for the CEO's go at that head and merges after v2.7.2's tag. A changed gated word sends it back to the CEO.
 2. **Lane Templates28 (2.8 B): READY** at 93dcbea02a3045706a0c1ef6cbc121919d9b5ba7 (record on main); merges after A, both after v2.7.2's tag.
 3. **The merges:** CIGate1 (c53c4c9), Monitor149 (9822878), Spend127 (d8fa334) and Checker79 (7fe176b) and Gauge272 (7f109de) are in.
@@ -83,7 +87,7 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (record at 541f935); the 
 - 2026-12-22 01:00 UTC to the CTO, `atrio-20261219-1/tl/2`: CIGate1 merged; acked with `/cto/15`.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`; `atrio-20261222-6/cto/1` to `/cto/4`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`; `atrio-20261222-6/cto/1` to `/cto/5`; `atrio-20261222-6/architect/1`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
