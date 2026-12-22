@@ -105,7 +105,8 @@ before the tag.
    `<python> install.py --config-dir <scratch folder> --release v2.6`. The output says which release it installed.
 6. **The plugins, built from the tag.** Only for a release that carries them; its note says whether it does.
    **v2.7.2 and v2.8 skip this step:** they ship without the plugin files, and their notes say that no release carries the
-   plugin yet (`atrio-20261219-1/cto/16`, (e)). Findings A20 and A21 come first. The version in the two manifests is still
+   plugin yet (v2.7.2: `atrio-20261219-1/cto/16`, (e); v2.8: the CEO,
+   `board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`, point 5). Findings A20 and A21 come first. The version in the two manifests is still
    set (step 2), because the test asks for it.
    - **The check is the public check's, and no role runs it.** Before the tag is made (step 4), the CTO reads the
      `plugins` job of the `check` workflow on GitHub, in the run for the very commit to be tagged. It must be green on
