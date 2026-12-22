@@ -12,6 +12,7 @@ agents measured about 12M for a much larger text); SeatForms 5M / 8M; MergeFast'
 
 - **Lane SeatWords**: `issue/atrio-20261222-12-seatwords`, from lane Words28's head eff3746: the words for several Team Leads. CEO-gated: `skills/atrio/STANDARD.md`, `skills/atrio/SKILL.md`.
 - **Lane SeatForms**: `issue/atrio-20261222-12-seatforms`, from lane Templates28's head; lane Matcher28 of 2.8, which changes the same tool, waits for the next release. No CEO-gated path.
+- **Lane SeatGuard**: `issue/atrio-20261222-12-seatguard`, item 161 (`/cto/5`): the guard's seat refusals name a named seat's command. High class, words and tests only; from `main`, so it ships with or without lane GuardQuote28. 1M, 2M at most. No CEO-gated path.
 - **Lane MergeFast**: `issue/atrio-20261222-12-mergefast`, a design page only. No change to `tools/merge.py` or its config.
 
 The `/atrio` window's text and the live trial (TwoTLs) follow when SeatWords and SeatForms are in.
@@ -65,6 +66,7 @@ From the Architect (`atrio-20261222-12/architect/1`), all taken; the reviewer's 
 6. To find out: can a later `/atrio` audit write the two role skills back? If so, step 4 also says to run the section again after an audit that changed them.
 
 ## Lane states
+- 2026-12-22 07:59 UTC Lane SeatGuard: opened; one Sonnet 5.6 worker (medium), writing only until the quiet hold ends; the joined branch's review reads it, and the live cycle runs on a head that has it.
 - 2026-12-22 07:13 UTC Lane SeatWords: the text is complete at c5dc429 (local; Sonnet 5.6, medium; about 69k of context; two commits): the gauge check names `.claude/settings.local.json`, true for an installer's and a plugin's gauge. The protected paths are unchanged against eff3746. Left before the CEO's page: eight text tests, after the quiet hold.
 - 2026-12-22 07:12 UTC Lane SeatForms: the fix round is written at 3dd6a4f (local; Sonnet 5.6, medium; about 89k of context; one commit): four should-fixes and the nices. NOTHING of it has run yet: its twelve test files, the comparison on the real board and the undone rules wait for the quiet hold's end.
 - 2026-12-22 07:12 UTC Lane SeatWords: the fix round is in at a08059a (local; Sonnet 5.6, medium; about 112k of context; three commits). One agreed sentence was not written: it named the wrong settings file for the gauge's hooks; a fresh worker writes it with the right one. An `/atrio` audit can write the values and the skills back, so the text now says to run the section again after one. Tests wait for the quiet hold's end.
