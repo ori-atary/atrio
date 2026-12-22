@@ -51,10 +51,12 @@ without giving up correctness, security or maintainability.
 | Helper | a role's own sub-agent, `<p>-<role>-helper` | economical (Sonnet) | its role only |
 
 - `<p>` is the project's folder name, in lower case.
-- **A second TL,** opened only on the CEO's word, is a named seat: `/<p>-tl <name>` claims `tl-<name>`, and the first
-  TL keeps the bare seat `tl`. For a TL, "each other role" in §7 and §8 means the CTO and the Architect. For the CTO
-  and the Architect, what is said of the TL holds for each TL and its own brief, and each TL is one of their other
-  roles.
+- **A further TL,** opened only on the CEO's word, is a named seat: `/<p>-tl <name>` claims `tl-<name>`, and the first
+  TL keeps the bare seat `tl`. For a TL, "each other role" in §7 and §8 means the CTO and the Architect. TLs do not
+  message each other: what one needs from another goes through the CTO. For the CTO and the Architect, what is said of
+  the TL holds for each TL and its own brief, and each TL is one of their other roles. Each TL takes only a brief the
+  CTO sent to its seat, and acts only on that brief's lanes, branches, worktrees, sub-agents and merges; at a boot it
+  leaves the other TL's as they are.
 - **A helper** is a personal assistant for research, checks and lookups, neither a worker nor a reviewer. It has no
   worktree and writes nothing, and its final answer is its only output. The role judges when to use it, and may run
   several at once. Its answer is inferred until the role checks, at its pointer, each fact it builds a decision on,
