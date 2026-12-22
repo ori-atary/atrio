@@ -16,6 +16,7 @@ on:
 
 # A newer push to an issue branch ends that branch's older run. Every other run gets a group of its own (its run id),
 # so nothing ends or replaces a run on main, a pull request's run or a run started by hand.
+# A re-run of an older issue-branch run joins the same group, so it ends the newer one too.
 concurrency:
   group: check-${{ case(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/issue/'), github.ref, github.run_id) }}
   cancel-in-progress: true
