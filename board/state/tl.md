@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 08:54 UTC (v2.7.2 is TAGGED at 5d3e75f; v2.8's joined branch is being built; the Architect is released). Seat generation 3.
+Last event covered: 2026-12-22 08:56 UTC (v2.7.2 is TAGGED at 5d3e75f; v2.8's joined branch is being built; the Architect is released). Seat generation 3.
 v2.7.2 is tagged. Open briefs: 
 **`atrio-20261222-6`** (2.8; 85M / 125M). **`atrio-20261222-12`** (several Team Leads and MergeFast's page; 40M / 62M, and 3M / 5M apart). v2.7.2 comes first wherever they compete.
 **ONE RELEASE, v2.8** (`board/decisions/2026-12-22-one-release-2-8-key-today-and-double-budgets.md`): both briefs ship in it from one approved joined branch, after v2.7.2's tag; texts that ship say 2.8. Where this file says 2.8.1, read v2.8.
@@ -52,7 +52,7 @@ v2.7.2 is tagged. Open briefs:
    seat's own, 24M in all (`atrio-20261222-12/cto/4`). An unclear record is a fail; if it fails, SeatWords is left out and comes back to the CTO.
 3. **The 60-minute limit, a proposal to the CTO BEFORE v2.8's merge run:** the quiet run took 56 min 15 s of 60 (about 32 last night, 6014 tests; now 6207). From its folder times: `test_merge.py` and `test_merge_config.py` alone took about 09:33 to 10:01 local. Ways: find what became slow (disk scans, the size of `D:/tmp` and the
    temp folder), raise `SUITE_TIMEOUT` in `tools/merge.py` (a code change, reviewed, inside the joined branch), or MergeFast's design.
-4. **v2.8's cut goes INTO THE JOINED BRANCH, before its review** (the Architect, `atrio-20261222-6/architect/3`: one merge run): a fresh worker, once the joined head stands: version lines of `README.md` (16, 33) and `docs/vision.md` (18, 581), gated, ONE commit of their own, exact words in `atrio-20261222-6/cto/16` (acked; the CEO is asked; on a no the commit comes out); `RELEASE.md`; the plugin manifests; what `test_docs_release_true.py` ties to it; the Architect's words for `docs/architecture.md`, `docs/standard-vs-readme.md`, `docs/INDEX.md` (asked as `atrio-20261222-12/tl/4`, due 09:30 UTC). The note (the note says that the guard work moved again, nothing more; that several Team Leads are new, with one live cycle seen and no gain measured), then its tag, after the CEO's go.
+4. **v2.8's cut goes INTO THE JOINED BRANCH, before its review** (the Architect, `atrio-20261222-6/architect/3`: one merge run): a fresh worker, once the joined head stands: version lines of `README.md` (16, 33) and `docs/vision.md` (18, 581), gated, ONE commit of their own, exact words in `atrio-20261222-6/cto/16` (acked; the CEO is asked; on a no the commit comes out); `RELEASE.md`; the plugin manifests; what `test_docs_release_true.py` ties to it; the Architect's docs commit 027d85b9d8d6b5b670b9e1af7b3d9e13f69e2e77 (eight pages; local branch `issue/atrio-20261222-6-docs28`) by cherry-pick; in `docs/adopting.md` the newest tag, the installer, Releases and plugins rows and the test count are the cut's. If the live cycle fails, the Architect gives the words without the named seat. **The Architect reads the head once the cut is in** and gives the docs line. The note (the note says that the guard work moved again, nothing more; that several Team Leads are new, with one live cycle seen and no gain measured), then its tag, after the CEO's go.
 5. **After v2.8's tag:** the output trial, the `/atrio` window (D and 2.8.1's part; its text is ready by the tag; it never moves `main` between a merge and its tag), the pilot's figures, Matcher28 with D.
 6. **Reviews whenever a place is free:** PR 16 (df53066f5f8c91589f523300e9b2285e11531d27, no live start), PR 14 (fbc33afb942f836c44b8efe9a6134a218e59de3f, a document), PR 11 (fc7f99432e5a1bdf829b62a1631743814c668e21); then MergeFast's page (2.8.1's brief). PR 16's capped run now needs a NEW sign-in by the CEO.
 7. **A capped live test that a Monitor call reaches the hook** (Monitor149 is in). Until the guard lane is merged, no agent uses the Monitor tool to change files or push.
@@ -78,11 +78,11 @@ nice 3; the plugin's nices 5-6; Words28's backlog list (records at 541f935, 62f1
 - None.
 
 ## Messages sent, not yet acknowledged
-- To the Architect: `atrio-20261222-12/tl/4`, the words for three docs pages.
+
 - **Promised to the Architect:** the live cycle's record when it is in (it then corrects `docs/gauge-failures.md`), and a line BEFORE v2.8's merge run starts (it pushes no docs from then on). Its two docs pages are on `main` (941de8b, e690203).
 
 ## Message ids handled since the last hand-over
-- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/16`; `atrio-20261222-12/cto/1` to `/cto/5`; `atrio-20261222-6/architect/1`; `atrio-20261222-12/architect/1`, `/architect/2`; `atrio-20261222-6/architect/3`; `atrio-20261219-1/architect/5`; the night plan.
+- `atrio-20261219-1/cto/9`, `/cto/10`, `/cto/12`, `/cto/13`, `/cto/14`, `/cto/15`, `/cto/16`, `/cto/17`, `/cto/18`, `/cto/19`, `/cto/20`, `/cto/21`, `/cto/22`, `/cto/23`, `/cto/24`, `/cto/25`, `/cto/26`; `atrio-20261222-6/cto/1` to `/cto/16`; `atrio-20261222-12/cto/1` to `/cto/5`; `atrio-20261222-6/architect/1`; `atrio-20261222-12/architect/1`, `/architect/2`; `atrio-20261222-6/architect/3`; `atrio-20261222-12/architect/3`; `atrio-20261219-1/architect/5`; the night plan.
 
 ## Messages drafted, not sent
 - None.
