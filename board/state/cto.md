@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, and never another
 project's internals.
 
-Last event covered: 2026-12-22 14:45 local: ATRIO's measured run has started; the /atrio window's texts are ready; the guard's follow-up is ranked; the measured setup is repeated once; v2.8 is released; the README proposal (part B of `-17`) is read whole and taken to the CEO with the manual's opening and the website; ATRIO's measured benchmark run is about to start or goes. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
+Last event covered: 2026-12-22 14:47 local: GuardQuote28 goes back to its reviewed reading; ATRIO's measured run has started; the /atrio window's texts are ready; the guard's follow-up is ranked; the measured setup is repeated once; v2.8 is released; the README proposal (part B of `-17`) is read whole and taken to the CEO with the manual's opening and the website; ATRIO's measured benchmark run is about to start or goes. HANDED OVER in place. THE CEO IS AWAKE and wants progress today.
 
 ## Now
 - **THE CEO'S GOAL FOR TODAY** (`2026-12-22-end-of-day-goal-2-8-1-and-benchmark-running.md`, `2026-12-22-one-release-2-8-key-today-and-double-budgets.md`), by about 20:45 local: v2.8 tagged (DONE 14:05); the VS Code panel good (0.6.0 released, DONE); the benchmark, ATRIO at v2.8 against plain on ONE task, running; two Team Leads at work; the plugin forward.
@@ -26,7 +26,7 @@ Last event covered: 2026-12-22 14:45 local: ATRIO's measured run has started; th
 8. **Later:** PR 14's AGENTS.md text (recommended yes; the page itself is ready to merge); item 170 (`/atrio` can close with the guard not armed) with 166; STANDARD.md's title line "in force from its release tag" with the next gated change; MergeFast's page with tests in parallel and why the machine's speed varies (item 22); the first outside user (`docs/consults/atrio-20261222-9.md`); whether the gated list should hold the manual; the weekly envelope line, about 2026-12-24. **Gate 3's list for the benchmark's counted runs:** readings 3 and 5 of `-10/cto/2`, C2 of `/cto/3`, A and B of `/cto/8`, the unscorable chain of `/cto/9`; the advisor tool (`-14/cto/15`), a floor for a bug's text (`/cto/19`), a task's size and repeated bugs (`/cto/20`), the answer pattern frozen before either arm (`/cto/23`), the same test command for both arms (`-14/tl/35`), the Architect's effort (medium tonight, high in ATRIO's own launch lines), no internet, long-lived seats, setup's tokens, one model tier, the question to ChainSWE's authors.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration", tl generation 3): in work: the window's texts in a fix round, NamedTests, GuardQuote28, PR 14. Next rulings `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/30`, `atrio-20261222-12/cto/7`. PR 16's run needs a new sign-in by the CEO.
+- **TL** ("Atrio team lead orchestration", tl generation 3): in work: the window's texts in a fix round, NamedTests, GuardQuote28, PR 14. Next rulings `atrio-20261219-1/cto/27`, `atrio-20261222-6/cto/31`, `atrio-20261222-12/cto/7`. PR 16's run needs a new sign-in by the CEO.
 - **Architect** ("Atrio architect agent", generation 3): parts A and B of `-17` are done (10M / 16M). Next ruling `atrio-20261222-17/cto/4`.
 - **bench TL** ("ATRIO bench TL agent", still its old window): its code is frozen at the reviewed head after d34af65; the last practice ended in a merge on Opus 5.6 (`-14/tl/42`: setup 4.05M, team 5.7M, all three seats passed the guard's test). **Its window stays until the measured run has ended;** then a fresh one is asked of the CEO. The two measured runs carry no dollar cap, every other session does. Next rulings `-10/cto/10`, `-14/cto/28`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): `-13` is accepted, no brief now; free for the website. Next ruling `-13/cto/13`.
@@ -53,11 +53,11 @@ Last event covered: 2026-12-22 14:45 local: ATRIO's measured run has started; th
 - None.
 
 ## Messages sent, not yet acknowledged
-- No ack awaited. `atrio-20261222-6/cto/29`, `atrio-20261222-14/cto/27`, `atrio-20261222-14/cto/26`, `atrio-20261222-6/cto/28` are acked; `atrio-20261222-17/cto/3` is done.
+- Sent 14:47, the ack awaited: `atrio-20261222-6/cto/30` to the TL (GuardQuote28: the loosened reading comes out). `atrio-20261222-6/cto/29`, `atrio-20261222-14/cto/27`, `atrio-20261222-14/cto/26`, `atrio-20261222-6/cto/28` are acked; `atrio-20261222-17/cto/3` is done.
 - To the CEO, open: the three answers of item 1 above; item 153; `merged.tar` to delete.
 
 ## Message ids handled since the last hand-over
-- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/31`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/46`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`; `atrio-20261222-17/architect/3`. Next brief id: `atrio-20261222-18` (16 is kept for the plugin).
+- Handled up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/32`; `atrio-20261222-6/architect/7`; `atrio-20261222-12/tl/2`; `atrio-20261222-12/architect/1`; `atrio-20261222-4/vscode-tl/6`; `atrio-20261222-13/vscode-tl/15`; `atrio-20261222-10/tl/12`; `atrio-20261222-14/tl/46`; `atrio-20261222-14/architect/3`; `atrio-20261222-15/architect/1`; `atrio-20261222-17/architect/3`. Next brief id: `atrio-20261222-18` (16 is kept for the plugin).
 
 ## Messages drafted, not sent
 
