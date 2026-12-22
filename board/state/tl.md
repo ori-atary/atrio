@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-22 22:48 UTC: **brief `atrio-20261223-1` (the team engine, built tonight on local branches) goes before all else;** booted again in place 22:43 UTC. The CEO wants the full long test by about 07:00 local on 2026-12-23; the brief wants a reviewed commit by about 03:30 local (01:30 UTC). Seat generation 3.
+Last event covered: 2026-12-22 23:04 UTC: **brief `atrio-20261223-1` (the team engine, built tonight on local branches) goes before all else;** booted again in place 22:43 UTC. The CEO wants the full long test by about 07:00 local on 2026-12-23; the brief wants a reviewed commit by about 03:30 local (01:30 UTC). Seat generation 3.
 **What I owe:** the install lines to the bench (a folder is easier than a bundle: which folder, which path, who owns it, then the setup line). Told: my times to the CTO (`tl/16`: first run about 04:15 local, 05:30 with real faults; say a delay at once) and the rough command to the bench (`tl/6`, `tl/7`: `atrio_task.py start --message --reply [--seconds]`, no `answer`, exits 0, 10, 1; being built, my extra lane, a seventh worker as soon as the Architect saves its content page (asked, `tl/5`); a NEW message after a cut job must work; the Linux container, its only three command forms and the real container's paths are in `<private>/team-engine/build/linux.md`; three questions of the bench answered as aims in `tl/4`).
 **PR 14's merge run is over (refused: timed out);** the "over" is told to all three (`tl/13` to `tl/15`); main is free.
 Open briefs: `atrio-20261223-1` (first), `atrio-20261222-6`, `atrio-20261222-12`; `atrio-20261222-21` (the probe) is done and accepted.
@@ -54,7 +54,7 @@ Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the 
 - None.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261223-1/cto/1` to `/cto/5`; `atrio-20261222-22/architect/4` to `/architect/16` (its C1 to C13 passed on); `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24/bench-tl/1`, `/bench-tl/2`. Mine: up to `atrio-20261223-1/tl/17`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/50`, `atrio-20261222-17/tl/6`.
+- `atrio-20261223-1/cto/1` to `/cto/6` (owed: my new time once the Architect's text on the Team Lead's two calls and the Architect's place is read); `atrio-20261222-22/architect/4` to `/architect/16` (its C1 to C13 passed on); `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24/bench-tl/1`, `/bench-tl/2`. Mine: up to `atrio-20261223-1/tl/18`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/50`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
