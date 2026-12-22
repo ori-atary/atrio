@@ -95,7 +95,7 @@ tests passed there, and nothing live. **Untested:** neither.
 | | Windows 11 | Linux in WSL 2 | Linux | macOS |
 |---|---|---|---|---|
 | The installer | verified | verified, before releases | tests only; an outside review installed a release once | tests only |
-| The test suite | passes (5936 tests at `9822878`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
+| The test suite | passes (6014 tests at `7fe176b`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
 | Role guard and sub-agent guard | verified | untested | tests only | tests only |
 | Seat files and their lock | verified | tests only | tests only | tests only |
 | The context gauge and the hand-over in place | verified | untested | tests only | tests only |
@@ -166,6 +166,6 @@ Evidence: `docs/adopting.md` ("Status", "What ran in WSL"), `docs/atrio-guard.md
 
 ## As of
 
-2026-12-22, at `9822878`. The whole page was read again that day. "Install" (the plugin), "Platforms" and the public
+2026-12-22, at `7fe176b`. The whole page was read again that day. "Install" (the plugin), "Platforms" and the public
 check under "Limitations" were changed for what merged after `v2.7.1`; nothing else needed a change. Kept by the
 Architect of this repository.
