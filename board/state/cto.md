@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-22 22:29 local: THE CEO'S GO for the early private look at 2.9 (`2026-12-22-go-early-private-look-at-2-9.md`; 12M, 24M at most, to 48M if needed): `-14/cto/38` to the bench TL and `-21/cto/2` to the TL, both sent, not yet acked. Nothing is asked of him now. Before that: the bench TL answered (`-14/tl/62`; kept in the private folder's requests, `early-look-2-9-road.md`). Before that: the CEO GRANTED the design step, 100M at most for quality (`2026-12-22-yes-team-engine-design-budget.md`); brief `atrio-20261222-22` is written, 40M / 100M, to the Architect, NOT SENT: it goes out on a good answer from the probe, its Grounding brought up to date first. Before that: the CEO's YES on the guard (stays as it is until 2.9; item 173 with 2.9) and his direction for 2.9's program, now named THE TEAM ENGINE: heavy thinking and great performance (`2026-12-22-the-guard-waits-and-the-team-engine-gets-deep-design.md`; sent to the TL as `-6/cto/43`, acked). Before that: THE CEO SAID YES to 2.9's shape (22:06) and to the probe (22:07); both recorded; brief `atrio-20261222-21` (3M / 6M) is with the TL, acked, and comes first; its cheap checks' answer is awaited. He asked if he should open an `/atrio` window: answered not yet, one window after the probe. PR 14 is free, behind the probe. README, manual and site are live and accepted (3ea9fc03, `-18/vscode-tl/6`); the public check on 3ea9fc03 is green on all three systems. A spare copy of the untracked settings and seat files: the private folder, `checkout-copies-20261222`.
+Last event covered: 2026-12-22 22:29 local: THE CEO'S GO for the early private look at 2.9 (`2026-12-22-go-early-private-look-at-2-9.md`; 12M, 24M at most, to 48M if needed): `-14/cto/38` to the bench TL and `-21/cto/2` to the TL, both acked; the checker is being built. Nothing is asked of him now. Before that: the bench TL answered (`-14/tl/62`; kept in the private folder's requests, `early-look-2-9-road.md`). Before that: the CEO GRANTED the design step, 100M at most for quality (`2026-12-22-yes-team-engine-design-budget.md`); brief `atrio-20261222-22` is written, 40M / 100M, to the Architect, NOT SENT: it goes out on a good answer from the probe, its Grounding brought up to date first. Before that: the CEO's YES on the guard (stays as it is until 2.9; item 173 with 2.9) and his direction for 2.9's program, now named THE TEAM ENGINE: heavy thinking and great performance (`2026-12-22-the-guard-waits-and-the-team-engine-gets-deep-design.md`; sent to the TL as `-6/cto/43`, acked). Before that: THE CEO SAID YES to 2.9's shape (22:06) and to the probe (22:07); both recorded; brief `atrio-20261222-21` (3M / 6M) is with the TL, acked, and comes first; its cheap checks' answer is awaited. He asked if he should open an `/atrio` window: answered not yet, one window after the probe. PR 14 is free, behind the probe. README, manual and site are live and accepted (3ea9fc03, `-18/vscode-tl/6`); the public check on 3ea9fc03 is green on all three systems. A spare copy of the untracked settings and seat files: the private folder, `checkout-copies-20261222`.
 
 ## Now
 - **2.9: the shape is decided** (`2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`; item 174). The three role windows stay; the Team Lead's line, a program, carries each job; the roles talk only to decide or to direct. The design: consult `atrio-20261222-20` (on disk and in the private folder; NEVER committed as it is), with my change, sent to the Architect (`-20/cto/3`). The page he read, with its figures: the private folder, `benchmark-records-20261222/page-2-9-design-review.html`; https://claude.ai/artifact/2eSCVYBU2YHEQK9Mu7rEui.
@@ -29,7 +29,7 @@ Last event covered: 2026-12-22 22:29 local: THE CEO'S GO for the early private l
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next rulings `-21/cto/3`, `atrio-20261222-6/cto/44`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
 - **Architect** ("Atrio architect agent"): next rulings `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): idle; next rulings `-10/cto/13`, `-14/cto/39`.
+- **bench TL** ("ATRIO bench team leader"): builds the checker and prepares the early look (`-14/cto/38`); next rulings `-10/cto/13`, `-14/cto/39`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): idle; the site holds no trial result; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
@@ -44,7 +44,7 @@ Last event covered: 2026-12-22 22:29 local: THE CEO'S GO for the early private l
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261222-14/cto/38` to the bench TL; `atrio-20261222-21/cto/2` to the TL.
+- None that needs one.
 
 ## Message ids handled since the last hand-over
 - Up to: `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/46`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/62`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`. Next brief id: `atrio-20261222-23`.
