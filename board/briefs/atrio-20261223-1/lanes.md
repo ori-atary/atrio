@@ -24,6 +24,8 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-22 23:46 UTC Run: DONE at 48137dee (Linux 70 passed, Windows 64 passed; its guard check gives no wrong answer against the new guard). Joined.
+- 2026-12-22 23:46 UTC Setup: DONE at f9810d61 (every proof passes on Linux on a small project of the product's shape; 17 of its 35 tests not run again on the last code). Joined. For unittest projects it places a small runner, tools/atrio_run_tests.py; a test's name there is path::Class::method, matched exactly.
 - 2026-12-22 23:17 UTC Words round 3: DONE at 2c858a44a38d4e7058625497459f1e9bfca4fc4f (189 passed). Setup's first head: 9ab4c5f8. Four live jobs are drafted with a rules table of two lines.
 - 2026-12-22 23:09 UTC The CEO's flow (/cto/6, /cto/7; the contract's section 17, atrio-20261222-22/architect/18 and /19): the Team Lead completes the card and takes each result before the merge; the Architect answers design questions and its rules stand on every card; a stage 1 no on a part or a core task stops for the Team Lead. All of it goes into the test version. Words round 3: adf923fa1874c651d. Engine and Task get fresh builders when the present ones end. Forecast for the first run: 04:45 local, 06:00 with real faults (tl/19). Four live jobs.
 - 2026-12-22 23:03 UTC Words round 2: DONE at d7f32e588518754a7fc7a464778bd3166d033f6a (162 passed, the real record check included; no live agent has read its pages). Its six needs are with the engine's worker. The three live jobs are drafted (helper a57d334247b50f737): one fault to mend, one already solved, one that must stop.
