@@ -52,7 +52,7 @@ Last event covered: 2026-12-23 13:25 local: `-24/bench/48`: the way over the sub
 - None.
 
 ## Messages sent, not yet acknowledged
-- None that needs one.
+- `-24/cto/17` to the bench TL (13:28).
 
 ## Message ids handled since the last hand-over
 - Up to: `seat/architect/27`; `atrio-20261222-22/architect/88`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/48`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/48`; `atrio-20261223-1/tl/153`; `atrio-20261223-3/tl/1`; `atrio-20261223-4/tl/1`; `atrio-20261223-5/tl/1`; `atrio-20261223-2/vscode-tl/11`. Next brief id: `atrio-20261223-6`.
