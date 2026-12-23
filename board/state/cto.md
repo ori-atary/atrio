@@ -76,7 +76,7 @@ Last event covered: 2026-12-23 22:41 local: `-24/bench/73`: the result of the th
 ## Lessons
 - No brief and no ruling of mine sends a Team Lead back to ask inside its grant. A push during a merge run: none when the TL asks.
 - Give him a safer guess of my own beside a lead's time: today's slipped four times. Never type a time: take it from `date`.
-- The commit guard misreads "-a" inside a path or a message: stage named paths, look at what is staged, then a plain commit.
+- The commit guard misreads "-a" inside a path or a message: stage named paths, look at what is staged and STOP if another role's file stands there, then a plain commit. At 22:42 on 23 December my commit took the TL's three staged files with it (0320f8b5; the TL is told).
 - One process for each of 200 files takes minutes on this PC: search with one call.
 - Read a brief's hard lines before each ruling on it, and every file of a diff before a go. "Passed" is not "works".
 
