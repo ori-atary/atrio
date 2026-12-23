@@ -59,7 +59,7 @@ Last event covered: 2026-12-23 23:02 local: `-24/bench/75`: the bench's own read
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/33`; `atrio-20261222-22/architect/118`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/75`; `atrio-20261223-1/tl/223`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its three messages on CEO-15, the last: 0.8.0 is out. Next brief id: `atrio-20261223-7`.
+- Up to: `seat/architect/33`; `atrio-20261222-22/architect/119`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/75`; `atrio-20261223-1/tl/223`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its three messages on CEO-15, the last: 0.8.0 is out. Next brief id: `atrio-20261223-7`.
 
 ## Messages drafted, not sent
 - None.
