@@ -3,14 +3,14 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 05:38 local: all is clear for the freeze from my side at `864ba0a5` (`-22/architect/41`, `joined-2.md` section 30); the TL freezes when its two live messages end soundly. A later change of the engine, the task command or the guard: read its diff first.** The CTO accepted `protocol.md` and `helpers.md` as proposals to the CEO. Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
+**Last event covered: 2026-12-23, 06:05 local: live faults 7 and 8 (`-23-1/tl/62`) are ruled in `joined-2.md` section 31 (`-22/architect/42`). The TL builds the mends, then sends the head: read that diff at once, before the freeze. At `864ba0a5` all the rest was clear from my side.** The CTO accepted `protocol.md` and `helpers.md` as proposals to the CEO. Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
 timed out, nothing merged; it runs again after the engine's test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
 
 **Next, in order:**
 0. **First: brief `atrio-20261222-22`, 2.9's team engine, being BUILT on local branches** (brief `atrio-20261223-1`, to the TL, whose time for the first run is about 04:45). All papers are in the private folder `team-engine/`. **`joined-2.md` is the lanes' contract:** section 14 the interfaces, 16 the CTO's six mends and the second attack, 17 the Team Lead's two calls,
-   the Architect's place and the rule for core tasks, 18 and 19 the third attack (their parts B are owed before `main`), 20 when an undecided point stops a job, 21 when the owner is asked, 22 the engine's code read, 23 a wrong class, 24 and 25 the task command's code read, 26 and 27 a contradiction on the card, 28 a job's total, 29 and 30 the sixth fault; a later section wins. `task-command.md` (third version) is contract too. Beside them: `role-texts.md`, `mends.md` (rulings on the attacks); `choices.md` is never shown to an attacker.
+   the Architect's place and the rule for core tasks, 18 and 19 the third attack (their parts B are owed before `main`), 20 when an undecided point stops a job, 21 when the owner is asked, 22 the engine's code read, 23 a wrong class, 24 and 25 the task command's code read, 26 and 27 a contradiction on the card, 28 a job's total, 29 and 30 the sixth fault, 31 the seventh and eighth; a later section wins. `task-command.md` (third version) is contract too. Beside them: `role-texts.md`, `mends.md` (rulings on the attacks); `choices.md` is never shown to an attacker.
    **NEXT, in this order:**
    (a) **always first: a lane's misfit or a question on the test version.** The contract changes only for a misfit or a real loss; each change goes to the TL by its line, and a change to the journal's fields also to the vscode Team Lead (`atrio-20261223-2/cto/1`);
    (b) the CEO's words on `helpers.md` and `protocol.md`, when the CTO brings them;
@@ -54,10 +54,10 @@ None that waits for an answer.
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-22/cto/8` (its point 3, item 176, owed), `/cto/9` (the `dev` consult owed), `/cto/10`, `/cto/11`, `/cto/12` to `/cto/14`; `atrio-20261223-1/cto/7`; `atrio-20261223-2/cto/1` (standing, see (a)); the hold `benchmark-figures`, no id.
-- The TL: `atrio-20261223-1/tl/5`, `tl/8`, `tl/10`, `tl/11`, `tl/14`, `tl/17`, `tl/20`, `tl/23`, `tl/25`, `tl/26`, `tl/29`, `tl/33`, `tl/34`, `tl/35`, `tl/37`, `tl/40`, `tl/41`, `tl/42`, `tl/44`, `tl/45`, `tl/47`, `tl/49`, `tl/51`, `tl/53`, `tl/54`, `tl/55`, `tl/57`, `tl/58`, `tl/60`, `tl/61`, `tl/31`, `tl/32` (counted in `team-engine/sound-stops.md`), all answered or taken.
+- The TL: `atrio-20261223-1/tl/5`, `tl/8`, `tl/10`, `tl/11`, `tl/14`, `tl/17`, `tl/20`, `tl/23`, `tl/25`, `tl/26`, `tl/29`, `tl/33`, `tl/34`, `tl/35`, `tl/37`, `tl/40`, `tl/41`, `tl/42`, `tl/44`, `tl/45`, `tl/47`, `tl/49`, `tl/51`, `tl/53`, `tl/54`, `tl/55`, `tl/57`, `tl/58`, `tl/60`, `tl/61`, `tl/62`, `tl/31`, `tl/32` (counted in `team-engine/sound-stops.md`), all answered or taken.
 - The bench TL: none.
 - Earlier ids: this file at `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/42`; `-23-2/architect/3` (to the vscode Team Lead: the journal's new fields); `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
+- Next ids of mine: `-22-22/architect/43`; `-23-2/architect/3` (to the vscode Team Lead: the journal's new fields); `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
   `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`; `seat/architect/27`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
