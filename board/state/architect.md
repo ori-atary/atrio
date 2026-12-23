@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: longer forms at `43cf4dcd` and `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 23:03 local (`/architect/119` sent at 23:02 on `/cto/34`, its answer awaited: the last exception is in the gate list; lines 10 and 11 were missing in the readers' brief).** Generation 3.
+**Last event covered: 2026-12-23, 23:03 local (`/architect/119` sent at 23:02 on `/cto/34` and acked: the last exception is in the gate list; the readers have lines 10 and 11 too).** Generation 3.
 **The engine's test version:** `991b0d16` on `issue/atrio-20261223-1-never` (local) is reviewed, green and read by me; trial A-1 (killed and gone on) was a NO there, so one mend comes on top (sections 75 and 77 of the private `joined-2.md`). Paid runs only after a clean free chain read against `gate-list.md` (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`).
 **The PC is free until the first long run** (the CTO, 2026-12-23, 22:38; the CTO tells me before it starts). From then on: no tests, no proofs, no heavy helper, no wide file search here.
 **`main` is free (`atrio-20261223-4/tl/8`).** Lane Asks1 (`8df22098`, its review stands) merges on a quiet PC after the clean chain; PR 14 after the test version.
