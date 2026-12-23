@@ -46,10 +46,10 @@ Last event covered: 2026-12-23 09:12 local, and `bench/23` after it: THE CEO ASK
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261223-1/cto/9`, brief `atrio-20261223-3`, `-22/cto/17`, `-22/cto/18`.
+- `atrio-20261223-1/cto/9` and brief `atrio-20261223-3` (TL).
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/26`; `atrio-20261222-22/architect/55`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/23`; `atrio-20261223-1/tl/104`; `atrio-20261223-2/vscode-tl/6`. Next brief id: `atrio-20261223-4`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/58`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/23`; `atrio-20261223-1/tl/104`; `atrio-20261223-2/vscode-tl/7`. Next brief id: `atrio-20261223-4`.
 
 ## Messages drafted, not sent
 - None.
