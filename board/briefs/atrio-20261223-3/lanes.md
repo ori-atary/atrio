@@ -23,6 +23,7 @@ Written by the Team lead. No detail of a guard gap stands here before its fix is
 
 ## Lane states
 
+- 2026-12-23 08:39 UTC Lane Retro: FAIL at f2119f4a, two small must-fixes (one unusual commit ends the listing in a traceback; a plain status rewrites the project's index), record board/reviews/issue-atrio-20261223-3-retro-f2119f4a.md. A fresh narrow worker mends both, with S1 to S3 and N1, N5.
 - 2026-12-23 08:16 UTC Lane Retro is built at f2119f4a and pushed: 155k tokens at its end, 20 minutes, against two hours guessed; its own and the touched files' tests green (195). A fresh reviewer reads it. The first run's page is outside the branch, for the CTO after the review.
 - 2026-12-23 07:56 UTC GuardFit and Retro run, one worker each, from `main` at a8155f5b and its successor; estimates 3M and 4M tokens as in the brief, about two hours each, my guess.
 - 2026-12-23 07:22 UTC Brief taken (`atrio-20261223-1/tl/107`). Both lanes open right after the Team lead's window has compacted.
