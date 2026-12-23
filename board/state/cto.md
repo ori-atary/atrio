@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 23:27 local: handed over in place. Before it: `-24/bench/78` answered (`-24/cto/35`): the plain runs of the three bugs are being prepared.
+Last event covered: 2026-12-23 23:29 local: `-24/bench/79` answered (`-24/cto/36`): how a long run goes on after its token is shown with made-up tokens (at most one task's work is lost, the cut's time counts). Handed over in place at 23:28.
 
 ## First, after a boot
 - **The night runs by itself; nobody waits for me** until the clean chain has ended. Then "Mine next", 1.
@@ -18,7 +18,7 @@ Last event covered: 2026-12-23 23:27 local: handed over in place. Before it: `-2
   3. the WHOLE chain again on it, started by the bench without asking me, about 1.5 to 4 hours; the kill run beside it, green before any counted run; trials A, B, D, E on the new head;
   4. the sign-in renews at about 05:45; a job of the bench watches it. If it fails, only he can sign in again.
 - **The gate, step by step** (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`): I open each step only on a filled `gate-list.md` (private `team-engine/`), its STOP lines checked by fresh helpers of mine. **Step 1,** the three bugs on 991b0d16, ran 22:06 to 22:36, its stop is passed with four known points; he has the result, before and after too (the benchmark's `personal/three-bugs-991b0d16.md`, private `long-test/step1-*.md`). **Step 2** the long test's run 1. **Step 3** runs 2 and 3. After each: my check and a word to him.
-- **Before step 2 the bench also shows:** how a long run that outlasts the 8-hour token goes on and how its time is counted; the service switches that could touch the work (`long-test-switches.md`); the sha256 of all 72 files before and after each long run; that its runner copes with the new word `how: time`.
+- **Before step 2 the bench also shows:** the service switches that could touch the work (`long-test-switches.md`); the sha256 of all 72 files before and after each long run; that its runner copes with the new word `how: time`.
 - **THE PANEL'S TWO QUIET SETTINGS ARE SET** since 21:56 (CEO-14: `atrio.pollSeconds` 300, `atrio.activityHours` 1, in the user settings of VS Code on this PC); I take both out after the last timed run. During a timed run: few board pushes, no suite, no kill loop, no other project's tests.
 - **The API key stays closed,** but for the stand-in for the owner (cents, a stop at 1 dollar). Paid extra usage of the plan may be used (CEO-11); one line to him when a run first passes the limit.
 - **Times told to him (my guesses):** the new version 01:30 to 02:30; the chain done 04:00 to 06:00; on Thursday morning the helpers' check, then the three bugs again; the first long run on Thursday afternoon, 24 December, at the earliest.
@@ -43,7 +43,7 @@ Last event covered: 2026-12-23 23:27 local: handed over in place. Before it: `-2
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/18`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
 - **Architect** ("Atrio architect agent"): next `-22/cto/39`, `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): next `-24/cto/36`, `-10/cto/14`, `-14/cto/48`.
+- **bench TL** ("ATRIO bench team leader"): next `-24/cto/37`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/13`, `-18/cto/6`.
 
 ## Work in flight
@@ -51,7 +51,7 @@ Last event covered: 2026-12-23 23:27 local: handed over in place. Before it: `-2
 - Briefs: `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6` (its pull requests), `-10`, `-14`, `-17`; `-16` (the plugin) waits, not sent. Where each stands: `board/BOARD.md`, "In flight".
 
 ## Decisions and where each is recorded
-- `board/decisions/`, by date. Rulings: at the end of their briefs; `-24/cto/30` to `/cto/35` stand only in the messages and here. Models: `2026-12-22-go-models-5-6.md`.
+- `board/decisions/`, by date. Rulings: at the end of their briefs; `-24/cto/30` to `/cto/36` stand only in the messages and here. Models: `2026-12-22-go-models-5-6.md`.
 
 ## Messages received, not yet handled
 - None.
@@ -60,7 +60,7 @@ Last event covered: 2026-12-23 23:27 local: handed over in place. Before it: `-2
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/33`; `atrio-20261222-22/architect/121`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/78`; `atrio-20261223-1/tl/228`; `-3/tl/1`; `-4/tl/7`; `-5/tl/4`; `-6/tl/1`; `-2/vscode-tl/14` and its messages on CEO-15 and the release. Next brief id: `atrio-20261223-7`.
+- Up to: `seat/architect/33`; `atrio-20261222-22/architect/121`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/79`; `atrio-20261223-1/tl/228`; `-3/tl/1`; `-4/tl/7`; `-5/tl/4`; `-6/tl/1`; `-2/vscode-tl/14` and its messages on CEO-15 and the release. Next brief id: `atrio-20261223-7`.
 
 ## Messages drafted, not sent
 - None.
