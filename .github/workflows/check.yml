@@ -60,17 +60,18 @@ jobs:
       - name: Install pytest
         run: python -m pip install pytest
       # The reports stand outside the checkout, so no test that walks it sees them.
-      - name: List the tests that exist
-        if: matrix.part == 1
-        shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/report"
-          python -m pytest skills tools -qq -p no:cacheprovider -p tools.check_parts --collect-only --all-names "$RUNNER_TEMP/report/all.txt"
       - name: Run this part of the suite
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/report"
           python -m pytest skills tools -q -p no:cacheprovider -p tools.check_parts --part ${{ matrix.part }}/${{ matrix.of }} --ran-names "$RUNNER_TEMP/report/ran.txt" --junitxml="$RUNNER_TEMP/report/junit.xml"
+      # After the suite, so a file that cannot be collected is named by the suite's report in part 1 too.
+      - name: List the tests that exist
+        if: always() && matrix.part == 1
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/report"
+          python -m pytest skills tools -qq -p no:cacheprovider -p tools.check_parts --collect-only --all-names "$RUNNER_TEMP/report/all.txt"
       - name: Name the failed tests
         if: always()
         shell: bash

@@ -94,3 +94,23 @@ def test_the_workflow_runs_the_parts_the_program_expects():
     entries = re.findall(r"- \{os: ([\w-]+), part: (\d+), of: (\d+)\}", text)
     want = [(system, str(k), str(n)) for system, n in check_parts.PARTS.items() for k in range(1, n + 1)]
     assert sorted(entries) == sorted(want)
+
+
+def _job(name):
+    """The lines of one job of the workflow, without comments and blank lines."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    body = re.search(r"^  %s:\n((?:    .*\n|\s*\n)+)" % name, text, re.M).group(1)
+    return "".join(line + "\n" for line in body.splitlines() if line.strip() and not line.strip().startswith("#"))
+
+
+def test_part_1_lists_the_tests_after_it_ran_its_own():
+    job = _job("suite")
+    listing = "      - name: List the tests that exist\n        if: always() && matrix.part == 1\n"
+    assert job.index("      - name: Run this part of the suite\n") < job.index(listing)
+
+
+def test_the_last_job_waits_for_the_parts_and_is_red_when_one_is_not_green():
+    job = _job("whole")
+    assert "\n    needs: suite\n    if: ${{ !cancelled() }}\n" in job
+    assert ("      - name: Every part is green\n        if: needs.suite.result != 'success'\n        shell: bash\n"
+            "        run: |\n          echo \"::error::a part of the suite is not green\"\n          exit 1\n") in job
