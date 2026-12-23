@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-24 01:07 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
+Refreshed: 2026-12-24 01:27 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
 
 ## Decisions waiting
 
@@ -36,7 +36,7 @@ Coming, not yet asked: the engine's merge to `main` (after the test and a passed
 
 ## Next for the CEO
 
-- **Today, 24 December:** the new test version of 2.9 is frozen (00:24) and the practice of eight tasks runs on it. If it is clean: the three bugs once more, about 06:00, then the first long run, in the morning at the earliest, by a safer guess in the afternoon (all guesses). Next for him: his other projects rest from 05:45. So what: it is the first fair measure of 2.9, and it costs no API credit.
+- **Today, 24 December:** the practice on the new test version is clean. The three bugs run at about 02:45, or after 05:45 if the PC is not quiet; then the first long run on his sign-in of about 07:30 (guesses). So what: it is the first fair measure of 2.9, and it costs no API credit.
 - **The flow's four points are accepted** (`2026-12-23-yes-four-points-architect-designs-large-work-and-time-not-budget.md`; item 177): the text goes into the standard and the roles in an `/atrio` window after the test. New in the engine: large or core work starts only on the Architect's design, and time takes the place of budgets. So what: big work is designed before it is built, every time.
 - **One list of all that needs him** (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`; item 179): the Architect writes the form now; ATRIO and panel 0.8.0 build it right after the engine's test version. So what: he answers several asks at once, and none is lost.
 - **2.9, the release:** the long test comes first (`2026-12-24-long-test-first-then-release-2-9.md`); after it and the engine's merge, one `/atrio` window for the governing texts, then the release. So what: it decides how the roles talk, and what every job costs. After it 2.10, 2.11 and so on; version 3 waits until after a lot of benchmarking (`2026-12-24-versions-stay-on-2-9-until-much-benchmarking.md`).
