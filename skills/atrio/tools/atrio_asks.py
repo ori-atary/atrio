@@ -63,18 +63,40 @@ _BULLET = re.compile(r"[-*] (?:\*\*)?CEO-([0-9]+)(?:\*\*)?(?: r[0-9]+)?(?: \([^(
 _HEADING = re.compile(r"##\s+Decisions waiting\b", re.I)
 # A template line in angle brackets: `<`, words with a space in them, `>`. Text in backticks is left out first.
 _UNFILLED = re.compile(r"<(?![\s=])[^<>\n]*\s[^<>\n]*(?<![\s=-])>")
-# A currency's word, code or sign, in any case, as a word of its own or joined to digits ("70usd", "7kusd"). A number is
-# not asked for: no list of the ways to write an amount ends, and an honest sentence costs one --plain. The Hebrew words
-# are the shekel, the dollar and the euro with their short forms, after up to three prefix letters. They are written as
-# escapes: the shipped copy stays inside the merge tool's allowed text.
-_MONEY = re.compile(
-    "[$\u00a2-\u00a5\u20a0-\u20cf]"
-    "|(?:(?<![a-z])|(?<=\\d[kmb]))(?:usd|eur|gbp|ils|nis|chf|aud|cad|nzd|jpy|cny|inr|sek|nok|dkk|dollars?|euros?|pounds?"
-    "|sterling|pence|quid|bucks?|cents?|shekels?|shekalim|francs?|yen|yuan|rupees?)(?![a-z])"
-    "|(?<![\u05d0-\u05ea])[\u05d5\u05d4\u05d1\u05dc\u05db\u05de\u05e9]{0,3}"
-    "(?:\u05e9\u05e7\u05dc(?:\u05d9\u05dd?)?|\u05e9[\"'.\u05f3\u05f4\u2018-\u201d]{0,2}\u05d7"
-    "|\u05d3\u05d5\u05dc\u05e8(?:\u05d9\u05dd?)?|\u05d3\u05d5\u05dc['\u05f3\u2019]"
-    "|\u05d9\u05d5\u05e8\u05d5|\u05d0\u05d9\u05e8\u05d5)(?![\u05d0-\u05ea])", re.I)
+# What names a currency, in any case. A number is not asked for: no list of the ways to write an amount ends, and an
+# honest sentence costs one --plain. Three kinds:
+# - A sign stops everywhere.
+# - A word stops anywhere, also inside another word. Where that would catch common words ("percent", "bucket", "France",
+#   "neuron", the Hebrew for "events") it stops as a word of its own, with digits, a size or a number word joined to it.
+# - A code stops as a whole word, once a size before it and a plural s are taken off ("70 kUSD"). "mils", "baud" and
+#   "Mrs" are such a size and a code too, so for those three codes the size counts only after a number. Five number words
+#   may be joined to a code; "ten" may not ("tennis").
+# Hebrew is written as escapes: the shipped copy stays inside the merge tool's allowed text.
+_SIZE = "(?:k|mn?|bn?)"
+_BIG = "(?:hundred|thousand|million|billion|grand)"
+_NUMBER = ("(?:%s|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty"
+           "|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|trillion)" % _BIG)
+_MONEY = re.compile("|".join([
+    "[$\u00a2-\u00a5\u20a0-\u20cf]",
+    "dollar|shekel|shekalim|agorot|sterling|rupee|yuan|eurocent",
+    "(?<![a-z])%s*%s?(?:(?:euro|pound|quid|buck|cent|franc|yen)s?|pence)%s*(?![a-z])" % (_NUMBER, _SIZE, _NUMBER),
+    "(?<![a-z])%s*(?:%s?(?:usd|eur|gbp|nis|chf|cad|nzd|jpy|cny|inr|sek|nok|dkk|pln|sgd|hkd)s?|(?:ils|aud)s?|rs)(?![a-z])"
+    % (_BIG, _SIZE),
+    "\\d[\\W_]*%s(?:(?:ils|aud)s?|rs)(?![a-z])" % _SIZE,
+    # Hebrew, anywhere: shekel, its short form with a mark, dollar, euro (not in "neuron"), agora and agorot
+    "\u05e9\u05e7\u05dc|\u05e9[\"'\u05f3\u05f4\u2018-\u201d]{1,2}\u05d7|\u05d3\u05d5\u05dc\u05e8"
+    "|(?<!\u05e0)\u05d9\u05d5\u05e8\u05d5|\u05d0\u05d2\u05d5\u05e8(?:\u05d4|\u05d5\u05ea)",
+    # Hebrew, a word of its own after up to three prefix letters or a number word: the short forms of shekel, dollar and
+    # agorot, the other spelling of euro, cent, and pound in three words and a short form
+    "(?:(?<![\u05d0-\u05ea])[\u05d5\u05d4\u05d1\u05dc\u05db\u05de\u05e9]{0,3}|\u05de\u05d0\u05d4|\u05de\u05d0\u05d5\u05ea"
+    "|\u05d0\u05dc\u05e3|\u05d0\u05dc\u05e4\u05d9\u05d9?\u05dd|\u05de\u05d9\u05dc\u05d9\u05d5\u05df"
+    "|\u05de\u05d9\u05dc\u05d9\u05d0\u05e8\u05d3|\u05e2\u05e9\u05e8|\u05e2\u05e9\u05e8\u05d9\u05dd|\u05e9\u05dc\u05d5\u05e9\u05d9\u05dd"
+    "|\u05d0\u05e8\u05d1\u05e2\u05d9\u05dd|\u05d7\u05de\u05d9\u05e9\u05d9\u05dd|\u05e9\u05d9\u05e9\u05d9\u05dd"
+    "|\u05e9\u05d1\u05e2\u05d9\u05dd|\u05e9\u05de\u05d5\u05e0\u05d9\u05dd|\u05ea\u05e9\u05e2\u05d9\u05dd)"
+    "(?:\u05e9[\"'.\u05f3\u05f4\u2018-\u201d]{0,2}\u05d7|\u05d3\u05d5\u05dc['\u05f3\u2019]|\u05d0\u05d2['\u05f3\u2019]"
+    "|\u05d0\u05d9\u05e8\u05d5|\u05e1\u05e0\u05d8(?:\u05d9\u05dd)?|\u05e4\u05d0\u05d5\u05e0\u05d3(?:\u05d9\u05dd)?"
+    "|\u05dc\u05d9\u05e8(?:\u05d4|\u05d5\u05ea)|\u05e9\u05d8\u05e8\u05dc\u05d9\u05e0\u05d2"
+    "|\u05dc\u05d9\u05e9[\"\u05f4\u201d]\u05d8)(?![\u05d0-\u05ea])"]), re.I)
 
 
 class Stop(Exception):
@@ -493,6 +515,10 @@ def _unrevised(project, asks):
     not. "new": this revision was never committed, so there is nothing to compare it with."""
     if not asks:
         return {}
+
+    def git(*args, **kwargs):
+        return atrio_paths.run_git(args, cwd=project, capture_output=True, timeout=GIT_TIMEOUT, **kwargs)
+
     names = "".join("HEAD:./%s/CEO-%d.md\n" % (asks_rel(project), n) for n in asks)
 
     def said(ask):
@@ -501,21 +527,28 @@ def _unrevised(project, asks):
 
     out = {}
     try:
-        done = atrio_paths.run_git(["cat-file", "--batch"], cwd=project, input=names.encode("utf-8"),
-                                   capture_output=True, timeout=GIT_TIMEOUT)
+        done = git("cat-file", "--batch", input=names.encode("utf-8"))
         if done.returncode:
             return None
-        rest = done.stdout
+        rest, missing = done.stdout, []
         for n, now in asks.items():  # a reply for each name, in order: "<name> missing", or "<id> blob <size>", the text
             head, _, rest = rest.partition(b"\n")
             out[n] = "new"
             if head.endswith(b" missing"):
+                missing.append("./%s/CEO-%d.md" % (asks_rel(project), n))
                 continue
             size = int(head.split()[2])
             was, rest = Ask(rest[:size].decode("utf-8", "replace"), n), rest[size + 1:]
             if was.title and not any("template line" in m for _, m in was.faults) \
                     and was.keys.get("rev") == now.keys.get("rev"):
                 out[n] = "same" if said(was) == said(now) else "changed"
+        if missing:  # git says "missing" of a damaged object too: only a commit without the path is "new"
+            listed = git("ls-tree", "--name-only", "HEAD", "--", *missing)
+            if listed.returncode:  # an error, unless the branch has no commit yet: it has a name and stands nowhere
+                if git("symbolic-ref", "-q", "HEAD").returncode or git("rev-parse", "-q", "--verify", "HEAD").returncode != 1:
+                    return None
+            elif listed.stdout.strip():
+                return None
     except Exception:  # noqa: BLE001 - no git, a slow one, or a reply that is not its form: no comparison was made
         return None
     return out

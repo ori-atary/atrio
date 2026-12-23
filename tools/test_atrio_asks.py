@@ -342,6 +342,23 @@ def test_an_ask_never_committed_goes_on_with_its_line(project, capsys):
     assert code == 0 and note % 3 in out and "git did not answer" not in out, out
 
 
+@pytest.mark.parametrize("harm", ["ask", "folder", "tree", "commit", "elsewhere", "branch"])
+def test_a_damaged_repository_is_no_answer_and_not_never_committed(project, capsys, harm):
+    slipped(project, capsys)
+    name = {"ask": "HEAD:%s/CEO-1.md" % ASKS, "folder": "HEAD:" + ASKS, "tree": "HEAD^{tree}", "commit": "HEAD"}.get(harm)
+    if name:
+        found = subprocess.run(["git", "rev-parse", name], cwd=project, capture_output=True, text=True, check=True).stdout
+        thing = project / ".git/objects" / found[:2] / found.strip()[2:]
+        thing.chmod(0o644)
+        thing.unlink()
+    else:
+        branch = subprocess.run(["git", "symbolic-ref", "HEAD"], cwd=project, capture_output=True, text=True, check=True)
+        put(project, ".git/" + branch.stdout.strip(), "1" * 40 + "\n" if harm == "elsewhere" else "")
+    path, before = answers(project, message(["CEO-1 r1: B\n"])), text(project, 1)
+    code, out = run(project, capsys, "take", path, "--write")
+    assert code == 1 and "git did not answer" in out and "never committed" not in out and text(project, 1) == before, out
+
+
 def test_asks_in_a_project_below_the_git_root_are_compared(project, capsys):
     tb.init(project.parent)
     shutil.rmtree(project / ".git")
@@ -512,32 +529,59 @@ def test_money_is_not_written_before_the_cto_says_where(project, capsys, words):
     assert not (project.parent / "config").exists()
 
 
+# Every spelling that a review of this program named, and those of each rule beside them.
 @pytest.mark.parametrize("words", [
-    # with a number, on either side, joined or not
-    "up to 70 usd", "70 nis", "70USD", "7k usd", "7kusd", "70 eur", "70 ils", "70NIS", "usd70", "Usd 70", "CHF 40",
-    "30 quid", "60 cents", "70 euro", "70euros", "70-dollar cap", "Euro 70 at most", "EURO 70", "euro: 70", "usd: 70", "usd=70",
-    "70k$", "70 us$", "US$70", "70,- eur", "70 AUD", "CAD 70", "GBP 70", "$ 70", "70 \u20ac", "\u00a370", "\u20aa70",
-    # with a number in words, or with none
-    "up to fifty euro", "twenty euro", "a couple of euro", "a thousand euro", "fifty usd", "fifty quid", "a few bucks",
-    "one buck", "some shekels", "a pound", "in dollars",
-    # an honest sentence: it costs one --plain
+    # a number and a code, on either side, joined or not, in any case
+    "up to 500 usd", "500 nis", "500USD", "500NIS", "500 eur", "500 ils", "usd500", "CHF 40", "Usd 70", "usd: 500",
+    "usd=500", "500 AUD", "CAD 500", "GBP 70", "500,- eur", "7k usd", "5kusd", "70 PLN", "70 SGD", "HKD 70", "Rs 500",
+    "500rs", "70 usds", "70 USDs",
+    # a size before the code, joined to it or to the number or to neither
+    "up to 70 kUSD a month", "70 KUSD", "70 kEUR", "70 KNIS", "70 MNIS", "70 KILS", "70 MILS", "1.2 MUSD",
+    "1.2 mnEUR", "2 bnUSD", "70kUSD", "70 k USD", "70 k\u20aa", "a few kUSD", "9600baud", "70k AUD", "70 KAUD",
+    # signs
+    "500 \u20ac", "\xa370", "\u20aa70", "70k$", "500 us$", "US$70", "$ 70", "set $PY first",
+    # words, with a number
+    "50 cents", "20 quid", "5 pounds", "70 euro", "70euros", "70-dollar cap", "Euro 500 at most", "EURO 500",
+    "euro: 500", "agorot 70", "70 agorot", "5kpounds", "70 keuro", "70 eurocents", "petrodollars",
+    # words, with a number in words or none
+    "up to fifty euro", "twenty euro", "up to ten euro", "a couple of euro", "a thousand euro", "fifty usd",
+    "fifty quid", "a few bucks", "one buck", "some shekels", "a pound", "in dollars", "hundreddollars", "hundredeuro",
+    "fiftyquid", "tencents", "thousandusd", "hundrednis", "twentyfiveeuros",
+    # honest sentences that cost one --plain
     "the nis file", "the euro sign in the page", "see usd and chf in the list", "a quid pro quo", "per cent",
-    "my 2 cents: go", "the nis2 directive", "5 eur-lex pages", "set $PY first",
-    # Hebrew: the shekel, the dollar and the euro, their short forms, with prefix letters
-    "70 \u05e9\u05e7\u05dc", "\u05d1\u05e9\u05e7\u05dc\u05d9\u05dd", "70\u05e9\u05e7\u05dc",
-    "70 \u05e9\"\u05d7", "70 \u05e9\u05f4\u05d7", "70 \u05e9'\u05d7", "70 \u05e9''\u05d7", "70 \u05e9\u05f3\u05d7",
-    "70 \u05e9\u201d\u05d7", "70 \u05e9\u05d7", "70 \u05d3\u05d5\u05dc\u05e8", "70 \u05d3\u05d5\u05dc'",
-    "\u05d7\u05de\u05d9\u05e9\u05d9\u05dd \u05d3\u05d5\u05dc\u05e8", "\u05d3\u05d5\u05dc\u05e8 70",
+    "my 2 cents: go", "the nis2 directive", "read page 3 nis folder", "5 eur-lex pages", "pound the table",
+    "\u05de\u05e9\u05e7\u05dc",
+    # Hebrew: the shekel and its short forms
+    "70 \u05e9\u05e7\u05dc", "\u05d1\u05e9\u05e7\u05dc\u05d9\u05dd", "70\u05e9\u05e7\u05dc", "70 \u05e9\"\u05d7",
+    "70 \u05e9\u05f4\u05d7", "500 \u05e9'\u05d7", "500 \u05e9''\u05d7", "70 \u05e9\u05f3\u05d7",
+    "70 \u05e9\u201d\u05d7", "70 \u05e9\u05d7", "\u05d0\u05dc\u05e3\u05e9\u05d7",
+    # Hebrew: the dollar and the euro
+    "500 \u05d3\u05d5\u05dc\u05e8", "70 \u05d3\u05d5\u05dc'",
+    "\u05d7\u05de\u05d9\u05e9\u05d9\u05dd \u05d3\u05d5\u05dc\u05e8", "\u05de\u05d0\u05d4 \u05d3\u05d5\u05dc\u05e8",
+    "\u05d0\u05dc\u05e4\u05d9\u05d9\u05dd \u05d3\u05d5\u05dc\u05e8",
+    "\u05d7\u05de\u05e9 \u05de\u05d0\u05d5\u05ea \u05d3\u05d5\u05dc\u05e8", "\u05d3\u05d5\u05dc\u05e8 70",
     "\u05db\u05de\u05d4 \u05d3\u05d5\u05dc\u05e8\u05d9\u05dd", "\u05d4\u05d3\u05d5\u05dc\u05e8",
-    "70 \u05d9\u05d5\u05e8\u05d5", "\u05d9\u05d5\u05e8\u05d5 70", "70 \u05d0\u05d9\u05e8\u05d5"])
+    "\u05de\u05d0\u05d4\u05d3\u05d5\u05dc\u05e8", "500 \u05d9\u05d5\u05e8\u05d5", "\u05d9\u05d5\u05e8\u05d5 70",
+    "\u05d0\u05dc\u05e3\u05d9\u05d5\u05e8\u05d5", "70 \u05d0\u05d9\u05e8\u05d5", "\u05d0\u05d9\u05e8\u05d5 70",
+    "\u05d0\u05dc\u05e3\u05d0\u05d9\u05e8\u05d5",
+    # Hebrew: cent, agorot and pound
+    "70 \u05e1\u05e0\u05d8", "\u05e1\u05e0\u05d8\u05d9\u05dd", "\u05de\u05d0\u05d4\u05e1\u05e0\u05d8",
+    "70 \u05d0\u05d2\u05d5\u05e8\u05d5\u05ea", "\u05d0\u05d2\u05d5\u05e8\u05d4", "70 \u05d0\u05d2'",
+    "70 \u05e4\u05d0\u05d5\u05e0\u05d3", "\u05d1\u05e4\u05d0\u05d5\u05e0\u05d3\u05d9\u05dd",
+    "70 \u05dc\u05d9\u05e8\u05d5\u05ea", "\u05dc\u05d9\u05e8\u05d4", "70 \u05dc\u05d9\u05e9\"\u05d8"])
 def test_any_word_code_or_sign_of_a_currency_is_held(words):
     assert aa._money("CEO-1", [words])
 
 
+# "up to 500", "5k" and "5 grand" are the named limits: a number with no currency beside it.
 @pytest.mark.parametrize("words", [
-    "Yes, go on.", "up to 70", "5k", "5 grand", "run 6M tokens", "3 pounding tests", "details 5 and 6",
-    "3 eurozone pages", "20 percent", "the centre", "a neuron", "Denis and Tunis", "cadence 5", "audit 7", "buckets",
-    "make 5 \u05d0\u05d9\u05e8\u05d5\u05e2\u05d9\u05dd", "\u05de\u05e9\u05d7\u05e7", "\u05e9\u05d7\u05d5\u05e8"])
+    "Yes, go on.", "up to 500", "5k", "5 grand", "run 6M tokens", "3 pounding tests", "a compound of 5",
+    "details 5 and 6", "3 eurozone pages", "European", "a neuron", "20 percent", "the centre", "5 recent ones",
+    "a century", "buckets", "in France", "liquid", "a hyena", "Denis and Tunis", "tennis", "cadence 5", "audit 7",
+    "the mils and the baud rate", "Mrs Levi", "3 RSS feeds", "make 5 \u05d0\u05d9\u05e8\u05d5\u05e2\u05d9\u05dd",
+    "\u05de\u05e9\u05d7\u05e7", "\u05e9\u05d7\u05d5\u05e8", "\u05e0\u05d9\u05d5\u05e8\u05d5\u05df",
+    "\u05e0\u05d5\u05d9\u05e8\u05d5\u05df", "'\u05d2\u05d3\u05d5\u05dc'",
+    "5 \u05e1\u05e0\u05d8\u05d9\u05de\u05d8\u05e8", "\u05d0\u05d2'\u05e0\u05d3\u05d4"])
 def test_words_that_name_no_currency_pass(words):
     assert not aa._money("CEO-1", [words])
 
