@@ -36,7 +36,7 @@ Last event covered: 2026-12-23 11:13 local: `-22/architect/78`: 98038eea is good
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261223-1/cto/11`, `atrio-20261223-3/cto/1`, `atrio-20261223-4/cto/2`, `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next rulings `-22/cto/26`, `-19/cto/2`, `-20/cto/4`.
+- **Architect** ("Atrio architect agent"): next rulings `-22/cto/27`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next rulings `-24/cto/15`, `-10/cto/14`, `-14/cto/47`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): light on the PC; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`, `atrio-20261223-2/cto/6`.
 - Sub-project TLs bring questions to me, not to the CEO.
@@ -52,7 +52,7 @@ Last event covered: 2026-12-23 11:13 local: `-22/architect/78`: 98038eea is good
 - None.
 
 ## Messages sent, not yet acknowledged
-- None that needs one.
+- `atrio-20261222-24/cto/14` to the bench TL (11:14).
 
 ## Message ids handled since the last hand-over
 - Up to: `seat/architect/26`; `atrio-20261222-22/architect/78`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/47`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/34`; `atrio-20261223-1/tl/131`; `atrio-20261223-4/tl/1`; `atrio-20261223-2/vscode-tl/10`. Next brief id: `atrio-20261223-5`.
