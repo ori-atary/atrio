@@ -1,0 +1,507 @@
+"""Tests for `tools/merge.py --on-github` and `tools/merge_github.py` (brief atrio-20261223-5, lane Wait).
+
+GitHub is a stand-in that answers for the commit the tool really pushed to a local bare remote. No test goes to the
+network, and no test waits: the clock is the stand-in's.
+"""
+import email.message
+import io
+import json
+import sys
+import urllib.error
+from pathlib import Path
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+import merge as mt  # noqa: E402
+import merge_github as mg  # noqa: E402
+import test_merge as tm  # noqa: E402  (its helpers; importing the module collects none of its tests here)
+
+git, verdict_text, Fixture, BRIEF = tm.git, tm.verdict_text, tm.Fixture, tm.BRIEF
+REAL_ASK = mg.ask
+PASSING = "issue/candidate-tree"
+PAGE = "https://github.com/o/r/actions/runs/7"
+
+
+class Clock:
+    def __init__(self):
+        self.now = 0.0
+
+    def __call__(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    clock = Clock()
+    monkeypatch.setattr(mg, "clock", clock)
+    monkeypatch.setattr(mg, "sleep", clock.sleep)
+    return clock
+
+
+def a_run(sha, branch=PASSING, **changes):
+    run = {"id": 7, "head_sha": sha, "head_branch": branch, "event": "push", "path": mg.WORKFLOW,
+           "status": "completed", "conclusion": "success", "repository": {"full_name": "o/r"},
+           "head_repository": {"full_name": "o/r"}}
+    run.update(changes)
+    return run
+
+
+def a_job(sha, name, **changes):
+    job = {"run_id": 7, "head_sha": sha, "name": name, "status": "completed", "conclusion": "success"}
+    job.update(changes)
+    return job
+
+
+def listed(key, items):
+    return {"total_count": len(items), key: items}
+
+
+class GitHub:
+    """`runs(sha)` and `jobs(sha)` give the answers; `asked` holds every question's address."""
+
+    def __init__(self, sha_of, runs=None, jobs=None):
+        self.sha_of = sha_of
+        self.runs = runs or (lambda sha: listed("workflow_runs", [a_run(sha)]))
+        self.jobs = jobs or (lambda sha: listed("jobs", [a_job(sha, "suite (a part)"), a_job(sha, mg.LAST_JOB)]))
+        self.asked = []
+        self.sha = None
+
+    def __call__(self, url):
+        self.asked.append(url)
+        self.sha = self.sha_of()
+        return self.jobs(self.sha) if "/jobs?" in url else self.runs(self.sha)
+
+
+def passing_on_origin(fx, name=PASSING):
+    return git(fx.remote, "for-each-ref", "--format=%(objectname)", "refs/heads/" + name)
+
+
+@pytest.fixture
+def on_github(tmp_path, monkeypatch, clock):
+    """A fixture whose origin counts as GitHub, a docs branch on it, and the stand-in."""
+    fx = Fixture(tmp_path)
+    for key, value in tm.IDENT.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(mt, "github_origin", lambda repo: ("o", "r"))
+    monkeypatch.setattr(mt, "run_required_check", lambda *_a: pytest.fail("the suite ran on this computer"))
+    monkeypatch.setattr(mt, "run_tests_github_skips", lambda path: "none is marked needs_claude")
+    fx.head = fx.branch("issue/tree", {"docs/new.md": "new\n"})
+    fx.github = GitHub(lambda: passing_on_origin(fx))
+    monkeypatch.setattr(mg, "ask", fx.github)
+    fx.go = lambda: mt.merge(str(fx.main), "issue/tree", fx.head, BRIEF, on_github=True)
+    return fx
+
+
+def nothing_left(fx):
+    assert passing_on_origin(fx) == "", "the passing branch is still on origin"
+    assert mt.read_passing(str(fx.main)) == []
+    assert fx.worktrees() == 1
+
+
+def not_merged(fx, *needles):
+    before = fx.origin_main()
+    with pytest.raises(mt.Refusal) as caught:
+        fx.go()
+    text = str(caught.value)
+    assert fx.origin_main() == before, "a refusal changed origin's main"
+    nothing_left(fx)
+    for needle in needles:
+        assert needle in text, text
+    return text
+
+
+# ------------------------------------------------------------------------------------- green
+
+
+def test_green_takes_exactly_the_checked_commit_to_main(on_github, capsys):
+    fx = on_github
+    base = fx.origin_main()
+    assert fx.go() == mt.EXIT_OK
+    merged = fx.origin_main()
+    assert merged == fx.github.sha, "main is not the commit GitHub was asked about"
+    assert git(fx.remote, "rev-list", "--parents", "-n1", merged).split()[1:] == [base, fx.head]
+    message = git(fx.remote, "log", "-1", "--format=%B", merged)
+    assert "Required check: GitHub's public check (.github/workflows/check.yml), on the passing branch " + PASSING \
+        in message, message
+    assert PAGE in capsys.readouterr().out
+    nothing_left(fx)
+    assert "head_sha=%s&branch=%s&event=push" % (merged, PASSING) in fx.github.asked[0]
+
+
+REAL_SKIPPED = mt.run_tests_github_skips
+
+
+@pytest.mark.parametrize("body,merges", [("pass", True), ("assert False", False)])
+def test_the_tests_github_skips_run_here_on_the_merge_result(on_github, monkeypatch, body, merges):
+    fx = on_github
+    monkeypatch.setattr(mt, "run_tests_github_skips", REAL_SKIPPED)
+    fx.head = fx.branch("issue/tree", {"tools/test_signed_in.py": "import pytest\n\n\n@pytest.mark.needs_claude\n"
+                                       "def test_signed_in():\n    %s\n" % body})
+    fx.records({"board/reviews/v.md": verdict_text("issue/tree", fx.head)})
+    if merges:
+        assert fx.go() == mt.EXIT_OK
+        nothing_left(fx)
+    else:
+        not_merged(fx, "the tests GitHub skips", "1 failed")
+
+
+def test_the_tool_waits_while_the_run_is_missing_or_going(on_github):
+    fx = on_github
+    states = [[], [{"status": "queued", "conclusion": None}], [{"status": "in_progress", "conclusion": None}], [{}]]
+    fx.github.runs = lambda sha: listed("workflow_runs", [a_run(sha, **c) for c in states.pop(0)])
+    assert fx.go() == mt.EXIT_OK
+    assert states == []
+
+
+# ------------------------------------------------------------------------------------- not green
+
+
+@pytest.mark.parametrize("conclusion", ["failure", "cancelled", "skipped", "timed_out", "neutral", None])
+def test_a_run_that_did_not_succeed_is_refused_with_its_failed_jobs_and_page(on_github, conclusion):
+    fx = on_github
+    fx.github.runs = lambda sha: listed("workflow_runs", [a_run(sha, conclusion=conclusion)])
+    fx.github.jobs = lambda sha: listed("jobs", [a_job(sha, "suite (windows, 2 of 5)", conclusion="failure"),
+                                                 a_job(sha, mg.LAST_JOB)])
+    text = not_merged(on_github, "is not green", "'suite (windows, 2 of 5)' ('failure')", PAGE)
+    assert "--on-github" not in text, "a red check must not point to another road"
+
+
+@pytest.mark.parametrize("jobs,needle", [
+    (lambda sha: [a_job(sha, "suite (a part)")], "is not among its jobs"),
+    (lambda sha: [], "is not among its jobs"),
+    (lambda sha: [a_job(sha, mg.LAST_JOB, conclusion="skipped")], "'skipped'"),
+    (lambda sha: [a_job(sha, mg.LAST_JOB), a_job(sha, "plugins", conclusion="failure")], "'plugins' ('failure')"),
+    (lambda sha: [a_job(sha, mg.LAST_JOB, status="in_progress", conclusion=None)], "jobs not green"),
+])
+def test_a_green_run_with_jobs_that_are_not_all_green_is_refused(on_github, jobs, needle):
+    on_github.github.jobs = lambda sha: listed("jobs", jobs(sha))
+    not_merged(on_github, needle, PAGE)
+
+
+def test_one_red_run_among_two_is_refused(on_github):
+    on_github.github.runs = lambda sha: listed("workflow_runs", [
+        a_run(sha, id=6, conclusion="failure"), a_run(sha)])
+    on_github.github.jobs = lambda sha: listed("jobs", [a_job(sha, mg.LAST_JOB, run_id=6)])
+    not_merged(on_github, "is not green", "runs/6")
+
+
+@pytest.mark.parametrize("changes", [
+    {"head_sha": "a" * 40}, {"head_branch": "main"}, {"event": "pull_request"}, {"event": "workflow_dispatch"},
+    {"path": ".github/workflows/other.yml"}, {"repository": {"full_name": "x/r"}},
+    {"head_repository": {"full_name": "fork/r"}},
+])
+def test_a_run_of_something_else_counts_as_no_run(on_github, clock, changes):
+    on_github.github.runs = lambda sha: listed("workflow_runs", [a_run(sha, **changes)])
+    not_merged(on_github, "started no check", "without --on-github")
+    assert mg.NO_RUN_LIMIT <= clock.now < mg.NO_RUN_LIMIT + mg.ASK_EVERY
+
+
+@pytest.mark.parametrize("runs,jobs", [
+    (lambda sha: {}, None),
+    (lambda sha: {"total_count": 2, "workflow_runs": [a_run(sha)]}, None),
+    (lambda sha: listed("workflow_runs", [{"head_sha": sha}]), None),
+    (lambda sha: listed("workflow_runs", ["text"]), None),
+    (lambda sha: listed("workflow_runs", [a_run(sha, repository=None)]), None),
+    (lambda sha: listed("workflow_runs", [a_run(sha, id="7")]), None),
+    (None, lambda sha: {}),
+    (None, lambda sha: {"total_count": 101, "jobs": [a_job(sha, mg.LAST_JOB)]}),
+    (None, lambda sha: listed("jobs", [a_job("a" * 40, mg.LAST_JOB)])),
+    (None, lambda sha: listed("jobs", [a_job(sha, mg.LAST_JOB, run_id=8)])),
+    (None, lambda sha: listed("jobs", [a_job(sha, None)])),
+])
+def test_an_answer_that_cannot_be_read_is_not_green(on_github, runs, jobs):
+    if runs:
+        on_github.github.runs = runs
+    if jobs:
+        on_github.github.jobs = jobs
+    not_merged(on_github, "did not answer %d times" % mg.SILENT_LIMIT, "without --on-github")
+
+
+def test_a_red_run_stays_red_when_its_jobs_cannot_be_read(on_github):
+    on_github.github.runs = lambda sha: listed("workflow_runs", [a_run(sha, conclusion="failure")])
+    on_github.github.jobs = lambda sha: {}
+    not_merged(on_github, "is not green", "could not be read", PAGE)
+
+
+# ------------------------------------------------------------------------------------- no answer
+
+
+def test_github_out_of_reach_stops_with_the_spare_way(on_github, monkeypatch):
+    monkeypatch.setattr(mg, "ask", REAL_ASK)
+    monkeypatch.setattr(mg, "API", "http://127.0.0.1:9")
+    text = not_merged(on_github, "did not answer", "run the same command without --on-github")
+    assert "\n" not in text
+
+
+def test_a_run_with_no_end_stops_after_the_stated_time(on_github, clock):
+    on_github.github.runs = lambda sha: listed("workflow_runs", [a_run(sha, status="in_progress", conclusion=None)])
+    not_merged(on_github, "did not end within 60 minutes", PAGE, "without --on-github")
+    assert clock.now == mg.WAIT_LIMIT
+    # well under GitHub's 60 unsigned questions an hour, which other readers on the same address share
+    assert len(on_github.github.asked) <= 30
+
+
+def limited(seconds):
+    def runs(_sha):
+        raise mg.Limited(seconds)
+    return runs
+
+
+def test_a_used_up_limit_is_waited_out(on_github, clock):
+    fx = on_github
+    answers = [limited(700), lambda sha: listed("workflow_runs", [a_run(sha)])]
+    fx.github.runs = lambda sha: answers.pop(0)(sha)
+    assert fx.go() == mt.EXIT_OK
+    assert clock.now == mg.FIRST_ASK + 700
+
+
+def test_a_limit_that_outlasts_the_wait_stops_at_once(on_github, clock):
+    on_github.github.runs = limited(4000)
+    not_merged(on_github, "limit of questions", "without --on-github")
+    assert clock.now == mg.FIRST_ASK
+
+
+class Answer(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc):
+        return False
+
+
+def test_a_question_is_sent_without_signing_in(monkeypatch):
+    seen = []
+    for name in ("GH_TOKEN", "GITHUB_TOKEN"):
+        monkeypatch.setenv(name, "not-a-real-token")
+    monkeypatch.setattr(mg.urllib.request, "urlopen",
+                        lambda request, timeout: seen.append((request, timeout)) or Answer(b'{"a": 1}'))
+    assert mg.ask(mg.API + "/repos/o/r") == {"a": 1}
+    (request, timeout), = seen
+    assert sorted(k.lower() for k, _v in request.header_items()) == ["accept", "user-agent"]
+    assert request.get_method() == "GET" and timeout == mg.ASK_TIMEOUT
+
+
+@pytest.mark.parametrize("body", [b"<html>", b"[1]", b"\xff"])
+def test_a_body_that_is_not_a_json_object_is_unread(monkeypatch, body):
+    monkeypatch.setattr(mg.urllib.request, "urlopen", lambda request, timeout: Answer(body))
+    with pytest.raises(mg.Unread):
+        mg.ask(mg.API)
+
+
+@pytest.mark.parametrize("code,headers,expected", [
+    (429, {"Retry-After": "90"}, mg.Limited),
+    (403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "0"}, mg.Limited),
+    (403, {"X-RateLimit-Remaining": "7"}, mg.Unread),
+    (404, {}, mg.Unread),
+    (502, {"Retry-After": "90"}, mg.Unread),
+])
+def test_an_error_answer_is_the_limit_or_unread(monkeypatch, code, headers, expected):
+    def fail(request, timeout):
+        sent = email.message.Message()
+        for key, value in headers.items():
+            sent[key] = value
+        raise urllib.error.HTTPError(request.full_url, code, "no", sent, None)
+    monkeypatch.setattr(mg.urllib.request, "urlopen", fail)
+    with pytest.raises(expected):
+        mg.ask(mg.API)
+
+
+# ------------------------------------------------------------------------------------- the passing branch
+
+
+def test_ctrl_c_in_the_wait_takes_the_passing_branch_away(on_github):
+    fx = on_github
+
+    def stop(_sha):
+        assert passing_on_origin(fx)
+        raise KeyboardInterrupt
+    fx.github.runs = stop
+    before = fx.origin_main()
+    with pytest.raises(KeyboardInterrupt):
+        fx.go()
+    assert fx.origin_main() == before
+    nothing_left(fx)
+
+
+def a_left_branch(fx, name=PASSING):
+    """A passing branch a killed run left: on origin, and written down in the main checkout."""
+    sha = git(fx.main, "rev-parse", "HEAD")
+    mt.push_passing(str(fx.main), str(fx.main), name, sha)
+    return sha
+
+
+@pytest.mark.parametrize("flag", [False, True])
+def test_the_next_run_takes_away_what_a_killed_run_left(on_github, monkeypatch, flag):
+    fx = on_github
+    a_left_branch(fx, "issue/candidate-old")
+    monkeypatch.setattr(mt, "run_required_check", lambda *_a: "1 passed in 0.01s")
+    assert mt.merge(str(fx.main), "issue/tree", fx.head, BRIEF, on_github=flag) == mt.EXIT_OK
+    assert passing_on_origin(fx, "issue/candidate-old") == ""
+    nothing_left(fx)
+
+
+def test_a_branch_the_tool_did_not_push_is_never_overwritten_or_deleted(on_github):
+    fx = on_github
+    theirs = fx.branch(PASSING, {"docs/theirs.md": "theirs\n"})
+    before = fx.origin_main()
+    with pytest.raises(mt.Refusal) as caught:
+        fx.go()
+    assert "could not push the passing branch" in str(caught.value) and "without --on-github" in str(caught.value)
+    assert passing_on_origin(fx) == theirs and fx.origin_main() == before
+    assert fx.github.asked == [] and mt.read_passing(str(fx.main)) == []
+
+
+def test_a_written_down_branch_that_holds_another_commit_now_is_left(on_github):
+    fx = on_github
+    a_left_branch(fx, "issue/candidate-old")
+    theirs = fx.branch("issue/candidate-old", {"docs/theirs.md": "theirs\n"})
+    mt.drop_passing(str(fx.main), *mt.read_passing(str(fx.main))[0])
+    assert passing_on_origin(fx, "issue/candidate-old") == theirs
+    assert mt.read_passing(str(fx.main)) == []
+
+
+def test_a_delete_that_fails_stays_written_down_and_does_not_fail_the_merge(on_github, capsys):
+    fx = on_github
+    hook = fx.remote / "hooks" / "update"
+    hook.write_text('#!/bin/sh\ncase "$1$3" in refs/heads/issue/candidate-*0000000000000000000000000000000000000000) '
+                    'exit 1;; esac\n', encoding="utf-8", newline="\n")
+    hook.chmod(0o755)
+    assert fx.go() == mt.EXIT_OK
+    assert "is still on origin" in capsys.readouterr().err
+    assert mt.read_passing(str(fx.main)) == [(PASSING, fx.origin_main())]
+    hook.unlink()
+    assert fx.go() == mt.EXIT_OK  # already merged
+    nothing_left(fx)
+
+
+def test_only_the_tools_own_shape_is_read_from_the_file(on_github):
+    repo = str(on_github.main)
+    good = [PASSING, "a" * 40]
+    mt.write_passing(repo, [["main", "a" * 40], ["issue/tree", "a" * 40], [PASSING, "main"], good])
+    assert mt.read_passing(repo) == [tuple(good)]
+    Path(mt._passing_path(repo)).write_text("not json", encoding="utf-8")
+    assert mt.read_passing(repo) == []
+
+
+# ------------------------------------------------------------------------------------- what moved meanwhile
+
+
+def moving(fx, move):
+    def runs(sha):
+        move()
+        return listed("workflow_runs", [a_run(sha)])
+    fx.github.runs = runs
+
+
+def test_a_board_move_during_the_wait_is_merged_again_with_the_marked_tests(on_github, monkeypatch):
+    fx = on_github
+    moving(fx, lambda: fx.records({"board/state/tl.md": "moved\n"}))
+    marked = []
+    monkeypatch.setattr(mt, "run_marked_tests", lambda path, sha, base: marked.append(sha) or "2 passed")
+    assert fx.go() == mt.EXIT_OK
+    merged, checked = fx.origin_main(), fx.github.sha or ""
+    message = git(fx.remote, "log", "-1", "--format=%B", merged)
+    assert marked == [git(fx.remote, "rev-parse", merged + "^1")]
+    assert "Marked tests on the new base: 2 passed" in message, message
+    assert PAGE in message and ", commit " in message, message
+    assert merged != checked
+    nothing_left(fx)
+
+
+def test_a_code_move_during_the_wait_is_exit_3(on_github):
+    fx = on_github
+    moving(fx, lambda: fx.records({"tools/race.py": "x = 1\n"}))
+    assert fx.go() == mt.EXIT_PUSH_REJECTED
+    assert git(fx.remote, "log", "-1", "--format=%s", fx.origin_main()) == "records"
+    nothing_left(fx)
+
+
+def test_a_verdict_withdrawn_during_the_wait_is_refused(on_github):
+    fx = on_github
+    fx.head = fx.branch("issue/tree", {"tools/code.py": "x = 1\n"})
+    fx.records({"board/reviews/v.md": verdict_text("issue/tree", fx.head)})
+    moving(fx, lambda: fx.records({"board/reviews/v.md": verdict_text("issue/tree", fx.head, "FAIL", must_fix=[1])}))
+    with pytest.raises(mt.Refusal, match="refuse the merge"):
+        fx.go()
+    assert git(fx.remote, "log", "-1", "--format=%s", fx.origin_main()) == "records"
+    nothing_left(fx)
+
+
+def test_records_that_changed_on_their_own_branch_are_not_named_wrongly(on_github, monkeypatch):
+    fx = on_github
+    monkeypatch.setattr(mt, "records_before_push", lambda repo, built, *_a: built._replace(verdict_file="other.md"))
+    not_merged(fx, "records changed during the wait")
+
+
+# ------------------------------------------------------------------------------------- the flag
+
+
+def test_the_flag_is_refused_with_a_local_branch(tmp_path):
+    fx = Fixture(tmp_path)
+    head = fx.branch("issue/tree", {"docs/new.md": "new\n"})
+    before = fx.origin_main()
+    tm.refused(fx.run("issue/tree", head, extra=("--on-github", "--local-branch")), fx, before,
+               "does not go with --local-branch")
+
+
+def test_the_flag_is_refused_where_origin_is_not_on_github(tmp_path):
+    fx = Fixture(tmp_path)
+    head = fx.branch("issue/tree", {"docs/new.md": "new\n"})
+    before = fx.origin_main()
+    tm.refused(fx.run("issue/tree", head, extra=("--on-github",)), fx, before, "one repository on github.com")
+    assert passing_on_origin(fx) == ""
+
+
+def test_the_flag_is_refused_with_a_projects_own_required_check(tmp_path, monkeypatch):
+    config = json.loads(json.dumps(tm.REAL_CONFIG))
+    config["required_check"] = ["{python}", "-c", "pass"]
+    fx = Fixture(tmp_path, config=config)
+    for key, value in tm.IDENT.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(mt, "github_origin", lambda repo: ("o", "r"))
+    head = fx.branch("issue/tree", {"docs/new.md": "new\n"})
+    before = fx.origin_main()
+    with pytest.raises(mt.Refusal, match="names its own required_check"):
+        mt.merge(str(fx.main), "issue/tree", head, BRIEF, on_github=True)
+    assert fx.origin_main() == before and passing_on_origin(fx) == ""
+
+
+@pytest.mark.parametrize("url", [
+    "git@github.com:o/r.git", "ssh://git@github.com/o/r", "https://github.com/o/r.git", "https://github.com/o/r/",
+    "https://user@github.com/o/r",
+])
+def test_a_github_url_names_its_repository(url):
+    assert mg.github_repo(url) == ("o", "r")
+
+
+@pytest.mark.parametrize("url", [
+    "https://example.com/o/r", "https://github.com.example.com/o/r", "git@example.com:o/r", "/tmp/remote.git",
+    "http://github.com/o/r", "https://github.com/o", "https://github.com/o/r/x", "https://github.com/../r",
+    "git@work-alias:o/r",
+])
+def test_another_url_is_not_github(url):
+    assert mg.github_repo(url) is None
+
+
+def test_every_url_of_origin_must_be_that_one_repository(tmp_path):
+    fx = Fixture(tmp_path)
+    repo = str(fx.main)
+    git(fx.main, "remote", "set-url", "origin", "https://github.com/o/r.git")
+    assert mt.github_origin(repo) == ("o", "r")
+    git(fx.main, "remote", "set-url", "--push", "origin", "git@github.com:o/r.git")
+    assert mt.github_origin(repo) == ("o", "r")
+    for other in ("git@github.com:o/other.git", str(fx.remote)):
+        git(fx.main, "remote", "set-url", "--push", "origin", other)
+        with pytest.raises(mt.Refusal):
+            mt.github_origin(repo)
+
+
+def test_the_names_the_tool_looks_for_stand_in_the_workflow():
+    text = (TOOLS.parent / mg.WORKFLOW).read_text(encoding="utf-8")
+    assert "    name: %s\n" % mg.LAST_JOB in text
+    assert "      - 'issue/**'\n" in text and mt.PASSING_PREFIX.startswith("issue/")
