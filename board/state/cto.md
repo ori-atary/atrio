@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 23:34 local: he asked what he can do before sleep to lengthen the sign-in: told nothing tonight (a new one would move the renewal that is watched), plug in and lid open; a fresh sign-in just before the first long run gives it the full 8 hours, I ask him then if the bench wants it. Before it: 2026-12-23 23:29 local: `-24/bench/79` answered (`-24/cto/36`): how a long run goes on after its token is shown with made-up tokens (at most one task's work is lost, the cut's time counts). Handed over in place at 23:28.
+Last event covered: 2026-12-23 23:34 local: `atrio-20261223-1/tl/231`: on 89288fc6 only trial A-1 counts; A-2 and A-3 missed their moment by a fault of the trial script, all three run again on the new head (kills between review and merge, and in the merge, are NOT yet seen live). The review of 89288fc6 failed on one narrow point, mended in the round being built; the freeze stays about 01:30. Before it: 2026-12-23 23:34 local: he asked what he can do before sleep to lengthen the sign-in: told nothing tonight (a new one would move the renewal that is watched), plug in and lid open; a fresh sign-in just before the first long run gives it the full 8 hours, I ask him then if the bench wants it. Before it: 2026-12-23 23:29 local: `-24/bench/79` answered (`-24/cto/36`): how a long run goes on after its token is shown with made-up tokens (at most one task's work is lost, the cut's time counts). Handed over in place at 23:28.
 
 ## First, after a boot
 - **The night runs by itself; nobody waits for me** until the clean chain has ended. Then "Mine next", 1.
@@ -60,7 +60,7 @@ Last event covered: 2026-12-23 23:34 local: he asked what he can do before sleep
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/33`; `atrio-20261222-22/architect/121`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/79`; `atrio-20261223-1/tl/228`; `-3/tl/1`; `-4/tl/7`; `-5/tl/4`; `-6/tl/1`; `-2/vscode-tl/14` and its messages on CEO-15 and the release. Next brief id: `atrio-20261223-7`.
+- Up to: `seat/architect/33`; `atrio-20261222-22/architect/121`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/79`; `atrio-20261223-1/tl/231`; `-3/tl/1`; `-4/tl/7`; `-5/tl/4`; `-6/tl/1`; `-2/vscode-tl/14` and its messages on CEO-15 and the release. Next brief id: `atrio-20261223-7`.
 
 ## Messages drafted, not sent
 - None.
