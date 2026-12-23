@@ -4,14 +4,14 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 21:20 local, the status page is brought up to 21:20 too: `atrio-20261223-1/tl/194`: THE ENGINE IS FROZEN at 991b0d16 (the review PASS-WITH-MINORS, no must-fix: read by me; since the kill tests only the task command changed: seen). Next: trial C once more, then the clean chain, by the bench. Owed before `main`: a live look at a repeated message after a pause, section 73's rare case, the minor points. HE IS TOLD.
+Last event covered: 2026-12-23 21:22 local: `-24/bench/59`: trial C runs on 991b0d16, the clean chain right after it; both runners are reviewed, one late change to the three-bug adapter gets a short review before step 1 (`-24/cto/19`, sent). The short check is ready for his sign-in. OTHER PROJECTS' TESTS RUN ON THIS PC: before the first counted run ask him to let them rest. The status page stands at 21:20.
 
 ## First, after a boot
 - **`main` is free** (`-4/tl/7`). The asks program (8df22098, reviewed) and the check in parts (f2c062aa, with his go) wait for a quiet PC, after the clean chain.
 - **He is not at the PC** (`2026-12-23-away-progress-however-you-can.md`), home at about 21:00; he answers from the phone.
 
 ## Now
-- **THE BENCHMARKS COME FIRST, ON HIS SUBSCRIPTION** (`2026-12-23-benchmarks-on-the-subscription-first.md`; brief `-24`, private, last ruling `/cto/18`). The way is built and reviewed; one short check in the container waits for his sign-in.
+- **THE BENCHMARKS COME FIRST, ON HIS SUBSCRIPTION** (`2026-12-23-benchmarks-on-the-subscription-first.md`; brief `-24`, private, last ruling `/cto/19`). The way is built and reviewed; one short check in the container waits for his sign-in.
 - **CEO-12, the sign-in, at about 21:00.** The line stands in brief `-24` and in his chat. When he writes "signed in": one line to the bench TL at once. The code is never pasted into a chat.
 - **The engine** (brief `atrio-20261223-1`; contract in the private folder, `team-engine/joined-2.md`): FROZEN at 991b0d16 on a local branch (`tl/194`). Now trial C once more, then the clean chain of eight tasks.
 - **The gate, step by step** (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`): I open each step only on a filled list.
@@ -41,7 +41,7 @@ Last event covered: 2026-12-23 21:20 local, the status page is brought up to 21:
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/11`, `-3/cto/2`, `-4/cto/4`, `-5/cto/3`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
 - **Architect** ("Atrio architect agent"): next `-22/cto/31`, `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): next `-24/cto/19`, `-10/cto/14`, `-14/cto/48`.
+- **bench TL** ("ATRIO bench team leader"): next `-24/cto/20`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/11`, `-18/cto/6`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
@@ -59,7 +59,7 @@ Last event covered: 2026-12-23 21:20 local, the status page is brought up to 21:
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/31`; `atrio-20261222-22/architect/92`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/55`; `atrio-20261223-1/tl/194`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its two messages on CEO-15. Next brief id: `atrio-20261223-7`.
+- Up to: `seat/architect/31`; `atrio-20261222-22/architect/92`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/59`; `atrio-20261223-1/tl/194`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its two messages on CEO-15. Next brief id: `atrio-20261223-7`.
 
 ## Messages drafted, not sent
 - None.
