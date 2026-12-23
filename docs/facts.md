@@ -176,13 +176,13 @@ Evidence: [`docs/adopting.md`](adopting.md#status), "Status"; [`docs/status-reco
   checkout is not opened from Windows and from WSL ([`docs/consults/atrio-20261213-1.md`](consults/atrio-20261213-1.md), section 1.1).
 - **The three role windows run in the same permission mode,** or messages between them wait for approval
   ([`docs/adopting.md`](adopting.md#one-rule-for-the-windows), "One rule for the windows").
-- **The public check is new, and it is not what decides a merge.** Since 2026-12-20 the suite runs on a clean
+- **The public check is new, and it decides a merge only when the merge run asks for it.** Since 2026-12-20 the suite runs on a clean
   Ubuntu runner and a clean Windows runner at each pull request and at each push to `main` or to a lane's branch
   that changes anything outside [`board/`](../board); on a lane's branch a newer push ends the older run
   ([`.github/workflows/check.yml`](../.github/workflows/check.yml), merged at `ed349fd`), and since 2026-12-21 on a clean macOS runner too, with a
   second job for the plugins (`882976c`). It holds no secrets; a test that needs a signed-in Claude Code is skipped
-  there. The merge tool does not read it: a merge still waits for the tool's own required check on the
-  reference machine ([`docs/merge-tool.md`](merge-tool.md)).
+  there. A merge waits for the tool's own required check on the reference machine, or, when the merge tool is run
+  with `--on-github`, for this check of the merge commit ([`docs/merge-tool.md`](merge-tool.md)).
 - **The spend gate is not built, and the one measurement tool is this repository's own:** [`tools/atrio_spend.py`](../tools/atrio_spend.py)
   reports tokens from a project's transcripts and no release delivers it ([`docs/adopting.md`](adopting.md#status), "Status").
 

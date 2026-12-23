@@ -94,8 +94,9 @@ The boundaries:
     gauge's hooks across an update; for the standard's path, by the skill's text only. Decided: the CEO's go on that
     text, `2026-12-21-go-plugin-pr6.md`. Whether each project should keep its own copy of the standard instead is open
     (finding A21).
-12. **The public check is evidence, not a gate.** It holds no secret, signs in nowhere and calls no model, and the merge
-    tool does not read it: a merge rests on the tool's own required check. By v2.8's workflow file a push that changes
+12. **The public check is evidence, not a gate, unless a merge run asks for it.** It holds no secret, signs in nowhere
+    and calls no model. A merge rests on the tool's own required check, or, with `--on-github`, on this check of exactly
+    the merge commit (`merge-tool.md`, "The check on GitHub"). By v2.8's workflow file a push that changes
     only `board/` starts no run, and a newer push to an issue branch ends that branch's older run; a run on `main` is
     never ended by a newer one (`board/decisions/2026-12-22-go-v2-8-public-check-triggers.md`). Decided: `merge-tool.md`; the CEO,
     `board/decisions/2026-12-13-launch-2027-and-platforms.md`, for running it.

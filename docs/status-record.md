@@ -68,7 +68,7 @@ Built and tested; merged on 2026-12-11. It refuses to run until the project's co
 
 ## The public check (`.github/workflows/check.yml`)
 
-**Running since 2026-12-20 (`ed349fd`), at each push to `main` or to a lane's branch that changes anything outside [`board/`](../board).** The suite runs on clean Ubuntu, Windows and, since 2026-12-21 (`882976c`), macOS runners; a second job installs and checks the plugins on the same three. It holds no secret and signs in nowhere, so a test that needs a signed-in Claude Code is skipped. At `882976c` all six jobs passed (read on GitHub on 2026-12-22), and at `cbc69bd`, v2.8's commit, it was green on all three systems ([`board/decisions/2026-12-22-go-v2-8-release-note-and-tag.md`](../board/decisions/2026-12-22-go-v2-8-release-note-and-tag.md)). It is evidence, not a gate: the merge tool does not read it.
+**Running since 2026-12-20 (`ed349fd`), at each push to `main` or to a lane's branch that changes anything outside [`board/`](../board).** The suite runs on clean Ubuntu, Windows and, since 2026-12-21 (`882976c`), macOS runners; a second job installs and checks the plugins on the same three. It holds no secret and signs in nowhere, so a test that needs a signed-in Claude Code is skipped. At `882976c` all six jobs passed (read on GitHub on 2026-12-22), and at `cbc69bd`, v2.8's commit, it was green on all three systems ([`board/decisions/2026-12-22-go-v2-8-release-note-and-tag.md`](../board/decisions/2026-12-22-go-v2-8-release-note-and-tag.md)). It is evidence, not a gate, except for a merge run with `--on-github`, which waits for it (`docs/merge-tool.md`, "The check on GitHub").
 
 **In parts since 2026-12-23.** Each system's suite runs side by side, in five parts on Windows and three each on Ubuntu and macOS. [`tools/check_parts.py`](../tools/check_parts.py) makes the parts by one rule, every N-th test of the sorted names, so a new test needs no list. A last job, `suite (every test, once)`, holds the names of the tests that ran against a separate collection of the tests that exist. It is red when a test did not run or ran twice, when a part did not run, and when a part is not green, so its result is the suite's result.
 
@@ -80,7 +80,8 @@ Written on 2026-12-14: [`docs/adopting-existing-roles.md`](adopting-existing-rol
 
 **Tests:** run `<python> -m pytest skills tools`; [`tools/`](../tools) holds the tools' and the installer's tests. Since
 2026-12-20 a public check runs the suite at each push that changes anything outside [`board/`](../board) (the row above);
-a merge still waits for the merge tool's own required check on the reference machine. The count on `main` changes
+a merge waits for the merge tool's own required check on the reference machine, or, run with `--on-github`, for the
+public check of the merge commit. The count on `main` changes
 with every merge; the Architect records it after each: 6250 at
 `cbc69bd`, on the reference machine, on 2026-12-22 (the merge tool's own required check, in that commit's message;
 five more are skipped there:

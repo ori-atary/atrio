@@ -191,14 +191,14 @@ Two words this page uses:
 | Measurement and the spend gate | A token report exists, for this repository only ([`tools/atrio_spend.py`](../tools/atrio_spend.py)). Nothing caps spend. |
 | The signing run's harness ([`tools/signing/`](../tools/signing)) | In use here: it runs and judges the live test that signs a release. No release delivers it. |
 | The plugins ([`plugins/`](../plugins)) | Built, not released. The one for Codex is packaging only: no ATRIO skill has run under Codex. |
-| The public check ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Runs the test suite on Ubuntu, Windows and macOS, in parts side by side, at each push that changes anything outside [`board/`](../board). It is evidence, not a gate. |
+| The public check ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Runs the test suite on Ubuntu, Windows and macOS, in parts side by side, at each push that changes anything outside [`board/`](../board). It is evidence, not a gate, except for a merge run with `--on-github`, which waits for it. |
 | A guide for a project with an older trio ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md)) | Written. No such project has taken that road yet. |
 
 ### Tests
 
 Run `<python> -m pytest skills tools`. At `cbc69bd`, the commit tagged `v2.8`, 6250 tests passed and 5 were skipped, on
-Windows 11 on 2026-12-22. A run takes half an hour or more. A merge waits for this run on the reference machine; the
-public check runs beside it. The Architect records the count here after each merge.
+Windows 11 on 2026-12-22. A run takes half an hour or more. A merge waits for this run on the reference machine, with the
+public check beside it, or, run with `--on-github`, for the public check of the merge commit. The Architect records the count here after each merge.
 
 ### Enforcement, said plainly
 
@@ -266,9 +266,11 @@ tools/                       the repository's own tools
   atrio_paths.py             path classes, for the guards and the merge tool; the one way the tools run git
   atrio_guard.py             the role guard and the sub-agent guard, called from hooks
   merge.py                   the merge tool: accepts a branch into main on the standard's conditions
+  merge_github.py            what GitHub's public check says about one commit, for the merge tool's --on-github
   atrio_check.py             the setup check: what a project holds of the guards, the gate before arming, the caps
   test_atrio_*.py            their tests
   test_merge.py              the merge tool's tests
+  test_merge_github.py       the tests of --on-github, with a stand-in for GitHub
   test_git_env.py            holds every git call of the tools, the skills and their tests to that one way
   atrio_spend.py             the spend report: tokens per seat and sub-agent, and the context measures, from transcripts
   test_atrio_spend.py        its tests, on made-up transcripts
