@@ -15,6 +15,7 @@ The design directive and the form of an ask are the Architect's, in the installa
 
 ## Lane states
 
+- 2026-12-23 13:14 UTC Lane Asks1: the narrow mend stands at cfd20ab88a476ecec972a09005527c1a9aedb1a4, pushed; M1, M2, S1, S2, N1, N2, N3, N5; its public check 51335710561 is green on the three systems. A fresh reviewer reads the round.
 - 2026-12-23 12:20 UTC Lane Asks1: FAIL at 42da9bdd, record board/reviews/issue-atrio-20261223-4-asks1-42da9bdd.md, no compaction. Two small must-fixes: amounts in common spellings pass the money stop (M1), and an answer is taken for an option whose text changed without a new rev (M2). A fresh narrow worker mends both, with S1, S2, N1, N2, N3 and N5. N4 goes to the backlog; N6 (the check's 5 seconds against git's 10) goes into lane Asks2's brief. The public check of the head is green on the three systems.
 - 2026-12-23 10:31 UTC Lane Asks1 is built and pushed at 42da9bdd: 256k tokens at its end, two hours. Its first two heads were red on the public check for one test that lists the record forms; mended. Two additions to the design: `check --write` and `take --hold`. A fresh reviewer reads it.
 - 2026-12-23 08:33 UTC The contract has one line more: the board check prints the reminder, so that the gauge takes it from there (`atrio-20261223-4/architect/1`).
