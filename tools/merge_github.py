@@ -71,7 +71,7 @@ def ask(url):
         if wait_for is not None:
             raise Limited(wait_for) from None
         raise Unread("HTTP %d" % exc.code) from None
-    except (OSError, ValueError, http.client.HTTPException) as exc:
+    except (OSError, ValueError, RecursionError, http.client.HTTPException) as exc:  # recursion: deep nesting
         raise Unread(ascii(str(exc))) from None
     if not isinstance(data, dict):
         raise Unread("the answer is not an object")
@@ -116,7 +116,7 @@ def runs_of(payload, full_name, sha, branch):
                 found.append((run["id"], run["status"] == "completed", run["conclusion"]))
     except (KeyError, TypeError, AttributeError):
         raise Unread("a run lacks what tells whose it is") from None
-    return sorted(found)
+    return sorted(found, key=lambda run: run[0])  # by number only: one listed twice must not compare the rest
 
 
 def bad_jobs(payload, run_id, sha):
@@ -159,6 +159,7 @@ def wait(owner, name, sha, branch, say):
             if clock() + limit.seconds >= start + WAIT_LIMIT:
                 raise NoAnswer("%s, past the %d minutes the tool waits" % (limit, WAIT_LIMIT // 60)) from None
             delay = max(limit.seconds, ASK_EVERY)
+            say("%s; the tool asks again in %d s" % (limit, min(delay, start + WAIT_LIMIT - clock())))
         except Unread as exc:
             silent += 1
             if silent >= SILENT_LIMIT:

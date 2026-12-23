@@ -150,12 +150,41 @@ def test_the_tests_github_skips_run_here_on_the_merge_result(on_github, monkeypa
         not_merged(fx, "the tests GitHub skips", "1 failed")
 
 
+def test_a_marked_test_that_skips_here_is_not_called_failed(on_github, monkeypatch):
+    fx = on_github
+    monkeypatch.setattr(mt, "run_tests_github_skips", REAL_SKIPPED)
+    fx.head = fx.branch("issue/tree", {"tools/test_signed_in.py": "import pytest\n\n\n@pytest.mark.needs_claude\n"
+                                       "def test_signed_in():\n    pytest.skip('not here either')\n"})
+    fx.records({"board/reviews/v.md": verdict_text("issue/tree", fx.head)})
+    text = not_merged(fx, "none passed here", "1 skipped")
+    assert "failed" not in text, text
+
+
+def test_a_local_test_that_changes_the_tree_is_refused(on_github, monkeypatch):
+    def dirty(path):
+        (Path(path) / "docs" / "new.md").write_text("changed by a test\n", encoding="utf-8")
+        return "1 passed"
+    monkeypatch.setattr(mt, "run_tests_github_skips", dirty)
+    not_merged(on_github, "the tests run here changed tracked files")
+
+
 def test_the_tool_waits_while_the_run_is_missing_or_going(on_github):
     fx = on_github
     states = [[], [{"status": "queued", "conclusion": None}], [{"status": "in_progress", "conclusion": None}], [{}]]
     fx.github.runs = lambda sha: listed("workflow_runs", [a_run(sha, **c) for c in states.pop(0)])
     assert fx.go() == mt.EXIT_OK
     assert states == []
+
+
+def test_the_tool_waits_for_the_second_of_two_runs(on_github):
+    fx = on_github
+    second = [{"status": "in_progress", "conclusion": None}, {}]
+    fx.github.runs = lambda sha: listed("workflow_runs", [a_run(sha), a_run(sha, id=8, **second.pop(0))])
+    answer = fx.github.jobs
+    fx.github.jobs = lambda sha: (
+        listed("jobs", [a_job(sha, mg.LAST_JOB, run_id=8)]) if "/runs/8/" in fx.github.asked[-1] else answer(sha))
+    assert fx.go() == mt.EXIT_OK
+    assert second == []
 
 
 # ------------------------------------------------------------------------------------- not green
@@ -222,6 +251,11 @@ def test_an_answer_that_cannot_be_read_is_not_green(on_github, runs, jobs):
     not_merged(on_github, "did not answer %d times" % mg.SILENT_LIMIT, "without --on-github")
 
 
+def test_one_run_listed_twice_with_two_ends_is_not_green(on_github):
+    on_github.github.runs = lambda sha: listed("workflow_runs", [a_run(sha, conclusion=None), a_run(sha)])
+    not_merged(on_github, "is not green")
+
+
 def test_a_red_run_stays_red_when_its_jobs_cannot_be_read(on_github):
     on_github.github.runs = lambda sha: listed("workflow_runs", [a_run(sha, conclusion="failure")])
     on_github.github.jobs = lambda sha: {}
@@ -252,12 +286,13 @@ def limited(seconds):
     return runs
 
 
-def test_a_used_up_limit_is_waited_out(on_github, clock):
+def test_a_used_up_limit_is_waited_out(on_github, clock, capsys):
     fx = on_github
     answers = [limited(700), lambda sha: listed("workflow_runs", [a_run(sha)])]
     fx.github.runs = lambda sha: answers.pop(0)(sha)
     assert fx.go() == mt.EXIT_OK
     assert clock.now == mg.FIRST_ASK + 700
+    assert "the tool asks again in 700 s" in capsys.readouterr().out
 
 
 def test_a_limit_that_outlasts_the_wait_stops_at_once(on_github, clock):
@@ -295,7 +330,7 @@ def test_a_question_is_sent_without_signing_in(monkeypatch):
     assert request.get_method() == "GET" and timeout == mg.ASK_TIMEOUT
 
 
-@pytest.mark.parametrize("body", [b"<html>", b"[1]", b"\xff"])
+@pytest.mark.parametrize("body", [b"<html>", b"[1]", b"\xff", b"[" * 200000], ids=["html", "list", "bytes", "deep"])
 def test_a_body_that_is_not_a_json_object_is_unread(monkeypatch, body):
     monkeypatch.setattr(mg.urllib.request, "urlopen", lambda request, timeout: Answer(body))
     with pytest.raises(mg.Unread):
@@ -352,6 +387,20 @@ def test_the_next_run_takes_away_what_a_killed_run_left(on_github, monkeypatch, 
     assert mt.merge(str(fx.main), "issue/tree", fx.head, BRIEF, on_github=flag) == mt.EXIT_OK
     assert passing_on_origin(fx, "issue/candidate-old") == ""
     nothing_left(fx)
+
+
+def test_the_passing_branch_is_written_down_before_its_push(on_github, monkeypatch):
+    repo = str(on_github.main)
+    sha = git(on_github.main, "rev-parse", "HEAD")
+    real, written = mt.git, []
+
+    def spy(args, *rest, **kwargs):
+        if args[0] == "push":
+            written.append(mt.read_passing(repo))
+        return real(args, *rest, **kwargs)
+    monkeypatch.setattr(mt, "git", spy)
+    mt.push_passing(repo, repo, PASSING, sha)
+    assert written == [[(PASSING, sha)]]
 
 
 def test_a_branch_the_tool_did_not_push_is_never_overwritten_or_deleted(on_github):
@@ -458,6 +507,13 @@ def test_the_flag_is_refused_with_a_local_branch(tmp_path):
                "does not go with --local-branch")
 
 
+def test_a_direct_call_cannot_publish_a_local_branch(on_github):
+    fx = on_github
+    with pytest.raises(mt.Refusal, match="does not go with --local-branch"):
+        mt.merge(str(fx.main), "issue/tree", fx.head, BRIEF, local=True, on_github=True)
+    assert fx.github.asked == [] and passing_on_origin(fx) == ""
+
+
 def test_the_flag_is_refused_where_origin_is_not_on_github(tmp_path):
     fx = Fixture(tmp_path)
     head = fx.branch("issue/tree", {"docs/new.md": "new\n"})
@@ -466,7 +522,9 @@ def test_the_flag_is_refused_where_origin_is_not_on_github(tmp_path):
     assert passing_on_origin(fx) == ""
 
 
-def test_the_flag_is_refused_with_a_projects_own_required_check(tmp_path, monkeypatch):
+def test_the_flag_is_refused_with_a_projects_own_required_check(tmp_path, monkeypatch, clock):
+    # should the refusal break: no real wait and no real question
+    monkeypatch.setattr(mg, "ask", lambda _url: pytest.fail("GitHub was asked"))
     config = json.loads(json.dumps(tm.REAL_CONFIG))
     config["required_check"] = ["{python}", "-c", "pass"]
     fx = Fixture(tmp_path, config=config)

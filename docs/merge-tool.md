@@ -185,7 +185,8 @@ themselves on GitHub's Windows runner for a reason other than `needs_claude` are
 - `tools/test_atrio_guard_helpers.py`, `test_a_lone_backslash_names_no_file_on_linux_or_macos` (a test for Linux and
   macOS).
 
-No test of the suite carries `needs_claude` today, so the run here selects none. Going the other way it is stricter: the merge result is tested on Ubuntu
+No test of the suite carries `needs_claude` today, so the run here selects none. `tools/test_known_skips.py` lists
+every place the suite can skip, so a new skip fails the check until its author marks the test or adds it there. Going the other way it is stricter: the merge result is tested on Ubuntu
 and macOS as well, before `main` moves. The workflow that judges is the one in the merge result; a change to it is
 CEO-gated.
 

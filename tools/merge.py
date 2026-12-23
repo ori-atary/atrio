@@ -1406,8 +1406,9 @@ def run_tests_github_skips(scratch_path):
     if code == 5:
         return "none is marked %s" % SKIPPED_THERE_MARKER
     if not _passed(code, result):
-        raise Refusal("the tests GitHub skips (marked %s) failed here on the merge result (exit %d): %s\n%s" % (
-            SKIPPED_THERE_MARKER, code, result or "no output", "\n".join(lines[-15:])))
+        how = "none passed here (a skipped one ran nowhere)" if code == 0 else "failed here"
+        raise Refusal("the tests GitHub skips (marked %s): %s on the merge result (exit %d): %s\n%s" % (
+            SKIPPED_THERE_MARKER, how, code, result or "no output", "\n".join(lines[-15:])))
     return result
 
 
@@ -1974,6 +1975,9 @@ def fetched_branch_head(repo, branch):
 
 
 def _merge(repo, branch, head, brief, scratch, local=False, on_github=False):
+    if local and on_github:
+        raise Refusal("--on-github pushes the merge commit to a public branch before its check, so it does not go "
+                      "with --local-branch")
     base = local_integration_branch(repo)
     git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo)
     base_sha = git_text(["rev-parse", "--verify", _ref(base) + "^{commit}"], repo)
@@ -2030,9 +2034,6 @@ def main(argv=None):
             raise Refusal("the head must be the full 40-character lower-case sha, got %s" % show(args.head))
         if args.brief is not None and not _BRIEF.fullmatch(args.brief):
             raise Refusal("the brief id is malformed: %s" % show(args.brief))
-        if args.on_github and args.local_branch:
-            raise Refusal("--on-github pushes the merge commit to a public branch before its check, so it does not "
-                          "go with --local-branch")
         repo = os.path.abspath(args.repo) if args.repo else default_repo(os.getcwd())
         return merge(repo, args.branch, args.head, args.brief, args.local_branch, args.on_github)
     except Busy as busy:

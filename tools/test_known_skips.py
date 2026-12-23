@@ -1,0 +1,124 @@
+"""Every place the suite can skip a test is on the list below (brief atrio-20261223-5, lane Wait).
+
+`tools/merge.py --on-github` runs here only the tests marked `needs_claude`. A test that skips itself on GitHub's runner
+for any other reason runs nowhere, and the check stays green. So a new skip, or a changed condition, fails this test
+until its author marks the test or adds the line here on purpose.
+
+It reads what is written: `pytest.skip`, `skipif`, `xfail`, `importorskip`, unittest's skips, and those names imported
+from either. A new test that reuses an existing skip by name (`@needs_git`, a module's `pytestmark`, a fixture) keeps a
+condition that is already listed. A test that returns early without a skip is not seen.
+"""
+import ast
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+SKIPS = {"skip", "skipif", "skipIf", "skipUnless", "skipTest", "SkipTest", "importorskip", "xfail"}
+# where the first argument is the condition (for importorskip: what has to be there)
+CONDITIONAL = {"skipif", "skipIf", "skipUnless", "xfail", "importorskip"}
+
+
+def skips_in(source):
+    """(function or "<module>", the skip's name, its condition with the `if`s and `except`s around it), each skip."""
+    found = []
+
+    def visit(node, function, around):
+        name = node.func if isinstance(node, ast.Call) else node
+        name = name.attr if isinstance(name, ast.Attribute) else name.id if (
+            isinstance(name, ast.Name) and name.id == "SkipTest") else None
+        if name in SKIPS:
+            own = []
+            if isinstance(node, ast.Call):
+                first = node.args[:1] or [k.value for k in node.keywords if k.arg == "condition"]
+                own = [ast.unparse(a) for a in first] if name in CONDITIONAL else []
+            found.append((function, name, " and ".join(around + own)))
+            for child in (node.args + node.keywords if isinstance(node, ast.Call) else []):
+                visit(child, function, around)
+            return
+        if isinstance(node, ast.ImportFrom) and node.module in ("pytest", "unittest"):
+            found.extend((function, "import " + a.name, "") for a in node.names if a.name in SKIPS)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            function = node.name
+        if isinstance(node, ast.If):
+            test = ast.unparse(node.test)
+            visit(node.test, function, around)
+            for body, condition in ((node.body, test), (node.orelse, "not (%s)" % test)):
+                for child in body:
+                    visit(child, function, around + [condition])
+            return
+        if isinstance(node, ast.ExceptHandler):
+            around = around + ["except " + (ast.unparse(node.type) if node.type else "")]
+        for child in ast.iter_child_nodes(node):
+            visit(child, function, around)
+
+    visit(ast.parse(source), "<module>", [])
+    return found
+
+
+def skips_of_the_suite():
+    paths = [ROOT / "conftest.py"] + sorted(ROOT.glob("skills/**/*.py")) + sorted(ROOT.glob("tools/**/*.py"))
+    return [(path.relative_to(ROOT).as_posix(),) + skip
+            for path in paths for skip in skips_in(path.read_text(encoding="utf-8-sig"))]
+
+
+KNOWN = [
+    ('conftest.py', 'pytest_collection_modifyitems', 'skip', ''),
+    ('skills/atrio/test_atrio_adopt.py', 'test_profile_renders_as_install_py_does', 'skip', "not (repo / 'install.py').is_file()"),
+    ('skills/atrio/test_atrio_startload.py', '_repository', 'skip', "shutil.which('git') is None"),
+    ('skills/atrio/test_atrio_startload.py', 'test_the_memory_folder_is_found_by_its_exact_name_only', 'skip', "os.path.isdir(world.home / '.claude' / 'projects' / sl.project_folder_name(str(world.project)))"),
+    ('skills/atrio/test_atrio_startload.py', 'test_with_no_repository_a_file_under_the_root_is_proposed_but_not_claude_local_md', 'skip', 'sl._repository_at_or_above(str(world.project))'),
+    ('skills/atrio/test_atrio_templates.py', 'test_architecture_template_has_this_repositorys_five_headings_word_for_word', 'skip', 'not ARCHITECTURE.exists()'),
+    ('skills/compaction-roleopt/test_manual_numbers.py', '<module>', 'skip', "not (ROOT / 'install.py').exists()"),
+    ('skills/compaction-roleopt/test_roleopt_differential.py', 'base_script', 'skip', 'r.returncode'),
+    ('skills/compaction-roleopt/test_roleopt_gates_phase2.py', 'test_booted_on_a_state_file_held_open_exits_nonzero_and_logs_nothing', 'skipif', "sys.platform != 'win32'"),
+    ('skills/compaction-roleopt/test_roleopt_gates_phase2.py', 'test_the_pre_compact_entry_maps_only_the_hold_to_exit_2', 'skip', 'not bash'),
+    ('tools/rename/test_name_check.py', 'test_repository_name_check', 'skip', 'not lib.name_check_is_live(files, NM)'),
+    ('tools/rename/test_real_files.py', 'test_sentence_survives', 'skip', 'path not in converted'),
+    ('tools/signing/conftest.py', 'tmp_path', 'skip', 'folder is None'),
+    ('tools/signing/test_signing_build.py', 'test_the_prompt_hook_command_runs_and_claims_the_seat', 'skipif', 'not _bash()'),
+    ('tools/signing/test_signing_build.py', 'test_the_role_skills_booted_passes_after_the_hook_logged_reads_on_a_machine_with_a_profile', 'skipif', 'not _bash()'),
+    ('tools/test_atrio_governing.py', '<module>', 'skipif', 'not PATCHED'),
+    ('tools/test_atrio_governing.py', 'test_each_hook_command_runs_through_bash_with_the_variable_set_and_fails_closed_without_it', 'skipif', '_bash() is None'),
+    ('tools/test_atrio_guard_helpers.py', 'test_a_lone_backslash_names_no_file_on_linux_or_macos', 'skipif', "os.name == 'nt'"),
+    ('tools/test_atrio_guard_helpers.py', 'test_a_name_powershell_gives_is_not_read_as_a_git_bash_drive_path', 'skipif', "os.name != 'nt'"),
+    ('tools/test_atrio_guard_helpers.py', 'test_removing_the_drive_root_is_refused_for_every_seat', 'skipif', "os.name != 'nt'"),
+    ('tools/test_atrio_guard_helpers.py', 'test_removing_the_drive_root_through_git_bash_and_cmd_is_refused', 'skipif', "os.name != 'nt'"),
+    ('tools/test_atrio_paths.py', 'TestWindowsForms', 'skipif', "os.name != 'nt'"),
+    ('tools/test_atrio_paths.py', '_link', 'skip', "except (OSError, NotImplementedError) and os.name != 'nt'"),
+    ('tools/test_atrio_paths.py', 'test_every_tracked_path_classes_as_a_plain_match', 'skip', 'top.returncode != 0 or os.path.realpath(top.stdout.strip()) != os.path.realpath(str(TOOLS.parent))'),
+    ('tools/test_atrio_paths.py', 'test_git_bash_root_form_is_understood', 'skipif', "os.name != 'nt'"),
+    ('tools/test_atrio_paths.py', 'test_windows_case', 'skipif', "os.name != 'nt'"),
+    ('tools/test_atrio_paths.py', 'test_windows_dot_space_and_stream_names_raise', 'skipif', "os.name != 'nt'"),
+    ('tools/test_git_env.py', '<module>', 'skipif', "shutil.which('git') is None"),
+    ('tools/test_git_env.py', 'world', 'skip', "shutil.which('git') is None"),
+    ('tools/test_merge.py', 'test_a_crafted_name_never_merges', 'skip', 'proc.returncode != 0'),
+]
+
+
+@pytest.mark.real_checkout
+def test_no_skip_is_new_to_this_list():
+    found, known = Counter(skips_of_the_suite()), Counter(KNOWN)
+    new, gone = sorted((found - known).elements()), sorted((known - found).elements())
+    assert not new and not gone, (
+        "The suite's skips are not the ones listed in tools/test_known_skips.py.\n"
+        "New or changed: if the test would skip on GitHub's Windows runner and run on a maintainer's computer, take your "
+        "skip out and mark the test `needs_claude` (a merge with --on-github then runs it there). Otherwise add the "
+        "line to KNOWN.\nGone: take the line out of KNOWN.\n"
+        + "".join("\n  new:  %r," % (s,) for s in new) + "".join("\n  gone: %r," % (s,) for s in gone))
+
+
+def test_each_way_of_writing_a_skip_is_seen():
+    source = (
+        "from pytest import skip\n"
+        "@pytest.mark.skip\ndef a():\n    pass\n"
+        "@mark.skipif(CI, reason='r')\ndef b():\n    pass\n"
+        "def c():\n    if CI:\n        pytest.skip('r')\n    else:\n        self.skipTest('r')\n"
+        "def d():\n    try:\n        pytest.importorskip('m')\n    except OSError:\n        raise unittest.SkipTest\n"
+        "x = pytest.param(1, marks=pytest.mark.xfail)\n"
+        "skip = 0\n")
+    assert skips_in(source) == [
+        ("<module>", "import skip", ""), ("a", "skip", ""), ("b", "skipif", "CI"), ("c", "skip", "CI"),
+        ("c", "skipTest", "not (CI)"), ("d", "importorskip", "'m'"), ("d", "SkipTest", "except OSError"),
+        ("<module>", "xfail", "")]
