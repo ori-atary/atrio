@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 08:30 local: handed over in place. THE CEO IS AWAKE and has his page on the engine's flow, and a timeline of guesses. The practice chain found a fault of the engine: passed work was closed as "cannot be built". ATRIO's run 1 has NOT started. The TL's time for a new, reviewed version: 10:00 to 10:45 (`atrio-20261223-1/tl/95`); not yet told to him in those words (he has "about 10:00, my assumption").
+Last event covered: 2026-12-23 08:24 local: handed over in place. THE CEO IS AWAKE and has his page on the engine's flow, and a timeline of guesses. The practice chain found a fault of the engine: passed work was closed as "cannot be built". ATRIO's run 1 has NOT started. The TL's time for a new, reviewed version: 10:00 to 10:45 (`atrio-20261223-1/tl/95`); told to him, with 11:00 as my safer guess.
 
 ## Now
 - **ASKED OF HIM, unanswered:** (1) one run of the earlier three-bug benchmark with the engine, up to 20M of his credit (recommended yes); (2) the four points at the end of his page: the one flow, waiting is shown and never decided by a clock, the Team Lead decides twice and is told once, the helpers' two uses (recommended yes to each); (3) in the vscode TL's window: "may I publish and release panel 0.7.0?" (he looks himself).
