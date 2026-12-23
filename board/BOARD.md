@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 22:13 local. Last status: 2026-12-23 22:15 (made by hand, a private page).
+Refreshed: 2026-12-23 22:22 local. Last status: 2026-12-23 22:22 (made by hand, a private page).
 
 ## Decisions waiting
 
@@ -53,7 +53,7 @@ Done items are in `board/decisions/` and this file's history.
 | `atrio-20261223-4` | One list of all that needs him (item 179) | The program has passed its review; its first merge run took too long on the busy PC, it is tried again after the clean practice; then the reminder and the request pages |
 | `atrio-20261223-5` | The full check in parts on GitHub, and AGENTS.md (items 22, 43) | The check in parts has passed and has his go, its merge waits for a quiet PC; then the merge tool learns to wait for it |
 | `atrio-20261223-6` | One log of all decisions, and the page for a status meeting (items 182, 183) | The page is being built; the log starts after the asks program is in `main` |
-| `atrio-20261223-2` | The panel (item 178) | 0.7.0 is released; 0.8.0 has the CEO's yes and waits for his one line in its Team Lead's window |
+| `atrio-20261223-2` | The panel (item 178) | 0.8.0 is released (2026-12-23); it is installed on this PC when the role windows rest |
 | `atrio-20261222-6` | Pull requests 11, 13, 14 and 16 | They wait for a quiet hour on the PC |
 
 Accepted in part on 2026-12-23: `atrio-20261219-1`, `atrio-20261222-12`, `atrio-20261222-6`; what they left is item 180.
