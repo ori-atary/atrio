@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 09:12 local, and `bench/23` after it: THE CEO ASKS FOR MORE AGENTS SIDE BY SIDE (`2026-12-23-spread-the-work-over-more-agents.md`; the plan's usage resets at 17:00): SENT `atrio-20261223-1/cto/9` and the new brief `atrio-20261223-3` (TL), `-22/cto/17` and `/cto/18` (Architect), `-24/cto/10` (bench), a line to the vscode TL. The TL's time for the new version (`tl/104`): about 10:30, at the latest 11:15; clean practice 1.5 to 2 h; run 1 likely 12:30 to 13:15. The CEO has the written answer to his 08:49 and 08:53 messages. Every message to him ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Decisions waiting" (CEO-1 to CEO-7; next CEO-8; bullets, because his panel reads only that heading); each new ask goes there before it is asked. Time and not budget is the check on work; a runaway stop stays on each paid run.
+Last event covered: 2026-12-23 09:12 local, then `bench/23`, the acceptances and `tl/107` (its three new lanes open right after its compaction): THE CEO ASKS FOR MORE AGENTS SIDE BY SIDE (`2026-12-23-spread-the-work-over-more-agents.md`; the plan's usage resets at 17:00): SENT `atrio-20261223-1/cto/9` and the new brief `atrio-20261223-3` (TL), `-22/cto/17` and `/cto/18` (Architect), `-24/cto/10` (bench), a line to the vscode TL. The TL's time for the new version (`tl/104`): about 10:30, at the latest 11:15; clean practice 1.5 to 2 h; run 1 likely 12:30 to 13:15. The CEO has the written answer to his 08:49 and 08:53 messages. Every message to him ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Decisions waiting" (CEO-1 to CEO-7; next CEO-8; bullets, because his panel reads only that heading); each new ask goes there before it is asked. Time and not budget is the check on work; a runaway stop stays on each paid run.
 
 ## Now
 - **ASKED OF HIM, unanswered:** CEO-1 to CEO-7 on the board; the one that others wait for soonest is CEO-1 (release panel 0.7.0; he looks himself).
@@ -20,24 +20,24 @@ Last event covered: 2026-12-23 09:12 local, and `bench/23` after it: THE CEO ASK
 - **Budgets are quiet** (`2026-12-22-budgets-go-quiet-estimates-stay.md`); he saw plenty of room in the plan's usage at 01:45. **Models:** `2026-12-22-go-models-5-6.md`. v2.8 is released; this machine's skills links run v2.6. The plugin comes with version 3; no second Team Lead now.
 
 ## Mine next, in this order
-1. **Today:** read my helpers' three reports (below) and act on them: accept the briefs, put the branch check into CEO-7; pass on each milestone and each delay to him; the form of an ask from the Architect goes to the vscode TL; tell the vscode TL when the timed runs have ended (OWED); refresh "Next for the CEO" and "In flight" on the board, which are old.
+1. **Today:** the branch check into CEO-7; pass on each milestone and each delay to him; the form of an ask from the Architect goes to the vscode TL; tell the vscode TL when the timed runs have ended (OWED). The board's front page was rewritten at 09:20; keep its times true.
 2. **After the test:** is this the engine he wants, and its merge: a go record needs branch, head and paths, a fresh review and the suite; the guard's mend is looked at by name. Then the standard's text in seven sections, two README diagrams (his), items 176 and 177.
 3. **To ask him after the test:** a yes to change `.github/workflows/check.yml`, so that the full check runs in parts on GitHub's machines (`docs/consults/atrio-20261222-22-2.md`; I agree); first, the times are measured there.
 4. **2.9 after the engine:** one `/atrio` window for the governing changes (the config key, two agent definitions, the private profile's `run_rules`, the role texts), items 172 and 173, the release; the site's roadmap and "Fast" column (end of brief `-18`).
-5. **Acceptances owed:** `atrio-20261219-1`, `-22-6`, `-22-12`, `-22-14`, each against its Definition of Done line by line.
+5. **Acceptances:** `-19-1`, `-22-6` and `-22-12` are accepted in part (09:19, 12-23; the leftovers are item 180); `-22-14` is owed, `/cto/44` says what is left. To tell the TL with the next message: the merged remote branches of `-19-1` may go; item 180 (1) is a helper's reading.
 6. **Then with him:** the one quote left in `.claude/`; fresh role windows; the panel's .vsix when no role window works (a reload ends every role panel); this machine's skills to v2.8.
 7. **Later:** item 153; PR 14's AGENTS.md text (recommended yes); item 170; `docs/vision.md` ("two skills", and `:125`, `:400` without the caution on small work: his text); the first outside user (`docs/consults/atrio-20261222-9.md`); the retro (item 123); the benchmark's gate 3. The launch needs his go in any case.
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261223-1/cto/10`, `atrio-20261223-3/cto/1`, `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
 - **Architect** ("Atrio architect agent"): next rulings `-22/cto/19`, `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): merges its driver; next rulings `-24/cto/11`, `-10/cto/14`, `-14/cto/44`.
+- **bench TL** ("ATRIO bench team leader"): merges its driver; next rulings `-24/cto/11`, `-10/cto/14`, `-14/cto/45`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): the engine's place in the panel, local and light; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`, `atrio-20261223-2/cto/4`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
 ## Work in flight
-- **My helpers, running, read-only:** a5291f99cb59dad11 (acceptance of `-19-1` and `-22-12`), ad980a053eab0542f (the old branches of CEO-7). No timer runs. **Reported, not yet ruled on:** `-22-6`: accept in part (C dropped by `/cto/14`, record it as removed; left: the pilot's figures, TL, reading only; the Monitor matcher to the backlog); `-22-14`: not yet (left with the bench TL: measured prices, stage 1b priced again, the record for L2 and L3, L5's checklist, the scoring code and L4; mine: does the plain arm's run before the tag count). Rule on all four briefs together when the other report is in.
-- Briefs in work: **`atrio-20261223-1`**, **`-24`**, **`-22-22`** (its two proposals stand, `/cto/13` and `/cto/14`), `atrio-20261223-2` (the panel), **`atrio-20261223-3`** (items 172, 173, 123, beside the engine), `atrio-20261219-1`, `-22-6`, `-22-12` (to be accepted), `-22-10`, `-22-14` (the adapter), `-22-17`; `-22-16` (the plugin) waits, not sent.
+- **My helper, running, read-only:** ad980a053eab0542f (the old branches of CEO-7; its table goes into that ask). No timer runs.
+- Briefs in work: **`atrio-20261223-1`**, **`-24`**, **`-22-22`** (its two proposals stand, `/cto/13` and `/cto/14`), `atrio-20261223-2` (the panel), **`atrio-20261223-3`** (items 172, 173, 123, beside the engine), `-22-6` (its pull requests only), `-22-10`, `-22-14` (the adapter), `-22-17`; `-22-16` (the plugin) waits, not sent.
 
 ## Decisions and where each is recorded
 - `board/decisions/`, by date. The envelope: `2026-12-17-standing-token-envelope.md` (passed this week; raises are the CEO's).
@@ -46,10 +46,10 @@ Last event covered: 2026-12-23 09:12 local, and `bench/23` after it: THE CEO ASK
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261223-1/cto/9` and brief `atrio-20261223-3` (TL).
+- `-14/cto/44` (bench).
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/26`; `atrio-20261222-22/architect/58`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/23`; `atrio-20261223-1/tl/104`; `atrio-20261223-2/vscode-tl/7`. Next brief id: `atrio-20261223-4`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/58`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/23`; `atrio-20261223-1/tl/107`; `atrio-20261223-2/vscode-tl/7`. Next brief id: `atrio-20261223-4`.
 
 ## Messages drafted, not sent
 - None.
