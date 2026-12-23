@@ -15,5 +15,6 @@ Each lane's contract stands here before its worker starts; the design is `docs/c
 
 ## Lane states
 
+- 2026-12-23 21:07 UTC Lane Meeting is built and pushed at c783d5cb: 189k tokens, one hour, no compaction; the public check 51433324798 is green on the three systems. Its page tests need node and are skipped without it: once lane Wait is on main, that skip joins the list of known skips. The skill's text is untrue in three places now (two counts of examples, the shape table): that belongs to lane C and the CEO's yes. A fresh reviewer reads it.
 - 2026-12-23 20:04 UTC Lane Meeting opens now, before the engine's new freeze, because it only reads and writes and touches no file of the engine; no test of it runs on this machine beside a timed run, the public check runs them. One worker.
 - 2026-12-23 13:32 UTC Brief taken (cto/1). No lane is open: both stand behind the engine's freeze, and lane A behind the asks' first lane too.
