@@ -7,3 +7,4 @@ Each lane's contract stands here before its worker starts; the design is `docs/c
 
 ## Lane states
 
+- 2026-12-23 13:32 UTC Brief taken (cto/1). No lane is open: both stand behind the engine's freeze, and lane A behind the asks' first lane too.
