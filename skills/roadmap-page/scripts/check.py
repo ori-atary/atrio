@@ -84,6 +84,63 @@ def is_number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+# ---- what each value of a status plan must be ----
+# The page states what it reads, so a value of the wrong kind is a false statement on it. `str` is a text, `bool` true
+# or false, `int` a whole number, `float` any number; a dict is an object with these keys; a one-item list is a list
+# of that. A key left out or null is absent (which keys must be there is judged further down); other keys are not read.
+
+def texts(*keys):
+    return dict.fromkeys(keys, str)
+
+
+def part(name, item, **more):
+    stale = texts("asOf", "olderThan")
+    return dict({"notRecorded": bool, "stale": stale}, **more, **({name: [item]} if name else {}))
+
+
+ASK_SHAPE = dict(texts("id", "type", "question", "why", "waits", "goesOn", "reach", "undo"), rev=int, blocks=bool,
+                 private=bool, recommended=texts("letter", "why"),
+                 options=[texts("letter", "text", "for", "against", "means", "costs")])
+STATUS_PLAN = dict(
+    texts("title", "asOf", "dateFormat", "lead", "note", "shape"), live=bool,
+    status=dict(texts("project", "since"),
+                where=part("remains", str, text=str),
+                happened=part("facts", texts("text", "source"), all=[str]),
+                assumptions=part("items", texts("take", "ifWrong", "checked")),
+                matters=part("items", texts("text", "why")),
+                risks=part("items", texts("risk", "ifComes", "weDo")),
+                road=part(None, None),
+                asks=part("items", ASK_SHAPE, none=bool),
+                short=part("sentences", str)),
+    timeline=dict(
+        title=str, legend=texts("scoped", "estimate", "owner", "window", "done", "progress", "milestone"),
+        axis=dict(texts("mode", "unitLabel", "nowLabel", "from", "to"), max=float, tickEvery=float, now=float),
+        lanes=[{"name": str, "rows": [dict(texts("id", "label", "sub", "kind"), milestone=bool, key=bool)]}]))
+KIND_WORDS = {str: "a text", bool: "true or false", int: "a whole number", float: "a number"}
+
+
+def wrong_values(value, shape, path, err):
+    if isinstance(shape, dict):
+        if not isinstance(value, dict):
+            err("%s must be an object" % path)
+            return
+        if shape is ASK_SHAPE and value.get("private") not in (None, False):
+            shape = {"private": bool}  # what else it holds is judged by private_extras, which tells no text of it
+        for key, inner in shape.items():
+            if value.get(key) is not None:
+                wrong_values(value[key], inner, "%s.%s" % (path, key) if path else key, err)
+    elif isinstance(shape, list):
+        if not isinstance(value, list):
+            err("%s must be a list" % path)
+            return
+        for i, item in enumerate(value):
+            wrong_values(item, shape[0], "%s[%d]" % (path, i), err)
+    else:
+        fits = is_number(value) if shape in (int, float) else isinstance(value, shape)
+        if not fits or (shape is int and not isinstance(value, int)):
+            err("%s must be %s" % (path, KIND_WORDS[shape]))
+
+
 # ---- the check ----
 
 def network_references(page):
@@ -129,6 +186,11 @@ def check_page(page, today):
     if not isinstance(D, dict):
         err("the plan must be a JSON object")
         return lines, warnings, errors
+    if D.get("shape") == "status":
+        had = len(errors)
+        wrong_values(D, STATUS_PLAN, "", err)
+        if len(errors) > had:  # the rules below read these values: mend them first
+            return lines, warnings, errors
 
     tm = re.search(r"<title>([^<]*)</title>", page[:8192])
     if not tm:
@@ -166,7 +228,7 @@ def check_page(page, today):
 
     ids = set()
 
-    def check_id(id_, where):
+    def check_id(id_, where, ids=ids):
         if not id_:
             err("%s has no id" % where)
             return
@@ -198,18 +260,24 @@ def private_extras(plan):
     asks = status.get("asks") if isinstance(status, dict) else None
     items = asks.get("items") if isinstance(asks, dict) else None
     out = []
-    for a in items if isinstance(items, list) else []:
+    for i, a in enumerate(items if isinstance(items, list) else []):
         if isinstance(a, dict) and a.get("private") not in (None, False):
             extra = sorted(set(a) - PRIVATE_KEYS)
             letters = a.get("letters", [])
             if not (isinstance(letters, list) and all(isinstance(x, str) and LETTER_RE.match(x) for x in letters)):
                 extra.append("letters")
+            ident = a.get("id")
+            if not (isinstance(ident, str) and ASK_ID_RE.match(ident)):  # it may be a text of his: never told
+                extra.append("id (it is CEO-<n>)")
+                ident = "status.asks.items[%d]" % i
             if extra:
-                out.append((str(a.get("id")), extra))
+                out.append((ident, extra))
     return out
 
 
 def check_status(D, today, lines, err, warn, check_id):
+    if not D.get("asOf"):
+        err("a status page needs asOf (YYYY-MM-DD): the day it was written, to which its progress is counted")
     P = D.get("status")
     if not isinstance(P, dict):
         err('shape "status" needs a status object')
@@ -229,14 +297,7 @@ def check_status(D, today, lines, err, warn, check_id):
 
     def section(key, names):
         """The section's object. An empty one must say so, and a filled one must not."""
-        o = P.get(key, {})
-        if not isinstance(o, dict):
-            err("status.%s must be an object" % key)
-            return {}
-        for name in names:
-            if o.get(name) and not (name in ("text",) or isinstance(o[name], list)):
-                err("status.%s.%s must be a list" % (key, name))
-                return {}
+        o = P.get(key) or {}
         filled = road if key == "road" else any(o.get(name) for name in names)
         says = o.get("notRecorded") is True or (key == "asks" and o.get("none") is True)
         if not filled and not says:
@@ -244,9 +305,9 @@ def check_status(D, today, lines, err, warn, check_id):
                 + (' (or "none": true)' if key == "asks" else ""))
         if filled and says:
             err("status.%s says it is empty and is not" % key)
-        if o.get("stale") is not None:
-            s = o["stale"]
-            if not (isinstance(s, dict) and parse_day(s.get("asOf")) is not None and s.get("olderThan")):
+        s = o.get("stale")
+        if s is not None:
+            if not (parse_day(s.get("asOf")) is not None and s.get("olderThan")):
                 err("status.%s.stale needs asOf (YYYY-MM-DD) and olderThan" % key)
         return o
 
@@ -271,26 +332,28 @@ def check_status(D, today, lines, err, warn, check_id):
     entries("risks", "risk", ("ifComes", "weDo"), most=5)
     section("road", ())
     if road:
-        check_timeline(D, today, lines, err, warn, check_id)
+        day = parse_day(D.get("asOf"))  # as the page counts it
+        check_timeline(D, today if day is None else day, lines, err, warn, check_id,
+                       "today" if day is None else "as of")
     short = section("short", ("sentences",))
     if short.get("sentences") and not 3 <= len(short["sentences"]) <= 5:
         warn("In short is three to five sentences")
 
     items = section("asks", ("items",)).get("items") or []
     big = private = 0
+    ask_ids = set()  # the page keeps an ask and a timeline row of one id apart
     for i, a in enumerate(items):
-        if not isinstance(a, dict):
-            err("status.asks.items[%d] must be an object" % i)
-            continue
-        where = "ask %s" % (a.get("id") or "status.asks.items[%d]" % i)
-        check_id(a.get("id"), where)
-        if a.get("id") and not ASK_ID_RE.match(str(a["id"])):
-            err("%s: its id is CEO-<n>" % where)
-        if a.get("private") not in (None, True, False):
-            err("%s: private is true or false" % where)
+        ident = a.get("id")
+        is_id = isinstance(ident, str) and bool(ASK_ID_RE.match(ident))
+        where = "ask %s" % (ident if ident and (is_id or not a.get("private")) else "status.asks.items[%d]" % i)
         if a.get("private"):
             private += 1
-            continue  # what it may hold is judged by private_extras
+            if is_id:  # what else it may hold, a wrong id among it, is judged by private_extras
+                check_id(ident, where, ask_ids)
+            continue
+        check_id(ident, where, ask_ids)
+        if ident and not is_id:
+            err("%s: its id is CEO-<n>" % where)
         big += check_ask(a, where, err, warn)
     for ident, extra in private_extras(D):
         err("ask %s is private and may hold its number and letters only, not: %s" % (ident, ", ".join(extra)))
@@ -302,10 +365,15 @@ def check_ask(a, where, err, warn):
     kind = a.get("type")
     if kind not in ASK_TYPES:
         err("%s: type must be one of %s" % (where, ", ".join(ASK_TYPES)))
-    if not (type(a.get("rev")) is int and a["rev"] >= 1):
+    if (a.get("rev") or 0) < 1:
         err("%s: rev must be a whole number from 1" % where)
     if not a.get("question"):
         err("%s has no question" % where)
+    if a.get("blocks") is None:
+        err("%s has no blocks: true when work waits for it, else false" % where)
+    for key in ("why", "waits", "goesOn"):
+        if not a.get(key):
+            warn('%s has no %s: the page says "not said"' % (where, key))
     reach, undo = a.get("reach"), a.get("undo")
     for key, value, allowed in (("reach", reach, REACH), ("undo", undo, UNDO)):
         if value is None:
@@ -314,9 +382,6 @@ def check_ask(a, where, err, warn):
             err("%s: %s must be one of %s" % (where, key, ", ".join(allowed)))
     big = reach in ("project", "outside") or undo == "no"
     options = a.get("options") or []
-    if not (isinstance(options, list) and all(isinstance(o, dict) for o in options)):
-        err("%s: options is a list of {letter, text}" % where)
-        return int(big)
     letters = [str(o.get("letter")) for o in options]
     if kind == "input" and options:
         err("%s: an input has no options" % where)
@@ -332,15 +397,17 @@ def check_ask(a, where, err, warn):
         lacking = [k for k in ("for", "against", "means", "costs") if not o.get(k)]
         if big and lacking:
             err("%s is big: option %s lacks %s (the options in full)" % (where, o.get("letter"), ", ".join(lacking)))
-    rec = a.get("recommended")
-    if rec is not None and not isinstance(rec, dict):
-        err("%s: recommended is {letter, why}" % where)
-    elif rec and rec.get("letter") and rec["letter"] not in letters:
+    rec = a.get("recommended") or {}
+    lacking = [name for name, value in (("letter", rec.get("letter") if options else True), ("why", rec.get("why")))
+               if not value]
+    if lacking:
+        warn('%s has no recommended %s: the page says "not said"' % (where, " and ".join(lacking)))
+    if rec.get("letter") and rec["letter"] not in letters:
         err("%s: recommended %s is no option" % (where, rec["letter"]))
     return int(big)
 
 
-def check_timeline(D, today, lines, err, warn, check_id):
+def check_timeline(D, today, lines, err, warn, check_id, day_word="today"):
     T = D.get("timeline") or {}
     A = T.get("axis") or {}
     mode = A.get("mode") if A.get("mode") in ("dates", "units") else None
@@ -416,7 +483,7 @@ def check_timeline(D, today, lines, err, warn, check_id):
                 table.append((r.get("id") or "?", kind, "%s+%s" % (s, length), "no date-based progress (units axis)"))
     if D.get("live") and mode == "units":
         warn("live: true on a units axis: nothing moves with the date")
-    lines.append("Timeline, %s axis%s" % (mode or "?", ", today " + fmt(today, "iso") if mode == "dates" else ""))
+    lines.append("Timeline, %s axis%s" % (mode or "?", ", %s %s" % (day_word, fmt(today, "iso")) if mode == "dates" else ""))
     for r in table:
         lines.append("  %-16s %-9s %-24s %s" % r)
 

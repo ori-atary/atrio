@@ -221,6 +221,8 @@ button{font:inherit;cursor:pointer}
 .st-bar button{font-weight:700;border-radius:7px;padding:6px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--surface)}
 .st-bar button:disabled{opacity:.5;cursor:default}
 .st-bar [hidden]{display:none}
+/* a text of the plan or of his own takes its direction from itself; the chart is the shared one, so by style here */
+.st-road .label span,.st-road .label small,.st-road .band,.st-words textarea,.st-bar textarea{unicode-bidi:plaintext}
 @media print{.st-bar{display:none}.st-ask{break-inside:avoid}}
 </style>
 </head>
@@ -340,6 +342,9 @@ button{font:inherit;cursor:pointer}
   if (D.shape === 'status') D.live = false; // a status page asks no store for anything
   var TL = D.timeline || {}, AX = TL.axis || { mode: 'units', max: 10 };
   var CTX = { mode: AX.mode === 'dates' ? 'dates' : 'units', week: AX.workweek || [1, 2, 3, 4, 5], today: C.dayOf(new Date()) };
+  // a status page is the record of its own day: opened later, it must not show progress that nobody has seen
+  var NOW_WORD = 'Today';
+  if (D.shape === 'status' && C.parseDay(D.asOf) != null && C.parseDay(D.asOf) !== CTX.today) { CTX.today = C.parseDay(D.asOf); NOW_WORD = 'As of'; }
   var FROM = CTX.mode === 'dates' ? C.parseDay(AX.from) : 0;
   var TO = CTX.mode === 'dates' ? C.parseDay(AX.to) : (+AX.max || 10);
   var SPAN = CTX.mode === 'dates' ? (TO - FROM + 1) : TO;
@@ -350,6 +355,8 @@ button{font:inherit;cursor:pointer}
     var n = el(tag, cls); String(text || '').split('**').forEach(function (part, i) { if (!part) return; n.appendChild(i % 2 ? el('b', null, part) : document.createTextNode(part)); });
     return n;
   }
+  // a text of the plan on the status page: its direction is read from the text itself
+  function own(tag, cls, text) { var n = rich(tag, cls, text); n.setAttribute('dir', 'auto'); return n; }
   function pos(v) { // a point on the axis, as a fraction of the track
     if (CTX.mode === 'dates') { var d = C.parseDay(v); return d == null ? null : (d - FROM + 0.5) / SPAN; }
     return (+v) / SPAN;
@@ -388,9 +395,10 @@ button{font:inherit;cursor:pointer}
     var hd = el('header', 'intro');
     hd.appendChild(el('p', 'asof', 'As of ' + dateText(C.parseDay(D.asOf) != null ? C.parseDay(D.asOf) : CTX.today)
       + (CTX.mode === 'dates' && D.live ? ' \u00b7 progress as of ' + dateText(CTX.today) : '')));
-    hd.appendChild(el('h1', null, D.title || 'Roadmap'));
-    if (D.lead) hd.appendChild(rich('p', 'lead', D.lead));
-    if (D.note) hd.appendChild(rich('p', 'note', D.note));
+    var head = D.shape === 'status' ? own : rich;
+    hd.appendChild(D.shape === 'status' ? own('h1', null, D.title || 'Roadmap') : el('h1', null, D.title || 'Roadmap'));
+    if (D.lead) hd.appendChild(head('p', 'lead', D.lead));
+    if (D.note) hd.appendChild(head('p', 'note', D.note));
     app.appendChild(hd);
     if (D.shape === 'status') { renderStatus(); return; }
     // where it stands
@@ -423,8 +431,9 @@ button{font:inherit;cursor:pointer}
   }
 
   function renderTimeline() {
-    var sec = el('section'); sec.appendChild(el('h2', null, TL.title || 'The plan')); liveBar(sec);
-    var chart = el('div', 'chart'); chart.setAttribute('role', 'group'); chart.setAttribute('aria-label', TL.title || 'The plan');
+    var name = D.shape === 'status' ? 'The timeline ahead' : TL.title || 'The plan';
+    var sec = el('section'); sec.appendChild(el('h2', null, name)); liveBar(sec);
+    var chart = el('div', 'chart'); chart.setAttribute('role', 'group'); chart.setAttribute('aria-label', name);
     chart.style.setProperty('--gridbg', gridBg());
     var nf = nowFrac();
     // axis
@@ -432,7 +441,7 @@ button{font:inherit;cursor:pointer}
     var at = el('div', 'track');
     if (CTX.mode === 'dates') {
       C.dateTicks(FROM, TO, CTX.week).forEach(function (d) { var t = el('span', 'tick', C.fmt(d, D.dateFormat || 'dmy', true)); t.style.left = pct((d - FROM + 0.5) / SPAN); at.appendChild(t); });
-      if (nf != null) { var tn = el('span', 'tick now', 'Today'); tn.style.left = pct(nf); tn.style.bottom = '24px'; at.appendChild(tn); }
+      if (nf != null) { var tn = el('span', 'tick now', NOW_WORD); tn.style.left = pct(nf); tn.style.bottom = '24px'; at.appendChild(tn); }
     } else {
       var step = +(AX.tickEvery || 2);
       for (var v = 0; v <= TO + 1e-9; v += step) { var tk = el('span', 'tick' + (v === 0 ? ' start' : ''), v === (+(AX.now || 0)) ? (AX.nowLabel || 'Today') : String(v)); if (v === (+(AX.now || 0))) tk.className += ' now'; tk.style.left = pct(v / SPAN); at.appendChild(tk); }
@@ -483,7 +492,7 @@ button{font:inherit;cursor:pointer}
     Object.keys(names).forEach(function (k) { if (kinds[k]) { var s = el('span'); s.appendChild(el('i', 'sw ' + k)); s.appendChild(document.createTextNode(words[k] || names[k])); lg.appendChild(s); } });
     if (anyProg) { var s1 = el('span'); s1.appendChild(el('i', 'sw prog')); s1.appendChild(document.createTextNode(words.progress || 'Darker part: how far it has got')); lg.appendChild(s1); }
     if (anyGem) { var s2 = el('span'); s2.appendChild(el('i', 'sg')); s2.appendChild(document.createTextNode(words.milestone || 'Milestone (larger: the ones that matter most)')); lg.appendChild(s2); }
-    if (nf != null) { var s3 = el('span'); s3.appendChild(el('i', 'sw now')); s3.appendChild(document.createTextNode('Today')); lg.appendChild(s3); }
+    if (nf != null) { var s3 = el('span'); s3.appendChild(el('i', 'sw now')); s3.appendChild(document.createTextNode(NOW_WORD)); lg.appendChild(s3); }
     chart.appendChild(lg);
     sec.appendChild(chart); app.appendChild(sec);
     return sec;
@@ -599,8 +608,13 @@ button{font:inherit;cursor:pointer}
   function said(v) { return v ? String(v) : 'not said'; }
   function day(v) { var d = C.parseDay(v); return d == null ? said(v) : dateText(d); }
   function add(parent, child) { parent.appendChild(child); return child; }
-  function line(parent, label, text, cls) { var p = add(parent, el('p', cls || 'st-quiet')); add(p, el('b', null, label + ': ')); add(p, rich('span', null, said(text))); }
-  function staleLine(o) { return o && o.stale ? el('p', 'st-stale', 'As of ' + day(o.stale.asOf) + ', older than ' + said(o.stale.olderThan) + '.') : null; }
+  function line(parent, label, text, cls) { var p = add(parent, el('p', cls || 'st-quiet')); add(p, el('b', null, label + ': ')); add(p, own('span', null, said(text))); }
+  function staleLine(o) {
+    if (!o || !o.stale) return null;
+    var p = el('p', 'st-stale', 'As of ' + day(o.stale.asOf) + ', older than ');
+    add(p, own('span', null, said(o.stale.olderThan))); add(p, document.createTextNode('.'));
+    return p;
+  }
   function filledRoad() { return (TL.lanes || []).some(function (l) { return l.rows && l.rows.length; }); }
   function has(list) { return !!(list && list.length); }
 
@@ -619,34 +633,34 @@ button{font:inherit;cursor:pointer}
     group('What');
     var W = P.where || {};
     section('Where we are', W, !!W.text || has(W.remains), function (sec) {
-      add(sec, rich('p', 'st-text', said(W.text)));
-      if (has(W.remains)) { add(sec, el('p', 'st-quiet', 'What remains:')); items(sec, W.remains, function (li, t) { add(li, rich('span', null, t)); }); }
+      add(sec, own('p', 'st-text', said(W.text)));
+      if (has(W.remains)) { add(sec, el('p', 'st-quiet', 'What remains:')); items(sec, W.remains, function (li, t) { add(li, own('span', null, t)); }); }
     });
     var H = P.happened || {};
     section('What has happened since the last status', H, has(H.facts) || has(H.all), function (sec) {
       add(sec, el('p', 'st-quiet', P.since ? 'Since ' + day(P.since) + '.' : 'When the last status was: not said.'));
-      if (has(H.facts)) items(sec, H.facts, function (li, f) { add(li, rich('span', null, f.text)); add(li, el('small', null, 'Source: ' + said(f.source))); });
-      if (has(H.all)) { var d = add(sec, el('details', 'st-more')); add(d, el('summary', null, 'All of it (' + H.all.length + ')')); items(d, H.all, function (li, t) { add(li, rich('span', null, t)); }); }
+      if (has(H.facts)) items(sec, H.facts, function (li, f) { add(li, own('span', null, f.text)); var s = add(li, el('small', null, 'Source: ')); add(s, own('span', null, said(f.source))); });
+      if (has(H.all)) { var d = add(sec, el('details', 'st-more')); add(d, el('summary', null, 'All of it (' + H.all.length + ')')); items(d, H.all, function (li, t) { add(li, own('span', null, t)); }); }
     });
     var A = P.assumptions || {};
     section('What we assume', A, has(A.items), function (sec) {
-      items(sec, A.items, function (li, x) { add(li, rich('span', null, x.take)); line(li, 'If wrong', x.ifWrong); line(li, 'Checked', x.checked); });
+      items(sec, A.items, function (li, x) { add(li, own('span', null, x.take)); line(li, 'If wrong', x.ifWrong); line(li, 'Checked', x.checked); });
     });
 
     group('So what');
     var M = P.matters || {};
     section('What matters now, and why', M, has(M.items), function (sec) {
-      items(sec, M.items, function (li, x) { add(li, rich('b', null, x.text)); line(li, 'So what', x.why); });
+      items(sec, M.items, function (li, x) { add(li, own('b', null, x.text)); line(li, 'So what', x.why); });
     });
     var R = P.risks || {};
     section('Risks and challenges', R, has(R.items), function (sec) {
-      items(sec, R.items, function (li, x) { add(li, rich('span', null, x.risk)); line(li, 'If it comes', x.ifComes); line(li, 'We do', x.weDo); });
+      items(sec, R.items, function (li, x) { add(li, own('span', null, x.risk)); line(li, 'If it comes', x.ifComes); line(li, 'We do', x.weDo); });
     });
 
     group('Now what');
     var road = P.road || {};
     if (filledRoad()) {
-      var tl = renderTimeline(); tl.firstChild.textContent = 'The timeline ahead';
+      var tl = renderTimeline(); tl.className = 'st-road';
       var st = staleLine(road); if (st) tl.insertBefore(st, tl.firstChild.nextSibling);
     } else section('The timeline ahead', road, false);
     var K = P.asks || {};
@@ -655,7 +669,7 @@ button{font:inherit;cursor:pointer}
     var S2 = P.short || {};
     var short = el('section'); add(short, el('h2', null, 'In short'));
     var stShort = staleLine(S2); if (stShort) add(short, stShort);
-    if (has(S2.sentences)) add(short, rich('p', 'lead', S2.sentences.join(' ')));
+    if (has(S2.sentences)) add(short, own('p', 'lead', S2.sentences.join(' ')));
     else { add(short, el('p', 'st-none', 'Not recorded.')); }
     if (missing.length) add(short, el('p', 'st-quiet', 'Not recorded on this page: ' + missing.join('; ') + '.'));
     add(app, short);
@@ -678,20 +692,21 @@ button{font:inherit;cursor:pointer}
     var big = asks.filter(function (a) { return !a.private && isBig(a); });
     var rest = asks.filter(function (a) { return a.private || !isBig(a); });
     add(sec, el('p', 'st-quiet', asks.length + ' wait for you. ' + (big.length ? 'Big: ' + big.map(function (a) { return a.id; }).join(', ') + '.' : 'None of them is big.')));
+    add(sec, el('p', 'st-quiet', 'Your answers are not kept: a reload loses them. \u201cCopy my answers\u201d copies them; paste them into the CTO\u2019s window.'));
     var count = el('p'), copy = el('button', null, 'Copy my answers'), note = el('p', 'st-quiet'), box = el('textarea');
     count.id = 'count'; count.setAttribute('role', 'status');
     copy.id = 'copy'; copy.type = 'button';
     note.id = 'copy-said'; note.setAttribute('role', 'status');
-    box.id = 'copy-text'; box.readOnly = true; box.rows = 8; box.hidden = true; box.setAttribute('aria-label', 'Your answers, to copy');
+    box.id = 'copy-text'; box.readOnly = true; box.rows = 8; box.hidden = true; box.setAttribute('dir', 'auto'); box.setAttribute('aria-label', 'Your answers, to copy');
 
     function entries() {
       var out = [];
       big.concat(rest).forEach(function (a) {
         var x = ANSWERS[a.id];
-        if (a.private || !x) return;
+        if (a.private || !x || !x.choice) return; // left open: nothing of it is sent, words or not
         var words = x.words.trim();
-        if (!x.choice && !words) return;
-        out.push(a.id + ' r' + a.rev + ': ' + (x.choice || 'words'));
+        if (x.choice === 'words' && !words) return;
+        out.push(a.id + ' r' + a.rev + ': ' + x.choice);
         if (words) words.split(/\r\n?|\n/).forEach(function (w) { out.push('> ' + w); });
       });
       return out;
@@ -722,6 +737,8 @@ button{font:inherit;cursor:pointer}
     big.concat(rest).forEach(function (a) { add(sec, askCard(a, update)); });
     var bar = add(sec, el('div', 'st-bar')), top = add(bar, el('div', 'st-barline'));
     add(top, count); add(top, copy); add(bar, note); add(bar, box);
+    // the bar stays over the foot of the window: what takes the focus is scrolled clear of it, however tall it is
+    if (window.ResizeObserver) new window.ResizeObserver(function () { document.documentElement.style.scrollPaddingBottom = (bar.offsetHeight + 12) + 'px'; }).observe(bar);
     update();
   }
 
@@ -732,7 +749,7 @@ button{font:inherit;cursor:pointer}
     if (a.private) { add(card, el('p', null, 'Private: see the CTO\u2019s window.')); return card; }
     if (big) add(top, el('span', 'chip next', 'Big decision'));
     if (a.blocks) add(top, el('span', 'chip mid', 'Work waits for it'));
-    add(card, rich('h3', null, a.question));
+    add(card, own('h3', null, a.question));
     add(card, reachLine(a));
     var x = ANSWERS[a.id] = { choice: '', words: '' }, opts = a.options || [], rec = a.recommended || {};
     var full = opts.some(function (o) { return o.for || o.against || o.means || o.costs; });
@@ -740,35 +757,54 @@ button{font:inherit;cursor:pointer}
     function inFull(to) {
       var g = add(to, el('div', 'st-options'));
       opts.forEach(function (o) {
-        var c = add(g, el('div', 'st-option')); add(c, el('b', null, o.letter + ': ' + o.text));
+        var c = add(g, el('div', 'st-option')), name = add(c, el('b', null, o.letter + ': ')); add(name, own('span', null, o.text));
         [['For', o.for], ['Against', o.against], ['Means', o.means], ['Costs', o.costs]].forEach(function (p) {
-          var q = add(c, el('p')); add(q, el('b', 'st-part', p[0] + ': ')); add(q, rich('span', null, said(p[1])));
+          var q = add(c, el('p')); add(q, el('b', 'st-part', p[0] + ': ')); add(q, own('span', null, said(p[1])));
         });
       });
     }
     if (big) { context(card); if (opts.length) inFull(card); }
 
+    // What is shown as chosen is what is sent: only a choice sends anything, and typing makes one for him.
+    var picks = {}, fold = null, aside = el('p', 'st-quiet');
+    aside.id = 'aside-' + a.id; aside.hidden = true; aside.setAttribute('role', 'status');
+    function show() {
+      Object.keys(picks).forEach(function (k) { picks[k].checked = k === x.choice; });
+      var typed = x.words.trim();
+      aside.textContent = !x.choice && typed ? 'Your words are not sent: you chose to leave ' + a.id + ' open.'
+        : x.choice === 'words' && !typed ? 'Nothing written yet, so ' + a.id + ' stays open.' : '';
+      aside.hidden = !aside.textContent;
+      update();
+    }
     function words(to, label) {
       var l = add(to, el('label', 'st-words')); add(l, document.createTextNode(label));
-      var t = add(l, el('textarea')); t.id = 'words-' + a.id; t.rows = 2; t.setAttribute('autocomplete', 'off');
+      var t = add(l, el('textarea')); t.id = 'words-' + a.id; t.rows = 2; t.setAttribute('autocomplete', 'off'); t.setAttribute('dir', 'auto');
       t.setAttribute('aria-label', label + ', ' + a.id);
-      t.addEventListener('input', function () { x.words = t.value; update(); });
+      t.addEventListener('input', function () {
+        x.words = t.value;
+        if (x.words.trim()) x.choice = x.choice || 'words'; else if (x.choice === 'words') x.choice = '';
+        show();
+      });
     }
     if (a.type !== 'input' && opts.length) {
       var set = add(card, el('fieldset')); add(set, el('legend', null, 'Your answer to ' + a.id));
-      opts.concat([{ letter: '', text: 'Leave it open' }]).forEach(function (o) {
-        var l = add(set, el('label', 'st-pick')), r = add(l, el('input'));
-        r.type = 'radio'; r.name = 'pick-' + a.id; r.id = 'pick-' + a.id + '-' + (o.letter || 'open'); r.value = o.letter;
-        r.checked = !o.letter; r.setAttribute('autocomplete', 'off');
-        r.addEventListener('change', function () { x.choice = o.letter; update(); });
-        var t = add(l, el('span')); add(t, rich('span', null, (o.letter ? o.letter + ': ' : '') + o.text));
-        if (o.letter && o.letter === rec.letter) add(t, el('b', null, ' (recommended)'));
+      opts.map(function (o) { return { value: o.letter, id: o.letter, text: o.text }; })
+        .concat([{ value: 'words', id: 'words', label: 'My own words' }, { value: '', id: 'open', label: 'Leave it open' }]).forEach(function (o) {
+        var l = add(set, el('label', 'st-pick')), r = picks[o.value] = add(l, el('input'));
+        r.type = 'radio'; r.name = 'pick-' + a.id; r.id = 'pick-' + a.id + '-' + o.id; r.value = o.value;
+        r.checked = !o.value; r.setAttribute('autocomplete', 'off');
+        r.addEventListener('change', function () { x.choice = o.value; if (o.value === 'words' && fold) fold.open = true; show(); });
+        var t = add(l, el('span'));
+        if (o.label) add(t, document.createTextNode(o.label));
+        else { add(t, document.createTextNode(o.value + ': ')); add(t, own('span', null, o.text)); }
+        if (o.value && o.value === rec.letter) add(t, el('b', null, ' (recommended)'));
       });
     }
-    if (rec.letter || rec.why) line(card, 'Recommended' + (rec.letter ? ' ' + rec.letter : ''), rec.why);
+    line(card, 'Recommended' + (rec.letter ? ' ' + rec.letter : ''), rec.why);
     if (a.type === 'input') words(card, 'Your answer');
     else if (big) words(card, 'Or in your own words');
-    else { var w = add(card, el('details', 'st-more')); add(w, el('summary', null, 'Write your own words')); words(w, 'Your own words'); }
+    else { fold = add(card, el('details', 'st-more')); add(fold, el('summary', null, 'Write your own words')); words(fold, 'Your own words'); }
+    add(card, aside);
     if (!big) {
       var d = add(card, el('details', 'st-more')); add(d, el('summary', null, 'Why it matters and what waits'));
       context(d); if (full) inFull(d);
