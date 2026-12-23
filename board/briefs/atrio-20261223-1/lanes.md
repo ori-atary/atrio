@@ -45,6 +45,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-23 19:54 UTC TRIAL A-1 is a NO on 991b0d16, a line marked STOP: killed in the builder's run and started again with the same message, the task command withdrew the half-built job and built nothing. The real Writer answered 'finish' for the job, as its page offers; the program takes that only where the build is closed. The kill tests' stand-in Writer writes the card again, so they never saw it. Only a kill from outside brings it. The Architect rules (tl/203); then mend, review, freeze again. The three bugs run first tonight (/cto/11).
 - 2026-12-23 19:38 UTC Trials A (three kills) and then D run since 19:38 UTC on 991b0d16, on the bench's word (/bench/61), one after another. The chain so far: task 1 merged; task 7 merged its first wish and asked its question, so trial E is on its way in the chain itself.
 - 2026-12-23 19:35 UTC Trials A and D stand ready on 991b0d16, their tools equal to the frozen files: A in three fresh products, D as a core card that asks for what main already has under another name. They start one at a time on the bench's word.
 - 2026-12-23 19:25 UTC The gate before the key: trial C passed on 991b0d16 (/bench/60: 36 s, 9 s from the last session to the end; the 131 s before were load). The clean chain runs since 19:23 UTC on the subscription. Trials A, B and E must be seen on this head (/architect/106); A's three folders are made with it, waiting for the bench's word.

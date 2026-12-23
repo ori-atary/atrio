@@ -89,6 +89,7 @@ Seconds, Windows / macOS / Linux, summed by file, from run 51309840681.
 
 ## Lane states
 
+- 2026-12-23 19:54 UTC Lane Wait's mend is complete at 8817faeee290a9e013b5a21812296b19f73b02b3, the public check green (run 51421518235); a fresh reviewer reads the difference from 9937ae4d.
 - 2026-12-23 19:29 UTC Lane Wait's mend is half done at a973a31ad2a5f129f7f33898c9dfbaa1659a1dc5 (the page: what the flag makes public, the five skipped tests by name); the test that holds the list of skips and the small code points are left for a fresh worker, stopped for the Team lead's hand-over.
 - 2026-12-23 19:21 UTC Lane Wait: both reviews of 9937ae4d are PASS-WITH-MINORS, no must-fix, no compaction (board/reviews/issue-atrio-20261223-5-wait-9937ae4d.md and -second.md): no way found for a red, refused, withdrawn or other commit to reach main. One small mend with their minor points, above all a test that holds the list of skips, so that no later test runs nowhere; then a fresh review of the difference.
 - 2026-12-23 19:19 UTC Lane Wait, first review at 9937ae4d: PASS-WITH-MINORS, no must-fix; three sentences of docs/merge-tool.md are untrue under the flag, the names of the tests that GitHub skips are to be written down, and small points. The second review runs; then one small mend with both reviews' points and a fresh look at it.
