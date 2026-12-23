@@ -45,9 +45,9 @@ Done items are in `board/decisions/` and this file's history.
 
 | Brief | What | Where it stands |
 |---|---|---|
-| `atrio-20261223-1` | The team engine (item 174), on local branches | The three bugs have run on its frozen version; a trial found that a killed and restarted job drops its part, the mend is being written, a new version follows |
-| `atrio-20261222-24` (private) | The long test (item 175) | On the subscription, the sign-in works; the clean practice goes on with its last four of eight tasks |
-| `atrio-20261222-14` | The earlier benchmark, once more with the engine | The three bugs have run, 22:06 to 22:36; the result is being read, then a stop and a check; the rest of stage 1a by `/cto/44` |
+| `atrio-20261223-1` | The team engine (item 174), on local branches | The restart is mended and under its trials; one more small round of mends for the faults that the practice showed, then the new version |
+| `atrio-20261222-24` (private) | The long test (item 175) | The clean practice has run; it runs again in the night on the mended version, then the first long run |
+| `atrio-20261222-14` | The earlier benchmark, once more with the engine | The three bugs have run, 22:06 to 22:36; the result and the check are in, the stop is passed; the rest of stage 1a by `/cto/44` |
 | `atrio-20261223-3` | Items 172, 173 and 123, beside the engine | The guard's lane and the retro skill have passed their reviews; the guard's merge waits for a quiet PC, the retro merges shortly before the next release |
 | `atrio-20261222-22` | The Architect's designs (items 176, 177, 179) | The design gate's form is with the Team Lead, the form of an ask with the panel's team; the whole directive for item 179 is done |
 | `atrio-20261223-4` | One list of all that needs him (item 179) | The program has passed its review; its first merge run took too long on the busy PC, it is tried again after the clean practice; then the reminder and the request pages |
