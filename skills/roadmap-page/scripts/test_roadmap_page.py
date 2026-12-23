@@ -576,7 +576,9 @@ def test_the_status_page_draws_the_eight_sections_in_the_ceos_order(tmp_path):
 
 def test_the_status_timeline_is_the_drawing_of_the_shape_timeline(tmp_path):
     plan = status()
-    road = {"title": "t", "asOf": plan["asOf"], "shape": "timeline", "timeline": plan["timeline"]}
+    plan["asOf"] = "2026-04-15"  # the day of the drawing: both count to it
+    road = {"title": "t", "asOf": plan["asOf"], "shape": "timeline",
+            "timeline": dict(plan["timeline"], title="The timeline ahead")}
     a = by_class(draw(tmp_path, filled(plan))["drawn"], "chart")
     b = by_class(draw(tmp_path, filled(road))["drawn"], "chart")
     assert len(a) == len(b) == 1 and a == b
@@ -753,7 +755,7 @@ def test_check_refuses_an_empty_section_that_does_not_say_so(key):
     (("status", "asks", "items", 0, "rev"), "1", "rev must be"),
     (("status", "asks", "items", 0, "id"), "CEO-01", "its id is CEO-<n>"),
     (("status", "asks", "items", 0, "id"), "CEO-2", "used twice"),
-    (("status", "asks", "items", 8, "private"), "yes", "private is true or false"),
+    (("status", "asks", "items", 8, "private"), "yes", "private must be true or false"),
     (("status", "asks", "items", 0, "recommended"), {"letter": "C"}, "is no option"),
     (("status", "asks", "items", 0, "options"), [], "a decision has options"),
     (("status", "asks", "items", 3, "options", 1, "costs"), "", "the options in full"),
@@ -791,6 +793,255 @@ def test_print_opens_the_folds_and_closes_them_again(tmp_path):
     before = ["print", "beforeprint", None]
     assert opened(before) == {True}
     assert opened(before, ["print", "afterprint", None]) == {False}
+
+
+# ---- what is shown as chosen, what is counted and what is copied agree ----
+
+def state(drawing, ident):
+    """(the radio shown as chosen, the line beside the words box, the count)."""
+    card = by_id(drawing, "ask-" + ident)
+    chosen = [n["value"] for n in by_tag(card, "input") if n.get("checked")]
+    aside = by_id(drawing, "aside-" + ident)
+    return chosen, "" if aside.get("hidden") else words_of(aside), words_of(by_id(drawing, "count"))
+
+
+ONE, NONE = "1 of 15 answered, 14 stay open.", "0 of 15 answered, 15 stay open."
+TYPED = [["type", "words-CEO-4", "I want to think about it, leave it for now."]]
+
+
+def test_typing_chooses_my_own_words_for_him(tmp_path):
+    got = draw(tmp_path, filled(status()), TYPED + [["click", "copy", None]])
+    assert state(got["drawn"], "CEO-4") == (["words"], "", ONE)
+    assert got["copied"] == ["CEO answers (paddle): 1 of 15 open\nCEO-4 r2: words\n> " + TYPED[0][2]]
+    labels = [words_of(n) for n in by_class(by_id(got["drawn"], "ask-CEO-4"), "st-pick")]
+    assert labels[-2:] == ["My own words", "Leave it open"]
+
+
+def test_leave_it_open_holds_against_words_typed_and_says_so(tmp_path):
+    actions = TYPED + [["pick", "pick-CEO-4-A", None], ["pick", "pick-CEO-4-open", None]]
+    got = draw(tmp_path, filled(status()), actions + [["click", "copy", None]])
+    chosen, aside, count = state(got["drawn"], "CEO-4")
+    assert chosen == [""] and count == NONE and got["copied"] == []
+    assert aside == "Your words are not sent: you chose to leave CEO-4 open."
+    assert by_id(got["drawn"], "words-CEO-4")["value"] == TYPED[0][2]
+
+
+def test_a_letter_keeps_its_words_and_erased_words_choose_nothing(tmp_path):
+    page = filled(status())
+    got = draw(tmp_path, page, [["pick", "pick-CEO-4-A", None]] + TYPED + [["type", "words-CEO-4", " "]])
+    assert state(got["drawn"], "CEO-4") == (["A"], "", ONE)
+    got = draw(tmp_path, page, TYPED + [["type", "words-CEO-4", " "]])
+    assert state(got["drawn"], "CEO-4") == ([""], "", NONE)
+
+
+def test_my_own_words_with_an_empty_box_says_it_stays_open_and_opens_the_fold(tmp_path):
+    got = draw(tmp_path, filled(status()), [["pick", "pick-CEO-1-words", None]])
+    assert state(got["drawn"], "CEO-1") == (["words"], "Nothing written yet, so CEO-1 stays open.", NONE)
+    assert by_tag(by_id(got["drawn"], "ask-CEO-1"), "details")[0]["open"] is True
+
+
+# ---- a wrong or missing value is an error, by one rule for every text of the shape ----
+
+def every_value(node, path=()):
+    """(path, value) of every text and flag of a status plan."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            yield from every_value(value, path + (key,))
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            yield from every_value(value, path + (i,))
+    else:
+        yield path, node
+
+
+def test_every_value_of_a_status_plan_is_refused_when_it_is_of_the_wrong_kind():
+    plan = status()
+    plan.update(note="n", dateFormat="iso")
+    plan["status"]["road"] = {"stale": {"asOf": "2026-04-01", "olderThan": "x"}}
+    plan["timeline"].update(title="t", legend={"done": "d"})
+    template = TEMPLATE.read_text(encoding="utf-8")
+    seen = 0
+    for path, value in every_value(plan):
+        if path[0] == "timeline" and path[-1] in ("start", "end", "at", "from", "to") and "rows" in path:
+            continue  # a row's dates: judged by the timeline's own rules
+        for wrong in ({"a": "hidden-words"}, ["hidden-words"]):
+            bad = json.loads(json.dumps(plan))
+            at = bad
+            for step in path[:-1]:
+                at = at[step]
+            if path[-2:-1] == ("asks",):
+                continue
+            at[path[-1]] = wrong
+            page = fill.DATA_RE.sub(lambda m: m.group(1) + json.dumps(bad) + m.group(2), template)
+            page = page.replace("<title>Example Roadmap</title>", "<title>Paddle Club Status</title>")
+            errors = check.check_page(page, TODAY)[2]
+            if any(x.get("private") for x in bad["status"]["asks"]["items"]) and "private" in path:
+                continue
+            assert errors and not any("hidden-words" in e for e in errors), (path, wrong, errors)
+            seen += 1
+    assert seen > 500
+
+
+@pytest.mark.parametrize("path,value,word", [
+    (("status", "asks", "items", 0, "blocks"), "no", "items[0].blocks must be true or false"),
+    (("status", "where", "remains"), [{"x": 1}], "remains[0] must be a text"),
+    (("status", "short", "sentences"), [{}, {}, {}], "sentences[0] must be a text"),
+    (("status", "asks", "items", 0, "question"), {"x": 1}, "question must be a text"),
+    (("status", "asks", "items", 0, "options", 0, "text"), 5, "text must be a text"),
+    (("status", "asks", "items", 0, "blocks"), None, "has no blocks"),
+    (("asOf",), None, "needs asOf"),
+    (("asOf",), "", "needs asOf"),
+])
+def test_check_refuses_what_the_page_would_state_as_fact(path, value, word):
+    plan = status()
+    at = plan
+    for step in path[:-1]:
+        at = at[step]
+    at[path[-1]] = value
+    errors = err_of(plan)
+    assert any(word in e for e in errors), errors
+
+
+def test_an_old_plan_of_the_other_shapes_is_judged_as_before():
+    plan = example("timeline-dates.json")
+    del plan["asOf"]
+    plan["timeline"]["lanes"][0]["rows"][0]["sub"] = 5
+    assert not err_of(plan)
+
+
+# ---- the should-fixes ----
+
+def test_the_page_says_that_answers_are_not_kept_above_the_first_ask(tmp_path):
+    sec = section(draw(tmp_path, filled(status()))["drawn"], "The decisions that wait for you")
+    kids = sec["children"]
+    at = next(i for i, n in enumerate(kids) if "a reload loses them" in words_of(n))
+    assert kids[at + 1]["tagName"] == "article" and "CTO\u2019s window" in words_of(kids[at])
+
+
+def test_every_text_and_box_takes_its_direction_from_itself(tmp_path):
+    question = "\u05d4\u05d0\u05dd \u05db\u05df?"
+    plan = status()
+    ask(plan, "CEO-1")["question"] = ask(plan, "CEO-4")["options"][0]["for"] = question
+    ask(plan, "CEO-1")["options"][0]["text"] = plan["status"]["where"]["text"] = question
+    plan["status"]["happened"]["facts"][0]["source"] = question
+    drawing = draw(tmp_path, filled(plan))["drawn"]
+    holders = nodes(drawing, lambda n: n.get("attrs", {}).get("dir") == "auto" and words_of(n) == question)
+    assert len(holders) == 5
+    assert all(n["attrs"]["dir"] == "auto" for n in by_tag(drawing, "textarea"))
+    assert "unicode-bidi:plaintext" in TEMPLATE.read_text(encoding="utf-8")
+
+
+def test_a_page_opened_later_counts_to_the_day_it_was_written(tmp_path):
+    plan = status()
+    plan["asOf"] = "2026-04-13"  # the drawing is made on 04-15
+    drawing = draw(tmp_path, filled(plan))["drawn"]
+    road = words_of(section(drawing, "The timeline ahead"))
+    assert "7% by the dates" in road and "20% by the dates" not in road
+    assert [words_of(n) for n in by_class(drawing, "now") if "tick" in n["className"]] == ["As of"]
+    lines = run_check(plan)[0]
+    assert any("as of 2026-04-13" in ln for ln in lines)
+    assert any("signup" in ln and "7% by the dates" in ln for ln in lines)
+
+
+@pytest.mark.parametrize("key,word", [("recommended", "no recommended letter and why"), ("why", "has no why"),
+                                      ("waits", "has no waits"), ("goesOn", "has no goesOn")])
+def test_a_missing_part_of_an_ask_is_said_on_the_page_and_by_the_check(key, word, tmp_path):
+    plan = status()
+    del ask(plan, "CEO-1")[key]
+    lines, warnings, errors = run_check(plan)
+    assert not errors and len(warnings) == 1 and word in warnings[0]
+    assert "not said" in words_of(by_id(draw(tmp_path, filled(plan))["drawn"], "ask-CEO-1"))
+
+
+def test_an_ask_and_a_timeline_row_may_share_an_id():
+    plan = status()
+    plan["timeline"]["lanes"][0]["rows"][0]["id"] = "CEO-1"
+    assert not err_of(plan)
+    plan["timeline"]["lanes"][0]["rows"][1]["id"] = "CEO-1"
+    assert any("used twice" in e for e in err_of(plan))
+
+
+def test_every_section_says_that_it_is_old(tmp_path):
+    plan = status()
+    old = {"asOf": "2026-04-01", "olderThan": "the release"}
+    for key in ("where", "happened", "assumptions", "matters", "risks", "road", "asks", "short"):
+        plan["status"].setdefault(key, {})["stale"] = old
+    drawing = draw(tmp_path, filled(plan))["drawn"]
+    for heading in HEADINGS:
+        found = by_class(section(drawing, heading), "st-stale")
+        assert [words_of(n) for n in found] == ["As of 01/04/2026, older than the release."], heading
+
+
+def test_a_missing_part_of_an_entry_and_a_missing_since_are_not_said(tmp_path):
+    plan = status()
+    P = plan["status"]
+    del P["since"], P["happened"]["facts"][0]["source"], P["matters"]["items"][0]["why"]
+    del P["assumptions"]["items"][0]["checked"], P["risks"]["items"][0]["weDo"]
+    drawing = draw(tmp_path, filled(plan))["drawn"]
+    for heading, word in (("What has happened since the last status", "Source: not said"),
+                          ("What has happened since the last status", "When the last status was: not said."),
+                          ("What we assume", "Checked: not said"), ("What matters now, and why", "So what: not said"),
+                          ("Risks and challenges", "We do: not said")):
+        assert word in words_of(section(drawing, heading)), word
+
+
+def test_each_card_says_its_own_wait_and_recommendation_and_names_its_box(tmp_path):
+    drawing = draw(tmp_path, filled(status()))["drawn"]
+    waiting = [n["id"] for n in by_tag(drawing, "article") if "Work waits for it" in words_of(n)]
+    assert waiting == ["ask-CEO-4", "ask-CEO-10"]
+    for a in status()["status"]["asks"]["items"]:
+        if a.get("private"):
+            continue
+        card = by_id(drawing, "ask-" + a["id"])
+        marked = [words_of(n)[0] for n in by_class(card, "st-pick") if "(recommended)" in words_of(n)]
+        assert marked == ([a["recommended"]["letter"]] if a.get("options") else []), a["id"]
+        assert by_id(drawing, "words-" + a["id"])["attrs"]["aria-label"].endswith(", " + a["id"])
+
+
+def test_at_most_five_risks_an_action_has_the_one_option_and_the_timeline_is_checked():
+    plan = status()
+    plan["status"]["risks"]["items"] *= 3
+    ask(plan, "CEO-10")["options"] = [{"letter": "B", "text": "x"}]
+    ask(plan, "CEO-10")["recommended"]["letter"] = "B"
+    plan["timeline"]["lanes"][0]["rows"][0]["end"] = "2027-01-01"
+    errors = err_of(plan)
+    for word in ("risks.items holds 6, at most 5", "an action has the one option A", "runs outside the axis"):
+        assert any(word in e for e in errors), word
+
+
+def test_a_status_page_is_not_live_even_when_its_plan_says_so(tmp_path):
+    plan = status()
+    plan["live"] = True
+    assert not by_class(draw(tmp_path, filled(plan))["drawn"], "livebar")
+
+
+# ---- the nice-to-haves ----
+
+@pytest.mark.parametrize("ident", ["CEO-9 hidden-words", ["hidden-words"]])
+def test_a_private_ask_whose_id_holds_text_is_refused_without_telling_it(ident):
+    plan = status()
+    ask(plan, "CEO-9")["id"] = ident
+    with pytest.raises(fill.FillError, match=r"items\[8\] is private") as why:
+        filled(plan)
+    assert "hidden-words" not in str(why.value)
+    page = filled(status()).replace('"id": "CEO-9"', '"id": ' + json.dumps(ident))
+    errors = check.check_page(page, TODAY)[2]
+    assert errors and not any("hidden-words" in e for e in errors)
+
+
+def test_bold_in_an_options_text_is_bold_in_the_full_account(tmp_path):
+    plan = status()
+    ask(plan, "CEO-4")["options"][0]["text"] = "**Members** only"
+    card = by_id(draw(tmp_path, filled(plan))["drawn"], "ask-CEO-4")
+    first = by_class(card, "st-option")[0]
+    assert "**" not in words_of(card) and "Members" in [words_of(n) for n in by_tag(first, "b")]
+
+
+def test_the_status_chart_is_named_as_its_heading(tmp_path):
+    plan = status()
+    plan["timeline"]["title"] = "My own title"
+    chart = by_class(draw(tmp_path, filled(plan))["drawn"], "chart")[0]
+    assert chart["attrs"]["aria-label"] == "The timeline ahead"
 
 
 # ---- git_hours.py ----

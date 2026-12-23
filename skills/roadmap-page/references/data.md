@@ -9,7 +9,7 @@ Nothing is read as HTML, so a quote, `<` or `&` in a text is safe.
 | Field | Required | What it is |
 |---|---|---|
 | `title` | yes | The page's name, two to four words, also its `<title>` (`fill.py` sets it). A name, never "Name: explanation". |
-| `asOf` | yes | `YYYY-MM-DD`: the day the plan was written from the project's records. |
+| `asOf` | yes | `YYYY-MM-DD`: the day the plan was written from the project's records. A status page counts its progress to this day, whenever it is opened. |
 | `dateFormat` | no | `dmy` (default, 30/10/2026), `mdy` or `iso`. |
 | `lead` | yes | The bottom line: one or two sentences that answer the reader's question. Put the key numbers in `**bold**`. |
 | `note` | no | The basis of the numbers (the pace an estimate assumes, the run gap of the hours, what can stretch it). |
@@ -111,6 +111,9 @@ takes `title`, `asOf`, `dateFormat`, `lead` (optional here) and `note`; `today`,
 `"stale": {"asOf": "YYYY-MM-DD", "olderThan": "the last release, 30/10/2026"}`; the page shows it in amber. A missing
 part of an entry (`source`, `ifWrong`, `checked`, `why`, `ifComes`, `weDo`) is shown as "not said" and `check.py` warns.
 
+**Every value is of its kind:** a text is a text, a flag is `true` or `false`, `rev` is a whole number. `check.py`
+refuses anything else, in `status`, in `timeline` and in the fields of "The page". `asOf` must be there.
+
 ### An ask
 
 `{id, rev, type, blocks, question, why, options, recommended, waits, goesOn, reach, undo}`, as the ask's file holds them.
@@ -121,20 +124,24 @@ part of an entry (`source`, `ifWrong`, `checked`, `why`, `ifComes`, `weDo`) is s
 | `type` | `decision` (he chooses), `input` (he tells us something), `action` (only he can do it). |
 | `options` | `[{letter, text}]`; none for an input; `[{"letter": "A", "text": "Done."}]` for an action. |
 | `recommended` | `{letter, why}`; for an input only `why`, what we would say in his place. |
-| `blocks` | `true` when work stands still for it. |
+| `blocks` | `true` when work stands still for it, else `false`. Every ask that is not private holds it. |
 | `reach` | `piece` (one piece of work), `part` (one part of the project, and what is built on it), `project` (the whole project), `outside` (people or things outside it). Drawn as four steps. Left out: "not said". |
 | `undo` | `easy` (within a day), `costly` (work is lost), `no` (cannot be taken back). Left out: "not said". |
 
 **A big ask** has `reach` `project` or `outside`, or `undo` `no`. It stands first, and each of its options holds its
 full account: `{letter, text, for, against, means, costs}`. A small one needs none, and stays short.
 
+A missing `recommended` (its `letter`, its `why`), `why`, `waits` or `goesOn` is shown as "not said" and `check.py`
+warns.
+
 **A private ask** is `{"id": "CEO-9", "private": true}`, with its `letters` if wanted, and nothing else: the page is a
-file that can be passed on. `fill.py` refuses to write any other key of it. It shows its number and "see the CTO's
+file that can be passed on. `fill.py` refuses to write any other key of it, or an `id` that is not `CEO-<n>`. It shows its number and "see the CTO's
 window".
 
 ### What the page copies
 
 The answers message `atrio_asks.py take` reads: `CEO answers (<project>): <entries> of <asks on the page> open`, then
-for each answered ask `CEO-<n> r<rev>: <letter or words>` and his words, each line after `> `. Nothing answered, nothing
-copied. Where the browser refuses the clipboard (a page opened from the disk may), the text is shown, selected. The page
+for each answered ask `CEO-<n> r<rev>: <letter or words>` and his words, each line after `> `. Only a choice sends
+anything: an option, or "My own words", which typing chooses for him. With "Leave it open" chosen his words stay in the
+box, are not sent, and the page says so. Nothing answered, nothing copied. Where the browser refuses the clipboard (a page opened from the disk may), the text is shown, selected. The page
 sends nothing and stores nothing: a reload forgets the answers.
