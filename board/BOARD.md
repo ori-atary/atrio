@@ -1,11 +1,11 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 10:21 local.
+Refreshed: 2026-12-23 10:25 local.
 
 ## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-9. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-10. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
 - CEO-1 (request 178): May panel 0.7.0 be published and released? Options: yes, or say what to change. Recommended: yes. So what: he sees each agent's work at a glance; the release waits for this, the rest goes on.
 - CEO-2 (requests 22, 176): May the public check's file `.github/workflows/check.yml` change, so that the full check runs in parts on GitHub's machines? Options: (A) yes, (B) a `dev` branch, (C) leave it as it is. Recommended: yes (`docs/consults/atrio-20261222-22-2.md`). So what: a merge may take about 6 to 10 minutes (an estimate) in place of 31 to 56; the faster check waits for this, the rest goes on, and the times are measured first.
@@ -13,6 +13,7 @@ Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-n
 - CEO-4 (request 153): One standard for each project, or one for the whole machine? Options: (A) one for each project, (B) one for the whole machine. Recommended: one for each project. So what: with one for the machine, an update changes every project at once; the plugin of version 3 waits for this, the rest goes on.
 - CEO-5 (PR 14): May PR 14's AGENTS.md text go in? Options: yes, or no. Recommended: yes. So what: people who use other tools find their way in; PR 14 waits for this, the rest goes on.
 - CEO-6 (action, no request): Delete `merged.tar` in the checkout's root. Recommended: delete it. So what: a reviewer's leftover, only tidiness; nothing waits for this.
+- CEO-9 (request 179): May the standard say that everything that needs the CEO is an ask with a permanent ID, that its file stays when it is answered, and that a lane names its request and its worker? Options: (A) yes, (B) no. Recommended: yes. So what: every project that runs ATRIO gets the list of asks, not only this one; the words in the standard and in the role texts wait for this, the program and the panel go on.
 
 Answered: CEO-8 (credit for the long test), 2026-12-23: the credit is there, and it is spent only behind a gate (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`).
 
@@ -40,7 +41,8 @@ Done items are in `board/decisions/` and this file's history.
 | `atrio-20261222-24` (private) | The long test (item 175) | The key is closed: first a clean practice on the subscription, then one paid step at a time |
 | `atrio-20261222-14` | The earlier benchmark, once more with the engine | The adapter has passed its review and waits only for the new version; the rest of stage 1a by `/cto/44` |
 | `atrio-20261223-3` | Items 172, 173 and 123, beside the engine | The guard's lane and the retro skill have begun; the engine's own open points follow the new version |
-| `atrio-20261222-22` | The Architect's designs (items 176, 177, 179) | The design gate's form is with the Team Lead, the form of an ask with the panel's team; next the whole directive for item 179 |
+| `atrio-20261222-22` | The Architect's designs (items 176, 177, 179) | The design gate's form is with the Team Lead, the form of an ask with the panel's team; the whole directive for item 179 is done |
+| `atrio-20261223-4` | One list of all that needs him (item 179) | Designed; the program, the reminder and the request pages are with the Team Lead |
 | `atrio-20261223-2` | The panel (item 178) | 0.7.0 waits for CEO-1; the engine's place passed a first review, its fixes are looked at again; the list of asks for 0.8.0 is being built |
 | `atrio-20261222-6` | Pull requests 11, 13, 14 and 16 | They wait for a quiet hour on the PC |
 
