@@ -79,6 +79,12 @@ jobs:
               print("::error title=" + osn + " test failed::" + esc(cls + "::" + name + " \u2014 " + first))
           print("::notice::" + str(len(bad)) + " failed in all")
           '
+      - name: Keep the junit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ matrix.os }}
+          path: junit.xml
 
   plugins:
     # Installs the plugins from scratch local marketplaces and runs their setup steps (tools/plugin_check.py), on each
