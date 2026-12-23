@@ -275,6 +275,8 @@ tools/                       the repository's own tools
   build_plugin.py            builds the plugins from plugins/ and skills/, or checks their sources
   test_build_plugin.py       its tests
   plugin_check.py            installs the built plugins in scratch folders and runs their setup steps (public check)
+  check_parts.py             cuts the public check's suite into parts, and holds the tests that ran against all there are
+  test_check_parts.py        its tests, and those that hold the workflow's jobs to it
   test_docs_release_true.py  holds facts.md and this page to the newest release's number
   signing/                   the signing run's harness: the fixture builder and capped runner, the workload and
                              its answer key, the marks checker, a made-up run for the suite, their tests
