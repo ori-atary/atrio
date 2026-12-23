@@ -7,7 +7,9 @@ Refreshed: 2026-12-23 10:30 local.
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-12. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- CEO-11 (request 175): Turn off paid extra usage for the subscription: claude.ai, Settings, Usage, usage credits. Recommended: off, before the first counted run. So what: a long run that meets the plan's limit then waits for the reset and bills nothing; the counted runs on the subscription wait for his word on this, their preparation goes on.
+None open now. Coming: a sign-in for the runs on the subscription, at about 15:00 if the proof stands; the words of `/status` (item 182) and of item 153.
+
+Answered: CEO-11, 2026-12-23: paid extra usage stays on (`2026-12-23-request-status-skill-panel-and-decision-log.md`).
 
 Answered: CEO-2, 3, 4, 5, 6, 9 and 10, 2026-12-23: yes to all seven (`2026-12-23-yes-to-seven-asks.md`). CEO-6: the guard refuses the CTO's delete of `merged.tar`, so it is done in the next `/atrio` window.
 
@@ -21,7 +23,7 @@ Coming, not yet asked: the engine's merge to `main` (after the test and a passed
 
 ## Next for the CEO
 
-- **Today:** the benchmarks come first, on his subscription if that can be proven (`2026-12-23-benchmarks-on-the-subscription-first.md`). The version for the counted runs comes at about 13:30 to 14:30; then a clean practice of eight tasks, read against a written list; then one step at a time with a stop after each: the three bugs, the first long run, the other two (guesses: the practice ended 15:30 to 17:00; the first counted run after the plan's reset at 17:00; the first long run ends in the night). Next for him: CEO-11, then a sign-in for the runs if the proof stands. So what: it is the first fair measure of 2.9, and it costs no API credit.
+- **Today:** the benchmarks come first, on his subscription if that can be proven (`2026-12-23-benchmarks-on-the-subscription-first.md`). The version for the counted runs comes at about 13:30 to 14:30; then a clean practice of eight tasks, read against a written list; then one step at a time with a stop after each: the three bugs, the first long run, the other two (guesses: the practice ended 15:30 to 17:00; the first counted run after the plan's reset at 17:00; the first long run ends in the night). Next for him: a sign-in for the runs, if the proof stands. So what: it is the first fair measure of 2.9, and it costs no API credit.
 - **The flow's four points are accepted** (`2026-12-23-yes-four-points-architect-designs-large-work-and-time-not-budget.md`; item 177): the text goes into the standard and the roles in an `/atrio` window after the test. New in the engine: large or core work starts only on the Architect's design, and time takes the place of budgets. So what: big work is designed before it is built, every time.
 - **One list of all that needs him** (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`; item 179): the Architect writes the form now; ATRIO and panel 0.8.0 build it right after the engine's test version. So what: he answers several asks at once, and none is lost.
 - **2.9, the release:** after the engine's merge, one `/atrio` window for the governing texts, then the release. So what: it decides how the roles talk, and what every job costs.

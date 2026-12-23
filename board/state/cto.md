@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 12:18 local: `atrio-20261223-1/tl/143`: the TL handed over in place; the Architect cleared the new order with two small mends, now with the last piece's worker. Before it: `atrio-20261223-5/tl/1`: the new brief is taken, its measuring runs on GitHub; the engine's new order (7f76870f) is under review, the last piece is being built, the times of `tl/139` stand; the guard's lane goes to its review. Just before: he said yes to all seven asks (`2026-12-23-yes-to-seven-asks.md`) and WANTS THE BENCHMARKS ON THE SUBSCRIPTION, TOP PRIORITY (`2026-12-23-benchmarks-on-the-subscription-first.md`). `-24/bench/41`: it looks possible: the wait at a limit is being built, counting and network likely yes, the token by design, no difference in quality seen, one short test session left; guess: built 14:00, reviewed 15:30, proven 16:00. Known limits: the version for the counted runs had two more faults mended (`tl/139`); on the three bugs a tie is the best that can come out (`-14/cto/47`). His page of asks (all on it answered): https://claude.ai/artifact/5PS93BSUPb1FZTbWA4SfKT, source in the private folder, `team-engine/asks-page/`.
+Last event covered: 2026-12-23 12:48 local. CEO-11 ANSWERED: paid extra usage stays on. HE ASKS for `/status` in every trio, the panel as a living status, answers in part (7 of 15), and one log of all decisions (`2026-12-23-request-status-skill-panel-and-decision-log.md`; items 182, 183): sent as `-22/cto/28` (Architect), `atrio-20261223-2/cto/6` (vscode TL), `-24/cto/16` (bench TL). `-22/architect/85`: item 153's directive stands, `docs/consults/atrio-20261222-22-3.md`, not read by me. The engine: `atrio-20261223-1/tl/143`, the new order cleared with two small mends. Just before: he said yes to all seven asks (`2026-12-23-yes-to-seven-asks.md`) and WANTS THE BENCHMARKS ON THE SUBSCRIPTION, TOP PRIORITY (`2026-12-23-benchmarks-on-the-subscription-first.md`). `-24/bench/41`: it looks possible: the wait at a limit is being built, counting and network likely yes, the token by design, no difference in quality seen, one short test session left; guess: built 14:00, reviewed 15:30, proven 16:00. Known limits: the version for the counted runs had two more faults mended (`tl/139`); on the three bugs a tie is the best that can come out (`-14/cto/47`). His page of asks (all on it answered): https://claude.ai/artifact/5PS93BSUPb1FZTbWA4SfKT, source in the private folder, `team-engine/asks-page/`.
 
 ## Now
 - **THE KEY IS CLOSED UNTIL I OPEN IT, STEP BY STEP** (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`; the amounts in the private copy, `long-test/`).
@@ -12,7 +12,7 @@ Last event covered: 2026-12-23 12:18 local: `atrio-20261223-1/tl/143`: the TL ha
   - **Step 1** the three bugs, ATRIO only. **Step 2** the long test's run 1. **Step 3** runs 2 and 3. After each: my check against the same list, a word to him, and the next step's cost in money before it starts.
   - What runs without the trio runs ONCE (`2026-12-23-plain-sides-run-once.md`, `-14/cto/46`). The bench shows tasks, model and version equal to the plain runs right before each start.
 - **Times, guesses, told to him:** the version for the counted runs 13:30 to 14:30; the clean chain (eight tasks) ended 15:30 to 17:00; the first counted run after the plan's reset at 17:00; the first long run ends in the night; runs 2 and 3 tomorrow.
-- **To him, always:** each delay within the hour, times marked as guesses, plain words; money only for his own API credit, no token budgets. Every message ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Decisions waiting" (CEO-11 open; next CEO-12). They are bullets, because his panel reads only that heading; each new ask goes there before it is asked.
+- **To him, always:** each delay within the hour, times marked as guesses, plain words; money only for his own API credit, no token budgets. Every message ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Decisions waiting" (none open; next CEO-12). They are bullets, because his panel reads only that heading; each new ask goes there before it is asked.
 - **His big goal:** the trio wins the long test; then SWE-Chain as the public proof (`2026-12-23-the-big-goal-and-swe-chain.md`, item 181; no run granted).
 - **More agents side by side** (`2026-12-23-spread-the-work-over-more-agents.md`): work that waits for nothing starts now. The plan's usage resets at 17:00; time is the check there, not budget.
 - **The engine** (brief `atrio-20261223-1`, last ruling `/cto/10`, then `-22/cto/19` to `/cto/23`; contract: the private folder, `team-engine/joined-2.md`). First frozen version 22e13d6a on the local branch `issue/atrio-20261223-1-joined`; the new one is being made. The bar for a freeze: only a fault that loses or strands work, or ends a message with nothing. Before `main`, not in the paid version: the design gate's full form and time in place of token limits (section 45), part B of section 47, the open points.
@@ -36,9 +36,9 @@ Last event covered: 2026-12-23 12:18 local: `atrio-20261223-1/tl/143`: the TL ha
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261223-1/cto/11`, `atrio-20261223-3/cto/2`, `atrio-20261223-4/cto/3`, `atrio-20261223-5/cto/1`, `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next rulings `-22/cto/28`, `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): next rulings `-24/cto/16`, `-10/cto/14`, `-14/cto/48`.
-- **vscode TL** ("Atrio-vscode-tl team lead"): light on the PC; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`, `atrio-20261223-2/cto/6`.
+- **Architect** ("Atrio architect agent"): next rulings `-22/cto/29`, `-19/cto/2`, `-20/cto/4`.
+- **bench TL** ("ATRIO bench team leader"): next rulings `-24/cto/17`, `-10/cto/14`, `-14/cto/48`.
+- **vscode TL** ("Atrio-vscode-tl team lead"): light on the PC; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`, `atrio-20261223-2/cto/7`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
 ## Work in flight
@@ -52,10 +52,10 @@ Last event covered: 2026-12-23 12:18 local: `atrio-20261223-1/tl/143`: the TL ha
 - None.
 
 ## Messages sent, not yet acknowledged
-- None that needs one.
+- `-22/cto/28`, `atrio-20261223-2/cto/6`, `-24/cto/16`.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/26`; `atrio-20261222-22/architect/81`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/48`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/41`; `atrio-20261223-1/tl/143`; `atrio-20261223-3/tl/1`; `atrio-20261223-4/tl/1`; `atrio-20261223-5/tl/1`; `atrio-20261223-2/vscode-tl/10`. Next brief id: `atrio-20261223-6`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/85`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/48`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/41`; `atrio-20261223-1/tl/143`; `atrio-20261223-3/tl/1`; `atrio-20261223-4/tl/1`; `atrio-20261223-5/tl/1`; `atrio-20261223-2/vscode-tl/10`. Next brief id: `atrio-20261223-6`.
 
 ## Messages drafted, not sent
 - None.
@@ -65,6 +65,7 @@ Last event covered: 2026-12-23 12:18 local: `atrio-20261223-1/tl/143`: the TL ha
 
 ## Owed to the CEO
 - At about 15:00, if the proof stands: the ask for his sign-in for the runs (CEO-12), with exact steps and how to withdraw it.
+- **A first `/status` page made by hand** in his order of sections, when the clean practice has ended, so that he can correct the form before it is built.
 - A word when heavy other work must rest (a counted run) and when it may go on; whether SWE-Chain has a subset that others commonly report.
 
 ## Honest misses
