@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 20:08 local: `atrio-20261223-4/tl/7`: main is free; the asks program did NOT merge (the suite passed the 90 minutes on the busy PC), it is tried again after the clean chain. So lane A2 of brief `-5` may be built now (`atrio-20261223-5/cto/2`, sent). The engine: the last case is mended at c5e32790, the Architect has cleared it, review and suite run, about 22:00 by the TL's guess, 22:00 to 24:00 by mine.
+Last event covered: 2026-12-23 20:37 local: `atrio-20261223-1/tl/190`: the review of c5e32790 FAILED on a neighbour of the last case; the TL now mends by one rule that must always hold, tried on every short sequence of messages and pauses; about 22:45, inside the 22:00 to 24:00 he was told. No waiver from me: the mend goes on, no answer was needed.
 
 ## First, after a boot
 - **`main` is free** (`-4/tl/7`). The asks program (8df22098, reviewed) and the check in parts (f2c062aa, with his go) wait for a quiet PC, after the clean chain.
@@ -13,7 +13,7 @@ Last event covered: 2026-12-23 20:08 local: `atrio-20261223-4/tl/7`: main is fre
 ## Now
 - **THE BENCHMARKS COME FIRST, ON HIS SUBSCRIPTION** (`2026-12-23-benchmarks-on-the-subscription-first.md`; brief `-24`, private, last ruling `/cto/18`). The way is built and reviewed; one short check in the container waits for his sign-in.
 - **CEO-12, the sign-in, at about 21:00.** The line stands in brief `-24` and in his chat. When he writes "signed in": one line to the bench TL at once. The code is never pasted into a chat.
-- **The engine** (brief `atrio-20261223-1`; contract in the private folder, `team-engine/joined-2.md`): c5e32790, the last case mended; a fresh review and the suite run (`-4/tl/7`). Then the freeze, trial C once more, the clean chain of eight tasks.
+- **The engine** (brief `atrio-20261223-1`; contract in the private folder, `team-engine/joined-2.md`): c5e32790 is being mended by one general rule, then a fresh review and the suite (`tl/190`). Then the freeze, trial C once more, the clean chain of eight tasks.
 - **The gate, step by step** (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`): I open each step only on a filled list.
   - **Step 0:** the clean chain and the trials A to E on the frozen version, against `gate-list.md` (private, `team-engine/`): the bench TL fills it, a fresh helper of mine checks the STOP lines. Core, large or ordered work that starts without the Architect's answer is a STOP too.
   - **Step 1** the three bugs, ATRIO only: a tie is the best that can come out; both measures side by side (`-14/cto/47`). **Step 2** the long test's run 1. **Step 3** runs 2 and 3. After each: my check and a word to him. What runs without the trio ran once and is not repeated.
@@ -59,7 +59,7 @@ Last event covered: 2026-12-23 20:08 local: `atrio-20261223-4/tl/7`: main is fre
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/31`; `atrio-20261222-22/architect/92`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/55`; `atrio-20261223-1/tl/186`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its two messages on CEO-15. Next brief id: `atrio-20261223-7`.
+- Up to: `seat/architect/31`; `atrio-20261222-22/architect/92`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/55`; `atrio-20261223-1/tl/190`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its two messages on CEO-15. Next brief id: `atrio-20261223-7`.
 
 ## Messages drafted, not sent
 - None.
