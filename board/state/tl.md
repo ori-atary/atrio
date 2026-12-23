@@ -3,12 +3,12 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git (the long form of earlier parts: this file at e351925e).
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-23 21:56 UTC: sections 82 and 83 are built at 505dc40b; review, suite and trials run on it. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
+Last event covered: 2026-12-23 21:57 UTC: booted again in place. Sections 82 and 83 are built at 505dc40b; review, suite and trials run on it; the Architect's word is given. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
 
 **NEXT, in this order:**
 1. **The gate before the key** (`atrio-20261223-1`). The next version is not frozen; 991b0d16 (frozen 19:18 UTC) is out, trial A-1 failed on it.
    - **505dc40bffeaa1022252d0d08732eff019fc23a4** on `issue/atrio-20261223-1-never` (local) is the candidate: the restart (sections 75 to 79), section 82 (M1 to M4) and 83 (M5, the must-fix of `board/reviews/issue-atrio-20261223-1-never-89288fc6.md`). Its worker's tests are green (task 253, words 294, engine 268, run 55). Folder `<scratch>/atrio-side-c-505dc40b/` and `.sha256` stand, 72 files; bundle `/work/never-505d.bundle`.
-   - **Open before the freeze:** the fresh review (`<scratchpad>/tl/briefs/review-505dc40b.md`), the suite (shell byr20t5x0, `full-505d.sh`), the Architect's word (`tl/232`). Then freeze as `freeze.py` does (review record, `side-c-install.md`, lane line, state) and tell bench, CTO, Architect. **Told: 00:30 to 01:00 local (`tl/233`).** Then the kill file (two hours, container, its command in `linux.md`'s form 1) runs beside the chain and must be green before a paid run.
+   - **Open before the freeze:** the fresh review (`<scratchpad>/tl/briefs/review-505dc40b.md`), the suite (shell byr20t5x0, `full-505d.sh`), (the Architect's word is given, `/architect/123`, section 84, if both pass on this very head; a mismatch of the 1,500 that is not the model's goes to him first). Then freeze as `freeze.py` does (review record, `side-c-install.md`, lane line, state) and tell bench, CTO, Architect. **Told: 00:30 to 01:00 local (`tl/233`).** Then the kill file (two hours, container, its command in `linux.md`'s form 1) runs beside the chain and must be green before a paid run.
    - At the freeze write "frozen" to the bench with commit, folder and list of hashes: it then runs the WHOLE chain and trial B by itself, about 75 minutes (`/bench/76`). The key: the CTO alone opens it. `<scratch>/step0/chain` and `chain2` stay UNTOUCHED until the CTO says so (`/cto/15`).
    - **Trials A-1 to A-3 and D run on 505dc40b** since 21:55 UTC (shell b7nu7h7lm, `trialsAD3.sh`; folders `trial-A-m1` to `-m3`, `trial-D3`; books `A3-1.tar` to `A3-3.tar`, `D3.tar`): look in each `kill.txt` WHERE the kill fell. On 89288fc6 A-1 was clean, the other two were not killed where they should (`tl/231`). Trial D: card `live-core`, three tries at most, each on a fresh repository. Books to `<scratch>/step0/trials/`.
 2. **The merge road** (`atrio-20261223-5`): **after the freeze and the practice (`/cto/3`), two runs.** Parts first: the run at f2c062aa was refused, since its verdict must name 071edd0bdcb4603e868b06d4bc418be3c1297793, the last commit that is not docs: a fresh reader (a1ad2be255d6fa8a5) confirms the review at that head (record for it, the CEO's go stands there, the Architect has no hold), then `tools/merge.py issue/atrio-20261223-5-parts f2c062aabf9c309252af76baf51d5a10ee046596` with a Merging line. Then Wait alone (8817faeee290a9e013b5a21812296b19f73b02b3, `board/reviews/issue-atrio-20261223-5-wait-8817faee.md`; no go needed then). Then the try branch `issue/atrio-20261223-5-parts-try` on origin is deleted.
@@ -17,7 +17,7 @@ Last event covered: 2026-12-23 21:56 UTC: sections 82 and 83 are built at 505dc4
 5. **Brief `atrio-20261223-3`:** GuardFit passed at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL: before its merge three live checks (the hook's real input, a quiet push, an unlisted tool) and a look that its push shows no open gap. Retro passed at 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5 with the CEO's go: merge shortly before the next release, after one run from an installed copy.
 
 ## Decisions and where each is recorded
-- Lanes, contracts, dated lines, spend: `board/briefs/<brief>/lanes.md`; reviews: `board/reviews/`. The Architect changes the engine's contract, `<private>/team-engine/joined-2.md` (a later section wins; it ends with 83; the debts: `owed-before-main.md` beside it).
+- Lanes, contracts, dated lines, spend: `board/briefs/<brief>/lanes.md`; reviews: `board/reviews/`. The Architect changes the engine's contract, `<private>/team-engine/joined-2.md` (a later section wins; it ends with 84; the debts: `owed-before-main.md` beside it).
 - Workers Sonnet 5.6 medium, reviewers Opus 5.6 high; Opus for a worker after a failed round.
 - To the CEO: time, never dollars or tokens. To the CTO: milestones; back to the CTO only for scope, a waiver, the CEO's yes, the CEO's money.
 - A must-fix on the engine: a fault that loses or strands sound work, builds what was refused, says something untrue about `main`, or ends a message with nothing.
@@ -35,11 +35,11 @@ Last event covered: 2026-12-23 21:56 UTC: sections 82 and 83 are built at 505dc4
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261223-1/tl/228` (CTO: he rules whether the three bugs' result carries over), `/tl/232` (Architect: his reading).
+- `atrio-20261223-1/tl/228` (CTO: he rules whether the three bugs' result carries over).
 
 ## Message ids handled since the last hand-over
 - `atrio-20261223-4/architect/1`, `/cto/1`, `/cto/2`; `atrio-20261223-3/cto/1`; brief `atrio-20261223-5`, `/cto/1` to `/cto/3`, `/architect/1`; brief `atrio-20261223-6`, `/cto/1`.
-- `atrio-20261223-1/cto/1` to `/cto/17`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` (53 to 55, 62 to 64, 67, 69, 71, 73, 75 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/233`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/4`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
+- `atrio-20261223-1/cto/1` to `/cto/18`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122, 123, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` (53 to 55, 62 to 64, 67, 69, 71, 73, 75 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/233`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/4`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
