@@ -221,6 +221,8 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
   sub-agent is refused a connector tool that its entry does not list.
 - **A tool that writes through another key** than `file_path`, `notebook_path` or `command` (`path`, `filePath`, a
   script's text) passes a role, and a sub-agent without a `tools` list.
+- **A tool in no list that only reads its `file_path`** is judged as a writer: a reviewer is refused it inside the
+  repository, and a role off its `write_allowlist`.
 
 - **The forbidden forms' off switch is writable by those they bind.** The profile is outside every repository, so no
   guard covers a write to it: a role's or a worker's file tool can edit or remove the entry. The rule stops drift,
@@ -392,9 +394,10 @@ determined agent.
   A target may be relative, absolute in Windows form, with forward slashes, or as a Git Bash `/d/...` path. A
   relative target is read against the hook's `cwd` and against every literal `cd` (or `Set-Location`) target in the
   same line (`cd`, `pushd`, `Set-Location`, `Push-Location`), and refused if any reading is protected; so
-  `cd .claude && echo x > atrio.json` is refused, and so is `cd <scratch> && echo x > CLAUDE.md`, because the `cwd`
-  reading is protected too. That is kept on purpose: a `cd` in the line may not run first. The reason for a relative
-  name says it was read against the session folder; a full path outside the repository, such as in scratch, passes.
+  `cd .claude && echo x > atrio.json` is refused, and so is `cd <scratch>; echo x > CLAUDE.md`, because the `cwd`
+  reading is protected too. That is kept on purpose: a `cd` in the line may not run first (the one form read
+  otherwise is the next bullet's). The reason for a relative name says it was read against the session folder; a full
+  path outside the repository, such as in scratch, passes.
 - **A command that begins in a folder** (backlog item 172) is read against that folder alone, in every reading of it:
   a Bash or Monitor command that starts `cd <full literal path> &&`, to a folder that exists, with no other change of
   folder anywhere in it. The path is a drive path or an absolute one; bare, it holds no backslash (Bash would drop it,
