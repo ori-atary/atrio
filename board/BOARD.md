@@ -1,12 +1,23 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 08:49 local.
+Refreshed: 2026-12-23 08:53 local.
 
-## Decisions waiting
+## Open asks
 
-- The six unmerged remote branches (four `design/*`, `issue/atrio-20261214-11-standard`, `issue/atrio-20261215-2-readme`) and the 12 `ceo-trio` branches kept locally (their remotes deleted, `atrio-20261219-1/cto/3`): keep or delete. Recommendation after v2.7.1.
-- Where the records live after the tag (A a `board` branch, B a separate repository, C batched commits). Recommended: A, decided in the brief.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-8. The CTO's messages to him end with these, those that block work first.
+
+| ID | Kind | The question | Why it matters | Options | Request | What waits | What goes on |
+|---|---|---|---|---|---|---|---|
+| CEO-1 | decision | May panel 0.7.0 be published and released? The pictures are in the vscode TL's window. | He sees each agent's work at a glance. | Yes (recommended), or say what to change | 178 | The release of 0.7.0 | The engine's place in the panel |
+| CEO-2 | decision | May the public check's file `.github/workflows/check.yml` change, so that the full check runs in parts on GitHub's machines? | A merge may take about 6 to 10 minutes (estimate) in place of 31 to 56. | Yes (recommended); a `dev` branch; leave it. `docs/consults/atrio-20261222-22-2.md` | 22, 176 | The faster check | Everything else; the times are measured first |
+| CEO-3 | decision | Where do the records live: a `board` branch (A), a repository of their own (B), or here in batches (C)? | `main` moves hundreds of times a day for records alone. | A (recommended) | 176 | The move of the records | Everything else |
+| CEO-4 | decision | One standard for each project, or one for the whole machine? | With one for the machine, an update changes every project at once. | One for each project (recommended) | 153 | The plugin of version 3 | Everything else |
+| CEO-5 | decision | May PR 14's AGENTS.md text go in? | People who use other tools find their way in. | Yes (recommended), or no | PR 14 | PR 14 | Everything else |
+| CEO-6 | action | Delete `merged.tar` in the checkout's root. | A reviewer's leftover; only tidiness. | Delete it (recommended) | none | Nothing | Everything |
+| CEO-7 | decision | Six old unmerged branches and 12 local ones: keep or delete? | Only tidiness; their work is in or overtaken, to be checked before a delete. | Delete after that check (recommended), or keep | none | Nothing | Everything |
+
+Coming, not yet asked: the engine's merge to `main` (after the test and a passed review).
 
 ## Next for the CEO
 

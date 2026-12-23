@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 08:49 local: HE ACCEPTS THE FOUR POINTS, wants the Architect's design as a hard gate in the engine for large or core work, and lifts every budget limit: time is the check (`2026-12-23-yes-four-points-architect-designs-large-work-and-time-not-budget.md`; `-22/cto/15` and `-14/cto/43` SENT). HE SENDS A LARGE DESIGN next (from the panel: the live state and the board's files, with changes at the core): record his words, then the Architect. Before that: the Architect's ruling on the practice's fault is with the TL (`-22/architect/53`): the program may ask, but only a reviewer, a test or a person sends work back; five small mends, and the Architect reads the new version before the freeze. Before that: handed over in place. THE CEO IS AWAKE and has his page on the engine's flow, and a timeline of guesses. The practice chain found a fault of the engine: passed work was closed as "cannot be built". ATRIO's run 1 has NOT started. The TL's time for a new, reviewed version: 10:00 to 10:45 (`atrio-20261223-1/tl/95`); told to him, with 11:00 as my safer guess.
+Last event covered: 2026-12-23 08:53 local: HIS REQUEST, one list of everything that needs him (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`; item 179; `-22/cto/16` SENT): every message to him ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Open asks" (CEO-1 to CEO-7; next CEO-8); each new ask goes there before it is asked. The bench's new guess (`bench/20`): practice T+2h, run 1 past task 3 T+3h, all ended T+7 to 9h; the suite on the old head: only two house checks red (`tl/98`), Linux only for the new one. Before that: HE ACCEPTS THE FOUR POINTS, wants the Architect's design as a hard gate in the engine for large or core work, and lifts every budget limit: time is the check (`2026-12-23-yes-four-points-architect-designs-large-work-and-time-not-budget.md`; `-22/cto/15` and `-14/cto/43` SENT). HE SENDS A LARGE DESIGN next (from the panel: the live state and the board's files, with changes at the core): record his words, then the Architect. Before that: the Architect's ruling on the practice's fault is with the TL (`-22/architect/53`): the program may ask, but only a reviewer, a test or a person sends work back; five small mends, and the Architect reads the new version before the freeze. Before that: handed over in place. THE CEO IS AWAKE and has his page on the engine's flow, and a timeline of guesses. The practice chain found a fault of the engine: passed work was closed as "cannot be built". ATRIO's run 1 has NOT started. The TL's time for a new, reviewed version: 10:00 to 10:45 (`atrio-20261223-1/tl/95`); told to him, with 11:00 as my safer guess.
 
 ## Now
 - **ASKED OF HIM, unanswered:** only the vscode TL's "may I publish and release panel 0.7.0?" (he looks himself). The four points and the run of the three-bug benchmark: yes, 08:49.
@@ -30,7 +30,7 @@ Last event covered: 2026-12-23 08:49 local: HE ACCEPTS THE FOUR POINTS, wants th
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261223-1/cto/9`, `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
-- **Architect** ("Atrio architect agent"): next rulings `-22/cto/16`, `-19/cto/2`, `-20/cto/4`.
+- **Architect** ("Atrio architect agent"): next rulings `-22/cto/17`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): merges its driver; next rulings `-24/cto/10`, `-10/cto/14`, `-14/cto/44`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): the engine's place in the panel, local and light; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`, `atrio-20261223-2/cto/4`.
 - Sub-project TLs bring questions to me, not to the CEO.
@@ -49,7 +49,7 @@ Last event covered: 2026-12-23 08:49 local: HE ACCEPTS THE FOUR POINTS, wants th
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/26`; `atrio-20261222-22/architect/53`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/16`; `atrio-20261223-1/tl/95`; `atrio-20261223-2/vscode-tl/5`. Next brief id: `atrio-20261223-3`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/54`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/20`; `atrio-20261223-1/tl/98`; `atrio-20261223-2/vscode-tl/5`. Next brief id: `atrio-20261223-3`.
 
 ## Messages drafted, not sent
 - None.
