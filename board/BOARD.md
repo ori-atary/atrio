@@ -5,9 +5,11 @@ Refreshed: 2026-12-24 01:07 local. Last status: 2026-12-24 00:41 (made by hand, 
 
 ## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-17. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-20. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-None open.
+- **CEO-17** (2026-12-24, 01:14): sign in once more now for the benchmark runs (his own offer, `2026-12-24-two-more-sign-ins-tonight-and-at-0730.md`).
+- **CEO-18** (2026-12-24, 01:14): let the other projects rest from about 02:40 in place of 05:45.
+- **CEO-19** (2026-12-24, 01:14): the next sign-in at about 07:30, right before the first long run.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
