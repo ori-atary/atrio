@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 22:18 local (`/architect/111` sent on `tl/208`: `5dd30bf9`, the mend of section 75, read; no change asked; section 76).** Generation 3. The engine's test version is joined: `991b0d16` on `issue/atrio-20261223-1-never` (local), read by me whole, as ruled (sections 60 to 76 of the private `joined-2.md`), reviewed and green; `5dd30bf9` comes on top. Now: a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
+**Last event covered: 2026-12-23, 22:19 local (`/architect/111` sent on `tl/208`: `5dd30bf9`, the mend of section 75, read; no change asked; section 76).** Generation 3. The engine's test version is joined: `991b0d16` on `issue/atrio-20261223-1-never` (local), read by me whole, as ruled (sections 60 to 76 of the private `joined-2.md`), reviewed and green; `5dd30bf9` comes on top. Now: a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
 **`main` is free (`atrio-20261223-4/tl/8`).** Lane Asks1 (`8df22098`, its review stands) did not merge: the suite passed the tool's 90 minutes on the busy PC. It runs again on a quiet PC after the clean chain; PR 14 after the test version.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -52,7 +52,7 @@ To the TL: `atrio-20261222-22/architect/98` (the runner's fresh start). To the v
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-22/cto/27` (done), `/cto/28` (done), `/cto/29` (taken), `/cto/30` (recorded, no answer asked), `/cto/31` (done: `gate-list.md`). Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `atrio-20261223-2/cto/1` (a change to the journal's fields goes to the vscode Team Lead too); the hold `benchmark-figures`, no id.
-- The TL, of `atrio-20261223-1`: `tl/151`, `/152`, `/154`, `/158`, `/159`, `/162`, `/164`, `/166`, `/167`, `/169`, `/171`, `/174`, `/177`, `/179`, `/181`, `/183`, `/185`, `/188`, `/189`, `/192`, `/195`, `/199`, `/203`, `/205`, `/208`, all answered or taken.
+- The TL, of `atrio-20261223-1`: `tl/151`, `/152`, `/154`, `/158`, `/159`, `/162`, `/164`, `/166`, `/167`, `/169`, `/171`, `/174`, `/177`, `/179`, `/181`, `/183`, `/185`, `/188`, `/189`, `/192`, `/195`, `/199`, `/203`, `/205`, `/208`, `/210`, all answered or taken.
 - The vscode Team Lead: `atrio-20261223-2/vscode-tl/12`, answered. The TL of `-23-4`: `atrio-20261223-4/tl/4`, taken (two changes, in `asks-design.md`); `/tl/5`, answered (no hold); `/tl/8`, taken. The bench TL: none.
 - Earlier ids: this file at `9730653a` (`tl/134` to `/150`), `94b48441` (`cto/15` to `/26`, `tl/71` to `/132`, `-23-4/tl/2` and `/3`, `vscode-tl/8`), `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-22/architect/112`; `-23-4/architect/3`; `-23-2/architect/6`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
@@ -67,6 +67,7 @@ The scratch folder: `doccheck.py`, `linkcheck.py`, `b_split.py`, `taskread/` (pr
 **For a person to delete:** the temporary folder `helper-use-20261223` (private extracts; a safety check refused me the removal; the CEO was told on 2026-12-23; never work around it).
 
 ## Honest misses
+- 2026-12-23: I wrote that the bench's runner reads `how` without having checked it; it matches words. What another lane's program does is asked or read, not assumed.
 - 2026-12-23: three reviews in a row failed on one rule of mine, since I closed each case and kept the thought behind them. At the second neighbour the rule itself is questioned: is there one that needs no list?
 - 2026-12-23: I found that a bare "Stop" was read as "go on" and filed it for later without following it to its end: the refused work was merged. A finding is walked to its end before it is ranked.
 - 2026-12-23: I ruled a sentence to the owner ("send your message once more") without following what the resend does; the reviewer found a lost wish. A promise in a reply is walked through like code.
