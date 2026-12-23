@@ -22,8 +22,16 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 - Ensures: 1. The interfaces of the design's section 14 as written. 2. Each act and each refusal has a test that fails without it. 3. Windows and Linux. 4. A misfit with the design is named in the report, not bent.
 - Invariants: all.
 
+### Contract: lane Practice (class high; one Opus 5.6 worker: it changes the rules that decide what merges)
+- Challenge: the bench's practice ended right, tested work as "cannot"; without the mend the long test measures this fault. Smaller road (the page's words alone) refused: the label is chance.
+- May touch: `tools/atrio_engine.py`, `tools/atrio_engine_words.py`, `tools/atrio_task.py`, their tests, the stand-in's scenarios. Branch `issue/atrio-20261223-1-practice` from 22e13d6a, local only.
+- Requires: the design's section 40 (points 1 to 5) and section 39, point 1.
+- Ensures: 1. each of these points, with the tests (a) to (e) of section 40 and the test of section 39, point 1. 2. Each test fails without its mend.
+- Invariants: a red old test, a broken rule, an unmet line and a failure unlike its neighbour stay as strict as they are; no job gets more than its limit by a Decider's text; a head that failed never merges; no key of the book changes.
+
 ## Lane states
 
+- 2026-12-23 06:25 UTC Lane Practice opens at 22e13d6a on the Architect's ruling (atrio-20261222-22/architect/52, the design's section 40); one Opus worker, estimate 30 minutes, about 0.2M of context. The bench lets our tests and the full suite run in our Linux container beside its practice (atrio-20261222-24/bench/18): a rehearsal of the suite runs there on 22e13d6a.
 - 2026-12-23 06:22 UTC Why the live jobs did not show the practice fault: o1 did (the same false must-fix, the same wrong stop); it merged by a way round, and I had read only its end. In o5, o6 and o8 the reviewer wrote the right label, by chance. From now on every stop of each live job is read (the script fails.py in the scratchpad prints them). To the Architect as tl/94, with a proposal that closes the kind; the CTO has the time for the new version, 08:00 to 08:45 UTC (tl/95).
 - 2026-12-23 06:20 UTC Practice task 1 of the bench on 22e13d6a (atrio-20261222-24/bench/15): right, tested work ended CANNOT. Confirmed in the journal and the code: (1) calls of a new command were labelled changed failures, and changed skips the neighbour test; (2) a mend that rightly changes nothing after an answer stops as the same difference; (3) at the third stop after a FAIL the task command offers only ends. The Architect is asked (tl/91), the CTO is asked to hold run 1 (tl/92), the bench goes on with tasks 2 to 6 (tl/93). A new frozen head is needed.
 - 2026-12-23 06:07 UTC The kill file on the frozen 22e13d6a, Linux: both single-kill loops clean (to take 144 of 144, at the take 44 of 44). I cut the third loop (killed again at the restart) at 06:05:48 UTC to clear the machine for the bench: no pass; the rest of the file did not run. Nothing of ours runs there until the bench names the end of its runs. The full suite and live o11 go on Windows; runs 2 and 3 of side C wait for the suite.
