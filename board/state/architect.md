@@ -3,17 +3,17 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 08:15 local.** The team engine's test version is FROZEN at `22e13d6a` and with the bench (`-23-1/tl/87`): the last fresh reviewer said PASS-WITH-MINORS, its cut-and-restore runs held, and I read every head up to it (`joined-2.md` sections 34 to 38). It is not changed any more; what is owed before `main` is in 24 C and 39. Generation 3. **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
+**Last event covered: 2026-12-23, 08:24 local.** The frozen test version `22e13d6a` lost passed work in the bench's practice (`-23-1/tl/91`, `tl/94`; another small project, so its evidence may be read): ruled in `joined-2.md` section 40 (`/architect/52`), five mends before run 1. **The TL sends the new head; I read it against section 40 before it is frozen.** Then a clean practice, then run 1 (`board/briefs/atrio-20261222-24.md`, `/cto/9`). Generation 3. **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
 **`main` is free (`-23-1/tl/14`): PR 14's run timed out, nothing merged; it runs again after the test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
 
 **Next, in order:**
 0. **First: brief `atrio-20261222-22`, 2.9's team engine, being BUILT on local branches** (brief `atrio-20261223-1`, to the TL; the joined head is on `issue/atrio-20261223-1-joined`). All papers are in the private folder `team-engine/`. **`joined-2.md` is the lanes' contract** (only I change it; a later section wins): 14 the interfaces, 16 the CTO's mends, 17 the Team Lead's calls and the Architect's place, 18 and 19 the third attack, 20 and 21 undecided points and the owner, 22 the engine read, 23 a wrong class,
-   24 and 25 the task command read, 26 and 27 a contradiction on the card, 28 a job's total, 29 and 30 a run's own files, 31 a change of tests alone and a card's form, 32 and 33 the reviewers' finds, 34 to 36 the joined heads read, 37 the third review's finds, 38 the candidate read, 39 what joins the list before `main`. `task-command.md` (third version) is contract too. Beside them: `role-texts.md`, `mends.md`; `choices.md` is never shown to an attacker.
+   24 and 25 the task command read, 26 and 27 a contradiction on the card, 28 a job's total, 29 and 30 a run's own files, 31 a change of tests alone and a card's form, 32 and 33 the reviewers' finds, 34 to 36 the joined heads read, 37 the third review's finds, 38 the candidate read, 39 what joins the list before `main`, 40 passed work that ended as "cannot". `task-command.md` (third version) is contract too. Beside them: `role-texts.md`, `mends.md`; `choices.md` is never shown to an attacker.
    **NEXT, in this order:**
-   (a) **always first: a question on the frozen test version,** from the TL or the bench. It is answered on paper; the version stays. The contract changes only for a misfit or a real loss; a change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`);
-   (b) the CEO's words on `helpers.md` and `protocol.md`, when the CTO brings them;
+   (a) **always first: the TL's next head,** read since `22e13d6a` against section 40 (above all: the same difference with main unmoved must reach a merge; the `limit:` line comes first; an unasked `changed` unlike its neighbour stays a must-fix), or a question on the test version. The contract changes only for a misfit or a real loss; a change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`);
+   (b) the CEO's words on `helpers.md` and `protocol.md`: the CEO has a page made from them, the CTO brings the answer;
    (c) **owed before `main`:** section 24 C with the points 19 to 27 of sections 25 to 30, 31 F, the parts B of 18, 19 and 22, and section 39 (an empty word at a passed job; old tests hidden in part). Read by me: the engine, the task command, the guard's removal rule; not: world, run, leash, setup, the prompts, most tests;
    (d) `docs/architecture-rules.json`: the draft stands in `team-engine/architecture-rules.json` (14 rules, checked with the engine's functions); it goes to `docs/` with the engine's merge, with its `INDEX.md` line and a word in `docs/architecture.md`; (e) done: the consult on a `dev` branch is `docs/consults/atrio-20261222-22-2.md` (`79ab0723`), with the CTO as `/architect/51`: the full check in parts on GitHub, `dev` only as the second choice; a forward line when it is ruled; (f) the public text `docs/consults/atrio-20261222-22.md`: no benchmark figure, no guard gap; (g) item 176 on paper.
    Nobody who designs or builds sees a task or result of the long test.
@@ -50,14 +50,14 @@ No helper runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-22/architect/51` to the CTO (the consult on `dev`).
+`atrio-20261222-22/architect/51` (the consult on `dev`; the CTO's state file has it) and `/53` to the CTO, `/52` to the TL.
 
 ## Message ids handled since the last hand-over
 - The CTO: none new. Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176),  `atrio-20261223-2/cto/1` (see (a)); the hold `benchmark-figures`, no id.
-- The TL, of `atrio-20261223-1`: `tl/44`, `/45`, `/47`, `/49`, `/51`, `/53` to `/55`, `/57`, `/58`, `/60` to `/62`, `/65`, `/66`, `/68`, `/69`, `/71` to `/73`, `/75` to `/80`, `/82` to `/84`, `/87`, `/90`, all answered or taken (`/74` went to the CTO only; no `/81`, `/85`, `/86`, `/88`, `/89` seen).
+- The TL, of `atrio-20261223-1`: `tl/44`, `/45`, `/47`, `/49`, `/51`, `/53` to `/55`, `/57`, `/58`, `/60` to `/62`, `/65`, `/66`, `/68`, `/69`, `/71` to `/73`, `/75` to `/80`, `/82` to `/84`, `/87`, `/90`, `/91`, `/94`, all answered or taken (`/74` went to the CTO only; no `/81`, `/85`, `/86`, `/88`, `/89`, `/92`, `/93` seen).
 - The bench TL: none.
 - Earlier ids: this file at `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/52`; `-23-2/architect/3` (to the vscode Team Lead: the journal's new fields); `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
+- Next ids of mine: `-22-22/architect/54`; `-23-2/architect/3` (to the vscode Team Lead: the journal's new fields); `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
   `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`; `seat/architect/27`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
