@@ -17,7 +17,9 @@ The period is the last 7 days unless the asker names another one, or a release (
 ```
 
 `<PY>` is the interpreter of the machine's installation profile. The listing gives the tags, the telling commits,
-branches reviewed more than once, the dated lane lines, and every record the period touched, with its path.
+branches reviewed more than once, the dated lane lines, and the records the period touched, with their paths.
+It gives counts and size first and caps long lists; `--limit 0` lists all. The words that mark a telling commit are
+English only: where the project writes its commits in another language, add `--all-commits`.
 
 ## 2. Read
 

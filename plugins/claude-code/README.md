@@ -37,7 +37,7 @@ As a plugin skill it is `/atrio:atrio`.
 ## What ATRIO runs, writes and sends
 
 Nothing here is hidden. ATRIO acts only when you run one of its commands. The writes in your project wait for your
-yes at the setup.
+yes at the setup, except the pages a command is asked for, such as the retro's.
 
 **It runs** Python scripts from this plugin (`atrio_adopt.py`, `atrio_startload.py`, the guard's check, the context
 gauge `roleopt_gauge.py`, and the roadmap and retro scripts) with the interpreter your profile names, and `git`. It uses
@@ -63,6 +63,9 @@ sub-agents of your own Claude Code session to draft the role skills, which count
   The plugin itself ships no hooks;
 - one ignore rule in `.gitignore` for the roles' seat files;
 - in a folder that is not yet a Git repository, `git init` and an empty first commit.
+
+**It also writes,** with no setup and no separate yes: `/atrio:retro` writes its page, `docs/retro/<last day>.md`,
+or where you say.
 
 **It sends:** the merge tool runs `git fetch` and `git push` against your project's own remote when a role lands
 reviewed work, and `/atrio:atrio` pushes the commits of its own window, at the setup and at any later run, and any
