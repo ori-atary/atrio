@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-23 20:36 UTC Lane Never: the second round is written at d6cb2a46 (local), 180k tokens, 9 minutes, no compaction, nothing run; the Architect reads it. By my order the same worker adds one commit: a reply that is broken off while an older job merges tells that job from the book.
 - 2026-12-23 20:27 UTC Lane Never: the Architect has ruled (section 77, /architect/112): after the clock's end or a stop by hand another message comes first and nothing of the old task goes on by itself; what became of an older job is read from the book after a kill; the three should-fixes are taken now. A fresh Opus worker builds this second round from 5dd30bf9. Nothing has been run yet.
 - 2026-12-23 20:25 UTC Lane Never: the reviewer of 5dd30bf9 has read it, no verdict yet, nothing run. One must-fix by reading: what became of an older job is kept in memory only, so after a kill a later reply can say that nothing was merged although that job is on main. And a question for the Architect (tl/211): after the clock's end, does another message take the old task along, or end it? A narrow mend follows his ruling.
 - 2026-12-23 20:17 UTC Lane Never, the restart's mend: written at 5dd30bf9 (local), 275k tokens, 15 minutes, no compaction; only the task command and its tests changed; nothing of it has been run. A fresh Opus reviewer and the Architect read it while the tests rest.
