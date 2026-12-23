@@ -6,7 +6,9 @@
 per main checkout), fetches, refuses unless `origin`'s branch is at that head, checks STANDARD section 6's four
 acceptance conditions at that exact head (and that the lane's state line in the brief's lane file is not older
 than the verdict it merges on), merges in a scratch worktree, runs the required check on the merge result,
-pushes that exact commit to `origin`'s integration branch with a plain push, then fast-forwards the main checkout.
+pushes that exact commit to `origin`'s integration branch with a plain push, then fast-forwards the main checkout
+and deletes the merged branch: on `origin`, its clean worktrees in this repository and its local ref, each only while
+it is still at the merged head (a step it cannot take is a warning, never a failure).
 When the push is rejected because that branch moved on the board only, it merges again on the new base, runs every
 check but the suite again there, and pushes that (at most three times). The contract, every refusal and the record formats are in
 `docs/merge-tool.md`; this docstring only fixes the exit codes.
@@ -1316,6 +1318,205 @@ def finish_merged(repo, sha, base=BASE):
     return EXIT_OK if advance_main_checkout(repo, sha, base) else EXIT_NOT_ADVANCED
 
 
+# ---------------------------------------------------------------------------------- the merged branch's tidy-up
+
+
+def _warn(text):
+    print("warning: %s" % text, file=sys.stderr, flush=True)
+
+
+def branch_worktrees(repo, branch):
+    """(the main checkout holds `branch`, [(path, its HEAD sha, locked)] for every other worktree that has it
+    checked out), from `git worktree list --porcelain`. The main checkout is the first entry git lists."""
+    holders, main_holds = [], False
+    blocks = git_text(["worktree", "list", "--porcelain"], repo).split("\n\n")
+    for index, block in enumerate(blocks):
+        lines = block.splitlines()
+        if not lines or not lines[0].startswith("worktree "):
+            continue
+        if "branch refs/heads/%s" % branch not in lines:
+            continue
+        if index == 0:
+            main_holds = True
+            continue
+        sha = next((line[len("HEAD "):] for line in lines if line.startswith("HEAD ")), "")
+        locked = any(line == "locked" or line.startswith("locked ") for line in lines)
+        holders.append((lines[0][len("worktree "):], sha, locked))
+    return main_holds, holders
+
+
+_BUSY_FILES = ("rebase-merge/head-name", "rebase-apply/head-name", "BISECT_START", "rebase-merge/update-refs")
+
+
+def busy_on_branch(repo, branch):
+    """The worktrees (the main checkout included) where a rebase or a bisect of `branch` is under way, or a rebase
+    that will move it (`--update-refs`). git lists such a worktree as detached, yet counts it as having the branch
+    checked out (`git branch -D` refuses): deleting the branch under it would break `git rebase --continue` and
+    leave the rebased commits on no branch. The state is read where git keeps it, in the repository's own folder
+    (`<common>` for the main checkout, `<common>/worktrees/<id>/` for each linked one), so a worktree whose folder
+    was moved, deleted or cannot be read is judged as git judges it."""
+    ref = "refs/heads/" + branch
+    common = git_text(["rev-parse", "--git-common-dir"], repo)
+    common = common if os.path.isabs(common) else os.path.join(repo, common)
+    admins = [(common, repo)]
+    try:
+        linked = sorted(os.listdir(os.path.join(common, "worktrees")))
+    except OSError:
+        linked = []
+    for name in linked:
+        admin = os.path.join(common, "worktrees", name)
+        try:  # the admin folder's gitdir file names the worktree's .git file
+            with open(os.path.join(admin, "gitdir"), encoding="utf-8") as file:
+                place = os.path.dirname(file.read().strip())
+        except (OSError, UnicodeError):
+            place = admin
+        admins.append((admin, place))
+    found = []
+    for admin, place in admins:
+        for name in _BUSY_FILES:
+            try:
+                with open(os.path.join(admin, *name.split("/")), encoding="utf-8") as file:
+                    text = [line.strip() for line in file.read().splitlines()]
+            except (OSError, UnicodeError):
+                continue
+            # a head-name holds the ref, BISECT_START the branch's name; update-refs lists each ref on a line of its own
+            if ref in text or (name == "BISECT_START" and branch in text):
+                found.append(place)
+                break
+    return found
+
+
+def _delete_on_origin(repo, branch, head):
+    """Delete `branch` on origin only while it is at `head`. The lease makes the check and the delete one step on
+    the remote's side, so a commit pushed after the merge is never thrown away."""
+    ref = "refs/heads/" + branch
+    listed = git(["ls-remote", "--heads", REMOTE, ref], repo, check=False)
+    if listed.returncode != 0:
+        _warn("kept %s on %s: could not read it there (%s). It is merged; delete it by hand: git push %s --delete "
+              "%s" % (branch, REMOTE, listed.stderr.decode("utf-8", "replace").strip(), REMOTE, branch))
+        return
+    at = next((line.split()[0] for line in listed.stdout.decode("utf-8", "replace").splitlines()
+               if line.split()[1:] == [ref]), None)
+    if at is None:
+        say("%s is no longer on %s" % (branch, REMOTE))
+    elif at != head:
+        _warn("kept %s on %s: it is at %s, not at the merged head %s, so it holds work the merge did not take"
+              % (branch, REMOTE, at, head))
+        return
+    else:
+        pushed = git(["push", "--quiet", "--force-with-lease=%s:%s" % (ref, head), REMOTE, ":" + ref], repo,
+                     check=False)
+        if pushed.returncode != 0:
+            _warn("kept %s on %s: the delete was refused (%s). It is merged at %s; delete it by hand once nothing "
+                  "needs it: git push %s --delete %s" % (
+                      branch, REMOTE, pushed.stderr.decode("utf-8", "replace").strip().replace("\n", " | "),
+                      head, REMOTE, branch))
+            return
+        say("deleted %s on %s" % (branch, REMOTE))
+    # the branch is gone on origin, so its remote-tracking ref goes too (a plain push may not have removed it)
+    # with the head as its old value: a tracking ref that a later fetch moved on holds a commit the merge did not take
+    git(["update-ref", "-d", "refs/remotes/%s/%s" % (REMOTE, branch), head], repo, check=False)
+
+
+def _delete_here(repo, branch, head):
+    """Remove the linked worktrees that hold `branch` at `head` and are clean, then the local branch, only when no
+    worktree holds it any more and it is still at `head`. `git worktree remove` without --force refuses a worktree
+    with changes, untracked files or a lock, and that refusal is kept as it is: nothing here is forced."""
+    main_holds, holders = branch_worktrees(repo, branch)
+    kept = main_holds
+    if main_holds:
+        _warn("kept the local %s: the main checkout has it checked out" % branch)
+    for path, sha, locked in holders:
+        if sha != head:
+            _warn("kept the worktree %s: it is at %s, not at the merged head %s" % (path, sha or "an unknown commit",
+                                                                                      head))
+            kept = True
+            continue
+        if locked:
+            _warn("kept the worktree %s: it is locked (git worktree unlock, then remove it by hand)" % path)
+            kept = True
+            continue
+        proc = git(["worktree", "remove", path], repo, check=False)
+        if proc.returncode != 0:
+            why = proc.stderr.decode("utf-8", "replace").strip().replace("\n", " | ")
+            # git checks that the worktree is clean, then deletes its folder and, even when it could not delete the
+            # whole folder (a file open on Windows, a busy mount), its entry: the folder is then left in part
+            if any(other == path for other, _sha, _locked in branch_worktrees(repo, branch)[1]):
+                _warn("kept the worktree %s: %s" % (path, why))
+                kept = True
+            else:
+                _warn("partly removed the worktree %s: git dropped it but could not delete the whole folder (%s); "
+                      "delete the folder by hand" % (path, why))
+            continue
+        say("removed the worktree %s" % path)
+    if kept:
+        if not main_holds:
+            _warn("kept the local %s: a worktree above still has it checked out" % branch)
+        return
+    for path in busy_on_branch(repo, branch):
+        _warn("kept the local %s: a rebase or a bisect of it, or a rebase that will move it, is under way in %s"
+              % (branch, path))
+        return
+    ref = "refs/heads/" + branch
+    local = git(["rev-parse", "--verify", "-q", ref + "^{commit}"], repo, check=False)
+    if local.returncode != 0:
+        return  # no local branch, nothing to delete
+    at = local.stdout.decode("utf-8", "replace").strip()
+    if at != head:
+        _warn("kept the local %s: it is at %s, not at the merged head %s" % (branch, at, head))
+        return
+    # update-ref with the old value deletes only while the ref still holds it
+    proc = git(["update-ref", "-d", ref, head], repo, check=False)
+    if proc.returncode != 0:
+        _warn("kept the local %s: %s" % (branch, proc.stderr.decode("utf-8", "replace").strip()))
+        return
+    say("deleted the local %s" % branch)
+    # its upstream lines (branch.<name>.remote and .merge) would pile up as the branches did; none is fine
+    git(["config", "--remove-section", "branch." + branch], repo, check=False)
+
+
+def merged_by_this_tool(repo, branch, head, tip):
+    """True when a merge commit on `tip`'s first-parent line took `head` in as its second parent and its message says
+    that this tool merged `branch` at `head` (merge_message writes the Branch and Head lines). The walk stops at the
+    commits `head` already has, so it is bounded by what landed after it. A head on that line itself (a lane cut at
+    the tip, a mistyped head), a commit merged as another branch's head (a lane stacked on a merged one) and a merge
+    made outside the tool all answer False. A git error answers False too: the branch is then left as it is."""
+    walk = git(["rev-list", "--first-parent", "--parents", tip, "^" + head], repo, check=False)
+    if walk.returncode != 0:
+        return False
+    for line in walk.stdout.decode("ascii", "replace").splitlines():
+        commit, *parents = line.split()
+        if parents[1:2] != [head]:
+            continue
+        message = git(["log", "-1", "--format=%B", commit], repo, check=False)
+        lines = message.stdout.decode("utf-8", "replace").splitlines()
+        if "Branch: %s" % branch in lines and "Head: %s" % head in lines and "Merged by tools/merge.py" in lines:
+            return True
+    return False
+
+
+def tidy_merged_branch(repo, branch, head, tip=None):
+    """After a merge (backlog item 87): delete the merged branch on origin, its worktrees in this repository and its
+    local ref, each only while it still points at `head`, the commit the merge took. Whatever cannot be done is a
+    warning that says what was kept and why, never a failure: the merge has landed, and the exit code stays the
+    merge's own. A re-run that finds the branch already merged passes the integration branch's `tip`, and tidies
+    only when this tool merged `branch` at `head` into it (merged_by_this_tool), so a step that failed is retried by
+    running the same command again, and a branch that was never merged in is left as it is."""
+    try:
+        if tip is not None and not merged_by_this_tool(repo, branch, head, tip):
+            say("no merge of %s at %s by this tool is on the integration branch, so %s is left as it is" % (
+                branch, head[:8], branch))
+            return
+    except (GitError, OSError) as exc:
+        _warn("the tidy-up of %s stopped: %s" % (branch, exc))
+        return
+    for step in (_delete_on_origin, _delete_here):
+        try:
+            step(repo, branch, head)
+        except (GitError, OSError) as exc:
+            _warn("the tidy-up of %s stopped: %s" % (branch, exc))
+
+
 def _pytest(scratch_path, extra):
     """Run the suite (with `extra` arguments) in the scratch worktree: (exit code, its non-blank lines)."""
     env = _env({"PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"})
@@ -1635,11 +1836,13 @@ def _push(scratch_path, merged, base=BASE):
     return push.returncode == 0, push.stderr.decode("utf-8", "replace").strip()
 
 
-def _landed(repo, branch, merged, result, base=BASE):
+def _landed(repo, branch, head, merged, result, base=BASE):
     say("merged %s into %s on origin at %s" % (branch, base, merged))
     say("required check: %s" % result)
     git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
-    return finish_merged(repo, merged, base)
+    code = finish_merged(repo, merged, base)
+    tidy_merged_branch(repo, branch, head)
+    return code
 
 
 # ------------------------------------------------------------------------------------- the board-only re-merge
@@ -1751,7 +1954,7 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
             pushed, err = _push(again.path, merged, base)
             if pushed:
                 say("tested base %s, merged onto %s; marked tests: %s" % (tested.base, new_base, marked))
-                return _landed(repo, branch, merged, result, base)
+                return _landed(repo, branch, head, merged, result, base)
             say("push rejected again, so the base moved again: %s" % err)
         finally:
             again.close()
@@ -1828,7 +2031,9 @@ def _merge(repo, branch, head, brief, scratch, local=False):
     base_sha = git_text(["rev-parse", "--verify", _ref(base) + "^{commit}"], repo)
     if is_ancestor(repo, head, base_sha):
         say("already merged: %s is in %s/%s at %s" % (head, REMOTE, base, base_sha))
-        return finish_merged(repo, base_sha, base)
+        code = finish_merged(repo, base_sha, base)
+        tidy_merged_branch(repo, branch, head, base_sha)
+        return code
 
     at = local_branch_head(repo, branch) if local else fetched_branch_head(repo, branch)
     if at != head:
@@ -1844,7 +2049,7 @@ def _merge(repo, branch, head, brief, scratch, local=False):
                       input_bytes=message.encode("utf-8"))
     pushed, err = _push(scratch.path, merged, base)
     if pushed:
-        return _landed(repo, branch, merged, result, base)
+        return _landed(repo, branch, head, merged, result, base)
     say("push rejected, so the base moved or origin refused it; nothing changed on origin.")
     say(err)
     return remerge(repo, branch, head, brief, built, result, scratch, local)

@@ -269,9 +269,10 @@ reviewed again.
 Each refusal to merge prints `REFUSED: <reason>` and exits 2. The only thing a refusal changes is the fetched
 remote-tracking refs.
 A run that ends by itself always removes its own scratch worktree; a run that is killed cannot, and the next run
-removes it ("The run lock"). The tool never prunes any other worktree's entry, and a failed clean-up is a warning,
-never a failure after a push. (A re-run that finds the branch already merged is not a refusal to merge: it may still
-fast-forward the main checkout. A busy lock is not a refusal either: it prints `BUSY:` and exits 5.)
+removes it ("The run lock"). The tool never prunes any other worktree's entry but the merged branch's own, after a
+merge has landed ("The merged branch"), and a failed clean-up is a warning, never a failure after a push. A refusal
+deletes no branch and no worktree. (A re-run that finds the branch already merged is not a refusal to merge: it may
+still fast-forward the main checkout. A busy lock is not a refusal either: it prints `BUSY:` and exits 5.)
 
 - The branch is not `issue/<slug>`, the head is not a full lower-case sha, or the brief id is malformed.
 - `origin` has no such branch, or the branch is not at the head named. When the branch is only in this repository,
@@ -572,10 +573,49 @@ A named limit: the marker is a convention. A test that reads a board file and do
 after a board move, and the next full run is the first to see what the move did to it. Whoever writes a test that
 lists tracked files or opens a path under `board/` marks it.
 
+## The merged branch
+
+Since backlog item 87, a merge that lands also deletes the branch it merged, so merged branches no longer pile up on
+`origin`. After the push and the fast-forward, still under the run lock, the tool takes three steps, each only while
+what it deletes still points at the merged head, so nothing that the merge did not take is lost:
+
+1. **On `origin`:** it reads the branch with `git ls-remote`. At the merged head, it deletes it with a push whose
+   lease names that head (`--force-with-lease=refs/heads/<branch>:<head>`), so a commit pushed between the look and
+   the delete keeps the branch. At another commit, the branch is kept. Already
+   gone, nothing is said but that.
+2. **Its worktrees:** every linked worktree of the main checkout's repository that has the branch checked out at the
+   merged head is removed with a plain `git worktree remove`, never `--force`: git keeps a worktree with a change,
+   an untracked file or a lock, and the tool keeps it too. Ignored files (`*.local`, `__pycache__/`) do not keep
+   it: they go with the folder. A worktree at another commit is kept. The main checkout is never removed. When git
+   drops a worktree's entry but cannot delete its whole folder (a file held open on Windows, a read-only file), the
+   warning says "partly removed" and names the folder to delete by hand.
+3. **The local branch:** deleted with `git update-ref -d refs/heads/<branch> <head>`, which deletes it only while it
+   still holds the head, and only when no worktree has it checked out any more (the main checkout included) and
+   none is in the middle of a rebase or a bisect of it, or of a `rebase --update-refs` that will move it (git
+   lists such a worktree as detached). Its upstream lines
+   in `.git/config` go with it, and its remote-tracking ref goes only while it too is at the head.
+
+**A step it cannot take is a warning** on stderr, `warning: kept ...`, which names what was kept and why: the branch
+moved on, origin refused the delete (a protected branch, say), a worktree with changes or a lock, the main checkout
+on the branch. For a refused delete on origin it prints the command to run by hand. The steps are independent: a
+delete that origin refuses still lets the local ones run. The exit code stays the merge's own (0, or 4 when the main
+checkout was not advanced), because the merge has landed whatever the tidy-up does.
+
+**A re-run tidies the same way.** A run that finds the branch already merged takes the three steps too, so running
+the same command again retries a step that failed. It tidies only when `main`'s first-parent line holds a merge
+commit of this tool that took the head as its second parent and names this branch and head (its `Branch:` and
+`Head:` lines). A head that is merely in `main` was not necessarily merged as this branch: a lane cut at `main`'s
+tip with no commit yet, a lane stacked on a merged lane's head, a mistyped head, or a merge made outside the tool.
+Its branch and worktree are left as they are. A refusal (exit 2), a rejected push (exit 3) and a busy lock (exit 5)
+delete nothing.
+
+The branches merged before this change, and branches merged outside the tool (on GitHub, say), are not touched: the
+tool tidies only the branch of the run in hand.
+
 ## Re-runs
 
-- When `origin/main` already holds the head, the tool reports "already merged" and only retries the fast-forward.
-  That run takes the lock like any other.
+- When `origin/main` already holds the head, the tool reports "already merged", retries the fast-forward and the
+  merged branch's tidy-up ("The merged branch"). That run takes the lock like any other.
 - Exit 3 and exit 5 changed nothing: run the same command again, after the other run for exit 5.
 - **What the other roles hold during a run.** The TL announces a run. Since the re-merge, a pushed board commit
   no longer costs it. Two things still do, and nothing enforces either (finding A11):
