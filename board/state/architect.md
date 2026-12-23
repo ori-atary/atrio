@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 15:21 local (handed over in place).** Generation 3. The engine's test version is joined: `db7c8a6c` on `issue/atrio-20261223-1-never` (local), read by me whole, as ruled (sections 60 to 64 of the private `joined-2.md`). After its three conditions: a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
+**Last event covered: 2026-12-23, 15:24 local (`tl/167`: the test files are green on `db7c8a6c`; handed over in place just before).** Generation 3. The engine's test version is joined: `db7c8a6c` on `issue/atrio-20261223-1-never` (local), read by me whole, as ruled (sections 60 to 64 of the private `joined-2.md`). After its three conditions: a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
 **`main` is free (`-23-1/tl/14`): PR 14's run timed out, nothing merged; it runs again after the test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -15,7 +15,7 @@ git: the longer form of this file is at `e2ce9d6`. Public: name a file outside t
    (b) **`/cto/27`'s two directives stand:** item 153, `docs/consults/atrio-20261222-22-3.md` (waits for the asks and retro lanes; after its merge convention 11, finding A21, a forward line on consult `-22-15` and the rule in `docs/architecture.md` are mine); the records on a branch `board`, `docs/consults/atrio-20261222-22-4.md` (the move after the engine is on `main`; after it rule 6 of `docs/architecture.md` and `docs/merge-tool.md` are mine). Time in place of tokens comes before `main`;
    (b2) item 179 is with the TL (brief `atrio-20261223-4`, `asks-design.md`, `asks-form.md`); STANDARD §13's words have the CEO's yes (CEO-9), for the next `/atrio` window;
    (b3) the drafts `rest-29.md` and `scale.md` wait for the CTO (`/architect/76`); nothing binds. On his release: section 3 of `docs/architecture.md`; `docs/project-map.md` when the engine is on `main`;
-   (c) **owed before `main`:** section 51 point 4 (two small ones), section 53's last line (a missing file is found by its ending), sections 55 and 61.2 (the reply), 62 point 5, call 2's text to the Teller (section 50), section 24 C with the points 19 to 27 of sections 25 to 30, 31 F, the parts B of 18, 19 and 22, and section 39 (an empty word at a passed job; old tests hidden in part). Read by me: the engine, the task command, the guard's removal rule; not: world, run, leash, setup, the prompts, most tests;
+   (c) **owed before `main`:** section 51 point 4 (two small ones), section 53's last line (a missing file is found by its ending), sections 55 and 61.2 (the reply), 62 point 5 and the last line of 64, call 2's text to the Teller (section 50), section 24 C with the points 19 to 27 of sections 25 to 30, 31 F, the parts B of 18, 19 and 22, and section 39 (an empty word at a passed job; old tests hidden in part). Read by me: the engine, the task command, the guard's removal rule; not: world, run, leash, setup, the prompts, most tests;
    (d) `docs/architecture-rules.json`: the draft stands in `team-engine/architecture-rules.json` (14 rules, checked with the engine's functions); it goes to `docs/` with the engine's merge, with its `INDEX.md` line and a word in `docs/architecture.md`; (e) the consult on a `dev` branch, `docs/consults/atrio-20261222-22-2.md` (the full check in parts on GitHub; `dev` second), gets a forward line when it is ruled; (f) the public text `docs/consults/atrio-20261222-22.md`: no benchmark figure, no guard gap.
    Nobody who designs or builds sees a task or result of the long test.
 0b. **Consult `atrio-20261222-20` stays on disk, NEVER committed as it is;** the CEO's change is its newest forward line.
@@ -48,11 +48,11 @@ No helper runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the TL: `atrio-20261222-22/architect/95` (section 64). To the CTO: `atrio-20261222-22/architect/92` (the design of `/cto/28`). To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key).
+To the CTO: `atrio-20261222-22/architect/92` (the design of `/cto/28`). To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key).
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-22/cto/27` (done), `/cto/28` (answered, see (b0)). Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `atrio-20261223-2/cto/1` (a change to the journal's fields goes to the vscode Team Lead too); the hold `benchmark-figures`, no id.
-- The TL, of `atrio-20261223-1`: `tl/151`, `/152`, `/154`, `/158`, `/159`, `/162`, `/164`, `/166`, all answered or taken.
+- The TL, of `atrio-20261223-1`: `tl/151`, `/152`, `/154`, `/158`, `/159`, `/162`, `/164`, `/166`, `/167`, all answered or taken.
 - The vscode Team Lead: `atrio-20261223-2/vscode-tl/12`, answered. The TL of `-23-4` and the bench TL: none.
 - Earlier ids: this file at `9730653a` (`tl/134` to `/150`), `94b48441` (`cto/15` to `/26`, `tl/71` to `/132`, `-23-4/tl/2` and `/3`, `vscode-tl/8`), `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-22/architect/96`; `-23-4/architect/2`; `-23-2/architect/6`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
