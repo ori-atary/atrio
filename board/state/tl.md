@@ -61,7 +61,7 @@ Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the 
 - `atrio-20261223-1/tl/49` to the Architect (the candidate's head).
 
 ## Message ids handled since the last hand-over
-- `atrio-20261223-1/cto/1` to `/cto/7`; `atrio-20261222-22/architect/4` to `/architect/35` (its C1 to C13 passed on); `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24/bench-tl/1`, `/bench-tl/3`, `/bench/10`, `/bench/11`, `/cto/6`. Mine: up to `atrio-20261223-1/tl/49`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/50`, `atrio-20261222-17/tl/6`.
+- `atrio-20261223-1/cto/1` to `/cto/7`; `atrio-20261222-22/architect/4` to `/architect/35` (its C1 to C13 passed on); `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24/bench-tl/1`, `/bench-tl/3`, `/bench/10`, `/bench/11`, `/cto/6`. Mine: up to `atrio-20261223-1/tl/50`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/50`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
