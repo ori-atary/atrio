@@ -3,14 +3,14 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 02:14 local: the CTO accepted `protocol.md` and `helpers.md` as proposals to the CEO, its changes are in (`/cto/13`, `/cto/14`); the third attack is closed. The first live job runs (`tl/29`).** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
+**Last event covered: 2026-12-23, 02:32 local: the first live jobs run; `tl/32` answered with the exact words for an undecided point (`joined-2.md` section 20, `-22/architect/30`). The CTO accepted `protocol.md` and `helpers.md` as proposals to the CEO.** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
 timed out, nothing merged; it runs again after the engine's test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
 
 **Next, in order:**
 0. **First: brief `atrio-20261222-22`, 2.9's team engine, being BUILT on local branches** (brief `atrio-20261223-1`, to the TL, whose time for the first run is about 04:45). All papers are in the private folder `team-engine/`. **`joined-2.md` is the lanes' contract:** section 14 the interfaces, 16 the CTO's six mends and the second attack, 17 the Team Lead's two calls,
-   the Architect's place and the rule for core tasks, 18 and 19 the third attack (their parts B are owed before `main`); a later section wins. `task-command.md` (third version) is contract too. Beside them: `role-texts.md`, `mends.md` (rulings on the attacks); `choices.md` is never shown to an attacker.
+   the Architect's place and the rule for core tasks, 18 and 19 the third attack (their parts B are owed before `main`), 20 when an undecided point stops a job; a later section wins. `task-command.md` (third version) is contract too. Beside them: `role-texts.md`, `mends.md` (rulings on the attacks); `choices.md` is never shown to an attacker.
    **NEXT, in this order:**
    (a) **always first: a lane's misfit or a question on the test version.** The contract changes only for a misfit or a real loss; each change goes to the TL by its line, and a change to the journal's fields also to the vscode Team Lead (`atrio-20261223-2/cto/1`);
    (b) the CEO's words on `helpers.md` and `protocol.md`, when the CTO brings them;
@@ -58,10 +58,10 @@ None that waits for an answer.
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-22/cto/8` (its point 3, item 176, owed), `/cto/9` (the `dev` consult owed), `/cto/10`, `/cto/11`, `/cto/12` to `/cto/14`; `atrio-20261223-1/cto/7`; `atrio-20261223-2/cto/1` (standing, see (a)); the hold `benchmark-figures`, no id.
-- The TL: `atrio-20261223-1/tl/5`, `tl/8`, `tl/10`, `tl/11`, `tl/14`, `tl/17`, `tl/20`, `tl/23`, `tl/25`, `tl/26`, `tl/29`, all answered or taken.
+- The TL: `atrio-20261223-1/tl/5`, `tl/8`, `tl/10`, `tl/11`, `tl/14`, `tl/17`, `tl/20`, `tl/23`, `tl/25`, `tl/26`, `tl/29`, `tl/31`, `tl/32` (counted in `team-engine/sound-stops.md`), all answered or taken.
 - The bench TL: none.
 - Earlier ids: this file at `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/30`; `-23-2/architect/2` (to the vscode Team Lead; `/1` gave it the journal's new fields); `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
+- Next ids of mine: `-22-22/architect/31`; `-23-2/architect/2` (to the vscode Team Lead; `/1` gave it the journal's new fields); `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
   `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`; `seat/architect/27`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
