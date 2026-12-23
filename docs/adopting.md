@@ -191,7 +191,7 @@ Two words this page uses:
 | Measurement and the spend gate | A token report exists, for this repository only ([`tools/atrio_spend.py`](../tools/atrio_spend.py)). Nothing caps spend. |
 | The signing run's harness ([`tools/signing/`](../tools/signing)) | In use here: it runs and judges the live test that signs a release. No release delivers it. |
 | The plugins ([`plugins/`](../plugins)) | Built, not released. The one for Codex is packaging only: no ATRIO skill has run under Codex. |
-| The public check ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Runs the test suite on Ubuntu, Windows and macOS at each push that changes anything outside [`board/`](../board). It is evidence, not a gate. |
+| The public check ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Runs the test suite on Ubuntu, Windows and macOS, in parts side by side, at each push that changes anything outside [`board/`](../board). It is evidence, not a gate. |
 | A guide for a project with an older trio ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md)) | Written. No such project has taken that road yet. |
 
 ### Tests
