@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 21:43 local. Last status: 2026-12-23 18:25 (made by hand, a private page).
+Refreshed: 2026-12-23 22:13 local. Last status: 2026-12-23 22:15 (made by hand, a private page).
 
 ## Decisions waiting
 
@@ -45,15 +45,15 @@ Done items are in `board/decisions/` and this file's history.
 
 | Brief | What | Where it stands |
 |---|---|---|
-| `atrio-20261223-1` | The team engine (item 174), on local branches | The version for the counted runs is built and its last review and all tests have passed; the clean practice is next |
-| `atrio-20261222-24` (private) | The long test (item 175) | First a clean practice; the way on the subscription is built, the CEO has signed in, one short check runs next |
-| `atrio-20261222-14` | The earlier benchmark, once more with the engine | The adapter has passed its review and waits only for the new version; the rest of stage 1a by `/cto/44` |
+| `atrio-20261223-1` | The team engine (item 174), on local branches | The three bugs run on its frozen version; a trial found that a killed and restarted job drops its part, the mend is being written, a new version follows |
+| `atrio-20261222-24` (private) | The long test (item 175) | On the subscription, the sign-in works; the clean practice rests after four of eight tasks and goes on after the three bugs |
+| `atrio-20261222-14` | The earlier benchmark, once more with the engine | The three bugs run since 22:06; the rest of stage 1a by `/cto/44` |
 | `atrio-20261223-3` | Items 172, 173 and 123, beside the engine | The guard's lane and the retro skill have passed their reviews; the guard's merge waits for a quiet PC, the retro merges shortly before the next release |
 | `atrio-20261222-22` | The Architect's designs (items 176, 177, 179) | The design gate's form is with the Team Lead, the form of an ask with the panel's team; the whole directive for item 179 is done |
 | `atrio-20261223-4` | One list of all that needs him (item 179) | The program has passed its review; its first merge run took too long on the busy PC, it is tried again after the clean practice; then the reminder and the request pages |
 | `atrio-20261223-5` | The full check in parts on GitHub, and AGENTS.md (items 22, 43) | The check in parts has passed and has his go, its merge waits for a quiet PC; then the merge tool learns to wait for it |
-| `atrio-20261223-6` | One log of all decisions, and the page for a status meeting (items 182, 183) | Taken; opens after the engine's version is ready |
-| `atrio-20261223-2` | The panel (item 178) | 0.7.0 is released; 0.8.0 with the list of asks works in a real VS Code, one mend and one review are left |
+| `atrio-20261223-6` | One log of all decisions, and the page for a status meeting (items 182, 183) | The page is being built; the log starts after the asks program is in `main` |
+| `atrio-20261223-2` | The panel (item 178) | 0.7.0 is released; 0.8.0 has the CEO's yes and waits for his one line in its Team Lead's window |
 | `atrio-20261222-6` | Pull requests 11, 13, 14 and 16 | They wait for a quiet hour on the PC |
 
 Accepted in part on 2026-12-23: `atrio-20261219-1`, `atrio-20261222-12`, `atrio-20261222-6`; what they left is item 180.
