@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 10:27 local: `-22/architect/75`, the whole directive for item 179 is taken (`-22/cto/25`); the new brief `atrio-20261223-4` (TL) and `atrio-20261223-2/cto/5` (vscode TL) SENT; CEO-9 is asked: the standard's words for the asks. Handed over in place at 10:23, just before.
+Last event covered: 2026-12-23 10:28 local: `atrio-20261223-4/tl/1`, the asks' program (P1) is begun, usable in about two hours, a guess; the retro skill is built and under review. Before it: `-22/architect/75`, the whole directive for item 179 is taken (`-22/cto/25`); the new brief `atrio-20261223-4` (TL) and `atrio-20261223-2/cto/5` (vscode TL) SENT; CEO-9 is asked: the standard's words for the asks. Handed over in place at 10:23, just before.
 
 ## Now
 - **THE KEY IS CLOSED UNTIL I OPEN IT, STEP BY STEP** (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`; the amounts in the private copy, `long-test/`).
@@ -51,10 +51,10 @@ Last event covered: 2026-12-23 10:27 local: `-22/architect/75`, the whole direct
 - None.
 
 ## Messages sent, not yet acknowledged
-- Brief `atrio-20261223-4` (TL), `atrio-20261223-2/cto/5` (vscode TL).
+- `atrio-20261223-2/cto/5` (vscode TL).
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/26`; `atrio-20261222-22/architect/75`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/47`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/34`; `atrio-20261223-1/tl/127`; `atrio-20261223-2/vscode-tl/8`. Next brief id: `atrio-20261223-5`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/75`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/47`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/34`; `atrio-20261223-1/tl/127`; `atrio-20261223-4/tl/1`; `atrio-20261223-2/vscode-tl/8`. Next brief id: `atrio-20261223-5`.
 
 ## Messages drafted, not sent
 - None.

@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 10:25 local.
+Refreshed: 2026-12-23 10:28 local.
 
 ## Decisions waiting
 
@@ -40,9 +40,9 @@ Done items are in `board/decisions/` and this file's history.
 | `atrio-20261223-1` | The team engine (item 174), on local branches | The mended version is being finished; then its review and the full suite |
 | `atrio-20261222-24` (private) | The long test (item 175) | The key is closed: first a clean practice on the subscription, then one paid step at a time |
 | `atrio-20261222-14` | The earlier benchmark, once more with the engine | The adapter has passed its review and waits only for the new version; the rest of stage 1a by `/cto/44` |
-| `atrio-20261223-3` | Items 172, 173 and 123, beside the engine | The guard's lane and the retro skill have begun; the engine's own open points follow the new version |
+| `atrio-20261223-3` | Items 172, 173 and 123, beside the engine | The guard's lane has begun, the retro skill is built and under review; the engine's own open points follow the new version |
 | `atrio-20261222-22` | The Architect's designs (items 176, 177, 179) | The design gate's form is with the Team Lead, the form of an ask with the panel's team; the whole directive for item 179 is done |
-| `atrio-20261223-4` | One list of all that needs him (item 179) | Designed; the program, the reminder and the request pages are with the Team Lead |
+| `atrio-20261223-4` | One list of all that needs him (item 179) | The program is being built, usable about 12:30 (a guess); then the reminder and the request pages |
 | `atrio-20261223-2` | The panel (item 178) | 0.7.0 waits for CEO-1; the engine's place passed a first review, its fixes are looked at again; the list of asks for 0.8.0 is being built |
 | `atrio-20261222-6` | Pull requests 11, 13, 14 and 16 | They wait for a quiet hour on the PC |
 
