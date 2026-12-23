@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 15:16 local (`tl/166`).** The engine's test version is joined: `db7c8a6c` on `issue/atrio-20261223-1-never` (local). Read by me whole, as ruled (sections 60 to 64 of the private `joined-2.md`). Then a fresh review, a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). Generation 3. **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
+**Last event covered: 2026-12-23, 15:19 local (`tl/166`, answered by `/architect/95`, sent; the CTO booted again in place).** The engine's test version is joined: `db7c8a6c` on `issue/atrio-20261223-1-never` (local). Read by me whole, as ruled (sections 60 to 64 of the private `joined-2.md`). Then a fresh review, a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). Generation 3. **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
 **`main` is free (`-23-1/tl/14`): PR 14's run timed out, nothing merged; it runs again after the test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
