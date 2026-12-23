@@ -1,0 +1,108 @@
+"""Two readings that fit how people type (backlog item 172): the worker's quiet push, and a command that begins
+with a change into an existing folder. Each case that passes here was refused before them."""
+import sys
+from pathlib import Path
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+import atrio_guard as tg  # noqa: E402
+from test_atrio_guard import CONFIG, R, W, call, p, refused, root  # noqa: E402,F401
+
+
+def bash(root, command, agent=W, tool="Bash", cwd=None):
+    tg.subagent_decide(call(tool, agent=agent, cwd=cwd or root, command=command), str(root))
+
+
+@pytest.mark.parametrize("command", [
+    "git push -q origin issue/x", "git push --quiet origin issue/x", "git push origin issue/x -q",
+    "git push -q -u origin issue/x", "git push -u origin issue/x --quiet 2>&1 | tail -3",
+    "git -C /d/w push -q origin issue/x"])
+def test_the_workers_push_may_be_quiet(root, command):
+    bash(root, command)
+
+
+@pytest.mark.parametrize("command", [
+    "git push -q origin main", "git push -q", "git push -q origin", "git push origin -q", "git push -qf origin x",
+    "git push -q --force origin x", "git push -q origin HEAD", "git push -q upstream x", "git push -v origin x",
+    "git push -q origin x:main", "git push -o -q origin x"])
+def test_a_quiet_flag_opens_no_other_push(root, command):
+    assert "pushes only as" in refused(bash, root, command)
+
+
+@pytest.fixture
+def scratch(tmp_path):
+    folder = tmp_path / "outside"
+    (folder / "sub dir").mkdir(exist_ok=True)
+    return folder.as_posix()
+
+
+@pytest.mark.parametrize("command", [
+    "cd {s} && echo x > .claude/x.json",
+    "cd '{s}' && echo x > .claude/x.json",
+    'cd "{s}/sub dir" && rm -rf .claude',
+    "cd {s} && mkdir -p a; echo x > .claude/x.json",
+    "cd {s} && ls 2>&1 | tee .claude/x.json && ls &>.claude/y",
+    "cd {s} && cat > .claude/x.json <<'EOF'\ntext\nEOF",
+    "cd {s} &&\n  echo x > .claude/x.json",
+    'cd {s} && bash -c "echo x > .claude/x.json"'])
+def test_a_command_that_begins_in_a_folder_is_read_against_it_alone(root, scratch, command):
+    bash(root, command.format(s=scratch))
+    bash(root, command.format(s=scratch), tool="Monitor")
+
+
+def test_a_reviewer_and_a_role_get_the_same_reading(root, scratch):
+    command = "cd %s && echo x > .claude/x.json" % scratch
+    bash(root, command, agent=R)
+    tg._role_rules(call("Bash", cwd=root, command=command), str(root), "tl", None, None)
+
+
+@pytest.mark.parametrize("command", [
+    "cd {s}; echo x > .claude/x.json",
+    "cd {s} || echo x > .claude/x.json",
+    "cd {s} & echo x > .claude/x.json",
+    "cd {s} && ls & echo x > .claude/x.json",
+    "cd {s} && ls && cd {r} && echo x > .claude/x.json",
+    "cd {s} && ls; cd - ; echo x > .claude/x.json",
+    "cd {s} && pushd {r} && popd; echo x > .claude/x.json",
+    "cd {s} && popd; echo x > .claude/x.json",
+    'cd {s} && bash -c "cd {r} && echo x > .claude/x.json"',
+    "cd {s} && source env.sh && echo x > .claude/x.json",
+    "cd {s} && . ./env.sh; echo x > .claude/x.json",
+    "cd {s} && eval \"$MOVE\"; echo x > .claude/x.json",
+    "cd {s} && env -C {r} ls; echo x > .claude/x.json",
+    "cd {s} && find {r} -execdir ls +; echo x > .claude/x.json",
+    "cd {s} && c\\\nd {r} && echo x > .claude/x.json",
+    "cd {s}/absent && ls; echo x > .claude/x.json",
+    "ls && cd {s} && echo x > .claude/x.json",
+    "(cd {s} && ls); echo x > .claude/x.json",
+    "cd $HOME && echo x > .claude/x.json",
+    "cd .. && ls; echo x > .claude/x.json"])
+def test_any_other_change_of_folder_keeps_the_old_reading(root, scratch, command):
+    text = command.format(s=scratch, r=root.as_posix())
+    assert "governing" in refused(bash, root, text)
+
+
+def test_a_bare_backslash_path_keeps_the_old_reading(root, scratch):
+    # Bash drops the backslashes, the cd fails, and what follows a `;` runs in the old folder
+    windows = scratch.replace("/", "\\")
+    assert "governing" in refused(bash, root, "cd %s && ls; echo x > .claude/x.json" % windows)
+
+
+def test_powershell_keeps_the_old_reading(root, scratch):
+    assert "governing" in refused(bash, root, "cd %s && echo x > .claude/x.json" % scratch, W, "PowerShell")
+
+
+def test_a_folder_in_the_project_is_read_as_that_folder(root):
+    command = "cd %s && echo x > .claude/x.json" % root.as_posix()
+    assert "governing" in refused(bash, root, command)
+    (root / "docs").mkdir()
+    bash(root, "cd %s/docs && rm notes.md" % root.as_posix())
+
+
+@pytest.mark.parametrize("command", [
+    "cd {s} && echo x > {r}/.claude/x.json", "cd {s} && echo x > settings.local.json",
+    "cd {s} && rm -rf {r}", "cd {r}/.claude && rm atrio.json"])
+def test_a_protected_path_stays_refused(root, scratch, command):
+    refused(bash, root, command.format(s=scratch, r=root.as_posix()))

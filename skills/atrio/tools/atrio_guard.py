@@ -893,6 +893,38 @@ def _is_relative(name):
     return not os.path.isabs(tp.from_git_bash(text)) and not text.startswith("/") and not name.startswith("~")
 
 
+# The one change of folder read on its own (item 172): the command begins `cd <full literal path> &&`. A bare path
+# holds no backslash, because Bash would drop it, the `cd` would fail and a later `;` would run in the old folder.
+_LEADING_CD = re.compile(r"""\s*cd[ \t]+(?:'([^'$`\n]*)'|"([^"$`\n]*)"|([^\s'"\\;&|()<>$`*?%{}\[\]#!]+))[ \t]*&&(?!&)""")
+# A word anywhere in the rest that changes a folder, or may (a sourced script, `eval`, a program run elsewhere)
+_OTHER_CD = re.compile(r"(?<![\w.\-/$])(?:%s|popd|pop-location|eval|source)(?![\w.\-/])|-(?:execdir|okdir)\b|--chdir\b|"
+                       r"\benv\s+(?:\S+\s+)*?-C|(?:^|[;&|(){}\n])[ \t]*\.[ \t]" % "|".join(CD_PROGRAMS), re.I)
+_AMPERSAND = re.compile(r"(?<![&<>|])&(?![&>])")  # a lone `&`: what stands before it runs apart, `cd` and all
+
+
+def _leading_folder(hook):
+    """The one folder a Bash or Monitor command's relative names are read against, or None for the usual reading (the
+    session folder and every `cd`). It is the folder of a command that begins `cd <full literal path> &&`, when that
+    folder exists, the command changes folder nowhere else and holds no lone `&`. Read from the command as typed, so
+    that every reading of the command gets the same answer; on any doubt it is None."""
+    tool_input = hook.get("tool_input")
+    command = tool_input.get("command") if isinstance(tool_input, dict) else None
+    if _shell(hook.get("tool_name")) != "Bash" or not isinstance(command, str):
+        return None
+    command = command.replace("\\\r\n", "").replace("\\\n", "")  # a word split over two lines is read whole
+    match = _LEADING_CD.match(command)
+    if not match:
+        return None
+    path = next(g for g in match.groups() if g is not None)
+    rest = command[match.end():]
+    folder = tp.from_git_bash(path)
+    if (path.startswith(("//", "\\\\", "~")) or path.endswith("\\") or not os.path.isabs(folder)
+            or (os.name == "nt" and not os.path.splitdrive(folder)[0])
+            or _OTHER_CD.search(rest) or _AMPERSAND.search(rest) or not os.path.isdir(folder)):
+        return None
+    return os.path.normpath(folder)
+
+
 def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None):
     """Raise Refuse when a command line writes a settings.local.json (anywhere) or a path of one of `classes`. With
     `whole_repo` (the name of an agent), any path the scanner places inside the repository is refused too, the root
@@ -916,7 +948,10 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None
                                     for n, _ in _program_targets(_program_name(words[0]), words[1:])}
     cwd = hook.get("cwd")
     bases = [cwd if isinstance(cwd, str) and os.path.isabs(cwd) else root]
-    for target in _cd_targets(command):
+    home = _leading_folder(hook)
+    if home:
+        bases = [home]  # the line runs there or not at all
+    for target in () if home else _cd_targets(command):
         text = _join(bases[-1], target, tool)
         if text is not None:
             bases.append(text)
@@ -934,9 +969,12 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None
     for name, destructive, ntool in readings:
         note = ""
         if _is_relative(name):
-            note = (" [the name is relative, so it was read against the session folder %s and against any `cd` in "
+            note = (" [the name is relative, so it was read against the folder %s that the command begins in]"
+                    % home if home else
+                    " [the name is relative, so it was read against the session folder %s and against any `cd` in "
                     "the line, because a `cd` may not run first; a full path outside the repository, such as in "
-                    "scratch, passes]" % bases[0])
+                    "scratch, passes, and so does a command that begins `cd <full path> &&` and changes folder "
+                    "nowhere else]" % bases[0])
         for rel in _write_rels(name, bases, root, destructive, ntool):
             # The whole-repository rule comes first, so that neither the root's nor a worktree folder's branch below
             # can skip it (consult atrio-20261217-7, the TL's challenge on the guard lane's round 3).
@@ -1627,7 +1665,9 @@ PLAIN_BRANCH = re.compile(r"^[A-Za-z0-9._/-]+$")
 
 def _push_allowed(rest, protected):
     """A worker or an unnamed type pushes in one form only: `git push [-u|--set-upstream] origin <branch>`, the
-    branch a literal plain name that is not a protected one. Every other form is refused: it is not parsed."""
+    branch a literal plain name that is not a protected one, with `-q` or `--quiet` anywhere among them. Every other
+    form is refused: it is not parsed."""
+    rest = [a for a in rest if a not in ("-q", "--quiet")]
     if rest[:1] in (["-u"], ["--set-upstream"]):
         rest = rest[1:]
     if len(rest) != 2 or rest[0] != "origin":
