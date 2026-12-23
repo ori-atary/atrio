@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 10:15 local (`tl/127`). (1) THE KEY IS CLOSED UNTIL I OPEN IT, STEP BY STEP (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`; amounts in the private copy). Step 0, free, on the subscription on Windows: a first chain on the new version as an early look, then THE CLEAN CHAIN ON THE VERSION WITH PART A (contract section 47, with 48 point 1 and 49) and four short trials, read against `gate-list.md` (private `team-engine/`): the bench fills it in, a fresh helper of mine checks the STOP lines. Step 1 the three bugs, ATRIO only; step 2 run 1; step 3 runs 2 and 3; after each a check by me and a word to him, with the next cost in money. (2) Rulings behind it: `-22/cto/19` to `/cto/23`, `-24/cto/12`, `/cto/13`, `-14/cto/46`: what runs without the trio runs ONCE (`2026-12-23-plain-sides-run-once.md`); the bench shows tasks, model and version equal right before each start. (3) Times, guesses told to him: the new version 10:45 to 11:15; part A reviewed 12:00 to 12:45 (`tl/119`); the clean chain ended 13:30 to 14:30; three bugs 14:30 to 15:30; run 1 ended 18:00 to 20:30; runs 2 and 3 likely tomorrow. (4) MORE AGENTS SIDE BY SIDE (`2026-12-23-spread-the-work-over-more-agents.md`): brief `atrio-20261223-3`, the guard's lane and the retro skill have begun; the Architect writes the form of an ask, which goes to the vscode TL. (5) Every message to him ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Decisions waiting" (CEO-1 to CEO-6; next CEO-9; bullets, because his panel reads only that heading); each new ask goes there before it is asked.
+Last event covered: 2026-12-23 10:17 local (`tl/127`, `-22/architect/74`). (1) THE KEY IS CLOSED UNTIL I OPEN IT, STEP BY STEP (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`; amounts in the private copy). Step 0, free, on the subscription on Windows: a first chain on the new version as an early look, then THE CLEAN CHAIN ON THE VERSION WITH PART A (contract section 47, with 48 point 1 and 49) and four short trials, read against `gate-list.md` (private `team-engine/`): the bench fills it in, a fresh helper of mine checks the STOP lines. Step 1 the three bugs, ATRIO only; step 2 run 1; step 3 runs 2 and 3; after each a check by me and a word to him, with the next cost in money. (2) Rulings behind it: `-22/cto/19` to `/cto/23`, `-24/cto/12`, `/cto/13`, `-14/cto/46`: what runs without the trio runs ONCE (`2026-12-23-plain-sides-run-once.md`); the bench shows tasks, model and version equal right before each start. (3) Times, guesses told to him: the new version 10:45 to 11:15; part A reviewed 12:00 to 12:45 (`tl/119`); the clean chain ended 13:30 to 14:30; three bugs 14:30 to 15:30; run 1 ended 18:00 to 20:30; runs 2 and 3 likely tomorrow. (4) MORE AGENTS SIDE BY SIDE (`2026-12-23-spread-the-work-over-more-agents.md`): brief `atrio-20261223-3`, the guard's lane and the retro skill have begun; the form of an ask (private `team-engine/asks-form.md`) is with the vscode TL (`atrio-20261223-2/cto/4`), the whole directive follows (`-22/cto/24`); that an ask's file stays needs his yes for the standard, asked with the directive. (5) Every message to him ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Decisions waiting" (CEO-1 to CEO-6; next CEO-9; bullets, because his panel reads only that heading); each new ask goes there before it is asked.
 
 ## Now
 - **ASKED OF HIM, unanswered:** CEO-1 to CEO-6 on the board; the one that others wait for soonest is CEO-1 (release panel 0.7.0; he looks himself).
@@ -30,9 +30,9 @@ Last event covered: 2026-12-23 10:15 local (`tl/127`). (1) THE KEY IS CLOSED UNT
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next rulings `atrio-20261223-1/cto/11`, `atrio-20261223-3/cto/1`, `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`, `-12/cto/8`, `atrio-20261219-1/cto/27`.
-- **Architect** ("Atrio architect agent"): next rulings `-22/cto/24`, `-19/cto/2`, `-20/cto/4`.
+- **Architect** ("Atrio architect agent"): next rulings `-22/cto/25`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): merges its driver; next rulings `-24/cto/14`, `-10/cto/14`, `-14/cto/47`.
-- **vscode TL** ("Atrio-vscode-tl team lead"): the engine's place in the panel, local and light; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`, `atrio-20261223-2/cto/4`.
+- **vscode TL** ("Atrio-vscode-tl team lead"): the engine's place in the panel, local and light; `-18/cto/3` stands in the brief, not sent. Next `-18/cto/6`, `atrio-20261223-2/cto/5`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
 ## Work in flight
@@ -46,10 +46,10 @@ Last event covered: 2026-12-23 10:15 local (`tl/127`). (1) THE KEY IS CLOSED UNT
 - None.
 
 ## Messages sent, not yet acknowledged
-- None that needs one.
+- `atrio-20261223-2/cto/4` (vscode TL).
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/26`; `atrio-20261222-22/architect/71`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/47`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/34`; `atrio-20261223-1/tl/127`; `atrio-20261223-2/vscode-tl/7`. Next brief id: `atrio-20261223-4`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/74`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/47`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/34`; `atrio-20261223-1/tl/127`; `atrio-20261223-2/vscode-tl/7`. Next brief id: `atrio-20261223-4`.
 
 ## Messages drafted, not sent
 - None.
