@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 10:16 local.
+Refreshed: 2026-12-23 10:21 local.
 
 ## Decisions waiting
 
@@ -41,7 +41,7 @@ Done items are in `board/decisions/` and this file's history.
 | `atrio-20261222-14` | The earlier benchmark, once more with the engine | The adapter has passed its review and waits only for the new version; the rest of stage 1a by `/cto/44` |
 | `atrio-20261223-3` | Items 172, 173 and 123, beside the engine | The guard's lane and the retro skill have begun; the engine's own open points follow the new version |
 | `atrio-20261222-22` | The Architect's designs (items 176, 177, 179) | The design gate's form is with the Team Lead, the form of an ask with the panel's team; next the whole directive for item 179 |
-| `atrio-20261223-2` | The panel (item 178) | 0.7.0 waits for CEO-1; the engine's place is built and goes to review |
+| `atrio-20261223-2` | The panel (item 178) | 0.7.0 waits for CEO-1; the engine's place passed a first review, its fixes are looked at again; the list of asks for 0.8.0 is being built |
 | `atrio-20261222-6` | Pull requests 11, 13, 14 and 16 | They wait for a quiet hour on the PC |
 
 Accepted in part on 2026-12-23: `atrio-20261219-1`, `atrio-20261222-12`, `atrio-20261222-6`; what they left is item 180.
