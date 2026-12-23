@@ -31,6 +31,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-23 16:09 UTC The full suite on d47833db, in the Linux container: 61 of 61 test files green, none red, the kill file apart (15 of 15 at db7c8a6c, the same engine files). Only the fresh review is missing before the freeze.
 - 2026-12-23 15:46 UTC The kill file, whole, on Linux at db7c8a6c: 15 passed in 1 hour 55 minutes; it counts for d47833db, whose engine files are the same. The Architect has read d47833db and clears it for the clean chain (/architect/99); three small points are owed before main (section 67).
 - 2026-12-23 15:12 UTC The mend of the last must-fix stands at d47833dbffc5942fc61e770afc56ba0aa988b063, local, four commits on db7c8a6c, only the task command and its tests: after a refusal or the plan's limit the message sent again goes on from what was begun. Task command 199 passed, 1 failed (a clock test that fails about once in 15 runs on the older head too; its cause is looked at in the review), engine 265 passed. A fresh reviewer, the Architect (tl/177) and the full suite are on it.
 - 2026-12-23 14:06 UTC The mend of the last must-fix is ruled in section 66 (/architect/97): an end by a refusal or the plan's limit is a pause, and the message sent again goes on from it. A fresh worker (Opus) builds it on db7c8a6c.
