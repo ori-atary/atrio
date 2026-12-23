@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 10:30 local: CEO-1 ANSWERED, yes (`2026-12-23-yes-release-panel-0-7-0.md`, typed in the vscode TL's window); it releases once the seven public checks pass, and tells me. Before it: `atrio-20261223-4/tl/1`, the asks' program (P1) is begun, usable in about two hours, a guess; the retro skill is built and under review. Before it: `-22/architect/75`, the whole directive for item 179 is taken (`-22/cto/25`); the new brief `atrio-20261223-4` (TL) and `atrio-20261223-2/cto/5` (vscode TL) SENT; CEO-9 is asked: the standard's words for the asks. Handed over in place at 10:23, just before.
+Last event covered: 2026-12-23 10:31 local: `-22/architect/76`, two drafts ready, not read by me yet (below, point 2). Before it: CEO-1 ANSWERED, yes (`2026-12-23-yes-release-panel-0-7-0.md`, typed in the vscode TL's window); it releases once the seven public checks pass, and tells me. Before it: `atrio-20261223-4/tl/1`, the asks' program (P1) is begun, usable in about two hours, a guess; the retro skill is built and under review. Before it: `-22/architect/75`, the whole directive for item 179 is taken (`-22/cto/25`); the new brief `atrio-20261223-4` (TL) and `atrio-20261223-2/cto/5` (vscode TL) SENT; CEO-9 is asked: the standard's words for the asks. Handed over in place at 10:23, just before.
 
 ## Now
 - **THE KEY IS CLOSED UNTIL I OPEN IT, STEP BY STEP** (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`; the amounts in the private copy, `long-test/`).
@@ -26,7 +26,8 @@ Last event covered: 2026-12-23 10:30 local: CEO-1 ANSWERED, yes (`2026-12-23-yes
 
 ## Mine next, in this order
 1. **Today:** open the key for each step only on a filled list; pass on each milestone and delay; keep the times on the board's front page true; tell the vscode TL when the timed runs have ended (OWED).
-2. **After the test:** is this the engine he wants, and its merge: a go record needs branch, head and paths, a fresh review and the suite; the guard's mend is looked at by name. Then the standard's text in seven sections, two README diagrams (his), items 176 and 177.
+2. **To weigh, after the paid steps are under way:** the Architect's drafts `rest-29.md` (how the roles talk; no more lines at a hand-over or a boot in place; one new page) and `scale.md` (item 176, waits for CEO-2 first), private `team-engine/`; for him, with the engine's words: STANDARD §7's talk rules and a contradiction in §4 on public interfaces. The reminder in the gauge merges without a signing run; the next signed release owes one (items 155, 158).
+   **After the test:** is this the engine he wants, and its merge: a go record needs branch, head and paths, a fresh review and the suite; the guard's mend is looked at by name. Then the standard's text in seven sections, two README diagrams (his), items 176 and 177.
 3. **CEO-2, on his yes:** the full check in parts on GitHub's machines (`docs/consults/atrio-20261222-22-2.md`); the times are measured there first.
 4. **2.9 after the engine:** one `/atrio` window for the governing changes (the config key, two agent definitions, the private profile's `run_rules`, the role texts), the release; the site's roadmap and "Fast" column (end of brief `-18`). The next release note names item 180's two limits.
 5. **Acceptance owed:** `-22-14` (`/cto/44` to `/cto/46` say what is left).
@@ -54,7 +55,7 @@ Last event covered: 2026-12-23 10:30 local: CEO-1 ANSWERED, yes (`2026-12-23-yes
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/26`; `atrio-20261222-22/architect/75`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/47`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/34`; `atrio-20261223-1/tl/127`; `atrio-20261223-4/tl/1`; `atrio-20261223-2/vscode-tl/9`. Next brief id: `atrio-20261223-5`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/76`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/47`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/34`; `atrio-20261223-1/tl/127`; `atrio-20261223-4/tl/1`; `atrio-20261223-2/vscode-tl/9`. Next brief id: `atrio-20261223-5`.
 
 ## Messages drafted, not sent
 - None.
