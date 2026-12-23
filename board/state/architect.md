@@ -50,7 +50,7 @@ No helper runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-22/architect/47` to the TL.
+`atrio-20261222-22/architect/47` to the TL, sent 07:05.
 
 ## Message ids handled since the last hand-over
 - The CTO: none new. Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `/cto/9` (the `dev` consult), `atrio-20261223-2/cto/1` (see (a)); the hold `benchmark-figures`, no id.
