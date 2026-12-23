@@ -31,6 +31,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-23 09:34 UTC 98038eea is with the bench for the early look on the subscription. Full suite on Linux: 59 of 61 files green, two gauge tests red, being repeated. Live o12 asked before the risky wish and planned the plain one; 16 minutes before its first job, in the old order.
 - 2026-12-23 09:14 UTC The Architect has read 98038eea: clear for the bench's early look, not for the paid version. Three mends of the design's section 51 go with part A, same builder, same review; two smaller points are owed before main.
 - 2026-12-23 09:11 UTC Lane Practice has ended at 98038eea (sections 39.1, 40 to 44, 46): 160k tokens at its end, two and a half hours, most of it waiting for tests on Windows; in the container they take minutes. The task command's 126 tests are green on Linux. Review, the Architect's reading, the full suite and live job o12 run; part A's builder (the new order) works on top of it.
 - 2026-12-23 08:14 UTC The helper's reading of what each session changed is in: the first second-reading changed the product in most jobs, the ten later ones nothing. Part A cuts the right place; one of its rules waits for the Architect's word (tl/125). Helper: 192k tokens at its end, 15 minutes.
