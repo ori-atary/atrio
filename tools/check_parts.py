@@ -3,7 +3,7 @@
 As a pytest plugin (`-p tools.check_parts`) it keeps one part of the collected tests and writes down names:
 
     --part K/N        run part K of N: every N-th test of the sorted names, so any new test falls into a part by itself
-    --ran-names FILE  the name of each test as it runs (a skipped test counts), written one by one
+    --ran-names FILE  the name of each test once it has finished (a skipped test counts), written one by one
     --all-names FILE  the names of the tests collected, for a run without --part
 
 As a program (`python tools/check_parts.py FOLDER`), the check's last job, it holds the two against each other for each
@@ -41,8 +41,8 @@ class _Ran:
         self.path.write_text("", encoding="utf-8")
 
     def pytest_runtest_logreport(self, report):
-        if report.when == "setup":
-            # appended at once: a run that dies halfway leaves the names it reached, and the rest are missing
+        if report.when == "teardown":
+            # only a finished test counts; appended at once, so a run that dies halfway leaves the rest missing
             with self.path.open("a", encoding="utf-8") as out:
                 out.write(report.nodeid + "\n")
 

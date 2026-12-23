@@ -41,6 +41,17 @@ def test_the_parts_of_a_suite_are_the_whole_suite_each_test_once(tmp_path):
     assert "test_tiny.py::test_skipped" in sum(ran, [])
 
 
+@pytest.mark.parametrize("end", ["os._exit(0)", "pytest.exit('stop', returncode=0)"])
+def test_a_test_that_ends_the_run_and_exits_green_did_not_run(tmp_path, end):
+    (tmp_path / "test_end.py").write_text(
+        "import os\nimport pytest\n\ndef test_a():\n    pass\n\ndef test_z():\n    %s\n" % end, encoding="utf-8")
+    report = tmp_path / "reports" / "report-s-1"
+    report.mkdir(parents=True)
+    _pytest(tmp_path, "--ran-names", str(report / "ran.txt"))
+    _pytest(tmp_path, "--collect-only", "--all-names", str(report / "all.txt"))
+    assert check_parts.problems(tmp_path / "reports", {"s": 1}) == ["s: did not run: test_end.py::test_z"]
+
+
 def _reports(tmp_path, exists, *parts):
     for k, names in enumerate(parts, 1):
         if names is None:
