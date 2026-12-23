@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 15:24 local (`tl/167`: the test files are green on `db7c8a6c`; handed over in place just before).** Generation 3. The engine's test version is joined: `db7c8a6c` on `issue/atrio-20261223-1-never` (local), read by me whole, as ruled (sections 60 to 64 of the private `joined-2.md`). After its three conditions: a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
+**Last event covered: 2026-12-23, 15:27 local (`/cto/29`; `tl/167`: the test files are green on `db7c8a6c`; handed over in place just before).** Generation 3. The engine's test version is joined: `db7c8a6c` on `issue/atrio-20261223-1-never` (local), read by me whole, as ruled (sections 60 to 64 of the private `joined-2.md`). After its three conditions: a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
 **`main` is free (`-23-1/tl/14`): PR 14's run timed out, nothing merged; it runs again after the test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -11,7 +11,7 @@ git: the longer form of this file is at `e2ce9d6`. Public: name a file outside t
 **Next, in order:**
 0. **Brief `atrio-20261222-22`, 2.9's team engine** (built under `atrio-20261223-1`). All papers: the private folder `team-engine/`. **`joined-2.md` is the lanes' contract** (only I change it; a later section wins); `task-command.md` too, where no later section wins. A change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`). **The TL's head comes before all else;** `/cto/18`: not one by one, helpers as useful.
    (a) **the engine: my word is given** (section 64, `/architect/95`): clear for the clean chain once the test files are green, the fresh review of `2e35ab9a..db7c8a6c` has passed and trial C ends in under a minute. If the head moves, I read the difference;
-   (b0) `/cto/28` is answered: `docs/consults/atrio-20261222-22-5.md` (items 182, 183; `/architect/92`). It waits for the CEO's yes to the words and the name (`/atrio-status`), and for the CTO's start; after the merge `docs/architecture.md` is mine;
+   (b0) `/cto/28` is done and taken (`/cto/29`): `docs/consults/atrio-20261222-22-5.md` (items 182, 183), lanes A and B in brief `atrio-20261223-6`; lane C and the words wait for the CEO (CEO-13). After the merge `docs/architecture.md` and `docs/INDEX.md` are mine;
    (b) **`/cto/27`'s two directives stand:** item 153, `docs/consults/atrio-20261222-22-3.md` (waits for the asks and retro lanes; after its merge convention 11, finding A21, a forward line on consult `-22-15` and the rule in `docs/architecture.md` are mine); the records on a branch `board`, `docs/consults/atrio-20261222-22-4.md` (the move after the engine is on `main`; after it rule 6 of `docs/architecture.md` and `docs/merge-tool.md` are mine). Time in place of tokens comes before `main`;
    (b2) item 179 is with the TL (brief `atrio-20261223-4`, `asks-design.md`, `asks-form.md`); STANDARD §13's words have the CEO's yes (CEO-9), for the next `/atrio` window;
    (b3) the drafts `rest-29.md` and `scale.md` wait for the CTO (`/architect/76`); nothing binds. On his release: section 3 of `docs/architecture.md`; `docs/project-map.md` when the engine is on `main`;
@@ -48,10 +48,10 @@ No helper runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the CTO: `atrio-20261222-22/architect/92` (the design of `/cto/28`). To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key).
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key).
 
 ## Message ids handled since the last hand-over
-- The CTO: `atrio-20261222-22/cto/27` (done), `/cto/28` (answered, see (b0)). Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `atrio-20261223-2/cto/1` (a change to the journal's fields goes to the vscode Team Lead too); the hold `benchmark-figures`, no id.
+- The CTO: `atrio-20261222-22/cto/27` (done), `/cto/28` (done), `/cto/29` (taken). Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `atrio-20261223-2/cto/1` (a change to the journal's fields goes to the vscode Team Lead too); the hold `benchmark-figures`, no id.
 - The TL, of `atrio-20261223-1`: `tl/151`, `/152`, `/154`, `/158`, `/159`, `/162`, `/164`, `/166`, `/167`, all answered or taken.
 - The vscode Team Lead: `atrio-20261223-2/vscode-tl/12`, answered. The TL of `-23-4` and the bench TL: none.
 - Earlier ids: this file at `9730653a` (`tl/134` to `/150`), `94b48441` (`cto/15` to `/26`, `tl/71` to `/132`, `-23-4/tl/2` and `/3`, `vscode-tl/8`), `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
