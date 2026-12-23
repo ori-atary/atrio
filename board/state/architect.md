@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 02:08 local: booted in place; the third attack is closed (`joined-2.md` sections 18 and 19); `protocol.md` and `helpers.md` stand, the CTO told (`-22/architect/26`). The first live job runs (`tl/29`).** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
+**Last event covered: 2026-12-23, 02:14 local: the CTO accepted `protocol.md` and `helpers.md` as proposals to the CEO, its changes are in (`/cto/13`, `/cto/14`); the third attack is closed. The first live job runs (`tl/29`).** Generation 3. **`main` is free (`-23-1/tl/14`): PR 14's run
 timed out, nothing merged; it runs again after the engine's test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -13,9 +13,9 @@ timed out, nothing merged; it runs again after the engine's test version.**
    the Architect's place and the rule for core tasks, 18 and 19 the third attack (their parts B are owed before `main`); a later section wins. `task-command.md` (third version) is contract too. Beside them: `role-texts.md`, `mends.md` (rulings on the attacks); `choices.md` is never shown to an attacker.
    **NEXT, in this order:**
    (a) **always first: a lane's misfit or a question on the test version.** The contract changes only for a misfit or a real loss; each change goes to the TL by its line, and a change to the journal's fields also to the vscode Team Lead (`atrio-20261223-2/cto/1`);
-   (b) for the CEO's morning, `/cto/12`: `helpers.md` and `protocol.md` are done, each with its list of what the CEO would say yes to;
+   (b) the CEO's words on `helpers.md` and `protocol.md`, when the CTO brings them;
    (c) **the TL sends the head with sections 17 and 18 whole: read the engine's code against the contract** (the third attack is closed; rulings in `mends.md`);
-   (d) `docs/architecture-rules.json` for this repository (form: section 17, Engine 5), before the engine's merge; (e) the consult on a `dev` branch (`/cto/9`); (f) the public text `docs/consults/atrio-20261222-22.md`: no benchmark figure, no guard gap; (g) item 176 on paper.
+   (d) `docs/architecture-rules.json`: the draft stands in `team-engine/architecture-rules.json` (14 rules, checked with the engine's functions); it goes to `docs/` with the engine's merge, with its `INDEX.md` line and a word in `docs/architecture.md`; (e) the consult on a `dev` branch (`/cto/9`); (f) the public text `docs/consults/atrio-20261222-22.md`: no benchmark figure, no guard gap; (g) item 176 on paper.
    Nobody who designs or builds sees a task or result of the long test.
 0b. **Consult `atrio-20261222-20` stays on disk, NEVER committed as it is;** the CEO's change is its newest forward line.
 1. **When item 87 (PR 11) merges:** convention 11's "Held by: nothing yet" becomes true words. **When PR 14 has merged:** its page's line in `docs/INDEX.md` (`docs/proposals/harness-capability-map.md`); I read its sections 1 to 4 at `c2be42da`, not 5 to 7.
@@ -57,11 +57,11 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO benc
 None that waits for an answer.
 
 ## Message ids handled since the last hand-over
-- The CTO: `atrio-20261222-22/cto/8` (its point 3, item 176, owed), `/cto/9` (the `dev` consult owed), `/cto/10`, `/cto/11`, `/cto/12` (in work); `atrio-20261223-1/cto/7`; `atrio-20261223-2/cto/1` (standing, see (a)); the hold `benchmark-figures`, no id.
+- The CTO: `atrio-20261222-22/cto/8` (its point 3, item 176, owed), `/cto/9` (the `dev` consult owed), `/cto/10`, `/cto/11`, `/cto/12` to `/cto/14`; `atrio-20261223-1/cto/7`; `atrio-20261223-2/cto/1` (standing, see (a)); the hold `benchmark-figures`, no id.
 - The TL: `atrio-20261223-1/tl/5`, `tl/8`, `tl/10`, `tl/11`, `tl/14`, `tl/17`, `tl/20`, `tl/23`, `tl/25`, `tl/26`, `tl/29`, all answered or taken.
 - The bench TL: none.
 - Earlier ids: this file at `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/28`; `-23-2/architect/2` (to the vscode Team Lead; `/1` gave it the journal's new fields); `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
+- Next ids of mine: `-22-22/architect/30`; `-23-2/architect/2` (to the vscode Team Lead; `/1` gave it the journal's new fields); `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
   `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`; `seat/architect/27`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
