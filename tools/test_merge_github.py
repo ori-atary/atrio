@@ -266,6 +266,15 @@ def test_a_limit_that_outlasts_the_wait_stops_at_once(on_github, clock):
     assert clock.now == mg.FIRST_ASK
 
 
+def test_a_limit_late_in_the_wait_for_a_run_is_not_read_as_no_run(on_github, clock):
+    fx = on_github
+    empty = lambda sha: listed("workflow_runs", [])  # noqa: E731
+    answers = [empty] * 6 + [limited(150), lambda sha: listed("workflow_runs", [a_run(sha)])]
+    fx.github.runs = lambda sha: answers.pop(0)(sha)
+    assert fx.go() == mt.EXIT_OK
+    assert clock.now > mg.NO_RUN_LIMIT
+
+
 class Answer(io.BytesIO):
     def __enter__(self):
         return self

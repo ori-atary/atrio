@@ -143,8 +143,10 @@ def wait(owner, name, sha, branch, say):
     while True:
         sleep(max(min(delay, start + WAIT_LIMIT - clock()), 0))
         delay = ASK_EVERY
+        none_there = False  # only a list that was read and holds no run of ours may say that no run is coming
         try:
             runs = runs_of(ask(runs_url), repo, sha, branch)
+            none_there = not runs
             if runs:
                 page = "https://github.com/%s/actions/runs/%d" % (repo, runs[-1][0])
                 if seen != page:
@@ -161,7 +163,7 @@ def wait(owner, name, sha, branch, say):
             silent += 1
             if silent >= SILENT_LIMIT:
                 raise NoAnswer("GitHub did not answer %d times in a row (%s)" % (silent, exc)) from None
-        if not seen and not silent and clock() - start >= NO_RUN_LIMIT:
+        if not seen and none_there and clock() - start >= NO_RUN_LIMIT:
             raise NoAnswer("GitHub started no check for %s within %d minutes" % (sha, NO_RUN_LIMIT // 60))
         if clock() - start >= WAIT_LIMIT:
             raise NoAnswer("GitHub's check did not end within %d minutes%s" % (
