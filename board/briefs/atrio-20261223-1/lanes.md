@@ -45,6 +45,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-23 19:38 UTC Trials A (three kills) and then D run since 19:38 UTC on 991b0d16, on the bench's word (/bench/61), one after another. The chain so far: task 1 merged; task 7 merged its first wish and asked its question, so trial E is on its way in the chain itself.
 - 2026-12-23 19:35 UTC Trials A and D stand ready on 991b0d16, their tools equal to the frozen files: A in three fresh products, D as a core card that asks for what main already has under another name. They start one at a time on the bench's word.
 - 2026-12-23 19:25 UTC The gate before the key: trial C passed on 991b0d16 (/bench/60: 36 s, 9 s from the last session to the end; the 131 s before were load). The clean chain runs since 19:23 UTC on the subscription. Trials A, B and E must be seen on this head (/architect/106); A's three folders are made with it, waiting for the bench's word.
 - 2026-12-23 19:18 UTC FROZEN: the paid version is 991b0d16fbd610ffa9d10b7e5b7d330d7aeabfca. Review PASS-WITH-MINORS (board/reviews/issue-atrio-20261223-1-never-991b0d16.md), no compaction; suite 61 of 61 files green; the kill file 15 of 15 on the same engine files; the Architect's word is given. The should-fixes are owed before main. Next: the bench's trial C once more, then the clean chain on the subscription.
