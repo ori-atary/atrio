@@ -7,17 +7,17 @@ Last event covered: 2026-12-23 22:30 UTC: **505dc40b is frozen and with the benc
 
 **NEXT, in this order:**
 1. **The gate before the key** (`atrio-20261223-1`). **FROZEN since 22:24 UTC: 505dc40bffeaa1022252d0d08732eff019fc23a4** on `issue/atrio-20261223-1-never` (local). Review PASS-WITH-MINORS (`board/reviews/issue-atrio-20261223-1-never-505dc40b.md`), suite 61 of 61 files, the Architect's word (`/architect/123`, section 84). Folder `<scratch>/atrio-side-c-505dc40b/` and `.sha256`, 72 files; bundle `/work/never-505d.bundle`. 991b0d16 is out. Told: bench `tl/234`, CTO `tl/235`, Architect `tl/236`.
-   - **With the bench now:** the WHOLE chain and trial B, about 75 minutes (`/bench/76`). A fault: mend, fresh review, suite, freeze again.
-   - **The kill file runs** since 22:25 UTC (shell by2qwem6s, `kill-505d.sh`, output `/work/never-505d-out/kill.txt`), about two hours: **green before any paid run**; then tell CTO and bench, green or not; tell the CTO too when D has ended (`/cto/19`). The bench runs the three bugs again on this head at about 06:00 local. The key: the CTO alone opens it. `<scratch>/step0/chain` and `chain2` stay UNTOUCHED until the CTO says so (`/cto/15`).
+   - **With the bench now:** the WHOLE chain and trial B since 22:26 UTC, about 75 minutes (`/bench/82`; `<scratch>/step0/night1`, `night2`, `trialB` UNTOUCHED). A fault: mend, fresh review, suite, freeze again.
+   - **The kill file runs** since 22:25 UTC (shell by2qwem6s, `kill-505d.sh`, output `/work/never-505d-out/kill.txt`), about two hours: **green before any paid run**; then tell CTO and bench, green or not; tell the CTO too when D has ended (`/cto/19`). The bench runs the three bugs again on this head at about 06:00 local: **from 05:45 local (03:45 UTC) nothing of mine runs on the PC or in the container** until it says they are over. The key: the CTO alone opens it. `<scratch>/step0/chain` and `chain2` stay UNTOUCHED until the CTO says so (`/cto/15`).
    - **Live trials on 505dc40b** (shell b7nu7h7lm, `trialsAD3.sh`; folders `trial-A-m1` to `-m3`, `trial-D3`; books `A3-1.tar` to `A3-3.tar`, `D3.tar` in `<scratch>/step0/trials/`): A-1 to A-3 all clean, each killed where meant (builder's run; before the merge; at the merging step), one merge each. D runs since 22:23. D: card `live-core`, three tries at most, each on a fresh repository; D is no STOP.
-   - The review's four should-fixes are owed before `main`; the Architect settles the third (`tl/236`).
+   - **Side lane Next** (`/cto/20`, section 85): the review's four should-fixes on `issue/atrio-20261223-1-next` (LOCAL, from 505dc40b; brief `next.md`), then a fresh review. If the chain shows "Nothing was built for it" beside a built wish, this mend goes first; else it is the first of the owed work.
 2. **The merge road** (`atrio-20261223-5`): **after the freeze and the practice (`/cto/3`), two runs.** Parts first: the run at f2c062aa was refused, since its verdict must name 071edd0bdcb4603e868b06d4bc418be3c1297793, the last commit that is not docs: it passed there (`board/reviews/issue-atrio-20261223-5-parts-071edd0b.md`; the CEO's go stands there, the Architect has no hold), then `tools/merge.py issue/atrio-20261223-5-parts f2c062aabf9c309252af76baf51d5a10ee046596` with a Merging line (docs say "since 2026-12-23": correct the date if it merges later). Then Wait alone (8817faeee290a9e013b5a21812296b19f73b02b3, `board/reviews/issue-atrio-20261223-5-wait-8817faee.md`; no go needed then). Then the try branch `issue/atrio-20261223-5-parts-try` on origin is deleted.
 3. **Asks1** (`atrio-20261223-4`) passed at 8df22098b0c628d0a1286da2a3200ddf1d61284c; its merge run timed out at 18:06 UTC. Again after point 2, as the first merge with `--on-github`; then tell the CTO that P1 can be used, and open P2 and P3 (`<private>/team-engine/asks-design.md`, `asks-form.md`; P2: one capped live start, no signing run, the check's 5 seconds against git's 10; P3: a worker's state line names one lane only).
 4. **Lane Owed** on 991b0d16 (the list: `board/briefs/atrio-20261223-1/lanes.md`), and **brief `atrio-20261223-6`:** lane B, Meeting (the page), PASSED WITH MINORS at 4fb382e08ad5385e4814ad48a9e124173aeb5ec5; its eight minors are being mended, then a fresh reader of the difference and the merge (no CEO-gated path); after lane Wait's merge its node skip joins the list of known skips; lane A (the log) after Asks1, contract first.
 5. **Brief `atrio-20261223-3`:** GuardFit passed at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL: before its merge three live checks (the hook's real input, a quiet push, an unlisted tool) and a look that its push shows no open gap. Retro passed at 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5 with the CEO's go: merge shortly before the next release, after one run from an installed copy.
 
 ## Decisions and where each is recorded
-- Lanes, contracts, dated lines, spend: `board/briefs/<brief>/lanes.md`; reviews: `board/reviews/`. The Architect changes the engine's contract, `<private>/team-engine/joined-2.md` (a later section wins; it ends with 84; the debts: `owed-before-main.md` beside it).
+- Lanes, contracts, dated lines, spend: `board/briefs/<brief>/lanes.md`; reviews: `board/reviews/`. The Architect changes the engine's contract, `<private>/team-engine/joined-2.md` (a later section wins; it ends with 85; the debts: `owed-before-main.md` beside it).
 - Workers Sonnet 5.6 medium, reviewers Opus 5.6 high; Opus for a worker after a failed round.
 - To the CEO: time, never dollars or tokens. To the CTO: milestones; back to the CTO only for scope, a waiver, the CEO's yes, the CEO's money.
 - A must-fix on the engine: a fault that loses or strands sound work, builds what was refused, says something untrue about `main`, or ends a message with nothing.
@@ -25,7 +25,7 @@ Last event covered: 2026-12-23 22:30 UTC: **505dc40b is frozen and with the benc
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** a8bafefae867bbb56 (Sonnet, mends lane Meeting's minors from 4fb382e0, `meeting-mend-2.md`).
+- **Running:** a58a04455b80bf0f9 (Opus, lane Next, since 22:28 UTC); a8bafefae867bbb56 (Sonnet, mends lane Meeting's minors from 4fb382e0, `meeting-mend-2.md`).
 - **Shell beside those of point 1:** bnq06m5ea holds the test container open to about 02:30 UTC (then `<scratchpad>/tl/hold.sh` by form 1).
 - **Waiting for a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; worktrees of merged and ended lanes.
@@ -35,11 +35,11 @@ Last event covered: 2026-12-23 22:30 UTC: **505dc40b is frozen and with the benc
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261223-1/tl/234` (bench), `/tl/236` (Architect).
+- None that needs an answer..
 
 ## Message ids handled since the last hand-over
 - `atrio-20261223-4/architect/1`, `/cto/1`, `/cto/2`; `atrio-20261223-3/cto/1`; brief `atrio-20261223-5`, `/cto/1` to `/cto/3`, `/architect/1`; brief `atrio-20261223-6`, `/cto/1`.
-- `atrio-20261223-1/cto/1` to `/cto/19`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122, 123, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` (53 to 55, 62 to 64, 67, 69, 71, 73, 75 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/237`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/4`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
+- `atrio-20261223-1/cto/1` to `/cto/20`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122 to 124, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` and `/bench/82` (53 to 55, 62 to 64, 67, 69, 71, 73, 75, 78 to 81 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/239`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/4`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
