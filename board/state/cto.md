@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 22:38 local: `atrio-20261223-1/tl/219`: the mend's tests run, the new freeze about midnight if all is green (the TL's estimate). Before it: 2026-12-23 22:37 local: `-24/bench/71`: THE THREE BUGS HAVE ENDED (22:06 to 22:36) with no fault of the machinery; the amounts stand in the private folder's `long-test/step1-amounts.md`; the PC is free, he is told that his other project may go on. Asked in `-24/cto/28`: the result by both measures (to him through me), the gate list filled for the three bugs with the books' folder (then a fresh helper of mine checks the STOP lines), and where the time went. The clean chain goes on with tasks 4, 5, 6 and 8 on 991b0d16; then trials A, D, B, E and one small task on the mended head (sections 75 and 77 of `joined-2.md`; ruling `-22/cto/31`). The status page stands at 22:22.
+Last event covered: 2026-12-23 22:38 local: the Architect and the vscode TL are told that the PC is free until the first long run; both get a word before it (OWED). Before it: 2026-12-23 22:38 local: `atrio-20261223-1/tl/219`: the mend's tests run, the new freeze about midnight if all is green (the TL's estimate). Before it: 2026-12-23 22:37 local: `-24/bench/71`: THE THREE BUGS HAVE ENDED (22:06 to 22:36) with no fault of the machinery; the amounts stand in the private folder's `long-test/step1-amounts.md`; the PC is free, he is told that his other project may go on. Asked in `-24/cto/28`: the result by both measures (to him through me), the gate list filled for the three bugs with the books' folder (then a fresh helper of mine checks the STOP lines), and where the time went. The clean chain goes on with tasks 4, 5, 6 and 8 on 991b0d16; then trials A, D, B, E and one small task on the mended head (sections 75 and 77 of `joined-2.md`; ruling `-22/cto/31`). The status page stands at 22:22.
 
 ## First, after a boot
 - **`main` is free** (`-4/tl/7`). The asks program (8df22098, reviewed) and the check in parts (f2c062aa, with his go) wait for a quiet PC, after the clean chain.
@@ -29,7 +29,7 @@ Last event covered: 2026-12-23 22:38 local: `atrio-20261223-1/tl/219`: the mend'
 - **While nothing says otherwise:** no merge of the engine, no change of the standard or the role texts, nothing public without him; no benchmark data in public before ATRIO improves; guard gaps stay private.
 
 ## Mine next, in this order
-1. The gate's steps; each milestone and delay to him; the front page's times true; a word to the vscode TL when the timed runs have ended (OWED).
+1. The gate's steps; each milestone and delay to him; the front page's times true; a word to the vscode TL and the Architect before the first long run (OWED).
 2. **When the asks program is on `main`:** CEO-1 to CEO-15 become files (P5 of `asks-design.md`, private `team-engine/`); a brief for the records' branch, parts 1 and 3 (`-22/cto/30`, `docs/consults/atrio-20261222-22-4.md`).
 3. **To weigh, once the counted runs are under way:** the first retro's ten findings (private `retro/`); the drafts `rest-29.md` and `scale.md` (private `team-engine/`). For him, with the engine's words: STANDARD §7's talk rules and a contradiction in §4 on public interfaces.
 4. **After the test:** is this the engine he wants, and its merge: a go record needs branch, head and paths, a fresh review and the suite. Then the standard's text in seven sections, two README diagrams (his), items 176 and 177.
@@ -42,7 +42,7 @@ Last event covered: 2026-12-23 22:38 local: `atrio-20261223-1/tl/219`: the mend'
 - **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/13`, `-3/cto/2`, `-4/cto/4`, `-5/cto/3`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
 - **Architect** ("Atrio architect agent"): next `-22/cto/32`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/29`, `-10/cto/14`, `-14/cto/48`.
-- **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/12`, `-18/cto/6`.
+- **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/13`, `-18/cto/6`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
 ## Work in flight
@@ -59,7 +59,7 @@ Last event covered: 2026-12-23 22:38 local: `atrio-20261223-1/tl/219`: the mend'
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/31`; `atrio-20261222-22/architect/108`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/71`; `atrio-20261223-1/tl/219`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its three messages on CEO-15, the last: 0.8.0 is out. Next brief id: `atrio-20261223-7`.
+- Up to: `seat/architect/33`; `atrio-20261222-22/architect/108`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/71`; `atrio-20261223-1/tl/219`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its three messages on CEO-15, the last: 0.8.0 is out. Next brief id: `atrio-20261223-7`.
 
 ## Messages drafted, not sent
 - None.
