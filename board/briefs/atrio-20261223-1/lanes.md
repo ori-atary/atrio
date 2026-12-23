@@ -32,6 +32,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 ### Lane Owed: what the engine owes before `main`
 Opens on the frozen head 991b0d16. The section numbers are those of the private contract.
 - From the contract: section 24.C with points 19 to 27 of sections 25 to 30; the F of section 31; a change that hides only some of the old tests (35); a reply that names the limit as the reason; call 2's text reaching the reply (50); the two points of 51.4 with its warning; what sections 52 to 55 call owed; part B of section 47; the CEO's two rules by section 45, lanes A and B.
+- From sections 75 and 76 (the restart's mend): `ended` is written after the reply; the Writer's question is filed before the plan, and one plan after it; the plan keeps the Writer's `reply`, so that a kill between plan and end does not lose it.
 - From the last reviews: should-fixes 2, 5 and 6 of d47833db; should-fix 3 of 8bda5604; the plan lost when both courses after a pause break; the Writer that answers a refusal and names no leftover (71).
 - Section 74, from the review of 991b0d16: an old "Yes." given to a later stop of an older job (73, made wider: no limit raised that nobody asked about; a job that has ended means the answer has arrived), the line "Withdrawn of it", a test for other blanks, the sweep as a kept test small enough for the suite.
 - To see live: a real Writer that gets a repeated message after a pause writes no part twice (72).
