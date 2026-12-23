@@ -29,6 +29,20 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 - Ensures: 1. each of these points, with the tests (a) to (e) of section 40 and the test of section 39, point 1. 2. Each test fails without its mend.
 - Invariants: a red old test, a broken rule, an unmet line and a failure unlike its neighbour stay as strict as they are; no job gets more than its limit by a Decider's text; a head that failed never merges; no key of the book changes.
 
+### Lane Owed: what the engine owes before `main`
+Opens on the frozen head 991b0d16. The section numbers are those of the private contract.
+- From the contract: section 24.C with points 19 to 27 of sections 25 to 30; the F of section 31; a change that hides only some of the old tests (35); a reply that names the limit as the reason; call 2's text reaching the reply (50); the two points of 51.4 with its warning; what sections 52 to 55 call owed; part B of section 47; the CEO's two rules by section 45, lanes A and B.
+- From the last reviews: should-fixes 2, 5 and 6 of d47833db; should-fix 3 of 8bda5604; the plan lost when both courses after a pause break; the Writer that answers a refusal and names no leftover (71).
+- Section 74, from the review of 991b0d16: an old "Yes." given to a later stop of an older job (73, made wider: no limit raised that nobody asked about; a job that has ended means the answer has arrived), the line "Withdrawn of it", a test for other blanks, the sweep as a kept test small enough for the suite.
+- To see live: a real Writer that gets a repeated message after a pause writes no part twice (72).
+- Tests: `hang=2` in `test_a_builders_run`; the last mutant's test; the two setup faults of the install trial; the whole kill file on Windows and Linux; the full suite on Windows.
+
+### Team lead's notes on running the engine
+- **Tests** run only in the Linux container, by the three command forms of `<private>/team-engine/build/linux.md`; scripts are written with the Write tool and fed in with form 1. The full suite: `<scratchpad>/tl/full-walk.sh` after a new bundle in `/work`.
+- **Live jobs:** `<private>/team-engine/live/make.py <commit> <name>`, then `start <job>`; an answer: `start <job> --answer <n> <word> --as cto|architect [--from <file>]`; the book: `.git/atrio-engine/<job>/journal.jsonl`; a run's last answer: `<scratchpad>/tl/lastres.py <file> <chars>`; the sessions in order: `<scratch>/atrio-engine-live/sess.py <folder>`. Cards and a rules table: `<scratchpad>/live-jobs/`. A headless window that is to be woken starts with `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`.
+- **Role texts** go in as a template file; the setup writes the two definitions; the windows' own texts wait for an `/atrio` window after the CEO's yes.
+- **The bench's practice, read by the Team lead:** `<scratch>/atrio-practice-c1-read`, `-c2-read`, `-c3-end`, `-c4-read`, `atrio-practice-c-task0N-reports`.
+
 ## Lane states
 
 - 2026-12-23 19:25 UTC The gate before the key: trial C passed on 991b0d16 (/bench/60: 36 s, 9 s from the last session to the end; the 131 s before were load). The clean chain runs since 19:23 UTC on the subscription. Trials A, B and E must be seen on this head (/architect/106); A's three folders are made with it, waiting for the bench's word.
