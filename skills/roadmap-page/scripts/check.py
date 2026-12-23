@@ -88,6 +88,7 @@ def is_number(v):
 # The page states what it reads, so a value of the wrong kind is a false statement on it. `str` is a text, `bool` true
 # or false, `int` a whole number, `float` any number; a dict is an object with these keys; a one-item list is a list
 # of that. A key left out or null is absent (which keys must be there is judged further down); other keys are not read.
+# No text is only blanks, and no list holds an empty one: the page would draw either as if it said something.
 
 def texts(*keys):
     return dict.fromkeys(keys, str)
@@ -126,6 +127,9 @@ def wrong_values(value, shape, path, err):
             return
         if shape is ASK_SHAPE and value.get("private") not in (None, False):
             shape = {"private": bool}  # what else it holds is judged by private_extras, which tells no text of it
+        ident = value.get("id")
+        if shape is not STATUS_PLAN and isinstance(ident, str) and ASK_ID_RE.match(ident):
+            err = (lambda say, name: lambda message: say("ask %s: %s" % (name, message)))(err, ident)
         for key, inner in shape.items():
             if value.get(key) is not None:
                 wrong_values(value[key], inner, "%s.%s" % (path, key) if path else key, err)
@@ -139,6 +143,8 @@ def wrong_values(value, shape, path, err):
         fits = is_number(value) if shape in (int, float) else isinstance(value, shape)
         if not fits or (shape is int and not isinstance(value, int)):
             err("%s must be %s" % (path, KIND_WORDS[shape]))
+        elif shape is str and not value.strip() and (value or path.endswith("]")):
+            err("%s is a blank text" % path)
 
 
 # ---- the check ----
@@ -278,6 +284,9 @@ def private_extras(plan):
 def check_status(D, today, lines, err, warn, check_id):
     if not D.get("asOf"):
         err("a status page needs asOf (YYYY-MM-DD): the day it was written, to which its progress is counted")
+    written = parse_day(D.get("asOf"))
+    if written is not None and written > today:
+        warn("asOf %s is after today: the page counts progress to that day" % D["asOf"])
     P = D.get("status")
     if not isinstance(P, dict):
         err('shape "status" needs a status object')
@@ -325,7 +334,9 @@ def check_status(D, today, lines, err, warn, check_id):
                 if not x.get(other):
                     warn('status.%s.%s[%d] has no %s: the page says "not said"' % (key, name, i, other))
 
-    section("where", ("text", "remains"))
+    where = section("where", ("text", "remains"))
+    if where.get("remains") and not where.get("text"):
+        warn('status.where has no text: the page says "not said"')
     entries("happened", "text", ("source",), most=7)
     entries("assumptions", "take", ("ifWrong", "checked"), most=5)
     entries("matters", "text", ("why",))

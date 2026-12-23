@@ -444,7 +444,7 @@ button{font:inherit;cursor:pointer}
       if (nf != null) { var tn = el('span', 'tick now', NOW_WORD); tn.style.left = pct(nf); tn.style.bottom = '24px'; at.appendChild(tn); }
     } else {
       var step = +(AX.tickEvery || 2);
-      for (var v = 0; v <= TO + 1e-9; v += step) { var tk = el('span', 'tick' + (v === 0 ? ' start' : ''), v === (+(AX.now || 0)) ? (AX.nowLabel || 'Today') : String(v)); if (v === (+(AX.now || 0))) tk.className += ' now'; tk.style.left = pct(v / SPAN); at.appendChild(tk); }
+      for (var v = 0; v <= TO + 1e-9; v += step) { var tk = el('span', 'tick' + (v === 0 ? ' start' : ''), v === (+(AX.now || 0)) ? (AX.nowLabel || NOW_WORD) : String(v)); if (v === (+(AX.now || 0))) tk.className += ' now'; tk.style.left = pct(v / SPAN); at.appendChild(tk); }
     }
     ax.appendChild(at); chart.appendChild(ax);
     var kinds = {}, anyProg = false, anyGem = false;
@@ -602,7 +602,7 @@ button{font:inherit;cursor:pointer}
   var REACH = [['piece', 'one piece of work'], ['part', 'one part of the project, and what is built on it'],
     ['project', 'the whole project'], ['outside', 'people or things outside it: users, the public, your money, another project']];
   var UNDO = { easy: 'can be taken back within a day', costly: 'can be taken back, but work is lost', no: 'cannot be taken back' };
-  var ANSWERS = {}; // id -> {choice, words}
+  var ANSWERS = {}; // id -> {choice, words, left: he picked "Leave it open" himself}
 
   function isBig(a) { return a.reach === 'project' || a.reach === 'outside' || a.undo === 'no'; }
   function said(v) { return v ? String(v) : 'not said'; }
@@ -751,7 +751,7 @@ button{font:inherit;cursor:pointer}
     if (a.blocks) add(top, el('span', 'chip mid', 'Work waits for it'));
     add(card, own('h3', null, a.question));
     add(card, reachLine(a));
-    var x = ANSWERS[a.id] = { choice: '', words: '' }, opts = a.options || [], rec = a.recommended || {};
+    var x = ANSWERS[a.id] = { choice: '', words: '', left: false }, opts = a.options || [], rec = a.recommended || {};
     var full = opts.some(function (o) { return o.for || o.against || o.means || o.costs; });
     function context(to) { line(to, 'Why it matters', a.why); line(to, 'Waits for it', a.waits); line(to, 'Goes on without it', a.goesOn); }
     function inFull(to) {
@@ -765,7 +765,8 @@ button{font:inherit;cursor:pointer}
     }
     if (big) { context(card); if (opts.length) inFull(card); }
 
-    // What is shown as chosen is what is sent: only a choice sends anything, and typing makes one for him.
+    // What is shown as chosen is what is sent: only a choice sends anything, and typing makes one for him
+    // until he has picked "Leave it open" himself.
     var picks = {}, fold = null, aside = el('p', 'st-quiet');
     aside.id = 'aside-' + a.id; aside.hidden = true; aside.setAttribute('role', 'status');
     function show() {
@@ -782,7 +783,7 @@ button{font:inherit;cursor:pointer}
       t.setAttribute('aria-label', label + ', ' + a.id);
       t.addEventListener('input', function () {
         x.words = t.value;
-        if (x.words.trim()) x.choice = x.choice || 'words'; else if (x.choice === 'words') x.choice = '';
+        if (x.words.trim()) x.choice = x.choice || (x.left ? '' : 'words'); else if (x.choice === 'words') x.choice = '';
         show();
       });
     }
@@ -793,7 +794,9 @@ button{font:inherit;cursor:pointer}
         var l = add(set, el('label', 'st-pick')), r = picks[o.value] = add(l, el('input'));
         r.type = 'radio'; r.name = 'pick-' + a.id; r.id = 'pick-' + a.id + '-' + o.id; r.value = o.value;
         r.checked = !o.value; r.setAttribute('autocomplete', 'off');
-        r.addEventListener('change', function () { x.choice = o.value; if (o.value === 'words' && fold) fold.open = true; show(); });
+        // a click on the radio already shown as chosen is a pick too, and fires no change
+        if (!o.value) r.addEventListener('click', function () { x.left = true; });
+        r.addEventListener('change', function () { x.choice = o.value; x.left = !o.value; if (o.value === 'words' && fold) fold.open = true; show(); });
         var t = add(l, el('span'));
         if (o.label) add(t, document.createTextNode(o.label));
         else { add(t, document.createTextNode(o.value + ': ')); add(t, own('span', null, o.text)); }

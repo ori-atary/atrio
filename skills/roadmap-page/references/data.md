@@ -112,11 +112,13 @@ takes `title`, `asOf`, `dateFormat`, `lead` (optional here) and `note`; `today`,
 part of an entry (`source`, `ifWrong`, `checked`, `why`, `ifComes`, `weDo`) is shown as "not said" and `check.py` warns.
 
 **Every value is of its kind:** a text is a text, a flag is `true` or `false`, `rev` is a whole number. `check.py`
-refuses anything else, in `status`, in `timeline` and in the fields of "The page". `asOf` must be there.
+refuses anything else, in `status`, in `timeline` and in the fields of "The page". It also refuses a text of only
+blanks, and an empty text inside a list. `asOf` must be there; one after today is warned about.
 
 ### An ask
 
 `{id, rev, type, blocks, question, why, options, recommended, waits, goesOn, reach, undo}`, as the ask's file holds them.
+One differs in form: the file writes `blocks` as `yes` or `no`, the plan as `true` or `false`.
 
 | Field | Values |
 |---|---|
@@ -142,6 +144,7 @@ window".
 
 The answers message `atrio_asks.py take` reads: `CEO answers (<project>): <entries> of <asks on the page> open`, then
 for each answered ask `CEO-<n> r<rev>: <letter or words>` and his words, each line after `> `. Only a choice sends
-anything: an option, or "My own words", which typing chooses for him. With "Leave it open" chosen his words stay in the
-box, are not sent, and the page says so. Nothing answered, nothing copied. Where the browser refuses the clipboard (a page opened from the disk may), the text is shown, selected. The page
+anything: an option, or "My own words", which typing chooses for him on an ask where he has picked nothing. Once he
+picks "Leave it open" himself, typing no longer changes the choice: his words stay in the box, are not sent, and the
+page says so. Nothing answered, nothing copied. Where the browser refuses the clipboard (a page opened from the disk may), the text is shown, selected. The page
 sends nothing and stores nothing: a reload forgets the answers.
