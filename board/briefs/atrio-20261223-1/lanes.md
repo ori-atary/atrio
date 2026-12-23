@@ -31,6 +31,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-23 19:25 UTC The gate before the key: trial C passed on 991b0d16 (/bench/60: 36 s, 9 s from the last session to the end; the 131 s before were load). The clean chain runs since 19:23 UTC on the subscription. Trials A, B and E must be seen on this head (/architect/106); A's three folders are made with it, waiting for the bench's word.
 - 2026-12-23 19:18 UTC FROZEN: the paid version is 991b0d16fbd610ffa9d10b7e5b7d330d7aeabfca. Review PASS-WITH-MINORS (board/reviews/issue-atrio-20261223-1-never-991b0d16.md), no compaction; suite 61 of 61 files green; the kill file 15 of 15 on the same engine files; the Architect's word is given. The should-fixes are owed before main. Next: the bench's trial C once more, then the clean chain on the subscription.
 - 2026-12-23 19:16 UTC The full suite on 991b0d16 in the container (without the kill file, whose 15 of 15 counts: only the task command and its tests differ from db7c8a6c): 61 of 61 files green, the task command 215 of 215. Only the review is open.
 - 2026-12-23 18:48 UTC The Architect read c5e32790..991b0d16 and asks for no mend (/architect/105, section 73). One older hole outside the sweep: after two pauses in a row an older job's 'Yes.' can be given to a later stop of that job. It builds nothing refused; owed before main. The reviewer was pointed to section 73 without a word of judgement.
