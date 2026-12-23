@@ -23,6 +23,13 @@ STATES = ["off", "mid", "ok", "now", "next", "later"]
 KINDS = ["scoped", "estimate", "owner", "window", "done"]
 STATION_STATES = ["shipped", "current", "future", "later"]
 SPEND_KINDS = ["granted", "forecast"]
+REACH = ["piece", "part", "project", "outside"]
+UNDO = ["easy", "costly", "no"]
+ASK_TYPES = ["decision", "input", "action"]
+PRIVATE_KEYS = {"id", "private", "letters"}
+ASK_ID_RE = re.compile(r"CEO-[1-9][0-9]*\Z")
+LETTER_RE = re.compile(r"[A-Z]\Z")
+PROJECT_RE = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*\Z")  # as the asks' program takes it
 
 
 # ---- the page's core rules, ported from its JavaScript. A day is a proleptic-Gregorian ordinal. ----
@@ -142,14 +149,14 @@ def check_page(page, today):
         err("the page would load from the network when opened: %s" % ref.strip()[:80])
     if not D.get("title"):
         err("the plan has no title")
-    if not D.get("lead"):
+    if not D.get("lead") and D.get("shape") != "status":
         warn("no lead: the page has no bottom line")
     if D.get("asOf") and parse_day(D["asOf"]) is None:
         err("asOf is not a YYYY-MM-DD date: %s" % D["asOf"])
     if D.get("dateFormat") and D["dateFormat"] not in ("dmy", "mdy", "iso"):
         err("dateFormat must be dmy, mdy or iso")
-    if D.get("shape") not in ("timeline", "train"):
-        err('shape must be "timeline" or "train"')
+    if D.get("shape") not in ("timeline", "train", "status"):
+        err('shape must be "timeline", "train" or "status"')
 
     for i, f in enumerate(D.get("today") or []):
         if not f.get("title"):
@@ -173,11 +180,164 @@ def check_page(page, today):
         check_timeline(D, today, lines, err, warn, check_id)
     if D.get("shape") == "train":
         check_train(D, lines, err, warn, check_id)
+    if D.get("shape") == "status":
+        check_status(D, today, lines, err, warn, check_id)
     check_spend(D, err, warn)
     for i, s in enumerate(D.get("stops") or []):
         if not s.get("title"):
             err("stops[%d] has no title" % i)
     return lines, warnings, errors
+
+
+# ---- shape "status": the page of a status meeting ----
+
+def private_extras(plan):
+    """[(id, [keys])] of the private asks that hold more than their number and their letters. The page is a file that
+    can be passed on, so fill.py refuses to write such a one; only key names are ever told."""
+    status = plan.get("status")
+    asks = status.get("asks") if isinstance(status, dict) else None
+    items = asks.get("items") if isinstance(asks, dict) else None
+    out = []
+    for a in items if isinstance(items, list) else []:
+        if isinstance(a, dict) and a.get("private") not in (None, False):
+            extra = sorted(set(a) - PRIVATE_KEYS)
+            letters = a.get("letters", [])
+            if not (isinstance(letters, list) and all(isinstance(x, str) and LETTER_RE.match(x) for x in letters)):
+                extra.append("letters")
+            if extra:
+                out.append((str(a.get("id")), extra))
+    return out
+
+
+def check_status(D, today, lines, err, warn, check_id):
+    P = D.get("status")
+    if not isinstance(P, dict):
+        err('shape "status" needs a status object')
+        return
+    if not (isinstance(P.get("project"), str) and PROJECT_RE.match(P["project"])):
+        err("status.project is the project's name in its role commands (atrio from /atrio-cto)")
+    if P.get("since") and parse_day(P["since"]) is None:
+        err("status.since is not a YYYY-MM-DD date: %s" % P["since"])
+    if D.get("live"):
+        err("a status page is not live: it asks no store for anything")
+    for key in ("today", "built", "stops", "checklist", "notes", "spend"):
+        if D.get(key):
+            warn('shape "status" does not draw %s' % key)
+
+    T = D.get("timeline") if isinstance(D.get("timeline"), dict) else {}
+    road = any(isinstance(lane, dict) and lane.get("rows") for lane in T.get("lanes") or [])
+
+    def section(key, names):
+        """The section's object. An empty one must say so, and a filled one must not."""
+        o = P.get(key, {})
+        if not isinstance(o, dict):
+            err("status.%s must be an object" % key)
+            return {}
+        for name in names:
+            if o.get(name) and not (name in ("text",) or isinstance(o[name], list)):
+                err("status.%s.%s must be a list" % (key, name))
+                return {}
+        filled = road if key == "road" else any(o.get(name) for name in names)
+        says = o.get("notRecorded") is True or (key == "asks" and o.get("none") is True)
+        if not filled and not says:
+            err('status.%s is empty and does not say so: "notRecorded": true' % key
+                + (' (or "none": true)' if key == "asks" else ""))
+        if filled and says:
+            err("status.%s says it is empty and is not" % key)
+        if o.get("stale") is not None:
+            s = o["stale"]
+            if not (isinstance(s, dict) and parse_day(s.get("asOf")) is not None and s.get("olderThan")):
+                err("status.%s.stale needs asOf (YYYY-MM-DD) and olderThan" % key)
+        return o
+
+    def entries(key, needed, others, most=None):
+        o = section(key, ("facts", "all") if key == "happened" else ("items",))
+        name = "facts" if key == "happened" else "items"
+        items = o.get(name) or []
+        if most and len(items) > most:
+            err("status.%s.%s holds %d, at most %d" % (key, name, len(items), most))
+        for i, x in enumerate(items):
+            if not (isinstance(x, dict) and x.get(needed)):
+                err("status.%s.%s[%d] has no %s" % (key, name, i, needed))
+                continue
+            for other in others:
+                if not x.get(other):
+                    warn('status.%s.%s[%d] has no %s: the page says "not said"' % (key, name, i, other))
+
+    section("where", ("text", "remains"))
+    entries("happened", "text", ("source",), most=7)
+    entries("assumptions", "take", ("ifWrong", "checked"), most=5)
+    entries("matters", "text", ("why",))
+    entries("risks", "risk", ("ifComes", "weDo"), most=5)
+    section("road", ())
+    if road:
+        check_timeline(D, today, lines, err, warn, check_id)
+    short = section("short", ("sentences",))
+    if short.get("sentences") and not 3 <= len(short["sentences"]) <= 5:
+        warn("In short is three to five sentences")
+
+    items = section("asks", ("items",)).get("items") or []
+    big = private = 0
+    for i, a in enumerate(items):
+        if not isinstance(a, dict):
+            err("status.asks.items[%d] must be an object" % i)
+            continue
+        where = "ask %s" % (a.get("id") or "status.asks.items[%d]" % i)
+        check_id(a.get("id"), where)
+        if a.get("id") and not ASK_ID_RE.match(str(a["id"])):
+            err("%s: its id is CEO-<n>" % where)
+        if a.get("private") not in (None, True, False):
+            err("%s: private is true or false" % where)
+        if a.get("private"):
+            private += 1
+            continue  # what it may hold is judged by private_extras
+        big += check_ask(a, where, err, warn)
+    for ident, extra in private_extras(D):
+        err("ask %s is private and may hold its number and letters only, not: %s" % (ident, ", ".join(extra)))
+    lines.append("Status: %d asks, %d big, %d private" % (len(items), big, private))
+
+
+def check_ask(a, where, err, warn):
+    """One ask that is not private; 1 when it is big."""
+    kind = a.get("type")
+    if kind not in ASK_TYPES:
+        err("%s: type must be one of %s" % (where, ", ".join(ASK_TYPES)))
+    if not (type(a.get("rev")) is int and a["rev"] >= 1):
+        err("%s: rev must be a whole number from 1" % where)
+    if not a.get("question"):
+        err("%s has no question" % where)
+    reach, undo = a.get("reach"), a.get("undo")
+    for key, value, allowed in (("reach", reach, REACH), ("undo", undo, UNDO)):
+        if value is None:
+            warn('%s has no %s: the page says "not said"' % (where, key))
+        elif value not in allowed:
+            err("%s: %s must be one of %s" % (where, key, ", ".join(allowed)))
+    big = reach in ("project", "outside") or undo == "no"
+    options = a.get("options") or []
+    if not (isinstance(options, list) and all(isinstance(o, dict) for o in options)):
+        err("%s: options is a list of {letter, text}" % where)
+        return int(big)
+    letters = [str(o.get("letter")) for o in options]
+    if kind == "input" and options:
+        err("%s: an input has no options" % where)
+    if kind == "decision" and not options:
+        err("%s: a decision has options" % where)
+    if kind == "action" and letters != ["A"]:
+        err("%s: an action has the one option A" % where)
+    if len(set(letters)) != len(letters) or not all(LETTER_RE.match(x) for x in letters):
+        err("%s: each option has one capital letter of its own" % where)
+    for o in options:
+        if not o.get("text"):
+            err("%s: option %s has no text" % (where, o.get("letter")))
+        lacking = [k for k in ("for", "against", "means", "costs") if not o.get(k)]
+        if big and lacking:
+            err("%s is big: option %s lacks %s (the options in full)" % (where, o.get("letter"), ", ".join(lacking)))
+    rec = a.get("recommended")
+    if rec is not None and not isinstance(rec, dict):
+        err("%s: recommended is {letter, why}" % where)
+    elif rec and rec.get("letter") and rec["letter"] not in letters:
+        err("%s: recommended %s is no option" % (where, rec["letter"]))
+    return int(big)
 
 
 def check_timeline(D, today, lines, err, warn, check_id):
