@@ -7,7 +7,7 @@ Refreshed: 2026-12-24 01:07 local. Last status: 2026-12-24 00:41 (made by hand, 
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-17. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-16** (asked 2026-12-24, changed 01:12): sign in once more now for the benchmark runs, and let the Mayassist work rest from about 02:40 in place of 05:45? Only with both can the three bugs run at about 02:45. Without an answer all stays: 05:45 and about 06:00. Being checked with the bench first.
+None open.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
@@ -24,6 +24,8 @@ Answered: CEO-2, 3, 4, 5, 6, 9 and 10, 2026-12-23: yes to all seven (`2026-12-23
 Answered: CEO-1 (release the panel 0.7.0), 2026-12-23: yes (`2026-12-23-yes-release-panel-0-7-0.md`); released the same day.
 
 Answered: CEO-8 (credit for the long test), 2026-12-23: the credit is there, and it is spent only behind a gate (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`).
+
+Closed without an answer: CEO-16 (an earlier quiet hour, with a new sign-in), withdrawn by the CTO at 01:10 on 2026-12-24: it would hardly bring the first long run forward.
 
 Closed without an answer: CEO-7 (old branches), withdrawn by the CTO at 09:37 on 2026-12-23. All 18 stay: four hold requests that are still open (items 94 to 96), one holds parked work, and the records cite commits that only the other 13 hold.
 
