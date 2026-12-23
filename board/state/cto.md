@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 21:19 local: `atrio-20261223-1/tl/194`: THE ENGINE IS FROZEN at 991b0d16 (the review PASS-WITH-MINORS, no must-fix: read by me; since the kill tests only the task command changed: seen). Next: trial C once more, then the clean chain, by the bench. Owed before `main`: a live look at a repeated message after a pause, section 73's rare case, the minor points. HE IS TOLD.
+Last event covered: 2026-12-23 21:20 local, the status page is brought up to 21:20 too: `atrio-20261223-1/tl/194`: THE ENGINE IS FROZEN at 991b0d16 (the review PASS-WITH-MINORS, no must-fix: read by me; since the kill tests only the task command changed: seen). Next: trial C once more, then the clean chain, by the bench. Owed before `main`: a live look at a repeated message after a pause, section 73's rare case, the minor points. HE IS TOLD.
 
 ## First, after a boot
 - **`main` is free** (`-4/tl/7`). The asks program (8df22098, reviewed) and the check in parts (f2c062aa, with his go) wait for a quiet PC, after the clean chain.
