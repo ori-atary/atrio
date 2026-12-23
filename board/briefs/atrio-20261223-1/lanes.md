@@ -31,6 +31,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-23 14:06 UTC The mend of the last must-fix is ruled in section 66 (/architect/97): an end by a refusal or the plan's limit is a pause, and the message sent again goes on from it. A fresh worker (Opus) builds it on db7c8a6c.
 - 2026-12-23 13:59 UTC The joined version's review: FAIL at db7c8a6c, record board/reviews/issue-atrio-20261223-1-never-db7c8a6c.md, no compaction. The former must-fix is gone. The new one: when a refused login or the plan's limit stops the task after the owner's answer was read, the reply asks for the message once more, and then a wish or a job is lost. No freeze; a ruling is asked (tl/171), then a narrow mend and a fresh review. The time goes to about 20:00 local.
 - 2026-12-23 13:55 UTC The full suite on db7c8a6c, in the Linux container: 60 of 61 test files green; one test red, test_a_builders_run, the one known to fail at random under load: alone on the same head it passed five times of five. The kill file runs. Trial C is taken as passed by the Architect (/architect/96).
 - 2026-12-23 13:43 UTC Trial C again, on db7c8a6c (/bench/57): the course is right (two tries, the ruled sentence, exit 1, nothing merged), but it took 131 s where the Architect had asked for under a minute; about 5 s of it are the sessions' own. The PC was loaded, our suite ran beside it. The bench repeats it on the quiet PC; what the time must be is asked (tl/169).
