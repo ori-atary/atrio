@@ -1690,8 +1690,10 @@ def test_only_calls_the_guard_judges_read_the_seat_files(root, monkeypatch):
     def no_reads(_root):
         raise AssertionError("seat files read for a call the guard does not judge")
     monkeypatch.setattr(tg, "read_seats", no_reads)
-    for tool in ("Read", "Grep", "Glob", "WebFetch", "TodoWrite", None):
+    for tool in ("Read", "Grep", "Glob", None):
         sess(call(tool, file_path=p(root, "tools/x.py")), root)
+    for tool in ("WebFetch", "TodoWrite"):  # neither a path nor a command (item 173)
+        sess(call(tool, url="https://example.invalid"), root)
 
 
 # -- named seats, {seat}, and the allowlist by seat kind

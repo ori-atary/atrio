@@ -108,6 +108,10 @@ COMMAND_TOOLS = ("Bash", "PowerShell")
 MONITOR = "Monitor"
 AGENT_TOOLS = ("Agent", "Task")
 MESSAGE_TOOLS = ("SendMessage",)
+# A tool named in none of these lists is judged by the shape of its input (item 173): a path as a file tool, a
+# `command` as a command tool. These only read, so their path is not judged.
+READ_TOOLS = ("Read", "NotebookRead", "Grep", "Glob", "LS", "LSP")
+REFUSED_TOOLS = ("apply_patch",)  # writes files that its input names in a text the guard does not read
 # the git forms a reviewer and a helper may not run; "worktree remove --force" is the subcommand and its forcing
 # option as _command_flags names them (it removes a worker's uncommitted work)
 REVIEWER_GIT_REFUSED = ("commit", "push", "merge", "rebase", "cherry-pick", "am", "revert",
@@ -909,7 +913,7 @@ def _leading_folder(hook):
     that every reading of the command gets the same answer; on any doubt it is None."""
     tool_input = hook.get("tool_input")
     command = tool_input.get("command") if isinstance(tool_input, dict) else None
-    if _shell(hook.get("tool_name")) != "Bash" or not isinstance(command, str):
+    if hook.get("tool_name") not in ("Bash", MONITOR) or not isinstance(command, str):
         return None
     command = command.replace("\\\r\n", "").replace("\\\n", "")  # a word split over two lines is read whole
     match = _LEADING_CD.match(command)
@@ -2211,21 +2215,36 @@ def _refuse_claude(reading, kind, command, hook, root, who):
 # -- the role guard ------------------------------------------------------------------------------------------
 
 def _shell(tool):
-    """The tool whose rules read a call of `tool`: Monitor is read as Bash; every other name is its own."""
-    return "Bash" if tool == MONITOR else tool
+    """The shell whose rules read a command of `tool`: PowerShell's for PowerShell, Bash's for every other one."""
+    return "PowerShell" if tool == "PowerShell" else "Bash"
 
 
-def _tool_kind(hook):
-    """The kind of call the guard judges, or None."""
+def _tool_kinds(hook):
+    """The kinds of call the guard judges this one as: () for none. A listed tool has one. A tool in no list has those
+    its input's shape gives, "command" and "file", both when it carries both; "refused" is a tool refused by name."""
     tool, tool_input = hook.get("tool_name"), hook.get("tool_input")
-    if tool == MONITOR and isinstance(tool_input, dict) and "command" not in tool_input:
-        return None  # the web-socket form
-    tool = _shell(tool)
+    if tool == MONITOR:  # its web-socket form has no command
+        return () if isinstance(tool_input, dict) and "command" not in tool_input else ("command",)
     for kind, names in (("file", FILE_TOOLS), ("agent", AGENT_TOOLS), ("message", MESSAGE_TOOLS),
-                        ("command", COMMAND_TOOLS)):
+                        ("command", COMMAND_TOOLS), ("refused", REFUSED_TOOLS)):
         if tool in names:
-            return kind
-    return None
+            return (kind,)
+    if not isinstance(tool, str) or tool in READ_TOOLS or not isinstance(tool_input, dict):
+        return ()
+    return tuple(kind for kind, keys in (("command", ("command",)), ("file", PATH_KEYS))
+                 if any(tool_input.get(key) is not None for key in keys))
+
+
+def _role_kinds(hook):
+    """_tool_kinds for a role's main window: a connector's tool is outside, its `path` often names nothing on this
+    disk (a named limit)."""
+    tool = hook.get("tool_name")
+    return () if isinstance(tool, str) and tool.startswith(CONNECTOR_PREFIX) else _tool_kinds(hook)
+
+
+def _refuse_by_name(hook):
+    raise Refuse("%s is refused: the guard does not read which files it writes; write with Write or Edit"
+                 % hook.get("tool_name"))
 
 
 def role_decide(role, hook, root, profile=NO_PROFILE):
@@ -2240,12 +2259,14 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
     role's seat kind, or None; `key_of(config)` gives the role's key of write_allowlist; `check(key)` is the seat
     check (I8): it returns the name of the seat the window holds, or raises Refuse."""
     tool_input = hook.get("tool_input")
-    kind = _tool_kind(hook)
-    if kind is None:
+    kinds = _role_kinds(hook)
+    if not kinds:
         return
+    if "refused" in kinds:
+        _refuse_by_name(hook)
     if not isinstance(tool_input, dict):
         raise Refuse("the call has no tool_input; the guard refuses")
-    if kind == "command":
+    if "command" in kinds:
         command = _command(tool_input)
 
         def judge(text, tool, reading):
@@ -2254,14 +2275,14 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
             refuse_machine_forms(text, tool, profile)
             return _command_flags(text)
         flags = _each_reading(command, _shell(hook.get("tool_name")), judge)
-        if not any(f["merge"] or f["pushes"] for f in flags):
+        if "file" not in kinds and not any(f["merge"] or f["pushes"] for f in flags):
             return  # a plain command: nothing for a role guard to read
     config = _config(root)
     role = key_of(config)
-    if kind == "file":
+    if "file" in kinds:
         allow = _patterns(config, "write_allowlist", role)
     seat = check(role)
-    if kind == "file":
+    if "file" in kinds:
         rel = _rel(tool_input, root)
         if rel is None:
             return  # outside the repository (memory, scratch): not the repository's allowlist
@@ -2275,7 +2296,7 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
         if not tp.match_any(rel, allow, exact=True):
             raise Refuse("%s is not on the write allowlist of %s (exact case); code goes through a worker (I1, I2)"
                          % (rel, role))
-    elif kind == "agent":
+    elif "agent" in kinds:
         found = _spawn_list(config, seatkind)
         if found is not None:
             label, allowed = found
@@ -2374,9 +2395,9 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
         return
     tool_input = hook.get("tool_input")
     tool = hook.get("tool_name")
-    kind = _tool_kind(hook)
+    kinds = _tool_kinds(hook)
     config = _config(root)  # every tool of a sub-agent is judged, so the config is read for each
-    entry = _entry(config, agent, lenient=kind not in ("file", "command"))
+    entry = _entry(config, agent, lenient=not {"file", "command"} & set(kinds))
     listed = _tools_list(entry, agent)
     if listed is not None and tool not in listed:
         raise Refuse("%s holds only the tools its entry lists%s; %s is not one of them (I9)"
@@ -2387,17 +2408,19 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
     if isinstance(tool, str) and tool.startswith(CONNECTOR_PREFIX) and listed is None:
         raise Refuse("%s uses no connector (MCP) tool unless its entry lists it; %s is not listed (I9)"
                      % (agent, tool))
-    if kind == "message":
+    if "refused" in kinds:
+        _refuse_by_name(hook)
+    if "message" in kinds:
         to = tool_input.get("to") if isinstance(tool_input, dict) else None
         if to != PARENT:
             raise Refuse("%s sends a message only to its parent (to: %r); %r is not that (I9)" % (agent, PARENT, to))
-    if kind not in ("file", "command"):
+    if not {"file", "command"} & set(kinds):
         return
     if not isinstance(tool_input, dict):
         raise Refuse("the call has no tool_input; the guard refuses")
     if entry is None:
         entry = UNNAMED_AGENT  # a type the config does not name gets the most restrictive rules
-    if kind == "file":
+    if "file" in kinds:
         rel = _rel(tool_input, root)
         if entry.get("write_only_outside_repo") is True and rel is not None:
             raise Refuse("%s writes only outside the repository, and %s is inside it (I4)" % (agent, rel))
@@ -2413,7 +2436,7 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
             if tp.match_any(rel, records, exact=False):
                 raise Refuse("%s may not write the record folders (%s): %s"
                              % (agent, ", ".join(p[:-3] if p.endswith("/**") else p for p in records), rel))
-    else:
+    if "command" in kinds:
         command = _command(tool_input)
         classes = [c for c in _name_list(entry, "no_write", agent) if c in SHELL_CLASSES]
         if entry.get("write_only_outside_repo") is True:
@@ -2485,8 +2508,8 @@ def _refuse_agent_git(agent, entry, config, flags):
 
 def session_decide(hook, root, profile=NO_PROFILE):
     """Raise Refuse unless a window's call with no agent_type may be made: placed by the seat lookup, then judged by
-    that seat's role rules. Only a call of a kind the guard judges (_tool_kind) reads the seat files."""
-    if _tool_kind(hook) is None:
+    that seat's role rules. Only a call of a kind the guard judges (_role_kinds) reads the seat files."""
+    if not _role_kinds(hook):
         return
     found, name = seat_lookup(hook.get("session_id"), root)
     if found is None:
@@ -2530,8 +2553,11 @@ def main(argv, stdin_text, env, out, err):
         root = env.get("CLAUDE_PROJECT_DIR")
         if not root:
             raise Refuse("CLAUDE_PROJECT_DIR is not set, so the guard cannot find the main checkout")
+        for key in ("tool_name", "session_id"):
+            if not isinstance(hook.get(key), str) or not hook[key]:
+                raise Refuse("the call has no %s; the guard refuses" % key)
         # the machine's forbidden forms, read only for a command: a file it cannot read refuses only the shell
-        profile = machine_forms(env) if _tool_kind(hook) == "command" else NO_PROFILE
+        profile = machine_forms(env) if "command" in _tool_kinds(hook) else NO_PROFILE
         agent = hook.get("agent_type")
         if argv[0] == "session" and not (isinstance(agent, str) and agent):
             # no sub-agent name (a value that is not text included): placed by the lookup, so it gets one rule set

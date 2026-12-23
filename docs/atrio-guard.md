@@ -45,7 +45,8 @@ untracked settings; no tracked file holds it.
   - a call with an `agent_type` gets the sub-agent rules, exactly as `subagent` gives them. An `agent_type` that
     is not text is no sub-agent's name: such a call is placed as a window's, after the same check of the project
     root that `subagent` makes (since `93e2413`);
-  - any other call of a kind the guard judges (a file tool, a command, a spawn, a message) is placed by the seat
+  - any other call of a kind the guard judges (a file tool, a command, a spawn, a message, and a tool it does not
+    know whose input carries a path or a command: "A tool the guard does not know") is placed by the seat
     lookup (`docs/seat-files.md`, "How the guard reads them"). The window that holds a seat gets that seat's role
     rules. A window a newer one replaced is refused as a non-holder. A window no seat file names passes;
   - a call of any other kind (a Read, a search) passes without the seat files being read.
@@ -71,6 +72,14 @@ either form, unless the list names it. An entry gets only the calls its hook's m
 `session` hook matches every tool, but a role skill's own `role` hook lists its tools, and `Monitor` is not among
 them, so without the `session` hook, or when no seat file names the window, a role window's `Monitor` call
 is not judged.
+
+**A tool the guard does not know** is judged by the shape of its input (backlog item 173), for a role and for a
+sub-agent. A `file_path` or a `notebook_path` is judged as a file tool's is; a `command` as a command tool's, with
+Bash's reading; an input with both, as both. The tools that only read pass with their path: `Read`, `NotebookRead`,
+`Grep`, `Glob`, `LS` and `LSP`. `apply_patch` is refused by name: it names its files in a text the guard does not
+read. A call with no `tool_name` or no `session_id` is refused. A sub-agent's other rules (its `tools` list, the
+outward and connector tools) stand first. As above, a role skill's own `role` hook gets only the tools it lists, so
+for an unlisted tool the `session` hook is what judges a role window.
 
 - A role's Write, Edit, MultiEdit and NotebookEdit only on its `write_allowlist` (exact case), never on a governing or
   CEO-gated path. Held: I1, I2, I6. Strength: enforced for the file tools.
@@ -207,6 +216,11 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
 (`skills/compaction-roleopt/test_roleopt_profile_contract.py`, `tools/test_atrio_profile.py`).
 
 ## Named limits
+
+- **A role's connector (`mcp__*`) tool is not judged by its input:** its `path` often names nothing on this disk. A
+  sub-agent is refused a connector tool that its entry does not list.
+- **A tool that writes through another key** than `file_path`, `notebook_path` or `command` (`path`, `filePath`, a
+  script's text) passes a role, and a sub-agent without a `tools` list.
 
 - **The forbidden forms' off switch is writable by those they bind.** The profile is outside every repository, so no
   guard covers a write to it: a role's or a worker's file tool can edit or remove the entry. The rule stops drift,

@@ -1,5 +1,6 @@
 """Two readings that fit how people type (backlog item 172): the worker's quiet push, and a command that begins
-with a change into an existing folder. Each case that passes here was refused before them."""
+with a change into an existing folder. And item 173: a tool the guard does not know is judged by the shape of its
+input."""
 import sys
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import pytest
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import atrio_guard as tg  # noqa: E402
-from test_atrio_guard import CONFIG, R, W, call, p, refused, root  # noqa: E402,F401
+from test_atrio_guard import CONFIG, R, W, call, p, refused, root, run, seat  # noqa: E402,F401
 
 
 def bash(root, command, agent=W, tool="Bash", cwd=None):
@@ -106,3 +107,76 @@ def test_a_folder_in_the_project_is_read_as_that_folder(root):
     "cd {s} && rm -rf {r}", "cd {r}/.claude && rm atrio.json"])
 def test_a_protected_path_stays_refused(root, scratch, command):
     refused(bash, root, command.format(s=scratch, r=root.as_posix()))
+
+
+# -- item 173: a tool the guard does not know is judged by the shape of its input --------------------------------
+
+def both(root, tool, agent=W, **tool_input):
+    """The call by a worker and by a role's window."""
+    return [lambda: tg.subagent_decide(call(tool, agent=agent, cwd=root, **tool_input), str(root)),
+            lambda: tg._role_rules(call(tool, cwd=root, **tool_input), str(root), "tl", lambda c: "atrio-tl",
+                                   lambda k: "tl")]
+
+
+@pytest.mark.parametrize("tool, tool_input", [
+    ("NewWriter", {"file_path": "{r}/.claude/x.json"}),
+    ("NewNotebook", {"notebook_path": "{r}/.claude/x.ipynb"}),
+    ("NewShell", {"command": "echo x > .claude/x.json"}),
+    ("Both", {"command": "ls", "file_path": "{r}/.claude/x.json"}),
+    ("Both", {"command": "echo x > .claude/x.json", "file_path": "{r}/docs/a.md"}),
+    ("apply_patch", {"input": "*** Begin Patch"}),
+    ("apply_patch", {})])
+def test_an_unlisted_tool_that_aims_at_a_protected_path_is_refused(root, tool, tool_input):
+    given = {k: v.format(r=root.as_posix()) for k, v in tool_input.items()}
+    for decide in both(root, tool, **given):
+        refused(decide)
+
+
+@pytest.mark.parametrize("tool, tool_input", [
+    ("Read", {"file_path": "{r}/.claude/x.json"}),
+    ("NotebookRead", {"notebook_path": "{r}/.claude/x.ipynb"}),
+    ("Grep", {"path": "{r}/.claude"}),
+    ("LSP", {"file_path": "{r}/.claude/x.json"}),
+    ("NewTool", {"query": "x"}),
+    ("NewTool", {"file_path": None}),
+    ("NewShell", {"command": "cat .claude/x.json"}),
+    ("NewWriter", {"file_path": "{r}/docs/a.md"})])
+def test_an_unlisted_tool_that_only_reads_or_aims_elsewhere_passes(root, tool, tool_input):
+    given = {k: v and v.format(r=root.as_posix()) for k, v in tool_input.items()}
+    for decide in both(root, tool, **given):
+        decide()
+
+
+def test_an_unlisted_command_tool_is_held_to_the_command_rules(root, scratch):
+    assert "pushes only as" in refused(bash, root, "git push origin main", W, "NewShell")
+    # its working folder is not known to be the shell's: the leading `cd` reading is Bash's and Monitor's alone
+    assert "governing" in refused(bash, root, "cd %s && echo x > .claude/x.json" % scratch, W, "NewShell")
+
+
+def test_a_roles_connector_tool_stays_outside(root):
+    roles = both(root, "mcp__store__put", file_path=p(root, ".claude/x.json"))[1]
+    roles()
+    refused(both(root, "mcp__store__put", file_path=p(root, ".claude/x.json"))[0])
+
+
+@pytest.mark.parametrize("missing", ["tool_name", "session_id"])
+@pytest.mark.parametrize("argv, agent", [(["session"], None), (["session"], W), (["subagent"], W),
+                                         (["role", "atrio-tl"], None)])
+def test_an_input_with_no_tool_name_or_session_is_refused(root, argv, agent, missing):
+    env = {"CLAUDE_PROJECT_DIR": str(root)}
+    for value in (None, "", 3):
+        hook = call("Read", agent=agent, file_path=p(root, "docs/a.md"))
+        hook[missing] = value
+        code, out, _ = run(argv, hook, env)
+        assert code == 0 and "no %s" % missing in out
+    del hook[missing]
+    assert "no %s" % missing in run(argv, hook, env)[1]
+
+
+@pytest.mark.parametrize("tool", ["NewWriter", "apply_patch"])
+def test_the_session_entry_places_an_unlisted_tool_by_its_seat(root, tool):
+    seat(root, "tl", session="s1")
+    env = {"CLAUDE_PROJECT_DIR": str(root)}
+    hook = call(tool, file_path=p(root, ".claude/x.json"))
+    assert "deny" in run(["session"], hook, env)[1]
+    assert run(["session"], call(tool, session="nobody", file_path=p(root, ".claude/x.json")), env) == (0, "", "")
