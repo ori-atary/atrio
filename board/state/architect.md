@@ -51,7 +51,7 @@ Two helpers read for `/cto/27`, reading only, since 2026-12-23 midday; each retu
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261223-2/architect/4` to the vscode Team Lead.
+`atrio-20261223-2/architect/4` to the vscode Team Lead. `atrio-20261222-22/architect/84` to the TL (section 56, into the last piece).
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-22/cto/15` to `/cto/27`, taken; `/cto/27` is work, see (b). Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `atrio-20261223-2/cto/1` (see (a)); the hold `benchmark-figures`, no id.
