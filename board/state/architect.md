@@ -40,7 +40,7 @@ git: the longer form of this file is at `e2ce9d6`. Public: name a file outside t
 - **Leave alone:** `docs/proposals/`; the question in `board/briefs/atrio-20261222-1.md`; in the checkout, `merged.tar` and the settings backup.
 
 ## Work in flight (agent task ids, brief ids)
-No helper runs.
+Two helpers read for `/cto/27`, reading only, since 2026-12-23 midday; each returns a table to this window, nothing is written: `a61e821906ee41ce2` (who reads and writes the records, for the branch `board`), `a8f3f8ef0a359b3fb` (where the standard's copy is used, item 153). If one is lost, start it again; the designs are mine to write from them, into `docs/consults/` or the private folder.
 - `atrio-20261222-10`, consult `-10-1`: answered, filed in atrio-bench (`d86373d`); points 3, 5 and 6 are ruled when that lane reopens.
 - `-11`: the mend is item 158. `-17`: waits for the TL's merge of README and manual.
 - **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`; seen for 45 s, the ten-minute ceiling not); the live-boot rows for `boot_gate` in `docs/harness-facts.md` (consult `-18-1`); one forward line on `-17-2` before the benchmark's
