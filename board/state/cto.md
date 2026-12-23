@@ -49,9 +49,29 @@ Last event covered: 2026-12-23 19:31 local: `atrio-20261223-1/tl/184`: 8bda5604 
 - No helper of mine runs. No timer runs.
 - Briefs: `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6` (its pull requests), `-10`, `-14`, `-17`; `-16` (the plugin) waits, not sent. Where each stands: `board/BOARD.md`, "In flight".
 
-## Messages
-- Received, not handled: none. Sent, waiting for an ack: none. Drafted: none.
-- **Handled since the last hand-over, up to:** `seat/architect/31`; `atrio-20261222-22/architect/92`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/55`; `atrio-20261223-1/tl/184`; `-3/tl/1`; `-4/tl/6`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its two messages on CEO-15. Next brief id: `atrio-20261223-7`.
+## Decisions and where each is recorded
+- `board/decisions/`, by date. Models: `2026-12-22-go-models-5-6.md`. Quiet budgets: `2026-12-22-budgets-go-quiet-estimates-stay.md`.
+
+## Messages received, not yet handled
+- None.
+
+## Messages sent, not yet acknowledged
+- None that needs one.
+
+## Message ids handled since the last hand-over
+- Up to: `seat/architect/31`; `atrio-20261222-22/architect/92`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/55`; `atrio-20261223-1/tl/184`; `-3/tl/1`; `-4/tl/6`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its two messages on CEO-15. Next brief id: `atrio-20261223-7`.
+
+## Messages drafted, not sent
+- None.
+
+## Files outside the repo
+- The private folder of the installation: his private requests, the guard's list, the benchmark's originals, `team-engine/`, `long-test/`, `retro/`.
+
+## Owed to the CEO
+- A word when heavy other work must rest and when it may go on; after the last run, the line that signs out; whether SWE-Chain has a subset that others commonly report; a word when 0.8.0 is out.
+
+## Honest misses
+- 2026-12-23: the engine's time slipped four times in a day; the API credit was asked of him in tokens, never in money. Older: git.
 
 ## Lessons
 - No brief and no ruling of mine sends a Team Lead back to ask inside its grant. A push during a merge run: none when the TL asks.
@@ -64,3 +84,7 @@ Last event covered: 2026-12-23 19:31 local: `atrio-20261223-1/tl/184`: 8bda5604 
 - Record, act, then this file last; commit and push. A board-only push ends its subject with `[skip ci]`. Commit only own paths. A refused push: fetch and look first.
 - A go record carries `branch:`, `head:` (the last commit that touches the gated file), `paths:` and his words. Run `atrio_check.py --record` on every new brief and decision.
 - A shell command may not move or remove a board file: use Edit. A page for him: `publish_files` takes the scratchpad, refuses the private folder.
+
+## Checklist
+- [ ] Read the plan's weekly use each day; the retro of estimates against use stays inside.
+- [ ] The private item's discovery.
