@@ -42,7 +42,7 @@ Last event covered: 2026-12-23 22:22 local: THE PANEL 0.8.0 IS OUT (the vscode T
 - **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/13`, `-3/cto/2`, `-4/cto/4`, `-5/cto/3`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
 - **Architect** ("Atrio architect agent"): next `-22/cto/32`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/27`, `-10/cto/14`, `-14/cto/48`.
-- **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/11`, `-18/cto/6`.
+- **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/12`, `-18/cto/6`.
 - Sub-project TLs bring questions to me, not to the CEO.
 
 ## Work in flight
