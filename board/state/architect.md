@@ -52,7 +52,7 @@ To the TL: `atrio-20261222-22/architect/98` (the runner's fresh start), `/archit
 - The CTO, `atrio-20261222-22`: `/cto/27` to `/31`, all done or taken. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`.
 - The TL, `atrio-20261223-1/tl/`: 151, 152, 154, 158, 159, 162, 164, 166, 167, 169, 171, 174, 177, 179, 181, 183, 185, 188, 189, 192, 195, 199, 203, 205, 208, 210, 211, 213, 215, 217, all answered or taken. `atrio-20261223-4/tl/`: 4, 5, 8. The vscode Team Lead: `atrio-20261223-2/vscode-tl/12`. The bench TL: none.
 - Earlier ids: this file at `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/115`; `-23-4/architect/3`; `-23-2/architect/6`; `seat/architect/33`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`; `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`. Older: at `e2ce9d6`.
+- Next ids of mine: `-22-22/architect/115`; `-23-4/architect/3`; `-23-2/architect/6`; `seat/architect/35`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`; `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`. Older: at `e2ce9d6`.
 
 ## Messages drafted, not sent
 None.
