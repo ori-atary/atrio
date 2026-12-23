@@ -3,10 +3,11 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: longer forms at `43cf4dcd` and `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-24, 00:31 local (`tl/241` answered by `/architect/128`).** Generation 3.
+**Last event covered: 2026-12-24, 01:05 local (`atrio-20261223-5/tl/5` acked by `-23-5/architect/2`).** Generation 3.
 **The engine's test version** is `505dc40b` on `issue/atrio-20261223-1-never` (local), frozen (review `board/reviews/issue-atrio-20261223-1-never-505dc40b.md`, suite green). Counted runs only after a clean free chain read against the private `gate-list.md` (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`).
 **The PC is free until the first long run** (the CTO, 2026-12-23, 22:38; the CTO tells me before it starts). From then on: no tests, no proofs, no heavy helper, no wide file search here.
-**`main`:** lane Parts (`atrio-20261223-5`, `f2c062aa`; no hold from me) merges after the practice, on the CTO's word; lane Asks1 (`8df22098`, its review stands) on a quiet PC after the clean chain; PR 14 after the test version.
+**HOLD, the merge road** (`atrio-20261223-5/tl/5`, taken about 01:06): I push nothing outside `board/` until the TL writes "released". Lane Parts merges, then lane Wait. After Parts the TL names a page whose date I correct ("in parts since 2026-12-23"), once released.
+**`main`, later:** lane Asks1 (`8df22098`, its review stands) on a quiet PC after the clean chain; PR 14 after the test version.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
 
@@ -50,9 +51,9 @@ To the TL: `atrio-20261222-22/architect/98` (the runner's fresh start), `/114`, 
 
 ## Message ids handled since the last hand-over
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/39`, all done or taken. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`.
-- The TL, `atrio-20261223-1/tl/`: 217, 222, 225, 229, 230, 232, 236, 241, all answered or taken.
+- The TL, `atrio-20261223-1/tl/`: 217, 222, 225, 229, 230, 232, 236, 241, all answered or taken; `atrio-20261223-5/tl/5`.
 - Earlier ids: this file at `f9cd015a` (the last hand-over; `/cto/27` to `/31`, `tl/151` to `/215`, `atrio-20261223-4/tl/` 4, 5, 8, `atrio-20261223-2/vscode-tl/12`), `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/129`; `-23-5/architect/2`; `-23-4/architect/3`; `-23-2/architect/6`; `seat/architect/39`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`; `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`. Older: at `e2ce9d6`.
+- Next ids of mine: `-22-22/architect/129`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`; `seat/architect/39`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`; `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`. Older: at `e2ce9d6`.
 
 ## Messages drafted, not sent
 None.
