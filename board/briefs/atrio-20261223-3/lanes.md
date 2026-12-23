@@ -23,4 +23,5 @@ Written by the Team lead. No detail of a guard gap stands here before its fix is
 
 ## Lane states
 
+- 2026-12-23 07:56 UTC GuardFit and Retro run, one worker each, from `main` at a8155f5b and its successor; estimates 3M and 4M tokens as in the brief, about two hours each, my guess.
 - 2026-12-23 07:22 UTC Brief taken (`atrio-20261223-1/tl/107`). Both lanes open right after the Team lead's window has compacted.
