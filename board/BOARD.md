@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 01:46 local.
+Refreshed: 2026-12-23 08:49 local.
 
 ## Decisions waiting
 
@@ -11,7 +11,7 @@ Refreshed: 2026-12-23 01:46 local.
 ## Next for the CEO
 
 - **Tonight:** the CEO sleeps and lets the CTO drive. The team engine is built on a branch, with the flow he said yes to (`2026-12-23-yes-to-the-flow-and-stage-1-calls-people.md`; brief `atrio-20261223-1`); the full long test runs as soon as each side is ready. Next for him, in the morning: one short summary; then the engine's merge to `main`, once a fresh review has passed. So what: it is the first fair measure of 2.9, and the merge makes it the way every job runs.
-- **What the helpers are for, and one protocol of the engine's flow** (`2026-12-23-what-the-helpers-are-for-and-one-protocol-of-the-flow.md`; item 177): two proposals from the Architect for the morning. So what: they decide what each role hands away, and make the engine's flow one text that everyone can follow.
+- **The flow's four points are accepted** (`2026-12-23-yes-four-points-architect-designs-large-work-and-time-not-budget.md`; item 177): the text goes into the standard and the roles in an `/atrio` window after the test. New in the engine: large or core work starts only on the Architect's design, and time takes the place of budgets. So what: big work is designed before it is built, every time.
 - **VS Code 0.7.0** (`2026-12-23-request-panel-0-7-0.md`; brief `atrio-20261223-2`; item 178): he sees screenshots before a release. So what: he sees at a glance who works on what, and what waits for him.
 - **The long test** is on (brief `atrio-20261222-24`, private). So what: it shows whether ATRIO earns its cost on long work.
 - **2.9: the trio stays, the meetings go.** He said yes to the shape at 22:06 (`2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`) and to the probe at 22:07 (`2026-12-22-go-probe-of-the-line.md`; brief `atrio-20261222-21`). The probe's answer (22:52): go on, with changes. Next for him: the page on the engine's design, build it or not. So what: it decides how the roles talk, and what every job costs.
