@@ -187,6 +187,40 @@ button{font:inherit;cursor:pointer}
   .stn.current .dotc{animation:pulse 2.4s ease-in-out infinite}
   @keyframes pulse{50%{box-shadow:0 0 0 3px var(--surface),0 0 0 9px var(--now-weak)}}
 }
+/* the status meeting (shape status): every rule here is scoped to a st- class, so the other shapes are untouched */
+.st-group{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-2);border-bottom:1px solid var(--grid-strong);padding-bottom:4px;margin-bottom:-22px}
+.st-text{max-width:70ch;overflow-wrap:anywhere}
+.st-quiet{color:var(--text-2);font-size:14px;max-width:70ch;overflow-wrap:anywhere}
+.st-none{color:var(--text-2);font-style:italic}
+.st-stale{justify-self:start;background:var(--owner-weak);border-left:3px solid var(--owner);border-radius:6px;padding:4px 10px;font-size:14px}
+.st-list{display:grid;gap:10px;padding-left:20px;max-width:75ch}
+.st-list li{overflow-wrap:anywhere}
+.st-list small{display:block;color:var(--text-2);font-size:13px}
+.st-more summary{cursor:pointer;color:var(--accent-strong);font-size:14px}
+.st-more[open] summary{margin-bottom:8px}
+.st-ask{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
+.st-ask h3{font-size:15px;font-weight:700;line-height:1.35}
+.st-ask.st-big{border:2px solid var(--accent);padding:18px 20px;gap:12px}
+.st-ask.st-big h3{font-size:19px}
+.st-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.st-reach{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:13px;color:var(--text-2)}
+.st-steps{display:inline-flex;gap:3px;margin-right:8px;vertical-align:middle}
+.st-steps i{width:14px;height:10px;border-radius:2px;border:1px solid var(--text-3)}
+.st-steps i.on{background:var(--accent);border-color:var(--accent)}
+.st-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.st-option{border-top:2px solid var(--grid-strong);padding-top:8px;display:grid;gap:4px;align-content:start;font-size:14px;min-width:0}
+.st-option b.st-part{color:var(--text-2)}
+.st-ask fieldset{border:0;margin:0;padding:0;display:grid;gap:4px;min-width:0}
+.st-ask legend{padding:0;font-size:12px;font-weight:700;color:var(--text-2)}
+.st-pick{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.st-words{display:grid;gap:3px;font-size:13px;color:var(--text-2)}
+.st-words textarea,.st-bar textarea{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--grid-strong);border-radius:6px;padding:6px 8px;width:100%;min-width:0;resize:vertical}
+.st-bar{position:sticky;bottom:0;background:var(--surface-2);border:1px solid var(--grid-strong);border-radius:10px;padding:10px 16px;display:grid;gap:8px}
+.st-barline{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.st-bar button{font-weight:700;border-radius:7px;padding:6px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--surface)}
+.st-bar button:disabled{opacity:.5;cursor:default}
+.st-bar [hidden]{display:none}
+@media print{.st-bar{display:none}.st-ask{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -302,6 +336,7 @@ button{font:inherit;cursor:pointer}
 
   var S = { overrides: {}, liveOn: false, canEdit: false, uid: null, editing: null, draft: null, saving: false,
             err: '', stale: false, db: null, user: null, names: {} };
+  if (D.shape === 'status') D.live = false; // a status page asks no store for anything
   var TL = D.timeline || {}, AX = TL.axis || { mode: 'units', max: 10 };
   var CTX = { mode: AX.mode === 'dates' ? 'dates' : 'units', week: AX.workweek || [1, 2, 3, 4, 5], today: C.dayOf(new Date()) };
   var FROM = CTX.mode === 'dates' ? C.parseDay(AX.from) : 0;
@@ -356,6 +391,7 @@ button{font:inherit;cursor:pointer}
     if (D.lead) hd.appendChild(rich('p', 'lead', D.lead));
     if (D.note) hd.appendChild(rich('p', 'note', D.note));
     app.appendChild(hd);
+    if (D.shape === 'status') { renderStatus(); return; }
     // where it stands
     if ((D.today && D.today.length) || D.built) {
       var sec = el('section'); sec.appendChild(el('h2', null, D.todayTitle || 'Where it stands today'));
@@ -449,6 +485,7 @@ button{font:inherit;cursor:pointer}
     if (nf != null) { var s3 = el('span'); s3.appendChild(el('i', 'sw now')); s3.appendChild(document.createTextNode('Today')); lg.appendChild(s3); }
     chart.appendChild(lg);
     sec.appendChild(chart); app.appendChild(sec);
+    return sec;
   }
 
   function renderTrain() {
@@ -549,6 +586,206 @@ button{font:inherit;cursor:pointer}
     var sec = el('section', 'notes'); sec.setAttribute('aria-label', 'Notes');
     D.notes.forEach(function (n) { var p = el('p'); if (n.bold) { p.appendChild(el('b', null, n.bold)); p.appendChild(document.createTextNode(' ')); } p.appendChild(rich('span', null, n.text)); sec.appendChild(p); });
     app.appendChild(sec);
+  }
+
+  // ---- the status meeting (shape status): what, so what, now what. He answers here; nothing is sent or stored ----
+  var REACH = [['piece', 'one piece of work'], ['part', 'one part of the project, and what is built on it'],
+    ['project', 'the whole project'], ['outside', 'people or things outside it: users, the public, your money, another project']];
+  var UNDO = { easy: 'can be taken back within a day', costly: 'can be taken back, but work is lost', no: 'cannot be taken back' };
+  var ANSWERS = {}; // id -> {choice, words}
+
+  function isBig(a) { return a.reach === 'project' || a.reach === 'outside' || a.undo === 'no'; }
+  function said(v) { return v ? String(v) : 'not said'; }
+  function day(v) { var d = C.parseDay(v); return d == null ? said(v) : dateText(d); }
+  function add(parent, child) { parent.appendChild(child); return child; }
+  function line(parent, label, text, cls) { var p = add(parent, el('p', cls || 'st-quiet')); add(p, el('b', null, label + ': ')); add(p, rich('span', null, said(text))); }
+  function staleLine(o) { return o && o.stale ? el('p', 'st-stale', 'As of ' + day(o.stale.asOf) + ', older than ' + said(o.stale.olderThan) + '.') : null; }
+  function filledRoad() { return (TL.lanes || []).some(function (l) { return l.rows && l.rows.length; }); }
+  function has(list) { return !!(list && list.length); }
+
+  function renderStatus() {
+    var P = D.status || {}, missing = [];
+    function group(name) { add(app, el('p', 'st-group', name)); }
+    function section(title, o, filled, draw, none) {
+      var sec = el('section'); add(sec, el('h2', null, title));
+      var st = staleLine(o); if (st) add(sec, st);
+      if (filled) draw(sec);
+      else { add(sec, el('p', 'st-none', none || 'Not recorded.')); if (!none) missing.push(title); }
+      add(app, sec);
+    }
+    function items(sec, list, draw) { var ul = add(sec, el('ul', 'st-list')); list.forEach(function (it) { draw(add(ul, el('li')), it); }); }
+
+    group('What');
+    var W = P.where || {};
+    section('Where we are', W, !!W.text || has(W.remains), function (sec) {
+      add(sec, rich('p', 'st-text', said(W.text)));
+      if (has(W.remains)) { add(sec, el('p', 'st-quiet', 'What remains:')); items(sec, W.remains, function (li, t) { add(li, rich('span', null, t)); }); }
+    });
+    var H = P.happened || {};
+    section('What has happened since the last status', H, has(H.facts) || has(H.all), function (sec) {
+      add(sec, el('p', 'st-quiet', P.since ? 'Since ' + day(P.since) + '.' : 'When the last status was: not said.'));
+      if (has(H.facts)) items(sec, H.facts, function (li, f) { add(li, rich('span', null, f.text)); add(li, el('small', null, 'Source: ' + said(f.source))); });
+      if (has(H.all)) { var d = add(sec, el('details', 'st-more')); add(d, el('summary', null, 'All of it (' + H.all.length + ')')); items(d, H.all, function (li, t) { add(li, rich('span', null, t)); }); }
+    });
+    var A = P.assumptions || {};
+    section('What we assume', A, has(A.items), function (sec) {
+      items(sec, A.items, function (li, x) { add(li, rich('span', null, x.take)); line(li, 'If wrong', x.ifWrong); line(li, 'Checked', x.checked); });
+    });
+
+    group('So what');
+    var M = P.matters || {};
+    section('What matters now, and why', M, has(M.items), function (sec) {
+      items(sec, M.items, function (li, x) { add(li, rich('b', null, x.text)); line(li, 'So what', x.why); });
+    });
+    var R = P.risks || {};
+    section('Risks and challenges', R, has(R.items), function (sec) {
+      items(sec, R.items, function (li, x) { add(li, rich('span', null, x.risk)); line(li, 'If it comes', x.ifComes); line(li, 'We do', x.weDo); });
+    });
+
+    group('Now what');
+    var road = P.road || {};
+    if (filledRoad()) {
+      var tl = renderTimeline(); tl.firstChild.textContent = 'The timeline ahead';
+      var st = staleLine(road); if (st) tl.insertBefore(st, tl.firstChild.nextSibling);
+    } else section('The timeline ahead', road, false);
+    var K = P.asks || {};
+    section('The decisions that wait for you', K, has(K.items), function (sec) { renderAsks(sec, K.items, P.project); },
+      K.none ? 'No decision waits for you.' : null);
+    var S2 = P.short || {};
+    var short = el('section'); add(short, el('h2', null, 'In short'));
+    var stShort = staleLine(S2); if (stShort) add(short, stShort);
+    if (has(S2.sentences)) add(short, rich('p', 'lead', S2.sentences.join(' ')));
+    else { add(short, el('p', 'st-none', 'Not recorded.')); }
+    if (missing.length) add(short, el('p', 'st-quiet', 'Not recorded on this page: ' + missing.join('; ') + '.'));
+    add(app, short);
+  }
+
+  function reachLine(a) {
+    var box = el('div', 'st-reach'), at = -1;
+    REACH.forEach(function (r, i) { if (r[0] === a.reach) at = i; });
+    var r = add(box, el('span'));
+    if (at >= 0) {
+      var steps = add(r, el('span', 'st-steps')); steps.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < REACH.length; i++) add(steps, el('i', i <= at ? 'on' : ''));
+      add(r, document.createTextNode('Reaches ' + REACH[at][1]));
+    } else add(r, document.createTextNode('How far it reaches: not said'));
+    add(box, el('span', null, UNDO[a.undo] ? 'It ' + UNDO[a.undo] : 'Whether it can be taken back: not said'));
+    return box;
+  }
+
+  function renderAsks(sec, asks, project) {
+    var big = asks.filter(function (a) { return !a.private && isBig(a); });
+    var rest = asks.filter(function (a) { return a.private || !isBig(a); });
+    add(sec, el('p', 'st-quiet', asks.length + ' wait for you. ' + (big.length ? 'Big: ' + big.map(function (a) { return a.id; }).join(', ') + '.' : 'None of them is big.')));
+    var count = el('p'), copy = el('button', null, 'Copy my answers'), note = el('p', 'st-quiet'), box = el('textarea');
+    count.id = 'count'; count.setAttribute('role', 'status');
+    copy.id = 'copy'; copy.type = 'button';
+    note.id = 'copy-said'; note.setAttribute('role', 'status');
+    box.id = 'copy-text'; box.readOnly = true; box.rows = 8; box.hidden = true; box.setAttribute('aria-label', 'Your answers, to copy');
+
+    function entries() {
+      var out = [];
+      big.concat(rest).forEach(function (a) {
+        var x = ANSWERS[a.id];
+        if (a.private || !x) return;
+        var words = x.words.trim();
+        if (!x.choice && !words) return;
+        out.push(a.id + ' r' + a.rev + ': ' + (x.choice || 'words'));
+        if (words) words.split(/\r\n?|\n/).forEach(function (w) { out.push('> ' + w); });
+      });
+      return out;
+    }
+    function answered() { return entries().filter(function (e) { return e.charAt(0) !== '>'; }).length; }
+    // The form the asks' program reads (tools/atrio_asks.py take). Empty when nothing is answered.
+    function message() {
+      var n = answered();
+      return n ? ['CEO answers (' + project + '): ' + n + ' of ' + asks.length + ' open'].concat(entries()).join('\n') : '';
+    }
+    function update() {
+      var n = answered();
+      count.textContent = n + ' of ' + asks.length + ' answered, ' + (asks.length - n) + ' stay open.';
+      copy.disabled = !n;
+      note.textContent = ''; box.hidden = true; box.value = '';
+    }
+    copy.addEventListener('click', function () {
+      var text = message();
+      if (!text) return;
+      function done() { note.textContent = 'Copied. Paste it into the CTO\u2019s window.'; }
+      function refused() {
+        box.hidden = false; box.value = text; box.focus(); box.select();
+        note.textContent = 'The browser did not allow copying. The text is selected: press Ctrl+C (on a Mac, Cmd+C), then paste it into the CTO\u2019s window.';
+      }
+      try { navigator.clipboard.writeText(text).then(done, refused); } catch (e) { refused(); }
+    });
+
+    big.concat(rest).forEach(function (a) { add(sec, askCard(a, update)); });
+    var bar = add(sec, el('div', 'st-bar')), top = add(bar, el('div', 'st-barline'));
+    add(top, count); add(top, copy); add(bar, note); add(bar, box);
+    update();
+  }
+
+  function askCard(a, update) {
+    var big = !a.private && isBig(a);
+    var card = el('article', 'st-ask' + (big ? ' st-big' : '')); card.id = 'ask-' + a.id;
+    var top = add(card, el('div', 'st-top')); add(top, el('b', null, a.id));
+    if (a.private) { add(card, el('p', null, 'Private: see the CTO\u2019s window.')); return card; }
+    if (big) add(top, el('span', 'chip next', 'Big decision'));
+    if (a.blocks) add(top, el('span', 'chip mid', 'Work waits for it'));
+    add(card, rich('h3', null, a.question));
+    add(card, reachLine(a));
+    var x = ANSWERS[a.id] = { choice: '', words: '' }, opts = a.options || [], rec = a.recommended || {};
+    var full = opts.some(function (o) { return o.for || o.against || o.means || o.costs; });
+    function context(to) { line(to, 'Why it matters', a.why); line(to, 'Waits for it', a.waits); line(to, 'Goes on without it', a.goesOn); }
+    function inFull(to) {
+      var g = add(to, el('div', 'st-options'));
+      opts.forEach(function (o) {
+        var c = add(g, el('div', 'st-option')); add(c, el('b', null, o.letter + ': ' + o.text));
+        [['For', o.for], ['Against', o.against], ['Means', o.means], ['Costs', o.costs]].forEach(function (p) {
+          var q = add(c, el('p')); add(q, el('b', 'st-part', p[0] + ': ')); add(q, rich('span', null, said(p[1])));
+        });
+      });
+    }
+    if (big) { context(card); if (opts.length) inFull(card); }
+
+    function words(to, label) {
+      var l = add(to, el('label', 'st-words')); add(l, document.createTextNode(label));
+      var t = add(l, el('textarea')); t.id = 'words-' + a.id; t.rows = 2; t.setAttribute('autocomplete', 'off');
+      t.setAttribute('aria-label', label + ', ' + a.id);
+      t.addEventListener('input', function () { x.words = t.value; update(); });
+    }
+    if (a.type !== 'input' && opts.length) {
+      var set = add(card, el('fieldset')); add(set, el('legend', null, 'Your answer to ' + a.id));
+      opts.concat([{ letter: '', text: 'Leave it open' }]).forEach(function (o) {
+        var l = add(set, el('label', 'st-pick')), r = add(l, el('input'));
+        r.type = 'radio'; r.name = 'pick-' + a.id; r.id = 'pick-' + a.id + '-' + (o.letter || 'open'); r.value = o.letter;
+        r.checked = !o.letter; r.setAttribute('autocomplete', 'off');
+        r.addEventListener('change', function () { x.choice = o.letter; update(); });
+        var t = add(l, el('span')); add(t, rich('span', null, (o.letter ? o.letter + ': ' : '') + o.text));
+        if (o.letter && o.letter === rec.letter) add(t, el('b', null, ' (recommended)'));
+      });
+    }
+    if (rec.letter || rec.why) line(card, 'Recommended' + (rec.letter ? ' ' + rec.letter : ''), rec.why);
+    if (a.type === 'input') words(card, 'Your answer');
+    else if (big) words(card, 'Or in your own words');
+    else { var w = add(card, el('details', 'st-more')); add(w, el('summary', null, 'Write your own words')); words(w, 'Your own words'); }
+    if (!big) {
+      var d = add(card, el('details', 'st-more')); add(d, el('summary', null, 'Why it matters and what waits'));
+      context(d); if (full) inFull(d);
+    }
+    return card;
+  }
+
+  // a closed fold would print as nothing: open them for the paper, then close again
+  if (D.shape === 'status') {
+    var folded = [];
+    window.addEventListener('beforeprint', function () {
+      folded = [];
+      (function open(n) {
+        if (n.tagName && n.tagName.toLowerCase() === 'details' && !n.open) { n.open = true; folded.push(n); }
+        Array.prototype.forEach.call(n.children || [], open);
+      })(app);
+    });
+    window.addEventListener('afterprint', function () { folded.forEach(function (n) { n.open = false; }); });
   }
 
   // ---- editing: one row at a time; its fields write only a draft; Save writes once ----

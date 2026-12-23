@@ -13,6 +13,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check import private_extras  # noqa: E402
+
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "roadmap.html"
 TITLE_RE = re.compile(r"<title>[^<]*</title>")
 DATA_RE = re.compile(r'(<script type="application/json" id="roadmap-data">)[\s\S]*?(</script>)')
@@ -30,6 +34,9 @@ def fill_text(template, plan_text):
         raise FillError("the plan is not valid JSON: %s" % e)
     if not isinstance(plan, dict) or not plan.get("title"):
         raise FillError("the plan has no title")
+    for ident, extra in private_extras(plan):
+        raise FillError("ask %s is private: the page may hold its number and letters only, not: %s"
+                        % (ident, ", ".join(extra)))
     n = len(TITLE_RE.findall(template))
     if n != 1:
         raise FillError("the template has %d <title> tags (expected 1)" % n)
