@@ -127,6 +127,11 @@ def test_new_takes_the_number_after_the_highest_closed_ones_too_and_never_overwr
     assert run(project, capsys, "new", "decision", "one two three four five six seven")[0] == 1
 
 
+def test_private_in_any_case_makes_a_private_ask(project, capsys):
+    assert run(project, capsys, "new", "decision", "Private")[0] == 0
+    assert "private: yes" in text(project, 1) and "short: private" in text(project, 1)
+
+
 @pytest.mark.parametrize("kind", ["decision", "input", "action"])
 def test_a_new_private_ask_holds_the_form_and_names_the_private_file(project, capsys, kind):
     code, out = run(project, capsys, "new", kind, "private")
@@ -157,6 +162,13 @@ def test_bullets_with_no_file_are_kept_while_the_asks_are_moved(project, capsys)
     assert "a hand bullet" not in page(project) and "- CEO-2: another." in page(project)
     code, out = run(project, capsys, "check")
     assert code == 1 and "the bullet CEO-2 has no file" in out
+
+
+def test_a_hand_line_that_begins_with_an_id_and_is_no_bullet_stays(project, capsys):
+    note = "- CEO-1 and CEO-2 wait for the same release."
+    put(project, "board/BOARD.md", PAGE % (note + "\n- **CEO-1** (no request): a hand bullet.\n"))
+    filed(project, capsys, (1, ask(1)))
+    assert note in page(project) and "a hand bullet" not in page(project) and "- CEO-1 r1" in page(project)
 
 
 def test_crlf_files_stay_crlf(project, capsys):
@@ -264,6 +276,93 @@ def test_an_engine_job_is_named_and_not_run(project, capsys):
     assert "atrio_engine.py start demo-1 --answer 2 <word>" in out
 
 
+@pytest.mark.parametrize("flags", [[], ["--write"]], ids=["shown", "written"])
+def test_an_option_changed_without_a_new_rev_is_not_answered(project, capsys, flags):
+    tb.init(project)
+    filed(project, capsys, (1, ask(1)), (2, ask(2)))
+    tb.commit(project, "ask", "2026-12-23T10:00:00")
+    put(project, ASKS + "/CEO-1.md", ask(1).replace("- B: No.", "- B: Delete it."))
+    path = answers(project, message(["CEO-1 r1: B\n", "CEO-2 r1: A\n"], seen=2))
+    before = text(project, 1)
+    code, out = run(project, capsys, "take", path, *flags)
+    assert code == 1 and "CEO-1: refused" in out and "raise rev or commit" in out, out
+    assert text(project, 1) == before and ("state: answered" in text(project, 2)) == bool(flags)
+
+
+def rewritten(project, n=1):
+    put(project, "%s/CEO-%d.md" % (ASKS, n), ask(n).replace("It matters. A lot.", "Rewritten meanwhile."))
+    return text(project, n)
+
+
+def test_an_ask_that_changes_while_take_runs_is_not_overwritten(project, capsys, monkeypatch):
+    filed(project, capsys, (1, ask(1)), (2, ask(2)))
+    real, seen = aa._answer_of, {}
+
+    def meanwhile(one, *args):
+        if one.n == 1:
+            seen["new"] = rewritten(project)
+        return real(one, *args)
+
+    monkeypatch.setattr(aa, "_answer_of", meanwhile)
+    path = answers(project, message(["CEO-1 r1: A\n> Up to $40.\n", "CEO-2 r1: A\n"], seen=2))
+    code, out = run(project, capsys, "take", path, "--write", "--private", "CEO-1")
+    assert code == 1 and "CEO-1: not written: its file changed" in out, out
+    assert text(project, 1) == seen["new"] and "state: answered" in text(project, 2)
+    assert not (project.parent / "config").exists() and "- CEO-1 r1" in page(project)
+
+
+def test_an_ask_that_changes_after_the_private_words_is_not_overwritten(project, capsys, monkeypatch):
+    filed(project, capsys, (1, ask(1)))
+    real, seen = aa._write, {}
+
+    def meanwhile(path, body, **how):
+        real(path, body, **how)
+        if how.get("secret"):
+            seen["new"] = rewritten(project)
+
+    monkeypatch.setattr(aa, "_write", meanwhile)
+    path = answers(project, message(["CEO-1 r1: A\n> Mine.\n"]))
+    code, out = run(project, capsys, "take", path, "--write", "--private", "CEO-1")
+    assert code == 1 and "CEO-1: not written: its file changed" in out, out
+    assert text(project, 1) == seen["new"]
+
+
+def test_close_does_not_overwrite_an_ask_that_changes_meanwhile(project, capsys, monkeypatch):
+    filed(project, capsys, (1, ask(1)))
+    real, seen = aa._answer_of, {}
+
+    def meanwhile(*args):
+        seen["new"] = rewritten(project)
+        return real(*args)
+
+    monkeypatch.setattr(aa, "_answer_of", meanwhile)
+    put(project.parent, "why.txt", "Yes.\n")
+    code, out = run(project, capsys, "close", "CEO-1", "answered", "--from", str(project.parent / "why.txt"))
+    assert code == 1 and "CEO-1: not written: its file changed" in out, out
+    assert text(project, 1) == seen["new"]
+
+
+@pytest.mark.parametrize("args", [["take"], ["take", "--write"], ["close"]], ids=["take", "take-write", "close"])
+def test_an_answers_file_inside_the_project_is_refused(project, capsys, args):
+    filed(project, capsys, (1, ask(1)))
+    put(project, "board/answers.txt", message(["CEO-1 r1: A\n"]))
+    path = str(project / "board" / "answers.txt")
+    before = snap(project)
+    command = ["close", "CEO-1", "answered", "--from", path] if args == ["close"] else ["take", path] + args[1:]
+    code, out = run(project, capsys, *command)
+    assert code == 1 and "inside the project" in out and snap(project) == before, out
+
+
+def test_digits_of_another_script_are_no_id(project, capsys):
+    filed(project, capsys, (10, ask(10)))
+    before = text(project, 10)
+    code, out = run(project, capsys, "take", answers(project, message(["CEO-1\u0660 r1: A\n"])), "--write")
+    assert code == 1 and "refused" in out and text(project, 10) == before, out
+    put(project.parent, "why.txt", "Gone.\n")
+    code, out = run(project, capsys, "close", "CEO-1\u0660", "withdrawn", "--from", str(project.parent / "why.txt"))
+    assert code == 1 and "is not an ID" in out and text(project, 10) == before, out
+
+
 # -- 3: the whole proof
 
 def test_the_whole_proof_five_open_three_answered_two_left(project, capsys):
@@ -314,6 +413,24 @@ def test_money_is_not_written_before_the_cto_says_where(project, capsys, words):
 
 def test_words_that_are_no_money_are_written(project, capsys):
     assert not aa._money(["Set $PY and run 6M tokens, 3 pounding tests, the nis file"])
+
+
+@pytest.mark.parametrize("words", [
+    "70 usd", "70 nis", "70USD", "7k usd", "70 eur", "70 ils", "70NIS", "usd70", "Usd 70", "CHF 40", "30 quid",
+    "60 cents", "70 euro", "70euros", "70-dollar cap", "a thousand euro",
+    "70 \u05d3\u05d5\u05dc\u05e8", "70 \u05d9\u05d5\u05e8\u05d5", "70 \u05d0\u05d9\u05e8\u05d5",
+    "\u05db\u05de\u05d4 \u05d3\u05d5\u05dc\u05e8\u05d9\u05dd", "70 \u05e9'\u05d7", "70 \u05e9''\u05d7",
+    "70 \u05e9\u05f3\u05d7"])
+def test_the_common_spellings_of_an_amount_are_held(words):
+    assert aa._money([words])
+
+
+@pytest.mark.parametrize("words", [
+    "the nis file", "the euro sign in the page", "keep the ils folder", "see usd and chf in the list",
+    "details 5 and 6", "3 eurozone pages", "make 5 \u05d0\u05d9\u05e8\u05d5\u05e2\u05d9\u05dd",
+    "the word \u05d3\u05d5\u05dc\u05e8 alone", "a quid pro quo", "per cent"])
+def test_a_sentence_with_such_a_word_and_no_number_passes(words):
+    assert not aa._money([words])
 
 
 def test_private_keeps_the_words_outside_the_project_and_plain_writes_them(project, capsys):

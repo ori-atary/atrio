@@ -44,22 +44,30 @@ PRIVATE_WORDS = "His words stand in the private folder."
 SHORT_WORDS = 6
 GIT_TIMEOUT = 10
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
-_NAME = re.compile(r"CEO-([1-9]\d*)\.md\Z")
-_ID = re.compile(r"CEO-([1-9]\d*)\Z")
+_NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
+_ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
 _OPTION = re.compile(r"- ([A-Z]): (.*)\Z")
-_HEADER = re.compile(r"CEO answers \(([^()]+)\): (\d+) of (\d+) open\Z")
-_ENTRY = re.compile(r"(CEO-[1-9]\d*) r([1-9]\d*): ([A-Z]|words)\Z")
+_HEADER = re.compile(r"CEO answers \(([^()]+)\): ([0-9]+) of ([0-9]+) open\Z")
+_ENTRY = re.compile(r"(CEO-[1-9][0-9]*) r([1-9][0-9]*): ([A-Z]|words)\Z")
 _ENTRY_START = re.compile(r"(CEO-\d+)\b")
-_BULLET = re.compile(r"[-*] (?:\*\*)?CEO-(\d+)\b")
+# A bullet is the ID, then at most a revision and a bracket, then a colon; any other line is a note of the page.
+_BULLET = re.compile(r"[-*] (?:\*\*)?CEO-([0-9]+)(?:\*\*)?(?: r[0-9]+)?(?: \([^()]*\))?(?:\*\*)?:")
 _HEADING = re.compile(r"##\s+Decisions waiting\b", re.I)
 # A template line in angle brackets: `<`, words with a space in them, `>`. Text in backticks is left out first.
 _UNFILLED = re.compile(r"<(?![\s=])[^<>\n]*\s[^<>\n]*(?<![\s=-])>")
 # Words that look like an amount of money. It errs towards asking (--plain answers it), and it cannot know an amount
-# written without a currency ("up to 500"); the CTO reads the words in the run without --write. Symbols are written
-# as escapes: the shipped copy stays inside the merge tool's allowed text.
-_MONEY = re.compile("[\u00a3\u00a5\u20aa\u20ac]|\\$\\s?\\d|\\d\\s?\\$|\\b(?:dollars?|euros?|shekels?|bucks)\\b"
-                    "|\\d\\s?[kmb]?\\s?pounds?\\b|\u05e9\u05e7\u05dc|\u05e9[\"\u05f4]\u05d7", re.I)
-_MONEY_CODE = re.compile(r"\b(?:USD|EUR|GBP|ILS|NIS)(?![A-Za-z])")
+# written without a currency ("up to 500"); the CTO reads the words in the run without --write. A currency's code, its
+# short name and its singular in Hebrew or "euro" count only with a number beside them: alone they are common words.
+# Symbols and Hebrew are written as escapes: the shipped copy stays inside the merge tool's allowed text.
+_MONEY = re.compile("[\u00a3\u00a5\u20aa\u20ac]|\\$\\s?\\d|\\d\\s?\\$|\\b(?:dollars?|euros|shekels?|bucks)\\b"
+                    "|\\d\\s?[kmb]?\\s?pounds?\\b|\u05e9\u05e7\u05dc|\u05d3\u05d5\u05dc\u05e8\u05d9\u05dd"
+                    "|\u05e9(?:[\"\u05f4'\u05f3]|'')\u05d7", re.I)
+_MONEY_CODE = re.compile(r"\b(?:USD|EUR|GBP|ILS|NIS|CHF)(?![A-Za-z])")
+_CODES = "usd|eur|gbp|ils|nis|chf"
+_MONEY_BESIDE = re.compile(  # a number then the currency, or a code then the number; with or without a space
+    "(?:\\d\\s?[kmb]?|\\b(?:hundred|thousand|million|billion|grand)|\u05d0\u05dc\u05e3|\u05de\u05d9\u05dc\u05d9\u05d5\u05df)"
+    "[\\s\u05be-]*(?:%s|dollars?|euros?|shekels?|bucks|quid|cents?|\u05d3\u05d5\u05dc\u05e8|\u05d9\u05d5\u05e8\u05d5"
+    "|\u05d0\u05d9\u05e8\u05d5)(?![a-z\u05d0-\u05ea])|(?<![a-z])(?:%s)\\s*\\d" % (_CODES, _CODES), re.I)
 
 
 class Stop(Exception):
@@ -239,7 +247,7 @@ class Ask:
         for key in KEYS:
             if not keys.get(key):
                 self._fault("front matter: %s: absent" % key)
-        rules = (("kind", r"ask"), ("id", r"CEO-[1-9]\d*"), ("rev", r"[1-9]\d*"), ("type", "|".join(TYPES)),
+        rules = (("kind", r"ask"), ("id", r"CEO-[1-9][0-9]*"), ("rev", r"[1-9][0-9]*"), ("type", "|".join(TYPES)),
                  ("state", "|".join(("open",) + CLOSED)), ("blocks", "yes|no"), ("private", "yes|no"),
                  ("asked", _TIME.pattern), ("closed", _TIME.pattern), ("request", r"[\w.-]+"), ("job", r"\S+/\d+"))
         for key, pattern in rules:
@@ -585,6 +593,8 @@ def _skeleton(n, kind, short):
 
 def cmd_new(project, args):
     short = args.short.strip()
+    if short.lower() == "private":
+        short = "private"
     if not short or len(short.split()) > SHORT_WORDS or "\n" in short or "\r" in short:
         raise Stop("the short name is one line of 1 to %d words" % SHORT_WORDS)
     may_write(project)
@@ -653,7 +663,7 @@ def _closable(project, n):
 
 def _money(words):
     text = "\n".join(words)
-    return bool(_MONEY.search(text) or _MONEY_CODE.search(text))
+    return any(p.search(text) for p in (_MONEY, _MONEY_CODE, _MONEY_BESIDE))
 
 
 def _answer_of(ask, choice, words, private, when):
@@ -671,17 +681,32 @@ def _answer_of(ask, choice, words, private, when):
     return head + _quoted(words), None
 
 
+def _changed(path, text):
+    """True when the file no longer holds the text that was judged."""
+    try:
+        return _read(path) != text
+    except Stop:
+        return True
+
+
 def _store(project, records, when):
-    """Record [(path, old text, ask, state, public lines, private lines)]: private words first, so that a failure
-    leaves an ask open and never closed with its words lost."""
-    private = [(private_file(project, ask.n), ask, lines) for _, _, ask, _, _, lines in records if lines]
-    for path, ask, lines in private:
-        old = _plain(_read(path)).rstrip("\n") + "\n\n" if os.path.isfile(path) else "# CEO-%d\n\n" % ask.n
-        _write(path, old + "\n".join(["## Answer (%s)" % when] + lines) + "\n", secret=True)
-        print("written %s (private)" % path)
-    for path, text, ask, state, public, _ in records:
+    """Record [(path, old text, ask, state, public lines, private lines)] and return the numbers that were written. Of
+    each ask the private words go first, so that a failure leaves it open and never closed with its words lost. Its
+    file is read again before each write: where it changed since it was judged, it is left as it is."""
+    done = []
+    for path, text, ask, state, public, lines in records:
+        if lines and not _changed(path, text):
+            kept = private_file(project, ask.n)
+            old = _plain(_read(kept)).rstrip("\n") + "\n\n" if os.path.isfile(kept) else "# CEO-%d\n\n" % ask.n
+            _write(kept, old + "\n".join(["## Answer (%s)" % when] + lines) + "\n", secret=True)
+            print("written %s (private)" % kept)
+        if _changed(path, text):
+            print("CEO-%d: not written: its file changed while this command ran; read it and run again" % ask.n)
+            continue
         _write(path, _close_text(text, state, public, when))
         print("written %s/CEO-%d.md" % (asks_rel(project), ask.n))
+        done.append(ask.n)
+    return done
 
 
 def read_message(text):
@@ -752,7 +777,16 @@ def _judge_entry(project, entry, twice):
     return path, text, ask
 
 
+def _outside(project, path):
+    """Raise Stop for a file of his words that lies inside the project: what stands in the repository is never his
+    answer, and it is one `git add` from being public."""
+    root, real = (os.path.normcase(os.path.realpath(p)) for p in (project, path))
+    if real == root or real.startswith(os.path.join(root, "")):
+        raise Stop("%s is inside the project: save it outside, a file in the repository is never his answer" % path)
+
+
 def cmd_take(project, args):
+    _outside(project, args.file)
     text = _plain(_read(args.file))
     named, _, seen, entries = read_message(text)
     name = project_name(project)
@@ -769,13 +803,18 @@ def cmd_take(project, args):
         may_write(project)
     when = _now()
     records, bad = [], 0
-    open_now = len(_ordered(load_asks(project)))
+    asks = load_asks(project)
+    slipped = {file for file, _, _ in _unrevised(project, asks)}
+    open_now = len(_ordered(asks))
     if open_now != seen:
         print("note: he saw %d open asks, there are %d now" % (seen, open_now))
     for entry in entries:
         ident = entry["id"]
         try:
             path, old, ask = _judge_entry(project, entry, ids.count(ident) > 1)
+            if "%s/CEO-%d.md" % (asks_rel(project), ask.n) in slipped:
+                raise Stop("its question, options, recommendation or For exactly changed since the last commit and rev "
+                           "did not: raise rev or commit the slip, then take again")
         except Stop as why:
             print("%s: refused: %s" % (ident, why))
             bad += 1
@@ -801,9 +840,10 @@ def cmd_take(project, args):
         print("nothing was written: run again with --write; an ask whose words go against its letter is named in "
               "--hold")
         return 1 if bad else 0
-    _store(project, records, when)
+    done = _store(project, records, when)
+    bad += len(records) - len(done)
     for _, _, ask, _, _, _ in records:
-        if ask.keys.get("job"):
+        if ask.n in done and ask.keys.get("job"):
             job, _, number = ask.keys["job"].rpartition("/")
             print("CEO-%d answers the engine's question; choose the word and run: atrio_engine.py start %s --answer "
                   "%s <word> --from <file>" % (ask.n, job, number))
@@ -821,6 +861,7 @@ def cmd_close(project, args):
             raise Stop("--%s names another ID than %s" % (flag, args.id))
     if args.private and args.plain:
         raise Stop("--private and --plain name the same ID")
+    _outside(project, args.source)
     words = _plain(_read(args.source)).strip("\n").split("\n")
     if not any(w.strip() for w in words):
         raise Stop("%s is empty: the file holds his words, or why it ended without him" % args.source)
@@ -843,10 +884,10 @@ def cmd_close(project, args):
         raise Stop('a line that begins with "## " cannot stand inside a part')
     else:
         public, private = words, None
-    _store(project, [(path, old, ask, args.state, public, private)], when)
+    done = _store(project, [(path, old, ask, args.state, public, private)], when)
     _write_bullets(project)
     print(reminder(project))
-    return 0
+    return 0 if done else 1
 
 
 def cmd_check(project, args):
