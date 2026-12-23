@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git (the long form of earlier parts: this file at e351925e).
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-23 22:04 UTC: Parts passed at 071edd0b; Meeting is mended, its review runs. Sections 82 and 83 are built at 505dc40b; review, suite and trials run on it; the Architect's word is given. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
+Last event covered: 2026-12-23 22:16 UTC: Parts passed at 071edd0b; Meeting passed at 4fb382e0, its minors are being mended. Sections 82 and 83 are built at 505dc40b; review, suite and trials run on it; the Architect's word is given. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
 
 **NEXT, in this order:**
 1. **The gate before the key** (`atrio-20261223-1`). The next version is not frozen; 991b0d16 (frozen 19:18 UTC) is out, trial A-1 failed on it.
@@ -13,7 +13,7 @@ Last event covered: 2026-12-23 22:04 UTC: Parts passed at 071edd0b; Meeting is m
    - **Trials A-1 to A-3 and D run on 505dc40b** since 21:55 UTC (shell b7nu7h7lm, `trialsAD3.sh`; folders `trial-A-m1` to `-m3`, `trial-D3`; books `A3-1.tar` to `A3-3.tar`, `D3.tar`): look in each `kill.txt` WHERE the kill fell. On 89288fc6 A-1 was clean, the other two were not killed where they should (`tl/231`). Trial D: card `live-core`, three tries at most, each on a fresh repository. Books to `<scratch>/step0/trials/`.
 2. **The merge road** (`atrio-20261223-5`): **after the freeze and the practice (`/cto/3`), two runs.** Parts first: the run at f2c062aa was refused, since its verdict must name 071edd0bdcb4603e868b06d4bc418be3c1297793, the last commit that is not docs: it passed there (`board/reviews/issue-atrio-20261223-5-parts-071edd0b.md`; the CEO's go stands there, the Architect has no hold), then `tools/merge.py issue/atrio-20261223-5-parts f2c062aabf9c309252af76baf51d5a10ee046596` with a Merging line (docs say "since 2026-12-23": correct the date if it merges later). Then Wait alone (8817faeee290a9e013b5a21812296b19f73b02b3, `board/reviews/issue-atrio-20261223-5-wait-8817faee.md`; no go needed then). Then the try branch `issue/atrio-20261223-5-parts-try` on origin is deleted.
 3. **Asks1** (`atrio-20261223-4`) passed at 8df22098b0c628d0a1286da2a3200ddf1d61284c; its merge run timed out at 18:06 UTC. Again after point 2, as the first merge with `--on-github`; then tell the CTO that P1 can be used, and open P2 and P3 (`<private>/team-engine/asks-design.md`, `asks-form.md`; P2: one capped live start, no signing run, the check's 5 seconds against git's 10; P3: a worker's state line names one lane only).
-4. **Lane Owed** on 991b0d16 (the list: `board/briefs/atrio-20261223-1/lanes.md`), and **brief `atrio-20261223-6`:** lane B, Meeting (the page), failed at c783d5cb and is mended at 4fb382e08ad5385e4814ad48a9e124173aeb5ec5, pushed; a fresh review runs (`review-meeting-2.md`); after lane Wait's merge its node skip joins the list of known skips; lane A (the log) after Asks1, contract first.
+4. **Lane Owed** on 991b0d16 (the list: `board/briefs/atrio-20261223-1/lanes.md`), and **brief `atrio-20261223-6`:** lane B, Meeting (the page), PASSED WITH MINORS at 4fb382e08ad5385e4814ad48a9e124173aeb5ec5; its eight minors are being mended, then a fresh reader of the difference and the merge (no CEO-gated path); after lane Wait's merge its node skip joins the list of known skips; lane A (the log) after Asks1, contract first.
 5. **Brief `atrio-20261223-3`:** GuardFit passed at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL: before its merge three live checks (the hook's real input, a quiet push, an unlisted tool) and a look that its push shows no open gap. Retro passed at 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5 with the CEO's go: merge shortly before the next release, after one run from an installed copy.
 
 ## Decisions and where each is recorded
@@ -25,7 +25,7 @@ Last event covered: 2026-12-23 22:04 UTC: Parts passed at 071edd0b; Meeting is m
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** a986be35021a048ce (Opus, reviewer of 505dc40b, since 21:53 UTC); a561c7f5c5b92766f (Opus, reviewer of lane Meeting at 4fb382e0, since 22:03 UTC).
+- **Running:** a986be35021a048ce (Opus, reviewer of 505dc40b, since 21:53 UTC); a8bafefae867bbb56 (Sonnet, mends lane Meeting's minors from 4fb382e0, `meeting-mend-2.md`).
 - **Shell beside those of point 1:** bnq06m5ea holds the test container open to about 02:30 UTC (then `<scratchpad>/tl/hold.sh` by form 1).
 - **Waiting for a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; worktrees of merged and ended lanes.
