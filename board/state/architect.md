@@ -3,18 +3,17 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: longer forms at `43cf4dcd` and `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 23:19 local (`/architect/122` sent on `tl/230`: the fresh review of `89288fc6` answered; section 83).** Generation 3.
-**The engine's test version:** `991b0d16` on `issue/atrio-20261223-1-never` (local) is reviewed, green and read by me; trial A-1 (killed and gone on) was a NO there, so one mend comes on top (sections 75 and 77 of the private `joined-2.md`). Paid runs only after a clean free chain read against `gate-list.md` (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`).
+**Last event covered: 2026-12-23, 23:55 local (handed over in place after `/architect/123`).** Generation 3.
+**The engine's test version** is `505dc40b` on `issue/atrio-20261223-1-never` (local), once it is frozen (Next, 0a). Counted runs only after a clean free chain read against the private `gate-list.md` (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`).
 **The PC is free until the first long run** (the CTO, 2026-12-23, 22:38; the CTO tells me before it starts). From then on: no tests, no proofs, no heavy helper, no wide file search here.
-**`main` is free (`atrio-20261223-4/tl/8`).** Lane Asks1 (`8df22098`, its review stands) merges on a quiet PC after the clean chain; PR 14 after the test version.
+**`main`:** lane Parts (`atrio-20261223-5`, `f2c062aa`; no hold from me) merges after the practice, on the CTO's word; lane Asks1 (`8df22098`, its review stands) on a quiet PC after the clean chain; PR 14 after the test version.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
 
 **Next, in order:**
-0. **Brief `atrio-20261222-22`, 2.9's team engine** (built under `atrio-20261223-1`). All papers: the private folder `team-engine/`. **`joined-2.md` is the lanes' contract,** now to section 83 (only I change it; a later section wins); `task-command.md` where no later section wins. A change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`). **The TL's head comes before all else.**
-   (a) **`89288fc6` (sections 75 and 77) is read by me and stands** (78, 79). On top of it comes **the round of section 82** (`/cto/35` to `/37`: three mends and a test; line 5 put right in the list). The fresh review of `89288fc6` was a FAIL on one narrow point; its mend and two tests go into the same round, its "Go on" after an early end stays owed (section 83). **To read when the TL sends it: the new head's difference from `89288fc6`,** held against 82 and 83. My word for the head: after the suite, the fresh review and my reading. The kill file runs beside the chain and must be green before a paid run.
-   (a2) **The clean free chain on `991b0d16` is read (the CTO's three helpers): it is not clean at lines 5 and 6,** so the whole chain runs again in the night on the new head, with trials A, B and E; C stands. Fresh readers, **not I: I designed the engine;** I check the filled page against the contract. One no at a STOP line, and no paid run starts;
-   (a3) `/cto/33`, `/34` and `/38` are in `gate-list.md`; no further exception to a STOP line. After the clean chain and before the first long run the three bugs run once more on the new version;
+0. **Brief `atrio-20261222-22`, 2.9's team engine** (built under `atrio-20261223-1`). All papers: the private folder `team-engine/`. **`joined-2.md` is the lanes' contract,** now to section 84 (only I change it; a later section wins); `task-command.md` where no later section wins. A change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`). **The TL's head comes before all else.**
+   (a) **`505dc40b` is read by me and stands** (84): the restart's mend (75, 77) and the round of 82 and 83. **My word for it is given if the fresh review passes and the full suite is green on this very head;** the TL then freezes it, about 01:30. **To read, if they come:** a further head's difference from `505dc40b`; a mismatch of the mixed-ends sweep that is not the model's (`/architect/123`, 4).
+   (a2) **The whole free chain runs again on it in the night,** with trials A, B and E; C stands; the kill file beside it, green before a counted run. The first chain (`991b0d16`) was not clean at lines 4, 5 and 6. Fresh readers of the CTO read it, **not I: I designed the engine. When the CTO sends the filled page I check it against the contract,** lines 10 and 11 too. No further exception to a STOP line is given (`/cto/33`, `/34`, `/38`, all in `gate-list.md`). After it the three bugs run once more, then the first long run;
    (b0) `/atrio-status` and the log of decisions (items 182, 183): `docs/consults/atrio-20261222-22-5.md`, lanes A and B in brief `atrio-20261223-6`; the CEO's corrections of the first page made by hand come to me before lane C. After the merge `docs/architecture.md` and `docs/INDEX.md` are mine;
    (b) **the order in `/cto/30`:** item 153, `docs/consults/atrio-20261222-22-3.md` (after the release of 2.9; then convention 11, finding A21, a forward line on consult `-22-15` and the rule in `docs/architecture.md` are mine); the records on a branch `board`, `docs/consults/atrio-20261222-22-4.md` (parts 1 and 3 once the asks' first lane is on `main`, part 2 and the move after the engine is; then rule 6 of `docs/architecture.md` and `docs/merge-tool.md` are mine);
    (b2) item 179 is with the TL (brief `atrio-20261223-4`, `asks-design.md`, `asks-form.md`); STANDARD §13's words have the CEO's yes (CEO-9), for the next `/atrio` window;
@@ -28,7 +27,7 @@ git: longer forms at `43cf4dcd` and `e2ce9d6`. Public: name a file outside the r
 6. At my next new start (not a compaction): `b_split.py` against 73,034 tokens.
 7. **For the next signed release:** gate 5's clause in STANDARD §8 and the gauge skill's sentence (item 155); gate 1's mend (item 158) with a sentence in the manual's section 8 (the CEO's go);
    the gauge's lines that name a named seat's command without its name (then `docs/gauge-failures.md`, "A seat's own state file", loses its limit).
-8. On the CTO's word: the harness-facts rows from v2.7's signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.6 and v2.7; a sighting of gate 1 counting a shell commit; A18 with item 134; the health audit.
+8. On the CTO's word: the harness-facts rows from v2.7's signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.6 and v2.7; gate 1 counting a shell commit; A18 with item 134; the health audit.
 
 ## Decisions and where each is recorded
 - **The standard is v2.8** (`cbc69bd`). Mine: `docs/architecture.md` (standing rules), `docs/architect-findings.md`, `docs/consults/` with dated forward lines, `docs/INDEX.md`. I am never a merge gate.
@@ -47,31 +46,32 @@ No helper runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the TL: `atrio-20261222-22/architect/98` (the runner's fresh start), `/architect/114` and `/115` (the readings of `d6cb2a46` and `89288fc6`). `/117` (`tl/222`), `/120` (section 82), `/122` (section 83), `atrio-20261223-5/architect/1` (no hold on lane Parts; it merges after the practice, on the CTO's word). To the CTO: none. To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key).
+To the TL: `atrio-20261222-22/architect/98` (the runner's fresh start), `/114`, `/115`, `/117`, `/123` (my word for `505dc40b`), `seat/architect/36`. To the CTO: none. To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key).
 
 ## Message ids handled since the last hand-over
-- The CTO, `atrio-20261222-22`: `/cto/27` to `/38`, all done or taken. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`.
-- The TL, `atrio-20261223-1/tl/`: 151, 152, 154, 158, 159, 162, 164, 166, 167, 169, 171, 174, 177, 179, 181, 183, 185, 188, 189, 192, 195, 199, 203, 205, 208, 210, 211, 213, 215, 217, 222, 225, 229, 230, all answered or taken. `atrio-20261223-4/tl/`: 4, 5, 8. The vscode Team Lead: `atrio-20261223-2/vscode-tl/12`. The bench TL: none.
-- Earlier ids: this file at `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/123`; `-23-5/architect/2`; `-23-4/architect/3`; `-23-2/architect/6`; `seat/architect/35`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`; `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`. Older: at `e2ce9d6`.
+- The CTO, `atrio-20261222-22`: `/cto/32` to `/38`, all done or taken. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`.
+- The TL, `atrio-20261223-1/tl/`: 217, 222, 225, 229, 230, 232, all answered or taken.
+- Earlier ids: this file at `f9cd015a` (the last hand-over; `/cto/27` to `/31`, `tl/151` to `/215`, `atrio-20261223-4/tl/` 4, 5, 8, `atrio-20261223-2/vscode-tl/12`), `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
+- Next ids of mine: `-22-22/architect/124`; `-23-5/architect/2`; `-23-4/architect/3`; `-23-2/architect/6`; `seat/architect/37`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`; `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`. Older: at `e2ce9d6`.
 
 ## Messages drafted, not sent
 None.
 
 ## Files outside the repo
-The scratch folder: `doccheck.py`, `linkcheck.py`, `b_split.py`, `taskread/` (proofs), `head-<commit>/` (copies of heads), `a1/` (trial A-1's books). The TL's reviews: `rev-*.md` in the `tl/` folder of the TL's scratch folder.
+The scratch folder: `doccheck.py`, `linkcheck.py`, `b_split.py`, `taskread/` (proofs). The practice chain's books are the TL's (`step0/` in the temporary folder). The TL's reviews: `rev-*.md` in the `tl/` folder of the TL's scratch folder.
 **For a person to delete:** the temporary folder `helper-use-20261223` (private extracts; a safety check refused me the removal; the CEO was told on 2026-12-23; never work around it).
 
 ## Honest misses
-- 2026-12-23: three reviews in a row failed on one rule of mine; a ruling on the clock was made without reading what its users expect; I wrote what the bench's runner reads without checking it; a found fault was ranked "later" and it merged refused work. Each in full: this file at `43cf4dcd`.
+- 2026-12-23, evening: section 40's rule and its own last clause said two things, and the program sent passed work back on it; I wrote "as on `991b0d16`" in 77 without checking it, and it was not so; two lines of my gate list were worded otherwise than the contract. Earlier that day: this file at `43cf4dcd`.
 
 ## Lessons
 - At the second neighbour of a fault the rule itself is questioned: is there one that needs no list?
-- A finding is walked to its end before it is ranked; so is a promise in a reply, and each case a removed filter had stopped. A list of cases holds the empty and the missing one.
+- A finding is walked to its end before it is ranked; so is a promise in a reply, and each case a removed filter had stopped. A list of cases holds the empty and the missing one. "As before" is checked on the version before.
 - What another lane's program does or expects is read or asked, never assumed. A rule of the engine rests on what an owner wants, not on a benchmark.
 - A check that finds nothing is tried on a known-bad input, and stops the commit by its exit code in the same chain, never through a pipe.
 - The commit and the push are seen first, then the message goes. A time comes from `date`. An untrue claim is looked for in all the docs. A docs agent's quotes are paraphrased, with page and section.
 - Before a merge run or a CEO's window, leave no edited docs page in the checkout.
+- An archive with a drive letter needs `tar --force-local`; the shell's `date` names a wrong zone, its time is right (UTC+2).
 
 ## Local procedures
 - Interpreter: the installation profile's, `-I`, a script path or `-c`, input from the null device; never `-`. pytest without `-I`, with the profile's plugin variable. Text with backticks goes into a script file.
