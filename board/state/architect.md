@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 08:05 local.** The team engine's test version is FROZEN at `22e13d6a` and with the bench (`-23-1/tl/87`): the last fresh reviewer said PASS-WITH-MINORS, its cut-and-restore runs held, and I read every head up to it (`joined-2.md` sections 34 to 38). It is not changed any more; what is owed before `main` is in 24 C and 39. Generation 3.
+**Last event covered: 2026-12-23, 08:15 local.** The team engine's test version is FROZEN at `22e13d6a` and with the bench (`-23-1/tl/87`): the last fresh reviewer said PASS-WITH-MINORS, its cut-and-restore runs held, and I read every head up to it (`joined-2.md` sections 34 to 38). It is not changed any more; what is owed before `main` is in 24 C and 39. Generation 3. **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
 **`main` is free (`-23-1/tl/14`): PR 14's run timed out, nothing merged; it runs again after the test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -15,7 +15,7 @@ git: the longer form of this file is at `e2ce9d6`. Public: name a file outside t
    (a) **always first: a question on the frozen test version,** from the TL or the bench. It is answered on paper; the version stays. The contract changes only for a misfit or a real loss; a change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`);
    (b) the CEO's words on `helpers.md` and `protocol.md`, when the CTO brings them;
    (c) **owed before `main`:** section 24 C with the points 19 to 27 of sections 25 to 30, 31 F, the parts B of 18, 19 and 22, and section 39 (an empty word at a passed job; old tests hidden in part). Read by me: the engine, the task command, the guard's removal rule; not: world, run, leash, setup, the prompts, most tests;
-   (d) `docs/architecture-rules.json`: the draft stands in `team-engine/architecture-rules.json` (14 rules, checked with the engine's functions); it goes to `docs/` with the engine's merge, with its `INDEX.md` line and a word in `docs/architecture.md`; (e) **now due:** the consult on a `dev` branch (`/cto/9`); (f) the public text `docs/consults/atrio-20261222-22.md`: no benchmark figure, no guard gap; (g) item 176 on paper.
+   (d) `docs/architecture-rules.json`: the draft stands in `team-engine/architecture-rules.json` (14 rules, checked with the engine's functions); it goes to `docs/` with the engine's merge, with its `INDEX.md` line and a word in `docs/architecture.md`; (e) done: the consult on a `dev` branch is `docs/consults/atrio-20261222-22-2.md` (`79ab0723`), with the CTO as `/architect/51`: the full check in parts on GitHub, `dev` only as the second choice; a forward line when it is ruled; (f) the public text `docs/consults/atrio-20261222-22.md`: no benchmark figure, no guard gap; (g) item 176 on paper.
    Nobody who designs or builds sees a task or result of the long test.
 0b. **Consult `atrio-20261222-20` stays on disk, NEVER committed as it is;** the CEO's change is its newest forward line.
 1. **When item 87 (PR 11) merges:** convention 11's "Held by: nothing yet" becomes true words. **When PR 14 has merged:** its page's line in `docs/INDEX.md` (`docs/proposals/harness-capability-map.md`); I read its sections 1 to 4 at `c2be42da`, not 5 to 7.
@@ -50,14 +50,14 @@ No helper runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-None that needs one (`/architect/50` is itself an ack).
+`atrio-20261222-22/architect/51` to the CTO (the consult on `dev`).
 
 ## Message ids handled since the last hand-over
-- The CTO: none new. Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `/cto/9` (the `dev` consult), `atrio-20261223-2/cto/1` (see (a)); the hold `benchmark-figures`, no id.
-- The TL, of `atrio-20261223-1`: `tl/44`, `/45`, `/47`, `/49`, `/51`, `/53` to `/55`, `/57`, `/58`, `/60` to `/62`, `/65`, `/66`, `/68`, `/69`, `/71` to `/73`, `/75` to `/80`, `/82` to `/84`, `/87`, all answered or taken (`/74` went to the CTO only; no `/81`, `/85`, `/86` seen).
+- The CTO: none new. Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176),  `atrio-20261223-2/cto/1` (see (a)); the hold `benchmark-figures`, no id.
+- The TL, of `atrio-20261223-1`: `tl/44`, `/45`, `/47`, `/49`, `/51`, `/53` to `/55`, `/57`, `/58`, `/60` to `/62`, `/65`, `/66`, `/68`, `/69`, `/71` to `/73`, `/75` to `/80`, `/82` to `/84`, `/87`, `/90`, all answered or taken (`/74` went to the CTO only; no `/81`, `/85`, `/86`, `/88`, `/89` seen).
 - The bench TL: none.
 - Earlier ids: this file at `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/51`; `-23-2/architect/3` (to the vscode Team Lead: the journal's new fields); `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
+- Next ids of mine: `-22-22/architect/52`; `-23-2/architect/3` (to the vscode Team Lead: the journal's new fields); `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
   `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`; `seat/architect/27`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
