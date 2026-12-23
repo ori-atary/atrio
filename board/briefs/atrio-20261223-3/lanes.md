@@ -23,6 +23,7 @@ Written by the Team lead. No detail of a guard gap stands here before its fix is
 
 ## Lane states
 
+- 2026-12-23 09:37 UTC Lane Retro: PASS-WITH-MINORS at 3bbb7036, record board/reviews/issue-atrio-20261223-3-retro-3bbb7036.md, no compaction. The merge waits for the CEO's recorded go on skills/retro/SKILL.md. Left for the backlog: S1 (two pages name the skill before the release that holds it: merge close to the next tag, or add the words), N1 to N4. The lane used about 0.4M tokens of context at its four agents' ends, an hour and a half with both reviews.
 - 2026-12-23 09:14 UTC Lane Retro is mended at 3bbb7036: both must-fixes gone by its tests, the listing for eight days of this repository 315 lines instead of 1,493. 70k tokens, 31 minutes. A fresh reviewer reads it.
 - 2026-12-23 08:39 UTC Lane Retro: FAIL at f2119f4a, two small must-fixes (one unusual commit ends the listing in a traceback; a plain status rewrites the project's index), record board/reviews/issue-atrio-20261223-3-retro-f2119f4a.md. A fresh narrow worker mends both, with S1 to S3 and N1, N5.
 - 2026-12-23 08:16 UTC Lane Retro is built at f2119f4a and pushed: 155k tokens at its end, 20 minutes, against two hours guessed; its own and the touched files' tests green (195). A fresh reviewer reads it. The first run's page is outside the branch, for the CTO after the review.
