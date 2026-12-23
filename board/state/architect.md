@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 11:11 local (compacted and booted again in place).** The test version is mended on `issue/atrio-20261223-1-practice`. Read by me up to `98038eea` (`/architect/77`): clear for the free early look, not for paid runs. Being built on top of it: section 51 (three mends) and 47 A with 50 (the second reader before call 1; every point goes to the Writer) of the private `joined-2.md`. Then a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). Generation 3. **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
+**Last event covered: 2026-12-23, 11:14 local (compacted and booted again in place).** The test version is mended on `issue/atrio-20261223-1-practice`. Read by me up to `98038eea` (`/architect/77`): clear for the free early look, not for paid runs. Being built on top of it: section 51 (three mends) and 47 A with 50 (the second reader before call 1; every point goes to the Writer) of the private `joined-2.md`. Then a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). Generation 3. **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
 **`main` is free (`-23-1/tl/14`): PR 14's run timed out, nothing merged; it runs again after the test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -51,11 +51,11 @@ No helper runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261222-22/architect/77` to the TL, `/78` to the CTO; `atrio-20261223-2/architect/4` to the vscode Team Lead.
+`atrio-20261223-2/architect/4` to the vscode Team Lead.
 
 ## Message ids handled since the last hand-over
-- The CTO: `atrio-20261222-22/cto/15` to `/cto/25`, taken; none open. Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `atrio-20261223-2/cto/1` (see (a)); the hold `benchmark-figures`, no id.
-- The TL, of `atrio-20261223-1`: `tl/71` to `/73`, `/75` to `/80`, `/82` to `/84`, `/87`, `/90`, `/91`, `/94`, `/97`, `/100`, `/103`, `/106`, `/109`, `/112`, `/115`, `/116`, `/120`, `/122`, `/124`, `/125`, `/128`, `/129`, all answered or taken (`/74` went to the CTO only; no `/81`, `/85`, `/86`, `/88`, `/89`, `/92`, `/93`, `/95`, `/96`, `/98`, `/99`, `/101`, `/102` seen).
+- The CTO: `atrio-20261222-22/cto/15` to `/cto/26`, taken; none open. Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `atrio-20261223-2/cto/1` (see (a)); the hold `benchmark-figures`, no id.
+- The TL, of `atrio-20261223-1`: `tl/71` to `/73`, `/75` to `/80`, `/82` to `/84`, `/87`, `/90`, `/91`, `/94`, `/97`, `/100`, `/103`, `/106`, `/109`, `/112`, `/115`, `/116`, `/120`, `/122`, `/124`, `/125`, `/128`, `/129`, `/132`, all answered or taken (`/74` went to the CTO only; no `/81`, `/85`, `/86`, `/88`, `/89`, `/92`, `/93`, `/95`, `/96`, `/98`, `/99`, `/101`, `/102` seen).
 - The TL, of `atrio-20261223-4`: `tl/2`, `tl/3`, answered. The bench TL: none. The vscode Team Lead: `atrio-20261223-2/vscode-tl/8`, answered.
 - Earlier ids: this file at `ce3dee81` (`tl/44` to `/69`), `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-22/architect/79`; `-23-4/architect/2`; `-23-2/architect/5`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
