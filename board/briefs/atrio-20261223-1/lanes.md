@@ -31,6 +31,7 @@ All from `main` at f500fb28fbede28b4b66fa487b40e952381de071, each in its own wor
 
 ## Lane states
 
+- 2026-12-23 17:00 UTC The last mend is DONE at 8bda5604d50d0bcaaa81894671b6bc1429fd9a5a (sections 67 and 68, only the task command and its tests; 208 of 208, the clock test 30 of 30). On it side by side since 16:57 UTC: a fresh reviewer af8d24b6dab68ed86, the full suite without the kill file, the Architect (tl/181).
 - 2026-12-23 16:28 UTC The review of d47833db: FAIL, record board/reviews/issue-atrio-20261223-1-never-d47833db.md, no compaction. The former must-fix is gone. The new one: after a pause, 'Cancel', 'Stop' or 'no' counts as the same message sent again where that word stands anywhere in the first one, and the refused work is merged. The Architect had ruled it beforehand (section 67 b). A fresh worker (Opus) mends it with 67 a (the clock's race), 67 c and should-fix 3; then a fresh short review and the task command's tests on the new head. The temp folders' leftovers are not read by a fresh start (the bench's question).
 - 2026-12-23 16:09 UTC The full suite on d47833db, in the Linux container: 61 of 61 test files green, none red, the kill file apart (15 of 15 at db7c8a6c, the same engine files). Only the fresh review is missing before the freeze.
 - 2026-12-23 15:46 UTC The kill file, whole, on Linux at db7c8a6c: 15 passed in 1 hour 55 minutes; it counts for d47833db, whose engine files are the same. The Architect has read d47833db and clears it for the clean chain (/architect/99); three small points are owed before main (section 67).
