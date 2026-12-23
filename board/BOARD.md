@@ -7,7 +7,6 @@ Refreshed: 2026-12-24 01:07 local. Last status: 2026-12-24 00:41 (made by hand, 
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-20. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-17** (2026-12-24, 01:14): sign in once more now for the benchmark runs (his own offer, `2026-12-24-two-more-sign-ins-tonight-and-at-0730.md`).
 - **CEO-18** (2026-12-24, 01:14): let the other projects rest from about 02:40 in place of 05:45.
 - **CEO-19** (2026-12-24, 01:14): the next sign-in at about 07:30, right before the first long run.
 
@@ -26,6 +25,8 @@ Answered: CEO-2, 3, 4, 5, 6, 9 and 10, 2026-12-23: yes to all seven (`2026-12-23
 Answered: CEO-1 (release the panel 0.7.0), 2026-12-23: yes (`2026-12-23-yes-release-panel-0-7-0.md`); released the same day.
 
 Answered: CEO-8 (credit for the long test), 2026-12-23: the credit is there, and it is spent only behind a gate (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`).
+
+Answered: CEO-17 (sign in once more), 2026-12-24, 01:16: done (`2026-12-24-two-more-sign-ins-tonight-and-at-0730.md`).
 
 Closed without an answer: CEO-16 (an earlier quiet hour, with a new sign-in), withdrawn by the CTO at 01:10 on 2026-12-24: it would hardly bring the first long run forward.
 

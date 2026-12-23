@@ -22,3 +22,5 @@ renewal at 05:43:
 about 07:30.
 
 **What it does not open:** each counted run still waits for the CTO's word on a filled list.
+
+**Done:** "done, logged in successfully" (the CEO, 2026-12-24, 01:16 local).
