@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 22:38 local: the Architect and the vscode TL are told that the PC is free until the first long run; both get a word before it (OWED). Before it: 2026-12-23 22:38 local: `atrio-20261223-1/tl/219`: the mend's tests run, the new freeze about midnight if all is green (the TL's estimate). Before it: 2026-12-23 22:37 local: `-24/bench/71`: THE THREE BUGS HAVE ENDED (22:06 to 22:36) with no fault of the machinery; the amounts stand in the private folder's `long-test/step1-amounts.md`; the PC is free, he is told that his other project may go on. Asked in `-24/cto/28`: the result by both measures (to him through me), the gate list filled for the three bugs with the books' folder (then a fresh helper of mine checks the STOP lines), and where the time went. The clean chain goes on with tasks 4, 5, 6 and 8 on 991b0d16; then trials A, D, B, E and one small task on the mended head (sections 75 and 77 of `joined-2.md`; ruling `-22/cto/31`). The status page stands at 22:22.
+Last event covered: 2026-12-23 22:41 local: `-24/bench/73`: the result of the three bugs and the filled gate list have come (private, the benchmark's `personal/three-bugs-991b0d16.md`), read whole; he is told the result; A FRESH HELPER OF MINE CHECKS THE STOP LINES. Before it: 2026-12-23 22:38 local: the Architect and the vscode TL are told that the PC is free until the first long run; both get a word before it (OWED). Before it: 2026-12-23 22:38 local: `atrio-20261223-1/tl/219`: the mend's tests run, the new freeze about midnight if all is green (the TL's estimate). Before it: 2026-12-23 22:37 local: `-24/bench/71`: THE THREE BUGS HAVE ENDED (22:06 to 22:36) with no fault of the machinery; the amounts stand in the private folder's `long-test/step1-amounts.md`; the PC is free, he is told that his other project may go on. Asked in `-24/cto/28`: the result by both measures (to him through me), the gate list filled for the three bugs with the books' folder (then a fresh helper of mine checks the STOP lines), and where the time went. The clean chain goes on with tasks 4, 5, 6 and 8 on 991b0d16; then trials A, D, B, E and one small task on the mended head (sections 75 and 77 of `joined-2.md`; ruling `-22/cto/31`). The status page stands at 22:22.
 
 ## First, after a boot
 - **`main` is free** (`-4/tl/7`). The asks program (8df22098, reviewed) and the check in parts (f2c062aa, with his go) wait for a quiet PC, after the clean chain.
@@ -46,7 +46,7 @@ Last event covered: 2026-12-23 22:38 local: the Architect and the vscode TL are 
 - Sub-project TLs bring questions to me, not to the CEO.
 
 ## Work in flight
-- No helper of mine runs. No timer runs.
+- One helper of mine runs since 22:41 (the STOP lines of the three bugs). No timer runs.
 - Briefs: `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6` (its pull requests), `-10`, `-14`, `-17`; `-16` (the plugin) waits, not sent. Where each stands: `board/BOARD.md`, "In flight".
 
 ## Decisions and where each is recorded
@@ -59,7 +59,7 @@ Last event covered: 2026-12-23 22:38 local: the Architect and the vscode TL are 
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/33`; `atrio-20261222-22/architect/108`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/71`; `atrio-20261223-1/tl/219`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its three messages on CEO-15, the last: 0.8.0 is out. Next brief id: `atrio-20261223-7`.
+- Up to: `seat/architect/33`; `atrio-20261222-22/architect/108`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/73`; `atrio-20261223-1/tl/219`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its three messages on CEO-15, the last: 0.8.0 is out. Next brief id: `atrio-20261223-7`.
 
 ## Messages drafted, not sent
 - None.
