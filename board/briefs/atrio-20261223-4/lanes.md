@@ -15,6 +15,7 @@ The design directive and the form of an ask are the Architect's, in the installa
 
 ## Lane states
 
+- 2026-12-23 18:08 UTC The merge run of Asks1 at 8df22098 ended REFUSED at 18:06 UTC: the full suite timed out after 5400 s, with the engine's tests and reviews on the same machine. Nothing merged; the verdict stands. Again on a quiet machine, after the bench's clean chain.
 - 2026-12-23 16:33 UTC Lane Asks1: Merging on its verdict board/reviews/issue-atrio-20261223-4-asks1-8df22098.md, head 8df22098b0c628d0a1286da2a3200ddf1d61284c; the CTO's yes to run it before the clean chain: cto/3. No CEO-gated path in it. It is stopped if it slows the engine's last mend.
 - 2026-12-23 16:10 UTC Lane Asks1: PASS-WITH-MINORS at 8df22098, record board/reviews/issue-atrio-20261223-4-asks1-8df22098.md, no compaction, after three failed rounds on the money rule and on git's silence. Left for the backlog: S1 (a number in words before a code such as ILS with a size letter), N1, N2, and N4 of the first review. Its merge run waits for a quiet PC: the engine's clean chain goes first. Then P2, P3 and lane A of brief 6 may open.
 - 2026-12-23 16:00 UTC Lane Asks1: the money rule is exact now, head 8df22098b0c628d0a1286da2a3200ddf1d61284c, pushed: every spelling of three reviews in one table, 110,704 generated spellings compared with the earlier heads, none let go; a damaged repository is no answer. 345 tests passed; the public check 51368517048 is green on the three systems. A fresh reviewer reads the difference.
