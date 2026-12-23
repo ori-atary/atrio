@@ -2,6 +2,7 @@
 with a change into an existing folder. And item 173: a tool the guard does not know is judged by the shape of its
 input."""
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -128,6 +129,13 @@ def test_a_move_or_copy_into_the_main_checkout_keeps_the_old_reading(root, scrat
     "cd {s} && cp notes.md ../elsewhere && echo x > .claude/x.json"])
 def test_a_move_or_copy_elsewhere_is_still_read_in_its_folder(root, scratch, command):
     bash(root, command.format(s=scratch, r=root.as_posix()))
+
+
+def test_a_long_command_is_read_in_little_time(root, scratch):
+    hook = call("Bash", cwd=root, command="cd %s && echo %s" % (scratch, "env " * 32000))
+    start = time.monotonic()
+    assert tg._leading_folder(hook)
+    assert time.monotonic() - start < 1
 
 
 # -- item 173: a tool the guard does not know is judged by the shape of its input --------------------------------

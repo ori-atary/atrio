@@ -902,7 +902,11 @@ def _is_relative(name):
 _LEADING_CD = re.compile(r"""\s*cd[ \t]+(?:'([^'$`\n]*)'|"([^"$`\n]*)"|([^\s'"\\;&|()<>$`*?%{}\[\]#!]+))[ \t]*&&(?!&)""")
 # A word anywhere in the rest that changes a folder, or may (a sourced script, `eval`, a program run elsewhere)
 _OTHER_CD = re.compile(r"(?<![\w.\-/$])(?:%s|popd|pop-location|eval|source)(?![\w.\-/])|-(?:execdir|okdir)\b|--chdir\b|"
-                       r"\benv\s+(?:\S+\s+)*?-C|(?:^|[;&|(){}\n])[ \t]*\.[ \t]" % "|".join(CD_PROGRAMS), re.I)
+                       r"(?:^|[;&|(){}\n])[ \t]*\.[ \t]" % "|".join(CD_PROGRAMS), re.I)
+# `env ... -C`: the first `env` word, and then a `-C` anywhere after it, searched apart so that a long text takes one
+# pass of each
+_ENV_WORD = re.compile(r"\benv(?=\s)", re.I)
+_ENV_FOLDER = re.compile(r"\s-C", re.I)
 _AMPERSAND = re.compile(r"(?<![&<>|])&(?![&>])")  # a lone `&`: what stands before it runs apart, `cd` and all
 
 
@@ -922,7 +926,8 @@ def _leading_folder(hook):
     path = next(g for g in match.groups() if g is not None)
     rest = command[match.end():]
     folder = tp.from_git_bash(path)
-    if (path.startswith(("//", "\\\\", "~")) or path.endswith("\\") or not os.path.isabs(folder)
+    env = _ENV_WORD.search(rest)
+    if (env and _ENV_FOLDER.search(rest, env.end())) or (path.startswith(("//", "\\\\", "~")) or path.endswith("\\") or not os.path.isabs(folder)
             or (os.name == "nt" and not os.path.splitdrive(folder)[0])
             or _OTHER_CD.search(rest) or _AMPERSAND.search(rest) or not os.path.isdir(folder)):
         return None
