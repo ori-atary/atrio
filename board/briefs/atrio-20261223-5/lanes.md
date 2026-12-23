@@ -89,6 +89,7 @@ Seconds, Windows / macOS / Linux, summed by file, from run 51309840681.
 
 ## Lane states
 
+- 2026-12-23 21:15 UTC Lane Parts: the merge run was refused at 21:14 UTC, nothing changed: its verdict names f2c062aa, the tool wants the last commit that is not docs, 071edd0b. The CTO is asked for a go that names lane Wait's branch at that same commit; then both go in one run.
 - 2026-12-23 21:13 UTC Lane Parts: Merging on its verdict board/reviews/issue-atrio-20261223-5-parts-f2c062aa.md, head f2c062aabf9c309252af76baf51d5a10ee046596, with the CEO's go (board/decisions/2026-12-23-go-check-in-parts.md). Not in one run with lane Wait after all: the go names the branch of lane Parts, and the merge tool rightly takes a go for its own branch only. Lane Wait follows in a run of its own; it then changes no gated file.
 - 2026-12-23 20:41 UTC Lane Wait: PASS-WITH-MINORS at 8817faee, record board/reviews/issue-atrio-20261223-5-wait-8817faee.md, no compaction; nine fixes undone one at a time, each made its test fail. Left for the backlog: N1 to N6. Its merge run, together with Parts, needs a quiet machine for about an hour and a half: after the engine's freeze, asked of the bench first.
 - 2026-12-23 19:54 UTC Lane Wait's mend is complete at 8817faeee290a9e013b5a21812296b19f73b02b3, the public check green (run 51421518235); a fresh reviewer reads the difference from 9937ae4d.
