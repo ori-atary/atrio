@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 22:22 local. Last status: 2026-12-23 22:22 (made by hand, a private page).
+Refreshed: 2026-12-24 00:37 local. Last status: 2026-12-23 22:22 (made by hand, a private page).
 
 ## Decisions waiting
 
@@ -31,10 +31,10 @@ Coming, not yet asked: the engine's merge to `main` (after the test and a passed
 
 ## Next for the CEO
 
-- **Today:** the benchmarks come first, on his subscription; he has signed in and it works. The three bugs run first, tonight, as soon as the PC is quiet (`2026-12-23-three-bugs-as-soon-as-possible.md`); then the clean practice of eight tasks goes on, read against a written list; then the long test, one step at a time with a stop after each (a guess: its first run in the course of Thursday). Next for him: a quiet PC for the timed runs. So what: it is the first fair measure of 2.9, and it costs no API credit.
+- **Today, 24 December:** the new test version of 2.9 is frozen (00:24) and the practice of eight tasks runs on it. If it is clean: the three bugs once more, about 06:00, then the first long run, in the morning at the earliest, by a safer guess in the afternoon (all guesses). Next for him: his other projects rest from 05:45. So what: it is the first fair measure of 2.9, and it costs no API credit.
 - **The flow's four points are accepted** (`2026-12-23-yes-four-points-architect-designs-large-work-and-time-not-budget.md`; item 177): the text goes into the standard and the roles in an `/atrio` window after the test. New in the engine: large or core work starts only on the Architect's design, and time takes the place of budgets. So what: big work is designed before it is built, every time.
 - **One list of all that needs him** (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`; item 179): the Architect writes the form now; ATRIO and panel 0.8.0 build it right after the engine's test version. So what: he answers several asks at once, and none is lost.
-- **2.9, the release:** after the engine's merge, one `/atrio` window for the governing texts, then the release. So what: it decides how the roles talk, and what every job costs. After it 2.10, 2.11 and so on; version 3 waits until after a lot of benchmarking (`2026-12-24-versions-stay-on-2-9-until-much-benchmarking.md`).
+- **2.9, the release:** the long test comes first (`2026-12-24-long-test-first-then-release-2-9.md`); after it and the engine's merge, one `/atrio` window for the governing texts, then the release. So what: it decides how the roles talk, and what every job costs. After it 2.10, 2.11 and so on; version 3 waits until after a lot of benchmarking (`2026-12-24-versions-stay-on-2-9-until-much-benchmarking.md`).
 - **No benchmark data in public before ATRIO improves** (`2026-12-22-no-benchmark-data-in-public-before-improving.md`); his word opens it again. So what: the first public proof is one that ATRIO can stand on.
 - **Later, when the role windows rest:** this machine's skills from v2.6 to v2.8, fresh role windows, and the panel's new version, because installing it can end every role panel. So what: each role starts lighter.
 - **Later still:** the first outside user (`docs/consults/atrio-20261222-9.md`); the plugin with version 3; the portal Validate on `plugins/claude-code`, only when the plugin is published. So what: they decide when a stranger first tries ATRIO.
@@ -45,9 +45,9 @@ Done items are in `board/decisions/` and this file's history.
 
 | Brief | What | Where it stands |
 |---|---|---|
-| `atrio-20261223-1` | The team engine (item 174), on local branches | The restart is mended and under its trials; one more small round of mends for the faults that the practice showed, then the new version |
-| `atrio-20261222-24` (private) | The long test (item 175) | The clean practice has run; it runs again in the night on the mended version, then the first long run |
-| `atrio-20261222-14` | The earlier benchmark, once more with the engine | The three bugs have run, 22:06 to 22:36; the result and the check are in, the stop is passed; the rest of stage 1a by `/cto/44` |
+| `atrio-20261223-1` | The team engine (item 174), on local branches | Frozen at 00:24 on 2026-12-24, its review and suite passed; the three kill trials are clean, the long kill test runs; the small points of the review are built on the side |
+| `atrio-20261222-24` (private) | The long test (item 175) | The second practice runs on the frozen version since 00:25; then the first long run |
+| `atrio-20261222-14` | The earlier benchmark, once more with the engine | The three bugs have run on the older version; they run once more on the frozen one, about 06:00 on 2026-12-24; the rest of stage 1a by `/cto/44` |
 | `atrio-20261223-3` | Items 172, 173 and 123, beside the engine | The guard's lane and the retro skill have passed their reviews; the guard's merge waits for a quiet PC, the retro merges shortly before the next release |
 | `atrio-20261222-22` | The Architect's designs (items 176, 177, 179) | The design gate's form is with the Team Lead, the form of an ask with the panel's team; the whole directive for item 179 is done |
 | `atrio-20261223-4` | One list of all that needs him (item 179) | The program has passed its review; its first merge run took too long on the busy PC, it is tried again after the clean practice; then the reminder and the request pages |
