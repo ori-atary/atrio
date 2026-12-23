@@ -5,7 +5,7 @@ head: 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5
 stage: 2
 verdict: PASS-WITH-MINORS
 must_fix: []
-ceo_only: ["skills/retro/SKILL.md"]
+ceo_only: []
 ---
 
 **Verdict: PASS-WITH-MINORS.** M1 and M2 are both gone, and I found no new must-fix.
