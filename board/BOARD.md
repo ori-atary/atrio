@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 09:45 local.
+Refreshed: 2026-12-23 09:50 local.
 
 ## Decisions waiting
 
@@ -22,7 +22,7 @@ Coming, not yet asked: the engine's merge to `main` (after the test and a passed
 
 ## Next for the CEO
 
-- **Today:** the engine's mended version comes at about 10:30, at the latest 11:15; then it proves itself in a practice on the subscription, against a written list; only then the paid runs, one step at a time with a stop after each: the three bugs, the first long run, the other two (guesses: the practice ended about 12:00 to 13:00, the three bugs an hour after that). Beside it, more agents at once (`2026-12-23-spread-the-work-over-more-agents.md`; brief `atrio-20261223-3`): the rest of 2.9 is built and designed while the test runs. Next for him: the result, then the engine's merge to `main`. So what: it is the first fair measure of 2.9, and the release waits for less afterwards.
+- **Today:** the engine's mended version comes at about 10:45 to 11:15; then it proves itself in a practice on the subscription, against a written list; only then the paid runs, one step at a time with a stop after each: the three bugs, the first long run, the other two (guesses: the practice ended about 12:00 to 13:00, the three bugs an hour after that). Beside it, more agents at once (`2026-12-23-spread-the-work-over-more-agents.md`; brief `atrio-20261223-3`): the rest of 2.9 is built and designed while the test runs. Next for him: the result, then the engine's merge to `main`. So what: it is the first fair measure of 2.9, and the release waits for less afterwards.
 - **The flow's four points are accepted** (`2026-12-23-yes-four-points-architect-designs-large-work-and-time-not-budget.md`; item 177): the text goes into the standard and the roles in an `/atrio` window after the test. New in the engine: large or core work starts only on the Architect's design, and time takes the place of budgets. So what: big work is designed before it is built, every time.
 - **One list of all that needs him** (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`; item 179): the Architect writes the form now; ATRIO and panel 0.8.0 build it right after the engine's test version. So what: he answers several asks at once, and none is lost.
 - **2.9, the release:** after the engine's merge, one `/atrio` window for the governing texts, then the release. So what: it decides how the roles talk, and what every job costs.
