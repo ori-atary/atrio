@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 20:38 local, the CEO is told: `atrio-20261223-1/tl/190`: the review of c5e32790 FAILED on a neighbour of the last case; the TL now mends by one rule that must always hold, tried on every short sequence of messages and pauses; about 22:45, inside the 22:00 to 24:00 he was told. No waiver from me: the mend goes on, no answer was needed.
+Last event covered: 2026-12-23 21:19 local: `atrio-20261223-1/tl/194`: THE ENGINE IS FROZEN at 991b0d16 (the review PASS-WITH-MINORS, no must-fix: read by me; since the kill tests only the task command changed: seen). Next: trial C once more, then the clean chain, by the bench. Owed before `main`: a live look at a repeated message after a pause, section 73's rare case, the minor points. HE IS TOLD.
 
 ## First, after a boot
 - **`main` is free** (`-4/tl/7`). The asks program (8df22098, reviewed) and the check in parts (f2c062aa, with his go) wait for a quiet PC, after the clean chain.
@@ -13,13 +13,13 @@ Last event covered: 2026-12-23 20:38 local, the CEO is told: `atrio-20261223-1/t
 ## Now
 - **THE BENCHMARKS COME FIRST, ON HIS SUBSCRIPTION** (`2026-12-23-benchmarks-on-the-subscription-first.md`; brief `-24`, private, last ruling `/cto/18`). The way is built and reviewed; one short check in the container waits for his sign-in.
 - **CEO-12, the sign-in, at about 21:00.** The line stands in brief `-24` and in his chat. When he writes "signed in": one line to the bench TL at once. The code is never pasted into a chat.
-- **The engine** (brief `atrio-20261223-1`; contract in the private folder, `team-engine/joined-2.md`): c5e32790 is being mended by one general rule, then a fresh review and the suite (`tl/190`). Then the freeze, trial C once more, the clean chain of eight tasks.
+- **The engine** (brief `atrio-20261223-1`; contract in the private folder, `team-engine/joined-2.md`): FROZEN at 991b0d16 on a local branch (`tl/194`). Now trial C once more, then the clean chain of eight tasks.
 - **The gate, step by step** (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`): I open each step only on a filled list.
   - **Step 0:** the clean chain and the trials A to E on the frozen version, against `gate-list.md` (private, `team-engine/`): the bench TL fills it, a fresh helper of mine checks the STOP lines. Core, large or ordered work that starts without the Architect's answer is a STOP too.
   - **Step 1** the three bugs, ATRIO only: a tie is the best that can come out; both measures side by side (`-14/cto/47`). **Step 2** the long test's run 1. **Step 3** runs 2 and 3. After each: my check and a word to him. What runs without the trio ran once and is not repeated.
 - **BEFORE THE FIRST TIMED RUN (CEO-14, yes):** I set `atrio.pollSeconds` 300 and `atrio.activityHours` 1 in the user settings of VS Code on this PC, and take both out after the last run; neither is set today. The bench TL tells me about 15 minutes before. All leads then make few, joined board pushes. No suite and no kill loop beside a timed run.
 - **The API key stays closed,** but for the stand-in for the owner (cents, a stop at 1 dollar). A no from him goes to the bench TL at once. Paid extra usage of the plan may be used (CEO-11); one line to him when a run first passes the limit.
-- **Times, my guesses, told to him:** the version 22:00 to 24:00; the clean chain ended 02:00 to 05:00; then the three bugs and the first long run in the course of Thursday, 24 December, if he has signed in; runs 2 and 3 after it.
+- **Times, my guesses, told to him:** the clean chain ended 00:30 to 03:30; then the three bugs and the first long run in the course of Thursday, 24 December, if he has signed in; runs 2 and 3 after it.
 - **To him, always:** each delay within the hour, times marked as guesses, plain words; money only for his own, no token figures. Every message ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Decisions waiting" (CEO-12 open; next CEO-16). Each new ask goes there first; commas between its options, each option its few words, a full stop, what it means. Tell him when an ask that he answered is withdrawn.
 - **The first status page, made by hand,** is with him: https://claude.ai/artifact/HYYPDzumLK7NKNeynFv5Kn (the live page is the newest copy; how it was made: the private folder, `team-engine/status-page/`). The command is `/atrio-status` (CEO-13). His corrections go to the Architect; then lane C gets its brief, and its words go to him.
 - **He asked how much better the engine is than before** (answered 19:03, from `personal/early-look/record.md` of the benchmark's repository): far less use on small work, no gain in speed or quality shown yet, a plain session still cheaper on small bugs.
@@ -59,7 +59,7 @@ Last event covered: 2026-12-23 20:38 local, the CEO is told: `atrio-20261223-1/t
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/31`; `atrio-20261222-22/architect/92`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/55`; `atrio-20261223-1/tl/190`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its two messages on CEO-15. Next brief id: `atrio-20261223-7`.
+- Up to: `seat/architect/31`; `atrio-20261222-22/architect/92`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/55`; `atrio-20261223-1/tl/194`; `-3/tl/1`; `-4/tl/7`; `-5/tl/2`; `-6/tl/1`; `-2/vscode-tl/14` and its two messages on CEO-15. Next brief id: `atrio-20261223-7`.
 
 ## Messages drafted, not sent
 - None.
