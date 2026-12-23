@@ -58,10 +58,10 @@ Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the 
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261223-1/tl/42` to the Architect (the joined head).
+- `atrio-20261223-1/tl/42` to the Architect: the engine is clear for the freeze (`/architect/34`); its result on the task command comes by about 02:15 UTC, no freeze before it.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261223-1/cto/1` to `/cto/7`; `atrio-20261222-22/architect/4` to `/architect/33` (its C1 to C13 passed on); `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24/bench-tl/1`, `/bench-tl/3`, `/bench/10`, `/bench/11`, `/cto/6`. Mine: up to `atrio-20261223-1/tl/44`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/50`, `atrio-20261222-17/tl/6`.
+- `atrio-20261223-1/cto/1` to `/cto/7`; `atrio-20261222-22/architect/4` to `/architect/34` (its C1 to C13 passed on); `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24/bench-tl/1`, `/bench-tl/3`, `/bench/10`, `/bench/11`, `/cto/6`. Mine: up to `atrio-20261223-1/tl/45`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/50`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
