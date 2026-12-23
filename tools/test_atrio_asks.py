@@ -422,6 +422,13 @@ def test_check_names_what_is_wrong(project, capsys, change, reason):
     assert code == 1 and reason in out, out
 
 
+def test_a_closed_ask_needs_its_end_and_is_judged_no_further(project, capsys):
+    assert run(project, capsys, "new", "decision", "made by mistake")[0] == 0
+    put(project.parent, "why.txt", "Made by mistake.\n")
+    assert run(project, capsys, "close", "CEO-1", "withdrawn", "--from", str(project.parent / "why.txt"))[0] == 0
+    assert run(project, capsys, "check") == (0, "ok    asks: no fault\n")
+
+
 def test_check_names_bullets_that_differ_and_write_mends_them(project, capsys):
     filed(project, capsys, (1, ask(1)))
     put(project, "board/BOARD.md", page(project).replace("May we", "Shall we"))

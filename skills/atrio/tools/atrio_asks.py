@@ -228,6 +228,14 @@ class Ask:
 
     def _judge(self, order, body):
         keys = self.keys
+        if self.n and keys.get("id") and keys["id"] != "CEO-%d" % self.n:
+            self._fault("the file's name is not its ID %s" % keys["id"])
+        if keys.get("private") == "yes" and not self._shows_nothing():
+            self._fault('a private ask shows nothing: the title "%s", short: private, "Private." in every part, and '
+                        'letters alone in Options ("- A: Private.")' % PRIVATE_TITLE)
+        if keys.get("state") in CLOSED:  # a closed ask is a record: it needs its end, and is judged no further
+            self._judge_state()
+            return
         for key in KEYS:
             if not keys.get(key):
                 self._fault("front matter: %s: absent" % key)
@@ -239,8 +247,6 @@ class Ask:
                 self._fault("front matter: %s: %r is not a value of this key" % (key, keys[key]))
         if len(keys.get("short", "").split()) > SHORT_WORDS:
             self._fault("front matter: short: more than %d words" % SHORT_WORDS)
-        if self.n and keys.get("id") and keys["id"] != "CEO-%d" % self.n:
-            self._fault("the file's name is not its ID %s" % keys["id"])
         if not self.title:
             self._fault("the title (the question, as one `# ` line) is absent")
         for name in PARTS:
@@ -275,9 +281,6 @@ class Ask:
         if advice and kind in ("decision", "action") and advice not in ("Nothing.", "Private.") \
                 and advice.split(":", 1)[0] not in letters:
             self._fault("## Recommended: an option's letter, a colon, the reason")
-        if self.keys.get("private") == "yes" and not self._shows_nothing():
-            self._fault('a private ask shows nothing: the title "%s", short: private, "Private." in every part, and '
-                        'letters alone in Options ("- A: Private.")' % PRIVATE_TITLE)
 
     def _shows_nothing(self):
         if self.title != PRIVATE_TITLE or self.keys.get("short") != "private":

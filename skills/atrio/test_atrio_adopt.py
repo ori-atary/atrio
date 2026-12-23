@@ -166,6 +166,18 @@ def test_the_record_reads_a_release_folder_marker(tmp_path):
     assert rec["files"]["merge.py"] == ad.folded_sha256(str(skill / "tools" / "merge.py"))
 
 
+def test_drift_does_not_fail_an_older_copy_for_a_file_it_never_had(project):
+    ad.copy(str(project), out=lambda _l: None)
+    path = project / COPY / "upstream.json"
+    rec = json.loads(path.read_text(encoding="utf-8"))
+    del rec["files"]["atrio_asks.py"]
+    path.write_text(json.dumps(rec), encoding="utf-8")
+    (project / COPY / "atrio_asks.py").unlink()
+    out = []
+    assert ad.drift(str(project), out=out.append)
+    assert any(line.startswith("--    atrio_asks.py: not in this copy") for line in out)
+
+
 def test_drift_passes_on_the_copy_and_names_a_changed_file(project):
     ad.copy(str(project), out=lambda _l: None)
     out = []
