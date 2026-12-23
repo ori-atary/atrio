@@ -15,6 +15,7 @@ Each lane's contract stands here before its worker starts; the design is `docs/c
 
 ## Lane states
 
+- 2026-12-23 22:53 UTC Lane Meeting: the eight minors are mended at 49ef4708ffe5bce161086cb839cfd2d260eb6a23, pushed; public check 51451476836 green on three systems (the worker's report; the reviewer looks itself). A fresh reviewer (ad45e957f1f51e686, Opus) reads the round.
 - 2026-12-23 22:13 UTC Lane Meeting: PASS-WITH-MINORS at 4fb382e0, record board/reviews/issue-atrio-20261223-6-meeting-4fb382e0.md, no compaction. Its four should-fixes and four nice-to-haves are mended in one small round (worker a8bafefae867bbb56, Sonnet; the merge road is closed until the freeze anyway), since the first lets one stray key close a question he left open; then a fresh reader of the difference.
 - 2026-12-23 22:02 UTC Lane Meeting: the mend of both must-fixes, should-fixes 1 to 7 and the three nice-to-haves stands at 4fb382e08ad5385e4814ad48a9e124173aeb5ec5, pushed; public check 51442094749 green (the worker's report; the reviewer looks itself). A fresh reviewer (a561c7f5c5b92766f, Opus) reads the round and the head.
 - 2026-12-23 21:16 UTC Lane Meeting: FAIL at c783d5cb, record board/reviews/issue-atrio-20261223-6-meeting-c783d5cb.md, no compaction. Two small must-fixes: words typed on an ask overrule "Leave it open", and the check passes wrong values that the page then states as fact. The copied message itself went through the real asks' program unchanged. A fresh narrow worker mends both with the should-fixes and nice-to-haves; then a fresh review.
