@@ -51,11 +51,11 @@ Two helpers read for `/cto/27`, reading only, since 2026-12-23 midday; each retu
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261223-2/architect/4` to the vscode Team Lead. `atrio-20261222-22/architect/84` to the TL (section 56, into the last piece).
+`atrio-20261223-2/architect/4` to the vscode Team Lead.
 
 ## Message ids handled since the last hand-over
 - The CTO: `atrio-20261222-22/cto/15` to `/cto/27`, taken; `/cto/27` is work, see (b). Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `atrio-20261223-2/cto/1` (see (a)); the hold `benchmark-figures`, no id.
-- The TL, of `atrio-20261223-1`: `tl/71` to `/73`, `/75` to `/80`, `/82` to `/84`, `/87`, `/90`, `/91`, `/94`, `/97`, `/100`, `/103`, `/106`, `/109`, `/112`, `/115`, `/116`, `/120`, `/122`, `/124`, `/125`, `/128`, `/129`, `/132`, `/134`, `/136`, `/138`, `/140` to `/142`, `/145`, `/146`, all answered or taken (`/74` went to the CTO only; no `/81`, `/85`, `/86`, `/88`, `/89`, `/92`, `/93`, `/95`, `/96`, `/98`, `/99`, `/101`, `/102` seen).
+- The TL, of `atrio-20261223-1`: `tl/71` to `/73`, `/75` to `/80`, `/82` to `/84`, `/87`, `/90`, `/91`, `/94`, `/97`, `/100`, `/103`, `/106`, `/109`, `/112`, `/115`, `/116`, `/120`, `/122`, `/124`, `/125`, `/128`, `/129`, `/132`, `/134`, `/136`, `/138`, `/140` to `/142`, `/145` to `/147`, all answered or taken (`/74` went to the CTO only; no `/81`, `/85`, `/86`, `/88`, `/89`, `/92`, `/93`, `/95`, `/96`, `/98`, `/99`, `/101`, `/102` seen).
 - The TL, of `atrio-20261223-4`: `tl/2`, `tl/3`, answered. The bench TL: none. The vscode Team Lead: `atrio-20261223-2/vscode-tl/8`, answered.
 - Earlier ids: this file at `ce3dee81` (`tl/44` to `/69`), `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-22/architect/85`; `-23-4/architect/2`; `-23-2/architect/5`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
