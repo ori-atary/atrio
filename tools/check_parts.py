@@ -1,0 +1,120 @@
+"""The public check's suite in parts (.github/workflows/check.yml), and the proof that the parts are the whole suite.
+
+As a pytest plugin (`-p tools.check_parts`) it keeps one part of the collected tests and writes down names:
+
+    --part K/N        run part K of N: every N-th test of the sorted names, so any new test falls into a part by itself
+    --ran-names FILE  the name of each test as it runs (a skipped test counts), written one by one
+    --all-names FILE  the names of the tests collected, for a run without --part
+
+As a program (`python tools/check_parts.py FOLDER`), the check's last job, it holds the two against each other for each
+system of PARTS. FOLDER has one folder per part, `report-<system>-<part>`, with `ran.txt` in each and `all.txt` in the
+first. `all.txt` comes from a collection of its own, so a fault in the cut cannot also hide the test it dropped.
+"""
+import argparse
+import collections
+import sys
+from pathlib import Path
+
+# The systems and the number of parts of each; the workflow's matrix says the same (test_check_parts.py).
+PARTS = {"ubuntu-latest": 3, "windows-latest": 5, "macos-latest": 3}
+
+_SHOWN = 20
+
+
+def _part(text):
+    k, _, n = text.partition("/")
+    k, n = int(k), int(n)
+    if not 1 <= k <= n:
+        raise ValueError(text)
+    return k, n
+
+
+def pytest_addoption(parser):
+    parser.addoption("--part", type=_part, help="run part K of N of the collected tests, as K/N")
+    parser.addoption("--ran-names", help="file for the names of the tests that run")
+    parser.addoption("--all-names", help="file for the names of the tests collected")
+
+
+class _Ran:
+    def __init__(self, path):
+        self.path = Path(path)
+        self.path.write_text("", encoding="utf-8")
+
+    def pytest_runtest_logreport(self, report):
+        if report.when == "setup":
+            # appended at once: a run that dies halfway leaves the names it reached, and the rest are missing
+            with self.path.open("a", encoding="utf-8") as out:
+                out.write(report.nodeid + "\n")
+
+
+def pytest_configure(config):
+    if config.getoption("--ran-names"):
+        config.pluginmanager.register(_Ran(config.getoption("--ran-names")))
+
+
+def pytest_collection_modifyitems(config, items):
+    part = config.getoption("--part")
+    if not part:
+        return
+    k, n = part
+    keep = set(sorted(item.nodeid for item in items)[k - 1::n])
+    config.hook.pytest_deselected(items=[item for item in items if item.nodeid not in keep])
+    items[:] = [item for item in items if item.nodeid in keep]
+
+
+def pytest_collection_finish(session):
+    path = session.config.getoption("--all-names")
+    if path:
+        Path(path).write_text("".join(item.nodeid + "\n" for item in session.items), encoding="utf-8")
+
+
+def _names(path):
+    """The names in a file, or None where there is no file."""
+    try:
+        return Path(path).read_text(encoding="utf-8").split("\n")[:-1]
+    except FileNotFoundError:
+        return None
+
+
+def problems(folder, parts=PARTS):
+    """What is wrong with the parts' reports, one line each; empty when every test ran once on every system."""
+    found = []
+    for system, count in parts.items():
+        ran = collections.Counter()
+        for k in range(1, count + 1):
+            names = _names(Path(folder) / ("report-%s-%d" % (system, k)) / "ran.txt")
+            if names is None:
+                found.append("%s: part %d of %d did not run" % (system, k, count))
+            else:
+                ran.update(names)
+        exists = _names(Path(folder) / ("report-%s-1" % system) / "all.txt")
+        if not exists:
+            found.append("%s: no list of the tests that exist" % system)
+            continue
+        for what, names in (("did not run", set(exists) - set(ran)),
+                            ("ran more than once", {name for name, times in ran.items() if times > 1}),
+                            ("ran and is not in the list of tests", set(ran) - set(exists))):
+            found += ["%s: %s: %s" % (system, what, name) for name in sorted(names)[:_SHOWN]]
+            if len(names) > _SHOWN:
+                found.append("%s: %s: %d more" % (system, what, len(names) - _SHOWN))
+    return found
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Hold the tests that ran against the tests that exist.")
+    parser.add_argument("folder", help="the folder with one report folder per part")
+    folder = parser.parse_args(argv).folder
+    found = problems(folder)
+    for line in found:
+        # GitHub shows an ::error line on the run's page
+        print("::error::" + line.replace("%", "%25"))
+    if found:
+        return 1
+    for system, count in PARTS.items():
+        total = len(_names(Path(folder) / ("report-%s-1" % system) / "all.txt"))
+        print("%s: %d tests, each ran once, in %d parts" % (system, total, count))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
