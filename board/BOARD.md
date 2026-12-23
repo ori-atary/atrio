@@ -1,27 +1,25 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 08:53 local.
+Refreshed: 2026-12-23 09:01 local.
 
-## Open asks
+## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-8. The CTO's messages to him end with these, those that block work first.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-8. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-| ID | Kind | The question | Why it matters | Options | Request | What waits | What goes on |
-|---|---|---|---|---|---|---|---|
-| CEO-1 | decision | May panel 0.7.0 be published and released? The pictures are in the vscode TL's window. | He sees each agent's work at a glance. | Yes (recommended), or say what to change | 178 | The release of 0.7.0 | The engine's place in the panel |
-| CEO-2 | decision | May the public check's file `.github/workflows/check.yml` change, so that the full check runs in parts on GitHub's machines? | A merge may take about 6 to 10 minutes (estimate) in place of 31 to 56. | Yes (recommended); a `dev` branch; leave it. `docs/consults/atrio-20261222-22-2.md` | 22, 176 | The faster check | Everything else; the times are measured first |
-| CEO-3 | decision | Where do the records live: a `board` branch (A), a repository of their own (B), or here in batches (C)? | `main` moves hundreds of times a day for records alone. | A (recommended) | 176 | The move of the records | Everything else |
-| CEO-4 | decision | One standard for each project, or one for the whole machine? | With one for the machine, an update changes every project at once. | One for each project (recommended) | 153 | The plugin of version 3 | Everything else |
-| CEO-5 | decision | May PR 14's AGENTS.md text go in? | People who use other tools find their way in. | Yes (recommended), or no | PR 14 | PR 14 | Everything else |
-| CEO-6 | action | Delete `merged.tar` in the checkout's root. | A reviewer's leftover; only tidiness. | Delete it (recommended) | none | Nothing | Everything |
-| CEO-7 | decision | Six old unmerged branches and 12 local ones: keep or delete? | Only tidiness; their work is in or overtaken, to be checked before a delete. | Delete after that check (recommended), or keep | none | Nothing | Everything |
+- CEO-1 (request 178): May panel 0.7.0 be published and released? Options: yes, or say what to change. Recommended: yes. So what: he sees each agent's work at a glance; the release waits for this, the rest goes on.
+- CEO-2 (requests 22, 176): May the public check's file `.github/workflows/check.yml` change, so that the full check runs in parts on GitHub's machines? Options: (A) yes, (B) a `dev` branch, (C) leave it as it is. Recommended: say yes to the change (`docs/consults/atrio-20261222-22-2.md`). So what: a merge may take about 6 to 10 minutes (an estimate) in place of 31 to 56; the faster check waits for this, the rest goes on, and the times are measured first.
+- CEO-3 (request 176): Where do the records live? Options: (A) a `board` branch, (B) a repository of their own, (C) here in batches. Recommended: a `board` branch. So what: `main` moves hundreds of times a day for records alone; the move of the records waits for this, the rest goes on.
+- CEO-4 (request 153): One standard for each project, or one for the whole machine? Options: (A) one for each project, (B) one for the whole machine. Recommended: one for each project. So what: with one for the machine, an update changes every project at once; the plugin of version 3 waits for this, the rest goes on.
+- CEO-5 (PR 14): May PR 14's AGENTS.md text go in? Options: yes, or no. Recommended: yes. So what: people who use other tools find their way in; PR 14 waits for this, the rest goes on.
+- CEO-6 (action, no request): Delete `merged.tar` in the checkout's root. Recommended: delete it. So what: a reviewer's leftover, only tidiness; nothing waits for this.
+- CEO-7 (no request): Six old unmerged branches and 12 local ones: keep or delete? Options: delete them after a check that their work is in or overtaken, or keep them. Recommended: delete them after that check. So what: only tidiness; nothing waits for this.
 
 Coming, not yet asked: the engine's merge to `main` (after the test and a passed review).
 
 ## Next for the CEO
 
-- **Tonight:** the CEO sleeps and lets the CTO drive. The team engine is built on a branch, with the flow he said yes to (`2026-12-23-yes-to-the-flow-and-stage-1-calls-people.md`; brief `atrio-20261223-1`); the full long test runs as soon as each side is ready. Next for him, in the morning: one short summary; then the engine's merge to `main`, once a fresh review has passed. So what: it is the first fair measure of 2.9, and the merge makes it the way every job runs.
+- **Today:** the engine's mended version comes at about 10:30, at the latest 11:15; then a clean practice, then ATRIO's three timed runs, scored about 18:00 to 20:00 (all guesses). Beside it, more agents at once (`2026-12-23-spread-the-work-over-more-agents.md`; brief `atrio-20261223-3`): the rest of 2.9 is built and designed while the test runs. Next for him: the result, then the engine's merge to `main`. So what: it is the first fair measure of 2.9, and the release waits for less afterwards.
 - **The flow's four points are accepted** (`2026-12-23-yes-four-points-architect-designs-large-work-and-time-not-budget.md`; item 177): the text goes into the standard and the roles in an `/atrio` window after the test. New in the engine: large or core work starts only on the Architect's design, and time takes the place of budgets. So what: big work is designed before it is built, every time.
 - **VS Code 0.7.0** (`2026-12-23-request-panel-0-7-0.md`; brief `atrio-20261223-2`; item 178): he sees screenshots before a release. So what: he sees at a glance who works on what, and what waits for him.
 - **The long test** is on (brief `atrio-20261222-24`, private). So what: it shows whether ATRIO earns its cost on long work.

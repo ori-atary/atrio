@@ -41,4 +41,4 @@ kind: request
 > 3. The exact form of an ask and of the answers message, sent to the vscode TL before either side builds.
 > 4. Until then, starting now: give every open ask an ID on the board and end your messages with the reminder line.
 
-**What holds from now on:** point 4 of the last list. The IDs are `CEO-<n>`, in `board/BOARD.md`, "Open asks"; each of the CTO's messages to him ends with the reminder line, read from there.
+**What holds from now on:** point 4 of the last list. The IDs are `CEO-<n>`, in `board/BOARD.md`, "Decisions waiting"; each of the CTO's messages to him ends with the reminder line, read from there.
