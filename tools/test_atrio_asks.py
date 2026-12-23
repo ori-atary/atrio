@@ -31,7 +31,9 @@ def _no_session(monkeypatch, tmp_path):
 @pytest.fixture
 def project(tmp_path):
     root = tmp_path / "proj"
-    (root / ".git").mkdir(parents=True)
+    for part in ("objects", "refs"):  # the least that git takes for a repository, with no commit yet
+        (root / ".git" / part).mkdir(parents=True)
+    put(root, ".git/HEAD", "ref: refs/heads/main\n")
     config = {"paths": {"code": [], "docs": ["board/**"], "ceo_gated": [], "governing": [".claude/**"]},
               "write_allowlist": {"demo-cto": ["board/**"], "demo-tl": []}}
     put(root, ".claude/atrio.json", json.dumps(config))
@@ -289,6 +291,103 @@ def test_an_option_changed_without_a_new_rev_is_not_answered(project, capsys, fl
     assert text(project, 1) == before and ("state: answered" in text(project, 2)) == bool(flags)
 
 
+def slipped(project, capsys):
+    """CEO-1 committed, then one option changed with no new rev."""
+    tb.init(project)
+    filed(project, capsys, (1, ask(1)))
+    tb.commit(project, "ask", "2026-12-23T10:00:00")
+    put(project, ASKS + "/CEO-1.md", ask(1).replace("- B: No.", "- B: Delete it."))
+    return text(project, 1)
+
+
+def broken_git(monkeypatch, how):
+    def answer(args, **_):
+        if isinstance(how, Exception):
+            raise how
+        return subprocess.CompletedProcess(args, how, b"", b"fatal")
+
+    monkeypatch.setattr(aa.atrio_paths, "run_git", answer)
+
+
+@pytest.mark.parametrize("how", [subprocess.TimeoutExpired("git", 10), FileNotFoundError("git"), 128, 0],
+                         ids=["timeout", "absent", "exit-128", "no-reply"])
+@pytest.mark.parametrize("command", ["take", "close"])
+def test_where_git_does_not_answer_nothing_is_written_without_the_flag(project, capsys, monkeypatch, how, command):
+    slipped(project, capsys)
+    broken_git(monkeypatch, how)
+    put(project.parent, "why.txt", "Yes.\n")
+    path = answers(project, message(["CEO-1 r1: B\n"]))
+    args = ["take", path, "--write"] if command == "take" else [
+        "close", "CEO-1", "answered", "--from", str(project.parent / "why.txt")]
+    before = snap(project)
+    code, out = run(project, capsys, *args)
+    assert code == 1 and "git did not answer" in out and "--not-compared" in out and snap(project) == before, out
+    code, out = run(project, capsys, "take", path)
+    assert out.count("git did not answer") == 1 and snap(project) == before, out
+    code, out = run(project, capsys, *args, "--not-compared")
+    assert code == 0 and "note: git did not answer" in out and "state: answered" in text(project, 1), out
+
+
+def test_an_ask_never_committed_goes_on_with_its_line(project, capsys):
+    filed(project, capsys, (1, ask(1)))  # no commit at all
+    note = "never committed at this revision, so nothing to compare with: CEO-%d\n"
+    code, out = run(project, capsys, "take", answers(project, message(["CEO-1 r1: A\n"])), "--write")
+    assert code == 0 and note % 1 in out and "state: answered" in text(project, 1), out
+    tb.init(project)
+    filed(project, capsys, (2, ask(2)))
+    tb.commit(project, "ask", "2026-12-23T10:00:00")
+    filed(project, capsys, (3, ask(3)))  # beside one that is committed
+    path = answers(project, message(["CEO-2 r1: A\n", "CEO-3 r1: A\n"], seen=2))
+    code, out = run(project, capsys, "take", path)
+    assert code == 0 and note % 3 in out and "git did not answer" not in out, out
+
+
+def test_asks_in_a_project_below_the_git_root_are_compared(project, capsys):
+    tb.init(project.parent)
+    shutil.rmtree(project / ".git")
+    filed(project, capsys, (1, ask(1)))
+    tb.commit(project.parent, "ask", "2026-12-23T10:00:00")
+    path = answers(project, message(["CEO-1 r1: B\n"]))
+    assert "note:" not in run(project, capsys, "take", path)[1]
+    put(project, ASKS + "/CEO-1.md", ask(1).replace("- B: No.", "- B: Delete it."))
+    assert "CEO-1: refused" in run(project, capsys, "take", path)[1]
+
+
+def test_an_ask_that_changes_while_git_answers_is_not_answered(project, capsys, monkeypatch):
+    changed = slipped(project, capsys)
+    put(project, ASKS + "/CEO-1.md", ask(1))
+    real = aa.atrio_paths.run_git
+
+    def meanwhile(*args, **kwargs):
+        done = real(*args, **kwargs)
+        put(project, ASKS + "/CEO-1.md", changed)
+        return done
+
+    monkeypatch.setattr(aa.atrio_paths, "run_git", meanwhile)
+    code, out = run(project, capsys, "take", answers(project, message(["CEO-1 r1: B\n"])), "--write")
+    assert code == 1 and "CEO-1: not written: its file changed" in out and text(project, 1) == changed, out
+
+
+def test_close_answered_refuses_a_changed_option_and_the_other_ends_do_not(project, capsys):
+    before = slipped(project, capsys)
+    put(project.parent, "why.txt", "Yes.\n")
+    args = ["--from", str(project.parent / "why.txt")]
+    code, out = run(project, capsys, "close", "CEO-1", "answered", *args)
+    assert code == 1 and "rev did not" in out and text(project, 1) == before, out
+    assert run(project, capsys, "close", "CEO-1", "withdrawn", *args)[0] == 0
+
+
+def test_a_private_file_that_cannot_be_read_stops_before_the_first_write(project, capsys):
+    filed(project, capsys, (1, ask(1)), (2, ask(2)))
+    kept = project.parent / "config/atrio/private/asks/demo/CEO-2.md"
+    kept.parent.mkdir(parents=True)
+    kept.write_bytes(b"\xff\xfe not UTF-8")
+    path = answers(project, message(["CEO-1 r1: A\n", "CEO-2 r1: A\n> Mine.\n"], seen=2))
+    before = snap(project)
+    code, out = run(project, capsys, "take", path, "--write", "--private", "CEO-2")
+    assert code == 1 and "cannot read" in out and "answered" not in out and snap(project) == before, out
+
+
 def rewritten(project, n=1):
     put(project, "%s/CEO-%d.md" % (ASKS, n), ask(n).replace("It matters. A lot.", "Rewritten meanwhile."))
     return text(project, n)
@@ -306,7 +405,9 @@ def test_an_ask_that_changes_while_take_runs_is_not_overwritten(project, capsys,
     monkeypatch.setattr(aa, "_answer_of", meanwhile)
     path = answers(project, message(["CEO-1 r1: A\n> Up to $40.\n", "CEO-2 r1: A\n"], seen=2))
     code, out = run(project, capsys, "take", path, "--write", "--private", "CEO-1")
-    assert code == 1 and "CEO-1: not written: its file changed" in out, out
+    assert [e for e in out.split("\n") if e.startswith("CEO-")] == [
+        "CEO-1: not written: its file changed while this command ran; read it and run again",
+        "CEO-2: answered: A (Yes. It goes out.)"] and code == 1, out
     assert text(project, 1) == seen["new"] and "state: answered" in text(project, 2)
     assert not (project.parent / "config").exists() and "- CEO-1 r1" in page(project)
 
@@ -406,31 +507,39 @@ def test_money_is_not_written_before_the_cto_says_where(project, capsys, words):
     path = answers(project, message(["CEO-1 r1: A\n> %s\n" % words, "CEO-2 r1: A\n"]))
     before = text(project, 1)
     code, out = run(project, capsys, "take", path, "--write")
-    assert code == 1 and "the words look like an amount of money" in out
+    assert code == 1 and "may name an amount of money" in out and "--plain CEO-1 where they are fit" in out
     assert text(project, 1) == before and "state: answered" in text(project, 2)
     assert not (project.parent / "config").exists()
 
 
-def test_words_that_are_no_money_are_written(project, capsys):
-    assert not aa._money(["Set $PY and run 6M tokens, 3 pounding tests, the nis file"])
+@pytest.mark.parametrize("words", [
+    # with a number, on either side, joined or not
+    "up to 70 usd", "70 nis", "70USD", "7k usd", "7kusd", "70 eur", "70 ils", "70NIS", "usd70", "Usd 70", "CHF 40",
+    "30 quid", "60 cents", "70 euro", "70euros", "70-dollar cap", "Euro 70 at most", "EURO 70", "euro: 70", "usd: 70", "usd=70",
+    "70k$", "70 us$", "US$70", "70,- eur", "70 AUD", "CAD 70", "GBP 70", "$ 70", "70 \u20ac", "\u00a370", "\u20aa70",
+    # with a number in words, or with none
+    "up to fifty euro", "twenty euro", "a couple of euro", "a thousand euro", "fifty usd", "fifty quid", "a few bucks",
+    "one buck", "some shekels", "a pound", "in dollars",
+    # an honest sentence: it costs one --plain
+    "the nis file", "the euro sign in the page", "see usd and chf in the list", "a quid pro quo", "per cent",
+    "my 2 cents: go", "the nis2 directive", "5 eur-lex pages", "set $PY first",
+    # Hebrew: the shekel, the dollar and the euro, their short forms, with prefix letters
+    "70 \u05e9\u05e7\u05dc", "\u05d1\u05e9\u05e7\u05dc\u05d9\u05dd", "70\u05e9\u05e7\u05dc",
+    "70 \u05e9\"\u05d7", "70 \u05e9\u05f4\u05d7", "70 \u05e9'\u05d7", "70 \u05e9''\u05d7", "70 \u05e9\u05f3\u05d7",
+    "70 \u05e9\u201d\u05d7", "70 \u05e9\u05d7", "70 \u05d3\u05d5\u05dc\u05e8", "70 \u05d3\u05d5\u05dc'",
+    "\u05d7\u05de\u05d9\u05e9\u05d9\u05dd \u05d3\u05d5\u05dc\u05e8", "\u05d3\u05d5\u05dc\u05e8 70",
+    "\u05db\u05de\u05d4 \u05d3\u05d5\u05dc\u05e8\u05d9\u05dd", "\u05d4\u05d3\u05d5\u05dc\u05e8",
+    "70 \u05d9\u05d5\u05e8\u05d5", "\u05d9\u05d5\u05e8\u05d5 70", "70 \u05d0\u05d9\u05e8\u05d5"])
+def test_any_word_code_or_sign_of_a_currency_is_held(words):
+    assert aa._money("CEO-1", [words])
 
 
 @pytest.mark.parametrize("words", [
-    "70 usd", "70 nis", "70USD", "7k usd", "70 eur", "70 ils", "70NIS", "usd70", "Usd 70", "CHF 40", "30 quid",
-    "60 cents", "70 euro", "70euros", "70-dollar cap", "a thousand euro",
-    "70 \u05d3\u05d5\u05dc\u05e8", "70 \u05d9\u05d5\u05e8\u05d5", "70 \u05d0\u05d9\u05e8\u05d5",
-    "\u05db\u05de\u05d4 \u05d3\u05d5\u05dc\u05e8\u05d9\u05dd", "70 \u05e9'\u05d7", "70 \u05e9''\u05d7",
-    "70 \u05e9\u05f3\u05d7"])
-def test_the_common_spellings_of_an_amount_are_held(words):
-    assert aa._money([words])
-
-
-@pytest.mark.parametrize("words", [
-    "the nis file", "the euro sign in the page", "keep the ils folder", "see usd and chf in the list",
-    "details 5 and 6", "3 eurozone pages", "make 5 \u05d0\u05d9\u05e8\u05d5\u05e2\u05d9\u05dd",
-    "the word \u05d3\u05d5\u05dc\u05e8 alone", "a quid pro quo", "per cent"])
-def test_a_sentence_with_such_a_word_and_no_number_passes(words):
-    assert not aa._money([words])
+    "Yes, go on.", "up to 70", "5k", "5 grand", "run 6M tokens", "3 pounding tests", "details 5 and 6",
+    "3 eurozone pages", "20 percent", "the centre", "a neuron", "Denis and Tunis", "cadence 5", "audit 7", "buckets",
+    "make 5 \u05d0\u05d9\u05e8\u05d5\u05e2\u05d9\u05dd", "\u05de\u05e9\u05d7\u05e7", "\u05e9\u05d7\u05d5\u05e8"])
+def test_words_that_name_no_currency_pass(words):
+    assert not aa._money("CEO-1", [words])
 
 
 def test_private_keeps_the_words_outside_the_project_and_plain_writes_them(project, capsys):

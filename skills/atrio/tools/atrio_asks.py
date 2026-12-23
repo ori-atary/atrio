@@ -2,9 +2,10 @@
 
     atrio_asks.py line                              the reminder: the open asks, from the files alone
     atrio_asks.py new decision|input|action "<short>"   the next ID and a file to fill in (short "private": a private one)
-    atrio_asks.py take FILE [--write] [--private IDs] [--plain IDs] [--hold IDs]
+    atrio_asks.py take FILE [--write] [--private IDs] [--plain IDs] [--hold IDs] [--not-compared]
                                                     read the CEO's answers message; without --write nothing changes
     atrio_asks.py close ID answered|withdrawn|overtaken --from FILE [--private IDs] [--plain IDs]
+                                                    [--not-compared]
     atrio_asks.py check [--write]                   what is wrong in the asks; --write first writes the bullets anew
 
 Every command takes --project DIR (default: the git root above the current folder). The records folder is the
@@ -17,6 +18,11 @@ The program commits nothing, starts nothing in the background and runs nothing i
 pasted in the CTO's window is his answer: the program cannot see where FILE came from. A command that writes refuses
 when the CTO's seat file names another session than this shell's (CLAUDE_CODE_SESSION_ID). The CEO's words that must
 not be public go to <config folder>/atrio/private/asks/<project>/CEO-<n>.md.
+
+Two things stop an answer until the CTO has looked. Words that name a currency: --private keeps them out of the
+project, --plain writes them. Named limit: an amount with no currency beside it ("up to 500", "5k", "5 grand") passes;
+the CTO reads the words in the run without --write. And a git that does not answer, since an option may then have
+changed unseen after he read it: --not-compared goes on without the comparison.
 
 The rules of an ask stand here and in no second place: `atrio_check.py` calls `form_faults`, `check_faults` and
 `reminder`. Standard library only. Exit 0 done; 1 refused, held or a fault found; 2 a wrong command line.
@@ -43,6 +49,8 @@ PRIVATE_TITLE = "A private question: see the CTO's window"
 PRIVATE_WORDS = "His words stand in the private folder."
 SHORT_WORDS = 6
 GIT_TIMEOUT = 10
+SLIP = ("the question, an option, the recommendation or For exactly changed since the last commit and rev did not: raise "
+        "rev or commit a slip of the pen")
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
 _NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
 _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
@@ -55,19 +63,18 @@ _BULLET = re.compile(r"[-*] (?:\*\*)?CEO-([0-9]+)(?:\*\*)?(?: r[0-9]+)?(?: \([^(
 _HEADING = re.compile(r"##\s+Decisions waiting\b", re.I)
 # A template line in angle brackets: `<`, words with a space in them, `>`. Text in backticks is left out first.
 _UNFILLED = re.compile(r"<(?![\s=])[^<>\n]*\s[^<>\n]*(?<![\s=-])>")
-# Words that look like an amount of money. It errs towards asking (--plain answers it), and it cannot know an amount
-# written without a currency ("up to 500"); the CTO reads the words in the run without --write. A currency's code, its
-# short name and its singular in Hebrew or "euro" count only with a number beside them: alone they are common words.
-# Symbols and Hebrew are written as escapes: the shipped copy stays inside the merge tool's allowed text.
-_MONEY = re.compile("[\u00a3\u00a5\u20aa\u20ac]|\\$\\s?\\d|\\d\\s?\\$|\\b(?:dollars?|euros|shekels?|bucks)\\b"
-                    "|\\d\\s?[kmb]?\\s?pounds?\\b|\u05e9\u05e7\u05dc|\u05d3\u05d5\u05dc\u05e8\u05d9\u05dd"
-                    "|\u05e9(?:[\"\u05f4'\u05f3]|'')\u05d7", re.I)
-_MONEY_CODE = re.compile(r"\b(?:USD|EUR|GBP|ILS|NIS|CHF)(?![A-Za-z])")
-_CODES = "usd|eur|gbp|ils|nis|chf"
-_MONEY_BESIDE = re.compile(  # a number then the currency, or a code then the number; with or without a space
-    "(?:\\d\\s?[kmb]?|\\b(?:hundred|thousand|million|billion|grand)|\u05d0\u05dc\u05e3|\u05de\u05d9\u05dc\u05d9\u05d5\u05df)"
-    "[\\s\u05be-]*(?:%s|dollars?|euros?|shekels?|bucks|quid|cents?|\u05d3\u05d5\u05dc\u05e8|\u05d9\u05d5\u05e8\u05d5"
-    "|\u05d0\u05d9\u05e8\u05d5)(?![a-z\u05d0-\u05ea])|(?<![a-z])(?:%s)\\s*\\d" % (_CODES, _CODES), re.I)
+# A currency's word, code or sign, in any case, as a word of its own or joined to digits ("70usd", "7kusd"). A number is
+# not asked for: no list of the ways to write an amount ends, and an honest sentence costs one --plain. The Hebrew words
+# are the shekel, the dollar and the euro with their short forms, after up to three prefix letters. They are written as
+# escapes: the shipped copy stays inside the merge tool's allowed text.
+_MONEY = re.compile(
+    "[$\u00a2-\u00a5\u20a0-\u20cf]"
+    "|(?:(?<![a-z])|(?<=\\d[kmb]))(?:usd|eur|gbp|ils|nis|chf|aud|cad|nzd|jpy|cny|inr|sek|nok|dkk|dollars?|euros?|pounds?"
+    "|sterling|pence|quid|bucks?|cents?|shekels?|shekalim|francs?|yen|yuan|rupees?)(?![a-z])"
+    "|(?<![\u05d0-\u05ea])[\u05d5\u05d4\u05d1\u05dc\u05db\u05de\u05e9]{0,3}"
+    "(?:\u05e9\u05e7\u05dc(?:\u05d9\u05dd?)?|\u05e9[\"'.\u05f3\u05f4\u2018-\u201d]{0,2}\u05d7"
+    "|\u05d3\u05d5\u05dc\u05e8(?:\u05d9\u05dd?)?|\u05d3\u05d5\u05dc['\u05f3\u2019]"
+    "|\u05d9\u05d5\u05e8\u05d5|\u05d0\u05d9\u05e8\u05d5)(?![\u05d0-\u05ea])", re.I)
 
 
 class Stop(Exception):
@@ -481,33 +488,53 @@ def _write_bullets(project):
 # ------------------------------------------------------------------------------------------------------- check
 
 def _unrevised(project, asks):
-    """The open asks whose question, options, recommendation or `For exactly` differ from the last commit while `rev`
-    does not. Nothing to say where git has no answer."""
-    rel = asks_rel(project)
-
-    def git(*args):
-        done = atrio_paths.run_git(list(args), cwd=project, capture_output=True, timeout=GIT_TIMEOUT)
-        return done.stdout.decode("utf-8", "replace") if done.returncode == 0 else ""
+    """{number: "same", "changed" or "new"} of `asks` against the last commit; None where git did not answer (absent,
+    slow, or an error). "changed": the question, an option, the recommendation or `For exactly` differs and `rev` does
+    not. "new": this revision was never committed, so there is nothing to compare it with."""
+    if not asks:
+        return {}
+    names = "".join("HEAD:./%s/CEO-%d.md\n" % (asks_rel(project), n) for n in asks)
 
     def said(ask):
         return [" ".join(text.split()) for text in [ask.title] + [ask.parts.get(n, "") for n in
                 ("Options", "Recommended", "For exactly")]]
 
-    out = []
+    out = {}
     try:
-        for name in git("diff", "--name-only", "--relative", "HEAD", "--", rel).split("\n"):
-            match = _NAME.match(name.rsplit("/", 1)[-1])
-            now = asks.get(int(match.group(1))) if match else None
-            if now is None or not now.is_open():
+        done = atrio_paths.run_git(["cat-file", "--batch"], cwd=project, input=names.encode("utf-8"),
+                                   capture_output=True, timeout=GIT_TIMEOUT)
+        if done.returncode:
+            return None
+        rest = done.stdout
+        for n, now in asks.items():  # a reply for each name, in order: "<name> missing", or "<id> blob <size>", the text
+            head, _, rest = rest.partition(b"\n")
+            out[n] = "new"
+            if head.endswith(b" missing"):
                 continue
-            was = Ask(git("show", "HEAD:./" + name), now.n)
+            size = int(head.split()[2])
+            was, rest = Ask(rest[:size].decode("utf-8", "replace"), n), rest[size + 1:]
             if was.title and not any("template line" in m for _, m in was.faults) \
-                    and was.keys.get("rev") == now.keys.get("rev") and said(was) != said(now):
-                out.append(("%s/CEO-%d.md" % (rel, now.n), 1, "the question, an option, the recommendation or For "
-                            "exactly changed since the last commit and rev did not"))
-    except Exception:  # noqa: BLE001 - no git, or a git that is slow: the other checks stand
-        pass
+                    and was.keys.get("rev") == now.keys.get("rev"):
+                out[n] = "same" if said(was) == said(now) else "changed"
+    except Exception:  # noqa: BLE001 - no git, a slow one, or a reply that is not its form: no comparison was made
+        return None
     return out
+
+
+def _slipped(project, asks, write, go_on):
+    """The numbers of `asks` that changed with no new `rev`. It says where nothing could be compared; where git did not
+    answer, a command that writes stops, unless the CTO goes on (`go_on`)."""
+    found = _unrevised(project, asks)
+    if found is None:
+        why = "git did not answer, so an option may have changed since he read it"
+        if write and not go_on:
+            raise Stop("nothing was written: %s; read the asks, then add --not-compared to go on" % why)
+        print("note: %s%s" % (why, "" if go_on else "; --write will ask for --not-compared"))
+        return []
+    new = ["CEO-%d" % n for n in found if found[n] == "new"]
+    if new:
+        print("note: never committed at this revision, so nothing to compare with: %s" % ", ".join(new))
+    return [n for n in found if found[n] == "changed"]
 
 
 def check_faults(project):
@@ -522,7 +549,8 @@ def check_faults(project):
             out.append(("%s/%s" % (rel, name), 1, "the file's name is not an ID (CEO-<n>.md)"))
     for n in sorted(asks):
         out += [("%s/CEO-%d.md" % (rel, n), at, message) for at, message in asks[n].faults]
-    out += _unrevised(project, asks)
+    changed = _unrevised(project, {n: a for n, a in asks.items() if a.is_open()}) or {}
+    out += [("%s/CEO-%d.md" % (rel, n), 1, SLIP) for n in sorted(changed) if changed[n] == "changed"]
     page = _page_rel(project)
     if page is None:
         return out
@@ -661,9 +689,11 @@ def _closable(project, n):
     return path, text, ask
 
 
-def _money(words):
-    text = "\n".join(words)
-    return any(p.search(text) for p in (_MONEY, _MONEY_CODE, _MONEY_BESIDE))
+def _money(ident, words):
+    """Why these words wait for the CTO; None when they name no currency."""
+    match = _MONEY.search("\n".join(words))
+    return match and ('not written: the words hold "%s" and may name an amount of money; say --private %s, or --plain %s '
+                      "where they are fit to be public" % (match.group(), ident, ident))
 
 
 def _answer_of(ask, choice, words, private, when):
@@ -690,14 +720,21 @@ def _changed(path, text):
 
 
 def _store(project, records, when):
-    """Record [(path, old text, ask, state, public lines, private lines)] and return the numbers that were written. Of
-    each ask the private words go first, so that a failure leaves it open and never closed with its words lost. Its
-    file is read again before each write: where it changed since it was judged, it is left as it is."""
+    """Record [(path, old text, ask, state, public lines, private lines, what to say)] and return the numbers that were
+    written. A private file that cannot be read stops the whole before the first write. Of each ask the private words
+    go first, so that a failure leaves it open and never closed with its words lost. Its file is read again before each
+    write: where it changed since it was judged, it is left as it is."""
+    def kept_words(ask):
+        kept = private_file(project, ask.n)
+        return kept, _plain(_read(kept)).rstrip("\n") + "\n\n" if os.path.exists(kept) else "# CEO-%d\n\n" % ask.n
+
+    for record in records:
+        if record[5]:
+            kept_words(record[2])
     done = []
-    for path, text, ask, state, public, lines in records:
+    for path, text, ask, state, public, lines, what in records:
         if lines and not _changed(path, text):
-            kept = private_file(project, ask.n)
-            old = _plain(_read(kept)).rstrip("\n") + "\n\n" if os.path.isfile(kept) else "# CEO-%d\n\n" % ask.n
+            kept, old = kept_words(ask)
             _write(kept, old + "\n".join(["## Answer (%s)" % when] + lines) + "\n", secret=True)
             print("written %s (private)" % kept)
         if _changed(path, text):
@@ -705,6 +742,7 @@ def _store(project, records, when):
             continue
         _write(path, _close_text(text, state, public, when))
         print("written %s/CEO-%d.md" % (asks_rel(project), ask.n))
+        print("CEO-%d: %s" % (ask.n, what))
         done.append(ask.n)
     return done
 
@@ -802,21 +840,21 @@ def cmd_take(project, args):
     if args.write:
         may_write(project)
     when = _now()
-    records, bad = [], 0
-    asks = load_asks(project)
-    slipped = {file for file, _, _ in _unrevised(project, asks)}
-    open_now = len(_ordered(asks))
+    held, records, bad = [], [], 0
+    open_now = len(_ordered(load_asks(project)))
     if open_now != seen:
         print("note: he saw %d open asks, there are %d now" % (seen, open_now))
     for entry in entries:
-        ident = entry["id"]
         try:
-            path, old, ask = _judge_entry(project, entry, ids.count(ident) > 1)
-            if "%s/CEO-%d.md" % (asks_rel(project), ask.n) in slipped:
-                raise Stop("its question, options, recommendation or For exactly changed since the last commit and rev "
-                           "did not: raise rev or commit the slip, then take again")
+            held.append((entry,) + _judge_entry(project, entry, ids.count(entry["id"]) > 1))
         except Stop as why:
-            print("%s: refused: %s" % (ident, why))
+            print("%s: refused: %s" % (entry["id"], why))
+            bad += 1
+    slipped = _slipped(project, {ask.n: ask for _, _, _, ask in held}, args.write, args.not_compared)
+    for entry, path, old, ask in held:
+        ident = entry["id"]
+        if ask.n in slipped:
+            print("%s: refused: %s" % (ident, SLIP))
             bad += 1
             continue
         for word in entry["words"]:
@@ -826,23 +864,25 @@ def cmd_take(project, args):
             continue
         choice = entry["choice"]
         hidden = ask.keys["private"] == "yes" or ident in flags["private"]
-        if not hidden and ident not in flags["plain"] and _money(entry["words"]):
-            print("%s: not written: the words look like an amount of money; say --private %s or --plain %s" % (
-                ident, ident, ident))
+        money = None if hidden or ident in flags["plain"] else _money(ident, entry["words"])
+        if money:
+            print("%s: %s" % (ident, money))
             bad += 1
             continue
         public, private = _answer_of(ask, choice, entry["words"], hidden, when)
-        records.append((path, old, ask, "answered", public, private))
-        what = "his own words" if choice == "words" else "%s (%s)" % (choice, ask.options()[choice])
-        print("%s: %s: %s%s" % (ident, "answered" if args.write else "would be answered", what,
-                                "; his words go to the private folder" if private else ""))
+        what = "answered: %s%s" % (
+            "his own words" if choice == "words" else "%s (%s)" % (choice, ask.options()[choice]),
+            "; his words go to the private folder" if private else "")
+        records.append((path, old, ask, "answered", public, private, what))
+        if not args.write:
+            print("%s: would be %s" % (ident, what))
     if not args.write:
         print("nothing was written: run again with --write; an ask whose words go against its letter is named in "
               "--hold")
         return 1 if bad else 0
     done = _store(project, records, when)
     bad += len(records) - len(done)
-    for _, _, ask, _, _, _ in records:
+    for _, _, ask, _, _, _, _ in records:
         if ask.n in done and ask.keys.get("job"):
             job, _, number = ask.keys["job"].rpartition("/")
             print("CEO-%d answers the engine's question; choose the word and run: atrio_engine.py start %s --answer "
@@ -868,9 +908,11 @@ def cmd_close(project, args):
     may_write(project)
     path, old, ask = _closable(project, int(match.group(1)))
     hidden = ask.keys.get("private") == "yes" or bool(args.private)
-    if not hidden and not args.plain and _money(words):
-        raise Stop("not written: the words look like an amount of money; say --private %s or --plain %s" % (
-            args.id, args.id))
+    money = None if hidden or args.plain else _money(args.id, words)
+    if money:
+        raise Stop(money)
+    if args.state == "answered" and _slipped(project, {ask.n: ask}, True, args.not_compared):
+        raise Stop("%s: refused: %s" % (args.id, SLIP))
     when = _now()
     if args.state == "answered":
         if all(w.startswith(">") for w in words if w.strip()):
@@ -884,7 +926,7 @@ def cmd_close(project, args):
         raise Stop('a line that begins with "## " cannot stand inside a part')
     else:
         public, private = words, None
-    done = _store(project, [(path, old, ask, args.state, public, private)], when)
+    done = _store(project, [(path, old, ask, args.state, public, private, args.state)], when)
     _write_bullets(project)
     print(reminder(project))
     return 0 if done else 1
@@ -940,6 +982,8 @@ def _parser():
     def ids(one, *names):
         for name in names:
             one.add_argument("--" + name, nargs="+", default=[], action=_Ids, metavar="ID")
+        one.add_argument("--not-compared", action="store_true",
+                         help="go on where git does not answer, so that a changed option cannot be seen")
 
     sub("line", cmd_line, "print the reminder line")
     one = sub("new", cmd_new, "make the next ask's file")
