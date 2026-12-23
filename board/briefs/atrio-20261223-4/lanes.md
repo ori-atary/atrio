@@ -1,0 +1,18 @@
+# Lanes of brief atrio-20261223-4: one list of everything that needs the CEO
+
+The design directive and the form of an ask are the Architect's, in the installation's private folder; the workers' briefs name them. D1 to D19 are the directive's lines.
+
+- **Asks1** (part P1): `issue/atrio-20261223-4-asks1`, from `main`. Class high: what it takes down as the CEO's answer can authorise work.
+- **Asks2** (part P2, the start text of the CTO's window) and **Asks3** (part P3, requests that can be read, lanes that name them): side by side, on Asks1's reviewed head. Before Asks2 the Architect says whether the change of the start text needs a new signing run.
+
+### Contract: lane Asks1
+- Serves: 179
+- Challenge: IDs in the board's bullets only, as today, was the smaller road; refused, because an answered bullet goes, and a closed ID could then not be told from an unknown one. A page for each old backlog item: refused, nobody reads them.
+- May touch: `tools/atrio_asks.py` (new), `tools/atrio_check.py`, their tests, the shipped copies in `skills/atrio/tools/`, `skills/atrio/atrio_adopt.py` (its list of shipped files), and the lists and pages in `docs/` that must name a new tool. No `.claude/` path, no standard, no role skill, no template (that is Asks3), no gauge (Asks2).
+- Requires: the form of an ask and of the answers message; the directive's lines D1 to D10 and D15 to D19.
+- Ensures: 1. The five commands of D1 and no others, each with tests. 2. An answers message changes nothing before `--write`; with it every entry that holds is recorded with the words unchanged, and each bad entry (unknown, closed, another revision, no such letter, given twice, a cut message, another project) is refused with its reason and nothing is guessed. 3. The directive's whole proof as one test in a throwaway project: five open asks, three answered in one turn, two left in the line, bullets equal to the files. 4. Words that look like an amount of money are not written before the CTO says where. 5. `atrio_check.py --board` reports what D8 names, and says nothing where the program is absent. 6. The merge tool and the board's check are not disturbed by the two new subfolders, shown by a test.
+- Invariants: the program commits nothing, starts no background work and never overwrites an ask; the rules of an ask stand in one place; old records stay valid.
+
+## Lane states
+
+- 2026-12-23 08:29 UTC Brief taken (`atrio-20261223-4/tl/1`). Lane Asks1 runs, one worker; it shares no file with the engine. It shares the record check with lane GuardFit's second part: whichever lands second is laid on the first. Estimate for P1: 2M tokens, two hours with its review, my guess.
