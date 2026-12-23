@@ -109,6 +109,27 @@ def test_a_protected_path_stays_refused(root, scratch, command):
     refused(bash, root, command.format(s=scratch, r=root.as_posix()))
 
 
+@pytest.mark.parametrize("command", [
+    "cd {s} && mv .claude {r}/",
+    "cd {s} && mv .claude {r}",
+    "cd {s} && mv .claude/x.json ../repo/docs",
+    "cd '{s}' && mv -t {r} .claude",
+    "cd {s} && mv --target-directory={r} .claude",
+    'cd {s} && bash -c "mv .claude {r}/"',
+    "cd {s} && cp notes.md {r}/ && echo x > .claude/x.json",
+    "cd {s} && cp -t {r}/docs notes.md; echo x > .claude/x.json"])
+def test_a_move_or_copy_into_the_main_checkout_keeps_the_old_reading(root, scratch, command):
+    assert "governing" in refused(bash, root, command.format(s=scratch, r=root.as_posix()))
+
+
+@pytest.mark.parametrize("command", [
+    "cd {s} && mv .claude 'sub dir/'",
+    "cd {s} && cp {r}/docs/a.md .claude/x.json",
+    "cd {s} && cp notes.md ../elsewhere && echo x > .claude/x.json"])
+def test_a_move_or_copy_elsewhere_is_still_read_in_its_folder(root, scratch, command):
+    bash(root, command.format(s=scratch, r=root.as_posix()))
+
+
 # -- item 173: a tool the guard does not know is judged by the shape of its input --------------------------------
 
 def both(root, tool, agent=W, **tool_input):

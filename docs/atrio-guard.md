@@ -402,7 +402,8 @@ determined agent.
   stays when the rest holds `cd`, `pushd`, `popd` or their PowerShell names, `eval`, `source` or `.`, `env -C`,
   `--chdir`, `-execdir` or `-okdir`, even as a word of a text, or a lone `&` (what stands before it runs apart, the
   `cd` with it), and with `;`, `||` or a new line in place of the `&&`, a variable or a relative path, and in
-  PowerShell. A `settings.local.json` stays refused everywhere. Limits, named: a change of folder written so that
+  PowerShell. It stays too where a move or a copy in the command (`mv`, `cp` and their kin) writes to the main
+  checkout or a path in it, a worktree included. A `settings.local.json` stays refused everywhere. Limits, named: a change of folder written so that
   none of these words shows, and a folder removed between the guard's check and the shell's `cd`.
 - **Folders:** `rm`, `mv`, `Remove-Item`, `Move-Item` and the renames (`Rename-Item`, `rni`, `ren`, `rename`) are also
   refused on a folder or file that holds protected files (`rm -rf skills/atrio`, `mv .claude ...`, `Rename-Item

@@ -929,6 +929,20 @@ def _leading_folder(hook):
     return os.path.normpath(folder)
 
 
+def _writes_into_root(command, folder, root):
+    """True when a move or a copy of the line names the main checkout, or a path in it, as a place it writes to, its
+    relative names read against `folder`."""
+    live = _real(root)
+    for program, args in _flat(command)[0]:
+        if program not in MOVES + WRITES_LAST_ARG + PS_SLOTS_BOTH + PS_SLOTS_DEST:
+            continue
+        for name, removed in _program_targets(program, args):
+            text = None if removed else _join(folder, name, "Bash")
+            if text is not None and _inside(_real(tp.from_git_bash(text)), live):
+                return True
+    return False
+
+
 def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None):
     """Raise Refuse when a command line writes a settings.local.json (anywhere) or a path of one of `classes`. With
     `whole_repo` (the name of an agent), any path the scanner places inside the repository is refused too, the root
@@ -953,6 +967,8 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None
     cwd = hook.get("cwd")
     bases = [cwd if isinstance(cwd, str) and os.path.isabs(cwd) else root]
     home = _leading_folder(hook)
+    if home and _writes_into_root(command, home, root):
+        home = None  # the usual reading stays
     if home:
         bases = [home]  # the line runs there or not at all
     for target in () if home else _cd_targets(command):
