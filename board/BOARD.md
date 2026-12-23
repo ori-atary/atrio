@@ -1,14 +1,15 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 10:30 local.
+Refreshed: 2026-12-23 15:40 local.
 
 ## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-14. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-15. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- CEO-12 (request 175, action): Sign in once on the Linux side of this PC, for the benchmark runs on the subscription; the exact lines are in the CTO window. So what: the short proving session at about 14:30 and every counted run wait for it, the rest goes on; signing out afterwards withdraws it.
+- CEO-12 (request 175, action): Sign in once on the Linux side of this PC, for the benchmark runs on the subscription; the exact lines are in the CTO window. So what: the short proving session and every counted run wait for it, the rest goes on; signing out afterwards withdraws it.
 - CEO-13 (request 182): What is the name of the status command? Options: (A) `/atrio-status`, (B) `/status`. Recommended: `/atrio-status`. So what: in the terminal `/status` is already a command of the program itself, and ours would take its place; only the name waits for this, the build goes on.
+- CEO-14 (request 175): May the CTO make the VS Code panel look at the project less often while benchmark runs are timed? Options: (A) Yes, for the runs. The CTO sets two of the panel's settings on this PC before the first timed run and takes them out after the last one; meanwhile the panel can be some minutes behind. (B) No, leave it. The panel stays quick, and its work can make a timed run look slower than it is. Recommended: Yes, for the runs. So what: each window with this project open does this work, also while the panel is hidden; the lasting mend comes with the next version of the panel.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
