@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: longer forms at `43cf4dcd` and `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-24, 00:27 local (booted in place after a compaction; `/cto/39` answered by `/architect/126` and `/127`; section 86).** Generation 3.
+**Last event covered: 2026-12-24, 00:31 local (`tl/241` answered by `/architect/128`).** Generation 3.
 **The engine's test version** is `505dc40b` on `issue/atrio-20261223-1-never` (local), frozen (review `board/reviews/issue-atrio-20261223-1-never-505dc40b.md`, suite green). Counted runs only after a clean free chain read against the private `gate-list.md` (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`).
 **The PC is free until the first long run** (the CTO, 2026-12-23, 22:38; the CTO tells me before it starts). From then on: no tests, no proofs, no heavy helper, no wide file search here.
 **`main`:** lane Parts (`atrio-20261223-5`, `f2c062aa`; no hold from me) merges after the practice, on the CTO's word; lane Asks1 (`8df22098`, its review stands) on a quiet PC after the clean chain; PR 14 after the test version.
@@ -12,7 +12,7 @@ git: longer forms at `43cf4dcd` and `e2ce9d6`. Public: name a file outside the r
 
 **Next, in order:**
 0. **Brief `atrio-20261222-22`, 2.9's team engine** (built under `atrio-20261223-1`). All papers: the private folder `team-engine/`. **`joined-2.md` is the lanes' contract,** now to section 86 (only I change it; a later section wins); `task-command.md` where no later section wins. A change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`). **The TL's head comes before all else.**
-   (a) **`505dc40b` is frozen** (84, 85); I have nothing to read on it. Its review's four should-fixes are owed before `main`. Known, with no exception: the label of a question is untrue where a wish was taken for one and built; if the chain's readers find it, line 4 is a no and the mend goes first (`/cto/39`; the sentence lies ready in 86), else it is owed before `main`. A further head: only its difference from `505dc40b`.
+   (a) **`505dc40b` is frozen** (84, 85); I have nothing to read on it. Its review's four should-fixes are owed before `main`. Known, with no exception: the label of a question is untrue where a wish was taken for one and built; if the chain's readers find it, line 4 is a no and the mend goes first (`/cto/39`; the sentence is in 86), else it is owed before `main`. The TL builds it on a side branch from `505dc40b`, with should-fixes 1, 2 and 4 if small (`tl/241`). Trial D: seen only in the tests. A further head: only its difference from `505dc40b`.
    (a2) **The whole free chain runs again on it in the night,** with trials A, B and E; C stands; the kill file beside it, green before a counted run. The first chain (`991b0d16`) was not clean at lines 4, 5 and 6. Fresh readers of the CTO read it, **not I: I designed the engine. When the CTO sends the filled page I check it against the contract,** lines 10 and 11 too. No further exception to a STOP line is given (`/cto/33`, `/34`, `/38`, all in `gate-list.md`). After it the three bugs run once more, then the first long run;
    (b0) `/atrio-status` and the log of decisions (items 182, 183): `docs/consults/atrio-20261222-22-5.md`, lanes A and B in brief `atrio-20261223-6`; the CEO's corrections of the first page made by hand come to me before lane C. After the merge `docs/architecture.md` and `docs/INDEX.md` are mine;
    (b) **the order in `/cto/30`:** item 153, `docs/consults/atrio-20261222-22-3.md` (after the release of 2.9; then convention 11, finding A21, a forward line on consult `-22-15` and the rule in `docs/architecture.md` are mine); the records on a branch `board`, `docs/consults/atrio-20261222-22-4.md` (parts 1 and 3 once the asks' first lane is on `main`, part 2 and the move after the engine is; then rule 6 of `docs/architecture.md` and `docs/merge-tool.md` are mine);
@@ -46,13 +46,13 @@ No helper runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the TL: `atrio-20261222-22/architect/98` (the runner's fresh start), `/114`, `/115`, `/117`, `/124`, `/126` (the mended sentence). To the CTO: none. To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key).
+To the TL: `atrio-20261222-22/architect/98` (the runner's fresh start), `/114`, `/115`, `/117`, `/128` (the sentence in a commit of its own). To the CTO: none. To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key).
 
 ## Message ids handled since the last hand-over
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/39`, all done or taken. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`.
-- The TL, `atrio-20261223-1/tl/`: 217, 222, 225, 229, 230, 232, 236, all answered or taken.
+- The TL, `atrio-20261223-1/tl/`: 217, 222, 225, 229, 230, 232, 236, 241, all answered or taken.
 - Earlier ids: this file at `f9cd015a` (the last hand-over; `/cto/27` to `/31`, `tl/151` to `/215`, `atrio-20261223-4/tl/` 4, 5, 8, `atrio-20261223-2/vscode-tl/12`), `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/128`; `-23-5/architect/2`; `-23-4/architect/3`; `-23-2/architect/6`; `seat/architect/39`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`; `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`. Older: at `e2ce9d6`.
+- Next ids of mine: `-22-22/architect/129`; `-23-5/architect/2`; `-23-4/architect/3`; `-23-2/architect/6`; `seat/architect/39`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`; `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`. Older: at `e2ce9d6`.
 
 ## Messages drafted, not sent
 None.
