@@ -5,11 +5,12 @@ Refreshed: 2026-12-23 10:30 local.
 
 ## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-13. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-14. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
 - CEO-12 (request 175, action): Sign in once on the Linux side of this PC, for the benchmark runs on the subscription; the exact lines are in the CTO window. So what: the short proving session at about 14:30 and every counted run wait for it, the rest goes on; signing out afterwards withdraws it.
+- CEO-13 (request 182): What is the name of the status command? Options: (A) `/atrio-status`, (B) `/status`. Recommended: `/atrio-status`. So what: in the terminal `/status` is already a command of the program itself, and ours would take its place; only the name waits for this, the build goes on.
 
-Coming: the words of `/status` (item 182) and of item 153.
+Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
 Answered: CEO-11, 2026-12-23: paid extra usage stays on (`2026-12-23-request-status-skill-panel-and-decision-log.md`).
 
