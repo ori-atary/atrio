@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 10:28 local: `atrio-20261223-4/tl/1`, the asks' program (P1) is begun, usable in about two hours, a guess; the retro skill is built and under review. Before it: `-22/architect/75`, the whole directive for item 179 is taken (`-22/cto/25`); the new brief `atrio-20261223-4` (TL) and `atrio-20261223-2/cto/5` (vscode TL) SENT; CEO-9 is asked: the standard's words for the asks. Handed over in place at 10:23, just before.
+Last event covered: 2026-12-23 10:30 local: CEO-1 ANSWERED, yes (`2026-12-23-yes-release-panel-0-7-0.md`, typed in the vscode TL's window); it releases once the seven public checks pass, and tells me. Before it: `atrio-20261223-4/tl/1`, the asks' program (P1) is begun, usable in about two hours, a guess; the retro skill is built and under review. Before it: `-22/architect/75`, the whole directive for item 179 is taken (`-22/cto/25`); the new brief `atrio-20261223-4` (TL) and `atrio-20261223-2/cto/5` (vscode TL) SENT; CEO-9 is asked: the standard's words for the asks. Handed over in place at 10:23, just before.
 
 ## Now
 - **THE KEY IS CLOSED UNTIL I OPEN IT, STEP BY STEP** (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`; the amounts in the private copy, `long-test/`).
@@ -12,7 +12,7 @@ Last event covered: 2026-12-23 10:28 local: `atrio-20261223-4/tl/1`, the asks' p
   - **Step 1** the three bugs, ATRIO only. **Step 2** the long test's run 1. **Step 3** runs 2 and 3. After each: my check against the same list, a word to him, and the next step's cost in money before it starts.
   - What runs without the trio runs ONCE (`2026-12-23-plain-sides-run-once.md`, `-14/cto/46`). The bench shows tasks, model and version equal to the plain runs right before each start.
 - **Times, guesses, told to him:** the new version 10:45 to 11:15; part A reviewed 12:00 to 12:45; the clean chain ended 13:30 to 14:30; three bugs 14:30 to 15:30; run 1 ended 18:00 to 20:30; runs 2 and 3 likely tomorrow.
-- **To him, always:** each delay within the hour, times marked as guesses, plain words; money only for his own API credit, no token budgets. Every message ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Decisions waiting" (CEO-1 to CEO-6 and CEO-9 open; next CEO-10). They are bullets, because his panel reads only that heading; each new ask goes there before it is asked. Soonest wanted: CEO-1.
+- **To him, always:** each delay within the hour, times marked as guesses, plain words; money only for his own API credit, no token budgets. Every message ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Decisions waiting" (CEO-2 to CEO-6 and CEO-9 open; next CEO-10). They are bullets, because his panel reads only that heading; each new ask goes there before it is asked. Soonest wanted: CEO-2.
 - **His big goal:** the trio wins the long test; then SWE-Chain as the public proof (`2026-12-23-the-big-goal-and-swe-chain.md`, item 181; no run granted).
 - **More agents side by side** (`2026-12-23-spread-the-work-over-more-agents.md`): work that waits for nothing starts now. The plan's usage resets at 17:00; time is the check there, not budget.
 - **The engine** (brief `atrio-20261223-1`, last ruling `/cto/10`, then `-22/cto/19` to `/cto/23`; contract: the private folder, `team-engine/joined-2.md`). First frozen version 22e13d6a on the local branch `issue/atrio-20261223-1-joined`; the new one is being made. The bar for a freeze: only a fault that loses or strands work, or ends a message with nothing. Before `main`, not in the paid version: the design gate's full form and time in place of token limits (section 45), part B of section 47, the open points.
@@ -51,10 +51,10 @@ Last event covered: 2026-12-23 10:28 local: `atrio-20261223-4/tl/1`, the asks' p
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261223-2/cto/5` (vscode TL).
+- None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/26`; `atrio-20261222-22/architect/75`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/47`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/34`; `atrio-20261223-1/tl/127`; `atrio-20261223-4/tl/1`; `atrio-20261223-2/vscode-tl/8`. Next brief id: `atrio-20261223-5`.
+- Up to: `seat/architect/26`; `atrio-20261222-22/architect/75`; `atrio-20261222-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-10/architect/1`; `-12/tl/33`; `-12/architect/1`; `-13/vscode-tl/15`; `-14/tl/67` and `-14/bench/47`; `-14/architect/3`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/34`; `atrio-20261223-1/tl/127`; `atrio-20261223-4/tl/1`; `atrio-20261223-2/vscode-tl/9`. Next brief id: `atrio-20261223-5`.
 
 ## Messages drafted, not sent
 - None.
