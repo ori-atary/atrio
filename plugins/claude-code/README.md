@@ -3,10 +3,10 @@
 Agents write the code. You keep the decisions. ATRIO gives Claude Code a persistent CTO, Architect and Team Lead, so
 you lead an engineering org instead of babysitting sessions.
 
-ATRIO is an operating standard and the tools that run it on Claude Code. This plugin brings its three skills: the
+ATRIO is an operating standard and the tools that run it on Claude Code. This plugin brings its four skills: the
 entry command, which sets up the three roles in your project from a short intake and a one-page charter; the
-hand-over setup, which keeps each role working across compactions in the same window; and the roadmap page your CTO
-shows you. It is experimental. The full project, its standard and its limits are at
+hand-over setup, which keeps each role working across compactions in the same window; the roadmap page your CTO
+shows you; and the retro, a look back over how the work went. It is experimental. The full project, its standard and its limits are at
 [github.com/ori-atary/atrio](https://github.com/ori-atary/atrio) and [atriostandard.com](https://atriostandard.com).
 
 ## Before you install
@@ -29,6 +29,7 @@ a scratch project, with no model; no role has run on either yet.
 | `/atrio:atrio` | The CEO's own command: sets up the trio in the project you run it in, audits an existing one, or upgrades it. The model never starts it by itself. |
 | `/atrio:compaction-roleopt` | Sets up, or checks, the hand-over cycle that lets each role survive a compaction. `/atrio:atrio` runs it for you. |
 | `/atrio:roadmap-page` | Builds the one-page roadmap from the project's own records. |
+| `/atrio:retro` | Looks back over a period, a week by default: what happened, why, and what now. |
 
 The ATRIO documentation calls the entry command `/atrio`: that is its name when it is installed with `install.py`.
 As a plugin skill it is `/atrio:atrio`.
@@ -39,7 +40,7 @@ Nothing here is hidden. ATRIO acts only when you run one of its commands. The wr
 yes at the setup.
 
 **It runs** Python scripts from this plugin (`atrio_adopt.py`, `atrio_startload.py`, the guard's check, the context
-gauge `roleopt_gauge.py`, and the roadmap scripts) with the interpreter your profile names, and `git`. It uses
+gauge `roleopt_gauge.py`, and the roadmap and retro scripts) with the interpreter your profile names, and `git`. It uses
 sub-agents of your own Claude Code session to draft the role skills, which count against your own usage.
 
 **It writes in your Claude Code folder** (`~/.claude`, or the folder `CLAUDE_CONFIG_DIR` names):

@@ -19,7 +19,7 @@ CODEX = REPO / "plugins" / "codex"
 NAME = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$")  # the portable schema's name pattern
 TOP_KEYS = {"$schema", "name", "version", "description", "author", "homepage", "repository", "license", "keywords",
             "extensions"}
-SKILLS = ["atrio", "compaction-roleopt", "roadmap-page"]
+SKILLS = ["atrio", "compaction-roleopt", "retro", "roadmap-page"]
 
 
 @pytest.fixture(scope="module")

@@ -125,7 +125,7 @@ def _rule(path):
     return value, functions
 
 
-@pytest.mark.parametrize("copy", ["install.py", "skills/roadmap-page/scripts/git_hours.py",
+@pytest.mark.parametrize("copy", ["install.py", "skills/roadmap-page/scripts/git_hours.py", "skills/retro/scripts/collect.py",
                                   "skills/compaction-roleopt/roleopt_gauge.py"])
 def test_a_copy_of_the_rule_equals_its_home(copy):
     home = _rule(TOOLS / "atrio_paths.py")
@@ -237,7 +237,8 @@ OS_PROCESS = re.compile(r"^(system|popen|exec\w*|spawn\w*|posix_spawn\w*)$")
 GIT_WORD = re.compile(r"(?:^|[\s;&|(/\\])git(?:\.exe)?(?=\s|$)", re.I)
 RAW_ON_PURPOSE = "# raw git on purpose"
 HELPERS = {"tools/atrio_paths.py", "skills/atrio/tools/atrio_paths.py", "install.py",
-           "skills/roadmap-page/scripts/git_hours.py", "skills/compaction-roleopt/roleopt_gauge.py"}
+           "skills/roadmap-page/scripts/git_hours.py", "skills/compaction-roleopt/roleopt_gauge.py",
+           "skills/retro/scripts/collect.py"}
 
 
 def _dotted(node):

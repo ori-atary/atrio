@@ -84,7 +84,7 @@ your approval ([`docs/harness-facts.md`](harness-facts.md)).
 It checks first (Python, `git`, `claude`, and on Windows Git Bash), prints its plan, then acts. A failed check changes
 nothing. Then it:
 - puts the release's `skills/` folder into `atrio-releases/<tag>/` in the config folder, where it is never changed again;
-- links each skill there into `skills/` of the config folder: `atrio`, `compaction-roleopt` and `roadmap-page`;
+- links each skill there into `skills/` of the config folder: `atrio`, `compaction-roleopt`, `retro` and `roadmap-page`;
 - creates the profile, if you have none.
 
 It changes nothing else: no settings, no hooks, no skill that is not ours. Running it again is safe.
@@ -131,7 +131,7 @@ The table, part by part, is in [`docs/facts.md`](facts.md#platforms), "Platforms
 
 **Built, not released.** [`tools/build_plugin.py`](../tools/build_plugin.py) builds a plugin from `skills/` and [`plugins/claude-code/`](../plugins/claude-code); no release
 carries it yet ([`docs/releases.md`](releases.md#how-a-release-is-cut), "How a release is cut", step 6). What will differ from the installer:
-- **The commands** are `/atrio:atrio`, `/atrio:compaction-roleopt` and `/atrio:roadmap-page`. Whether the short `/atrio`
+- **The commands** are `/atrio:atrio`, `/atrio:compaction-roleopt`, `/atrio:retro` and `/atrio:roadmap-page`. Whether the short `/atrio`
   works too has not been seen.
 - **No installer runs.** `/atrio` itself creates the profile when there is none.
 - **Two stable copies.** A plugin's folder moves at every update, so the standard is copied to `atrio/STANDARD.md` in the
@@ -185,6 +185,7 @@ Two words this page uses:
 | The role guard and the sub-agent guard ([`tools/atrio_guard.py`](../tools/atrio_guard.py)) | Armed in this repository since 2026-12-12. They stop drift and accidents; they are not a security boundary. |
 | The guards and the merge tool in another project | Built; `/atrio` copies and arms them in scratch and practice projects. A project that has a PreToolUse hook of its own cannot be armed yet. |
 | `/roadmap-page`: a CTO's roadmap page for its CEO | Built and tested. It makes one page that opens with no network. |
+| `/retro`: a look back over a period, from the project's records | Built; its collector has tests. |
 | The installer ([`install.py`](../install.py), [`install.ps1`](../install.ps1)) | Works on Windows 11. On Linux and macOS its tests pass. |
 | Releases ([`docs/releases.md`](releases.md), [`skills/atrio/RELEASE.md`](../skills/atrio/RELEASE.md)) | Six are out, from `v2.6` on 2026-12-15 to `v2.8` on 2026-12-22. |
 | The merge tool ([`tools/merge.py`](../tools/merge.py)) | The only road into `main` for code here since 2026-12-12. |
@@ -256,6 +257,8 @@ skills/                      what a release delivers: install.py links every ski
     tools/                   the delivered copy of those four scripts, held byte-equal to tools/ by a test
   roadmap-page/              /roadmap-page: a CTO's one-page roadmap for its CEO, built from a plan file
     SKILL.md, assets/, references/, scripts/   the page template, the plan's format, fill and check scripts
+  retro/                     /retro: what happened, why, what now, over a period (a week by default)
+    SKILL.md, scripts/         the method and the page's form; the script that lists the period's records
   compaction-roleopt/
     SKILL.md                 /compaction-roleopt: installs the in-place hand-over cycle
     roleopt_gauge.py         the context gauge and the seat claim: one hook script for every project

@@ -5,7 +5,7 @@
 Agents write the code. You keep the decisions. ATRIO gives Claude Code a persistent CTO, Architect and Team Lead, so
 you lead an engineering org instead of babysitting sessions.
 
-**This package is a compatibility prototype.** ATRIO runs on Claude Code. This folder packages the same three skills
+**This package is a compatibility prototype.** ATRIO runs on Claude Code. This folder packages the same four skills
 in OpenAI's portable plugin form, so that the CEO can check that Codex installs them and reads them. The skills are
 not adapted to Codex: they still set up Claude Code role windows, write Claude Code hooks into the project's
 `.claude/` settings, and launch roles with the `claude` program. Running ATRIO's roles under Codex is on the roadmap,

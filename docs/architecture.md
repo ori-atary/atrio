@@ -27,6 +27,7 @@ here changes only together with the template, on a branch, and never in a docs-o
 | `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script, the board's templates and the delivered copy of the guard's unit | `adopting.md`, `releases.md` |
 | `skills/compaction-roleopt/` | the context gauge and the skill that installs it | `gauge-failures.md`, `seat-files.md` |
 | `skills/roadmap-page/` | the roadmap page: a template, a fill script, a check | its own `SKILL.md` |
+| `skills/retro/` | the retro: a script that lists a period's records, and the form of the findings | its own `SKILL.md` |
 | `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `atrio_check.py`; the path module is also the one way the tools run git), the spend report (`atrio_spend.py`), the signing run's harness (`signing/`), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md` |
 | `install.py`, `install.ps1` | the installer | `adopting.md`, `releases.md` |
 | `plugins/`, with `tools/build_plugin.py` and `tools/plugin_check.py` | the tracked sources of the plugins (a manifest, a README, the licence), the builder that adds the skills, the check | `adopting.md`, `releases.md` |

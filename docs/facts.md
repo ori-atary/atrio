@@ -10,8 +10,8 @@ The headings of this page are fixed: other sites link to them. Each change to th
 > Agents write the code. You keep the decisions. ATRIO gives Claude Code a persistent CTO, Architect and Team Lead,
 > so you lead an engineering org instead of babysitting sessions.
 
-ATRIO is an operating standard ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) and the tools that run it on Claude Code: three skills
-(`/atrio`, `/compaction-roleopt` and, since 2026-12-14, `/roadmap-page`), a context gauge, guards and a merge tool. The licence is Apache-2.0 ([`LICENSE`](../LICENSE)).
+ATRIO is an operating standard ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) and the tools that run it on Claude Code: four skills
+(`/atrio`, `/compaction-roleopt`, `/roadmap-page` since 2026-12-14, and `/retro`), a context gauge, guards and a merge tool. The licence is Apache-2.0 ([`LICENSE`](../LICENSE)).
 
 ## Version
 

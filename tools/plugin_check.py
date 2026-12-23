@@ -16,7 +16,7 @@ and checks that the hooks still run and the gauge's own `hooks` check still pass
 
 codex: installs the built Codex plugin from a scratch local marketplace into a scratch CODEX_HOME with `codex plugin
 marketplace add` and `codex plugin add`, and checks that Codex lists it as installed with its version and that its
-three skills are in the installed copy.
+four skills are in the installed copy.
 
 Nothing here signs in, reads a credential or starts a model. Every folder it writes is a new temporary folder, and the
 user's own config folders are never touched. It prints one line per check and exits 1 when any fails. Used by the
@@ -308,10 +308,10 @@ def codex():
             version = json.load(handle)["version"]
         line = next((l for l in out.splitlines() if l.startswith("atrio@atrio-check")), "")
         check("installed" in line and version in line, "codex lists it as installed at version %s" % version, out)
-        found = [n for n in ("atrio", "compaction-roleopt", "roadmap-page")
+        found = [n for n in ("atrio", "compaction-roleopt", "roadmap-page", "retro")
                  if any(os.path.isfile(os.path.join(d, n, "SKILL.md"))
                         for d, _, _ in os.walk(os.path.join(home, "plugins")) if d.endswith("skills"))]
-        check(len(found) == 3, "the installed copy holds the three skills", ", ".join(found))
+        check(len(found) == 4, "the installed copy holds the four skills", ", ".join(found))
     finally:
         shutil.rmtree(home, ignore_errors=True)
 
