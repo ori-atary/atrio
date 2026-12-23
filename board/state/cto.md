@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23, about 13:45 local, handed over in place: `atrio-20261223-1/tl/156`: the version for the counted runs slips past 14:30, a new time follows; the trial with a refused login failed at a STOP line (19 minutes, no plain reason), its mend waits for the Architect's ruling (`tl/154`). HE IS TOLD the slip with my own guess (below).
+Last event covered: 2026-12-23 13:38 local, handed over in place at 13:36: `atrio-20261223-1/tl/156`: the version for the counted runs slips past 14:30, a new time follows; the trial with a refused login failed at a STOP line (19 minutes, no plain reason), its mend waits for the Architect's ruling (`tl/154`). HE IS TOLD the slip with my own guess (below).
 
 ## Now
 - **THE BENCHMARKS COME FIRST, ON HIS SUBSCRIPTION** (`2026-12-23-benchmarks-on-the-subscription-first.md`; `-24/cto/15` to `/cto/17`). The way is built and in its fresh review (`-24/bench/48`, `/bench/50`): the count equals the relay's in all seven runs; the network lets only the service's own host through; a limit stops a run and it goes on later. One short session in the container is left, to show the same features. Paid extra usage may be used (CEO-11); one line to him when a run first passes the plan's limit.
