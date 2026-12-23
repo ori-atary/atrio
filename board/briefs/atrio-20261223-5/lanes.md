@@ -1,7 +1,7 @@
 # Lanes of brief atrio-20261223-5: the full check in parts on GitHub, and AGENTS.md
 
 - **Parts** (A1): `issue/atrio-20261223-5-parts`, from `main`. Class high: it decides what a green check means. `check.yml` is CEO-gated: the merge needs the CEO's recorded go for its head.
-- **Wait** (A2, the merge tool waits for the check): after Parts is on `main`; the merge road, two reviews. Not open.
+- **Wait** (A2, the merge tool waits for the check): `issue/atrio-20261223-5-wait`, from Parts' reviewed head f2c062aa (`atrio-20261223-5/cto/2`). Class high, the merge road: two reviews.
 - **Agents** (B, `AGENTS.md`): the approved words from pull request 14, with it or after it. Not open.
 
 ### Contract: lane Parts
@@ -11,6 +11,25 @@
 - Requires: the consult's part 2 and part 5; each test can run without the others (unverified: step 1 shows it).
 - Ensures: 1. The time of each test on the three systems, from one real run on GitHub, summed by file, stands in this file. 2. The suite runs in parts side by side on each system; no part is chosen by hand for one system alone. 3. A last job holds the names of the tests that ran against the names of the tests that exist, for each system, and is red where one is missing, ran twice, or a part did not run. 4. A run in which one test was left out on purpose is red, and its link stands here. 5. The times before and after, from real runs.
 - Invariants: every test that runs today runs then; no secret, no token, read rights only; the plugins job stays as it is; a red test still shows its name on the run's page.
+
+### Contract: lane Wait
+- Serves: 22
+- Challenge: a longer time limit was the smaller road; it keeps this PC busy for hours at each merge, and the PC is taken by timed runs for days.
+- May touch: `tools/merge.py`, `tools/test_merge.py` or a new test file beside it, one small new module under `tools/` if it keeps `merge.py` plain, `docs/merge-tool.md` and pages in `docs/` that a change makes untrue. Not `.github/**` (a commit there ends the CEO's go), not `.claude/**`, not `tools/check_parts.py`.
+- Requires: the consult's part 2 (`docs/consults/atrio-20261222-22-2.md`); a branch named `issue/...` starts the public check as it is (unverified: the try shows it).
+- Ensures:
+  1. **A flag, `--on-github`,** makes the tool wait for the public check in place of running the suite here. Without it nothing changes: the desk's run stays the spare way. It is refused with `--local-branch`, with a project's own `required_check`, and where origin is not on GitHub.
+  2. Every check of today before the suite comes first. Then the merge commit is made, before the check, and pushed to a passing branch `issue/candidate-<slug>`; exactly that commit goes to `main` when the check is green. Its message says that the check was GitHub's.
+  3. **Green means:** the run of `.github/workflows/check.yml` for exactly this commit and this branch, started by its push, is completed with success, and its last job, which adds the parts up, is among its jobs with success. Anything else (failed, cancelled, skipped, no run, a run of another commit, an answer that cannot be read) is not green, and nothing reaches `main`. A red check names the failed jobs and the run's page.
+  4. The result is read without signing in: no token is read, asked for or sent. The questions stay well under GitHub's 60 an hour, also with other readers on the same address.
+  5. GitHub not answering, or no end within a stated time: the tool stops with one plain sentence that names the spare way.
+  6. The passing branch is deleted at every end, a refusal and Ctrl+C included; one left by a killed run is taken away by the next run. A branch that is not the tool's own is never deleted or overwritten.
+  7. `main` moved meanwhile: on the board only, today's re-merge with the marked tests; on anything else, as today, exit 3. The records are read again directly before the push, as today.
+  8. The tests that GitHub skips and this PC would run are listed by name from a real run; the tool runs them here, or the report says why it cannot.
+  9. `docs/merge-tool.md` says how it works now, with what it could let through: a fault that shows on this PC only.
+- Invariants: no weaker condition for `main`; every refusal and exit code of today stays; no new dependency; the run lock is held through the wait.
+- Tests: with a stand-in for GitHub's answers, each case of 3, 5, 6 and 7. One real try of push, wait, read and delete against GitHub, with nothing pushed to `main`; one with GitHub made unreachable. The whole suite runs on GitHub by the branch's own push, never here.
+- The way to `main`: Parts and Wait go in one merge run, on a quiet PC, with today's tool. The asks program goes after them, as the first merge through the new road.
 
 ### Lane Parts: the time of each test file before the change
 Seconds, Windows / macOS / Linux, summed by file, from run 51309840681.
@@ -70,6 +89,7 @@ Seconds, Windows / macOS / Linux, summed by file, from run 51309840681.
 
 ## Lane states
 
+- 2026-12-23 18:13 UTC Lane Wait opened on Parts' reviewed head f2c062aa (atrio-20261223-5/cto/2), one worker; contract above. Its suite runs on GitHub, on this PC only single tests by name. The order: Parts and Wait in one merge run on a quiet PC with today's tool, then the asks program as the first merge through GitHub's check. Estimate: 2M tokens, about three hours to a reviewed head.
 - 2026-12-23 13:07 UTC Lane Parts: PASS-WITH-MINORS at f2c062aa, record board/reviews/issue-atrio-20261223-5-parts-f2c062aa.md, no compaction, no must-fix, no should-fix. The CEO's go for .github/workflows/check.yml at this head is asked through the CTO (tl/2). Its one nice-to-have (a test that holds the comparison step of the last job) goes to the backlog, or with lane Wait.
 - 2026-12-23 12:39 UTC Lane Parts: the narrow mend stands at f2c062aabf9c309252af76baf51d5a10ee046596, pushed; public check 51331820824 green in 8 minutes 26 seconds, 6283 tests, each once, on the three systems. A fresh reviewer reads the round; then the CEO's go for this head is asked through the CTO.
 - 2026-12-23 12:15 UTC Lane Parts: PASS-WITH-MINORS at f5e8fd7c, record board/reviews/issue-atrio-20261223-5-parts-f5e8fd7c.md, no compaction. S2 is done: the times of all 50 files stand above. S1 (a test that never finished could count as run) and N1 to N3 are mended before the CEO's go is asked, by a fresh narrow worker; then a fresh review of the small difference.
