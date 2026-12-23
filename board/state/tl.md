@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-23 00:50 UTC: **brief `atrio-20261223-1` (the team engine, on local branches) goes before all else;** booted again in place after the compaction, under `/cto/2`. The CEO wants the long test rerunnable by about 06:00 local on 2026-12-23. Seat generation 3.
+Last event covered: 2026-12-23 00:59 UTC: **brief `atrio-20261223-1` (the team engine, on local branches) goes before all else;** booted again in place after the compaction, under `/cto/2`. The CEO wants the long test rerunnable by about 06:00 local on 2026-12-23. Seat generation 3.
 **What I owe:** 1. To the CTO: a delay at once (told, `tl/19`: ATRIO's first run about 04:45 local, 06:00 with real faults); at the freeze the head, with my word that it holds both Team Lead calls, the Architect's call and the stage 1 stop (side C opens on that and on the CTO's word). 2. To the bench ("ATRIO bench team leader"): the version as a FOLDER, with which folder goes to which path, who owns it, the setup line, and the list of first words (`ROLE: writer`, `team-lead`, `architect`, `checker`, `decider`, `teller`; "You are run"; "You are a fresh reviewer"). 3. To the Architect: the engine's next head (its attack on sections 16 and 17 reads the code from there).
 **PR 14's merge run is over (refused: the suite timed out under load);** all three are told, main is free. Run it again on a quiet machine after the test version; its verdict stands.
 Open briefs: `atrio-20261223-1` (first), `atrio-20261222-6`, `atrio-20261222-12`; `atrio-20261222-21` (the probe) is done and accepted.
@@ -24,7 +24,7 @@ Open briefs: `atrio-20261223-1` (first), `atrio-20261222-6`, `atrio-20261222-12`
 - **Joined:** `issue/atrio-20261223-1-joined`, worktree `.worktrees/atrio-20261223-1-joined`, head 636c84a2 (fault 1 mended at 1557ab04, World round 2 and Words round 4 joined; the join is not yet tested). Not in it yet: stand-in 0fc2881a, task d2cf8a28.
 - **RUNNING since 00:28 UTC: Engine round 4, a822cae786c9162b9** (Opus, fresh, IN the joined worktree): the join's tests, section 18 A Engine, section 20 (when an open point stops a job), the two leftovers after a kill (parked work in `<scratchpad>/engine-r3/wip/`). Faults of the live jobs go to it first. Round 3 (a827d58fe952917aa) has ended.
 - **LIVE JOBS: the first full set is DONE, none runs** (lane line of 00:35 UTC): merged, mended and merged, asked the Architect and merged, solved, dropped; no leftovers. Folders `<scratch>/atrio-engine-live/a` (6a4fb1cf) and `/b` (1557ab04). **Next, on round 4's head:** a new folder with `make.py <head> c`, then `live-fix` and a fresh review of live-stop's change there, to see whether section 20's words work (promised to the Architect). An answer: `start <job> --answer <n> <word> --as cto|architect [--from <file>]`; the book: `.git/atrio-engine/<job>/journal.jsonl`.
-- **Task version three DONE at fff527cb**, to be joined when the engine's builder rests (merges cleanly). **LIVE RUN of the whole command** in my background in `<scratch>/atrio-engine-live/t` (trial join 52d1299b, detached worktree `.worktrees/atrio-20261223-1-trial`, remove it after): `message.txt` in, `reply.txt` out. Faults go to a fresh task builder on `issue/atrio-20261223-1-task`. The builder's real-engine script: `<private>/team-engine/live/task-e2ego.sh` (its `e2e/` folder is in `<scratchpad>/task-r3/`).
+- **Task:** version three done at fff527cb. **RUNNING: Task round 4, aa9dd1a7b6c45be07** on `issue/atrio-20261223-1-task` (four faults of the reply; a fifth, FAULT 2, goes to it on the Architect's ruling, or at 01:25 UTC my proposal in `tl/34`: a Decider's `keep` on a passed head needs no source). **LIVE:** in `<scratch>/atrio-engine-live/t` (trial join 52d1299b in the detached worktree `.worktrees/atrio-20261223-1-trial`, remove it after) the first message ended in a needless question; the answer `message2.txt` runs in my background (id b8ju7agh5; `reply2.txt`). The real-engine script with stand-in sessions: `<private>/team-engine/live/task-e2ego.sh` and `task-e2e/`.
 - **RUNNING since 00:01 UTC: Stand-in round 2, a6d89a7d9c7b53c97** on `issue/atrio-20261223-1-standin` (0fc2881a at 00:19 UTC): section 17's scenarios, call 2 in the whole-engine tests, the kill loop on Linux (how: the last message of afde786486d908bc9; `<scratchpad>/standin/join.sh`, `run.sh`; pytest in `/work/standin/site`).
 - Words round 4 (a89cf13a) and World round 2 (75f9b5a4) are DONE and joined.
 - **The bench's plain sides run on the same Linux machine** from 02:02 to about 04:00 to 06:00 local: our tests there keep to 2 processes, the kill loop to 3 (its times go to the bench), no full suite and no merge run beside them (`tl/27`).
@@ -58,10 +58,10 @@ Private folder: `<scratch>/atrio-guardquote28-private/`. No detail of it on the 
 - None.
 
 ## Messages sent, not yet acknowledged
-- None.
+- `atrio-20261223-1/tl/34` to the Architect (when the owner is asked after a PASS).
 
 ## Message ids handled since the last hand-over
-- `atrio-20261223-1/cto/1` to `/cto/7`; `atrio-20261222-22/architect/4` to `/architect/30` (its C1 to C13 passed on); `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24/bench-tl/1`, `/bench-tl/3`. Mine: up to `atrio-20261223-1/tl/33`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/50`, `atrio-20261222-17/tl/6`.
+- `atrio-20261223-1/cto/1` to `/cto/7`; `atrio-20261222-22/architect/4` to `/architect/30` (its C1 to C13 passed on); `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24/bench-tl/1`, `/bench-tl/3`. Mine: up to `atrio-20261223-1/tl/34`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/50`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
