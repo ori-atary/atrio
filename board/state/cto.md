@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 20:37 local: `atrio-20261223-1/tl/190`: the review of c5e32790 FAILED on a neighbour of the last case; the TL now mends by one rule that must always hold, tried on every short sequence of messages and pauses; about 22:45, inside the 22:00 to 24:00 he was told. No waiver from me: the mend goes on, no answer was needed.
+Last event covered: 2026-12-23 20:38 local, the CEO is told: `atrio-20261223-1/tl/190`: the review of c5e32790 FAILED on a neighbour of the last case; the TL now mends by one rule that must always hold, tried on every short sequence of messages and pauses; about 22:45, inside the 22:00 to 24:00 he was told. No waiver from me: the mend goes on, no answer was needed.
 
 ## First, after a boot
 - **`main` is free** (`-4/tl/7`). The asks program (8df22098, reviewed) and the check in parts (f2c062aa, with his go) wait for a quiet PC, after the clean chain.
