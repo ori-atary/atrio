@@ -1,0 +1,26 @@
+# Lanes of brief atrio-20261223-3
+
+Written by the Team lead. No detail of a guard gap stands here before its fix is merged.
+
+## Lanes
+
+- **GuardFit**: `issue/atrio-20261223-3-guardfit`, from `main`. Items 172 (the two readings) and then 173, one worker: both change `tools/atrio_guard.py`. Class high. The branch stays local until its review has passed and the Team lead has looked for anything private in it.
+- **Retro**: `issue/atrio-20261223-3-retro`, from `main`. Item 123. Class standard. May be public.
+- **The push check** (item 172, last part): it still fits (`atrio-20261222-22/architect/59`), as a probe of three questions: does git's hook see the roles' pushes from every worktree; does the merge tool's push pass it without a bypass; what does it cost for each push. The engine's own pushes run without git's hooks, so the check neither needs nor counts on them. Arming it is a governing change and waits for the CEO's yes. It opens after GuardFit's first part, or beside it: it shares no code with it.
+
+### Contract: lane GuardFit
+- Challenge: most of the guard's refusals in real use stop ordinary work (consult `atrio-20261222-6-2`); tools that the guard does not know are to be judged by their input (consult `atrio-20261222-3`, ruling 1). Smaller road, a longer list of names: refused, a harness update adds tools without notice.
+- May touch: `tools/atrio_guard.py`, its shipped copy, its tests, `docs/atrio-guard.md`; for 173 also `tools/atrio_check.py` with its tests. No `.claude/` path, no role skill's hook list.
+- Requires: the two consults; the private full answer, named in the worker's brief; the bar of `board/decisions/2026-12-11-guard-review-bar.md`; the reader is frozen but for the two readings.
+- Ensures: 1. The worker's own push passes with the quiet flag. 2. A command that begins with a change into an existing folder, by a full literal path and `&&`, is read against that folder alone, where no other change of folder stands in it. 3. A replay of the real past commands: none that passed is refused now, every one newly let through is read; both counts go into this file. 4. An unlisted tool whose input names a protected path to write is refused, one that only reads passes, each with a test.
+- Invariants: nothing that `main` refuses for a governing path in the live checkout passes; the local settings file stays refused everywhere.
+
+### Contract: lane Retro
+- Challenge: the CEO asked for it (`board/decisions/2026-12-18-retro-skill.md`); a page of rules in the CTO's skill would not reach other projects.
+- May touch: a new folder `skills/retro/` with its tests, and the lists that name the shipped skills. Its `SKILL.md` is CEO-gated: the merge waits for the CEO's recorded go.
+- Ensures: 1. The skill looks back over a period, a week by default, adjustable, and reads the project's own records. 2. Each finding has the three parts: what happened, with its record; why; now what, as a principle or a system solution. 3. Its first run, on v2.8 and this week, gives a page for the CTO, outside the branch. 4. Tests for what a program does in it.
+- Invariants: no personal data, machine path or other project's internals; it writes nothing into the project but its own page.
+
+## Lane states
+
+- 2026-12-23 07:22 UTC Brief taken (`atrio-20261223-1/tl/107`). Both lanes open right after the Team lead's window has compacted.
