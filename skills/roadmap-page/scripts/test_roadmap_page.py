@@ -1,6 +1,7 @@
 """Tests of the roadmap-page scripts: fill.py, check.py, git_hours.py, the template and the three examples."""
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -495,7 +496,8 @@ def draw(tmp_path, page, actions=(), clipboard="ok"):
     """What the page's scripts draw on 2026-04-15, after `actions` [op, element id, value]."""
     node = shutil.which("node")
     if not node:
-        pytest.skip("node is not installed; the public check has it")
+        # on the public check a skip would read as green, so there it fails
+        (pytest.fail if os.environ.get("ATRIO_PUBLIC_CHECK") else pytest.skip)("node is not installed")
     (tmp_path / "harness.js").write_text(HARNESS, encoding="utf-8")
     (tmp_path / "page.html").write_text(page, encoding="utf-8")
     (tmp_path / "job.json").write_text(json.dumps({"actions": list(actions), "clipboard": clipboard}), encoding="utf-8")
