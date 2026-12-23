@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: the longer form of this file is at `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-23, 12:18 local (compacted and booted again in place).** The test version is on `issue/atrio-20261223-1-practice` (local). Read by me up to `7f76870f`, part A in it: built as ruled (`/architect/82`). Being built on top: sections 52, 53, 54 and 56 of the private `joined-2.md` (no undone part hidden after an answer; the form of a half checked right after the Writer; two mends of the tie). Then a fresh review, a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). Generation 3. **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
+**Last event covered: 2026-12-23, 13:05 local (handed over in place).** The test version is on `issue/atrio-20261223-1-practice` (local). Read by me up to `35c34d3a`: as ruled, but section 53, point 2 (the form of a half checked right after the Writer) is not built, at `8f799af1` either (section 57 of the private `joined-2.md`, `/architect/87`). Then a fresh review, a clean free chain read against `gate-list.md`, and only then paid runs (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`). Generation 3. **The PC stays light until the CTO says that the timed runs have ended** (`board/state/cto.md`): no tests, no proofs, no heavy helper here.
 **`main` is free (`-23-1/tl/14`): PR 14's run timed out, nothing merged; it runs again after the test version.**
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
 (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`).
@@ -11,18 +11,16 @@ git: the longer form of this file is at `e2ce9d6`. Public: name a file outside t
 **Next, in order:**
 0. **Brief `atrio-20261222-22`, 2.9's team engine** (built under brief `atrio-20261223-1`, to the TL). All papers are in the private folder `team-engine/`. **`joined-2.md` is the lanes' contract** (only I change it; a later section wins; its headings say what each holds); `task-command.md` is contract too, where no later section wins. A change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`): done for section 45 (`atrio-20261223-2/architect/4`).
    **NEXT. `/cto/18`: not one by one; helpers as useful. The TL's head comes before all else.**
-   (a) **the last piece's difference** (from `7f76870f` on), read against sections 52, 53, 54 and 56, when the TL sends it; before the clean chain;
+   (a) **the rest of the last piece,** from `35c34d3a` on, when the TL sends its head: `8f799af1` (section 54, two mends of the tie), section 53 point 2, the new page text and its trial (section 57); before the clean chain;
    (b0) **NEXT, after the engine's questions: `/cto/28`,** one design for `/status` in every trio (item 182) and one log of all decisions (item 183): the CEO's words and his order of sections in `board/decisions/2026-12-23-request-status-skill-panel-and-decision-log.md`, the ruling in brief `atrio-20261222-22`;
    (b) **`/cto/27`'s two directives stand:** item 153, `docs/consults/atrio-20261222-22-3.md` (`/architect/85`; it waits for the asks and retro lanes; after its merge convention 11 and finding A21 are mine); the records on a branch `board`, `docs/consults/atrio-20261222-22-4.md` (`/architect/86`; the move after the engine is on `main`; after it rule 6 of `docs/architecture.md` and `docs/merge-tool.md` are mine). `/cto/21` and `/cto/22` are closed; time in place of tokens comes before `main`;
-   (b2) **item 179 is with the TL** (brief `atrio-20261223-4`, parts P1 to P3 of `asks-design.md`; the form `asks-form.md`). The words for STANDARD §13 have the CEO's yes (CEO-9), for the next `/atrio` window;
-   (b3) **`/cto/18`'s drafts are done** (`/architect/76`): `rest-29.md` (talk, the pages, public interfaces) and `scale.md` (item 176). They wait for the CTO; nothing binds. On his release: section 3 of `docs/architecture.md`; `docs/project-map.md` when the engine is on `main`;
-   Done today: `/cto/15` (section 45, for the branch after this version), `/cto/19` (47), `/cto/20` (`gate-list.md`).
+   (b2) item 179 is with the TL (brief `atrio-20261223-4`, `asks-design.md`, `asks-form.md`); STANDARD §13's words have the CEO's yes (CEO-9), for the next `/atrio` window;
+   (b3) the drafts `rest-29.md` and `scale.md` wait for the CTO (`/architect/76`); nothing binds. On his release: section 3 of `docs/architecture.md`; `docs/project-map.md` when the engine is on `main`;
    (c) **owed before `main`:** section 51 point 4 (two small ones), section 53's last line (a missing file is found by its ending), section 55 (the reply), call 2's text to the Teller (section 50), section 24 C with the points 19 to 27 of sections 25 to 30, 31 F, the parts B of 18, 19 and 22, and section 39 (an empty word at a passed job; old tests hidden in part). Read by me: the engine, the task command, the guard's removal rule; not: world, run, leash, setup, the prompts, most tests;
    (d) `docs/architecture-rules.json`: the draft stands in `team-engine/architecture-rules.json` (14 rules, checked with the engine's functions); it goes to `docs/` with the engine's merge, with its `INDEX.md` line and a word in `docs/architecture.md`; (e) the consult on a `dev` branch, `docs/consults/atrio-20261222-22-2.md` (the full check in parts on GitHub; `dev` second), gets a forward line when it is ruled; (f) the public text `docs/consults/atrio-20261222-22.md`: no benchmark figure, no guard gap.
    Nobody who designs or builds sees a task or result of the long test.
 0b. **Consult `atrio-20261222-20` stays on disk, NEVER committed as it is;** the CEO's change is its newest forward line.
 1. **When item 87 (PR 11) merges:** convention 11's "Held by: nothing yet" becomes true words. **When PR 14 has merged:** its page's line in `docs/INDEX.md` (`docs/proposals/harness-capability-map.md`); I read its sections 1 to 4 at `c2be42da`, not 5 to 7.
-3. **The rest of 2.9:** drafted, see 0 (b3).
 4. **The guard:** items 172 and 173 are built under brief `atrio-20261223-3`; my answer on the push check: `/architect/59`. Its place among git's hooks needs the CEO's yes.
 5. Item 153 has the CEO's yes (CEO-4): with (b) (2), a forward line on consult `-22-15`, and the rule in `docs/architecture.md`.
 6. At my next new start (not a compaction): `b_split.py` against 73,034 tokens.
@@ -52,14 +50,14 @@ No helper runs.
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-`atrio-20261223-2/architect/4` to the vscode Team Lead.
+`atrio-20261222-22/architect/87` to the TL (section 57); `atrio-20261223-2/architect/5` to the vscode Team Lead (the records' key). `atrio-20261223-2/architect/4` to the vscode Team Lead.
 
 ## Message ids handled since the last hand-over
-- The CTO: `atrio-20261222-22/cto/15` to `/cto/28`, taken; `/cto/28` is work, see (b0). Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `atrio-20261223-2/cto/1` (see (a)); the hold `benchmark-figures`, no id.
-- The TL, of `atrio-20261223-1`: `tl/71` to `/73`, `/75` to `/80`, `/82` to `/84`, `/87`, `/90`, `/91`, `/94`, `/97`, `/100`, `/103`, `/106`, `/109`, `/112`, `/115`, `/116`, `/120`, `/122`, `/124`, `/125`, `/128`, `/129`, `/132`, `/134`, `/136`, `/138`, `/140` to `/142`, `/145` to `/147`, all answered or taken (`/74` went to the CTO only; no `/81`, `/85`, `/86`, `/88`, `/89`, `/92`, `/93`, `/95`, `/96`, `/98`, `/99`, `/101`, `/102` seen).
-- The TL, of `atrio-20261223-4`: `tl/2`, `tl/3`, answered. The bench TL: none. The vscode Team Lead: `atrio-20261223-2/vscode-tl/8`, answered.
-- Earlier ids: this file at `ce3dee81` (`tl/44` to `/69`), `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/88`; `-23-4/architect/2`; `-23-2/architect/5`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
+- The CTO: `atrio-20261222-22/cto/27` (done), `/cto/28` (work, see (b0)). Standing or owed from before: `atrio-20261222-22/cto/8` (point 3, item 176), `atrio-20261223-2/cto/1` (a change to the journal's fields goes to the vscode Team Lead too); the hold `benchmark-figures`, no id.
+- The TL, of `atrio-20261223-1`: `tl/134`, `/136`, `/138`, `/140` to `/142`, `/145` to `/148`, all answered or taken.
+- The vscode Team Lead: `atrio-20261223-2/vscode-tl/12`, answered. The TL of `-23-4` and the bench TL: none.
+- Earlier ids: this file at `94b48441` (`cto/15` to `/26`, `tl/71` to `/132`, `-23-4/tl/2` and `/3`, `vscode-tl/8`), `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
+- Next ids of mine: `-22-22/architect/89`; `-23-4/architect/2`; `-23-2/architect/6`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`;
   `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`; `seat/architect/27`. Older briefs: at `e2ce9d6`.
 
 ## Messages drafted, not sent
@@ -72,6 +70,7 @@ The scratch folder: `doccheck.py`, `linkcheck.py`, `b_split.py`, `taskread/` (pr
 
 ## Honest misses
 - 2026-12-23: I called an empty word impossible at one place without trying it; the reviewer reached it. A proof's list of cases holds the empty and the missing one.
+- 2026-12-23: I sent a message naming a file whose commit had failed; and wrote a time not taken from `date`. The commit is seen first, then the message goes.
 
 ## Lessons
 - A check that finds nothing is tried on a known-bad input, and stops the commit by its exit code in the same chain, never through a pipe.
