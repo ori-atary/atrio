@@ -428,6 +428,7 @@ class Node {
   addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
   fire(type) { (this.listeners[type] || []).forEach(fn => fn({ preventDefault() {}, key: '' })); }
   focus() { document.activeElement = this; }
+  get offsetHeight() { return this.className === 'st-bar' ? 90 : 0; }
   select() { this.selected_all = true; }
   querySelectorAll() { return []; }
 }
@@ -439,6 +440,7 @@ const dataNode = new Node('script');
 dataNode.appendChild(text(/<script type="application\/json" id="roadmap-data">([\s\S]*?)<\/script>/.exec(page)[1]));
 const document = {
   activeElement: null,
+  documentElement: new Node('html'),
   createElement: tag => new Node(tag),
   createTextNode: text,
   getElementById(id) {
@@ -456,6 +458,7 @@ const navigator = {};
 if (job.clipboard !== 'none') navigator.clipboard = { writeText: t => job.clipboard === 'refused' ? Promise.reject(new Error('refused')) : (copied.push(t), Promise.resolve()) };
 const sandbox = { document, navigator, Date: FixedDate, listeners: {} };
 sandbox.window = sandbox;
+sandbox.ResizeObserver = class { constructor(fn) { this.fn = fn; } observe() { this.fn(); } };
 sandbox.addEventListener = (type, fn) => { sandbox.listeners[type] = fn; };
 vm.createContext(sandbox);
 const scripts = [...page.matchAll(/<script(?: id="roadmap-core")?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
@@ -480,14 +483,18 @@ function drawn(n) {
     if (op === 'print') { sandbox.listeners[id](); continue; }
     const n = document.getElementById(id);
     if (!n) throw new Error('no element ' + id);
-    if (op === 'pick') { walk(app, o => { if (o.name === n.name) o.checked = false; }); n.checked = true; n.fire('change'); }
+    if (op === 'pick') {
+      const was = n.checked; walk(app, o => { if (o.name === n.name) o.checked = false; }); n.checked = true;
+      n.fire('click'); if (!was) n.fire('change');
+    }
     else if (op === 'type') { n.value = value; n.fire('input'); }
     else if (op === 'click') { if (!n.disabled) n.fire('click'); }
     await new Promise(r => setImmediate(r));
   }
   let selected = null;
   walk(app, n => { if (n.selected_all) selected = n.value; });
-  process.stdout.write(JSON.stringify({ drawn: drawn(app), copied, selected, focused: document.activeElement && document.activeElement.id }));
+  process.stdout.write(JSON.stringify({ drawn: drawn(app), copied, selected, focused: document.activeElement && document.activeElement.id,
+    scrollPadding: document.documentElement.style.scrollPaddingBottom || null }));
 })().catch(e => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
 """
 
@@ -828,6 +835,24 @@ def test_leave_it_open_holds_against_words_typed_and_says_so(tmp_path):
     assert by_id(got["drawn"], "words-CEO-4")["value"] == TYPED[0][2]
 
 
+@pytest.mark.parametrize("first", [
+    TYPED + [["pick", "pick-CEO-4-open", None]],
+    [["pick", "pick-CEO-4-open", None]],  # on an untouched ask, where it is shown as chosen already
+    [["pick", "pick-CEO-4-A", None], ["pick", "pick-CEO-4-open", None]],
+], ids=["after-words", "untouched", "after-a-letter"])
+def test_typing_never_undoes_leave_it_open_that_he_picked(first, tmp_path):
+    more = [["type", "words-CEO-4", "a note."], ["type", "words-CEO-4", " "], ["type", "words-CEO-4", "a note"]]
+    got = draw(tmp_path, filled(status()), first + more + [["click", "copy", None]])
+    assert state(got["drawn"], "CEO-4") == ([""], "Your words are not sent: you chose to leave CEO-4 open.", NONE)
+    assert got["copied"] == []
+
+
+@pytest.mark.parametrize("back,chosen", [("words", "words"), ("A", "A")])
+def test_from_leave_it_open_he_gets_back_by_picking(back, chosen, tmp_path):
+    actions = [["pick", "pick-CEO-4-open", None]] + TYPED + [["pick", "pick-CEO-4-" + back, None]]
+    assert state(draw(tmp_path, filled(status()), actions)["drawn"], "CEO-4") == ([chosen], "", ONE)
+
+
 def test_a_letter_keeps_its_words_and_erased_words_choose_nothing(tmp_path):
     page = filled(status())
     got = draw(tmp_path, page, [["pick", "pick-CEO-4-A", None]] + TYPED + [["type", "words-CEO-4", " "]])
@@ -1044,6 +1069,91 @@ def test_the_status_chart_is_named_as_its_heading(tmp_path):
     plan["timeline"]["title"] = "My own title"
     chart = by_class(draw(tmp_path, filled(plan))["drawn"], "chart")[0]
     assert chart["attrs"]["aria-label"] == "The timeline ahead"
+
+
+# ---- blank texts, the later day, the bar, and what the check says ----
+
+@pytest.mark.parametrize("path,value,word", [
+    (("status", "where", "remains"), [""], "status.where.remains[0]"),
+    (("status", "happened", "all"), [""], "status.happened.all[0]"),
+    (("status", "short", "sentences"), ["", "", ""], "status.short.sentences[2]"),
+    (("status", "asks", "items", 0, "question"), "  ", "items[0].question"),
+    (("status", "asks", "items", 3, "options", 0, "costs"), " ", "options[0].costs"),
+    (("status", "risks", "stale"), {"asOf": "2026-04-01", "olderThan": "\n\t"}, "stale.olderThan"),
+    (("title",), " ", "title"),
+])
+def test_check_refuses_a_blank_text(path, value, word):
+    plan = status()
+    at = plan
+    for step in path[:-1]:
+        at = at[step]
+    at[path[-1]] = value
+    errors = err_of(plan)
+    assert any(word in e and "is a blank text" in e for e in errors), errors
+
+
+def test_an_empty_text_that_is_in_no_list_is_as_one_left_out():
+    plan = status()
+    plan["note"] = plan["timeline"]["lanes"][0]["rows"][0]["sub"] = ""
+    assert not err_of(plan)
+
+
+@pytest.mark.parametrize("label,word", [(None, "As of"), ("Then", "Then")])
+def test_an_hours_axis_opened_later_does_not_call_its_day_today(label, word, tmp_path):
+    plan = status()
+    plan["timeline"] = example("timeline-hours.json")["timeline"]
+    plan["timeline"]["axis"].pop("nowLabel", None)
+    if label:
+        plan["timeline"]["axis"]["nowLabel"] = label
+    drawing = draw(tmp_path, filled(plan))["drawn"]
+    assert [words_of(n) for n in by_class(drawing, "now") if "tick" in n["className"]] == [word]
+
+
+def test_what_takes_the_focus_is_scrolled_clear_of_the_bar(tmp_path):
+    assert draw(tmp_path, filled(status()))["scrollPadding"] == "102px"  # the bar's height and a gap
+
+
+def test_the_charts_texts_take_their_direction_from_themselves(tmp_path):
+    name = "\u05e9\u05dc\u05d1"
+    plan = status()
+    lane = plan["timeline"]["lanes"][0]
+    lane["name"] = name + " 1"
+    lane["rows"][0].update(label=name + " 2", sub=name + " 3")
+    chart = by_class(draw(tmp_path, filled(plan))["drawn"], "chart")[0]
+    labels = by_class(chart, "label")
+    for found, text in ((by_class(chart, "band"), " 1"), ([s for x in labels for s in by_tag(x, "span")], " 2"),
+                        ([s for x in labels for s in by_tag(x, "small")], " 3")):
+        assert any(name + text in words_of(n) for n in found), text
+    rule = re.search(r"([^{}\n]+)\{unicode-bidi:plaintext\}", TEMPLATE.read_text(encoding="utf-8")).group(1).split(",")
+    assert {".st-road .label span", ".st-road .label small", ".st-road .band"} <= set(rule)
+
+
+def test_the_refusal_of_a_wrong_value_names_its_ask():
+    plan = status()
+    ask(plan, "CEO-4")["blocks"] = "yes"
+    errors = err_of(plan)
+    assert len(errors) == 1 and errors[0].startswith("ask CEO-4: status.asks.items[") and "blocks must be" in errors[0]
+
+
+def test_data_md_says_that_blocks_is_not_written_as_in_the_asks_file():
+    text = (SKILL / "references" / "data.md").read_text(encoding="utf-8")
+    assert "the file writes `blocks` as `yes` or `no`, the plan as `true` or `false`" in text
+
+
+def test_check_warns_of_a_day_of_writing_after_today():
+    plan = status()
+    plan["asOf"] = "2026-04-15"
+    assert not run_check(plan)[1]
+    plan["asOf"] = "2026-04-16"
+    lines, warnings, errors = run_check(plan)
+    assert not errors and len(warnings) == 1 and "after today" in warnings[0]
+
+
+def test_check_warns_where_we_are_has_what_remains_and_no_text():
+    plan = status()
+    del plan["status"]["where"]["text"]
+    lines, warnings, errors = run_check(plan)
+    assert not errors and warnings == ['status.where has no text: the page says "not said"']
 
 
 # ---- git_hours.py ----
