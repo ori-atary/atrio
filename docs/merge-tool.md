@@ -153,7 +153,7 @@ alias for the host is not recognised. A copy of the tool that `/atrio` put into 
 
 **Reading the answer.** The tool asks GitHub's public API without signing in: no token is read, asked for or sent,
 so this works for a public repository only. It asks first after a minute and then every two and a half minutes, at
-most 25 questions in an hour, against GitHub's limit of 60 an hour for one address. When others on the address have
+most 30 questions in an hour, against GitHub's limit of 60 an hour for one address. When others on the address have
 used the limit up, it waits for the time GitHub names.
 
 **GitHub not answering** stops the run (exit 2) with one sentence that names the spare way: five questions in a row
@@ -175,9 +175,17 @@ which record the merge rests on refuse the run, because the checked commit names
 
 **What it could let through that the suite here would stop:** a fault that shows on this computer only, such as one
 that depends on its programs, settings, paths or load. GitHub's runners are not this computer. Tests that skip
-themselves on GitHub's Windows runner for a reason other than `needs_claude` are not run here; on the run of
-2026-12-23 there were five, and each gave a reason that holds on Windows here too (git refusing a name, a disk that
-ignores case, a test for Linux and macOS). Going the other way it is stricter: the merge result is tested on Ubuntu
+themselves on GitHub's Windows runner for a reason other than `needs_claude` are not run here. On the run of
+2026-12-23 there were five, and each gave a reason that holds on Windows here too:
+
+- `tools/test_merge.py`, `test_a_crafted_name_never_merges`, for the names `docs/a:b.md`, `docs/trailing.` and
+  `docs/.git/hooks/x` (three tests: git refuses the name);
+- `skills/atrio/test_atrio_startload.py`, `test_the_memory_folder_is_found_by_its_exact_name_only` (the disk ignores
+  case);
+- `tools/test_atrio_guard_helpers.py`, `test_a_lone_backslash_names_no_file_on_linux_or_macos` (a test for Linux and
+  macOS).
+
+No test of the suite carries `needs_claude` today, so the run here selects none. Going the other way it is stricter: the merge result is tested on Ubuntu
 and macOS as well, before `main` moves. The workflow that judges is the one in the merge result; a change to it is
 CEO-gated.
 
@@ -325,7 +333,8 @@ reviewed again.
 ## Every refusal
 
 Each refusal to merge prints `REFUSED: <reason>` and exits 2. The only thing a refusal changes is the fetched
-remote-tracking refs.
+remote-tracking refs; with `--on-github`, a refusal after the push of the passing branch has also made the merge commit
+public and started a run on GitHub (the branch itself is deleted).
 A run that ends by itself always removes its own scratch worktree; a run that is killed cannot, and the next run
 removes it ("The run lock"). The tool never prunes any other worktree's entry, and a failed clean-up is a warning,
 never a failure after a push. (A re-run that finds the branch already merged is not a refusal to merge: it may still
@@ -634,7 +643,8 @@ lists tracked files or opens a path under `board/` marks it.
 
 - When `origin/main` already holds the head, the tool reports "already merged" and only retries the fast-forward.
   That run takes the lock like any other.
-- Exit 3 and exit 5 changed nothing: run the same command again, after the other run for exit 5.
+- Exit 3 and exit 5 changed nothing: run the same command again, after the other run for exit 5. (An exit 3 with
+  `--on-github` leaves `main` as it was, but the merge commit was public and GitHub checked it.)
 - **What the other roles hold during a run.** The TL announces a run. Since the re-merge, a pushed board commit
   no longer costs it. Two things still do, and nothing enforces either (finding A11):
   - a push of anything that is not main-only, a docs commit included: exit 3, and the whole run again;
@@ -655,7 +665,8 @@ lists tracked files or opens a path under `board/` marks it.
 ## The merge commit
 
 It names the brief, the branch, the head, the verdict file (or "none (docs-only branch)"), each waiver and go file it
-relied on, and the suite's literal result line. A run with `--local-branch` adds `Branch taken from: this repository,
+relied on, and the suite's literal result line (with `--on-github`, in its place GitHub's check and the passing branch,
+with no test count). A run with `--local-branch` adds `Branch taken from: this repository,
 not origin`.
 
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
