@@ -1,6 +1,8 @@
 """Tests of the roadmap-page scripts: fill.py, check.py, git_hours.py, the template and the three examples."""
+import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -401,6 +403,123 @@ def test_scripts_run_as_programs(tmp_path):
     r = subprocess.run([sys.executable, str(HERE / "check.py"), str(page), "--today", "2026-04-15"],
                        capture_output=True, text=True)
     assert r.returncode == 0 and "ROADMAP CHECK: OK" in r.stdout
+
+
+# ---- what the page draws: its own scripts run by node over a small stand-in for the browser's DOM ----
+
+HARNESS = r"""
+'use strict';
+const fs = require('fs'), vm = require('vm');
+const page = fs.readFileSync(process.argv[2], 'utf8');
+const job = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+
+class Node {
+  constructor(tag) { this.tagName = tag; this.children = []; this.parentNode = null; this.listeners = {}; this.attrs = {};
+    const style = {}; Object.defineProperty(style, 'setProperty', { value: (k, v) => { style[k] = v; } }); this.style = style; }
+  appendChild(n) { n.parentNode = this; this.children.push(n); return n; }
+  insertBefore(n, ref) { n.parentNode = this; const i = this.children.indexOf(ref); this.children.splice(i < 0 ? this.children.length : i, 0, n); return n; }
+  get firstChild() { return this.children[0] || null; }
+  get nextSibling() { const p = this.parentNode; return p ? p.children[p.children.indexOf(this) + 1] || null : null; }
+  get textContent() { return this.tagName === '#text' ? this.data : this.children.map(c => c.textContent).join(''); }
+  set textContent(v) { if (this.tagName === '#text') { this.data = String(v); return; } this.children = []; if (v !== '') this.appendChild(text(v)); }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+  addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
+  fire(type) { (this.listeners[type] || []).forEach(fn => fn({ preventDefault() {}, key: '' })); }
+  focus() { document.activeElement = this; }
+  select() { this.selected_all = true; }
+  querySelectorAll() { return []; }
+}
+function text(v) { const n = new Node('#text'); n.data = String(v); return n; }
+function walk(n, fn) { fn(n); n.children.forEach(c => walk(c, fn)); }
+
+const app = new Node('main');
+const dataNode = new Node('script');
+dataNode.appendChild(text(/<script type="application\/json" id="roadmap-data">([\s\S]*?)<\/script>/.exec(page)[1]));
+const document = {
+  activeElement: null,
+  createElement: tag => new Node(tag),
+  createTextNode: text,
+  getElementById(id) {
+    if (id === 'app') return app;
+    if (id === 'roadmap-data') return dataNode;
+    let found = null; walk(app, n => { if (!found && n.id === id) found = n; }); return found;
+  },
+};
+
+const NOW = Date.UTC(2026, 3, 15, 12);
+class FixedDate extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
+
+const copied = [];
+const navigator = {};
+if (job.clipboard !== 'none') navigator.clipboard = { writeText: t => job.clipboard === 'refused' ? Promise.reject(new Error('refused')) : (copied.push(t), Promise.resolve()) };
+const sandbox = { document, navigator, Date: FixedDate, listeners: {} };
+sandbox.window = sandbox;
+sandbox.addEventListener = (type, fn) => { sandbox.listeners[type] = fn; };
+vm.createContext(sandbox);
+const scripts = [...page.matchAll(/<script(?: id="roadmap-core")?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+scripts.forEach(s => vm.runInContext(s, sandbox));
+
+// the drawing as plain data, keys sorted
+function drawn(n) {
+  if (n.tagName === '#text') return n.data;
+  const out = {};
+  Object.keys(n).sort().forEach(k => {
+    if (k === 'parentNode' || k === 'listeners' || k === 'children') return;
+    const v = n[k];
+    if (k === 'style' || k === 'attrs') { const o = {}; Object.keys(v).sort().forEach(x => { o[x] = v[x]; }); if (Object.keys(o).length) out[k] = o; }
+    else out[k] = v;
+  });
+  out.children = n.children.map(drawn);
+  return out;
+}
+
+(async () => {
+  for (const [op, id, value] of job.actions) {
+    if (op === 'print') { sandbox.listeners[id](); continue; }
+    const n = document.getElementById(id);
+    if (!n) throw new Error('no element ' + id);
+    if (op === 'pick') { walk(app, o => { if (o.name === n.name) o.checked = false; }); n.checked = true; n.fire('change'); }
+    else if (op === 'type') { n.value = value; n.fire('input'); }
+    else if (op === 'click') { if (!n.disabled) n.fire('click'); }
+    await new Promise(r => setImmediate(r));
+  }
+  let selected = null;
+  walk(app, n => { if (n.selected_all) selected = n.value; });
+  process.stdout.write(JSON.stringify({ drawn: drawn(app), copied, selected, focused: document.activeElement && document.activeElement.id }));
+})().catch(e => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
+"""
+
+
+def draw(tmp_path, page, actions=(), clipboard="ok"):
+    """What the page's scripts draw on 2026-04-15, after `actions` [op, element id, value]."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed; the public check has it")
+    (tmp_path / "harness.js").write_text(HARNESS, encoding="utf-8")
+    (tmp_path / "page.html").write_text(page, encoding="utf-8")
+    (tmp_path / "job.json").write_text(json.dumps({"actions": list(actions), "clipboard": clipboard}), encoding="utf-8")
+    r = subprocess.run([node, str(tmp_path / "harness.js"), str(tmp_path / "page.html"), str(tmp_path / "job.json")],
+                       capture_output=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+# The drawing of the three examples as the template gave it before the shape "status" came (commit 5da3b3cc). A change
+# meant for these shapes changes the number here, after the pages were looked at.
+DRAWN_BEFORE = {
+    "timeline-dates.json": "?",
+    "timeline-hours.json": "?",
+    "train.json": "?",
+}
+
+
+def test_the_old_examples_draw_as_before(tmp_path):
+    got = {}
+    for name in DRAWN_BEFORE:
+        drawing = json.dumps(draw(tmp_path, filled(example(name)))["drawn"], sort_keys=True)
+        got[name] = hashlib.sha256(drawing.encode("utf-8")).hexdigest()[:20]
+    assert got == DRAWN_BEFORE, " ".join("%s=%s" % kv for kv in sorted(got.items()))
 
 
 # ---- git_hours.py ----
