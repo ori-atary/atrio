@@ -158,9 +158,9 @@ def test_a_branch_that_carries_a_record_into_the_records_folder_is_refused(tmp_p
     tm.refused(fx.run("issue/self-approved", head), fx, fx.origin_main(), "'ops/reviews/v.md' is main-only")
 
 
-@pytest.mark.parametrize("name", ["atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py"])
+@pytest.mark.parametrize("name", ["atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py", "atrio_asks.py"])
 def test_each_file_of_the_copy_stays_inside_the_allowed_text(name):
-    # /atrio copies these four into .claude/atrio/tools/, a governing place, so the merge tool holds them to the
+    # /atrio copies these five into .claude/atrio/tools/, a governing place, so the merge tool holds them to the
     # allowed text in every adopting project: one character outside it would refuse every merge there
     text = (TOOLS / name).read_text(encoding="utf-8")
     assert mt.disallowed_characters(text, mt.allowed_text({})) == []

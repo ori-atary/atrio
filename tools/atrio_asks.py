@@ -1,0 +1,941 @@
+"""The CEO's asks as files: everything that needs the CEO, one file each, with an ID that is never used again.
+
+    atrio_asks.py line                              the reminder: the open asks, from the files alone
+    atrio_asks.py new decision|input|action "<short>"   the next ID and a file to fill in (short "private": a private one)
+    atrio_asks.py take FILE [--write] [--private IDs] [--plain IDs] [--hold IDs]
+                                                    read the CEO's answers message; without --write nothing changes
+    atrio_asks.py close ID answered|withdrawn|overtaken --from FILE [--private IDs] [--plain IDs]
+    atrio_asks.py check [--write]                   what is wrong in the asks; --write first writes the bullets anew
+
+Every command takes --project DIR (default: the git root above the current folder). The records folder is the
+`records.path` of `.claude/atrio.json`, else `board`. An ask is `<records>/decisions/asks/CEO-<n>.md`; the file
+stays when the ask is closed. A command that writes also writes the CEO bullets under "Decisions waiting" in the
+board's page anew, and prints the reminder as its last line. A bullet whose ID has no file is left as it is, and so
+is the bullet of an ask whose file does not hold the form yet, so that asks written before the files are not lost.
+
+The program commits nothing, starts nothing in the background and runs nothing it prints. Only what the CEO typed or
+pasted in the CTO's window is his answer: the program cannot see where FILE came from. A command that writes refuses
+when the CTO's seat file names another session than this shell's (CLAUDE_CODE_SESSION_ID). The CEO's words that must
+not be public go to <config folder>/atrio/private/asks/<project>/CEO-<n>.md.
+
+The rules of an ask stand here and in no second place: `atrio_check.py` calls `form_faults`, `check_faults` and
+`reminder`. Standard library only. Exit 0 done; 1 refused, held or a fault found; 2 a wrong command line.
+"""
+import argparse
+import datetime
+import os
+import re
+import sys
+import tempfile
+import time
+
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import atrio_paths  # noqa: E402
+
+TYPES = ("decision", "input", "action")
+CLOSED = ("answered", "withdrawn", "overtaken")
+KEYS = ("kind", "id", "rev", "short", "type", "state", "request", "blocks", "private", "asked")
+PARTS = ("Why it matters", "Options", "Recommended", "Waits for it", "Goes on without it")
+EXTRA_PARTS = ("For exactly", "Changes", "Answer")  # only where needed, after the others, in this order
+PRIVATE_TITLE = "A private question: see the CTO's window"
+PRIVATE_WORDS = "His words stand in the private folder."
+SHORT_WORDS = 6
+GIT_TIMEOUT = 10
+_TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
+_NAME = re.compile(r"CEO-([1-9]\d*)\.md\Z")
+_ID = re.compile(r"CEO-([1-9]\d*)\Z")
+_OPTION = re.compile(r"- ([A-Z]): (.*)\Z")
+_HEADER = re.compile(r"CEO answers \(([^()]+)\): (\d+) of (\d+) open\Z")
+_ENTRY = re.compile(r"(CEO-[1-9]\d*) r([1-9]\d*): ([A-Z]|words)\Z")
+_ENTRY_START = re.compile(r"(CEO-\d+)\b")
+_BULLET = re.compile(r"[-*] (?:\*\*)?CEO-(\d+)\b")
+_HEADING = re.compile(r"##\s+Decisions waiting\b", re.I)
+# A template line in angle brackets: `<`, words with a space in them, `>`. Text in backticks is left out first.
+_UNFILLED = re.compile(r"<(?![\s=])[^<>\n]*\s[^<>\n]*(?<![\s=-])>")
+# Words that look like an amount of money. It errs towards asking (--plain answers it), and it cannot know an amount
+# written without a currency ("up to 500"); the CTO reads the words in the run without --write. Symbols are written
+# as escapes: the shipped copy stays inside the merge tool's allowed text.
+_MONEY = re.compile("[\u00a3\u00a5\u20aa\u20ac]|\\$\\s?\\d|\\d\\s?\\$|\\b(?:dollars?|euros?|shekels?|bucks)\\b"
+                    "|\\d\\s?[kmb]?\\s?pounds?\\b|\u05e9\u05e7\u05dc|\u05e9[\"\u05f4]\u05d7", re.I)
+_MONEY_CODE = re.compile(r"\b(?:USD|EUR|GBP|ILS|NIS)(?![A-Za-z])")
+
+
+class Stop(Exception):
+    """A refusal: one line that says why. Nothing was written."""
+
+
+# ------------------------------------------------------------------------------------------------------ places
+
+def _config(project):
+    """The project's config; None when it has none. A config that cannot be read raises Stop."""
+    path = os.path.join(project, ".claude", "atrio.json")
+    if not os.path.exists(path):
+        return None
+    try:
+        return atrio_paths.load_config(path)
+    except atrio_paths.ConfigError as exc:
+        raise Stop("%s" % exc) from None
+
+
+def records_folder(project):
+    config = _config(project)
+    if config is None:
+        return atrio_paths.RECORDS_PATH_DEFAULT
+    try:
+        return atrio_paths.records_place(config)[1]
+    except atrio_paths.ConfigError as exc:
+        raise Stop("%s" % exc) from None
+
+
+def asks_rel(project):
+    return records_folder(project) + "/decisions/asks"
+
+
+def has_asks(project):
+    return os.path.isdir(_path(project, asks_rel(project)))
+
+
+def project_name(project):
+    """The name in the project's role commands: `atrio` from the write_allowlist key `atrio-cto`."""
+    allow = (_config(project) or {}).get("write_allowlist")
+    names = [k[:-len("-cto")] for k in allow if k.endswith("-cto")] if isinstance(allow, dict) else []
+    if len(names) != 1 or not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", names[0]):
+        raise Stop("the project's name cannot be told: .claude/atrio.json's write_allowlist needs one key "
+                   "<project>-cto")
+    return names[0]
+
+
+def private_file(project, n):
+    profile = atrio_paths.profile_path(os.environ)
+    if not profile:
+        raise Stop("no config folder for the private words: set CLAUDE_CONFIG_DIR or the home folder")
+    return os.path.join(os.path.dirname(profile), "private", "asks", project_name(project), "CEO-%d.md" % n)
+
+
+def _path(project, rel):
+    return os.path.join(project, *rel.split("/"))
+
+
+def _page_rel(project):
+    """The CEO's page: `BOARD.md` in the records folder, else at the project's root; None when there is neither."""
+    return next((rel for rel in (records_folder(project) + "/BOARD.md", "BOARD.md")
+                 if os.path.isfile(_path(project, rel))), None)
+
+
+def _read(path):
+    """The file's text exactly as it stands (a mark at its start and its line endings included)."""
+    try:
+        with open(path, "rb") as handle:
+            return handle.read().decode("utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise Stop("cannot read %s as UTF-8 text (%s)" % (path, type(exc).__name__)) from None
+
+
+def _plain(text):
+    return text.lstrip("\ufeff").replace("\r\n", "\n")
+
+
+def _write(path, text, new=False, secret=False):
+    """The file whole or not at all: a temporary file beside it, then one rename. With `new`, a file that is there
+    is never replaced. A `secret` file keeps the temporary file's mode, its owner's alone."""
+    path = os.path.realpath(path)
+    folder = os.path.dirname(path)
+    os.makedirs(folder, exist_ok=True)
+    handle, temp = tempfile.mkstemp(prefix=".asks-", suffix=".tmp", dir=folder)
+    try:
+        with os.fdopen(handle, "wb") as out:
+            out.write(text.encode("utf-8"))
+            out.flush()
+            os.fsync(out.fileno())
+        if os.path.exists(path):
+            os.chmod(temp, os.stat(path).st_mode & 0o777)
+        elif not secret:
+            mask = os.umask(0)
+            os.umask(mask)
+            os.chmod(temp, 0o666 & ~mask)
+        if new:
+            _publish(temp, path)
+        else:
+            for attempt in range(20):  # Windows refuses the rename while a reader holds the file open
+                try:
+                    os.replace(temp, path)
+                    break
+                except PermissionError:
+                    if attempt == 19:
+                        raise
+                    time.sleep(0.05)
+    finally:
+        if os.path.exists(temp):
+            os.remove(temp)
+
+
+def _publish(temp, path):
+    if os.name == "nt":
+        os.rename(temp, path)  # on Windows it fails when `path` is there
+        return
+    try:
+        os.link(temp, path)
+    except FileExistsError:
+        raise
+    except OSError:  # a file system with no hard links
+        if os.path.lexists(path):
+            raise FileExistsError(path) from None
+        os.replace(temp, path)
+
+
+# ----------------------------------------------------------------------------------------------- the form of an ask
+
+class Ask:
+    """One ask as its text holds it. `faults` is [(line, message)]; empty when it holds the form."""
+
+    def __init__(self, text, n=None):
+        self.n, self.keys, self.title, self.parts, self.faults = n, {}, "", {}, []
+        self._parse(_plain(text))
+
+    def _fault(self, message, line=1):
+        self.faults.append((line, message))
+
+    def _parse(self, text):
+        lines = text.split("\n")
+        if not lines or lines[0] != "---" or "---" not in lines[1:]:
+            self._fault("no front matter between two --- lines")
+            return
+        end = lines.index("---", 1)
+        for at, entry in enumerate(lines[1:end], 2):
+            match = re.fullmatch(r"([a-z]+):(?: (.*))?", entry)
+            if not match:
+                self._fault("front matter: not a `key: value` line", at)
+            elif match.group(1) in self.keys:
+                self._fault("front matter: %s: twice" % match.group(1), at)
+            else:
+                self.keys[match.group(1)] = (match.group(2) or "").strip()
+        order, name = [], None
+        for at, entry in enumerate(lines[end + 1:], end + 2):
+            if entry.startswith("## "):
+                name = entry[3:].strip()
+                order.append((name, at))
+                if name in self.parts:
+                    self._fault("## %s: twice" % name, at)
+                self.parts[name] = []
+            elif name is not None:
+                self.parts[name].append(entry)
+            elif entry.startswith("# ") and not self.title:
+                self.title = entry[2:].strip()
+        self.parts = {k: "\n".join(v).strip("\n") for k, v in self.parts.items()}
+        self._judge(order, lines[end + 1:])
+
+    def _judge(self, order, body):
+        keys = self.keys
+        for key in KEYS:
+            if not keys.get(key):
+                self._fault("front matter: %s: absent" % key)
+        rules = (("kind", r"ask"), ("id", r"CEO-[1-9]\d*"), ("rev", r"[1-9]\d*"), ("type", "|".join(TYPES)),
+                 ("state", "|".join(("open",) + CLOSED)), ("blocks", "yes|no"), ("private", "yes|no"),
+                 ("asked", _TIME.pattern), ("closed", _TIME.pattern), ("request", r"[\w.-]+"), ("job", r"\S+/\d+"))
+        for key, pattern in rules:
+            if keys.get(key) and not re.fullmatch(pattern, keys[key]):
+                self._fault("front matter: %s: %r is not a value of this key" % (key, keys[key]))
+        if len(keys.get("short", "").split()) > SHORT_WORDS:
+            self._fault("front matter: short: more than %d words" % SHORT_WORDS)
+        if self.n and keys.get("id") and keys["id"] != "CEO-%d" % self.n:
+            self._fault("the file's name is not its ID %s" % keys["id"])
+        if not self.title:
+            self._fault("the title (the question, as one `# ` line) is absent")
+        for name in PARTS:
+            if name not in self.parts:
+                self._fault("## %s: absent" % name)
+        for name, at in order:
+            if name not in PARTS + EXTRA_PARTS:
+                self._fault("## %s: not a part of an ask" % name, at)
+            elif not self.parts[name].strip():
+                self._fault('## %s: empty (write "Nothing." where there is nothing)' % name, at)
+        known = [n for n, _ in order if n in PARTS + EXTRA_PARTS]
+        if known != [n for n in PARTS + EXTRA_PARTS if n in known]:
+            self._fault("the parts are not in their order: %s" % ", ".join(PARTS + EXTRA_PARTS))
+        shown = "\n".join([self.title] + [v for k, v in self.parts.items() if k != "Answer"])
+        if _UNFILLED.search(re.sub(r"`[^`\n]*`", "", shown)):
+            self._fault("still holds a template line in angle brackets")
+        self._judge_choice()
+        self._judge_state()
+
+    def _judge_choice(self):
+        kind, options = self.keys.get("type"), self.parts.get("Options", "").strip()
+        letters = list(self.options())
+        if options and kind == "input" and options != "Your own words.":
+            self._fault('## Options: an input has the one line "Your own words."')
+        elif options and kind in ("decision", "action"):
+            entries = [e for e in options.split("\n") if e.strip() and not e.startswith((" ", "\t"))]
+            if not all(_OPTION.match(e) for e in entries) or len(letters) != len(entries):
+                self._fault("## Options: one bullet each, a capital letter used once, a colon, the words")
+            elif kind == "action" and letters != ["A"]:
+                self._fault('## Options: an action has the one option "- A: Done."')
+        advice = self.parts.get("Recommended", "").strip()
+        if advice and kind in ("decision", "action") and advice not in ("Nothing.", "Private.") \
+                and advice.split(":", 1)[0] not in letters:
+            self._fault("## Recommended: an option's letter, a colon, the reason")
+        if self.keys.get("private") == "yes" and not self._shows_nothing():
+            self._fault('a private ask shows nothing: the title "%s", short: private, "Private." in every part, and '
+                        'letters alone in Options ("- A: Private.")' % PRIVATE_TITLE)
+
+    def _shows_nothing(self):
+        if self.title != PRIVATE_TITLE or self.keys.get("short") != "private":
+            return False
+        for name, text in self.parts.items():
+            lines = [e.strip() for e in text.split("\n") if e.strip()]
+            if name == "Changes":
+                if not all(e.endswith("Private.") for e in lines):
+                    return False
+            elif name == "Answer":
+                if not all(e.startswith("Private.") for e in lines):
+                    return False
+            elif name != "Options" and lines != ["Private."]:
+                return False
+        return all(words == "Private." for words in self.options().values())
+
+    def _judge_state(self):
+        keys, state = self.keys, self.keys.get("state")
+        if state in CLOSED:
+            if not keys.get("closed"):
+                self._fault("a closed ask without closed:")
+            if not self.parts.get("Answer", "").strip():
+                self._fault("a closed ask without its Answer part")
+        elif state == "open":
+            if keys.get("closed") or "Answer" in self.parts:
+                self._fault("an open ask with closed: or an Answer part")
+            rev = keys.get("rev", "")
+            if rev.isdigit() and int(rev) > 1 and not re.search(r"^- r%s\b" % rev, self.parts.get("Changes", ""),
+                                                                re.M):
+                self._fault('## Changes: no bullet "- r%s (time): what changed"' % rev)
+
+    def options(self):
+        """{letter: words}, a bullet's indented lines folded in."""
+        out, letter = {}, None
+        for entry in self.parts.get("Options", "").split("\n"):
+            match = _OPTION.match(entry)
+            if match:
+                letter = match.group(1)
+                out[letter] = match.group(2).strip()
+            elif letter and entry.startswith((" ", "\t")) and entry.strip():
+                out[letter] += " " + entry.strip()
+        return out
+
+    def is_open(self):
+        return self.keys.get("state") not in CLOSED  # an unreadable state is never taken for an answer
+
+    def blocks(self):
+        return self.keys.get("blocks") == "yes"
+
+
+def form_faults(text, path):
+    """For the record check: the faults of one ask file, as [(level, message)]."""
+    match = _NAME.search(os.path.basename(path))
+    ask = Ask(text, int(match.group(1)) if match else None)
+    faults = [("FAIL", "line %d: %s" % (at, message)) for at, message in ask.faults]
+    if not match:
+        faults.append(("FAIL", "the file's name is not its ID (CEO-<n>.md)"))
+    return faults
+
+
+def load_asks(project):
+    """{number: Ask} of the files CEO-<n>.md in the asks folder; empty when there is no folder."""
+    folder = _path(project, asks_rel(project))
+    asks = {}
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        match = _NAME.match(name)
+        if match and os.path.isfile(os.path.join(folder, name)):
+            n = int(match.group(1))
+            try:
+                asks[n] = Ask(_read(os.path.join(folder, name)), n)
+            except Stop:
+                asks[n] = Ask("", n)
+    return asks
+
+
+def _ordered(asks):
+    return sorted((a for a in asks.values() if a.is_open()), key=lambda a: (not a.blocks(), a.n))
+
+
+def _line(asks):
+    items = ["CEO-%d %s%s" % (a.n, a.keys.get("short", "").rstrip(".") or "(cannot be read)",
+                              " (blocks work)" if a.blocks() else "") for a in _ordered(asks)]
+    return "Open asks: %s." % ("; ".join(items) or "none")
+
+
+def reminder(project):
+    """The reminder line, from the files alone."""
+    return _line(load_asks(project))
+
+
+# ------------------------------------------------------------------------------------------------ the board's bullets
+
+def _piece(text):
+    """One option or one part of "So what": on one line, and no full stop, where panels before 0.8.0 cut."""
+    flat = " ".join(text.split()).rstrip(" .;")
+    return re.sub(r"\.(?=\s)", ",", flat)
+
+
+def bullet(ask):
+    keys = ask.keys
+    request = keys.get("request", "none")
+    head = "- CEO-%d r%s (%s):" % (ask.n, keys.get("rev", "1"),
+                                   "no request" if request == "none" else "request " + request)
+    title = ask.title if ask.title.endswith((".", "?", "!")) else ask.title + "."
+    if keys.get("private") == "yes":
+        return "%s %s. So what: private." % (head, ask.title)
+    out = [head, title]
+    options = ask.options()
+    advice = ask.parts.get("Recommended", "").strip()
+    letter, _, reason = advice.partition(":")
+    if keys.get("type") == "decision":
+        out.append("Options: %s." % ", ".join("(%s) %s" % (k, _piece(v)) for k, v in options.items()))
+    if keys.get("type") != "input" and letter in options:
+        out.append("Recommended: %s." % _piece(options[letter]))
+    said = [ask.parts.get("Why it matters", ""), reason if keys.get("type") != "input" else "",
+            ask.parts.get("Waits for it", ""), ask.parts.get("Goes on without it", "")]
+    said = [_piece(s) for s in said if s.strip() and s.strip() != "Nothing."]
+    if said:
+        out.append("So what: %s." % "; ".join(said))
+    return " ".join(out)
+
+
+def sync_page(text, asks):
+    """The page with its CEO bullets written from `asks`; None when it has no "Decisions waiting" heading. Every
+    other line stays. Line endings are the page's own."""
+    cr = "\r" if "\r\n" in text else ""
+    lines = text.split("\n")
+    start = next((i for i, e in enumerate(lines) if _HEADING.match(e.lstrip("\ufeff"))), None)
+    if start is None:
+        return None
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"#{1,2}\s", lines[i])), len(lines))
+    kept, old, at, i = [], {}, None, start + 1
+    while i < end:
+        match = _BULLET.match(lines[i])
+        if not match:
+            kept.append(lines[i])
+            i += 1
+            continue
+        at = len(kept) if at is None else at
+        block = [lines[i]]
+        i += 1
+        while i < end and lines[i].startswith((" ", "\t")) and lines[i].strip():
+            block.append(lines[i])
+            i += 1
+        old.setdefault(int(match.group(1)), []).extend(block)
+        if i + 1 < end and not lines[i].strip() and _BULLET.match(lines[i + 1]):
+            i += 1
+    new = []
+    numbers = set(old) | {a.n for a in asks.values() if a.is_open()}
+    numbers -= {a.n for a in asks.values() if not a.is_open()}
+    for n in sorted(numbers, key=lambda n: (not (n in asks and asks[n].blocks()), n)):
+        ask = asks.get(n)
+        if ask is not None and not ask.faults:
+            new.append(bullet(ask))
+        elif n in old:
+            new.extend(e.rstrip("\r") for e in old[n])
+        else:
+            new.append("- CEO-%d r%s (no request): %s, not written yet. So what: not known yet." % (
+                n, ask.keys.get("rev", "1"), ask.keys.get("short") or "an ask"))
+    new = [e + cr for e in new]
+    if at is None:
+        if not new:
+            return text
+        kept = [e for e in kept if e.strip() != "None."]
+        while kept and not kept[0].strip():
+            kept.pop(0)
+        kept = [cr] + new + [cr] + kept
+    else:
+        kept[at:at] = new
+        if not new and at < len(kept) and not kept[at].strip() and (at == 0 or not kept[at - 1].strip()):
+            del kept[at]
+    return "\n".join(lines[:start + 1] + kept + lines[end:])
+
+
+def _write_bullets(project):
+    """Write the page's bullets anew and say what was done."""
+    rel = _page_rel(project)
+    if rel is None:
+        print("note: there is no board page (BOARD.md), so no bullets were written")
+        return
+    text = _read(_path(project, rel))
+    new = sync_page(text, load_asks(project))
+    if new is None:
+        print('note: %s has no "## Decisions waiting" heading, so no bullets were written' % rel)
+    elif new != text:
+        _write(_path(project, rel), new)
+        print("written %s" % rel)
+
+
+# ------------------------------------------------------------------------------------------------------- check
+
+def _unrevised(project, asks):
+    """The open asks whose question, options, recommendation or `For exactly` differ from the last commit while `rev`
+    does not. Nothing to say where git has no answer."""
+    rel = asks_rel(project)
+
+    def git(*args):
+        done = atrio_paths.run_git(list(args), cwd=project, capture_output=True, timeout=GIT_TIMEOUT)
+        return done.stdout.decode("utf-8", "replace") if done.returncode == 0 else ""
+
+    def said(ask):
+        return [" ".join(text.split()) for text in [ask.title] + [ask.parts.get(n, "") for n in
+                ("Options", "Recommended", "For exactly")]]
+
+    out = []
+    try:
+        for name in git("diff", "--name-only", "--relative", "HEAD", "--", rel).split("\n"):
+            match = _NAME.match(name.rsplit("/", 1)[-1])
+            now = asks.get(int(match.group(1))) if match else None
+            if now is None or not now.is_open():
+                continue
+            was = Ask(git("show", "HEAD:./" + name), now.n)
+            if was.title and not any("template line" in m for _, m in was.faults) \
+                    and was.keys.get("rev") == now.keys.get("rev") and said(was) != said(now):
+                out.append(("%s/CEO-%d.md" % (rel, now.n), 1, "the question, an option, the recommendation or For "
+                            "exactly changed since the last commit and rev did not"))
+    except Exception:  # noqa: BLE001 - no git, or a git that is slow: the other checks stand
+        pass
+    return out
+
+
+def check_faults(project):
+    """[(file, line, message)] of the asks; empty where there is no asks folder."""
+    if not has_asks(project):
+        return []
+    rel = asks_rel(project)
+    asks = load_asks(project)
+    out = []
+    for name in sorted(os.listdir(_path(project, rel))):
+        if name.endswith(".md") and not _NAME.match(name):
+            out.append(("%s/%s" % (rel, name), 1, "the file's name is not an ID (CEO-<n>.md)"))
+    for n in sorted(asks):
+        out += [("%s/CEO-%d.md" % (rel, n), at, message) for at, message in asks[n].faults]
+    out += _unrevised(project, asks)
+    page = _page_rel(project)
+    if page is None:
+        return out
+    text = _read(_path(project, page))
+    new = sync_page(text, asks)
+    if new is None:
+        if any(a.is_open() for a in asks.values()):
+            out.append((page, 1, 'no "## Decisions waiting" heading for the open asks'))
+        return out
+    for at, entry in enumerate(text.split("\n"), 1):
+        match = _BULLET.match(entry)
+        if match and int(match.group(1)) not in asks:
+            out.append((page, at, "the bullet CEO-%s has no file in %s" % (match.group(1), rel)))
+    if new.replace("\r\n", "\n") != text.replace("\r\n", "\n"):
+        out.append((page, 1, "the CEO bullets differ from the files: run atrio_asks.py check --write"))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------- writing
+
+def may_write(project):
+    """Raise Stop unless this shell may write: not a lane's worktree, and no CTO seat file naming another session."""
+    if "/.worktrees/" in project.replace("\\", "/") + "/":
+        raise Stop("this is a worktree: the asks are written in the main checkout (--project)")
+    folder = os.path.join(project, ".claude", "atrio", "seats")
+    if not os.path.lexists(os.path.join(folder, "cto.json")):
+        return
+    try:
+        import atrio_guard  # the one reader of seat files
+        seats = atrio_guard.read_seats(project)
+    except Exception as exc:  # noqa: BLE001 - a seat that cannot be judged is not this window's
+        raise Stop("the CTO's seat file cannot be judged (%s)" % type(exc).__name__) from None
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID")
+    for name, record, problem in seats:
+        if name != "cto":
+            continue
+        if problem:
+            raise Stop("the CTO's seat file %s: type the CTO's role command in its window" % atrio_guard.UNREADABLE[problem])
+        if not session or record["session_id"] != session:
+            raise Stop("the CTO's seat file names another session than this one: only the CTO's window writes asks")
+
+
+def _now():
+    return datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def _skeleton(n, kind, short):
+    private = short == "private"
+    title = {"decision": "<the question, in one sentence>", "input": "Tell us <what he is asked to tell, one sentence>",
+             "action": "<what to do, in one sentence>"}[kind]
+    options = {"decision": "- A: <what the first choice does>\n- B: <what the second choice does>",
+               "input": "Your own words.", "action": "- A: Done."}[kind]
+    advice = {"decision": "<A or B>: <one sentence that says why>", "input": "Nothing.",
+              "action": "A: <one sentence that says why>"}[kind]
+    texts = {"Why it matters": "<what is at stake>", "Options": options, "Recommended": advice,
+             "Waits for it": "<what stands still until he answers, or Nothing.>",
+             "Goes on without it": "<what goes on meanwhile, or Nothing.>"}
+    if private:
+        title = PRIVATE_TITLE
+        texts = dict.fromkeys(PARTS, "Private.")
+        texts["Options"] = {"decision": "- A: Private.\n- B: Private.", "input": "Your own words.",
+                            "action": "- A: Private."}[kind]
+    head = ["---", "kind: ask", "id: CEO-%d" % n, "rev: 1", "short: %s" % short, "type: %s" % kind, "state: open",
+            "request: none", "blocks: no", "private: %s" % ("yes" if private else "no"), "asked: %s" % _now(), "---",
+            "# %s" % title]
+    return "\n".join(head + ["\n## %s\n%s" % (name, texts[name]) for name in PARTS]) + "\n"
+
+
+def cmd_new(project, args):
+    short = args.short.strip()
+    if not short or len(short.split()) > SHORT_WORDS or "\n" in short or "\r" in short:
+        raise Stop("the short name is one line of 1 to %d words" % SHORT_WORDS)
+    may_write(project)
+    rel = asks_rel(project)
+    asks = load_asks(project)
+    folder = _path(project, rel)
+    named = [re.match(r"CEO-(\d+)", name) for name in (os.listdir(folder) if os.path.isdir(folder) else [])]
+    taken = [int(m.group(1)) for m in named if m] + [
+        int(m.group(1)) for a in asks.values() for m in [_ID.match(a.keys.get("id", ""))] if m]
+    n = max(taken, default=0) + 1
+    hidden = private_file(project, n) if short == "private" else None
+    path = _path(project, "%s/CEO-%d.md" % (rel, n))
+    try:
+        _write(path, _skeleton(n, args.type, short), new=True)
+    except FileExistsError:
+        raise Stop("%s/CEO-%d.md is there already; nothing was written" % (rel, n)) from None
+    print("written %s/CEO-%d.md: fill in the parts and the keys request and blocks, then run check --write" % (rel, n))
+    if hidden:
+        print("its text belongs in %s" % hidden)
+    page = _page_rel(project)
+    if page:
+        unfiled = sorted({int(m.group(1)) for m in map(_BULLET.match, _plain(_read(_path(project, page))).split("\n"))
+                          if m} - set(asks) - {n})
+        if unfiled:
+            print("note: the board's bullets name %s with no file yet" % ", ".join("CEO-%d" % i for i in unfiled))
+    _write_bullets(project)
+    print(reminder(project))
+    return 0
+
+
+def _quoted(words):
+    return ["> " + w for w in words]
+
+
+def _close_text(text, state, answer, when):
+    """The ask's text with its state, `closed` and the Answer part; every other byte stays."""
+    eol = "\r\n" if "\r\n" in text else "\n"
+    lines = text.replace("\r\n", "\n").split("\n")
+    end = lines.index("---", 1)
+    front = [e for e in lines[1:end] if not e.startswith("closed:")]
+    front = ["state: %s" % state if e.startswith("state:") else e for e in front]
+    at = next((i for i, e in enumerate(front) if e.startswith("asked:")), len(front) - 1)
+    front.insert(at + 1, "closed: %s" % when)
+    body = lines[end:]
+    while body and not body[-1].strip():
+        body.pop()
+    return eol.join(lines[:1] + front + body + ["", "## Answer"] + answer) + eol
+
+
+def _closable(project, n):
+    """The ask's own text, when it can be closed in place."""
+    path = _path(project, "%s/CEO-%d.md" % (asks_rel(project), n))
+    if not os.path.isfile(path):
+        raise Stop("CEO-%d does not exist" % n)
+    text = _read(path)
+    lines = _plain(text).split("\n")
+    ask = Ask(text, n)
+    if not ask.is_open():
+        raise Stop("CEO-%d is closed: %s %s: %s" % (n, ask.keys["state"], ask.keys.get("closed", ""),
+                   " ".join(ask.parts.get("Answer", "").split())[:120]))
+    if lines[:1] != ["---"] or "---" not in lines[1:] or ask.keys.get("state") != "open" or "Answer" in ask.parts:
+        raise Stop("CEO-%d's file cannot be closed as it stands (front matter, state: open, no Answer part): mend it"
+                   % n)
+    return path, text, ask
+
+
+def _money(words):
+    text = "\n".join(words)
+    return bool(_MONEY.search(text) or _MONEY_CODE.search(text))
+
+
+def _answer_of(ask, choice, words, private, when):
+    """(the public Answer lines, the private lines or None). `choice` is a letter, "words" or None (close --from)."""
+    said = [] if choice is None else ["r%s: %s" % (ask.keys.get("rev"), choice)]
+    if ask.keys.get("private") == "yes":
+        return ["Private. %s" % when[:10]], said + _quoted(words)
+    head = []
+    if choice == "words":
+        head = ["Choice: his own words."]
+    elif choice is not None:
+        head = ["Choice: %s, %s" % (choice, ask.options()[choice])]
+    if private and words:
+        return head + [PRIVATE_WORDS], said + _quoted(words)
+    return head + _quoted(words), None
+
+
+def _store(project, records, when):
+    """Record [(path, old text, ask, state, public lines, private lines)]: private words first, so that a failure
+    leaves an ask open and never closed with its words lost."""
+    private = [(private_file(project, ask.n), ask, lines) for _, _, ask, _, _, lines in records if lines]
+    for path, ask, lines in private:
+        old = _plain(_read(path)).rstrip("\n") + "\n\n" if os.path.isfile(path) else "# CEO-%d\n\n" % ask.n
+        _write(path, old + "\n".join(["## Answer (%s)" % when] + lines) + "\n", secret=True)
+        print("written %s (private)" % path)
+    for path, text, ask, state, public, _ in records:
+        _write(path, _close_text(text, state, public, when))
+        print("written %s/CEO-%d.md" % (asks_rel(project), ask.n))
+
+
+def read_message(text):
+    """(project, stated count, open seen, entries). An entry is {id, rev, choice, words, fault}. Raises Stop for a
+    message of which nothing may be taken."""
+    lines = _plain(text).split("\n")
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    header = _HEADER.match(lines[0].rstrip()) if lines else None
+    if not header:
+        raise Stop('the first line is not "CEO answers (<project>): <n> of <m> open"')
+    entries, gap = [], 0
+    for at, line in enumerate(lines[1:], 2):
+        line = line.rstrip("\r")
+        start = _ENTRY_START.match(line)
+        if line.startswith(">"):
+            if not entries:
+                raise Stop("words stand before the first entry")
+            words = entries[-1]["words"]
+            if words:
+                words.extend([""] * gap)
+            words.append(line[2:] if line.startswith("> ") else line[1:])
+            gap = 0
+        elif start:
+            match = _ENTRY.match(line.rstrip())
+            entries.append({"id": start.group(1), "words": [], "fault": None,
+                            "rev": int(match.group(2)) if match else None,
+                            "choice": match.group(3) if match else None})
+            if not match:
+                entries[-1]["fault"] = "its line is not \"%s r<n>: <letter or words>\": %s" % (start.group(1),
+                                                                                          line[:60])
+            gap = 0
+        elif not line.strip():
+            gap += 1
+        elif not entries:
+            raise Stop("a line before the first entry is no entry: %s" % line[:60])
+        else:
+            entries[-1]["fault"] = 'a line under it is no entry and does not begin with "> ": %s' % line[:60]
+    if len(entries) != int(header.group(2)):
+        raise Stop("the message says %s entries and holds %d: was it cut?" % (header.group(2), len(entries)))
+    return header.group(1), int(header.group(2)), int(header.group(3)), entries
+
+
+def _judge_entry(project, entry, twice):
+    """(path, text, ask) of an entry that holds; raises Stop with the reason otherwise."""
+    if twice:
+        raise Stop("given twice: neither is taken")
+    if entry["fault"]:
+        raise Stop(entry["fault"])
+    match = _ID.match(entry["id"])
+    if not match:
+        raise Stop("no such ask")
+    path, text, ask = _closable(project, int(match.group(1)))
+    if ask.faults:
+        raise Stop("its file does not hold the form (%s): mend it, then take again" % ask.faults[0][1])
+    rev = int(ask.keys["rev"])
+    if entry["rev"] != rev:
+        changes = [c.strip() for c in ask.parts.get("Changes", "").split("\n")
+                   for m in [re.match(r"- r(\d+)\b", c)] if m and int(m.group(1)) > entry["rev"]]
+        raise Stop("the ask is at r%d and the answer is for r%d%s" % (
+            rev, entry["rev"], ": " + " / ".join(changes) if changes else ""))
+    choice = entry["choice"]
+    if choice == "words":
+        if not any(w.strip() for w in entry["words"]):
+            raise Stop('"words" with no line that begins with "> "')
+    elif ask.keys["type"] == "input" or choice not in ask.options():
+        raise Stop("%s is no option of this ask" % choice)
+    return path, text, ask
+
+
+def cmd_take(project, args):
+    text = _plain(_read(args.file))
+    named, _, seen, entries = read_message(text)
+    name = project_name(project)
+    if named != name:
+        raise Stop('the message is for the project "%s", this is "%s": nothing is taken' % (named, name))
+    ids = [e["id"] for e in entries]
+    flags = {f: set(getattr(args, f)) for f in ("private", "plain", "hold")}
+    for flag, given in flags.items():
+        if given - set(ids):
+            raise Stop("--%s names %s, which the message does not hold" % (flag, ", ".join(sorted(given - set(ids)))))
+    if flags["private"] & flags["plain"]:
+        raise Stop("--private and --plain name the same ID")
+    if args.write:
+        may_write(project)
+    when = _now()
+    records, bad = [], 0
+    open_now = len(_ordered(load_asks(project)))
+    if open_now != seen:
+        print("note: he saw %d open asks, there are %d now" % (seen, open_now))
+    for entry in entries:
+        ident = entry["id"]
+        try:
+            path, old, ask = _judge_entry(project, entry, ids.count(ident) > 1)
+        except Stop as why:
+            print("%s: refused: %s" % (ident, why))
+            bad += 1
+            continue
+        for word in entry["words"]:
+            print("  > " + word)
+        if ident in flags["hold"]:
+            print("%s: left open (--hold)" % ident)
+            continue
+        choice = entry["choice"]
+        hidden = ask.keys["private"] == "yes" or ident in flags["private"]
+        if not hidden and ident not in flags["plain"] and _money(entry["words"]):
+            print("%s: not written: the words look like an amount of money; say --private %s or --plain %s" % (
+                ident, ident, ident))
+            bad += 1
+            continue
+        public, private = _answer_of(ask, choice, entry["words"], hidden, when)
+        records.append((path, old, ask, "answered", public, private))
+        what = "his own words" if choice == "words" else "%s (%s)" % (choice, ask.options()[choice])
+        print("%s: %s: %s%s" % (ident, "answered" if args.write else "would be answered", what,
+                                "; his words go to the private folder" if private else ""))
+    if not args.write:
+        print("nothing was written: run again with --write; an ask whose words go against its letter is named in "
+              "--hold")
+        return 1 if bad else 0
+    _store(project, records, when)
+    for _, _, ask, _, _, _ in records:
+        if ask.keys.get("job"):
+            job, _, number = ask.keys["job"].rpartition("/")
+            print("CEO-%d answers the engine's question; choose the word and run: atrio_engine.py start %s --answer "
+                  "%s <word> --from <file>" % (ask.n, job, number))
+    _write_bullets(project)
+    print(reminder(project))
+    return 1 if bad else 0
+
+
+def cmd_close(project, args):
+    match = _ID.match(args.id)
+    if not match:
+        raise Stop("%s is not an ID (CEO-<n>)" % args.id)
+    for flag in ("private", "plain"):
+        if set(getattr(args, flag)) - {args.id}:
+            raise Stop("--%s names another ID than %s" % (flag, args.id))
+    if args.private and args.plain:
+        raise Stop("--private and --plain name the same ID")
+    words = _plain(_read(args.source)).strip("\n").split("\n")
+    if not any(w.strip() for w in words):
+        raise Stop("%s is empty: the file holds his words, or why it ended without him" % args.source)
+    may_write(project)
+    path, old, ask = _closable(project, int(match.group(1)))
+    hidden = ask.keys.get("private") == "yes" or bool(args.private)
+    if not hidden and not args.plain and _money(words):
+        raise Stop("not written: the words look like an amount of money; say --private %s or --plain %s" % (
+            args.id, args.id))
+    when = _now()
+    if args.state == "answered":
+        if all(w.startswith(">") for w in words if w.strip()):
+            words = [w[2:] if w.startswith("> ") else w[1:] for w in words]
+        public, private = _answer_of(ask, None, words, hidden, when)
+    elif ask.keys.get("private") == "yes":
+        public, private = ["Private. %s" % when[:10]], words
+    elif hidden:
+        public, private = ["The reason stands in the private folder."], words
+    elif any(w.startswith("## ") for w in words):
+        raise Stop('a line that begins with "## " cannot stand inside a part')
+    else:
+        public, private = words, None
+    _store(project, [(path, old, ask, args.state, public, private)], when)
+    _write_bullets(project)
+    print(reminder(project))
+    return 0
+
+
+def cmd_check(project, args):
+    if args.write:
+        may_write(project)
+        _write_bullets(project)
+    faults = check_faults(project)
+    for rel, at, message in faults:
+        print("FAIL  %s:%d: %s" % (rel, at, message))
+    print("FAIL  asks: %d fault%s" % (len(faults), "s"[:len(faults) != 1]) if faults else "ok    asks: no fault")
+    if args.write:
+        print(reminder(project))
+    return 1 if faults else 0
+
+
+def cmd_line(project, _args):
+    print(reminder(project))
+    return 0
+
+
+# ------------------------------------------------------------------------------------------------------- main
+
+def _find_project(start):
+    here = os.path.abspath(start)
+    while not os.path.exists(os.path.join(here, ".git")):
+        parent = os.path.dirname(here)
+        if parent == here:
+            return None
+        here = parent
+    return here
+
+
+class _Ids(argparse.Action):
+    def __call__(self, parser, space, values, option_string=None):
+        got = [v for value in values for v in value.split(",") if v]
+        setattr(space, self.dest, getattr(space, self.dest) + got)
+
+
+def _parser():
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--project", help="the project root (default: the git root above the current folder)")
+    parser = argparse.ArgumentParser(prog="atrio_asks.py", description="The CEO's asks as files.")
+    subs = parser.add_subparsers(dest="command", required=True)
+
+    def sub(name, fn, text):
+        one = subs.add_parser(name, parents=[common], help=text, description=text)
+        one.set_defaults(fn=fn)
+        return one
+
+    def ids(one, *names):
+        for name in names:
+            one.add_argument("--" + name, nargs="+", default=[], action=_Ids, metavar="ID")
+
+    sub("line", cmd_line, "print the reminder line")
+    one = sub("new", cmd_new, "make the next ask's file")
+    one.add_argument("type", choices=TYPES)
+    one.add_argument("short", help='what it is about, at most six words; "private" for a private ask')
+    one = sub("take", cmd_take, "read the CEO's answers message")
+    one.add_argument("file")
+    one.add_argument("--write", action="store_true")
+    ids(one, "private", "plain", "hold")
+    one = sub("close", cmd_close, "close one ask")
+    one.add_argument("id")
+    one.add_argument("state", choices=CLOSED)
+    one.add_argument("--from", dest="source", required=True, metavar="FILE",
+                     help="his words (answered), or why it ended without him")
+    ids(one, "private", "plain")
+    one = sub("check", cmd_check, "say what is wrong in the asks")
+    one.add_argument("--write", action="store_true", help="first write the board's bullets anew")
+    return parser
+
+
+def main(argv):
+    try:
+        args = _parser().parse_args(argv)
+    except SystemExit as exc:
+        return 0 if exc.code == 0 else 2
+    project = os.path.abspath(args.project) if args.project else _find_project(os.getcwd())
+    if not project or not os.path.isdir(project):
+        print("atrio_asks: no project folder found", file=sys.stderr)
+        return 2
+    try:
+        return args.fn(project, args)
+    except Stop as why:
+        print("atrio_asks: %s" % why, file=sys.stderr)
+        return 1
+    except OSError as exc:
+        print("atrio_asks: a file could not be read or written (%s): run check" % exc, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+    sys.exit(main(sys.argv[1:]))
