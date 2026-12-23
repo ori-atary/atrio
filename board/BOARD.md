@@ -1,15 +1,17 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-23 21:19 local. Last status: 2026-12-23 18:25 (made by hand, a private page).
+Refreshed: 2026-12-23 21:43 local. Last status: 2026-12-23 18:25 (made by hand, a private page).
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-16. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- CEO-12 (request 175, action): Sign in once on the Linux side of this PC, for the benchmark runs on the subscription; the exact lines are in the CTO window. So what: the short proving session and every counted run wait for it, the rest goes on; signing out afterwards withdraws it. The CEO said at 18:52 that it follows once home, at about 21:00.
+None open.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
+
+Answered: CEO-12 (the sign-in), 2026-12-23: done (`2026-12-23-signed-in-for-the-benchmark-runs.md`).
 
 Answered: CEO-15 (release the panel 0.8.0), 2026-12-23: yes (`2026-12-23-yes-release-panel-0-8-0.md`).
 
@@ -29,7 +31,7 @@ Coming, not yet asked: the engine's merge to `main` (after the test and a passed
 
 ## Next for the CEO
 
-- **Today:** the benchmarks come first, on his subscription if that can be proven (`2026-12-23-benchmarks-on-the-subscription-first.md`). The version for the counted runs is ready since 21:20; now a clean practice of eight tasks, read against a written list; then one step at a time with a stop after each: the three bugs, the first long run, the other two (guesses: the practice ended in the night, 00:30 to 03:30; then the three bugs and the first long run, in the course of Thursday). Next for him: CEO-12, the sign-in for the runs. So what: it is the first fair measure of 2.9, and it costs no API credit.
+- **Today:** the benchmarks come first, on his subscription if that can be proven (`2026-12-23-benchmarks-on-the-subscription-first.md`). The version for the counted runs is ready since 21:20; now a clean practice of eight tasks, read against a written list; then one step at a time with a stop after each: the three bugs, the first long run, the other two (guesses: the practice ended in the night, 00:30 to 03:30; then the three bugs and the first long run, in the course of Thursday). Next for him: a quiet PC for the timed runs. So what: it is the first fair measure of 2.9, and it costs no API credit.
 - **The flow's four points are accepted** (`2026-12-23-yes-four-points-architect-designs-large-work-and-time-not-budget.md`; item 177): the text goes into the standard and the roles in an `/atrio` window after the test. New in the engine: large or core work starts only on the Architect's design, and time takes the place of budgets. So what: big work is designed before it is built, every time.
 - **One list of all that needs him** (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`; item 179): the Architect writes the form now; ATRIO and panel 0.8.0 build it right after the engine's test version. So what: he answers several asks at once, and none is lost.
 - **2.9, the release:** after the engine's merge, one `/atrio` window for the governing texts, then the release. So what: it decides how the roles talk, and what every job costs.
@@ -44,7 +46,7 @@ Done items are in `board/decisions/` and this file's history.
 | Brief | What | Where it stands |
 |---|---|---|
 | `atrio-20261223-1` | The team engine (item 174), on local branches | The version for the counted runs is built and its last review and all tests have passed; the clean practice is next |
-| `atrio-20261222-24` (private) | The long test (item 175) | First a clean practice; the way on the subscription is built, one short check waits for CEO-12 |
+| `atrio-20261222-24` (private) | The long test (item 175) | First a clean practice; the way on the subscription is built, the CEO has signed in, one short check runs next |
 | `atrio-20261222-14` | The earlier benchmark, once more with the engine | The adapter has passed its review and waits only for the new version; the rest of stage 1a by `/cto/44` |
 | `atrio-20261223-3` | Items 172, 173 and 123, beside the engine | The guard's lane and the retro skill have passed their reviews; the guard's merge waits for a quiet PC, the retro merges shortly before the next release |
 | `atrio-20261222-22` | The Architect's designs (items 176, 177, 179) | The design gate's form is with the Team Lead, the form of an ask with the panel's team; the whole directive for item 179 is done |

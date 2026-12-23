@@ -4,23 +4,23 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-23 21:29 local: `atrio-20261223-1/tl/198`: trial C PASSED on 991b0d16 (36 s), THE CLEAN CHAIN RUNS since 21:23. Before it: `-24/bench/59`: trial C runs on 991b0d16, the clean chain right after it; both runners are reviewed, one late change to the three-bug adapter gets a short review before step 1 (`-24/cto/19`, sent). The short check is ready for his sign-in. OTHER PROJECTS' TESTS RUN ON THIS PC: before the first counted run ask him to let them rest. The status page stands at 21:20.
+Last event covered: 2026-12-23 21:43 local: HE HAS SIGNED IN (CEO-12, `2026-12-23-signed-in-for-the-benchmark-runs.md`); the bench TL is told, its short check comes with one line. Before it: `atrio-20261223-1/tl/198`: trial C PASSED on 991b0d16 (36 s), THE CLEAN CHAIN RUNS since 21:23. Before it: `-24/bench/59`: trial C runs on 991b0d16, the clean chain right after it; both runners are reviewed, one late change to the three-bug adapter gets a short review before step 1 (`-24/cto/19`, sent). The short check is ready for his sign-in. OTHER PROJECTS' TESTS RUN ON THIS PC: before the first counted run ask him to let them rest. The status page stands at 21:20.
 
 ## First, after a boot
 - **`main` is free** (`-4/tl/7`). The asks program (8df22098, reviewed) and the check in parts (f2c062aa, with his go) wait for a quiet PC, after the clean chain.
-- **He is not at the PC** (`2026-12-23-away-progress-however-you-can.md`), home at about 21:00; he answers from the phone.
+- **He is back at the PC** since about 21:40.
 
 ## Now
-- **THE BENCHMARKS COME FIRST, ON HIS SUBSCRIPTION** (`2026-12-23-benchmarks-on-the-subscription-first.md`; brief `-24`, private, last ruling `/cto/19`). The way is built and reviewed; one short check in the container waits for his sign-in.
-- **CEO-12, the sign-in, at about 21:00.** The line stands in brief `-24` and in his chat. When he writes "signed in": one line to the bench TL at once. The code is never pasted into a chat.
+- **THE BENCHMARKS COME FIRST, ON HIS SUBSCRIPTION** (`2026-12-23-benchmarks-on-the-subscription-first.md`; brief `-24`, private, last ruling `/cto/19`). The way is built and reviewed; one short check in the container is under way.
+- **He has signed in.** After the last run he gets the line that signs out (brief `-24`).
 - **The engine** (brief `atrio-20261223-1`; contract in the private folder, `team-engine/joined-2.md`): FROZEN at 991b0d16 on a local branch (`tl/194`). Trial C has passed on it; the clean chain of eight tasks runs since 21:23.
 - **The gate, step by step** (`2026-12-23-the-key-is-spent-only-behind-a-gate.md`): I open each step only on a filled list.
   - **Step 0:** the clean chain and the trials A to E on the frozen version, against `gate-list.md` (private, `team-engine/`): the bench TL fills it, a fresh helper of mine checks the STOP lines. Core, large or ordered work that starts without the Architect's answer is a STOP too.
   - **Step 1** the three bugs, ATRIO only: a tie is the best that can come out; both measures side by side (`-14/cto/47`). **Step 2** the long test's run 1. **Step 3** runs 2 and 3. After each: my check and a word to him. What runs without the trio ran once and is not repeated.
 - **BEFORE THE FIRST TIMED RUN (CEO-14, yes):** I set `atrio.pollSeconds` 300 and `atrio.activityHours` 1 in the user settings of VS Code on this PC, and take both out after the last run; neither is set today. The bench TL tells me about 15 minutes before. All leads then make few, joined board pushes. No suite and no kill loop beside a timed run.
 - **The API key stays closed,** but for the stand-in for the owner (cents, a stop at 1 dollar). A no from him goes to the bench TL at once. Paid extra usage of the plan may be used (CEO-11); one line to him when a run first passes the limit.
-- **Times, my guesses, told to him:** the clean chain ended 00:30 to 03:30; then the three bugs and the first long run in the course of Thursday, 24 December, if he has signed in; runs 2 and 3 after it.
-- **To him, always:** each delay within the hour, times marked as guesses, plain words; money only for his own, no token figures. Every message ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Decisions waiting" (CEO-12 open; next CEO-16). Each new ask goes there first; commas between its options, each option its few words, a full stop, what it means. Tell him when an ask that he answered is withdrawn.
+- **Times, my guesses, told to him:** the clean chain ended 00:30 to 03:30; then the three bugs and the first long run in the course of Thursday, 24 December; runs 2 and 3 after it.
+- **To him, always:** each delay within the hour, times marked as guesses, plain words; money only for his own, no token figures. Every message ENDS WITH THE REMINDER LINE, read from `board/BOARD.md`, "Decisions waiting" (none open; next CEO-16). Each new ask goes there first; commas between its options, each option its few words, a full stop, what it means. Tell him when an ask that he answered is withdrawn.
 - **The first status page, made by hand,** is with him: https://claude.ai/artifact/HYYPDzumLK7NKNeynFv5Kn (the live page is the newest copy; how it was made: the private folder, `team-engine/status-page/`). The command is `/atrio-status` (CEO-13). His corrections go to the Architect; then lane C gets its brief, and its words go to him.
 - **He asked how much better the engine is than before** (answered 19:03, from `personal/early-look/record.md` of the benchmark's repository): far less use on small work, no gain in speed or quality shown yet, a plain session still cheaper on small bugs.
 - **The panel 0.8.0:** yes for 7f0a155. The vscode TL pushes only on his own word in ITS window, so he is asked for one line there; its one line to me when it is out.
@@ -29,7 +29,7 @@ Last event covered: 2026-12-23 21:29 local: `atrio-20261223-1/tl/198`: trial C P
 - **While nothing says otherwise:** no merge of the engine, no change of the standard or the role texts, nothing public without him; no benchmark data in public before ATRIO improves; guard gaps stay private.
 
 ## Mine next, in this order
-1. The sign-in; the gate's steps; each milestone and delay to him; the front page's times true; a word to the vscode TL when the timed runs have ended (OWED).
+1. The gate's steps; each milestone and delay to him; the front page's times true; a word to the vscode TL when the timed runs have ended (OWED).
 2. **When the asks program is on `main`:** CEO-1 to CEO-15 become files (P5 of `asks-design.md`, private `team-engine/`); a brief for the records' branch, parts 1 and 3 (`-22/cto/30`, `docs/consults/atrio-20261222-22-4.md`).
 3. **To weigh, once the counted runs are under way:** the first retro's ten findings (private `retro/`); the drafts `rest-29.md` and `scale.md` (private `team-engine/`). For him, with the engine's words: STANDARD §7's talk rules and a contradiction in §4 on public interfaces.
 4. **After the test:** is this the engine he wants, and its merge: a go record needs branch, head and paths, a fresh review and the suite. Then the standard's text in seven sections, two README diagrams (his), items 176 and 177.
