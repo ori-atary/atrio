@@ -345,15 +345,18 @@ def test_an_ask_never_committed_goes_on_with_its_line(project, capsys):
 @pytest.mark.parametrize("harm", ["ask", "folder", "tree", "commit", "elsewhere", "branch"])
 def test_a_damaged_repository_is_no_answer_and_not_never_committed(project, capsys, harm):
     slipped(project, capsys)
+
+    def said(*args):
+        return aa.atrio_paths.run_git(args, cwd=project, capture_output=True, text=True, check=True).stdout.strip()
+
     name = {"ask": "HEAD:%s/CEO-1.md" % ASKS, "folder": "HEAD:" + ASKS, "tree": "HEAD^{tree}", "commit": "HEAD"}.get(harm)
     if name:
-        found = subprocess.run(["git", "rev-parse", name], cwd=project, capture_output=True, text=True, check=True).stdout
-        thing = project / ".git/objects" / found[:2] / found.strip()[2:]
+        found = said("rev-parse", name)
+        thing = project / ".git/objects" / found[:2] / found[2:]
         thing.chmod(0o644)
         thing.unlink()
     else:
-        branch = subprocess.run(["git", "symbolic-ref", "HEAD"], cwd=project, capture_output=True, text=True, check=True)
-        put(project, ".git/" + branch.stdout.strip(), "1" * 40 + "\n" if harm == "elsewhere" else "")
+        put(project, ".git/" + said("symbolic-ref", "HEAD"), "1" * 40 + "\n" if harm == "elsewhere" else "")
     path, before = answers(project, message(["CEO-1 r1: B\n"])), text(project, 1)
     code, out = run(project, capsys, "take", path, "--write")
     assert code == 1 and "git did not answer" in out and "never committed" not in out and text(project, 1) == before, out
