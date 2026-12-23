@@ -22,7 +22,7 @@ git: longer forms at `43cf4dcd` and `e2ce9d6`. Public: name a file outside the r
    (d) `docs/architecture-rules.json`: the draft in `team-engine/` (14 rules) goes to `docs/` with the engine's merge, with its `INDEX.md` line and a word in `docs/architecture.md`; (e) consult `atrio-20261222-22-2` (the check in parts; `dev` second) gets a forward line when it is ruled; (f) the public text `docs/consults/atrio-20261222-22.md`: no benchmark figure, no guard gap.
    Nobody who designs or builds sees a task or result of the long test.
 0b. **Consult `atrio-20261222-20` stays on disk, NEVER committed as it is;** the CEO's change is its newest forward line.
-1. **When item 87 (PR 11) merges:** convention 11's "Held by: nothing yet" becomes true words. **When PR 14 has merged:** its page's line in `docs/INDEX.md` (`docs/proposals/harness-capability-map.md`); I read its sections 1 to 4 at `c2be42da`.
+1. **When item 87 (PR 11) merges:** convention 11's "Held by: nothing yet" becomes true words. **When PR 14 has merged:** its page's line in `docs/INDEX.md` (`docs/proposals/harness-capability-map.md`);
 4. **The guard:** items 172 and 173, brief `atrio-20261223-3`; my answer: `/architect/59`. Its place among git's hooks needs the CEO's yes.
 6. At my next new start (not a compaction): `b_split.py` against 73,034 tokens.
 7. **For the next signed release:** gate 5's clause in STANDARD §8 and the gauge skill's sentence (item 155); gate 1's mend (item 158) with a sentence in the manual's section 8 (the CEO's go);
@@ -40,7 +40,7 @@ git: longer forms at `43cf4dcd` and `e2ce9d6`. Public: name a file outside the r
 No helper runs.
 - `atrio-20261222-10`, consult `-10-1`: answered (atrio-bench `d86373d`); points 3, 5 and 6 when that lane reopens. `-11`: item 158. `-17`: waits for the TL's merge of README and manual.
 - **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`; seen for 45 s, the ten-minute ceiling not); the live-boot rows for `boot_gate` (consult `-18-1`); one forward line on `-17-2` before the benchmark's gate 3; the old gauge keys go in v3.0 (item 130); both adoption pages follow the CEO's first `/atrio` in an adopting project.
-- **Later, unranked:** item 69; `-12-2`; lane T of `-13-4`; a poisoned board file; the install off Windows. With the CTO: A13, A15; items 86, 92.
+- **Later, unranked:** at `43cf4dcd`.
 
 ## Messages received, not yet handled
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
@@ -61,7 +61,10 @@ None.
 The scratch folder: `doccheck.py`, `linkcheck.py`, `b_split.py`, `taskread/` (proofs), `head-<commit>/` (copies of heads), `a1/` (trial A-1's books). The TL's reviews: `rev-*.md` in the `tl/` folder of the TL's scratch folder.
 **For a person to delete:** the temporary folder `helper-use-20261223` (private extracts; a safety check refused me the removal; the CEO was told on 2026-12-23; never work around it).
 
-## Lessons (the misses behind them: this file at `43cf4dcd`)
+## Honest misses
+- 2026-12-23: three reviews in a row failed on one rule of mine; a ruling on the clock was made without reading what its users expect; I wrote what the bench's runner reads without checking it; a found fault was ranked "later" and it merged refused work. Each in full: this file at `43cf4dcd`.
+
+## Lessons
 - At the second neighbour of a fault the rule itself is questioned: is there one that needs no list?
 - A finding is walked to its end before it is ranked; so is a promise in a reply, and each case a removed filter had stopped. A list of cases holds the empty and the missing one.
 - What another lane's program does or expects is read or asked, never assumed. A rule of the engine rests on what an owner wants, not on a benchmark.
