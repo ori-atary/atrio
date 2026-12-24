@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git (the long form of earlier parts: this file at e351925e).
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 01:40 UTC: **505dc40b is frozen, its chain clean, its kill file green; the counted hour is over**; the side lane is tested and reviewed, then Parts and Wait merge. Meeting passed at 49ef4708. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
+Last event covered: 2026-12-24 01:36 UTC: **505dc40b is frozen, its chain clean, its kill file green; the counted hour is over**; the side lane is tested and reviewed, then Parts and Wait merge. Meeting passed at 49ef4708. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
 
 **NEXT, in this order:**
 1. **The gate before the key** (`atrio-20261223-1`). **FROZEN since 22:24 UTC: 505dc40bffeaa1022252d0d08732eff019fc23a4** on `issue/atrio-20261223-1-never` (local). Review PASS-WITH-MINORS (`board/reviews/issue-atrio-20261223-1-never-505dc40b.md`), suite 61 of 61 files, the Architect's word (`/architect/123`, section 84). Folder `<scratch>/atrio-side-c-505dc40b/` and `.sha256`, 72 files; bundle `/work/never-505d.bundle`. 991b0d16 is out.
@@ -36,7 +36,7 @@ Last event covered: 2026-12-24 01:40 UTC: **505dc40b is frozen, its chain clean,
 - None.
 
 ## Messages sent, not yet acknowledged
-- None that needs an answer..
+- `atrio-20261223-1/tl/253` (CTO: my times until 07:00 local); needs no answer..
 
 ## Message ids handled since the last hand-over
 - `atrio-20261223-4/architect/1`, `/cto/1`, `/cto/2`; `atrio-20261223-3/cto/1`; brief `atrio-20261223-5`, `/cto/1` to `/cto/3`, `/architect/1`, `/2`; brief `atrio-20261223-6`, `/cto/1`.
