@@ -3,17 +3,17 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 15:28 UTC: **lane There's last head is b91fb3b2; the full suite is green (61 of 61), its fresh review runs.** Seat generation 3.
+Last event covered: 2026-12-24 15:38 UTC: **lane There: b91fb3b2 is green in the full suite and FAIL in review (two must-fixes); round 6 is being built.** Seat generation 3.
 
 **NEXT, in this order:**
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5 (the ready mend of side lane Next). Rounds 1 and 2 done at faf96363; the early review of that head is FAIL (`board/reviews/issue-atrio-20261223-1-there-faf96363.md`).
-   - Rounds 1 to 4 done: ede4267d60ab5a224c2fba136d16b605dcf8d0c7, suite green 61 of 61, review FAIL with one must-fix (`board/reviews/issue-atrio-20261223-1-there-ede4267d.md`).
-   - **Round 5 done: the last head is b91fb3b25a475026789ca6073a6bdc013eaffd47** (both earlier findings mended by section 95).
-   - **On it side by side since 14:37 UTC:** the fresh review and the full suite (`<scratchpad>/tl/therefin2.sh`). The Architect has read it all, no objection; a rare gap is an accepted limit (section 96). Then the whole free chain by `gate-list.md` with trial F. The kill file need not run again while only the task command differs from 505dc40b. **The chain waits for the CTO's word "signed in" (CEO-30; hour unknown). On PASS and green: freeze b91fb3b2 and start lane Reply at once (`/cto/35`), by `<scratchpad>/tl/briefs/reply1.md`; tell the readers of replies and the CTO one new guess.** Tell the CTO when the chain starts or the guess moves .
+   - Rounds 1 to 5 done: b91fb3b25a475026789ca6073a6bdc013eaffd47, suite green 61 of 61, review FAIL with two must-fixes (`board/reviews/issue-atrio-20261223-1-there-b91fb3b2.md`).
+   - **Round 6** is with a72dd882f7d2ad3f3 (`<scratchpad>/tl/briefs/there6.md`; a section 97 of the Architect's would win). Then side by side: a fresh review, the full suite (`<scratchpad>/tl/therefin2.sh`, head and folder changed), the Architect's reading of b91fb3b2 to the head. The kill file need not run again while only the task command differs from 505dc40b.
+   - On PASS and green: freeze that head; **lane Reply starts at once (`/cto/35`),** by `<scratchpad>/tl/briefs/reply1.md` (put the new head in): tell the Architect, the bench and the CTO. Asked in `tl/283`: may it start beside the review? The whole free chain by `gate-list.md` with trial F **waits for the CTO's word "signed in" (CEO-30; hour unknown).** Told: mended 18:50 local, reviewed 20:00, Reply 03:00 or 04:00, safe 25 December 15:00.
    - **One more untrue sentence in the chain is not mended singly:** tell the CTO and go on to lane Reply (point 6). Every other STOP line holds.
    - Frozen and kept: 505dc40bffeaa1022252d0d08732eff019fc23a4 on `issue/atrio-20261223-1-never` (chain clean; folder `<scratch>/atrio-side-c-505dc40b/`). All of `<scratch>/step0` stays UNTOUCHED.
    - Owed before `main`: "parts before the line `started`" of 0c04b06d, d75ce32e's tests, section 89, point 5; `<private>/team-engine/chain-505dc40b-by-helpers.md`, `owed-before-main.md`.
-2. **The merge road** (`atrio-20261223-5`): the road is FREE. Parts timed out once at 90 minutes on a busy PC. **The CTO's yes is given (`seat/tl/42`): Parts, Wait, then the status page (point 4), each when nothing of ours tests** (look at the load first): tell CTO and Architect (no push outside `board/`), a Merging line, `tools/merge.py issue/atrio-20261223-5-parts f2c062aabf9c309252af76baf51d5a10ee046596 --brief atrio-20261223-5`; "released"; then name the pages that say "in parts since 2026-12-23" to the Architect, who corrects the date (`-5/architect/2`). Then Wait the same way (8817faeee290a9e013b5a21812296b19f73b02b3, `board/reviews/issue-atrio-20261223-5-wait-8817faee.md`; no go needed then). Then delete `issue/atrio-20261223-5-parts-try` on origin.
+2. **The merge road** (`atrio-20261223-5`): the road is FREE. **The CTO's yes is given (`seat/tl/42`): Parts, Wait, then the status page (point 4), each when nothing of ours tests** (look at the load first): tell CTO and Architect (no push outside `board/`), a Merging line, `tools/merge.py issue/atrio-20261223-5-parts f2c062aabf9c309252af76baf51d5a10ee046596 --brief atrio-20261223-5`; "released"; then name the pages that say "in parts since 2026-12-23" to the Architect, who corrects the date (`-5/architect/2`). Then Wait the same way (8817faeee290a9e013b5a21812296b19f73b02b3, `board/reviews/issue-atrio-20261223-5-wait-8817faee.md`; no go needed then). Then delete `issue/atrio-20261223-5-parts-try` on origin.
 3. **Asks1** (`atrio-20261223-4`) passed at 8df22098b0c628d0a1286da2a3200ddf1d61284c; to merge again after point 2, as the first merge with `--on-github`; then tell the CTO that P1 can be used, and open P2 and P3 (`<private>/team-engine/asks-design.md`, `asks-form.md`; P2: one capped live start, no signing run, the check's 5 seconds against git's 10; P3: a worker's state line names one lane only).
 4. **Lane Owed** on 991b0d16 (the list: `board/briefs/atrio-20261223-1/lanes.md`), and **brief `atrio-20261223-6`:** lane B, Meeting (the page), PASSED WITH MINORS at 49ef4708ffe5bce161086cb839cfd2d260eb6a23: it merges when the CTO opens the road again; after lane Wait's merge its node skip joins the list of known skips; lane A (the log) after Asks1, contract first.
 5. **Brief `atrio-20261223-3`:** GuardFit passed at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL: its merge needs three live checks (lane file) and a look that its push shows no open gap. Retro passed at 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5 with the CEO's go: merge shortly before the next release, after one run from an installed copy.
@@ -29,8 +29,8 @@ Last event covered: 2026-12-24 15:28 UTC: **lane There's last head is b91fb3b2; 
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** a9af157cd23c6cb2f, the fresh review of b91fb3b2, since 14:37 UTC.
-- **Shell:** b1gos9l0a holds the test container until about 16:20 UTC; the next one: `<scratchpad>/tl/hold.sh` by form 1.
+- **Running:** a72dd882f7d2ad3f3 (Opus), lane There round 6, since 15:37 UTC.
+- **Shell:** the test container is held until about 21:10 UTC; the next one: `<scratchpad>/tl/hold6.sh` by form 1.
 - **Waiting for a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; worktrees of merged and ended lanes.
 - Leftovers: backlog item 180. A signing run's how: `<scratchpad>/signing-prep.md` and brief `atrio-20261222-6`'s lane file.
@@ -39,11 +39,11 @@ Last event covered: 2026-12-24 15:28 UTC: **lane There's last head is b91fb3b2; 
 - None.
 
 ## Messages sent, not yet acknowledged
-- None.
+- `atrio-20261223-1/tl/282` to the Architect (the gap is mended), `tl/283` to the CTO (Reply beside the review?).
 
 ## Message ids handled since the last hand-over
 - `atrio-20261223-4/architect/1`, `/cto/1`, `/cto/2`; `atrio-20261224-3/architect/2`; `atrio-20261223-3/cto/1`; brief `atrio-20261223-5`, `/cto/1` to `/cto/3`, `/architect/1`, `/2`; brief `atrio-20261223-6`, `/cto/1`.
-- `atrio-20261223-1/cto/1` to `/cto/25`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122 to 124, 126, 128, 130, 132, 133, 135, 138, 140, 141, 145, 147, 148, 150, 152, 154 to 156, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` and `/bench/82`, `/84`, `/89`, `/93`, `/100` (53 to 55, 62 to 64, 67, 69, 71, 73, 75, 78 to 81, 83, 85 to 88, 90 to 92, 94 to 99 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/258`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/8`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`, `atrio-20261223-1/tl/281`, `atrio-20261224-3/tl/7`, `seat/tl/45`; received: `atrio-20261223-1/cto/26` to `/35`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/6`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/50`.
+- `atrio-20261223-1/cto/1` to `/cto/25`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122 to 124, 126, 128, 130, 132, 133, 135, 138, 140, 141, 145, 147, 148, 150, 152, 154 to 156, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` and `/bench/82`, `/84`, `/89`, `/93`, `/100` (53 to 55, 62 to 64, 67, 69, 71, 73, 75, 78 to 81, 83, 85 to 88, 90 to 92, 94 to 99 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/258`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/8`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`, `atrio-20261223-1/tl/283`, `atrio-20261224-3/tl/7`, `seat/tl/45`; received: `atrio-20261223-1/cto/26` to `/35`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/6`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/50`.
 
 ## Messages drafted, not sent
 - None.
@@ -53,7 +53,7 @@ Last event covered: 2026-12-24 15:28 UTC: **lane There's last head is b91fb3b2; 
 - `<scratchpad>`: `lane.py <brief> "<text>"`, `compact.py <agent id>`, `last.py <agent id> <file>`.
 
 ## Honest misses
-- 2026-12-24: a merge run started beside the kill tests ran into its 90-minute limit and lost the time: give it a still PC.
+- A merge run beside the kill tests hit its 90-minute limit: give it a still PC.
 - Three rounds mended one case each: after the second, change the rule.
 
 ## Lessons
