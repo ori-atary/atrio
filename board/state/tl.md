@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 08:07 UTC (`/cto/31`): the first long run ended at 07:11 UTC; **lane There is being built** and goes before all else: it mends "It broke" after merged work. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
+Last event covered: 2026-12-24 08:07 UTC (`/cto/31`): the first long run ended at 07:11 UTC; **lane There is being built** and goes before all else: it mends "It broke" after merged work. The CEO wants speed; the engine and the benchmark come first. Seat generation 3.
 
 **NEXT, in this order:**
 1. **The gate before the key** (`atrio-20261223-1`). **FROZEN since 22:24 UTC: 505dc40bffeaa1022252d0d08732eff019fc23a4** on `issue/atrio-20261223-1-never` (local). Review `board/reviews/issue-atrio-20261223-1-never-505dc40b.md`, suite green, the Architect's word (section 84). Folder `<scratch>/atrio-side-c-505dc40b/` and `.sha256`, 72 files; bundle `/work/never-505d.bundle`.
@@ -50,7 +50,7 @@ Last event covered: 2026-12-24 08:07 UTC (`/cto/31`): the first long run ended a
 - `<scratchpad>`: `lane.py <brief> "<text>"`, `compact.py <agent id>`, `last.py <agent id> <file>`.
 
 ## Honest misses
-- 2026-12-24: a merge run started beside the kill tests ran into its 90-minute limit and lost the time: a merge run gets a still PC.
+- 2026-12-24: a merge run started beside the kill tests ran into its 90-minute limit and lost the time: give it a still PC.
 - Three rounds mended one case each: after the second, change the rule.
 
 ## Lessons
