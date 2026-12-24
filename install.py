@@ -22,6 +22,9 @@ If the other generation's skill path holds something that is not ours (another i
 and its profile folder exists, the whole run changes nothing, with or without --replace: a link, a profile or a
 rename made now would leave two profile folders for the next run. The message says how to get past it.
 
+A link of ours to a skill that the tree being installed does not have (removed or renamed since) is removed, on the
+way to a release and on the way back; anything that is not a link we made stays.
+
 It checks everything and prints the plan before it changes anything; a failed check changes nothing. It never
 edits an existing profile, settings or hooks, and it never deletes what it did not make. Standard library only.
 """
@@ -149,6 +152,51 @@ def classify(link, target, repo=None):
     if _same(link, target) or (repo and _inside(link, repo)):
         return 'in-checkout'
     return 'folder'
+
+
+def made_for(link, name, cfg, roots):
+    """True when the target `link` stores is skills/`name` of one of `roots`, or of a release folder of this config
+    folder, there or not: the only shape of link this installer makes. Only the stored target counts: a link that
+    reaches one of them through another link is not one we made."""
+    t = link_target(link)
+    if t is None:
+        return False
+    t = os.path.normpath(t)
+    skills = os.path.dirname(t)
+    if (os.path.normcase(os.path.basename(t)) != os.path.normcase(name)
+            or os.path.normcase(os.path.basename(skills)) != 'skills'):
+        return False
+    root = os.path.dirname(skills)
+    return (any(_same(root, r) for r in roots)
+            or bool(TAG_RE.match(os.path.basename(root))) and _same(os.path.dirname(root),
+                                                                     os.path.join(cfg, RELEASES_DIR)))
+
+
+def plan_gone(cfg, keep, roots):
+    """(actions, notes) for what stands in <config>/skills under a name not in `keep`: a link we made is removed;
+    anything else that carries one of our skills' names, or leads into one of `roots`, stays and is named. The rest
+    is none of our business. Reads only."""
+    sdir = os.path.join(cfg, 'skills')
+    if not os.path.isdir(sdir):
+        return [], []
+    keep = {os.path.normcase(n) for n in keep}
+    ours_names = set()
+    for r in roots:
+        d = os.path.join(r, 'skills')
+        if os.path.isdir(d):
+            ours_names.update(os.path.normcase(n) for n in os.listdir(d)
+                              if os.path.isfile(os.path.join(d, n, 'SKILL.md')))
+    actions, notes = [], []
+    for name in sorted(os.listdir(sdir)):
+        path = os.path.join(sdir, name)
+        if os.path.normcase(name) in keep:
+            continue
+        if is_link(path) and made_for(path, name, cfg, roots):
+            actions.append(('unlink-gone', name, path))
+        elif os.path.normcase(name) in ours_names or is_link(path) and any(_inside(path, r) for r in roots):
+            notes.append('%s is not a link this installer made, and what is installed now has no skill of that name. '
+                         'Left as it is.' % path)
+    return actions, notes
 
 
 def make_link(link, target):
@@ -358,6 +406,11 @@ def plan_install(repo, cfg, replace, old_checkout=None, target=None, also_ours=(
                     '--old-checkout.') if state == 'other-link' else ''
             conflicts.append('%s is %s. Left untouched. Run with --replace to move it to a dated backup first.%s'
                              % (link, what, more))
+    # 5. links of ours to skills this tree does not have: after the new links, so that a failure before this point
+    # leaves the old skill in place
+    gone, left = plan_gone(cfg, skills_of(repo) + (other_skill,), ours_roots)
+    actions += gone
+    notes += left
     prof = os.path.join(nprof, 'LOCAL.md')
     renamed = any(a[0] == 'profile-rename' for a in actions)
     if os.path.lexists(os.path.join(oprof, 'LOCAL.md') if renamed else prof):
@@ -378,6 +431,8 @@ def describe(action, repo, backup_root):
         'relink': 'remake %s -> %s (it pointed into another checkout or release of ours; only the link changes)'
                   % (detail, os.path.join(repo, 'skills', name)),
         'keep': '%s already linked, no change' % detail,
+        'unlink-gone': 'remove the link %s (a link of ours to a skill that what is installed now does not have; only '
+                       'the link goes)' % detail,
         'backup+link': 'move %s%s to %s, then link it to %s'
                        % (detail, (' (a link to %s; only the link moves)' % os.path.realpath(detail))
                           if is_link(detail) else '',
@@ -412,7 +467,7 @@ def apply_install(repo, cfg, actions, backup_root, changed, current):
     for kind, name, detail in actions:
         current[:] = [describe((kind, name, detail), repo, backup_root)]
         target = os.path.join(repo, 'skills', name)
-        if kind == 'unlink-old':
+        if kind in ('unlink-old', 'unlink-gone'):
             remove_link(detail)
             changed.append('removed link %s' % detail)  # recorded at once: a later failure must report it
         elif kind == 'profile-rename':

@@ -96,6 +96,7 @@ It changes nothing else: no settings, no hooks, no skill that is not ours. Runni
 | nothing | links it | nothing to do |
 | a link to the release being installed | no change | removes it |
 | a link into another release of ours, or into the clone | remakes the link; nothing else changes | removes it |
+| our link to a skill that what is being installed does not have | removes the link | removes it |
 | a real folder, or a link elsewhere | refuses, changes nothing, exits non-zero | leaves it, says so |
 
 `--replace` moves what is in the way to `atrio/backup-<date-time>/` in the config folder, then links.

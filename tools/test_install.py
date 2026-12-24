@@ -958,6 +958,111 @@ def test_uninstall_removes_a_link_to_a_skill_the_checkout_no_longer_holds(rel, c
     assert not os.path.lexists(link_of(cfg, 'extra-skill'))
 
 
+# ---- a skill the tree being linked does not have --------------------------------------------------------------
+
+def from_checkout(rel, cfg, dry_run=False):
+    lines = []
+    code = install.install(rel.path, cfg, dry_run=dry_run, out=lines.append)
+    return code, '\n'.join(lines)
+
+
+def drop_skill(rel, name='extra-skill'):
+    import shutil
+    shutil.rmtree(os.path.join(rel.path, 'skills', name))
+
+
+def test_the_way_back_takes_away_a_skill_the_checkout_no_longer_has(rel, cfg):
+    assert rel.run(cfg)[0] == 0
+    drop_skill(rel)
+    gone = link_of(cfg, 'extra-skill')
+    before = snapshot(cfg)
+    code, out = from_checkout(rel, cfg, dry_run=True)
+    assert code == 0 and 'remove the link ' + gone in out, out
+    assert snapshot(cfg) == before
+    code, out = from_checkout(rel, cfg)
+    assert code == 0 and 'removed link ' + gone in out, out
+    assert not os.path.lexists(gone)
+    assert os.path.isfile(os.path.join(release_dir(cfg), 'skills', 'extra-skill', 'SKILL.md'))
+    code, out = from_checkout(rel, cfg)
+    assert code == 0 and 'Nothing changed' in out and 'extra-skill' not in out, out
+
+
+def test_a_release_takes_away_a_skill_it_does_not_have(rel, cfg):
+    rel.write('skills/newer-skill/SKILL.md', '---\nname: newer-skill\n---\n')  # in the checkout, not in v2.3
+    assert from_checkout(rel, cfg)[0] == 0
+    gone = link_of(cfg, 'newer-skill')
+    before = snapshot(cfg)
+    code, out = rel.run(cfg, '--dry-run')
+    assert code == 0 and 'remove the link ' + gone in out, out
+    assert snapshot(cfg) == before
+    code, out = rel.run(cfg)
+    assert code == 0 and 'removed link ' + gone in out, out
+    assert not os.path.lexists(gone)
+    assert os.path.isfile(os.path.join(rel.path, 'skills', 'newer-skill', 'SKILL.md'))
+
+
+def test_a_link_into_a_release_folder_removed_by_hand_is_taken_away(rel, cfg):
+    drop_skill(rel)
+    rel.release('2.4')
+    assert rel.run(cfg)[0] == 0
+    # what an older installer left behind: a link into v2.3, whose folder is gone now
+    old = os.path.join(release_dir(cfg, 'v2.3'), 'skills', 'extra-skill')
+    os.makedirs(old)
+    install.make_link(link_of(cfg, 'extra-skill'), old)
+    import shutil
+    shutil.rmtree(release_dir(cfg, 'v2.3'))
+    code, out = from_checkout(rel, cfg)
+    assert code == 0, out
+    assert not os.path.lexists(link_of(cfg, 'extra-skill'))
+
+
+@pytest.mark.parametrize('what', ['folder', 'elsewhere', 'other-config', 'chain'])
+def test_what_is_not_our_link_stays_and_is_named(rel, cfg, tmp_path, what):
+    assert rel.run(cfg)[0] == 0
+    drop_skill(rel)
+    path = link_of(cfg, 'extra-skill')
+    install.remove_link(path)
+    if what == 'folder':
+        os.makedirs(path)
+    else:
+        target = tmp_path / 'theirs'
+        if what == 'other-config':  # the same shape as ours, in another config folder
+            target = tmp_path / 'other' / install.RELEASES_DIR / 'v2.3' / 'skills' / 'extra-skill'
+        os.makedirs(str(target))
+        if what == 'chain':  # their link, which leads on into our release
+            target.rmdir()
+            install.make_link(str(target), os.path.join(release_dir(cfg), 'skills', 'extra-skill'))
+        install.make_link(path, str(target))
+    code, out = from_checkout(rel, cfg)
+    assert code == 0, out
+    assert os.path.lexists(path)
+    assert 'note  ' + path in out and 'remove the link' not in out, out
+
+
+def test_our_release_under_another_name_stays_and_is_named(rel, cfg, tmp_path):
+    assert rel.run(cfg)[0] == 0
+    alias, mine = link_of(cfg, 'my-alias'), link_of(cfg, 'my-own')
+    install.make_link(alias, os.path.join(release_dir(cfg), 'skills', 'extra-skill'))
+    os.makedirs(str(tmp_path / 'own'))
+    install.make_link(mine, str(tmp_path / 'own'))
+    code, out = from_checkout(rel, cfg)
+    assert code == 0, out
+    assert os.path.lexists(alias) and 'note  ' + alias in out
+    assert os.path.lexists(mine) and mine not in out  # nothing to do with us: not mentioned
+
+
+def test_the_old_skill_stays_until_the_new_links_are_made(rel, cfg, monkeypatch):
+    assert rel.run(cfg)[0] == 0
+    drop_skill(rel)
+
+    def boom(link, target):
+        raise OSError('no links today')
+    monkeypatch.setattr(install, 'make_link', boom)
+    code, out = from_checkout(rel, cfg)
+    assert code == 1, out
+    assert os.path.lexists(link_of(cfg, 'extra-skill'))
+
+
 def test_release_config_folder_inside_the_checkout_is_refused(rel):
     inside = os.path.join(rel.path, 'cfg')
     code, out = rel.run(inside)
