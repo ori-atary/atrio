@@ -1,7 +1,7 @@
 # Architect state
 
-Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
-git: longer forms at `40f4019f`, `43cf4dcd` and `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
+Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most 150 lines and 10,000 characters. Longer
+forms in git: `40f4019f`, `43cf4dcd`, `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
 **Last event covered: 2026-12-24, 17:41 local (section 97 tried and sent; `gate-list.md` in line; handed over in place).** Generation 3.
 **The merge road is free** (`atrio-20261223-5/tl/8`): I may push outside `board/`. Before lane Parts' next try the TL tells me; then I push nothing outside `board/` until "released". After Parts the TL names the pages whose date I correct; then lane Wait.
@@ -10,7 +10,7 @@ git: longer forms at `40f4019f`, `43cf4dcd` and `e2ce9d6`. Public: name a file o
 **Next, in order:**
 0. **The team engine** (brief `atrio-20261222-22`, built under `atrio-20261223-1`). Papers: the private folder `team-engine/`. `joined-2.md` is the lanes' contract, now to section 97 (only I change it; a later section wins). A change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`). **The TL's head comes before all else.**
    (a) **Next head, before any further counted run: lane There,** `issue/atrio-20261223-1-there` (local) from `6272aac5`. `6272aac5..b91fb3b2` is read. Its review is FAIL; a fresh worker mends by **section 97** (my trial holds: `team-engine/try-95/patch97.py`). **Owed: (1)** to the TL, which of seven test classes turn red on that trial (scratch, `o97-<class>.txt`; run again if cut); expected: only those of "a plan that broke and is gone on with"; **(2)** then I read `b91fb3b2` to the last head against 97. Then the whole free chain with trial F (`gate-list.md`), and the kill file, on that head.
-   (a2) **The new reply is designed:** `team-engine/reply-new.md` (`atrio-20261224-3/architect/3`; the bars in its part 5 are set, `/cto/64`; the measuring set is frozen, `/tl/6`; part 9, on `/cto/65`: a reason beside each decision, at most 18 lines). First lane of brief `atrio-20261224-3`, before 47 B and any counted run. `gate-list.md` has its own section for that head. It starts on lane There's next head (`/cto/36`). An untrue sentence in the chain gets no mend of its own.
+   (a2) **The new reply is designed:** `team-engine/reply-new.md` (`atrio-20261224-3/architect/3`; the bars in its part 5 are set, `/cto/64`; the measuring set is frozen, `/tl/6`; part 9, on `/cto/65`: a reason beside each decision, at most 18 lines). Brief `atrio-20261224-3`, before any counted run. `gate-list.md` has its own section for that head. It starts on lane There's next head (`/cto/36`). An untrue sentence in the chain gets no mend of its own.
    (b) `0c04b06d` stays out; the rest of 89 and the tests of `d75ce32e` come after lane There, before `main`. No exception to a STOP line (`gate-list.md`).
    (c) **After that:** 47 B alone, measured by role; section 90, C, B, A.
    (d) **Owed before `main`:** the private `owed-before-main.md`; lane Owed builds it. With the merge: `docs/architecture-rules.json` (the draft in `team-engine/`) with its `INDEX.md` line and a word in `docs/architecture.md`; `docs/project-map.md`.
