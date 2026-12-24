@@ -53,7 +53,7 @@ None.
 
 ## Files outside the repo
 The scratch folder: `doccheck.py`, `linkcheck.py`, `try287/` (`new` is `0d3ecb9b`, `c1` `5f8b93b0`, `c2` `61367422`). The probes: `team-engine/try-95/`.
-**For a person to delete:** the temporary folder `helper-use-20261223`.
+**For a person to delete:** the temporary folder `helper-use-20261223` (never work around it).
 
 ## Honest misses
 - 2026-12-24: I called a gap rare without asking what single cause reaches it (97), and wrote what `before` holds unread.
