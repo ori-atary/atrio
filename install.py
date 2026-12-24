@@ -23,6 +23,12 @@ If the other generation's skill path holds something that is not ours (another i
 and its profile folder exists, the whole run changes nothing, with or without --replace: a link, a profile or a
 rename made now would leave two profile folders for the next run. The message says how to get past it.
 
+A link is ours only if the target it stores is, as text, one this installer writes: the skill of the link's own name in
+this checkout, in a renamed one (--old-checkout) or in a release folder of this config folder. Only such a link is
+remade or removed. A link of yours that reaches one of our skills by any other road (a second name, a link of your own
+in between, a relative target) is left and named. A link with exactly the name and target of ours cannot be told apart
+and counts as ours.
+
 A link of ours to a skill that the tree being installed does not have (removed or renamed since) is removed, on the
 way to a release and on the way back; anything not known to be a link we made stays.
 
@@ -195,6 +201,15 @@ def broken_skill_link(link, name):
     return os.path.normcase(os.path.normpath(t)).endswith(os.path.normcase(os.sep + tail))
 
 
+def reaches_skill(link, roots):
+    """True when `link` leads, by whatever road, to a skill of one of `roots` or of another ATRIO tree."""
+    return any(_inside(link, os.path.join(r, 'skills')) for r in roots) or into_atrio(link)
+
+
+NOT_KNOWN = '%s is not known to be a link this installer made'
+REACHES = NOT_KNOWN + ', though it reaches a skill of ATRIO.'
+
+
 def plan_gone(cfg, keep, roots, checkouts):
     """(actions, notes) for what stands in <config>/skills under a name not in `keep`: a link we made is removed;
     anything else that carries one of our skills' names, leads into one of `roots` or another ATRIO tree, or is a
@@ -216,10 +231,11 @@ def plan_gone(cfg, keep, roots, checkouts):
             continue
         if is_link(path) and made_for(path, name, cfg, checkouts):
             actions.append(('unlink-gone', name, path))
+        elif is_link(path) and reaches_skill(path, roots):
+            notes.append(REACHES % path + ' Left as it is.')
         elif os.path.normcase(name) in ours_names or is_link(path) and (
-                into_atrio(path) or broken_skill_link(path, name) or any(_inside(path, r) for r in roots)):
-            notes.append('%s is not known to be a link this installer made, and what is installed now has no skill of that name. '
-                         'Left as it is.' % path)
+                broken_skill_link(path, name) or any(_inside(path, r) for r in roots)):
+            notes.append(NOT_KNOWN % path + ', and what is installed now has no skill of that name. Left as it is.')
     return actions, notes
 
 
@@ -357,24 +373,27 @@ def plan_install(repo, cfg, replace, old_checkout=None, target=None, also_ours=(
     made by --replace lands in the renamed folder, then this generation's links.
 
     `repo` is the tree read; `target` is where the links will point (the same, unless the tree is a staged release
-    that is moved to its folder only when the plan holds). A link into the checkout, a renamed checkout
-    (`old_checkout`), `also_ours` or any release folder of this config folder is ours: it is remade, not refused."""
+    that is moved to its folder only when the plan holds). A link this installer made (made_for) into the checkout, a
+    renamed checkout (`old_checkout`), `also_ours` or any release folder of this config folder is remade, not refused."""
     (this_skill, this_prof), (other_skill, other_prof) = detect_generation(repo)
     actions, conflicts, notes = [], [], []
     troot = target or repo
     old_roots = [old_checkout] if old_checkout else []
-    ours_roots = [troot] + old_roots + [r for r in also_ours] + [r for r in release_roots(cfg)]
+    checkouts = [troot] + old_roots + list(also_ours)  # see made_for, which knows the release folders itself
+    ours_roots = checkouts + release_roots(cfg)
 
     # 2. the other generation's skill link: removed when it is ours, otherwise reported and left
     olink = os.path.join(cfg, 'skills', other_skill)
     foreign_olink, unlink_old = False, None
     if os.path.lexists(olink):
-        ours = [os.path.join(r, 'skills', other_skill) for r in ours_roots]
-        if is_link(olink) and any(points_to(olink, t) for t in ours):
+        if is_link(olink) and made_for(olink, other_skill, cfg, checkouts):
             unlink_old = ('unlink-old', other_skill, olink)  # added after the profile rename: see below
         else:
             foreign_olink = True
-            notes.append('%s is not a link to this checkout, so it is not ours. Reported and left.' % olink)
+            if is_link(olink) and reaches_skill(olink, ours_roots):
+                notes.append(REACHES % olink + ' Left as it is.')
+            else:
+                notes.append('%s is not a link to this checkout, so it is not ours. Reported and left.' % olink)
 
     # 3. the other generation's profile folder: one rename; both present changes nothing
     oprof, nprof = os.path.join(cfg, other_prof), os.path.join(cfg, this_prof)
@@ -391,8 +410,8 @@ def plan_install(repo, cfg, replace, old_checkout=None, target=None, also_ours=(
                              'made now would leave two profile folders for the next run. Move it away by hand, then '
                              'run again.' % (olink, oprof))
         elif foreign_olink:
-            conflicts.append('%s is another install\'s link, not ours, and the profile folder %s goes with the '
-                             'other generation. This run changes nothing, --replace or not: a link, a profile or a '
+            conflicts.append('%s is not known to be a link this installer made (another install\'s, or your own), '
+                             'and the profile folder %s goes with the other generation. This run changes nothing, --replace or not: a link, a profile or a '
                              'rename made now would leave two profile folders for the next run. %s'
                              % (olink, oprof, way_past[0].upper() + way_past[1:]))
         elif is_link(oprof) or not os.path.isdir(oprof):
@@ -407,8 +426,11 @@ def plan_install(repo, cfg, replace, old_checkout=None, target=None, also_ours=(
         link = os.path.join(cfg, 'skills', name)
         want = os.path.join(troot, 'skills', name)
         state = classify(link, want, troot)
-        if state == 'other-link' and any(points_to(link, os.path.join(r, 'skills', name)) for r in ours_roots):
-            state = 'old-path'
+        if state in ('ours', 'other-link'):  # where it leads does not say who made it
+            if not made_for(link, name, cfg, checkouts):
+                state = 'theirs' if state == 'ours' else 'other-link'
+            elif state == 'other-link':
+                state = 'old-path'
         if state == 'folder' and any(_inside(link, r) for r in also_ours):
             state = 'in-checkout'  # a release install must not move the checkout's own folder either
         if state == 'in-checkout':
@@ -422,14 +444,18 @@ def plan_install(repo, cfg, replace, old_checkout=None, target=None, also_ours=(
             actions.append(('keep', name, link))
         elif state == 'old-path':
             actions.append(('relink', name, link))
+        elif state == 'theirs':  # it already leads where ours would
+            notes.append(REACHES % link + ' Left as it is.')
         elif replace:
             actions.append(('backup+link', name, link))
         else:
-            what = 'a link to somewhere else' if state == 'other-link' else 'a real folder or file'
+            what = '%s is a link to somewhere else' if state == 'other-link' else '%s is a real folder or file'
+            if state == 'other-link' and reaches_skill(link, ours_roots):
+                what = REACHES[:-1]
             more = (' If it points into a checkout folder that was renamed, name that folder\'s old path with '
                     '--old-checkout.') if state == 'other-link' else ''
-            conflicts.append('%s is %s. Left untouched. Run with --replace to move it to a dated backup first.%s'
-                             % (link, what, more))
+            conflicts.append('%s. Left untouched. Run with --replace to move it to a dated backup first.%s'
+                             % (what % link, more))
     # 5. links of ours to skills this tree does not have: after the new links, so that a failure before this point
     # leaves the old skill in place
     gone, left = plan_gone(cfg, skills_of(repo) + (other_skill,), ours_roots, [troot] + old_roots + list(also_ours))
@@ -776,22 +802,31 @@ def uninstall(repo, cfg, out=print):
         roots = [repo] + release_roots(cfg)
         names = list(skills_of(repo))
         sdir = os.path.join(cfg, 'skills')
-        if os.path.isdir(sdir):  # a link of ours to a skill this checkout no longer holds is ours too
-            names += [n for n in sorted(os.listdir(sdir)) if n not in names and n != other_gen[0] and is_link(os.path.join(sdir, n))
-                      and any(points_to(os.path.join(sdir, n), os.path.join(r, 'skills', n)) for r in roots)]
+        if os.path.isdir(sdir):  # any other name too: a skill since removed, or a link of the user's own
+            names += [n for n in sorted(os.listdir(sdir)) if n not in names]
+        ours = []
+        # Everything is judged before anything goes: a link of the user's may run through one of ours.
         for name in names:
             link = os.path.join(cfg, 'skills', name)
-            state = classify(link, os.path.join(repo, 'skills', name), repo)
-            if state == 'other-link' and any(points_to(link, os.path.join(r, 'skills', name)) for r in roots):
-                state = 'ours'
-            if state == 'ours':
-                current[:] = [link]
-                remove_link(link)
-                removed.append(link)
-            elif state == 'absent':
+            listed = name in skills_of(repo)
+            if is_link(link) and made_for(link, name, cfg, [repo]):
+                if name == other_gen[0]:
+                    left.append('Left %s: a link of ours from the other generation of names. Run the installer in a '
+                                'checkout of that generation, or remove the link by hand.' % link)
+                else:
+                    ours.append(link)
+            elif is_link(link) and reaches_skill(link, roots):
+                left.append(REACHES % link + ' Left as it is.')
+            elif is_link(link) and broken_skill_link(link, name):
+                left.append(NOT_KNOWN % link + ', and it leads nowhere now. Left as it is.')
+            elif listed and not os.path.lexists(link):
                 out('  %s: not installed' % link)
-            else:
-                left.append(link)
+            elif listed:
+                left.append('Left %s: it is not a link to this checkout or to a release of ours.' % link)
+        for link in ours:
+            current[:] = [link]
+            remove_link(link)
+            removed.append(link)
     except Exception as e:  # report exactly what happened, whatever failed
         out('FAILED: %s: %s' % (type(e).__name__, e))
         out('  while removing: %s' % (current[0] if current else '(nothing yet)'))
@@ -803,12 +838,7 @@ def uninstall(repo, cfg, out=print):
     for r in removed:
         out('  ' + r)
     for l in left:
-        out('  Left %s: it is not a link to this checkout or to a release of ours.' % l)
-    (_, _), (other_skill, _op) = detect_generation(repo)
-    olink = os.path.join(cfg, 'skills', other_skill)
-    if is_link(olink) and any(points_to(olink, os.path.join(r, 'skills', other_skill)) for r in roots):
-        out('  Left %s: a link of ours from the other generation of names. Run the installer in a checkout of that '
-            'generation, or remove the link by hand.' % olink)
+        out('  ' + l)
     out('Stays, remove by hand if you want it gone:')
     out('  the profile and any backups: %s' % os.path.join(cfg, this_prof))
     out('  the installed releases: %s' % os.path.join(cfg, RELEASES_DIR))

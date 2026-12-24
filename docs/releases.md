@@ -152,7 +152,8 @@ release goes beside it), links every skill folder from there into `<config>/skil
   refuses to reuse a folder whose tag has since moved.
 - **Checks first:** a failed check, a conflict or a dry run changes nothing, and nothing is extracted into the config
   folder until the plan holds. `--replace`, `--dry-run`, `--uninstall` and `--old-checkout` work as before;
-  `--uninstall` removes links into the checkout or into any release folder, and leaves the releases and the profile.
+  `--uninstall` removes the links the installer made, into the checkout or a release folder, and leaves the releases, the
+  profile and your own links.
 - **For development only:** `--from-checkout` links the checkout's own skills, as the installer did before releases.
   The output says "This is not a release."
 
