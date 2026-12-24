@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 11:54 UTC: handed over in place; **round 4 of lane There and the measuring set of lane Reply run.** Seat generation 3.
+Last event covered: 2026-12-24 12:02 UTC: handed over in place; **round 4 of lane There and the measuring set of lane Reply run.** Seat generation 3.
 
 **NEXT, in this order:**
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5 (the ready mend of side lane Next). Rounds 1 and 2 done at faf96363; the early review of that head is FAIL (`board/reviews/issue-atrio-20261223-1-there-faf96363.md`).
@@ -29,7 +29,7 @@ Last event covered: 2026-12-24 11:54 UTC: handed over in place; **round 4 of lan
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** a2935d8da85bfca3b, lane There's round 4, since 10:50 UTC; adf47732206b75be9, the repair of the measuring set (`reply-set2.md`), since 11:56 UTC.
+- **Running:** a2935d8da85bfca3b, lane There's round 4, since 10:50 UTC; a286758c60e1726d6 (helper), its second look at the repaired measuring set.
 - **Shell:** b9t815k5v holds the test container until about 12:45 UTC; the next one: `<scratchpad>/tl/hold.sh` by form 1.
 - **Waiting for a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; worktrees of merged and ended lanes.
