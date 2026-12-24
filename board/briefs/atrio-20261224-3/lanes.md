@@ -7,6 +7,7 @@ In this order; class high; each its own head and its own fresh review. Contracts
 
 | Lane | What | State |
 |---|---|---|
+| Reply | the closing reply in a new shape: each wish once, done, not done or open, held against `main` by one fresh reader | waits for the Architect's design; before Plan |
 | Plan | less planning time for a small task: section 47 B alone | contract below; not started |
 | Nobody | a task with nobody to ask (section 90 C) | contract to write |
 | Clock | a hard limit of time (section 90 B); after Nobody, since both change the same function | contract to write |
@@ -25,6 +26,7 @@ In this order; class high; each its own head and its own fresh review. Contracts
 - **Fails if** the measured time does not fall: then the numbers go to the Architect, and the cut is not kept for its own sake.
 
 ## Dated lines
+- 2026-12-24 10:36 UTC A new first lane, Reply (`atrio-20261224-3/cto/5`, on the Architect's advice). Contract when the design stands. It changes what a reply is made of, so Plan starts from its head.
 - 2026-12-24 10:05 UTC No planning cut after section 47 B for now (`atrio-20261223-1/cto/33`).
 - 2026-12-24 08:16 UTC Lane Plan: its contract is written.
 - 2026-12-24 08:15 UTC Point 3 of the Definition of Done asks for a measurement of each cut alone; its numbers stay as the goal (`atrio-20261224-3/cto/4`, ruling `/cto/3` in the brief).
