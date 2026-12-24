@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git (the long form of earlier parts: this file at e351925e).
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 01:36 UTC: **505dc40b is frozen, its chain clean, its kill file green; the counted hour is over**; the side lane is tested and reviewed, then all rests for the first long run; the merges come after it. Meeting passed at 49ef4708. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
+Last event covered: 2026-12-24 01:46 UTC: **505dc40b is frozen, its chain clean, its kill file green; the counted hour is over**; the side lane is tested and reviewed, then all rests for the first long run; the merges come after it. Meeting passed at 49ef4708. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
 
 **NEXT, in this order:**
 1. **The gate before the key** (`atrio-20261223-1`). **FROZEN since 22:24 UTC: 505dc40bffeaa1022252d0d08732eff019fc23a4** on `issue/atrio-20261223-1-never` (local). Review PASS-WITH-MINORS (`board/reviews/issue-atrio-20261223-1-never-505dc40b.md`), suite 61 of 61 files, the Architect's word (`/architect/123`, section 84). Folder `<scratch>/atrio-side-c-505dc40b/` and `.sha256`, 72 files; bundle `/work/never-505d.bundle`. 991b0d16 is out.
@@ -26,7 +26,7 @@ Last event covered: 2026-12-24 01:36 UTC: **505dc40b is frozen, its chain clean,
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** aff494314625deaaf (Opus, reviewer of the side lane at d75ce32e, since 01:36 UTC; its tests end by 02:12 UTC).
+- **Running:** aff494314625deaaf (Opus, reviewer of the side lane at d75ce32e, since 01:36 UTC; its tests end by 02:12, its answer by 02:20 UTC). The gauge warned at 01:44 UTC: no new sub-agent; I hand over in place when it has ended, by 02:24 UTC at the latest, after "released".
 - **Shell beside those of point 1:** bnq06m5ea holds the test container open to about 02:30 UTC (then `<scratchpad>/tl/hold.sh` by form 1).
 - **Waiting for a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; worktrees of merged and ended lanes.
