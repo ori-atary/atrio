@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 20:50 UTC: **Reply's commit 2 is joined at 9fb0ce17; LIST and BOOK build its mends.** Seat generation 3.
+Last event covered: 2026-12-24 21:36 UTC: **`/cto/43`: no NEW work whose only use is the planning in many steps (lane Plan parked) until the CEO answers CEO-34; the running four finish.** Seat generation 3.
 
 **NEXT, in this order:**
 0. **2.9 = the engine without the task command (`/cto/41`; `<private>/team-engine/trio-with-engine.md`, parts 3 to 5). It waits for, and these go first:** Owed's head 3 (runs), then points 1 to 4 of part 3 (three windows, a head of its own after it), one kill run for both on Windows and Linux, the cause of the clock and stop cases red on Windows, the CEO's yes, the merge, the design gate, one clean free chain on the released files (the chain on 0d3ecb9b does not count for it, but runs all the same; left out without asking if the plan's use gets short, `/cto/42`). Told: 3 January, safe 7. Lane Reply and Owed's heads 1 and 2 are for the public trial and do not hold it. An untrue line in the end page, `look` or the record is mended before `main` in any lane.
@@ -17,7 +17,7 @@ Last event covered: 2026-12-24 20:50 UTC: **Reply's commit 2 is joined at 9fb0ce
 3. **Asks1** (`atrio-20261223-4`) passed at 8df22098b0c628d0a1286da2a3200ddf1d61284c; merges after point 2, as the first with `--on-github`; then P1 can be used (tell the CTO), and open P2 and P3 (`<private>/team-engine/asks-design.md`, `asks-form.md`; P2: one capped live start, no signing run; P3: a worker's state line names one lane only).
 4. **Lane Delivery** (the engine reaches other projects): contract `<private>/team-engine/delivery.md` (`/architect/175`; the first one is not built). Commits 1 and 2 run (`<scratchpad>/tl/briefs/delivery1.md`; `issue/atrio-20261224-3-delivery`, LOCAL, never on the chain's head); then commit 3 by a fresh worker; commit 4 after Owed's head 3, one kill run for both; a fresh review for each head. **Lane Owed:** `owed-sorted.md` replaces the old lists; heads 1 and 2 after Reply's last commit, head 3 beside it; it stands on 991b0d16 (the list: `board/briefs/atrio-20261223-1/lanes.md`), and **brief `atrio-20261223-6`:** lane B, Meeting (the page), PASSED WITH MINORS at 49ef4708ffe5bce161086cb839cfd2d260eb6a23: it merges after Wait, whose list of known skips then takes its node skip; lane A (the log) after Asks1, contract first.
 5. **Brief `atrio-20261223-3`:** GuardFit passed at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL: its merge needs three live checks (lane file) and a look that its push shows no open gap. Retro passed at 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5 with the CEO's go: merge shortly before the next release, after one run from an installed copy.
-6. **Brief `atrio-20261224-3`** (the engine's next step, `board/briefs/atrio-20261224-3/lanes.md`): six lanes; Reply first, then Plan, both contracts written. Reply's measuring set is frozen (`<scratch>/reply-set`; its reader never sees `closed/`). The other lanes after Reply has passed.
+6. **Brief `atrio-20261224-3`** (the engine's next step, `board/briefs/atrio-20261224-3/lanes.md`): six lanes; Reply first; Plan PARKED (`/cto/43`; the Architect designs the shape, `-22/cto/79`). The Judge waits for a hold of the CTO's, if one comes (`/tl/297`). Reply's measuring set is frozen (`<scratch>/reply-set`; its reader never sees `closed/`). The other lanes after Reply has passed.
 7. **Five short pieces from the backlog** (`/cto/33`; how: `<private>/team-engine/consult-short-and-long.md`, for me alone): 156 and 68 have passed; three more after Asks1. P2 may merge again (`/cto/40`); the finished lanes merge as the PC allows.
 
 ## Decisions and where each is recorded
@@ -43,8 +43,8 @@ Last event covered: 2026-12-24 20:50 UTC: **Reply's commit 2 is joined at 9fb0ce
 - None.
 
 ## Message ids handled since the last hand-over
-- Received: `atrio-20261223-1/cto/26` to `/42`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/9`, `atrio-20261222-22/architect/165` to `/168`, `/172`, `/173`, `/175`, `/177`, `/179`, `/181`, `/184`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/50`, `/52`, `/60`. Older ones: git, this file at 0e583d0c.
-- Mine, up to: `atrio-20261223-1/tl/295`, `atrio-20261224-3/tl/21`, `seat/tl/48`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/8`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
+- Received: `atrio-20261223-1/cto/26` to `/43`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/9`, `atrio-20261222-22/architect/165` to `/168`, `/172`, `/173`, `/175`, `/177`, `/179`, `/181`, `/184`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/50`, `/52`, `/60`. Older ones: git, this file at 0e583d0c.
+- Mine, up to: `atrio-20261223-1/tl/297`, `atrio-20261224-3/tl/21`, `seat/tl/48`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/8`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
