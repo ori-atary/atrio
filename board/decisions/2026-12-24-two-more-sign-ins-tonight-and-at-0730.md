@@ -24,3 +24,6 @@ about 07:30.
 **What it does not open:** each counted run still waits for the CTO's word on a filled list.
 
 **Done:** "done, logged in successfully" (the CEO, 2026-12-24, 01:16 local).
+
+**The second sign-in, done:** "done, logged in successfully" (the CEO, 2026-12-24, 08:00 local), in the planned pause of the
+first long run between two of its tasks. The run had started on the sign-in of the night, not on this one.
