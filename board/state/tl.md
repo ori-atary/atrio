@@ -6,7 +6,7 @@ This file is public: name a file outside the repository by a placeholder, never 
 Last event covered: 2026-12-24 22:12 UTC: **handed over in place at 22:00; two readers and two workers run, and the merge of lane Parts.** The CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted; 2.9 = what is finished; 2.10 = three sessions, the TL builds. Until 2.10's words stand, today's rules hold: I write no code. Seat generation 3.
 
 **NEXT, in this order:**
-0. **Brief `atrio-20261225-1`, P0** (five tool changes for 2.10; `board/briefs/atrio-20261225-1/lanes.md`): before all other NEW work. Each request waits for the Architect's design; 1 (on GuardFit's head) and 2 first, side by side, then 4, 3, 5; one agent each; two rounds, two readers, the second not told the first's findings. Request 1 is built, NOT merged before the CEO's yes to CEO-37. **No release step (cut, note, signing) before the CTO writes (CEO-36).**
+0. **Brief `atrio-20261225-1`, P0** (five tool changes for 2.10; `board/briefs/atrio-20261225-1/lanes.md`): before all other NEW work. Each request waits for the Architect's design; 1 (on GuardFit's head) and 2 first, side by side, then 4, 3, 5; one agent each; two rounds, two readers, the second not told the first's findings. Request 1 is built, NOT merged before the CEO's yes to CEO-37. 4 and 5: one live hand-over test on their joined head before they merge, only after CEO-40 and on the CTO's word. **No release step (cut, note, signing) before the CTO writes (CEO-36).**
 1. **Merge what is finished (told: 26 December evening, safe 28).** Serially, `tools/merge.py <branch> <full head> --brief <id>`, a Merging line first, CTO and Architect told (no push outside `board/`), "released" after:
    a. Parts: `issue/atrio-20261223-5-parts` f2c062aabf9c309252af76baf51d5a10ee046596, brief `atrio-20261223-5` (RUNS since 21:55 UTC). Then the Architect corrects the date "in parts since 2026-12-23"; delete `issue/atrio-20261223-5-parts-try` on origin.
    b. Wait: `issue/atrio-20261223-5-wait` 8817faeee290a9e013b5a21812296b19f73b02b3. From then on the others may use `--on-github`.
@@ -44,7 +44,7 @@ Last event covered: 2026-12-24 22:12 UTC: **handed over in place at 22:00; two r
 - None.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1`; mine `atrio-20261225-1/tl/1`; `seat/architect/65`.
+- `atrio-20261225-1/cto/1`, `/cto/2`; mine `atrio-20261225-1/tl/1`; `seat/architect/65`.
 - Received: `atrio-20261223-1/cto/26` to `/50`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/9`, `atrio-20261222-22/architect/165` to `/168`, `/172`, `/173`, `/175`, `/177`, `/179`, `/181`, `/184`, `/187`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/50`, `/52`, `/60`, `/62`, `/64`. Older ones: git, this file at 0e583d0c.
 - Also received: `atrio-20261223-1/architect/299`, `/300`.
 - Mine, up to: `atrio-20261223-1/tl/304`, `atrio-20261224-3/tl/21`, `seat/tl/50`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/10`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
