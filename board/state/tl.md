@@ -3,13 +3,13 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 12:06 UTC: **round 4 of lane There runs; the measuring set of lane Reply is frozen.** Seat generation 3.
+Last event covered: 2026-12-24 12:29 UTC: **lane There's last head ede4267d is in review and in the full suite; the measuring set of lane Reply is frozen.** Seat generation 3.
 
 **NEXT, in this order:**
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5 (the ready mend of side lane Next). Rounds 1 and 2 done at faf96363; the early review of that head is FAIL (`board/reviews/issue-atrio-20261223-1-there-faf96363.md`).
-   - Round 3 done at c24edb48fce4f906ffdaa78bd903711a55541492 (no compaction; builder's notes in the lane file).
-   - **Round 4 runs** (a2935d8da85bfca3b, Opus) on `<scratchpad>/tl/briefs/there4.md`, from c24edb48. When it ends: its compactions, head and report first.
-   - **Then side by side on the last head:** a fresh review on `review-there.md` (its prompt names the head, a folder of its own, that 93's points 1 and 2 and section 94 are in it) and the full suite in the container (`<scratchpad>/tl/next2.sh` as the pattern). Then the difference from 6272aac5 to the Architect (section 95), then the whole free chain by `gate-list.md` with trial F, and the kill file. **The chain waits for the CTO's word "signed in" (CEO-30).** Tell the CTO when the chain starts or the guess moves (told: about 15:15 local, 16:45 with one more mend).
+   - Rounds 3 and 4 done; **the last head: ede4267d60ab5a224c2fba136d16b605dcf8d0c7** (14 commits; notes in the lane file).
+   - A FAIL: a fresh worker, on a brief like `<scratchpad>/tl/briefs/there4.md`, then a fresh review again.
+   - **Side by side since 12:30 UTC:** the fresh review (`review-there.md`) and the full suite (`<scratchpad>/tl/therefin.sh`, output in `/work/therefin-out`). Then the difference from 6272aac5 to the Architect (section 95), then the whole free chain by `gate-list.md` with trial F, and the kill file. **The chain waits for the CTO's word "signed in" (CEO-30).** Tell the CTO when the chain starts or the guess moves (told: about 16:00 local, 17:30 with one more mend).
    - **One more untrue sentence in the chain is not mended singly:** tell the CTO and go on to lane Reply (point 6). Every other STOP line holds.
    - Frozen and kept: 505dc40bffeaa1022252d0d08732eff019fc23a4 on `issue/atrio-20261223-1-never` (chain clean; folder `<scratch>/atrio-side-c-505dc40b/`). All of `<scratch>/step0` stays UNTOUCHED.
    - Owed before `main`: "parts before the line `started`" of 0c04b06d, d75ce32e's tests, section 89, point 5; `<private>/team-engine/chain-505dc40b-by-helpers.md`, `owed-before-main.md`.
@@ -29,8 +29,8 @@ Last event covered: 2026-12-24 12:06 UTC: **round 4 of lane There runs; the meas
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** a2935d8da85bfca3b, lane There's round 4, since 10:50 UTC.
-- **Shell:** b9t815k5v holds the test container until about 12:45 UTC; the next one: `<scratchpad>/tl/hold.sh` by form 1.
+- **Running:** a9ebe670c01b961d7, the fresh review of ede4267d, since 12:30 UTC.
+- **Shell:** bfihe4hnf, the full suite; boo4i8gbd holds the test container until about 14:25 UTC; the next one: `<scratchpad>/tl/hold.sh` by form 1.
 - **Waiting for a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; worktrees of merged and ended lanes.
 - Leftovers: backlog item 180. A signing run's how: `<scratchpad>/signing-prep.md` and brief `atrio-20261222-6`'s lane file.
@@ -43,7 +43,7 @@ Last event covered: 2026-12-24 12:06 UTC: **round 4 of lane There runs; the meas
 
 ## Message ids handled since the last hand-over
 - `atrio-20261223-4/architect/1`, `/cto/1`, `/cto/2`; `atrio-20261224-3/architect/2`; `atrio-20261223-3/cto/1`; brief `atrio-20261223-5`, `/cto/1` to `/cto/3`, `/architect/1`, `/2`; brief `atrio-20261223-6`, `/cto/1`.
-- `atrio-20261223-1/cto/1` to `/cto/25`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122 to 124, 126, 128, 130, 132, 133, 135, 138, 140, 141, 145, 147, 148, 150, 152, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` and `/bench/82`, `/84`, `/89`, `/93`, `/100` (53 to 55, 62 to 64, 67, 69, 71, 73, 75, 78 to 81, 83, 85 to 88, 90 to 92, 94 to 99 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/258`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/8`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`, `atrio-20261223-1/tl/275`, `atrio-20261224-3/tl/6`, `seat/tl/44`; received: `atrio-20261223-1/cto/26` to `/33`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/5`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/48`.
+- `atrio-20261223-1/cto/1` to `/cto/25`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122 to 124, 126, 128, 130, 132, 133, 135, 138, 140, 141, 145, 147, 148, 150, 152, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` and `/bench/82`, `/84`, `/89`, `/93`, `/100` (53 to 55, 62 to 64, 67, 69, 71, 73, 75, 78 to 81, 83, 85 to 88, 90 to 92, 94 to 99 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/258`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/8`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`, `atrio-20261223-1/tl/276`, `atrio-20261224-3/tl/6`, `seat/tl/44`; received: `atrio-20261223-1/cto/26` to `/33`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/5`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/48`.
 
 ## Messages drafted, not sent
 - None.
