@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 22:04 UTC: **the CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted, its lanes end for good. 2.9 = what is finished; 2.10 = three sessions, the TL builds.** Until 2.10's words stand, today's rules hold: I write no code. Seat generation 3.
+Last event covered: 2026-12-24 22:08 UTC: **the CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted, its lanes end for good. 2.9 = what is finished; 2.10 = three sessions, the TL builds.** Until 2.10's words stand, today's rules hold: I write no code. Seat generation 3.
 
 **NEXT, in this order:**
 1. **Merge what is finished (2.9: cut ready 26 December evening, safe 28; gauge and §8 unchanged, so no signing).** Serially, `tools/merge.py <branch> <full head> --brief <id>`, a Merging line first, CTO and Architect told (no push outside `board/`), "released" after:
@@ -16,7 +16,7 @@ Last event covered: 2026-12-24 22:04 UTC: **the CEO's yes (`/cto/49`, `board/dec
    g. Retro: 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5, with the CEO's go, after one run from an installed copy.
    Then the cut: `docs/releases.md` (note, docs true by the Architect's line, plugin versions); the CEO's go is the CTO's to ask.
 2. **Short pieces** (requests `board/briefs/atrio-20261223-1/short-requests.md`, clock from 21:32 UTC; frame `short345.md`): 73: review 1 FAIL at 6fda6445, MENDED at 7e2886a9b7807987f231c6f4748dd50cf216625c by a062b0ecad8066bf9 (not to be told more): **next a fresh reviewer** (`review-short.md`, scripts review73b/). 186 BUILT at 2cec14379676fccd6d7228946bd9c2fe78e7724c by afec459d6969f7c89: **next a fresh reviewer** (scripts review186/; ask it to weigh: a link of ours under another spelling of the path is now left, and an install that would remake it refuses: does an update of a real older install still work?). Per piece in the lane file: minutes from request to merge (talk, work, look, waiting), what the reader found, whether it mattered. Records by `mkrev4.py`; a reviewer's compaction by `atrio_spend.py compacted <id>` of short150.
-3. **Two larger pieces** (`/cto/48`; clock from 21:46 UTC; frame `<scratchpad>/tl/briefs/larger.md`): **A, the checks before a merge** (core), a7ef49914beadc5ac on `issue/atrio-20261223-1-premerge` (on Wait's head): its design (`<scratchpad>/larger-a/design.md`) is with the Architect (`/tl/304`): wake the same worker (101k tokens) with the answer, unchanged; if more than an hour has passed, a fresh Opus worker with the design and the answer; up to three review rounds. **B, the decision log** (183), a0e0e7f704872e319 on `issue/atrio-20261223-6-log` (on Asks1's head); up to two rounds. Rounds used up with a must-fix open: not merged, one line to the CTO. 2.9 does not wait for them.
+3. **Two larger pieces** (`/cto/48`; clock from 21:46 UTC; frame `<scratchpad>/tl/briefs/larger.md`): **A, the checks before a merge** (core), a7ef49914beadc5ac on `issue/atrio-20261223-1-premerge` (on Wait's head): its design (`<scratchpad>/larger-a/design.md`) is ANSWERED (`/architect/300`): **next: wake the same worker (101k tokens) with `<private>/team-engine/larger-a-answer.md`, unchanged** (after an hour a fresh Opus one, with both files). I write this machine's private list myself, unseen by worker and readers; done only when each check was tried on something bad and the time is measured; two readers; up to three review rounds. **B, the decision log** (183), a0e0e7f704872e319 on `issue/atrio-20261223-6-log` (on Asks1's head); up to two rounds. Rounds used up with a must-fix open: not merged, one line to the CTO. 2.9 does not wait for them.
 4. **Habits from now on** (`/tl/303`, agreed `/cto/50`): merge at once; the commit message is the record while building; state file and board once per piece as far as gate 1 allows; one message at a piece's end; tests that end or start processes never on this PC.
 
 **The parked engine (nothing starts on it, NO branch of it is ever pushed; backup `<private>/team-engine/backup-20261224/`, a bundle, restore tried):** There 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45, Never 505dc40bffeaa1022252d0d08732eff019fc23a4, Reply (`-3-reply` 44ea8c57, not green; BOOK 4c5d45ba on `-reply-book`), Owed's head 3 (`-1-owed3`, 2298b6d1 or later), Delivery 23a238a56d655b16c404a43af318f395cc315942. Hand-overs in the last commits. No engine test runs on Windows. All of `<scratch>/step0` stays UNTOUCHED.
@@ -40,11 +40,11 @@ Last event covered: 2026-12-24 22:04 UTC: **the CEO's yes (`/cto/49`, `board/dec
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261223-1/tl/304` to the Architect: the design of piece A.
+- None.
 
 ## Message ids handled since the last hand-over
 - Received: `atrio-20261223-1/cto/26` to `/50`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/9`, `atrio-20261222-22/architect/165` to `/168`, `/172`, `/173`, `/175`, `/177`, `/179`, `/181`, `/184`, `/187`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/50`, `/52`, `/60`, `/62`, `/64`. Older ones: git, this file at 0e583d0c.
-- Also received: `atrio-20261223-1/architect/299`.
+- Also received: `atrio-20261223-1/architect/299`, `/300`.
 - Mine, up to: `atrio-20261223-1/tl/304`, `atrio-20261224-3/tl/21`, `seat/tl/48`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/10`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
