@@ -79,7 +79,7 @@ where its profile says so), named in the words the CEO reads. Amounts are plain 
 | `kind` | `granted` (default) or `forecast`. Granted rows are drawn solid, then the forecast rows in their own group, striped. |
 | `amount` | Granted: the amount the CEO granted (the central figure). Forecast: the CTO's own figure. |
 | `spent` | Granted only: spent so far, drawn as the darker part of the bar. Above `amount` is a warning. |
-| `ceiling` | Granted only: the most that may be spent without asking again, drawn dashed beyond the bar. Not below `amount`. |
+| `ceiling` | Granted only: the most that may be spent without asking again, drawn as a grey line beyond the bar, ending in an upright stop. Not below `amount`. |
 
 `grantedTitle` and `forecastTitle` rename the two groups (defaults "Granted work" and "The CTO's own forecast, not
 granted"). A forecast row has no `spent` and no `ceiling`: it is not granted.

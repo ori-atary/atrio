@@ -30,8 +30,6 @@ two groups. See `data.md`. The page does no arithmetic on it and converts nothin
 
 - It is one HTML file with no network request. It draws offline, with the system's fonts. `check.py` fails a page that
   asks another host for a font, a script, a style or an image.
-- It is read-only. The template's drawing code still holds an optional update mode (a `live` field and editing rows)
-  that needs a host offering a shared store to the page. This skill does not use it, documents no field for it and
-  does not test it. Leave `live` out.
+- It is read-only: nothing on it can be edited. To change it, change the plan and fill again.
 - `check.py` runs the plan's rules, not the page's JavaScript. Its date arithmetic is the Python twin of the page's
   own, pinned by tests to the same numbers. Look at the page in a browser before handing it over.

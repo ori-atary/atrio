@@ -77,16 +77,44 @@ def is_number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+# ---- the plan's shape: a part that cannot be read is named, never a traceback ----
+
+def as_object(value, where, err):
+    """`value` if it is an object. A missing or empty one reads as {}; anything else is an error, and reads as {}."""
+    if isinstance(value, dict):
+        return value
+    if value:
+        err("%s must be an object" % where)
+    return {}
+
+
+def objects(value, where, err):
+    """[(index, item)] for the objects in the list `value`. A missing or empty list gives none; a value that is no
+    list, and each item that is no object, is an error."""
+    if not value:
+        return []
+    if not isinstance(value, list):
+        err("%s must be a list" % where)
+        return []
+    found = []
+    for i, item in enumerate(value):
+        if isinstance(item, dict):
+            found.append((i, item))
+        else:
+            err("%s[%d] must be an object" % (where, i))
+    return found
+
+
 # ---- the check ----
 
 def network_references(page):
     """What in the page, outside its plan, would fetch from another host when it is opened."""
     body = DATA_RE.sub("", page)
     remote = r"(?:https?:)?//"
-    # quoted or unquoted: src, href, data, poster, action
-    found = re.findall(r"""(?<![\w-])(?:src|href|data|poster|action)\s*=\s*["']?\s*%s[^"'\s>]*""" % remote, body, re.I)
-    # srcset holds a list: any remote URL in its value
-    for m in re.finditer(r"""(?<![\w-])srcset\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)""", body, re.I):
+    # quoted or unquoted: src, href, data, poster, action, background
+    found = re.findall(r"""(?<![\w-])(?:src|href|data|poster|action|background)\s*=\s*["']?\s*%s[^"'\s>]*""" % remote, body, re.I)
+    # srcset and imagesrcset hold a list: any remote URL in the value
+    for m in re.finditer(r"""(?<![\w-])(?:image)?srcset\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)""", body, re.I):
         if re.search(r"(?:^|[\s,\"'])%s" % remote, m.group(1)):
             found.append(m.group(0))
     # <meta http-equiv=refresh content="0;url=https://...">
@@ -96,6 +124,13 @@ def network_references(page):
             found.append(tag)
     found += re.findall(r"""@import[^;]*(?:https?:)?//[^;]*""", body, re.I)
     found += re.findall(r"""url\(\s*["']?\s*(?:https?:)?//[^)]*""", body, re.I)
+    # CSS image-set() may name an image by a bare string, with no url(). It reads to its closing parenthesis,
+    # stepping over strings and one level of inner parentheses such as url() and type()
+    quoted = r""""[^"]*"|'[^']*'"""
+    inner = r"""\((?:[^()"']|%s)*\)""" % quoted
+    for m in re.finditer(r"""image-set\((?:[^()"']|%s|%s)*""" % (quoted, inner), body, re.I):
+        if re.search(r"""["']\s*%s""" % remote, m.group(0)):
+            found.append(m.group(0))
     return found
 
 
@@ -130,7 +165,7 @@ def check_page(page, today):
         title = tm.group(1)
         if re.match(r"^(Example Roadmap|Roadmap|Untitled)$", title.strip(), re.I):
             err('the <title> is still the template\'s: "%s"' % title)
-        if D.get("title") and D["title"].strip() != title.strip() and "&" not in title:
+        if isinstance(D.get("title"), str) and D["title"] and D["title"].strip() != title.strip() and "&" not in title:
             warn('<title> "%s" and the plan\'s title "%s" differ' % (title, D["title"]))
         if re.search(r"[:\u2013\u2014-]\s", title):
             warn("the <title> looks like a name plus an explanation; keep it to the name")
@@ -142,6 +177,8 @@ def check_page(page, today):
         err("the page would load from the network when opened: %s" % ref.strip()[:80])
     if not D.get("title"):
         err("the plan has no title")
+    elif not isinstance(D["title"], str):
+        err("title must be text")
     if not D.get("lead"):
         warn("no lead: the page has no bottom line")
     if D.get("asOf") and parse_day(D["asOf"]) is None:
@@ -151,7 +188,7 @@ def check_page(page, today):
     if D.get("shape") not in ("timeline", "train"):
         err('shape must be "timeline" or "train"')
 
-    for i, f in enumerate(D.get("today") or []):
+    for i, f in objects(D.get("today"), "today", err):
         if not f.get("title"):
             err("today[%d] has no title" % i)
         if f.get("state") and f["state"] not in STATES:
@@ -164,7 +201,9 @@ def check_page(page, today):
             err("%s has no id" % where)
             return
         if not valid_id(id_):
-            err('%s id "%s" may use only letters, digits and _ - . ~ : @ + (it is a store path segment)' % (where, id_))
+            err('%s id "%s" may use only letters, digits and _ - . ~ : @ +' % (where, id_))
+        if not isinstance(id_, str):
+            return
         if id_ in ids:
             err('the id "%s" is used twice' % id_)
         ids.add(id_)
@@ -174,15 +213,15 @@ def check_page(page, today):
     if D.get("shape") == "train":
         check_train(D, lines, err, warn, check_id)
     check_spend(D, err, warn)
-    for i, s in enumerate(D.get("stops") or []):
+    for i, s in objects(D.get("stops"), "stops", err):
         if not s.get("title"):
             err("stops[%d] has no title" % i)
     return lines, warnings, errors
 
 
 def check_timeline(D, today, lines, err, warn, check_id):
-    T = D.get("timeline") or {}
-    A = T.get("axis") or {}
+    T = as_object(D.get("timeline"), "timeline", err)
+    A = as_object(T.get("axis"), "timeline.axis", err)
     mode = A.get("mode") if A.get("mode") in ("dates", "units") else None
     if not mode:
         err('timeline.axis.mode must be "dates" or "units"')
@@ -205,12 +244,11 @@ def check_timeline(D, today, lines, err, warn, check_id):
             to = 0
         if not A.get("unitLabel"):
             warn("axis.unitLabel is empty: say what one unit is (hours of running work, weeks)")
-    lanes = T.get("lanes") or []
-    if not lanes:
+    if not T.get("lanes"):
         err("the timeline has no lanes")
     table = []
-    for li, lane in enumerate(lanes):
-        for ri, r in enumerate(lane.get("rows") or []):
+    for li, lane in objects(T.get("lanes"), "timeline.lanes", err):
+        for ri, r in objects(lane.get("rows"), "timeline.lanes[%d].rows" % li, err):
             where = "lanes[%d].rows[%d] (%s)" % (li, ri, r.get("label") or "?")
             check_id(r.get("id"), where)
             if not r.get("label"):
@@ -254,19 +292,19 @@ def check_timeline(D, today, lines, err, warn, check_id):
                 elif s + length > to + 1e-9:
                     err("%s: runs past axis.max" % where)
                 table.append((r.get("id") or "?", kind, "%s+%s" % (s, length), "no date-based progress (units axis)"))
-    if D.get("live") and mode == "units":
-        warn("live: true on a units axis: nothing moves with the date")
     lines.append("Timeline, %s axis%s" % (mode or "?", ", today " + fmt(today, "iso") if mode == "dates" else ""))
     for r in table:
         lines.append("  %-16s %-9s %-24s %s" % r)
 
 
 def check_train(D, lines, err, warn, check_id):
-    stations = (D.get("train") or {}).get("stations") or []
-    if not stations:
+    value = as_object(D.get("train"), "train", err).get("stations")
+    if not value:
         err("the train has no stations")
-    current = 0
-    for i, s in enumerate(stations):
+    found = objects(value, "train.stations", err)
+    stations = [s for _, s in found]
+    current, before = 0, None
+    for i, s in found:
         where = "stations[%d] (%s)" % (i, s.get("title") or "?")
         check_id(s.get("id"), where)
         if not s.get("title"):
@@ -275,10 +313,11 @@ def check_train(D, lines, err, warn, check_id):
             err("%s: state must be one of %s" % (where, ", ".join(STATION_STATES)))
         if s.get("state") == "current":
             current += 1
-        if (i > 0 and s.get("state") in STATION_STATES and stations[i - 1].get("state") in STATION_STATES
-                and STATION_STATES.index(s["state"]) < STATION_STATES.index(stations[i - 1]["state"])):
+        if (before is not None and s.get("state") in STATION_STATES and before.get("state") in STATION_STATES
+                and STATION_STATES.index(s["state"]) < STATION_STATES.index(before["state"])):
             warn("%s: a %s station after a %s one -- the rail reads oldest first"
-                 % (where, s["state"], stations[i - 1]["state"]))
+                 % (where, s["state"], before["state"]))
+        before = s
     if current > 1:
         warn('%d stations are "current": the rail marks one place as now' % current)
     lines.append("Train: " + "  ".join("%s=%s" % (s.get("code") or s.get("id"), s.get("state")) for s in stations))
@@ -294,7 +333,7 @@ def check_spend(D, err, warn):
         return
     if not P.get("unit"):
         err("spend.unit is empty: name the installation's own unit (for example tokens)")
-    for i, r in enumerate(rows):
+    for i, r in objects(rows, "spend.rows", err):
         where = "spend.rows[%d] (%s)" % (i, r.get("label") or "?")
         if not r.get("label"):
             err("%s has no label" % where)

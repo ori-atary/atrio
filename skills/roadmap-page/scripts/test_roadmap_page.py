@@ -288,8 +288,15 @@ def test_check_refuses_a_page_that_loads_a_web_font_or_a_script():
     '<form action="https://example.org/post"></form>',
     '<meta http-equiv=refresh content="0;url=https://example.org/">',
     '<meta content="5; URL=//example.org/" http-equiv="Refresh">',
+    '<body background="https://img.example.org/a.png">',
+    "<body background=//img.example.org/a.png>",
+    '<link rel="preload" as="image" imagesrcset="a.png 1x, //img.example.org/b.png 2x">',
+    '<style>a{background:image-set("https://img.example.org/a.png" 1x)}</style>',
+    """<style>a{background:-webkit-image-set(url(a.png) 1x, '//img.example.org/b.png' 2x)}</style>""",
+    """<p style='background:image-set("a(1).png" type("image/png") 1x, "//img.example.org/b.png" 2x)'></p>""",
 ], ids=["script-unquoted", "srcset-list", "srcset-bare", "data-quoted", "data-unquoted", "poster", "action",
-        "meta-refresh", "meta-refresh-reordered"])
+        "meta-refresh", "meta-refresh-reordered", "background", "background-unquoted", "imagesrcset", "image-set",
+        "image-set-prefixed", "image-set-style-attribute"])
 def test_check_catches_every_form_of_a_remote_reference(tag):
     bad = filled(example("train.json")).replace("</head>", tag + "</head>", 1)
     assert any("network" in e for e in check.check_page(bad, TODAY)[2]), tag
@@ -298,7 +305,9 @@ def test_check_catches_every_form_of_a_remote_reference(tag):
 def test_local_references_and_a_plain_refresh_are_not_network_requests():
     page = filled(example("train.json")).replace(
         "</head>", '<img srcset="a.png 1x, b.png 2x"><meta http-equiv=refresh content="30"><form action="x"></form>'
-                   '<object data-x="//e.org"></object></head>', 1)
+                   '<object data-x="//e.org"></object>'
+                   '<link imagesrcset="a.png 1x"><style>a{background:image-set("a.png" 1x, "b.png" 2x)} '
+                   'b{content:"//not fetched"}</style></head>', 1)
     assert not any("network" in e for e in check.check_page(page, TODAY)[2])
 
 
@@ -450,3 +459,51 @@ def test_git_hours_reads_a_real_history(tmp_path, capsys):
     assert git_hours.main([str(tmp_path / "nope")]) == 1
     assert git_hours.main([str(repo), "extra"]) == 2
     assert git_hours.main(["--gap-minutes"]) == 2
+
+
+# ---- a plan of the wrong shape gets a sentence that names the place ----
+
+@pytest.mark.parametrize("name,path,value,sentence", [
+    ("timeline-hours.json", ("title",), 5, "title must be text"),
+    ("timeline-hours.json", ("today",), 5, "today must be a list"),
+    ("timeline-hours.json", ("today", 1), "x", "today[1] must be an object"),
+    ("timeline-hours.json", ("timeline",), "x", "timeline must be an object"),
+    ("timeline-hours.json", ("timeline", "axis"), [1], "timeline.axis must be an object"),
+    ("timeline-hours.json", ("timeline", "lanes"), 3, "timeline.lanes must be a list"),
+    ("timeline-hours.json", ("timeline", "lanes", 1), "x", "timeline.lanes[1] must be an object"),
+    ("timeline-hours.json", ("timeline", "lanes", 0, "rows"), {"a": 1}, "timeline.lanes[0].rows must be a list"),
+    ("timeline-hours.json", ("timeline", "lanes", 0, "rows", 2), None, "timeline.lanes[0].rows[2] must be an object"),
+    ("timeline-hours.json", ("timeline", "lanes", 0, "rows", 0, "id"), ["a"], "may use only letters"),
+    ("timeline-hours.json", ("stops",), True, "stops must be a list"),
+    ("timeline-hours.json", ("stops", 0), "x", "stops[0] must be an object"),
+    ("timeline-hours.json", ("spend", "rows"), 7, "spend.rows must be a list"),
+    ("timeline-hours.json", ("spend", "rows", 1), [], "spend.rows[1] must be an object"),
+    ("train.json", ("train",), [1], "train must be an object"),
+    ("train.json", ("train", "stations"), "x", "train.stations must be a list"),
+    ("train.json", ("train", "stations", 0), 1, "train.stations[0] must be an object"),
+    ("train.json", ("train", "stations", 1, "id"), {"a": 1}, "may use only letters"),
+])
+def test_a_plan_of_the_wrong_shape_gets_a_sentence_not_a_traceback(name, path, value, sentence):
+    plan = example(name)
+    at = plan
+    for key in path[:-1]:
+        at = at[key]
+    at[path[-1]] = value
+    assert any(sentence in e for e in err_of(plan)), err_of(plan)
+
+
+# ---- the template ----
+
+def test_the_spend_ceiling_is_not_drawn_as_a_step_of_the_owner():
+    text = TEMPLATE.read_text(encoding="utf-8")
+    spend_code = text[text.index("function renderSpend"):text.index("function renderStops")]
+    assert "window" not in spend_code and "owner" not in spend_code and "'bar ceil'" in spend_code
+    for rule in re.findall(r"\.(?:bar|sw)\.ceil\{[^}]*\}", text):
+        assert "owner" not in rule and "dashed" not in rule
+    assert ".bar.ceil{" in text and ".sw.ceil{" in text
+
+
+def test_the_template_has_no_editing_mode():
+    text = TEMPLATE.read_text(encoding="utf-8")
+    for left in ("claude.use", "onSnapshot", "editbtn", "editor", "overrides", "D.live", "livebar"):
+        assert left not in text, left

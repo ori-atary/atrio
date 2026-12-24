@@ -57,20 +57,14 @@ button{font:inherit;cursor:pointer}
 .chip.later{background:var(--surface-2);color:var(--text-2)}
 .built{background:var(--done-weak);border-radius:10px;padding:12px 16px;font-size:14px}
 .built b{color:var(--done)}
-.livebar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--text-2)}
-.livebar .dot{width:8px;height:8px;border-radius:50%;background:var(--done)}
-.livebar.stale .dot{background:var(--owner)}
 
 /* timeline */
 .chart{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px 16px 10px;min-width:0}
 .row{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:14px;align-items:stretch;border-top:1px solid var(--grid-line);min-height:35px}
 .row.first{border-top:0}
-.row.editing{background:var(--accent-weak);margin-inline:-8px;padding-inline:8px;border-radius:8px}
 .label{align-self:center;padding-block:5px;font-size:14px;line-height:1.3;min-width:0;display:grid;gap:1px}
 .label .name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .label small{color:var(--text-3);font-size:12px;font-variant-numeric:tabular-nums}
-.label small.set{color:var(--accent-strong)}
-.label .memo{font-size:12.5px;color:var(--text-2)}
 .track{position:relative;min-height:35px;background-image:var(--gridbg)}
 .nowline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--now);pointer-events:none}
 .bar{position:absolute;top:50%;height:16px;margin-top:-8px;border-radius:5px;overflow:hidden;min-width:3px}
@@ -82,7 +76,6 @@ button{font:inherit;cursor:pointer}
 .bar .prog{position:absolute;left:0;top:0;bottom:0;background:var(--fill);opacity:.55}
 .gem{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:var(--milestone);transform:rotate(45deg);border-radius:2px}
 .gem.key{width:17px;height:17px;margin:-8.5px 0 0 -8.5px;background:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
-.gem.met{background:var(--done);box-shadow:0 0 0 3px var(--done-weak)}
 .row.ms .label{color:var(--text-2)}
 .row.key .label{color:var(--accent-strong);font-weight:700}
 .axis{border-top:0;min-height:30px}
@@ -129,27 +122,12 @@ button{font:inherit;cursor:pointer}
 .what .you b{color:var(--owner)}
 .what ul{padding-left:18px;font-size:14px;color:var(--text-2);display:grid;gap:2px}
 .stn.current .what{background:var(--now-weak);margin-inline:-10px;padding-inline:10px;border-radius:9px;border-top-color:transparent}
-.stn.editing .what{outline:2px solid var(--accent);outline-offset:-2px;border-radius:9px}
-
-/* edit (one row at a time, then Save) */
-.editbtn{justify-self:start;font-size:12px;font-weight:600;color:var(--accent-strong);background:transparent;border:1px solid var(--grid-strong);border-radius:6px;padding:0 8px;line-height:20px}
-.editbtn:hover{background:var(--accent-weak)}
-.editor{grid-column:1/-1;display:grid;gap:10px;padding:10px 0 14px}
-.editor .fields{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
-.editor label{display:grid;gap:3px;font-size:12.5px;color:var(--text-2)}
-.editor input[type=number],.editor input[type=date],.editor input[type=text],.editor select{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--grid-strong);border-radius:6px;padding:4px 8px;min-width:0}
-.editor input[type=number]{width:90px}
-.editor input[type=text]{width:min(420px,100%)}
-.editor label.check{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text)}
-.editor .acts{display:flex;flex-wrap:wrap;gap:8px}
-.editor .acts button{font-size:14px;font-weight:600;border-radius:7px;padding:4px 14px;border:1px solid var(--grid-strong);background:var(--surface);color:var(--text)}
-.editor .acts button.save{background:var(--accent);border-color:var(--accent);color:var(--surface)}
-.editor .acts button:disabled{opacity:.5;cursor:default}
-.editor .err{font-size:13px;color:var(--danger)}
-
 
 /* spend against the grant */
 .chart .row.sp .label small{font-variant-numeric:tabular-nums}
+/* a ceiling is a limit, not a bar of work: a grey line that ends in an upright stop */
+.bar.ceil{border-radius:0;border-right:2px solid var(--text-3);background:linear-gradient(var(--text-3),var(--text-3)) left center/100% 2px no-repeat}
+.sw.ceil{border-radius:0;border-right:2px solid var(--text-3);background:linear-gradient(var(--text-3),var(--text-3)) left center/100% 2px no-repeat}
 
 /* stops, checklist, notes */
 .stops{display:grid}
@@ -256,13 +234,11 @@ button{font:inherit;cursor:pointer}
     if (!m) return today >= end ? 100 : 0;
     return Math.round(workdays(start, today, week) / m * 100);
   }
-  // What a row shows: a lead's override first, then the dates, then the plan's own word.
-  function progress(row, ov, ctx) {
-    if (ov && ov.done) return { pct: 100, source: 'set-done' };
-    if (ov && typeof ov.pct === 'number' && isFinite(ov.pct)) return { pct: Math.max(0, Math.min(100, Math.round(ov.pct))), source: 'set' };
+  // What a row shows: the plan's own word, else the dates.
+  function progress(row, ctx) {
     if (row.kind === 'done') return { pct: 100, source: 'plan' };
     if (ctx.mode === 'dates' && !row.milestone) {
-      var s = parseDay(ov && ov.start || row.start), e = parseDay(ov && ov.end || row.end);
+      var s = parseDay(row.start), e = parseDay(row.end);
       if (s != null && e != null) return { pct: datePct(s, e, ctx.today, ctx.week), source: 'dates' };
     }
     return null;
@@ -300,8 +276,6 @@ button{font:inherit;cursor:pointer}
   try { D = JSON.parse(document.getElementById('roadmap-data').textContent); }
   catch (e) { app.textContent = 'The plan in this page cannot be read: ' + e.message; return; }
 
-  var S = { overrides: {}, liveOn: false, canEdit: false, uid: null, editing: null, draft: null, saving: false,
-            err: '', stale: false, db: null, user: null, names: {} };
   var TL = D.timeline || {}, AX = TL.axis || { mode: 'units', max: 10 };
   var CTX = { mode: AX.mode === 'dates' ? 'dates' : 'units', week: AX.workweek || [1, 2, 3, 4, 5], today: C.dayOf(new Date()) };
   var FROM = CTX.mode === 'dates' ? C.parseDay(AX.from) : 0;
@@ -318,9 +292,9 @@ button{font:inherit;cursor:pointer}
     if (CTX.mode === 'dates') { var d = C.parseDay(v); return d == null ? null : (d - FROM + 0.5) / SPAN; }
     return (+v) / SPAN;
   }
-  function span(row, ov) {
+  function span(row) {
     if (CTX.mode === 'dates') {
-      var s = C.parseDay(ov && ov.start || row.start), e = C.parseDay(ov && ov.end || row.end);
+      var s = C.parseDay(row.start), e = C.parseDay(row.end);
       if (s == null || e == null) return null;
       return { left: (s - FROM) / SPAN, width: (e - s + 1) / SPAN };
     }
@@ -338,20 +312,11 @@ button{font:inherit;cursor:pointer}
     if (CTX.mode === 'dates') { var x = (CTX.today - FROM + 0.5) / SPAN; return x >= 0 && x <= 1 ? x : null; }
     return (+(AX.now || 0)) / SPAN;
   }
-  function setBy(ov) {
-    if (!ov || !ov.at) return '';
-    var who = ov.by ? (S.names[ov.by] || 'a lead') : 'a lead';
-    var day = C.parseDay(String(ov.at).slice(0, 10));
-    return 'set by ' + who + (day != null ? ', ' + C.fmt(day, D.dateFormat || 'dmy', true) : '');
-  }
-
   function render() {
-    var focusId = document.activeElement && document.activeElement.id;
     app.textContent = '';
     // header
     var hd = el('header', 'intro');
-    hd.appendChild(el('p', 'asof', 'As of ' + dateText(C.parseDay(D.asOf) != null ? C.parseDay(D.asOf) : CTX.today)
-      + (CTX.mode === 'dates' && D.live ? ' \u00b7 progress as of ' + dateText(CTX.today) : '')));
+    hd.appendChild(el('p', 'asof', 'As of ' + dateText(C.parseDay(D.asOf) != null ? C.parseDay(D.asOf) : CTX.today)));
     hd.appendChild(el('h1', null, D.title || 'Roadmap'));
     if (D.lead) hd.appendChild(rich('p', 'lead', D.lead));
     if (D.note) hd.appendChild(rich('p', 'note', D.note));
@@ -369,24 +334,10 @@ button{font:inherit;cursor:pointer}
     }
     if (D.shape === 'train') renderTrain(); else renderTimeline();
     renderSpend(); renderStops(); renderChecklist(); renderNotes();
-    if (focusId) { var f = document.getElementById(focusId); if (f) f.focus(); }
-    fillNames();
-  }
-
-  function liveBar(sec) {
-    if (!D.live) return;
-    var b = el('p', 'livebar' + (S.stale ? ' stale' : ''));
-    b.appendChild(el('span', 'dot'));
-    var t = CTX.mode === 'dates' && D.shape !== 'train' ? 'Progress moves with the date. ' : '';
-    if (!S.liveOn) t += 'Showing the plan as written.';
-    else if (S.stale) t += 'Updates from the leads cannot be reached right now, so this may be out of date.';
-    else t += S.canEdit ? 'You can update any stage: press Edit, change it, then Save.' : 'Leads with edit access can update a stage.';
-    b.appendChild(document.createTextNode(t));
-    sec.appendChild(b);
   }
 
   function renderTimeline() {
-    var sec = el('section'); sec.appendChild(el('h2', null, TL.title || 'The plan')); liveBar(sec);
+    var sec = el('section'); sec.appendChild(el('h2', null, TL.title || 'The plan'));
     var chart = el('div', 'chart'); chart.setAttribute('role', 'group'); chart.setAttribute('aria-label', TL.title || 'The plan');
     chart.style.setProperty('--gridbg', gridBg());
     var nf = nowFrac();
@@ -405,30 +356,26 @@ button{font:inherit;cursor:pointer}
     (TL.lanes || []).forEach(function (lane) {
       if (lane.name) chart.appendChild(el('div', 'band', lane.name));
       (lane.rows || []).forEach(function (row) {
-        var ov = S.overrides[row.id] || null;
-        var r = el('div', 'row' + (row.milestone ? ' ms' : '') + (row.key ? ' key' : '') + (S.editing === row.id ? ' editing' : ''));
+        var r = el('div', 'row' + (row.milestone ? ' ms' : '') + (row.key ? ' key' : ''));
         r.id = 'row-' + row.id;
         var lab = el('div', 'label'); var nm = el('div', 'name'); nm.appendChild(el('span', null, row.label)); lab.appendChild(nm);
-        var pr = C.progress(row, ov, CTX);
+        var pr = C.progress(row, CTX);
         var subs = [];
         if (row.sub) subs.push(row.sub);
-        if (row.milestone && CTX.mode === 'dates' && row.at) subs.push(dateText(C.parseDay(ov && ov.at_date || row.at)));
-        if (pr && !row.milestone && (pr.source !== 'plan')) subs.push(pr.source === 'set-done' ? 'Done' : pr.pct + '%' + (pr.source === 'dates' ? ' by the dates' : ''));
+        if (row.milestone && CTX.mode === 'dates' && row.at) subs.push(dateText(C.parseDay(row.at)));
+        if (pr && !row.milestone && (pr.source !== 'plan')) subs.push(pr.pct + '% by the dates');
         if (subs.length) lab.appendChild(el('small', null, subs.join(' \u00b7 ')));
-        if (ov && ov.at) { var sb = el('small', 'set'); sb.setAttribute('data-uid', ov.by || ''); sb.setAttribute('data-ov', row.id); sb.textContent = (ov.done && row.milestone ? 'Reached \u00b7 ' : '') + setBy(ov); lab.appendChild(sb); }
-        if (ov && ov.note) lab.appendChild(el('span', 'memo', ov.note));
-        if (S.canEdit && S.editing !== row.id) { var eb = el('button', 'editbtn', 'Edit'); eb.type = 'button'; eb.id = 'edit-' + row.id; eb.setAttribute('aria-label', 'Edit ' + row.label); eb.addEventListener('click', function () { startEdit(row); }); lab.appendChild(eb); }
         r.appendChild(lab);
         var tr = el('div', 'track');
         if (nf != null) { var nl = el('div', 'nowline'); nl.style.left = pct(nf); tr.appendChild(nl); }
         if (row.milestone) {
           anyGem = true;
-          var p = pos(ov && ov.at_date || row.at);
-          if (p != null) { var gm = el('div', 'gem' + (row.key ? ' key' : '') + (ov && ov.done ? ' met' : '')); gm.style.left = pct(p); gm.setAttribute('role', 'img'); gm.setAttribute('aria-label', row.label + (ov && ov.done ? ', reached' : '')); tr.appendChild(gm); }
+          var p = pos(row.at);
+          if (p != null) { var gm = el('div', 'gem' + (row.key ? ' key' : '')); gm.style.left = pct(p); gm.setAttribute('role', 'img'); gm.setAttribute('aria-label', row.label); tr.appendChild(gm); }
         } else {
-          var sp = span(row, ov);
+          var sp = span(row);
           if (sp) {
-            var kind = (ov && ov.done) ? 'done' : (row.kind || 'scoped'); kinds[kind] = 1;
+            var kind = row.kind || 'scoped'; kinds[kind] = 1;
             var bar = el('div', 'bar ' + kind); bar.style.left = pct(sp.left); bar.style.width = pct(sp.width);
             bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', row.label + (pr ? ', ' + pr.pct + '%' : ''));
             if (pr && pr.pct > 0 && pr.pct < 100 && kind !== 'done') { var pg = el('div', 'prog'); pg.style.width = pr.pct + '%'; bar.appendChild(pg); anyProg = true; }
@@ -436,7 +383,6 @@ button{font:inherit;cursor:pointer}
           }
         }
         r.appendChild(tr);
-        if (S.editing === row.id) r.appendChild(editor(row, row.milestone ? 'milestone' : 'stage'));
         chart.appendChild(r);
       });
     });
@@ -453,30 +399,25 @@ button{font:inherit;cursor:pointer}
 
   function renderTrain() {
     var T = D.train || {}, st = T.stations || [];
-    var sec = el('section'); sec.appendChild(el('h2', null, T.title || 'The train')); liveBar(sec);
+    var sec = el('section'); sec.appendChild(el('h2', null, T.title || 'The train'));
     var rail = el('div', 'rail');
     st.forEach(function (s, i) {
-      var ov = S.overrides[s.id] || null, state = (ov && ov.state) || s.state || 'future';
-      var n = el('div', 'stn ' + state + (i === 0 ? ' first' : '') + (i === st.length - 1 ? ' last' : '') + (S.editing === s.id ? ' editing' : ''));
+      var state = s.state || 'future';
+      var n = el('div', 'stn ' + state + (i === 0 ? ' first' : '') + (i === st.length - 1 ? ' last' : ''));
       n.id = 'row-' + s.id;
       var w = el('div', 'when'); w.appendChild(el('b', null, s.code || '')); if (s.when) w.appendChild(el('small', null, s.when)); n.appendChild(w);
       var ln = el('div', 'line'); ln.appendChild(el('i', 'dotc')); n.appendChild(ln);
       var wh = el('div', 'what'); var top = el('div', 'top'); top.appendChild(el('h3', null, s.title));
-      var chipText = (ov && ov.state) ? ({ shipped: 'Shipped', current: 'In progress', future: 'Lined up', later: 'Later' })[ov.state] : s.chip;
-      if (chipText) top.appendChild(el('span', 'chip ' + ({ shipped: 'ok', current: 'now', future: 'next', later: 'later' })[state], chipText));
-      if (S.canEdit && S.editing !== s.id) { var eb = el('button', 'editbtn', 'Edit'); eb.type = 'button'; eb.id = 'edit-' + s.id; eb.setAttribute('aria-label', 'Edit ' + s.title); eb.addEventListener('click', function () { startEdit(s); }); top.appendChild(eb); }
+      if (s.chip) top.appendChild(el('span', 'chip ' + ({ shipped: 'ok', current: 'now', future: 'next', later: 'later' })[state], s.chip));
       wh.appendChild(top);
       if (s.lead) wh.appendChild(rich('p', 'leadline', s.lead));
       if (s.text) wh.appendChild(rich('p', null, s.text));
       if (s.items && s.items.length) { var ul = el('ul'); s.items.forEach(function (it) { ul.appendChild(rich('li', null, it)); }); wh.appendChild(ul); }
       if (s.you) { var y = el('p', 'you'); y.appendChild(el('b', null, (D.youWord || 'You') + ': ')); y.appendChild(document.createTextNode(s.you)); wh.appendChild(y); }
-      if (ov && ov.at) { var sb = el('p'); sb.setAttribute('data-uid', ov.by || ''); sb.setAttribute('data-ov', s.id); sb.textContent = 'Updated: ' + setBy(ov) + (ov.note ? ' \u2014 ' + ov.note : ''); wh.appendChild(sb); }
-      if (S.editing === s.id) wh.appendChild(editor(s, 'station'));
       n.appendChild(wh); rail.appendChild(n);
     });
     sec.appendChild(rail); app.appendChild(sec);
   }
-
 
   // ---- spend against the grant, in the installation's own unit (the plan's spend.unit) ----
   function compact(n) {
@@ -505,7 +446,7 @@ button{font:inherit;cursor:pointer}
         lab.appendChild(el('small', null, txt)); row.appendChild(lab);
         var tr = el('div', 'track');
         if (!fc && +r.ceiling > +r.amount) {
-          var cb = el('div', 'bar window'); cb.style.left = '0%'; cb.style.width = pct(r.ceiling / max); tr.appendChild(cb); any.window = 1;
+          var cb = el('div', 'bar ceil'); cb.style.left = '0%'; cb.style.width = pct(r.ceiling / max); tr.appendChild(cb); any.ceil = 1;
         }
         var bar = el('div', 'bar ' + (fc ? 'estimate' : 'scoped')); bar.style.left = '0%'; bar.style.width = pct((+r.amount || 0) / max);
         bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', r.label + ', ' + txt);
@@ -517,7 +458,7 @@ button{font:inherit;cursor:pointer}
       });
     });
     var lg = el('div', 'legend'); lg.setAttribute('aria-hidden', 'true');
-    [['scoped', 'Granted'], ['prog', 'Darker part: spent so far'], ['window', 'Ceiling above the grant'], ['estimate', 'The CTO\u2019s forecast, not granted']].forEach(function (k) {
+    [['scoped', 'Granted'], ['prog', 'Darker part: spent so far'], ['ceil', 'Ceiling above the grant'], ['estimate', 'The CTO\u2019s forecast, not granted']].forEach(function (k) {
       if (any[k[0]]) { var s = el('span'); s.appendChild(el('i', 'sw ' + k[0])); s.appendChild(document.createTextNode(k[1])); lg.appendChild(s); }
     });
     chart.appendChild(lg); sec.appendChild(chart); app.appendChild(sec);
@@ -551,126 +492,7 @@ button{font:inherit;cursor:pointer}
     app.appendChild(sec);
   }
 
-  // ---- editing: one row at a time; its fields write only a draft; Save writes once ----
-  function startEdit(row) {
-    var ov = S.overrides[row.id] || {};
-    S.editing = row.id; S.err = '';
-    S.draft = { done: !!ov.done, pct: typeof ov.pct === 'number' ? String(ov.pct) : '', start: ov.start || '', end: ov.end || '',
-                at_date: ov.at_date || '', state: ov.state || '', note: ov.note || '' };
-    render();
-    var first = ['state', 'done'].map(function (k) { return document.getElementById('ed-' + row.id + '-' + k); }).filter(Boolean)[0];
-    if (first) first.focus();
-  }
-  function stopEdit() { var id = S.editing; S.editing = null; S.draft = null; S.err = ''; render(); var b = document.getElementById('edit-' + id); if (b) b.focus(); }
-  function field(lbl, input) { var l = el('label'); l.appendChild(document.createTextNode(lbl)); l.appendChild(input); return l; }
-  function editor(row, kind) {
-    var f = el('form', 'editor'); f.setAttribute('aria-label', 'Update ' + (row.label || row.title));
-    var fs = el('div', 'fields'), id = row.id, d = S.draft;
-    function mark(n, name) { n.id = 'ed-' + id + '-' + name; return n; }
-    if (kind === 'station') {
-      var sel = mark(el('select'), 'state'); [['', 'As planned'], ['shipped', 'Shipped'], ['current', 'In progress'], ['future', 'Lined up'], ['later', 'Later']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; if (d.state === o[0]) op.selected = true; sel.appendChild(op); });
-      sel.addEventListener('change', function () { d.state = sel.value; }); fs.appendChild(field('State', sel));
-    } else {
-      var lc = el('label', 'check'); var cb = mark(el('input'), 'done'); cb.type = 'checkbox'; cb.checked = d.done; cb.addEventListener('change', function () { d.done = cb.checked; });
-      lc.appendChild(cb); lc.appendChild(document.createTextNode(kind === 'milestone' ? 'Reached' : 'Done')); fs.appendChild(lc);
-      if (kind === 'stage') {
-        var np = mark(el('input'), 'pct'); np.type = 'number'; np.min = '0'; np.max = '100'; np.step = '1'; np.value = d.pct; np.placeholder = CTX.mode === 'dates' ? 'by dates' : 'none';
-        np.addEventListener('input', function () { d.pct = np.value; }); fs.appendChild(field('Progress %', np));
-      }
-      if (CTX.mode === 'dates') {
-        if (kind === 'stage') {
-          var s1 = mark(el('input'), 'start'); s1.type = 'date'; s1.value = d.start || row.start || ''; s1.addEventListener('change', function () { d.start = s1.value; }); fs.appendChild(field('Start', s1));
-          var s2 = mark(el('input'), 'end'); s2.type = 'date'; s2.value = d.end || row.end || ''; s2.addEventListener('change', function () { d.end = s2.value; }); fs.appendChild(field('End', s2));
-        } else {
-          var s3 = mark(el('input'), 'date'); s3.type = 'date'; s3.value = d.at_date || row.at || ''; s3.addEventListener('change', function () { d.at_date = s3.value; }); fs.appendChild(field('Date', s3));
-        }
-      }
-    }
-    var nt = mark(el('input'), 'note'); nt.type = 'text'; nt.maxLength = 200; nt.value = d.note; nt.placeholder = 'Optional note'; nt.addEventListener('input', function () { d.note = nt.value; });
-    fs.appendChild(field('Note', nt));
-    f.appendChild(fs);
-    if (S.err) f.appendChild(el('p', 'err', S.err));
-    var acts = el('div', 'acts');
-    var sv = el('button', 'save', S.saving ? 'Saving\u2026' : 'Save'); sv.type = 'submit'; sv.disabled = S.saving; acts.appendChild(sv);
-    var cn = el('button', null, 'Cancel'); cn.type = 'button'; cn.disabled = S.saving; cn.addEventListener('click', function () { stopEdit(true); }); acts.appendChild(cn);
-    if (S.overrides[id]) { var bk = el('button', null, 'Back to the plan'); bk.type = 'button'; bk.disabled = S.saving; bk.addEventListener('click', function () { clearOverride(row); }); acts.appendChild(bk); }
-    f.appendChild(acts);
-    f.addEventListener('submit', function (e) { e.preventDefault(); save(row, kind); });
-    f.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); stopEdit(true); } });
-    return f;
-  }
-  function body(row, kind) {
-    var d = S.draft, b = { by: S.uid || null, at: new Date().toISOString() };
-    if (kind === 'station') { if (d.state) b.state = d.state; }
-    else {
-      if (d.done) b.done = true;
-      if (kind === 'stage' && String(d.pct).trim() !== '') {
-        var n = Number(d.pct); if (!isFinite(n) || n < 0 || n > 100) return { error: 'Progress is a number from 0 to 100, or empty to follow the dates.' };
-        b.pct = Math.round(n);
-      }
-      if (CTX.mode === 'dates' && kind === 'stage') {
-        if (d.start && d.start !== row.start) b.start = d.start;
-        if (d.end && d.end !== row.end) b.end = d.end;
-        var s = C.parseDay(b.start || row.start), e = C.parseDay(b.end || row.end);
-        if ((b.start || b.end) && (s == null || e == null || e < s)) return { error: 'The end date must be on or after the start date.' };
-      }
-      if (CTX.mode === 'dates' && kind === 'milestone' && d.at_date && d.at_date !== row.at) b.at_date = d.at_date;
-    }
-    if (String(d.note).trim()) b.note = String(d.note).trim().slice(0, 200);
-    var keys = Object.keys(b).filter(function (k) { return k !== 'by' && k !== 'at'; });
-    if (!keys.length) return { clear: true };
-    return { body: b };
-  }
-  function save(row, kind) {
-    var r = body(row, kind);
-    if (r.error) { S.err = r.error; render(); return; }
-    if (r.clear) { clearOverride(row); return; }
-    S.saving = true; S.err = ''; render();
-    S.db.doc('progress/' + row.id).set(r.body).then(function () { S.saving = false; stopEdit(true); },
-      function (e) { S.saving = false; S.err = e && e.code === 'invalid_argument' ? 'You do not have edit access to this page.' : 'Not saved. Try again in a moment.'; render(); });
-  }
-  function clearOverride(row) {
-    S.saving = true; render();
-    S.db.doc('progress/' + row.id).delete().then(function () { S.saving = false; stopEdit(true); },
-      function () { S.saving = false; S.err = 'Not saved. Try again in a moment.'; render(); });
-  }
-
-  // ---- names: store ids only, resolve them every render ----
-  function fillNames() {
-    if (!S.user) return;
-    var nodes = app.querySelectorAll('[data-uid]'), ids = [];
-    nodes.forEach(function (n) { var u = n.getAttribute('data-uid'); if (u && ids.indexOf(u) < 0) ids.push(u); });
-    if (!ids.length) return;
-    S.user.profiles(ids).then(function (ps) {
-      var changed = false;
-      ids.forEach(function (u) { var nm = (ps[u] && ps[u].name) || ''; if (nm && S.names[u] !== nm) { S.names[u] = nm; changed = true; } });
-      if (changed) render();
-    });
-  }
-
-  // ---- live: the leads' updates, kept in the page's shared store ----
-  function startLive() {
-    if (!D.live || !window.claude || typeof window.claude.use !== 'function') return;
-    Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function (r) {
-      var db = r[0], user = r[1]; if (!db) return;
-      S.db = db; S.user = user; S.liveOn = true;
-      var timer = setTimeout(function () { S.stale = true; render(); }, 10000);
-      db.collection('progress').onSnapshot(function (snap) {
-        var map = {};
-        snap.docs.forEach(function (doc) { if (doc.exists) map[doc.id] = doc.data(); });
-        S.overrides = map;
-        if (!snap.metadata.fromCache) { clearTimeout(timer); S.stale = false; }
-        render();
-      }, function () { clearTimeout(timer); S.stale = true; render(); });
-      if (user) {
-        Promise.all([user.canEdit(), user.id()]).then(function (v) { S.canEdit = !!v[0]; S.uid = v[1] || null; render(); });
-      }
-      render();
-    });
-  }
-
   render();
-  startLive();
 })();
 </script>
 </body>
