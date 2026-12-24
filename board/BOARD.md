@@ -7,7 +7,7 @@ Refreshed: 2026-12-24 13:23 local. Last status: 2026-12-24 00:41 (made by hand, 
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-31. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-30: one sign-in on the Linux side,** for the free practice of the engine this afternoon and the engine's half of first contact. Nothing uses the old one now (looked at 13:21), and it ends at about 16:00. Without it the practice can start but not end.
+- **CEO-30: one sign-in on the Linux side,** for the free practice of the engine this afternoon and the engine's half of first contact. Nothing uses the old one now (looked at 13:21), and it ends at about 16:00. The practice does not start before it.
 - **CEO-29: packages for SlopCodeBench that the first list did not name:** about 10 small ones for its scoring (some MB) and 247 for its own runner (about 0.4 GB), from PyPI; and its image, built once more from what Docker keeps, with one tool from PyPI and system packages from Debian. Recommended: yes. Some of it was already fetched in tries on 24 December, before he was asked, and the 10 small ones once more at 13:14, after the CTO's word not to; they lie unused, and a no deletes them. SlopCodeBench's first contact waits for this; Terminal-Bench does not.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
