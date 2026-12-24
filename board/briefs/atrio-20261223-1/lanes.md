@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 16:35 UTC Short piece 1: the second review is FAIL with one must-fix that the mend opened (board/reviews/issue-atrio-20261223-1-short1-7fea749e.md; 75k tokens, 3 minutes): a session's own sub-agent folder named on the command line is counted twice. Both earlier findings are mended. The rule for the mend: a file is read once, by its real path, whatever folder leads to it.
 - 2026-12-24 16:32 UTC Short piece 1 is mended at 7fea749ecabe2ce3774115037bbf749b19b5a4a2 (under 2 minutes, 19k tokens more; 121 tests); a fresh review runs.
 - 2026-12-24 16:31 UTC Short piece 2 (item 68) is built at 3ec7c0a42b260cd30559189064f1c967264c4ecb: 8 minutes, 72k tokens; the fault was still on main, 8 new test cases failed before. Its fresh review starts.
 - 2026-12-24 16:30 UTC Short piece 1: the fresh review is FAIL (board/reviews/issue-atrio-20261223-1-short1-548c76d8.md; 98k tokens, 4 minutes). The cause is the Team lead's request: it said that signing runs keep a config folder of their own, and they do not; the builder took it over unchecked. Written down for the trial of the plain way: here the review found what the tests could not. The request is corrected, and the same session mends it while it is fresh.
