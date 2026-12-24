@@ -3,13 +3,13 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: longer forms at `40f4019f`, `43cf4dcd` and `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-24, 09:28 local (`/cto/57` answered by `/architect/145`, `/146`).** Generation 3.
+**Last event covered: 2026-12-24, 09:28 local (`/cto/58`).** Generation 3.
 **The merge road is free** (`atrio-20261223-5/tl/8`): I may push outside `board/`. Lane Parts is NOT merged; the TL tells me before the next try, then I push nothing outside `board/` until "released". After Parts the TL names the pages whose date I correct ("in parts since 2026-12-23"); then lane Wait.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`). Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
 0. **The team engine** (brief `atrio-20261222-22`, built under `atrio-20261223-1`). Papers: the private folder `team-engine/`. `joined-2.md` is the lanes' contract, now to section 93 (only I change it; a later section wins). A change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`). **The TL's head comes before all else.**
-   (a) **Next head, before any further counted run: lane There,** `issue/atrio-20261223-1-there` (local) from `6272aac5`; the task command and its tests alone. Section 91 (commits i to iii, being built; 93, point 3 goes into ii), 92 (iv, v), 93 (vi), the later ones by a fresh builder. After the fresh review **I read the whole difference from `6272aac5` once** against 89, 91, 92, 93 (the record: section 94) and answer the TL. Then the whole free chain with trial F (`gate-list.md`), and the kill file, on that head. Asked of the CTO: was the fault after a merge a `drift` line; the planning time split by role.
+   (a) **Next head, before any further counted run: lane There,** `issue/atrio-20261223-1-there` (local) from `6272aac5`; the task command and its tests alone. Section 91 (commits i to iii, being built; 93, point 3 goes into ii), 92 (iv, v), 93 (vi), the later ones by a fresh builder. After the fresh review **I read the whole difference from `6272aac5` once** against 89, 91, 92, 93 (the record: section 94) and answer the TL. Then the whole free chain with trial F (`gate-list.md`), and the kill file, on that head.
    (b) `505dc40b` is the frozen version under test; `6272aac5` (86, 88) is read and right (89). `0c04b06d` stays out; the rest of 89 and the tests of `d75ce32e` come after lane There, before `main`. No exception to a STOP line (`/cto/33`, `/34`, `/38`, `/39`, `/42`, `/44`, all in `gate-list.md`).
    (c) **The version after the long test:** section 90 (no tests, a hard limit of time, nobody who can answer), taken as it stands (`/cto/46`). Built only after the CEO has the long test's result, by a brief.
    (d) **Owed before `main`:** the private `owed-before-main.md`; lane Owed builds it. With the merge: `docs/architecture-rules.json` (the draft in `team-engine/`) with its `INDEX.md` line and a word in `docs/architecture.md`; `docs/project-map.md`.
@@ -38,10 +38,10 @@ git: longer forms at `40f4019f`, `43cf4dcd` and `e2ce9d6`. Public: name a file o
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the CTO: `/architect/146`. To the TL: `/145`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the CTO: none. To the TL: `/145`.
 
 ## Message ids handled since the last hand-over
-- The CTO, `atrio-20261222-22`: `/cto/32` to `/57`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`.
+- The CTO, `atrio-20261222-22`: `/cto/32` to `/58`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`.
 - The TL: `atrio-20261223-1/tl/` 217, 222, 225, 229, 230, 232, 236, 241, 246, 248, 256, 262, 263; `atrio-20261223-5/tl/5`, `/tl/8`; `seat/tl/40`, `/41`.
 - Earlier ids: this file at `f9cd015a`, `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-22/architect/147`; `seat/architect/45`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`; others: this file at `40f4019f`.
