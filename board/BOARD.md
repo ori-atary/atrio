@@ -7,7 +7,7 @@ Refreshed: 2026-12-24 16:51 local. Last status: 2026-12-24 00:41 (made by hand, 
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-31. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-30: one sign-in on the Linux side,** for the free practice of the engine this afternoon and the engine's half of first contact. Nothing uses the old one now (looked at 13:21), and it ends at about 16:00. The practice does not start before it.
+- **CEO-30: one sign-in on the Linux side,** for the free practice of the engine this afternoon and the engine's half of first contact. He is away from home (told at 16:52), so it waits for his return; other work goes on. The practice does not start before it.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
