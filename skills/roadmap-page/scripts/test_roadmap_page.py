@@ -507,3 +507,144 @@ def test_the_template_has_no_editing_mode():
     text = TEMPLATE.read_text(encoding="utf-8")
     for left in ("claude.use", "onSnapshot", "editbtn", "editor", "overrides", "D.live", "livebar"):
         assert left not in text, left
+
+
+# ---- every field the page's script reads is held: a shape that breaks or empties the page gets a sentence ----
+
+def changed(name, path, value):
+    plan = example(name)
+    at = plan
+    for key in path[:-1]:
+        at = at.setdefault(key, {}) if isinstance(at, dict) else at[key]
+    at[path[-1]] = value
+    return plan
+
+
+HOURS, DATES, TRAIN = "timeline-hours.json", "timeline-dates.json", "train.json"
+ROW = ("timeline", "lanes", 0, "rows", 0)
+
+
+@pytest.mark.parametrize("name,path,value,sentence", [
+    # titles are text
+    (HOURS, ("today", 0, "title"), 5, "today[0].title must be text"),
+    (HOURS, ("stops", 0, "title"), 5, "stops[0].title must be text"),
+    (TRAIN, ("train", "stations", 0, "title"), 5, "train.stations[0].title must be text"),
+    (HOURS, ("todayTitle",), 5, "todayTitle must be text"),
+    (HOURS, ("stopsTitle",), ["x"], "stopsTitle must be text"),
+    (HOURS, ("timeline", "title"), 5, "timeline.title must be text"),
+    (TRAIN, ("train", "title"), {"a": 1}, "train.title must be text"),
+    (HOURS, ("spend", "title"), 5, "spend.title must be text"),
+    (HOURS, ("spend", "grantedTitle"), 5, "spend.grantedTitle must be text"),
+    (HOURS, ("spend", "forecastTitle"), 5, "spend.forecastTitle must be text"),
+    (HOURS, ("checklist", "title"), 5, "checklist.title must be text"),
+    # other texts: no list, object or true
+    (HOURS, ("lead",), {"a": 1}, "lead must be text"),
+    (HOURS, ("note",), ["x"], "note must be text"),
+    (HOURS, ("built",), True, "built must be text"),
+    (TRAIN, ("youWord",), {}, "youWord must be text"),
+    (HOURS, ("today", 0, "chip"), {"a": 1}, "today[0].chip must be text"),
+    (HOURS, ("today", 0, "text"), ["x"], "today[0].text must be text"),
+    (HOURS, ("timeline", "lanes", 0, "name"), {"a": 1}, "timeline.lanes[0].name must be text"),
+    (HOURS, ROW + ("label",), ["x"], "rows[0].label must be text"),
+    (HOURS, ROW + ("sub",), {"a": 1}, "rows[0].sub must be text"),
+    (HOURS, ("timeline", "axis", "unitLabel"), ["x"], "timeline.axis.unitLabel must be text"),
+    (HOURS, ("timeline", "axis", "nowLabel"), {"a": 1}, "timeline.axis.nowLabel must be text"),
+    (HOURS, ("timeline", "legend"), 5, "timeline.legend must be an object"),
+    (HOURS, ("timeline", "legend", "scoped"), ["x"], "timeline.legend.scoped must be text"),
+    (TRAIN, ("train", "stations", 0, "code"), {"a": 1}, "train.stations[0].code must be text"),
+    (TRAIN, ("train", "stations", 0, "when"), ["x"], "train.stations[0].when must be text"),
+    (TRAIN, ("train", "stations", 0, "chip"), ["x"], "train.stations[0].chip must be text"),
+    (TRAIN, ("train", "stations", 0, "lead"), ["x"], "train.stations[0].lead must be text"),
+    (TRAIN, ("train", "stations", 0, "text"), ["x"], "train.stations[0].text must be text"),
+    (TRAIN, ("train", "stations", 0, "you"), ["x"], "train.stations[0].you must be text"),
+    (HOURS, ("spend", "unit"), ["x"], "spend.unit must be text"),
+    (HOURS, ("spend", "note"), ["x"], "spend.note must be text"),
+    (HOURS, ("spend", "rows", 0, "label"), ["x"], "spend.rows[0].label must be text"),
+    (HOURS, ("stops", 0, "sub"), ["x"], "stops[0].sub must be text"),
+    (HOURS, ("stops", 0, "see"), {"a": 1}, "stops[0].see must be text"),
+    (HOURS, ("stops", 0, "needs"), ["x"], "stops[0].needs must be text"),
+    (HOURS, ("checklist", "note"), ["x"], "checklist.note must be text"),
+    # lists and objects
+    (TRAIN, ("train", "stations", 0, "items"), "x", "train.stations[0].items must be a list"),
+    (TRAIN, ("train", "stations", 0, "items"), 5, "train.stations[0].items must be a list"),
+    (TRAIN, ("train", "stations", 0, "items"), [None], "train.stations[0].items[0] must be text"),
+    (HOURS, ("checklist",), 5, "checklist must be an object"),
+    (HOURS, ("checklist", "items"), 5, "checklist.items must be a list"),
+    (HOURS, ("checklist", "items"), [{"a": 1}], "checklist.items[0] must be text"),
+    (HOURS, ("notes",), 5, "notes must be a list"),
+    (HOURS, ("notes",), [None], "notes[0] must be an object"),
+    (HOURS, ("notes",), [{"bold": ["x"]}], "notes[0].bold must be text"),
+    (HOURS, ("notes",), [{"text": {"a": 1}}], "notes[0].text must be text"),
+    # words from a fixed set, and flags
+    (HOURS, ("asOf",), [], "asOf must be a single value"),
+    (HOURS, ("dateFormat",), [], "dateFormat must be a single value"),
+    (HOURS, ("today", 0, "state"), [], "today[0].state must be a single value"),
+    (HOURS, ROW + ("kind",), [], "rows[0].kind must be a single value"),
+    (HOURS, ROW + ("milestone",), [], "rows[0].milestone must be a single value"),
+    (HOURS, ROW + ("key",), {}, "rows[0].key must be a single value"),
+    (HOURS, ("stops", 0, "mark"), [], "stops[0].mark must be a single value"),
+    # numbers
+    (HOURS, ("timeline", "axis", "max"), 10 ** 400, "axis.max must be a positive number"),
+    (HOURS, ROW + ("length",), 10 ** 400, "needs start >= 0"),
+    (HOURS, ("spend", "rows", 0, "amount"), 10 ** 400, "amount must be a number"),
+    (HOURS, ("timeline", "axis", "tickEvery"), "x", "axis.tickEvery must be a positive number"),
+    (HOURS, ("timeline", "axis", "tickEvery"), -5, "axis.tickEvery must be a positive number"),
+    (HOURS, ("timeline", "axis", "tickEvery"), 1e-9, "axis.tickEvery gives more than 1000 ticks"),
+    (HOURS, ("timeline", "axis", "now"), "soon", "axis.now must be a number"),
+    (HOURS, ("timeline", "axis", "now"), [1], "axis.now must be a number"),
+    (HOURS, ("timeline", "axis", "max"), float("inf"), "not valid JSON"),
+    (HOURS, ("spend", "rows", 0, "spent"), float("nan"), "not valid JSON"),
+])
+def test_every_field_the_page_reads_is_held(name, path, value, sentence):
+    errs = err_of(changed(name, path, value))
+    assert any(sentence in e for e in errs), errs
+
+
+@pytest.mark.parametrize("name,path,value", [
+    (TRAIN, ("train", "stations", 0, "code"), 1.2),
+    (TRAIN, ("train", "stations", 0, "when"), 2026),
+    (TRAIN, ("train", "stations", 0, "items"), []),
+    (TRAIN, ("train", "stations", 0, "items"), None),
+    (HOURS, ("today", 0, "chip"), None),
+    (HOURS, ("today", 0, "title"), "5"),
+    (HOURS, ("stops", 0, "sub"), False),
+    (HOURS, ("checklist",), None),
+    (HOURS, ("checklist", "items"), [1, "two"]),
+    (HOURS, ("notes",), []),
+    (HOURS, ("todayTitle",), None),
+    (HOURS, ("timeline", "legend"), None),
+    (HOURS, ("timeline", "axis", "tickEvery"), "5"),
+    (HOURS, ("timeline", "axis", "tickEvery"), 0),
+    (HOURS, ("timeline", "axis", "now"), "0"),
+    (DATES, ("timeline", "axis", "tickEvery"), "unused on a dates axis"),
+])
+def test_a_value_the_page_draws_stays_valid(name, path, value):
+    assert err_of(changed(name, path, value)) == []
+
+
+# ---- CSS that names a remote image in a way a pattern misses ----
+
+@pytest.mark.parametrize("tag", [
+    '<style>a{background:image-set(url(var(--a, "x.png")) 1x, "//img.example.org/b.png" 2x)}</style>',
+    '<style>a{background:image-set(url("a.png") calc(1x * (2 - 1)), "//img.example.org/b.png" 2x)}</style>',
+    '<style>a{background:image-set(/* ) */ "//img.example.org/b.png" 1x)}</style>',
+    """<style>a{background:image-set(/* it's */ "//img.example.org/b.png" 1x)}</style>""",
+    """<style>a{background:url(/* it's ) */ "//img.example.org/b.png")}</style>""",
+    '<p style="background:image-set(&quot;//img.example.org/b.png&quot; 1x)"></p>',
+    '<p style="background:url(&quot;https://img.example.org/b.png&quot;)"></p>',
+    "<p style='background:url(&#39;//img.example.org/b.png&#39;)'></p>",
+], ids=["two-levels-var", "two-levels-calc", "comment-paren", "comment-apostrophe", "url-comment",
+        "style-image-set-quot", "style-url-quot", "style-url-apos"])
+def test_check_reads_css_as_css(tag):
+    bad = filled(example("train.json")).replace("</head>", tag + "</head>", 1)
+    assert any("network" in e for e in check.check_page(bad, TODAY)[2]), tag
+
+
+@pytest.mark.parametrize("tag", [
+    '<style>a{background:image-set(/* "//not.example.org" */ "a.png" 1x)}</style>',
+    '<style>a{background:url("a.png")} b{content:"//not fetched"}</style>',
+    '<p style="background:url(&quot;a.png&quot;)" title="//x"></p>',
+])
+def test_local_css_is_not_a_network_request(tag):
+    page = filled(example("train.json")).replace("</head>", tag + "</head>", 1)
+    assert not any("network" in e for e in check.check_page(page, TODAY)[2]), tag

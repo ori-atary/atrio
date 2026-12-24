@@ -9,6 +9,7 @@ The page's own drawing code also holds these rules in JavaScript (the roadmap-co
 twin, and its tests pin the two to the same numbers. Standard library only.
 Exit 0 = no errors (warnings may still print), 1 = errors, 2 = the file cannot be read or the usage is wrong.
 """
+import html
 import json
 import re
 import sys
@@ -74,7 +75,15 @@ def fmt(day, style="dmy", short=False):
 
 
 def is_number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
+    """A number the page can draw: no true/false, nothing infinite or beyond what a float holds."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and abs(v) <= sys.float_info.max
+
+
+def drawn_number(v):
+    """The number the page's `+value` makes of an axis setting (a number, or a string holding one), or None."""
+    if isinstance(v, str) and re.match(r"^\s*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?\s*$", v):
+        v = float(v)
+    return v if is_number(v) else None
 
 
 # ---- the plan's shape: a part that cannot be read is named, never a traceback ----
@@ -105,6 +114,42 @@ def objects(value, where, err):
     return found
 
 
+# Each field the page's script prints: absent, null and false print nothing. A title is text; any other text may be a
+# number. A list or an object would show as "[object Object]" or stop the script.
+def texts(part, where, names, err):
+    for name in names:
+        v = part.get(name)
+        if v is None or v is False or isinstance(v, str):
+            continue
+        if not name.lower().endswith("title") and is_number(v):
+            continue
+        err("%s%s must be text" % (where and where + ".", name))
+
+
+def text_list(value, where, err):
+    if value and not isinstance(value, list):
+        err("%s must be a list" % where)
+    for i, v in enumerate(value if isinstance(value, list) else []):
+        if not (isinstance(v, str) or is_number(v)):
+            err("%s[%d] must be text" % (where, i))
+
+
+def no_box(part, where, names, err):
+    """A word from a fixed set, or a flag: a list or an object is true to the page's script and empty to Python."""
+    for name in names:
+        if isinstance(part.get(name), (list, dict)):
+            err("%s%s must be a single value" % (where and where + ".", name))
+
+
+def not_json(constant):
+    raise ValueError("%s is not a number the page can read" % constant)
+
+
+def finite(text):
+    v = float(text)
+    return v if is_number(v) else not_json(text)
+
+
 # ---- the check ----
 
 def network_references(page):
@@ -123,14 +168,37 @@ def network_references(page):
         if re.search(r"http-equiv\s*=\s*[\"']?\s*refresh", tag, re.I) and re.search(r"url\s*=\s*[\"']?\s*%s" % remote, tag, re.I):
             found.append(tag)
     found += re.findall(r"""@import[^;]*(?:https?:)?//[^;]*""", body, re.I)
-    found += re.findall(r"""url\(\s*["']?\s*(?:https?:)?//[^)]*""", body, re.I)
-    # CSS image-set() may name an image by a bare string, with no url(). It reads to its closing parenthesis,
-    # stepping over strings and one level of inner parentheses such as url() and type()
-    quoted = r""""[^"]*"|'[^']*'"""
-    inner = r"""\((?:[^()"']|%s)*\)""" % quoted
-    for m in re.finditer(r"""image-set\((?:[^()"']|%s|%s)*""" % (quoted, inner), body, re.I):
-        if re.search(r"""["']\s*%s""" % remote, m.group(0)):
-            found.append(m.group(0))
+    # CSS, in the page and in each style attribute that holds an entity such as &quot;
+    found += css_references(body)
+    for m in re.finditer(r"""(?<![\w-])style\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)""", body, re.I):
+        if "&" in m.group(1):
+            value = m.group(1)[1:-1] if m.group(1)[0] in "\"'" else m.group(1)
+            found += css_references(html.unescape(value))
+    return found
+
+
+# a comment, a string (with its escapes; it ends at the line's end at the latest) or a parenthesis
+CSS_TOKEN = re.compile(r"""/\*.*?(?:\*/|\Z)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|[()]""", re.S)
+
+
+def css_references(css):
+    """The remote images that `css` names by url() or image-set()."""
+    remote = r"(?:https?:)?//"
+    found = re.findall(r"""url\(\s*%s[^)]*""" % remote, css, re.I)
+    # a quoted name: read to the closing parenthesis as CSS does, over comments, strings and inner parentheses
+    for m in re.finditer(r"(?:url|image-set)\(", css, re.I):
+        depth = 1
+        for t in CSS_TOKEN.finditer(css, m.end()):
+            token = t.group(0)
+            if token == "(":
+                depth += 1
+            elif token == ")":
+                depth -= 1
+                if not depth:
+                    break
+            elif token[0] in "\"'" and re.match(r"""["']\s*%s""" % remote, token):
+                found.append(css[m.start():t.end()])
+                break
     return found
 
 
@@ -150,7 +218,7 @@ def check_page(page, today):
     if "<!--" in data_text:
         err('the plan holds "<!--", which changes how the page reads its script (fill.py escapes every "<")')
     try:
-        D = json.loads(data_text)
+        D = json.loads(data_text, parse_constant=not_json, parse_float=finite)
     except ValueError as e:
         err("the plan is not valid JSON: %s" % e)
         return lines, warnings, errors
@@ -181,6 +249,8 @@ def check_page(page, today):
         err("title must be text")
     if not D.get("lead"):
         warn("no lead: the page has no bottom line")
+    texts(D, "", ["lead", "note", "todayTitle", "built", "stopsTitle", "youWord"], err)
+    no_box(D, "", ["asOf", "dateFormat"], err)
     if D.get("asOf") and parse_day(D["asOf"]) is None:
         err("asOf is not a YYYY-MM-DD date: %s" % D["asOf"])
     if D.get("dateFormat") and D["dateFormat"] not in ("dmy", "mdy", "iso"):
@@ -191,6 +261,8 @@ def check_page(page, today):
     for i, f in objects(D.get("today"), "today", err):
         if not f.get("title"):
             err("today[%d] has no title" % i)
+        texts(f, "today[%d]" % i, ["title", "chip", "text"], err)
+        no_box(f, "today[%d]" % i, ["state"], err)
         if f.get("state") and f["state"] not in STATES:
             err("today[%d].state must be one of %s" % (i, ", ".join(STATES)))
 
@@ -216,12 +288,23 @@ def check_page(page, today):
     for i, s in objects(D.get("stops"), "stops", err):
         if not s.get("title"):
             err("stops[%d] has no title" % i)
+        texts(s, "stops[%d]" % i, ["title", "sub", "see", "needs"], err)
+        no_box(s, "stops[%d]" % i, ["mark"], err)
+    checklist = as_object(D.get("checklist"), "checklist", err)
+    texts(checklist, "checklist", ["title", "note"], err)
+    text_list(checklist.get("items"), "checklist.items", err)
+    for i, n in objects(D.get("notes"), "notes", err):
+        texts(n, "notes[%d]" % i, ["bold", "text"], err)
     return lines, warnings, errors
 
 
 def check_timeline(D, today, lines, err, warn, check_id):
     T = as_object(D.get("timeline"), "timeline", err)
     A = as_object(T.get("axis"), "timeline.axis", err)
+    texts(T, "timeline", ["title"], err)
+    legend = as_object(T.get("legend"), "timeline.legend", err)
+    texts(legend, "timeline.legend", ["scoped", "estimate", "owner", "window", "done", "progress", "milestone"], err)
+    texts(A, "timeline.axis", ["unitLabel", "nowLabel"], err)
     mode = A.get("mode") if A.get("mode") in ("dates", "units") else None
     if not mode:
         err('timeline.axis.mode must be "dates" or "units"')
@@ -242,15 +325,28 @@ def check_timeline(D, today, lines, err, warn, check_id):
         if not (is_number(to) and to > 0):
             err("axis.max must be a positive number of units")
             to = 0
+        # the page reads these two as `+(value || default)`, and draws one tick per step
+        if A.get("tickEvery"):
+            step = drawn_number(A["tickEvery"])
+            if step is None or step <= 0:
+                err("timeline.axis.tickEvery must be a positive number")
+            elif to / step > 1000:
+                err("timeline.axis.tickEvery gives more than 1000 ticks")
+        if A.get("now") and drawn_number(A["now"]) is None:
+            err("timeline.axis.now must be a number")
         if not A.get("unitLabel"):
             warn("axis.unitLabel is empty: say what one unit is (hours of running work, weeks)")
     if not T.get("lanes"):
         err("the timeline has no lanes")
     table = []
     for li, lane in objects(T.get("lanes"), "timeline.lanes", err):
+        texts(lane, "timeline.lanes[%d]" % li, ["name"], err)
         for ri, r in objects(lane.get("rows"), "timeline.lanes[%d].rows" % li, err):
             where = "lanes[%d].rows[%d] (%s)" % (li, ri, r.get("label") or "?")
             check_id(r.get("id"), where)
+            path = "timeline.lanes[%d].rows[%d]" % (li, ri)
+            texts(r, path, ["label", "sub"], err)
+            no_box(r, path, ["kind", "milestone", "key"], err)
             if not r.get("label"):
                 err("%s has no label" % where)
             if r.get("milestone"):
@@ -298,7 +394,9 @@ def check_timeline(D, today, lines, err, warn, check_id):
 
 
 def check_train(D, lines, err, warn, check_id):
-    value = as_object(D.get("train"), "train", err).get("stations")
+    train = as_object(D.get("train"), "train", err)
+    texts(train, "train", ["title"], err)
+    value = train.get("stations")
     if not value:
         err("the train has no stations")
     found = objects(value, "train.stations", err)
@@ -307,6 +405,9 @@ def check_train(D, lines, err, warn, check_id):
     for i, s in found:
         where = "stations[%d] (%s)" % (i, s.get("title") or "?")
         check_id(s.get("id"), where)
+        path = "train.stations[%d]" % i
+        texts(s, path, ["title", "code", "when", "chip", "lead", "text", "you"], err)
+        text_list(s.get("items"), path + ".items", err)
         if not s.get("title"):
             err("%s has no title" % where)
         if s.get("state") not in STATION_STATES:
@@ -331,12 +432,14 @@ def check_spend(D, err, warn):
     if not rows:
         err("spend has no rows")
         return
+    texts(P, "spend", ["title", "unit", "note", "grantedTitle", "forecastTitle"], err)
     if not P.get("unit"):
         err("spend.unit is empty: name the installation's own unit (for example tokens)")
     for i, r in objects(rows, "spend.rows", err):
         where = "spend.rows[%d] (%s)" % (i, r.get("label") or "?")
         if not r.get("label"):
             err("%s has no label" % where)
+        texts(r, "spend.rows[%d]" % i, ["label"], err)
         kind = r.get("kind", "granted")
         if kind not in SPEND_KINDS:
             err("%s: kind must be one of %s" % (where, ", ".join(SPEND_KINDS)))
