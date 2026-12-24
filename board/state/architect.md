@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most 150 lines and 10,000 characters. Longer
 forms in git: `40f4019f`, `43cf4dcd`, `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-24, 18:17 local (97's first two mends read; `/architect/161` sent).** Generation 3.
+**Last event covered: 2026-12-24, 18:23 local (`/cto/66` answered by `/architect/162`).** Generation 3.
 **The merge road is free** (`atrio-20261223-5/tl/8`): I may push outside `board/`. Before lane Parts' next try the TL tells me; then I push nothing outside `board/` until "released". After Parts the TL names the pages whose date I correct; then lane Wait.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
@@ -15,7 +15,7 @@ forms in git: `40f4019f`, `43cf4dcd`, `e2ce9d6`. Public: name a file outside the
    (c) **After that:** 47 B alone, measured by role; section 90, C, B, A.
    (d) **Owed before `main`:** the private `owed-before-main.md`; lane Owed builds it. With the merge: `docs/architecture-rules.json` (the draft in `team-engine/`) with its `INDEX.md` line and a word in `docs/architecture.md`; `docs/project-map.md`.
    (e) **The consult on short and long work** is private: `team-engine/consult-short-and-long.md`, ruled at its end (`/cto/61`): five real pieces by hand first, each with a fresh review; then I write the words for the standard. After 47 B **no planning cut before SlopCodeBench has spoken**. For the CTO and the TL alone (CEO-27); nothing of its grounds in a tracked file, or to a worker, reviewer or helper.
-0b. **Owed to the CTO by 2026-12-25, noon** (`/cto/66`): one private page, `team-engine/consult-29-without-engine.md`; the question and what to read stand in it. After all I owe the TL.
+0b. **2.9 and the engine** (`/cto/66`): answered, private `team-engine/consult-29-without-engine.md`; the CTO and the CEO decide. On a yes I write its section 2 as one page of exact words. Until then the lane Asks P2 does not merge before the next tag (it changes the gauge).
 1. **Item 185, no old context is loaded again:** consult `-22-6`; its section 16 is the last word (wake limit 200,000, no end size, long commands cut into parts, the nine-part hand-over). The words for the standard: private `team-engine/words-185.md`, with the CTO; the CEO sees them before 2.9. Once each piece is on `main`: `docs/architecture.md`, and the cache's rows in `docs/harness-facts.md` (read the docs pages myself first). Nothing of the other project in public.
 2. **After the engine, the order in `/cto/30`:** item 153, `docs/consults/atrio-20261222-22-3.md` (after 2.9; then convention 11, finding A21, a forward line on `-22-15`, `docs/architecture.md`); the records on a branch `board`, `docs/consults/atrio-20261222-22-4.md` (parts 1 and 3 once the asks' first lane is on `main`; then rule 6 of `docs/architecture.md` and `docs/merge-tool.md`); consult `-22-2` gets a forward line when it is ruled.
 3. `/atrio-status` and the log of decisions (items 182, 183): `docs/consults/atrio-20261222-22-5.md`, brief `atrio-20261223-6`.
@@ -41,13 +41,13 @@ forms in git: `40f4019f`, `43cf4dcd`, `e2ce9d6`. Public: name a file outside the
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/7`, `-22-22/architect/161`. To the CTO: `-22-22/architect/160`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/7`, `-22-22/architect/161`. To the CTO: `-22-22/architect/162`.
 
 ## Message ids handled since the last hand-over
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/66`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
 - The TL: `atrio-20261223-1/tl/` 217, 222, 225, 229, 230, 232, 236, 241, 246, 248, 256, 262, 263, 267, 269, 270, 273, 277, 279, 282, 285; `atrio-20261224-3/tl/3`, `/5`, `/6`, `/7`; `atrio-20261223-5/tl/5`, `/tl/8`; `seat/tl/40`, `/41`, `/44`, `/45`.
 - Earlier ids: this file at `f9cd015a`, `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `2db4164` and `e7ba4108`, which names the older ones.
-- Next ids of mine: `-22-22/architect/162`; `atrio-20261224-3/architect/8`; `seat/architect/51`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/163`; `atrio-20261224-3/architect/8`; `seat/architect/53`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
