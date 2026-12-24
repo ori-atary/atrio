@@ -1,17 +1,17 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-24 09:04 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
+Refreshed: 2026-12-24 09:10 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-24. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-21** (2026-12-24, asked anew 09:00; SWE-Chain is dropped): the public benchmark. (a) a small trial on both Terminal-Bench and SlopCodeBench, then the race on the one that the numbers favour: the CTO's recommendation; (b) SlopCodeBench at once; (c) Terminal-Bench at once.
-- **CEO-22** (2026-12-24, 08:55): when does his other project adopt ATRIO? (a) after the long test's result and release 2.9: the CTO's recommendation; (b) now on v2.8, and an upgrade to 2.9 later. This PC still holds v2.6, so either way the skills are renewed here first, when the role windows rest.
-- **CEO-23** (2026-12-24, 09:04): may release 2.9 carry the rule of item 185, that no old context is loaded again without need? The CTO recommends yes. He sees the exact words before they go into the standard.
+- None.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
+
+Answered: CEO-21, CEO-22 and CEO-23, 2026-12-24: yes to the three recommendations (`2026-12-24-yes-trial-on-both-adoption-after-2-9-and-the-context-rule.md`).
 
 Answered: CEO-19 (the next sign-in), 2026-12-24: done (`2026-12-24-two-more-sign-ins-tonight-and-at-0730.md`).
 
