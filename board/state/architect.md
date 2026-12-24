@@ -3,9 +3,9 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: longer forms at `43cf4dcd` and `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-24, 02:40 local (`atrio-20261223-5/tl/8`, released; booted again in place).** Generation 3.
+**Last event covered: 2026-12-24, 03:43 local (`/cto/43`, taken; the CTO handed over in place).** Generation 3.
 **The engine's test version** is `505dc40b` on `issue/atrio-20261223-1-never` (local), frozen (review `board/reviews/issue-atrio-20261223-1-never-505dc40b.md`, suite green). Counted runs only after a clean free chain read against the private `gate-list.md` (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`).
-**The counted hour has the PC** since about 02:38 (`board/state/tl.md`), until the bench's "go on": no tests, no proofs, no heavy helper, no wide file search here.
+**The PC:** the first long run may start at about 04:20 on 2026-12-24 (`/cto/43`). From then until the CTO says it has ended: nothing heavy, no test suite, no proofs, no wide file search, few pushes; reading and writing may go on. Before that the counted hour has it (`board/state/tl.md`), under the same rule.
 **The merge road is free** (`atrio-20261223-5/tl/8`): I may push outside `board/`. Lane Parts is NOT merged (the run hit its 90-minute limit; `main` unchanged). The TL tells me before the next try: then the hold is back until "released". After Parts the TL names the pages whose date I correct ("in parts since 2026-12-23"); then lane Wait.
 **`main`, later:** lane Asks1 (`8df22098`, its review stands) on a quiet PC after the clean chain; PR 14 after the test version.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file
@@ -51,7 +51,7 @@ None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO benc
 To the TL: none (`board/state/tl.md` names them all up to `/132`). To the CTO: none. To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key).
 
 ## Message ids handled since the last hand-over
-- The CTO, `atrio-20261222-22`: `/cto/32` to `/42`, all done or taken. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`.
+- The CTO, `atrio-20261222-22`: `/cto/32` to `/43`, all done or taken. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`.
 - The TL, `atrio-20261223-1/tl/`: 217, 222, 225, 229, 230, 232, 236, 241, 246, 248, all answered or taken; `atrio-20261223-5/tl/5`, `/tl/8`.
 - Earlier ids: this file at `f9cd015a` (the last hand-over; `/cto/27` to `/31`, `tl/151` to `/215`, `atrio-20261223-4/tl/` 4, 5, 8, `atrio-20261223-2/vscode-tl/12`), `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-22/architect/133`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`; `seat/architect/41`; `-22-20/architect/4`; `-22-19/architect/2`; `-22-17/architect/4`; `-22-15/architect/2`; `-22-14/architect/5`; `-22-12/architect/4`; `-22-11/architect/3`; `-22-10/architect/2`; `-22-9/architect/4`; `-22-7/architect/2`; `-22-6/architect/14`; `-22-3/architect/2`. Older: at `e2ce9d6`.
