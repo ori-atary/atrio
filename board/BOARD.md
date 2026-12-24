@@ -1,13 +1,13 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-24 03:35 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
+Refreshed: 2026-12-24 03:43 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-20. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-19** (2026-12-24, 01:14): the next sign-in at about 07:30, right before the first long run.
+- **CEO-19** (2026-12-24, changed at 03:43): the next sign-in, ONLY when the CTO writes that he can: the first long run may start tonight on the sign-in that stands, and a new one could stop it.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
