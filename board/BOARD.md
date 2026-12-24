@@ -1,18 +1,17 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-24 11:17 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
+Refreshed: 2026-12-24 12:03 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-29. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-25: what follows from the long test.** The question and the recommendation are private, in the CTO's message of 2026-12-24.
-- **CEO-26: SlopCodeBench leads the public trial,** since it is work in many steps on the agent's own code? Recommended: yes; it changes one point of CEO-21.
-- **CEO-27: may the Architect and the Team Lead know the long test's verdict, without its tasks?** Recommended: yes.
-- **CEO-28: the downloads for first contact** (brief `atrio-20261224-2`, part B): Harbor, one easy task of each benchmark, SlopCodeBench's own runner and problems, and their images; a guess of 4 to 8 GB, on the Linux side only. Recommended: yes. Part B waits for it.
+- None.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
+
+Answered: CEO-25 to CEO-28, 2026-12-24: yes to all (`2026-12-24-yes-to-ceo-25-to-28.md`).
 
 Answered: CEO-24, 2026-12-24: yes (`2026-12-24-yes-public-trial-steps-1-to-3.md`).
 
@@ -50,7 +49,7 @@ Coming, not yet asked: the engine's merge to `main` (after the test and a passed
 
 - **Today, 24 December:** the first long run has ended (09:11), and the mends it asked for are being built; one clean practice then tests them, at a guess from 13:30 on. So what: no counted run starts before the engine's reports to the owner are true.
 - **What ATRIO is for** (`2026-12-24-the-human-holds-the-wheel.md`): the human holds the wheel; its strength is looked for in long, changing work. So what: a report that is not true is among the worst faults, and the owner's grasp is measured.
-- **The public trial** (briefs `atrio-20261224-2` and `-3`; CEO-24, yes): the rules are read; first contact waits for CEO-28, its engine half for the engine. So what: it shows on which work a team helps.
+- **The public trial** (briefs `atrio-20261224-2` and `-3`; CEO-24, yes): the rules are read; the plain half of first contact is released, its engine half waits for the engine. So what: it shows on which work a team helps.
 - **The flow's four points are accepted** (`2026-12-23-yes-four-points-architect-designs-large-work-and-time-not-budget.md`; item 177): the text goes into the standard and the roles in an `/atrio` window after the test. New in the engine: large or core work starts only on the Architect's design, and time takes the place of budgets. So what: big work is designed before it is built, every time.
 - **One list of all that needs him** (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`; item 179): the Architect writes the form now; ATRIO and panel 0.8.0 build it right after the engine's test version. So what: he answers several asks at once, and none is lost.
 - **2.9, the release:** the long test comes first (`2026-12-24-long-test-first-then-release-2-9.md`); after it and the engine's merge, one `/atrio` window for the governing texts, then the release. So what: it decides how the roles talk, and what every job costs. After it 2.10, 2.11 and so on; version 3 waits until after a lot of benchmarking (`2026-12-24-versions-stay-on-2-9-until-much-benchmarking.md`).
@@ -65,8 +64,8 @@ Done items are in `board/decisions/` and this file's history.
 | Brief | What | Where it stands |
 |---|---|---|
 | `atrio-20261223-1` | The team engine (item 174), on local branches | Frozen at 00:24 on 2026-12-24, its review and suite passed; the three kill trials are clean, the long kill test runs; the small points of the review are built on the side |
-| `atrio-20261222-24` (private) | The long test (item 175) | The first long run has ended; no further one before CEO-25 |
-| `atrio-20261224-2` | The public trial: rules and first contact | Part A is done; part B waits for CEO-28 |
+| `atrio-20261222-24` (private) | The long test (item 175) | The first long run has ended; runs 2 and 3 are dropped (CEO-25) |
+| `atrio-20261224-2` | The public trial: rules and first contact | Part A is done; part B, plain half, is released |
 | `atrio-20261224-3` | The engine alone, against a clock, without tests, with less planning | Contracts are being written; it starts after the free chain of `atrio-20261223-1` |
 | `atrio-20261222-14` | The earlier benchmark, once more with the engine | The three bugs have run on the older version; they run once more on the frozen one, about 06:00 on 2026-12-24; the rest of stage 1a by `/cto/44` |
 | `atrio-20261223-3` | Items 172, 173 and 123, beside the engine | The guard's lane and the retro skill have passed their reviews; the guard's merge waits for a quiet PC, the retro merges shortly before the next release |
