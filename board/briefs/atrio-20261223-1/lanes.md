@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 18:20 UTC Lane There: the full suite on the frozen head 0d3ecb9b is green in the container, 61 of 61 files (68 minutes, 17:12 to 18:20 UTC). The free chain waits for the sign-in alone.
 - 2026-12-24 17:47 UTC Lane There: the review of 0d3ecb9b is FAIL with two must-fixes (board/reviews/issue-atrio-20261223-1-there-0d3ecb9b.md; no compaction, 232k tokens, 34 minutes). Both are untrue lines of the reply on rare roads; nothing wrong is merged and no work is lost. By /cto/36 there is no seventh round: 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45 is FROZEN for the free chain once the suite is green, and the faults, the should-fix too, go to lane Reply, which replaces these lines. Not a pass: nothing of this goes to main before they are mended there.
 - 2026-12-24 17:19 UTC Lane There: the Architect has read it to its head 0d3ecb9b and finds it right (atrio-20261222-22/architect/165). None of the three open roads is a must-fix of this head: nothing wrong is merged, the work is kept. One is owed before main; two go to lane Reply.
 - 2026-12-24 17:13 UTC Lane There, round 6, is built at 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45 (222k tokens, 99 minutes): both must-fixes by section 97 and the review's form, and the should-fix; its own two test files are green (363 and 294). Since 17:14 UTC a fresh review (a127f678d0ed84a9d) and the full suite. Three open roads the builder names are with the Architect (tl/287).
