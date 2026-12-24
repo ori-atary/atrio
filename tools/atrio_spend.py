@@ -3,10 +3,10 @@
 A reporting tool: nothing runs it as a hook. One reader of the transcript folder, three views.
 
 Usage (the project is the working directory, or --project PATH; the transcript folder is found from it)
-  spend    atrio_spend.py spend  --since 2026-12-16 [--json]
+  spend    atrio_spend.py spend  --since 2026-12-16 [--json] [--also-config-dir DIR]...
            The four usage fields (input, output, cache creation, cache read) summed over every session of the
            folder, split by seat (cto, architect, tl: each seat's holder and the sessions it replaced), their
-           sub-agents, and other sessions.
+           sub-agents, and other sessions. Both forms say what the total does not hold.
   agents   atrio_spend.py agents --since 2026-12-18T13:00:00Z [--parent tl|<session id prefix>] [--json]
            One row per sub-agent transcript: total, first and last time, first prompt line cut to 80 characters.
   measures atrio_spend.py measures [--cutoff ISO] [--json]
@@ -18,7 +18,8 @@ Rules
   - A message counts once. A message streams in several records with the same id; each of the four fields takes
     the largest value seen. The count is over the whole folder: an id met again in another file (a resumed or
     forked session) is not added twice; it stays with the first file that held it (each session in name order,
-    followed by its own sub-agents). A record with no message id counts by its record uuid; with neither it is not
+    followed by its own sub-agents; the project's folder first, then those of --also-config-dir). A record with no
+    message id counts by its record uuid; with neither it is not
     counted.
   - `since` filters records by their own timestamp (a date, or a time; no zone means UTC). A record with no
     readable timestamp is left out when `since` is given.
@@ -31,6 +32,12 @@ Rules
   - The transcript folder is named from the project path the way Claude Code names it: every character that is
     not a letter or a digit becomes "-" (see project_folder). It lies under <config folder>/projects, where the
     config folder is --config-dir, else CLAUDE_CONFIG_DIR, else ~/.claude.
+  - Only the project's transcript folder is read. Left out: a session started with a config folder of its own
+    (signing and lab runs set one) and a session started in another directory, a worktree included. Nothing searches
+    for them. `spend --also-config-dir DIR` (repeatable) adds every project folder under DIR/projects, whatever its
+    name, since such a run usually works in a scratch project: one line "also N" per DIR in the order named, part of
+    the total, in no seat. A DIR with no transcripts stops the run, and so does the reader's own config folder or
+    ~/.claude, which would add every project on the machine.
   - Seats come from <project>/.claude/atrio/seats/<seat>.json (`session_id` the holder, `replaced` the sessions
     it replaced; the gauge keeps at most 16). That is the reliable source and wins. The gauge's per-session state
     files (<state folder>/<session>.json, field `seat`, or `role` "atrio-<seat>") add sessions older than the 16;
@@ -197,24 +204,37 @@ def scan_file(path, since, seen):
     return {"tokens": tokens, "messages": len(mine), "first": first, "last": last, "prompt": prompt}
 
 
-def scan_folder(folder, since=None):
-    """Every session of the folder: a list of rows {session, kind ("main" or "sub"), agent, tokens, ...}, mains
-    first (in name order), each followed by its sub-agents."""
-    seen, rows = {}, []
+def _session_ids(folder):
+    folder = glob.escape(folder)
     sids = {os.path.basename(p)[:-len(".jsonl")] for p in glob.glob(os.path.join(folder, "*.jsonl"))}
-    sids |= {os.path.basename(os.path.dirname(p)) for p in
-             glob.glob(os.path.join(folder, "*", "subagents"))}       # a session folder whose main file is gone
-    for sid in sorted(sids):
-        path = os.path.join(folder, sid + ".jsonl")
-        r = scan_file(path, since, seen)                               # a missing file reads as empty
-        r.update(session=sid, kind="main", agent=None, path=path)
-        rows.append(r)
-        for sp in sorted(glob.glob(os.path.join(folder, sid, "subagents", "*.jsonl"))):
-            ag = os.path.basename(sp)[:-len(".jsonl")]
-            ag = ag[len("agent-"):] if ag.startswith("agent-") else ag
-            s = scan_file(sp, since, seen)
-            s.update(session=sid, kind="sub", agent=ag, path=sp)
-            rows.append(s)
+    return sids | {os.path.basename(os.path.dirname(p)) for p in
+                   glob.glob(os.path.join(folder, "*", "subagents"))}       # a session folder whose main file is gone
+
+
+def extra_folders(cfg):
+    """The transcript folders under a config folder's projects/ that hold at least one session."""
+    root = os.path.join(cfg, "projects")
+    try:
+        names = sorted(os.listdir(root))
+    except OSError:
+        return []
+    return [p for p in (os.path.join(root, n) for n in names) if _session_ids(p)]
+
+
+def _same(path):
+    return os.path.normcase(os.path.realpath(path))
+
+
+def scan_folder(folder, since=None, also=()):
+    """Every session of the folder: a list of rows {session, kind ("main" or "sub"), agent, tokens, ...}, mains
+    first (in name order), each followed by its sub-agents. `also` is a list of lists of further folders; their rows
+    carry "also", the 1-based place of their list (None for the folder's own). A folder is read once."""
+    seen, rows, read = {}, [], set()
+    for n, group in enumerate([[folder]] + list(also)):
+        for f in group:
+            if _same(f) not in read:
+                read.add(_same(f))
+                _scan_into(f, since, seen, rows, n or None)
     # a later file may have raised an earlier file's count of a shared id: totals come from `seen` per owner path
     owner_sum = {}
     for cur in seen.values():
@@ -224,6 +244,20 @@ def scan_folder(folder, since=None):
     for r in rows:
         r["tokens"] = owner_sum.get(r["path"], {f: 0 for f in FIELDS}) if r["messages"] else {f: 0 for f in FIELDS}
     return rows
+
+
+def _scan_into(folder, since, seen, rows, also):
+    for sid in sorted(_session_ids(folder)):
+        path = os.path.join(folder, sid + ".jsonl")
+        r = scan_file(path, since, seen)                               # a missing file reads as empty
+        r.update(session=sid, kind="main", agent=None, path=path, also=also)
+        rows.append(r)
+        for sp in sorted(glob.glob(os.path.join(glob.escape(folder), glob.escape(sid), "subagents", "*.jsonl"))):
+            ag = os.path.basename(sp)[:-len(".jsonl")]
+            ag = ag[len("agent-"):] if ag.startswith("agent-") else ag
+            s = scan_file(sp, since, seen)
+            s.update(session=sid, kind="sub", agent=ag, path=sp, also=also)
+            rows.append(s)
 
 
 def total(tokens):
@@ -289,13 +323,17 @@ def load_seats(seats_dir, state_dir=None, sessions=None):
 
 # ---------------------------------------------------------------- views
 
-def spend_report(rows, seat_map, seat_names):
-    """Group the rows. Seats listed first, then "other". A sub-agent goes with its parent session."""
+def spend_report(rows, seat_map, seat_names, also=0):
+    """Group the rows. Seats listed first, then "other", then "also 1" to "also <also>" for the rows of further
+    folders. A sub-agent goes with its parent session."""
     groups = {n: {"main": {f: 0 for f in FIELDS}, "sub": {f: 0 for f in FIELDS}, "sessions": [], "subagents": 0}
-              for n in list(seat_names) + ["other"]}
+              for n in list(seat_names) + ["other"] + ["also %d" % (i + 1) for i in range(also)]}
     for r in rows:
-        info = seat_map.get(r["session"])
-        g = groups[info["seat"] if info and info["seat"] in groups else "other"]
+        info = None if r.get("also") else seat_map.get(r["session"])
+        if r.get("also"):
+            g = groups["also %d" % r["also"]]
+        else:
+            g = groups[info["seat"] if info and info["seat"] in groups else "other"]
         k = r["kind"]
         for f in FIELDS:
             g[k][f] += r["tokens"][f]
@@ -317,7 +355,14 @@ def M(x):
     return "%.1fM" % (x / 1e6)
 
 
-def spend_text(since, groups, grand, counts):
+def not_counted(also=0):
+    """What the total does not hold, in words with no path: for the text view and the JSON alike."""
+    return ("NOT in this total: sessions started with a config folder of their own (signing and lab runs set one)%s, "
+            "and sessions started in another directory (a worktree too). Name such a config folder with "
+            "--also-config-dir to add it." % (", other than the %d named" % also if also else ""))
+
+
+def spend_text(since, groups, grand, counts, also=0):
     out = ["Spend since %s (tokens; each message once)" % (since or "the start"),
            "%-10s %9s %11s %9s  %s" % ("seat", "main", "sub-agents", "total", "sessions / sub-agents")]
     for name, g in groups.items():
@@ -328,6 +373,9 @@ def spend_text(since, groups, grand, counts):
                                       M(sum(total(g["sub"]) for g in groups.values())), M(total(grand))))
     out.append("seats named by: %d session(s) in seat files, %d more in the gauge's state files" %
                (counts["seat_files"], counts["state_files"]))
+    if also:
+        out.append('"also N": the Nth folder given with --also-config-dir, all its projects')
+    out.append(not_counted(also))
     return "\n".join(out)
 
 
@@ -666,6 +714,8 @@ def build_parser():
     p.add_argument("--project", default=os.getcwd(), help="the project path (default: the working directory)")
     p.add_argument("--folder", help="the transcript folder itself, instead of finding it from the project")
     p.add_argument("--config-dir", help="Claude Code's config folder (default: CLAUDE_CONFIG_DIR, else ~/.claude)")
+    p.add_argument("--also-config-dir", action="append", default=[], metavar="DIR", help="spend: also count the "
+                   "transcripts of every project under this config folder (repeatable)")
     p.add_argument("--seats-dir", help="the seat files (default: <project>/.claude/atrio/seats)")
     p.add_argument("--state-dir", help="the gauge's per-session state files (default: ROLEOPT_STATE_DIR, else "
                    "<config folder>/roleopt-state)")
@@ -702,6 +752,9 @@ def main(argv=None):
         if since is None:
             print("unreadable --since: %s" % a.since, file=sys.stderr)
             return 2
+    if a.also_config_dir and a.view != "spend":
+        print("--also-config-dir applies to spend only", file=sys.stderr)
+        return 2
     if a.view == "measures":
         if a.since:
             print("--since does not apply to measures, which reads whole role windows; use --cutoff",
@@ -714,20 +767,34 @@ def main(argv=None):
             return 2
         _emit(json.dumps(measures_json(R), indent=1) if a.json else measures_text(R))
         return 0
-    rows = scan_folder(folder, since)
+    own = {_same(config_dir(a.config_dir)), _same(os.path.join(os.path.expanduser("~"), ".claude"))}
+    also = []
+    for d in a.also_config_dir:
+        if _same(d) in own:
+            print("--also-config-dir %s is your own config folder: it would add every project on the machine" % d,
+                  file=sys.stderr)
+            return 2
+        also.append(extra_folders(d))
+        if not also[-1]:
+            print("--also-config-dir %s: no transcripts under its projects folder (name the config folder itself)" % d,
+                  file=sys.stderr)
+            return 2
+    rows = scan_folder(folder, since, also)
     seats_dir = a.seats_dir or os.path.join(a.project, ".claude", "atrio", "seats")
     seat_map, counts = load_seats(seats_dir, state_folder(a.state_dir, a.config_dir),
-                                  {r["session"] for r in rows})
+                                  {r["session"] for r in rows if not r["also"]})
     names = sorted({v["seat"] for v in seat_map.values()} | set(
         os.path.basename(p)[:-5] for p in glob.glob(os.path.join(seats_dir, "*.json")))) or list(DEFAULT_SEATS)
     since_label = iso(since) if since else None
     if a.view == "spend":
-        groups, grand = spend_report(rows, seat_map, names)
+        n = len(also)
+        groups, grand = spend_report(rows, seat_map, names, n)
         if a.json:
+            added = [groups.pop("also %d" % (i + 1)) for i in range(n)]
             _emit(json.dumps({"since": since_label, "total": grand, "total_tokens": total(grand), "seats": groups,
-                              "seat_sources": counts}, indent=1))
+                              "also": added, "not_counted": not_counted(n), "seat_sources": counts}, indent=1))
         else:
-            _emit(spend_text(since_label, groups, grand, counts))
+            _emit(spend_text(since_label, groups, grand, counts, n))
     else:
         ar = agents_rows(rows, seat_map, a.parent)
         _emit(json.dumps({"since": since_label, "agents": ar}, indent=1) if a.json else agents_text(since_label, ar))

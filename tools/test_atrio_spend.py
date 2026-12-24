@@ -558,5 +558,81 @@ class TotalsOnValidInput(Base):
             _, grand = S.spend_report(S.scan_folder(str(self.folder), st), {}, ["tl"])
             self.assertEqual(grand, expect)
 
+class OtherConfigFolders(Base):
+    """Backlog item 156: sessions started with a config folder of their own are named and counted apart."""
+
+    def setUp(self):
+        super().setUp()
+        self.cfg, self.lab = self.root / "cfg", self.root / "lab [1]"
+        self.project = self.root / "proj"
+        (self.project / ".claude" / "atrio" / "seats").mkdir(parents=True)
+        (self.project / ".claude" / "atrio" / "seats" / "tl.json").write_text(json.dumps({"session_id": "s1"}))
+        self.own = self.cfg / "projects" / S.folder_name(os.path.abspath(str(self.project)))
+        write(self.own / "s1.jsonl", [asst("m1", "2026-12-16T10:00:00Z", i=1_000_000)])
+        # the run's project has another name; m1 is met again here, as in a resumed session
+        run = self.lab / "projects" / "some-scratch-project"
+        write(run / "s1.jsonl", [asst("m1", "2026-12-16T10:00:00Z", i=1_000_000),
+                                 asst("m2", "2026-12-16T11:00:00Z", i=2_000_000)])
+        write(run / "s1" / "subagents" / "agent-a.jsonl", [asst("m3", "2026-12-16T11:00:00Z", i=300_000)])
+        write(self.lab / "projects" / "second" / "s9.jsonl", [asst("m4", "2026-12-16T11:00:00Z", i=40_000)])
+
+    def run_cli(self, *extra, view="spend"):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = S.main([view, "--project", str(self.project), "--config-dir", str(self.cfg)] + list(extra))
+        return code, out.getvalue(), err.getvalue()
+
+    def json_of(self, *extra):
+        code, out, err = self.run_cli("--json", *extra)
+        self.assertEqual(code, 0, err)
+        return json.loads(out)
+
+    def test_without_the_option_the_text_says_what_is_left_out(self):
+        code, out, _ = self.run_cli()
+        self.assertEqual(code, 0)
+        self.assertIn("NOT in this total", out)
+        self.assertIn("--also-config-dir", out)
+        self.assertNotIn("also 1", out)
+        d = self.json_of()
+        self.assertEqual((d["total_tokens"], d["also"]), (1_000_000, []))
+        self.assertIn("another directory", d["not_counted"])
+
+    def test_a_named_folder_has_its_own_line_and_is_in_the_total(self):
+        d = self.json_of("--also-config-dir", str(self.lab))
+        self.assertEqual(d["total_tokens"], 3_340_000)              # m1 once
+        self.assertEqual(S.total(d["seats"]["tl"]["main"]), 1_000_000)
+        self.assertEqual(list(d["seats"]), ["tl", "other"])
+        self.assertEqual(S.total(d["also"][0]["main"]), 2_040_000)
+        self.assertEqual(S.total(d["also"][0]["sub"]), 300_000)
+        code, out, _ = self.run_cli("--also-config-dir", str(self.lab))
+        line = [x for x in out.splitlines() if x.startswith("also 1")][0]
+        self.assertEqual(line.split()[2:5], ["2.0M", "0.3M", "2.3M"])
+        self.assertEqual([x for x in out.splitlines() if x.startswith("TOTAL")][0].split()[-1], "3.3M")
+        self.assertIn("NOT in this total", out)
+        for private in (str(self.root), "lab [1]", "some-scratch-project", "s9"):
+            self.assertNotIn(private, out)
+
+    def test_a_folder_named_twice_counts_once(self):
+        d = self.json_of("--also-config-dir", str(self.lab), "--also-config-dir", str(self.lab))
+        self.assertEqual(d["total_tokens"], 3_340_000)
+        self.assertEqual(S.total(d["also"][1]["main"]) + S.total(d["also"][1]["sub"]), 0)
+
+    def test_the_folder_already_read_is_not_read_again(self):
+        d = self.json_of("--also-config-dir", str(self.lab), "--folder",
+                         str(self.lab / "projects" / "second"))
+        self.assertEqual(d["total_tokens"], 3_340_000)
+
+    def test_a_folder_that_would_add_nothing_or_everything_stops_the_run(self):
+        for given in (self.root / "nowhere", self.lab / "projects" / "second", self.cfg,
+                      Path(os.path.expanduser("~")) / ".claude"):
+            code, out, err = self.run_cli("--also-config-dir", str(given))
+            self.assertEqual((code, out), (2, ""), given)
+            self.assertIn("--also-config-dir", err)
+
+    def test_only_the_spend_view_takes_it(self):
+        for view in ("agents", "measures"):
+            self.assertEqual(self.run_cli("--also-config-dir", str(self.lab), view=view)[0], 2)
+
+
 if __name__ == "__main__":
     unittest.main()
