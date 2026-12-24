@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 09:20 local: THE FIRST LONG RUN ENDED at 09:11 (all told); the plan for the public trial is with the CEO as CEO-24 (private page "Public trial plan", https://claude.ai/artifact/L6CfhkDsSy1ThnW3rUDVQt; private `public-benchmark/plan.md`).
+Last event covered: 2026-12-24 09:21 local: the CEO has the plan, the end of the run and the reading of CEO-23 in one message; `-24/cto/68` is sent. THE FIRST LONG RUN ENDED at 09:11 (all told); the plan for the public trial is with the CEO as CEO-24 (private page "Public trial plan", https://claude.ai/artifact/L6CfhkDsSy1ThnW3rUDVQt; private `public-benchmark/plan.md`).
 
 ## First, after a boot
 1. **THE RESULT OF THE LONG RUN IS SEALED FROM ME:** the bench TL tells it to the CEO in the window "ATRIO bench team leader". I never ask for it. Only his word changes the seal. Then his direction.
