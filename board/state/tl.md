@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 16:32 UTC: **lane There: b91fb3b2 is green in the full suite and FAIL in review (two must-fixes); round 6 is being built.** Seat generation 3.
+Last event covered: 2026-12-24 16:36 UTC: **lane There: b91fb3b2 is green in the full suite and FAIL in review (two must-fixes); round 6 is being built.** Seat generation 3.
 
 **NEXT, in this order:**
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5 (the ready mend of side lane Next).
