@@ -41,7 +41,7 @@ Last event covered: 2026-12-24 10:15 local: both briefs acked; ruling `atrio-202
 8. **Later, with him:** fresh role windows; this machine's skills; item 170; `docs/vision.md`; the first outside user; the launch.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/32`, `atrio-20261224-3/cto/4`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
+- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/32`, `atrio-20261224-3/cto/5`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
 - **Architect** ("Atrio architect agent"): next `-22/cto/60`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/72`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
