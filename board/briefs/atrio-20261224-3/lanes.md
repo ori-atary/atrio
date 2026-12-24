@@ -35,6 +35,7 @@ In this order; class high; each its own head and its own fresh review. Contracts
 - **Fails if** the measured time does not fall: then the numbers go to the Architect, and the cut is not kept for its own sake.
 
 ## Dated lines
+- 2026-12-24 17:14 UTC The bench has one reader that goes by the clock's words in the reply. Owed to it when lane Reply's commit 2 stands: the first line after a cut by the clock, and one wish not done for lack of time, copied from real output (tl/10).
 - 2026-12-24 17:13 UTC The vscode Team Lead reads none of the old reply lines, but its parked branch reads the engine's journal: when lane Reply is built, tell it each new kind of line in the book (planned: unasked, differs, a reason beside a decision).
 - 2026-12-24 17:13 UTC Lane Reply is being built since 17:14 UTC: a613850c21b6ecb48 (Opus), commits 1 and 2, on lane There's head 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45, branch issue/atrio-20261224-3-reply, LOCAL. Everybody who reads the old reply lines is told (the bench, the vscode Team Lead, the Architect for the gate list). Guess: built, reviewed and measured about 03:00 local, safe 25 December 15:00.
 - 2026-12-24 15:34 UTC Lane Reply may start on lane There's mended head as soon as that head's own tests are green, beside its review and suite (atrio-20261223-1/cto/36).
