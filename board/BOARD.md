@@ -7,7 +7,7 @@ Refreshed: 2026-12-24 13:14 local. Last status: 2026-12-24 00:41 (made by hand, 
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-30. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-29: Python packages from PyPI for SlopCodeBench:** the few that its scoring needs (some MB), and those of its own runner (247, about 0.4 GB), pinned. Recommended: yes. SlopCodeBench's first contact cannot be scored without the first; the comparison with its own runner waits for the second.
+- **CEO-29: packages for SlopCodeBench that the first list did not name:** about 10 small ones for its scoring (some MB) and 247 for its own runner (about 0.4 GB), from PyPI; and its image as built, with one tool from PyPI and system packages from Debian. Recommended: yes. Some of it was already fetched in tries on 24 December, before he was asked. SlopCodeBench's first contact waits for this; Terminal-Bench does not.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
