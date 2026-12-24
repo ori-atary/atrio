@@ -29,7 +29,7 @@ Last event covered: 2026-12-24 16:42 UTC: **lane There: b91fb3b2 is green in the
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** a72dd882f7d2ad3f3 (Opus), lane There round 6, since 15:33 UTC; aff8dc7612d65ca80, the second review of short piece 2 (8d37cf79; builder a50ec25bbafd7fb41), since 16:41 UTC; aaa03a29c17ffe92c, the third review of short piece 1 (94f9464f; builder ae9fd20b4a4de1103), since 16:37 UTC; reviews of short pieces: `review-short.md`, recorded by `mkrev4.py`. The review's brief for round 6: `<scratchpad>/tl/briefs/review-there6.md`; suite: `therefin3.sh`.
+- **Running:** a72dd882f7d2ad3f3 (Opus), lane There round 6, since 15:33 UTC; aff8dc7612d65ca80, the second review of short piece 2 (8d37cf79; builder a50ec25bbafd7fb41), since 16:41 UTC; short piece 1 PASSED WITH MINORS at 94f9464f15837ce53a1cb78da8be51fbbd73df4e, merges with the others of point 2; reviews of short pieces: `review-short.md`, recorded by `mkrev4.py`. The review's brief for round 6: `<scratchpad>/tl/briefs/review-there6.md`; suite: `therefin3.sh`.
 - **Shell:** the test container is held until about 21:10 UTC; the next one: `<scratchpad>/tl/hold6.sh` by form 1.
 - **For a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; old worktrees.
