@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 21:39 local. THE CHAIN THAT COUNTS FOR 2.9 runs on Owed's head 3 (`-22/architect/180`); the date needs his sign-in by 27 December (told). HE HAS HIS ANSWER to his words on the trio and to the wish for a test of a changing project (21:27): roles stay, engine below; none of about a dozen public tests has all he asks; SlopCodeBench stays next, SWE-Interact is the candidate after it; OWED: the design of our own test, on paper, to him by 25 December evening (item 187; what exists and what to take over: private `public-benchmark/changing-project.md`). CEO-32 YES: 2.9 comes with the engine; HE IS TOLD 3 January, safe 7, in place of 31 December (ruling `-22/cto/75`, end of brief -22; the plan: private `team-engine/trio-with-engine.md`), and that small work passes the Team Lead too. 2.9 leaves the task command out; lane Reply and Owed's heads 1 and 2 do not hold it; TL agrees (`atrio-20261223-1/tl/294`; may move it: the sign-in, clock and stop cases red on Windows, cause unknown). The performance page is rebuilt around: does ATRIO help him drive. HE IS NOT AT HOME; CEO-30, THE SIGN-IN, IS OPEN: on his "done" write "signed in" to TL (the free chain on frozen head 0d3ecb9b waits for it; early try only) and to bench (S plain; the chain first). Lane Reply, by the TL's guess: 04:00, safe 25 December 15:00; THE CLOSING REPLY GETS A NEW SHAPE before any counted run. The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
+Last event covered: 2026-12-24 22:40 local. THE CHAIN THAT COUNTS FOR 2.9 runs on Owed's head 3 (`-22/architect/180`); the date needs his sign-in by 27 December (told). HE HAS HIS ANSWER to his words on the trio and to the wish for a test of a changing project (21:27): roles stay, engine below; none of about a dozen public tests has all he asks; SlopCodeBench stays next, SWE-Interact is the candidate after it; OWED: the design of our own test, on paper, to him by 25 December evening (item 187; what exists and what to take over: private `public-benchmark/changing-project.md`). CEO-32 YES: 2.9 comes with the engine; HE IS TOLD 3 January, safe 7, in place of 31 December (ruling `-22/cto/75`, end of brief -22; the plan: private `team-engine/trio-with-engine.md`), and that small work passes the Team Lead too. 2.9 leaves the task command out; lane Reply and Owed's heads 1 and 2 do not hold it; TL agrees (`atrio-20261223-1/tl/294`; may move it: the sign-in, clock and stop cases red on Windows, cause unknown). The performance page is rebuilt around: does ATRIO help him drive. HE IS NOT AT HOME; CEO-30, THE SIGN-IN, IS OPEN: on his "done" write "signed in" to TL (the free chain on frozen head 0d3ecb9b waits for it; early try only) and to bench (S plain; the chain first). Lane Reply, by the TL's guess: 04:00, safe 25 December 15:00; THE CLOSING REPLY GETS A NEW SHAPE before any counted run. The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 ## First, after a boot
 1. **CEO-25 is being carried out** by the consult above: five real short pieces the plain way, by the TL, each with a fresh review whose findings are written down; then the words for 2.9 to him. What the trial decides: private `long-test/ask-ceo-25.md`. Two passed in 19 and 34 minutes; their reviews found five must-fixes that the tests did not show: the review stays; three more after Asks1. With the engine's texts bring him the words (private `team-engine/words-29.md`, read, good).
@@ -19,7 +19,7 @@ Last event covered: 2026-12-24 21:39 local. THE CHAIN THAT COUNTS FOR 2.9 runs o
 - **HIS FORM FOR DECISIONS** (item 184; my memory): goal, background, facts, assumptions, principles, courses of action, risks, asks; gist: what, so what, now what.
 - **The engine's three gaps** (section 90) and 47 B: brief `atrio-20261224-3`.
 - **His other project adopts ATRIO** (its CTO's word): after the long test and 2.9 (CEO-22, yes). Nobody runs `/atrio` there before I write that this PC is ready.
-- **Versions:** 2.9, then 2.10, 2.11; 3 only after a lot of benchmarking; 2.9 is next. The role windows stay at the 400,000 setting.
+- **Versions:** 2.9, then 2.10, 2.11; 3 only after a lot of benchmarking; 2.9 is next.
 - The finding on bug 3 NEVER goes to the engine's builders.
 - **THE PANEL'S TWO QUIET SETTINGS ARE SET** (CEO-14: `atrio.pollSeconds` 300, `atrio.activityHours` 1, user settings of VS Code); I take both out after the last timed run (counted runs are still to come).
 - **The API key stays closed,** but for the stand-in for the owner. Paid extra usage of the plan may be used (CEO-11); one line to him when a run first passes the limit.
@@ -35,7 +35,7 @@ Last event covered: 2026-12-24 21:39 local. THE CHAIN THAT COUNTS FOR 2.9 runs o
 2. **When the asks program is on `main`:** CEO-1 to CEO-15 become files (P5 of `asks-design.md`); a brief for the records' branch, parts 1 and 3 (`-22/cto/30`).
 3. **To the Architect:** the boot load of a role; a measure of misses by context size. Then: is this the engine he wants, and its merge (go record, fresh review, suite; the faults of `/cto/33` and `/cto/34` first); the standard's text; two README diagrams (his); items 176, 177.
 4. **To weigh:** the first retro's ten findings (private `retro/`). For him: STANDARD §7's talk rules, a contradiction in §4.
-5. **On his yeses:** the go record for `AGENTS.md`; the retro skill before the next release. **The next `/atrio` window** gets CEO-9's words, the delete of `merged.tar`, 2.9's governing changes.
+5. **On his yeses:** the go record for `AGENTS.md`; the retro skill before the next release. **The next `/atrio` window** gets CEO-9's words, the delete of `merged.tar`, 2.9's governing changes with `engine.design_paths` (`-22/architect/182`: also what he hears on the design gate at the release).
 6. **2.9's release;** it owes a signing run (items 155, 158); its note names item 180's two limits; the site (brief `-18`); item 153.
 7. **Acceptance owed:** `-22-14` (`/cto/44` to `/cto/47`).
 8. **Later, with him:** fresh role windows; this machine's skills; item 170; `docs/vision.md`; the first outside user; the launch.
@@ -57,7 +57,7 @@ Last event covered: 2026-12-24 21:39 local. THE CHAIN THAT COUNTS FOR 2.9 runs o
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/57`; `atrio-20261222-22/architect/180`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/4`, `/architect/1`; `seat/tl/48`; `atrio-20261223-1/tl/295`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
+- Up to: `seat/architect/59`; `atrio-20261222-22/architect/182`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/4`, `/architect/1`; `seat/tl/48`; `atrio-20261223-1/tl/295`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
 
 ## Messages drafted, not sent
 - None.
@@ -79,8 +79,8 @@ Last event covered: 2026-12-24 21:39 local. THE CHAIN THAT COUNTS FOR 2.9 runs o
 
 ## Local procedures
 - Record, then send, then this file last; commit and push, `[skip ci]` on board-only pushes. Stop if another role's file is staged. A refused push: fetch and look first (another role's push may have carried mine).
-- Take times from `date`. Give him a safer guess beside a lead's.
-- No ruling of mine sends a Team Lead back to ask inside its grant.
+- Take times from `date`.
+- No ruling of mine sends a TL back to ask inside its grant.
 - The guard refuses some shell text: use the Write tool. A shell command may not move or remove a board file.
 - A go record carries `branch:`, `head:`, `paths:` and his words. Run `atrio_check.py --record` on every new brief and decision.
 
