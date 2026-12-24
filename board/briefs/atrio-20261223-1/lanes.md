@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 14:36 UTC Lane There, fifth round DONE at b91fb3b2 (local; d3ba4ff9, b91fb3b2): 287k tokens, 69 minutes, no compaction. Both test files green (352 and 294); each mend undone turns its tests red; over 1,377 commands one exit code differs, as meant. One rare gap named by the builder is with the Architect and the reviewer. On this head since 14:37 UTC: the fresh review a9af157cd23c6cb2f and the full suite.
 - 2026-12-24 13:51 UTC Lane There: the Architect has read 6272aac5 to ede4267d whole: as ruled, but for the must-fix (atrio-20261222-22/architect/155, section 95). The wider rule and a simpler mend for the first should-fix were tried and are with the worker. After the last review only ede4267d to the last head is left for the Architect to read.
 - 2026-12-24 13:29 UTC Lane There, fifth round: the Architect widens the rule (atrio-20261222-22/architect/154, to be section 95), it is with the worker: while a message stands as unread and a question is open, no message closes that question by not answering it.
 - 2026-12-24 13:27 UTC The kill file: from 505dc40b (15 of 15) to ede4267d only the task command and its test file changed, so its result counts for this head, as it did for 991b0d16 and 505dc40b's forerunners. It runs again only if an engine file changes.
