@@ -18,3 +18,9 @@ brief: none
 6. The measure for the words: crystal clear for him and for any role, simple, and yet safe and sound.
 
 **What it does not decide:** the words themselves, the merge of the governing files, the releases.
+
+**Added, the CEO's words** (2026-12-25, about 00:05 local, in the CTO's window):
+
+> I would definitely preserve cto helpers for personal aid and research though
+
+**What it decides:** the CTO's helper stays in 2.10, for personal aid and research. The CTO's page says so in words.
