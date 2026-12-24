@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 16:26 UTC Short piece 1 (item 156) is built at 548c76d8330fd807e0c5f671377ec6374a9a54c3: 3 minutes, 71k tokens, 6 new tests; its reply told what was decided and what was not checked. Its fresh review starts.
 - 2026-12-24 16:22 UTC Short pieces, the plain way (/cto/33, /cto/37): five from the backlog, one session each with a written request, the tests, then a fresh review whose findings are written down. The first two start now, class standard: 156 (the spend tool says what it leaves out, and can count it), 68 (the installer's way back leaves no old skill linked). Both on branches of their own, issue/atrio-20261223-1-short1 and -short2; they merge when the road is free. The other three are picked after Asks1, since most candidates touch the setup check it changes.
 - 2026-12-24 15:34 UTC Lane There, round 6: the Architect takes the accepted gap back (section 97, atrio-20261222-22/architect/158): a start that broke for good counts as never sent, for the second course and every later start. The worker has it; where it turns more red than it should, the review's narrower mend is taken.
 - 2026-12-24 15:34 UTC Lane There (/cto/36): the free chain is a practice, so a head whose review finds only a rare road in the talk with the owner, with nothing wrong merged and the work kept, may be frozen for it; the fault is written down for lane Reply or lane Owed. Before main every must-fix is mended.
