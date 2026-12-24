@@ -35,6 +35,7 @@ In this order; class high; each its own head and its own fresh review. Contracts
 - **Fails if** the measured time does not fall: then the numbers go to the Architect, and the cut is not kept for its own sake.
 
 ## Dated lines
+- 2026-12-24 17:47 UTC Lane Reply also takes the findings of the review of 0d3ecb9b (board/reviews/issue-atrio-20261223-1-there-0d3ecb9b.md): what a first course decided counts for its second (must-fix 1), no "not done" of a question answered since (must-fix 2, both roads), a stop by hand between two courses ends the old message (should-fix 1). They join the small commit after commit 2.
 - 2026-12-24 17:19 UTC Lane Reply takes one small commit more, after commit 2 and before the Judge (atrio-20261222-22/architect/165): after a question of the Writer's its page shows the message the question was about, and its question beside requests is asked, not told as not settled. It goes to the second builder; the words follow from the Architect.
 - 2026-12-24 17:14 UTC The bench has one reader that goes by the clock's words in the reply. Owed to it when lane Reply's commit 2 stands: the first line after a cut by the clock, and one wish not done for lack of time, copied from real output (tl/10).
 - 2026-12-24 17:13 UTC The vscode Team Lead reads none of the old reply lines, but its parked branch reads the engine's journal: when lane Reply is built, tell it each new kind of line in the book (planned: unasked, differs, a reason beside a decision).
