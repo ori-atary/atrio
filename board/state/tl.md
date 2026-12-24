@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 14:39 UTC, booted in place: **lane There's last head is b91fb3b2; its fresh review and the full suite run.** Seat generation 3.
+Last event covered: 2026-12-24 15:28 UTC, booted in place: **lane There's last head is b91fb3b2; the full suite is green (61 of 61), its fresh review runs.** Seat generation 3.
 
 **NEXT, in this order:**
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5 (the ready mend of side lane Next). Rounds 1 and 2 done at faf96363; the early review of that head is FAIL (`board/reviews/issue-atrio-20261223-1-there-faf96363.md`).
@@ -30,7 +30,7 @@ Last event covered: 2026-12-24 14:39 UTC, booted in place: **lane There's last h
 
 ## Work in flight (agent task ids, brief ids)
 - **Running:** a9af157cd23c6cb2f, the fresh review of b91fb3b2, since 14:37 UTC.
-- **Shell:** behb4n1h7, the full suite; b1gos9l0a holds the test container until about 16:20 UTC; the next one: `<scratchpad>/tl/hold.sh` by form 1.
+- **Shell:** b1gos9l0a holds the test container until about 16:20 UTC; the next one: `<scratchpad>/tl/hold.sh` by form 1.
 - **Waiting for a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; worktrees of merged and ended lanes.
 - Leftovers: backlog item 180. A signing run's how: `<scratchpad>/signing-prep.md` and brief `atrio-20261222-6`'s lane file.
