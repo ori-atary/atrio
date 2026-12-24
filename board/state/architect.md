@@ -40,11 +40,11 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/7`, `-22-22/architect/168`, `/179`. To the CTO: `/180`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/7`, `-22-22/architect/168`, none newer.
 
 ## Message ids handled since the last hand-over
-- The CTO, `atrio-20261222-22`: `/cto/32` to `/76`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
-- The TL: `atrio-20261223-1/tl/287`, `/290`; `atrio-20261224-3/tl/11` to `/16`; `seat/tl/46`.
+- The CTO, `atrio-20261222-22`: `/cto/32` to `/77`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
+- The TL: `atrio-20261223-1/tl/287`, `/290`; `atrio-20261224-3/tl/11` to `/17`; `seat/tl/46`.
 - Earlier ids: this file at `53639a62`.
 - Next ids of mine: `-22-22/architect/181`; `atrio-20261224-3/architect/8`; `seat/architect/59`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`.
 
