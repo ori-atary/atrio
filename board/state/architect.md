@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: longer forms at `43cf4dcd` and `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-24, 04:07 local (`/cto/44`, taken; `/architect/135` to the TL; section 89).** Generation 3.
+**Last event covered: 2026-12-24, 04:08 local (`/cto/44`, taken; `/architect/135` sent to the TL at 04:07; section 89).** Generation 3.
 **The engine's test version** is `505dc40b` on `issue/atrio-20261223-1-never` (local), frozen (review `board/reviews/issue-atrio-20261223-1-never-505dc40b.md`, suite green). Counted runs only after a clean free chain read against the private `gate-list.md` (`board/decisions/2026-12-23-the-key-is-spent-only-behind-a-gate.md`).
 **The PC:** the first long run may start at about 04:20 on 2026-12-24 (`/cto/43`). From then until the CTO says it has ended: nothing heavy, no test suite, no proofs, no wide file search, few pushes; reading and writing may go on. Before that the counted hour has it (`board/state/tl.md`), under the same rule.
 **The merge road is free** (`atrio-20261223-5/tl/8`): I may push outside `board/`. Lane Parts is NOT merged (the run hit its 90-minute limit; `main` unchanged). The TL tells me before the next try: then the hold is back until "released". After Parts the TL names the pages whose date I correct ("in parts since 2026-12-23"); then lane Wait.
