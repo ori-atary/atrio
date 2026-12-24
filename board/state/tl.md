@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 11:21 UTC: handed over in place; **round 4 of lane There and the measuring set of lane Reply run.** Seat generation 3.
+Last event covered: 2026-12-24 11:38 UTC: handed over in place; **round 4 of lane There and the measuring set of lane Reply run.** Seat generation 3.
 
 **NEXT, in this order:**
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5 (the ready mend of side lane Next). Rounds 1 and 2 done at faf96363; the early review of that head is FAIL (`board/reviews/issue-atrio-20261223-1-there-faf96363.md`).
@@ -29,7 +29,7 @@ Last event covered: 2026-12-24 11:21 UTC: handed over in place; **round 4 of lan
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running since 10:50 UTC:** a2935d8da85bfca3b, lane There's round 4; ae64c1fbc36dabd64, the measuring set.
+- **Running since 10:50 UTC:** a2935d8da85bfca3b, lane There's round 4; ae64c1fbc36dabd64, the measuring set, extended to 45 held-back done; after it a fresh check of its wording and traces (a helper that never sees the design).
 - **Shell:** b9t815k5v holds the test container until about 12:45 UTC; the next one: `<scratchpad>/tl/hold.sh` by form 1.
 - **Waiting for a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; worktrees of merged and ended lanes.
@@ -43,7 +43,7 @@ Last event covered: 2026-12-24 11:21 UTC: handed over in place; **round 4 of lan
 
 ## Message ids handled since the last hand-over
 - `atrio-20261223-4/architect/1`, `/cto/1`, `/cto/2`; `atrio-20261224-3/architect/2`; `atrio-20261223-3/cto/1`; brief `atrio-20261223-5`, `/cto/1` to `/cto/3`, `/architect/1`, `/2`; brief `atrio-20261223-6`, `/cto/1`.
-- `atrio-20261223-1/cto/1` to `/cto/25`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122 to 124, 126, 128, 130, 132, 133, 135, 138, 140, 141, 145, 147, 148, 150, 152, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` and `/bench/82`, `/84`, `/89`, `/93`, `/100` (53 to 55, 62 to 64, 67, 69, 71, 73, 75, 78 to 81, 83, 85 to 88, 90 to 92, 94 to 99 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/258`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/8`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`, `atrio-20261223-1/tl/275`, `atrio-20261224-3/tl/4`, `seat/tl/44`; received: `atrio-20261223-1/cto/26` to `/33`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/48`.
+- `atrio-20261223-1/cto/1` to `/cto/25`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122 to 124, 126, 128, 130, 132, 133, 135, 138, 140, 141, 145, 147, 148, 150, 152, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` and `/bench/82`, `/84`, `/89`, `/93`, `/100` (53 to 55, 62 to 64, 67, 69, 71, 73, 75, 78 to 81, 83, 85 to 88, 90 to 92, 94 to 99 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/258`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/8`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`, `atrio-20261223-1/tl/275`, `atrio-20261224-3/tl/5`, `seat/tl/44`; received: `atrio-20261223-1/cto/26` to `/33`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/48`.
 
 ## Messages drafted, not sent
 - None.
