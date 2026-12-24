@@ -3,7 +3,7 @@
 A reporting tool: nothing runs it as a hook. One reader of the transcript folder, three views.
 
 Usage (the project is the working directory, or --project PATH; the transcript folder is found from it)
-  spend    atrio_spend.py spend  --since 2026-12-16 [--json] [--also-config-dir DIR]...
+  spend    atrio_spend.py spend  --since 2026-12-16 [--json] [--also-config-dir DIR]... [--also-folder DIR]...
            The four usage fields (input, output, cache creation, cache read) summed over every session of the
            folder, split by seat (cto, architect, tl: each seat's holder and the sessions it replaced), their
            sub-agents, and other sessions. Both forms say what the total does not hold.
@@ -18,9 +18,8 @@ Rules
   - A message counts once. A message streams in several records with the same id; each of the four fields takes
     the largest value seen. The count is over the whole folder: an id met again in another file (a resumed or
     forked session) is not added twice; it stays with the first file that held it (each session in name order,
-    followed by its own sub-agents; the project's folder first, then those of --also-config-dir). A record with no
-    message id counts by its record uuid; with neither it is not
-    counted.
+    followed by its own sub-agents; the project's folder first, then the added ones in the order named). A record
+    with no message id counts by its record uuid; with neither it is not counted.
   - `since` filters records by their own timestamp (a date, or a time; no zone means UTC). A record with no
     readable timestamp is left out when `since` is given.
   - A malformed line, or a line that is not a JSON object, is skipped. A field of the wrong type in a valid line
@@ -32,12 +31,14 @@ Rules
   - The transcript folder is named from the project path the way Claude Code names it: every character that is
     not a letter or a digit becomes "-" (see project_folder). It lies under <config folder>/projects, where the
     config folder is --config-dir, else CLAUDE_CONFIG_DIR, else ~/.claude.
-  - Only the project's transcript folder is read. Left out: a session started with a config folder of its own
-    (signing and lab runs set one) and a session started in another directory, a worktree included. Nothing searches
-    for them. `spend --also-config-dir DIR` (repeatable) adds every project folder under DIR/projects, whatever its
-    name, since such a run usually works in a scratch project: one line "also N" per DIR in the order named, part of
-    the total, in no seat. A DIR with no transcripts stops the run, and so does the reader's own config folder or
-    ~/.claude, which would add every project on the machine.
+  - Only the project's transcript folder is read. Left out: a session started in another directory (a worktree, or
+    the fixture of a signing run, which keeps the launcher's config folder: tools/signing/sign_fixture.py) and a
+    session started with a config folder of its own. Nothing searches for them. `spend` takes them by name, both
+    options repeatable: --also-folder DIR is one project's transcript folder, wherever it lies; --also-config-dir DIR
+    is another config folder, every project folder under DIR/projects. Each DIR is a line "also N" in the order
+    named, part of the total, in no seat. A folder the run reads anyway is not read again (its later line is empty).
+    A DIR with no transcripts stops the run, and so does, for --also-config-dir, the reader's own config folder,
+    ~/.claude, or a folder whose projects/ is one of theirs: it would add every project on the machine.
   - Seats come from <project>/.claude/atrio/seats/<seat>.json (`session_id` the holder, `replaced` the sessions
     it replaced; the gauge keeps at most 16). That is the reliable source and wins. The gauge's per-session state
     files (<state folder>/<session>.json, field `seat`, or `role` "atrio-<seat>") add sessions older than the 16;
@@ -357,9 +358,10 @@ def M(x):
 
 def not_counted(also=0):
     """What the total does not hold, in words with no path: for the text view and the JSON alike."""
-    return ("NOT in this total: sessions started with a config folder of their own (signing and lab runs set one)%s, "
-            "and sessions started in another directory (a worktree too). Name such a config folder with "
-            "--also-config-dir to add it." % (", other than the %d named" % also if also else ""))
+    return ("NOT in this total: any transcript outside this project's transcript folder%s, such as a session started "
+            "in another directory (a worktree or a signing run too) or with a config folder of its own. Add one "
+            "project's transcript folder with --also-folder, a whole other config folder with --also-config-dir."
+            % (" and the %d named" % also if also else ""))
 
 
 def spend_text(since, groups, grand, counts, also=0):
@@ -374,7 +376,7 @@ def spend_text(since, groups, grand, counts, also=0):
     out.append("seats named by: %d session(s) in seat files, %d more in the gauge's state files" %
                (counts["seat_files"], counts["state_files"]))
     if also:
-        out.append('"also N": the Nth folder given with --also-config-dir, all its projects')
+        out.append('"also N": the Nth folder named with --also-folder or --also-config-dir')
     out.append(not_counted(also))
     return "\n".join(out)
 
@@ -714,8 +716,11 @@ def build_parser():
     p.add_argument("--project", default=os.getcwd(), help="the project path (default: the working directory)")
     p.add_argument("--folder", help="the transcript folder itself, instead of finding it from the project")
     p.add_argument("--config-dir", help="Claude Code's config folder (default: CLAUDE_CONFIG_DIR, else ~/.claude)")
-    p.add_argument("--also-config-dir", action="append", default=[], metavar="DIR", help="spend: also count the "
-                   "transcripts of every project under this config folder (repeatable)")
+    p.add_argument("--also-config-dir", dest="also", action="append", default=[], metavar="DIR",
+                   type=lambda d: ("--also-config-dir", d), help="spend: also count the transcripts of every project "
+                   "under this other config folder (repeatable)")
+    p.add_argument("--also-folder", dest="also", action="append", metavar="DIR", type=lambda d: ("--also-folder", d),
+                   help="spend: also count this one project's transcript folder (repeatable)")
     p.add_argument("--seats-dir", help="the seat files (default: <project>/.claude/atrio/seats)")
     p.add_argument("--state-dir", help="the gauge's per-session state files (default: ROLEOPT_STATE_DIR, else "
                    "<config folder>/roleopt-state)")
@@ -752,8 +757,8 @@ def main(argv=None):
         if since is None:
             print("unreadable --since: %s" % a.since, file=sys.stderr)
             return 2
-    if a.also_config_dir and a.view != "spend":
-        print("--also-config-dir applies to spend only", file=sys.stderr)
+    if a.also and a.view != "spend":
+        print("%s applies to spend only" % a.also[0][0], file=sys.stderr)
         return 2
     if a.view == "measures":
         if a.since:
@@ -767,18 +772,29 @@ def main(argv=None):
             return 2
         _emit(json.dumps(measures_json(R), indent=1) if a.json else measures_text(R))
         return 0
-    own = {_same(config_dir(a.config_dir)), _same(os.path.join(os.path.expanduser("~"), ".claude"))}
+    own = (config_dir(a.config_dir), os.path.join(os.path.expanduser("~"), ".claude"))
+    own_dirs, own_projects = {_same(c) for c in own}, {_same(os.path.join(c, "projects")) for c in own}
     also = []
-    for d in a.also_config_dir:
-        if _same(d) in own:
-            print("--also-config-dir %s is your own config folder: it would add every project on the machine" % d,
-                  file=sys.stderr)
-            return 2
-        also.append(extra_folders(d))
-        if not also[-1]:
-            print("--also-config-dir %s: no transcripts under its projects folder (name the config folder itself)" % d,
-                  file=sys.stderr)
-            return 2
+    for option, d in a.also:
+        if option == "--also-folder":
+            if os.path.isdir(os.path.join(d, "projects")):
+                why = "is a config folder: name one project's folder under projects, or use --also-config-dir"
+            else:
+                why = "holds no transcripts"
+                if _session_ids(d):
+                    also.append([d])
+                    continue
+        elif _same(d) in own_dirs or _same(os.path.join(d, "projects")) in own_projects:
+            why = ("is your own config folder or shares its projects: it would add every project on the machine "
+                   "(--also-folder takes one of them)")
+        else:
+            why = "has no transcripts under its projects folder (name the config folder itself)"
+            found = extra_folders(d)
+            if found:
+                also.append(found)
+                continue
+        print("%s %s %s" % (option, d, why), file=sys.stderr)
+        return 2
     rows = scan_folder(folder, since, also)
     seats_dir = a.seats_dir or os.path.join(a.project, ".claude", "atrio", "seats")
     seat_map, counts = load_seats(seats_dir, state_folder(a.state_dir, a.config_dir),

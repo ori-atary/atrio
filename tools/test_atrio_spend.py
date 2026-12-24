@@ -563,6 +563,7 @@ class OtherConfigFolders(Base):
 
     def setUp(self):
         super().setUp()
+        os.environ["HOME"] = os.environ["USERPROFILE"] = str(self.root / "home")   # never the real ~/.claude
         self.cfg, self.lab = self.root / "cfg", self.root / "lab [1]"
         self.project = self.root / "proj"
         (self.project / ".claude" / "atrio" / "seats").mkdir(parents=True)
@@ -593,6 +594,8 @@ class OtherConfigFolders(Base):
         self.assertIn("NOT in this total", out)
         self.assertIn("--also-config-dir", out)
         self.assertNotIn("also 1", out)
+        for said in ("signing run", "another directory", "--also-folder"):
+            self.assertIn(said, out)
         d = self.json_of()
         self.assertEqual((d["total_tokens"], d["also"]), (1_000_000, []))
         self.assertIn("another directory", d["not_counted"])
@@ -631,7 +634,56 @@ class OtherConfigFolders(Base):
 
     def test_only_the_spend_view_takes_it(self):
         for view in ("agents", "measures"):
-            self.assertEqual(self.run_cli("--also-config-dir", str(self.lab), view=view)[0], 2)
+            for option, given in (("--also-config-dir", self.lab), ("--also-folder", self.lab / "projects" / "second")):
+                self.assertEqual(self.run_cli(option, str(given), view=view)[0], 2)
+
+    def test_one_run_folder_in_the_own_config_folder_has_its_own_line(self):
+        run = self.cfg / "projects" / "a-fixture"        # a signing run: own config folder, the fixture's name
+        write(run / "f1.jsonl", [asst("m5", "2026-12-16T12:00:00Z", i=5_000_000),
+                                 asst("m1", "2026-12-16T10:00:00Z", i=1_000_000)])
+        write(run / "f1" / "subagents" / "agent-b.jsonl", [asst("m6", "2026-12-16T12:00:00Z", i=600_000)])
+        d = self.json_of("--also-folder", str(run), "--also-config-dir", str(self.lab))
+        self.assertEqual(S.total(d["also"][0]["main"]) + S.total(d["also"][0]["sub"]), 5_600_000)   # in order named
+        self.assertEqual(d["total_tokens"], 3_340_000 + 5_600_000)
+        self.assertIn("2 named", d["not_counted"])
+        code, out, _ = self.run_cli("--also-folder", str(run))
+        self.assertEqual([x for x in out.splitlines() if x.startswith("also 1")][0].split()[4], "5.6M")
+        self.assertNotIn("a-fixture", out)
+
+    def test_a_folder_the_run_reads_anyway_is_not_counted_twice(self):
+        second = self.lab / "projects" / "second"
+        for extra in (("--also-folder", str(self.own)),
+                      ("--also-folder", str(second), "--also-config-dir", str(self.lab)),
+                      ("--also-config-dir", str(self.lab), "--also-folder", str(second))):
+            want = 1_000_000 if len(extra) == 2 else 3_340_000
+            self.assertEqual(self.json_of(*extra)["total_tokens"], want, extra)
+
+    def test_a_folder_that_is_not_one_run_is_refused(self):
+        for given in (self.root / "nowhere", self.cfg, self.lab, self.lab / "projects"):
+            code, out, err = self.run_cli("--also-folder", str(given))
+            self.assertEqual((code, out), (2, ""), given)
+            self.assertIn("--also-folder", err)
+
+    def test_a_folder_whose_projects_are_the_own_ones_is_refused(self):
+        other = self.root / "linked"
+        other.mkdir()
+        link = other / "projects"
+        if os.name == "nt":
+            import _winapi
+            _winapi.CreateJunction(str(self.cfg / "projects"), str(link))
+            self.addCleanup(os.rmdir, link)
+        else:
+            os.symlink(self.cfg / "projects", link)
+        code, out, err = self.run_cli("--also-config-dir", str(other))
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("own config folder", err)
+
+    def test_a_state_file_names_no_seat_for_an_added_folder(self):
+        state = self.root / "state"
+        state.mkdir()
+        (state / "s9.json").write_text(json.dumps({"seat": "tl"}))
+        d = self.json_of("--also-config-dir", str(self.lab), "--state-dir", str(state))
+        self.assertEqual(d["seat_sources"], {"seat_files": 1, "state_files": 0})
 
 
 if __name__ == "__main__":
