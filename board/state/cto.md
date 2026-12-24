@@ -80,6 +80,9 @@ Last event covered: 2026-12-24 09:02 local: handed over in place. The first long
 ## Honest misses
 - 2026-12-24: "no closing reply" was told to him before it was looked up; the forecast of the long run was half of what it took. Older: git.
 
+## Lessons
+- Look a claim up before telling it. Double a forecast that rests on small tasks.
+
 ## Local procedures
 - Record, then send, then this file last; commit and push, `[skip ci]` on board-only pushes. Look at what is staged; stop if another role's file stands there. A refused push: fetch and look first (another role's push may have carried mine).
 - Take times from `date`. Give him a safer guess beside a lead's. Look a claim up before telling it: on 24 December "no closing reply" was wrong.
