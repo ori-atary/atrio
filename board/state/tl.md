@@ -1,6 +1,6 @@
 # TL state
 
-Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git (the long form of earlier parts: this file at e351925e).
+Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
 Last event covered: 2026-12-24 07:28 UTC (`/architect/145`): the first long run ended at 07:11 UTC; **lane There is being built** and goes before all else: it mends "It broke" after merged work. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
