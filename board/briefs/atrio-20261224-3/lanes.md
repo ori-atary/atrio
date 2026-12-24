@@ -35,6 +35,7 @@ In this order; class high; each its own head and its own fresh review. Contracts
 - **Fails if** the measured time does not fall: then the numbers go to the Architect, and the cut is not kept for its own sake.
 
 ## Dated lines
+- 2026-12-24 11:44 UTC Lane Reply, the set extended (the maker 234k tokens in all): 144 items; held back 45 done (31 different wishes) and 56 not done (33 different), 7 left off; to write with 11, 22 and 3. Out: nine surplus, none as disputed. Moved by me before any session had run on it: two left-off items onto the list, by a rule written in its README, since 43 done were there. A fresh check runs: a286758c60e1726d6, which has not seen the design.
 - 2026-12-24 11:38 UTC Lane Reply, the set's edges (atrio-20261224-3/architect/4): at most two items of one wish on a side of the held part, the number of different wishes told beside the result; an item goes out only where its truth can be disputed, counted and named before any session has run on it; who checks the set does not see the reader's page.
 - 2026-12-24 11:38 UTC Lane Reply: the measuring set's first form: 41 done, 33 taken out, 51 nearly, 12 left off (173k tokens, 50 minutes). Held back it has 30 done and the bar needs 45: the same maker adds from the two earlier practice chains, into the held part alone; vague items go out; then a fresh check of wording and traces.
 - 2026-12-24 10:48 UTC Lane Reply: the measuring set is being made by ae64c1fbc36dabd64 since 10:50 UTC; the maker has not seen the design.

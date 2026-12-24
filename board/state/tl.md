@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 11:38 UTC: handed over in place; **round 4 of lane There and the measuring set of lane Reply run.** Seat generation 3.
+Last event covered: 2026-12-24 11:44 UTC: handed over in place; **round 4 of lane There and the measuring set of lane Reply run.** Seat generation 3.
 
 **NEXT, in this order:**
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5 (the ready mend of side lane Next). Rounds 1 and 2 done at faf96363; the early review of that head is FAIL (`board/reviews/issue-atrio-20261223-1-there-faf96363.md`).
@@ -17,7 +17,7 @@ Last event covered: 2026-12-24 11:38 UTC: handed over in place; **round 4 of lan
 3. **Asks1** (`atrio-20261223-4`) passed at 8df22098b0c628d0a1286da2a3200ddf1d61284c; to merge again after point 2, as the first merge with `--on-github`; then tell the CTO that P1 can be used, and open P2 and P3 (`<private>/team-engine/asks-design.md`, `asks-form.md`; P2: one capped live start, no signing run, the check's 5 seconds against git's 10; P3: a worker's state line names one lane only).
 4. **Lane Owed** on 991b0d16 (the list: `board/briefs/atrio-20261223-1/lanes.md`), and **brief `atrio-20261223-6`:** lane B, Meeting (the page), PASSED WITH MINORS at 49ef4708ffe5bce161086cb839cfd2d260eb6a23: it merges when the CTO opens the road again; after lane Wait's merge its node skip joins the list of known skips; lane A (the log) after Asks1, contract first.
 5. **Brief `atrio-20261223-3`:** GuardFit passed at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL: its merge needs three live checks (lane file) and a look that its push shows no open gap. Retro passed at 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5 with the CEO's go: merge shortly before the next release, after one run from an installed copy.
-6. **Brief `atrio-20261224-3`** (the engine's next step, `board/briefs/atrio-20261224-3/lanes.md`): six lanes; Reply is first (`<private>/team-engine/reply-new.md`), then Plan, both contracts written. The maker of Reply's measuring set runs on `<scratchpad>/tl/briefs/reply-set.md` (never shown the design; result in `<scratch>/reply-set`). The other lanes: contracts only until lane There's last head is at its free chain; the "before" is measured on that head. No planning cut after 47 B for now.
+6. **Brief `atrio-20261224-3`** (the engine's next step, `board/briefs/atrio-20261224-3/lanes.md`): six lanes; Reply is first (`<private>/team-engine/reply-new.md`), then Plan, both contracts written. Reply's measuring set is made (`<scratch>/reply-set`; its reader sees only a state folder, quotes and messages, never `closed/`) and is being checked. The other lanes: contracts only until lane There's last head is at its free chain; the "before" is measured on that head. No planning cut after 47 B for now.
 7. **After the free chain, five short pieces from the backlog,** my pick (`/cto/33`): how, in `<private>/team-engine/consult-short-and-long.md`, for me alone; a worker gets only its own request.
 
 ## Decisions and where each is recorded
@@ -29,7 +29,7 @@ Last event covered: 2026-12-24 11:38 UTC: handed over in place; **round 4 of lan
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running since 10:50 UTC:** a2935d8da85bfca3b, lane There's round 4; ae64c1fbc36dabd64, the measuring set, extended to 45 held-back done; after it a fresh check of its wording and traces (a helper that never sees the design).
+- **Running:** a2935d8da85bfca3b, lane There's round 4, since 10:50 UTC; a286758c60e1726d6 (helper), the fresh check of the measuring set, since 11:45 UTC.
 - **Shell:** b9t815k5v holds the test container until about 12:45 UTC; the next one: `<scratchpad>/tl/hold.sh` by form 1.
 - **Waiting for a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; worktrees of merged and ended lanes.
