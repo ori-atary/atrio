@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 12:05 local: HANDED OVER IN PLACE. `atrio-20261224-2/bench/4`: most downloads are here, two fresh agents read the code first; the plain half can start by about 14:30 on today's sign-in, and the bench writes when it needs a new one. CEO-29 IS OPEN: Python packages from PyPI for SlopCodeBench's own runner; about 0.4 GB, 247 packages, built only in a closed-off container (`/bench/5`); on his yes tell the bench (`/cto/5`). Yes to CEO-25 to CEO-28 is recorded and passed on (`2026-12-24-yes-to-ceo-25-to-28.md`; CEO-25: private `long-test/ask-ceo-25.md`). The Architect's consult on short and long work is taken (`-22/cto/61`, private `team-engine/consult-short-and-long.md`). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer. The mends: round three is being built; the free chain at about 14:00 by the TL's guess (told him 16:00 as safe); his sign-in ends at about 16:00: ASK HIM FOR ONE SIGN-IN when the chain or the first contact needs it.
+Last event covered: 2026-12-24 12:33 local: `tl/274`: the early review is FAIL, three must-fixes in the closing reply; the chain at about 15:15 (or 16:45; told him 18:00 as safe), so it needs a NEW SIGN-IN; HANDED OVER IN PLACE. `atrio-20261224-2/bench/4`: most downloads are here, two fresh agents read the code first; the plain half can start by about 14:30 on today's sign-in, and the bench writes when it needs a new one. CEO-29 IS OPEN: Python packages from PyPI for SlopCodeBench's own runner; about 0.4 GB, 247 packages, built only in a closed-off container (`/bench/5`); on his yes tell the bench (`/cto/5`). Yes to CEO-25 to CEO-28 is recorded and passed on (`2026-12-24-yes-to-ceo-25-to-28.md`; CEO-25: private `long-test/ask-ceo-25.md`). The Architect's consult on short and long work is taken (`-22/cto/61`, private `team-engine/consult-short-and-long.md`). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer. His sign-in ends at about 16:00: ASK HIM FOR ONE SIGN-IN when the chain or the first contact needs it.
 
 ## First, after a boot
 1. **CEO-25 is being carried out** by the consult above: five real short pieces the plain way, by the TL after the free chain, each with a fresh review whose findings are written down; then the words for 2.9 to him. If the SlopCodeBench trial shows no gain, the full cut is made. MINE NEXT: a road to release 2.9 for him, since the long test is behind us.
@@ -25,7 +25,7 @@ Last event covered: 2026-12-24 12:05 local: HANDED OVER IN PLACE. `atrio-2026122
 - **The API key stays closed,** but for the stand-in for the owner. Paid extra usage of the plan may be used (CEO-11); one line to him when a run first passes the limit.
 - **MY REPORTS TO HIM, FROM NOW ON, FIVE LINES** (about 120 words): where we are going; where we are (last proven, next, when); what changed and why; what he can turn, with advice and what happens if he says nothing; what we do not know or what went wrong. All else only when he asks.
 - **To him, always:** each delay within the hour, times marked as guesses, plain words, no token figures (multiples are fine). Every message ENDS WITH THE REMINDER LINE from `board/BOARD.md`, "Decisions waiting" (CEO-29 is open; next CEO-30). Each new ask goes there first.
-- **`/atrio-status` is not built yet** (lane B of `-6`). Until then the page made by hand: https://claude.ai/artifact/HYYPDzumLK7NKNeynFv5Kn (stands at 00:41, 24 December).
+- **`/atrio-status` is not built yet** (lane B of `-6`); a page made by hand: https://claude.ai/artifact/HYYPDzumLK7NKNeynFv5Kn (00:41).
 - **The panel 0.8.0 is released,** not installed here. He installs it ONLY ON MY WORD, when no timed run goes: all roles save, a window with no role installs, the role windows reload.
 - **NEVER COMMIT:** brief `-24`, consult `-20`, and the four untracked decisions of 2026-12-22 and 23 whose names hold `long-test`.
 - **Without his word:** no merge of the engine, no change of the standard or role texts, nothing public, no benchmark data in public; guard gaps stay private.
@@ -42,7 +42,7 @@ Last event covered: 2026-12-24 12:05 local: HANDED OVER IN PLACE. `atrio-2026122
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/34`, `atrio-20261224-3/cto/5`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next `-22/cto/62`, `-19/cto/2`, `-20/cto/4`.
+- **Architect** ("Atrio architect agent"): next `-22/cto/63`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/73`, `atrio-20261224-2/cto/5`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
@@ -54,10 +54,10 @@ Last event covered: 2026-12-24 12:05 local: HANDED OVER IN PLACE. `atrio-2026122
 - None.
 
 ## Messages sent, not yet acknowledged
-- None that needs one.
+- `-22/cto/62` (the Architect: is the closing reply's shape the fault?).
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/47`; `atrio-20261222-22/architect/149`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/117`; `atrio-20261224-2/bench/5`; `atrio-20261224-3/tl/1`, `/architect/1`; `seat/tl/42`; `atrio-20261223-1/tl/272`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
+- Up to: `seat/architect/47`; `atrio-20261222-22/architect/149`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/117`; `atrio-20261224-2/bench/5`; `atrio-20261224-3/tl/1`, `/architect/1`; `seat/tl/42`; `atrio-20261223-1/tl/274`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
 
 ## Messages drafted, not sent
 - None.
