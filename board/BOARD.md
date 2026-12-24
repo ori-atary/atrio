@@ -5,8 +5,9 @@ Refreshed: 2026-12-24 22:17 local. Last status: 2026-12-24 21:30 (the performanc
 
 ## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-34. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-35. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
+- **CEO-34: who does the work below the three roles.** The CTO writes the clear request, the Architect looks at it only when the work is large or touches the core, then ONE session plans, builds, tests and solves its own problems; a fresh review only where a mistake is dear. The engine keeps the running, the tests and the safe merge, and gives up planning in many steps. Advice: yes. If he says nothing, the building goes on as planned and only the design of this shape is written.
 - **CEO-30: one sign-in on the Linux side,** for the free practice of the engine this afternoon and the engine's half of first contact. He is away from home (told at 16:52), so it waits for his return; other work goes on. The practice does not start before it.
 
 Coming: the design, on paper, of our own test of a changing project (item 187, `2026-12-24-request-a-test-of-a-changing-project.md`), by the evening of 25 December; the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
