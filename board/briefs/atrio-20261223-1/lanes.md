@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 13:29 UTC Lane There, fifth round: the Architect widens the rule (atrio-20261222-22/architect/154, to be section 95), it is with the worker: while a message stands as unread and a question is open, no message closes that question by not answering it.
 - 2026-12-24 13:27 UTC The kill file: from 505dc40b (15 of 15) to ede4267d only the task command and its test file changed, so its result counts for this head, as it did for 991b0d16 and 505dc40b's forerunners. It runs again only if an engine file changes.
 - 2026-12-24 13:27 UTC Lane There: the fresh review of ede4267d is FAIL, record board/reviews/issue-atrio-20261223-1-there-ede4267d.md, 258k tokens, 57 minutes, no compaction. The former three must-fixes and four should-fixes are mended. One must-fix, a neighbour of the old second: a message sent again as our reply asks, beside an open question, closes the question and withdraws a built and checked part. Challenged again after two failed rounds: the cause is one rule bound to one kind of end, so the rule is changed and not the case. Fifth round, narrow: worker afab55d7ef00bb0bf (Opus) since 13:28 UTC; then a fresh review and the suite.
 - 2026-12-24 13:14 UTC Lane There: the full suite on ede4267d is GREEN, 61 of 61 files (container, 12:29 to 13:14 UTC, without the kill file; the task command 338 tests, the whole engine 88). The fresh review still runs.
