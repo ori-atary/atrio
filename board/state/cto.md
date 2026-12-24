@@ -25,7 +25,7 @@ Last event covered: 2026-12-24 21:32 local, booted in place after the 21:09 hand
 - **The API key stays closed,** but for the stand-in for the owner. Paid extra usage of the plan may be used (CEO-11); one line to him when a run first passes the limit.
 - **MY REPORTS TO HIM, FROM NOW ON, FIVE LINES** (about 120 words): where we are going; where we are (last proven, next, when); what changed and why; what he can turn, with advice and what happens if he says nothing; what we do not know or what went wrong. All else only when he asks.
 - **To him, always:** each delay within the hour, times marked as guesses, plain words, no token figures (multiples are fine). Every message ENDS WITH THE REMINDER LINE from `board/BOARD.md`, "Decisions waiting" (CEO-30 is open; next CEO-34). Each new ask goes there first.
-- **`/atrio-status`** is not built yet (lane B of `-6`). **The performance page:** update it at the same link when an upgrade is measured (the live one is ahead of the private file).
+- **`/atrio-status`** is not built yet (lane B of `-6`). **The performance page:** update it at the same link when an upgrade is measured.
 - **The panel 0.8.0 is released,** not installed here. He installs it ONLY ON MY WORD, when no timed run goes: all roles save, a window with no role installs, the role windows reload.
 - **NEVER COMMIT:** brief `-24`, consult `-20`, and the four untracked decisions of 2026-12-22 and 23 whose names hold `long-test`.
 - **Without his word:** no merge of the engine, no change of the standard or role texts, nothing public, no benchmark data in public; guard gaps stay private.
@@ -47,7 +47,7 @@ Last event covered: 2026-12-24 21:32 local, booted in place after the 21:09 hand
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- No agent of mine runs. No timer. In his other project the engine gets a branch of its own and one pull request a day (`-22/architect/176`; private `delivery.md`, part 5).
+- No agent of mine runs. A timer, 25 December 09:07: the design of item 187. In his other project the engine gets a branch of its own and one pull request a day (`-22/architect/176`; private `delivery.md`, part 5).
 - Briefs: `atrio-20261224-2`, `-3`; `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent. Where each stands: `board/BOARD.md`.
 
 ## Messages received, not yet handled
@@ -57,7 +57,7 @@ Last event covered: 2026-12-24 21:32 local, booted in place after the 21:09 hand
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/55`; `atrio-20261222-22/architect/176` (175 not seen, asked); `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/4`, `/architect/1`; `seat/tl/46`; `atrio-20261223-1/tl/294`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
+- Up to: `seat/architect/57`; `atrio-20261222-22/architect/178`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/4`, `/architect/1`; `seat/tl/46`; `atrio-20261223-1/tl/294`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
 
 ## Messages drafted, not sent
 - None.
