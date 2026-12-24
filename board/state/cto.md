@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 09:23 local: consult `-22-6` taken to its section 16 (`-22/cto/56`); the CEO has the plan (CEO-24) and waits for nothing else. THE FIRST LONG RUN ENDED at 09:11 (all told); the plan for the public trial is with the CEO as CEO-24 (private page "Public trial plan", https://claude.ai/artifact/L6CfhkDsSy1ThnW3rUDVQt; private `public-benchmark/plan.md`).
+Last event covered: 2026-12-24 09:24 local: `-22/architect/144`, the words for the standard are drafted; consult `-22-6` taken to its section 16 (`-22/cto/56`); the CEO has the plan (CEO-24) and waits for nothing else. THE FIRST LONG RUN ENDED at 09:11 (all told); the plan for the public trial is with the CEO as CEO-24 (private page "Public trial plan", https://claude.ai/artifact/L6CfhkDsSy1ThnW3rUDVQt; private `public-benchmark/plan.md`).
 
 ## First, after a boot
 1. **THE RESULT OF THE LONG RUN IS SEALED FROM ME:** the bench TL tells it to the CEO in the window "ATRIO bench team leader". I never ask for it. Only his word changes the seal. Then his direction.
@@ -12,7 +12,7 @@ Last event covered: 2026-12-24 09:23 local: consult `-22-6` taken to its section
 3. **NO FURTHER COUNTED RUN** before that chain is clean, with one task more (`-24/cto/63`, `/cto/65` to `/cto/67`).
 4. **A helper reads the engine's books by the gate list** (agent `a5c4fcc5027338154`, since 09:18). Its new faults go to the Architect and the TL in general terms only: the books hold the tasks' content.
 5. **On his yes to CEO-24:** record it; a brief `atrio-20261224-2` to the bench (steps 1 and 3 of the plan: rules on paper, first contact) and one to the TL for the three gaps (section 90, order in `-22/cto/46`) and the adapter. Before it: no run, no download, no letter to a benchmark's authors.
-6. **The context rule (CEO-23):** rulings `-22/cto/55` and `/cto/56` on consult `-22-6` (section 16 is its last word): long commands in parts under four minutes and the hand-over form from the next lane; no end size; no wake over 200,000; no guard now. MINE: the short words for STANDARD (sections 2, 3, 12 of the consult) to the CEO with 2.9; about 31 December the count again with the script in private `reload-count/` (good: sub-agents under 8 %, was 16.0 %).
+6. **The context rule (CEO-23):** rulings `-22/cto/55` and `/cto/56` on consult `-22-6` (section 16 is its last word): long commands in parts under four minutes and the hand-over form from the next lane; no end size; no wake over 200,000; no guard now. MINE: the words for STANDARD §5 and §8 are drafted (private `team-engine/words-185.md`; one pinned test changes with them): to the CEO as an ask with the governing texts of 2.9; about 31 December the count again with the script in private `reload-count/` (good: sub-agents under 8 %, was 16.0 %).
 
 ## Now
 - **THE BENCHMARKS COME FIRST, ON HIS SUBSCRIPTION** (`2026-12-23-benchmarks-on-the-subscription-first.md`; brief `-24`, private). His sign-in of 08:00 holds until about 16:00.
@@ -54,10 +54,10 @@ Last event covered: 2026-12-24 09:23 local: consult `-22-6` taken to its section
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261223-1/cto/28` and `/cto/29` (the TL).
+- None.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/43`; `atrio-20261222-22/architect/143`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/114`; `seat/tl/42`; `atrio-20261223-1/tl/261`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-2`.
+- Up to: `seat/architect/43`; `atrio-20261222-22/architect/144`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/114`; `seat/tl/42`; `atrio-20261223-1/tl/265`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-2`.
 
 ## Messages drafted, not sent
 - None.
