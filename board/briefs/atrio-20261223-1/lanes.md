@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 16:41 UTC Short piece 2 is mended at 8d37cf79c227da220f8943af14be87bf7a865064 (5 minutes, 18k tokens more; 255 tests in its files). A fresh review runs. Found on the way, older and outside it, for the backlog: --uninstall and the relinking of skills that are still present resolve links too, so both can take a user's own alias link for ours.
 - 2026-12-24 16:37 UTC Short piece 1: second mend at 94f9464f15837ce53a1cb78da8be51fbbd73df4e (under 2 minutes, 15k tokens more; 125 tests): a transcript file is read once, known by the file itself. A fresh review runs.
 - 2026-12-24 16:36 UTC Short piece 2: the fresh review is FAIL with one must-fix (board/reviews/issue-atrio-20261223-1-short2-3ec7c0a4.md; 79k tokens, 5 minutes): a user's own link that leads through another link of theirs is taken for ours and removed. The same session mends it.
 - 2026-12-24 16:35 UTC Short piece 1: the second review is FAIL with one must-fix that the mend opened (board/reviews/issue-atrio-20261223-1-short1-7fea749e.md; 75k tokens, 3 minutes): a session's own sub-agent folder named on the command line is counted twice. Both earlier findings are mended. The rule for the mend: a file is read once, by its real path, whatever folder leads to it.
