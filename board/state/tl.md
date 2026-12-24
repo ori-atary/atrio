@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 16:50 UTC: **lane There: b91fb3b2 is green in the full suite and FAIL in review (two must-fixes); round 6 is being built.** Seat generation 3.
+Last event covered: 2026-12-24 16:56 UTC: **lane There: b91fb3b2 is green in the full suite and FAIL in review (two must-fixes); round 6 is being built.** Seat generation 3.
 
 **NEXT, in this order:**
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5 (the ready mend of side lane Next).
@@ -18,7 +18,7 @@ Last event covered: 2026-12-24 16:50 UTC: **lane There: b91fb3b2 is green in the
 4. **Lane Owed** on 991b0d16 (the list: `board/briefs/atrio-20261223-1/lanes.md`), and **brief `atrio-20261223-6`:** lane B, Meeting (the page), PASSED WITH MINORS at 49ef4708ffe5bce161086cb839cfd2d260eb6a23: it merges when the CTO opens the road again; after lane Wait's merge its node skip joins the list of known skips; lane A (the log) after Asks1, contract first.
 5. **Brief `atrio-20261223-3`:** GuardFit passed at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL: its merge needs three live checks (lane file) and a look that its push shows no open gap. Retro passed at 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5 with the CEO's go: merge shortly before the next release, after one run from an installed copy.
 6. **Brief `atrio-20261224-3`** (the engine's next step, `board/briefs/atrio-20261224-3/lanes.md`): six lanes; Reply is first (`<private>/team-engine/reply-new.md`), then Plan, both contracts written. Reply's measuring set is frozen (`<scratch>/reply-set`, hash in the lane file; its reader never sees `closed/`). The other lanes: contracts only until lane Reply has passed; the "before" is measured on that head.
-7. **Five short pieces from the backlog** (`/cto/33`, `/cto/37`; how: `<private>/team-engine/consult-short-and-long.md`, for me alone; a worker gets only its own request): 156 and 68 run (`<scratchpad>/tl/briefs/short1.md`, `short2.md`); then a fresh review each, findings written down; three more after Asks1. If the CEO wants 2.9 without the engine (the CTO tells): Parts, Wait, Asks1, Meeting, GuardFit, then Retro; Asks P3 before the tag, P2 not merged before it (`/cto/38`).
+7. **Five short pieces from the backlog** (`/cto/33`, `/cto/37`; how: `<private>/team-engine/consult-short-and-long.md`, for me alone; a worker gets only its own request): 156 and 68 are built and passed (point "Work in flight"); three more after Asks1. If the CEO wants 2.9 without the engine (the CTO tells): Parts, Wait, Asks1, Meeting, GuardFit, then Retro; Asks P3 before the tag, P2 not merged before it (`/cto/38`).
 
 ## Decisions and where each is recorded
 - Lanes, contracts, dated lines, spend: `board/briefs/<brief>/lanes.md`; reviews: `board/reviews/`. The Architect changes the engine's contract, `<private>/team-engine/joined-2.md` (a later section wins; it ends with 97; debts: `owed-before-main.md`).
@@ -29,7 +29,7 @@ Last event covered: 2026-12-24 16:50 UTC: **lane There: b91fb3b2 is green in the
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** a72dd882f7d2ad3f3 (Opus), lane There round 6, since 15:33 UTC; a9320cd46c28abb25, the third review of short piece 2 (286f4439), since 16:50 UTC; short piece 1 PASSED WITH MINORS at 94f9464f15837ce53a1cb78da8be51fbbd73df4e, merges with the others of point 2; reviews of short pieces: `review-short.md`, recorded by `mkrev4.py`. The review's brief for round 6: `<scratchpad>/tl/briefs/review-there6.md`; suite: `therefin3.sh`.
+- **Running:** a72dd882f7d2ad3f3 (Opus), lane There round 6, since 15:33 UTC; short piece 2 PASSED WITH MINORS at 286f44395ea4e37fa9de354dbc9b6335b97a12ea, merges there too; short piece 1 PASSED WITH MINORS at 94f9464f15837ce53a1cb78da8be51fbbd73df4e, merges with the others of point 2; reviews of short pieces: `review-short.md`, recorded by `mkrev4.py`. The review's brief for round 6: `<scratchpad>/tl/briefs/review-there6.md`; suite: `therefin3.sh`.
 - **Shell:** the test container is held until about 21:10 UTC; the next one: `<scratchpad>/tl/hold6.sh` by form 1.
 - **For a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; old worktrees.
