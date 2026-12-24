@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 09:04 local: HE ASKED FOR A PLAN on the waste of old contexts loaded again (`2026-12-24-request-stop-loading-old-contexts-again.md`, item 185): I have read the other project's report; the design is asked of the Architect (`-22/cto/50`), CEO-23 asks for the rule in 2.9. Before it: 2026-12-24 09:02 local: handed over in place. The first long run (c-1b, engine 505dc40b) is in its LAST task, the 14th, since 08:19; it can take until about 09:49. The CEO has just given his form for decisions in full, and gets CEO-21 laid out in it.
+Last event covered: 2026-12-24 09:09 local: `-22/architect/139`: the consult for item 185 is there (`docs/consults/atrio-20261222-22-6.md`). TO DO, after the run's end: read it whole; have my helper run the count of its section 7 ONCE, the before picture; then the words for STANDARD sections 5, 7, 8 and the number in the agent definitions go to him under CEO-23. Our own section 8 orders the fault (the TL resumes each ended sub-agent). Before it: 2026-12-24 09:04 local: HE ASKED FOR A PLAN on the waste of old contexts loaded again (`2026-12-24-request-stop-loading-old-contexts-again.md`, item 185): I have read the other project's report; the design is asked of the Architect (`-22/cto/50`), CEO-23 asks for the rule in 2.9. Before it: 2026-12-24 09:02 local: handed over in place. The first long run (c-1b, engine 505dc40b) is in its LAST task, the 14th, since 08:19; it can take until about 09:49. The CEO has just given his form for decisions in full, and gets CEO-21 laid out in it.
 
 ## First, after a boot: THE END OF THE FIRST LONG RUN
 1. Wait for the bench's "ended" (last message handled: `-24/bench/111`). Until then: few pushes, nothing heavy, he does not sign in on the Linux side.
@@ -63,7 +63,7 @@ Last event covered: 2026-12-24 09:04 local: HE ASKED FOR A PLAN on the waste of 
 - None that needs one. (`-22/cto/50` is taken: the consult comes as `docs/consults/atrio-20261222-22-6.md`.)
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/41`; `atrio-20261222-22/architect/137`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/111`; `atrio-20261224-1/bench/1`; `seat/tl/42`; `atrio-20261223-1/tl/258`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-2`.
+- Up to: `seat/architect/41`; `atrio-20261222-22/architect/139`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/111`; `atrio-20261224-1/bench/1`; `seat/tl/42`; `atrio-20261223-1/tl/258`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-2`.
 
 ## Messages drafted, not sent
 - None.
