@@ -7,7 +7,7 @@ In this order; class high; each its own head and its own fresh review. Contracts
 
 | Lane | What | State |
 |---|---|---|
-| Reply | the closing reply in a new shape: each wish once, done, not done or open, held against `main` by one fresh reader | waits for the Architect's design; before Plan |
+| Reply | the closing reply in a new shape: each wish once, done, not done or open, held against `main` by one fresh reader | contract below; starts when lane There's last head is at its free chain; before Plan |
 | Plan | less planning time for a small task: section 47 B alone | contract below; not started |
 | Nobody | a task with nobody to ask (section 90 C) | contract to write |
 | Clock | a hard limit of time (section 90 B); after Nobody, since both change the same function | contract to write |
@@ -15,6 +15,15 @@ In this order; class high; each its own head and its own fresh review. Contracts
 | Adapter | a thin start of the engine inside a Harbor task | waits for part A of brief `atrio-20261224-2` |
 
 **In every contract:** no check is dropped to save time; a reply that is true goes before one that is fast; nothing names a benchmark but the adapter.
+
+## Contract: lane Reply
+- **Branch** issue/atrio-20261224-3-reply, LOCAL, from the last head of lane There, when its free chain has started.
+- **Touches:** tools/atrio_task.py and its test file only. Cards, stops, merges, the engine's file and the Checker's pages stay.
+- **Requires:** the Architect's design of the new reply (private; `atrio-20261224-3/architect/3`); before the build, everybody who reads replies by their old lines is told (the bench's runner, the chain's readers, the vscode Team Lead).
+- **Ensures, a commit each:** 1. The books keep facts only; no sentence is stored to be told later. 2. The reply is one list: each wish of the talk once, in the owner's words, done, not done or open, with one sentence worked out when it is written; the same on every road, a cut one too, from the records alone. 3. One fresh reader, the Judge, holds each wish against `main` in the Teller's place, without being told what our records claim; the program checks each of its words; in doubt "not done". Without the Judge the records speak, and the reply says so.
+- **Invariants:** exit codes and the `ended` line stay; an older book still reads; a wrong shape of the Judge never costs the list; no message ends with nothing.
+- **Measured before it counts:** on a set made by someone who never sees the Judge's page, a quarter to write the page with, then the page is frozen. The bar, fixed by the CTO before any count (`/cto/6`): of 45 held-back wishes on each side at most 1 falsely "done" and at most 3 falsely "not done"; wrong in either of two runs counts as wrong; after a miss, new wishes.
+- **Tests:** stand-in agents, whole commands, in parts under four minutes; the seven untrue sentences found up to now, each as a whole talk; one test over all replies: no wish twice, no other word, the first line agrees with the list. Then a fresh review.
 
 ## Contract: lane Plan
 - **Branch** issue/atrio-20261224-3-plan, LOCAL, from the last head of lane There (brief atrio-20261223-1), after its free chain.
@@ -26,6 +35,7 @@ In this order; class high; each its own head and its own fresh review. Contracts
 - **Fails if** the measured time does not fall: then the numbers go to the Architect, and the cut is not kept for its own sake.
 
 ## Dated lines
+- 2026-12-24 10:39 UTC Lane Reply: contract written. Its measuring set can be made beside the mends; the maker's brief is ready and names no word of the Judge's page. The guess told to the CTO: in the engine's head on 25 December, about 01:00 local, safe 14:00.
 - 2026-12-24 10:36 UTC A new first lane, Reply (`atrio-20261224-3/cto/5`, on the Architect's advice). Contract when the design stands. It changes what a reply is made of, so Plan starts from its head.
 - 2026-12-24 10:05 UTC No planning cut after section 47 B for now (`atrio-20261223-1/cto/33`).
 - 2026-12-24 08:16 UTC Lane Plan: its contract is written.
