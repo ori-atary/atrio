@@ -17,7 +17,8 @@ exists.
 It knows two generations of names and converges the machine on the generation of the checkout it is run from:
 the other generation's skill link is removed when it is ours, and the other generation's profile folder is
 renamed to this generation's name as one rename. Run in the old checkout again, it migrates back.
---old-checkout PATH names a checkout folder that was renamed: links that point into it count as ours and are remade.
+--old-checkout PATH names a checkout folder that was renamed: links that point into it count as ours and are remade (or removed, when
+what is installed has no such skill).
 If the other generation's skill path holds something that is not ours (another install's link, or a real folder)
 and its profile folder exists, the whole run changes nothing, with or without --replace: a link, a profile or a
 rename made now would leave two profile folders for the next run. The message says how to get past it.
@@ -154,28 +155,40 @@ def classify(link, target, repo=None):
     return 'folder'
 
 
-def made_for(link, name, cfg, roots):
-    """True when the target `link` stores is skills/`name` of one of `roots`, or of a release folder of this config
-    folder, there or not: the only shape of link this installer makes. Only the stored target counts: a link that
-    reaches one of them through another link is not one we made."""
+def made_for(link, name, cfg, checkouts):
+    """True when the target `link` stores is, as text, one this installer writes: skills/`name` of one of
+    `checkouts`, or of a release folder of this config folder, there or not. Nothing in the target is resolved (only
+    the case rule of the system applies), so a relative target, or one that goes through any other link, is not ours.
+    The config folder alone may be spelled two ways: as given, or as its real path."""
+    try:
+        t = os.readlink(link)
+    except OSError:
+        return False
+    if t.startswith('\\\\?\\'):
+        t = t[4:]
+    if not os.path.isabs(t):
+        return False
+    wanted = [os.path.join(r, 'skills', name) for r in checkouts]
+    tag = os.path.basename(os.path.dirname(os.path.dirname(t)))
+    if TAG_RE.match(tag):
+        wanted += [os.path.join(c, RELEASES_DIR, tag, 'skills', name) for c in (cfg, os.path.realpath(cfg))]
+    return os.path.normcase(t) in [os.path.normcase(w) for w in wanted]
+
+
+def into_atrio(link):
+    """True when `link` leads to a skill of some ATRIO tree, a clone or a release folder. Only for naming it."""
     t = link_target(link)
-    if t is None:
+    if t is None or os.path.basename(os.path.dirname(os.path.normpath(t))) != 'skills':
         return False
-    t = os.path.normpath(t)
-    skills = os.path.dirname(t)
-    if (os.path.normcase(os.path.basename(t)) != os.path.normcase(name)
-            or os.path.normcase(os.path.basename(skills)) != 'skills'):
-        return False
-    root = os.path.dirname(skills)
-    return (any(_same(root, r) for r in roots)
-            or bool(TAG_RE.match(os.path.basename(root))) and _same(os.path.dirname(root),
-                                                                     os.path.join(cfg, RELEASES_DIR)))
+    root = os.path.dirname(os.path.dirname(os.path.normpath(t)))
+    return (os.path.isfile(os.path.join(root, MARKER))
+            or any(os.path.isfile(os.path.join(root, 'skills', g[0], 'SKILL.md')) for g in GENERATIONS))
 
 
-def plan_gone(cfg, keep, roots):
+def plan_gone(cfg, keep, roots, checkouts):
     """(actions, notes) for what stands in <config>/skills under a name not in `keep`: a link we made is removed;
-    anything else that carries one of our skills' names, or leads into one of `roots`, stays and is named. The rest
-    is none of our business. Reads only."""
+    anything else that carries one of our skills' names, or leads into one of `roots` or another ATRIO tree, stays
+    and is named. The rest is none of our business. `checkouts`: see made_for. Reads only."""
     sdir = os.path.join(cfg, 'skills')
     if not os.path.isdir(sdir):
         return [], []
@@ -191,9 +204,10 @@ def plan_gone(cfg, keep, roots):
         path = os.path.join(sdir, name)
         if os.path.normcase(name) in keep:
             continue
-        if is_link(path) and made_for(path, name, cfg, roots):
+        if is_link(path) and made_for(path, name, cfg, checkouts):
             actions.append(('unlink-gone', name, path))
-        elif os.path.normcase(name) in ours_names or is_link(path) and any(_inside(path, r) for r in roots):
+        elif os.path.normcase(name) in ours_names or is_link(path) and (
+                into_atrio(path) or any(_inside(path, r) for r in roots)):
             notes.append('%s is not a link this installer made, and what is installed now has no skill of that name. '
                          'Left as it is.' % path)
     return actions, notes
@@ -408,7 +422,7 @@ def plan_install(repo, cfg, replace, old_checkout=None, target=None, also_ours=(
                              % (link, what, more))
     # 5. links of ours to skills this tree does not have: after the new links, so that a failure before this point
     # leaves the old skill in place
-    gone, left = plan_gone(cfg, skills_of(repo) + (other_skill,), ours_roots)
+    gone, left = plan_gone(cfg, skills_of(repo) + (other_skill,), ours_roots, [troot] + old_roots + list(also_ours))
     actions += gone
     notes += left
     prof = os.path.join(nprof, 'LOCAL.md')
@@ -806,7 +820,8 @@ def main(argv=None):
     p.add_argument('--dry-run', action='store_true', help='check and print the plan, change nothing')
     p.add_argument('--config-dir', help='the Claude Code config folder (default: CLAUDE_CONFIG_DIR, else ~/.claude)')
     p.add_argument('--old-checkout', help='the path this checkout had before it was renamed: links into it count '
-                   'as ours and are remade')
+                   'as ours: they are remade, or removed when what is installed has no '
+                   'such skill')
     a = p.parse_args(argv)
     repo, cfg = repo_root(), config_dir(a.config_dir)
     if a.uninstall:

@@ -1051,6 +1051,65 @@ def test_our_release_under_another_name_stays_and_is_named(rel, cfg, tmp_path):
     assert os.path.lexists(mine) and mine not in out  # nothing to do with us: not mentioned
 
 
+@pytest.mark.parametrize('of', ['release', 'releases-folder', 'inside-releases', 'checkout'])
+def test_a_link_through_the_users_own_alias_stays_and_is_named(rel, cfg, tmp_path, of):
+    assert rel.run(cfg)[0] == 0
+    path, alias = link_of(cfg, 'extra-skill'), str(tmp_path / 'my-alias')
+    install.remove_link(path)
+    if of == 'checkout':
+        install.make_link(alias, rel.path)
+        target = os.path.join(alias, 'skills', 'extra-skill')
+    elif of == 'releases-folder':
+        install.make_link(alias, os.path.join(cfg, install.RELEASES_DIR))
+        target = os.path.join(alias, 'v2.3', 'skills', 'extra-skill')
+    else:
+        if of == 'inside-releases':
+            alias = os.path.join(cfg, install.RELEASES_DIR, 'latest')
+        install.make_link(alias, release_dir(cfg))
+        target = os.path.join(alias, 'skills', 'extra-skill')
+    install.make_link(path, target)
+    drop_skill(rel)
+    if of == 'checkout':
+        os.makedirs(os.path.join(rel.path, 'skills', 'extra-skill'))  # there, but no skill: no SKILL.md
+    code, out = from_checkout(rel, cfg)
+    assert code == 0, out
+    assert os.path.lexists(path) and 'note  ' + path in out and 'remove the link' not in out, out
+
+
+def test_a_relative_target_is_never_ours(rel, cfg, monkeypatch):
+    assert rel.run(cfg)[0] == 0
+    drop_skill(rel)
+    path, real = link_of(cfg, 'extra-skill'), os.readlink
+    relative = os.path.join('..', install.RELEASES_DIR, 'v2.3', 'skills', 'extra-skill')  # reads as ours by text
+    monkeypatch.setattr(os, 'readlink', lambda p, *a, **k: relative if p == path else real(p, *a, **k))
+    code, out = from_checkout(rel, cfg, dry_run=True)
+    assert code == 0 and 'note  ' + path in out and 'remove the link' not in out, out
+
+
+def test_a_config_folder_reached_through_an_alias_is_still_ours(rel, cfg, tmp_path):
+    assert rel.run(cfg)[0] == 0
+    drop_skill(rel)
+    alias = str(tmp_path / 'cfg-alias')
+    install.make_link(alias, cfg)
+    code, out = from_checkout(rel, alias)
+    assert code == 0, out
+    assert not os.path.lexists(link_of(cfg, 'extra-skill'))
+
+
+def test_a_link_into_another_clone_stays_and_is_named(rel, cfg, tmp_path):
+    drop_skill(rel)
+    rel.release('2.4')
+    assert rel.run(cfg)[0] == 0
+    other = tmp_path / 'clone2' / 'skills'
+    for name in ('atrio', 'their-old-skill'):
+        os.makedirs(str(other / name))
+        (other / name / 'SKILL.md').write_text('x')
+    path = link_of(cfg, 'their-old-skill')
+    install.make_link(path, str(other / 'their-old-skill'))
+    code, out = from_checkout(rel, cfg)
+    assert code == 0 and os.path.lexists(path) and 'note  ' + path in out, out
+
+
 def test_the_old_skill_stays_until_the_new_links_are_made(rel, cfg, monkeypatch):
     assert rel.run(cfg)[0] == 0
     drop_skill(rel)
