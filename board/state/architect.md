@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: longer forms at `40f4019f`, `43cf4dcd` and `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-24, 10:15 local (`atrio-20261224-3/cto/2` answered by `-3/architect/1`).** Generation 3.
+**Last event covered: 2026-12-24, 10:15 local (`atrio-20261224-3/cto/3`).** Generation 3.
 **The merge road is free** (`atrio-20261223-5/tl/8`): I may push outside `board/`. Lane Parts is NOT merged; the TL tells me before the next try, then I push nothing outside `board/` until "released". After Parts the TL names the pages whose date I correct ("in parts since 2026-12-23"); then lane Wait.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`). Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
@@ -11,7 +11,7 @@ git: longer forms at `40f4019f`, `43cf4dcd` and `e2ce9d6`. Public: name a file o
 0. **The team engine** (brief `atrio-20261222-22`, built under `atrio-20261223-1`). Papers: the private folder `team-engine/`. `joined-2.md` is the lanes' contract, now to section 93 (only I change it; a later section wins). A change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`). **The TL's head comes before all else.**
    (a) **Next head, before any further counted run: lane There,** `issue/atrio-20261223-1-there` (local) from `6272aac5`; the task command and its tests alone. Section 91 (commits i to iii, being built; 93, point 3 goes into ii), 92 (iv, v), 93 (vi), the later ones by a fresh builder. After the fresh review **I read the whole difference from `6272aac5` once** against 89, 91, 92, 93 (the record: section 94) and answer the TL. Then the whole free chain with trial F (`gate-list.md`), and the kill file, on that head.
    (b) `505dc40b` is the frozen version under test; `6272aac5` (86, 88) is read and right (89). `0c04b06d` stays out; the rest of 89 and the tests of `d75ce32e` come after lane There, before `main`. No exception to a STOP line (`/cto/33`, `/34`, `/38`, `/39`, `/42`, `/44`, all in `gate-list.md`).
-   (c) **After that head:** brief `atrio-20261224-3` (released): 47 B alone first, measured by role; then section 90, C, B, A; the TL asks me. My cuts reach about a sixth of the time, not its Definition of Done 3 (told to both); after 47 B is measured I design the next cut.
+   (c) **After that head:** brief `atrio-20261224-3` (released): 47 B alone first, measured by role; then section 90, C, B, A; the TL asks me. From that measurement I design the next cut, and look at the shape: the shortest course for a small job that keeps its tests, its independent review and a true reply (`-3/cto/3`).
    (d) **Owed before `main`:** the private `owed-before-main.md`; lane Owed builds it. With the merge: `docs/architecture-rules.json` (the draft in `team-engine/`) with its `INDEX.md` line and a word in `docs/architecture.md`; `docs/project-map.md`.
    (e) **A short consult owed to the CTO, no hurry, after (a):** what must the owner see, in how few words, to hold the wheel in work with many milestones and changes, and which of our texts do not serve that? Read first `board/decisions/2026-12-24-the-human-holds-the-wheel.md`; with `rest-29.md`, consult `-22-5`.
 1. **Item 185, no old context is loaded again:** consult `-22-6`; its section 16 is the last word (wake limit 200,000, no end size, long commands cut into parts, the nine-part hand-over). The words for the standard: private `team-engine/words-185.md`, with the CTO; the CEO sees them before 2.9. Once each piece is on `main`: `docs/architecture.md`, and the cache's rows in `docs/harness-facts.md` (private `contexts-draft.md`; read the pages myself first). No figure or internal of the other project in public.
@@ -19,9 +19,9 @@ git: longer forms at `40f4019f`, `43cf4dcd` and `e2ce9d6`. Public: name a file o
 3. `/atrio-status` and the log of decisions (items 182, 183): `docs/consults/atrio-20261222-22-5.md`, brief `atrio-20261223-6`. After the merge `docs/architecture.md` and `docs/INDEX.md` are mine.
 4. Item 179 is with the TL (brief `atrio-20261223-4`; lane Asks1 `8df22098`, its review stands). STANDARD §13's words have the CEO's yes (CEO-9), for the next `/atrio` window. `rest-29.md` and `scale.md` wait for the CTO (`/architect/76`).
 5. **Consult `atrio-20261222-20` stays on disk, NEVER committed as it is;** the CEO's change is its newest forward line.
-6. When item 87 (PR 11) merges: convention 11's "Held by: nothing yet" becomes true words. When PR 14 has merged: its page's line in `docs/INDEX.md` (`docs/proposals/harness-capability-map.md`).
+6. When item 87 (PR 11) merges: convention 11's "Held by: nothing yet" becomes true words. When PR 14 has merged: its page's line in `docs/INDEX.md`.
 7. The guard: items 172 and 173, brief `atrio-20261223-3`; my answer: `/architect/59`. Its place among git's hooks needs the CEO's yes.
-8. For the next signed release: gate 5's clause in STANDARD §8 and the gauge skill's sentence (item 155); gate 1's mend (item 158) with a sentence in the manual (the CEO's go); the gauge's lines on a named seat's command (`docs/gauge-failures.md`, "A seat's own state file").
+8. For the next signed release: gate 5's clause in STANDARD §8 and the gauge skill's sentence (item 155); gate 1's mend (item 158) with a sentence in the manual (the CEO's go); the gauge's lines on a named seat's command (`docs/gauge-failures.md`).
 9. On the CTO's word: the harness-facts rows from v2.7's signing runs 2 and 3; `docs/standard-vs-readme.md` for v2.6 and v2.7; gate 1 counting a shell commit; A18 with item 134; the health audit.
 
 ## Decisions and where each is recorded
@@ -33,16 +33,16 @@ git: longer forms at `40f4019f`, `43cf4dcd` and `e2ce9d6`. Public: name a file o
 ## Work in flight (agent task ids, brief ids)
 - No helper runs.
 - `atrio-20261222-10`, consult `-10-1`: answered; points 3, 5 and 6 when that lane reopens. `-11`: item 158. `-17`: waits for the TL's merge of README and manual.
-- **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`); the live-boot rows for `boot_gate` (consult `-18-1`); one forward line on `-17-2` before the benchmark's gate 3; the old gauge keys go in v3.0 (item 130); both adoption pages follow the CEO's first `/atrio` in an adopting project.
+- **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`); the live-boot rows for `boot_gate` (consult `-18-1`); a forward line on `-17-2` before the bench's gate 3; the old gauge keys go in v3.0 (item 130); both adoption pages follow the CEO's first `/atrio` in an adopting project.
 
 ## Messages received, not yet handled
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the CTO: `atrio-20261224-3/architect/1`. To the TL: `/2`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the CTO: none. To the TL: `atrio-20261224-3/architect/2`.
 
 ## Message ids handled since the last hand-over
-- The CTO, `atrio-20261222-22`: `/cto/32` to `/59`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`.
+- The CTO, `atrio-20261222-22`: `/cto/32` to `/59`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
 - The TL: `atrio-20261223-1/tl/` 217, 222, 225, 229, 230, 232, 236, 241, 246, 248, 256, 262, 263, 267; `atrio-20261223-5/tl/5`, `/tl/8`; `seat/tl/40`, `/41`.
 - Earlier ids: this file at `f9cd015a`, `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
 - Next ids of mine: `-22-22/architect/147`; `atrio-20261224-3/architect/3`; `seat/architect/47`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`; others: this file at `40f4019f`.
