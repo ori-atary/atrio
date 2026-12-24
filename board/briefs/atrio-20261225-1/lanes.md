@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-24 23:23 UTC Request 2 is built: issue/atrio-20261225-1-verdict at 3bb6b219bc698a2063d630e75bd721fc107774a0, 68 minutes from start to end, about 50 of them in a time when the PC had little or no free memory; 155k tokens. Its first reader works since 23:23. The PC ran out of memory by hidden browsers of short piece 73 (seat/cto/stop-1, backlog item 190); a test that failed between 22:30 and 23:20 UTC is run again before it counts. Short piece 73 waits behind this brief (seat/cto/52).
 - 2026-12-24 22:21 UTC All five designs are taken (atrio-20261225-1/cto/4). Requests 4 and 5 may merge before the live test, since nothing changes until their key is set; the test must pass before the CEO's main window, and still waits for the yes to CEO-40 and the CTO's word.
 - 2026-12-24 22:20 UTC The designs of requests 4, 3 and 5 are there (atrio-20261225-1/architect/2). 4 and 5 share one switch in the gauge's config; without it the gauge is as today. 3 needs the reader's line of request 2. Two additions to request 2 went to its worker. Who builds 4, 3 and 5: the Team lead himself after the CEO's yes to CEO-37 and request 1 on main, else one agent (/cto/3).
 - 2026-12-24 22:16 UTC Lane Build may merge once its two rounds have passed (atrio-20261225-1/cto/3): without its config key it opens nothing; the CEO opens it in his own window right after. One line to the CTO when it is merged.
