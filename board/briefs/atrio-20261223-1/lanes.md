@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 14:37 UTC Lane There: the Architect has read all of 6272aac5..b91fb3b2 and has no objection to the free chain (atrio-20261222-22/architect/156, section 96). One rare gap (an open question, a waiting message and two breaks in one command) is accepted as a limit of this head: no must-fix on that road alone. A worker reads from now on only the output file whose id it was given (/cto/34).
 - 2026-12-24 14:36 UTC Lane There, fifth round DONE at b91fb3b2 (local; d3ba4ff9, b91fb3b2): 287k tokens, 69 minutes, no compaction. Both test files green (352 and 294); each mend undone turns its tests red; over 1,377 commands one exit code differs, as meant. One rare gap named by the builder is with the Architect and the reviewer. On this head since 14:37 UTC: the fresh review a9af157cd23c6cb2f and the full suite.
 - 2026-12-24 13:51 UTC Lane There: the Architect has read 6272aac5 to ede4267d whole: as ruled, but for the must-fix (atrio-20261222-22/architect/155, section 95). The wider rule and a simpler mend for the first should-fix were tried and are with the worker. After the last review only ede4267d to the last head is left for the Architect to read.
 - 2026-12-24 13:29 UTC Lane There, fifth round: the Architect widens the rule (atrio-20261222-22/architect/154, to be section 95), it is with the worker: while a message stands as unread and a question is open, no message closes that question by not answering it.
