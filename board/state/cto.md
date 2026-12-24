@@ -4,10 +4,10 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 23:56 local, HANDED OVER IN PLACE. **CEO-34: YES** (`2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): THREE PERSISTENT SESSIONS, THE TEAM LEAD BUILDS, sub-agents by his choice, minimum conversation; normal work one round with one fresh reader (my reading, told), risky work a second review and round, by the changed files; THE ENGINE IS NOT ADOPTED (its lanes ended; private backup, never pushed). NOTHING WAITS FOR HIM; he has my answer (23:55). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
+Last event covered: 2026-12-24 23:58 local, HANDED OVER IN PLACE. **CEO-34: YES** (`2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): THREE PERSISTENT SESSIONS, THE TEAM LEAD BUILDS, sub-agents by his choice, minimum conversation; normal work one round with one fresh reader (my reading, told), risky work a second review and round, by the changed files; THE ENGINE IS NOT ADOPTED (its lanes ended; private backup, never pushed). NOTHING WAITS FOR HIM; he has my answer (23:55). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 ## First, after a boot
-1. **The words for 2.10 are in** (private `team-engine/words-210/`, `overview.md` first; `-22/architect/191`); I have read the overview and the three role skills: good, taken. THE SAME READER CHECKS THE MENDS, only them (told him, it corrects what I said before). My helper holds today's standard against them, rule by rule: its findings go to the Architect in one message. HE SEES THE WORDS ON 25 DECEMBER, short and plain; on his yes an `/atrio` window; used here first; then 2.10 on his yes. MINE TO WRITE, 25 December: the requests for the tools of the overview's part 4, in its order (1, 2, 4, 3, 5; all risky), to the TL after 2.9's merges; the kit for other projects after his yes.
+1. **The words for 2.10 are in** (private `team-engine/words-210/`, `overview.md` first; `-22/architect/191`); I have read the overview and the three role skills: good, taken. THE SAME READER CHECKS THE MENDS, only them (told him, it corrects what I said before). A helper held today's standard against them; nine lost rules and my rulings: `check-1.md` there, sent as `-22/cto/85`; the Architect puts them in and writes one line. HE SEES THE WORDS ON 25 DECEMBER, short and plain; on his yes an `/atrio` window; used here first; then 2.10 on his yes. MINE TO WRITE, 25 December: the requests for the tools of the overview's part 4, in its order (1, 2, 4, 3, 5; all risky), to the TL after 2.9's merges; the kit for other projects after his yes.
 2. **A MERGE RUN OF THE TL GOES: push nothing outside `board/` until it writes "released"** (`atrio-20261223-5/tl/9`, 23:52). **2.9 is what is finished, without the engine and without new rules** (my reading, told; he may correct it): cut ready 26 December evening, safe 28 (`atrio-20261223-1/tl/303`; told). GuardFit is in, after its three live checks (his yes: items 172, 173). No change of the gauge or §8. The release needs his yes.
 3. **The design of our own test,** on paper, to him by 25 December evening (item 187; private `public-benchmark/changing-project.md`): an existing project with a history, the three roles set up, about 30 loose requests, author apart from scorer. Nothing is built before his yes.
 4. **Running in nearly the new shape:** short pieces 186 and 73 (150 passed); larger: the checks before a merge (core, up to three rounds), item 183 (`atrio-20261223-1/cto/48`; requests in the brief's folder). Tell him what they show: minutes from request to pass, what the reader found.
@@ -40,12 +40,12 @@ Last event covered: 2026-12-24 23:56 local, HANDED OVER IN PLACE. **CEO-34: YES*
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/51`, `atrio-20261224-3/cto/7`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next `-22/cto/85`, `-19/cto/2`, `-20/cto/4`.
+- **Architect** ("Atrio architect agent"): next `-22/cto/86`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/79`, `atrio-20261224-2/cto/11`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- One helper runs: today's standard against the new words. A timer is set (25 December 09:07): the design of item 187.
+- No agent of mine runs. A timer is set (25 December 09:07): the design of item 187.
 - Briefs: `atrio-20261224-2`, `-3`; `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent. Where each stands: `board/BOARD.md`.
 
 ## Messages received, not yet handled
