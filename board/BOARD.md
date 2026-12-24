@@ -8,9 +8,10 @@ Refreshed: 2026-12-24 07:56 local. Last status: 2026-12-24 00:41 (made by hand, 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-21. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
 - **CEO-19** (2026-12-24, changed at 07:56): the next sign-in, ONLY when the CTO writes "sign in now": the first long run goes and pauses for it between two tasks.
-- **CEO-20** (2026-12-24, 07:56): SWE-Chain, may the preparation begin: download the authors' code and data and build the container images, then a practice on two steps of a chain that will not count, to measure time and use. The CTO recommends yes. It starts no counted run.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
+
+Answered: CEO-20 (prepare SWE-Chain, with a small practice), 2026-12-24: yes (`2026-12-24-yes-prepare-swe-chain-and-the-small-practice.md`).
 
 Answered: CEO-12 (the sign-in), 2026-12-23: done (`2026-12-23-signed-in-for-the-benchmark-runs.md`).
 
