@@ -36,7 +36,8 @@ Rules
     session started with a config folder of its own. Nothing searches for them. `spend` takes them by name, both
     options repeatable: --also-folder DIR is one project's transcript folder, wherever it lies; --also-config-dir DIR
     is another config folder, every project folder under DIR/projects. Each DIR is a line "also N" in the order
-    named, part of the total, in no seat. A folder the run reads anyway is not read again (its later line is empty).
+    named, part of the total, in no seat. A transcript file is read once, known by the file itself and not by the
+    folder or spelling that leads to it; a DIR that brings nothing new is said to.
     A DIR with no transcripts stops the run, and so does, for --also-config-dir, the reader's own config folder,
     ~/.claude, or a folder whose projects/ is one of theirs: it would add every project on the machine.
   - Seats come from <project>/.claude/atrio/seats/<seat>.json (`session_id` the holder, `replaced` the sessions
@@ -164,11 +165,33 @@ def _prompt_line(rec):
     return None
 
 
+def _file_key(path):
+    """What tells one file from another, however its path is spelled: its identity on the disk, else its real path."""
+    try:
+        st = os.stat(path)
+        if st.st_ino:
+            return (st.st_dev, st.st_ino)
+    except OSError:
+        pass
+    return os.path.normcase(os.path.realpath(path))
+
+
+def _read_once(path, since, seen, read):
+    """scan_file, unless this file was read already: then an empty row marked "again"."""
+    key = _file_key(path)
+    if key in read:
+        return {"tokens": {f: 0 for f in FIELDS}, "messages": 0, "first": None, "last": None, "prompt": None,
+                "again": True}
+    read.add(key)
+    return scan_file(path, since, seen)
+
+
 def scan_file(path, since, seen):
     """One transcript: its message usage not already in `seen` (a dict message key -> {field: value}, shared across
     the folder), the first and last time of the counted records and the first prompt line.
     Returns {"tokens", "messages", "first", "last", "prompt"}; `tokens` holds the four fields."""
     mine = {}            # key -> usage fields this file holds the first or a larger value for
+    again = False        # a message of this file was counted from an earlier one
     first = last = prompt = None
     for n, rec in read_records(path):
         if prompt is None and rec.get("type") == "user":
@@ -190,6 +213,7 @@ def scan_file(path, since, seen):
             if owner["path"] != path:
                 for f in FIELDS:        # an id met in an earlier file: keep one count, the largest value
                     owner["vals"][f] = max(owner["vals"][f], vals[f])
+                again = True
                 continue
         cur = seen.setdefault(key, {"path": path, "vals": {f: 0 for f in FIELDS}})
         for f in FIELDS:
@@ -202,7 +226,7 @@ def scan_file(path, since, seen):
     for cur in mine.values():
         for f in FIELDS:
             tokens[f] += cur["vals"][f]
-    return {"tokens": tokens, "messages": len(mine), "first": first, "last": last, "prompt": prompt}
+    return {"tokens": tokens, "messages": len(mine), "first": first, "last": last, "prompt": prompt, "again": again}
 
 
 def _session_ids(folder):
@@ -229,13 +253,11 @@ def _same(path):
 def scan_folder(folder, since=None, also=()):
     """Every session of the folder: a list of rows {session, kind ("main" or "sub"), agent, tokens, ...}, mains
     first (in name order), each followed by its sub-agents. `also` is a list of lists of further folders; their rows
-    carry "also", the 1-based place of their list (None for the folder's own). A folder is read once."""
+    carry "also", the 1-based place of their list (None for the folder's own). A file is read once."""
     seen, rows, read = {}, [], set()
     for n, group in enumerate([[folder]] + list(also)):
         for f in group:
-            if _same(f) not in read:
-                read.add(_same(f))
-                _scan_into(f, since, seen, rows, n or None)
+            _scan_into(f, since, seen, read, rows, n or None)
     # a later file may have raised an earlier file's count of a shared id: totals come from `seen` per owner path
     owner_sum = {}
     for cur in seen.values():
@@ -247,16 +269,16 @@ def scan_folder(folder, since=None, also=()):
     return rows
 
 
-def _scan_into(folder, since, seen, rows, also):
+def _scan_into(folder, since, seen, read, rows, also):
     for sid in sorted(_session_ids(folder)):
         path = os.path.join(folder, sid + ".jsonl")
-        r = scan_file(path, since, seen)                               # a missing file reads as empty
+        r = _read_once(path, since, seen, read)                        # a missing file reads as empty
         r.update(session=sid, kind="main", agent=None, path=path, also=also)
         rows.append(r)
         for sp in sorted(glob.glob(os.path.join(glob.escape(folder), glob.escape(sid), "subagents", "*.jsonl"))):
             ag = os.path.basename(sp)[:-len(".jsonl")]
             ag = ag[len("agent-"):] if ag.startswith("agent-") else ag
-            s = scan_file(sp, since, seen)
+            s = _read_once(sp, since, seen, read)
             s.update(session=sid, kind="sub", agent=ag, path=sp, also=also)
             rows.append(s)
 
@@ -349,6 +371,10 @@ def spend_report(rows, seat_map, seat_names, also=0):
         for k in ("main", "sub"):
             for f in FIELDS:
                 grand[f] += g[k][f]
+    for i in range(also):
+        mine = [r for r in rows if r.get("also") == i + 1]
+        groups["also %d" % (i + 1)]["nothing_new"] = (not any(r["messages"] for r in mine)
+                                                       and any(r.get("again") for r in mine))
     return groups, grand
 
 
@@ -377,6 +403,9 @@ def spend_text(since, groups, grand, counts, also=0):
                (counts["seat_files"], counts["state_files"]))
     if also:
         out.append('"also N": the Nth folder named with --also-folder or --also-config-dir')
+    for name, g in groups.items():
+        if g.get("nothing_new"):
+            out.append("%s: nothing new, what it holds was read already" % name)
     out.append(not_counted(also))
     return "\n".join(out)
 
@@ -772,7 +801,7 @@ def main(argv=None):
             return 2
         _emit(json.dumps(measures_json(R), indent=1) if a.json else measures_text(R))
         return 0
-    own = (config_dir(a.config_dir), os.path.join(os.path.expanduser("~"), ".claude"))
+    own = (config_dir(a.config_dir), config_dir(), os.path.join(os.path.expanduser("~"), ".claude"))
     own_dirs, own_projects = {_same(c) for c in own}, {_same(os.path.join(c, "projects")) for c in own}
     also = []
     for option, d in a.also:
