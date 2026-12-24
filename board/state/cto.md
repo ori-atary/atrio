@@ -7,7 +7,7 @@ internals, and no benchmark figure.
 Last event covered: 2026-12-24 23:35 local. The engine's own tests could end a stranger's process on Windows: stopped, mended first (`atrio-20261223-1/tl/300`; the CEO and the bench told). CEO-34 IS ASKED: one session does the work below the three roles, planning in many steps goes; his words and the split of the time: private `long-test/2026-12-24-ceo-words-one-session-does-the-work.md`; the design: private `team-engine/one-session.md` (2.9 keeps its date; the last parts a week later); 47 B, the Judge, Owed's heads 1 and 2 are held until his answer; three real pieces in this shape run now (items 186, 150, 73; `atrio-20261223-1/cto/46`, their requests in its folder). THE CHAIN THAT COUNTS FOR 2.9 runs on Owed's head 3; the date needs his sign-in by 27 December. Public tests: none has all he asks; SlopCodeBench stays next, SWE-Interact is the candidate after it; OWED: the design of our own test, on paper, to him by 25 December evening (item 187; what exists and what to take over: private `public-benchmark/changing-project.md`). CEO-32 YES: 2.9 comes with the engine; HE IS TOLD 3 January, safe 7, in place of 31 December (ruling `-22/cto/75`, end of brief -22; the plan: private `team-engine/trio-with-engine.md`). 2.9 leaves the task command out; lane Reply and Owed's heads 1 and 2 do not hold it. HE IS NOT AT HOME; CEO-30, THE SIGN-IN, IS OPEN: on his "done" write "signed in" to TL (the free chain on frozen head 0d3ecb9b waits for it; early try only) and to bench (S plain; the chain first). Lane Reply, by the TL's guess: 07:00, safe 25 December 15:00; The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 ## First, after a boot
-1. **CEO-25 is being carried out**: five real short pieces the plain way, by the TL, each with a fresh review whose findings are written down; then the words for 2.9 to him. What the trial decides: private `long-test/ask-ceo-25.md`. Two passed in 19 and 34 minutes; their reviews found five must-fixes that the tests did not show: the review stays; three more now. With the engine's texts bring him the words (private `team-engine/words-29.md`, read, good).
+1. **CEO-25 is being carried out**: five real short pieces the plain way, each with a fresh review; then the words for 2.9 to him. What the trial decides: private `long-test/ask-ceo-25.md`. Two passed in 19 and 34 minutes; their reviews found five must-fixes that the tests did not show: the review stays; three more now. With the engine's texts bring him the words (private `team-engine/words-29.md`, read, good).
 2. **The closing reply:** no single mends.
 3. **NO FURTHER COUNTED RUN** before that chain is clean (`-24/cto/63` to `/cto/67`).
 4. **After today's head:** points 4 to 6 of `-22/cto/57` and the five smaller findings of `/cto/59`.
@@ -79,7 +79,7 @@ Last event covered: 2026-12-24 23:35 local. The engine's own tests could end a s
 
 ## Local procedures
 - Record, then send, then this file last; commit and push, `[skip ci]` on board-only pushes. Stop if another role's file is staged. A refused push: fetch and look first.
-- Take times from `date`.
+
 - No ruling of mine sends a TL back to ask inside its grant.
 - The guard refuses some shell text: use the Write tool. A shell command may not move or remove a board file.
 - A go record carries `branch:`, `head:`, `paths:` and his words. Run `atrio_check.py --record` on every new brief and decision.
