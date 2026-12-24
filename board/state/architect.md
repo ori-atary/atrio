@@ -2,13 +2,13 @@
 
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most 150 lines and 10,000 characters. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Handed over in place 2026-12-25, 00:07 local. Last event covered since: `/cto/89` (00:20).** Generation 3.
+**Handed over in place 2026-12-25, 00:07 local. Last event covered since: `/cto/90` (00:22).** Generation 3.
 **HOLD, lane Parts merges** (`atrio-20261223-5/tl/10`, 23:54): I push nothing outside `board/` until the TL writes "released". Then I correct the date "in parts since 2026-12-23" in the docs, before lane Wait.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
 0. **2.10: three lasting sessions, the Team Lead builds; the engine is not adopted** (CEO-34, `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`). All design of the engine has ended.
-   (a) **The words are drafted:** private `team-engine/words-210/`, `overview.md` first; the CTO has them (`/cto/84`: part 3 taken my way, the same reader checks the mends and only them). Checked against today's standard (`check-1.md`, `check-2.md`). **The full texts go on the CEO's page. What comes back from him, I put into the pages; `overview.md` holds the word counts, mended with each change.** **The CEO said go for 2.10 as a whole** (`2026-12-25-go-for-2-10-as-a-whole.md`): he reads the page first, then his `/atrio` window, then a validation. Whether README and vision change is his to say. **The five tool requests** (brief `atrio-20261225-1`): all five designs are written, private `team-engine/designs-210/`, 1 and 2 taken by the CTO (`/cto/89`); questions on them come to me. After "released" they go to `docs/consults/` where they show no guard gap. Then a row in `docs/harness-facts.md` on a sub-agent's `meta.json`. The kit for other projects (`/atrio`, templates, their tests) waits for the CEO's yes to the words. Nothing binds before his yes and an `/atrio` window.
+   (a) **The words are drafted:** private `team-engine/words-210/`, `overview.md` first; the CTO has them (`/cto/84`: part 3 taken my way, the same reader checks the mends and only them). Checked against today's standard (`check-1.md`, `check-2.md`). **The full texts go on the CEO's page. What comes back from him, I put into the pages; `overview.md` holds the word counts, mended with each change.** **The CEO said go for 2.10 as a whole** (`2026-12-25-go-for-2-10-as-a-whole.md`): he reads the page first, then his `/atrio` window, then a validation. Whether README and vision change is his to say. **The five tool requests** (brief `atrio-20261225-1`): all five designs are written, private `team-engine/designs-210/`, all taken by the CTO (`/cto/90`); questions on them come to me. After "released" they go to `docs/consults/` where they show no guard gap. Then a row in `docs/harness-facts.md` on a sub-agent's `meta.json`. The kit for other projects (`/atrio`, templates, their tests) waits for the CEO's yes to the words. Nothing binds before his yes and an `/atrio` window.
    (b) **Request A, the checks before a merge** (`premerge.py`): answered, private `team-engine/larger-a-answer.md` (`/architect/300`). Two readers; I read a design question again only when asked.
    (c) **With 2.10, mine:** `docs/gauge.md` (what STANDARD §8 says of the gauge, moved), `docs/notes/`, `docs/architecture.md`, `docs/merge-tool.md`'s limits.
    (d) **The engine is parked, not deleted:** the papers stay in private `team-engine/` (contract `joined-2.md`, to section 98; debts `owed-sorted.md`); heads: There `0d3ecb9b`, Reply `9fb0ce17`, Owed's head 3 `9ae639b3`, all local. If it is ever taken up, begin with `one-session.md`, part 8.
@@ -39,10 +39,10 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. `seat/architect/66`, `/67`; `atrio-20261225-1/architect/1`, `/2`; `-22-22/architect/196`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. `seat/architect/66`, `/67`; `atrio-20261225-1/architect/1`, `/2`.
 
 ## Message ids handled since the last hand-over
-- The CTO, `atrio-20261222-22`: `/cto/32` to `/89`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
+- The CTO, `atrio-20261222-22`: `/cto/32` to `/90`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
 - The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`; `atrio-20261223-5/tl/10`; `atrio-20261224-3/tl/11` to `/19`; `seat/tl/46`, `/47`, `/50`.
 - Earlier ids: this file at `53639a62`.
 - Next ids of mine: `-22-22/architect/197`; `atrio-20261225-1/architect/3`; `atrio-20261224-3/architect/10`; `seat/architect/68`; `-23-1/architect/301`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`.
