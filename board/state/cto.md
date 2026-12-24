@@ -65,13 +65,22 @@ Last event covered: 2026-12-24 09:02 local: handed over in place. The first long
 ## Message ids handled since the last hand-over
 - Up to: `seat/architect/39`; `atrio-20261222-22/architect/137`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/111`; `atrio-20261224-1/bench/1`; `seat/tl/42`; `atrio-20261223-1/tl/258`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-2`.
 
+## Messages drafted, not sent
+- None.
+
+## Decisions and where each is recorded
+- `board/decisions/`, by date. Rulings: at the end of their briefs; `-24/cto/30` to `/cto/36` stand only in the messages.
+
 ## Files outside the repo
 - The private folder of the installation: `requests/`, the guard's list, `benchmark-records-20261222/`, `team-engine/`, `long-test/`, `retro/`, `swe-chain/`.
 
 ## Owed to the CEO
 - When he can install 0.8.0; when this PC is ready for his other project; after the last run, the line that signs out.
 
-## Lessons and local procedures
+## Honest misses
+- 2026-12-24: "no closing reply" was told to him before it was looked up; the forecast of the long run was half of what it took. Older: git.
+
+## Local procedures
 - Record, then send, then this file last; commit and push, `[skip ci]` on board-only pushes. Look at what is staged; stop if another role's file stands there. A refused push: fetch and look first (another role's push may have carried mine).
 - Take times from `date`. Give him a safer guess beside a lead's. Look a claim up before telling it: on 24 December "no closing reply" was wrong.
 - No ruling of mine sends a Team Lead back to ask inside its grant.
