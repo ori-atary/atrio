@@ -7,7 +7,7 @@ In this order; class high; each its own head and its own fresh review. Contracts
 
 | Lane | What | State |
 |---|---|---|
-| Reply | the closing reply in a new shape: each wish once, done, not done or open, held against `main` by one fresh reader | contract below; starts when lane There's last head is at its free chain; before Plan |
+| Reply | the closing reply in a new shape: each wish once, done, not done or open, held against `main` by one fresh reader | contract below; starts when lane There's last head has passed its review and suite (`atrio-20261223-1/cto/35`); before Plan |
 | Plan | less planning time for a small task: section 47 B alone | contract below; not started |
 | Nobody | a task with nobody to ask (section 90 C) | contract to write |
 | Clock | a hard limit of time (section 90 B); after Nobody, since both change the same function | contract to write |
@@ -17,7 +17,7 @@ In this order; class high; each its own head and its own fresh review. Contracts
 **In every contract:** no check is dropped to save time; a reply that is true goes before one that is fast; nothing names a benchmark but the adapter.
 
 ## Contract: lane Reply
-- **Branch** issue/atrio-20261224-3-reply, LOCAL, from the last head of lane There, when its free chain has started.
+- **Branch** issue/atrio-20261224-3-reply, LOCAL, from the last head of lane There, once that has passed its review and suite. If its free chain finds a must-fix, the lane moves onto the mended head.
 - **Touches:** tools/atrio_task.py and its test file only. Cards, stops, merges, the engine's file and the Checker's pages stay.
 - **Requires:** the Architect's design of the new reply (private; `atrio-20261224-3/architect/3`); before the build, everybody who reads replies by their old lines is told (the bench's runner, the chain's readers, the vscode Team Lead).
 - **Ensures, a commit each:** 1. The books keep facts only; no sentence is stored to be told later. 2. The reply is one list: each wish of the talk once, in the owner's words, done, not done or open, with one sentence worked out when it is written; the same on every road, a cut one too, from the records alone. 3. One fresh reader, the Judge, holds each wish against `main` in the Teller's place, without being told what our records claim; the program checks each of its words; in doubt "not done". Without the Judge the records speak, and the reply says so.
