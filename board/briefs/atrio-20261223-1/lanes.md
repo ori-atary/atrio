@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 21:54 UTC Larger piece A: the design stands (6 minutes, 101k tokens, no code) and is with the Architect (/tl/304), with one question of the Team lead's: whether a changed old test whose old version still passes needs the review's word by name.
 - 2026-12-24 21:54 UTC Lane Owed ends at 2298b6d1, LOCAL (the test clean-up now goes by number and start time; the texts were not begun). All engine workers have ended; the private backup holds their last heads.
 - 2026-12-24 21:53 UTC Short piece 73 is mended at 7e2886a9b7807987f231c6f4748dd50cf216625c (4 minutes, 22k tokens more; 191 and 160 tests passed): each field that the page reads is held by the check. A fresh reviewer reads it after the Team lead's hand-over in place.
 - 2026-12-24 21:51 UTC The engine lanes end for good (atrio-20261223-1/cto/49; board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md): the engine is parked, not adopted; no branch of it is pushed; a private backup is kept. 2.9 is what is finished, without the engine: cut ready 26 December in the evening, safe 28. The merges start now.
