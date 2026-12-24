@@ -1,18 +1,21 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-24 23:45 local. Last status: 2026-12-24 21:30 (the performance page, private).
+Refreshed: 2026-12-24 23:48 local. Last status: 2026-12-24 21:30 (the performance page, private).
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-35. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-34: the Team Lead builds.** Three windows and no more. The Team Lead owns each piece whole and writes it himself, or gives a larger one to one fresh sub-agent; one fresh reader looks in two stages, one to three rounds by the files that changed; the Architect only for core work. The team engine is parked, not deleted, and 2.9 comes without it (this changes CEO-32), by a guess on 31 December, safe 4 January. Advice: yes; two larger real pieces are tried in this shape meanwhile. It hangs on one question: does he want work done while no window is open? If he says nothing, no new engine lane starts (`2026-12-24-ceo-34-his-thoughts-one-workhorse.md`).
-- **CEO-30: one sign-in on the Linux side.** With CEO-34 answered yes it no longer holds the release, only the public trial. He is away from home (told at 16:52), so it waits for his return.
+Nothing waits for him now.
 
 Coming: the design, on paper, of our own test of a changing project (item 187, `2026-12-24-request-a-test-of-a-changing-project.md`), by the evening of 25 December; the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
 Withdrawn by the CTO at 21:09 on 2026-12-24, before an answer: CEO-31 (2.9 without the new engine). One of its reasons was wrong. It came back as CEO-32.
+
+Withdrawn by the CTO on 2026-12-24, for now: CEO-30 (the sign-in on the Linux side). Its practice was for the engine; it comes back when the public trial fits the new shape.
+
+Answered: CEO-34, 2026-12-24: yes, three sessions and the Team Lead builds, as version 2.10 (`2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`).
 
 Answered: CEO-33, 2026-12-24: the three roles stay, with the engine below them (`2026-12-24-the-trio-is-how-he-drives.md`, the CTO's reading of his words).
 
@@ -61,7 +64,7 @@ Coming, not yet asked: the engine's merge to `main` (after the test and a passed
 - **The public trial** (briefs `atrio-20261224-2` and `-3`; CEO-24, yes): the rules are read; the plain half of first contact is released, its engine half waits for the engine. So what: it shows on which work a team helps.
 - **The flow's four points are accepted** (`2026-12-23-yes-four-points-architect-designs-large-work-and-time-not-budget.md`; item 177): the text goes into the standard and the roles in an `/atrio` window after the test. New in the engine: large or core work starts only on the Architect's design, and time takes the place of budgets. So what: big work is designed before it is built, every time.
 - **One list of all that needs him** (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`; item 179): the Architect writes the form now; ATRIO and panel 0.8.0 build it right after the engine's test version. So what: he answers several asks at once, and none is lost.
-- **2.9, the release:** it comes with the engine (`2026-12-24-yes-2-9-with-the-engine-when-it-is-ready.md`), by a guess on 3 January, safe 7: the merge on his yes, one `/atrio` window for the governing texts, a try of the three roles with the engine on real work here, then the release on his yes. So what: it decides how the roles talk, and what every job costs. After it 2.10, 2.11 and so on; version 3 waits until after a lot of benchmarking (`2026-12-24-versions-stay-on-2-9-until-much-benchmarking.md`).
+- **2.9, the release:** what is finished today, without the engine, on his yes. **2.10, right after it:** three persistent sessions, the Team Lead builds, minimum conversation (`2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the new words to him, one `/atrio` window, used here first, then the release on his yes. So what: this is the ATRIO he drives. Version 3 waits until after a lot of benchmarking (`2026-12-24-versions-stay-on-2-9-until-much-benchmarking.md`).
 - **No benchmark data in public before ATRIO improves** (`2026-12-22-no-benchmark-data-in-public-before-improving.md`); his word opens it again. So what: the first public proof is one that ATRIO can stand on.
 - **Later, when the role windows rest:** this machine's skills from v2.6 to v2.8, fresh role windows, and the panel's new version, because installing it can end every role panel. So what: each role starts lighter.
 - **Later still:** the first outside user (`docs/consults/atrio-20261222-9.md`); the plugin with version 3; the portal Validate on `plugins/claude-code`, only when the plugin is published. So what: they decide when a stranger first tries ATRIO.
