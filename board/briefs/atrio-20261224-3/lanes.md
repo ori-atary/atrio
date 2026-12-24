@@ -16,5 +16,6 @@ In this order; class high; each its own head and its own fresh review. Contracts
 **In every contract:** no check is dropped to save time; a reply that is true goes before one that is fast; nothing names a benchmark but the adapter.
 
 ## Dated lines
+- 2026-12-24 08:15 UTC Point 3 of the Definition of Done asks for a measurement of each cut alone; its numbers stay as the goal (`atrio-20261224-3/cto/4`, ruling `/cto/3` in the brief).
 - 2026-12-24 08:15 UTC Lane Plan is section 47 B alone (`atrio-20261224-3/architect/2`), with the minutes by role measured before and after on the same small tasks; the Architect designs the next cut from them. The cuts designed so far do not reach the third that point 3 of the Definition of Done asks: the CTO knows.
 - 2026-12-24 08:15 UTC Brief read and acked. No worker starts before the last head of lane There (brief atrio-20261223-1) is at its free chain. The "before" of the time saved is measured on that head, on small tasks of our own.
