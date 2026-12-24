@@ -4,12 +4,12 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 03:43 local: handed over in place. The first long run may start TONIGHT at about 04:20; the TL (`atrio-20261223-1/tl/254`), the bench (`-24/bench/97`) and the other project's CTO (tests rest from 04:15 into the freeze of 05:45) have all agreed. He has the result of the three bugs (03:37) and the finding on bug 3 (03:39); he does NOT know yet that the long run may start tonight.
+Last event covered: 2026-12-24 03:48 local: MY HELPER HAS CHECKED the three-bug report: all numbers right; five corrections and three missing proofs (gate lines 5, 7, 10) asked of the bench by 04:10 (`-24/cto/51`). MY WORD FOR THE LONG RUN WAITS FOR THEM: its id is now `-24/cto/52`. OWED TO HIM: a correction, since one plain run reasoned the missing argument out of the task, so that plain only remembers it is one explanation and not shown. Before it: 2026-12-24 03:43 local: handed over in place. The first long run may start TONIGHT at about 04:20; the TL (`atrio-20261223-1/tl/254`), the bench (`-24/bench/97`) and the other project's CTO (tests rest from 04:15 into the freeze of 05:45) have all agreed. He has the result of the three bugs (03:37) and the finding on bug 3 (03:39); he does NOT know yet that the long run may start tonight.
 
 ## First, after a boot: THE WORD FOR THE FIRST LONG RUN
-1. Wait for my helper's check of the three-bug report (started 03:38; the benchmark's private `three-bugs-side-by-side.md`). If it finds the numbers wrong or a STOP line a no: no start; mend, and tell him.
+1. The three proofs of `-24/cto/51` (about 04:10): I judge line 5 myself, the seven "nobody asked" lines of the third card. A STOP line that is a no or stays unseen: no start; tell him.
 2. Wait for the TL's "released" (about 04:15).
-3. Both there: write to the bench `-24/cto/51`: step 1's stop is passed, STEP 2 IS OPEN, start run 1 (engine 505dc40b). Its list is filled and read by me: the benchmark's private `step-2-list.md` (open points named there: 67 switches of unknown effect, the renewal not seen). The latest start on this sign-in is about 05:15 (it ends 09:15). Later than that: wait for his sign-in of about 07:30.
+3. Both there: write to the bench `-24/cto/52`: step 1's stop is passed, STEP 2 IS OPEN, start run 1 (engine 505dc40b). Its list is filled and read by me: the benchmark's private `step-2-list.md` (open points named there: 67 switches of unknown effect, the renewal not seen). The latest start on this sign-in is about 05:15 (it ends 09:15). Later than that: wait for his sign-in of about 07:30.
 4. THEN WRITE TO HIM, on top: the run goes; he must NOT sign in at 07:30 (nobody has seen whether a new sign-in stops a run) until I say so; Mayassist stays frozen. CEO-19 on the board says so already.
 5. While it runs: few pushes, nothing heavy. The guess of the bench: 2 hours, high 4.
 6. When the bench writes "ended": the stop. A fresh helper reads the engine's books by `gate-list.md` (with the ruling `/cto/42`); the result goes to him alone, side by side with the plain runs, good or bad; then he signs in anew; the others go on (the TL: Parts, Wait, the status page; the other project's CTO; the vscode TL; the Architect); the bench gets its word on runs 2 and 3.
@@ -44,11 +44,11 @@ Last event covered: 2026-12-24 03:43 local: handed over in place. The first long
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/26`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
 - **Architect** ("Atrio architect agent"): next `-22/cto/44`, `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): next `-24/cto/51`, `-10/cto/14`, `-14/cto/48`.
+- **bench TL** ("ATRIO bench team leader"): next `-24/cto/52`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/14`, `-18/cto/6`.
 
 ## Work in flight
-- One helper of mine checks the three-bug report since 03:38 (agent a0e03fb2a0adbd85a). No timer runs.
+- No helper of mine runs. No timer runs.
 - Briefs: `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6` (its pull requests), `-10`, `-14`, `-17`; `-16` (the plugin) waits, not sent. Where each stands: `board/BOARD.md`, "In flight".
 
 ## Decisions and where each is recorded
