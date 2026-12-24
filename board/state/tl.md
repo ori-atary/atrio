@@ -3,11 +3,11 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 21:58 UTC: **the CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted, its lanes end for good. 2.9 = what is finished; 2.10 = three sessions, the TL builds.** Until 2.10's words stand, today's rules hold: I write no code. Seat generation 3.
+Last event covered: 2026-12-24 22:00 UTC: **the CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted, its lanes end for good. 2.9 = what is finished; 2.10 = three sessions, the TL builds.** Until 2.10's words stand, today's rules hold: I write no code. Seat generation 3.
 
 **NEXT, in this order:**
 1. **Merge what is finished (2.9: cut ready 26 December evening, safe 28; gauge and §8 unchanged, so no signing).** Serially, `tools/merge.py <branch> <full head> --brief <id>`, a Merging line first, CTO and Architect told (no push outside `board/`), "released" after:
-   a. Parts: `issue/atrio-20261223-5-parts` f2c062aabf9c309252af76baf51d5a10ee046596, brief `atrio-20261223-5` (line written; starts when the last engine worker has ended). Then the Architect corrects the date "in parts since 2026-12-23"; delete `issue/atrio-20261223-5-parts-try` on origin.
+   a. Parts: `issue/atrio-20261223-5-parts` f2c062aabf9c309252af76baf51d5a10ee046596, brief `atrio-20261223-5` (RUNS since 21:55 UTC). Then the Architect corrects the date "in parts since 2026-12-23"; delete `issue/atrio-20261223-5-parts-try` on origin.
    b. Wait: `issue/atrio-20261223-5-wait` 8817faeee290a9e013b5a21812296b19f73b02b3. From then on the others may use `--on-github`.
    c. Short pieces, brief `atrio-20261223-1`: short1 94f9464f15837ce53a1cb78da8be51fbbd73df4e, short2 286f44395ea4e37fa9de354dbc9b6335b97a12ea, short150 22e6e7dd2d533534e08af9272c3397a6b0ffcffd; 186 (stands on short2) and 73 when passed.
    d. Asks1: `issue/atrio-20261223-4-asks1` 8df22098b0c628d0a1286da2a3200ddf1d61284c, brief `atrio-20261223-4` (then P1 can be used, tell the CTO).
@@ -30,9 +30,8 @@ Last event covered: 2026-12-24 21:58 UTC: **the CEO's yes (`/cto/49`, `board/dec
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Told to commit and end, 21:51 UTC:** a71b0393c46b7df8b (Owed's fixture; Reply LIST has ended at 44ea8c57, not green). When it has ended: refresh the backup bundle, stop the shell below, start merge a.
+- **MERGE RUN of lane Parts since 21:55 UTC,** a background command of this window: look at `git log origin/main` and `.git/atrio-merge.lock` before anything else; at its end write "released" to CTO and Architect (told: `-5/tl/9`, `/10`), then Wait. All engine workers have ended; the backup is the bundle `engine-branches-2.bundle`; the container is no longer held.
 - **Told at 21:54 UTC to finish the phase, push, report in the last commit and end (the gauge's warning); wake each for the rest:** afec459d6969f7c89, `issue/atrio-20261223-1-short186`, building; a7ef49914beadc5ac, `issue/atrio-20261223-1-premerge`, its design (also `<scratchpad>/larger-a/design.md`); a0e0e7f704872e319, `issue/atrio-20261223-6-log`, first part.
-- **Shell:** b9aueuq3r holds the test container until about 02:15 UTC (`<scratchpad>/tl/hold6.sh` by form 1).
 - **For a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its conflict is cleared; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; old worktrees.
 - Leftovers: backlog item 180. A signing run: `<scratchpad>/signing-prep.md`.
@@ -46,7 +45,7 @@ Last event covered: 2026-12-24 21:58 UTC: **the CEO's yes (`/cto/49`, `board/dec
 ## Message ids handled since the last hand-over
 - Received: `atrio-20261223-1/cto/26` to `/50`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/9`, `atrio-20261222-22/architect/165` to `/168`, `/172`, `/173`, `/175`, `/177`, `/179`, `/181`, `/184`, `/187`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/50`, `/52`, `/60`, `/62`, `/64`. Older ones: git, this file at 0e583d0c.
 - Also received: `atrio-20261223-1/architect/299`.
-- Mine, up to: `atrio-20261223-1/tl/303`, `atrio-20261224-3/tl/21`, `seat/tl/48`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/8`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
+- Mine, up to: `atrio-20261223-1/tl/303`, `atrio-20261224-3/tl/21`, `seat/tl/48`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/10`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
