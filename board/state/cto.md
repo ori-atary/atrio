@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 12:03 local: YES TO CEO-25 TO CEO-28 (`2026-12-24-yes-to-ceo-25-to-28.md`; what CEO-25 means: private `long-test/ask-ceo-25.md`). The bench has the word for the downloads. The verdict, time and use of the long test went to the Architect and the TL, without the tasks; nobody else, never in public. The mends: two of three rounds done; the free chain at about 14:00 by the TL's guess (told him 16:00 as safe); his sign-in ends at about 16:00: ASK HIM FOR ONE SIGN-IN when the chain or the first contact needs it.
+Last event covered: 2026-12-24 12:03 local (`tl/272` acked): YES TO CEO-25 TO CEO-28 (`2026-12-24-yes-to-ceo-25-to-28.md`; what CEO-25 means: private `long-test/ask-ceo-25.md`). The bench has the word for the downloads. The verdict, time and use of the long test went to the Architect and the TL, without the tasks; nobody else, never in public. The mends: two of three rounds done; the free chain at about 14:00 by the TL's guess (told him 16:00 as safe); his sign-in ends at about 16:00: ASK HIM FOR ONE SIGN-IN when the chain or the first contact needs it.
 
 ## First, after a boot
 1. **CEO-25 is being carried out:** the Architect says what is short work and how it goes the plain way (`-22/cto/60`), for the texts of 2.9. If the SlopCodeBench trial shows no gain, the full cut is made. MINE: with that answer a road to release 2.9 to him, since the long test is behind us.
@@ -56,7 +56,7 @@ Last event covered: 2026-12-24 12:03 local: YES TO CEO-25 TO CEO-28 (`2026-12-24
 - `-22/cto/60` (the Architect). The consult on what the owner needs to see comes after the engine's mends.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/45`; `atrio-20261222-22/architect/146`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/117`; `atrio-20261224-2/bench/3`; `atrio-20261224-3/tl/1`, `/architect/1`; `seat/tl/42`; `atrio-20261223-1/tl/271`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
+- Up to: `seat/architect/45`; `atrio-20261222-22/architect/146`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/117`; `atrio-20261224-2/bench/3`; `atrio-20261224-3/tl/1`, `/architect/1`; `seat/tl/42`; `atrio-20261223-1/tl/272`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
 
 ## Messages drafted, not sent
 - None.
