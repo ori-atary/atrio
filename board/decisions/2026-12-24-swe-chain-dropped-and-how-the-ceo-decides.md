@@ -20,3 +20,11 @@ brief: atrio-20261224-1
 4. ATRIO itself may take something from this way: backlog item 184.
 
 **What stays open:** which benchmark comes first (CEO-21, asked anew in this form).
+
+## The form in full (the CEO, shortly before 09:02, dictated; shortened)
+
+> First start, what's the goal of this meeting? [...] Then we say what's the background to how we arrived here, and just like 3-4 bullets [...] and then we have assumptions based on the facts, and the assumptions are logical and firm [...] if we don't agree, we talk about it and we argue. [...] we go for principles for this matter. [...] they are based on the assumptions that are based on the facts. [...] And then the body of the decision is what's our plan [...] And then we can have risks or things we need to decide and recommendations. [...] The gist of everything, I think, is what, so what, and now what. [...] Take the general principles from what I've just told you on how I make decisions.
+
+**The order:** goal; background; facts; assumptions; principles; plan, with its courses of action; risks, what is to be
+decided, recommendations. Each part rests on the one before. A plain status has no goal: it presents the state. His example of
+a principle: the paid subscription is used before credit on a key, because credit costs much more.
