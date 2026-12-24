@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 22:12 UTC: **handed over in place at 22:00; two readers and two workers run, and the merge of lane Parts.** The CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted; 2.9 = what is finished; 2.10 = three sessions, the TL builds. Until 2.10's words stand, today's rules hold: I write no code. Seat generation 3.
+Last event covered: 2026-12-24 22:14 UTC: **handed over in place at 22:00; two readers and two workers run, and the merge of lane Parts.** The CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted; 2.9 = what is finished; 2.10 = three sessions, the TL builds. Until 2.10's words stand, today's rules hold: I write no code. Seat generation 3.
 
 **NEXT, in this order:**
 0. **Brief `atrio-20261225-1`, P0** (five tool changes for 2.10; `board/briefs/atrio-20261225-1/lanes.md`): before all other NEW work. Each request waits for the Architect's design; 1 (on GuardFit's head) and 2 first, side by side, then 4, 3, 5; one agent each; two rounds, two readers, the second not told the first's findings. Request 1 is built, NOT merged before the CEO's yes to CEO-37. 4 and 5: one live hand-over test on their joined head before they merge, only after CEO-40 and on the CTO's word. **No release step (cut, note, signing) before the CTO writes (CEO-36).**
@@ -23,11 +23,10 @@ Last event covered: 2026-12-24 22:12 UTC: **handed over in place at 22:00; two r
 **The parked engine (nothing starts on it, NO branch of it is ever pushed; backup `<private>/team-engine/backup-20261224/`, a bundle, restore tried):** There 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45, Never 505dc40bffeaa1022252d0d08732eff019fc23a4, Reply (`-3-reply` 44ea8c57, not green; BOOK 4c5d45ba on `-reply-book`), Owed's head 3 (`-1-owed3`, 2298b6d1 or later), Delivery 23a238a56d655b16c404a43af318f395cc315942. Hand-overs in the last commits. No engine test runs on Windows. All of `<scratch>/step0` stays UNTOUCHED.
 
 ## Decisions and where each is recorded
-- Lanes, contracts, dated lines, spend: `board/briefs/<brief>/lanes.md`; reviews: `board/reviews/`. The Architect changes the engine's contract, `<private>/team-engine/joined-2.md` (a later section wins; it ends with 98; debts: `owed-before-main.md`).
+- Lanes, contracts, dated lines, spend: `board/briefs/<brief>/lanes.md`; reviews: `board/reviews/`.
 - Workers Sonnet 5.6 medium, reviewers Opus 5.6 high; Opus for a worker after a failed round.
 - To the CEO: time, never dollars or tokens. To the CTO: milestones; back to the CTO only for scope, a waiver, the CEO's yes, the CEO's money.
-- A must-fix on the engine: a fault that loses or strands sound work, builds what was refused, says something untrue about `main`, or ends with nothing.
-- **Never pushed:** every engine branch, GuardFit, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no benchmark figure in anything pushed. The engine goes to `main` only on the CEO's yes. No lab run spends on the benchmark's key.
+- **Never pushed:** every engine branch, GuardFit, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no benchmark figure in anything pushed. The engine is parked. No lab run spends on the benchmark's key.
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
