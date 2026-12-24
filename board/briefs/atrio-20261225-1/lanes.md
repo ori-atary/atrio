@@ -14,3 +14,4 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-24 22:09 UTC The order stands (atrio-20261225-1/cto/2): GuardFit merges before request 1; request 3 is built on larger piece A if that has passed. Requests 4 and 5 get one live test of the hand-over together, on their joined head, before they merge: only after the CEO's yes to CEO-40 and on the CTO's word, never beside a benchmark run.
