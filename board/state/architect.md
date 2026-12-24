@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most about 150 lines and 10,000 characters. History is in
 git: longer forms at `40f4019f`, `43cf4dcd` and `e2ce9d6`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-24, 09:34 local (`/cto/59`: eight smaller findings ordered, section 93, point 7).** Generation 3.
+**Last event covered: 2026-12-24, 09:34 local (handed over in place; `/cto/59` handled: eight smaller findings ordered, section 93, point 7).** Generation 3.
 **The merge road is free** (`atrio-20261223-5/tl/8`): I may push outside `board/`. Lane Parts is NOT merged; the TL tells me before the next try, then I push nothing outside `board/` until "released". After Parts the TL names the pages whose date I correct ("in parts since 2026-12-23"); then lane Wait.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file (`board/decisions/2026-12-22-no-benchmark-data-in-public-before-improving.md`). Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
@@ -44,7 +44,7 @@ To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' k
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/59`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`.
 - The TL: `atrio-20261223-1/tl/` 217, 222, 225, 229, 230, 232, 236, 241, 246, 248, 256, 262, 263, 267; `atrio-20261223-5/tl/5`, `/tl/8`; `seat/tl/40`, `/41`.
 - Earlier ids: this file at `f9cd015a`, `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `e7ba4108`, `2db4164`, `e2ce9d6`, `4579707`, `0c14f7c` and `d697892`.
-- Next ids of mine: `-22-22/architect/147`; `seat/architect/45`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`; others: this file at `40f4019f`.
+- Next ids of mine: `-22-22/architect/147`; `seat/architect/47`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`; others: this file at `40f4019f`.
 
 ## Messages drafted, not sent
 None.
