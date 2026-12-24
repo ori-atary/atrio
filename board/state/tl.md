@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 16:26 UTC: **lane There: b91fb3b2 is green in the full suite and FAIL in review (two must-fixes); round 6 is being built.** Seat generation 3.
+Last event covered: 2026-12-24 16:32 UTC: **lane There: b91fb3b2 is green in the full suite and FAIL in review (two must-fixes); round 6 is being built.** Seat generation 3.
 
 **NEXT, in this order:**
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5 (the ready mend of side lane Next).
@@ -29,7 +29,7 @@ Last event covered: 2026-12-24 16:26 UTC: **lane There: b91fb3b2 is green in the
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** a72dd882f7d2ad3f3 (Opus), lane There round 6, since 15:33 UTC; a50ec25bbafd7fb41 (short piece 2), since 16:23 UTC; a9e8827d3af60e3f3, the review of short piece 1 (548c76d8, `review-short.md`), since 16:26 UTC. The review's brief for round 6: `<scratchpad>/tl/briefs/review-there6.md`; suite: `therefin3.sh`.
+- **Running:** a72dd882f7d2ad3f3 (Opus), lane There round 6, since 15:33 UTC; a50ec25bbafd7fb41 (short piece 2), since 16:23 UTC; ae9fd20b4a4de1103 (short piece 1: review FAIL, my request was wrong in one point; the same session mends it), since 16:31 UTC; reviews of short pieces: `review-short.md`, recorded by `mkrev4.py`. The review's brief for round 6: `<scratchpad>/tl/briefs/review-there6.md`; suite: `therefin3.sh`.
 - **Shell:** the test container is held until about 21:10 UTC; the next one: `<scratchpad>/tl/hold6.sh` by form 1.
 - **For a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; old worktrees.
