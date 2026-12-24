@@ -253,7 +253,7 @@ skills/                      what a release delivers: install.py links every ski
                              charter, the intake, the helper's definition and its note, which the /atrio
                              window reads and the board step never copies
     test_atrio_templates.py  ties each template to the standard's wording; tests the board step
-    tools/                   the delivered copy of those five scripts, held byte-equal to tools/ by a test
+    tools/                   the delivered copy of those six scripts, held byte-equal to tools/ by a test
   roadmap-page/              /roadmap-page: a CTO's one-page roadmap for its CEO, built from a plan file
     SKILL.md, assets/, references/, scripts/   the page template, the plan's format, fill and check scripts
   compaction-roleopt/
@@ -268,6 +268,7 @@ tools/                       the repository's own tools
   merge.py                   the merge tool: accepts a branch into main on the standard's conditions
   atrio_check.py             the setup check: what a project holds of the guards, the gate before arming, the caps
   atrio_asks.py              the CEO's asks as files: the reminder, his answers, the page's bullets
+  atrio_log.py               the log of all decisions: find, write, check
   test_atrio_*.py            their tests
   test_merge.py              the merge tool's tests
   test_git_env.py            holds every git call of the tools, the skills and their tests to that one way

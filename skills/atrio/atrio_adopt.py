@@ -49,7 +49,7 @@ import sys
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))  # through the installer's link to the files
-UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py", "atrio_asks.py")
+UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py", "atrio_asks.py", "atrio_log.py")
 COPY_DIR = (".claude", "atrio", "tools")
 RECORD = "upstream.json"
 UPSTREAM = "https://github.com/ori-atary/atrio"
