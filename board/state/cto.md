@@ -4,11 +4,11 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 12:33 local: `tl/274`: the early review is FAIL, three must-fixes in the closing reply; the chain at about 15:15 (or 16:45; told him 18:00 as safe), so it needs a NEW SIGN-IN; HANDED OVER IN PLACE. `atrio-20261224-2/bench/4`: most downloads are here, two fresh agents read the code first; the plain half can start by about 14:30 on today's sign-in, and the bench writes when it needs a new one. CEO-29 IS OPEN: Python packages from PyPI for SlopCodeBench's own runner; about 0.4 GB, 247 packages, built only in a closed-off container (`/bench/5`); on his yes tell the bench (`/cto/5`). Yes to CEO-25 to CEO-28 is recorded and passed on (`2026-12-24-yes-to-ceo-25-to-28.md`; CEO-25: private `long-test/ask-ceo-25.md`). The Architect's consult on short and long work is taken (`-22/cto/61`, private `team-engine/consult-short-and-long.md`). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer. His sign-in ends at about 16:00: ASK HIM FOR ONE SIGN-IN when the chain or the first contact needs it.
+Last event covered: 2026-12-24 12:36 local: THE CLOSING REPLY GETS A NEW SHAPE, first lane of `atrio-20261224-3` (`/cto/5`), before any counted run; one more untrue sentence in today's chain is not mended singly; `tl/274`: the early review is FAIL, three must-fixes in the closing reply; the chain at about 15:15 (or 16:45; told him 18:00 as safe), so it needs a NEW SIGN-IN; HANDED OVER IN PLACE. `atrio-20261224-2/bench/4`: most downloads are here, two fresh agents read the code first; the plain half can start by about 14:30 on today's sign-in, and the bench writes when it needs a new one. CEO-29 IS OPEN: Python packages from PyPI for SlopCodeBench's own runner; about 0.4 GB, 247 packages, built only in a closed-off container (`/bench/5`); on his yes tell the bench (`/cto/5`). Yes to CEO-25 to CEO-28 is recorded and passed on (`2026-12-24-yes-to-ceo-25-to-28.md`; CEO-25: private `long-test/ask-ceo-25.md`). The Architect's consult on short and long work is taken (`-22/cto/61`, private `team-engine/consult-short-and-long.md`). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer. His sign-in ends at about 16:00: ASK HIM FOR ONE SIGN-IN when the chain or the first contact needs it.
 
 ## First, after a boot
 1. **CEO-25 is being carried out** by the consult above: five real short pieces the plain way, by the TL after the free chain, each with a fresh review whose findings are written down; then the words for 2.9 to him. If the SlopCodeBench trial shows no gain, the full cut is made. MINE NEXT: a road to release 2.9 for him, since the long test is behind us.
-2. **Two faults of the closing reply** beside "It broke": it counts only its last start; a built wish stands as "not done" (ruling `-22/cto/53`). Designed (`joined-2.md`, section 92; trial F in `gate-list.md`); a fresh builder adds them to the head in work; then one review, one suite, one free chain, one kill file on the last head (`tl/261`).
+2. **The faults of the closing reply:** single mends (`joined-2.md`, sections 91 to 94) are in work for today's chain: one review, one suite, one chain, one kill file on the last head.
 3. **NO FURTHER COUNTED RUN** before that chain is clean, with one task more (`-24/cto/63`, `/cto/65` to `/cto/67`).
 4. **Three more mends before the next counted run** (`-22/cto/57`, points 1 to 3), in the same last head and free chain; points 4 to 6 after it. Lines 2, 3, 5 and 10 are clean; five smaller findings (`/cto/59`) come after.
 5. **The public trial:** SlopCodeBench leads. The bench has the word for part B's plain half (`atrio-20261224-2/cto/3`), the free chain first. After part B: the trial's size, time and use to him as an ask. `-3` starts when the last head of `atrio-20261223-1` is at its chain. The bench also measures the owner's grasp on the saved runs (`-24/cto/71`).
@@ -41,8 +41,8 @@ Last event covered: 2026-12-24 12:33 local: `tl/274`: the early review is FAIL, 
 8. **Later, with him:** fresh role windows; this machine's skills; item 170; `docs/vision.md`; the first outside user; the launch.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/34`, `atrio-20261224-3/cto/5`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next `-22/cto/63`, `-19/cto/2`, `-20/cto/4`.
+- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/34`, `atrio-20261224-3/cto/6`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
+- **Architect** ("Atrio architect agent"): next `-22/cto/64`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/73`, `atrio-20261224-2/cto/5`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
@@ -54,10 +54,10 @@ Last event covered: 2026-12-24 12:33 local: `tl/274`: the early review is FAIL, 
 - None.
 
 ## Messages sent, not yet acknowledged
-- `-22/cto/62` (the Architect: is the closing reply's shape the fault?).
+- `-22/cto/63` (the Architect: the design), `atrio-20261224-3/cto/5` (the TL).
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/47`; `atrio-20261222-22/architect/149`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/117`; `atrio-20261224-2/bench/5`; `atrio-20261224-3/tl/1`, `/architect/1`; `seat/tl/42`; `atrio-20261223-1/tl/274`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
+- Up to: `seat/architect/47`; `atrio-20261222-22/architect/151`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/117`; `atrio-20261224-2/bench/5`; `atrio-20261224-3/tl/1`, `/architect/1`; `seat/tl/42`; `atrio-20261223-1/tl/274`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
 
 ## Messages drafted, not sent
 - None.
