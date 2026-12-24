@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 10:15 local: both briefs acked; ruling `atrio-20261224-3/cto/3` (the time goal is a goal, each cut measured); YES TO CEO-24; briefs `atrio-20261224-2` (bench) and `-3` (TL) are out. The long test's result is open to ME ALONE (private `long-test/result-for-the-cto.md`), never in public, not to the Architect, the TL or a builder before CEO-27. The CEO's words on what ATRIO is for: `2026-12-24-the-human-holds-the-wheel.md`. The free chain starts at about 13:30 by the TL's guess (told him 15:00 as safe); his sign-in holds until about 16:00 and may need renewing.
+Last event covered: 2026-12-24 10:16 local: the CEO told of the corrected time goal, CEO-25 to 27 asked again; both briefs acked; ruling `atrio-20261224-3/cto/3` (the time goal is a goal, each cut measured); YES TO CEO-24; briefs `atrio-20261224-2` (bench) and `-3` (TL) are out. The long test's result is open to ME ALONE (private `long-test/result-for-the-cto.md`), never in public, not to the Architect, the TL or a builder before CEO-27. The CEO's words on what ATRIO is for: `2026-12-24-the-human-holds-the-wheel.md`. The free chain starts at about 13:30 by the TL's guess (told him 15:00 as safe); his sign-in holds until about 16:00 and may need renewing.
 
 ## First, after a boot
 1. **OPEN ASKS TO HIM, CEO-25 to CEO-27** (`board/BOARD.md`; what CEO-25 asks: private `long-test/ask-ceo-25.md`). Until CEO-25 is answered no run 2 or 3 is prepared and nothing is cut.
