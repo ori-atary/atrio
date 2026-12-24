@@ -16,7 +16,7 @@ Last event covered: 2026-12-24 12:36 local: THE CLOSING REPLY GETS A NEW SHAPE, 
 
 ## Now
 - **THE BENCHMARKS COME FIRST, ON HIS SUBSCRIPTION** (`2026-12-23-benchmarks-on-the-subscription-first.md`; brief `-24`, private).
-- **HIS FORM FOR DECISIONS** (same decision file; item 184; my memory): goal, background, facts, assumptions, principles, plan with courses of action, risks and asks; the gist is what, so what, now what. Use it for each real choice.
+- **HIS FORM FOR DECISIONS** (item 184; my memory): goal, background, facts, assumptions, principles, courses of action, risks, asks; gist: what, so what, now what.
 - **The engine's three gaps** (section 90) and 47 B: brief `atrio-20261224-3`.
 - **His other project adopts ATRIO** (its CTO's word): after the long test and 2.9 (CEO-22, yes). Nobody runs `/atrio` there before I write that this PC is ready.
 - **Versions:** 2.9, then 2.10, 2.11; 3 only after a lot of benchmarking; the long test is done, so 2.9 is next. The role windows stay at the 400,000 setting.
@@ -54,10 +54,10 @@ Last event covered: 2026-12-24 12:36 local: THE CLOSING REPLY GETS A NEW SHAPE, 
 - None.
 
 ## Messages sent, not yet acknowledged
-- `-22/cto/63` (the Architect: the design), `atrio-20261224-3/cto/5` (the TL).
+- None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/47`; `atrio-20261222-22/architect/151`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/117`; `atrio-20261224-2/bench/5`; `atrio-20261224-3/tl/1`, `/architect/1`; `seat/tl/42`; `atrio-20261223-1/tl/274`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
+- Up to: `seat/architect/47`; `atrio-20261222-22/architect/152`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/117`; `atrio-20261224-2/bench/5`; `atrio-20261224-3/tl/2`, `/architect/1`; `seat/tl/42`; `atrio-20261223-1/tl/274`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
 
 ## Messages drafted, not sent
 - None.
