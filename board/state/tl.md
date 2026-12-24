@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 08:15 UTC (`atrio-20261224-3/cto/4`): the first long run ended at 07:11 UTC; **lane There is being built** and goes before all else: it mends "It broke" after merged work. The CEO wants speed; the engine and the benchmark come first. Seat generation 3.
+Last event covered: 2026-12-24 08:16 UTC (`atrio-20261224-3/cto/4`): the first long run ended at 07:11 UTC; **lane There is being built** and goes before all else: it mends "It broke" after merged work. The CEO wants speed; the engine and the benchmark come first. Seat generation 3.
 
 **NEXT, in this order:**
 1. **The gate before the key** (`atrio-20261223-1`). **FROZEN since 22:24 UTC: 505dc40bffeaa1022252d0d08732eff019fc23a4** on `issue/atrio-20261223-1-never` (local). Review `board/reviews/issue-atrio-20261223-1-never-505dc40b.md`, suite and kill file green, the Architect's word (section 84). Folder `<scratch>/atrio-side-c-505dc40b/` and `.sha256`, 72 files; bundle `/work/never-505d.bundle`.
@@ -15,7 +15,7 @@ Last event covered: 2026-12-24 08:15 UTC (`atrio-20261224-3/cto/4`): the first l
 3. **Asks1** (`atrio-20261223-4`) passed at 8df22098b0c628d0a1286da2a3200ddf1d61284c; its merge run timed out at 18:06 UTC. Again after point 2, as the first merge with `--on-github`; then tell the CTO that P1 can be used, and open P2 and P3 (`<private>/team-engine/asks-design.md`, `asks-form.md`; P2: one capped live start, no signing run, the check's 5 seconds against git's 10; P3: a worker's state line names one lane only).
 4. **Lane Owed** on 991b0d16 (the list: `board/briefs/atrio-20261223-1/lanes.md`), and **brief `atrio-20261223-6`:** lane B, Meeting (the page), PASSED WITH MINORS at 49ef4708ffe5bce161086cb839cfd2d260eb6a23 (`board/reviews/issue-atrio-20261223-6-meeting-49ef4708.md`; minors to the backlog list): it merges when the CTO opens the road again; after lane Wait's merge its node skip joins the list of known skips; lane A (the log) after Asks1, contract first.
 5. **Brief `atrio-20261223-3`:** GuardFit passed at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL: its merge needs three live checks (lane file) and a look that its push shows no open gap. Retro passed at 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5 with the CEO's go: merge shortly before the next release, after one run from an installed copy.
-6. **Brief `atrio-20261224-3`** (the engine's next step, `board/briefs/atrio-20261224-3/lanes.md`): five lanes in its order, contracts only until lane There's last head is at its free chain; the "before" is measured on that head. A true reply before a fast one.
+6. **Brief `atrio-20261224-3`** (the engine's next step, `board/briefs/atrio-20261224-3/lanes.md`): five lanes in its order (Plan's contract is written), contracts only until lane There's last head is at its free chain; the "before" is measured on that head. A true reply before a fast one.
 
 ## Decisions and where each is recorded
 - Lanes, contracts, dated lines, spend: `board/briefs/<brief>/lanes.md`; reviews: `board/reviews/`. The Architect changes the engine's contract, `<private>/team-engine/joined-2.md` (a later section wins; it ends with 93; 90 is for brief `atrio-20261224-3`; the debts: `owed-before-main.md` beside it).
