@@ -3,13 +3,13 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 12:29 UTC: **lane There's last head ede4267d is in review and in the full suite; the measuring set of lane Reply is frozen.** Seat generation 3.
+Last event covered: 2026-12-24 13:14 UTC: **the full suite is green on lane There's last head ede4267d; its review runs; the measuring set of lane Reply is frozen.** Seat generation 3.
 
 **NEXT, in this order:**
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5 (the ready mend of side lane Next). Rounds 1 and 2 done at faf96363; the early review of that head is FAIL (`board/reviews/issue-atrio-20261223-1-there-faf96363.md`).
    - Rounds 3 and 4 done; **the last head: ede4267d60ab5a224c2fba136d16b605dcf8d0c7** (14 commits; notes in the lane file).
    - A FAIL: a fresh worker, on a brief like `<scratchpad>/tl/briefs/there4.md`, then a fresh review again.
-   - **Side by side since 12:30 UTC:** the fresh review (`review-there.md`) and the full suite (`<scratchpad>/tl/therefin.sh`, output in `/work/therefin-out`). Then the difference from 6272aac5 to the Architect (section 95), then the whole free chain by `gate-list.md` with trial F, and the kill file. **The chain waits for the CTO's word "signed in" (CEO-30).** Tell the CTO when the chain starts or the guess moves (told: about 16:00 local, 17:30 with one more mend).
+   - **Side by side since 12:30 UTC:** the fresh review (`review-there.md`) and the full suite, GREEN, 61 of 61 files (13:14 UTC). Then the difference from 6272aac5 to the Architect (section 95), then the whole free chain by `gate-list.md` with trial F, and the kill file. **The chain waits for the CTO's word "signed in" (CEO-30).** Tell the CTO when the chain starts or the guess moves (told: about 16:00 local, 17:30 with one more mend).
    - **One more untrue sentence in the chain is not mended singly:** tell the CTO and go on to lane Reply (point 6). Every other STOP line holds.
    - Frozen and kept: 505dc40bffeaa1022252d0d08732eff019fc23a4 on `issue/atrio-20261223-1-never` (chain clean; folder `<scratch>/atrio-side-c-505dc40b/`). All of `<scratch>/step0` stays UNTOUCHED.
    - Owed before `main`: "parts before the line `started`" of 0c04b06d, d75ce32e's tests, section 89, point 5; `<private>/team-engine/chain-505dc40b-by-helpers.md`, `owed-before-main.md`.
@@ -30,7 +30,7 @@ Last event covered: 2026-12-24 12:29 UTC: **lane There's last head ede4267d is i
 
 ## Work in flight (agent task ids, brief ids)
 - **Running:** a9ebe670c01b961d7, the fresh review of ede4267d, since 12:30 UTC.
-- **Shell:** bfihe4hnf, the full suite; boo4i8gbd holds the test container until about 14:25 UTC; the next one: `<scratchpad>/tl/hold.sh` by form 1.
+- **Shell:** boo4i8gbd holds the test container until about 14:25 UTC; the next one: `<scratchpad>/tl/hold.sh` by form 1.
 - **Waiting for a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its author clears the conflict; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; worktrees of merged and ended lanes.
 - Leftovers: backlog item 180. A signing run's how: `<scratchpad>/signing-prep.md` and brief `atrio-20261222-6`'s lane file.

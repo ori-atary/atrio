@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 13:14 UTC Lane There: the full suite on ede4267d is GREEN, 61 of 61 files (container, 12:29 to 13:14 UTC, without the kill file; the task command 338 tests, the whole engine 88). The fresh review still runs.
 - 2026-12-24 12:29 UTC Lane There, fourth round DONE at ede4267d (local; b977d917, 99b89ce8, adcfad44, 59714439, ede4267d): 303k tokens, 100 minutes, no compaction. Both test files whole: 632 passed; 31 mends undone one by one, each turns a test red. One place left the ruling's words: a start that filed a plan, broke and was made again at once does not count as work, else the message is lost. On this head side by side since 12:30 UTC: the fresh review a9ebe670c01b961d7 and the full suite in the container.
 - 2026-12-24 10:48 UTC Lane There, fourth round: worker a2935d8da85bfca3b (Opus) since 10:50 UTC on c24edb48: section 94, the three must-fixes and the four should-fixes of the early review.
 - 2026-12-24 10:48 UTC Lane There, third round DONE at c24edb48 (local; ee292b26, df8435cd, c24edb48): 274k tokens, 90 minutes, no compaction. Each mend undone turns its tests red; the two whole files on the last head: 607 of 609, the two put right and green alone, no whole run after that, so the fourth round's whole run covers it. For the Architect's reading: a decision counts as replacing a line only once its part is on main; a serious fault is told again after a reply that was cut.
