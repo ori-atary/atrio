@@ -1,6 +1,6 @@
 """Spend and context measures from a project's Claude Code transcripts (backlog item 122, brief atrio-20261216-2).
 
-A reporting tool: nothing runs it as a hook. One reader of the transcript folder, three views.
+A reporting tool: nothing runs it as a hook. One reader of the transcript folder, four views.
 
 Usage (the project is the working directory, or --project PATH; the transcript folder is found from it)
   spend    atrio_spend.py spend  --since 2026-12-16 [--json]
@@ -13,8 +13,15 @@ Usage (the project is the working directory, or --project PATH; the transcript f
            The role windows' boot load, hand-over cost, step sizes, growth per request, spend per request and a
            cost model against the hand-over line (consult docs/consults/atrio-20261218-3.md section 2). It reads
            whole role windows, so it takes no --since; --cutoff is read as a time like --since.
+  compacted atrio_spend.py compacted <agent id> [<agent id> ...] [--path]
+           One line per id: how often that sub-agent was compacted. The exit code is the worst among the ids:
+           0 never compacted, 1 compacted at least once, 2 not known (no id, no transcript, more than one that
+           fits, or a folder or file that cannot be read to its end). It reads the file as it is now, so an agent
+           that still runs can be compacted later. It searches every project's sub-agent transcripts, unless
+           --project or --folder narrows it. It prints no transcript content, and a path only with --path.
 
-Rules
+Rules (the two on skipped lines and odd fields are for spend, agents and measures; `compacted` calls a transcript
+with a line it cannot read not known)
   - A message counts once. A message streams in several records with the same id; each of the four fields takes
     the largest value seen. The count is over the whole folder: an id met again in another file (a resumed or
     forked session) is not added twice; it stays with the first file that held it (each session in name order,
@@ -95,11 +102,15 @@ def project_folder(project, cfg=None):
 
 # ---------------------------------------------------------------- the one reader
 
-def read_records(path, skip_sidechain=False):
-    """Yield (line number, record) for each JSON object line of a transcript; malformed lines are skipped."""
+def read_records(path, skip_sidechain=False, strict=False):
+    """Yield (line number, record) for each JSON object line of a transcript; malformed lines are skipped. With
+    `strict`, nothing is skipped in silence: a file that cannot be opened or decoded, or a line that is not a JSON
+    object, raises OSError or ValueError."""
     try:
-        fh = open(path, encoding="utf-8", errors="replace")
+        fh = open(path, encoding="utf-8", errors="strict" if strict else "replace")
     except OSError:
+        if strict:
+            raise
         return
     with fh:
         for n, line in enumerate(fh, 1):
@@ -108,9 +119,18 @@ def read_records(path, skip_sidechain=False):
             try:
                 rec = json.loads(line)
             except (ValueError, RecursionError):     # a line nested too deep to decode is malformed too
+                if strict and line.strip():
+                    raise ValueError("line %d" % n)
                 continue
             if isinstance(rec, dict):
                 yield n, rec
+            elif strict:
+                raise ValueError("line %d" % n)
+
+
+def is_compaction(rec):
+    """True for the record Claude Code writes where it compacted the context."""
+    return rec.get("type") == "system" and rec.get("subtype") == "compact_boundary"
 
 
 def parse_time(s):
@@ -389,7 +409,7 @@ def load_events(path):
             continue
         t = e.get("type")
         if t == "system":
-            if e.get("subtype") == "compact_boundary":
+            if is_compaction(e):
                 ev.append(("compact", _obj(e.get("compactMetadata")), _stamp(e.get("timestamp"))))
         elif t == "user":
             c = _obj(e.get("message")).get("content")
@@ -657,13 +677,95 @@ def measures_json(R):
     return {"weights": {"read": W_READ, "write": W_WRITE, "output": W_OUT}, "roles": out}
 
 
+# ---------------------------------------------------------------- was an agent compacted
+
+NEVER, COMPACTED, UNKNOWN = 0, 1, 2      # exit codes, worst last
+
+
+def agent_transcripts(root):
+    """({agent id: [paths]}, complete) for the sub-agent transcripts under `root`; `complete` is False when a
+    folder could not be listed, since it may hold the transcript asked for, or a second one."""
+    found, errors = {}, []
+    for d, _, names in os.walk(root, onerror=errors.append):
+        if "subagents" not in os.path.normpath(d).split(os.sep):
+            continue
+        for name in names:
+            if name.startswith("agent-") and name.endswith(".jsonl"):
+                found.setdefault(name[len("agent-"):-len(".jsonl")], []).append(os.path.join(d, name))
+    return found, not errors
+
+
+def compactions(path):
+    """(number of compactions, None), or (None, why the whole file could not be read)."""
+    records = count = 0
+    try:
+        for _, rec in read_records(path, strict=True):
+            records += 1
+            count += is_compaction(rec)
+    except OSError:
+        return None, "its transcript cannot be read"
+    except (ValueError, MemoryError):
+        return None, "its transcript cannot be read to its end (a damaged or unfinished line)"
+    if not records:
+        return None, "its transcript is empty"
+    return count, None
+
+
+def compacted_line(agent, found, complete, show_path=False):
+    """(exit code, the line) for one id."""
+    agent = agent[len("agent-"):] if agent.startswith("agent-") else agent
+    paths = sorted(found.get(agent, ()))
+    count = None
+    if not complete:
+        why = "a transcript folder could not be listed"
+    elif not paths:
+        why = "no transcript found"
+    elif len(paths) > 1:
+        why = "%d transcripts fit this id (--path lists them, --project or --folder narrows)" % len(paths)
+    else:
+        count, why = compactions(paths[0])
+    if count is None:
+        code, text = UNKNOWN, "not known, %s" % why
+    elif count:
+        code, text = COMPACTED, "compacted %d time%s" % (count, "" if count == 1 else "s")
+    else:
+        code, text = NEVER, "never compacted"
+    if show_path and paths:
+        text += " [%s]" % ", ".join(paths)
+    # repr: an id with a line break or a control character must not forge a second line
+    return code, "%s: %s" % (agent if agent.isprintable() else repr(agent), text)
+
+
+def run_compacted(a):
+    if not a.ids:
+        print("compacted: name at least one agent id", file=sys.stderr)
+        return UNKNOWN
+    if a.folder:
+        root = a.folder
+    elif a.project:
+        root = project_folder(a.project, a.config_dir)
+    else:
+        root = os.path.join(config_dir(a.config_dir), "projects")
+    found, complete = {}, True
+    if root and os.path.isdir(root):          # no folder at all: every id has no transcript
+        found, complete = agent_transcripts(root)
+    worst = NEVER
+    for agent in a.ids:
+        code, line = compacted_line(agent, found, complete, a.path)
+        worst = max(worst, code)
+        _emit(line)
+    return worst
+
+
 # ---------------------------------------------------------------- command line
 
 def build_parser():
     p = argparse.ArgumentParser(prog="atrio_spend", description="Spend and context measures of a project's "
                                 "Claude Code transcripts (see the module docstring).")
-    p.add_argument("view", choices=("spend", "agents", "measures"))
-    p.add_argument("--project", default=os.getcwd(), help="the project path (default: the working directory)")
+    p.add_argument("view", choices=("spend", "agents", "measures", "compacted"))
+    p.add_argument("ids", nargs="*", metavar="agent-id", help="compacted: the sub-agents to look at")
+    p.add_argument("--path", action="store_true", help="compacted: also print the transcript's path")
+    p.add_argument("--project", help="the project path (default: the working directory; compacted: every project)")
     p.add_argument("--folder", help="the transcript folder itself, instead of finding it from the project")
     p.add_argument("--config-dir", help="Claude Code's config folder (default: CLAUDE_CONFIG_DIR, else ~/.claude)")
     p.add_argument("--seats-dir", help="the seat files (default: <project>/.claude/atrio/seats)")
@@ -691,7 +793,15 @@ def _emit(text):
 
 
 def main(argv=None):
-    a = build_parser().parse_args(argv)
+    parser = build_parser()
+    a = parser.parse_intermixed_args(argv)          # options may stand between the ids
+    if a.view == "compacted":
+        if a.since:
+            parser.error("--since does not apply to compacted, which reads whole transcripts")
+        return run_compacted(a)
+    if a.ids or a.path:
+        parser.error("agent ids and --path belong to compacted only")
+    a.project = a.project or os.getcwd()
     folder = a.folder or project_folder(a.project, a.config_dir)
     if not folder or not os.path.isdir(folder):
         print("no transcript folder found for %s" % a.project, file=sys.stderr)

@@ -50,6 +50,115 @@ class Base(unittest.TestCase):
         self.folder.mkdir()
 
 
+BOUNDARY = {"type": "system", "subtype": "compact_boundary", "isSidechain": True, "compactMetadata": {}}
+SECRET = "made-up words that must never be printed"
+
+
+class Compacted(Base):
+    def agent(self, aid, recs, extra=(), project="p1", session="s1", sub=""):
+        path = self.root / "cfg" / "projects" / project / session / "subagents" / sub / ("agent-%s.jsonl" % aid)
+        write(path, recs, extra)
+        return path
+
+    def run_cli(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = S.main(["compacted", "--config-dir", str(self.root / "cfg")] + list(args))
+            except SystemExit as e:
+                code = e.code
+        return code, out.getvalue().splitlines(), err.getvalue()
+
+    def test_never_and_compacted_with_their_counts(self):
+        self.agent("a0", [user(SECRET)])
+        self.agent("a1", [user(SECRET), BOUNDARY], sub="workflows/w1")
+        self.agent("a2", [BOUNDARY, user(SECRET), BOUNDARY], project="p2")
+        self.assertEqual(self.run_cli("a0")[:2], (0, ["a0: never compacted"]))
+        self.assertEqual(self.run_cli("agent-a1")[:2], (1, ["a1: compacted 1 time"]))
+        self.assertEqual(self.run_cli("a2")[:2], (1, ["a2: compacted 2 times"]))
+
+    def test_the_words_in_a_message_are_no_compaction(self):
+        self.agent("a0", [user('"subtype":"compact_boundary"')])
+        self.assertEqual(self.run_cli("a0")[0], 0)
+
+    def test_several_ids_one_line_each_and_the_worst_code(self):
+        self.agent("a0", [user(SECRET)])
+        self.agent("a1", [BOUNDARY])
+        code, lines, _ = self.run_cli("a1", "a0")
+        self.assertEqual((code, len(lines)), (1, 2))
+        code, lines, _ = self.run_cli("a1", "--path", "gone", "a0")
+        self.assertEqual((code, len(lines)), (2, 3))
+        self.assertEqual(lines[1], "gone: not known, no transcript found")
+
+    def test_not_known_cases_say_which_and_never_never(self):
+        self.agent("bad", [user(SECRET)], extra=['{"type": "system", "subt'])
+        self.agent("list", [user(SECRET)], extra=["[1]"])
+        self.agent("empty", [])
+        self.agent("bytes", [user(SECRET)]).write_bytes(b'{"type":"user","x":"\xff"}\n')
+        self.agent("late", [BOUNDARY], extra=["{broken"])
+        self.agent("two", [user(SECRET)])
+        self.agent("two", [user(SECRET)], project="p2")
+        (self.root / "cfg" / "projects" / "p1" / "s1" / "subagents" / "agent-dir.jsonl").mkdir()
+        for aid, why in (("bad", "to its end"), ("list", "to its end"), ("empty", "is empty"),
+                         ("bytes", "to its end"), ("late", "to its end"), ("two", "2 transcripts fit"),
+                         ("dir", "no transcript found"), ("*", "no transcript found")):
+            code, lines, _ = self.run_cli(aid)
+            self.assertEqual(code, 2, aid)
+            self.assertEqual(len(lines), 1, aid)
+            self.assertIn("not known", lines[0], aid)
+            self.assertIn(why, lines[0], aid)
+            self.assertNotIn("never", lines[0], aid)
+            self.assertNotIn(SECRET, lines[0], aid)
+
+    def test_a_file_that_cannot_be_opened(self):
+        path = self.agent("a0", [user(SECRET)])
+        real = open
+
+        def deny(p, *args, **kw):
+            if str(p) == str(path):
+                raise PermissionError(13, "denied", str(p))
+            return real(p, *args, **kw)
+
+        with mock.patch("builtins.open", deny):
+            code, lines, _ = self.run_cli("a0")
+        self.assertEqual((code, lines), (2, ["a0: not known, its transcript cannot be read"]))
+
+    def test_a_folder_that_cannot_be_listed(self):
+        self.agent("a0", [user(SECRET)])
+        self.agent("x", [user(SECRET)], project="locked")
+        real = os.scandir
+
+        def deny(p="."):
+            if str(p).endswith("locked"):
+                raise PermissionError(13, "denied", str(p))
+            return real(p)
+
+        with mock.patch("os.scandir", deny):
+            code, lines, _ = self.run_cli("a0")
+        self.assertEqual((code, lines), (2, ["a0: not known, a transcript folder could not be listed"]))
+
+    def test_no_config_folder_and_no_id(self):
+        self.assertEqual(self.run_cli("a0")[:2], (2, ["a0: not known, no transcript found"]))
+        self.assertEqual(self.run_cli()[0], 2)
+
+    def test_path_only_when_asked_and_project_narrows(self):
+        proj = str(self.root / "proj")
+        path = self.agent("a0", [user(SECRET)], project=S.folder_name(os.path.abspath(proj)))
+        self.agent("a0", [BOUNDARY], project="other")
+        code, lines, _ = self.run_cli("a0")
+        self.assertEqual(code, 2)
+        self.assertNotIn(str(self.root), lines[0])
+        self.assertEqual(self.run_cli("a0", "--project", proj)[:2], (0, ["a0: never compacted"]))
+        code, lines, _ = self.run_cli("a0", "--project", proj, "--path")
+        self.assertEqual(lines, ["a0: never compacted [%s]" % path])
+
+    def test_it_only_reads(self):
+        path = self.agent("a0", [BOUNDARY])
+        before = (path.read_bytes(), path.stat().st_mtime_ns, sorted(map(str, self.root.rglob("*"))))
+        self.run_cli("a0")
+        self.assertEqual((path.read_bytes(), path.stat().st_mtime_ns, sorted(map(str, self.root.rglob("*")))), before)
+
+
 class FolderName(unittest.TestCase):
     def test_rule(self):
         self.assertEqual(S.folder_name("C:\\work\\proj"), "C--work-proj")
