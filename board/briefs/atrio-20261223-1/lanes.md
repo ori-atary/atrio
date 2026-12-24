@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 16:50 UTC Short piece 2: second mend at 286f44395ea4e37fa9de354dbc9b6335b97a12ea (3 minutes, 18k tokens more). A fresh review runs.
 - 2026-12-24 16:47 UTC Short piece 2: the second review is FAIL on one sentence (board/reviews/issue-atrio-20261223-1-short2-8d37cf79.md; 87k tokens, 6 minutes): what is removed is right, but a link that stays in doubt is told as surely not ours. The same session mends the sentence and names a broken link that stays.
 - 2026-12-24 16:42 UTC Short piece 1 (item 156) PASSED WITH MINORS at 94f9464f15837ce53a1cb78da8be51fbbd73df4e (board/reviews/issue-atrio-20261223-1-short1-94f9464f.md). From request to pass 19 minutes, 105k tokens for the building and 246k for three reviews. For the trial of the plain way: three must-fixes in two rounds, one from a wrong sentence in the request and two that no test showed; the builder's own replies were true, and named what was not checked. The minors go to the backlog, not into another round. It merges when the road is free.
 - 2026-12-24 16:41 UTC Short piece 2 is mended at 8d37cf79c227da220f8943af14be87bf7a865064 (5 minutes, 18k tokens more; 255 tests in its files). A fresh review runs. Found on the way, older and outside it, for the backlog: --uninstall and the relinking of skills that are still present resolve links too, so both can take a user's own alias link for ours.
