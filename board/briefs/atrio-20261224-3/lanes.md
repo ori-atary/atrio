@@ -35,6 +35,8 @@ In this order; class high; each its own head and its own fresh review. Contracts
 - **Fails if** the measured time does not fall: then the numbers go to the Architect, and the cut is not kept for its own sake.
 
 ## Dated lines
+- 2026-12-24 21:51 UTC The brief ends here (atrio-20261223-1/cto/49): the engine is not adopted. Delivery's commits 1 and 2 stand at 23a238a56d655b16c404a43af318f395cc315942 (306k tokens), Reply's book at 4c5d45ba (266k tokens), both LOCAL with a hand-over in the last commit; neither was reviewed.
+- 2026-12-24 21:46 UTC The brief pauses (atrio-20261223-1/cto/47): lanes Reply (LIST, BOOK) and Delivery end at a safe point with a hand-over in their last commits; nothing else starts until the CEO has answered CEO-34.
 - 2026-12-24 21:29 UTC Lane Reply: the Judge is held until the CEO's answer (atrio-20261223-1/cto/44). After LIST and BOOK the joined head gets its fresh review without a Judge; the measuring waits with the Judge. The new hour goes to the CTO after the answer.
 - 2026-12-24 21:29 UTC Lane Plan is parked, before any worker (atrio-20261223-1/cto/43): no new work whose only use is the planning in many steps until the CEO has answered. Running builders finish; the reply, the merge road, the record and the tests go on.
 - 2026-12-24 20:46 UTC Lane Reply: the bench reads the clock by three texts: "Not finished: the time ran out.", "There was no time left to start it." and "The time ran out before it was finished". Whoever rewords one tells the bench; the review checks it, and the Judge must not hide them.
