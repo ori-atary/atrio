@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 22:34 UTC: **handed over in place at 22:00; the agents below run, and the merge of lane Parts.** The CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted; 2.9 = what is finished; 2.10 = three sessions, the TL builds. Until 2.10's words stand, today's rules hold: I write no code. Seat generation 3.
+Last event covered: 2026-12-24 23:25 UTC: **booted again in place; the PC ran out of memory by hidden browsers of piece 73, all closed, 51 GB free (`seat/cto/stop-1`, `-2`).** The CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted; 2.9 = what is finished; 2.10 = three sessions, the TL builds. Until 2.10's words stand I write no code. Seat generation 3.
 
 **NEXT, in this order:**
 0. **Brief `atrio-20261225-1`, P0** (five tool changes for 2.10; `board/briefs/atrio-20261225-1/lanes.md`): before all other NEW work. **1 and 2 are being built since 22:14 UTC** (agents "2.10 request 1" (Opus), "2.10 request 2"; frame `<scratchpad>/tl/briefs/tools210.md`; designs `<private>/team-engine/designs-210/`): `issue/atrio-20261225-1-build` on GuardFit's head, LOCAL; `issue/atrio-20261225-1-verdict` on short150's, pushed. Then 4, 3, 5 (designs there): built by me after CEO-37's yes and request 1 on `main`, else by one agent (`/cto/3`); two rounds, two readers, the second not told the first's findings. Request 1 merges after its two rounds (`/cto/3`; its key opens it, in the CEO's window): one line to the CTO then. 4 and 5 may merge first (`/cto/4`); their one live hand-over test passes before the CEO's main window, only after CEO-40 and on the CTO's word. **No release step (cut, note, signing) before the CTO writes (CEO-36).**
@@ -15,25 +15,23 @@ Last event covered: 2026-12-24 22:34 UTC: **handed over in place at 22:00; the a
    e. Meeting: `issue/atrio-20261223-6-meeting` 49ef4708ffe5bce161086cb839cfd2d260eb6a23, brief `atrio-20261223-6`; Wait's list of known skips takes its node skip. **It changes `check.py` of the roadmap page, as 73 does: join them before the second one merges.**
    f. GuardFit (yes, `/cto/50`): c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL, brief `atrio-20261223-3`: first three live checks (its lane file) and a look that its push shows no open gap; a go record, if the tool asks: send the CTO branch, head, paths.
    g. Retro: 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5, with the CEO's go, after one run from an installed copy.
-   No cut (point 0).
-2. **Short pieces** (requests `board/briefs/atrio-20261223-1/short-requests.md`, clock from 21:32 UTC; frame `short345.md`): 73: two reviews FAIL (6fda6445, 7e2886a9); a fresh Sonnet worker ("Short piece 73: one rule for shapes") sets one table for all fields since 22:29 UTC; then a third fresh reader (`review-short.md`, review73c/); fails that too, it is not merged. 186 PASSED at 2cec14379676fccd6d7228946bd9c2fe78e7724c; its four mends at a2437e54d50bec2f289dd676168326027431f51a are with a fresh reader (review186b/). Per piece in the lane file: minutes from request to merge (talk, work, look, waiting), what the reader found, whether it mattered. Records by `mkrev4.py`; a reviewer's compaction by `atrio_spend.py compacted <id>` of short150.
-3. **Two larger pieces** (`/cto/48`; clock from 21:46 UTC; frame `<scratchpad>/tl/briefs/larger.md`): **A, the checks before a merge** (core), a7ef49914beadc5ac on `issue/atrio-20261223-1-premerge` (on Wait's head): its design (`<scratchpad>/larger-a/design.md`) is ANSWERED (`/architect/300`): the same worker builds by `<private>/team-engine/larger-a-answer.md` since 22:01 UTC. I write this machine's private list myself, unseen by worker and readers; done only when each check was tried on something bad and the time is measured; two readers; up to three review rounds. **B, the decision log** (183), a0e0e7f704872e319 (152k tokens) on `issue/atrio-20261223-6-log` (on Asks1's head), first part at 54d2dddaf4d958d7be73ae3aa16fbae20a4515d7: it goes on since 22:01 UTC; then one reader, up to two rounds. Rounds used up with a must-fix open: not merged, one line to the CTO. 2.9 does not wait for them.
-4. **Habits from now on** (`/tl/303`, agreed `/cto/50`): merge at once; the commit message is the record while building; state file and board once per piece as far as gate 1 allows; one message at a piece's end; tests that end or start processes never on this PC.
+  
+2. **Short pieces** (requests `board/briefs/atrio-20261223-1/short-requests.md`, clock from 21:32 UTC; frame `short345.md`): 73: two reviews FAIL (6fda6445, 7e2886a9); its third worker was STOPPED at 23:10 (memory), its half-done mend lies uncommitted in the worktree: a fresh worker finishes it (one table for all fields the page's script reads, empty values not skipped; no browser for the altered-plan comparison); then a third fresh reader (`review-short.md`, review73c/); fails that too, it is not merged. 186 PASSED at 2cec14379676fccd6d7228946bd9c2fe78e7724c; its four mends at a2437e54d50bec2f289dd676168326027431f51a are with a fresh reader (review186b/). Per piece in the lane file: minutes to merge (talk, work, look, waiting), what the reader found, whether it mattered. Records by `mkrev4.py`; a reviewer's compaction by `atrio_spend.py compacted <id>` of short150.
+3. **Two larger pieces** (`/cto/48`; clock from 21:46 UTC; frame `<scratchpad>/tl/briefs/larger.md`): **A, the checks before a merge** (core), a7ef49914beadc5ac on `issue/atrio-20261223-1-premerge` (on Wait's head): its design (`<scratchpad>/larger-a/design.md`) is ANSWERED (`/architect/300`): the same worker builds by `<private>/team-engine/larger-a-answer.md` since 22:01 UTC. I write this machine's private list myself, unseen by worker and readers; done only when each check was tried on something bad and the time is measured; two readers; up to three review rounds. **B, the decision log** (183), a0e0e7f704872e319 on `issue/atrio-20261223-6-log` (on Asks1's head), first part at 54d2dddaf4d958d7be73ae3aa16fbae20a4515d7: it goes on since 22:01 UTC; then one reader, up to two rounds. Rounds used up with a must-fix open: not merged, one line to the CTO.
+4. **Habits from now on** (`/tl/303`, agreed `/cto/50`): merge at once; the commit message is the record while building; state file and board once per piece as far as gate 1 allows; one message at a piece's end; tests that end or start processes never on this PC. **One headless browser at a time, with a time limit, its whole process tree ended and seen gone before the next: in every agent's task.**
 
-**The parked engine (nothing starts on it, NO branch of it is ever pushed; backup `<private>/team-engine/backup-20261224/`, a bundle, restore tried):** There 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45, Never 505dc40bffeaa1022252d0d08732eff019fc23a4, Reply (`-3-reply` 44ea8c57, not green; BOOK 4c5d45ba on `-reply-book`), Owed's head 3 (`-1-owed3`, 2298b6d1 or later), Delivery 23a238a56d655b16c404a43af318f395cc315942. Hand-overs in the last commits. No engine test runs on Windows. All of `<scratch>/step0` stays UNTOUCHED.
+**The parked engine (nothing starts on it, NO branch of it is ever pushed; backup `<private>/team-engine/backup-20261224/`, a bundle, restore tried):** There 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45, Never 505dc40bffeaa1022252d0d08732eff019fc23a4, Reply (`-3-reply` 44ea8c57, not green; BOOK 4c5d45ba on `-reply-book`), Owed's head 3 (`-1-owed3`, 2298b6d1 or later), Delivery 23a238a56d655b16c404a43af318f395cc315942. No engine test runs on Windows. All of `<scratch>/step0` stays UNTOUCHED.
 
 ## Decisions and where each is recorded
-- Lanes, contracts, dated lines, spend: `board/briefs/<brief>/lanes.md`; reviews: `board/reviews/`.
 - Workers Sonnet 5.6 medium, reviewers Opus 5.6 high; Opus for a worker after a failed round.
-- To the CEO: time, never dollars or tokens. To the CTO: milestones; back to the CTO only for scope, a waiver, the CEO's yes, the CEO's money.
-- **Never pushed:** every engine branch, GuardFit, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no benchmark figure in anything pushed. The engine is parked. No lab run spends on the benchmark's key.
+- **Never pushed:** every engine branch, GuardFit, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no benchmark figure in anything pushed. No lab run spends on the benchmark's key.
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **MERGE RUN of lane Parts since 21:55 UTC,** a background command of this window: look at `git log origin/main` and `.git/atrio-merge.lock` before anything else; at its end write "released" to CTO and Architect (told: `-5/tl/9`, `/10`), then Wait. All engine workers have ended; the backup is the bundle `engine-branches-2.bundle`; the container is no longer held.
-- **Running since 22:01 UTC:** the third mend of 73; "Short look at 186's mends"; af68739841d035061 (2.10 request 1), ae8baf7dc3890b911 (2.10 request 2); A a7ef49914beadc5ac, building by the Architect's answer; B a0e0e7f704872e319, the rest of the log.
+- **MERGE RUN of lane Parts since 21:55 UTC,** a background command of this window: look at `git log origin/main` and `.git/atrio-merge.lock` before anything else; at its end write "released" to CTO and Architect (told: `-5/tl/9`, `/10`), then Wait.
+- **Running since 22:01 UTC:** a4912b14977164fa8, short look at 186's mends; af68739841d035061 (2.10 request 1), ae8baf7dc3890b911 (2.10 request 2); A a7ef49914beadc5ac, building by the Architect's answer; B a0e0e7f704872e319, the rest of the log. A test that failed between 22:30 and 23:20 UTC is run again first (no memory).
 - **For a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
-- **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its conflict is cleared; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; old worktrees.
+- **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its conflict is cleared; MergeFast's page; a capped live test of Monitor and the hook; brief 6's "Left for the backlog" to the CTO; old worktrees.
 - Leftovers: backlog item 180. A signing run: `<scratchpad>/signing-prep.md`.
 
 ## Messages received, not yet handled
@@ -43,21 +41,21 @@ Last event covered: 2026-12-24 22:34 UTC: **handed over in place at 22:00; the a
 - None.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1`, `/cto/2`, `/cto/3`, `/4`, `/architect/1`, `/2`; `seat/architect/66`; mine `atrio-20261225-1/tl/1`; `seat/architect/65`.
-- Received: `atrio-20261223-1/cto/26` to `/50`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/9`, `atrio-20261222-22/architect/165` to `/168`, `/172`, `/173`, `/175`, `/177`, `/179`, `/181`, `/184`, `/187`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/50`, `/52`, `/60`, `/62`, `/64`. Older ones: git, this file at 0e583d0c.
+- `atrio-20261225-1/cto/1`, `/cto/2`, `/cto/3`, `/4`, `/architect/1`, `/2`; `seat/architect/66`; `seat/cto/stop-1`, `-2`; mine `atrio-20261225-1/tl/1`; `seat/architect/65`.
+- Received: `atrio-20261223-1/cto/26` to `/50`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/9`, `atrio-20261222-22/architect/165` to `/168`, `/172`, `/173`, `/175`, `/177`, `/179`, `/181`, `/184`, `/187`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/50`, `/52`, `/60`, `/62`, `/64`. Older: git, 0e583d0c.
 - Also received: `atrio-20261223-1/architect/299`, `/300`.
-- Mine, up to: `atrio-20261223-1/tl/304`, `atrio-20261224-3/tl/21`, `seat/tl/50`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/10`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
+- Mine, up to: `atrio-20261223-1/tl/304`, `atrio-20261224-3/tl/21`, `seat/tl/52`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/10`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
 
 ## Files outside the repo
 - Keep, never publish: `<scratch>/atrio-guardquote28-private/`, `gg171-*`, `gq28-*`; the evidence folders `atrio-linux-evidence-20261222`, `atrio-linux-run2-evidence`, `atrio-signing-v272-*`, `atrio-named-*`. `.claude/settings.local.json.bak-*` is not mine.
-- `<scratchpad>`: `lane.py <brief> "<text>"`, `compact.py <agent id>`, `last.py <agent id> <file>`.
+- `<scratchpad>/tl`: `mem.py` (free memory), `close_edges.py [kill]` (only our own browsers). `<scratchpad>`: `lane.py <brief> "<text>"`, `compact.py <agent id>`, `last.py <agent id> <file>`.
 
 ## Honest misses
-- A merge run beside the kill tests hit its 90-minute limit: give it a still PC.
-- Three rounds mended one case each: after the second, change the rule. A request of mine was wrong in one fact: check each fact in a request.
+- A merge run beside the kill tests hit its 90-minute limit.
+- Three rounds mended one case each: after the second, change the rule. Check each fact in a request.
 
 ## Lessons
 - `git fetch`, `git log origin/main..main`, then the push in its own call; `[skip ci]` only on board-only pushes. `git add` by name and `git commit` in calls of their own.
@@ -65,7 +63,7 @@ Last event covered: 2026-12-24 22:34 UTC: **handed over in place at 22:00; the a
 - State file last: a sent message or a spawn makes it old (gate 1). Stamp from `date -u`.
 
 ## Local procedures
-- **From the next new lane on, not lane There** (`/cto/28`, `atrio-20261222-22/cto/56`; consult `atrio-20261222-22-6`, sections 11 to 13, 16): briefs name test runs in parts under four minutes, none left out; each worker's last commit message holds the hand-over of section 12; an agent idle over five minutes with more than 200,000 tokens is not woken, a fresh one takes the job; only a lost fact is written down (`/cto/29`). Every brief from now: a worker reads only the output file whose id it was given, never a pattern (`/cto/34`).
+- **From the next new lane on, not lane There** (`/cto/28`, `atrio-20261222-22/cto/56`; consult `atrio-20261222-22-6`, sections 11 to 13, 16): briefs name test runs in parts under four minutes, none left out; each worker's last commit message holds the hand-over of section 12; an agent idle over five minutes above 200,000 tokens is not woken; only a lost fact is written down (`/cto/29`). A worker reads only the output file whose id it was given (`/cto/34`).
 - **Merge road:** the record and a "Merging on its verdict <record>" lane line on `origin/main`; the Architect asked for holds; everybody told; `tools/merge.py` in the background; "released" after it.
 
 ## Checklist
