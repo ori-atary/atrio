@@ -70,7 +70,7 @@ Last event covered: 2026-12-25 01:21 local. **HE IS ASLEEP, WITH THE PAGE "ATRIO
 - When he can install 0.8.0; when this PC is ready for his other project; after the last run, the line that signs out.
 
 ## Honest misses
-- 2026-12-25, 01:00 to 01:19: a page test of piece 73 took all memory of the PC; another project found it (item 190). Failures of 00:30 to 01:20 are run again before they count.
+- 2026-12-25, 01:00 to 01:19: a page test of piece 73 took all memory of the PC; another project found it (item 190). Failures of 00:30 to 01:20 are run again before they count; the hold on browsers is lifted (`seat/cto/52`).
 - 2026-12-24: CEO-31 rested on a cut I had not looked up; the forecast of the long run was half of what it took.
 
 ## Lessons
