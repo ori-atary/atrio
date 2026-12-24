@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 16:31 UTC Short piece 2 (item 68) is built at 3ec7c0a42b260cd30559189064f1c967264c4ecb: 8 minutes, 72k tokens; the fault was still on main, 8 new test cases failed before. Its fresh review starts.
 - 2026-12-24 16:30 UTC Short piece 1: the fresh review is FAIL (board/reviews/issue-atrio-20261223-1-short1-548c76d8.md; 98k tokens, 4 minutes). The cause is the Team lead's request: it said that signing runs keep a config folder of their own, and they do not; the builder took it over unchecked. Written down for the trial of the plain way: here the review found what the tests could not. The request is corrected, and the same session mends it while it is fresh.
 - 2026-12-24 16:26 UTC Short piece 1 (item 156) is built at 548c76d8330fd807e0c5f671377ec6374a9a54c3: 3 minutes, 71k tokens, 6 new tests; its reply told what was decided and what was not checked. Its fresh review starts.
 - 2026-12-24 16:22 UTC Short pieces, the plain way (/cto/33, /cto/37): five from the backlog, one session each with a written request, the tests, then a fresh review whose findings are written down. The first two start now, class standard: 156 (the spend tool says what it leaves out, and can count it), 68 (the installer's way back leaves no old skill linked). Both on branches of their own, issue/atrio-20261223-1-short1 and -short2; they merge when the road is free. The other three are picked after Asks1, since most candidates touch the setup check it changes.
