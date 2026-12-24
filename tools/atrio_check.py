@@ -84,6 +84,10 @@ try:
     import atrio_asks  # noqa: E402 - the one home of an ask's rules
 except Exception:  # noqa: BLE001 - absent or broken: the check says nothing of the asks and goes on
     atrio_asks = None
+try:
+    import atrio_log  # noqa: E402 - the one home of the decision log's rules
+except Exception:  # noqa: BLE001 - absent or broken: the check says nothing of the log and goes on
+    atrio_log = None
 
 PRESENT, ABSENT = "present", "absent"
 STARTS, NOT_STARTS = "starts", "does not start"
@@ -1124,6 +1128,10 @@ def check_decision(text, path):
     if not quoted:
         faults.append(("FAIL", "the CEO's words are not quoted (a > line, or text in quotation marks, on one line or several)"))
     del lines
+    if atrio_log is not None:  # the log's keys: optional, and judged only where the file has them
+        for key, allowed in (("reach", atrio_log.REACH), ("undo", atrio_log.UNDO)):
+            if keys.get(key) and keys[key] not in allowed:
+                faults.append(("WARN", "front matter: %s: is not one of %s" % (key, ", ".join(allowed))))
     return faults
 
 
@@ -1572,6 +1580,12 @@ def board_faults(project):
             out += [fault + (OWNER_CTO, "STALE") for fault in atrio_asks.check_faults(project)]
         except Exception as exc:  # noqa: BLE001 - the asks never stop the board's check
             out.append((board + "/decisions/asks", 1, "the asks could not be checked (%s)" % type(exc).__name__,
+                        OWNER_CTO, "WARN"))
+    if atrio_log is not None:  # the log of decisions warns and never stops
+        try:
+            out += [(rel, 1, message, OWNER_CTO, "WARN") for rel, message in atrio_log.check_faults(project)]
+        except Exception as exc:  # noqa: BLE001
+            out.append((board + "/decisions/log", 1, "the log could not be checked (%s)" % type(exc).__name__,
                         OWNER_CTO, "WARN"))
     out = [fault + (OWNER_CTO, "WARN") for fault in _shared_areas(areas)] + out  # first: the cap cuts from the end
     return sorted(out, key=lambda fault: fault[4] == "WARN")

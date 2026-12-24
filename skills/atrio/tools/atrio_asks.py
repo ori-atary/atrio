@@ -44,7 +44,9 @@ TYPES = ("decision", "input", "action")
 CLOSED = ("answered", "withdrawn", "overtaken")
 KEYS = ("kind", "id", "rev", "short", "type", "state", "request", "blocks", "private", "asked")
 PARTS = ("Why it matters", "Options", "Recommended", "Waits for it", "Goes on without it")
-EXTRA_PARTS = ("For exactly", "Changes", "Answer")  # only where needed, after the others, in this order
+EXTRA_PARTS = ("The options in full", "For exactly", "Changes", "Answer")  # only where needed, after the others, in this order
+REACH = ("piece", "part", "project", "outside")  # how far a decision reaches, and whether it can be taken back
+UNDO = ("easy", "costly", "no")
 PRIVATE_TITLE = "A private question: see the CTO's window"
 PRIVATE_WORDS = "His words stand in the private folder."
 SHORT_WORDS = 6
@@ -273,12 +275,17 @@ class Ask:
         if keys.get("state") in CLOSED:  # a closed ask is a record: it needs its end, and is judged no further
             self._judge_state()
             return
+        if keys.get("private") == "yes" and (keys.get("reach") or keys.get("undo") or "The options in full" in self.parts):
+            self._fault("a private ask has no reach:, no undo: and no options in full")
+        elif self.is_big() and "The options in full" not in self.parts:
+            self._fault("## The options in full: absent (a big decision: reach project or outside, or undo no)")
         for key in KEYS:
             if not keys.get(key):
                 self._fault("front matter: %s: absent" % key)
         rules = (("kind", r"ask"), ("id", r"CEO-[1-9][0-9]*"), ("rev", r"[1-9][0-9]*"), ("type", "|".join(TYPES)),
                  ("state", "|".join(("open",) + CLOSED)), ("blocks", "yes|no"), ("private", "yes|no"),
-                 ("asked", _TIME.pattern), ("closed", _TIME.pattern), ("request", r"[\w.-]+"), ("job", r"\S+/\d+"))
+                 ("asked", _TIME.pattern), ("closed", _TIME.pattern), ("request", r"[\w.-]+"), ("job", r"\S+/\d+"),
+                 ("reach", "|".join(REACH)), ("undo", "|".join(UNDO)))
         for key, pattern in rules:
             if keys.get(key) and not re.fullmatch(pattern, keys[key]):
                 self._fault("front matter: %s: %r is not a value of this key" % (key, keys[key]))
@@ -363,6 +370,9 @@ class Ask:
 
     def is_open(self):
         return self.keys.get("state") not in CLOSED  # an unreadable state is never taken for an answer
+
+    def is_big(self):
+        return self.keys.get("reach") in ("project", "outside") or self.keys.get("undo") == "no"
 
     def blocks(self):
         return self.keys.get("blocks") == "yes"
@@ -972,6 +982,14 @@ def cmd_check(project, args):
     faults = check_faults(project)
     for rel, at, message in faults:
         print("FAIL  %s:%d: %s" % (rel, at, message))
+    asks = load_asks(project)
+    # said here only, and only once a project uses the two keys: without them everything is as before
+    used = any(one.keys.get("reach") or one.keys.get("undo") for one in asks.values())
+    for n, one in sorted(asks.items()) if used else []:
+        missing = " and no ".join(k for k in ("reach", "undo") if not one.keys.get(k))
+        if missing and one.is_open() and one.keys.get("private") != "yes":
+            print("WARN  %s/CEO-%d.md:1: no %s, so the CEO is not told how far it reaches or whether it can be "
+                  "taken back" % (asks_rel(project), n, missing))
     print("FAIL  asks: %d fault%s" % (len(faults), "s"[:len(faults) != 1]) if faults else "ok    asks: no fault")
     if args.write:
         print(reminder(project))

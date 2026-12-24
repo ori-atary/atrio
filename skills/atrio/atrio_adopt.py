@@ -75,6 +75,7 @@ TEMPLATES = (
     ("state.md", "board", "state/{role}.md", True),
     ("architecture.md", "project", "docs/architecture.md", False),
     ("brief.md", "board", "templates/brief.md", False),
+    ("decision.md", None, None, False),
     ("lanes.md", "board", "templates/lanes.md", False),
     ("consult.md", "board", "templates/consult.md", False),
     ("review.md", "board", "templates/review.md", False),

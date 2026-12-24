@@ -8,8 +8,10 @@ import pytest
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
+import atrio_check as ck  # noqa: E402
 import atrio_log as log  # noqa: E402
 import atrio_paths  # noqa: E402
+import merge  # noqa: E402
 import test_atrio_check_board as tb  # noqa: E402  (put, init, commit)
 
 put = tb.put
@@ -170,3 +172,74 @@ def test_check_warns_of_a_log_behind_a_wrong_key_and_a_missing_file(project, cap
 def test_no_old_decision_file_changes(project, capsys):
     run(project, capsys, "write")
     assert (project / DECISIONS / "2026-03-02-door.md").read_text(encoding="utf-8") == OLD
+
+
+def test_an_older_file_tells_what_was_decided_and_why_from_its_own_words(project, capsys):
+    put(project, DECISIONS + "/2026-06-02-rope.md", "---\ndate: 2026-06-02\n---\n# Rope\n\n**The CEO's words** "
+        "(2026-06-02, about 10:00, in the CTO's window), on the CTO's question about the bell rope: \"yes, red\".\n")
+    put(project, DECISIONS + "/2026-06-03-bell.md", "---\ndate: 2026-06-03\n---\n# Bell\n\n**The CEO's words:** "
+        "\"ring it\".\n\n## The ruling\n\nIt rings at noon.\n\n**Why.** Nobody knew the time.\n")
+    tb.init(project)
+    commit(project, "older")
+    run(project, capsys, "write")
+    june = month(project, "2026-06.md")
+    assert 'Decided: ["yes, red".]. Why asked: [on the CTO\'s question about the bell rope].' in june
+    assert "Decided: [It rings at noon.]. Why asked: [Nobody knew the time.]." in june
+
+
+def test_find_names_the_rulings_in_briefs_under_the_decisions(project, capsys):
+    put(project, "board/briefs/demo-20260301-1/lanes.md", "## Rulings\n- **`demo-20260301-1/cto/2`, 2026-03-03 "
+        "(ruling):** the hinge is brass,\n  and stays.\n- **`demo-20260301-1/cto/3` (grant):** brass money.\n")
+    out = run(project, capsys, "find", "brass")[1]
+    assert "demo-20260301-1/cto/2  (board/briefs/demo-20260301-1/lanes.md)  {only on this machine}" in out
+    assert "cto/3" not in out
+
+
+def test_the_boards_check_warns_of_the_log_and_never_stops_for_it(project, capsys):
+    run(project, capsys, "write")
+    put(project, DECISIONS + "/2026-04-10-c.md", "---\ndate: 2026-04-10\nkind: decision\n---\n# C\n\n\"yes\"\n")
+    commit(project, "c")
+    code = ck.run_board(str(project))
+    out = capsys.readouterr().out
+    assert "WARN  board/decisions/log/2026-04.md:1: behind its files" in out
+    assert code == 0, out
+
+
+def test_the_boards_check_says_nothing_new_where_no_log_and_no_new_key_is(tmp_path, capsys):
+    put(tmp_path, DECISIONS + "/a.md", "---\ndate: 2026-04-10\nkind: decision\nsupersedes: the older rule\n---\n"
+        "# A\n")
+    for git in (False, True):
+        if git:
+            tb.init(tmp_path)
+            commit(tmp_path, "a")
+        assert log.check_faults(str(tmp_path)) == []
+
+
+def test_the_record_check_judges_reach_and_undo_and_only_warns():
+    head = "---\ndate: 2026-04-10\nkind: decision\n"
+    tail = "---\n# A\n\n\"yes\"\n"
+    assert ck.check_decision(head + "reach: piece\nundo: no\n" + tail, "a.md") == []
+    faults = ck.check_decision(head + "reach: wide\n" + tail, "a.md")
+    assert [level for level, _ in faults] == ["WARN"] and "reach:" in faults[0][1]
+
+
+def test_the_decision_template_holds_every_key(tmp_path):
+    text = (TOOLS.parent / "skills/atrio/templates/decision.md").read_text(encoding="utf-8")
+    keys = log._split(text)[0]
+    assert {"date", "kind", "summary", "why", "request", "touches", "reach", "undo"} <= set(keys)
+
+
+def test_the_merge_tool_reads_nothing_from_the_log_folder(project):
+    go = ("---\nkind: go\nbrief: demo-20260301-1\nbranch: issue/x\nhead: %s\npaths: [app/door.py]\n---\n" % ("a" * 40))
+    put(project, DECISIONS + "/log/2026-04.md", go)
+    put(project, DECISIONS + "/2026-04-11-go.md", go)
+    commit(project, "gos")
+    _, _, gos = merge.load_records(str(project), "HEAD")
+    assert [path for path, _ in gos] == [DECISIONS + "/2026-04-11-go.md"]
+
+
+def test_write_says_when_a_word_in_touches_is_new(project, capsys):
+    assert "new in touches" not in run(project, capsys, "write")[1]
+    put(project, DECISIONS + "/2026-04-12-d.md", "---\ndate: 2026-04-12\ntouches: [panes]\n---\n# D\n")
+    commit(project, "d")
+    assert "new in touches: panes (already in use: window)" in run(project, capsys, "write")[1]

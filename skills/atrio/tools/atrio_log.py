@@ -28,8 +28,7 @@ sys.path.insert(0, HERE)
 import atrio_asks  # noqa: E402 - the one reader of asks, and of where the records stand
 import atrio_paths  # noqa: E402
 
-REACH = ("piece", "part", "project", "outside")
-UNDO = ("easy", "costly", "no")
+REACH, UNDO = atrio_asks.REACH, atrio_asks.UNDO
 NONE = "-"
 SHOWN = 20
 CUT = 240
@@ -40,10 +39,17 @@ COLUMNS = ("| Date | Decision | Kind | Request | Touches | Reach | Undo | Stands
            "|---|---|---|---|---|---|---|---|")
 _MONTH_FILE = re.compile(r"(\d{4}-\d{2}|undated)\.md\Z")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-# the bold labels under which older files say what was decided; the CEO's own words are the last resort
-_DECIDED = re.compile(r"\*\*(?:What (?:it (?:decides|covers|sets)|is decided|the go covers)|The (?:ruling|raise|grant))"
+_RULING_ID = re.compile(r"(?:[A-Za-z0-9-]+)?/cto/\d+")
+# the bold labels (and headings) under which older files say what was decided, and why
+_DECIDED = re.compile(r"\*\*(?:What (?:it (?:decides|covers|sets|means|allows|adds)|is (?:decided|approved)|follows"
+                      r"|the go covers|he said yes to)|The (?:ruling|raise|grant|rule|decision|new order))"
                       r"[^*\n]*\*\*[:.]?")
-_WORDS = re.compile(r"\*\*The CEO's words[^*\n]*\*\*[:.]?")
+_WHY = re.compile(r"\*\*(?:Why|What (?:he was told|was asked|the CTO proposed)|The outcome asked|The request)\b[^*\n]*\*\*[:.]?")
+_WORDS = re.compile(r"\*\*The CEO(?:'s words|,)[^*\n]*\*\*[:.,]?")
+# when and where it was said: the Date column holds the day already
+_WHEN = re.compile(r"\A\(\s*(?:\d{4}-\d{2}-\d{2})(?:[^()]|\([^()]*\))*\)[:,]?\s*")
+# a lead that only says where he said it tells nothing of why
+_WHERE = re.compile(r"\b(?:in|at) (?:the|his) [\w'/`]+ window\b|\b(?:typed|spoken|written)\b")
 
 Stop = atrio_asks.Stop
 
@@ -108,6 +114,32 @@ def _guess(text):
     return "[%s]" % text if text else NONE
 
 
+def _old_words(body):
+    """(what was decided, why it was asked) as an older file's own words have them; "" where it has none."""
+    lines = []
+    for line in body:
+        if line.startswith("##"):
+            lines += ["", "**%s**" % line.lstrip("# "), ""]
+        elif not line.startswith("#"):
+            lines.append(line)
+    paragraphs = [p for p in _paragraphs(lines) if not p.startswith("|")]
+    labelled = _after(_DECIDED, paragraphs)
+    words = _WHEN.sub("", _after(_WORDS, paragraphs))
+    plain = next((p for p in paragraphs if not p.startswith(("**", ">", "-", "1."))), "")
+    # "asked whether ...: "Yes"." : what he was asked is the why, what he said the decision
+    asked, quote = "", words
+    at = re.search(r'[:,]\s*(?=["\u201c>])', words)
+    if at:
+        before = _WHERE.sub("", words[:at.start()]).strip(" ,;:.()\n")
+        if len(before.split()) >= 3:
+            asked, quote = before, words[at.end():]
+    other = next((p for p in paragraphs if p.startswith(("**", "1.")) and not _WORDS.match(p)
+                  and not _WHY.match(p) and not p.endswith("**")), "")
+    decided = labelled or quote or other
+    why = _after(_WHY, paragraphs) or asked or plain or (words if labelled else "")
+    return decided, why
+
+
 def _decision(name, path, text, briefs):
     keys, body = _split(text)
     entry = Entry(name, path)
@@ -122,11 +154,9 @@ def _decision(name, path, text, briefs):
         entry.date = found.group()
     entry.kind = _flat(keys.get("kind", "")) or NONE
 
-    paragraphs = _paragraphs([e for e in body if not e.startswith("#")])
-    decided = _after(_DECIDED, paragraphs)
-    entry.decided = _flat(keys.get("summary", "")) or _guess(decided or _after(_WORDS, paragraphs))
-    first = next((p for p in paragraphs if not p.startswith("**") and not p.startswith(">")), "")
-    entry.why = _flat(keys.get("why", "")) or _guess(first or (_after(_WORDS, paragraphs) if decided else ""))
+    decided, why = _old_words(body)
+    entry.decided = _flat(keys.get("summary", "")) or _guess(decided)
+    entry.why = _flat(keys.get("why", "")) or _guess(why)
 
     numbers = _list(keys.get("request", ""))
     if numbers:
@@ -301,8 +331,9 @@ def check_faults(project):
     if not os.path.isdir(os.path.join(project, *records.split("/"), "decisions")):
         return []
     entries, answered = load(project)
-    if not answered:
-        return [(records + "/decisions", "git did not answer, so the log could not be compared")]
+    if not answered:  # a project that never wrote a log has nothing to be told
+        return [(records + "/decisions", "git did not answer, so the log could not be compared")] \
+            if os.path.isdir(_log_folder(project)) else []
     rel = records + "/decisions"
     out = []
     names = {e.name for e in entries}
@@ -335,7 +366,7 @@ def cmd_write(project, _args):
         if _MONTH_FILE.match(name):
             for line in _text(os.path.join(folder, name)).split("\n"):
                 cells = line.split(" | ")
-                if len(cells) == 8:
+                if len(cells) == 8 and line != COLUMNS.split("\n")[0]:
                     before.update(w for w in cells[4].split(", ") if w != NONE and not w.startswith("["))
     for name, text in _stale(project, months(entries)):
         path = os.path.join(folder, name)
@@ -377,7 +408,47 @@ def cmd_find(project, args):
         print("and %d more: add a word, --request, --since or --touches" % (len(found) - SHOWN))
     if not found:
         print("no decision found")
+    if words:
+        _say_rulings(project, words)
     return 0
+
+
+def _rulings(text):
+    """[(id, the ruling's own block)] of a brief or lane file: it starts at a heading or bullet that names a message
+    of the CTO and calls it a ruling, and ends at the next heading or bullet of the outer level."""
+    out, block = [], None
+    for line in text.split("\n"):
+        if re.match(r"#{1,6} |[-*] ", line):
+            found = _RULING_ID.search(line)
+            block = None
+            if found and re.search(r"\bruling\b", line, re.I):
+                block = [found.group(), []]
+                out.append(block)
+        if block:
+            block[1].append(line)
+    return [(ident, "\n".join(lines)) for ident, lines in out]
+
+
+def _say_rulings(project, words):
+    """The CTO's rulings in briefs that hold the words: not the CEO's decisions, but they answer "was this settled?"."""
+    records = atrio_asks.records_folder(project)
+    base = os.path.join(project, *records.split("/"), "briefs")
+    tracked = _tracked(project, records) or set()
+    paths = []
+    for folder, _, names in os.walk(base):
+        paths += [os.path.join(folder, n) for n in names if n.endswith(".md")]
+    found = []
+    for path in sorted(paths, reverse=True):
+        rel = os.path.relpath(path, project).replace(os.sep, "/")
+        for ident, block in _rulings(_text(path)):
+            if all(w in block.lower() for w in words):
+                found.append("%s  (%s)%s" % (ident, rel, "" if rel in tracked else "  {only on this machine}"))
+    if found:
+        print("\nThe CTO's rulings in briefs that hold the words (not the CEO's decisions):")
+        for line in found[:SHOWN]:
+            print(line)
+        if len(found) > SHOWN:
+            print("and %d more" % (len(found) - SHOWN))
 
 
 def cmd_check(project, _args):
