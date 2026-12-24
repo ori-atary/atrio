@@ -46,7 +46,7 @@ To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' k
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/80`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
 - The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`; `atrio-20261224-3/tl/11` to `/19`; `seat/tl/46`, `/47`.
 - Earlier ids: this file at `53639a62`.
-- Next ids of mine: `-22-22/architect/189`; `atrio-20261224-3/architect/10`; `seat/architect/61`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/189`; `atrio-20261224-3/architect/10`; `seat/architect/63`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
