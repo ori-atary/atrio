@@ -4,13 +4,13 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-25 01:20 local. **HE IS ASLEEP, WITH THE PAGE "ATRIO 2.10 directive"** (private artifact, slug bf2624ac-0371-4f10-8908-17163964bb04, see get_artifact for the version): six choices, CEO-35 to CEO-40, each with my advice. The shape: `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`; the go: `2026-12-25-go-for-2-10-as-a-whole.md` (the CTO's helper stays, his words). THE ENGINE IS NOT ADOPTED (private backup, never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
+Last event covered: 2026-12-25 01:21 local. **HE IS ASLEEP, WITH THE PAGE "ATRIO 2.10 directive"** (private artifact, slug bf2624ac-0371-4f10-8908-17163964bb04, see get_artifact for the version): six choices, CEO-35 to CEO-40, each with my advice. The shape: `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`; the go: `2026-12-25-go-for-2-10-as-a-whole.md` (the CTO's helper stays, his words). THE ENGINE IS NOT ADOPTED (private backup, never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 ## First, after a boot
 1. **2.10 AS A WHOLE.** Done: everything read; the words mended (`check-1.md`, `check-2.md`, private `team-engine/words-210/`); the page. NOW: (a) HIS ANSWERS: record each, close it on the front page; CEO-36 yes: tell the TL no release of 2.9, its finished work to `main`, a mark before 2.10; CEO-37 yes: A SHORT `/atrio` WINDOW right after request 1 (told 26 December, safe 27) adds `worktree_code: ["atrio-tl"]` to `.claude/atrio.json`; request 1 itself opens nothing; CEO-38: I draft the changed sentences of README and `docs/vision.md`. (b) THE FIVE TOOL CHANGES: brief `atrio-20261225-1`, order 1 and 2, then 4, 3, 5; each waits for the Architect's one-page design (all five are there, private `team-engine/designs-210/`; ruling `/cto/4`). The main window sets `risky` and `"words": "2.10"`, after the live test of the hand-over has passed (CEO-40). (c) His `/atrio` window: told 28 December, safe 30, both guesses; before it he gets the one line to type; after it three fresh role windows. (d) THE VALIDATION, his yes, small to large: three bugs, our own test, the long test; told 2 January, safe 5. (e) Then the panel, the setup for other projects, the release. NO SIGN-IN NEEDED: the pass renews itself (tried 00:00), fixed end 2027-01-21; the bench tries it again before the first run.
 2. **A MERGE RUN OF THE TL GOES: push nothing outside `board/` until it writes "released"** (`atrio-20261223-5/tl/9`, 23:52). **2.9 is what is finished, without the engine and without new rules** (my reading, told; he may correct it): cut ready 26 December evening, safe 28 (`atrio-20261223-1/tl/303`; told). GuardFit is in, after its three live checks (his yes: items 172, 173). No change of the gauge or §8. The release needs his yes.
 3. **The design of our own test,** on paper, to him by 25 December evening (item 187; private `public-benchmark/changing-project.md`): an existing project with a history, the three roles set up, about 30 loose requests, author apart from scorer. Nothing is built before his yes.
-4. **Running in nearly the new shape:** short pieces 186 and 73 (150 passed); larger: the checks before a merge (core, up to three rounds), item 183 (`atrio-20261223-1/cto/48`; requests in the brief's folder). Tell him what they show: minutes from request to pass, what the reader found.
+4. **Running in nearly the new shape:** short pieces 186 (passed, small mends) and 73 (waits), 150 passed; larger: the checks before a merge, item 183. Tell him what they show: the minutes, what the reader found.
 5. **The public trial** waits until it fits the new shape; bench told (`-24/cto/78`). NO COUNTED RUN before. CEO-30 is withdrawn for now.
 6. **The performance page** (private artifact) must be brought up to the new shape: the engine is gone from the plan.
 7. **The context rule (CEO-23):** rulings `-22/cto/55`, `/cto/56`; about 31 December the count again with the script in private `reload-count/` (good: sub-agents under 8 %, was 16.0 %). Item 185's program goes to 2.10.
@@ -55,7 +55,7 @@ Last event covered: 2026-12-25 01:20 local. **HE IS ASLEEP, WITH THE PAGE "ATRIO
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/67`; `atrio-20261222-22/architect/196`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122` and the answer to `/cto/80`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/49`; `atrio-20261225-1/tl/1`; `atrio-20261223-1/tl/303`; `-3/tl/1`; `-4/tl/7`; `-5/tl/9`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-2`.
+- Up to: `seat/architect/67`; `atrio-20261222-22/architect/196`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122` and the answer to `/cto/80`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/51`; `atrio-20261225-1/tl/1`; `atrio-20261223-1/tl/303`; `-3/tl/1`; `-4/tl/7`; `-5/tl/9`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-2`.
 
 ## Messages drafted, not sent
 - None.
@@ -70,7 +70,7 @@ Last event covered: 2026-12-25 01:20 local. **HE IS ASLEEP, WITH THE PAGE "ATRIO
 - When he can install 0.8.0; when this PC is ready for his other project; after the last run, the line that signs out.
 
 ## Honest misses
-- 2026-12-25, about 01:00 to 01:19: a page test of short piece 73 started about 49 headless browsers and took all memory of the PC; another project found it. Stopped by its owner, the TL. Rule sent (`seat/cto/stop-2`): one browser at a time, with a time limit. Open: the cause, how they were closed, what was hurt; then a finding for the backlog and one line to the CEO.
+- 2026-12-25, 01:00 to 01:19: a page test of piece 73 took all memory of the PC; another project found it (item 190). Failures of 00:30 to 01:20 are run again before they count.
 - 2026-12-24: CEO-31 rested on a cut I had not looked up; the forecast of the long run was half of what it took.
 
 ## Lessons
