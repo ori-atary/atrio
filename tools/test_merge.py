@@ -30,7 +30,9 @@ BRIEF = "brief-1"
 IDENT = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
          "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid",
          # hermetic: no machine-wide git config (a global filter or attributes file) reaches a test
-         "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+         "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
+         # and no private list of this machine (premerge.py)
+         "CLAUDE_CONFIG_DIR": str(TOOLS / "no-such-config")}
 
 
 def git(cwd, *args, input_text=None):

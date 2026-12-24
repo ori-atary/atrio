@@ -12,6 +12,8 @@ check but the suite again there, and pushes that (at most three times). The cont
 `docs/merge-tool.md`; this docstring only fixes the exit codes.
 With `--local-branch` the branch is this repository's `refs/heads/<branch>` and origin must have no branch of
 that name; the tool pushes the merge commit only, so the branch is never pushed as a branch.
+Before the required check, `premerge.py` beside the tool searches what the branch adds for private text and runs the
+base's own versions of the tests it touches against the merge result.
 With `--on-github` the required check is GitHub's public check (`merge_github.py`) in place of the suite here: the
 merge commit is made first, pushed to the passing branch `issue/candidate-<slug>`, and that commit goes to the
 integration branch only when its check is green. The passing branch is deleted at every end.
@@ -1433,6 +1435,10 @@ def merge_message(branch, head, built, result, moved=None, local=False):
     lines += ["Record: %s" % r for r in built.named]
     if built.records_at:  # records on another branch: the commit they were read at (ruling atrio-20261214-1/cto/3)
         lines += ["Records: %s/%s at %s" % (REMOTE, built.settings.records_branch, built.records_at)]
+    if built.old and built.old.looked:
+        lines += [built.old.said[0].capitalize()]
+        lines += ["Old test the review allows: %s %s" % (word, name) for name, (word, _n) in
+                  sorted(built.old.found.items())]
     lines += ["Required check: %s" % result]
     if moved:
         tested, new, count, marked = moved
@@ -1446,8 +1452,9 @@ def merge_message(branch, head, built, result, moved=None, local=False):
 
 # What the checks before the suite found on one base: the merge result's tree, what the message names, and what
 # reading the records again needs (the config's settings, the branch's commits and classes, the records' commit).
+# `private` is the private list and `old` what the old tests said (premerge.py).
 Built = collections.namedtuple("Built", "base tree brief verdict_file named config settings per_commit classes "
-                                        "records_at")
+                                        "records_at private old", defaults=(None, None))
 # The three keys an adopting project sets (ruling atrio-20261214-1/cto/2): the integration branch, the required
 # check's words, and the records' branch (None: the integration branch) and folder.
 Settings = collections.namedtuple("Settings", "integration check records_branch records_path")
@@ -1552,7 +1559,9 @@ def records_before_push(repo, built, branch, head, brief):
                       *refusal.reasons) from None
     say("the records branch %s moved during the run, from %s to %s; the records read again still hold" % (
         built.settings.records_branch, built.records_at[:8], sha[:8]))
-    return built._replace(brief=found, verdict_file=verdict_file, named=named, records_at=sha)
+    built = built._replace(brief=found, verdict_file=verdict_file, named=named, records_at=sha)
+    hold_old_tests(repo, built)
+    return built
 
 
 def build(repo, base_sha, branch, head, brief, scratch, base=BASE):
@@ -1608,6 +1617,8 @@ def build(repo, base_sha, branch, head, brief, scratch, base=BASE):
                 pass  # check_paths refuses a name that is not UTF-8
     if not per_commit:
         raise Refusal("%s has no commits beyond %s/%s" % (branch, REMOTE, base))
+    private, said = _premerge().check_private(repo, branch, list(per_commit))
+    say(said)
 
     scratch.add(base_sha)
     names = sorted({raw for _o, _n, _s, raw in entries})
@@ -1648,7 +1659,46 @@ def build(repo, base_sha, branch, head, brief, scratch, base=BASE):
     if problems:
         raise Refusal(*problems)
     check_guard_starts(scratch, config)
-    return Built(base_sha, tree, brief, verdict_file, named, config, settings, per_commit, classes, records_at)
+    return Built(base_sha, tree, brief, verdict_file, named, config, settings, per_commit, classes, records_at,
+                 private)
+
+
+def _premerge():
+    """The checks of `premerge.py`. A copy of the tool without them refuses: a merge that skips them would look like one
+    that passed them."""
+    sys.modules.setdefault("merge", sys.modules[__name__])  # run as a program, it is imported there once more
+    try:
+        import premerge
+    except ModuleNotFoundError as exc:
+        if exc.name != "premerge":
+            raise
+        raise Refusal("the merge tool needs premerge.py beside it, and this copy has none") from None
+    return premerge
+
+
+def check_old_tests(repo, built, head, scratch):
+    """Hold the base's own tests against the merge result; the Built with what they said."""
+    old = _premerge().check_old_tests(repo, scratch.root, built.base, head, built.config, built.tree)
+    for line in old.said:
+        say(line)
+    built = built._replace(old=old)
+    hold_old_tests(repo, built)
+    return built
+
+
+def hold_old_tests(repo, built):
+    """Refuse an old test that fails, is gone or stops without the word of the verdict the merge rests on."""
+    if built.old and built.old.found:
+        pm = _premerge()
+        pm.hold(built.old, pm.allowed_by(repo, built.records_at or built.base, built.verdict_file))
+
+
+def merge_commit(cwd, built, parent, head, message):
+    """Make the merge commit of the tested tree, once its message is searched too."""
+    if built.private and built.private.entries:
+        _premerge().check_message(built.private, message)
+    return git_text(["commit-tree", built.tree, "-p", parent, "-p", head, "-F", "-"], cwd,
+                    input_bytes=message.encode("utf-8"))
 
 
 def _push(scratch_path, merged, base=BASE):
@@ -1768,10 +1818,12 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
                 return EXIT_PUSH_REJECTED
             marked = run_marked_tests(again.path, new_base, base)
             check_untouched(again.path, rebuilt.tree, "the marked tests")
+            rebuilt = rebuilt._replace(old=_premerge().rerun_marked(repo, again.root, new_base, rebuilt.tree,
+                                                                    tested.settings.check, tested.old))
+            hold_old_tests(repo, rebuilt)
             rebuilt = records_before_push(repo, rebuilt, branch, head, brief)
             message = merge_message(branch, head, rebuilt, result, (tested.base, new_base, count, marked), local)
-            merged = git_text(["commit-tree", rebuilt.tree, "-p", new_base, "-p", head, "-F", "-"], again.path,
-                              input_bytes=message.encode("utf-8"))
+            merged = merge_commit(again.path, rebuilt, new_base, head, message)
             pushed, err = _push(again.path, merged, base)
             if pushed:
                 say("tested base %s, merged onto %s; marked tests: %s" % (tested.base, new_base, marked))
@@ -1879,8 +1931,7 @@ def merge_on_github(repo, branch, head, brief, scratch, built, owner, name):
     passing = PASSING_PREFIX + branch.partition("/")[2]
     result = "GitHub's public check (%s), on the passing branch %s" % (github.WORKFLOW, passing)
     message = merge_message(branch, head, built, result)
-    merged = git_text(["commit-tree", built.tree, "-p", built.base, "-p", head, "-F", "-"], scratch.path,
-                      input_bytes=message.encode("utf-8"))
+    merged = merge_commit(scratch.path, built, built.base, head, message)
     try:
         push_passing(repo, scratch.path, passing, merged)
         say("pushed the merge commit %s as %s; waiting for GitHub's check" % (merged, passing))
@@ -1996,13 +2047,14 @@ def _merge(repo, branch, head, brief, scratch, local=False, on_github=False):
         if built.settings.check != DEFAULT_CHECK:
             raise Refusal("--on-github waits for this repository's suite on GitHub, and this project names its own "
                           "required_check: run without --on-github")
+    built = check_old_tests(repo, built, head, scratch)
+    if on:
         return merge_on_github(repo, branch, head, brief, scratch, built, *on)
     result = run_required_check(scratch.path, built.settings.check, base)
     check_untouched(scratch.path, built.tree, "the suite")
     built = records_before_push(repo, built, branch, head, brief)
     message = merge_message(branch, head, built, result, local=local)
-    merged = git_text(["commit-tree", built.tree, "-p", base_sha, "-p", head, "-F", "-"], scratch.path,
-                      input_bytes=message.encode("utf-8"))
+    merged = merge_commit(scratch.path, built, base_sha, head, message)
     pushed, err = _push(scratch.path, merged, base)
     if pushed:
         return _landed(repo, branch, merged, result, base)

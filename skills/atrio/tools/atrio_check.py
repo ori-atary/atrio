@@ -77,6 +77,10 @@ try:
     import merge  # noqa: E402
 except ImportError:  # the check runs the probe through the merge tool's functions
     merge = None
+try:
+    import premerge  # noqa: E402
+except ImportError:  # the check reads a verdict's old_tests the way it does
+    premerge = None
 
 PRESENT, ABSENT = "present", "absent"
 STARTS, NOT_STARTS = "starts", "does not start"
@@ -90,7 +94,7 @@ NOT_CHECKED = ("Not checked: that the harness runs any hook; that a role skill's
 NOT_CANON = "a hook this check did not write: read it yourself"
 COPY_DIR = ".claude/atrio/tools"  # where /atrio puts the copy in an adopting project
 GUARD = "atrio_guard.py"
-UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py")
+UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py")
 ROLE_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task|SendMessage"
 HOOK = '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/%s" %s || exit 2'
 ROLE_HOOKS = ("hooks:\n"
@@ -332,7 +336,7 @@ def check(project, scratch, before=False):
         rep.add(".claude/atrio.json", PRESENT, True)
     roles = sorted(config["write_allowlist"]) if config and isinstance(config.get("write_allowlist"), dict) else []
 
-    # -- the copy: the four files as one unit, beside the guard the canonical hook names
+    # -- the copy: the five files as one unit, beside the guard the canonical hook names
     rel = guard_rel(project)
     folder = rel.rsplit("/", 1)[0]
     for name in UNIT:
@@ -1042,6 +1046,9 @@ def check_review(text, path):
         faults.append(("FAIL", "header: verdict is not one of %s" % ", ".join(merge._VERDICTS)))
     if not isinstance(rec.get("must_fix"), list):
         faults.append(("FAIL", "header: must_fix is absent or not a list"))
+    if "old_tests" in rec and (premerge is None or premerge.word_problem(rec["old_tests"])):
+        faults.append(("FAIL", "header: %s" % (premerge.word_problem(rec["old_tests"]) if premerge else
+                                               "old_tests cannot be read, premerge.py is not beside the check")))
     if not faults and merge.read_verdict(rec) is None:
         faults.append(("FAIL", "header: the merge tool does not count it (a PASS with a Must-fix, a stage-2 FAIL "
                                "with none, ceo_only outside must_fix, or a number repeated)"))

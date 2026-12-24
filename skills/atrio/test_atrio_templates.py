@@ -527,8 +527,9 @@ def test_the_review_record_has_the_merge_tools_header_and_no_other():
         sys.path.pop(0)
     text = template("review.md")
     rec = merge.parse_front_matter(text)
-    assert rec is not None and list(rec) == ["brief", "branch", "head", "stage", "verdict", "must_fix", "ceo_only"]
-    assert rec["must_fix"] == [] and rec["ceo_only"] == [] and rec["stage"] == "2"
+    assert rec is not None and list(rec) == ["brief", "branch", "head", "stage", "verdict", "must_fix", "ceo_only",
+                                               "old_tests"]
+    assert rec["old_tests"] == [] and rec["must_fix"] == [] and rec["ceo_only"] == [] and rec["stage"] == "2"
     assert merge.read_verdict(rec) is None, "an unfilled template must never count as a verdict"
     filled = dict(rec, brief="atrio-20261201-1", branch="issue/atrio-20261201-1-x", head="a" * 40,
                   verdict="PASS-WITH-MINORS")
@@ -756,6 +757,9 @@ def test_a_filled_review_record_holds_its_form(tmp_path):
         (r"<Pass or fail, in a line[^<>]*>", "Pass. Value and placement hold."),
         (r'<Numbered\.[^<>]*>', "None"), (r"<the header's word>, at <full head>", "PASS, at " + HEAD)])
     assert faults_of(check, text, path, "review") == []
+    allowed = text.replace("old_tests: []", "old_tests: [gone tools/test_a.py::test_b]")
+    assert faults_of(check, allowed, path, "review") == []
+    assert faults_of(check, allowed.replace("gone ", ""), path, "review"), "no word before the old test's name"
     assert faults_of(check, text.replace("## Should fix", ""), path, "review"), "a heading gone"
     assert faults_of(check, text.replace("**Verdict:** PASS", "**Verdict:** FAIL"), path, "review"), "verdicts differ"
 

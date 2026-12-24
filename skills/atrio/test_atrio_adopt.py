@@ -102,7 +102,7 @@ def test_the_hash_folds_crlf_to_lf(tmp_path):
     assert ad.folded_sha256(str(tmp_path / "a")) == ad.folded_sha256(str(tmp_path / "b"))
 
 
-def test_copy_puts_the_four_files_and_their_record(project):
+def test_copy_puts_the_five_files_and_their_record(project):
     out = []
     ad.copy(str(project), out=out.append)
     for name in ad.UNIT:

@@ -1,9 +1,9 @@
 """The copy of the guard's unit that travels with the /atrio skill (brief atrio-20261214-1, lane 1b).
 
-A release delivers `skills/` and nothing else, so `/atrio` copies the guard, its paths module, the merge tool and the
-setup check into a project from `skills/atrio/tools/`. Their home stays `tools/`, where this repository's own hook
+A release delivers `skills/` and nothing else, so `/atrio` copies the guard, its paths module, the merge tool, the
+checks before a merge and the setup check into a project from `skills/atrio/tools/`. Their home stays `tools/`, where this repository's own hook
 names the guard. This test fails when the two differ, compared with CRLF folded to LF (a Windows checkout may hold
-either), and when the skill's folder holds anything but the four.
+either), and when the skill's folder holds anything but the five.
 """
 import os
 from pathlib import Path
@@ -13,7 +13,7 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 HOME = REPO / "tools"
 COPY = REPO / "skills" / "atrio" / "tools"
-UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py")
+UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py")
 
 
 def folded(path):
@@ -29,7 +29,7 @@ def test_the_skills_copy_equals_its_home(name):
 
 
 @pytest.mark.real_checkout
-def test_the_skills_copy_holds_the_four_files_and_nothing_else():
+def test_the_skills_copy_holds_the_five_files_and_nothing_else():
     names = sorted(n for n in os.listdir(str(COPY)) if n != "__pycache__")
     assert names == sorted(UNIT)
 

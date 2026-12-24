@@ -6,6 +6,7 @@ stage: 2
 verdict: <PASS, PASS-WITH-MINORS or FAIL>
 must_fix: []
 ceo_only: []
+old_tests: []
 ---
 # Review: <branch> at <head8>
 
@@ -28,7 +29,9 @@ undone and did not say so, and an unexplained change to the contract are each a 
 ## Nice to have
 
 ## Evidence
-<The checks run, with their literal PASS and FAIL lines. High-assurance: the reviewer's own independent piece (§5).>
+<The checks run, with their literal PASS and FAIL lines. High-assurance: the reviewer's own independent piece (§5).
+Each old test that `premerge.py old-tests` names as fails, gone or stops: right or not, and why. Only the right ones go
+into the header's old_tests, each as its word and its name, as that program prints them.>
 
 ## Assumed and not checked
 **Assumed.**
