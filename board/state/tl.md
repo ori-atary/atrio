@@ -29,7 +29,7 @@ Last event covered: 2026-12-24 17:47 UTC: **0d3ecb9b is frozen for the free chai
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** a613850c21b6ecb48 (Opus), lane Reply, commits 1 and 2, since 17:14 UTC.
+- **Running:** a613850c21b6ecb48 (Opus), lane Reply (`issue/atrio-20261224-3-reply`), commits 1 and 2, since 17:14 UTC; told at 17:48 to end its phase (the drain). After the hand-over: resume it by its id, or a fresh one from the branch.
 - **Passed, to merge with point 2:** short piece 1 at 94f9464f15837ce53a1cb78da8be51fbbd73df4e, short piece 2 at 286f44395ea4e37fa9de354dbc9b6335b97a12ea. Reviews of short pieces: `review-short.md`, recorded by `mkrev4.py`.
 - **Shell:** b5ofnuzgd, the full suite; boqzr6x7u holds the test container until about 21:05 UTC (`<scratchpad>/tl/hold6.sh` by form 1).
 - **For a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
