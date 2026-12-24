@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 21:58 UTC: **the CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted, its lanes end for good. 2.9 = what is finished; 2.10 = three sessions, the TL builds.** Until 2.10's words stand, today's rules hold: I write no code. Seat generation 3.
+Last event covered: 2026-12-24 21:55 UTC: **the CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted, its lanes end for good. 2.9 = what is finished; 2.10 = three sessions, the TL builds.** Until 2.10's words stand, today's rules hold: I write no code. Seat generation 3.
 
 **NEXT, in this order:**
 1. **Merge what is finished (2.9: cut ready 26 December evening, safe 28; gauge and §8 unchanged, so no signing).** Serially, `tools/merge.py <branch> <full head> --brief <id>`, a Merging line first, CTO and Architect told (no push outside `board/`), "released" after:
@@ -31,7 +31,7 @@ Last event covered: 2026-12-24 21:58 UTC: **the CEO's yes (`/cto/49`, `board/dec
 
 ## Work in flight (agent task ids, brief ids)
 - **Told to commit and end, 21:51 UTC:** aa62b615a3ba29974 (Reply LIST), a71b0393c46b7df8b (Owed's fixture). When both have ended: refresh the backup bundle, stop the shell below, start merge a.
-- **Going on:** afec459d6969f7c89 (186), a062b0ecad8066bf9 (73), a7ef49914beadc5ac (A), a0e0e7f704872e319 (B).
+- **Told at 21:54 UTC to finish the phase, push, report in the last commit and end (the gauge's warning); wake each for the rest:** afec459d6969f7c89, `issue/atrio-20261223-1-short186`, building; a062b0ecad8066bf9, `-short73`, mending review 1; a7ef49914beadc5ac, `issue/atrio-20261223-1-premerge`, its design (also `<scratchpad>/larger-a/design.md`); a0e0e7f704872e319, `issue/atrio-20261223-6-log`, first part.
 - **Shell:** b9aueuq3r holds the test container until about 02:15 UTC (`<scratchpad>/tl/hold6.sh` by form 1).
 - **For a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
 - **When a place is free:** PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27, no live start); PR 13 once its conflict is cleared; MergeFast's page; a capped live test that a Monitor call reaches the hook; brief 6's "Left for the backlog" to the CTO; old worktrees.
