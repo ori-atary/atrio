@@ -35,6 +35,7 @@ In this order; class high; each its own head and its own fresh review. Contracts
 - **Fails if** the measured time does not fall: then the numbers go to the Architect, and the cut is not kept for its own sake.
 
 ## Dated lines
+- 2026-12-24 21:29 UTC Lane Reply: the Judge is held until the CEO's answer (atrio-20261223-1/cto/44). After LIST and BOOK the joined head gets its fresh review without a Judge; the measuring waits with the Judge. The new hour goes to the CTO after the answer.
 - 2026-12-24 21:29 UTC Lane Plan is parked, before any worker (atrio-20261223-1/cto/43): no new work whose only use is the planning in many steps until the CEO has answered. Running builders finish; the reply, the merge road, the record and the tests go on.
 - 2026-12-24 20:46 UTC Lane Reply: the bench reads the clock by three texts: "Not finished: the time ran out.", "There was no time left to start it." and "The time ran out before it was finished". Whoever rewords one tells the bench; the review checks it, and the Judge must not hide them.
 - 2026-12-24 20:45 UTC Lane Reply, commit 2 read by the Architect at 9fb0ce17 (atrio-20261224-3/architect/9; the design, part 12): the shape stands; one must-fix (a part that needed no building is told as merged) and four small ones went to LIST, which runs. Two points go into head 2 of lane Owed: an origin that did not answer, and the reason why a part could not be finished.
