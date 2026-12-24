@@ -3,14 +3,14 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most 150 lines and 10,000 characters. Longer
 form in git: `40f4019f`. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Last event covered: 2026-12-24, 19:52 local (the review of lane There's head answered; `/architect/166`).** Generation 3.
+**Last event covered: 2026-12-24, 20:08 local (lane Reply's commit 1 read; `/architect/167`).** Generation 3.
 **The merge road is free** (`atrio-20261223-5/tl/8`): I may push outside `board/`. Before lane Parts' next try the TL tells me; then I push nothing outside `board/` until "released". After Parts the TL names the pages whose date I correct; then lane Wait.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
 0. **The team engine** (brief `atrio-20261222-22`, built under `atrio-20261223-1`). Papers: the private folder `team-engine/`. `joined-2.md` is the lanes' contract, now to section 98 (only I change it; a later section wins). A change to the journal's fields also goes to the vscode Team Lead (`atrio-20261223-2/cto/1`). **The TL's head comes before all else.**
    (a) **Lane There, head `0d3ecb9b`** (local): read; its review is FAIL (one fault was my section 97's), and the head is **frozen for the free chain** (`/cto/36`; trial F; `gate-list.md` names its known roads), which waits for the CEO's sign-in. The mends go to lane Reply: `reply-new.md`, part 10. Owed before `main`: 98, point 2 (only an answer closes a question on which built work hangs).
-   (a2) **Lane Reply is being built** on that head (brief `atrio-20261224-3`): `team-engine/reply-new.md`, to part 10; the bars in part 5 and the measuring set are frozen; `gate-list.md` has its section. **Next from me: read its commits 1 and 2 on the TL's word.** An untrue sentence in the chain gets no mend of its own.
+   (a2) **Lane Reply is being built** on that head (brief `atrio-20261224-3`): `team-engine/reply-new.md`, to part 10; the bars in part 5 and the measuring set are frozen; `gate-list.md` has its section. **Commit 1, `5f8b93b0`, is read and right; next, on the TL's word, `5f8b93b0` to commit 2,** then the small commit (part 10, points 3 and 5 to 8).
    (b) `0c04b06d` stays out; the rest of 89 and the tests of `d75ce32e` come after lane There, before `main`. No exception to a STOP line (`gate-list.md`).
    (c) **After that:** 47 B alone, measured by role; section 90, C, B, A.
    (d) **Owed before `main`:** the private `owed-before-main.md`; lane Owed builds it. With the merge: `docs/architecture-rules.json` (the draft in `team-engine/`) with its `INDEX.md` line and a word in `docs/architecture.md`; `docs/project-map.md`.
@@ -41,13 +41,13 @@ form in git: `40f4019f`. Public: name a file outside the repository by a placeho
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/7`, `-22-22/architect/166`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/7`, `-22-22/architect/167`.
 
 ## Message ids handled since the last hand-over
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/68`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
-- The TL: `atrio-20261223-1/tl/` 217, 222, 225, 229, 230, 232, 236, 241, 246, 248, 256, 262, 263, 267, 269, 270, 273, 277, 279, 282, 285, 287, 290; `atrio-20261224-3/tl/3`, `/5`, `/6`, `/7`; `atrio-20261223-5/tl/5`, `/tl/8`; `seat/tl/40`, `/41`, `/44`, `/45`.
+- The TL: `atrio-20261223-1/tl/` 217, 222, 225, 229, 230, 232, 236, 241, 246, 248, 256, 262, 263, 267, 269, 270, 273, 277, 279, 282, 285, 287, 290; `atrio-20261224-3/tl/3`, `/5`, `/6`, `/7`; `atrio-20261223-5/tl/5`, `/tl/8`; `seat/tl/40`, `/41`, `/44` to `/46`.
 - Earlier ids: this file at `f9cd015a`, `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `2db4164` and `e7ba4108`, which names the older ones.
-- Next ids of mine: `-22-22/architect/167`; `atrio-20261224-3/architect/8`; `seat/architect/53`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/168`; `atrio-20261224-3/architect/8`; `seat/architect/53`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
