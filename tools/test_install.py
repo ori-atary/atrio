@@ -231,6 +231,20 @@ def tree(root):
     return sorted(os.path.relpath(os.path.join(d, f), root) for d, _, fs in os.walk(root) for f in fs)
 
 
+@pytest.mark.parametrize('dry_run', [False, True])
+def test_uninstall_never_advises_removing_the_checkouts_own_folders(fake_repo, cfg, dry_run):
+    os.makedirs(cfg)
+    install.make_link(os.path.join(cfg, 'skills'), os.path.join(fake_repo, 'skills'))
+    before, lines = tree(fake_repo), []
+    assert install.uninstall(fake_repo, cfg, out=lines.append, dry_run=dry_run) == 0
+    for name in install.skills_of(fake_repo):
+        named = [l for l in lines if link_of(cfg, name) + ':' in l]
+        assert len(named) == 1 and "this checkout's own folder" in named[0], lines
+        assert 'Do not delete it' in named[0] and 'Only the `skills` link that leads to it may go' in named[0], lines
+    assert not any('by hand if you do not want it' in l for l in lines), lines
+    assert tree(fake_repo) == before
+
+
 @pytest.mark.parametrize('flag', [(), ('--replace',)])
 def test_skills_folder_linked_to_checkout_is_never_moved(fake_repo, cfg, flag):
     os.makedirs(cfg)

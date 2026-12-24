@@ -808,7 +808,7 @@ def uninstall(repo, cfg, out=print, dry_run=False):
         out('The config folder %s is inside this checkout (%s). Nothing was changed. Choose a config folder outside it.'
             % (cfg, repo))
         return 1
-    removed, left = [], []
+    removed, left, own = [], [], []
     current = []
     try:
         (_, this_prof), other_gen = detect_generation(repo)
@@ -834,6 +834,9 @@ def uninstall(repo, cfg, out=print, dry_run=False):
                 left.append(NOT_KNOWN % link + ', and it leads nowhere now. Left as it is.')
             elif listed and not os.path.lexists(link):
                 out('  %s: not installed' % link)
+            elif listed and classify(link, os.path.join(repo, 'skills', name), repo) == 'in-checkout':
+                own.append("Left %s: it is this checkout's own folder. Do not delete it. Only the `skills` link "
+                           'that leads to it may go.' % link)
             elif listed:
                 left.append('Left %s: it is not a link to this checkout or to a release of ours.' % link)
         for link in ours:
@@ -854,6 +857,8 @@ def uninstall(repo, cfg, out=print, dry_run=False):
     out(head if removed else 'Removed nothing.')
     for r in removed:
         out('  ' + r)
+    for l in own:  # ahead of the heading below, whose advice must never cover the checkout's source
+        out(l)
     if left:
         out('Left in place (for any of these, remove it by hand if you do not want it):')
     for l in left:
