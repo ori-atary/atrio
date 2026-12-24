@@ -1,20 +1,17 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-25 00:20 local. Last status: 2026-12-24 21:30 (the performance page, private).
+Refreshed: 2026-12-25 01:50 local. Last status: 2026-12-24 21:30 (the performance page, private).
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-41. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-Six choices for 2.10, all on one private page, "ATRIO 2.10 directive".
+Nothing waits for him now.
 
-- **CEO-35: the words of 2.10,** the standard and the five role pages. Advice: yes, as drafted. Until then: no `/atrio` window.
-- **CEO-36: 2.9.** Advice: no release of its own; what is finished goes to `main`, and 2.10 is the next release. Until then: 2.9 goes on as planned.
-- **CEO-37: the guard lets the Team Lead write code** in his own worktree, and the merge tool lets him merge what he built once a fresh reader passed it. Advice: yes, with a short `/atrio` window first, at a guess on 26 December, that adds the one line; so the new way is tried on three real pieces before the words change. Until then: the program is merged and opens nothing.
-- **CEO-38: README and the vision page** say that author and merger always differ. Advice: the CTO drafts the changed sentences, he reads them. Until then: both stay as they are.
-- **CEO-39: the archive** (`2026-12-25-direction-a-clean-repository-later.md`): public and locked, or private. Advice: public and locked. Not urgent.
-- **CEO-40: the sign-in on the Linux side, also for the live test of the hand-over.** He gave it for the benchmark runs. 2.10 changes the hand-over, so one live test of it is owed (`docs/releases.md`). Advice: yes, the same sign-in; he types nothing. Until then: the two changes of the hand-over are not switched on, and the main window waits. Needed by about 27 December.
+Coming: CEO-41, the words of 2.10 once more, mended on his notes, with the process from testable to trustworthy.
+
+Answered: CEO-35 to CEO-40, 2026-12-25: the words not yet; 2.9 without its own release; the short window yes; the CTO drafts README and vision; the archive public and locked; the Linux sign-in for the live test yes (`2026-12-25-answers-on-2-10-relayed-not-yet-confirmed.md`).
 
 Coming: the design, on paper, of our own test of a changing project (item 187, `2026-12-24-request-a-test-of-a-changing-project.md`), by the evening of 25 December; the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
