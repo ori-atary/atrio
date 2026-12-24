@@ -67,3 +67,64 @@ yesterday is valid today. The page still loads nothing from the network.
 
 **Left open, yours to decide, and say what you chose:** how the ceiling looks instead. Look at the three examples in a
 browser, in both themes, before you call it done.
+
+---
+
+# Two larger pieces: the requests
+
+Written by the CTO, 2026-12-24, for `atrio-20261223-1/cto/48`. The same rules hold as at the top of this file. Each
+piece goes whole to one fresh worker.
+
+## Request A (core): what a merge must not let through, checked before it
+
+**Why.** Two kinds of fault pass a green test run. A change can break what stood before and mend the old test with it,
+so that nothing is red. And a text that must never be public (another project's inside, a person's data, a machine's
+path) can stand in a change that is otherwise right. Once it is merged and pushed here, it is public for good.
+
+**True at the end**
+1. Before a merge, the tests of the integration branch as they stood there run against the new code. An old test that
+   fails, or that the change took away or weakened so that it no longer runs, is named, one line for each.
+2. An old test may change for a good reason. Then the merge goes on only where the review of that very head says so for
+   that test, by name. A silent change never passes.
+3. The lines that the change adds, its file names, its commit messages and its branch name are searched for private
+   text. What counts as private comes from a list outside the repository, so the list itself is never published. A hit
+   stops the merge and says where it stands, without printing the private text into any tracked file or commit message.
+4. Without such a list the search says plainly that it did not look. It never says "clean" there.
+5. The merge tool runs both by itself, and each can be run alone beforehand by whoever builds or reviews.
+6. A project that adopts ATRIO and uses the merge tool gets both. A project whose tests cannot be run for single files
+   gets a plain sentence on what was not checked, and its merges go on as today.
+
+**Must stay.** Every refusal, exit code, lock and record of the merge tool as it is today; the merge pushes exactly what
+was tested. No merge gets faster by checking less. A hung or killed run leaves nothing on the integration branch.
+`docs/merge-tool.md` says what the tool now does.
+
+**What to know.** This is the road by which every change reaches every project on a machine: treat it as core. A design
+of about ten lines goes to the Architect before the first line of code. The parked team engine holds one form of both
+checks; learn from it, and do not take over what only the engine needs.
+
+**Left open, yours to decide, and say what you chose:** how a weakened old test is recognised, and where the review's
+word on a changed test stands. Take the form that is hardest to pass by oversight.
+
+## Request B: one log of every decision
+
+**The owner's wish,** from his request of 2026-12-23
+(`board/decisions/2026-12-23-request-status-skill-panel-and-decision-log.md`): one log of every decision of the project,
+which he calls core. Today there are about 200 files and no list.
+
+**True at the end**
+1. One command finds any decision by a word, by the request it belongs to, or by its date, and shows in one line each
+   what was decided and in which file it stands.
+2. A person who was not there can read the log of a month from top to bottom and understand what was decided and why it
+   was asked, without opening a file.
+3. A program writes the log. Nobody keeps it by hand, and running it twice changes nothing.
+4. What the program guessed is marked as a guess; what it did not find is shown as missing.
+5. A decision that git does not track is never written into the log, not even its name. The one who runs it is told.
+
+**Must stay.** No old decision file changes. The merge tool and the board's check work as today. Where a project has
+none of the new fields, everything works as before.
+
+**What to know.** The brief `atrio-20261223-6` holds the design, the hard lines and the checks for this lane: its lane A,
+with points 2, 3, 4 and 8 of its Definition of Done. They hold here. It is built on the passed head of the asks program,
+whose files it shares.
+
+**Left open, yours to decide, and say what you chose:** how the one line is made for old files that have no summary.
