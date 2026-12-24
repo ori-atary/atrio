@@ -9,7 +9,7 @@ Last event covered: 2026-12-24 18:01 UTC: **handed over in place. 0d3ecb9b is fr
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5.
    - **FROZEN for the free chain (`/cto/36`): 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45.** Read by the Architect; review FAIL with two untrue reply lines on rare roads, nothing wrong merged (`board/reviews/issue-atrio-20261223-1-there-0d3ecb9b.md`): no seventh round, lane Reply mends them, no merge to `main` before. The full suite runs on it since 17:14 UTC (61 files expected). No kill file while only the task command differs from 505dc40b.
    - The whole free chain by `gate-list.md` with trial F **waits for the CTO's word "signed in" (CEO-30; hour unknown)** and a green suite.
-   - **Lane Reply** (`issue/atrio-20261224-3-reply`, LOCAL, on 0d3ecb9b). **First act after the boot: spawn a fresh worker (Opus) on `<scratchpad>/tl/briefs/reply1b.md`** (commit 2 to its end, from 38793eed). Then: commits 1 and 2 to the Architect; a third worker for the small commit (`reply-new.md`, part 10 whole; `try-95/sent98.py`) and the Judge (parts 3, 4, 6; brief to write; it never sees `<scratch>/reply-set`); a fresh review; the measuring on the frozen page. Owed when commit 2 stands: real lines to the bench (`tl/10`), the new book lines to the vscode TL (lane file). Told: 03:00 local, safe 25 December 15:00.
+   - **Lane Reply** (`issue/atrio-20261224-3-reply`, LOCAL, on 0d3ecb9b). A fresh worker takes commit 2 to its end from 38793eed (`<scratchpad>/tl/briefs/reply1b.md`). Then: commits 1 and 2 to the Architect; a third worker for the small commit (`reply-new.md`, part 10 whole; `try-95/sent98.py`) and the Judge (parts 3, 4, 6; brief to write; it never sees `<scratch>/reply-set`); a fresh review; the measuring on the frozen page. Owed when commit 2 stands: real lines to the bench (`tl/10`), the new book lines to the vscode TL (lane file). Told: 03:00 local, safe 25 December 15:00.
    - **One more untrue sentence in the chain is not mended singly:** tell the CTO, go on to Reply. Every other STOP line holds.
    - Frozen and kept: 505dc40bffeaa1022252d0d08732eff019fc23a4 on `issue/atrio-20261223-1-never`. All of `<scratch>/step0` stays UNTOUCHED.
    - Owed before `main`: "parts before the line `started`" of 0c04b06d, d75ce32e's tests, section 89, point 5; `<private>/team-engine/chain-505dc40b-by-helpers.md`, `owed-before-main.md`.
@@ -29,7 +29,7 @@ Last event covered: 2026-12-24 18:01 UTC: **handed over in place. 0d3ecb9b is fr
 - Keep the 12 unmerged local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **Running:** no agent. a613850c21b6ecb48 (Reply, first worker) ended at 223k tokens: do not wake it.
+- **Running:** a8702f78a18b9ad28 (Opus), lane Reply, commit 2 to its end (`reply1b.md`), since 18:01 UTC. a613850c21b6ecb48 (Reply, first worker) ended at 223k tokens: do not wake it.
 - **Passed, to merge with point 2:** short piece 1 at 94f9464f15837ce53a1cb78da8be51fbbd73df4e, short piece 2 at 286f44395ea4e37fa9de354dbc9b6335b97a12ea. Reviews of short pieces: `review-short.md`, recorded by `mkrev4.py`.
 - **Shell:** b5ofnuzgd, the full suite; boqzr6x7u holds the test container until about 21:05 UTC (`<scratchpad>/tl/hold6.sh` by form 1).
 - **For a quiet PC or `--on-github`:** PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal at the merge).
