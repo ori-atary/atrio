@@ -131,7 +131,7 @@ tool runs the suite here, as before: that is the spare way, for when GitHub cann
 
 **The order of a run:**
 
-1. Every check that comes before the suite, as without the flag.
+1. Every check that comes before the suite, as without the flag, the old tests among them.
 2. The merge commit is made now, before its check, and pushed as the new branch `issue/candidate-<slug>` (the passing
    branch). The push starts `.github/workflows/check.yml`. The commit is public from here on, green or not. Its
    message says that the check was GitHub's.
@@ -273,7 +273,7 @@ missing or malformed does not count. Only `.md` files directly inside `board/rev
     ---
 
 `stage` is 1 or 2. `must_fix` holds finding numbers; `ceo_only` (optional) lists the security or data-loss ones and
-must be a subset. A PASS or PASS-WITH-MINORS with a Must-fix, and a stage-2 FAIL with none, do not count. The tool
+must be a subset. `old_tests` (optional) allows named old tests to change ("The old tests"). A PASS or PASS-WITH-MINORS with a Must-fix, and a stage-2 FAIL with none, do not count. The tool
 matches on the front matter; the file name is for people. A review written as a page with no front matter is
 therefore no verdict, however clearly its text says PASS: the header comes first in the file, and the reviewer's
 findings follow it (seen on the eleventh merge). Two files for one branch and head is a refusal (with
@@ -308,6 +308,104 @@ findings follow it (seen on the eleventh merge). Two files for one branch and he
 `paths` are exact repository paths, written bare: `[skills/atrio/SKILL.md]`. A quoted item is read with its quotes
 and matches no path, so that go does not count (seen on the tool's second merge). A go without `branch` and `head`
 does not count yet.
+
+## The checks before a merge
+
+Two kinds of fault pass a green suite: a change that breaks what stood before and mends the old test with it, and a
+text that must never be public. `premerge.py`, beside the tool, looks for both. The merge tool runs both by itself,
+and each can be run alone by whoever builds or reviews, from the branch's worktree:
+
+    python tools/premerge.py private
+    python tools/premerge.py old-tests
+
+Each holds the commit checked out there (`--head`) against origin's integration branch as last fetched (`--base`).
+Exit 0 means nothing was found or nothing was looked at, and the output says which; 2 means something was found; 1 is
+an error. Neither writes into the repository.
+
+### Private text
+
+**Run `private` before each push of a branch.** A branch on a public repository is public from its first push, not
+from its merge, so the search inside the merge tool is only the net below. A hit says whether the commit is already on
+origin. If it is, the text is out: taking it out of the branch is not enough, and the owner must be told.
+
+- **What is searched:** the branch's name, and for each commit by itself its message, the names of the files it adds and
+  the lines it adds. So a line that a later commit removes again is found. The merge commit's own message is searched
+  as well.
+- **The list** says what is private. It is `atrio/private-text.txt` in the Claude Code config folder
+  (`CLAUDE_CONFIG_DIR`, else `~/.claude`), outside every repository, and it is never published. UTF-8, one entry per
+  line; `#` starts a comment line:
+
+      # found anywhere in a line, in any letter case, with either slash
+      Example Customer Ltd
+      C:/Users/someone
+      # a regular expression, for whole words or for patterns
+      re:\bacme\b
+      [except acme-website]
+      # not searched for in the project whose main checkout is the folder acme-website
+      Acme
+      [all]
+      # searched for everywhere again
+
+- **A hit** names the entry's line in the list and the place, never the text. A file name that itself holds a hit is
+  given by its number in the commit.
+- **Without a list,** with an empty one, or when every entry is excepted, the tool prints `private text: NOT SEARCHED`
+  with the reason, and the merge goes on. A list that cannot be read, holds a malformed entry or lies inside the
+  repository refuses the merge.
+- **Not found:** text broken over two lines, encoded or compressed text, and anything the list does not name. A commit's
+  author and committer are not searched. What the roles push straight to `main` (the board, docs) never passes this
+  tool.
+
+### The old tests
+
+The tests of the integration branch, as they stand there, run against the merge result, before the suite (with
+`--on-github` before the passing branch is pushed). They run in clones inside the run's scratch folder, so the tree
+that is merged is not touched.
+
+1. The names of all tests are listed on the base and on the merge result.
+2. The merge result's test side is put back to the base's state: `test_*.py`, `*_test.py` and every other file that holds
+   tests on the base, `conftest.py`, `pytest.ini`, a changed pytest part of `pyproject.toml`, `setup.cfg` or `tox.ini`,
+   and everything under a folder named `tests`, `test`, `fixtures` or `testdata`.
+3. The old versions of the changed and removed test files run. When a file beside the tests changed, all old test files
+   below the folder it serves run; for a changed file at the root that is the whole suite.
+4. An old test that does not pass there is run on the base too. One that was red or skipped there already is listed as
+   not compared, and stops nothing.
+5. The new versions of the same files run once, to see which of them are skipped now.
+
+Each old test that no longer holds is named, one line for each:
+
+| Word | Meaning |
+|---|---|
+| `fails` | its old version passes on the base and not on the new code |
+| `gone` | it is no longer among the tests; a renamed test is gone too |
+| `stops` | it passed, and is skipped or expected to fail now |
+
+A name stands for a test function with all its cases. A function that lost only some of its cases is `gone`, and the
+line says how many.
+
+**The review's word.** Such a test stops the merge unless the verdict the merge rests on allows it, by word and by name:
+
+    old_tests: [fails tools/test_a.py::test_x, gone tools/test_b.py::TestC::test_y]
+
+The refusal and the run alone both print the line for the case that every one is right. The reviewer decides for each
+test; the TL copies the reviewer's answer. Another word, a pattern, a file's name alone or a waiver allows nothing, and a
+verdict counts for its own head only. A name that holds a comma or a square bracket cannot be written there. The merge
+commit names what was allowed. After a move of the board during a run, the old tests marked `real_checkout` run again and
+the word is read again.
+
+**Not seen:**
+- A changed test whose old version still passes stops nothing, even when the new one asks for less. The output lists
+  the file ("changed, their old versions pass"), and the review reads the difference.
+- An unchanged test that the new code makes skip, and a helper outside the places in step 2.
+- A project that keeps its tests in the same files as its code: the old file brings the old code back.
+
+**A docs-only branch** that changes nothing on the test side runs no old tests: it has no review that could allow one to
+change. For the same reason a project's tests belong in the code class, not among its docs.
+
+**A project whose required check is not a pytest command,** or where pytest cannot list the tests on the base, gets the
+sentence `old tests: NOT CHECKED, the required check cannot be run for single files`, and its merges go on. A project's
+own pytest command is checked with no further setting.
+
+**A limit:** with `--on-github` the old tests still run on this computer, those that start or end processes among them.
 
 ## The acceptance conditions as the tool applies them
 
@@ -375,6 +473,10 @@ fast-forward the main checkout. A busy lock is not a refusal either: it prints `
 - **Text outside the allowed set** in a CEO-gated, governing or instruction file of the merge result, whether or not
   the branch touched it: any character but printable ASCII, TAB, LF, CR directly before LF and the few the config
   allows, or a file that is not strict UTF-8. See below.
+- **Private text** in what the branch adds or in the merge commit's message, or a private list that cannot be used.
+- **An old test** that fails, is gone or stops, without the review's word on it by name; a verdict whose `old_tests` is
+  out of form; old tests that time out, or a pytest that does not come to its end on them.
+- **No `premerge.py` beside the tool.**
 - **A guard that does not start** on the merge result: the guard entry is missing, crashes, denies or prints on a
   harmless call, or does not answer in time. See below.
 - The merge result changes a name the branch's own diffs do not show, or fails the same path checks.
@@ -620,7 +722,8 @@ all of this holds:
    suite ran stops the merge.
 4. The new result differs from the tested one exactly as the new base differs from the tested base, entry for
    entry, with modes and object ids.
-5. The tests marked `real_checkout` pass on the new tree and leave it unchanged (below).
+5. The tests marked `real_checkout` pass on the new tree and leave it unchanged (below), the old versions of them that
+   ran before the suite run again, and the review's word on old tests still holds.
 
 Then it pushes the new merge commit, which names both bases. If that push is rejected too, it starts again from the
 fetch, always against the base the suite ran on: at most three rebuilds in one run, then exit 3.
@@ -667,7 +770,8 @@ lists tracked files or opens a path under `board/` marks it.
 
 It names the brief, the branch, the head, the verdict file (or "none (docs-only branch)"), each waiver and go file it
 relied on, and the suite's literal result line (with `--on-github`, in its place GitHub's check and the passing branch,
-with no test count). A run with `--local-branch` adds `Branch taken from: this repository,
+with no test count). A line before that one counts the old tests that ran, and one more names each old test the review
+allowed. A run with `--local-branch` adds `Branch taken from: this repository,
 not origin`.
 
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's

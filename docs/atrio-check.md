@@ -1,8 +1,9 @@
 # The setup check: `atrio_check.py`
 
 The check lives beside the guard, as one unit with it: the guard (`atrio_guard.py`), its paths module
-(`atrio_paths.py`), the merge tool (`merge.py`) and the check. In this repository they are in `tools/`. In an
-adopting project `/atrio` copies the four into `.claude/atrio/tools/` (`skills/atrio/atrio_adopt.py`, since
+(`atrio_paths.py`), the merge tool (`merge.py`), its checks before a merge
+(`premerge.py`) and the check. In this repository they are in `tools/`. In an
+adopting project `/atrio` copies the five into `.claude/atrio/tools/` (`skills/atrio/atrio_adopt.py`, since
 2026-12-14); so far that has run in a scratch project and in the tests' fixtures, and in no real project. Run it
 from the copy:
 
@@ -136,7 +137,7 @@ the intake's. `/atrio` fills it at the intake: how it does so is lane K's.
 
 | Form | Known by | What must hold |
 |---|---|---|
-| A review record | a `verdict`, `stage` or `must_fix` key in its header, or a title that starts "# Review:" | the header as the merge tool reads and counts it (the check calls the merge tool's own reader); a title with the header's branch and the first eight characters of its head; "What this change does" and "Read"; a "Stage 1" line that opens with Pass or Fail and agrees with the verdict; the headings "Must fix", "Should fix", "Nice to have" and "Evidence", the first and the last never empty ("None" where there is nothing); "Not checked"; a closing verdict line with the header's word and its full head; the Must-fix numbers the same in the header and the body |
+| A review record | a `verdict`, `stage` or `must_fix` key in its header, or a title that starts "# Review:" | the header as the merge tool reads and counts it (the check calls the merge tool's own reader), `old_tests` in its form where it stands; a title with the header's branch and the first eight characters of its head; "What this change does" and "Read"; a "Stage 1" line that opens with Pass or Fail and agrees with the verdict; the headings "Must fix", "Should fix", "Nice to have" and "Evidence", the first and the last never empty ("None" where there is nothing); "Not checked"; a closing verdict line with the header's word and its full head; the Must-fix numbers the same in the header and the body |
 | A decision file | `kind: go` or `kind: waiver`; or a header with `kind` and `date` and no `id` | a date; the CEO's words quoted; and for a go or a waiver, that the merge tool's own reader counts it |
 | A brief | an `id` key in its header, or a title that starts "# Brief " | the header's `id`, `from`, `to`, `date` and `form`; the id as the file's name, or the id and a dash and a suffix that does not begin with a digit and does not make the name another id; the title "# Brief <id>: ..."; the six parts of the short form, and the five more of the full one; "Not authorised:" with words after it; a budget with its unit, or "none"; each grounding fact with exactly one of the five marks, and "check:" on an inferred or unverified one; "Default:" on each decision; a high-assurance brief is never short. A brief with `kind: consult` is checked for its header and title only. Its acceptance, once there: the heading with its time, "Accepted" or "Sent back" on a named report, and the lines Met, Limits accepted, Spend (two numbers and a unit) and Findings filed |
 | A lane file | a title that starts "# Lanes of brief" | the title's id as the folder's name; "Challenge"; the five parts of a full brief's half, all or none; the heading "Lane states"; and for its report, once there, the six lines, with two numbers and a unit in "Cost" |
