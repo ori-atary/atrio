@@ -4,13 +4,13 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 09:24 local: `-22/architect/144`, the words for the standard are drafted; consult `-22-6` taken to its section 16 (`-22/cto/56`); the CEO has the plan (CEO-24) and waits for nothing else. THE FIRST LONG RUN ENDED at 09:11 (all told); the plan for the public trial is with the CEO as CEO-24 (private page "Public trial plan", https://claude.ai/artifact/L6CfhkDsSy1ThnW3rUDVQt; private `public-benchmark/plan.md`).
+Last event covered: 2026-12-24 09:25 local: the books of the long run are read by the gate list (private `long-test/gate-c-1b-by-helper.md`, not for the builders); ruling `-22/cto/57`; consult `-22-6` taken to its section 16 (`-22/cto/56`); the CEO has the plan (CEO-24) and waits for nothing else. THE FIRST LONG RUN ENDED at 09:11 (all told); the plan for the public trial is with the CEO as CEO-24 (private page "Public trial plan", https://claude.ai/artifact/L6CfhkDsSy1ThnW3rUDVQt; private `public-benchmark/plan.md`).
 
 ## First, after a boot
 1. **THE RESULT OF THE LONG RUN IS SEALED FROM ME:** the bench TL tells it to the CEO in the window "ATRIO bench team leader". I never ask for it. Only his word changes the seal. Then his direction.
 2. **Two faults of the closing reply** beside "It broke": it counts only its last start; a built wish stands as "not done" (ruling `-22/cto/53`). Designed (`joined-2.md`, section 92; trial F in `gate-list.md`); a fresh builder adds them to the head in work; then one review, one suite, one free chain, one kill file on the last head (`tl/261`).
 3. **NO FURTHER COUNTED RUN** before that chain is clean, with one task more (`-24/cto/63`, `/cto/65` to `/cto/67`).
-4. **A helper reads the engine's books by the gate list** (agent `a5c4fcc5027338154`, since 09:18). Its new faults go to the Architect and the TL in general terms only: the books hold the tasks' content.
+4. **Three more mends before the next counted run** (`-22/cto/57`, points 1 to 3), in the same last head and free chain; points 4 to 6 after it. Lines 2, 3, 5 and 10 of the gate list need git and are not read yet: the bench answers them (`-24/cto/69`).
 5. **On his yes to CEO-24:** record it; a brief `atrio-20261224-2` to the bench (steps 1 and 3 of the plan: rules on paper, first contact) and one to the TL for the three gaps (section 90, order in `-22/cto/46`) and the adapter. Before it: no run, no download, no letter to a benchmark's authors.
 6. **The context rule (CEO-23):** rulings `-22/cto/55` and `/cto/56` on consult `-22-6` (section 16 is its last word): long commands in parts under four minutes and the hand-over form from the next lane; no end size; no wake over 200,000; no guard now. MINE: the words for STANDARD §5 and §8 are drafted (private `team-engine/words-185.md`; one pinned test changes with them): to the CEO as an ask with the governing texts of 2.9; about 31 December the count again with the script in private `reload-count/` (good: sub-agents under 8 %, was 16.0 %).
 
@@ -41,20 +41,20 @@ Last event covered: 2026-12-24 09:24 local: `-22/architect/144`, the words for t
 8. **Later, with him:** fresh role windows; this machine's skills; item 170; `docs/vision.md`; the first outside user; the launch.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/30`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next `-22/cto/57`, `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): next `-24/cto/69`, `-10/cto/14`, `-14/cto/48`.
+- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/31`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
+- **Architect** ("Atrio architect agent"): next `-22/cto/58`, `-19/cto/2`, `-20/cto/4`.
+- **bench TL** ("ATRIO bench team leader"): next `-24/cto/70`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- My helper on the gate list (above). No timer runs.
+- No helper of mine runs. No timer runs.
 - Briefs: `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent. Where each stands: `board/BOARD.md`.
 
 ## Messages received, not yet handled
 - None.
 
 ## Messages sent, not yet acknowledged
-- None.
+- `-22/cto/57` (the Architect), `atrio-20261223-1/cto/30` (the TL), `-24/cto/69` (the bench).
 
 ## Message ids handled since the last hand-over
 - Up to: `seat/architect/43`; `atrio-20261222-22/architect/144`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/114`; `seat/tl/42`; `atrio-20261223-1/tl/265`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-2`.
