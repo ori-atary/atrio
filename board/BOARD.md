@@ -1,16 +1,17 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-24 18:21 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
+Refreshed: 2026-12-24 21:09 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-32. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
 - **CEO-30: one sign-in on the Linux side,** for the free practice of the engine this afternoon and the engine's half of first contact. He is away from home (told at 16:52), so it waits for his return; other work goes on. The practice does not start before it.
-- **CEO-31: does 2.9 go out without the new engine?** The engine is still being tested; it would come in 2.10 if the public trial speaks for it. 2.9 then holds the finished lanes and the texts that are true without the engine, and his other project can adopt it sooner. It changes his yes of 22 December, whose 2.9 had the engine in it (`2026-12-22-yes-2-9-the-trio-stays-the-meetings-go.md`). Recommended: yes. Without an answer the lanes are merged and the words are written meanwhile, but nothing is released.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
+
+Withdrawn by the CTO at 21:09 on 2026-12-24, before an answer: CEO-31 (2.9 without the new engine). One of its reasons was wrong. The question comes back on 25 December under a new number, after the Architect has weighed it again.
 
 Answered: CEO-29, 2026-12-24: yes (`2026-12-24-yes-packages-for-slopcodebench.md`).
 

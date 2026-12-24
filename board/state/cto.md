@@ -4,10 +4,10 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 19:47 local, all told to him: CEO-31 IS ASKED (2.9 without the engine? `-22/architect/162`, private `team-engine/consult-29-without-engine.md`; I advise yes); HE IS NOT AT HOME, the sign-in comes later, hour unknown; TL and bench know, and lane Reply starts before the chain (`atrio-20261223-1/cto/35`, `/36`); `atrio-20261223-1/tl/291`: head 0d3ecb9b is frozen for the chain (review FAIL, two untrue lines on rare roads, left to lane Reply by `/cto/36`; the owner's changes set aside: `/cto/39`; all mended before `main`); suite green, THE CHAIN WAITS FOR THE SIGN-IN ALONE; CEO-30, THE SIGN-IN, IS ASKED (13:23): on his "done" write "signed in" to TL (the chain waits for it, `tl/275`) and bench; lane Reply builds, by the TL's guess done at 04:00, safe 25 December 15:00; THE CLOSING REPLY GETS A NEW SHAPE, first lane of `atrio-20261224-3` (`/cto/5`, `/cto/6`: the reader's bar), before any counted run; CEO-29: YES (`2026-12-24-yes-packages-for-slopcodebench.md`), the bench has the word (`/cto/8`); S plain waits for the sign-in alone; both looks at the owner's grasp are done and told to him (record: `-24/cto/76`), the new reply now has a reason beside each decision and at most 18 lines before "The rest" (`-22/architect/157`). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
+Last event covered: 2026-12-24 21:09 local, all told to him: CEO-31 IS WITHDRAWN: my reason was wrong, the full cut KEEPS the engine; the Architect weighs again by 25 December noon (`-22/cto/70`: 2.9 when the engine is ready, not after the trial), then CEO-32; HE IS NOT AT HOME, the sign-in comes later, hour unknown; TL and bench know, and lane Reply starts before the chain (`atrio-20261223-1/cto/35`, `/36`); `atrio-20261223-1/tl/291`: head 0d3ecb9b is frozen for the chain (review FAIL, two untrue lines on rare roads, left to lane Reply by `/cto/36`; the owner's changes set aside: `/cto/39`; all mended before `main`); suite green, THE CHAIN WAITS FOR THE SIGN-IN ALONE; CEO-30, THE SIGN-IN, IS ASKED (13:23): on his "done" write "signed in" to TL (the chain waits for it, `tl/275`) and bench; lane Reply builds, by the TL's guess done at 04:00, safe 25 December 15:00; THE CLOSING REPLY GETS A NEW SHAPE, first lane of `atrio-20261224-3` (`/cto/5`, `/cto/6`: the reader's bar), before any counted run; CEO-29: YES (`2026-12-24-yes-packages-for-slopcodebench.md`), the bench has the word (`/cto/8`); S plain waits for the sign-in alone; both looks at the owner's grasp are done and told to him (record: `-24/cto/76`), the new reply now has a reason beside each decision and at most 18 lines before "The rest" (`-22/architect/157`). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 ## First, after a boot
-1. **CEO-25 is being carried out** by the consult above: five real short pieces the plain way, by the TL, each with a fresh review whose findings are written down; then the words for 2.9 to him. What the trial decides: private `long-test/ask-ceo-25.md`. Two passed in 19 and 34 minutes; their reviews found five must-fixes that the tests did not show: the review stays; three more after Asks1. On his yes to CEO-31 tell the TL (order: the consult's section 5) and bring him the words (private `team-engine/words-29.md`, read, good).
+1. **CEO-25 is being carried out** by the consult above: five real short pieces the plain way, by the TL, each with a fresh review whose findings are written down; then the words for 2.9 to him. What the trial decides: private `long-test/ask-ceo-25.md`. Two passed in 19 and 34 minutes; their reviews found five must-fixes that the tests did not show: the review stays; three more after Asks1. Then bring him CEO-32 and, on his yes, the words (private `team-engine/words-29.md`, read, good).
 2. **The faults of the closing reply:** single mends (`joined-2.md`, sections 91 to 94) are in work for today's chain: one review, one suite, one chain, one kill file on the last head.
 3. **NO FURTHER COUNTED RUN** before that chain is clean, with one task more (`-24/cto/63`, `/cto/65` to `/cto/67`).
 4. **After today's head:** points 4 to 6 of `-22/cto/57` and the five smaller findings of `/cto/59`; the four gate lines in git are clean.
@@ -24,7 +24,7 @@ Last event covered: 2026-12-24 19:47 local, all told to him: CEO-31 IS ASKED (2.
 - **THE PANEL'S TWO QUIET SETTINGS ARE SET** (CEO-14: `atrio.pollSeconds` 300, `atrio.activityHours` 1, user settings of VS Code); I take both out after the last timed run (counted runs are still to come).
 - **The API key stays closed,** but for the stand-in for the owner. Paid extra usage of the plan may be used (CEO-11); one line to him when a run first passes the limit.
 - **MY REPORTS TO HIM, FROM NOW ON, FIVE LINES** (about 120 words): where we are going; where we are (last proven, next, when); what changed and why; what he can turn, with advice and what happens if he says nothing; what we do not know or what went wrong. All else only when he asks.
-- **To him, always:** each delay within the hour, times marked as guesses, plain words, no token figures (multiples are fine). Every message ENDS WITH THE REMINDER LINE from `board/BOARD.md`, "Decisions waiting" (CEO-30 and CEO-31 are open; next CEO-32). Each new ask goes there first.
+- **To him, always:** each delay within the hour, times marked as guesses, plain words, no token figures (multiples are fine). Every message ENDS WITH THE REMINDER LINE from `board/BOARD.md`, "Decisions waiting" (CEO-30 is open; next CEO-32). Each new ask goes there first.
 - **`/atrio-status`** is not built yet (lane B of `-6`). **The performance page** he asked for at 18:00 stands (private `performance/`): update it at the same link when an upgrade is measured.
 - **The panel 0.8.0 is released,** not installed here. He installs it ONLY ON MY WORD, when no timed run goes: all roles save, a window with no role installs, the role windows reload.
 - **NEVER COMMIT:** brief `-24`, consult `-20`, and the four untracked decisions of 2026-12-22 and 23 whose names hold `long-test`.
@@ -42,7 +42,7 @@ Last event covered: 2026-12-24 19:47 local, all told to him: CEO-31 IS ASKED (2.
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/40`, `atrio-20261224-3/cto/7`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next `-22/cto/70`, `-19/cto/2`, `-20/cto/4`.
+- **Architect** ("Atrio architect agent"): next `-22/cto/71`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/77`, `atrio-20261224-2/cto/11`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
@@ -72,7 +72,7 @@ Last event covered: 2026-12-24 19:47 local, all told to him: CEO-31 IS ASKED (2.
 - When he can install 0.8.0; when this PC is ready for his other project; after the last run, the line that signs out.
 
 ## Honest misses
-- 2026-12-24: the forecast of the long run was half of what it took. Older: git.
+- 2026-12-24: CEO-31 rested on a cut I had not looked up; the forecast of the long run was half of what it took. Older: git.
 
 ## Lessons
 - Look a claim up before telling it. Double a forecast that rests on small tasks.
