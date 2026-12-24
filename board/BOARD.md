@@ -1,13 +1,13 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-24 12:03 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
+Refreshed: 2026-12-24 12:05 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
 
 ## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-29. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-30. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- None.
+- **CEO-29: one more download,** the Python packages that SlopCodeBench's own runner needs, from PyPI, pinned by its lock file. Recommended: yes. Without an answer only the comparison with that runner waits.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
