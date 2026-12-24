@@ -5,11 +5,15 @@ Refreshed: 2026-12-24 09:10 local. Last status: 2026-12-24 00:41 (made by hand, 
 
 ## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-25. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-28. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-24: the plan for the public trial on Terminal-Bench and SlopCodeBench.** Yes to its steps 1 to 3 (the rules on paper, the three changes the engine needs there, one easy task of each as first contact)? The trial itself comes back to him with measured time and use. Recommended: yes. The plan is private.
+- **CEO-25: what follows from the long test.** The question and the recommendation are private, in the CTO's message of 2026-12-24.
+- **CEO-26: SlopCodeBench leads the public trial,** since it is work in many steps on the agent's own code? Recommended: yes; it changes one point of CEO-21.
+- **CEO-27: may the Architect and the Team Lead know the long test's verdict, without its tasks?** Recommended: yes.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
+
+Answered: CEO-24, 2026-12-24: yes (`2026-12-24-yes-public-trial-steps-1-to-3.md`).
 
 Answered: CEO-21, CEO-22 and CEO-23, 2026-12-24: yes to the three recommendations (`2026-12-24-yes-trial-on-both-adoption-after-2-9-and-the-context-rule.md`).
 

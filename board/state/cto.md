@@ -4,14 +4,14 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 10:07 local: the CEO is back and got a status; the free chain starts at about 13:30 by the TL's guess (`tl/268`; 12:45 to 14:30), told to him with 15:00 as the safer one, and that the sign-in (until about 16:00) may have to be renewed before it; all lines of the gate list are read, the four in git are clean (`-22/cto/59`); all mends for the last head are with the TL (sections 91 to 93); the books of the long run are read by the gate list (private `long-test/gate-c-1b-by-helper.md`, not for the builders); ruling `-22/cto/57`; consult `-22-6` taken to its section 16 (`-22/cto/56`); the CEO has the plan (CEO-24) and waits for nothing else. THE FIRST LONG RUN ENDED at 09:11 (all told); the plan for the public trial is with the CEO as CEO-24 (private page "Public trial plan", https://claude.ai/artifact/L6CfhkDsSy1ThnW3rUDVQt; private `public-benchmark/plan.md`).
+Last event covered: 2026-12-24 10:14 local: YES TO CEO-24; briefs `atrio-20261224-2` (bench) and `-3` (TL) are out. The long test's result is open to ME ALONE (private `long-test/result-for-the-cto.md`), never in public, not to the Architect, the TL or a builder before CEO-27. The CEO's words on what ATRIO is for: `2026-12-24-the-human-holds-the-wheel.md`. The free chain starts at about 13:30 by the TL's guess (told him 15:00 as safe); his sign-in holds until about 16:00 and may need renewing.
 
 ## First, after a boot
-1. **THE RESULT OF THE LONG RUN IS SEALED FROM ME:** the bench TL tells it to the CEO in the window "ATRIO bench team leader". I never ask for it. Only his word changes the seal. Then his direction.
+1. **OPEN ASKS TO HIM, CEO-25 to CEO-27** (`board/BOARD.md`; what CEO-25 asks: private `long-test/ask-ceo-25.md`). Until CEO-25 is answered no run 2 or 3 is prepared and nothing is cut.
 2. **Two faults of the closing reply** beside "It broke": it counts only its last start; a built wish stands as "not done" (ruling `-22/cto/53`). Designed (`joined-2.md`, section 92; trial F in `gate-list.md`); a fresh builder adds them to the head in work; then one review, one suite, one free chain, one kill file on the last head (`tl/261`).
 3. **NO FURTHER COUNTED RUN** before that chain is clean, with one task more (`-24/cto/63`, `/cto/65` to `/cto/67`).
 4. **Three more mends before the next counted run** (`-22/cto/57`, points 1 to 3), in the same last head and free chain; points 4 to 6 after it. Lines 2, 3, 5 and 10 are clean; five smaller findings (`/cto/59`) come after.
-5. **On his yes to CEO-24:** record it; a brief `atrio-20261224-2` to the bench (steps 1 and 3 of the plan: rules on paper, first contact) and one to the TL for the three gaps (section 90, order in `-22/cto/46`) and the adapter. Before it: no run, no download, no letter to a benchmark's authors.
+5. **The public trial:** part A of `-2` (rules on paper) runs beside the chain; before any download I get the list, tell him, then give the word; `-3` starts when the last head of `atrio-20261223-1` is at its chain. The bench also measures the owner's grasp on the saved runs (`-24/cto/71`).
 6. **The context rule (CEO-23):** rulings `-22/cto/55` and `/cto/56` on consult `-22-6` (section 16 is its last word): long commands in parts under four minutes and the hand-over form from the next lane; no end size; no wake over 200,000; no guard now. MINE: the words for STANDARD §5 and §8 are drafted (private `team-engine/words-185.md`; one pinned test changes with them): to the CEO as an ask with the governing texts of 2.9; about 31 December the count again with the script in private `reload-count/` (good: sub-agents under 8 %, was 16.0 %).
 
 ## Now
@@ -24,7 +24,7 @@ Last event covered: 2026-12-24 10:07 local: the CEO is back and got a status; th
 - **My view, told to him:** for small single bugs the engine is not worth its time today. The finding on bug 3 NEVER goes to the engine's builders.
 - **THE PANEL'S TWO QUIET SETTINGS ARE SET** (CEO-14: `atrio.pollSeconds` 300, `atrio.activityHours` 1, user settings of VS Code); I take both out after the last timed run (counted runs are still to come).
 - **The API key stays closed,** but for the stand-in for the owner. Paid extra usage of the plan may be used (CEO-11); one line to him when a run first passes the limit.
-- **To him, always:** each delay within the hour, times marked as guesses, plain words, no token figures (multiples are fine). Every message ENDS WITH THE REMINDER LINE from `board/BOARD.md`, "Decisions waiting" (CEO-24 is open; next CEO-25). Each new ask goes there first.
+- **To him, always:** each delay within the hour, times marked as guesses, plain words, no token figures (multiples are fine). Every message ENDS WITH THE REMINDER LINE from `board/BOARD.md`, "Decisions waiting" (CEO-25 to 27 are open; next CEO-28). Each new ask goes there first.
 - **`/atrio-status` is not built yet** (lane B of `-6`). Until then the page made by hand: https://claude.ai/artifact/HYYPDzumLK7NKNeynFv5Kn (stands at 00:41, 24 December).
 - **The panel 0.8.0 is released,** not installed here. He installs it ONLY ON MY WORD, when no timed run goes: all roles save, a window with no role installs, the role windows reload.
 - **NEVER COMMIT:** brief `-24`, consult `-20`, and the four untracked decisions of 2026-12-22 and 23 whose names hold `long-test`.
@@ -41,9 +41,9 @@ Last event covered: 2026-12-24 10:07 local: the CEO is back and got a status; th
 8. **Later, with him:** fresh role windows; this machine's skills; item 170; `docs/vision.md`; the first outside user; the launch.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/32`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
+- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/32`, `atrio-20261224-3/cto/2`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
 - **Architect** ("Atrio architect agent"): next `-22/cto/60`, `-19/cto/2`, `-20/cto/4`.
-- **bench TL** ("ATRIO bench team leader"): next `-24/cto/71`, `-10/cto/14`, `-14/cto/48`.
+- **bench TL** ("ATRIO bench team leader"): next `-24/cto/72`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
@@ -54,10 +54,10 @@ Last event covered: 2026-12-24 10:07 local: the CEO is back and got a status; th
 - None.
 
 ## Messages sent, not yet acknowledged
-- None.
+- Briefs `atrio-20261224-2` and `-3`.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/45`; `atrio-20261222-22/architect/146`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/116`; `seat/tl/42`; `atrio-20261223-1/tl/268`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-2`.
+- Up to: `seat/architect/45`; `atrio-20261222-22/architect/146`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/117`; `seat/tl/42`; `atrio-20261223-1/tl/268`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
 
 ## Messages drafted, not sent
 - None.
