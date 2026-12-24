@@ -1117,6 +1117,11 @@ def test_a_link_kept_in_doubt_is_not_called_someone_elses(rel, cfg, tmp_path):
     assert rel.run(alias)[0] == 0  # the installer made it, under another spelling of the config folder
     drop_skill(rel)
     path = link_of(cfg, 'extra-skill')
+    before = snapshot(cfg)
+    code, out = from_checkout(rel, cfg)  # the links to skills still there cannot be told either: left, so no install
+    assert code == 1 and snapshot(cfg) == before and '--replace' in out, out
+    for name in install.skills_of(rel.path):
+        install.remove_link(link_of(cfg, name))
     code, out = from_checkout(rel, cfg)
     assert code == 0 and os.path.lexists(path), out
     assert 'note  %s is not known to be a link this installer made' % path in out, out
@@ -1210,3 +1215,87 @@ def test_cli_default_in_a_tagged_repository_installs_the_release_with_no_notice(
     assert install.main(['--config-dir', cfg]) == 0
     out = capsys.readouterr().out
     assert 'Installed: release v2.3' in out and 'No release is tagged yet' not in out
+
+
+# ---- a user's own link that reaches one of our skills ----------------------------------------------------------
+
+SENTENCE = 'is not known to be a link this installer made'
+
+
+def uninstall_lines(repo, cfg):
+    lines = []
+    assert install.uninstall(repo, cfg, out=lines.append) == 0
+    return '\n'.join(lines)
+
+
+def named(out, path):
+    """The lines of `out` that name `path` itself as a link that stays."""
+    return [l for l in out.splitlines() if path + ' ' in l and SENTENCE in l]
+
+
+def users_links(rel, cfg, tmp_path):
+    """Links of the user's own, each reaching one of our skills: a second name, a chain through their own link under
+    our skill's name and under another, and one that goes through our own link."""
+    alias = str(tmp_path / 'my-alias')
+    install.make_link(alias, release_dir(cfg))
+    second, chain_ours_name, chain, through = (link_of(cfg, n) for n in ('mine', 'extra-skill', 'mine-2', 'mine-3'))
+    install.make_link(second, os.path.join(release_dir(cfg), 'skills', 'atrio'))
+    install.remove_link(chain_ours_name)
+    install.make_link(chain_ours_name, os.path.join(alias, 'skills', 'extra-skill'))
+    install.make_link(chain, os.path.join(alias, 'skills', 'atrio'))
+    install.make_link(through, link_of(cfg, 'atrio'))
+    return [second, chain_ours_name, chain, through]
+
+
+def test_uninstall_keeps_and_names_every_link_the_user_made(rel, cfg, tmp_path):
+    assert rel.run(cfg)[0] == 0
+    theirs = users_links(rel, cfg, tmp_path)
+    out = uninstall_lines(rel.path, cfg)
+    for path in theirs:
+        assert os.path.lexists(path) and len(named(out, path)) == 1, out
+    for name in ('atrio', install.COMPACTION):  # ours go, whatever the user hung on them
+        assert not os.path.lexists(link_of(cfg, name)), out
+
+
+def test_install_keeps_and_names_every_link_the_user_made(rel, cfg, tmp_path):
+    assert rel.run(cfg)[0] == 0
+    theirs = users_links(rel, cfg, tmp_path)
+    stored = {p: os.readlink(p) for p in theirs}
+    before = snapshot(cfg)
+    for flags in (('--dry-run',), ()):
+        code, out = rel.run(cfg, *flags)
+        assert code == 0, out
+        for path in theirs:
+            assert len(named(out, path)) == 1, out
+        assert link_of(cfg, 'extra-skill') + ' already linked' not in out
+        assert snapshot(cfg) == before and {p: os.readlink(p) for p in theirs} == stored
+
+
+def test_a_users_link_into_an_older_release_is_not_remade(rel, cfg, tmp_path):
+    assert rel.run(cfg)[0] == 0
+    rel.release('2.4')
+    alias, path = str(tmp_path / 'my-alias'), link_of(cfg, 'atrio')
+    install.make_link(alias, release_dir(cfg))
+    install.remove_link(path)
+    install.make_link(path, os.path.join(alias, 'skills', 'atrio'))
+    stored, before = os.readlink(path), snapshot(cfg)
+    for flags in (('--dry-run',), ()):
+        code, out = rel.run(cfg, *flags)
+        assert code == 1 and named(out, path) and 'remake ' + path not in out, out
+        assert os.readlink(path) == stored and snapshot(cfg) == before
+
+
+def test_a_users_link_of_the_other_generation_is_not_removed(checkout, cfg, tmp_path):
+    assert checkout.run(cfg)[0] == 0
+    alias, path = str(tmp_path / 'my-alias'), link_of(cfg, 'trio')
+    install.make_link(alias, checkout.path)
+    install.remove_link(path)
+    install.make_link(path, os.path.join(alias, 'skills', 'trio'))
+    out = uninstall_lines(checkout.path, cfg)
+    assert os.path.lexists(path) and len(named(out, path)) == 1, out
+    checkout.put(NEW)
+    os.makedirs(os.path.join(alias, 'skills', 'trio'))  # their link still reaches a folder of the checkout
+    import shutil
+    shutil.rmtree(os.path.join(cfg, 'ceo-trio'))  # with no old profile the run goes on
+    code, out = checkout.run(cfg)
+    assert code == 0 and os.path.lexists(path) and named(out, path) and 'old-generation link' not in out, out
