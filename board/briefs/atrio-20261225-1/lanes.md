@@ -14,4 +14,5 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-24 22:13 UTC Lanes Build (request 1, Opus, issue/atrio-20261225-1-build on GuardFit's head c856b77e, LOCAL until that head has been looked at) and Verdict (request 2, Sonnet, issue/atrio-20261225-1-verdict on short piece 150's head 22e6e7dd) are being built since 22:14 UTC, by the Architect's designs (atrio-20261225-1/architect/1). A right that was asked for goes into a new config key and not on the allowlist, which would open the main checkout too; without the key nothing changes. Until request 3 is merged, one reader is recorded for each head. Talk so far: the brief at 22:07, the designs at 22:13.
 - 2026-12-24 22:09 UTC The order stands (atrio-20261225-1/cto/2): GuardFit merges before request 1; request 3 is built on larger piece A if that has passed. Requests 4 and 5 get one live test of the hand-over together, on their joined head, before they merge: only after the CEO's yes to CEO-40 and on the CTO's word, never beside a benchmark run.
