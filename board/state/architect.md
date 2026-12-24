@@ -40,11 +40,11 @@ git: longer forms at `40f4019f`, `43cf4dcd` and `e2ce9d6`. Public: name a file o
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `-22-22/architect/156`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key).
 
 ## Message ids handled since the last hand-over
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/64`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
-- The TL: `atrio-20261223-1/tl/` 217, 222, 225, 229, 230, 232, 236, 241, 246, 248, 256, 262, 263, 267, 269, 270, 273, 277, 279; `atrio-20261224-3/tl/3`, `/5`, `/6`; `atrio-20261223-5/tl/5`, `/tl/8`; `seat/tl/40`, `/41`, `/44`.
+- The TL: `atrio-20261223-1/tl/` 217, 222, 225, 229, 230, 232, 236, 241, 246, 248, 256, 262, 263, 267, 269, 270, 273, 277, 279; `atrio-20261224-3/tl/3`, `/5`, `/6`; `atrio-20261223-5/tl/5`, `/tl/8`; `seat/tl/40`, `/41`, `/44`, `/45`.
 - Earlier ids: this file at `f9cd015a`, `9730653a`, `94b48441`, `ce3dee81`, `db64b9a0`, `8ffea1bc`, `2db4164` and `e7ba4108`, which names the older ones.
 - Next ids of mine: `-22-22/architect/157`; `atrio-20261224-3/architect/6`; `seat/architect/51`; `-23-5/architect/3`; `-23-4/architect/3`; `-23-2/architect/6`; others: this file at `40f4019f`.
 
