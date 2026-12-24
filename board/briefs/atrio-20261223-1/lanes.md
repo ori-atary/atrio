@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 17:13 UTC Lane There, round 6, is built at 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45 (222k tokens, 99 minutes): both must-fixes by section 97 and the review's form, and the should-fix; its own two test files are green (363 and 294). Since 17:14 UTC a fresh review (a127f678d0ed84a9d) and the full suite. Three open roads the builder names are with the Architect (tl/287).
 - 2026-12-24 16:56 UTC Short piece 2 (item 68) PASSED WITH MINORS at 286f44395ea4e37fa9de354dbc9b6335b97a12ea (board/reviews/issue-atrio-20261223-1-short2-286f4439.md). From request to pass about 34 minutes, 109k tokens for the building and 243k for three reviews. For the trial of the plain way: two must-fixes in two rounds that no test of the builder's showed, a user's link removed and a sentence too sure of itself. It merges when the road is free.
 - 2026-12-24 16:50 UTC Short piece 2: second mend at 286f44395ea4e37fa9de354dbc9b6335b97a12ea (3 minutes, 18k tokens more). A fresh review runs.
 - 2026-12-24 16:47 UTC Short piece 2: the second review is FAIL on one sentence (board/reviews/issue-atrio-20261223-1-short2-8d37cf79.md; 87k tokens, 6 minutes): what is removed is right, but a link that stays in doubt is told as surely not ours. The same session mends the sentence and names a broken link that stays.

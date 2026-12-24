@@ -35,6 +35,8 @@ In this order; class high; each its own head and its own fresh review. Contracts
 - **Fails if** the measured time does not fall: then the numbers go to the Architect, and the cut is not kept for its own sake.
 
 ## Dated lines
+- 2026-12-24 17:13 UTC The vscode Team Lead reads none of the old reply lines, but its parked branch reads the engine's journal: when lane Reply is built, tell it each new kind of line in the book (planned: unasked, differs, a reason beside a decision).
+- 2026-12-24 17:13 UTC Lane Reply is being built since 17:14 UTC: a613850c21b6ecb48 (Opus), commits 1 and 2, on lane There's head 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45, branch issue/atrio-20261224-3-reply, LOCAL. Everybody who reads the old reply lines is told (the bench, the vscode Team Lead, the Architect for the gate list). Guess: built, reviewed and measured about 03:00 local, safe 25 December 15:00.
 - 2026-12-24 15:34 UTC Lane Reply may start on lane There's mended head as soon as that head's own tests are green, beside its review and suite (atrio-20261223-1/cto/36).
 - 2026-12-24 15:28 UTC Lane Reply: two additions of the Architect's are in the contract before its first builder starts (atrio-20261224-3/architect/6): a reason beside each decision, and at most 18 lines to read. The Judge's page, the frozen set and the bar stay.
 - 2026-12-24 14:54 UTC Lane Reply starts as soon as b91fb3b2 has passed its review and suite, without waiting for the free chain (atrio-20261223-1/cto/35); a must-fix from the chain moves it onto the mended head. Built by two fresh workers, one after the other: commits 1 and 2 (the list from the records), then commit 3 (the Judge). Opus for the first, since the same functions took lane There five rounds.
