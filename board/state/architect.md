@@ -33,7 +33,7 @@ form in git: `40f4019f`. Public: name a file outside the repository by a placeho
 - **Leave alone:** `docs/proposals/`, others' untracked files.
 
 ## Work in flight (agent task ids, brief ids)
-- No helper runs. A background run compares two clock tests on `0d3ecb9b` and on my trial of part 10, point 3 (`<scratch>/try287/clock-new.txt`, `clock-bc.txt`): red in the second alone goes to the TL. The stop by hand is always red on Windows.
+- No helper and no background run. My trial of part 10, point 3, turns nothing red in the group `NotTurnedIntoWork`: the clock and stop cases are red on Windows on the unchanged `0d3ecb9b` too (the builder's Linux run of that file was green).
 - `atrio-20261222-10`, consult `-10-1`: answered; points 3, 5 and 6 when that lane reopens. `-11`: item 158. `-17`: waits for the TL's merge of README and manual.
 - **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`); the live-boot rows for `boot_gate` (consult `-18-1`); a forward line on `-17-2` before the bench's gate 3; the old gauge keys go in v3.0 (item 130); both adoption pages after the first adoption.
 
