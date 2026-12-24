@@ -24,7 +24,7 @@ and its profile folder exists, the whole run changes nothing, with or without --
 rename made now would leave two profile folders for the next run. The message says how to get past it.
 
 A link of ours to a skill that the tree being installed does not have (removed or renamed since) is removed, on the
-way to a release and on the way back; anything that is not a link we made stays.
+way to a release and on the way back; anything not known to be a link we made stays.
 
 It checks everything and prints the plan before it changes anything; a failed check changes nothing. It never
 edits an existing profile, settings or hooks, and it never deletes what it did not make. Standard library only.
@@ -158,7 +158,7 @@ def classify(link, target, repo=None):
 def made_for(link, name, cfg, checkouts):
     """True when the target `link` stores is, as text, one this installer writes: skills/`name` of one of
     `checkouts`, or of a release folder of this config folder, there or not. Nothing in the target is resolved (only
-    the case rule of the system applies), so a relative target, or one that goes through any other link, is not ours.
+    the case rule of the system applies), so a relative target, or one that goes through any other link, does not count as ours.
     The config folder alone may be spelled two ways: as given, or as its real path."""
     try:
         t = os.readlink(link)
@@ -185,10 +185,20 @@ def into_atrio(link):
             or any(os.path.isfile(os.path.join(root, 'skills', g[0], 'SKILL.md')) for g in GENERATIONS))
 
 
+def broken_skill_link(link, name):
+    """True when `link` leads nowhere and its stored target ends in skills/`name`: perhaps one of ours, left behind by
+    a renamed checkout. Only for naming it."""
+    t = link_target(link)
+    if t is None or os.path.exists(link):
+        return False
+    tail = os.path.join('skills', name)
+    return os.path.normcase(os.path.normpath(t)).endswith(os.path.normcase(os.sep + tail))
+
+
 def plan_gone(cfg, keep, roots, checkouts):
     """(actions, notes) for what stands in <config>/skills under a name not in `keep`: a link we made is removed;
-    anything else that carries one of our skills' names, or leads into one of `roots` or another ATRIO tree, stays
-    and is named. The rest is none of our business. `checkouts`: see made_for. Reads only."""
+    anything else that carries one of our skills' names, leads into one of `roots` or another ATRIO tree, or is a
+    broken link to a skills/<its name>, stays and is named. The rest is none of our business. `checkouts`: see made_for. Reads only."""
     sdir = os.path.join(cfg, 'skills')
     if not os.path.isdir(sdir):
         return [], []
@@ -207,8 +217,8 @@ def plan_gone(cfg, keep, roots, checkouts):
         if is_link(path) and made_for(path, name, cfg, checkouts):
             actions.append(('unlink-gone', name, path))
         elif os.path.normcase(name) in ours_names or is_link(path) and (
-                into_atrio(path) or any(_inside(path, r) for r in roots)):
-            notes.append('%s is not a link this installer made, and what is installed now has no skill of that name. '
+                into_atrio(path) or broken_skill_link(path, name) or any(_inside(path, r) for r in roots)):
+            notes.append('%s is not known to be a link this installer made, and what is installed now has no skill of that name. '
                          'Left as it is.' % path)
     return actions, notes
 

@@ -200,7 +200,7 @@ it is the CEO's next `/atrio` in a fresh window.
    into `<config>/atrio-releases/v2.6/skills/`; open a new window and run `/atrio` there. Windows that were already
    open are not shown to follow the move: close and reopen them.
 6. **The way back,** at any point after step 4: in the main checkout, on `main`,
-   `<python> install.py --from-checkout`. It remakes each link to the checkout's own skills, and removes our link to any skill the checkout does not have. The release folder stays;
+   `<python> install.py --from-checkout`. It remakes each link to the checkout's own skills, and removes our link to any skill the checkout does not have (a link not known to be ours stays). The release folder stays;
    moving forward again is step 4. Windows already open are not shown to follow the move back either: close and reopen them. Both directions are tested against a temporary config folder
    (`tools/test_install.py`, "the live checkout link moves to a release and back") and were shown in a scratch folder
    with the real command line.

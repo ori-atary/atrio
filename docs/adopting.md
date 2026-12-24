@@ -99,7 +99,7 @@ It changes nothing else: no settings, no hooks, no skill that is not ours. Runni
 | our link to a skill that what is being installed does not have | removes the link | removes it |
 | a real folder, or a link elsewhere | refuses, changes nothing, exits non-zero | leaves it, says so |
 
-A real folder, or a link elsewhere, under the name of a skill that what is being installed does not have, is no
+A real folder, or a link not known to be ours, under the name of a skill that what is being installed does not have, is no
 obstacle: the install goes on, leaves it and names it.
 
 `--replace` moves what is in the way to `atrio/backup-<date-time>/` in the config folder, then links.

@@ -1110,6 +1110,30 @@ def test_a_link_into_another_clone_stays_and_is_named(rel, cfg, tmp_path):
     assert code == 0 and os.path.lexists(path) and 'note  ' + path in out, out
 
 
+def test_a_link_kept_in_doubt_is_not_called_someone_elses(rel, cfg, tmp_path):
+    os.makedirs(cfg)
+    alias = str(tmp_path / 'cfg-alias')
+    install.make_link(alias, cfg)
+    assert rel.run(alias)[0] == 0  # the installer made it, under another spelling of the config folder
+    drop_skill(rel)
+    path = link_of(cfg, 'extra-skill')
+    code, out = from_checkout(rel, cfg)
+    assert code == 0 and os.path.lexists(path), out
+    assert 'note  %s is not known to be a link this installer made' % path in out, out
+
+
+def test_a_broken_link_to_a_skill_of_its_name_is_named(rel, cfg, tmp_path):
+    assert rel.run(cfg)[0] == 0
+    named, silent = link_of(cfg, 'left-behind'), link_of(cfg, 'my-broken')
+    for path, target in ((named, tmp_path / 'gone' / 'skills' / 'left-behind'), (silent, tmp_path / 'gone' / 'mine')):
+        os.makedirs(str(target))
+        install.make_link(path, str(target))
+        target.rmdir()
+    code, out = from_checkout(rel, cfg)
+    assert code == 0 and os.path.lexists(named) and os.path.lexists(silent), out
+    assert 'note  ' + named in out and silent not in out, out
+
+
 def test_the_old_skill_stays_until_the_new_links_are_made(rel, cfg, monkeypatch):
     assert rel.run(cfg)[0] == 0
     drop_skill(rel)
