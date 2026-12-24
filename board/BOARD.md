@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-24 21:18 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
+Refreshed: 2026-12-24 22:17 local. Last status: 2026-12-24 21:30 (the performance page, private).
 
 ## Decisions waiting
 
@@ -9,7 +9,7 @@ Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-n
 
 - **CEO-30: one sign-in on the Linux side,** for the free practice of the engine this afternoon and the engine's half of first contact. He is away from home (told at 16:52), so it waits for his return; other work goes on. The practice does not start before it.
 
-Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
+Coming: the design, on paper, of our own test of a changing project (item 187, `2026-12-24-request-a-test-of-a-changing-project.md`), by the evening of 25 December; the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
 Withdrawn by the CTO at 21:09 on 2026-12-24, before an answer: CEO-31 (2.9 without the new engine). One of its reasons was wrong. It came back as CEO-32.
 
