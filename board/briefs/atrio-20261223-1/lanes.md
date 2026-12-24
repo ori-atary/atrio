@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-24 15:34 UTC Lane There (/cto/36): the free chain is a practice, so a head whose review finds only a rare road in the talk with the owner, with nothing wrong merged and the work kept, may be frozen for it; the fault is written down for lane Reply or lane Owed. Before main every must-fix is mended.
 - 2026-12-24 15:33 UTC Lane There: the review of b91fb3b2 is FAIL with two must-fixes and one should-fix (board/reviews/issue-atrio-20261223-1-there-b91fb3b2.md; no compaction, 271k tokens, 57 minutes). The gap that section 96 accepted needs no engine fault: one outage is enough, so it is mended after all. A fresh worker, Opus, for round 6: both must-fixes and the should-fix, a commit each; the reviewer tried a small mend for each.
 - 2026-12-24 15:27 UTC Lane There: the full suite on b91fb3b2 is green in the container, 61 of 61 files (52 minutes, 14:35 to 15:27 UTC). Its fresh review still runs.
 - 2026-12-24 14:37 UTC Lane There: the Architect has read all of 6272aac5..b91fb3b2 and has no objection to the free chain (atrio-20261222-22/architect/156, section 96). One rare gap (an open question, a waiting message and two breaks in one command) is accepted as a limit of this head: no must-fix on that road alone. A worker reads from now on only the output file whose id it was given (/cto/34).

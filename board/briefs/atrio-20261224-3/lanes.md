@@ -35,6 +35,7 @@ In this order; class high; each its own head and its own fresh review. Contracts
 - **Fails if** the measured time does not fall: then the numbers go to the Architect, and the cut is not kept for its own sake.
 
 ## Dated lines
+- 2026-12-24 15:34 UTC Lane Reply may start on lane There's mended head as soon as that head's own tests are green, beside its review and suite (atrio-20261223-1/cto/36).
 - 2026-12-24 15:28 UTC Lane Reply: two additions of the Architect's are in the contract before its first builder starts (atrio-20261224-3/architect/6): a reason beside each decision, and at most 18 lines to read. The Judge's page, the frozen set and the bar stay.
 - 2026-12-24 14:54 UTC Lane Reply starts as soon as b91fb3b2 has passed its review and suite, without waiting for the free chain (atrio-20261223-1/cto/35); a must-fix from the chain moves it onto the mended head. Built by two fresh workers, one after the other: commits 1 and 2 (the list from the records), then commit 3 (the Judge). Opus for the first, since the same functions took lane There five rounds.
 - 2026-12-24 12:06 UTC Lane Reply: the measuring set is FIT FOR USE by the checker's second look, and frozen: 604 files, sha256 b9691dac2ddba2e884ceefd92988d07b6a25d2efd3e56973a587f6c1110b2d2e (every path and content but the git folders and the maker's work folders). Small known traces stand in its README.
