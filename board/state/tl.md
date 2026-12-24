@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 19:35 UTC: **handed over in place. 0d3ecb9b is frozen for the free chain; lane Reply's commit 2 is in work, two workers on its tests.** Seat generation 3.
+Last event covered: 2026-12-24 19:36 UTC (`-3/tl/16` sent to the Architect, no answer yet): **handed over in place. 0d3ecb9b is frozen for the free chain; lane Reply's commit 2 is in work, two workers on its tests.** Seat generation 3.
 
 **NEXT, in this order:**
 0. **2.9 = the engine without the task command (`/cto/41`; `<private>/team-engine/trio-with-engine.md`, parts 3 to 5). It waits for, and these go first:** Owed's head 3 (runs), then points 1 to 4 of part 3 (three windows, a head of its own after it), one kill run for both on Windows and Linux, the cause of the clock and stop cases red on Windows, the CEO's yes, the merge, the design gate, one clean free chain on the released files. Told: 3 January, safe 7. Lane Reply and Owed's heads 1 and 2 are for the public trial and do not hold it. An untrue line in the end page, `look` or the record is mended before `main` in any lane.
