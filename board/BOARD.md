@@ -1,13 +1,13 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-24 08:55 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
+Refreshed: 2026-12-24 09:00 local. Last status: 2026-12-24 00:41 (made by hand, a private page).
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-23. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-21** (2026-12-24, 08:48): which public benchmark comes first? (a) SlopCodeBench first, SWE-Chain second: the CTO's recommendation; (b) SWE-Chain first, as decided this morning. Either way simulations come first, and no counted run starts by this answer.
+- **CEO-21** (2026-12-24, asked anew 09:00; SWE-Chain is dropped): the public benchmark. (a) a small trial on both Terminal-Bench and SlopCodeBench, then the race on the one that the numbers favour: the CTO's recommendation; (b) SlopCodeBench at once; (c) Terminal-Bench at once.
 - **CEO-22** (2026-12-24, 08:55): when does his other project adopt ATRIO? (a) after the long test's result and release 2.9: the CTO's recommendation; (b) now on v2.8, and an upgrade to 2.9 later. This PC still holds v2.6, so either way the skills are renewed here first, when the role windows rest.
 
 Coming: the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
