@@ -41,7 +41,7 @@ Last event covered: 2026-12-24 10:14 local: YES TO CEO-24; briefs `atrio-2026122
 8. **Later, with him:** fresh role windows; this machine's skills; item 170; `docs/vision.md`; the first outside user; the launch.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/32`, `atrio-20261224-3/cto/2`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
+- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/32`, `atrio-20261224-3/cto/3`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
 - **Architect** ("Atrio architect agent"): next `-22/cto/60`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/72`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
@@ -54,7 +54,7 @@ Last event covered: 2026-12-24 10:14 local: YES TO CEO-24; briefs `atrio-2026122
 - None.
 
 ## Messages sent, not yet acknowledged
-- Briefs `atrio-20261224-2` and `-3`.
+- Briefs `atrio-20261224-2` (`/cto/1`, the bench) and `-3` (`/cto/1`, the TL); a consult on what the owner needs to see (`atrio-20261224-3/cto/2`, the Architect).
 
 ## Message ids handled since the last hand-over
 - Up to: `seat/architect/45`; `atrio-20261222-22/architect/146`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/117`; `seat/tl/42`; `atrio-20261223-1/tl/268`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-4`.
