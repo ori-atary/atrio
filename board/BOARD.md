@@ -1,14 +1,14 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-24 22:17 local. Last status: 2026-12-24 21:30 (the performance page, private).
+Refreshed: 2026-12-24 23:45 local. Last status: 2026-12-24 21:30 (the performance page, private).
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-35. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-34: who does the work below the three roles.** The CTO writes the clear request, the Architect looks at it only when the work is large or touches the core, then ONE session plans, builds, tests and solves its own problems, and one fresh reader looks, short where the risk is small. Advice: yes, with 2.9 as planned (a guess of 3 January, safe 7) and the last parts of the shape about a week after it. If he says nothing, 2.9 goes on and the last parts are not built.
-- **CEO-30: one sign-in on the Linux side,** for the free practice of the engine this afternoon and the engine's half of first contact. He is away from home (told at 16:52), so it waits for his return; other work goes on. The practice does not start before it.
+- **CEO-34: the Team Lead builds.** Three windows and no more. The Team Lead owns each piece whole and writes it himself, or gives a larger one to one fresh sub-agent; one fresh reader looks in two stages, one to three rounds by the files that changed; the Architect only for core work. The team engine is parked, not deleted, and 2.9 comes without it (this changes CEO-32), by a guess on 29 December, safe 2 January. Advice: yes, after two larger real pieces tried in this shape. It hangs on one question: does he want work done while no window is open? If he says nothing, no new engine lane starts (`2026-12-24-ceo-34-his-thoughts-one-workhorse.md`).
+- **CEO-30: one sign-in on the Linux side.** With CEO-34 answered yes it no longer holds the release, only the public trial. He is away from home (told at 16:52), so it waits for his return.
 
 Coming: the design, on paper, of our own test of a changing project (item 187, `2026-12-24-request-a-test-of-a-changing-project.md`), by the evening of 25 December; the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
 
