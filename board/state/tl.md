@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git (the long form of earlier parts: this file at e351925e).
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 07:13 UTC: the first long run ended at 07:11 UTC (the bench's go-on); **lane There is being built** and goes before all else: it mends "It broke" after merged work. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
+Last event covered: 2026-12-24 07:24 UTC (`/cto/29`): the first long run ended at 07:11 UTC; **lane There is being built** and goes before all else: it mends "It broke" after merged work. The CEO wants speed and the timeline; the engine and the benchmark are his top priority. Seat generation 3.
 
 **NEXT, in this order:**
 1. **The gate before the key** (`atrio-20261223-1`). **FROZEN since 22:24 UTC: 505dc40bffeaa1022252d0d08732eff019fc23a4** on `issue/atrio-20261223-1-never` (local). Review PASS-WITH-MINORS (`board/reviews/issue-atrio-20261223-1-never-505dc40b.md`), suite 61 of 61 files, the Architect's word (`/architect/123`, section 84). Folder `<scratch>/atrio-side-c-505dc40b/` and `.sha256`, 72 files; bundle `/work/never-505d.bundle`.
