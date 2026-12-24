@@ -398,7 +398,7 @@ def plan_install(repo, cfg, replace, old_checkout=None, target=None, also_ours=(
     # 3. the other generation's profile folder: one rename; both present changes nothing
     oprof, nprof = os.path.join(cfg, other_prof), os.path.join(cfg, this_prof)
     way_past = ('to get past a link that is not ours, run --uninstall from the other checkout, or, if that checkout '
-                'was only renamed, name its old path with --old-checkout <path>.')
+                'was only renamed, name its old path with --old-checkout <path>, or remove the link by hand.')
     if os.path.lexists(oprof) and other_prof != this_prof:
         if os.path.lexists(nprof):
             conflicts.append('Both profile folders exist (%s and %s). Nothing is renamed or merged; move or remove '
@@ -790,7 +790,20 @@ def install_release(checkout, cfg, tag=None, replace=False, dry_run=False, out=p
             shutil.rmtree(stage, ignore_errors=True)
 
 
-def uninstall(repo, cfg, out=print):
+def same_entry(folder, a, b):
+    """True when the names `a` and `b` are one entry of `folder`: by the system's case rule, or, where only the file
+    system ignores case (macOS), because both lead to the same entry."""
+    if os.path.normcase(a) == os.path.normcase(b):
+        return True
+    if a.casefold() != b.casefold():
+        return False
+    try:
+        return os.path.samestat(os.lstat(os.path.join(folder, a)), os.lstat(os.path.join(folder, b)))
+    except OSError:
+        return False
+
+
+def uninstall(repo, cfg, out=print, dry_run=False):
     if _inside(cfg, repo):
         out('The config folder %s is inside this checkout (%s). Nothing was changed. Choose a config folder outside it.'
             % (cfg, repo))
@@ -803,7 +816,7 @@ def uninstall(repo, cfg, out=print):
         names = list(skills_of(repo))
         sdir = os.path.join(cfg, 'skills')
         if os.path.isdir(sdir):  # any other name too: a skill since removed, or a link of the user's own
-            names += [n for n in sorted(os.listdir(sdir)) if n not in names]
+            names += [n for n in sorted(os.listdir(sdir)) if not any(same_entry(sdir, n, m) for m in names)]
         ours = []
         # Everything is judged before anything goes: a link of the user's may run through one of ours.
         for name in names:
@@ -824,6 +837,9 @@ def uninstall(repo, cfg, out=print):
             elif listed:
                 left.append('Left %s: it is not a link to this checkout or to a release of ours.' % link)
         for link in ours:
+            if dry_run:
+                removed.append(link)
+                continue
             current[:] = [link]
             remove_link(link)
             removed.append(link)
@@ -834,9 +850,12 @@ def uninstall(repo, cfg, out=print):
         for r in removed:
             out('  ' + r)
         return 1
-    out('Removed:' if removed else 'Removed nothing.')
+    head = 'Would remove:' if dry_run else 'Removed:'
+    out(head if removed else 'Removed nothing.')
     for r in removed:
         out('  ' + r)
+    if left:
+        out('Left in place (for any of these, remove it by hand if you do not want it):')
     for l in left:
         out('  ' + l)
     out('Stays, remove by hand if you want it gone:')
@@ -846,6 +865,8 @@ def uninstall(repo, cfg, out=print):
     out('  in each project that uses ATRIO: the hook entries /compaction-roleopt wrote in .claude/settings.local.json,')
     out('  .claude/roleopt.json, the role skills in .claude/skills and the board.')
     out('Until those hook entries are removed, those projects show a failed-hook notice on every prompt.')
+    if dry_run:
+        out('Dry run: nothing was changed.')
     return 0
 
 
@@ -865,7 +886,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     repo, cfg = repo_root(), config_dir(a.config_dir)
     if a.uninstall:
-        return uninstall(repo, cfg)
+        return uninstall(repo, cfg, dry_run=a.dry_run)
     old = os.path.abspath(a.old_checkout) if a.old_checkout else None
     untagged = False
     if not a.from_checkout and not a.release:

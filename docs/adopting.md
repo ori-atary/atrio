@@ -172,7 +172,7 @@ folder that has since been renamed: links that point into it count as ours and a
 **One case stops the whole run,** `--replace` or not: something that is not ours sits at the other generation's
 skill path, and the other generation's profile folder is still there. Moving that folder would break the other
 install, so nothing is changed. If the thing is another checkout's link, the way past is `--uninstall` from that
-checkout, or `--old-checkout` if that checkout was only renamed. If it is a real folder, move it away by hand.
+checkout, or `--old-checkout` if that checkout was only renamed, or removing the link by hand. If it is a real folder, move it away by hand.
 See [`docs/migrating-to-atrio.md`](migrating-to-atrio.md).
 
 ## Status
