@@ -3,14 +3,14 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-24 17:20 UTC: **lane There's sixth head is in review and in the full suite; lane Reply is being built on it.** Seat generation 3.
+Last event covered: 2026-12-24 17:19 UTC: **lane There's sixth head is in review and in the full suite; lane Reply is being built on it.** Seat generation 3.
 
 **NEXT, in this order:**
 1. **LANE THERE** (`atrio-20261223-1`), before all else: `issue/atrio-20261223-1-there`, LOCAL, on 6272aac5 (the ready mend of side lane Next).
    - **Round 6 is built: the head is 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45,** its own tests green. Earlier: b91fb3b2, suite green, review FAIL (`board/reviews/issue-atrio-20261223-1-there-b91fb3b2.md`).
-   - **On it since 17:14 UTC:** the fresh review, the full suite (61 files), the Architect's reading of ac9429d7..0d3ecb9b with three open roads (`tl/287`). The kill file need not run again while only the task command differs from 505dc40b.
+   - **On it since 17:14 UTC:** the fresh review, the full suite (61 files). The Architect has read it all, right; its three open roads are no must-fix (`/architect/165`, section 98). The kill file need not run again while only the task command differs from 505dc40b.
    - On PASS, or a FAIL with only a rare road in the talk (nothing wrong merged, the work kept; written down for Reply or Owed, mended before `main`; `/cto/36`): freeze the head. The whole free chain by `gate-list.md` with trial F **waits for the CTO's word "signed in" (CEO-30; hour unknown).** Told: 20:15 local for review and suite.
-   - **Lane Reply** (`issue/atrio-20261224-3-reply`, LOCAL, on 0d3ecb9b): commits 1 and 2 by `<scratchpad>/tl/briefs/reply1.md`; then a fresh worker for commit 3, the Judge (brief to write from `reply-new.md`, parts 3, 4 and 6; it never sees `<scratch>/reply-set`), a fresh review, the measuring on the frozen page. A must-fix below it moves it onto the newer head. Told: 03:00 local, safe 25 December 15:00.
+   - **Lane Reply** (`issue/atrio-20261224-3-reply`, LOCAL, on 0d3ecb9b): commits 1 and 2 by `<scratchpad>/tl/briefs/reply1.md`; then a fresh worker for part 10's small commit and commit 3, the Judge (brief to write from `reply-new.md`, parts 3, 4, 6, 10; owed then: real lines to the bench (`tl/10`), new book lines to the vscode TL; it never sees `<scratch>/reply-set`), a fresh review, the measuring on the frozen page. A must-fix below it moves it onto the newer head. Told: 03:00 local, safe 25 December 15:00.
    - **One more untrue sentence in the chain is not mended singly:** tell the CTO, go on to Reply. Every other STOP line holds.
    - Frozen and kept: 505dc40bffeaa1022252d0d08732eff019fc23a4 on `issue/atrio-20261223-1-never` (chain clean; folder `<scratch>/atrio-side-c-505dc40b/`). All of `<scratch>/step0` stays UNTOUCHED.
    - Owed before `main`: "parts before the line `started`" of 0c04b06d, d75ce32e's tests, section 89, point 5; `<private>/team-engine/chain-505dc40b-by-helpers.md`, `owed-before-main.md`.
@@ -41,11 +41,11 @@ Last event covered: 2026-12-24 17:20 UTC: **lane There's sixth head is in review
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261223-1/tl/287` (Architect), `/288` (CTO).
+- `atrio-20261223-1/tl/288` (CTO).
 
 ## Message ids handled since the last hand-over
 - `atrio-20261223-4/architect/1`, `/cto/1`, `/cto/2`; `atrio-20261224-3/architect/2`; `atrio-20261223-3/cto/1`; brief `atrio-20261223-5`, `/cto/1` to `/cto/3`, `/architect/1`, `/2`; brief `atrio-20261223-6`, `/cto/1`.
-- `atrio-20261223-1/cto/1` to `/cto/25`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122 to 124, 126, 128, 130, 132, 133, 135, 138, 140, 141, 145, 147, 148, 150, 152, 154 to 156, 158, 159, 161, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` and `/bench/82`, `/84`, `/89`, `/93`, `/100` (53 to 55, 62 to 64, 67, 69, 71, 73, 75, 78 to 81, 83, 85 to 88, 90 to 92, 94 to 99 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/258`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/8`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`, `atrio-20261223-1/tl/288`, `atrio-20261224-3/tl/10`, `seat/tl/45`; received: `atrio-20261223-1/cto/26` to `/38`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/7`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/50`, `/52`.
+- `atrio-20261223-1/cto/1` to `/cto/25`; `atrio-20261222-22/architect/4` to `/architect/57`, and `/architect/` 59 to 61, 63, 65 to 66, 70, 72 to 73, 77, 80, 82 to 84, 87, 89 to 91, 93 to 107, 109 to 115, 117, 120, 122 to 124, 126, 128, 130, 132, 133, 135, 138, 140, 141, 145, 147, 148, 150, 152, 154 to 156, 158, 159, 161, 165, `/cto/15`, `/cto/19`, `/cto/21`, `/cto/22`; `atrio-20261222-6` up to `/cto/45` and `/architect/13`; `atrio-20261222-21/cto/1`, `/cto/2`; `atrio-20261222-17` up to `/cto/8`; `atrio-20261222-24`: the bench's up to `/bench/77` and `/bench/82`, `/84`, `/89`, `/93`, `/100` (53 to 55, 62 to 64, 67, 69, 71, 73, 75, 78 to 81, 83, 85 to 88, 90 to 92, 94 to 99 never came to me), the CTO's up to `/cto/9`. Mine: up to `atrio-20261223-1/tl/258`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/8`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`, `atrio-20261223-1/tl/288`, `atrio-20261224-3/tl/10`, `seat/tl/45`; received: `atrio-20261223-1/cto/26` to `/38`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/7`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/50`, `/52`.
 
 ## Messages drafted, not sent
 - None.
