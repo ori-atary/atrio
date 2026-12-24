@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-24 09:33 local: all lines of the gate list are read, the four in git are clean (`-22/cto/59`); all mends for the last head are with the TL (sections 91 to 93); the books of the long run are read by the gate list (private `long-test/gate-c-1b-by-helper.md`, not for the builders); ruling `-22/cto/57`; consult `-22-6` taken to its section 16 (`-22/cto/56`); the CEO has the plan (CEO-24) and waits for nothing else. THE FIRST LONG RUN ENDED at 09:11 (all told); the plan for the public trial is with the CEO as CEO-24 (private page "Public trial plan", https://claude.ai/artifact/L6CfhkDsSy1ThnW3rUDVQt; private `public-benchmark/plan.md`).
+Last event covered: 2026-12-24 10:06 local: the CEO is back and got a status; the TL is asked for a guessed time of the free chain (`atrio-20261223-1/cto/31`); lane There's first round has its three commits (last c26a692e, 09:58); all lines of the gate list are read, the four in git are clean (`-22/cto/59`); all mends for the last head are with the TL (sections 91 to 93); the books of the long run are read by the gate list (private `long-test/gate-c-1b-by-helper.md`, not for the builders); ruling `-22/cto/57`; consult `-22-6` taken to its section 16 (`-22/cto/56`); the CEO has the plan (CEO-24) and waits for nothing else. THE FIRST LONG RUN ENDED at 09:11 (all told); the plan for the public trial is with the CEO as CEO-24 (private page "Public trial plan", https://claude.ai/artifact/L6CfhkDsSy1ThnW3rUDVQt; private `public-benchmark/plan.md`).
 
 ## First, after a boot
 1. **THE RESULT OF THE LONG RUN IS SEALED FROM ME:** the bench TL tells it to the CEO in the window "ATRIO bench team leader". I never ask for it. Only his word changes the seal. Then his direction.
@@ -41,7 +41,7 @@ Last event covered: 2026-12-24 09:33 local: all lines of the gate list are read,
 8. **Later, with him:** fresh role windows; this machine's skills; item 170; `docs/vision.md`; the first outside user; the launch.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/31`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
+- **TL** ("Atrio team lead orchestration"): next `atrio-20261223-1/cto/32`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/2` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
 - **Architect** ("Atrio architect agent"): next `-22/cto/60`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/71`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
@@ -57,7 +57,7 @@ Last event covered: 2026-12-24 09:33 local: all lines of the gate list are read,
 - None.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/43`; `atrio-20261222-22/architect/146`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/116`; `seat/tl/42`; `atrio-20261223-1/tl/266`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-2`.
+- Up to: `seat/architect/45`; `atrio-20261222-22/architect/146`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/116`; `seat/tl/42`; `atrio-20261223-1/tl/266`; `-3/tl/1`; `-4/tl/7`; `-5/tl/7`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261224-2`.
 
 ## Messages drafted, not sent
 - None.
