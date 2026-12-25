@@ -55,7 +55,7 @@ Last event covered: 2026-12-25 02:47 local. **THE DIRECTIVE FOR 2.10 IS SHIPPED,
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/69`; `atrio-20261222-22/architect/201`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122` and the answers to `/cto/80`, `/cto/81`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/51`; `atrio-20261225-1/tl/5`; `atrio-20261225-2/tl/2`; `atrio-20261223-1/tl/305`; `-3/tl/1`; `-4/tl/7`; `-5/tl/11`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
+- Up to: `seat/architect/70`; `atrio-20261222-22/architect/202`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122` and the answers to `/cto/80`, `/cto/81`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/51`; `atrio-20261225-1/tl/5`; `atrio-20261225-2/tl/2`; `atrio-20261223-1/tl/305`; `-3/tl/1`; `-4/tl/7`; `-5/tl/11`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
 
 ## Messages drafted, not sent
 - None.
