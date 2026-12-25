@@ -163,7 +163,7 @@ FIELDS = {  # the allowed tools: tool -> (the fields it must have, the fields it
     "Glob": ({"pattern": TEXT}, {"path": TEXT}),
     "Write": ({"file_path": TEXT, "content": TEXT}, {}),
     "Agent": ({"subagent_type": TEXT, "prompt": TEXT}, {"description": TEXT, "run_in_background": FLAG}),
-    "WebSearch": ({"query": TEXT}, {"allowed_domains": list, "blocked_domains": list}),
+    "WebSearch": ({"query": TEXT}, {"allowed_domains": list, "blocked_domains": list, "mode": TEXT}),
     "WebFetch": ({"url": TEXT}, {"prompt": TEXT}),
     "AskUserQuestion": ({"questions": list}, {"answers": dict, "annotations": dict, "metadata": dict}),
     "ToolSearch": ({"query": TEXT}, {"max_results": NUMBER}),
@@ -617,6 +617,8 @@ def decide(hook, folder, project):
         raise Refuse("an agent of the kind %s; only %s is allowed" % (given["subagent_type"], READER))
     elif tool == "WebFetch":
         _judge_address(given["url"])
+    elif tool == "WebSearch" and given.get("mode", "standard") not in ("standard", "extended"):
+        raise Refuse("WebSearch with a mode that is not standard or extended: %s" % given["mode"])
     elif tool == HANDBACK and not reader:
         raise Refuse("%s by the window itself; only the reader for gaps hands back a report" % tool)
     elif given.get("answers"):  # a field of AskUserQuestion only

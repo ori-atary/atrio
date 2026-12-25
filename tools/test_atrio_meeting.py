@@ -808,7 +808,7 @@ def test_the_allowed_list_whole():
         "Glob": ({"pattern": text}, {"path": text}),
         "Write": ({"file_path": text, "content": text}, {}),
         "Agent": ({"subagent_type": text, "prompt": text}, {"description": text, "run_in_background": flag}),
-        "WebSearch": ({"query": text}, {"allowed_domains": list, "blocked_domains": list}),
+        "WebSearch": ({"query": text}, {"allowed_domains": list, "blocked_domains": list, "mode": text}),
         "WebFetch": ({"url": text}, {"prompt": text}),
         "AskUserQuestion": ({"questions": list}, {"answers": dict, "annotations": dict, "metadata": dict}),
         "ToolSearch": ({"query": text}, {"max_results": number}),
@@ -888,6 +888,15 @@ def test_an_unknown_field_is_refused(world, tool):
     given = {name: kinds[kind] for name, kind in am.FIELDS[tool][0].items()}
     for name in ("method", "send_to", "install"):
         assert "the field %s, which is not on the list" % name in world.call(tool, **given, **{name: "POST"})
+
+
+def test_the_mode_of_a_web_search(world):
+    for mode in ("standard", "extended"):
+        assert world.call("WebSearch", query="x", mode=mode) is None, mode
+    for mode in ("", "other", "Standard", "extended "):
+        assert "not standard or extended" in world.call("WebSearch", query="x", mode=mode), mode
+    for mode in (None, 1, True, ["standard"]):
+        assert "field mode of a wrong type" in world.call("WebSearch", query="x", mode=mode), mode
 
 
 def test_the_optional_fields_of_the_web_tools(world):
