@@ -15,6 +15,7 @@ Each lane's contract stands here before its worker starts; the design is `docs/c
 
 ## Lane states
 
+- 2026-12-25 03:21 UTC Lane Log: the small mends stand at c594680afa09df95ca9e461e980b86cc03da9fcb, pushed (8 minutes, 74k tokens): a question whose options in full, reach or way back changed needs a new number now. Still open: two tests, cut off by the Team lead's hand-over; and whether three more parts that the CEO sees (why it matters, what waits for it, what goes on without it) should count as a change too. Then the short look.
 - 2026-12-25 03:13 UTC Lane Log PASSED WITH MINORS at fbfb5b7e (44 minutes on the loaded PC, 222k tokens; no compaction): five decisions found by word, request and date, 36 lines read against their files, none untrue. So both columns stay, by the ruling. Three should-fixes are mended before the merge, one of them in the asks: a question whose options in full changed would have kept its old answer. Then a short look.
 - 2026-12-25 02:29 UTC Lane Log, round 3: built at fbfb5b7ef8b50ee8efb6fddd062cf750425fcd05, pushed (26 minutes, 176k tokens). Whether a decision stands and why it was made are shown only where a key or the question itself says so. Today that is a dash in both for all 230 decisions on main; the keys of the new template fill them from now on. 41 lines read against their files, none untrue. A new reader looks at it.
 - 2026-12-25 02:03 UTC Lane Log, round 3 by the ruling atrio-20261223-6/cto/2: the mend runs since 02:03 UTC, worker a5347bd016ec51672 (Opus).
