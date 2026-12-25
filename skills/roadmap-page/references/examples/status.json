@@ -1,0 +1,330 @@
+{
+  "title": "Paddle Club Status",
+  "asOf": "2026-04-14",
+  "dateFormat": "dmy",
+  "shape": "status",
+  "lead": "The booking site is on time for its trial on **15 May**. **15** questions wait for you, one of them big.",
+  "status": {
+    "project": "paddle",
+    "since": "2026-04-07",
+    "where": {
+      "text": "The boat calendar works for the team. Members cannot reach it yet.",
+      "remains": ["The sign-up page", "Reminders", "A trial with ten members"]
+    },
+    "happened": {
+      "facts": [
+        {"text": "The boat calendar was finished.", "source": "the work list, 09/04"},
+        {
+          "text": "Two members tried it on their phones and found the dates too small.",
+          "source": "trial notes, 11/04"
+        },
+        {"text": "The dates were made larger.", "source": "the work list, 13/04"}
+      ],
+      "all": [
+        "The boat calendar was finished.",
+        "Trial notes were written.",
+        "The dates were made larger.",
+        "A closed day can be marked."
+      ]
+    },
+    "assumptions": {
+      "items": [
+        {
+          "take": "Members have a phone that opens a web page.",
+          "ifWrong": "a shared tablet is needed in the boathouse.",
+          "checked": "nobody yet"
+        },
+        {
+          "take": "The club has about eighty members.",
+          "ifWrong": "the calendar needs a search.",
+          "checked": "the secretary, 08/04"
+        }
+      ]
+    },
+    "matters": {
+      "items": [
+        {"text": "Decide who may book.", "why": "the sign-up page cannot start without it."},
+        {"text": "Send the list of boats.", "why": "the trial needs the real boats."}
+      ]
+    },
+    "risks": {
+      "items": [
+        {
+          "risk": "The trial falls in a week of bad weather.",
+          "ifComes": "nobody paddles and we learn little.",
+          "weDo": "keep a second week free."
+        },
+        {
+          "risk": "One volunteer is the only one who knows the member list.",
+          "ifComes": "sign-ups wait when they are away.",
+          "weDo": "a second person learns it in April."
+        }
+      ]
+    },
+    "asks": {
+      "items": [
+        {
+          "id": "CEO-1",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "question": "Should a booking be held for 15 minutes while someone decides?",
+          "why": "Two members can pick the same boat.",
+          "options": [{"letter": "A", "text": "Yes, 15 minutes"}, {"letter": "B", "text": "No, first to confirm"}],
+          "recommended": {"letter": "A", "why": "it stops two people taking one boat."},
+          "waits": "Nothing.",
+          "goesOn": "All of it.",
+          "reach": "piece",
+          "undo": "easy"
+        },
+        {
+          "id": "CEO-2",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "question": "How far ahead may a member book?",
+          "why": "A long window lets a few take every Saturday.",
+          "options": [{"letter": "A", "text": "Two weeks"}, {"letter": "B", "text": "Two months"}],
+          "recommended": {"letter": "A", "why": "boats stay free for people who decide late."},
+          "waits": "Nothing.",
+          "goesOn": "The calendar.",
+          "reach": "piece",
+          "undo": "easy"
+        },
+        {
+          "id": "CEO-3",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "question": "May one member hold two boats at once?",
+          "why": "It decides what the calendar allows.",
+          "options": [{"letter": "A", "text": "No"}, {"letter": "B", "text": "Yes, for a guest"}],
+          "recommended": {"letter": "B", "why": "members bring friends."},
+          "waits": "The booking rule.",
+          "goesOn": "The rest of the calendar.",
+          "reach": "piece",
+          "undo": "easy"
+        },
+        {
+          "id": "CEO-4",
+          "rev": 2,
+          "type": "decision",
+          "blocks": true,
+          "reach": "outside",
+          "undo": "costly",
+          "question": "Who may book a boat when the site opens: members only, or anyone?",
+          "why": "It decides what the site asks of a visitor, what the club answers for on the water, and what the club says in public.",
+          "options": [
+            {
+              "letter": "A",
+              "text": "Members only",
+              "for": "Every paddler has signed the safety rules.",
+              "against": "Visitors in summer are turned away.",
+              "means": "A login for members, and no public sign-up.",
+              "costs": "Nothing beyond the plan. One volunteer keeps the member list."
+            },
+            {
+              "letter": "B",
+              "text": "Anyone, with a safety form",
+              "for": "Summer visitors can pay for empty boats.",
+              "against": "The club answers for strangers on the water.",
+              "means": "A safety form, a deposit and a harder cancel rule.",
+              "costs": "About two more weeks, and someone to answer visitors at weekends."
+            }
+          ],
+          "recommended": {"letter": "A", "why": "opening to members first can be widened later; the other way round is hard."},
+          "waits": "The sign-up page.",
+          "goesOn": "The boat calendar and the reminders."
+        },
+        {
+          "id": "CEO-5",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "question": "Should the site send a reminder the evening before?",
+          "why": "Missed bookings block others.",
+          "options": [{"letter": "A", "text": "Yes"}, {"letter": "B", "text": "No"}],
+          "recommended": {"letter": "A", "why": "fewer boats are left unused."},
+          "waits": "Nothing.",
+          "goesOn": "Bookings work without it.",
+          "reach": "piece",
+          "undo": "easy"
+        },
+        {
+          "id": "CEO-6",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "question": "Which days is the boathouse closed on the calendar?",
+          "why": "A booking on a closed day ends at a locked door.",
+          "options": [{"letter": "A", "text": "Mondays"}, {"letter": "B", "text": "No fixed day"}],
+          "recommended": {"letter": "A", "why": "the boats are checked then."},
+          "waits": "Nothing.",
+          "goesOn": "The calendar, without closed days.",
+          "reach": "piece",
+          "undo": "easy"
+        },
+        {
+          "id": "CEO-7",
+          "rev": 1,
+          "type": "input",
+          "blocks": false,
+          "reach": "piece",
+          "undo": "easy",
+          "question": "Tell us what the weather warning should say.",
+          "why": "A member reads it before going out in wind.",
+          "recommended": {"why": "one short sentence and the phone number."},
+          "waits": "The warning page.",
+          "goesOn": "Everything else."
+        },
+        {
+          "id": "CEO-8",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "question": "Should cancelling late cost a booking credit?",
+          "why": "A rule people dislike is hard to take back once they know it.",
+          "options": [{"letter": "A", "text": "Yes, inside 24 hours"}, {"letter": "B", "text": "No"}],
+          "recommended": {"letter": "B", "why": "try without a penalty first."},
+          "waits": "The cancel page.",
+          "goesOn": "Booking.",
+          "reach": "part",
+          "undo": "costly"
+        },
+        {"id": "CEO-9", "private": true},
+        {
+          "id": "CEO-10",
+          "rev": 1,
+          "type": "action",
+          "reach": "piece",
+          "undo": "easy",
+          "question": "Send the list of boats with their numbers.",
+          "why": "The calendar needs one line for each boat.",
+          "options": [{"letter": "A", "text": "Done."}],
+          "recommended": {"letter": "A", "why": "ten minutes, and the calendar can start."},
+          "waits": "The calendar.",
+          "goesOn": "The sign-up page.",
+          "blocks": true
+        },
+        {
+          "id": "CEO-11",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "question": "Should the calendar show who booked a boat?",
+          "why": "Some would rather not be seen.",
+          "options": [{"letter": "A", "text": "First name only"}, {"letter": "B", "text": "Nothing but taken"}],
+          "recommended": {"letter": "A", "why": "members arrange to paddle together."},
+          "waits": "Nothing.",
+          "goesOn": "The calendar.",
+          "reach": "part",
+          "undo": "easy"
+        },
+        {
+          "id": "CEO-12",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "question": "Which colour marks a boat that needs repair?",
+          "why": "People should see it at a glance.",
+          "options": [{"letter": "A", "text": "Amber"}, {"letter": "B", "text": "Grey"}],
+          "recommended": {"letter": "B", "why": "amber already means your booking."},
+          "waits": "Nothing.",
+          "goesOn": "All of it.",
+          "reach": "piece",
+          "undo": "easy"
+        },
+        {
+          "id": "CEO-13",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "question": "Should the old paper book stay in the boathouse for May?",
+          "why": "Two books can disagree.",
+          "options": [{"letter": "A", "text": "Yes"}, {"letter": "B", "text": "No"}],
+          "recommended": {"letter": "A", "why": "it is the way back."},
+          "waits": "Nothing.",
+          "goesOn": "The trial.",
+          "reach": "piece",
+          "undo": "easy"
+        },
+        {
+          "id": "CEO-14",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "question": "Who answers when a member cannot log in?",
+          "why": "A locked-out member phones someone.",
+          "options": [{"letter": "A", "text": "The club secretary"}, {"letter": "B", "text": "Whoever is on the rota"}],
+          "recommended": {"letter": "A", "why": "one person learns it once."},
+          "waits": "Nothing.",
+          "goesOn": "The build.",
+          "reach": "part",
+          "undo": "easy"
+        },
+        {
+          "id": "CEO-15",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "question": "Should the site remember a member on their phone?",
+          "why": "A lost phone could book a boat.",
+          "options": [{"letter": "A", "text": "Yes, for a month"}, {"letter": "B", "text": "No"}],
+          "recommended": {"letter": "A", "why": "typing on a wet quay is hard."},
+          "waits": "Nothing.",
+          "goesOn": "The build.",
+          "reach": "piece",
+          "undo": "easy"
+        }
+      ]
+    },
+    "short": {
+      "sentences": [
+        "The calendar works and the trial is set for 15 May.",
+        "What holds us up is who may book, and the list of boats.",
+        "The other questions are small and can be answered in a few minutes."
+      ]
+    }
+  },
+  "timeline": {
+    "axis": {"mode": "dates", "from": "2026-04-06", "to": "2026-06-05", "workweek": [1, 2, 3, 4, 5]},
+    "lanes": [
+      {
+        "name": "The team builds",
+        "rows": [
+          {"id": "calendar", "label": "Boat calendar", "kind": "done", "start": "2026-04-06", "end": "2026-04-09"},
+          {
+            "id": "signup",
+            "label": "Sign-up page",
+            "sub": "Planned in detail",
+            "kind": "scoped",
+            "start": "2026-04-13",
+            "end": "2026-05-01"
+          },
+          {
+            "id": "reminders",
+            "label": "Reminders",
+            "sub": "Rough estimate",
+            "kind": "estimate",
+            "start": "2026-05-04",
+            "end": "2026-05-13"
+          },
+          {"id": "m-trial", "label": "Ten members try it", "milestone": true, "key": true, "at": "2026-05-15"},
+          {"id": "m-open", "label": "Open for the season", "milestone": true, "key": true, "at": "2026-06-01"}
+        ]
+      },
+      {
+        "name": "Only you can do",
+        "rows": [
+          {
+            "id": "boats",
+            "label": "Send the list of boats",
+            "kind": "window",
+            "start": "2026-04-13",
+            "end": "2026-04-24"
+          }
+        ]
+      }
+    ]
+  }
+}

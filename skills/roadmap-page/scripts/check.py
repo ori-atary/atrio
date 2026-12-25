@@ -23,6 +23,13 @@ STATES = ["off", "mid", "ok", "now", "next", "later"]
 KINDS = ["scoped", "estimate", "owner", "window", "done"]
 STATION_STATES = ["shipped", "current", "future", "later"]
 SPEND_KINDS = ["granted", "forecast"]
+REACH = ["piece", "part", "project", "outside"]
+UNDO = ["easy", "costly", "no"]
+ASK_TYPES = ["decision", "input", "action"]
+PRIVATE_KEYS = {"id", "private", "letters"}
+ASK_ID_RE = re.compile(r"CEO-[1-9][0-9]*\Z")
+LETTER_RE = re.compile(r"[A-Z]\Z")
+PROJECT_RE = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*\Z")  # as the asks' program takes it
 
 
 # ---- the page's core rules, ported from its JavaScript. A day is a proleptic-Gregorian ordinal. ----
@@ -77,6 +84,69 @@ def is_number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+# ---- what each value of a status plan must be ----
+# The page states what it reads, so a value of the wrong kind is a false statement on it. `str` is a text, `bool` true
+# or false, `int` a whole number, `float` any number; a dict is an object with these keys; a one-item list is a list
+# of that. A key left out or null is absent (which keys must be there is judged further down); other keys are not read.
+# No text is only blanks, and no list holds an empty one: the page would draw either as if it said something.
+
+def texts(*keys):
+    return dict.fromkeys(keys, str)
+
+
+def part(name, item, **more):
+    stale = texts("asOf", "olderThan")
+    return dict({"notRecorded": bool, "stale": stale}, **more, **({name: [item]} if name else {}))
+
+
+ASK_SHAPE = dict(texts("id", "type", "question", "why", "waits", "goesOn", "reach", "undo"), rev=int, blocks=bool,
+                 private=bool, recommended=texts("letter", "why"),
+                 options=[texts("letter", "text", "for", "against", "means", "costs")])
+STATUS_PLAN = dict(
+    texts("title", "asOf", "dateFormat", "lead", "note", "shape"), live=bool,
+    status=dict(texts("project", "since"),
+                where=part("remains", str, text=str),
+                happened=part("facts", texts("text", "source"), all=[str]),
+                assumptions=part("items", texts("take", "ifWrong", "checked")),
+                matters=part("items", texts("text", "why")),
+                risks=part("items", texts("risk", "ifComes", "weDo")),
+                road=part(None, None),
+                asks=part("items", ASK_SHAPE, none=bool),
+                short=part("sentences", str)),
+    timeline=dict(
+        title=str, legend=texts("scoped", "estimate", "owner", "window", "done", "progress", "milestone"),
+        axis=dict(texts("mode", "unitLabel", "nowLabel", "from", "to"), max=float, tickEvery=float, now=float),
+        lanes=[{"name": str, "rows": [dict(texts("id", "label", "sub", "kind"), milestone=bool, key=bool)]}]))
+KIND_WORDS = {str: "a text", bool: "true or false", int: "a whole number", float: "a number"}
+
+
+def wrong_values(value, shape, path, err):
+    if isinstance(shape, dict):
+        if not isinstance(value, dict):
+            err("%s must be an object" % path)
+            return
+        if shape is ASK_SHAPE and value.get("private") not in (None, False):
+            shape = {"private": bool}  # what else it holds is judged by private_extras, which tells no text of it
+        ident = value.get("id")
+        if shape is not STATUS_PLAN and isinstance(ident, str) and ASK_ID_RE.match(ident):
+            err = (lambda say, name: lambda message: say("ask %s: %s" % (name, message)))(err, ident)
+        for key, inner in shape.items():
+            if value.get(key) is not None:
+                wrong_values(value[key], inner, "%s.%s" % (path, key) if path else key, err)
+    elif isinstance(shape, list):
+        if not isinstance(value, list):
+            err("%s must be a list" % path)
+            return
+        for i, item in enumerate(value):
+            wrong_values(item, shape[0], "%s[%d]" % (path, i), err)
+    else:
+        fits = is_number(value) if shape in (int, float) else isinstance(value, shape)
+        if not fits or (shape is int and not isinstance(value, int)):
+            err("%s must be %s" % (path, KIND_WORDS[shape]))
+        elif shape is str and not value.strip() and (value or path.endswith("]")):
+            err("%s is a blank text" % path)
+
+
 # ---- the check ----
 
 def network_references(page):
@@ -122,6 +192,11 @@ def check_page(page, today):
     if not isinstance(D, dict):
         err("the plan must be a JSON object")
         return lines, warnings, errors
+    if D.get("shape") == "status":
+        had = len(errors)
+        wrong_values(D, STATUS_PLAN, "", err)
+        if len(errors) > had:  # the rules below read these values: mend them first
+            return lines, warnings, errors
 
     tm = re.search(r"<title>([^<]*)</title>", page[:8192])
     if not tm:
@@ -142,14 +217,14 @@ def check_page(page, today):
         err("the page would load from the network when opened: %s" % ref.strip()[:80])
     if not D.get("title"):
         err("the plan has no title")
-    if not D.get("lead"):
+    if not D.get("lead") and D.get("shape") != "status":
         warn("no lead: the page has no bottom line")
     if D.get("asOf") and parse_day(D["asOf"]) is None:
         err("asOf is not a YYYY-MM-DD date: %s" % D["asOf"])
     if D.get("dateFormat") and D["dateFormat"] not in ("dmy", "mdy", "iso"):
         err("dateFormat must be dmy, mdy or iso")
-    if D.get("shape") not in ("timeline", "train"):
-        err('shape must be "timeline" or "train"')
+    if D.get("shape") not in ("timeline", "train", "status"):
+        err('shape must be "timeline", "train" or "status"')
 
     for i, f in enumerate(D.get("today") or []):
         if not f.get("title"):
@@ -159,7 +234,7 @@ def check_page(page, today):
 
     ids = set()
 
-    def check_id(id_, where):
+    def check_id(id_, where, ids=ids):
         if not id_:
             err("%s has no id" % where)
             return
@@ -173,6 +248,8 @@ def check_page(page, today):
         check_timeline(D, today, lines, err, warn, check_id)
     if D.get("shape") == "train":
         check_train(D, lines, err, warn, check_id)
+    if D.get("shape") == "status":
+        check_status(D, today, lines, err, warn, check_id)
     check_spend(D, err, warn)
     for i, s in enumerate(D.get("stops") or []):
         if not s.get("title"):
@@ -180,7 +257,168 @@ def check_page(page, today):
     return lines, warnings, errors
 
 
-def check_timeline(D, today, lines, err, warn, check_id):
+# ---- shape "status": the page of a status meeting ----
+
+def private_extras(plan):
+    """[(id, [keys])] of the private asks that hold more than their number and their letters. The page is a file that
+    can be passed on, so fill.py refuses to write such a one; only key names are ever told."""
+    status = plan.get("status")
+    asks = status.get("asks") if isinstance(status, dict) else None
+    items = asks.get("items") if isinstance(asks, dict) else None
+    out = []
+    for i, a in enumerate(items if isinstance(items, list) else []):
+        if isinstance(a, dict) and a.get("private") not in (None, False):
+            extra = sorted(set(a) - PRIVATE_KEYS)
+            letters = a.get("letters", [])
+            if not (isinstance(letters, list) and all(isinstance(x, str) and LETTER_RE.match(x) for x in letters)):
+                extra.append("letters")
+            ident = a.get("id")
+            if not (isinstance(ident, str) and ASK_ID_RE.match(ident)):  # it may be a text of his: never told
+                extra.append("id (it is CEO-<n>)")
+                ident = "status.asks.items[%d]" % i
+            if extra:
+                out.append((ident, extra))
+    return out
+
+
+def check_status(D, today, lines, err, warn, check_id):
+    if not D.get("asOf"):
+        err("a status page needs asOf (YYYY-MM-DD): the day it was written, to which its progress is counted")
+    written = parse_day(D.get("asOf"))
+    if written is not None and written > today:
+        warn("asOf %s is after today: the page counts progress to that day" % D["asOf"])
+    P = D.get("status")
+    if not isinstance(P, dict):
+        err('shape "status" needs a status object')
+        return
+    if not (isinstance(P.get("project"), str) and PROJECT_RE.match(P["project"])):
+        err("status.project is the project's name in its role commands (atrio from /atrio-cto)")
+    if P.get("since") and parse_day(P["since"]) is None:
+        err("status.since is not a YYYY-MM-DD date: %s" % P["since"])
+    if D.get("live"):
+        err("a status page is not live: it asks no store for anything")
+    for key in ("today", "built", "stops", "checklist", "notes", "spend"):
+        if D.get(key):
+            warn('shape "status" does not draw %s' % key)
+
+    T = D.get("timeline") if isinstance(D.get("timeline"), dict) else {}
+    road = any(isinstance(lane, dict) and lane.get("rows") for lane in T.get("lanes") or [])
+
+    def section(key, names):
+        """The section's object. An empty one must say so, and a filled one must not."""
+        o = P.get(key) or {}
+        filled = road if key == "road" else any(o.get(name) for name in names)
+        says = o.get("notRecorded") is True or (key == "asks" and o.get("none") is True)
+        if not filled and not says:
+            err('status.%s is empty and does not say so: "notRecorded": true' % key
+                + (' (or "none": true)' if key == "asks" else ""))
+        if filled and says:
+            err("status.%s says it is empty and is not" % key)
+        s = o.get("stale")
+        if s is not None:
+            if not (parse_day(s.get("asOf")) is not None and s.get("olderThan")):
+                err("status.%s.stale needs asOf (YYYY-MM-DD) and olderThan" % key)
+        return o
+
+    def entries(key, needed, others, most=None):
+        o = section(key, ("facts", "all") if key == "happened" else ("items",))
+        name = "facts" if key == "happened" else "items"
+        items = o.get(name) or []
+        if most and len(items) > most:
+            err("status.%s.%s holds %d, at most %d" % (key, name, len(items), most))
+        for i, x in enumerate(items):
+            if not (isinstance(x, dict) and x.get(needed)):
+                err("status.%s.%s[%d] has no %s" % (key, name, i, needed))
+                continue
+            for other in others:
+                if not x.get(other):
+                    warn('status.%s.%s[%d] has no %s: the page says "not said"' % (key, name, i, other))
+
+    where = section("where", ("text", "remains"))
+    if where.get("remains") and not where.get("text"):
+        warn('status.where has no text: the page says "not said"')
+    entries("happened", "text", ("source",), most=7)
+    entries("assumptions", "take", ("ifWrong", "checked"), most=5)
+    entries("matters", "text", ("why",))
+    entries("risks", "risk", ("ifComes", "weDo"), most=5)
+    section("road", ())
+    if road:
+        day = parse_day(D.get("asOf"))  # as the page counts it
+        check_timeline(D, today if day is None else day, lines, err, warn, check_id,
+                       "today" if day is None else "as of")
+    short = section("short", ("sentences",))
+    if short.get("sentences") and not 3 <= len(short["sentences"]) <= 5:
+        warn("In short is three to five sentences")
+
+    items = section("asks", ("items",)).get("items") or []
+    big = private = 0
+    ask_ids = set()  # the page keeps an ask and a timeline row of one id apart
+    for i, a in enumerate(items):
+        ident = a.get("id")
+        is_id = isinstance(ident, str) and bool(ASK_ID_RE.match(ident))
+        where = "ask %s" % (ident if ident and (is_id or not a.get("private")) else "status.asks.items[%d]" % i)
+        if a.get("private"):
+            private += 1
+            if is_id:  # what else it may hold, a wrong id among it, is judged by private_extras
+                check_id(ident, where, ask_ids)
+            continue
+        check_id(ident, where, ask_ids)
+        if ident and not is_id:
+            err("%s: its id is CEO-<n>" % where)
+        big += check_ask(a, where, err, warn)
+    for ident, extra in private_extras(D):
+        err("ask %s is private and may hold its number and letters only, not: %s" % (ident, ", ".join(extra)))
+    lines.append("Status: %d asks, %d big, %d private" % (len(items), big, private))
+
+
+def check_ask(a, where, err, warn):
+    """One ask that is not private; 1 when it is big."""
+    kind = a.get("type")
+    if kind not in ASK_TYPES:
+        err("%s: type must be one of %s" % (where, ", ".join(ASK_TYPES)))
+    if (a.get("rev") or 0) < 1:
+        err("%s: rev must be a whole number from 1" % where)
+    if not a.get("question"):
+        err("%s has no question" % where)
+    if a.get("blocks") is None:
+        err("%s has no blocks: true when work waits for it, else false" % where)
+    for key in ("why", "waits", "goesOn"):
+        if not a.get(key):
+            warn('%s has no %s: the page says "not said"' % (where, key))
+    reach, undo = a.get("reach"), a.get("undo")
+    for key, value, allowed in (("reach", reach, REACH), ("undo", undo, UNDO)):
+        if value is None:
+            warn('%s has no %s: the page says "not said"' % (where, key))
+        elif value not in allowed:
+            err("%s: %s must be one of %s" % (where, key, ", ".join(allowed)))
+    big = reach in ("project", "outside") or undo == "no"
+    options = a.get("options") or []
+    letters = [str(o.get("letter")) for o in options]
+    if kind == "input" and options:
+        err("%s: an input has no options" % where)
+    if kind == "decision" and not options:
+        err("%s: a decision has options" % where)
+    if kind == "action" and letters != ["A"]:
+        err("%s: an action has the one option A" % where)
+    if len(set(letters)) != len(letters) or not all(LETTER_RE.match(x) for x in letters):
+        err("%s: each option has one capital letter of its own" % where)
+    for o in options:
+        if not o.get("text"):
+            err("%s: option %s has no text" % (where, o.get("letter")))
+        lacking = [k for k in ("for", "against", "means", "costs") if not o.get(k)]
+        if big and lacking:
+            err("%s is big: option %s lacks %s (the options in full)" % (where, o.get("letter"), ", ".join(lacking)))
+    rec = a.get("recommended") or {}
+    lacking = [name for name, value in (("letter", rec.get("letter") if options else True), ("why", rec.get("why")))
+               if not value]
+    if lacking:
+        warn('%s has no recommended %s: the page says "not said"' % (where, " and ".join(lacking)))
+    if rec.get("letter") and rec["letter"] not in letters:
+        err("%s: recommended %s is no option" % (where, rec["letter"]))
+    return int(big)
+
+
+def check_timeline(D, today, lines, err, warn, check_id, day_word="today"):
     T = D.get("timeline") or {}
     A = T.get("axis") or {}
     mode = A.get("mode") if A.get("mode") in ("dates", "units") else None
@@ -256,7 +494,7 @@ def check_timeline(D, today, lines, err, warn, check_id):
                 table.append((r.get("id") or "?", kind, "%s+%s" % (s, length), "no date-based progress (units axis)"))
     if D.get("live") and mode == "units":
         warn("live: true on a units axis: nothing moves with the date")
-    lines.append("Timeline, %s axis%s" % (mode or "?", ", today " + fmt(today, "iso") if mode == "dates" else ""))
+    lines.append("Timeline, %s axis%s" % (mode or "?", ", %s %s" % (day_word, fmt(today, "iso")) if mode == "dates" else ""))
     for r in table:
         lines.append("  %-16s %-9s %-24s %s" % r)
 

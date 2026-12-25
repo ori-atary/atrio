@@ -9,14 +9,14 @@ Nothing is read as HTML, so a quote, `<` or `&` in a text is safe.
 | Field | Required | What it is |
 |---|---|---|
 | `title` | yes | The page's name, two to four words, also its `<title>` (`fill.py` sets it). A name, never "Name: explanation". |
-| `asOf` | yes | `YYYY-MM-DD`: the day the plan was written from the project's records. |
+| `asOf` | yes | `YYYY-MM-DD`: the day the plan was written from the project's records. A status page counts its progress to this day, whenever it is opened. |
 | `dateFormat` | no | `dmy` (default, 30/10/2026), `mdy` or `iso`. |
 | `lead` | yes | The bottom line: one or two sentences that answer the reader's question. Put the key numbers in `**bold**`. |
 | `note` | no | The basis of the numbers (the pace an estimate assumes, the run gap of the hours, what can stretch it). |
 | `today` | no | A list of facts about where things stand: `{title, chip, state, text}`. `state` colours the chip: `off` (red: not there), `mid` (amber: partly), `ok` (green: done), `now` (orange: happening now), `next` (accent: lined up), `later` (grey). |
 | `todayTitle` | no | Default "Where it stands today". |
 | `built` | no | One green line: what is already done. |
-| `shape` | yes | `timeline` (a road to a goal) or `train` (releases of a product in use). |
+| `shape` | yes | `timeline` (a road to a goal), `train` (releases of a product in use) or `status` (the page of a status meeting, below). |
 | `spend` | no | Spend against the grant: see below. |
 | `stops` | no | `[{title, sub, see, needs, mark}]`: per stop, what the reader will SEE and what it NEEDS FROM THEM. `mark: true` highlights the stops that matter most. |
 | `stopsTitle` | no | Default "What each stop means for you". |
@@ -83,3 +83,68 @@ where its profile says so), named in the words the CEO reads. Amounts are plain 
 
 `grantedTitle` and `forecastTitle` rename the two groups (defaults "Granted work" and "The CTO's own forecast, not
 granted"). A forecast row has no `spent` and no `ceiling`: it is not granted.
+
+## `status` (shape `status`): the page of a status meeting
+
+The CEO reads it, answers on it and pastes what it copies into the CTO's window. It draws eight sections in this order:
+where we are, what has happened since the last status, what we assume (**what**); what matters now and why, risks and
+challenges (**so what**); the timeline ahead, the decisions that wait, in short (**now what**). From "The page" above it
+takes `title`, `asOf`, `dateFormat`, `lead` (optional here) and `note`; `today`, `built`, `stops`, `checklist`, `notes`,
+`spend` and `live` are not drawn. The timeline is the top-level `timeline`, as above, drawn by the same code.
+`examples/status.json` holds every field.
+
+| Field of `status` | What it is |
+|---|---|
+| `project` | The name in the project's role commands (`atrio` from `/atrio-cto`): the first line of the copied message carries it. |
+| `since` | `YYYY-MM-DD` of the last status. Left out, the page says it is not said. |
+| `where` | `{text, remains: [..]}`: the milestone and what remains to it. |
+| `happened` | `{facts: [{text, source}], all: [..]}`: at most seven facts, each with its source; `all` is the full list, folded. |
+| `assumptions` | `{items: [{take, ifWrong, checked}]}`, at most five. `checked`: by whom and when, or "nobody yet". |
+| `matters` | `{items: [{text, why}]}`. |
+| `risks` | `{items: [{risk, ifComes, weDo}]}`, at most five. |
+| `road` | Only for what is said about the timeline: `stale`, or `notRecorded` when there is no timeline. |
+| `asks` | `{items: [..]}`, see below. With no open ask: `{items: [], none: true}`. |
+| `short` | `{sentences: [..]}`: three to five sentences that would do if he read nothing else. |
+
+**A section with no record says so:** `"notRecorded": true`. The page shows "Not recorded." and names it again under
+"In short". An empty section without it is refused. **A section older than what it should know** holds
+`"stale": {"asOf": "YYYY-MM-DD", "olderThan": "the last release, 30/10/2026"}`; the page shows it in amber. A missing
+part of an entry (`source`, `ifWrong`, `checked`, `why`, `ifComes`, `weDo`) is shown as "not said" and `check.py` warns.
+
+**Every value is of its kind:** a text is a text, a flag is `true` or `false`, `rev` is a whole number. `check.py`
+refuses anything else, in `status`, in `timeline` and in the fields of "The page". It also refuses a text of only
+blanks, and an empty text inside a list. `asOf` must be there; one after today is warned about.
+
+### An ask
+
+`{id, rev, type, blocks, question, why, options, recommended, waits, goesOn, reach, undo}`, as the ask's file holds them.
+One differs in form: the file writes `blocks` as `yes` or `no`, the plan as `true` or `false`.
+
+| Field | Values |
+|---|---|
+| `id`, `rev` | `CEO-<n>` and the revision, a whole number. |
+| `type` | `decision` (he chooses), `input` (he tells us something), `action` (only he can do it). |
+| `options` | `[{letter, text}]`; none for an input; `[{"letter": "A", "text": "Done."}]` for an action. |
+| `recommended` | `{letter, why}`; for an input only `why`, what we would say in his place. |
+| `blocks` | `true` when work stands still for it, else `false`. Every ask that is not private holds it. |
+| `reach` | `piece` (one piece of work), `part` (one part of the project, and what is built on it), `project` (the whole project), `outside` (people or things outside it). Drawn as four steps. Left out: "not said". |
+| `undo` | `easy` (within a day), `costly` (work is lost), `no` (cannot be taken back). Left out: "not said". |
+
+**A big ask** has `reach` `project` or `outside`, or `undo` `no`. It stands first, and each of its options holds its
+full account: `{letter, text, for, against, means, costs}`. A small one needs none, and stays short.
+
+A missing `recommended` (its `letter`, its `why`), `why`, `waits` or `goesOn` is shown as "not said" and `check.py`
+warns.
+
+**A private ask** is `{"id": "CEO-9", "private": true}`, with its `letters` if wanted, and nothing else: the page is a
+file that can be passed on. `fill.py` refuses to write any other key of it, or an `id` that is not `CEO-<n>`. It shows its number and "see the CTO's
+window".
+
+### What the page copies
+
+The answers message `atrio_asks.py take` reads: `CEO answers (<project>): <entries> of <asks on the page> open`, then
+for each answered ask `CEO-<n> r<rev>: <letter or words>` and his words, each line after `> `. Only a choice sends
+anything: an option, or "My own words", which typing chooses for him on an ask where he has picked nothing. Once he
+picks "Leave it open" himself, typing no longer changes the choice: his words stay in the box, are not sent, and the
+page says so. Nothing answered, nothing copied. Where the browser refuses the clipboard (a page opened from the disk may), the text is shown, selected. The page
+sends nothing and stores nothing: a reload forgets the answers.
