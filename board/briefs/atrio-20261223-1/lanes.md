@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 03:01 UTC Short piece 2 MERGED at 42ea4d3863e8e35e12706df44ca66d822537ceda, checked on GitHub (run 51711596307 green), 16 minutes from start to end; my own board pushes made it merge again twice, without a new check. Merging on its verdict now: issue/atrio-20261223-1-short150 at 22e6e7dd2d533534e08af9272c3397a6b0ffcffd, by --on-github.
 - 2026-12-25 02:50 UTC Short piece 1 PASSED WITH MINORS at 0e2ade2135a2f9abce8f4652af4afdbcb51c9742 (5 minutes, 44k tokens; no compaction): 288 runs of the old and the new tool gave the same output. It merges last in the row, once its public run is green.
 - 2026-12-25 02:45 UTC Short piece 1 is mended at 0e2ade2135a2f9abce8f4652af4afdbcb51c9742, pushed (2 minutes, 35k tokens): no folder's name is part of a search pattern any more. A fresh reader takes a short look; its public run is read before the merge.
 - 2026-12-25 02:43 UTC Short piece 1 was REFUSED by the merge tool: GitHub's macOS part is red (one test: a folder with brackets in its name, typed in other letter case, is not found on a Mac). Nothing reached main. A worker mends it, then a short look at the new head. Merging on its verdict in its place: issue/atrio-20261223-1-short2 at 286f44395ea4e37fa9de354dbc9b6335b97a12ea, by --on-github.
