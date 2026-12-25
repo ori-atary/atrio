@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 05:45 UTC Request 1: the last mend is done (19 minutes, 136k tokens) and all of request 1 is folded into one commit, local, on issue/atrio-20261225-1-build-r4 at b0a989a26a0a96f483ee3a2186d85352111b2172. The usual places of work answer as before (32,220 answers). One last short look, and the Team lead's live try once more.
 - 2026-12-25 05:26 UTC Request 1, the last mend runs (a fresh agent, Opus), local, on main as it is now.
 - 2026-12-25 05:14 UTC Request 1: the other short look says FAIL too (13 minutes, 162k tokens): the same place, and two public sentences that say too much (private record). The task of the last mend is written; it starts after the Team lead's hand-over.
 - 2026-12-25 05:13 UTC Request 1: one of the two short looks says FAIL with one must-fix of about five lines (private record). The mend starts after the Team lead's hand-over, with what the other look finds.
