@@ -392,6 +392,11 @@ verdict counts for its own head only. A name that holds a comma or a square brac
 commit names what was allowed. After a move of the board during a run, the old tests marked `real_checkout` run again and
 the word is read again.
 
+**What it costs,** measured on three past merges of this repository, on a computer that other work shared: 42 s and 58 s
+where a merge changed one or two test files that start few processes. Where it changed `tools/test_merge.py`, the old
+version alone took 32 minutes, and the new version runs once more after it; that second half was not measured to its end.
+The private search took 1 to 2 s each time.
+
 **Not seen:**
 - A changed test whose old version still passes stops nothing, even when the new one asks for less. The output lists
   the file ("changed, their old versions pass"), and the review reads the difference.

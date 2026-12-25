@@ -179,6 +179,12 @@ def test_a_new_file_beside_the_tests_that_switches_one_off_is_seen(fx, path, tex
                "old test %s tools/test_calc.py::test_double" % word)
 
 
+def test_a_pytest_setting_that_hides_a_broken_test_is_put_back_and_the_test_fails(fx):
+    head = reviewed(fx, {"tools/calc.py": CALC.replace("2 * x", "x + x if x != 2 else 5"),
+                         "tox.ini": "[pytest]\naddopts = --deselect tools/test_calc.py::test_double\n"})
+    tm.refused(fx.run("issue/code", head), fx, fx.origin_main(), "old test fails tools/test_calc.py::test_double")
+
+
 def test_a_weakened_fixture_file_does_not_hide_broken_behaviour(tmp_path, monkeypatch):
     monkeypatch.setitem(tm.IDENT, "CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
     reads = ("import os\nfrom calc import double\n\n\ndef test_table():\n    path = os.path.join(os.path.dirname("
@@ -275,7 +281,9 @@ def test_a_project_without_pytest_gets_a_plain_sentence_and_merges(tmp_path, mon
     head = fx.commit({"tools/other.py": "X = 1\n"})
     review(fx, head)
     out, message = merged(fx, head)
-    assert "old tests: NOT CHECKED, the required check cannot be run for single files" in out
+    # by its words alone: the command itself is never started to find out
+    assert ("old tests: NOT CHECKED, the required check cannot be run for single files (it is not a pytest command)"
+            in out)
     assert "Old tests" not in message
 
 
