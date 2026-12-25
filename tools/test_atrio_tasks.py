@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+import atrio_guard
 import atrio_paths
 import atrio_tasks as at
 
@@ -246,6 +247,19 @@ def test_crlf_and_a_mark_at_the_start_are_read(world, capsys):
     world.put("TE-1/TE-1.md", "\ufeff" + epic().replace("\n", "\r\n"))
     world.put("TE-1/T-1.md", "\ufeff" + task().replace("\n", "\r\n"))
     assert check(world, capsys)[0] == 0
+
+
+def test_a_file_that_cannot_be_read(world, capsys, monkeypatch):
+    world.base()
+
+    def held(path, *args, **kwargs):
+        if str(path).endswith("T-1.md"):
+            raise PermissionError(path)
+        return open(path, *args, **kwargs)
+
+    monkeypatch.setattr(at, "open", held, raising=False)
+    code, out = check(world, capsys)
+    assert code == 1 and "T-1: header: the file cannot be read (PermissionError)" in out, out
 
 
 def test_places_and_lists(world, capsys):
@@ -521,7 +535,40 @@ def test_only_the_cto_makes_tickets(world, capsys, monkeypatch, seats, session, 
 def test_a_broken_cto_seat_file_refuses(world, capsys):
     world.put(".claude/atrio/seats/cto.json", "{", top=True)
     code, out = run(world, capsys, "new", "task", "A thing")
-    assert code == 1 and "the CTO's seat file" in out and files(world) == {}
+    assert code == 1 and "type the CTO's role command" in out and files(world) == {}
+
+
+def test_seats_that_cannot_be_listed_refuse(world, capsys, monkeypatch):
+    def broken(root):
+        raise ValueError(root)
+
+    monkeypatch.setattr(atrio_guard, "read_seats", broken)
+    code, out = run(world, capsys, "new", "task", "A thing")
+    assert code == 1 and "the seat files cannot be judged (ValueError)" in out and files(world) == {}
+
+
+def test_a_ticket_that_cannot_be_read_stops_the_numbering(world, capsys, monkeypatch):
+    world.base()
+
+    def held(path, *args, **kwargs):
+        if str(path).endswith("T-1.md"):
+            raise PermissionError(path)
+        return open(path, *args, **kwargs)
+
+    monkeypatch.setattr(at, "open", held, raising=False)
+    before = sorted(p.name for p in world.folder.rglob("*"))
+    code, out = run(world, capsys, "new", "task", "A thing")
+    assert code == 1 and "so its numbers are not known" in out, out
+    assert sorted(p.name for p in world.folder.rglob("*")) == before
+
+
+def test_an_approval_file_the_header_or_the_reader_cannot_take(world, capsys):
+    world.put("board/decisions/a,b.md", APPROVED, top=True)
+    code, out = run(world, capsys, "new", "epic", "E", "--approved", "a,b.md")
+    assert code == 1 and "holds a character that the header cannot" in out and files(world) == {}
+    world.base()
+    world.put("board/decisions/" + APPROVAL, b"\xff\xfe\x00", top=True)
+    assert "TE-1: approved: %s cannot be read as UTF-8 text" % APPROVAL in check(world, capsys)[1]
 
 
 def test_a_worktree_makes_no_ticket(world, capsys, tmp_path):
