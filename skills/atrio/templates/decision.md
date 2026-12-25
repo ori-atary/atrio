@@ -15,4 +15,5 @@ undo: <easy, costly or no>
 **What it decides:** <what follows from them, and what it does not decide>
 
 <A go or a waiver keeps the keys the merge tool reads. `ask: CEO-<n>` where it answers an ask; `supersedes: <file
-name>`, with `(in part)` where that is so. A key with nothing to say is left out. Delete this note.>
+name>` and nothing else, with `(in part)` where that is so. The log takes the reason only from `why` and what is replaced
+only from `supersedes`. A key with nothing to say is left out. Delete this note.>

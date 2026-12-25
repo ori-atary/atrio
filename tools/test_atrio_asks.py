@@ -820,6 +820,7 @@ def reaching(n, reach, undo, more_parts="", private="no"):
 
 
 FULL = "\n## The options in full\nA:\n- For: it goes out.\n- Against: nothing.\n- Means: a release.\n- Costs: an hour.\n"
+FULL += FULL.split("full\n")[1].replace("A:", "B:", 1)
 
 
 @pytest.mark.parametrize("reach, undo, extra, fault", [
@@ -833,6 +834,39 @@ FULL = "\n## The options in full\nA:\n- For: it goes out.\n- Against: nothing.\n
 def test_reach_and_undo_are_judged_and_a_big_one_needs_the_options_in_full(reach, undo, extra, fault):
     faults = [m for _, m in aa.Ask(reaching(1, reach, undo, extra), 1).faults]
     assert (faults == []) if fault is None else any(fault in m for m in faults), faults
+
+
+def full(**said):
+    """The options in full of A and B; a word given as None is left out, any other text stands under it."""
+    words = {(letter, word): "so it is." for letter in "AB" for word in aa.FULL_WORDS}
+    words.update({(key[0], key[1:]): value for key, value in said.items()})
+    return "\n## The options in full\n" + "".join("%s:\n%s" % (letter, "".join(
+        "- %s: %s\n" % (word, words[letter, word]) for word in aa.FULL_WORDS if words[letter, word] is not None))
+        for letter in "AB")
+
+
+@pytest.mark.parametrize("extra, fault", [
+    (full(), None),
+    (full().replace("- For:", "- **For:**").replace("A:\n", "### A\n").replace("B:\n", "- **B:** later\n"), None),
+    ("\n## The options in full\nA: For: x. Against: y. Means: z. Costs: 1.\nB: For: x. Against: y. Means: z. Costs: 1.\n",
+     None),
+    (full(BFor=None), "option B says nothing under For:"),
+    (full(AAgainst=None), "option A says nothing under Against:"),
+    (full(BMeans=""), "option B says nothing under Means:"),
+    (full(ACosts=""), "option A says nothing under Costs:"),
+    (full().split("B:")[0], "option B says nothing under For:, Against:, Means:, Costs:"),
+])
+def test_the_options_in_full_say_four_things_of_each_option(extra, fault):
+    text = reaching(1, "project", "easy", extra)
+    assert set(aa.Ask(text, 1).options()) == {"A", "B"}
+    faults = [m for _, m in aa.Ask(text, 1).faults]
+    assert faults == ([] if fault is None else ["## The options in full: " + fault])
+
+
+def test_options_in_full_with_nothing_in_them_name_every_option():
+    faults = [m for _, m in aa.Ask(reaching(1, "project", "easy", "\n## The options in full\nnothing here\n"), 1).faults]
+    assert faults == ["## The options in full: option %s says nothing under For:, Against:, Means:, Costs:" % letter
+                      for letter in "AB"]
 
 
 def test_a_private_ask_has_neither_key_nor_the_part():

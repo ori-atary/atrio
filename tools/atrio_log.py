@@ -10,14 +10,17 @@ Every command takes --project DIR (default: the git root above the current folde
 
 Only what git tracks or holds staged is written: a decision file may be private on purpose, so of any other one not
 even the name goes into the log, and where a public decision names it, [not tracked] stands there instead.
-`write` names what it left out to the one who runs it, and `find` shows it, marked "only on this machine". `find` reads
-the files, never the written log, so a log that is behind misleads nobody.
+`write` names what it left out to the one who runs it, and `find` shows it, marked "only on this machine". `write` and
+`check` take the words as git holds them, so an edit that is not staged is not in the log. `find` reads the files as
+they lie here, never the written log, so a log that is behind misleads nobody.
 
 The keys a decision file may hold, one line each, all optional: `summary` (what was decided), `why` (why it was asked),
 `request` ([182, 183]), `touches` ([status, panel]), `reach`, `undo`, `ask` (the ID of the ask it answers) and
 `supersedes` (a file name, with `(in part)` where that is so). What the program had to work out from an older file
-stands in [brackets]; what it did not find, or what is in doubt, is a dash. Standard library only. Exit 0 done;
-1 refused or a fault found; 2 a wrong command line.
+stands in [brackets]; what it did not find, or what is in doubt, is a dash. Two things it never works out: the reason is
+the key `why` (of an ask, its part "Why it matters"), and that a decision is replaced is the key `supersedes` of a file
+that is not older. Where no key says it there is a dash, and a dash does not say that the decision stands. Standard
+library only. Exit 0 done; 1 refused or a fault found; 2 a wrong command line.
 """
 import argparse
 import datetime
@@ -39,10 +42,14 @@ GIT_TIMEOUT = 30
 NOT_TRACKED = "[not tracked]"
 MARK = "<!-- Written by atrio_log.py from the decision files. Do not edit: run `atrio_log.py write`. -->"
 HAND_KEPT = "not written by atrio_log.py, so it is left as it is: move it out of this folder, then run write"
+LEGEND = ("In [brackets]: worked out by the program. A dash: not found. Most older files name no reason in a form the program "
+          "can take, so their lines show a dash there. Under Stands is only what the key `supersedes` of another file "
+          "says: a dash does not say that the decision still stands.")
 COLUMNS = ("| Date | Decision | Kind | Request | Touches | Reach | Undo | Stands |\n"
            "|---|---|---|---|---|---|---|---|")
 _MONTH_FILE = re.compile(r"(\d{4}-\d{2}|undated)\.md\Z")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_ASK_NAME = re.compile(r"(?:\A|/)(CEO-\d+)(?:\.md)?(?:\s*\(in part\))?\s*\Z")
 _RULING_ID = re.compile(r"(?:[A-Za-z0-9-]+)?/cto/\d+")
 _MESSAGE = re.compile(r"\*\*(?:[A-Z][\w ]*,? `[^`\n]*/|Accepted\b|ACCEPTED\b|Forward line\b|Messages\b)")
 # The names (bold at the start of a paragraph, or a heading) under which an older file says what was decided. The
@@ -52,15 +59,15 @@ _DECIDES = re.compile(r"What it (?:decides|settles|sets)\b|What is (?:decided|ap
                       r"|The (?:ruling|decision|rule|raise|grant|new order|change approved|order he (?:set|gives))\Z")
 _COVERS = re.compile(r"What (?:it|the go) covers\Z|What it (?:means|allows|adds|changes|grants|asks)\b|What follows\b"
                      r"|The outcome asked\Z")
-# Only these names say why it was asked. "Why it covers this head" is another matter, and his answer is never a reason.
-_WHY = re.compile(r"Why(?: (?:it came up|it was asked|he (?:was )?asked|now))?\Z|(?:The )?(?:\w+ )?questions?\Z"
-                  r"|The question (?:he|his)\b|What (?:he|the CEO) was (?:asked|answering)\Z"
-                  r"|(?:The )?(?:background|request|reason)\Z", re.I)
+# parts that an older file got after its decision: they may change it, so the log says that they are there
+_ADDED = re.compile(r"(?:\w+ )?(addendum|withdrawn|corrections?|amendments?|amended|forward line)\b", re.I)
 _WORDS = re.compile(r"The CEO's (?:words?|answer|direction)\b")
-# in the paragraph of his words, what stands before a question that was put to him, not one of his own
+# what stands before a question that was put to him: its words are not his
 _PUT = re.compile(r"\b(?:CTO's|TL's|Lead's|two|three|first|second|third) (?:[\w-]+ )?questions?\b[^\"]*\Z"
                   r"|(?<!he )(?<!CEO )\basked\Z")
 _ITEM = re.compile(r"(?:[-*]|\d+\.)\s+")
+_LINK = re.compile(r"\[([^\]\n]*)\]\([^)\n]*\)")
+_OLD_WORDING = re.compile(r"\W*(?:was|before|old|from)\W*:", re.I)  # a point that quotes what the decision changes
 # when and where it was said: the Date column holds the day already
 _WHEN = re.compile(r"\A\(\s*(?:\d{4}-\d{2}-\d{2})(?:[^()]|\([^()]*\))*\)[:,]?\s*")
 # a file's name in a decision's words: any `x.md`, or a dated name without its ending
@@ -75,7 +82,7 @@ class Entry:
         self.day = NONE  # the date as it is shown: in brackets where it is only the file name's
         self.date = self.kind = self.request = self.touches = self.reach = self.undo = NONE
         self.title = self.decided = self.why = NONE
-        self.text, self.tracked, self.stands, self.faults = "", False, "stands", []
+        self.text, self.tracked, self.stands, self.faults = "", False, NONE, []
         self.numbers, self.words, self.supersedes, self.guessed = [], [], "", False
 
 
@@ -88,15 +95,22 @@ def _is_date(text):
 
 def _flat(text, cut=CUT):
     """One line of plain text for a table cell: no links, no emphasis, no column mark."""
-    text = re.sub(r"\[([^\]\n]*)\]\([^)\n]*\)", r"\1", text)
+    text = _LINK.sub(r"\1", text)
     text = re.sub(r"(?m)^\s*(?:>|[-*]\s|\d+\.\s)\s*", "", text)
     text = " ".join(text.replace("**", "").replace("`", "").replace("|", "/").replace("<!--", "").split())
     return text if len(text) <= cut else text[:cut].rsplit(" ", 1)[0] + " ..."
 
 
 def _loose(text):
-    """Text to search in: one line, in small letters, so a phrase is found where the file breaks it over two."""
-    return " ".join(re.sub(r"(?m)^\s*>+", "", text).lower().split())
+    """Text to search in: one line, in small letters and without marks of emphasis or code, so a phrase is found where
+    the file breaks it over two lines or marks a part of it."""
+    return " ".join(re.sub(r"[*`]", "", re.sub(r"(?m)^\s*>+", "", text)).lower().split())
+
+
+def _holds(text, words):
+    """Whether every word or phrase stands in the text, a link read with its address or as its words alone."""
+    hay = _loose(text) + "\n" + _loose(_LINK.sub(r"\1", text))
+    return all(w in hay for w in words)
 
 
 def _split(text):
@@ -153,7 +167,8 @@ def _sections(body):
 
 
 def _first(paragraphs):
-    """The first thing these paragraphs say; of a list its first point, and how many there are."""
+    """The first thing these paragraphs say; of a list its first point that is not the old wording, and how many
+    there are."""
     if not paragraphs:
         return ""
     lead, points = [], []
@@ -175,14 +190,15 @@ def _first(paragraphs):
             points, text = [rest.split("(2)")[0].rstrip(" ;,\n")] + marks[1:], lead
     if len(points) < 2:
         return " ".join([text] + points).strip()
-    return ("The first of %d points: %s %s" % (len(points), _flat(text, 110), _flat(points[0]))).replace("  ", " ")
+    at = next((n for n, point in enumerate(points) if not _OLD_WORDING.match(point)), 0)
+    which = "Point %d" % (at + 1) if at else "The first"
+    return ("%s of %d points: %s %s" % (which, len(points), _flat(text, 110), _flat(points[at]))).replace("  ", " ")
 
 
 def _spoken(paragraphs):
-    """(the CEO's own words, the question put to him) of the paragraphs that hold his words. A question counts only
-    where the text calls it one."""
+    """The CEO's own words, of the paragraphs that hold them; never a question that was put to him."""
     if not paragraphs or _ITEM.match(paragraphs[0]):  # a list of several answers: which one decides is in doubt
-        return "", ""
+        return ""
     parts = re.sub("[\u201c\u201d]", '"', " ".join(paragraphs[0].split())).split('"')
     at = 1
     while at + 2 < len(parts):  # `"run "x" tonight"`: a mark after a space opens a quote inside the quote
@@ -190,12 +206,12 @@ def _spoken(paragraphs):
             parts[at:at + 3] = ['%s"%s"%s' % tuple(parts[at:at + 3])]
         else:
             at += 2
-    words, questions = "", []
+    words = ""
     for at in range(1, len(parts), 2):
         said, before = parts[at].strip(), parts[at - 1].rstrip()
         if "?" in said and _PUT.search(before):
-            questions.append(said)
-        elif not words and (at == 1 and not before or before.endswith((":", ",", "chose", "said"))) \
+            continue
+        if not words and (at == 1 and not before or before.endswith((":", ",", "chose", "said"))) \
                 and not said.endswith("?") and "I recommend" not in said \
                 and not re.search(r"\bquestion\b[^:]*\b(?:was|is|reads):\Z", before):
             words, more = said, 1
@@ -207,20 +223,16 @@ def _spoken(paragraphs):
         words = next((p for p in paragraphs[:2] if p.startswith(">")), "")
     if words.rstrip().endswith("?"):  # a question is no decision
         words = ""
-    if len(questions) > 1:
-        questions[0] = "The first of %d questions: %s" % (len(questions), questions[0])
-    return words, "".join(questions[:1])
+    return words
 
 
 def _old_words(body, kind=""):
-    """(what was decided, why it was asked) as an older file's own words have them; "" where that is in doubt."""
+    """What was decided, as an older file's own words have it; "" where that is in doubt."""
     sections = _sections(body)
-    decided = why = words = asked = ""
+    decided = words = ""
     for name, paragraphs in sections:
-        if _WHY.match(name):
-            why = why or _first(paragraphs)
-        elif _WORDS.match(name) and not words:
-            words, asked = _spoken(paragraphs)
+        if _WORDS.match(name) and not words:
+            words = _spoken(paragraphs)
     for names in (_DECIDES, _COVERS):
         for name, paragraphs in sections:
             if decided or not names.match(name) or (re.match("The (?:grant|raise)", name) and kind != "grant"):
@@ -235,7 +247,17 @@ def _old_words(body, kind=""):
             decided = _first([p for p in paragraphs if _ITEM.match(p)])
     if not decided and words:
         decided = "His words%s%s" % (", " if words.startswith("the first of ") else ": ", _flat(words))
-    return decided, why or asked
+    return decided
+
+
+def _worked_out(body, kind):
+    """What was decided, in brackets, with the names of the parts that were added to the file."""
+    decided = _guess(_old_words(body, kind))
+    found = [_ADDED.match(name) for name, _ in _sections(body)]
+    added = list(dict.fromkeys(match.group(1).capitalize() for match in found if match))
+    if decided == NONE or not added:
+        return decided
+    return "%s (the file also has a part: %s)]" % (decided[:-1], ", ".join(added))
 
 
 def _decision(name, path, text, briefs):
@@ -251,9 +273,8 @@ def _decision(name, path, text, briefs):
         entry.date, entry.day = name[:10], "[%s]" % name[:10]
     entry.kind = _flat(keys.get("kind", "")) or NONE
 
-    decided, why = _old_words(body, entry.kind)
-    entry.decided = _flat(keys.get("summary", "")) or _guess(decided)
-    entry.why = _flat(keys.get("why", "")) or _guess(why)
+    entry.decided = _flat(keys.get("summary", "")) or _worked_out(body, entry.kind)
+    entry.why = _flat(keys.get("why", "")) or NONE  # never from the text: which reason belongs to what is in doubt
 
     numbers = _list(keys.get("request", ""))
     if numbers:
@@ -297,15 +318,47 @@ def _ask(n, ask, path):
 
 
 def _tracked(project, rel):
-    """The paths under `rel` that git tracks or holds staged; None when git does not say."""
+    """{path: the name git has for its content} of what git tracks or holds staged under `rel`: "" for what is no plain
+    file, None for a file whose merge is not finished. None when git does not say."""
     try:
-        done = atrio_paths.run_git(["ls-files", "-z", "--", rel], cwd=project, capture_output=True,
+        done = atrio_paths.run_git(["ls-files", "-s", "-z", "--", rel], cwd=project, capture_output=True,
                                    timeout=GIT_TIMEOUT)
     except Exception:  # noqa: BLE001 - no git, or a slow one: nothing is known to be public
         return None
     if done.returncode:
         return None
-    return {p for p in done.stdout.decode("utf-8", "surrogateescape").split("\0") if p}
+    out = {}
+    for line in done.stdout.decode("utf-8", "surrogateescape").split("\0"):
+        if line:
+            about, path = line.split("\t", 1)
+            mode, content, stage = about.split(" ")
+            out[path] = None if stage != "0" else content if mode.startswith("100") else ""
+    return out
+
+
+def _staged(project, held):
+    """{path: text} as git holds it, of `held`, {path: the name of its content}."""
+    for path, content in held.items():
+        if content is None:
+            raise Stop("%s: its merge is not finished, so its words are not settled" % path)
+    wanted = sorted({content for content in held.values() if content})
+    texts = {"": ""}
+    if wanted:
+        try:
+            done = atrio_paths.run_git(["cat-file", "--batch"], cwd=project, capture_output=True, timeout=GIT_TIMEOUT,
+                                       input="".join(c + "\n" for c in wanted).encode("ascii"))
+        except Exception:  # noqa: BLE001 - as above
+            raise Stop("git did not give the words it holds") from None
+        rest = done.stdout
+        for content in wanted:
+            head, _, rest = rest.partition(b"\n")
+            about = head.split(b" ")
+            if len(about) != 3 or about[1] != b"blob" or len(rest) <= int(about[2]):
+                raise Stop("git did not give the words it holds")
+            size = int(about[2])
+            texts[content] = rest[:size].decode("utf-8-sig", "replace").replace("\r\n", "\n")
+            rest = rest[size + 1:]
+    return {path: texts[content] for path, content in held.items()}
 
 
 def _md(folder):
@@ -321,27 +374,49 @@ def _text(path):
         return handle.read().replace("\r\n", "\n")
 
 
-def load(project):
+def load(project, staged=False):
     """(every entry, the names of all files git tracks; None where git did not answer). An entry's `tracked` is False
-    wherever git did not say so."""
+    wherever git did not say so. With `staged`, what git tracks is read as git holds it, not as it lies here."""
     records = atrio_asks.records_folder(project)
-    base = os.path.join(project, *records.split("/"))
     tracked = _tracked(project, ".")
-    known = tracked or set()
+    known = tracked or {}
+
+    def names(folder):
+        out = set(_md(os.path.join(project, *(records + "/" + folder).split("/"))))
+        if staged:
+            start = "%s/%s/" % (records, folder)
+            rest = {path[len(start):] for path in known if path.startswith(start)}
+            out |= {name for name in rest if name.endswith(".md") and "/" not in name}
+        return ["%s/%s/%s" % (records, folder, name) for name in sorted(out)]
+
+    briefs_at, decisions_at, asks_at = names("briefs"), names("decisions"), names("decisions/asks")
+    held = _staged(project, {rel: known[rel] for rel in briefs_at + decisions_at + asks_at if rel in known}) \
+        if staged else {}
+
+    def text(rel):
+        return held[rel] if rel in held else _text(os.path.join(project, *rel.split("/")))
+
     briefs = {}  # a brief's id -> its items, from tracked briefs only
-    for name in _md(os.path.join(base, "briefs")):
-        if "%s/briefs/%s" % (records, name) in known:
-            keys, _ = _split(_text(os.path.join(base, "briefs", name)))
-            briefs[keys.get("id", name[:-3])] = _list(keys.get("items", ""))
+    for rel in briefs_at:
+        if rel in known:
+            keys, _ = _split(text(rel))
+            briefs[keys.get("id", rel.rsplit("/", 1)[1][:-3])] = _list(keys.get("items", ""))
     entries = []
-    for name in _md(os.path.join(base, "decisions")):
-        entry = _decision(name, name, _text(os.path.join(base, "decisions", name)), briefs)
-        entry.tracked = "%s/decisions/%s" % (records, name) in known
+    for rel in decisions_at:
+        name = rel.rsplit("/", 1)[1]
+        entry = _decision(name, name, text(rel), briefs)
+        entry.tracked = rel in known
         entries.append(entry)
-    for n, ask in sorted(atrio_asks.load_asks(project).items()):
+    asks = {}
+    for rel in asks_at:
+        match = atrio_asks._NAME.match(rel.rsplit("/", 1)[1])
+        if match:
+            asks[int(match.group(1))] = rel
+    for n, rel in sorted(asks.items()):
+        words = text(rel)
+        ask = atrio_asks.Ask(words, n)
         if ask.is_open():
             continue
-        rel = "%s/decisions/asks/CEO-%d.md" % (records, n)
         # A decision file is its answer where it says so: by its `ask:` key, or by his answer in the asks' own form
         # (`CEO-1 r1: A`). A mention is none, and a private file does not take the place of a public ask.
         answer = re.compile(r"(?m)(?:^[>\s*-]*|[\"\u201c])CEO-%d r\d+:" % n)
@@ -349,7 +424,7 @@ def load(project):
                 "CEO-%d" % n in _list(_split(e.text)[0].get("ask", "")) or answer.search(e.text)) for e in entries):
             continue
         entry = _ask(n, ask, "asks/CEO-%d.md" % n)
-        entry.text = _text(os.path.join(base, "decisions", "asks", "CEO-%d.md" % n))
+        entry.text = words
         entry.tracked = rel in known
         entries.append(entry)
     return entries, None if tracked is None else {p.rsplit("/", 1)[-1].lower() for p in tracked}
@@ -369,13 +444,21 @@ def _target(part, entries):
     return None, bool(folder or base.endswith(".md") or _DATE.match(base))
 
 
+def _not_older(entry, old):
+    return NONE not in (entry.date, old.date) and entry.date >= old.date
+
+
 def _replaced(entries):
-    """Set `stands` from the `supersedes` of these entries alone, so no other file's name can show."""
+    """Set `stands` from the `supersedes` of these entries alone, so no other file's name can show. A value that is more
+    than file names is free words, and settles nothing; nor does an older file, or one without a date."""
     full, parts = {}, {}
     for entry in sorted(entries, key=lambda e: (e.date, e.name)):
-        for part in _list(entry.supersedes):
+        values = _list(entry.supersedes)
+        if not all(_target(part, entries)[1] or _ASK_NAME.search(part) for part in values):
+            continue
+        for part in values:
             old, _ = _target(part, entries)
-            if old is None or old is entry:
+            if old is None or old is entry or not _not_older(entry, old):
                 continue
             if re.search(r"\(in part\)\s*\Z", part):
                 parts.setdefault(old.path, []).append(entry.name)
@@ -423,8 +506,7 @@ def months(entries, files):
                                                               _stop(e.decided), _stop(e.why))
             rows.append("| %s |" % " | ".join((e.day, cell, e.kind, e.request, e.touches, e.reach, e.undo, e.stands)))
         out[month + ".md"] = "\n".join(["# Decisions, %s" % month, "", MARK, "",
-                                        "In [brackets]: worked out by the program. A dash: not found.", "",
-                                        COLUMNS] + rows) + "\n"
+                                        LEGEND, "", COLUMNS] + rows) + "\n"
     return out
 
 
@@ -453,7 +535,7 @@ def _stale(project, wanted):
 
 def _covered(part, files):
     """Whether `supersedes` names an ask that has no line because a decision file is its answer."""
-    name = re.search(r"(?:\A|/)(CEO-\d+)(?:\.md)?(?:\s*\(in part\))?\s*\Z", part)
+    name = _ASK_NAME.search(part)
     return bool(name) and name.group(1).lower() + ".md" in files
 
 
@@ -462,7 +544,7 @@ def check_faults(project):
     records = atrio_asks.records_folder(project)
     if not os.path.isdir(os.path.join(project, *records.split("/"), "decisions")):
         return []
-    entries, files = load(project)
+    entries, files = load(project, staged=True)
     if files is None:  # a project that never wrote a log has nothing to be told
         return [(records + "/decisions", "git did not answer, so the log could not be compared")] \
             if os.path.isdir(_log_folder(project)) else []
@@ -476,6 +558,9 @@ def check_faults(project):
             # the same words on every machine: whether the file lies here untracked, and its name, are not told
             if named and old is None and not _covered(part, files):
                 out.append(("%s/%s" % (rel, entry.path), "supersedes names no decision file that git tracks"))
+            elif old is not None and old is not entry and not _not_older(entry, old):
+                out.append(("%s/%s" % (rel, entry.path), "supersedes names a newer file, or one of the two has no date: "
+                                                         "it settles nothing"))
     # a project that never wrote a log has none to be behind
     if os.path.isdir(_log_folder(project)):
         out += [("%s/log/%s" % (rel, name), HAND_KEPT if by_hand else "behind its files: run atrio_log.py write")
@@ -484,7 +569,7 @@ def check_faults(project):
 
 
 def cmd_write(project, _args):
-    entries, files = load(project)
+    entries, files = load(project, staged=True)
     if files is None:
         raise Stop("git did not answer, so no file is known to be public: nothing was written")
     folder = _log_folder(project)
@@ -525,27 +610,31 @@ def cmd_find(project, args):
         print("note: git did not answer, so every line is marked as only on this machine")
     _replaced(entries)
     words = [w for w in map(_loose, args.words) if w]
+    if args.words and not words:
+        raise Stop("nothing to look for: a word needs more than blanks and marks")
     # one full date and nothing else asks for a whole day, so no line of it is held back
     shown = None if len(words) == 1 and _is_date(words[0]) else SHOWN
     found = []
     for e in entries:
-        hay = _loose("\n".join((e.date, e.path, e.title, e.decided, e.why, e.text)))
-        if all(w in hay for w in words) \
+        if _holds("\n".join((e.date, e.path, e.title, e.decided, e.why, e.text)), words) \
                 and (not args.request or args.request in e.numbers) \
                 and (not args.touches or any(args.touches.lower() in w.lower() for w in e.words)) \
                 and (not args.since or (e.date != NONE and e.date >= args.since)) \
-                and (not args.standing or e.stands == "stands"):
+                and (not args.standing or e.stands == NONE):
             found.append(e)
     found.sort(key=lambda e: (e.date, e.name), reverse=True)
     rel = atrio_asks.records_folder(project) + "/decisions"
     for e in found[:shown]:
-        notes = ([] if e.stands == "stands" else [e.stands]) + ([] if e.tracked else ["only on this machine"])
+        notes = ([] if e.stands == NONE else [e.stands]) + ([] if e.tracked else ["only on this machine"])
         print("%s  %s %s  (%s/%s)%s" % (e.day, _stop(e.title), e.decided, rel, e.path,
                                        "  {%s}" % "; ".join(notes) if notes else ""))
     if len(found) > len(found[:shown]):
         print("and %d more: add a word, --request, --since or --touches" % (len(found) - SHOWN))
     if not found:
         print("no decision found")
+    elif args.standing:
+        print("note: left out is only what the key `supersedes` of another file names. That these still stand is not "
+              "proven: a file may say in its text alone that it replaces or withdraws one")
     if words:
         _say_rulings(project, words, shown)
     return 0
@@ -586,7 +675,7 @@ def _say_rulings(project, words, shown):
     for path in sorted(paths, reverse=True):
         rel = os.path.relpath(path, project).replace(os.sep, "/")
         for ident, block in _rulings(_text(path)):
-            if all(w in _loose(block) for w in words):
+            if _holds(block, words):
                 found.append("%s  (%s)%s" % (ident, rel, "" if rel in tracked else "  {only on this machine}"))
     if found:
         print("\nThe CTO's rulings in briefs that hold the words (not the CEO's decisions):")
@@ -624,7 +713,9 @@ def main(argv):
             one.add_argument("--request", help="a backlog number")
             one.add_argument("--touches")
             one.add_argument("--since", type=_day, help="yyyy-mm-dd")
-            one.add_argument("--standing", action="store_true", help="only what no later decision replaced")
+            one.add_argument("--standing", action="store_true",
+                             help="leave out what the key `supersedes` of another file names, in full or in part; the "
+                                  "rest is not proven to stand")
     try:
         args = parser.parse_args(argv)
     except SystemExit as exc:

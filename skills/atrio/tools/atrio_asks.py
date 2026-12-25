@@ -47,6 +47,7 @@ PARTS = ("Why it matters", "Options", "Recommended", "Waits for it", "Goes on wi
 EXTRA_PARTS = ("The options in full", "For exactly", "Changes", "Answer")  # only where needed, after the others, in this order
 REACH = ("piece", "part", "project", "outside")  # how far a decision reaches, and whether it can be taken back
 UNDO = ("easy", "costly", "no")
+FULL_WORDS = ("For", "Against", "Means", "Costs")  # what "The options in full" says of each option
 PRIVATE_TITLE = "A private question: see the CTO's window"
 PRIVATE_WORDS = "His words stand in the private folder."
 SHORT_WORDS = 6
@@ -57,6 +58,7 @@ _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
 _NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
 _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
 _OPTION = re.compile(r"- ([A-Z]): (.*)\Z")
+_FULL_OPTION = re.compile(r"(?:#+\s+|[-*]\s+)?\**([A-Z])\b\**(?::\**|\s*\Z)")
 _HEADER = re.compile(r"CEO answers \(([^()]+)\): ([0-9]+) of ([0-9]+) open\Z")
 _ENTRY = re.compile(r"(CEO-[1-9][0-9]*) r([1-9][0-9]*): ([A-Z]|words)\Z")
 _ENTRY_START = re.compile(r"(CEO-\d+)\b")
@@ -308,6 +310,7 @@ class Ask:
         if _UNFILLED.search(re.sub(r"`[^`\n]*`", "", shown)):
             self._fault("still holds a template line in angle brackets")
         self._judge_choice()
+        self._judge_full()
         self._judge_state()
 
     def _judge_choice(self):
@@ -325,6 +328,25 @@ class Ask:
         if advice and kind in ("decision", "action") and advice not in ("Nothing.", "Private.") \
                 and advice.split(":", 1)[0] not in letters:
             self._fault("## Recommended: an option's letter, a colon, the reason")
+
+    def _judge_full(self):
+        """Each option by its letter, then the four words, each with something after it."""
+        text = self.parts.get("The options in full", "")
+        if not text.strip() or self.keys.get("private") == "yes":
+            return
+        said, letter = {}, None
+        for entry in text.split("\n"):
+            match = _FULL_OPTION.match(entry)
+            if match and match.group(1) in self.options():
+                letter, entry = match.group(1), entry[match.end():]
+            said[letter] = said.get(letter, "") + entry + "\n"
+        for letter in self.options():
+            gone = [w for w in FULL_WORDS
+                    if not re.search(r"(?<!\w)%s:[\s*-]*(?!(?:%s):)[^\s*-]" % (w, "|".join(FULL_WORDS)),
+                                     said.get(letter, ""))]
+            if gone:
+                self._fault("## The options in full: option %s says nothing under %s" % (
+                    letter, ", ".join(w + ":" for w in gone)))
 
     def _shows_nothing(self):
         if self.title != PRIVATE_TITLE or self.keys.get("short") != "private":

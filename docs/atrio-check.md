@@ -226,8 +226,8 @@ board note").
   asks is a `STALE` line, and one line `asks  <the reminder>` lists the open asks. Where the folder or the program
   is absent, nothing is said of asks; a failure of the program never stops the rest of the check.
 - **The log of decisions.** Where `atrio_log.py` is beside the check, a month of the log that is behind its files, a
-  `reach` or `undo` with a wrong value and a `supersedes` that names a missing file are each a `WARN` line. It never
-  stops anything. A project with no log folder and none of the new keys is told nothing.
+  `reach` or `undo` with a wrong value and a `supersedes` that names a missing or a newer file are each a `WARN` line.
+  It never stops anything. A project with no log folder and none of the new keys is told nothing.
 
 **What it prints.** One `STALE` line for each fault, then one `WARN` line for each warning, each as
 `<file>:<line>: <message> (<owner>)`. The owner is the CTO for the page and the briefs, and the TL for a lane file.
@@ -265,7 +265,8 @@ by hand. `--help` on a command says what it takes.
 **How far a decision reaches.** An ask may say `reach` (`piece`, `part`, `project` or `outside`) and `undo` (`easy`,
 `costly` or `no`). One that reaches the project or outside it, or cannot be undone, also holds the part
 `## The options in full`, before "For exactly": for each option its letter, then `For:`, `Against:`, `Means:` and
-`Costs:`. A private ask has neither. Once any ask of a project has one of the two keys, `check` warns of an open ask
+`Costs:`, each with something after it; `check` names the option and the word that is missing. A private ask has
+neither. Once any ask of a project has one of the two keys, `check` warns of an open ask
 without them; no exit code changes.
 
 ## The log of decisions
@@ -284,18 +285,25 @@ file of its own.
   hand: `write` then writes nothing, and names it.
 - **Only what git tracks or holds staged is written.** Of any other file not even the name goes in; `write` names it
   to the one who runs it, and `find` shows it, marked "only on this machine". Where a public decision names such a
-  file, the log says `[not tracked]`. It goes by the name in the text, so every machine writes the same log.
+  file, the log says `[not tracked]`. It goes by the name in the text, so every machine writes the same log. The words
+  come from what git holds staged: an edit that is not staged is not in the log, and `check` does not call the log
+  behind for it.
 - **Keys a decision file may hold,** each on one line (`skills/atrio/templates/decision.md`): `summary`, `why`,
   `request`, `touches`, `reach`, `undo`, `ask` and `supersedes`. Old files need no change. `supersedes` names a
   decision file, with or without its path and `.md`. A closed ask has no line of its own once a decision is its
   answer: by `ask: CEO-<n>`, or by his answer in the asks' form (`CEO-<n> r1: A`). A mention does not count.
 - **What the program worked out stands in [brackets].** What was decided comes from a part named for it ("What it
   decides", "What it covers"), else from the CEO's quoted words, marked "His words"; of several points it shows the
-  first and says how many there are. Why it was asked comes only from a part named as the question or the reason
-  ("The question", "Why", "Background"), or from a question that the text says was put to him, never from his
-  answer. The request comes from a brief's `items`, a title or a date from the file's name. What it did not find, or
-  what is in doubt, is a dash: `summary` and `why` say it for sure.
-- `find` reads the files, never the written log. Each word, or phrase in quotes, must stand in the file. It shows 20
+  first that is not the old wording, and says how many there are. Where the file got a later part, such as "Addendum"
+  or "Withdrawn", the line names it, since it may change the decision. The request comes from a brief's `items`, a title or
+  a date from the file's name. What it did not find, or what is in doubt, is a dash: `summary` says it for sure.
+- **Two things it never works out.** Why it was asked is the key `why`, or an ask's part "Why it matters". That a
+  decision is replaced, in full or in part, is the key `supersedes` of a file that is not older and that names it by
+  its file name and nothing else. Everywhere else stands a dash: most older files name no reason in such a form, and a
+  file may say in its text alone that it replaces or withdraws another. So the dash under "Stands" does not say that a
+  decision still stands. `find --standing` leaves out what such a key names, and says that the rest is not proven.
+- `find` reads the files as they lie here, never the written log. Each word, or phrase in quotes, must stand in the
+  file; marks of emphasis, code and links inside a phrase do not matter. It shows 20
   lines and says how many more there are; one full date alone (`find 2026-12-22`) shows them all. Under the decisions
   it names the CTO's rulings in briefs that hold the words: a heading or bullet that calls a CTO message a ruling, or
   a paragraph that opens with ``**Ruling `<brief>/cto/<n>` ``.
