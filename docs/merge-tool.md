@@ -309,6 +309,80 @@ findings follow it (seen on the eleventh merge). Two files for one branch and he
 and matches no path, so that go does not count (seen on the tool's second merge). A go without `branch` and `head`
 does not count yet.
 
+## The search for private text
+
+The repository may be public, so a text that must never be published is searched for before a merge, by `premerge.py`
+beside the tool. The merge tool runs it by itself, before the required check. It also runs alone, from the branch's
+worktree:
+
+    python tools/premerge.py private
+
+**Run it before each push of a branch.** A branch on a public repository is public from its first push, not from its
+merge, so the search inside the merge tool is only the net below. Alone it holds the commit checked out there
+(`--head`) against origin's integration branch as last fetched (`--base`). Exit 0 means no hit, or not searched, and
+the output says which; 2 means a hit, or a list that cannot be used; 1 is an error. It writes nothing into the
+repository.
+
+**What is searched:** the branch's name, and for each commit by itself its message, the names of the files and
+submodules it adds, and the lines it adds. The merge commit's own message is searched as well.
+
+**The list** says what is private. It is `atrio/private-text.txt` in the Claude Code config folder
+(`CLAUDE_CONFIG_DIR`, else `~/.claude`), outside every repository, and it is never published. UTF-8, one entry per
+line; `#` starts a comment line:
+
+    # found anywhere in a line, in any letter case
+    Example Customer Ltd
+    C:/Users/someone
+    # a regular expression, for whole words or for patterns
+    re:\bacme\b
+    [except acme-website]
+    # not searched for in the project whose main checkout is the folder acme-website
+    Acme
+    [all]
+    # searched for everywhere again
+
+**Read alike,** in the list and in the text:
+
+- letter case;
+- composed and decomposed letters (an accented letter written as one character or as two);
+- `\` and `/`, and a doubled slash after a drive letter;
+- any run of blanks, a no-break space among them, as one space;
+- where an entry has a space, a dash, an underscore or a dot in its place: `Example Customer` is found in
+  `example-customer`, `example_customer` and `example.customer`, in a branch name, a file name and a line.
+
+An expression is tried on the text as written and in the folded form, without letter case; its `^` and `$` are the ends
+of one line, whether the file ends its lines with LF or CRLF. The joiners are not folded for it. A file that starts
+with a UTF-16 byte-order mark is read as UTF-16.
+
+**What counts.** A hit counts when the text is new to the base:
+
+- **A line** a commit adds counts unless the same line already stands in some file on the base (the same after the
+  folding above, blanks at its ends aside). So a page whose listed text is on the base may be moved, copied or
+  indented. A line that was edited, however little, is new.
+- **A new file name** counts unless the whole path is on the base, or each folder or file name in it that holds the
+  entry is one on the base.
+- **A commit's message, the branch's name and the merge commit's message** always count.
+- **A commit that a later commit undoes** still counts: each commit is held against the base by itself, and is
+  published with the branch all the same.
+
+**A hit** names the entry's line in the list and the place, never the text. A file whose name holds an entry is given by
+its number in the commit. It also says whether the commit, or the branch's name, is already on origin as last fetched.
+If it is, the text is out: taking it out of the branch is not enough, and the owner must be told.
+
+**Without a list,** with an empty one, or when every entry is excepted, the tool prints one line, `private text: NOT
+SEARCHED` with the reason, and the merge goes on. A list that cannot be read, holds a malformed entry or lies inside
+the repository refuses the merge.
+
+**Not found:**
+
+- anything the list does not name;
+- a name written without any space where the list has one, or joined by another character, or by more than one;
+- text broken over two lines, encoded or compressed text;
+- letters in any other encoding than UTF-8, or UTF-16 with its byte-order mark (without the mark only the ASCII letters
+  of UTF-16 show);
+- a commit's author and committer;
+- what the roles push straight to the integration branch (the board, docs), which never passes this tool.
+
 ## The acceptance conditions as the tool applies them
 
 1. List the commits in `origin/main..<head>` and compare each with its first parent. If none touches a path outside
@@ -372,6 +446,9 @@ fast-forward the main checkout. A busy lock is not a refusal either: it prints `
   directly after an ASCII letter or digit, or whose index entry is not a blob. See below.
 - **A checkout attribute on an instruction file**: `filter` or `working-tree-encoding` set to anything but
   unspecified or unset, from any `.gitattributes` in the merge result (`git check-attr --cached`). See below.
+- **Private text** in what the branch adds, in its name or in the merge commit's message ("The search for private
+  text"), or a private list that cannot be used.
+- **No `premerge.py` beside the tool.**
 - **Text outside the allowed set** in a CEO-gated, governing or instruction file of the merge result, whether or not
   the branch touched it: any character but printable ASCII, TAB, LF, CR directly before LF and the few the config
   allows, or a file that is not strict UTF-8. See below.

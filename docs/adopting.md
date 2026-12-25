@@ -249,7 +249,7 @@ skills/                      what a release delivers: install.py links every ski
     RELEASE.md               the release's version, and a plain-words note per release for an adopter
     LOCAL.example.md         the public example of the installation profile
     SKILL.md                 /atrio: sets a project up to the standard, or audits it
-    atrio_adopt.py           what /atrio runs in a project: copies the guard's four scripts and the asks' program, records them, arms,
+    atrio_adopt.py           what /atrio runs in a project: copies the guard's five scripts and the asks' program, records them, arms,
                              and writes the board from the templates
     templates/               the board's files as /atrio writes them: backlog, the CEO's page, a state file,
                              the standing-rules page, the profile's section on the levels, the four forms
@@ -257,7 +257,7 @@ skills/                      what a release delivers: install.py links every ski
                              charter, the intake, the helper's definition and its note, which the /atrio
                              window reads and the board step never copies
     test_atrio_templates.py  ties each template to the standard's wording; tests the board step
-    tools/                   the delivered copy of those five scripts, held byte-equal to tools/ by a test
+    tools/                   the delivered copy of those six scripts, held byte-equal to tools/ by a test
   roadmap-page/              /roadmap-page: a CTO's one-page roadmap for its CEO, built from a plan file
     SKILL.md, assets/, references/, scripts/   the page template, the plan's format, fill and check scripts
   compaction-roleopt/

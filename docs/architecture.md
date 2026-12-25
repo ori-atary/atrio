@@ -44,7 +44,7 @@ The boundaries:
    repository than the one the call names. A script that must run alone (`install.py`, the roadmap page's
    `git_hours.py`, and since `2bf5064` the gauge, for the one git call of its `handed-off` command) holds a copy. Held by: `tools/test_git_env.py`, with the scan's limits it names. Decided: the
    CTO, `atrio-20261216-2/cto/57`, on finding A16 (`architect-findings.md`).
-2. **The guard's unit is four files that move together,** with the asks' program (`atrio_asks.py`) as a fifth in the copy, and `tools/` is their home. `skills/atrio/tools/` is a
+2. **The guard's unit is five files that move together,** with the asks' program (`atrio_asks.py`) as a sixth in the copy, and `tools/` is their home. `skills/atrio/tools/` is a
    delivered copy, held byte-equal by a test; a change is made in `tools/` and copied, never the other way.
    Decided: `consults/atrio-20261214-1-tl-1.md` (forward line of 2026-12-14); the CTO's brief `atrio-20261214-1`.
 3. **A release delivers `skills/` and nothing else.** Every folder there that holds a `SKILL.md` is a skill and is
@@ -253,7 +253,7 @@ kept in its record, not here.
 | Standard v2.6: a brief in two halves (the CTO's file, the TL's lane file), the full form by the size of the work, a protocol at every handoff, three habits as rules. In force since 2026-12-15, with its four templates and the check's record mode | the CEO, 2026-12-14 | `board/decisions/2026-12-14-brief-building-for-the-release.md`; `consults/atrio-20261214-10.md`, `atrio-20261214-12.md`, `atrio-20261214-11-tl-1.md`; brief `atrio-20261214-11` |
 | Each role has the last word by scope: the Architect on these rules, the TL inside its brief, the CTO on spend and order | the CEO, 2026-12-14 | `board/decisions/2026-12-14-standard-v2-5.md`; `consults/atrio-20261214-4.md` |
 | The board's skeleton and the cap check: templates tied to the standard by a test; the cap check a mode of the setup check that warns and never blocks. Built: merged on 2026-12-15 at `a289abd` and `205d6db` | the CTO, 2026-12-14 | `consults/atrio-20261214-9.md`; brief `atrio-20261214-8` |
-| The guard's four scripts are delivered as a tested copy inside the `/atrio` skill; a project's record of them hashes each file with line endings folded | the CTO's brief, 2026-12-14 | `consults/atrio-20261214-1-tl-1.md` |
+| The guard's unit (five scripts, `premerge.py` the latest) is delivered as a tested copy inside the `/atrio` skill; a project's record of them hashes each file with line endings folded | the CTO's brief, 2026-12-14 | `consults/atrio-20261214-1-tl-1.md` |
 | Review records may live on another branch in an adopting project, with two named limits; here they stay on `main` | the CTO, 2026-12-14 | brief `atrio-20261214-1`, ruling `cto/3`; `merge-tool.md` |
 | A release is a tag; a machine installs an extracted folder, never a second checkout; with no tag the installer installs from the clone and says so | the CTO's brief, 2026-12-14 | `releases.md` |
 | One merge run at a time per checkout; a base that moved on the board only is merged again without the suite | the CEO, 2026-12-12; built 2026-12-14 | `board/decisions/2026-12-12-revision-decisions-and-guard.md`; `merge-tool.md` |
