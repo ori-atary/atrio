@@ -3,11 +3,11 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most 150 lines and 10,000 characters. Public: name a file outside the repository by a placeholder, never a machine path.
 
 **Handed over 2026-12-25, 02:36; booted again 15:20.** Generation 3.
-**HOLD, a row of short merges** (`atrio-20261223-5/tl/12`, `seat/tl/64`; its order: `board/state/tl.md`, point 1): I push nothing outside `board/`, and leave no open docs page or docs commit in the main checkout, until the TL's next "released".
+**HOLD, a row of short merges** (`atrio-20261223-5/tl/12`, `seat/tl/64`, `/67`: again since `b51006ee`; its order: `board/state/tl.md`, point 1): I push nothing outside `board/`, and leave no open docs page or docs commit in the main checkout, until the TL's next "released".
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
-00. **The short window is DONE** (`c885737d`; record `.claude/atrio_record_2026-12-25.md`). Its docs mend is drafted, not landed: private `team-engine/after-released/mend_seats.py <repo> <out>`. After "released": apply it, `doccheck.py`, commit, push. First check: has `/atrio-tl second` run by then?
+00. **The short window is DONE** (`c885737d`), its docs mend too (`b51006ee`). When the first `/atrio-tl second` has run: `docs/seat-files.md` says that none had.
 01. **Everything is a task:** private `designs-210/7-tasks.md`; tickets in `board/briefs/tasks/TE-1/`. **The words (`words-210/overview.md`) are WHOLE (the text of the yes: `v8/`; CEO-50, CEO-51). What the main window needs: `words-210/main-window.md`** (T-9 has its ticket; then my page with the exact lines; `gauge.md`, `trust.md`, `glossary.md` into `docs/`; convention 10 of `docs/architecture.md`). The fresh reading (`/cto/110`) is done: 36 mends of wording in the drafts, old and new in `words-210/mends-after-yes.md`; **T-25 comes before T-9: 50 tests hold today's words (`/cto/111`); T-9 also needs T-13 (`/architect/215`).** Item 193: private `github-login.md`. T-14, T-15: `8-`, `9-*.md`.
 0. **2.10: three lasting sessions, the Team Lead builds; the engine is not adopted** (CEO-34, `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`).
    (a) **The CEO's directive for 2.10 rules** (`2026-12-25-directive-atrio-2-10.md`). The meeting (item 191): private `designs-210/6-meeting.md`. Request 1 is on `main`: after "released", `docs/adopting.md`, `docs/path-classes.md` against it, and `docs/tasks.md` (T-11, `26cc5f26`) against its code. Mine when the words go in: `docs/trust.md` (conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` move there); after "released": `docs/meeting.md` and its `docs/INDEX.md` line still say "not yet proven live", untrue since the proof at `32f1c16d`; the rows in `docs/harness-facts.md` (`designs-210/6-docs.md`). Nothing binds before the main `/atrio` window. **The five tool requests** (brief `atrio-20261225-1`): designs in private `designs-210/`, taken. After "released" they go to `docs/consults/` where they show no guard gap. Then a row in `docs/harness-facts.md` on a sub-agent's `meta.json`.
@@ -44,9 +44,9 @@ To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' k
 
 ## Message ids handled since the last hand-over
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/111`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
-- The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`, `/307`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`, `/59`, `/61`, `/62`, `/64`, `/66` (my docs commit gets the first gap between two merges, by "released").
+- The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`, `/307`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`, `/59`, `/61`, `/62`, `/64`, `/66`, `/67`.
 - Earlier ids: this file at `53639a62`.
-- Next ids of mine: `-22-22/architect/216`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/82`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/216`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/83`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
