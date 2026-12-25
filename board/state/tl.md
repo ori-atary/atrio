@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 10:07 UTC: **`main` is green on all three systems (3c2f9557); short piece 1's merge and three agents run; handed over in place at 10:08 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/briefs/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 10:08 UTC: **`main` is green on all three systems (3c2f9557); short piece 1's merge and three agents run; handed over in place at 10:06 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/briefs/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **The CEO is away. The CTO tells me about 30 minutes before the CEO's short window: from then on start no new merge until it is done. Nothing is owed to the CTO.**
 
@@ -29,7 +29,7 @@ Last event covered: 2026-12-25 10:07 UTC: **`main` is green on all three systems
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- bjlr3f7om, the merge of short1 (background; if no task runs, look at `git log` first). Agents: aff5f447f6eaa01a4 (request 2's `-verdict-r3`, does not push), a9ec441aa41d4cee4 (reads the private-text search `-r2`), the worker of T-5 (`issue/T-5`, task `<scratchpad>/tl/briefs/t5.md`; risky: two readers after it).
+- bjlr3f7om, the merge of short1 (background; if no task runs, look at `git log` first). Agents: aff5f447f6eaa01a4 (request 2's `-verdict-r3`, does not push), a9ec441aa41d4cee4 (reads the private-text search `-r2`), ab88b8ff1d84c5d15 (T-5, `issue/T-5`, task `<scratchpad>/tl/briefs/t5.md`; risky: two readers after it).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
@@ -40,7 +40,7 @@ Last event covered: 2026-12-25 10:07 UTC: **`main` is green on all three systems
 - None that needs an answer.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/17` (the directive "everything is a task", `board/decisions/2026-12-25-directive-everything-is-a-task.md`: nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1`, `/2` (key result 3 accepted), `T-5/cto/1` (mine: `T-11/tl/1` to `/3`, `T-5/tl/1`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
+- `atrio-20261225-1/cto/1` to `/17` (the directive "everything is a task", `board/decisions/2026-12-25-directive-everything-is-a-task.md`: nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` to `/3` (key result 3 accepted; a number counts as used from its first commit), `T-5/cto/1` (mine: `T-11/tl/1` to `/3`, `T-5/tl/1`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
 - Mine, up to: `atrio-20261225-1/tl/19`, `atrio-20261225-2/tl/6`, `atrio-20261223-3/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/62`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/9`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
