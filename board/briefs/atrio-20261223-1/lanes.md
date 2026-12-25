@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 05:24 UTC Larger piece A, the search for private text is built at 1381fb1bb86eab7b8937871c0852dc65bbd4f46e on issue/atrio-20261223-1-private (75 minutes, 219k tokens): 15 undone parts each fail a test; 1.4 seconds for a branch. Next: a run with this machine's own list by the Team lead, then two readers. For the CEO's /atrio window: the worker's page should name the search before each push, and the /atrio skill names an older set of copied files.
 - 2026-12-25 04:48 UTC Merged: short piece 186, main bc1cfbf4 (GitHub's check, run 51721591874, green; 43 minutes, 33 of them the wait for GitHub's limit of questions).
 - 2026-12-25 04:12 UTC Larger piece A, the old tests: the CTO says yes to the smaller way (/cto/51). Built after the meeting window, brief atrio-20261225-1 and the log; after ten merges one line to the CTO on what it found and what it cost.
 - 2026-12-25 04:12 UTC Larger piece A, the old tests: the Architect advises to name every changed old test and to run no old version (/architect/301). This changes line 1 of the request, so the CTO is asked (/tl/308).
