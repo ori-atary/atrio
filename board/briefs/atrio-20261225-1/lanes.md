@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 05:26 UTC Request 1, the last mend runs (a fresh agent, Opus), local, on main as it is now.
 - 2026-12-25 05:14 UTC Request 1: the other short look says FAIL too (13 minutes, 162k tokens): the same place, and two public sentences that say too much (private record). The task of the last mend is written; it starts after the Team lead's hand-over.
 - 2026-12-25 05:13 UTC Request 1: one of the two short looks says FAIL with one must-fix of about five lines (private record). The mend starts after the Team lead's hand-over, with what the other look finds.
 - 2026-12-25 05:03 UTC Request 1, the Team lead's live try on the last head (two capped runs of Claude Code with Sonnet 5.6 in a made-up project): 18 of 18 writes answered as they should, by the Team lead's seat and by a worker.
