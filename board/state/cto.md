@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8); history is in git. T
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-25 13:58 local. **HE IS AWAY FROM THE PC and said "keep working".** TWO DIRECTIVES RULE: `2026-12-25-directive-atrio-2-10.md` and `2026-12-25-directive-everything-is-a-task.md` (read both whole). A message of his is a thought unless it is the final word; "stop" always counts. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
+Last event covered: 2026-12-25 13:59 local. **HE IS AWAY FROM THE PC and said "keep working".** TWO DIRECTIVES RULE: `2026-12-25-directive-atrio-2-10.md` and `2026-12-25-directive-everything-is-a-task.md` (read both whole). A message of his is a thought unless it is the final word; "stop" always counts. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 ## First, after a boot
 1. **The short `/atrio` window: ITS PAGE IS WITH HIM** (private artifact "Short ATRIO window", copy in private `team-engine/short-window-page/`; the Architect said "ready" at ee277273). It is done only at his PC: when he writes "I am at the PC", tell the TL (no new merge, the running one ends, up to 30 minutes), then "go" to him. It opens `board/BOARD.md`, `board/PROJECT.md` and `board/tasks/**` to me. Afterwards he types `/atrio-tl` in the window of the TL, WITHOUT clearing it.
@@ -12,7 +12,7 @@ Last event covered: 2026-12-25 13:58 local. **HE IS AWAY FROM THE PC and said "k
 3. **"Everything is a task"** (item 195): TE-1 and its tickets are in `board/briefs/tasks/`. **T-11** merges now (my waiver 084d2f02 for a mended sentence). VS Code is TE-2, its ticket made by hand. **T-5 is built, two readers read it; T-6 is being built; T-12 is full** (all the builder needs stands IN the ticket). The TL knows (`T-5/tl/1`): T-12, T-5, T-6 after its row of merges. T-23 is private (`tasks-private/`), after 2.10. Next to fill, only when these are taken: T-14, T-7. T-9, T-17 to T-19, T-10 have no ticket yet. Rulings `-22/cto/100` to `/cto/103`; designs of T-14, T-15: `8-*.md`, `9-*.md`.
 4. **The words of 2.10: HE SAID YES** to CEO-47 to CEO-49 (`2026-12-25-yes-the-words-of-2-10.md`), with a note that found gaps. The Architect closes them (`-22/cto/107`: persistence as core, two stages by name, helpers, `docs/gauge.md` is missing, sections 0 to 4 and 7 to 15 held against the drafts). **Then mine:** a page with ONLY the new sentences to him (build script in private `team-engine/words-page/`), a ticket for `docs/gauge.md`. Nothing binds before the main window, which has no date; it sets `risky` and `"words": "2.10"`, after the live test of the hand-over (CEO-40). Before it: the one line to type, and the GitHub login (item 193). After it: three fresh role windows, the three bugs, a week of real use.
 5. **The meeting window** (brief `atrio-20261225-2`) is on `main` (e2806e54), its folder is written. He has NOT opened it. Not urgent: the first real meeting shows "Hands tied: checked" and whether choices can be clicked. Then acceptance. I may not open it for him.
-6. **`main` is green again on all three systems** (3c2f9557, `atrio-20261225-1/tl/19`). Short piece 1 and request 2 (T-3, 15659c8a) are on `main`, green; T-11 merges. GitHub costs each merge up to 45 minutes: item 193, the login, to him when the Architect has said which. Push nothing outside `board/` until the TL writes "released" (`atrio-20261223-5/tl/12`). 2.9 has no release of its own (CEO-36). No change of the gauge or §8 but by brief `atrio-20261225-1` (requests 4, 3, 5 are T-5, T-6, T-7).
+6. **`main` is green again on all three systems** (3c2f9557, `atrio-20261225-1/tl/19`). Short piece 1 and request 2 (T-3, 15659c8a) are on `main`, green; T-11 merges. GitHub costs each merge up to 45 minutes: item 193, the login: the Architect writes one page (`-22/cto/108`), then to him with the short window. Push nothing outside `board/` until the TL writes "released" (`atrio-20261223-5/tl/12`). 2.9 has no release of its own (CEO-36). No change of the gauge or §8 but by brief `atrio-20261225-1` (requests 4, 3, 5 are T-5, T-6, T-7).
 7. **Not now:** the long test, our own test (187), the clean repository, the public trial (no counted run).
 8. **The context rule (CEO-23):** about 31 December the count again, private `reload-count/`; an earlier hand-over line is his setting, to him with the count.
 
@@ -39,7 +39,7 @@ Last event covered: 2026-12-25 13:58 local. **HE IS AWAY FROM THE PC and said "k
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next `T-11/cto/7`, `T-5/cto/2`, `atrio-20261225-2/cto/4`, `atrio-20261225-1/cto/18`, `atrio-20261223-1/cto/52`, `atrio-20261224-3/cto/7`, `-3/cto/3`, `-4/cto/4`, `-5/cto/4`, `-6/cto/3` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next `-22/cto/108`, `-19/cto/2`, `-20/cto/4`.
+- **Architect** ("Atrio architect agent"): next `-22/cto/109`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/83`, `atrio-20261224-2/cto/11`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
@@ -75,7 +75,7 @@ Last event covered: 2026-12-25 13:58 local. **HE IS AWAY FROM THE PC and said "k
 - A branch that is never pushed is tested on this PC only: ask for the other systems before its merge. Double forecasts from small tasks. No time for a merge to him before its suite has passed.
 
 ## Local procedures
-- Record, then send, then this file last; commit and push, `[skip ci]` on board-only pushes. In this shared checkout only `git fetch`, never `pull`: it clashes with a commit of another role. A refused push: look first.
+- Record, then send, then this file last; commit and push, `[skip ci]` on board-only pushes. In this shared checkout only `git fetch`, never `pull`: it clashes with a commit of another role. Refused push: look first.
 - The guard refuses some shell text: use the Write tool. A shell command may not move or remove a board file.
 - A go record carries `branch:`, `head:`, `paths:` and his words. Run `atrio_check.py --record` on every new brief and decision.
 
