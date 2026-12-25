@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 10:07 UTC Request 2: a fresh worker (Sonnet) makes -verdict-r3, one commit with a made-up name in that sample. T-5 (request 4) is being built by its ticket since 10:11 UTC, a fresh agent (Opus), switched off without its key.
 - 2026-12-25 10:00 UTC Merged: the mend for Linux and macOS is on main as 3c2f95578b05a507daa337c034d2d0cd108c9f05. GitHub's check of the merge result is green on Linux, macOS and Windows, so the list of known red tests above is over: any red is new.
 - 2026-12-25 09:58 UTC Request 2 does not merge as it is: the new search for private text, run on it by the Team lead, finds one entry of this machine's list in two lines of its test file (a made-up sample that uses a real folder's name; no secret, no person). The branch is public since 2026-12-24, so it is out; the readers could not know the list. Next: a new branch -r3 with a made-up name there, folded so that no commit of it holds the text, a short look, the merge.
 - 2026-12-25 09:49 UTC Request 2: the short look says PASS-WITH-MINORS at 8690b8713e8080fa550b94108f1d17e4d02f8d42, no must-fix (9 minutes, 93k tokens, no compaction; recorded). For the backlog: the file list in docs/adopting.md lacks record_review.py and atrio_meeting.py. It merges after short piece 1, once main is green.
