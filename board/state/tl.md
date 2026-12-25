@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 22:14 UTC: **`main` is green on all three systems (98223786); no agent runs; request 2, T-11 and the private-text search (33a96e21) are in; handed over in place at 14:08 UTC, booted again after the compaction at 21:42 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Since the short window I may build a lane myself, in its worktree only, alone in it, with a fresh reader for each head (CEO-37). The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 22:17 UTC: **`main` is green on all three systems (98223786); no agent runs; request 2, T-11 and the private-text search (33a96e21) are in; handed over in place at 14:08 UTC, booted again after the compaction at 21:42 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Since the short window I may build a lane myself, in its worktree only, alone in it, with a fresh reader for each head (CEO-37). The engine is not adopted. Seat generation 3.
 
 **The hold on merges is off (`/cto/19`). The CEO is away. T-2 was shown live (its ticket; the guard lets me write code in a worktree, not delete it: `.worktrees/t2-live` keeps an uncommitted probe, told to the CTO). The tickets lie in `board/tasks/` now (`/cto/21`, 9fde368b): TE-1/, single/, the order in BACKLOG.md.**
 
@@ -13,7 +13,7 @@ Last event covered: 2026-12-25 22:14 UTC: **`main` is green on all three systems
    - **The readers** (who runs: "Work in flight"), each `atrio-reviewer`, prompt: "Your review task: <frame>. Read it whole, with the files it names. <lens>. Your scratch folder: <scratchpad>/<name>. Your last message is the review itself, in the ANSWER form, header first." Frames in `<scratchpad>/tl/briefs/`:
      - T-12: see "Work in flight".
      - T-24: `review-t24-r3.md`, two (`rev-t24r3-a`: the token; `-b`: the merge); `issue/T-24-r3` f0356d69566badb4d89b6eb6e1829e5494efc651, mended by me; 122 tests green.
-     - T-6: the mend runs (`t6-mend.md`: `T-6/architect/1` word for word), `issue/T-6-r3`. Then `review-t6.md` with the new head and without its paragraph on the gap, two readers (`rev-t6-a`: lens A; `-b`: lens B).
+     - T-6: mended, `issue/T-6-r3` a2092365107f0f65420349035ff98806bb4c9566; readers (`review-t6.md`) A afc4237898f06d5fa, B a8ce06045ee1f86a9.
    - All three stand on 87f62d8d, no hit, no conflict with `main` or each other. Record ONE verdict a head (`rec.sh`), the other reader's answer kept in `<scratchpad>/tl/`. Merge order: T-24, T-12, T-6. After T-24: `runread.py` uses `merge_github.Asker(print)`; key result 1 on the real address needs the CEO's token. After T-12, to the CTO: a task in work without `seat:` and `area:` blocks every `take`.
    - Then "released" to CTO and Architect: both hold everything outside `board/` until I say so. Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 2. **Then by `/cto/20`** (the CEO's directive `2026-12-25-directive-use-2-10-first-complete-it-later.md`; the order stands in TE-1.md): T-7 (in work), T-25, T-8, T-9 (wait for the Architect's word). NOBODY begins T-13, T-14, T-15, T-16, T-19. All new ways stay switched off until the main window.
@@ -30,7 +30,7 @@ Last event covered: 2026-12-25 22:14 UTC: **`main` is green on all three systems
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- T-24 passed both readers (b on record, a in `tl/t24r3-readerA.md`; open: read the body only for a signed 403). T-12 passed, on record: `issue/T-12-r3` d581c24ba4482ccb3a84b6289fd327d3049b6828, merge it after T-24 (open, for the ticket: should-fix 1 of a386c130; then add `seat: tl` to T-7, or nobody can take); Opus workers: T-6's mend (a34107407c7a93cf6, `issue/T-6-r3`), T-7 is built, `issue/T-7` b4c355ec8cc6626b42f911593ef425e09715337d, readers A ac81057990ced7dfb, B aa8810d267e283aa5 (`review-t7.md`). **T-24's merge run is on** (22:14 UTC).
+- T-24 passed both readers (b on record, a in `tl/t24r3-readerA.md`; open: read the body only for a signed 403). T-12 passed, on record: `issue/T-12-r3` d581c24ba4482ccb3a84b6289fd327d3049b6828, merge it after T-24 (open, for the ticket: should-fix 1 of a386c130; then add `seat: tl` to T-7, or nobody can take); Opus workers: none, T-7 is built, `issue/T-7` b4c355ec8cc6626b42f911593ef425e09715337d, readers A ac81057990ced7dfb, B aa8810d267e283aa5 (`review-t7.md`). **T-24's merge run is on** (22:14 UTC).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
@@ -38,10 +38,10 @@ Last event covered: 2026-12-25 22:14 UTC: **`main` is green on all three systems
 - None.
 
 ## Messages sent, not yet acknowledged
-- `T-20/tl/1` to the CTO.
+- `T-20/tl/1` to the CTO; `T-6/tl/2` to the Architect (four choices, they stand if no word comes).
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/22` (the directive "everything is a task", `board/decisions/2026-12-25-directive-everything-is-a-task.md`: nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` to `/6` (key result 3 accepted; a number counts as used from its first commit), `T-5/cto/1` (mine: `T-11/tl/1` to `/9`, `T-20/tl/1`, `T-24/tl/1`, `T-6/tl/1`, `T-5/tl/1`, `/2`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`, `/79`, `/81`, `/82`; `T-6/architect/1`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
+- `atrio-20261225-1/cto/1` to `/22` (the directive "everything is a task", `board/decisions/2026-12-25-directive-everything-is-a-task.md`: nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` to `/6` (key result 3 accepted; a number counts as used from its first commit), `T-5/cto/1` (mine: `T-11/tl/1` to `/9`, `T-20/tl/1`, `T-24/tl/1`, `T-6/tl/1`, `/2`, `T-5/tl/1`, `/2`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`, `/79`, `/81`, `/82`; `T-6/architect/1`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
 - Mine, up to: `atrio-20261225-1/tl/24`, `atrio-20261225-2/tl/6`, `atrio-20261223-3/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/68`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/9`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
