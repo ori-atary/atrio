@@ -229,11 +229,17 @@ def scan_file(path, since, seen):
     return {"tokens": tokens, "messages": len(mine), "first": first, "last": last, "prompt": prompt, "again": again}
 
 
+def _glob_in(folder, *pattern):
+    """The paths below a folder that match a pattern, the folder joined in front. The folder is no part of the
+    pattern: its name may hold "[", and a pattern is compared letter by letter also on a disk that does not tell
+    the cases apart."""
+    return [os.path.join(folder, m) for m in glob.glob(os.path.join(*pattern), root_dir=folder)]
+
+
 def _session_ids(folder):
-    folder = glob.escape(folder)
-    sids = {os.path.basename(p)[:-len(".jsonl")] for p in glob.glob(os.path.join(folder, "*.jsonl"))}
+    sids = {os.path.basename(p)[:-len(".jsonl")] for p in _glob_in(folder, "*.jsonl")}
     return sids | {os.path.basename(os.path.dirname(p)) for p in
-                   glob.glob(os.path.join(folder, "*", "subagents"))}       # a session folder whose main file is gone
+                   _glob_in(folder, "*", "subagents")}                      # a session folder whose main file is gone
 
 
 def extra_folders(cfg):
@@ -275,7 +281,7 @@ def _scan_into(folder, since, seen, read, rows, also):
         r = _read_once(path, since, seen, read)                        # a missing file reads as empty
         r.update(session=sid, kind="main", agent=None, path=path, also=also)
         rows.append(r)
-        for sp in sorted(glob.glob(os.path.join(glob.escape(folder), glob.escape(sid), "subagents", "*.jsonl"))):
+        for sp in sorted(_glob_in(os.path.join(folder, sid), "subagents", "*.jsonl")):
             ag = os.path.basename(sp)[:-len(".jsonl")]
             ag = ag[len("agent-"):] if ag.startswith("agent-") else ag
             s = _read_once(sp, since, seen, read)
@@ -307,7 +313,7 @@ def load_seats(seats_dir, state_dir=None, sessions=None):
     m, counts = {}, {"seat_files": 0, "state_files": 0}
     names = []
     if seats_dir and os.path.isdir(seats_dir):
-        for p in sorted(glob.glob(os.path.join(seats_dir, "*.json"))):
+        for p in sorted(_glob_in(seats_dir, "*.json")):
             seat = os.path.basename(p)[:-len(".json")]
             try:
                 with open(p, encoding="utf-8") as fh:
@@ -323,7 +329,7 @@ def load_seats(seats_dir, state_dir=None, sessions=None):
                     counts["seat_files"] += 1
     known = set(names) or set(DEFAULT_SEATS)
     if state_dir and os.path.isdir(state_dir):
-        for p in sorted(glob.glob(os.path.join(state_dir, "*.json"))):
+        for p in sorted(_glob_in(state_dir, "*.json")):
             sid = os.path.basename(p)[:-len(".json")]
             if sid in m or (sessions is not None and sid not in sessions):
                 continue
@@ -537,7 +543,7 @@ def collect_measures(folder, cutoff=None):
         return R.setdefault(role, {"sessions": 0, "reqs": 0, "first": None, "last": None, "first_t": None,
                                    "last_t": None, "cycles": [], "compacts": [], "boots": [], "hos": [],
                                    "handed_no_start": 0, "steps": [], "steps_cut": [], "work": [], "grow": []})
-    for path in sorted(glob.glob(os.path.join(folder, "*.jsonl"))):
+    for path in sorted(_glob_in(folder, "*.jsonl")):
         ev = load_events(path)
         role, seg, last_rec, boot, ho, prev = None, [], None, None, None, None
         b = None
@@ -829,7 +835,7 @@ def main(argv=None):
     seat_map, counts = load_seats(seats_dir, state_folder(a.state_dir, a.config_dir),
                                   {r["session"] for r in rows if not r["also"]})
     names = sorted({v["seat"] for v in seat_map.values()} | set(
-        os.path.basename(p)[:-5] for p in glob.glob(os.path.join(seats_dir, "*.json")))) or list(DEFAULT_SEATS)
+        os.path.basename(p)[:-5] for p in _glob_in(seats_dir, "*.json"))) or list(DEFAULT_SEATS)
     since_label = iso(since) if since else None
     if a.view == "spend":
         n = len(also)

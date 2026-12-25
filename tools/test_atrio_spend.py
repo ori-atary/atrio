@@ -710,6 +710,24 @@ class OtherConfigFolders(Base):
                         d = self.json_of("--also-folder", pair[0], "--also-folder", pair[1])
                         self.assertEqual(d["total_tokens"], want, pair)
 
+    def test_no_folder_name_is_part_of_a_pattern(self):
+        # A name in a pattern is compared letter by letter, also where the disk does not tell the cases apart.
+        seen, real = [], S.glob.glob
+
+        def spy(pattern, **kw):
+            seen.append(pattern)
+            return real(pattern, **kw)
+
+        state = self.root / "state"
+        state.mkdir()
+        with mock.patch.object(S.glob, "glob", spy):
+            self.json_of("--also-config-dir", str(self.lab), "--state-dir", str(state))
+            self.json_of("--also-folder", str(self.lab / "projects" / "second"))
+            self.assertEqual(self.run_cli(view="measures")[0], 0)
+        self.assertTrue(seen)
+        for pattern in seen:
+            self.assertLessEqual(set(Path(pattern).parts), {"*", "*.json", "*.jsonl", "subagents"}, pattern)
+
     def test_a_named_folder_that_brings_nothing_new_is_said_so(self):
         run = self.lab / "projects" / "some-scratch-project"
         copy = self.root / "copy"
