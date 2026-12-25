@@ -4,10 +4,10 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-25 07:45 local (booted again in place at 07:38, both roles told). **THE DIRECTIVE FOR 2.10 RULES** (`2026-12-25-directive-atrio-2-10.md`, four final words up to 02:51; read it whole): a message of his is a thought unless it is the final word; "stop" always counts; nothing new starts before it. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. `/atrio-status` and the CEO page in VS Code stay (item 192). THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
+Last event covered: 2026-12-25 07:49 local (booted again in place at 07:38, both roles told). **THE DIRECTIVE FOR 2.10 RULES** (`2026-12-25-directive-atrio-2-10.md`, four final words up to 02:51; read it whole): a message of his is a thought unless it is the final word; "stop" always counts; nothing new starts before it. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. `/atrio-status` and the CEO page in VS Code stay (item 192). THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 ## First, after a boot
-0. **HIS OPEN REQUEST: "everything is a task",** NOT SHIPPED, nobody acts on it. The research he asked for is done (private `team-engine/research-workflow/findings-1.md`, `-2.md`), and version 3 of the page, private `team-engine/words-210/summary-tasks-3.md`, was sent to him at 07:40 with the gist and the sources: wait for "ship it" or his fixes. Then: into the directive or a file of its own in `board/decisions/`, the Architect designs, the TL hears. CEO-42 and CEO-43 are answered (`2026-12-25-answers-queue-and-next-task.md`).
+0. **HIS OPEN REQUEST: "everything is a task",** NOT SHIPPED, nobody acts on it. Version 4 is an HTML page, a private artifact "Everything is a task" (source: private `team-engine/tasks-page/index.html`), with his words of 07:42: objectives and key results for the backlog and each task, task size = complexity x extensiveness, must-haves on each ticket, only the next one full, a lasting glossary. Three asks are on it: CEO-44 (risky as a mark of its own), CEO-45 (the full ticket replaces the brief), CEO-46 ("ship it"). His pasted answers count. On "ship it": the text into a file of its own in `board/decisions/`, the Architect designs, the TL hears; what it changes in the 2.10 directive (the word "brief") is said there. Research: private `team-engine/research-workflow/`. CEO-42 and CEO-43 are answered (`2026-12-25-answers-queue-and-next-task.md`).
 1. **The tied hands** (item 191, brief `atrio-20261225-2`): THE PROOF HOLDS (parts 1 to 5, in its lane file); passed twice; its merge waited for GitHub's limit until about 07:35. When it is in: ask him to open the folder once in VS Code (part 6; also shows whether choices can be clicked), with exact steps. The first meeting needs `board/PROJECT.md`: draft in private `team-engine/words-210/PROJECT-draft.md`.
 2. **The short `/atrio` window:** its page is ready for him, private `words-210/short-window.md`; only after request 1 is on `main` (`atrio-20261225-1/cto/11`; last mend done, one last reader and two live tries of the guard run, `/tl/11`; told him 26 or 27 December). It also puts `board/BOARD.md` and `board/PROJECT.md` on my write list and opens named TL seats; afterwards he types `/atrio-tl` once in the TL's window. Then a small trial of two TLs (item 30); before it I narrow `area:` in briefs `atrio-20261225-1` and `-2`.
 3. **The five tool changes:** brief `atrio-20261225-1`, 1 and 2, then 4, 3, 5; designs in private `team-engine/designs-210/`; ruling `/cto/4`. Request 2 passed.
@@ -18,11 +18,12 @@ Last event covered: 2026-12-25 07:45 local (booted again in place at 07:38, both
 8. No sign-in needed: the pass renews itself, fixed end 2027-01-21.
 
 ## Now
+- **EVERY REPORT TO HIM IS AN HTML PAGE** (his word, 07:42), one or two lines and the link in the chat; decisions on it by pick, note, copy, paste, "always for any Trio project": into ATRIO with the task directive. Reuse the script of `tasks-page`.
 - **HIS FORM:** for agenda, summary and project file: Title; Background; Assumptions and principles where they help; What; So what; Now what. For one decision: item 184.
 - **His other project adopts ATRIO** after 2.10 has been used here; nobody runs `/atrio` there before I write that this PC is ready. Facts: private `team-engine/delivery-part9-facts.md`.
 - **The panel's two quiet settings** (CEO-14: `atrio.pollSeconds`, `atrio.activityHours`): I take both out after the last timed run.
 - **The API key stays closed,** but for the stand-in for the owner. Extra usage of the plan may be used (CEO-11); one line to him when a run first passes the limit.
-- **To him, always:** short, plain words; each delay within the hour; times marked as guesses; no token figures. End with what waits for him (nothing open; next CEO-44).
+- **To him, always:** short, plain words; each delay within the hour; times marked as guesses; no token figures. End with what waits for him (open: CEO-44 to CEO-46 on the page; next CEO-47).
 - `/atrio-status` is not built yet (lane B of `-6`).
 - **The panel 0.8.0 is released,** not installed here; he installs it only on my word: all roles save, a window with no role installs, the role windows reload.
 - **NEVER COMMIT:** brief `-24`, consult `-20`, and the four untracked decisions of 2026-12-22 and 23 whose names hold `long-test`.
@@ -30,7 +31,7 @@ Last event covered: 2026-12-25 07:45 local (booted again in place at 07:38, both
 
 ## Mine next, in this order
 1. The list above.
-2. **The asks program is on `main`** (`b49ac73f`). I use it from CEO-44 on, after the short window; look first that the next number is 44. Waiting asks move into files IN ONE GO: panel 0.8.0 drops a bullet without a file as soon as `decisions/asks/` exists. A brief for the records' branch, parts 1 and 3 (`-22/cto/30`).
+2. **The asks program is on `main`** (`b49ac73f`). I use it after the short window; look first that the next number is right (CEO-47 or later). Waiting asks move into files IN ONE GO: panel 0.8.0 drops a bullet without a file as soon as `decisions/asks/` exists. A brief for the records' branch, parts 1 and 3 (`-22/cto/30`).
 3. **To the Architect,** after the words: misses by context size; two README diagrams; items 176, 177.
 4. **To weigh:** item 194 (private `team-engine/request1-review2-private.md`, `request1-gap-note-0043b04c-*.md`); the first retro's ten findings (private `retro/`). For him: STANDARD §7's talk rules, a contradiction in §4.
 5. **On his yeses:** the go record for `AGENTS.md`; the retro skill before the next release. The main window also gets CEO-9's words and the delete of `merged.tar`: to him first.
