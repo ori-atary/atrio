@@ -287,7 +287,7 @@ More: [`docs/atrio-guard.md`](atrio-guard.md); [`docs/seat-files.md`](seat-files
    item by item. A project never moves because the machine did.
 4. **Close and reopen** the windows that were open during the move.
 5. **The way back:** `<python> install.py --release <the earlier tag>`. The earlier release is still on disk, so
-   only the links are remade.
+   only links change: they are remade, and our link to a skill that release does not have is removed (a link not known to be ours stays).
 
 More: [`docs/releases.md`](releases.md).
 

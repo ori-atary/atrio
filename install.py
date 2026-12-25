@@ -17,10 +17,14 @@ exists.
 It knows two generations of names and converges the machine on the generation of the checkout it is run from:
 the other generation's skill link is removed when it is ours, and the other generation's profile folder is
 renamed to this generation's name as one rename. Run in the old checkout again, it migrates back.
---old-checkout PATH names a checkout folder that was renamed: links that point into it count as ours and are remade.
+--old-checkout PATH names a checkout folder that was renamed: links that point into it count as ours and are remade (or removed, when
+what is installed has no such skill).
 If the other generation's skill path holds something that is not ours (another install's link, or a real folder)
 and its profile folder exists, the whole run changes nothing, with or without --replace: a link, a profile or a
 rename made now would leave two profile folders for the next run. The message says how to get past it.
+
+A link of ours to a skill that the tree being installed does not have (removed or renamed since) is removed, on the
+way to a release and on the way back; anything not known to be a link we made stays.
 
 It checks everything and prints the plan before it changes anything; a failed check changes nothing. It never
 edits an existing profile, settings or hooks, and it never deletes what it did not make. Standard library only.
@@ -149,6 +153,74 @@ def classify(link, target, repo=None):
     if _same(link, target) or (repo and _inside(link, repo)):
         return 'in-checkout'
     return 'folder'
+
+
+def made_for(link, name, cfg, checkouts):
+    """True when the target `link` stores is, as text, one this installer writes: skills/`name` of one of
+    `checkouts`, or of a release folder of this config folder, there or not. Nothing in the target is resolved (only
+    the case rule of the system applies), so a relative target, or one that goes through any other link, does not count as ours.
+    The config folder alone may be spelled two ways: as given, or as its real path."""
+    try:
+        t = os.readlink(link)
+    except OSError:
+        return False
+    if t.startswith('\\\\?\\'):
+        t = t[4:]
+    if not os.path.isabs(t):
+        return False
+    wanted = [os.path.join(r, 'skills', name) for r in checkouts]
+    tag = os.path.basename(os.path.dirname(os.path.dirname(t)))
+    if TAG_RE.match(tag):
+        wanted += [os.path.join(c, RELEASES_DIR, tag, 'skills', name) for c in (cfg, os.path.realpath(cfg))]
+    return os.path.normcase(t) in [os.path.normcase(w) for w in wanted]
+
+
+def into_atrio(link):
+    """True when `link` leads to a skill of some ATRIO tree, a clone or a release folder. Only for naming it."""
+    t = link_target(link)
+    if t is None or os.path.basename(os.path.dirname(os.path.normpath(t))) != 'skills':
+        return False
+    root = os.path.dirname(os.path.dirname(os.path.normpath(t)))
+    return (os.path.isfile(os.path.join(root, MARKER))
+            or any(os.path.isfile(os.path.join(root, 'skills', g[0], 'SKILL.md')) for g in GENERATIONS))
+
+
+def broken_skill_link(link, name):
+    """True when `link` leads nowhere and its stored target ends in skills/`name`: perhaps one of ours, left behind by
+    a renamed checkout. Only for naming it."""
+    t = link_target(link)
+    if t is None or os.path.exists(link):
+        return False
+    tail = os.path.join('skills', name)
+    return os.path.normcase(os.path.normpath(t)).endswith(os.path.normcase(os.sep + tail))
+
+
+def plan_gone(cfg, keep, roots, checkouts):
+    """(actions, notes) for what stands in <config>/skills under a name not in `keep`: a link we made is removed;
+    anything else that carries one of our skills' names, leads into one of `roots` or another ATRIO tree, or is a
+    broken link to a skills/<its name>, stays and is named. The rest is none of our business. `checkouts`: see made_for. Reads only."""
+    sdir = os.path.join(cfg, 'skills')
+    if not os.path.isdir(sdir):
+        return [], []
+    keep = {os.path.normcase(n) for n in keep}
+    ours_names = set()
+    for r in roots:
+        d = os.path.join(r, 'skills')
+        if os.path.isdir(d):
+            ours_names.update(os.path.normcase(n) for n in os.listdir(d)
+                              if os.path.isfile(os.path.join(d, n, 'SKILL.md')))
+    actions, notes = [], []
+    for name in sorted(os.listdir(sdir)):
+        path = os.path.join(sdir, name)
+        if os.path.normcase(name) in keep:
+            continue
+        if is_link(path) and made_for(path, name, cfg, checkouts):
+            actions.append(('unlink-gone', name, path))
+        elif os.path.normcase(name) in ours_names or is_link(path) and (
+                into_atrio(path) or broken_skill_link(path, name) or any(_inside(path, r) for r in roots)):
+            notes.append('%s is not known to be a link this installer made, and what is installed now has no skill of that name. '
+                         'Left as it is.' % path)
+    return actions, notes
 
 
 def make_link(link, target):
@@ -358,6 +430,11 @@ def plan_install(repo, cfg, replace, old_checkout=None, target=None, also_ours=(
                     '--old-checkout.') if state == 'other-link' else ''
             conflicts.append('%s is %s. Left untouched. Run with --replace to move it to a dated backup first.%s'
                              % (link, what, more))
+    # 5. links of ours to skills this tree does not have: after the new links, so that a failure before this point
+    # leaves the old skill in place
+    gone, left = plan_gone(cfg, skills_of(repo) + (other_skill,), ours_roots, [troot] + old_roots + list(also_ours))
+    actions += gone
+    notes += left
     prof = os.path.join(nprof, 'LOCAL.md')
     renamed = any(a[0] == 'profile-rename' for a in actions)
     if os.path.lexists(os.path.join(oprof, 'LOCAL.md') if renamed else prof):
@@ -378,6 +455,8 @@ def describe(action, repo, backup_root):
         'relink': 'remake %s -> %s (it pointed into another checkout or release of ours; only the link changes)'
                   % (detail, os.path.join(repo, 'skills', name)),
         'keep': '%s already linked, no change' % detail,
+        'unlink-gone': 'remove the link %s (a link of ours to a skill that what is installed now does not have; only '
+                       'the link goes)' % detail,
         'backup+link': 'move %s%s to %s, then link it to %s'
                        % (detail, (' (a link to %s; only the link moves)' % os.path.realpath(detail))
                           if is_link(detail) else '',
@@ -412,7 +491,7 @@ def apply_install(repo, cfg, actions, backup_root, changed, current):
     for kind, name, detail in actions:
         current[:] = [describe((kind, name, detail), repo, backup_root)]
         target = os.path.join(repo, 'skills', name)
-        if kind == 'unlink-old':
+        if kind in ('unlink-old', 'unlink-gone'):
             remove_link(detail)
             changed.append('removed link %s' % detail)  # recorded at once: a later failure must report it
         elif kind == 'profile-rename':
@@ -751,7 +830,8 @@ def main(argv=None):
     p.add_argument('--dry-run', action='store_true', help='check and print the plan, change nothing')
     p.add_argument('--config-dir', help='the Claude Code config folder (default: CLAUDE_CONFIG_DIR, else ~/.claude)')
     p.add_argument('--old-checkout', help='the path this checkout had before it was renamed: links into it count '
-                   'as ours and are remade')
+                   'as ours: they are remade, or removed when what is installed has no '
+                   'such skill')
     a = p.parse_args(argv)
     repo, cfg = repo_root(), config_dir(a.config_dir)
     if a.uninstall:
