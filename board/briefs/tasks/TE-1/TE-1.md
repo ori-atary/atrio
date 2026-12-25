@@ -1,0 +1,32 @@
+---
+kind: task
+tid: TE-1
+type: epic
+state: in work
+approved: 2026-12-25-directive-everything-is-a-task.md
+tasks: [T-1, T-2, T-3, T-4, T-11, T-12, T-5, T-6, T-14, T-13, T-20, T-7, T-15, T-16, T-8, T-9, T-17, T-18, T-19, T-10]
+made: 2026-12-25
+---
+# TE-1: ATRIO 2.10
+
+## Objective
+Ori thinks freely, decides with understanding, and gets what he meant.
+
+## Key results
+1. For 9 of 10 finished tasks he says: this is what I meant.
+2. He can say of each of them what was built and why.
+3. In a week of real use he did not open ChatGPT for this, without having decided to.
+
+## Definition of done
+- [ ] Every task is done, or dropped with a reason
+- [ ] The whole was tried once as one, from meeting to merge
+- [ ] All tests are green on Windows, Linux and macOS
+- [ ] The docs say what is true
+- [ ] Released, with the CEO's yes
+
+## The final word
+Two directives, both the CEO's: `board/decisions/2026-12-25-directive-atrio-2-10.md` and
+`board/decisions/2026-12-25-directive-everything-is-a-task.md` ("TE-1 as approved"). They are the original. T-11's program copies the approved text here.
+
+## Tasks without a ticket yet
+T-9 the new words for all roles; T-17 status and reports from the tickets; T-18 other projects get it; T-19 the old backlog is read through; T-10 the three bugs (three tickets once somebody has looked). Each gets its must-haves before it comes among the next ten.
