@@ -3,14 +3,14 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 00:55 UTC: **draining for a hand-over in place.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 00:59 UTC: **draining for a hand-over in place.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **OWED by 06:00 UTC (08:00 local) on 25 December: one line to the CTO on the meeting window, requests 1 and 2 and the merges (`-2/cto/2`). The CEO sleeps; what needs the CEO waits.**
 
 **NEXT, in this order:**
 1. **The merge of lane Wait** (RUNS since 00:35 UTC, background command btwmq0xpi): `issue/atrio-20261223-5-wait` 8817faeee290a9e013b5a21812296b19f73b02b3. Look at `git log origin/main` and `.git/atrio-merge.lock`. At its end: "released" to CTO and Architect, wake A (below), a lane line, then the next merges.
 2. **Request 1 of `atrio-20261225-1`** (the guard): round 1 FAIL at 34b8c763, the record PRIVATE until the merge (`<private>/team-engine/request1-review1-*.md`; the branch stays LOCAL). Start a fresh Opus worker with the finished brief `<private>/team-engine/request1-mend.md`; then a second reader, not told of the first; one live try by me (design `1-guard.md`, last part); merge after GuardFit; one line to the CTO, who asks the CEO for the short window.
-3. **Request 2** (verdict by program): plain rule at a8c185fee5201cff8391bc4ae21ab113b8eea29e, third reader (below). Passes it: record his answer with `.worktrees/atrio-20261225-1-verdict/tools/record_review.py <id>` (live try passed), merge after short150.
+3. **Request 2** (verdict by program): PASSED round 3 at a8c185fee5201cff8391bc4ae21ab113b8eea29e (recorded). START one more full reader (`review210.md`, prompt ready in `review210-req2.md`; told of no finding): the brief wants two passing rounds; keep his record out of `board/reviews/` (one verdict per head), name it in the lane file; then merge after short150. Every record from now by `.worktrees/atrio-20261225-1-verdict/tools/record_review.py <id>`.
 4. **Brief `atrio-20261225-2`, the meeting window,** before requests 4, 3 and 5: being built (below) on `issue/atrio-20261225-2-meeting`, frame `meeting-window.md`; page text `<private>/team-engine/words-210/atrio-meeting.md`, final: compare once more. Then two readers (`review210.md` as frame), the PROOF parts 1 to 5 of `designs-210/6-meeting.md` by me alone (capped form, scratch project, CEO-41 yes, never beside a benchmark run), merge, one line to the CTO.
 5. **Requests 4, 3, 5** (designs there): by me once request 1 is on `main` and the short window has opened it (CEO-37 yes); two rounds each. 4 and 5: one live hand-over test on their joined head, Linux sign-in (CEO-40 yes), the bench asked first. No second yes needed for the five (`/cto/8`). All must hold with several Team leads, `tl-<name>` (`/cto/9`).
 6. **Merges, serially:** `tools/merge.py <branch> <full head> --brief <id>`, with `--on-github` once Wait is in; a Merging line first, CTO and Architect told (nothing outside `board/`), "released" after. **2.9 gets no release (CEO-36); before the first 2.10 change merges, the tag `before-2.10` on `main`** (the installer takes only `v<numbers>`).
@@ -34,7 +34,6 @@ Last event covered: 2026-12-25 00:55 UTC: **draining for a hand-over in place.**
 
 ## Work in flight (agent task ids, brief ids)
 - a942d3f6acfe24a32, the meeting window's builder (Opus): told to push and end by 01:25; WAKE it after the hand-over.
-- a022bc41b46f3b0f3, third reader of request 2 (review210-2c/): answer by 01:20.
 - a7ef49914beadc5ac, piece A, asleep.
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, by the directive, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; a live test of Monitor and the hook; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
