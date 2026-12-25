@@ -3,15 +3,15 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 11:55 UTC: **`main` is green on all three systems (3c2f9557); T-11's merge, two workers and T-5's two readers run; request 2 is in (15659c8a); compacted and booted again at 11:37 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/briefs/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 11:56 UTC: **`main` is green on all three systems (3c2f9557); two workers and T-5's two readers run; request 2 is in (15659c8a); T-11 waits for the CTO's waiver; compacted and booted again at 11:37 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/briefs/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
-**The CEO is away. The CTO tells me about 30 minutes before the CEO's short window: from then on start no new merge until it is done. Nothing is owed to the CTO.**
+**The CEO is away. The CTO tells me about 30 minutes before the CEO's short window: from then on start no new merge until it is done. The CTO owes T-11's waiver.**
 
 **NEXT, in this order:**
 1. **The row of merges,** one after the other: first the private-text search over the head (`<PY> <scratchpad>/pr2/tools/premerge.py private --repo . --head <sha> --branch <name>`; exit 0), a "Merging on its verdict" lane line pushed, then `<PY> tools/merge.py <branch> <full head> --brief <id> --on-github` in the background; read the exit code and the last lines before writing "merged". GitHub answers 60 questions an hour: a merge may wait half an hour by itself. `<scratchpad>/runread.py <sha>` reads one commit's public run.
    - IN today: the meeting window and page, the log, request 1 (T-2, ee277273; its older records stay PRIVATE for good), the mend for Linux and macOS (3c2f9557).
-   - short1 (4b9539af) and request 2 (T-3, 15659c8a) are IN. **runs now:** T-11.
-   - **T-11, the ticket program:** `issue/T-11-r2` 8c241d20595e525e231256f1e858a723019ded69 (public, no hit), PASS-WITH-MINORS, recorded, ticket `built`: merging since 11:55 UTC, `--brief T-11 --on-github`; then the ticket's part "Result" says merged, and one line to the CTO. Its one wish is for T-12. Key result 3 is accepted.
+   - short1 (4b9539af) and request 2 (T-3, 15659c8a) are IN. No merge runs.
+   - **T-11, the ticket program:** `issue/T-11-r2` 8c241d20595e525e231256f1e858a723019ded69 (public, no hit), PASS-WITH-MINORS, recorded, ticket `built`: REFUSED: the last commit with code is 9e0aa7c4, whose must-fix 1 needs the CTO's waiver (`T-11/tl/7`); once `board/decisions/` holds it on `origin`: the same merge command, `--brief T-11 --on-github`; then the ticket's part "Result" says merged, and one line to the CTO. Its one wish is for T-12. Key result 3 is accepted.
    - **the private-text search (T-22):** `issue/atrio-20261223-1-private-r2` 173f6d669f6f71ea874a09b8805087da98b8f37d (one commit and an empty one with the report), no hit. FAIL there, one must-fix (recorded). An Opus agent mends it as `-r3` (task `<scratchpad>/tl/briefs/private-r3.md`), my search over its head, a fresh short look (frame `<scratchpad>/tl/briefs/review-private.md`, new head; readers never see the list), merge.
    - then "released" to CTO and Architect: both hold everything outside `board/` until I say so. Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 2. **T-12, then T-5, then T-6** (`T-5/cto/1`; full tickets in `board/briefs/tasks/TE-1/`, all they need stands in them), by workers until the short window lets me build; T-12 after T-11, **T-6 is being built** (`issue/T-6`, task `<scratchpad>/tl/briefs/t6.md`, on the private-text search's a3b8d473, so it merges after that; two readers after it). **T-5 is built:** `issue/T-5` 7c0d1976904d564be225170463f271ee54f9d41a (public, no hit; its public run: one failure, the new skip of its side-by-side test is not listed in `tools/test_known_skips.py`; mend it together with the readers' findings); two readers, frame `<scratchpad>/tl/briefs/review-t5.md`; record both, merge only when both pass. All stay switched off until the main window. The macOS follow-up is on the CTO's list (told in `T-5/tl/1`).
@@ -28,7 +28,7 @@ Last event covered: 2026-12-25 11:55 UTC: **`main` is green on all three systems
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- The merge of T-11 in the background (if no task runs, look at `git log` first). bb951iwzd is that task. Agents: T-6's builder (Opus, spawned 11:57 UTC), a1525b7f7ca9e35de (the mend of the private-text search, `-r3`), ae52b7cdf77ed21f7 (T-5's reader, lens A), ae18b1b595293e6ee (T-5's reader, lens B).
+- Agents: a643b77add8af431c (T-6's builder, Opus), a1525b7f7ca9e35de (the mend of the private-text search, `-r3`), ae52b7cdf77ed21f7 (T-5's reader, lens A), ae18b1b595293e6ee (T-5's reader, lens B).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
@@ -36,10 +36,10 @@ Last event covered: 2026-12-25 11:55 UTC: **`main` is green on all three systems
 - None.
 
 ## Messages sent, not yet acknowledged
-- None that needs an answer.
+- `T-11/tl/7` to the CTO: the waiver of finding 1 at 9e0aa7c4.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/17` (the directive "everything is a task", `board/decisions/2026-12-25-directive-everything-is-a-task.md`: nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` to `/5` (key result 3 accepted; a number counts as used from its first commit), `T-5/cto/1` (mine: `T-11/tl/1` to `/6`, `T-5/tl/1`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`, `/79`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
+- `atrio-20261225-1/cto/1` to `/17` (the directive "everything is a task", `board/decisions/2026-12-25-directive-everything-is-a-task.md`: nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` to `/5` (key result 3 accepted; a number counts as used from its first commit), `T-5/cto/1` (mine: `T-11/tl/1` to `/7`, `T-5/tl/1`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`, `/79`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
 - Mine, up to: `atrio-20261225-1/tl/19`, `atrio-20261225-2/tl/6`, `atrio-20261223-3/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/64`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/9`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
