@@ -24,8 +24,9 @@ python tools/atrio_tasks.py new task "<title>" [--in TE-1]
 ```
 
 Tickets are the CTO's to make, in the main checkout. Plain `new` refuses another role's window and a linked worktree,
-which stops a slip. It is no lock: with `--project` or `--folder` pointed where no seat file lies, or in a clone,
-nobody is refused. The folder must be there. A number counts as used from its first commit. The
+which stops a slip. It is no lock: the check reads the seat files of the project it runs for, so in a clone, or with
+`--project` naming a checkout that holds none, no role is refused. The folder must be there. A number counts as used from
+its first commit. The
 new one is higher than every number in the folder's files and in the git history, on any branch, of the folder and of
 every `T-<n>.md`, `TE-<n>.md` and `BACKLOG.md`, wherever it lay, so moving the folder frees no number. So `new`
 refuses without that history or in a shallow clone. A ticket deleted before any commit, and listed nowhere, is
