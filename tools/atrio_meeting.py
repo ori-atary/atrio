@@ -121,6 +121,7 @@ DENIED_TOOLS = (
     "ListMcpResourcesTool", "ReadMcpResourceTool", "McpEvents", "WaitForMcpServers", "ListConnectors",
     "SearchMcpRegistry", "SuggestConnectors", "ListPlugins", "SearchPlugins", "SuggestPluginInstall", "ListSkills",
     "SearchSkills", "SuggestSkills", "mcp__*",
+    "SavePlugin", "McpTaskCheck",  # a live window still showed these two
     # Without the built-in web-fetch agent Claude calls WebFetch itself, which the program can judge.
     "Agent(general-purpose)", "Agent(Explore)", "Agent(Plan)", "Agent(web-fetch)", "Agent(isolation:*)",
     "Agent(name:*)",

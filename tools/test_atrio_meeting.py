@@ -771,7 +771,8 @@ SendMessage ListAgents Skill Workflow TaskStop TaskCreate TaskGet TaskList TaskU
 CronList ScheduleWakeup RemoteTrigger PushNotification ReadNotifications SendUserFile Artifact CodeHost ReportFindings
 ShareOnboardingGuide EnterWorktree ExitWorktree EnterPlanMode ExitPlanMode ListMcpResourcesTool ReadMcpResourceTool
 McpEvents WaitForMcpServers ListConnectors SearchMcpRegistry SuggestConnectors ListPlugins SearchPlugins
-SuggestPluginInstall ListSkills SearchSkills SuggestSkills mcp__* Agent(general-purpose) Agent(Explore) Agent(Plan)
+SuggestPluginInstall SavePlugin McpTaskCheck ListSkills SearchSkills SuggestSkills mcp__* Agent(general-purpose)
+Agent(Explore) Agent(Plan)
 Agent(web-fetch) Agent(isolation:*) Agent(name:*)""".split()
 KEY_FILES = """.env .env.* *.env .envrc *.pem *.key *.p12 *.pfx *.jks *.keystore *.kdbx *.ppk id_rsa* id_dsa* id_ecdsa*
 id_ed25519* .netrc _netrc .npmrc* .yarnrc.yml .pypirc .pgpass .htpasswd .git-credentials .gitconfig
