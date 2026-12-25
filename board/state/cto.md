@@ -21,7 +21,7 @@ Last event covered: 2026-12-25 02:47 local. **THE DIRECTIVE FOR 2.10 IS SHIPPED,
 - **The panel's two quiet settings are set** (CEO-14: `atrio.pollSeconds`, `atrio.activityHours`, user settings of VS Code); I take both out after the last timed run.
 - **The API key stays closed,** but for the stand-in for the owner. Paid extra usage of the plan may be used (CEO-11); one line to him when a run first passes the limit.
 - **MY REPORTS TO HIM, FROM NOW ON, FIVE LINES** (about 120 words): where we are going; where we are (last proven, next, when); what changed and why; what he can turn, with advice and what happens if he says nothing; what we do not know or what went wrong. All else only when he asks.
-- **To him, always:** each delay within the hour, times marked as guesses, plain words, no token figures (multiples are fine). Every message ENDS WITH THE REMINDER LINE from `board/BOARD.md`, "Decisions waiting" (none is open; next CEO-42). Each new ask goes there first once that page is on my write list ("Honest misses").
+- **To him, always:** each delay within the hour, times marked as guesses, plain words, no token figures (multiples are fine). Every message ENDS WITH THE REMINDER LINE from `board/BOARD.md`, "Decisions waiting" (none is open; next CEO-44). Each new ask goes there first once that page is on my write list ("Honest misses").
 - `/atrio-status` is not built yet (lane B of `-6`).
 - **The panel 0.8.0 is released,** not installed here. He installs it ONLY ON MY WORD, when no timed run goes: all roles save, a window with no role installs, the role windows reload.
 - **NEVER COMMIT:** brief `-24`, consult `-20`, and the four untracked decisions of 2026-12-22 and 23 whose names hold `long-test`.
@@ -29,7 +29,7 @@ Last event covered: 2026-12-25 02:47 local. **THE DIRECTIVE FOR 2.10 IS SHIPPED,
 
 ## Mine next, in this order
 1. The list above.
-2. **The asks program is on `main`** (`b49ac73f`, `atrio-20261223-4/tl/9`). No ask waits now, so nothing is moved yet; I use it from CEO-42 on, after the short window has put `board/BOARD.md` on my list; the next number must be 42, look first. Then: the asks become files (P5 of `asks-design.md`), ALL WAITING ONES IN ONE GO: panel 0.8.0 drops a waiting bullet without a file as soon as `decisions/asks/` exists (`atrio-20261225-1/tl/5`); a brief for the records' branch, parts 1 and 3 (`-22/cto/30`).
+2. **The asks program is on `main`** (`b49ac73f`, `atrio-20261223-4/tl/9`). No ask waits now, so nothing is moved yet; I use it from CEO-44 on, after the short window has put `board/BOARD.md` on my list; the next number must be 44, look first. Then: the asks become files (P5 of `asks-design.md`), ALL WAITING ONES IN ONE GO: panel 0.8.0 drops a waiting bullet without a file as soon as `decisions/asks/` exists (`atrio-20261225-1/tl/5`); a brief for the records' branch, parts 1 and 3 (`-22/cto/30`).
 3. **To the Architect,** after the words: a measure of misses by context size; two README diagrams; items 176, 177.
 4. **To weigh:** three points on the guard, private `team-engine/request1-review2-private.md` and `request1-gap-note-0043b04c-*.md` (item 194); the first retro's ten findings (private `retro/`). For him: STANDARD §7's talk rules, a contradiction in §4.
 5. **On his yeses:** the go record for `AGENTS.md`; the retro skill before the next release. **The main `/atrio` window** also gets CEO-9's words and the delete of `merged.tar`: to him first.
@@ -44,7 +44,7 @@ Last event covered: 2026-12-25 02:47 local. **THE DIRECTIVE FOR 2.10 IS SHIPPED,
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- **A summary lies before the CEO, not shipped:** private `team-engine/words-210/summary-tasks.md`; nobody acts on it before the final word. My helper a6da90957663bb82e (07:30) reads the CEO's earlier workflow files, read-only; its answer is worked into that summary, then the page goes to him again with two questions: may the CTO queue bugs and cleanups himself, and does a Team Lead take the next task by himself? HE SLEEPS SINCE 02:47 ("operate autonomously"): the briefs go on, nothing that needs his yes is done; a timer of 08:07 wakes this window for the morning report (gone if the window closes).
+- **A summary lies before the CEO, not shipped:** private `team-engine/words-210/summary-tasks.md`; nobody acts on it before the final word. My helper a6da90957663bb82e (07:30) reads the CEO's earlier workflow files, read-only; its answer is worked into that summary, then the page goes to him again for the final word. CEO-42 and CEO-43 are answered (`2026-12-25-answers-queue-and-next-task.md`): I may queue bugs and cleanups, never work on them; a Team Lead takes the next task by itself, with a switch I may set. HE SLEEPS SINCE 02:47 ("operate autonomously"): the briefs go on, nothing that needs his yes is done; a timer of 08:07 wakes this window for the morning report (gone if the window closes).
 - Briefs: `atrio-20261225-2`, `atrio-20261225-1`, `atrio-20261224-2`, `-3`; `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent. Where each stands: `board/BOARD.md`.
 
 ## Messages received, not yet handled
