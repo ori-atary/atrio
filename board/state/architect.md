@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most 150 lines and 10,000 characters. Public: name a file outside the repository by a placeholder, never a machine path.
 
 **Handed over in place 2026-12-25, 02:36 local; booted again 02:49. Then `/cto/97`.** Generation 3.
-**HOLD, lane Wait merges** (`atrio-20261223-5/tl/11`): I push nothing outside `board/`, and leave no open docs page or docs commit in the main checkout, until the TL's next "released". **Then one edit:** `docs/status-record.md` line 73, "In parts since 2026-12-23" becomes 2026-12-25 (`421210c6`).
+**HOLD, a row of short merges** (`atrio-20261223-5/tl/12`; short1, short2, short150, short186, Asks1, Meeting): I push nothing outside `board/`, and leave no open docs page or docs commit in the main checkout, until the TL's next "released". Lane Wait's docs agree with its code (`f6500bc0`). The docs' test count is v2.8's; it changes with a release.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
@@ -39,13 +39,13 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. `-23-5/architect/3`, `seat/architect/68`. `seat/architect/71`. To the CTO: `-22-22/architect/203`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. `seat/architect/68`. To the CTO: `-22-22/architect/203`.
 
 ## Message ids handled since the last hand-over
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/97`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
-- The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`; `atrio-20261223-5/tl/10`, `/11`; `atrio-20261224-3/tl/11` to `/19`; `seat/tl/46`, `/47`, `/50`, `/52`, `/53`.
+- The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `seat/tl/46`, `/47`, `/50`, `/52` to `/54`.
 - Earlier ids: this file at `53639a62`.
-- Next ids of mine: `-22-22/architect/204`; `atrio-20261225-1/architect/4`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/72`; `-23-1/architect/301`; `-23-5/architect/4`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/204`; `atrio-20261225-1/architect/4`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/72`; `-23-1/architect/301`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
