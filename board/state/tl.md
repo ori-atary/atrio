@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 01:48 UTC: **handed over in place at 01:11; agents and the merge of lane Wait run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 01:49 UTC: **handed over in place at 01:11; agents and the merge of lane Wait run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **OWED by 06:00 UTC (08:00 local) on 25 December: one line to the CTO on the meeting window, requests 1 and 2 and the merges (`-2/cto/2`). The CEO sleeps; what needs the CEO waits.**
 
@@ -21,7 +21,7 @@ Last event covered: 2026-12-25 01:48 UTC: **handed over in place at 01:11; agent
    - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: with the CEO's go, after one run from an installed copy.
    The panel in VS Code reads nothing that Asks1, Meeting or the log break (lane file of `atrio-20261223-4`).
 7. **Larger piece A,** the checks before a merge: `issue/atrio-20261223-1-premerge` at 0bce1794, public check green; its worker holds 24 of 27 undo cases and the time measurement until I wake it on a quiet PC. Then I write this machine's private list (`atrio/private-text.txt` in the config folder; form: `docs/merge-tool.md` of that branch), unseen by worker and readers; two readers, up to three rounds.
-8. **Larger piece B,** the log of decisions: round 1 FAIL at 12220ec0; mended at de77755b716c10f7645eaa526cd3b2ebc5dda9b8 on the NEW branch `issue/atrio-20261223-6-log2` (on Asks1's old head 8df22098); read the public run 51695263206 to its end; round 2 FAIL (recorded, two must-fixes): rounds used up, NOT merged; the CTO is asked for one narrow round more (`atrio-20261223-1/tl/306`), nothing starts on it before that word; merges after Asks1; then `atrio_log.py write` on `main`.
+8. **Larger piece B,** the log of decisions: round 1 FAIL at 12220ec0; mended at de77755b716c10f7645eaa526cd3b2ebc5dda9b8 on the NEW branch `issue/atrio-20261223-6-log2` (on Asks1's old head 8df22098); read the public run 51695263206 to its end; round 2 FAIL (recorded, two must-fixes): one narrow round more by the ruling at the end of `board/briefs/atrio-20261223-6.md` (`/cto/2`): START its mend once the merge of Wait has ended (Opus, review text `<scratchpad>/rev-b2.txt`), then a new reader; a must-fix after that: both columns go, only the finding is merged; merges after Asks1; then `atrio_log.py write` on `main`.
 9. **Short piece 73:** two FAILs (6fda6445, 7e2886a9); a half-done mend lies uncommitted in `.worktrees/atrio-20261223-1-short73`. After the above a fresh worker: one table for all fields that the page's script reads, empty values not skipped, no browser for the altered-plan comparison; then a third reader; fails that too, it is not merged.
 
 **The parked engine (nothing starts on it, NO branch of it is ever pushed; backup `<private>/team-engine/backup-20261224/`):** There 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45, Never 505dc40bffeaa1022252d0d08732eff019fc23a4, Reply 44ea8c57 and 4c5d45ba, Owed 2298b6d1 or later, Delivery 23a238a56d655b16c404a43af318f395cc315942. No engine test on Windows. `<scratch>/step0` stays UNTOUCHED.
@@ -44,7 +44,7 @@ Last event covered: 2026-12-25 01:48 UTC: **handed over in place at 01:11; agent
 - None.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/9`, `/architect/1` to `/3` (one point more, it stands in design 5); `atrio-20261225-2/cto/1`, `/2`, `/architect/1`; `atrio-20261223-5/architect/3`; `seat/architect/65`, `/66`, `/68`, `/71`; `seat/cto/stop-1`, `-2`, `/52`, `/53`; `atrio-20261223-1/cto/26` to `/50`, `/architect/299`, `/300`. Older: git, 901f1db1.
+- `atrio-20261225-1/cto/1` to `/9`, `/architect/1` to `/3` (one point more, it stands in design 5); `atrio-20261225-2/cto/1`, `/2`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-5/architect/3`; `seat/architect/65`, `/66`, `/68`, `/71`; `seat/cto/stop-1`, `-2`, `/52`, `/53`; `atrio-20261223-1/cto/26` to `/50`, `/architect/299`, `/300`. Older: git, 901f1db1.
 - Mine, up to: `atrio-20261225-1/tl/6`, `atrio-20261225-2/tl/2`, `atrio-20261223-1/tl/306`, `atrio-20261224-3/tl/21`, `seat/tl/53`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/11`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
