@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -232,7 +233,7 @@ def test_a_hook_command_with_wrong_places_refuses(args):
     ("Write", {"file_path": "a", "content": "b", "mode": "x"}, "field mode"),
     ("Read", {"file_path": "door.py"}, "not a full path"),
     ("Read", {"file_path": " "}, "empty or no text"),
-    ("Read", {"file_path": "/x\n/y"}, "control character"),
+    ("Read", {"file_path": "/x\n/y"}, "cannot be seen (U+000A, number 3)"),
     ("Read", {"file_path": "~/x"}, "home path"),
     ("Read", {"file_path": "//server/share/x"}, "network"),
     ("Read", {"file_path": "//?/C:/x"}, "network"),
@@ -730,11 +731,16 @@ McpEvents WaitForMcpServers ListConnectors SearchMcpRegistry SuggestConnectors L
 SuggestPluginInstall ListSkills SearchSkills SuggestSkills mcp__* Agent(general-purpose) Agent(Explore) Agent(Plan)
 Agent(web-fetch) Agent(isolation:*) Agent(name:*)""".split()
 KEY_FILES = """.env .env.* *.env .envrc *.pem *.key *.p12 *.pfx *.jks *.keystore *.kdbx *.ppk id_rsa* id_dsa* id_ecdsa*
-id_ed25519* .netrc _netrc .npmrc .pypirc .pgpass .htpasswd .git-credentials credentials.json credentials.y*ml
+id_ed25519* .netrc _netrc .npmrc* .yarnrc.yml .pypirc .pgpass .htpasswd .git-credentials .gitconfig
+*credentials.json credentials.y*ml
 credentials.toml credentials.ini credentials.csv credentials.txt credentials.xml credentials.db .credentials* secrets.json
 secrets.y*ml secrets.toml secrets.ini secrets.txt client_secret*.json service-account*.json service_account*.json
-token.json tokens.json *.token .claude.json* logins.json key4.db cookies.sqlite .mcp.json""".split() + ["login data*"]
-KEY_FOLDERS = ".ssh .gnupg .aws .azure .kube .password-store gcloud".split()
+token.json tokens.json *.token .claude.json* logins.json key4.db cookies.sqlite .mcp.json *.env~ .vault-token *.tfvars
+*.tfvars.json *.tfstate *.tfstate.* access_tokens.db .*_history *host_history.txt""".split() + ["login data*"]
+KEY_FOLDERS = ".ssh .gnupg .aws .azure .kube .password-store".split()
+KEY_PATHS = [".docker/config.json", "Microsoft/Credentials", "Microsoft/Protect", "Microsoft/Vault", "*.git/config*",
+             ".git/*config*", ".claude/settings.local.json*", "gh/hosts.y*ml", "GitHub CLI/hosts.y*ml",
+             ".config/gcloud", "AppData/Roaming/gcloud"]
 
 
 def test_the_deny_list_whole(world):
@@ -743,9 +749,8 @@ def test_the_deny_list_whole(world):
     assert sorted(deny) == sorted(
         TOOLS_GONE + ["Edit(%s/**)" % project, "Edit(%s/**)" % tools, "Edit(~/.claude/**)", "Edit(/.claude/**)",
                       "Edit(/.*)", "Edit(/*.md)", "Edit(/*.json)", "Read(~/.claude/atrio/**/LOCAL.md*)",
-                      "Read(~/.claude/**/*settings*)", "Read(//**/.git/config)",
-                      "Read(//**/.claude/settings.local.json)", "Read(//**/gh/hosts.yml)"]
-        + ["Read(//**/%s)" % n for n in KEY_FILES] + ["Read(//**/%s/**)" % n for n in KEY_FOLDERS])
+                      "Read(~/.claude/**/*settings*)"]
+        + ["Read(//**/%s)" % n for n in KEY_FILES + KEY_PATHS] + ["Read(//**/%s/**)" % n for n in KEY_FOLDERS])
 
 
 def test_the_allowed_list_whole():
@@ -762,18 +767,16 @@ def test_the_allowed_list_whole():
         "WebSearch": ({"query": text}, {"allowed_domains": list, "blocked_domains": list}),
         "WebFetch": ({"url": text}, {"prompt": text}),
         "AskUserQuestion": ({"questions": list}, {"answers": dict, "annotations": dict, "metadata": dict}),
-        "ToolSearch": ({"query": text}, {"max_results": number})}
+        "ToolSearch": ({"query": text}, {"max_results": number}),
+        "SubagentHandback": ({"message": text}, {})}
     assert am.READER_TOOLS == ("Read", "Grep", "Glob")
 
 
 def test_the_programs_other_lists_whole():
     assert sorted(am.CLOSED_NAMES) == sorted(KEY_FILES + ["credentials", "secrets", "cookies"])
     assert (sorted(am.CLOSED_FOLDERS), am.FOLDERS_TOO) == (sorted(KEY_FOLDERS), ("credentials", "secrets", "cookies"))
-    assert am.CLOSED_PATHS == (
-        "*/.docker/config.json", "*/microsoft/credentials", "*/microsoft/protect", "*/microsoft/vault",
-        "*/.git/*config*", "*/.claude/settings.local.json*", "*/gh/hosts.y*ml", "*/github cli/hosts.y*ml")
+    assert [p.removeprefix("*/") for p in am.CLOSED_PATHS] == KEY_PATHS
     assert am.CLOSED_CONFIG == ("*settings*", "*/*settings*", "atrio/*local.md*")
-    assert am.TEMPLATES == (".env.example", ".env.sample", ".env.template")
     assert am.PAPER_KINDS == (".md", ".txt", ".csv", ".svg", ".html", ".mmd")
     assert am.HARNESS_NAMES == ("claude.md", "claude.local.md", "agents.md")
     assert am.DEVICES == {"con", "prn", "aux", "nul", "conin$", "conout$"} | {
@@ -945,7 +948,6 @@ def test_copies_of_the_settings_and_files_with_logins(world):
 
 
 def test_what_only_looks_like_a_key(world):
-    (world.project / ".env.example").write_text("KEY=")
     source = world.project / "credentials"
     source.mkdir()
     assert world.call("Grep", pattern="x", path=str(world.project)) is None
@@ -1138,6 +1140,195 @@ def test_a_drive_that_is_not_there(world):
     assert "does not exist" in world.write(free[0] + ":\\x.md")
 
 
+# --- one rule for the signs of a path ---
+
+def test_every_sign_that_cannot_be_seen():
+    kinds = {}
+    for code in range(sys.maxunicode + 1):
+        kinds.setdefault(unicodedata.category(chr(code)), []).append(chr(code))
+    unseen = {k for k in kinds if k[0] in "CZ"}
+    assert {unicodedata.category(s) for s in SIGNS} == unseen == {"Cc", "Cf", "Cn", "Co", "Cs", "Zl", "Zp", "Zs"}
+    for sign in (s for k in unseen for s in kinds[k][:300]):
+        inside = () if sign == " " else ("a" + sign + "b",)
+        for text in (sign + "ab", "ab" + sign, sign, "a" + sign + sign + "b", "a " + sign + "b", *inside):
+            with pytest.raises(am.Refuse, match="cannot be seen"):
+                am._signs(text, "x")
+    for text in ("a b", "a b c", "\u05d2\u05df \u05d9\u05e8\u05d5\u05e7", "\u5ead", "e\u0301t\xe9", "a-b_c (1)'&"):
+        am._signs(text, "x")
+
+
+@pytest.mark.parametrize("tool, field, more", [
+    ("Read", "file_path", {}), ("Grep", "path", {"pattern": "x"}), ("Grep", "glob", {"pattern": "x"}),
+    ("Glob", "path", {"pattern": "*"}), ("Glob", "pattern", {}), ("Write", "file_path", {"content": "x"})])
+def test_a_path_or_file_pattern_with_such_a_sign(world, tool, field, more):
+    (world.project / ".env").write_text("KEY=1")
+    top = str(world.papers if tool == "Write" else world.project).replace("\\", "/")
+    for sign in [" ", *SIGNS]:
+        for whole in (top + "/.env", top + "/src", top):
+            inside = () if sign == " " else (whole[:-2] + sign + whole[-2:], whole + sign + "/x.md")
+            for path in (sign + whole, whole + sign, whole + sign * 2, whole[:-1] + sign * 2 + whole[-1:], *inside):
+                for ask in (world.call, world.reader)[:1 if tool == "Write" else 2]:
+                    assert "cannot be seen" in ask(tool, **{field: path}, **more), repr(path)
+
+
+def test_names_in_any_language_and_with_a_blank(world):
+    for name in ("\u05d4\u05d2\u05df \u05e9\u05dc\u05d9.md", "caf\xe9 au lait.md", "\u5ead\u5712.md", "a b c.md"):
+        assert world.write(world.papers / name) is None, name
+        (world.project / name).write_text("x")
+        assert world.call("Read", file_path=str(world.project / name)) is None, name
+        look = {"path": str(world.project), "glob": name.replace(" ", "?")}
+        assert world.call("Grep", pattern="  the words  looked for\t", **look) is None, name
+
+
+def test_a_name_whose_end_windows_drops(world):
+    for name in (".env.", ".env...", "src./door.py", "src../door.py", ".../door.py", "src /door.py"):
+        assert "ends in a dot or a blank" in world.call("Read", file_path=str(world.project) + "/" + name), name
+    assert world.call("Read", file_path=str(world.project) + "/./src/door.py") is None
+
+
+def test_a_search_folder_that_is_not_there(world):
+    for tool in ("Grep", "Glob"):
+        for place in (world.project / "nothing", world.project / "src" / "nothing" / "deep"):
+            assert "not there" in world.call(tool, pattern="x", path=str(place))
+    assert "not there" in world.call("Glob", pattern="nothing/*.py", path=str(world.project))
+    assert "not there" in world.call("Glob", pattern="*", path=str(world.project / "src" / "door.py"))
+
+
+# --- one rule for searches ---
+
+def repository(world):
+    """An ordinary one, with logins in its .git, a module's and an inner one's. Returns the path of the harness's
+    settings for this machine, not yet written."""
+    git, harness = world.project / ".git", world.project / ".claude"
+    inner = world.project / "deep" / "inner" / ".git"
+    for place in (git / "modules" / "a", inner, harness, world.project / "gcloud"):
+        place.mkdir(parents=True)
+    for path in (git / "config", git / "modules" / "a" / "config", inner / "config"):
+        path.write_text("token = x")
+    (world.project / "gcloud" / "client.py").write_text("x")
+    (world.project / "package.json").write_text("{}")
+    return harness / "settings.local.json"
+
+
+def test_an_ordinary_repository_can_be_searched(world):
+    settings = repository(world)
+    look = {"pattern": "x", "path": str(world.project)}
+    for ask in (world.call, world.reader):
+        for more in ({}, {"type": "py"}, {"type": "json"}, {"glob": "*.json"}, {"glob": "*.{md,json}"}):
+            assert ask("Grep", **look, **more) is None, more
+    settings.write_text("{}")
+    for ask in (world.call, world.reader):
+        for more in ({"glob": "*.md"}, {"glob": "**/*.md"}, {"glob": "src/*.{md,py}"}, {"glob": "*.py *.md"},
+                     {"type": "md"}):
+            assert ask("Grep", **look, **more) is None, more
+        for more in ({}, {"type": "json"}, {"glob": "*.json"}, {"glob": "*.{md,json}"}, {"glob": "settings*"}):
+            assert "settings.local.json" in ask("Grep", **look, **more), more
+
+
+@pytest.mark.parametrize("glob", [
+    "*", "**", "**/*", "{.git,config}", ".git *config*", ".git,config", "config", "CONFIG", "conf*", "c?nfig",
+    "[c]onfig", ".git/**", ".git/config", "**/.git/*", "src/**", "src/", "!*.md", "!.git", "*.md config",
+    "{*.md,config}", "{a,{b,config}}", "co\\nfig", ""])
+def test_a_file_pattern_that_reaches_the_repositorys_own_folder(world, glob):
+    repository(world)
+    for ask in (world.call, world.reader):
+        refused = ask("Grep", pattern="x", path=str(world.project), glob=glob)
+        assert "config; this file pattern passes here: " in refused
+        form = refused.split("passes here: ")[1][:-1]
+        assert ask("Grep", pattern="x", path=str(world.project), glob=form) is None, form
+
+
+def test_the_repositorys_own_folder_itself(world):
+    repository(world)
+    for place in (".git", ".git/modules", ".git/modules/a"):
+        assert "config" in world.call("Grep", pattern="x", path=str(world.project / place)), place
+    other = world.project / "other" / ".GIT"  # a search leaves out one spelling only
+    other.mkdir(parents=True)
+    (other / "config").write_text("x")
+    assert "can read" in world.call("Grep", pattern="x", path=str(world.project))
+
+
+def test_the_refusal_names_a_form_that_passes(world):
+    repository(world).write_text("{}")
+    look = {"pattern": "x", "path": str(world.project)}
+    assert world.call("Grep", glob="*.{json,md}", **look).endswith("passes here: *.md.")
+    assert world.call("Grep", **look).endswith("passes here: *.py.")
+    (world.project / ".ssh").mkdir()
+    (world.project / ".ssh" / "a.py").write_text("x")
+    assert world.call("Grep", **look).endswith("passes here: *.md.")
+    (world.project / ".ssh" / "a.md").write_text("x")
+    assert world.call("Grep", **look).endswith("name a folder without it.")
+
+
+def test_glob_shows_names_only_and_is_free_beside_a_key(world):
+    repository(world).write_text("{}")
+    for pattern in ("**/*", "*", "src/*.py"):
+        assert world.call("Glob", pattern=pattern, path=str(world.project)) is None
+
+
+def test_a_search_does_not_follow_a_link(world):
+    (world.home / ".ssh").mkdir()
+    (world.home / ".ssh" / "config").write_text("x")
+    link(world.home, world.project / "way")
+    assert world.call("Grep", pattern="x", path=str(world.project)) is None
+
+
+def test_a_folder_that_this_user_cannot_open(world, monkeypatch):
+    def scandir(place):
+        if os.path.basename(place) == "src":
+            raise PermissionError
+        return real(place)
+    real = os.scandir
+    monkeypatch.setattr(am.os, "scandir", scandir)
+    assert world.call("Grep", pattern="x", path=str(world.project)) is None
+
+
+def test_no_time_left_to_try_a_form(world, monkeypatch):
+    calls = []
+
+    def reached(folder, patterns, end):
+        calls.append(patterns)
+        if len(calls) > 1:
+            raise am.Refuse("too large")
+        return "x/.env"
+    monkeypatch.setattr(am, "_reached", reached)
+    assert world.call("Grep", pattern="x", path=str(world.project)).endswith("x/.env; name a folder without it.")
+    assert len(calls) == 2
+
+
+def test_gcloud_is_closed_where_it_keeps_its_logins(world):
+    for place in (".config/gcloud", "AppData/Roaming/gcloud"):
+        path = world.home / place / "configurations" / "x"
+        path.parent.mkdir(parents=True)
+        path.write_text("x")
+        assert "keys or logins" in world.call("Read", file_path=str(path))
+        assert "keys or logins" in world.call("Grep", pattern="x", path=str(world.home / place))
+        assert "can read" in world.call("Grep", pattern="x", path=str(world.home / place.split("/")[0]))
+    repository(world)
+    assert world.call("Read", file_path=str(world.project / "gcloud" / "client.py")) is None
+
+
+def test_more_names_of_logins(world):
+    for name in (".gitconfig", "shop.git/config", ".vault-token", "a.tfvars", "a.tfvars.json", "a.tfstate",
+                 "a.tfstate.backup", ".yarnrc.yml", ".npmrc.bak", ".env~", "prod.env~", ".bash_history",
+                 ".zsh_history", "ConsoleHost_history.txt", ".env.example", "application_default_credentials.json",
+                 "access_tokens.db"):
+        assert "keys or logins" in world.call("Read", file_path=str(world.project / name)), name
+    for name in ("config", "history.txt", "environment.py", "credentials.py", "npmrc.md"):
+        assert world.call("Read", file_path=str(world.project / name)) is None, name
+
+
+# --- the reader's report in auto mode ---
+
+def test_the_reader_hands_back_its_report(world):
+    assert world.reader("SubagentHandback", message="nothing is missing") is None
+    assert "only the reader for gaps" in world.call("SubagentHandback", message="x")
+    assert "without its field message" in world.reader("SubagentHandback")
+    assert "wrong type" in world.reader("SubagentHandback", message=["x"])
+    assert "field to, which is not on the list" in world.reader("SubagentHandback", message="x", to="main")
+    assert "SubagentHandback" not in am.DENIED_TOOLS
+
+
 # --- an `open` that breaks ---
 
 WRITTEN = [am.MARK, ".claude/settings.json", ".claude/agents/%s.md" % am.READER, "CLAUDE.md"]
@@ -1250,6 +1441,13 @@ def test_what_is_not_plainly_its_own_stays(world, tmp_path):
     (world.folder / "tmpab_12xyz").mkdir()
     am.open_folder(str(world.project), str(world.folder))
     assert (world.papers / "tmpab_12xyz").exists() and (world.folder / "tmpab_12xyz").is_dir()
+
+
+def test_a_place_the_program_would_refuse_later(world, tmp_path):
+    for name in ("a\u3000b", "a  b", "a\u200eb"):
+        with pytest.raises(am.Refuse, match="cannot be seen"):
+            am.open_folder(str(world.project), str(tmp_path / name))
+        assert not (tmp_path / name).exists()
 
 
 def test_no_folder_inside_the_harness_own(world, monkeypatch, tmp_path):

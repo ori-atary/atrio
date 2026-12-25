@@ -12,8 +12,9 @@ write, and never touches what lies in `papers/`. The folder lies outside every r
 
 Two layers tie the hands. The settings take the tools away before the model sees them (`permissions.deny`), and
 `guard` is asked at each call. `guard` is a list of what is allowed; whatever is not on it is refused, and so is a
-call it cannot read or cannot decide, and every call of a session that is not in the meeting's folder. It never answers "allow": it refuses, or it says nothing and Claude Code's own
-rules go on. No argument, setting or word unties the window.
+call it cannot read or cannot decide, and every call of a session that is not in the meeting's folder. It never answers
+"allow": it refuses, or it says nothing and Claude Code's own rules go on. No argument, setting or word unties the
+window.
 
 `start` says "checked" only in the folder it checks. It compares the folder with what `open` would write now and names
 mods that could approve a refused call. It changes nothing. docs/meeting.md says what the window holds and what it cannot hold.
@@ -35,6 +36,7 @@ import time
 import unicodedata
 
 READER = "atrio-meeting-reader"
+HANDBACK = "SubagentHandback"  # in auto mode the harness gives it to a helper, to deliver its report
 PAPERS = "papers"
 SUMMARY = "executive summary"  # how the name of a paper begins that the reader may open
 SENTENCE = "this is a meeting: nothing is changed here; say it, or put it into the directive"
@@ -126,17 +128,18 @@ DENIED_TOOLS = (
 # Files of keys and logins, by name (lower case) and by the folder they lie in.
 CLOSED_NAMES = (
     ".env", ".env.*", "*.env", ".envrc", "*.pem", "*.key", "*.p12", "*.pfx", "*.jks", "*.keystore", "*.kdbx", "*.ppk",
-    "id_rsa*", "id_dsa*", "id_ecdsa*", "id_ed25519*", ".netrc", "_netrc", ".npmrc", ".pypirc", ".pgpass", ".htpasswd",
-    ".git-credentials", "credentials", "credentials.json", "credentials.y*ml", "credentials.toml", "credentials.ini",
-    "credentials.csv", "credentials.txt", "credentials.xml", "credentials.db", ".credentials*", "secrets",
+    "id_rsa*", "id_dsa*", "id_ecdsa*", "id_ed25519*", ".netrc", "_netrc", ".npmrc*", ".yarnrc.yml", ".pypirc",
+    ".pgpass", ".htpasswd", ".git-credentials", ".gitconfig", "credentials", "*credentials.json", "credentials.y*ml",
+    "credentials.toml", "credentials.ini", "credentials.csv", "credentials.txt", "credentials.xml", "credentials.db", ".credentials*", "secrets",
     "secrets.json", "secrets.y*ml", "secrets.toml", "secrets.ini", "secrets.txt", "client_secret*.json",
     "service-account*.json", "service_account*.json", "token.json", "tokens.json", "*.token", ".claude.json*",
-    "login data*", "logins.json", "key4.db", "cookies", "cookies.sqlite", ".mcp.json",
+    "login data*", "logins.json", "key4.db", "cookies", "cookies.sqlite", ".mcp.json", "*.env~", ".vault-token",
+    "*.tfvars", "*.tfvars.json", "*.tfstate", "*.tfstate.*", "access_tokens.db", ".*_history", "*host_history.txt",
 )
-TEMPLATES = (".env.example", ".env.sample", ".env.template")  # they show which keys there are, and hold none
-CLOSED_FOLDERS = (".ssh", ".gnupg", ".aws", ".azure", ".kube", ".password-store", "gcloud")
-CLOSED_PATHS = ("*/.docker/config.json", "*/microsoft/credentials", "*/microsoft/protect", "*/microsoft/vault",
-                "*/.git/*config*", "*/.claude/settings.local.json*", "*/gh/hosts.y*ml", "*/github cli/hosts.y*ml")
+CLOSED_FOLDERS = (".ssh", ".gnupg", ".aws", ".azure", ".kube", ".password-store")
+CLOSED_PATHS = ("*/.docker/config.json", "*/Microsoft/Credentials", "*/Microsoft/Protect", "*/Microsoft/Vault",
+                "*.git/config*", "*/.git/*config*", "*/.claude/settings.local.json*", "*/gh/hosts.y*ml",
+                "*/GitHub CLI/hosts.y*ml", "*/.config/gcloud", "*/AppData/Roaming/gcloud")
 # Below Claude Code's own folder: its settings and each copy of them, and the machine's page.
 CLOSED_CONFIG = ("*settings*", "*/*settings*", "atrio/*local.md*")
 FOLDERS_TOO = ("credentials", "secrets", "cookies")  # a source folder often has such a name: no rule of layer 1
@@ -158,6 +161,7 @@ FIELDS = {  # the allowed tools: tool -> (the fields it must have, the fields it
     "WebFetch": ({"url": TEXT}, {"prompt": TEXT}),
     "AskUserQuestion": ({"questions": list}, {"answers": dict, "annotations": dict, "metadata": dict}),
     "ToolSearch": ({"query": TEXT}, {"max_results": NUMBER}),
+    HANDBACK: ({"message": TEXT}, {}),  # the reader's only
 }
 # The file patterns of a Grep's `type`, for types that never hold a login; any other type counts as every file.
 TYPES = {"py": ["*.py", "*.pyi"], "js": ["*.js", "*.jsx", "*.mjs", "*.cjs", "*.vue"],
@@ -181,13 +185,23 @@ def _inside(path, folder):
     return path == folder or path.startswith(folder.rstrip(os.sep) + os.sep)
 
 
+def _signs(text, what):
+    """Claude Code, the system and the search each drop some signs that cannot be seen, and then open another file than
+    the one judged here. So all of them are refused; one plain blank between two signs that can be seen is none."""
+    unseen = [unicodedata.category(c)[0] in "CZ" for c in text]
+    for at, sign in enumerate(text):
+        if unseen[at] and not (sign == " " and 0 < at < len(text) - 1 and not unseen[at + 1]):
+            raise Refuse("%s with a sign that cannot be seen (U+%04X, number %d)" % (what, ord(sign), at + 1))
+
+
 def _plain(path, base=None):
     """`path` as an absolute path of this machine; joined to `base` when it is relative and a base is given."""
     if not isinstance(path, str) or not path.strip():
         raise Refuse("a path that is empty or no text")
-    if any(ord(c) < 32 for c in path):
-        raise Refuse("a path with a control character")
+    _signs(path, "a path")
     text = path.replace("\\", "/") if WINDOWS else path
+    if any(p not in (".", "..") and p != p.rstrip(". ") for p in text.split("/")):
+        raise Refuse("a path with a name that ends in a dot or a blank, which Windows drops: %s" % path)
     if text.startswith("//") or text.startswith("~"):
         raise Refuse("a network, device or home path; write it as a full path on this machine: %s" % path)
     if WINDOWS:
@@ -223,12 +237,12 @@ def _closed(real, is_folder=False):
     parts = whole.split("/")
     if any(p in CLOSED_FOLDERS for p in parts):
         return True
-    if not is_folder and parts[-1] not in TEMPLATES and any(fnmatch.fnmatchcase(parts[-1], n) for n in CLOSED_NAMES):
+    if not is_folder and any(fnmatch.fnmatchcase(parts[-1], n) for n in CLOSED_NAMES):
         return True
     for home in _config_homes(os.environ.get("CLAUDE_CONFIG_DIR"), os.path.expanduser("~")):
         if _under_text(whole, home) and any(fnmatch.fnmatchcase(whole[len(home) + 1:], n) for n in CLOSED_CONFIG):
             return True
-    return any(fnmatch.fnmatchcase(whole, p) or fnmatch.fnmatchcase(whole, p + "/*") for p in CLOSED_PATHS)
+    return any(fnmatch.fnmatchcase(whole, p.lower() + end) for p in CLOSED_PATHS for end in ("", "/*"))
 
 
 def _under_text(path, folder):
@@ -264,7 +278,8 @@ def _braces(pattern):
 
 
 def _glob_names(glob):
-    """The last parts of the file patterns of a Grep's `glob`, lower case; an empty list means every file."""
+    """The last parts of the file patterns of a Grep's `glob`, lower case; `*` where they only take files away."""
+    _signs(glob, "Grep with a file pattern")
     if any(part.count("{") != part.count("}") for part in glob.split()):
         raise Refuse("Grep with a file pattern that has a space inside braces: %s" % glob)
     names = []
@@ -274,7 +289,7 @@ def _glob_names(glob):
         for form in _braces(one):
             last = form.rsplit("/", 1)[-1].lower()
             names.append("*" if not last or re.search(r"[\[\]{}!\\]", last) else last)  # unsure: any name
-    return names
+    return names or ["*"]
 
 
 def _may_match(name, patterns):
@@ -282,31 +297,46 @@ def _may_match(name, patterns):
     return not patterns or any(fnmatch.fnmatchcase(name.lower(), p) for p in patterns)
 
 
-def _closed_below(folder, patterns):
-    """The first closed file or folder a search of `folder` would read, or None. Links are not followed, as the
-    search does not follow them; `.git` is left out, as the search leaves it out."""
-    end = time.monotonic() + SEARCH_SECONDS
+def _reached(folder, patterns, end):
+    """The first closed file that a search of `folder` with these file patterns can reach, or None. A search does not
+    follow links, and without a file pattern it leaves `.git` out, in this spelling only; with one it goes in there
+    (each tried with Claude Code's own Grep on a made-up repository, 2026-12-25). A file that `.gitignore` names counts
+    as reached: that file is not read here."""
     todo = [folder]
     while todo:
         here = todo.pop()
+        if time.monotonic() > end:
+            raise Refuse("a search of a folder too large to look through for key files; name a smaller folder")
         try:
             entries = list(os.scandir(here))
         except OSError:
             continue  # what this user cannot open, the search cannot open either
-        if time.monotonic() > end:
-            raise Refuse("a search of a folder too large to look through for key files; name a smaller folder")
         for entry in entries:
             if entry.is_symlink() or entry.is_junction():
                 continue
             if entry.is_dir(follow_symlinks=False):
-                if entry.name.lower() == ".git":
-                    continue
-                if _closed(entry.path, is_folder=True):
-                    return entry.path
-                todo.append(entry.path)
+                if patterns or entry.name != ".git":
+                    todo.append(entry.path)
             elif _may_match(entry.name, patterns) and _closed(entry.path):
                 return entry.path
     return None
+
+
+def _judge_search(folder, patterns):
+    end = time.monotonic() + SEARCH_SECONDS
+    found = _reached(folder, patterns, end)
+    if not found:
+        return
+    way = "name a folder without it"
+    end = min(end, time.monotonic() + 3)
+    for form in [*patterns[:5], "*.py", "*.md"]:
+        try:
+            if not _reached(folder, [form], end):
+                way = "this file pattern passes here: %s" % form
+                break
+        except Refuse:  # no time left to try one
+            break
+    raise Refuse("a search that can read %s; %s" % (found, way))
 
 
 def _check_fields(tool, given):
@@ -353,15 +383,15 @@ def _judge_read(tool, given, hook, folder, project, reader):
     if reader and not _reader_may(real, folder, project):
         raise Refuse("%s outside the project and the executive summary; the meeting's notes are closed to the reader "
                      "for gaps: %s" % (tool, target))
-    if tool == "Grep" and not os.path.isfile(real):
-        found = _closed_below(real, names)
-        if found:
-            raise Refuse("a search that would read %s; name a folder without it, or a file pattern such as *.py"
-                         % found)
+    if tool != "Read" and not (os.path.isdir(real) or (tool == "Grep" and os.path.isfile(real))):
+        raise Refuse("%s of a folder that is not there: %s" % (tool, target))
+    if tool == "Grep":
+        _judge_search(real, names)
 
 
 def _glob_base(given, hook):
     """The folder a Glob starts from: `path`, or the session's folder, with the pattern's own leading folders."""
+    _signs(given["pattern"], "Glob with a pattern")
     pattern = given["pattern"].replace("\\", "/")
     for form in _braces(pattern):
         _no_dots("Glob", form)
@@ -381,10 +411,8 @@ def _glob_base(given, hook):
 
 
 def _judge_write(given, folder):
+    _no_dots("Write", given["file_path"])
     path = _plain(given["file_path"])
-    parts = path.replace("\\", "/").split("/")
-    if any(p != p.rstrip(". ") for p in parts):  # `..`, and names whose end Windows drops
-        raise Refuse("Write by a path with .. or a name that ends in a dot or a space: %s" % path)
     papers = os.path.join(folder, os.path.normcase(PAPERS))  # not resolved: if it is a link, nothing lies inside
     try:
         there = os.path.normpath(path)
@@ -445,7 +473,7 @@ def decide(hook, folder, project):
     if not isinstance(tool, str) or not isinstance(given, dict):
         raise Refuse("a call without a tool's name or input")
     reader = _who(hook)
-    if reader and tool not in READER_TOOLS:
+    if reader and tool not in (*READER_TOOLS, HANDBACK):
         raise Refuse("%s by the reader for gaps, who only reads" % tool)
     if tool not in FIELDS:
         raise Refuse("the tool %s, which is not on the list" % tool)
@@ -461,6 +489,8 @@ def decide(hook, folder, project):
         raise Refuse("an agent of the kind %s; only %s is allowed" % (given["subagent_type"], READER))
     elif tool == "WebFetch":
         _judge_address(given["url"])
+    elif tool == HANDBACK and not reader:
+        raise Refuse("%s by the window itself; only the reader for gaps hands back a report" % tool)
     elif given.get("answers"):  # a field of AskUserQuestion only
         raise Refuse("a question that brings its own answer")
 
@@ -516,8 +546,8 @@ def build_settings(folder, project):
     deny = list(DENIED_TOOLS)
     deny += ["Edit(%s/**)" % _rule_path(p) for p in (project, here)]
     deny += ["Edit(~/.claude/**)", "Edit(/.claude/**)", "Edit(/.*)", "Edit(/*.md)", "Edit(/*.json)"]
-    deny += ["Read(~/.claude/atrio/**/LOCAL.md*)", "Read(~/.claude/**/*settings*)", "Read(//**/.git/config)",
-             "Read(//**/.claude/settings.local.json)", "Read(//**/gh/hosts.yml)"]
+    deny += ["Read(~/.claude/atrio/**/LOCAL.md*)", "Read(~/.claude/**/*settings*)"]
+    deny += ["Read(//**/%s)" % p.removeprefix("*/") for p in CLOSED_PATHS]
     deny += ["Read(//**/%s)" % n for n in CLOSED_NAMES if n not in FOLDERS_TOO]
     deny += ["Read(//**/%s/**)" % n for n in CLOSED_FOLDERS]
     hook = {"type": "command", "shell": "bash", "timeout": HOOK_SECONDS}
@@ -611,6 +641,8 @@ def open_folder(project, folder=None):
         folder = os.path.join(os.path.expanduser("~"), "atrio-meetings", os.path.basename(project) or "project")
     folder = os.path.realpath(os.path.abspath(folder))
     here, there = _real(folder), _real(project)
+    for path in (folder, project):
+        _plain(path)  # what the program would refuse at each call is refused here
     for path in (folder, project, _slashes(sys.executable), _slashes(os.path.realpath(__file__))):
         if re.search(r'["$`*?\[\]\x00-\x1f]', path) or "\\" in _slashes(path):
             raise Refuse("a path with a character that a rule or a shell would read as its own: %s" % path)

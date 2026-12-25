@@ -36,14 +36,23 @@ Two layers, each meant to hold the project unchanged alone:
 
 | Allowed | Only |
 |---|---|
-| `Read`, `Grep`, `Glob` | no file of keys or logins, not the machine's page, no copy of the user's settings, no path with `..`. A `Grep` over a folder that holds such a file is refused, unless its file pattern (`*.py`) or type (`py`) leaves the file out |
+| `Read`, `Grep`, `Glob` | no file of keys or logins, not the machine's page, no copy of the user's settings; see "Paths and searches" |
 | `WebSearch`, `AskUserQuestion`, `ToolSearch` | a question brings no answer of its own |
 | `WebFetch` | a public name; see "Web addresses" |
 | `Write` | in `papers/`, by the real path after links: `.md`, `.txt`, `.csv`, `.svg`, `.html`, `.mmd` |
 | `Agent` | the reader for gaps. It reads the project and the papers named `Executive summary ...`, and nothing else |
+| `SubagentHandback` | by the reader only, with its one field `message`: in auto mode Claude Code has a helper hand back its report this way |
+
+**Paths and searches.** A path or a file pattern is refused whole when it holds a sign that cannot be seen (a control or
+format sign, or any blank but one plain blank between two signs that can be seen), and a path also when it holds `..` or
+a name that ends in a dot or a blank. A folder to search must be there. A `Grep` is refused when it can reach a closed
+file in its folder; the refusal names the file, and a file pattern that passes when the program finds one. Without a file
+pattern a `Grep` leaves `.git` out, so an ordinary repository can be searched; with one such as `*` it goes in, and is
+refused. Files that `.gitignore` names count as reached. `Glob` shows names only, never what is in a file: it is refused
+when its pattern itself names a closed file. The words that a `Grep` looks for are free.
 
 **Web addresses.** `WebFetch` takes `http` or `https` to a host of plain ASCII letters, digits, hyphens and dots. The
-host has at least one dot, and its last part is letters only, or begins with `xn--`. No label begins or ends with a
+host has at least one dot, and its last part is letters only, or begins with `xn--`. No part begins or ends with a
 hyphen. Refused are every number for a host, a login in the address, a port other than 80 for `http` and 443 for
 `https`, a blank or a sign that cannot be seen anywhere in the address, and a host whose last part is `localhost`,
 `localdomain`, `local`, `internal`, `intranet`, `lan`, `home`, `corp`, `private`, `arpa`, `test` or `invalid`.
@@ -70,7 +79,8 @@ them up.
 
 - **The CEO's own hands.** A command the CEO types runs, and may load or change what the start has checked.
 - **Reading.** The session can read what this user can read, and a web address it fetches is seen outside. Files of
-  keys are closed by their names: a hurdle, no wall. A key in a file with another name can be read. A public web name
+  keys are closed by their names: a hurdle, no wall. A key in a file with another name can be read. The folder's settings
+  close most of these names once more, but only the program closes the meeting's notes to the reader. A public web name
   that leads to a local address, or a page that passes the call on to one, is not seen.
 - **A mod** can approve some calls that a rule or the program refused. The check reads the installed plugins, those in
   the user's skills folder, those synced from an account, the variables above, and an organisation's settings in their
