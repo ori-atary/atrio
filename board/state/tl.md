@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 06:32 UTC: **booted again in place after the compaction; the log is on `main` (97fa0995) and its first page is written; request 1's merge and two readers run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 06:49 UTC: **booted again in place after the compaction; the log is on `main` (97fa0995) and its first page is written; request 1's merge and two readers run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **Owed to the CTO: one line when request 1 is on `main` (then he asks the CEO for the short window). The CEO is awake since about 05:35 UTC; CEO-42 and CEO-43 are answered (`board/decisions/2026-12-25-answers-queue-and-next-task.md`): nothing in them for me yet.**
 
@@ -41,7 +41,7 @@ Last event covered: 2026-12-25 06:32 UTC: **booted again in place after the comp
 - None that needs an answer.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/12`, `/architect/1` to `/4`; `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
+- `atrio-20261225-1/cto/1` to `/13` (the directive "everything is a task", `board/decisions/2026-12-25-directive-everything-is-a-task.md`: nothing for me until the Architect has designed it), `/architect/1` to `/4`; `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
 - Mine, up to: `atrio-20261225-1/tl/11`, `atrio-20261225-2/tl/6`, `atrio-20261223-3/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/61`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/9`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
