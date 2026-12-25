@@ -879,8 +879,10 @@ with no test count). A run with `--local-branch` adds `Branch taken from: this r
 not origin`.
 
 Where more than one verdict counted, `Verdict:` names the one at the last head (the first by file name, when several
-stand there), and the other verdicts the merge relied on follow as `Record:`, before the waivers and the go. A
-FAIL that was answered is among them, with the pass or the waivers that answered it.
+stand there), and the other verdicts the merge relied on follow as `Record:`, before the waivers and the go. They
+are no list of every verdict. Where the second reader's pass is at an earlier commit, another reader's answered FAIL
+from there on is among them, with the pass or the waivers that answered it. The last reader's own FAIL after that commit
+is not named, and after two passes at the last head no FAIL at an earlier commit is.
 
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
 own first parent: `Tested base:` (the base the required check ran on), `Base:` (the new base, with the number of

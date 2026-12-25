@@ -1229,6 +1229,7 @@ def second_reader(repo, base_sha, path, verdict, records, need, per_commit, touc
             if not own:
                 alone.append("reader %s passed at %s (%s), where reader %s has no stage-2 verdict on record" % (
                     other["reader"], commit[:8], other_path, reader))
+                unnamed += [p for p, v in here if not v["reader"] and v["stage"] == 2]
                 continue
             both = "%s. Readers %s and %s both read %s" % (need, other["reader"], reader, commit)
             by_then = {name for earlier in order[at:] for name in per_commit[earlier]}
@@ -1248,8 +1249,9 @@ def second_reader(repo, base_sha, path, verdict, records, need, per_commit, touc
         reason += (". An earlier pass counts only at a commit that both have read: %s; so the earlier reader must read "
                    "again at %s" % ("; ".join(alone), last))
     if unnamed:
-        reason += (". The header of %s, a passing verdict at a commit that reader %s has read too, lacks the line `reader: "
-                   "<the reader's agent id>`: with it, it may be the second one" % (", ".join(unnamed), reader))
+        reason += (". The header of %s lacks the line `reader: <the reader's agent id>`: where it is the other reader's "
+                   "pass, or reader %s's own verdict there, that line may be all that is missing" % (
+                       ", ".join(dict.fromkeys(unnamed)), reader))
     raise Refusal(reason)
 
 

@@ -402,10 +402,32 @@ def test_an_earlier_pass_that_names_no_reader_is_named(world):
     world.review("b", first, B, "FAIL", [1])
     head = world.fx.commit({"tools/core/a.py": "X = 2\n"})
     world.review("b2", head, B)
-    world.refused(head, "Only reader %s passed" % B, "The header of board/reviews/a.md, a passing verdict at a commit "
-                  "that reader %s has read too, lacks the line `reader: " % B)
+    world.refused(head, "Only reader %s passed" % B, "The header of board/reviews/a.md lacks the line `reader: ")
     world.review("a", first, A)
     assert world.merges(head) == ["Verdict: board/reviews/b2.md"] + MET
+
+
+def test_the_last_readers_own_earlier_verdict_that_names_no_reader_is_named(world):
+    first = world.fx.branch(BRANCH, CORE)
+    world.review("a", first, A)
+    world.review("b", first, None, "FAIL", [1])
+    head = world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    world.review("b2", head, B)
+    world.refused(head, "Only reader %s passed" % B, "The header of board/reviews/b.md lacks the line `reader: ",
+                  "or reader %s's own verdict there" % B)
+    world.review("b", first, B, "FAIL", [1])
+    assert world.merges(head) == ["Verdict: board/reviews/b2.md"] + MET
+
+
+@pytest.mark.parametrize("failed, b_read_it", [(True, True), (False, False)])
+def test_a_verdict_that_the_missing_line_would_not_help_is_not_named(world, failed, b_read_it):
+    first = world.fx.branch(BRANCH, CORE)
+    world.review("a", first, None, *(["FAIL", [1]] if failed else []))
+    if b_read_it:
+        world.review("b", first, B)
+    head = world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    world.review("b2", head, B)
+    assert "lacks the line" not in world.refused(head, "Only reader %s passed" % B)
 
 
 # ------------------------------------------------------------------------------------- waivers
