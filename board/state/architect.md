@@ -9,7 +9,7 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 **Next, in order:**
 0. **2.10: three lasting sessions, the Team Lead builds; the engine is not adopted** (CEO-34, `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`).
    (a) **The CEO's directive for 2.10 rules** (`2026-12-25-directive-atrio-2-10.md`). In private `team-engine/`: the design of the meeting (item 191), `designs-210/6-meeting.md`; the words, `words-210/overview.md` first. Both are in line with the text in force, of 02:51 (`/cto/97`; `/architect/203`). The short `/atrio` window (`worktree_code`, named seats): `words-210/short-window.md`, only after request 1 is on `main`; then mend `docs/seat-files.md`, `docs/gauge-failures.md`; when request 1 merges, `docs/adopting.md`, `docs/path-classes.md`. The TL builds the meeting window (brief `atrio-20261225-2`; CEO-41 is yes); `board/PROJECT.md` is the CTO's. Mine when the words go in: `docs/trust.md` (conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` move there); after the proof the rows in `docs/harness-facts.md` (the docs' answers: `designs-210/6-docs.md`). Nothing binds before the CEO's yes and an `/atrio` window. **The five tool requests** (brief `atrio-20261225-1`): all five designs are written, private `team-engine/designs-210/`, all taken by the CTO (`/cto/90`). After "released" they go to `docs/consults/` where they show no guard gap. Then a row in `docs/harness-facts.md` on a sub-agent's `meta.json`.
-   (b) **Request A, the checks before a merge** (`premerge.py`): answered, private `team-engine/larger-a-answer.md` (`/architect/300`).
+   (b) **Request A, the checks before a merge** (`premerge.py`): answered, private `team-engine/larger-a-answer.md`; the old tests: `larger-a-answer-2.md` (`/architect/301`).
    (c) **With 2.10, mine:** `docs/gauge.md` (what STANDARD §8 says of the gauge, moved), `docs/notes/`, `docs/architecture.md`, `docs/merge-tool.md`'s limits.
    (d) **The engine is parked, not deleted:** the papers stay in private `team-engine/` (contract `joined-2.md`, to section 98; debts `owed-sorted.md`); heads: There `0d3ecb9b`, Reply `9fb0ce17`, Owed's head 3 `9ae639b3`, all local. If it is ever taken up, begin with `one-session.md`, part 8.
    (e) **The resume test** (does a resumed headless session keep the guard's hook) was the TL's (`/architect/188`): needed only with the engine; ask before writing a row in `docs/harness-facts.md`.
@@ -39,13 +39,13 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. `atrio-20261225-1/architect/4`. To the CTO: `-22-22/architect/203`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`, `/301`. `atrio-20261225-1/architect/4`. To the CTO: `-22-22/architect/203`.
 
 ## Message ids handled since the last hand-over
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/97`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
-- The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`.
+- The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`, `/307`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`.
 - Earlier ids: this file at `53639a62`.
-- Next ids of mine: `-22-22/architect/204`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/74`; `-23-1/architect/301`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/204`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/74`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
@@ -55,7 +55,7 @@ Scratch: `doccheck.py`, `linkcheck.py`, `try287/` (`new` is `0d3ecb9b`, `c1` `5f
 **For a person to delete:** the temporary folder `helper-use-20261223` (never work around it).
 
 ## Honest misses
-- 2026-12-24: I called a gap rare without asking what single cause reaches it (97). 2026-12-25: I said the guard reads `.worktrees/` as governing without following the call to its end; it does not.
+- 2026-12-25: I said the guard reads `.worktrees/` as governing without following the call to its end; it does not.
 
 ## Lessons
 - At the second neighbour of a fault question the rule itself: is there one that needs no list?
