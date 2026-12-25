@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8); history is in git. T
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-25 13:43 local. **HE IS AWAY FROM THE PC and said "keep working".** TWO DIRECTIVES RULE: `2026-12-25-directive-atrio-2-10.md` and `2026-12-25-directive-everything-is-a-task.md` (read both whole). A message of his is a thought unless it is the final word; "stop" always counts. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
+Last event covered: 2026-12-25 13:44 local. **HE IS AWAY FROM THE PC and said "keep working".** TWO DIRECTIVES RULE: `2026-12-25-directive-atrio-2-10.md` and `2026-12-25-directive-everything-is-a-task.md` (read both whole). A message of his is a thought unless it is the final word; "stop" always counts. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 ## First, after a boot
 1. **The short `/atrio` window: ITS PAGE IS WITH HIM** (private artifact "Short ATRIO window", copy in private `team-engine/short-window-page/`; the Architect said "ready" at ee277273). It is done only at his PC: when he writes "I am at the PC", tell the TL (no new merge, the running one ends, up to 30 minutes), then "go" to him. It opens `board/BOARD.md`, `board/PROJECT.md` and `board/tasks/**` to me. Afterwards he types `/atrio-tl` in the window of the TL, WITHOUT clearing it.
@@ -51,7 +51,7 @@ Last event covered: 2026-12-25 13:43 local. **HE IS AWAY FROM THE PC and said "k
 - None.
 
 ## Messages sent, not yet acknowledged
-- None that needs one.
+- `-22/cto/107` to the Architect.
 
 ## Message ids handled since the last hand-over
 - Up to: `seat/architect/78`; `atrio-20261222-22/architect/209`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/63`; `T-11/tl/6`; `T-5/tl/1`; `atrio-20261225-1/tl/19`; `atrio-20261225-2/tl/6`; `atrio-20261223-1/tl/308`; `-3/tl/2`; `-4/tl/9`; `-5/tl/12`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
