@@ -14,6 +14,7 @@ For the result: each line met or not, the rounds, and the minutes of talk, build
 
 ## Lane states
 
+- 2026-12-25 04:15 UTC One of the two readers is done (10 minutes, 138k tokens); the record is in the reviews. The other reads on, so nothing of it stands here yet.
 - 2026-12-25 04:06 UTC The third round's mend is done at 2cb9cd26a00177791a850e9ac9f360361af34dca on issue/atrio-20261225-2-meeting-r2, on main as it is (33 minutes, 168k tokens). Two fresh readers read the whole side by side, neither told of the other or of an earlier finding.
 - 2026-12-25 03:31 UTC Round 3: FAIL at 4411821e, one must-fix (9 minutes, 137k tokens): a closed file asked for by its own name opens when that name is a link to a freely named place. Again nothing got through that changes the project, sends or starts something. Challenged again: the program judges two spellings of one place, asked and real, so both are judged from now on; no new list. A narrow mend, then two readers side by side, neither told of a finding, then the proof.
 - 2026-12-25 03:16 UTC The meeting window's plainer rules are built at 4411821ea1758fff957bdd4e1a4855c73bec6348, pushed (41 minutes, 181k tokens; 358 tests of its own; each of 162 parts undone alone fails one). All four must-fixes and the smaller points are done. Next: a third reader of the whole, told of no finding, then the proof.
