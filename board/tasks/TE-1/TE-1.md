@@ -29,7 +29,7 @@ Three directives, all the CEO's: `board/decisions/2026-12-25-directive-atrio-2-1
 `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`. They are the original. T-11's program copies the approved text here.
 
 ## The order since 16:00 on 2026-12-25
-Before the CEO starts: T-5, T-6, T-12 (nearly done), then T-20, T-7, T-25, T-8, T-9. Then T-17 (the status command, the first real use), T-10, the week, T-18, the release.
+Before the CEO starts: T-5, T-6, T-12 (nearly done), then T-20, T-7, T-25, T-8, T-9. Then T-17 (the status command, the first real use), T-10 and the week of real use, with T-18 begun during it (CEO-54), then the release.
 **T-13, T-14, T-15, T-16 and T-19 leave 2.10. Nobody begins them.** The Architect confirmed that nothing before the main window needs them (`atrio-20261222-22/architect/216`). They stand in `single/`; T-19 has no ticket.
 
 ## Tasks without a ticket yet

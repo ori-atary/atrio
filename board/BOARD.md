@@ -7,14 +7,12 @@ Refreshed: 2026-12-25 16:05 local. Last status: 2026-12-25 16:00 (the meeting in
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-56. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-54: does the work for other projects (T-18) begin during the week of real use, and not after it?** Then his other project can adopt ATRIO as soon as the week is good, without waiting for the public release. Against it: what the week shows may change a part of T-18 once more. Advice: yes. Asked 2026-12-25. Until then: the order of the directive holds.
-- **CEO-55: does the CTO ask the CTO of his other project now what its standing windows can save at once?** It needs no ATRIO. Advice: yes, as a proposal that comes to him first. Asked 2026-12-25. Until then: nothing changes there.
 - **CEO-52: a read-only key for GitHub, for the merge tool.** Without it a merge can wait up to 45 minutes for GitHub's limit (item 193). He makes the key himself, at his PC, by the clicks on the private page "One key for GitHub". Advice: yes. Until then: merges go on, slower. No date.
 - **CEO-53: a second question on that same page.** It stands only there. Advice: on the page. Nothing waits for it.
 
 At the PC, together with the CTO, when all three roles have saved: the restart of the extensions, which brings the panel 0.8.0 into this window and closes the role windows.
 
-Answered on 2026-12-25: CEO-50 and CEO-51 (`2026-12-25-yes-the-additions-and-no-estimate-beforehand.md`); CEO-47 to CEO-49 (`2026-12-25-yes-the-words-of-2-10.md`); CEO-46 (`2026-12-25-directive-everything-is-a-task.md`); CEO-44 and CEO-45 (`2026-12-25-answers-risk-mark-and-one-paper.md`); CEO-42 and CEO-43 (`2026-12-25-answers-queue-and-next-task.md`); CEO-41 (`2026-12-25-yes-ceo-41-sign-in-for-the-proof.md`); CEO-35 to CEO-40 (`2026-12-25-answers-on-2-10-relayed-not-yet-confirmed.md`).
+Answered on 2026-12-25: CEO-54 and CEO-55 (`2026-12-25-yes-adoption-work-during-the-week-and-a-look-at-the-windows.md`); CEO-50 and CEO-51 (`2026-12-25-yes-the-additions-and-no-estimate-beforehand.md`); CEO-47 to CEO-49 (`2026-12-25-yes-the-words-of-2-10.md`); CEO-46 (`2026-12-25-directive-everything-is-a-task.md`); CEO-44 and CEO-45 (`2026-12-25-answers-risk-mark-and-one-paper.md`); CEO-42 and CEO-43 (`2026-12-25-answers-queue-and-next-task.md`); CEO-41 (`2026-12-25-yes-ceo-41-sign-in-for-the-proof.md`); CEO-35 to CEO-40 (`2026-12-25-answers-on-2-10-relayed-not-yet-confirmed.md`).
 
 The asks before CEO-35, each with its record, are in this file's history (the version of 2026-12-25 02:27).
 

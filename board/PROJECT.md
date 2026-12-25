@@ -56,7 +56,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - T-5, on the end of a turn, is being merged. The queue with its switch (T-12) is built and waits for its reader. The two readers of risky work in the merge tool (T-6) and a read-only key for the merge tool (T-24) are in work.
 
 **Next**
-- T-20, T-7, T-25, T-8 and T-9, then the main `/atrio` window with the new words. Then the status command as the first real use, the three benchmark bugs, a week of real use, other projects, the release.
+- T-20, T-7, T-25, T-8 and T-9, then the main `/atrio` window with the new words. Then the status command as the first real use, the three benchmark bugs and a week of real use, with the work for other projects begun during it, then the release.
 
 **Open**
 - When does the CEO start? A guess of 2026-12-25: the main window can be ready on Sunday, 27 December, or a day later.
