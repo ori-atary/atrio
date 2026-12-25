@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 03:53 UTC: **handed over in place at 03:21; two agents and the merge of short186 run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 03:54 UTC: **booted again after the compaction; three agents and the merge of Asks1 run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **OWED by 06:00 UTC (08:00 local) on 25 December: one line to the CTO on the meeting window, requests 1 and 2 and the merges (`-2/cto/2`). The CEO sleeps; what needs the CEO waits.**
 
@@ -33,7 +33,7 @@ Last event covered: 2026-12-25 03:53 UTC: **handed over in place at 03:21; two a
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- a6cfd96db2f88c35b, the meeting window's narrow mend (4). ae0bb80140dcccdce, piece A's first reader (7).
+- bu6hwgb30, the merge of Asks1. a3a33fd57a39bc88b, request 1's short look. a6cfd96db2f88c35b, the meeting window's narrow mend (4). ae0bb80140dcccdce, piece A's first reader (7).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, by the directive, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
@@ -45,7 +45,7 @@ Last event covered: 2026-12-25 03:53 UTC: **handed over in place at 03:21; two a
 
 ## Message ids handled since the last hand-over
 - `atrio-20261225-1/cto/1` to `/10`, `/architect/1` to `/3`; `atrio-20261225-2/cto/1`, `/2`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65`, `/66`, `/68`, `/71`, `/73`; `seat/cto/stop-1`, `-2`, `/52`, `/53`; `atrio-20261223-1/cto/26` to `/50`, `/architect/299`, `/300`.
-- Mine, up to: `atrio-20261225-1/tl/7`, `atrio-20261223-3/tl/2`, `atrio-20261225-2/tl/2`, `atrio-20261223-1/tl/306`, `atrio-20261224-3/tl/21`, `seat/tl/55`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
+- Mine, up to: `atrio-20261225-1/tl/7`, `atrio-20261223-3/tl/2`, `atrio-20261225-2/tl/2`, `atrio-20261223-1/tl/306`, `atrio-20261224-3/tl/21`, `seat/tl/57`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
