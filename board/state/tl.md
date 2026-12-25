@@ -38,7 +38,7 @@ Last event covered: 2026-12-25 22:38 UTC: **`main` is green on all three systems
 - None.
 
 ## Messages sent, not yet acknowledged
-- `T-20/tl/1` to the CTO; none to the Architect.
+- `T-20/tl/1` to the CTO.
 
 ## Message ids handled since the last hand-over
 - `atrio-20261225-1/cto/1` to `/22` (the directive "everything is a task", `board/decisions/2026-12-25-directive-everything-is-a-task.md`: nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` to `/6` (key result 3 accepted; a number counts as used from its first commit), `T-5/cto/1` (mine: `T-11/tl/1` to `/9`, `T-20/tl/1`, `T-24/tl/1`, `T-6/tl/1` to `/3`, `T-5/tl/1`, `/2`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`, `/79`, `/81`, `/82`; `T-6/architect/1`, `/2`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
