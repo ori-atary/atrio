@@ -212,6 +212,10 @@ def test_classify_non_string_raises():
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows path forms")
 class TestWindowsForms:
+    @pytest.fixture(autouse=True)
+    def tree(self, root):
+        _checkout(root / ".worktrees" / "x")
+
     def _gov(self, form, root):
         rel = tp.to_repo_relative(form, root)
         assert rel.lower() == ".claude/atrio.json", form
@@ -259,8 +263,11 @@ class TestWindowsForms:
 
 @pytest.mark.parametrize("tail,expected,cls", [
     (".worktrees/x/.claude/atrio.json", ".claude/atrio.json", "governing"),
-    (".WORKTREES/X/.CLAUDE/atrio.json", ".claude/atrio.json", "governing"),
-    (".worktrees/x/.worktrees/y/.claude/z", ".claude/z", "governing"),
+    # Windows finds the worktree by any case; elsewhere this is another folder, and no worktree
+    (".WORKTREES/X/.CLAUDE/atrio.json",
+     ".claude/atrio.json" if os.name == "nt" else ".worktrees/x/.claude/atrio.json", "governing"),
+    (".worktrees/x/.worktrees/y/.claude/z", ".worktrees/x/.worktrees/y/.claude/z", "governing"),
+    (".worktrees/gone/docs/a.md", ".worktrees/gone/docs/a.md", "governing"),
     (".worktrees/x/skills/atrio/SKILL.md", "skills/atrio/SKILL.md", "ceo_gated"),
     (".worktrees/x/board/y.md", "board/y.md", "docs"),
     (".worktrees/x/a.py", "a.py", "code"),
@@ -269,6 +276,7 @@ class TestWindowsForms:
     (".worktrees", ".worktrees", "governing"),
 ])
 def test_worktree_target_end_to_end(root, tail, expected, cls):
+    _checkout(root / ".worktrees" / "x")
     rel = tp.to_repo_relative(_abs(root, tail), root)
     assert rel.lower() == expected.lower()
     assert tp.classify(rel, CONFIG) == cls
@@ -437,6 +445,333 @@ def test_link_cannot_disguise(root, tmp_path):
     assert tp.classify(rel, CONFIG) == "governing"
 
 
+# -- place: the name and the worktree it lies in ---------------------------------
+
+def _checkout(folder, main=False):
+    """Make `folder` a linked worktree of the repository above it, with the files `git worktree add` writes, or a
+    repository of its own (a `.git` folder)."""
+    folder.mkdir(parents=True, exist_ok=True)
+    if main:
+        (folder / ".git").mkdir()
+        return
+    repo = [above for above in folder.parents if (above / ".git").is_dir()][-1]
+    record = repo / ".git" / "worktrees" / "-".join(folder.relative_to(repo).parts)
+    record.mkdir(parents=True, exist_ok=True)
+    (record / "HEAD").write_text("ref: refs/heads/w\n", encoding="utf-8")
+    (record / "commondir").write_text("../..\n", encoding="utf-8")
+    (record / "gitdir").write_text((folder / ".git").as_posix() + "\n", encoding="utf-8")
+    (folder / ".git").write_text("gitdir: %s\n" % record.as_posix(), encoding="utf-8")
+
+
+@pytest.mark.parametrize("tail,name,slug", [
+    ("tools/a.py", "tools/a.py", None),
+    (".worktrees/x/tools/a.py", "tools/a.py", "x"),
+    (".worktrees/x/a.py", "a.py", "x"),
+    (".worktrees/x/../y/tools/a.py", "tools/a.py", "y"),
+    (".worktrees/x/../../tools/a.py", "tools/a.py", None),
+    (".worktrees/x/.worktrees/y/tools/a.py", ".worktrees/x/.worktrees/y/tools/a.py", None),      # two levels
+    (".worktrees/x/.worktrees/a.py", ".worktrees/a.py", "x"),          # its name is governing
+    (".worktrees/x/new/deep/a.py", "new/deep/a.py", "x"),              # folders that are not there yet
+    (".worktrees/plain/a.py", ".worktrees/plain/a.py", None),                           # a folder that is no worktree
+    (".worktrees/not-there/a.py", ".worktrees/not-there/a.py", None),
+    (".worktrees/repo/a.py", ".worktrees/repo/a.py", None),                            # a repository of its own
+    (".worktrees/issue/foo/a.py", ".worktrees/issue/foo/a.py", None),                   # a worktree made one level deeper
+    (".worktrees/x/inner/a.py", ".worktrees/x/inner/a.py", None),                   # one inside another
+    (".worktrees/x/inner/deep/a.py", ".worktrees/x/inner/deep/a.py", None),
+    (".worktrees/x/lib/own/a.py", ".worktrees/x/lib/own/a.py", None),               # a repository inside one
+    (".worktrees/x/lib/a.py", "lib/a.py", "x"),
+    (".worktrees/x", ".worktrees/x", None),
+    (".worktrees/a.py", ".worktrees/a.py", None),
+    (".worktrees", ".worktrees", None),
+    ("sub/.worktrees/x/a.py", "sub/.worktrees/x/a.py", None),
+    ("", ".", None),
+    ("../outside/a.py", None, None),
+])
+def test_place_gives_the_name_and_the_slug(root, tail, name, slug):
+    trees = root / ".worktrees"
+    for folder in ("x", "y", "x/.worktrees/y", "issue/foo", "x/inner"):
+        _checkout(trees / folder)
+    for folder in ("repo", "x/lib/own"):
+        _checkout(trees / folder, main=True)
+    (trees / "plain").mkdir()
+    assert tp.place(_abs(root, tail), root)[:2] == (name, slug)
+    assert tp.to_repo_relative(_abs(root, tail), root) == name
+    if name and name.startswith(".worktrees/"):
+        assert tp.unsure(name) and tp.classify(name, CONFIG) == "governing"
+    else:
+        assert name is None or not tp.unsure(name)
+
+
+@pytest.mark.parametrize("tail,folder", [
+    ("tools/a.py", None), (".worktrees/a.py", None), ("../outside/a.py", None),
+    (".worktrees/x/a.py", ".worktrees/x"), (".worktrees/issue/foo/a.py", None),
+    (".worktrees/x/.worktrees/y/a.py", None),
+])
+def test_place_gives_the_folder_the_name_is_read_from(root, tail, folder):
+    _checkout(root / ".worktrees" / "x")
+    found = tp.place(_abs(root, tail), root)[2]
+    assert found == (folder and os.path.join(os.path.realpath(root), *folder.split("/")))
+
+
+def test_only_the_exact_name_of_the_worktrees_folder_gives_a_slug(root):
+    _checkout(root / ".WORKTREES" / "x")                               # the disk's own spelling decides
+    for tail in (".WORKTREES/x/tools/a.py", ".worktrees/x/tools/a.py"):
+        name, slug, folder = tp.place(_abs(root, tail), root)
+        assert (name.lower(), slug, folder) == (".worktrees/x/tools/a.py", None, None)
+        assert tp.unsure(name) and tp.classify(name, CONFIG) == "governing"
+
+
+@pytest.mark.parametrize("blind", [".git", os.path.join("tools", ".git")])
+@pytest.mark.parametrize("error", [PermissionError, NotADirectoryError, ValueError])
+def test_place_gives_no_slug_when_it_cannot_look(root, monkeypatch, blind, error):
+    _checkout(root / ".worktrees" / "x")
+    assert tp.place(_abs(root, ".worktrees/x/tools/a.py"), root)[:2] == ("tools/a.py", "x")
+    look = tp._lstat
+
+    def lstat(path):
+        if path.endswith(os.path.join("x", blind)):
+            raise error("no look")
+        return look(path)
+    monkeypatch.setattr(tp, "_lstat", lstat)
+    assert tp.place(_abs(root, ".worktrees/x/tools/a.py"), root) == (".worktrees/x/tools/a.py", None, None)
+
+
+# -- a linked worktree in the main checkout, outside `.worktrees/` ----------------
+
+def _pointer(folder, target):
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / ".git").unlink(missing_ok=True)  # git's own is hidden on Windows, which refuses to write over it
+    (folder / ".git").write_text("gitdir: %s\n" % target, encoding="utf-8")
+
+
+@pytest.mark.parametrize("tail,name", [
+    ("docs/in/a.md", "docs/in//a.md"), ("docs/in/skills/x/y.py", "docs/in//skills/x/y.py"),
+    ("deep/README.md", "deep//README.md"), ("docs/in/.worktrees/x/a.md", "docs/in//.worktrees/x/a.md"),
+    ("docs/in", "docs/in"), ("docs/a.md", "docs/a.md"), ("docs/inner/a.md", "docs/inner/a.md"),
+])
+def test_a_name_in_a_linked_worktree_elsewhere_is_marked(root, tail, name):
+    for folder in ("docs/in", "deep"):
+        _checkout(root / folder)
+    assert tp.place(_abs(root, tail), root) == (name, None, None)
+    assert tp.to_repo_relative(_abs(root, tail), root) == name
+    assert tp.unsure(name) == ("//" in name)
+    assert (tp.classify(name, CONFIG) == "governing") == ("//" in name)
+
+
+def _git_directory(folder, linked=False):
+    folder.mkdir(parents=True)
+    (folder / "HEAD").write_text("ref: refs/heads/m\n", encoding="utf-8")
+    if linked:
+        (folder / "commondir").write_text("../..\n", encoding="utf-8")
+
+
+def test_a_git_file_that_shows_no_repository_of_its_own_marks_the_name(root, tmp_path):
+    docs = root / "docs"
+    _git_directory(root / ".git" / "modules" / "m" / "worktrees" / "t", linked=True)
+    _git_directory(tmp_path / "other" / ".git" / "worktrees" / "t", linked=True)
+    (tmp_path / "no-head").mkdir()
+    _pointer(docs / "relative", "../../.git/worktrees/r")              # worktree.useRelativePaths
+    _pointer(docs / "pruned", (root / ".git" / "worktrees" / "gone").as_posix())
+    _pointer(docs / "modules-tree", "../../.git/modules/m/worktrees/t")
+    _pointer(docs / "others", (tmp_path / "other" / ".git" / "worktrees" / "t").as_posix())
+    _pointer(docs / "no-target", "../../.git/modules/gone")
+    _pointer(docs / "no-head", (tmp_path / "no-head").as_posix())
+    _pointer(docs / "nul-byte", "a\0b")
+    (docs / "odd").mkdir()
+    (docs / "odd" / ".git").write_text("not a pointer\n", encoding="utf-8")
+    for folder in ("relative", "pruned", "modules-tree", "others", "no-target", "no-head", "nul-byte", "odd"):
+        assert tp.to_repo_relative(_abs(root, "docs/%s/a.md" % folder), root) == "docs/%s//a.md" % folder
+
+
+def _junction(target, link):
+    """A junction on Windows, a symlink elsewhere; it may lead to a place that is not there."""
+    if os.name != "nt":
+        return os.symlink(target, link, target_is_directory=True)
+    subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True, timeout=60)
+
+
+def test_the_roots_own_git_directory_is_no_other_folders(root, tmp_path):
+    docs, own = root / "docs", root / ".git"
+    for folder in (own, own / "modules"):
+        folder.mkdir(exist_ok=True)
+        (folder / "HEAD").write_text("ref: refs/heads/m\n", encoding="utf-8")
+    _git_directory(own / "worktrees" / "lost")                         # a record without its `commondir`
+    _git_directory(own / "worktrees" / "kept", linked=True)
+    _git_directory(own / "other" / "modules" / "m")
+    _junction(own, tmp_path / "way")
+    _pointer(docs / "by-hand", "../../.git")
+    _pointer(docs / "full", own.as_posix())
+    _pointer(docs / "lost", (own / "worktrees" / "lost").as_posix())
+    _pointer(docs / "modules", "../../.git/modules")
+    _pointer(docs / "deeper", "../../.git/other/modules/m")
+    _pointer(docs / "by-link", (tmp_path / "way").as_posix())
+    for folder, target in (("j-root", own), ("j-lost", own / "worktrees" / "lost"),
+                           ("j-kept", own / "worktrees" / "kept"), ("j-gone", own / "worktrees" / "gone")):
+        (docs / folder).mkdir()
+        _junction(target, docs / folder / ".git")
+    for folder in sorted(os.listdir(docs)):
+        assert tp.to_repo_relative(_abs(root, "docs/%s/a.md" % folder), root) == "docs/%s//a.md" % folder
+        assert tp.place_into(_abs(root, "docs/" + folder), root) == "docs/%s//" % folder
+    if os.name == "nt":                                                # the disk knows no case here
+        _pointer(docs / "case", "../../.GIT")
+        assert tp.to_repo_relative(_abs(root, "docs/case/a.md"), root) == "docs/case//a.md"
+
+
+def test_a_git_link_to_a_repository_of_its_own_keeps_the_names(root, tmp_path):
+    for name, target in (("module", root / ".git" / "modules" / "m"), ("separate", tmp_path / "gitdirs" / "own")):
+        _git_directory(target)
+        (root / "docs" / name).mkdir(parents=True)
+        _junction(target, root / "docs" / name / ".git")
+        assert tp.to_repo_relative(_abs(root, "docs/%s/a.md" % name), root) == "docs/%s/a.md" % name
+
+
+def test_only_the_start_of_a_git_file_is_read(root, tmp_path):
+    own = tmp_path / "gitdirs" / "own"
+    _git_directory(own)
+    space = tp._POINTER_LIMIT - len("gitdir: \n") - len(own.as_posix())
+    for more, name in ((0, "docs/in/a.md"), (1, "docs/in//a.md")):  # spaces fill the line
+        _pointer(root / "docs" / "in", " " * (space + more) + own.as_posix())
+        assert tp.to_repo_relative(_abs(root, "docs/in/a.md"), root) == name
+    (root / "docs" / "in" / ".git").write_text("x" * 1000000, encoding="utf-8")
+    with pytest.raises(OSError):
+        tp._git_dir(str(root / "docs" / "in"))
+    assert not tp._is_main_checkout(str(root / "docs" / "in"))
+
+
+@pytest.mark.parametrize("target", ["//host/share/m", "\\\\host\\share\\m", "/\\host/share/m", "//?/C:/m", "//./C:/m",
+                                    "\\\\?\\C:\\m"])
+def test_a_network_or_device_name_is_told_by_its_text(root, monkeypatch, target):
+    _pointer(root / "docs" / "in", target)
+    for look in ("isdir", "isfile", "exists", "realpath"):
+        def local(path, look=getattr(os.path, look)):
+            assert "host" not in str(path) and not str(path).endswith("m")
+            return look(path)
+        monkeypatch.setattr(tp.os.path, look, local)
+    assert tp.to_repo_relative(_abs(root, "docs/in/a.md"), root) == "docs/in//a.md"
+
+
+def test_a_repository_of_its_own_in_the_main_checkout_keeps_its_names(root, tmp_path):
+    _checkout(root / "docs" / "own", main=True)
+    _git_directory(root / ".git" / "modules" / "docs" / "module")
+    _pointer(root / "docs" / "module", "../../.git/modules/docs/module")
+    _git_directory(tmp_path / "gitdirs" / "separate")
+    _pointer(root / "docs" / "separate", (tmp_path / "gitdirs" / "separate").as_posix())
+    for folder in ("own", "module", "separate"):
+        name = "docs/%s/a.md" % folder
+        assert tp.place(_abs(root, name), root) == (name, None, None)
+
+
+def test_a_git_name_that_cannot_be_looked_at_marks_the_name(root, monkeypatch):
+    _checkout(root / "docs" / "own", main=True)
+    assert tp.to_repo_relative(_abs(root, "docs/own/a.md"), root) == "docs/own/a.md"
+    look = tp._lstat
+
+    def lstat(path):
+        if path.endswith(os.path.join("own", ".git")):
+            raise PermissionError("no look")
+        return look(path)
+    monkeypatch.setattr(tp, "_lstat", lstat)
+    assert tp.to_repo_relative(_abs(root, "docs/own/a.md"), root) == "docs/own//a.md"
+
+
+def test_a_git_file_that_cannot_be_read_marks_the_name(root, monkeypatch):
+    _checkout(root / "docs" / "in")
+    look = tp._git_dir
+
+    def blind(folder):
+        if folder.endswith("in"):
+            raise PermissionError("no look")
+        return look(folder)
+    monkeypatch.setattr(tp, "_git_dir", blind)
+    assert tp.to_repo_relative(_abs(root, "docs/in/a.md"), root) == "docs/in//a.md"
+    assert tp.to_repo_relative(_abs(root, "docs/a.md"), root) == "docs/a.md"
+
+
+def _by_git(folder, *lines):
+    for args in lines:
+        out = tp.run_git(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "protocol.file.allow=always"]
+                         + args.split(), cwd=str(folder), capture_output=True, text=True, timeout=120)
+        assert out.returncode == 0, out.stderr
+
+
+def test_worktrees_made_by_git_itself(tmp_path):
+    project = _git_file_project(tmp_path)                              # its git directory lies elsewhere
+    _by_git(project, "commit -q --allow-empty -m x", "worktree add -q docs/in -b a",
+            "worktree add -q .worktrees/x -b b")
+    assert tp.place(str(project / "docs" / "in" / "a.md"), project)[0] == "docs/in//a.md"
+    assert tp.place(str(project / ".worktrees" / "x" / "a.md"), project)[:2] == ("a.md", "x")
+
+
+def test_worktrees_and_repositories_made_by_git_in_the_main_checkout(tmp_path):
+    source, project = tmp_path / "source", tmp_path / "project"
+    for folder in (source, project):
+        folder.mkdir()
+        _by_git(folder, "init -q", "commit -q --allow-empty -m x")
+    _by_git(project, "worktree add -q docs/in -b a", "worktree add -q docs/net -b b", "worktree add -q docs/wsl -b c",
+            "submodule add -q ../source docs/module", "init -q docs/own",
+            "init -q --separate-git-dir ../elsewhere docs/separate")
+    _by_git(source, "worktree add -q ../project/docs/others -b a")
+    drive, rest = os.path.splitdrive(project.as_posix())
+    letter = drive[:1].lower() or "c"
+    _pointer(project / "docs" / "net", "//localhost/%s$%s/.git/worktrees/net" % (letter, rest))
+    _pointer(project / "docs" / "wsl", "/mnt/%s%s/.git/worktrees/wsl" % (letter, rest))
+    names = {"in": "docs/in//a.md", "net": "docs/net//a.md", "wsl": "docs/wsl//a.md", "others": "docs/others//a.md",
+             "module": "docs/module/a.md", "own": "docs/own/a.md", "separate": "docs/separate/a.md"}
+    moved = tmp_path / "moved"
+    for place in (project, moved):
+        if place == moved:
+            project.rename(moved)
+        for folder, name in names.items():
+            assert tp.to_repo_relative(str(place / "docs" / folder / "a.md"), place) == name, (place, folder)
+
+
+def test_a_git_directory_that_git_shares_or_half_forgot_marks_the_name(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    _by_git(project, "init -q", "commit -q --allow-empty -m x", "worktree add -q docs/in -b a")
+    (project / ".git" / "worktrees" / "in" / "commondir").unlink()
+    _by_git(project, "init -q --separate-git-dir %s docs/x" % os.path.relpath(project / ".git", project))
+    assert (project / "docs" / "x" / ".git").is_file()
+    for folder in ("in", "x"):
+        assert tp.to_repo_relative(str(project / "docs" / folder / "a.md"), project) == "docs/%s//a.md" % folder
+    assert tp.to_repo_relative(str(project / "docs" / "a.md"), project) == "docs/a.md"
+
+
+def test_place_into_names_what_a_folder_would_hold(root, tmp_path):
+    for folder in (".worktrees/x", ".worktrees/x/inner", "docs/in"):
+        _checkout(root / folder)
+    _checkout(root / ".worktrees" / "clone", main=True)
+    (root / "docs" / "a.md").write_text("a", encoding="utf-8")
+    (root / ".worktrees" / "x" / "docs").mkdir()
+    for tail, name in [("docs", "docs/"), ("docs/in/", "docs/in//"), (".worktrees/x", ""),
+                       (".worktrees/x/docs", "docs/"),
+                       (".worktrees/x/inner", ".worktrees/x/inner/"), (".worktrees/clone", ".worktrees/clone/"),
+                       (".worktrees", ".worktrees/"), ("", ""), ("..", None),
+                       ("docs/a.md", None), (".worktrees/not-there", None)]:
+        assert tp.place_into(_abs(root, tail), root) == name, tail
+    with pytest.raises(tp.PathError):
+        tp.place_into("docs", root)
+
+
+def test_place_raises_as_to_repo_relative_does(root):
+    for bad in ("tools/a.py", "~/a.py", None, _abs(root, ".worktrees/x/a\x01b")):
+        with pytest.raises(tp.PathError):
+            tp.place(bad, root)
+
+
+def test_place_reads_the_slug_after_links_are_followed(root, tmp_path):
+    _checkout(root / ".worktrees" / "x")
+    (root / ".worktrees" / "x" / "tools").mkdir()
+    _link(root, root / ".worktrees" / "back")                          # a "worktree" that is the main checkout
+    assert tp.place(_abs(root, ".worktrees/back/sub/a.py"), root)[:2] == ("sub/a.py", None)
+    _link(root / "sub", root / ".worktrees" / "x" / "sub")             # a folder of one that is the main checkout's
+    assert tp.place(_abs(root, ".worktrees/x/sub/a.py"), root)[:2] == ("sub/a.py", None)
+    _link(root / ".worktrees" / "x" / "tools", root / "in")            # and the other way round
+    assert tp.place(_abs(root, "in/a.py"), root)[:2] == ("tools/a.py", "x")
+    _link(tmp_path / "outside", root / ".worktrees" / "out")
+    assert tp.place(_abs(root, ".worktrees/out/a.py"), root) == (None, None, None)
+
+
 # -- importing under -I --------------------------------------------------------
 
 def test_import_under_isolated_mode():
@@ -507,7 +842,7 @@ def test_a_linked_worktrees_git_file_is_not_a_main_checkout(tmp_path):
         tp.to_repo_relative(str(wt), wt)
 
 
-@pytest.mark.parametrize("text", ["not a pointer\n", "gitdir: ../nowhere\n", ""])
+@pytest.mark.parametrize("text", ["not a pointer\n", "gitdir: ../nowhere\n", "gitdir: .git\n", ""])
 def test_a_git_file_without_a_usable_target_is_refused(tmp_path, text):
     (tmp_path / ".git").write_text(text)
     with pytest.raises(tp.PathError):

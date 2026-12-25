@@ -83,6 +83,33 @@ for an unlisted tool the `session` hook is what judges a role window.
 
 - A role's Write, Edit, MultiEdit and NotebookEdit only on its `write_allowlist` (exact case), never on a governing or
   CEO-gated path. Held: I1, I2, I6. Strength: enforced for the file tools.
+- A Team Lead's role that the config's `worktree_code` names also writes code, tests and docs off its allowlist, with
+  the same tools, inside a worktree of the project (`.worktrees/<slug>/`) and never in the main checkout. Governing
+  and CEO-gated paths stay refused there. The records' folder (`records.path`, else `board/`) is judged by the
+  allowlist alone, in a worktree too. The real path decides, after links are followed: a link in a worktree that leads
+  back into the main checkout is refused. The worktree must lie one level deep: its folder directly under
+  `.worktrees` (this exact name) holds git's `.git` file, no folder between it and the target holds a `.git`, and no
+  part of the name inside is `.worktrees`, `.git` or `.claude`. So a worktree made deeper (`.worktrees/a/b`), one
+  inside another, a submodule's files and a folder with no `.git` file of its own are refused, and so is a place the
+  guard cannot look at. Any `.git` file counts as a worktree's: what it says is not checked and git is not asked, so
+  a hand-made one, or a worktree of another repository, opens too; governing and CEO-gated names stay refused there
+  all the same. It reads the disk and starts no git. Without the key a Team Lead's role writes no code in a
+  worktree either. Held: I2. Strength: enforced for the file tools.
+- Below `.worktrees/`, a file that is not in a worktree one level deep (the folder directly under `.worktrees` holds
+  git's `.git` file, and no folder between it and the file holds a `.git`) is refused to every role, and to every
+  sub-agent whose entry has a `no_write`, whatever classes that lists. This holds with
+  `worktree_code` and without it, for the file tools and for the shell writes the scanner places. The guard cannot tell
+  which checkout such a file is in, so it cannot tell which rule holds for it; the reason says so, and names the way: a
+  worktree at `.worktrees/<slug>/` that git made and that exists already. The guard judges a command before it runs, so
+  `git worktree add` and the first write into the new worktree are two calls. A project that keeps its worktrees deeper
+  (`.worktrees/<group>/<slug>`) moves them up one level. A submodule's files inside a worktree are refused too: a named
+  limit. Removing a whole folder `.worktrees/<slug>` passes, a leftover one with no `.git` included. A shell
+  copy into a folder (`cp a.md <folder>/`, `mv`, `install`, `Copy-Item`) is refused where the guard is not sure which
+  checkout the folder belongs to. A file in a linked worktree that lies elsewhere in the main checkout (`docs/in/`) is
+  refused in the same way, and so is one in any folder there whose `.git` is not shown to be, or to lead to, a git
+  directory of the folder's own (`docs/path-classes.md`); a submodule or a separate repository there is judged by its
+  files' names in the main checkout. Held: I2, I3, I6.
+  Strength: enforced for the file tools, a drift guard for the shell.
 - A role starts only the sub-agent types of its own list, `spawn_agent_types.<seat kind>` (Agent and Task). Where that
   key is present it must be a table that holds exactly `cto`, `architect` and `tl`, each with a list, or every spawn
   is refused, `null` included. Where it is missing, the v2.6 reading holds: the CTO and the Architect start only
@@ -185,7 +212,8 @@ UNC, a stray colon) is refused with "give a full drive path".
 
 ## Config fields the guard reads (`.claude/atrio.json`)
 
-`paths`, `write_allowlist`, `spawn_agent_types` (a table of seat kind to list; absent, the v2.6 reading),
+`paths`, `write_allowlist`, `worktree_code` (below), `records` (its `path`),
+`spawn_agent_types` (a table of seat kind to list; absent, the v2.6 reading),
 `readonly_agent_types`, `integration_branch` (default `main`), and under `sub_agents.<type>` (the type matched with
 its ASCII letters case-folded since v2.7.1, so `Pj-Helper` judges `pj-helper`; two keys that differ only in
 case refuse every call of that type): `tools` (a list: the
@@ -194,6 +222,18 @@ entry is a helper's), `no_write` (a class name or list), `no_merge`, `no_push_to
 The optional `no_write_paths` lists a worker's record folders; absent, the guard uses
 `board/reviews/**` and `board/decisions/**` (lane D can write them into the config). Missing, invalid or malformed
 config refuses; there is no default config.
+
+`worktree_code` is optional: a list of roles of `write_allowlist` that hold a Team Lead's seat, for example
+`["atrio-tl"]`. It is read only for a role's file write that the allowlist does not pass, so a slip in it never stops
+a role's writes to its own state file. The key takes the folder of `records.path` for the board: set to another
+folder (`ledger`), it leaves `board/state/cto.md` and `board/BACKLOG.md` open to the Team Lead in a worktree.
+
+| `worktree_code` | A role's write off its allowlist, neither governing nor CEO-gated |
+|---|---|
+| no key, or an empty list | refused, for every role |
+| names the Team Lead's role | passes for every holder of a Team Lead's seat (`tl`, `tl-<name>`) in a worktree one level deep, outside the records' folder; every other one is refused |
+| not a list, or an item that is no name | refused for every role, the reason naming the key |
+| names another role (`atrio-cto`), or one `write_allowlist` does not hold | refused for every role, the reason naming the key and the role |
 
 ## The installation profile the guard reads
 
