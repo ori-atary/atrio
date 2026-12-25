@@ -42,7 +42,7 @@ gaps stay. The decision file's name is noted either way.
 
 ## The form
 
-A header between two `---` lines, a title `# T-3: <title>`, then parts headed `## `.
+A header between two `---` lines, its field names in small letters, a title `# T-3: <title>`, then parts headed `## `.
 
 | Field | A task | An epic |
 |---|---|---|
