@@ -33,7 +33,7 @@ Last event covered: 2026-12-25 04:06 UTC: **booted again after the compaction; t
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- The merge of short186 (background). aa258623a8d4acd23 (Opus), request 1's small piece (2), never pushed. The meeting window's two readers (4). ae0bb80140dcccdce, piece A's first reader (7).
+- bq3djfi0i, the merge of short186. aa258623a8d4acd23 (Opus), request 1's small piece (2), never pushed. a82128d7d71f427ee and a8344268fd1b694a6, the meeting window's two readers (4). ae0bb80140dcccdce, piece A's first reader (7).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, by the directive, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
