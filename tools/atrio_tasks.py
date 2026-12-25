@@ -809,11 +809,11 @@ def main(argv):
         found, notes = faults(board, project)
         if args.command == "check":
             print("\n".join(found + notes + ["%d tickets, %s" % (
-                len(board.tickets), "%d faults" % len(found) if found else "no fault")]))
+                len(board.tickets), "%d fault%s" % (len(found), "s" * (len(found) > 1)) if found else "no fault")]))
             return 1 if found else 0
         print("\n".join(show(board, args.tid)))
         if found:
-            print("\n%d faults in the tickets, so this may be wrong: run check" % len(found))
+            print("\nfaults in the tickets: %d, so this may be wrong: run check" % len(found))
         return 0
     except Stop as why:
         print("atrio_tasks: %s" % why, file=sys.stderr)
