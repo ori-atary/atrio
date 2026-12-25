@@ -29,7 +29,7 @@ Last event covered: 2026-12-25 11:19 UTC: **`main` is green on all three systems
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- bh6u0eavl, the merge of request 2 (background; if no task runs, look at `git log` first). Agents: a1525b7f7ca9e35de (the mend of the private-text search, `-r3`), the third reader of T-11, ab88b8ff1d84c5d15 (T-5, `issue/T-5`, task `<scratchpad>/tl/briefs/t5.md`; risky: two readers after it).
+- bh6u0eavl, the merge of request 2 (background; if no task runs, look at `git log` first). Agents: a1525b7f7ca9e35de (the mend of the private-text search, `-r3`), ad6cc06a2aedf9053 (the third reader of T-11), ab88b8ff1d84c5d15 (T-5, `issue/T-5`, task `<scratchpad>/tl/briefs/t5.md`; risky: two readers after it).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
