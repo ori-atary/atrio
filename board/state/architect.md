@@ -8,16 +8,15 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 
 **Next, in order:**
 00. **The short window is DONE** (`c885737d`), its docs mend too (`b51006ee`). When the first `/atrio-tl second` has run: `docs/seat-files.md` says that none had.
-01. **Everything is a task:** private `designs-210/7-tasks.md`; tickets in `board/briefs/tasks/TE-1/`. **The words (`words-210/overview.md`) are WHOLE (the text of the yes: `v8/`; CEO-50, CEO-51). What the main window needs: `words-210/main-window.md`** (T-9 has its ticket; then my page with the exact lines; `gauge.md`, `trust.md`, `glossary.md` into `docs/`; convention 10 of `docs/architecture.md`). The fresh reading (`/cto/110`) is done: 36 mends of wording in the drafts, old and new in `words-210/mends-after-yes.md`; **T-25 comes before T-9: 50 tests hold today's words (`/cto/111`); T-9 also needs T-13 (`/architect/215`).** Item 193: private `github-login.md`. T-14, T-15: `8-`, `9-*.md`.
+01. **2.10 is used first and completed later** (`2026-12-25-directive-use-2-10-first-complete-it-later.md`, `/cto/112`): T-13 to T-16 and T-19 leave it. T-8, T-9 and T-25 stand without them (`/architect/216`; private `words-210/without-the-five.md`). **Mine next: the page for the main window** (T-9's ticket), with the exact lines, tried on a copy with all tests, once T-5, T-6, T-12, T-20, T-7, T-25 and T-8 are on `main`: `words-210/main-window.md` and `overview.md`, section 4. The drafts in `words-210/` are the text without the five; `v9-whole/` the complete one; `v8/` that of the CEO's yes; changes since: `mends-after-yes.md`, `without-the-five.md`. First on the page: the two mends on the CEO's own part (`/cto/111`). Into `docs/` with it: `gauge.md`, `trust.md`, `glossary.md`, convention 10 of `docs/architecture.md`. The status command (T-17): sources in private `designs-210/10-status-sources.md` (`/architect/217`); no design before the CEO's meeting.
 0. **2.10: three lasting sessions, the Team Lead builds; the engine is not adopted** (CEO-34, `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`).
    (a) **The CEO's directive for 2.10 rules** (`2026-12-25-directive-atrio-2-10.md`). The meeting (item 191): private `designs-210/6-meeting.md`. Request 1 is on `main`: after "released", `docs/adopting.md`, `docs/path-classes.md` against it, and `docs/tasks.md` (T-11, `26cc5f26`) against its code. Mine when the words go in: `docs/trust.md` (conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` move there); after "released": `docs/meeting.md` and its `docs/INDEX.md` line still say "not yet proven live", untrue since the proof at `32f1c16d`; the rows in `docs/harness-facts.md` (`designs-210/6-docs.md`). Nothing binds before the main `/atrio` window. **The five tool requests** (brief `atrio-20261225-1`): designs in private `designs-210/`, taken. After "released" they go to `docs/consults/` where they show no guard gap. Then a row in `docs/harness-facts.md` on a sub-agent's `meta.json`.
    (b) **Request A, the checks before a merge:** private `larger-a-answer.md`, `-2.md` (the old tests), agreed (`650b70ff`).
-   (c) **With 2.10, mine:** `docs/gauge.md`, `docs/notes/`, `docs/architecture.md`, `docs/merge-tool.md`'s limits.
    (d) **The engine is parked, not deleted:** the papers stay in private `team-engine/`; heads: There `0d3ecb9b`, Reply `9fb0ce17`, Owed's head 3 `9ae639b3`, all local. The resume test (`/architect/188`) only with it.
 0b. **2.9 gets no release of its own** (CEO-36): what is finished goes to `main`, 2.10 is the next release. Mine for it: the docs line once the TL names the merged lanes; `docs/project-map.md` and "a public interface" defined, if the CTO still wants them in it. No Asks P2, no change of §8.
 1. **Item 185, no old context is loaded again:** consult `-22-6`; its section 16 is the last word. The words: private `words-29.md`; place 4 of `words-185.md` waits for the next signed release. Once each piece is on `main`: `docs/architecture.md`, and the cache's rows in `docs/harness-facts.md`.
 2. **The order in `/cto/30`:** item 153, `docs/consults/atrio-20261222-22-3.md` (after 2.9; then convention 11, finding A21, a forward line on `-22-15`, `docs/architecture.md`); the records on a branch `board`, `docs/consults/atrio-20261222-22-4.md` (parts 1 and 3 once the asks' first lane is on `main`; then rule 6 of `docs/architecture.md` and `docs/merge-tool.md`).
-3. `/atrio-status` and the log of decisions (items 182, 183): `docs/consults/atrio-20261222-22-5.md`, brief `atrio-20261223-6`.
+3. The log of decisions (item 183): consult `-22-22-5`, brief `atrio-20261223-6`.
 4. Item 179 is with the TL (brief `atrio-20261223-4`; lane Asks1 `8df22098`, its review stands). §13's words have the CEO's yes (CEO-9). `scale.md` waits for the CTO (`/architect/76`).
 5. **Consult `atrio-20261222-20` stays on disk, NEVER committed as it is;** the CEO's change is its newest forward line.
 6. When item 87 (PR 11) merges: convention 11's "Held by: nothing yet" becomes true words. When PR 14 has merged: its page's line in `docs/INDEX.md`.
@@ -40,13 +39,13 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. To the CTO: none.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. To the CTO: `/architect/216`, `/217`.
 
 ## Message ids handled since the last hand-over
-- The CTO, `atrio-20261222-22`: `/cto/32` to `/111`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
+- The CTO, `atrio-20261222-22`: `/cto/32` to `/112`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
 - The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`, `/307`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`, `/59`, `/61`, `/62`, `/64`, `/66`, `/67`.
 - Earlier ids: this file at `53639a62`.
-- Next ids of mine: `-22-22/architect/216`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/83`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/218`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/83`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
