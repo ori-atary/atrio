@@ -33,7 +33,7 @@ Last event covered: 2026-12-25 04:43 UTC: **booted again after the compaction; t
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- bq3djfi0i, the merge of short186. a380801933c78e125 (Opus), the mend of request 1's small piece (2), never pushed. An older gap beside it: `<private>/team-engine/request1-gap-note-0043b04c-*.md`, to tell the CTO as an item of its own. The strict pattern rule of the meeting window (4). a50f6a1b39abf1f6f, the private search (7).
+- bq3djfi0i, the merge of short186. a380801933c78e125 (Opus), the mend of request 1's small piece (2), never pushed. An older gap beside it: `<private>/team-engine/request1-gap-note-0043b04c-*.md`, to tell the CTO as an item of its own. a1583d9bf9ac45f14 (Opus), the strict pattern rule of the meeting window (4); the proof's runs one after the other in the background, outputs `<scratchpad>/proof/a-<variant>.txt`, folders `<scratch>/atrio-meeting-proof/` (full first; ALL ended by 05:55 UTC). a50f6a1b39abf1f6f, the private search (7).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, by the directive, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
@@ -45,7 +45,7 @@ Last event covered: 2026-12-25 04:43 UTC: **booted again after the compaction; t
 
 ## Message ids handled since the last hand-over
 - `atrio-20261225-1/cto/1` to `/11`, `/architect/1` to `/4`; `atrio-20261225-2/cto/1`, `/2`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65`, `/66`, `/68`, `/71`, `/73`; `seat/cto/stop-1`, `-2`, `/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
-- Mine, up to: `atrio-20261225-1/tl/10`, `atrio-20261223-3/tl/2`, `atrio-20261225-2/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/57`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
+- Mine, up to: `atrio-20261225-1/tl/10`, `atrio-20261223-3/tl/2`, `atrio-20261225-2/tl/3`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/57`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
