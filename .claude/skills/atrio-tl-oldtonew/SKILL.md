@@ -9,12 +9,14 @@ description: >
 
 # /atrio-tl-oldtonew
 
-The rules: `skills/atrio/STANDARD.md` §8.
+The rules: `skills/atrio/STANDARD.md` §8. `<seat>` is this window's seat: `tl` for `/atrio-tl`, `tl-<name>` for
+`/atrio-tl <name>`. A named seat uses `/atrio-tl <name>` wherever this skill names the command to type, to launch or to
+boot again with.
 
 ## In place (the default)
 1. Reach a safe step: no merge half-done, no brief unacknowledged, no review verdict unrecorded.
 2. Tell the CTO and the Architect, in one line: "TL handed over in place; working on".
-3. Rewrite `board/state/tl.md` in place, under its headings, at most about 150 lines and 10,000 characters.
+3. Rewrite `board/state/<seat>.md` in place, under its headings, at most about 150 lines and 10,000 characters.
    Never cut a message id handled since the last hand-over, an unacknowledged message or an agent id to fit. Never
    append; history goes to git. Write pointers (brief ids, agent task ids, branches, worktrees, heads), not copies. The
    file is public: name a file outside the repo by a placeholder, never a machine path.

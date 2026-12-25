@@ -3,6 +3,6 @@
   "roles": {
     "atrio-cto": {"state_file": "board/state/cto.md", "boot_gate": true, "front_page": "board/BOARD.md"},
     "atrio-architect": {"state_file": "board/state/architect.md", "boot_gate": true},
-    "atrio-tl": {"state_file": "board/state/tl.md", "boot_gate": true}
+    "atrio-tl": {"state_file": "board/state/{seat}.md", "boot_gate": true, "named": true}
   }
 }

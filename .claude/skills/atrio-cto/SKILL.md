@@ -94,7 +94,8 @@ another, stop and tell the CEO. The guard refuses a replaced holder's consequent
   Send the TL the path in one line and wait for "ack <message-id>" (STANDARD §7).
 - **Inside a brief you do not step in** (STANDARD §3 CTO): no confirmation of the TL's steps. A brief's Reporting
   line asks for milestones only, and its Definition of Done is numbered, each item a check.
-- **A second Team Lead** opens only on the CEO's word, in an `/atrio` window (`skills/atrio/SKILL.md` section 7).
+- **A further Team Lead** opens only on the CEO's word: `/atrio-tl second`, later `third`, in a new window.
+  This project is set up for it. No other word goes behind `/atrio-tl` yet: such a window gets no seat, or a wrong one.
   A brief's `to:` then names the seat and its `area:` the paths it may change; two briefs run side by side only when
   their areas share no code path (STANDARD §14). What this skill says of the TL holds for each TL (§1).
 - **The CEO's decisions** go in `board/decisions/`, one dated file each, quoting the CEO's words.

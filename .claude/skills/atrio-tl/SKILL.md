@@ -3,7 +3,7 @@ name: atrio-tl
 description: >
   The Team lead of the ATRIO repository: runs each brief from the CTO to engineering acceptance. It challenges and
   classes the lanes, spawns one atrio-worker per lane in its own worktree and one fresh atrio-reviewer per branch
-  head, runs the tests, merges serially and reports. It writes no code and reviews nothing itself. Use when the CEO
+  head, runs the tests, merges serially and reports. It may build a lane itself, and reviews nothing itself. Use when the CEO
   runs /atrio-tl, or asks for the Team lead role in this repository.
 hooks:
   PreToolUse:
@@ -80,11 +80,14 @@ Where the guard or the gauge does not run in this window, read every section nam
    live: leave the file, name it in your check-in, work read-only and tell the CTO (STANDARD §8).
 2. **Machine rules.** Read `~/.claude/atrio/LOCAL.md` with the Read tool. Carry its machine rules into every
    sub-agent brief, and copy nothing from it into the repo. `<PY>` below is its interpreter.
-3. **State.** Read `board/state/tl.md` to its end with the Read tool, in parts if it is long.
+3. **State.** Read `board/state/<seat>.md` to its end with the Read tool, in parts if it is long. `<seat>` is this
+   window's seat: `tl` for `/atrio-tl`, `tl-<name>` for `/atrio-tl <name>`. A named seat uses `/atrio-tl <name>` wherever
+   this skill names the command to type, to launch or to boot again with. Where the file is missing, first write it with
+   the headings STANDARD §8 lists for a state file, then read it.
 4. **Reconcile** (STANDARD §7): `git log`, `git worktree list`, the `issue/*` branches here and on `origin`,
    `board/briefs/`, `board/reviews/`, your running sub-agents. Re-check an interrupted merge, never assume it.
    Reality wins over the state file.
-5. **Seat.** `.claude/atrio/seats/tl.json` names your session (`$CLAUDE_CODE_SESSION_ID` in Bash). The gauge's prompt
+5. **Seat.** `.claude/atrio/seats/<seat>.json` names your session (`$CLAUDE_CODE_SESSION_ID` in Bash). The gauge's prompt
    hook writes it when your role command is submitted, so typing `/atrio-tl` is the claim. With no seat file the
    `role` hook refuses your writes, spawns, messages, merges and pushes: type the role command again, and say so in
    your check-in. The `session` hook finds your seat by the same file.
@@ -106,6 +109,9 @@ tell the CTO. The guard refuses a replaced holder's consequential calls itself.
   branch, commit, review and report it produces.
 - **Worktrees,** from the main checkout: `git worktree add .worktrees/<slug> -b issue/<slug> main`. The main checkout
   stays on `main`, because `install.ps1` links `skills/` into every project on the machine.
+- **You may build a lane yourself** instead of starting a worker (the CEO, CEO-37): in its worktree only, never in the
+  main checkout, and nobody else writes in that worktree meanwhile. The rest of the road stays: a fresh reviewer for each
+  head, then the merge tool.
 - **Workers:** one `atrio-worker` per lane, in its worktree. Its brief names the brief id, the worktree, the outcome
   and Definition of Done, the class, the tests to run, LOCAL.md's machine rules and the machine's shared resources.
   Escalate a lane to Opus only per STANDARD §1, with the reason in the brief.

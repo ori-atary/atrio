@@ -44,10 +44,13 @@
   "write_allowlist": {
     "atrio-cto": [
       "board/BACKLOG.md",
+      "board/BOARD.md",
       "board/CHARTER.md",
+      "board/PROJECT.md",
       "board/briefs/**",
       "board/decisions/**",
       "board/state/cto.md",
+      "board/tasks/**",
       "docs/**"
     ],
     "atrio-architect": [
@@ -57,10 +60,12 @@
     "atrio-tl": [
       "board/briefs/**",
       "board/reviews/**",
-      "board/state/tl.md",
+      "board/state/{seat}.md",
+      "board/tasks/**",
       "docs/**"
     ]
   },
+  "worktree_code": ["atrio-tl"],
   "readonly_agent_types": [
     "Explore",
     "Plan",
