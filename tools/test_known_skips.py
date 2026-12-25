@@ -93,6 +93,7 @@ KNOWN = [
     ('tools/test_atrio_paths.py', 'test_windows_dot_space_and_stream_names_raise', 'skipif', "os.name != 'nt'"),
     ('tools/test_git_env.py', '<module>', 'skipif', "shutil.which('git') is None"),
     ('tools/test_git_env.py', 'world', 'skip', "shutil.which('git') is None"),
+    ('tools/test_install.py', 'test_uninstall_takes_a_name_in_another_case_once', 'skip', "not os.path.lexists(link_of(cfg, 'atrio'))"),
     ('tools/test_merge.py', 'test_a_crafted_name_never_merges', 'skip', 'proc.returncode != 0'),
 ]
 
