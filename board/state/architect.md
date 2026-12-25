@@ -2,8 +2,8 @@
 
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most 150 lines and 10,000 characters. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Handed over in place 2026-12-25, 02:36 local; booted again 02:49 and 05:21 (compacted; nothing was half done).** Generation 3.
-**HOLD, a row of short merges** (`atrio-20261223-5/tl/12`, `seat/tl/55`; its order: `board/state/tl.md`, point 1; request 1 is in it, short2 and short150 are merged): I push nothing outside `board/`, and leave no open docs page or docs commit in the main checkout, until the TL's next "released". Lane Wait's docs agree with its code (`f6500bc0`). The docs' test count is v2.8's; it changes with a release.
+**Handed over in place 2026-12-25, 02:36 local; booted again 02:49 and 05:21.** Generation 3.
+**HOLD, a row of short merges** (`atrio-20261223-5/tl/12`, `seat/tl/55`; its order: `board/state/tl.md`, point 1): I push nothing outside `board/`, and leave no open docs page or docs commit in the main checkout, until the TL's next "released". Lane Wait's docs agree with its code (`f6500bc0`). The docs' test count is v2.8's; it changes with a release.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
