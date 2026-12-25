@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-25 08:04 local (booted again in place at 07:38, both roles told). **THE DIRECTIVE FOR 2.10 RULES** (`2026-12-25-directive-atrio-2-10.md`, four final words up to 02:51; read it whole): a message of his is a thought unless it is the final word; "stop" always counts; nothing new starts before it. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. `/atrio-status` and the CEO page in VS Code stay (item 192). THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
+Last event covered: 2026-12-25 08:25 local (booted again in place at 07:38, both roles told). **THE DIRECTIVE FOR 2.10 RULES** (`2026-12-25-directive-atrio-2-10.md`, four final words up to 02:51; read it whole): a message of his is a thought unless it is the final word; "stop" always counts; nothing new starts before it. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. `/atrio-status` and the CEO page in VS Code stay (item 192). THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 ## First, after a boot
 0. **HIS OPEN REQUEST: "everything is a task",** NOT SHIPPED, nobody acts on it. Version 5 is an HTML page, a private artifact "Everything is a task" (source: private `team-engine/tasks-page/index.html`). New in it, by his words of 08:00: an epic is a task with the same ticket and an ordered list of its tasks, in a folder; objective, key results and definition of done are three things. CEO-44 (risk apart) and CEO-45 (the full ticket replaces the brief) are yes, `2026-12-25-answers-risk-mark-and-one-paper.md`; open is only CEO-46 r2, "ship it". On it: the text into a file of its own in `board/decisions/`, the Architect designs, the TL hears. Research: private `team-engine/research-workflow/`.
@@ -46,7 +46,7 @@ Last event covered: 2026-12-25 08:04 local (booted again in place at 07:38, both
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- No agent of mine runs. A timer wakes this window at 08:07 for a morning report: he has had it (07:07) and is awake, so only news counts.
+- No agent of mine runs, no timer is set. The TL merges request 1 since about 08:15, about half an hour: when it is on `main`, bring him the short window as an HTML page.
 - Briefs: `atrio-20261225-2`, `atrio-20261225-1`, `atrio-20261224-2`, `-3`; `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent. The log (`atrio-20261223-6/cto/2`) and the old tests (`atrio-20261223-1/cto/51`) are ruled on.
 
 ## Messages received, not yet handled
@@ -56,7 +56,7 @@ Last event covered: 2026-12-25 08:04 local (booted again in place at 07:38, both
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/75`; `atrio-20261222-22/architect/203`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122` and the answers to `/cto/80`, `/cto/81`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/58`; `atrio-20261225-1/tl/11` (never saw `/9`); `atrio-20261225-2/tl/6`; `atrio-20261223-1/tl/308`; `-3/tl/2`; `-4/tl/9`; `-5/tl/12`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
+- Up to: `seat/architect/75`; `atrio-20261222-22/architect/203`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122` and the answers to `/cto/80`, `/cto/81`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/60`; `atrio-20261225-1/tl/11` (never saw `/9`); `atrio-20261225-2/tl/6`; `atrio-20261223-1/tl/308`; `-3/tl/2`; `-4/tl/9`; `-5/tl/12`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
 
 ## Messages drafted, not sent
 - None.
