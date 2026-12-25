@@ -95,12 +95,18 @@ It changes nothing else: no settings, no hooks, no skill that is not ours. Runni
 |---|---|---|
 | nothing | links it | nothing to do |
 | a link to the release being installed | no change | removes it |
-| a link into another release of ours, or into the clone | remakes the link; nothing else changes | removes it |
+| a link this installer made into another release of ours, or into the clone | remakes the link; nothing else changes | removes it |
+| your own link that reaches one of our skills | leaves it and says so; if it leads elsewhere than the new link would, refuses as below | leaves it, says so |
 | our link to a skill that what is being installed does not have | removes the link | removes it |
 | a real folder, or a link elsewhere | refuses, changes nothing, exits non-zero | leaves it, says so |
 
 A real folder, or a link not known to be ours, under the name of a skill that what is being installed does not have, is no
 obstacle: the install goes on, leaves it and names it.
+
+A link counts as made by the installer only if its stored target is the one the installer writes for that name. A second
+name for a skill, a link through a link of yours or a relative target is yours: it is never remade or removed, unless you
+ask with `--replace`. A link you made with exactly the installer's name and target cannot be told apart. The same holds
+for a link the installer made while the clone or the config folder was reached under another path: it is left and named.
 
 `--replace` moves what is in the way to `atrio/backup-<date-time>/` in the config folder, then links.
 
@@ -166,7 +172,7 @@ folder that has since been renamed: links that point into it count as ours and a
 **One case stops the whole run,** `--replace` or not: something that is not ours sits at the other generation's
 skill path, and the other generation's profile folder is still there. Moving that folder would break the other
 install, so nothing is changed. If the thing is another checkout's link, the way past is `--uninstall` from that
-checkout, or `--old-checkout` if that checkout was only renamed. If it is a real folder, move it away by hand.
+checkout, or `--old-checkout` if that checkout was only renamed, or removing the link by hand. If it is a real folder, move it away by hand.
 See [`docs/migrating-to-atrio.md`](migrating-to-atrio.md).
 
 ## Status

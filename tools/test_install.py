@@ -231,6 +231,20 @@ def tree(root):
     return sorted(os.path.relpath(os.path.join(d, f), root) for d, _, fs in os.walk(root) for f in fs)
 
 
+@pytest.mark.parametrize('dry_run', [False, True])
+def test_uninstall_never_advises_removing_the_checkouts_own_folders(fake_repo, cfg, dry_run):
+    os.makedirs(cfg)
+    install.make_link(os.path.join(cfg, 'skills'), os.path.join(fake_repo, 'skills'))
+    before, lines = tree(fake_repo), []
+    assert install.uninstall(fake_repo, cfg, out=lines.append, dry_run=dry_run) == 0
+    for name in install.skills_of(fake_repo):
+        named = [l for l in lines if link_of(cfg, name) + ':' in l]
+        assert len(named) == 1 and "this checkout's own folder" in named[0], lines
+        assert 'Do not delete it' in named[0] and 'Only the `skills` link that leads to it may go' in named[0], lines
+    assert not any('by hand if you do not want it' in l for l in lines), lines
+    assert tree(fake_repo) == before
+
+
 @pytest.mark.parametrize('flag', [(), ('--replace',)])
 def test_skills_folder_linked_to_checkout_is_never_moved(fake_repo, cfg, flag):
     os.makedirs(cfg)
@@ -568,7 +582,7 @@ def test_foreign_old_link_blocks_the_profile_rename(checkout, cfg, tmp_path, fla
     before = snapshot(cfg)
     code, out = checkout.run(cfg, *flag)
     assert code == 1 and 'changes nothing, --replace or not' in out and 'Nothing was changed' in out
-    assert '--uninstall' in out and '--old-checkout' in out  # how to get past it
+    assert '--uninstall' in out and '--old-checkout' in out and 'remove the link by hand' in out  # how to get past it
     assert snapshot(cfg) == before and os.path.isfile(profile_of(cfg, OLD))
     # the whole run: no new link, no new profile folder, no rename
     assert not os.path.lexists(link_of(cfg, 'atrio')) and not os.path.lexists(os.path.join(cfg, 'atrio'))
@@ -687,7 +701,7 @@ def test_both_profile_folders_and_a_foreign_old_link_name_the_way_past(checkout,
     before = snapshot(cfg)
     code, out = checkout.run(cfg)
     assert code == 1 and 'Both profile folders exist' in out
-    assert '--uninstall' in out and '--old-checkout' in out
+    assert '--uninstall' in out and '--old-checkout' in out and 'remove the link by hand' in out
     assert snapshot(cfg) == before
 
 
@@ -1117,6 +1131,11 @@ def test_a_link_kept_in_doubt_is_not_called_someone_elses(rel, cfg, tmp_path):
     assert rel.run(alias)[0] == 0  # the installer made it, under another spelling of the config folder
     drop_skill(rel)
     path = link_of(cfg, 'extra-skill')
+    before = snapshot(cfg)
+    code, out = from_checkout(rel, cfg)  # the links to skills still there cannot be told either: left, so no install
+    assert code == 1 and snapshot(cfg) == before and '--replace' in out, out
+    for name in install.skills_of(rel.path):
+        install.remove_link(link_of(cfg, name))
     code, out = from_checkout(rel, cfg)
     assert code == 0 and os.path.lexists(path), out
     assert 'note  %s is not known to be a link this installer made' % path in out, out
@@ -1210,3 +1229,126 @@ def test_cli_default_in_a_tagged_repository_installs_the_release_with_no_notice(
     assert install.main(['--config-dir', cfg]) == 0
     out = capsys.readouterr().out
     assert 'Installed: release v2.3' in out and 'No release is tagged yet' not in out
+
+
+# ---- a user's own link that reaches one of our skills ----------------------------------------------------------
+
+SENTENCE = 'is not known to be a link this installer made'
+
+
+def uninstall_lines(repo, cfg):
+    lines = []
+    assert install.uninstall(repo, cfg, out=lines.append) == 0
+    return '\n'.join(lines)
+
+
+def named(out, path):
+    """The lines of `out` that name `path` itself as a link that stays."""
+    return [l for l in out.splitlines() if path + ' ' in l and SENTENCE in l]
+
+
+def users_links(rel, cfg, tmp_path):
+    """Links of the user's own, each reaching one of our skills: a second name, a chain through their own link under
+    our skill's name and under another, and one that goes through our own link."""
+    alias = str(tmp_path / 'my-alias')
+    install.make_link(alias, release_dir(cfg))
+    second, chain_ours_name, chain, through = (link_of(cfg, n) for n in ('mine', 'extra-skill', 'mine-2', 'mine-3'))
+    install.make_link(second, os.path.join(release_dir(cfg), 'skills', 'atrio'))
+    install.remove_link(chain_ours_name)
+    install.make_link(chain_ours_name, os.path.join(alias, 'skills', 'extra-skill'))
+    install.make_link(chain, os.path.join(alias, 'skills', 'atrio'))
+    install.make_link(through, link_of(cfg, 'atrio'))
+    return [second, chain_ours_name, chain, through]
+
+
+def test_uninstall_keeps_and_names_every_link_the_user_made(rel, cfg, tmp_path):
+    assert rel.run(cfg)[0] == 0
+    theirs = users_links(rel, cfg, tmp_path)
+    out = uninstall_lines(rel.path, cfg)
+    for path in theirs:
+        assert os.path.lexists(path) and len(named(out, path)) == 1, out
+    for name in ('atrio', install.COMPACTION):  # ours go, whatever the user hung on them
+        assert not os.path.lexists(link_of(cfg, name)), out
+
+
+def test_install_keeps_and_names_every_link_the_user_made(rel, cfg, tmp_path):
+    assert rel.run(cfg)[0] == 0
+    theirs = users_links(rel, cfg, tmp_path)
+    stored = {p: os.readlink(p) for p in theirs}
+    before = snapshot(cfg)
+    for flags in (('--dry-run',), ()):
+        code, out = rel.run(cfg, *flags)
+        assert code == 0, out
+        for path in theirs:
+            assert len(named(out, path)) == 1, out
+        assert link_of(cfg, 'extra-skill') + ' already linked' not in out
+        assert snapshot(cfg) == before and {p: os.readlink(p) for p in theirs} == stored
+
+
+def test_a_users_link_into_an_older_release_is_not_remade(rel, cfg, tmp_path):
+    assert rel.run(cfg)[0] == 0
+    rel.release('2.4')
+    alias, path = str(tmp_path / 'my-alias'), link_of(cfg, 'atrio')
+    install.make_link(alias, release_dir(cfg))
+    install.remove_link(path)
+    install.make_link(path, os.path.join(alias, 'skills', 'atrio'))
+    stored, before = os.readlink(path), snapshot(cfg)
+    for flags in (('--dry-run',), ()):
+        code, out = rel.run(cfg, *flags)
+        assert code == 1 and named(out, path) and 'remake ' + path not in out, out
+        assert os.readlink(path) == stored and snapshot(cfg) == before
+
+
+def test_a_users_link_of_the_other_generation_is_not_removed(checkout, cfg, tmp_path):
+    assert checkout.run(cfg)[0] == 0
+    alias, path = str(tmp_path / 'my-alias'), link_of(cfg, 'trio')
+    install.make_link(alias, checkout.path)
+    install.remove_link(path)
+    install.make_link(path, os.path.join(alias, 'skills', 'trio'))
+    out = uninstall_lines(checkout.path, cfg)
+    assert os.path.lexists(path) and len(named(out, path)) == 1, out
+    checkout.put(NEW)
+    os.makedirs(os.path.join(alias, 'skills', 'trio'))  # their link still reaches a folder of the checkout
+    import shutil
+    shutil.rmtree(os.path.join(cfg, 'ceo-trio'))  # with no old profile the run goes on
+    code, out = checkout.run(cfg)
+    assert code == 0 and os.path.lexists(path) and named(out, path) and 'old-generation link' not in out, out
+
+
+def test_uninstall_takes_a_name_in_another_case_once(rel, cfg, tmp_path):
+    assert rel.run(cfg)[0] == 0
+    ours, alias = link_of(cfg, 'Atrio'), str(tmp_path / 'my-alias')
+    os.rename(link_of(cfg, 'atrio'), ours)
+    if not os.path.lexists(link_of(cfg, 'atrio')):
+        pytest.skip('this file system tells the two names apart')
+    install.make_link(alias, release_dir(cfg))
+    theirs = link_of(cfg, 'Extra-Skill')
+    install.remove_link(link_of(cfg, 'extra-skill'))
+    install.make_link(theirs, os.path.join(alias, 'skills', 'extra-skill'))
+    out = uninstall_lines(rel.path, cfg)
+    assert not os.path.lexists(ours) and os.path.lexists(theirs), out
+    assert len([l for l in out.splitlines() if SENTENCE in l and 'extra-skill' in l.lower()]) == 1, out
+
+
+def test_links_that_stay_are_not_listed_as_removed(rel, cfg, tmp_path):
+    assert rel.run(cfg)[0] == 0
+    mine = link_of(cfg, 'mine')
+    install.make_link(mine, os.path.join(release_dir(cfg), 'skills', 'atrio'))
+    lines = uninstall_lines(rel.path, cfg).splitlines()
+    head = next(i for i, l in enumerate(lines) if l.startswith('Left'))
+    assert 'remove it by hand if you do not want it' in lines[head], lines
+    assert head < next(i for i, l in enumerate(lines) if mine + ' ' in l), lines
+
+
+def test_uninstall_dry_run_changes_nothing_and_says_what_the_real_run_does(rel, cfg, tmp_path, capsys, monkeypatch):
+    assert rel.run(cfg)[0] == 0
+    install.make_link(link_of(cfg, 'mine'), os.path.join(release_dir(cfg), 'skills', 'atrio'))
+    monkeypatch.setattr(install, 'repo_root', lambda: rel.path)
+    before = snapshot(cfg)
+    assert install.main(['--config-dir', cfg, '--uninstall', '--dry-run']) == 0
+    dry = capsys.readouterr().out
+    assert snapshot(cfg) == before
+    assert install.main(['--config-dir', cfg, '--uninstall']) == 0
+    real = capsys.readouterr().out
+    assert not os.path.lexists(link_of(cfg, 'atrio'))
+    assert dry == real.replace('Removed:', 'Would remove:') + 'Dry run: nothing was changed.\n'
