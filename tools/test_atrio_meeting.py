@@ -1046,6 +1046,33 @@ def test_an_empty_folder_and_an_older_release_are_written(world, tmp_path, monke
     assert not [p for p in world.folder.rglob("tmp*")]
 
 
+EPIC = (' **Is it more than one task, it becomes an epic:** then the summary names under "What" its objective (one '
+        "sentence), two to four key results that can be answered by yes or no, and its definition of done. Did the CEO "
+        "not say them, propose them and argue: they are what the work will be judged by, and later they change only "
+        "with the CEO's word. For a single task none of this is needed.")
+STOP = ('**"Stop" counts at once, but this window can send nothing.** Ask the CEO to type it in one of the three role '
+        "windows, and say which work it would stop.\n\n")
+
+
+def test_the_page_asks_for_an_epic_and_an_older_folder_gets_it(tmp_path, world, monkeypatch):
+    page = am.PAGE
+    assert page.count(EPIC) == page.count(STOP) == 1
+    before_the_end = next(part for part in page.split("\n\n") if part.startswith("**Before the end"))
+    assert "`(added by the CTO)`." + EPIC in before_the_end
+    assert page.split(STOP)[0].split("\n\n")[-2].startswith('**"Ship it"**')
+    folder = tmp_path / "older"
+    folder.mkdir()
+    monkeypatch.setattr(am, "PAGE", page.replace(EPIC, "").replace(STOP, ""))
+    am.open_folder(str(world.project), str(folder))
+    paper = folder / "papers" / "Meeting notes X.md"
+    paper.write_bytes(b"my own\r\nwords")
+    assert "epic" not in (folder / "CLAUDE.md").read_text(encoding="utf-8")
+    monkeypatch.setattr(am, "PAGE", page)
+    am.open_folder(str(world.project), str(folder))
+    assert (folder / "CLAUDE.md").read_text(encoding="utf-8") == page
+    assert paper.read_bytes() == b"my own\r\nwords"
+
+
 # --- other ways a mod or other rules get loaded ---
 
 @pytest.mark.parametrize("name", SWITCHES)

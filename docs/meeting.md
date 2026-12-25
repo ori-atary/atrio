@@ -28,6 +28,12 @@ organisation's settings that leaves out or overrules what the folder sets. It li
 waiting" in `board/BOARD.md`; other text there it does not understand, and it says that such text is there. The meeting
 may talk about the decisions and can close none.
 
+**What the page asks for.** The folder's `CLAUDE.md` tells the CTO how such a talk goes. When the summary is of more
+than one task, it is to name under "What" the objective, two to four key results that can be answered by yes or no, and
+the definition of done; for a single task none of this is needed. **"Stop"** counts at once, but the window can send
+nothing: the CTO asks the CEO to type it in one of the three role windows. These are words to the CTO; no program
+checks a summary for them.
+
 ## What it holds
 
 Two layers, each meant to hold the project unchanged alone:
