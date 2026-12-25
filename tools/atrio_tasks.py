@@ -10,15 +10,19 @@ folder (default: board/tasks, under the project). The folder holds BACKLOG.md (t
 <epic>/<task>.md and single/<task>.md. docs/tasks.md says the form.
 
 The program commits nothing and sends nothing. It writes only for `new`: one new file, never over an existing one, and
-with --in the epic's `tasks:` line. A number is one higher than every number of its kind in the folder's files and in
-their git history, so without that history `new` refuses.
+with --in the epic's `tasks:` line, both or neither. A number is one higher than every number of its kind in the
+folder's files and in the git history of every ticket and BACKLOG.md wherever it lay, so without that history `new`
+refuses. While `new` runs it holds a lock file in the repository's git folder.
 """
 import argparse
+import contextlib
 import datetime
 import os
 import re
 import subprocess
 import sys
+import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -34,8 +38,8 @@ BACKLOG = "BACKLOG.md"
 SINGLE = "single"
 TYPES = ("epic", "feature", "bug", "cleanup", "docs", "research")
 STATES = ("planned", "in work", "built", "achieved", "missed", "dropped")
-DONE = ("built", "achieved")
-MET = DONE + ("missed",)  # the work a task needs is there; only its key results were not reached
+MET = ("built", "achieved", "missed")  # the work a task needs is there; only missed did not reach its key results
+DONE = MET + ("dropped",)  # nothing is left to do
 TASK_ONLY = ("helps", "size", "risky", "needs", "area", "not")
 KNOWN = ("kind", "tid", "type", "state", "private", "made", "tasks", "approved",
          "waits", "went", "was", "seat") + TASK_ONLY  # the fourth line's last four: a later program writes them
@@ -43,6 +47,9 @@ MUST_PARTS = ("Objective", "Key results", "Definition of done")
 FULL_PARTS = ("Today", "Proof", "Out of scope")
 FULL_FIELDS = ("area", "not")
 HELD = "held privately"
+LOCK = "atrio-tasks.lock"
+# Where git looks for used numbers, beside the folder itself: a ticket or an order file, wherever it ever lay.
+NUMBERED = (":(top,glob)**/T-[0-9]*.md", ":(top,glob)**/TE-[0-9]*.md", ":(top,glob)**/" + BACKLOG)
 GIT_TIMEOUT = 30
 
 _TID = re.compile(r"(TE?)-([1-9][0-9]{0,8})\Z")
@@ -50,7 +57,10 @@ _SIZE = re.compile(r"([1-3]) x ([1-3])\Z")
 _HELPS = re.compile(r"(TE-[1-9][0-9]{0,8})\.([1-9])\Z")
 _HEAD_LINE = re.compile(r"([A-Za-z_][A-Za-z0-9_-]*):(?:[ \t]+(.*))?[ \t]*\Z")
 _MARKER = re.compile(r"^\s*(?:(?:[-*]|[0-9]+[.)])\s+)?(?:\[[ xX]\]\s*)?")
-_GAP = re.compile(r"<[^<>]*>\Z")  # a whole line or value left in angle brackets: not filled in
+# a whole line or value left in angle brackets is not filled in; a web address in them is not a gap
+_GAP = re.compile(r"<(?!https?://[^\s<>]+>\Z)[^<>]*>\Z", re.I)
+_EMPTY = re.compile(r"\s*(?:(?:[-*+]|[0-9]+[.)])\s*)?(?:\[[ xX]?\])?\s*\Z")  # a list mark or a box, and no words
+_CONTROL = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f]")  # every control character but the tab
 _ITEM = re.compile(r"\s*[0-9]+[.)]\s+(.*)\Z")
 _LISTED = re.compile(r"\s*(?:(?:[-*]|[0-9]+[.)])\s+)?(?:\[[ xX]\]\s*)?[*`\[]*(TE?-[1-9][0-9]{0,8})(?![0-9A-Za-z_])")
 
@@ -77,6 +87,11 @@ def read_list(value):
 
 def is_gap(line):
     return bool(_GAP.match(_MARKER.sub("", line).strip()))
+
+
+def visible(line):
+    """The line with its control characters written out, so that none acts on the terminal."""
+    return _CONTROL.sub(lambda m: "\\x%02x" % ord(m.group()), line)
 
 
 # ------------------------------------------------------------------------------------------------------ reading
@@ -148,7 +163,11 @@ class Ticket:
 
     def filled(self, part):
         lines = self.parts.get(part, [])
-        return bool(lines) and not any(is_gap(line) for line in lines)
+        return not self.blank(part) and not any(is_gap(line) for line in lines)
+
+    def blank(self, part):
+        """Whether the part is absent or holds no words."""
+        return all(_EMPTY.match(line) for line in self.parts.get(part, []))
 
     def items(self):
         """The numbered key results, each with its further lines joined."""
@@ -239,7 +258,7 @@ def _field_faults(ticket):
     if not ticket.private:
         for part in MUST_PARTS:
             if not ticket.filled(part):
-                out.append((part, "is missing" if not ticket.parts.get(part) else "still holds a gap <...>"))
+                out.append((part, "is missing" if ticket.blank(part) else "still holds a gap <...>"))
         low, high = (2, 4) if ticket.epic else (1, 3)
         if ticket.filled("Key results") and not low <= len(ticket.items()) <= high:
             out.append(("Key results", "%d numbered, and %s has %d to %d" % (
@@ -258,7 +277,7 @@ def _field_faults(ticket):
             out.append(("tasks", "is empty"))
         else:
             out += [("tasks", "%r is no task number T-<n>" % t) for t in tasks if not is_task_id(t)]
-        if not head.get("approved") or _GAP.match(head["approved"]):
+        if not _approved_names(ticket):
             out.append(("approved", "is missing"))
         return out
 
@@ -304,11 +323,18 @@ def _approval_paths(project, name):
     return [os.path.join(project, *records.split("/"), "decisions", name), os.path.join(project, name)]
 
 
+def _approved_names(ticket):
+    """The entries of `approved:`, one file or a list, without the empty ones; none at all when each is a gap."""
+    value = ticket.head.get("approved", "")
+    names = read_list(value) if value.startswith("[") else None
+    names = [n for n in ([value] if names is None else names) if n]
+    return [] if all(_GAP.match(n) for n in names) else names
+
+
 def _approval_faults(project, ticket):
-    names = ticket.head.get("approved", "")
-    names = read_list(names) if names.startswith("[") else [names]
-    if not names or not names[0] or _GAP.match(names[0]):
-        return []  # named as missing already
+    names = _approved_names(ticket)
+    if not names:
+        return []  # _field_faults names it as missing
     out, texts = [], []
     for name in names:
         path = next((p for p in _approval_paths(project, name) if os.path.isfile(p)), None)
@@ -382,6 +408,12 @@ def faults(board, project):
         if ticket.epic:
             for field, what in _approval_faults(project, ticket):
                 add(name, field, what)
+            if ticket.state == "achieved":
+                for tid in ticket.tasks():
+                    other = board.by_id.get(tid)
+                    if other is None or other.state not in DONE:
+                        add(name, "state", "is achieved, and %s is %s" % (
+                            tid, "without a ticket" if other is None else other.state or "without a state"))
             continue
 
         helps = ticket.head.get("helps", "")
@@ -399,8 +431,14 @@ def faults(board, project):
                 add(name, "helps", "%s names no key result: %s has %d" % (helps, epic.tid, len(epic.items())))
         for need in ticket.needs():
             listed = any(need in epic.tasks() for epic in board.epics())
+            other = board.by_id.get(need)
             if need == ticket.tid:
                 add(name, "needs", "names itself")
+            elif is_epic_id(need) and (need == ticket.folder
+                                       or any(e.tid == need and ticket.tid in e.tasks() for e in board.epics())):
+                add(name, "needs", "%s is its own epic" % need)
+            elif other is not None and other.state == "dropped" and ticket.state not in DONE:
+                add(name, "needs", "%s is dropped" % need)
             elif need not in board.by_id and not listed and need not in (board.backlog or []):
                 add(name, "needs", "%r is no ticket and is in no list" % need)
 
@@ -460,7 +498,7 @@ def _waits(board, ticket):
     return ", ".join(out)
 
 
-def _row(board, ticket):
+def _row(board, ticket, say_state=False):
     helps = _HELPS.match(ticket.head.get("helps", ""))
     words = [ticket.tid, ticket.title or "(no title)",
              "size %s" % (ticket.head.get("size") or "not said")]
@@ -468,8 +506,10 @@ def _row(board, ticket):
         words.append("risky" if ticket.head.get("risky") == "yes" else "risk not said")
     if helps:
         words.append("helps key result %s" % helps.group(2))
+    if say_state:
+        words.append(ticket.state)
     waits = _waits(board, ticket)
-    if waits and ticket.state not in MET + ("dropped",):
+    if waits and ticket.state not in DONE:
         words.append("WAITS FOR %s" % waits)
     return "  " + " | ".join(words)
 
@@ -507,18 +547,15 @@ def show_epic(board, epic):
         out.append("Key results:")
         out += ["  %d. %s" % (n, words) for n, words in enumerate(epic.items(), 1)] or ["  (missing)"]
 
-    groups = (("Done", DONE), ("In work", ("in work",)), ("Next, in this order", ("planned",)),
-              ("Missed", ("missed",)), ("Dropped", ("dropped",)))
+    groups = (("Done", DONE), ("In work", ("in work",)), ("Next, in this order", ("planned",)))
     rows = {name: [t for t in have if t.state in states] for name, states in groups}
     odd = [t for t in have if t.state not in STATES]
     out.append("")
-    out.append("Progress: %d of %d tasks done, %d in work, %d planned, %d without a ticket%s" % (
-        len(rows["Done"]), len(listed) - len(rows["Dropped"]), len(rows["In work"]),
-        len(rows["Next, in this order"]), len(bare),
-        "".join(", %d %s" % (len(rows[n]), n.lower()) for n in ("Missed", "Dropped") if rows[n])))
+    out.append("Progress: %d of %d tasks done, %d in work, %d planned, %d without a ticket" % (
+        len(rows["Done"]), len(listed), len(rows["In work"]), len(rows["Next, in this order"]), len(bare)))
+    out.append('"Done" means built, achieved, missed or dropped.')
     for name, _ in groups:
-        if rows[name] or name in ("Done", "In work", "Next, in this order"):
-            out += ["", name + ":"] + ([_row(board, t) for t in rows[name]] or ["  nothing"])
+        out += ["", name + ":"] + ([_row(board, t, name == "Done") for t in rows[name]] or ["  nothing"])
     if odd:
         out += ["", "State not readable:"] + [_row(board, t) for t in odd]
     if bare:
@@ -602,12 +639,14 @@ def _git(project, *args):
 
 
 def next_number(project, folder, prefix):
-    """One more than every `<prefix>-<n>` in the folder's names and texts, now and in any commit of any branch."""
+    """One more than every `<prefix>-<n>` in the folder's names and texts now, and in any commit of any branch that
+    holds the folder, a ticket or a BACKLOG.md, under whatever path."""
     if _git(project, "rev-parse", "--is-shallow-repository").strip() != "false":
         raise Stop("this is a shallow clone: the used numbers are not all in its history")
     _git(project, "rev-parse", "--verify", "HEAD")
-    history = _git(project, "-c", "core.quotePath=false", "log", "--all", "-m", "-p", "--no-renames",
-                   "--no-color", "--no-ext-diff", "--no-textconv", "--format=", "--", os.path.realpath(folder))
+    history = _git(project, "-c", "core.quotePath=false", "log", "--all", "--full-history", "-m", "-p",
+                   "--no-renames", "--no-color", "--no-ext-diff", "--no-textconv", "--format=", "--",
+                   os.path.realpath(folder), *NUMBERED)
     seen = [re.sub(r"(?m)^[+-]", " ", history)]
     for here, _, files in os.walk(folder):
         for name in files:
@@ -681,7 +720,7 @@ def _find_approval(project, given):
             name = ".."
         if name == ".." or name.startswith("../"):
             raise Stop("the approval file is outside the project")
-    if any(c in name for c in ",[]<>\r\n"):
+    if any(c in name for c in ",[]<>\t") or _CONTROL.search(name):
         raise Stop("the approval file's name holds a character that the header cannot")
     return name, atrio_asks._read(path)
 
@@ -723,11 +762,51 @@ def _with_task(path, tid):
     raise Stop("%s has no line `tasks: [...]` in its header; nothing was written" % path)
 
 
+@contextlib.contextmanager
+def _one_run(project):
+    """One `new` at a time, so that two never take one number or lose each other's line in an epic."""
+    path = os.path.normpath(os.path.join(project, _git(project, "rev-parse", "--git-common-dir").strip(), LOCK))
+    try:
+        os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+    except FileExistsError:
+        raise Stop("another `new` runs, or one was cut off; if none runs, delete %s" % path) from None
+    try:
+        yield
+    finally:
+        os.remove(path)
+
+
+def _replace(path, text):
+    """The file that is there holds `text`, or stays as it was; no temporary file is left (atrio_asks' writer leaves
+    one on Windows when the file is read-only)."""
+    path = os.path.realpath(path)
+    mode = os.stat(path).st_mode & 0o777
+    handle, temp = tempfile.mkstemp(prefix=".tasks-", suffix=".tmp", dir=os.path.dirname(path))
+    try:
+        with os.fdopen(handle, "wb") as out:
+            out.write(text.encode("utf-8"))
+            out.flush()
+            os.fsync(out.fileno())
+        os.chmod(temp, mode)
+        for attempt in range(20):  # Windows refuses the rename while a reader holds the file open
+            try:
+                os.replace(temp, path)
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.05)
+    finally:
+        if os.path.lexists(temp):
+            os.chmod(temp, 0o600)  # Windows removes no read-only file
+            os.remove(temp)
+
+
 def new(project, folder, kind, title, epic=None, approved=None):
     """Make one ticket; the lines to print."""
     title = title.strip()
-    if not title or "\n" in title or "\r" in title or _GAP.match(title):
-        raise Stop("the title is one line of words")
+    if not title or "\t" in title or _CONTROL.search(title) or _GAP.match(title):
+        raise Stop("the title is one line of words, without control characters")
     if kind == "epic" and epic:
         raise Stop("an epic is in no epic: --in is for a task")
     if kind == "task" and approved:
@@ -746,22 +825,35 @@ def new(project, folder, kind, title, epic=None, approved=None):
         if not os.path.isfile(home):
             raise Stop("there is no ticket %s/%s.md" % (epic, epic))
     prefix = "TE" if kind == "epic" else "T"
-    # Limit: two runs at once could take one number in two folders; only the CTO's window makes tickets.
-    tid = "%s-%d" % (prefix, next_number(project, folder, prefix))
-    where = "%s/%s.md" % (tid if kind == "epic" else epic or SINGLE, tid)
-    path = os.path.join(folder, *where.split("/"))
-    listed = _with_task(home, tid) if home else None  # refused before anything is written
-    objective = results = None
-    if text is not None:
-        objective, results = approved_text(text, tid)
-    today = datetime.date.today().isoformat()
-    try:
-        atrio_asks._write(path, _form(tid, title, epic, today, name, objective, results), new=True)
-    except FileExistsError:
-        raise Stop("%s is there already; nothing was written" % where) from None
+    with _one_run(project):
+        tid = "%s-%d" % (prefix, next_number(project, folder, prefix))
+        where = "%s/%s.md" % (tid if kind == "epic" else epic or SINGLE, tid)
+        path = os.path.join(folder, *where.split("/"))
+        listed = _with_task(home, tid) if home else None  # refused before anything is written
+        objective = results = None
+        if text is not None:
+            objective, results = approved_text(text, tid)
+            if _CONTROL.search("".join([objective or ""] + (results or []))):
+                raise Stop("the approval file's text holds a control character; nothing was written")
+        today = datetime.date.today().isoformat()
+        try:
+            atrio_asks._write(path, _form(tid, title, epic, today, name, objective, results), new=True)
+        except FileExistsError:
+            raise Stop("%s is there already; nothing was written" % where) from None
+        if listed is not None:
+            try:
+                _replace(home, listed)
+            except OSError as exc:
+                why = "%s/%s.md could not be written (%s)" % (epic, epic, type(exc).__name__)
+                try:
+                    os.remove(path)
+                except OSError as again:
+                    raise Stop("%s, and the new ticket could not be taken back (%s): %s is written and %s is not in "
+                               "%s's tasks; delete the file or add the number to the `tasks:` line by hand"
+                               % (why, type(again).__name__, where, tid, epic)) from None
+                raise Stop("%s, so the new ticket was taken back; nothing was written" % why) from None
     out = ["written %s: fill in the gaps <...>, then run check" % where]
     if listed is not None:
-        atrio_asks._write(home, listed)
         out.append("added %s at the end of %s's tasks" % (tid, epic))
     elif os.path.exists(os.path.join(folder, BACKLOG)):
         out.append("add %s to %s, in its place in the order" % (tid, BACKLOG))
@@ -808,10 +900,10 @@ def main(argv):
         board = Board(folder)
         found, notes = faults(board, project)
         if args.command == "check":
-            print("\n".join(found + notes + ["%d tickets, %s" % (
+            print("\n".join(list(map(visible, found + notes)) + ["%d tickets, %s" % (
                 len(board.tickets), "%d fault%s" % (len(found), "s" * (len(found) > 1)) if found else "no fault")]))
             return 1 if found else 0
-        print("\n".join(show(board, args.tid)))
+        print("\n".join(map(visible, show(board, args.tid))))
         if found:
             print("\nfaults in the tickets: %d, so this may be wrong: run check" % len(found))
         return 0

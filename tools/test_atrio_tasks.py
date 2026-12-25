@@ -356,8 +356,10 @@ def test_show_an_epic(world, capsys):
     assert code == 0 and files(world) == before
     assert "size: 6, the sum over 3 tasks; it leaves out 1 listed without a ticket" in out
     assert "risky: yes (T-2)" in out
-    assert "Progress: 1 of 4 tasks done, 1 in work, 1 planned, 1 without a ticket, 1 dropped" in out
+    assert "Progress: 2 of 5 tasks done, 1 in work, 1 planned, 1 without a ticket\n" in out
+    assert '"Done" means built, achieved, missed or dropped.' in out
     assert "Done:\n  T-1 |" in out and "In work:\n  T-2 |" in out and "Next, in this order:\n  T-3 |" in out
+    assert "| built\n  T-4 | Old idea" in out and "| dropped\n" in out
     assert "WAITS FOR T-2 (in work), T-9 (no ticket)" in out and "T-1 (built)" not in out
     assert "Listed without a ticket" in out and "\n  T-9" in out
 
@@ -649,3 +651,156 @@ def test_an_uncertain_approval_leaves_the_gap_and_says_so(world, capsys):
 def test_the_folder_has_one_name():
     source = Path(at.__file__).read_text(encoding="utf-8")
     assert source.count('= "board/tasks"') == 1
+
+
+# ------------------------------------------------------------------------------------------- after the first review
+
+def test_a_number_stays_used_after_the_folder_has_moved(world, capsys):
+    """Tickets and an order file committed and deleted in the old folder, which then moves to the new one."""
+    world.put("briefs/tasks/TE-1/T-5.md", task("T-5"), top=True)
+    world.put("briefs/tasks/single/T-6.md", task("T-6", helps="none"), top=True)
+    world.put("briefs/tasks/TE-3/TE-3.md", epic("TE-3"), top=True)
+    world.put("briefs/tasks/BACKLOG.md", "- T-9 an idea\n", top=True)
+    world.commit()
+    os.remove(world.root / "briefs" / "tasks" / "single" / "T-6.md")
+    os.remove(world.root / "briefs" / "tasks" / "TE-3" / "TE-3.md")
+    world.put("briefs/tasks/BACKLOG.md", "- TE-1\n", top=True)
+    world.commit()
+    world.folder.rmdir()  # the new place, empty until the move
+    os.replace(world.root / "briefs" / "tasks", world.folder)
+    world.commit()
+    assert "T-10.md" in run(world, capsys, "new", "task", "A thing")[1]
+    assert "TE-4.md" in run(world, capsys, "new", "epic", "More")[1]
+
+
+@pytest.mark.parametrize("approved", ["", "[]", "[ ]", "[,]", "<the decision file>", "[<the decision file>]",
+                                      "[<a>, <b>]"])
+def test_an_approval_with_no_entry_is_missing(world, capsys, approved):
+    world.base()
+    world.put("TE-1/TE-1.md", epic(approved=approved, objective="Nobody approved this."))
+    code, out = check(world, capsys)
+    assert code == 1 and "TE-1: approved: is missing" in out, out
+
+
+@pytest.mark.parametrize("approved, line", [("[<a gap>, %s]" % APPROVAL, "there is no file <a gap>"),
+                                            ("[" + APPROVAL, "there is no file [" + APPROVAL)])
+def test_an_approval_entry_that_is_no_file_is_named(world, capsys, approved, line):
+    world.base()
+    world.put("TE-1/TE-1.md", epic(approved=approved))
+    assert "TE-1: approved: " + line in check(world, capsys)[1]
+
+
+def refuse(monkeypatch, name, ending):
+    real = getattr(os, name)
+
+    def held(*args):
+        if str(args[-1]).endswith(ending):
+            raise PermissionError(args[-1])
+        return real(*args)
+
+    monkeypatch.setattr(at.os, name, held)
+
+
+def test_a_failed_in_leaves_nothing_behind(world, capsys, monkeypatch):
+    world.base()
+    home = world.folder / "TE-1" / "TE-1.md"
+    before = files(world)
+    os.chmod(home, 0o444)  # on Windows the temporary file takes this over and must still go
+    with monkeypatch.context() as patch:
+        refuse(patch, "replace", "TE-1.md")
+        code, out = run(world, capsys, "new", "task", "A thing", "--in", "TE-1")
+    os.chmod(home, 0o644)
+    assert code == 1 and "taken back; nothing was written" in out, out
+    assert files(world) == before
+    assert "T-2.md" in run(world, capsys, "new", "task", "A thing", "--in", "TE-1")[1]  # no stray, no lock
+
+
+def test_a_ticket_that_cannot_be_taken_back_is_said(world, capsys, monkeypatch):
+    world.base()
+    home = world.folder / "TE-1" / "TE-1.md"
+    before = files(world)
+    refuse(monkeypatch, "replace", "TE-1.md")
+    refuse(monkeypatch, "remove", "T-2.md")
+    code, out = run(world, capsys, "new", "task", "A thing", "--in", "TE-1")
+    assert code == 1 and "TE-1/T-2.md is written and T-2 is not in TE-1's tasks" in out, out
+    assert sorted(files(world)) == sorted(list(before) + ["TE-1/T-2.md"]) and home.read_bytes() == before["TE-1/TE-1.md"]
+
+
+def test_a_second_new_while_one_runs_is_refused(world, capsys, monkeypatch):
+    world.base()
+    write, second = at.atrio_asks._write, []
+
+    def overlapped(path, text, **kwargs):
+        if not second:
+            second.append(None)
+            with pytest.raises(at.Stop) as why:
+                at.new(str(world.root), str(world.folder), "task", "Another", "TE-1")
+            second[0] = str(why.value)
+        write(path, text, **kwargs)
+
+    monkeypatch.setattr(at.atrio_asks, "_write", overlapped)
+    assert run(world, capsys, "new", "task", "A thing")[0] == 0
+    assert "another `new` runs" in second[0] and at.LOCK in second[0]
+    assert not (world.root / ".git" / at.LOCK).exists() and not (world.folder / "TE-1" / "T-2.md").exists()
+
+
+NAMED = [
+    (dict(needs="[T-2]"), {}, "T-1: needs: T-2 is dropped"),
+    (dict(needs="[TE-1]"), {}, "T-1: needs: TE-1 is its own epic"),
+    ({}, dict(state="achieved"), "TE-1: state: is achieved, and T-1 is planned"),
+    ({}, dict(state="achieved", tasks="[T-9]"), "TE-1: state: is achieved, and T-9 is without a ticket"),
+    (dict(done="- [ ]"), {}, "T-1: Definition of done: is missing"),
+    (dict(objective="-"), {}, "T-1: Objective: is missing"),
+    (dict(objective="* [x]"), {}, "T-1: Objective: is missing"),
+    (dict(results="1."), {}, "T-1: Key results: is missing"),
+]
+
+
+@pytest.mark.parametrize("of_task, of_epic, line", NAMED, ids=[n[2] + " " + str(i) for i, n in enumerate(NAMED)])
+def test_check_names_what_the_review_found(world, capsys, of_task, of_epic, line):
+    world.base()
+    world.put("TE-1/TE-1.md", epic(**{"tasks": "[T-1, T-2]", **of_epic}))
+    world.put("TE-1/T-1.md", task(**of_task))
+    world.put("TE-1/T-2.md", task("T-2", state="dropped"))
+    code, out = check(world, capsys)
+    assert code == 1 and line in out, out
+
+
+def test_an_achieved_epic_and_a_finished_task_may_hold_these(world, capsys):
+    world.base()
+    world.put("TE-1/TE-1.md", epic(tasks="[T-1, T-2, T-3]", state="achieved"))
+    world.put("TE-1/T-1.md", task(state="built", needs="[T-2]"))
+    world.put("TE-1/T-2.md", task("T-2", state="dropped"))
+    world.put("TE-1/T-3.md", task("T-3", state="missed"))
+    code, out = check(world, capsys)
+    assert "is achieved, and" not in out and "is dropped" not in out, out
+
+
+@pytest.mark.parametrize("title", ["a\x1bb", "a\x00b", "a\tb", "a\x9bb"])
+def test_new_refuses_control_characters(world, capsys, title):
+    world.base()
+    before = files(world)
+    code, out = run(world, capsys, "new", "task", title)
+    assert code == 1 and "without control characters" in out and files(world) == before, out
+
+
+def test_new_refuses_them_from_the_approval_file_too(world, capsys):
+    world.put("board/decisions/esc.md", APPROVED.replace("find", "fi\x1bnd"), top=True)
+    code, out = run(world, capsys, "new", "epic", "E", "--approved", "esc.md")
+    assert code == 1 and "holds a control character" in out and files(world) == {}
+
+
+def test_control_characters_are_shown_escaped(world, capsys):
+    world.base()
+    world.put("TE-1/T-1.md", task(title="a\x1b[2Jb", objective="x\x07y", needs="[T-\x1b]"))
+    for args in (["show", "T-1"], ["show", "TE-1"], ["show"], ["check"]):
+        out = run(world, capsys, *args)[1]
+        assert "\x1b" not in out and "\x07" not in out and "\\x1b" in out, out
+
+
+def test_a_web_address_alone_is_no_gap(world, capsys):
+    world.base()
+    world.put("TE-1/T-1.md", task(done="- [ ] Read:\n<https://example.org/page>"))
+    assert check(world, capsys)[0] == 0
+    world.put("TE-1/T-1.md", task(done="<see https://example.org/page>"))
+    assert "Definition of done: still holds a gap" in check(world, capsys)[1]
