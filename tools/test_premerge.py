@@ -100,8 +100,33 @@ def test_the_merge_tool_does_not_print_a_private_branch_name_before_the_search(f
     words(fx, SECRET)
     head = fx.branch("issue/quillfeather", {"docs/a.md": "more\n"})
     # a head the branch is not at: the tool's next refusal would print the branch's name
-    silent(refused(fx, "0" * 40, "the branch's name", name="issue/quillfeather"), SECRET)
+    silent(refused(fx, "0" * 40, "the branch's name; already on origin", name="issue/quillfeather"), SECRET)
     assert head
+
+
+def test_whether_the_branch_is_on_origin_is_asked_of_origin_itself(fx):
+    words(fx, SECRET)
+    fx.branch("issue/quillfeather", {"docs/a.md": "more\n"})
+    # as when another clone pushed it: nothing fetched here knows of it
+    git(fx.work, "update-ref", "-d", "refs/remotes/origin/issue/quillfeather")
+    code, out = alone(fx)
+    assert code == 2 and "the branch's name; already on origin" in out, out
+    git(fx.work, "remote", "set-url", "origin", str(fx.root / "nowhere"))
+    code, out = alone(fx)
+    assert code == 2 and "the branch's name; not known whether it is on origin" in out, out
+
+
+def test_a_file_object_that_cannot_be_read_refuses(fx):
+    words(fx, SECRET)
+    git(fx.work, "checkout", "-q", "-B", "issue/docs", "origin/main")
+    first = fx.commit({"docs/a.md": "docs\n%s\n" % SECRET}, push=False)
+    fx.commit({"docs/a.md": "docs\n"}, push=False)
+    lost = git(fx.work, "rev-parse", first + ":docs/a.md")
+    path = fx.work / ".git" / "objects" / lost[:2] / lost[2:]
+    path.chmod(0o600)
+    path.unlink()
+    code, out = alone(fx)
+    assert code == 2 and "cannot be read here" in out and lost in out, out
 
 
 @pytest.mark.parametrize("listed, written", [("NFC", "NFD"), ("NFD", "NFC")])
@@ -120,6 +145,35 @@ def test_utf_16_with_a_byte_order_mark_is_read(fx, encoding, secret):
     fx.commit({}, push=False)
     code, out = alone(fx)
     assert code == 2 and "'docs/w.txt', line 2" in out, out
+
+
+@pytest.mark.parametrize("data, line", [
+    ("\ufeffa\n".encode("utf-16-le") + b"Quillfeather\n", 2),  # plain text put after UTF-16 text
+    (b"\xff\xfe\x01\x02Quillfeather", 1),  # no text at all, though it starts like UTF-16
+    ("\ufeffa\nQuillfeather\n".encode("utf-16-le"), 2),  # found both ways, told once
+    ("a\nQuillfeather\n".encode("utf-16-le"), 2)],  # no mark: its zero bytes are taken out
+    ids=["plain-after-utf-16", "binary", "told-once", "no-mark"])
+def test_a_plain_name_is_found_whatever_mark_the_file_has(fx, data, line):
+    words(fx, SECRET)
+    git(fx.work, "checkout", "-q", "-B", "issue/docs", "origin/main")
+    (fx.work / "docs" / "w.txt").write_bytes(data)
+    fx.commit({}, push=False)
+    code, out = alone(fx)
+    assert code == 2 and "'docs/w.txt', line %d;" % line in out and out.count("REFUSED") == 1, out
+
+
+def test_the_target_of_a_link_is_searched(fx):
+    words(fx, SECRET)
+    fx.branch("issue/docs")
+    fx.cacheinfo("120000", "docs/link", "../quillfeather")
+    code, out = alone(fx)
+    assert code == 2 and "'docs/link', line 1" in out, out
+
+
+def test_an_expression_is_tried_on_the_text_as_written(fx):
+    words(fx, "re:q:\\\\zorvex  plimth\n")
+    code, out = local(fx, {"docs/a.md": "docs\nQ:\\zorvex  plimth\n"})
+    assert code == 2 and "'docs/a.md', line 2" in out, out
 
 
 @pytest.mark.parametrize("listed, written", [
@@ -202,8 +256,14 @@ def test_with_nothing_to_search_for_it_says_so_and_the_merge_goes_on(fx, text):
     (b"ok\nre:(", "the private list, line 2"),
     (b"re:x*", "the private list, line 1"),
     (b"[only here]", "the private list, line 1"),
-    (b"\xff\xfe\x00zorvex", "cannot be read: UnicodeDecodeError"),
-    (None, "cannot be read: ")])
+    (b"ok\nre:zorvex{99999999999999999999}", "the private list, line 2: not a valid expression"),
+    (b"ok\nre:" + b"(" * 3000 + b"zorvex" + b")" * 3000, "the private list, line 2: not a valid expression"),
+    (b"ok\nre:[[]zorvex", "the private list, line 2: not a valid expression"),  # Python only warns of it
+    (b"ok\nzorv\xe9x", "the private list, line 2: not UTF-8"),
+    ("\ufeffzorvex\n".encode("utf-16-le"), "the private list, line 1: not UTF-8"),
+    ("zorvex\n".encode("utf-16-le"), "the private list, line 1: not UTF-8"),
+    (None, "cannot be read: ")], ids=["expression", "finds-everything", "section", "repeat-too-large", "brackets",
+                                      "warning", "latin-1", "utf-16", "utf-16-no-mark", "folder"])
 def test_a_list_that_cannot_be_used_refuses_without_its_text(fx, data, said):
     path = fx.root / "config" / "atrio" / "private-text.txt"
     if data is None:
@@ -212,7 +272,14 @@ def test_a_list_that_cannot_be_used_refuses_without_its_text(fx, data, said):
         path.parent.mkdir(parents=True)
         path.write_bytes(data)
     head = fx.branch("issue/docs", {"docs/a.md": "more\n"})
-    silent(refused(fx, head, said), "only here", "zorvex")
+    out = silent(refused(fx, head, said), "only here", "zorvex")
+    assert "Traceback" not in out and "Warning" not in out, out
+
+
+def test_an_unknown_error_in_reading_the_list_is_a_refusal(fx, monkeypatch):
+    monkeypatch.setattr(pm, "list_path", lambda: "zorvex\0")  # open() raises ValueError, no OSError
+    with pytest.raises(tm.mt.Refusal, match="cannot be read: ValueError"):
+        pm.read_list(str(fx.main))
 
 
 def test_sections_and_expressions(fx):
@@ -222,8 +289,10 @@ def test_sections_and_expressions(fx):
     assert pm._hits(private, "see ACME-12") == [4] and pm._hits(private, "xacme-12 more") == []
 
 
-def test_a_list_inside_the_repository_is_refused(fx, monkeypatch):
+def test_a_list_inside_the_repository_is_refused_and_only_a_list(fx, monkeypatch):
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(fx.main))
+    assert "this machine has no list" in pm.read_list(str(fx.main)).why
+    fx.put(fx.main, "atrio/private-text.txt", SECRET)
     with pytest.raises(tm.mt.Refusal, match="inside the repository"):
         pm.read_list(str(fx.main))
 
@@ -232,6 +301,15 @@ def test_the_merge_message_is_searched_too(fx):
     words(fx, "issue-quill\n")
     head = fx.branch("issue/docs", {"docs/a.md": "more\n"})
     silent(refused(fx, head, "the merge commit's message", brief="issue-quill"), "issue-quill")
+
+
+def test_the_message_of_a_merge_made_again_is_searched_too(fx, monkeypatch):
+    words(fx, "moved on the board only\n")  # words that only the second message holds
+    run, _head, seen = tm.moving_merge(fx, monkeypatch, lambda f: f.records({"board/state/tl.md": "moved\n"}))
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(fx.root / "config"))
+    with pytest.raises(tm.mt.Refusal, match="the merge commit's message"):
+        run()
+    assert fx.origin_main() == seen["moved"]
 
 
 def test_a_merge_tool_without_the_search_beside_it_refuses(fx, tmp_path):

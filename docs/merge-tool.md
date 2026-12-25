@@ -352,7 +352,7 @@ line; `#` starts a comment line:
 
 An expression is tried on the text as written and in the folded form, without letter case; its `^` and `$` are the ends
 of one line, whether the file ends its lines with LF or CRLF. The joiners are not folded for it. A file that starts
-with a UTF-16 byte-order mark is read as UTF-16.
+with a UTF-16 byte-order mark is read twice, as UTF-16 and as plain bytes.
 
 **What counts.** A hit counts when the text is new to the base:
 
@@ -365,13 +365,24 @@ with a UTF-16 byte-order mark is read as UTF-16.
 - **A commit that a later commit undoes** still counts: each commit is held against the base by itself, and is
   published with the branch all the same.
 
+**What a move may cost.** Two moves of text that is published already are refused all the same. The way on is to take
+the text out of the branch, or, if it may be public, out of the list:
+
+- a file moved to a new path, when an entry spans two folders of it (`acme/reports`): only the whole path is held
+  against the base then, and the new one is not there;
+- text that main has dropped since the branch began. "On the base" means on main as it is now, not in its history, so
+  such text counts as new when the branch moves or copies it.
+
 **A hit** names the entry's line in the list and the place, never the text. A file whose name holds an entry is given by
-its number in the commit. It also says whether the commit, or the branch's name, is already on origin as last fetched.
-If it is, the text is out: taking it out of the branch is not enough, and the owner must be told.
+its number in the commit. It also says whether the text is out already: for a commit, by what was last fetched from
+origin; for the branch's name, by asking origin, and when origin does not answer it says that this is not known. If it
+is out, taking it out of the branch is not enough, and the owner must be told.
 
 **Without a list,** with an empty one, or when every entry is excepted, the tool prints one line, `private text: NOT
-SEARCHED` with the reason, and the merge goes on. A list that cannot be read, holds a malformed entry or lies inside
-the repository refuses the merge.
+SEARCHED` with the reason, and the merge goes on. A list that cannot be read, is not UTF-8, holds a malformed entry
+(an expression that Python only warns of is one) or lies inside the repository refuses the merge, and the refusal
+names the line where there is one, never its text. A file whose contents cannot be read from the repository refuses it
+too.
 
 **Not found:**
 
@@ -379,7 +390,10 @@ the repository refuses the merge.
 - a name written without any space where the list has one, or joined by another character, or by more than one;
 - text broken over two lines, encoded or compressed text;
 - letters in any other encoding than UTF-8, or UTF-16 with its byte-order mark (without the mark only the ASCII letters
-  of UTF-16 show);
+  of UTF-16 show, and so it may be after a piece of other text inside a UTF-16 file);
+- letters that only look the same: those of another alphabet (a Cyrillic letter for a Latin one) and full-width letters;
+- a name with an invisible sign inside it, such as a zero-width space or a soft hyphen;
+- a tag's name and its message;
 - a commit's author and committer;
 - what the roles push straight to the integration branch (the board, docs), which never passes this tool.
 

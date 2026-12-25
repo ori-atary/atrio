@@ -17,6 +17,7 @@ import os
 import re
 import sys
 import unicodedata
+import warnings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import merge  # noqa: E402
@@ -54,10 +55,13 @@ def _folded(text):
 def _entry(number, text):
     if text.startswith("re:"):
         try:
-            pattern = re.compile(unicodedata.normalize("NFC", text[3:].strip()), re.IGNORECASE)
-        except re.error:
+            with warnings.catch_warnings():
+                warnings.simplefilter("error")  # printed, a warning or a traceback shows paths, which may be listed
+                pattern = re.compile(unicodedata.normalize("NFC", text[3:].strip()), re.IGNORECASE)
+                everything = pattern.search("")
+        except Exception:  # whatever it is: a number too large and too many brackets are no re.error
             raise merge.Refusal("the private list, line %d: not a valid expression" % number) from None
-        if pattern.search(""):
+        if everything:
             raise merge.Refusal("the private list, line %d: this expression finds everything" % number)
         # as written and as folded: an expression may ask for backslashes or two spaces
         return Entry(number, lambda raw, _low: any(map(pattern.search, (unicodedata.normalize("NFC", raw),
@@ -71,19 +75,22 @@ def read_list(repo):
     """The private list for the project whose main checkout is `repo`. A list that cannot be read is a refusal, and so
     is one inside the repository; no list, or none of its entries for this project, is a reason not to search."""
     path = list_path()
-    top = os.path.normcase(os.path.realpath(repo))
-    if os.path.normcase(os.path.realpath(path)).startswith(top + os.sep):
-        raise merge.Refusal("the private list is inside the repository, where it could be published")
     try:
-        with open(path, encoding="utf-8-sig") as handle:
-            lines = handle.read().split("\n")
+        with open(path, "rb") as handle:
+            lines = handle.read().splitlines()
+        inside = os.path.normcase(os.path.realpath(path)).startswith(
+            os.path.normcase(os.path.realpath(repo)) + os.sep)
     except FileNotFoundError:
         return PrivateList([], "this machine has no list (%s)" % LIST_PLACE)
-    except (OSError, UnicodeError) as exc:
+    except Exception as exc:
         raise merge.Refusal("the private list (%s) cannot be read: %s" % (LIST_PLACE, type(exc).__name__)) from None
+    if inside:
+        raise merge.Refusal("the private list is inside the repository, where it could be published")
     project, applies, entries, total = os.path.basename(os.path.abspath(repo)).casefold(), True, [], 0
     for number, line in enumerate(lines, 1):
-        text = line.strip()
+        text = line.decode("utf-8-sig", "replace").strip()
+        if "\0" in text or "\ufffd" in text:  # another encoding: its entries would never match
+            raise merge.Refusal("the private list, line %d: not UTF-8 text; save the list as UTF-8" % number)
         if not text or text.startswith("#"):
             continue
         if text.startswith("["):
@@ -108,13 +115,24 @@ def _hits(private, text):
 
 
 def _lines(data):
-    """The lines of a file's bytes, as a reader would see them. UTF-16 is known by its byte-order mark; without one, the
-    zero bytes are taken out, which shows its ASCII letters only."""
-    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
-        text = data.decode("utf-16", "replace")
-    else:
-        text = data.replace(b"\0", b"").decode("utf-8-sig", "replace")
-    return [line.rstrip("\r") for line in text.split("\n")]
+    """The lines of a file's bytes, [(number, text)]. Every file is read as UTF-8 without its zero bytes, which shows
+    the ASCII letters of UTF-16 too. One that starts with a UTF-16 mark is also read as UTF-16: both, since the mark
+    proves nothing about the bytes after it."""
+    marked = data[:2] in (b"\xff\xfe", b"\xfe\xff")
+    texts = [data[2 if marked else 0:].replace(b"\0", b"").decode("utf-8-sig", "replace")]
+    if marked:
+        texts.append(data.decode("utf-16", "replace"))
+    return [(number, line.rstrip("\r")) for text in texts for number, line in enumerate(text.split("\n"), 1)]
+
+
+def _read(repo, shas):
+    """The contents of files by object id. One that cannot be read is a refusal: taken as empty, it would pass."""
+    blobs = merge.read_blobs(repo, sorted(set(shas)))
+    lost = [sha for sha, data in blobs.items() if data is None]
+    if lost:
+        raise merge.Refusal("private text: %d file object(s) cannot be read here, so the search is not complete; the "
+                            "first is %s" % (len(lost), lost[0]))
+    return blobs
 
 
 def _standing(repo, base):
@@ -129,8 +147,8 @@ def _standing(repo, base):
         parts.update(map(_folded, name.split("/")))
         if mode in merge._REGULAR_MODES + ("120000",):
             blobs.append(sha)
-    for data in merge.read_blobs(repo, sorted(set(blobs))).values():
-        lines.update(_folded(line).strip() for line in _lines(data or b""))
+    for data in _read(repo, blobs).values():
+        lines.update(_folded(line).strip() for _number, line in _lines(data))
     return lines, paths, parts
 
 
@@ -151,11 +169,6 @@ def _new_in_name(private, name, standing):
     return new
 
 
-def _on_origin(repo, args):
-    found = merge.git(["for-each-ref", "--count=1"] + args, repo, check=False)
-    return found.returncode == 0 and bool(found.stdout.strip())
-
-
 def search_commits(repo, private, branch, commits, base):
     """The hits in what `commits` (shas) add and in the branch's name, one line each. Each commit is looked at by
     itself, since a line that a later commit takes out again is published with the branch all the same. A line or a
@@ -163,14 +176,20 @@ def search_commits(repo, private, branch, commits, base):
     found = []
     standing = functools.cache(lambda: _standing(repo, base))
 
-    def add(numbers, place, public):
-        out = ("already on %s, so it is out: taking it out of the branch is not enough, tell the owner" % merge.REMOTE
-               if public else "not on %s as last fetched: take it out of the commit before any push" % merge.REMOTE)
-        found.extend("private text (entry on line %d of the list): %s; %s" % (n, place, out) for n in numbers)
+    out = "already on %s, so it is out: taking it out of the branch is not enough, tell the owner" % merge.REMOTE
 
-    if branch:
-        add(_hits(private, branch), "the branch's name",
-            _on_origin(repo, ["refs/remotes/%s/%s" % (merge.REMOTE, branch)]))
+    def add(numbers, place, state):
+        found.extend("private text (entry on line %d of the list): %s; %s" % (n, place, state) for n in numbers)
+
+    named = _hits(private, branch or "")
+    if named:
+        # origin itself is asked: what was fetched last may not know the branch
+        there, _why = merge.origin_has_branch(repo, branch)
+        add(named, "the branch's name", {
+            True: out,
+            False: "not on %s: rename the branch before any push" % merge.REMOTE,
+            None: "not known whether it is on %s, which could not be asked: find out before any push" % merge.REMOTE,
+        }[there])
     for commit in commits:
         mine = []
         message = merge.git(["log", "-1", "--no-notes", "--no-show-signature", "--encoding=UTF-8", "--format=%B",
@@ -183,8 +202,7 @@ def search_commits(repo, private, branch, commits, base):
         # every entry that is there afterwards, a submodule too: it has a name, and no blob to read
         entries = [e for e in merge.tree_diff(repo, old_tree, commit) if e[1] != merge._ABSENT]
         files = merge._REGULAR_MODES + ("120000",)
-        blobs = merge.read_blobs(repo, sorted({sha for e in entries for mode, sha in zip(e[:2], e[2:4])
-                                               if mode in files}))
+        blobs = _read(repo, [sha for e in entries for mode, sha in zip(e[:2], e[2:4]) if mode in files])
         for index, (_old, _new, old_id, new_id, _status, raw) in enumerate(entries, 1):
             name = raw.decode("utf-8", "replace")
             # a name that holds an entry is never printed, new or not
@@ -192,17 +210,21 @@ def search_commits(repo, private, branch, commits, base):
             if not old_id.strip("0"):  # a new name
                 mine += [(n, "the name of file %d of the commit" % index)
                          for n in _new_in_name(private, name, standing)]
-            before = set(_lines(blobs.get(old_id) or b""))
-            for number, line in enumerate(_lines(blobs.get(new_id) or b""), 1):
+            # not among the blobs: no file on that side, or a submodule
+            before = {line for _number, line in _lines(blobs.get(old_id, b""))}
+            for number, line in _lines(blobs.get(new_id, b"")):
                 if line in before:
                     continue
                 hits = _hits(private, line)
                 if hits and _folded(line).strip() not in standing()[0]:
                     mine += [(n, "%s, line %d" % (shown, number)) for n in hits]
         if mine:
-            public = _on_origin(repo, ["--contains", commit, "refs/remotes/%s" % merge.REMOTE])
-            for n, place in mine:
-                add([n], "commit %s, %s" % (commit[:8], place), public)
+            public = merge.git_text(["for-each-ref", "--count=1", "--contains", commit,
+                                     "refs/remotes/%s" % merge.REMOTE], repo)
+            state = out if public else ("not on %s as last fetched: take it out of the commit before any push"
+                                        % merge.REMOTE)
+            for n, place in dict.fromkeys(mine):  # a line read both ways is one hit
+                add([n], "commit %s, %s" % (commit[:8], place), state)
     return found
 
 
