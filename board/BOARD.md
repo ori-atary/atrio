@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-25 15:20 local. Last status: 2026-12-25 (the page "What is new in the texts", private).
+Refreshed: 2026-12-25 16:05 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
@@ -18,9 +18,9 @@ The asks before CEO-35, each with its record, are in this file's history (the ve
 
 ## Next for the CEO
 
-- **The first real meeting** (`2026-12-25-directive-atrio-2-10.md`): the window is ready, and `board/PROJECT.md` is there for it to start from. Advice for its subject: TE-1 has 22 tasks and was approved with ten; are they too many for 2.10? So what: he decides how large 2.10 is before most of it is built.
-- **The main `/atrio` window:** it puts the new words into force. It has no date; tasks of TE-1 and one live test of the hand-over come first. So what: from then on the roles work by the short texts he said yes to.
-- **Then the three benchmark bugs and a week of real use** (the directive, "Order"). So what: it shows whether he gets what he meant.
+- **A short meeting on the status command** (`2026-12-25-directive-use-2-10-first-complete-it-later.md`): what the CEO wants to see when asking "where are we?". So what: it is the first piece that goes the whole new way, from a meeting to finished work.
+- **The main `/atrio` window:** it puts the new words into force. Before it come five more tasks (T-20, T-7, T-25, T-8, T-9); the date follows the Architect's word on whether they can stand without the five that left. So what: from then on the CEO works the new way.
+- **Then the status command, the three benchmark bugs and a week of real use.** So what: it shows whether he gets what he meant, and what is missed gets built.
 - **The release of 2.10,** on his second yes. So what: others can use what he has tried himself.
 
 Done items are in `board/decisions/` and this file's history.
@@ -29,8 +29,8 @@ Done items are in `board/decisions/` and this file's history.
 
 | Work | What | Where it stands |
 |---|---|---|
-| `TE-1` | ATRIO 2.10, 22 tasks (`board/briefs/tasks/TE-1/TE-1.md` holds the order) | T-1, T-3 and T-11 are on `main`; T-2 and T-4 were shown live; T-5 is built and waits for its merge; T-6 is being built; T-22 merges now |
-| `T-24` | The merge tool can use the key of CEO-52 | Being built |
+| `TE-1` | ATRIO 2.10, used first and completed later (`board/briefs/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-4, T-11 and T-22 are on `main`; T-5 is being merged; T-12 is built and waits for its reader; T-6 is being built; five tasks come before the main window; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
+| `T-24` | The merge tool can use the key of CEO-52 | Built; its readers read it |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | Two of five are on `main` |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
 | `atrio-20261222-22` | The Architect's designs and the words of 2.10 | The words have the CEO's yes; they wait for the main window |
@@ -54,7 +54,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 
 ## Risks
 
-- TE-1 has grown from ten tasks to 22, so 2.10 takes longer than the CEO may expect.
+- Some tickets need a task that left 2.10. If the Architect finds that one is truly needed, the start moves back a little, and the CEO hears it first.
 - Nobody has worked by the new words yet. The week of real use is there to find out.
 
 ## Spend against grant

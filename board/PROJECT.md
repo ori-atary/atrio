@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2026-12-25, 15:20, after commit `c885737d`. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2026-12-25, 16:05, after the directive of 16:00. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -39,6 +39,8 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - The directive for 2.10 rules: a meeting, one final word, then the work (`decisions/2026-12-25-directive-atrio-2-10.md`).
 - Everything is a task: epics and tasks with tickets, one queue, one flow (`decisions/2026-12-25-directive-everything-is-a-task.md`). ATRIO 2.10 is the first epic, TE-1; VS Code follows as TE-2.
 - The new, shorter words for all roles have the CEO's yes. They bind after the main `/atrio` window, which has no date yet.
+- 2.10 is used first and completed later (`decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`): five more tasks, then the CEO works the new way; five tasks leave 2.10.
+- Information is written once, where the work happens, by the program that does the work. Everyone reads from there, the status command and the panel too.
 - A task carries a size, no estimate.
 - Three roles stay, and the Team Lead may build, in a working copy only.
 - `/atrio-status` and the CEO page in VS Code stay. The command is designed and not finished.
@@ -47,17 +49,17 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 
 **Done for 2.10**
 - The meeting window is on `main`, and its hands were tied when it was opened live for the first time.
-- A program records each review (T-3). A program reads the tickets and checks them (T-11).
+- A program records each review (T-3). A program reads the tickets and checks them (T-11). A program looks for private text before each merge (T-22).
 - The Team Lead may build, the CTO may keep the CEO's page and this file, and further Team Leads can be opened: the lines are in; the first two were seen live, a further Team Lead not yet.
 
 **In work**
-- The search for private text before each merge (T-22), the two readers of risky work in the merge tool (T-6), a read-only key for the merge tool (T-24). T-5, on the end of a turn, is built and waits for its merge.
+- T-5, on the end of a turn, is being merged. The queue with its switch (T-12) is built and waits for its reader. The two readers of risky work in the merge tool (T-6) and a read-only key for the merge tool (T-24) are in work.
 
 **Next**
-- The first real meetings, the rest of TE-1 in the order of its ticket, then the main `/atrio` window with the new words, then the three benchmark bugs and a week of real use.
+- T-20, T-7, T-25, T-8 and T-9, then the main `/atrio` window with the new words. Then the status command as the first real use, the three benchmark bugs, a week of real use, other projects, the release.
 
 **Open**
-- TE-1 has 22 tasks; the CEO approved it with ten. Are they too many for 2.10?
+- Can the five tasks before the main window stand without the five that leave? The Architect answers.
 - Do the new, much shorter words work? Nobody has worked by them yet.
 - Does ATRIO help, and on which work?
 - When may a stranger try it first?
