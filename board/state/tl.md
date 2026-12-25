@@ -21,7 +21,7 @@ Last event covered: 2026-12-25 00:53 UTC: **draining for a hand-over in place.**
    - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: with the CEO's go, after one run from an installed copy.
    The panel in VS Code reads nothing that Asks1, Meeting or the log break (lane file of `atrio-20261223-4`).
 7. **Larger piece A,** the checks before a merge: `issue/atrio-20261223-1-premerge` at 0bce1794, public check green; its worker holds 24 of 27 undo cases and the time measurement until I wake it on a quiet PC. Then I write this machine's private list (`atrio/private-text.txt` in the config folder; form: `docs/merge-tool.md` of that branch), unseen by worker and readers; two readers, up to three rounds.
-8. **Larger piece B,** the log of decisions: round 1 FAIL at 12220ec0; mended on the NEW branch `issue/atrio-20261223-6-log2` (on Asks1's old head 8df22098), then a fresh reader (frame as round 1: `review210.md` with the contract named in the prompt); merges after Asks1; then `atrio_log.py write` on `main`.
+8. **Larger piece B,** the log of decisions: round 1 FAIL at 12220ec0; mended at de77755b716c10f7645eaa526cd3b2ebc5dda9b8 on the NEW branch `issue/atrio-20261223-6-log2` (on Asks1's old head 8df22098); read the public run 51695263206 to its end, then START a fresh reader (frame as round 1: `review210.md` with the contract named in the prompt); merges after Asks1; then `atrio_log.py write` on `main`.
 9. **Short piece 73:** two FAILs (6fda6445, 7e2886a9); a half-done mend lies uncommitted in `.worktrees/atrio-20261223-1-short73`. After the above a fresh worker: one table for all fields that the page's script reads, empty values not skipped, no browser for the altered-plan comparison; then a third reader; fails that too, it is not merged.
 
 **The parked engine (nothing starts on it, NO branch of it is ever pushed; backup `<private>/team-engine/backup-20261224/`):** There 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45, Never 505dc40bffeaa1022252d0d08732eff019fc23a4, Reply 44ea8c57 and 4c5d45ba, Owed 2298b6d1 or later, Delivery 23a238a56d655b16c404a43af318f395cc315942. No engine test on Windows. `<scratch>/step0` stays UNTOUCHED.
@@ -34,7 +34,6 @@ Last event covered: 2026-12-25 00:53 UTC: **draining for a hand-over in place.**
 
 ## Work in flight (agent task ids, brief ids)
 - a942d3f6acfe24a32, the meeting window's builder (Opus): told to push and end by 01:25; WAKE it after the hand-over.
-- a182c57ad01a0a9d5, B's mend (Opus, 199k tokens): built, told to report now; the public run 51695263206 to be read.
 - a022bc41b46f3b0f3, third reader of request 2 (review210-2c/): answer by 01:20.
 - a52cb33001fc8d60f, short look at Asks1 8c61d87e (review-asks1b/): answer by 01:20.
 - a7ef49914beadc5ac, piece A, asleep.
