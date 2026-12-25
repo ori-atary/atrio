@@ -380,27 +380,24 @@ def _braces(pattern):
     return out
 
 
+# The only form of a Grep's `glob` that is read as names: parts of plain signs and plain groups, one comma or one blank
+# between two of them.
+_PLAIN = r"[\w.*/-]+"
+_PART = r"(?!-)(?:[\w.*/-]|\{%s(?:,%s)+\})+" % (_PLAIN, _PLAIN)
+STRICT_GLOB = re.compile("%s(?:[, ]%s)*" % (_PART, _PART))
+
+
 def _glob_names(files):
-    """The last parts of the file patterns of a Grep's `glob`, folded; `*` where they only take files away. A part
-    names files only when it is made wholly of signs that the search tool and this program read alike; any other part
-    counts as `*` (the tool drops one that begins with `#`, and then reads every file). A `?` is one byte to the tool
-    and one letter here, so it counts as `*` too."""
-    _signs(files, "Grep with a file pattern")
-    if any(part.count("{") != part.count("}") for part in files.split()):
-        raise Refuse("Grep with a file pattern that has a space inside braces: %s" % files)
-    names = []
-    for one in re.findall(r"(?:\{[^{}]*\}|[^\s,{}]|[{}])+", files):
-        if one.startswith("!"):
-            continue  # it only takes files away
-        for form in _braces(one):
-            last = form.rsplit("/", 1)[-1].casefold().replace("?", "*")
-            names.append(last if last and re.fullmatch(r"[\w.*?/-]+", form) else "*")
-    return names or ["*"]
+    """The last parts of the file patterns of a Grep's `glob`, as typed. The search tool reads odd signs in ways of its
+    own, which this program does not follow: a text that is not wholly of the strict form counts as every file."""
+    if not STRICT_GLOB.fullmatch(files):
+        return ["*"]
+    return [form.rsplit("/", 1)[-1] or "*" for part in re.findall(_PART, files) for form in _braces(part)]
 
 
 def _may_match(name, patterns):
     """Whether a search with these file patterns may read a file called `name`."""
-    return not patterns or any(fnmatch.fnmatchcase(name.casefold(), p) for p in patterns)
+    return not patterns or any(fnmatch.fnmatchcase(name.casefold(), p.casefold()) for p in patterns)
 
 
 def _gone(path):
@@ -499,6 +496,7 @@ def _judge_read(tool, given, hook, folder, project, reader):
     if tool == "Read":
         target, files = _plain(given["file_path"]), None
     elif tool == "Grep":
+        _signs(given.get("glob", ""), "Grep with a file pattern")
         target = _plain(given.get("path", "."), hook.get("cwd"))
         files = _glob_names(given["glob"]) if "glob" in given else TYPES.get(given.get("type"), [])
     else:

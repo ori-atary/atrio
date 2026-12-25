@@ -6,6 +6,7 @@ itself is not here: these tests feed the program by hand.
 import importlib.util
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -325,14 +326,13 @@ def test_a_search_beside_a_key_works_with_a_file_pattern(world):
     look = {"pattern": "DOOR", "path": str(world.project)}
     refused = world.call("Grep", **look)
     assert ".env" in refused and "*.py" in refused  # it says what to do
-    for glob in ("*.py", "src/*.{py,md}", "*.py *.md", "*.py,*.md", "!x *.py"):
+    for glob in ("*.py", "src/*.{py,md}", "*.py *.md", "*.py,*.md"):
         assert world.call("Grep", glob=glob, **look) is None, glob
     for glob in (".env", "*.py .env", "*.{py,env}", "!*.md", "*", "src/", "**", ".e*", "[.]env", ".en\\v", "{a,.env}",
-                 ".ENV", "?env", "{{a,b},.env}"):
+                 ".ENV", "?env", "{{a,b},.env}", "!x *.py", "{*.py .env}"):
         assert world.call("Grep", glob=glob, **look), glob
     assert world.call("Grep", type="py", **look) is None
     assert world.call("Grep", type="json", **look)  # a type the program does not know may mean any file
-    assert "space inside braces" in world.call("Grep", glob="{*.py .env}", **look)
     assert "too many forms" in world.call("Grep", glob="{a,b}" * 8, **look)
     assert world.call("Grep", pattern="DOOR", path=str(world.project / "src")) is None
 
@@ -1355,9 +1355,11 @@ def test_a_folder_that_cannot_be_listed(world, monkeypatch, error, there, passes
     ("#x", "all", False), ("#", "all", False), ("#{a,b}", "all", False), ("!*.md #q", "all", False),
     ("!*.md", "all", False), ("!x,!{a,b}", "all", False), (",", "all", False), ("**", "all", False),
     (".env", "all", False), ("*.py,#x", "some", False), ("*.py #x", "some", False), ("\\#x", "some", False),
-    ("{#x,b}", "some", False), (" x", "some", False), ("-x", "some", True), ("/x", "some", True), ("./x", "some", True),
-    ("x,{read.md,c}", "some", True), ("!x,{a,b}", "none", True), ("sub", "none", True), ("sub/", "none", False),
-    ("/", "none", False), ("a@b", "none", False), ("#a/x", "all", False), ("x{,y}", "none", True)])
+    ("{#x,b}", "some", False), ("-x", "some", False), ("/x", "some", True), ("./x", "some", True),
+    ("x,{read.md,c}", "some", True), ("!x,{a,b}", "none", False), ("sub", "none", True), ("sub/", "none", False),
+    ("/", "none", False), ("a@b", "none", False), ("#a/x", "all", False), ("x{,y}", "none", False),
+    ("!\\}\\{,*.md", "all", False), ("!x\\,*.md", "none", False), ("![a,*.md", "none", False),
+    ("![a,*.md,!]", "none", False)])
 def test_a_file_pattern_is_read_as_the_search_tool_reads_it(world, glob, tool, passes):
     assert not (tool == "all" and passes)
     (world.project / ".env").write_text("KEY")
@@ -1365,12 +1367,80 @@ def test_a_file_pattern_is_read_as_the_search_tool_reads_it(world, glob, tool, p
         assert (ask("Grep", pattern="KEY", path=str(world.project), glob=glob) is None) == passes
 
 
+@pytest.mark.parametrize("glob", [
+    "", "!", "!read.md", "!*.md,*.py", "*.md,!read.md", "*.md !read.md", "!{q,r},*.md", "!\\}\\{,*.md", "\\}\\{,*.md",
+    "#x", "*.md #x", "?", "read.m?", "\\read.md", "read\\.md", "[r]ead.md", "read.md]", "{", "}", "{read.md", "read.md}",
+    "}read.md{", "{a,{b,c}}.md", "{*.md *.py}", "{read.md}", "{}", "{a,}.md", "{,a}.md", "{a,,b}.md", "{a,!b}.md",
+    ",read.md", "read.md,", "a.md,,b.md", "a.md, b.md", "a.md ,b.md", "-x", "--files", "*.md,-x", "*.md -x", "a@b", "a;b",
+    "a|b", "~", "$x", "a:b"])
+def test_a_file_pattern_outside_the_strict_form_is_every_file(world, glob):
+    assert am._glob_names(glob) == ["*"]
+    look = {"pattern": "KEY", "path": str(world.project), "glob": glob}
+    for ask in (world.call, world.reader):
+        assert ask("Grep", **look) is None  # no closed file is there
+    (world.project / ".env").write_text("KEY")
+    for ask in (world.call, world.reader):
+        assert ".env" in ask("Grep", **look)
+
+
+def strict(text):
+    """The strict form once more, sign by sign, so that the program's own expression is not its judge."""
+    group = None  # inside a group: how many commas it has
+    before = ","
+    for sign in text:
+        plain = sign.isalnum() or sign in "_.*/-"
+        if group is None and before in ", " and (sign == "-" or not (plain or sign == "{")):
+            return False
+        if group is not None and before in "{," and not plain:
+            return False
+        if sign == "{" and group is None:
+            group = 0
+        elif sign == "}" and group:
+            group = None
+        elif sign == "," and group is not None:
+            group += 1
+        elif not (plain or (sign in ", " and group is None)):
+            return False
+        before = sign
+    return group is None and before not in ", "
+
+
+def test_random_file_patterns_outside_the_strict_form():
+    draw, outside, names = random.Random(5), 0, set()
+    for _ in range(20000):
+        text = "".join(draw.choices("a.*/-_{},!#?\\[] ", k=draw.randint(0, 9)))
+        if strict(text):
+            names.add(text)
+            assert am.STRICT_GLOB.fullmatch(text), text
+        else:
+            outside += 1
+            assert am._glob_names(text) == ["*"], text
+    assert outside > 5000 and len(names) > 100
+
+
+def test_the_usual_file_patterns_are_read_as_names(world):
+    (world.project / ".env").write_text("KEY")
+    for glob, names in (("*.md", ["*.md"]), ("**/*.py", ["*.py"]), ("src/*.ts", ["*.ts"]),
+                        ("*.{ts,tsx}", ["*.ts", "*.tsx"]), ("*.md,*.txt", ["*.md", "*.txt"]),
+                        ("*.md *.txt", ["*.md", "*.txt"]), ("*.{ts,tsx},a-b_1.md", ["*.ts", "*.tsx", "a-b_1.md"]),
+                        ("\u05d2\u05df.md", ["\u05d2\u05df.md"])):
+        assert am._glob_names(glob) == names
+        for ask in (world.call, world.reader):
+            assert ask("Grep", pattern="KEY", path=str(world.project), glob=glob) is None, glob
+
+
+def test_the_refusal_shows_a_file_pattern_as_it_was_typed(world):
+    (world.project / ".env").write_text("KEY")
+    refused = world.call("Grep", pattern="KEY", path=str(world.project), glob="{README.md,.env}")
+    assert refused.endswith("passes here: README.md.")
+
+
 def test_letters_that_the_search_tool_counts_otherwise(world):
     """To the tool a `?` is one byte: `??.env` read `\xe9.env`. And the small form of a letter may hang on its place."""
-    for name, glob in (("\xe9.env", "??.env"), ("\u0391\u03a3.env", "\u0391\u03a3*")):
+    for name, glob in (("\xe9.env", "??.env"), ("\u0391\u03a3.env", "\u0391\u03a3*"), ("\xdf.key", "\xdf*")):
         key = world.project / name
         key.write_text("KEY")
-        assert ".env" in world.call("Grep", pattern="KEY", path=str(world.project), glob=glob), glob
+        assert "can read" in world.call("Grep", pattern="KEY", path=str(world.project), glob=glob), glob
         key.unlink()
 
 

@@ -59,14 +59,15 @@ format sign, or any blank but one plain blank between two signs that can be seen
 a name that ends in a dot or a blank. A folder to search must be there. A `Grep` is refused when it can reach a closed
 file in its folder; the refusal names the file, and a file pattern that passes when the program finds one. Without a
 file pattern a `Grep` leaves `.git` out, so an ordinary repository can be searched; with one such as `*` it goes in, and
-is refused. A part of a file pattern counts as the name of files only when, after its braces are spread, it is made
-wholly of letters, digits and `.` `_` `-` `*` `?` `/`; a `?` counts as `*`. Any other part counts as every file, because
-the search tool may read it in another way: it drops a part that begins with `#`, for example. A part that begins with
-`!` only takes files away, and a pattern of such parts alone counts as every file. So does a `type` that the program
-does not know. Files that `.gitignore` names count as reached. A folder below that this user may not open is passed
-over, and so is one that is gone; when a folder cannot be listed for any other reason, the search is refused. `Glob`
-shows names only, never what is in a file: it is refused when its pattern itself names a closed file. The words that a
-`Grep` looks for are free.
+is refused. A file pattern is read as the names of files only when the whole of it has one strict form: one or more
+parts, with one comma or one blank between two of them; a part is made of letters, digits, `_` `.` `*` `/` `-` and plain
+groups such as `{ts,tsx}`, with no group inside another, and does not begin with `-`. Any other file pattern counts as
+every file, whatever it holds (`!`, `#`, `?`, `[`, `\`, a lone brace, a comma at an end), because the search tool may
+read it in another way. So a pattern with `!`, which is meant to take files away, is refused beside a closed file. A
+`type` that the program does not know counts as every file too. Files that `.gitignore` names count as reached. A folder
+below that this user may not open is passed over, and so is one that is gone; when a folder cannot be listed for any
+other reason, the search is refused. `Glob` shows names only, never what is in a file: it is refused when its pattern
+itself names a closed file. The words that a `Grep` looks for are free.
 
 **Web addresses.** `WebFetch` takes `http` or `https` to a host of plain ASCII letters, digits, hyphens and dots. The
 host has at least one dot, and its last part is letters only, or begins with `xn--`. No part begins or ends with a
