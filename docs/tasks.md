@@ -1,0 +1,67 @@
+# Task tickets
+
+One piece of work, one ticket: a small text file with the work's number, what it is for and when it is finished.
+`tools/atrio_tasks.py` makes tickets, checks them and shows where an epic stands. It commits nothing and sends nothing.
+
+## The folder
+
+```
+board/tasks/BACKLOG.md          the order: one line for each epic, and for each task without one
+board/tasks/TE-1/TE-1.md        an epic
+board/tasks/TE-1/T-3.md         a task of that epic
+board/tasks/single/T-9.md       a task without an epic
+```
+
+In `BACKLOG.md` a line counts when it starts with a number (`- TE-1 ...`); other lines are free text. Without the
+file, `check` says so and does not check the order between epics. Every command takes `--folder DIR` for another
+folder and `--project DIR` for another project.
+
+## Make
+
+```
+python tools/atrio_tasks.py new epic "<title>" [--approved <decision file>]
+python tools/atrio_tasks.py new task "<title>" [--in TE-1]
+```
+
+Only the CTO's window makes tickets. The folder must be there. The number is one higher than every number in the
+folder's files and in their git history on any branch, so `new` refuses without that history or in a shallow clone;
+a ticket made and removed before any commit, and listed nowhere, is not remembered. The new file holds gaps,
+`<like this>`, for you to fill in. With `--in` the task goes to the end of the epic's `tasks:`; a line in
+`BACKLOG.md` you add yourself. With `--approved` the objective and key results are copied from the decision file if
+they stand there once, as `**Objective:**` and `**Key results:**` lines or under headings of those names; if not, the
+gaps stay. The decision file's name is noted either way.
+
+## The form
+
+A header between two `---` lines, a title `# T-3: <title>`, then parts headed `## `.
+
+| Field | A task | An epic |
+|---|---|---|
+| `kind: task`, `tid`, `state` | yes; states: planned, in work, built, achieved, missed, dropped | the same |
+| `type` | feature, bug, cleanup, docs, research | epic |
+| `helps` | `TE-1.2` (epic and key result), or `none` outside an epic | |
+| `size` | complexity x extensiveness, each 1 to 3; 6 or 9 means split it | worked out |
+| `risky` | yes or no | worked out |
+| `needs` | `[]` or `[T-1, T-2]` | |
+| `tasks`, `approved` | | the tasks in order; the decision file or files |
+
+`private: yes` is for a ticket whose text is held privately: a neutral title, and the parts may be left out.
+
+**Must-haves:** those fields, and the parts `Objective`, `Key results` (numbered: 1 to 3, an epic 2 to 4) and
+`Definition of done`. A **full** ticket, ready to build, also has the parts `Today`, `Proof` and `Out of scope` and
+the fields `area` (the files it owns) and `not` (the files it must not touch).
+
+## Check and show
+
+```
+python tools/atrio_tasks.py check
+python tools/atrio_tasks.py show [T-3 | TE-1]
+```
+
+`check` names each fault on a line of its own (ticket, field, what is wrong) and exits 1 if there is one: a missing
+must-have; a wrong value; `helps` naming no key result, or another epic than the folder; a task in no list or in
+two; a task that needs one that comes after it; tasks that wait for each other; an epic whose objective or key result
+does not stand word for word, as a whole sentence or line, in a file `approved:` names. An unknown field is a note.
+
+`show` alone prints every epic in order. `show TE-1` prints what is done, in work and next, how large (the sum of the
+tasks' two numbers multiplied), how risky, and what waits for what. A task listed without a ticket is named as such.
