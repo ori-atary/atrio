@@ -667,5 +667,209 @@ class TotalsOnValidInput(Base):
             _, grand = S.spend_report(S.scan_folder(str(self.folder), st), {}, ["tl"])
             self.assertEqual(grand, expect)
 
+class OtherConfigFolders(Base):
+    """Backlog item 156: sessions started with a config folder of their own are named and counted apart."""
+
+    def setUp(self):
+        super().setUp()
+        os.environ["HOME"] = os.environ["USERPROFILE"] = str(self.root / "home")   # never the real ~/.claude
+        self.cfg, self.lab = self.root / "cfg", self.root / "lab [1]"
+        self.project = self.root / "proj"
+        (self.project / ".claude" / "atrio" / "seats").mkdir(parents=True)
+        (self.project / ".claude" / "atrio" / "seats" / "tl.json").write_text(json.dumps({"session_id": "s1"}))
+        self.own = self.cfg / "projects" / S.folder_name(os.path.abspath(str(self.project)))
+        write(self.own / "s1.jsonl", [asst("m1", "2026-12-16T10:00:00Z", i=1_000_000)])
+        # the run's project has another name; m1 is met again here, as in a resumed session
+        run = self.lab / "projects" / "some-scratch-project"
+        write(run / "s1.jsonl", [asst("m1", "2026-12-16T10:00:00Z", i=1_000_000),
+                                 asst("m2", "2026-12-16T11:00:00Z", i=2_000_000)])
+        write(run / "s1" / "subagents" / "agent-a.jsonl", [asst("m3", "2026-12-16T11:00:00Z", i=300_000)])
+        write(self.lab / "projects" / "second" / "s9.jsonl", [asst("m4", "2026-12-16T11:00:00Z", i=40_000)])
+
+    def run_cli(self, *extra, view="spend"):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = S.main([view, "--project", str(self.project), "--config-dir", str(self.cfg)] + list(extra))
+        return code, out.getvalue(), err.getvalue()
+
+    def json_of(self, *extra):
+        code, out, err = self.run_cli("--json", *extra)
+        self.assertEqual(code, 0, err)
+        return json.loads(out)
+
+    def test_without_the_option_the_text_says_what_is_left_out(self):
+        code, out, _ = self.run_cli()
+        self.assertEqual(code, 0)
+        self.assertIn("NOT in this total", out)
+        self.assertIn("--also-config-dir", out)
+        self.assertNotIn("also 1", out)
+        for said in ("signing run", "another directory", "--also-folder"):
+            self.assertIn(said, out)
+        d = self.json_of()
+        self.assertEqual((d["total_tokens"], d["also"]), (1_000_000, []))
+        self.assertIn("another directory", d["not_counted"])
+
+    def test_a_named_folder_has_its_own_line_and_is_in_the_total(self):
+        d = self.json_of("--also-config-dir", str(self.lab))
+        self.assertEqual(d["total_tokens"], 3_340_000)              # m1 once
+        self.assertEqual(S.total(d["seats"]["tl"]["main"]), 1_000_000)
+        self.assertEqual(list(d["seats"]), ["tl", "other"])
+        self.assertEqual(S.total(d["also"][0]["main"]), 2_040_000)
+        self.assertEqual(S.total(d["also"][0]["sub"]), 300_000)
+        code, out, _ = self.run_cli("--also-config-dir", str(self.lab))
+        line = [x for x in out.splitlines() if x.startswith("also 1")][0]
+        self.assertEqual(line.split()[2:5], ["2.0M", "0.3M", "2.3M"])
+        self.assertEqual([x for x in out.splitlines() if x.startswith("TOTAL")][0].split()[-1], "3.3M")
+        self.assertIn("NOT in this total", out)
+        for private in (str(self.root), "lab [1]", "some-scratch-project", "s9"):
+            self.assertNotIn(private, out)
+
+    def test_a_folder_named_twice_counts_once(self):
+        d = self.json_of("--also-config-dir", str(self.lab), "--also-config-dir", str(self.lab))
+        self.assertEqual(d["total_tokens"], 3_340_000)
+        self.assertEqual(S.total(d["also"][1]["main"]) + S.total(d["also"][1]["sub"]), 0)
+
+    def test_the_folder_already_read_is_not_read_again(self):
+        d = self.json_of("--also-config-dir", str(self.lab), "--folder",
+                         str(self.lab / "projects" / "second"))
+        self.assertEqual(d["total_tokens"], 3_340_000)
+
+    def test_a_folder_that_would_add_nothing_or_everything_stops_the_run(self):
+        for given in (self.root / "nowhere", self.lab / "projects" / "second", self.cfg,
+                      Path(os.path.expanduser("~")) / ".claude"):
+            code, out, err = self.run_cli("--also-config-dir", str(given))
+            self.assertEqual((code, out), (2, ""), given)
+            self.assertIn("--also-config-dir", err)
+
+    def test_only_the_spend_view_takes_it(self):
+        for view in ("agents", "measures"):
+            for option, given in (("--also-config-dir", self.lab), ("--also-folder", self.lab / "projects" / "second")):
+                self.assertEqual(self.run_cli(option, str(given), view=view)[0], 2)
+
+    def test_one_run_folder_in_the_own_config_folder_has_its_own_line(self):
+        run = self.cfg / "projects" / "a-fixture"        # a signing run: own config folder, the fixture's name
+        write(run / "f1.jsonl", [asst("m5", "2026-12-16T12:00:00Z", i=5_000_000),
+                                 asst("m1", "2026-12-16T10:00:00Z", i=1_000_000)])
+        write(run / "f1" / "subagents" / "agent-b.jsonl", [asst("m6", "2026-12-16T12:00:00Z", i=600_000)])
+        d = self.json_of("--also-folder", str(run), "--also-config-dir", str(self.lab))
+        self.assertEqual(S.total(d["also"][0]["main"]) + S.total(d["also"][0]["sub"]), 5_600_000)   # in order named
+        self.assertEqual(d["total_tokens"], 3_340_000 + 5_600_000)
+        self.assertIn("2 named", d["not_counted"])
+        code, out, _ = self.run_cli("--also-folder", str(run))
+        self.assertEqual([x for x in out.splitlines() if x.startswith("also 1")][0].split()[4], "5.6M")
+        self.assertNotIn("a-fixture", out)
+
+    def test_a_folder_the_run_reads_anyway_is_not_counted_twice(self):
+        second = self.lab / "projects" / "second"
+        for extra in (("--also-folder", str(self.own)),
+                      ("--also-folder", str(second), "--also-config-dir", str(self.lab)),
+                      ("--also-config-dir", str(self.lab), "--also-folder", str(second))):
+            want = 1_000_000 if len(extra) == 2 else 3_340_000
+            self.assertEqual(self.json_of(*extra)["total_tokens"], want, extra)
+
+    def test_a_folder_that_is_not_one_run_is_refused(self):
+        for given in (self.root / "nowhere", self.cfg, self.lab, self.lab / "projects"):
+            code, out, err = self.run_cli("--also-folder", str(given))
+            self.assertEqual((code, out), (2, ""), given)
+            self.assertIn("--also-folder", err)
+
+    def test_a_folder_whose_projects_are_the_own_ones_is_refused(self):
+        other = self.root / "linked"
+        other.mkdir()
+        link = other / "projects"
+        if os.name == "nt":
+            import _winapi
+            _winapi.CreateJunction(str(self.cfg / "projects"), str(link))
+            self.addCleanup(os.rmdir, link)
+        else:
+            os.symlink(self.cfg / "projects", link)
+        code, out, err = self.run_cli("--also-config-dir", str(other))
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("own config folder", err)
+
+    def link(self, target, link):
+        if os.name == "nt":
+            import _winapi
+            _winapi.CreateJunction(str(target), str(link))
+            self.addCleanup(os.rmdir, link)
+        else:
+            os.symlink(target, link)
+
+    def spellings(self, path):
+        """The same folder, typed in other ways."""
+        out = [str(path), str(path).replace(os.sep, "/"), str(path) + os.sep, os.path.join(str(path), ".")]
+        if os.path.isdir(str(path).upper()):                  # a disk that does not tell the cases apart
+            out.append(str(path).upper())
+        alias = self.root / ("link-%d" % len(list(self.root.glob("link-*"))))
+        self.link(path, alias)
+        return out + [str(alias)]
+
+    def test_a_file_is_read_once_whatever_leads_to_it(self):
+        run = self.lab / "projects" / "some-scratch-project"
+        for child in (run / "s1" / "subagents", self.own):
+            if child == self.own:
+                write(self.own / "s1" / "subagents" / "agent-o.jsonl", [asst("o1", "2026-12-16T11:00:00Z", i=7_000)])
+                child, parent, alone, want = self.own / "s1" / "subagents", self.own, 1_007_000, 1_007_000
+            else:
+                parent, alone, want = run, 1_300_000, 3_300_000
+            for c in self.spellings(child):
+                self.assertEqual(self.json_of("--also-folder", c)["total_tokens"], alone, c)
+                for p in self.spellings(parent):
+                    for pair in ((p, c), (c, p)):
+                        d = self.json_of("--also-folder", pair[0], "--also-folder", pair[1])
+                        self.assertEqual(d["total_tokens"], want, pair)
+
+    def test_no_folder_name_is_part_of_a_pattern(self):
+        # A name in a pattern is compared letter by letter, also where the disk does not tell the cases apart.
+        seen, real = [], S.glob.glob
+
+        def spy(pattern, **kw):
+            seen.append(pattern)
+            return real(pattern, **kw)
+
+        state = self.root / "state"
+        state.mkdir()
+        with mock.patch.object(S.glob, "glob", spy):
+            self.json_of("--also-config-dir", str(self.lab), "--state-dir", str(state))
+            self.json_of("--also-folder", str(self.lab / "projects" / "second"))
+            self.assertEqual(self.run_cli(view="measures")[0], 0)
+        self.assertTrue(seen)
+        for pattern in seen:
+            self.assertLessEqual(set(Path(pattern).parts), {"*", "*.json", "*.jsonl", "subagents"}, pattern)
+
+    def test_a_named_folder_that_brings_nothing_new_is_said_so(self):
+        run = self.lab / "projects" / "some-scratch-project"
+        copy = self.root / "copy"
+        write(copy / "s1.jsonl", [asst("m1", "2026-12-16T10:00:00Z", i=1_000_000)])     # met again, another file
+        for extra in (("--also-folder", str(self.own)), ("--also-folder", str(copy)),
+                      ("--also-folder", str(run), "--also-folder", str(run / "s1" / "subagents"))):
+            name = "also %d" % (len(extra) // 2)
+            d = self.json_of(*extra)
+            self.assertTrue(d["also"][-1]["nothing_new"], extra)
+            code, out, _ = self.run_cli(*extra)
+            self.assertIn(name + ": nothing new", out)
+        d = self.json_of("--also-folder", str(run))
+        self.assertFalse(d["also"][0]["nothing_new"])
+        self.assertNotIn("nothing new", self.run_cli("--also-folder", str(run))[1])
+
+    def test_the_line_that_explains_also_n(self):
+        explains = '"also N": the Nth folder named with --also-folder or --also-config-dir'
+        self.assertIn(explains, self.run_cli("--also-config-dir", str(self.lab))[1].splitlines())
+        self.assertNotIn(explains, self.run_cli()[1])
+
+    def test_the_variable_folder_is_guarded_when_another_is_named(self):
+        os.environ["CLAUDE_CONFIG_DIR"] = str(self.lab)
+        code, out, err = self.run_cli("--also-config-dir", str(self.lab))      # run_cli names --config-dir cfg
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("own config folder", err)
+
+    def test_a_state_file_names_no_seat_for_an_added_folder(self):
+        state = self.root / "state"
+        state.mkdir()
+        (state / "s9.json").write_text(json.dumps({"seat": "tl"}))
+        d = self.json_of("--also-config-dir", str(self.lab), "--state-dir", str(state))
+        self.assertEqual(d["seat_sources"], {"seat_files": 1, "state_files": 0})
+
+
 if __name__ == "__main__":
     unittest.main()
