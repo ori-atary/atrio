@@ -33,7 +33,7 @@ Last event covered: 2026-12-25 03:14 UTC: **compacted and booted again in place 
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- aa4ea37ad46f819d6, a7ef49914beadc5ac, ac46e69dc54e79a1b: above; told at 03:16 UTC to finish their phase, push, report in their last commit message and end (drain; branches in points 4, 7, 8). After the hand-over each is resumed, or a fresh one goes on from the branch.
+- aa4ea37ad46f819d6, a7ef49914beadc5ac, ac46e69dc54e79a1b: above; told at 03:14 UTC to finish their phase, push, report in their last commit message and end (drain; branches in points 4, 7, 8). After the hand-over each is resumed, or a fresh one goes on from the branch.
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, by the directive, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; a live test of Monitor and the hook; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
