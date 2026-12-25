@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 10:04 UTC: **`main` is green on all three systems again (3c2f9557); short piece 1's merge runs; the review of T-11 runs.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/briefs/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 10:05 UTC: **`main` is green on all three systems (3c2f9557); short piece 1's merge runs; no agent runs; handing over in place.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/briefs/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **The CEO is away. The CTO tells me about 30 minutes before the CEO's short window: from then on start no new merge until it is done. Nothing is owed to the CTO.**
 
@@ -12,7 +12,7 @@ Last event covered: 2026-12-25 10:04 UTC: **`main` is green on all three systems
    - IN today: the meeting window and page, the log, request 1 (ee277273; its older records stay PRIVATE for good), the mend for Linux and macOS (3c2f9557).
    - **runs now:** short1, `issue/atrio-20261223-1-short1` 0e2ade2135a2f9abce8f4652af4afdbcb51c9742, brief `atrio-20261223-1`.
    - **request 2 (T-3):** `-verdict-r2` 8690b8713e8080fa550b94108f1d17e4d02f8d42 passed, but holds one entry of this machine's list in a test sample. A Sonnet worker makes `-verdict-r3` (task `<scratchpad>/tl/briefs/req2-r3.md`; NOT pushed before my search), a short look (frame `review-req2-r2.md`, new head), merge. Then delete `issue/atrio-20261225-1-verdict` and `-r2` on GitHub (`/cto/17`); say "out", never "undone".
-   - **T-11, the ticket program:** `issue/T-11` dcdfdadea484c829845fd3142a285d0db24f0dcc (public), its one review runs (a7f207e2263500fe6, record header `brief: T-11`). After request 2: one mend on top (its minors; `atrio_tasks.py` in the tool lists of docs/adopting.md and docs/architecture.md), rebased, a short look, merge with `--brief T-11`. Add mend, reader and merge to the ticket's part "Result", state `built`. Key result 3 is accepted.
+   - **T-11, the ticket program:** `issue/T-11` dcdfdadea484c829845fd3142a285d0db24f0dcc (public), first review FAIL, three must-fixes (recorded). After request 2: a Sonnet worker mends it as `issue/T-11-r2` (task `<scratchpad>/tl/briefs/t11-mend.md`), a fresh reader (frame `review-t11.md`, new head), merge with `--brief T-11`. Add mend, reader and merge to the ticket's part "Result", state `built`. Key result 3 is accepted.
    - **the private-text search (T-22):** `issue/atrio-20261223-1-private-r2` 173f6d669f6f71ea874a09b8805087da98b8f37d (one commit and an empty one with the report), no hit. One fresh look (frame `<scratchpad>/tl/briefs/review-private.md`, put the new head in; new is the difference from 06500482; readers never see the list), merge.
    - then "released" to CTO and Architect: both hold everything outside `board/` until I say so. Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 2. **T-12, then T-5, then T-6** (`T-5/cto/1`; full tickets in `board/briefs/tasks/TE-1/`, all they need stands in them), by workers until the short window lets me build; T-12 after T-11, T-6 after request 2, T-5 waits for nothing and may start beside a merge. All stay switched off until the main window. The macOS follow-up is on the CTO's list (told in `T-5/tl/1`).
@@ -29,7 +29,7 @@ Last event covered: 2026-12-25 10:04 UTC: **`main` is green on all three systems
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- bjlr3f7om, the merge of short1 (background; if no task runs, look at `git log` first). a7f207e2263500fe6, the review of T-11 (told at 09:53 UTC to end). No new agent before the hand-over.
+- bjlr3f7om, the merge of short1 (background; if no task runs, look at `git log` first). No agent runs. Right after the hand-over: request 2's worker (`req2-r3.md`) and the reader of the private-text search; beside them T-5.
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
