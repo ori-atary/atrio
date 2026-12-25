@@ -1,6 +1,6 @@
 """The merge tool of ATRIO (brief ceo-trio-20261211-1, lane C).
 
-    python tools/merge.py <branch> <head> [--brief ID] [--repo DIR] [--local-branch]
+    python tools/merge.py <branch> <head> [--brief ID] [--repo DIR] [--local-branch] [--on-github]
 
 `<branch>` is `issue/<slug>` and `<head>` its full 40-character sha. The tool takes the run lock (one run at a time
 per main checkout), fetches, refuses unless `origin`'s branch is at that head, checks STANDARD section 6's four
@@ -12,6 +12,9 @@ check but the suite again there, and pushes that (at most three times). The cont
 `docs/merge-tool.md`; this docstring only fixes the exit codes.
 With `--local-branch` the branch is this repository's `refs/heads/<branch>` and origin must have no branch of
 that name; the tool pushes the merge commit only, so the branch is never pushed as a branch.
+With `--on-github` the required check is GitHub's public check (`merge_github.py`) in place of the suite here: the
+merge commit is made first, pushed to the passing branch `issue/candidate-<slug>`, and that commit goes to the
+integration branch only when its check is green. The passing branch is deleted at every end.
 
 Exit codes
   0  merged and the main checkout advanced, or already merged and nothing left to advance
@@ -68,7 +71,14 @@ REMERGE_LIMIT = 3
 # The tests that list or walk this repository's own checkout carry this pytest marker. A re-merge runs them again on
 # the new tree: the suite's result is carried over only for the tests that cannot see a board path.
 CHECKOUT_MARKER = "real_checkout"
+# The tests GitHub's runners skip for want of a signed-in program (conftest.py): `--on-github` runs them here.
+SKIPPED_THERE_MARKER = "needs_claude"
 SCRATCH_PREFIX = "atrio-merge-"
+# `--on-github`: the branch whose push starts GitHub's check of the merge commit (the workflow runs on `issue/**`), and
+# the file in the git folder that names each one pushed and not yet seen gone. Only what that file names is deleted,
+# and only while origin's branch still holds the commit it names.
+PASSING_PREFIX = "issue/candidate-"
+PASSING_FILE = "atrio-merge-passing.json"
 
 _BRANCH = re.compile(r"issue/[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 _BRIEF = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
@@ -1325,7 +1335,7 @@ def _pytest(scratch_path, extra):
                               timeout=SUITE_TIMEOUT)
     except subprocess.TimeoutExpired:
         raise Refusal("the required check (%s) timed out after %d s" % (
-            "the full suite" if not extra else "the tests marked %s" % CHECKOUT_MARKER, SUITE_TIMEOUT)) from None
+            "the full suite" if not extra else "the tests marked %s" % extra[-1], SUITE_TIMEOUT)) from None
     out = proc.stdout.decode("utf-8", "replace")
     return proc.returncode, [ln.strip() for ln in out.splitlines() if ln.strip()]
 
@@ -1385,6 +1395,20 @@ def run_marked_tests(scratch_path, base_sha, base=BASE):
         raise Refusal("the tests marked %s failed on the merge result on the new base %s (exit %d): %s. They read "
                       "the board, which moved: if they fail on %s/%s alone, main needs a fix first\n%s" % (
                           CHECKOUT_MARKER, base_sha[:8], code, result or "no output", REMOTE, base, tail))
+    return result
+
+
+def run_tests_github_skips(scratch_path):
+    """The tests marked SKIPPED_THERE_MARKER, on the merge result, here. Returns their result line; a run that selects
+    none (pytest's exit 5) passes."""
+    code, lines = _pytest(scratch_path, ["-m", SKIPPED_THERE_MARKER])
+    result = lines[-1] if lines else ""
+    if code == 5:
+        return "none is marked %s" % SKIPPED_THERE_MARKER
+    if not _passed(code, result):
+        how = "none passed here (a skipped one ran nowhere)" if code == 0 else "failed here"
+        raise Refusal("the tests GitHub skips (marked %s): %s on the merge result (exit %d): %s\n%s" % (
+            SKIPPED_THERE_MARKER, how, code, result or "no output", "\n".join(lines[-15:])))
     return result
 
 
@@ -1760,7 +1784,133 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
     return EXIT_PUSH_REJECTED
 
 
-def merge(repo, branch, head, brief, local=False):
+# ------------------------------------------------------------------------------------------ the check on GitHub
+
+
+def _github():
+    try:
+        import merge_github
+    except ImportError:
+        raise Refusal("--on-github needs merge_github.py beside the tool, and this copy has none") from None
+    return merge_github
+
+
+def github_origin(repo):
+    """(owner, name) of origin on GitHub. Where it is fetched from and every place it is pushed to must be that one
+    repository: the check is read from it, and the passing branch is pushed to it."""
+    urls = [url for extra in ([], ["--push"])
+            for url in git_text(["remote", "get-url", "--all"] + extra + [REMOTE], repo).splitlines()]
+    found = [_github().github_repo(url) for url in urls]
+    if not found or None in found or len({(owner.lower(), name.lower()) for owner, name in found}) != 1:
+        # the URLs are not printed: one may hold a password
+        raise Refusal("--on-github needs %s to be one repository on github.com, to fetch from and to push to" % REMOTE)
+    return found[0]
+
+
+def _passing_path(repo):
+    return os.path.join(repo, git_text(["rev-parse", "--git-common-dir"], repo), PASSING_FILE)
+
+
+def read_passing(repo):
+    """[(branch, sha)]: the passing branches this checkout pushed and has not seen gone. Only entries of the tool's
+    own shape count."""
+    try:
+        with open(_passing_path(repo), encoding="utf-8") as handle:
+            data = json.load(handle)
+        return [(name, sha) for name, sha in data
+                if _BRANCH.fullmatch(name) and name.startswith(PASSING_PREFIX) and _SHA.fullmatch(sha)]
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError, TypeError) as exc:
+        print("warning: cannot read %s (%s): a passing branch left on %s is not taken away" % (
+            _passing_path(repo), exc, REMOTE), file=sys.stderr)
+        return []
+
+
+def write_passing(repo, entries):
+    path = _passing_path(repo)
+    if not entries:
+        if os.path.exists(path):
+            os.remove(path)
+        return
+    with open(path + ".new", "w", encoding="utf-8") as handle:
+        json.dump(entries, handle)
+    os.replace(path + ".new", path)
+
+
+def push_passing(repo, cwd, name, sha):
+    """Push `sha` as the new branch `name`. The empty lease means: only when origin has no such branch, so nothing
+    is ever overwritten. It is written down first, so that a run killed right after the push leaves its name."""
+    write_passing(repo, read_passing(repo) + [(name, sha)])
+    push = git(["push", "--quiet", "--no-follow-tags", "--force-with-lease=refs/heads/%s:" % name, REMOTE,
+                "%s:refs/heads/%s" % (sha, name)], cwd, check=False)
+    if push.returncode != 0:
+        raise Refusal("could not push the passing branch %s to %s (%s): a branch of that name that this checkout did "
+                      "not push is left alone, and nothing reached the integration branch; to merge without GitHub, "
+                      "run the same command without --on-github, which runs the suite on this computer" % (
+                          name, REMOTE, " | ".join(push.stderr.decode("utf-8", "replace").split())))
+
+
+def drop_passing(repo, name, sha):
+    """Delete the passing branch `name` from origin while it still holds `sha`. Never raises: after a push to the
+    integration branch nothing may turn the run into a failure. A branch that could not be deleted stays written
+    down, and the next run takes it away."""
+    try:
+        ref = "refs/heads/" + name
+        push = git(["push", "--quiet", "--no-follow-tags", "--force-with-lease=%s:%s" % (ref, sha), REMOTE,
+                    ":" + ref], repo, check=False)
+        if push.returncode != 0:
+            asked = git(["ls-remote", "--quiet", REMOTE, ref], repo, check=False)
+            if asked.returncode != 0 or asked.stdout.decode("utf-8", "replace").split("\t")[0] == sha:
+                print("warning: the passing branch %s is still on %s (%s); the next run takes it away" % (
+                    name, REMOTE, " | ".join(push.stderr.decode("utf-8", "replace").split())), file=sys.stderr)
+                return
+            # gone already, or it holds another commit now and is not this tool's to delete
+        write_passing(repo, [e for e in read_passing(repo) if e != (name, sha)])
+    except (GitError, OSError) as exc:
+        print("warning: could not take away the passing branch %s: %s" % (name, exc), file=sys.stderr)
+
+
+def merge_on_github(repo, branch, head, brief, scratch, built, owner, name):
+    """After every check before the suite: make the merge commit, have GitHub check exactly that commit on the passing
+    branch, and push it to the integration branch only when the check is green."""
+    github = _github()
+    base = built.settings.integration
+    passing = PASSING_PREFIX + branch.partition("/")[2]
+    result = "GitHub's public check (%s), on the passing branch %s" % (github.WORKFLOW, passing)
+    message = merge_message(branch, head, built, result)
+    merged = git_text(["commit-tree", built.tree, "-p", built.base, "-p", head, "-F", "-"], scratch.path,
+                      input_bytes=message.encode("utf-8"))
+    try:
+        push_passing(repo, scratch.path, passing, merged)
+        say("pushed the merge commit %s as %s; waiting for GitHub's check" % (merged, passing))
+        try:
+            page = github.wait(owner, name, merged, passing, say)
+        except github.NotGreen as exc:
+            raise Refusal(str(exc)) from None
+        except github.NoAnswer as exc:
+            raise Refusal("%s: nothing reached %s, and to merge without GitHub, run the same command without "
+                          "--on-github, which runs the suite on this computer" % (exc, base)) from None
+        say("GitHub's check of %s is green: %s" % (merged, page))
+        here = run_tests_github_skips(scratch.path)
+        check_untouched(scratch.path, built.tree, "the tests run here")
+        say("the tests GitHub skips, run here: %s" % here)
+        again = records_before_push(repo, built, branch, head, brief)
+        if (again.brief, again.verdict_file, again.named) != (built.brief, built.verdict_file, built.named):
+            raise Refusal("the records changed during the wait, and the merge commit that was checked names the old "
+                          "ones: run the same command again")
+        pushed, err = _push(scratch.path, merged, base)
+        if pushed:
+            return _landed(repo, branch, merged, "%s: %s; here: %s" % (result, page, here), base)
+        say("push rejected, so the base moved or origin refused it; nothing changed on %s." % base)
+        say(err)
+        return remerge(repo, branch, head, brief, again, "%s: %s, commit %s; here: %s" % (result, page, merged, here),
+                       scratch)
+    finally:
+        drop_passing(repo, passing, merged)
+
+
+def merge(repo, branch, head, brief, local=False, on_github=False):
     """One run, under the run lock from before the first fetch to after the fast-forward. Raises Busy when another
     run holds the lock."""
     lock = RunLock(repo)
@@ -1772,7 +1922,9 @@ def merge(repo, branch, head, brief, local=False):
             lock.write(run_label(repo, branch, head, scratch.root))
             if previous:
                 clean_after_a_dead_run(repo, previous, lock.path)
-            return _merge(repo, branch, head, brief, scratch, local)
+            for name, sha in read_passing(repo):  # left by a run that was killed, or could not delete it
+                drop_passing(repo, name, sha)
+            return _merge(repo, branch, head, brief, scratch, local, on_github)
         finally:
             scratch.close()
     finally:
@@ -1822,7 +1974,10 @@ def fetched_branch_head(repo, branch):
     return git_text(["rev-parse", "--verify", remote_ref + "^{commit}"], repo)
 
 
-def _merge(repo, branch, head, brief, scratch, local=False):
+def _merge(repo, branch, head, brief, scratch, local=False, on_github=False):
+    if local and on_github:
+        raise Refusal("--on-github pushes the merge commit to a public branch before its check, so it does not go "
+                      "with --local-branch")
     base = local_integration_branch(repo)
     git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo)
     base_sha = git_text(["rev-parse", "--verify", _ref(base) + "^{commit}"], repo)
@@ -1834,8 +1989,14 @@ def _merge(repo, branch, head, brief, scratch, local=False):
     if at != head:
         where = "the local branch %s" % branch if local else "%s/%s" % (REMOTE, branch)
         raise Refusal("%s is at %s, not at the head you named (%s)" % (where, at, head))
+    on = github_origin(repo) if on_github else None
 
     built = build(repo, base_sha, branch, head, brief, scratch, base)
+    if on:
+        if built.settings.check != DEFAULT_CHECK:
+            raise Refusal("--on-github waits for this repository's suite on GitHub, and this project names its own "
+                          "required_check: run without --on-github")
+        return merge_on_github(repo, branch, head, brief, scratch, built, *on)
     result = run_required_check(scratch.path, built.settings.check, base)
     check_untouched(scratch.path, built.tree, "the suite")
     built = records_before_push(repo, built, branch, head, brief)
@@ -1863,6 +2024,8 @@ def main(argv=None):
     parser.add_argument("--repo", help="the main checkout (default: found from the current folder)")
     parser.add_argument("--local-branch", action="store_true",
                         help="read the branch from this repository, for one that %s does not have" % REMOTE)
+    parser.add_argument("--on-github", action="store_true",
+                        help="wait for GitHub's public check of the merge commit in place of running the suite here")
     args = parser.parse_args(argv)
     try:
         if not _BRANCH.fullmatch(args.branch) or ".." in args.branch or args.branch.endswith((".", ".lock")):
@@ -1872,7 +2035,7 @@ def main(argv=None):
         if args.brief is not None and not _BRIEF.fullmatch(args.brief):
             raise Refusal("the brief id is malformed: %s" % show(args.brief))
         repo = os.path.abspath(args.repo) if args.repo else default_repo(os.getcwd())
-        return merge(repo, args.branch, args.head, args.brief, args.local_branch)
+        return merge(repo, args.branch, args.head, args.brief, args.local_branch, args.on_github)
     except Busy as busy:
         print("BUSY: %s" % busy_message(busy.label), file=sys.stderr)
         return EXIT_BUSY

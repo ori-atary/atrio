@@ -3,7 +3,7 @@
 `tools/merge.py` accepts a branch into the integration branch only on STANDARD §6's four acceptance conditions, at
 the branch's exact head. It is the standard-library implementation of §6's "merge tool", for a repository whose
 merges go through no pull-request host and no CI gate. This repository has a public check since 2026-12-20
-(`.github/workflows/check.yml`); the tool does not read it.
+(`.github/workflows/check.yml`); the tool reads it only with `--on-github` ("The check on GitHub").
 
 **This page describes the tool as this repository runs it:** the integration branch is `main`, the required check is
 this repository's suite, and the records are in `board/` on `main`. Those three are config keys since 2026-12-14,
@@ -108,7 +108,7 @@ Docs-only branches have landed since: `74019dc` later the same day, then `733cd9
 
 ## Use
 
-    python tools/merge.py issue/<slug> <full 40-character head> [--brief ID] [--repo DIR] [--local-branch]
+    python tools/merge.py issue/<slug> <full 40-character head> [--brief ID] [--repo DIR] [--local-branch] [--on-github]
 
 `--repo` is the main checkout; by default it is found from the current folder. `--brief` is required for a
 docs-only branch, which has no verdict to take the brief from. When a verdict exists, it must carry that brief.
@@ -123,6 +123,72 @@ docs-only branch, which has no verdict to take the brief from. When a verdict ex
 | 5 | busy: another run holds the run lock; its seat and start time are printed, and nothing was changed |
 
 `--help` prints the same list.
+
+### The check on GitHub
+
+`--on-github` waits for this repository's public check in place of running the suite on this computer. Without it the
+tool runs the suite here, as before: that is the spare way, for when GitHub cannot be used.
+
+**The order of a run:**
+
+1. Every check that comes before the suite, as without the flag.
+2. The merge commit is made now, before its check, and pushed as the new branch `issue/candidate-<slug>` (the passing
+   branch). The push starts `.github/workflows/check.yml`. The commit is public from here on, green or not. Its
+   message says that the check was GitHub's.
+3. The tool waits for the check of exactly that commit.
+4. Green: the tests marked `needs_claude` run here on the merge result (GitHub's runners have no signed-in Claude
+   Code, so they skip them), the records are read again, and that same commit is pushed to `main`.
+5. The passing branch is deleted.
+
+**Green means** that every run of `check.yml` for this commit and this branch, started by a push, is completed with
+success, that every job of it succeeded, and that the job `suite (every test, once)`, which adds the parts up, is
+among them. Anything else is not green and nothing reaches `main`: a failed, cancelled or skipped run or job, no run,
+a run of another commit, branch or event, a list that is not whole, an answer that cannot be read. A red check is a
+refusal that names the jobs that were not green and the run's page; it does not point to another road.
+
+**Refused, before anything is pushed:** with `--local-branch` (the merge result would be public); with a project's
+own `required_check`; and where `origin` is not one repository on github.com, fetched from and pushed to. An ssh
+alias for the host is not recognised. A copy of the tool that `/atrio` put into another project has no
+`merge_github.py` beside it and refuses the flag.
+
+**Reading the answer.** The tool asks GitHub's public API without signing in: no token is read, asked for or sent,
+so this works for a public repository only. It asks first after a minute and then every two and a half minutes, at
+most 30 questions in an hour, against GitHub's limit of 60 an hour for one address. When others on the address have
+used the limit up, it waits for the time GitHub names.
+
+**GitHub not answering** stops the run (exit 2) with one sentence that names the spare way: five questions in a row
+with no readable answer; no run for the commit within 15 minutes; no end within 60 minutes; or a limit that lasts past
+those 60 minutes. The same holds when the passing branch cannot be pushed. The run lock is held through the wait, so
+a second run is told "busy".
+
+**The passing branch** is deleted at every end: after the merge, after a refusal and on Ctrl+C. The tool writes each
+one down, with its commit, in `atrio-merge-passing.json` in the main checkout's git folder before the push. It deletes
+only what is written there, and only while the branch on `origin` still holds that commit; it creates one only where
+`origin` has no branch of the name. A run that is killed, or cannot delete it, leaves the line, and the next run in
+this checkout takes the branch away. A branch left by another checkout, or whose line was lost, stops the next run of
+that name and is deleted by hand.
+
+**`main` moved during the wait:** as with the suite ("When `main` moves during a run"). On the board only, the tool
+merges again, runs the marked tests here and pushes that commit, which GitHub did not check; its message names the
+commit GitHub did check and the run's page. Anything else is exit 3. Records on a branch of their own that changed
+which record the merge rests on refuse the run, because the checked commit names the old one.
+
+**What it could let through that the suite here would stop:** a fault that shows on this computer only, such as one
+that depends on its programs, settings, paths or load. GitHub's runners are not this computer. Tests that skip
+themselves on GitHub's Windows runner for a reason other than `needs_claude` are not run here. On the run of
+2026-12-23 there were five, and each gave a reason that holds on Windows here too:
+
+- `tools/test_merge.py`, `test_a_crafted_name_never_merges`, for the names `docs/a:b.md`, `docs/trailing.` and
+  `docs/.git/hooks/x` (three tests: git refuses the name);
+- `skills/atrio/test_atrio_startload.py`, `test_the_memory_folder_is_found_by_its_exact_name_only` (the disk ignores
+  case);
+- `tools/test_atrio_guard_helpers.py`, `test_a_lone_backslash_names_no_file_on_linux_or_macos` (a test for Linux and
+  macOS).
+
+No test of the suite carries `needs_claude` today, so the run here selects none. `tools/test_known_skips.py` lists
+every place the suite can skip, so a new skip fails the check until its author marks the test or adds it there. Going the other way it is stricter: the merge result is tested on Ubuntu
+and macOS as well, before `main` moves. The workflow that judges is the one in the merge result; a change to it is
+CEO-gated.
 
 ### A branch that is only in this repository
 
@@ -159,7 +225,8 @@ reviewed, since a fold changes the head.
 - **A PR** is the branch `issue/<slug>` on `origin` at a named head. The tool fetches and refuses unless the branch
   is at the head given. With `--local-branch` it is this repository's own branch of that name ("A branch that is only
   in this repository").
-- **A required check** is the allowed-text scan and the guard probe (below), then the full suite,
+- **A required check** is the allowed-text scan and the guard probe (below), then the full suite (with `--on-github`,
+  GitHub's check of the merge commit in its place, "The check on GitHub"),
   `python -m pytest skills tools -q -p no:cacheprovider`, run by the tool
   with its own interpreter and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, in a scratch worktree, on the merge of that head
   into the current `origin/main`. It must exit 0 and end in a `N passed` line, and must leave no tracked file
@@ -267,7 +334,8 @@ reviewed again.
 ## Every refusal
 
 Each refusal to merge prints `REFUSED: <reason>` and exits 2. The only thing a refusal changes is the fetched
-remote-tracking refs.
+remote-tracking refs; with `--on-github`, a refusal after the push of the passing branch has also made the merge commit
+public and started a run on GitHub (the branch itself is deleted).
 A run that ends by itself always removes its own scratch worktree; a run that is killed cannot, and the next run
 removes it ("The run lock"). The tool never prunes any other worktree's entry, and a failed clean-up is a warning,
 never a failure after a push. (A re-run that finds the branch already merged is not a refusal to merge: it may still
@@ -576,7 +644,8 @@ lists tracked files or opens a path under `board/` marks it.
 
 - When `origin/main` already holds the head, the tool reports "already merged" and only retries the fast-forward.
   That run takes the lock like any other.
-- Exit 3 and exit 5 changed nothing: run the same command again, after the other run for exit 5.
+- Exit 3 and exit 5 changed nothing: run the same command again, after the other run for exit 5. (An exit 3 with
+  `--on-github` leaves `main` as it was, but the merge commit was public and GitHub checked it.)
 - **What the other roles hold during a run.** The TL announces a run. Since the re-merge, a pushed board commit
   no longer costs it. Two things still do, and nothing enforces either (finding A11):
   - a push of anything that is not main-only, a docs commit included: exit 3, and the whole run again;
@@ -597,7 +666,8 @@ lists tracked files or opens a path under `board/` marks it.
 ## The merge commit
 
 It names the brief, the branch, the head, the verdict file (or "none (docs-only branch)"), each waiver and go file it
-relied on, and the suite's literal result line. A run with `--local-branch` adds `Branch taken from: this repository,
+relied on, and the suite's literal result line (with `--on-github`, in its place GitHub's check and the passing branch,
+with no test count). A run with `--local-branch` adds `Branch taken from: this repository,
 not origin`.
 
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
