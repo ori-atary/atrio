@@ -29,5 +29,5 @@ Two directives, both the CEO's: `board/decisions/2026-12-25-directive-atrio-2-10
 `board/decisions/2026-12-25-directive-everything-is-a-task.md` ("TE-1 as approved"). They are the original. T-11's program copies the approved text here.
 
 ## Tasks without a ticket yet
-T-9 the new words for all roles (needs T-8, T-12, T-14, T-16, T-20, T-22); T-17 status and reports from the tickets; T-18 other projects get it; T-19 the old backlog is read through; T-10 the three bugs (three tickets once somebody has looked). Each gets its must-haves before it comes among the next ten.
+T-9 the new words for all roles (needs T-8, T-12, T-14, T-16, T-20, T-22; its definition of done also holds: `docs/gauge.md` comes in with them, true after T-5 and T-7); T-17 status and reports from the tickets; T-18 other projects get it; T-19 the old backlog is read through; T-10 the three bugs (three tickets once somebody has looked). Each gets its must-haves before it comes among the next ten.
 T-5, T-7 and T-15 change the same file: never two Team Leads on them.
