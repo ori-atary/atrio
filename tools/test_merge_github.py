@@ -35,6 +35,9 @@ class Clock:
         self.now += seconds
 
 
+no_machine_list = tm.no_machine_list  # autouse: these runs never read this machine's private list
+
+
 @pytest.fixture
 def clock(monkeypatch):
     clock = Clock()
