@@ -15,6 +15,7 @@ Each lane's contract stands here before its worker starts; the design is `docs/c
 
 ## Lane states
 
+- 2026-12-25 03:41 UTC Lane Log PASSED WITH MINORS at 71d9589ce55ae408c6b1ad117188db6b1ffaadb6 (11 minutes, 89k tokens; no compaction). It merges after the asks; then the log is written on main. For the backlog: two rare files get a wrong reason for having no line, and the page does not say that an empty file gets none.
 - 2026-12-25 03:30 UTC Lane Log: the small rest is done at 71d9589ce55ae408c6b1ad117188db6b1ffaadb6, pushed (8 minutes, 63k tokens): the missing tests stand, and what the CEO reads of a question now all counts as a change. A fresh reader takes a short look.
 - 2026-12-25 03:21 UTC Lane Log: the small mends stand at c594680afa09df95ca9e461e980b86cc03da9fcb, pushed (8 minutes, 74k tokens): a question whose options in full, reach or way back changed needs a new number now. Still open: two tests, cut off by the Team lead's hand-over; and whether three more parts that the CEO sees (why it matters, what waits for it, what goes on without it) should count as a change too. Then the short look.
 - 2026-12-25 03:13 UTC Lane Log PASSED WITH MINORS at fbfb5b7e (44 minutes on the loaded PC, 222k tokens; no compaction): five decisions found by word, request and date, 36 lines read against their files, none untrue. So both columns stay, by the ruling. Three should-fixes are mended before the merge, one of them in the asks: a question whose options in full changed would have kept its old answer. Then a short look.
