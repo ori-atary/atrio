@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 10:52 UTC Merged: short piece 1 is on main as 4b9539af5e06cfec9cb389986cdb3504966a7989; GitHub's check of the merge result is green.
 - 2026-12-25 10:45 UTC Larger piece A, the search for private text: FAIL at 173f6d669f6f71ea874a09b8805087da98b8f37d, one must-fix (37 minutes, 128k tokens, no compaction; recorded): with replaced objects in the checkout the search reads the original and the merge takes the replacement; the last mend brought it. It is rare, and it matters: the rule becomes one for the whole merge tool. A fresh agent (Opus) mends it as -r3, then a fresh short look.
 - 2026-12-25 10:00 UTC Merging on its verdict: short piece 1, issue/atrio-20261223-1-short1 at 0e2ade2135a2f9abce8f4652af4afdbcb51c9742, with its tests on GitHub (the third start; main is green again).
 - 2026-12-25 09:58 UTC Correction: the run with this machine's own list, noted above for the private-text search's new branch, had read the old branch by mistake. Run again on the right head, 173f6d66: no hit.
