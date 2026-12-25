@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 06:06 UTC Merging on its verdict: the log of decisions, issue/atrio-20261223-6-log2 at 71d9589ce55ae408c6b1ad117188db6b1ffaadb6.
 - 2026-12-25 05:54 UTC Larger piece A, the search for private text: its first reader says FAIL at 1381fb1b (28 minutes, 142k tokens), four must-fixes, each a few lines: an unreadable object, a mixed encoding, a refusal without a list, a bad entry in the list. A fresh agent (Opus) mends; then two short looks.
 - 2026-12-25 05:26 UTC Larger piece A, the search for private text at 1381fb1b: this machine's own list gives no hit on it. Its first reader reads; a second after it.
 - 2026-12-25 05:24 UTC Larger piece A, the search for private text is built at 1381fb1bb86eab7b8937871c0852dc65bbd4f46e on issue/atrio-20261223-1-private (75 minutes, 219k tokens): 15 undone parts each fail a test; 1.4 seconds for a branch. Next: a run with this machine's own list by the Team lead, then two readers. For the CEO's /atrio window: the worker's page should name the search before each push, and the /atrio skill names an older set of copied files.
