@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 21:47 UTC: **`main` is green on all three systems (98223786); no agent runs; request 2, T-11 and the private-text search (33a96e21) are in; handed over in place at 14:08 UTC, booted again after the compaction at 21:42 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Since the short window I may build a lane myself, in its worktree only, alone in it, with a fresh reader for each head (CEO-37). The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 21:49 UTC: **`main` is green on all three systems (98223786); no agent runs; request 2, T-11 and the private-text search (33a96e21) are in; handed over in place at 14:08 UTC, booted again after the compaction at 21:42 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Since the short window I may build a lane myself, in its worktree only, alone in it, with a fresh reader for each head (CEO-37). The engine is not adopted. Seat generation 3.
 
 **The hold on merges is off (`/cto/19`). The CEO is away. The public check on c885737d is green. T-2 was shown live (its ticket; the guard lets me write code in a worktree, not delete it: `.worktrees/t2-live` keeps an uncommitted probe, told to the CTO). The tickets lie in `board/tasks/` now (`/cto/21`, 9fde368b): TE-1/, single/, the order in BACKLOG.md.**
 
@@ -30,7 +30,7 @@ Last event covered: 2026-12-25 21:47 UTC: **`main` is green on all three systems
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- Since 21:46 UTC, readers: T-12 (a34e082d3141186ce), T-24 a (a26e34de25967e033) and b (a56061d3e4d8d4f90); Opus workers: T-6's mend (a34107407c7a93cf6, `issue/T-6-r3`), T-7 (a489efc7f1ee44988, `issue/T-7`, frame `t7.md`). T-20 built by me at 763e7bb4642e2d60d44b4d6f0a326cd28f647ab5, reader a921c0c99de26cfb7. No merge runs.
+- Readers: T-12 (a34e082d3141186ce), T-24 b (a56061d3e4d8d4f90; a passed, `tl/t24r3-readerA.md`); Opus workers: T-6's mend (a34107407c7a93cf6, `issue/T-6-r3`), T-7 (a489efc7f1ee44988, `issue/T-7`, frame `t7.md`). **T-20's merge run is on** (763e7bb4642e2d60d44b4d6f0a326cd28f647ab5, PASS); after it tell the CTO: the CEO's meeting folder needs the open command once.
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
