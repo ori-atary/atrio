@@ -5,8 +5,9 @@ Refreshed: 2026-12-25 16:05 local. Last status: 2026-12-25 16:00 (the meeting in
 
 ## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-56. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-57. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
+- **CEO-56: may his other project hand its standing windows over earlier, and send fewer messages?** Its CTO proposes both now, and a third step later. Told in the CTO's window on 2026-12-25. Advice: yes to the first two. Until then: nothing changes there.
 - **CEO-52: a read-only key for GitHub, for the merge tool.** Without it a merge can wait up to 45 minutes for GitHub's limit (item 193). He makes the key himself, at his PC, by the clicks on the private page "One key for GitHub". Advice: yes. Until then: merges go on, slower. No date.
 - **CEO-53: a second question on that same page.** It stands only there. Advice: on the page. Nothing waits for it.
 
