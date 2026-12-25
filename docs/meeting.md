@@ -12,12 +12,14 @@ shown it.
     <python> -I tools/atrio_meeting.py open <project>
 
 It writes a folder outside every repository (git, Mercurial, Subversion, Jujutsu), `~/atrio-meetings/<the project's
-name>`, or another place with `--folder`. Open that folder as a window of its own, and trust it the first time. Run
-the command again after a release: it renews the folder and never touches `papers/`. It writes only into a place that
-is new or empty, or that carries its own mark for this project (`.claude/atrio-meeting.json`). A file there that
-another hand changed is not replaced: the command names it and stops. When a write fails, nothing half-written stays:
-take the cause away and run the command again. A half-written file of an earlier version is taken away then, when its
-name and its text show that the command wrote it.
+name>`, or another place with `--folder`. Open that folder as a window of its own, and trust it the first time. Run the
+command again after a release: it renews the folder and never touches `papers/`. It writes only into a place that is new
+or empty, or that carries its own mark for this project (`.claude/atrio-meeting.json`), and never inside another
+meeting's folder. `papers/` must not be a repository either: then the command stops, the check at the start says that
+the hands are not tied, and nothing can be written there. A file of the folder that another hand changed is not
+replaced: the command names it and stops. When a write fails, nothing half-written stays: take the cause away and run
+the command again. A half-written file of an earlier version is taken away then, when its name and its text show that
+the command wrote it.
 
 The first line in the window must be `Hands tied: checked`. If another line stands there, or none, it is no meeting.
 The check runs at every start, after a compaction too. It says `checked` only in the folder it checks. It compares the
@@ -41,7 +43,7 @@ Two layers, each meant to hold the project unchanged alone:
 | `Read`, `Grep`, `Glob` | no file of keys or logins, not the machine's page, no copy of the user's settings; see "Paths and searches" |
 | `WebSearch`, `AskUserQuestion`, `ToolSearch` | a question brings no answer of its own |
 | `WebFetch` | a public name; see "Web addresses" |
-| `Write` | in `papers/`, by the real path after links: `.md`, `.txt`, `.csv`, `.svg`, `.html`, `.mmd` |
+| `Write` | in `papers/`, by the real path after links, and not into a repository there: `.md`, `.txt`, `.csv`, `.svg`, `.html`, `.mmd` |
 | `Agent` | the reader for gaps. It reads the project and the papers named `Executive summary ...`, plain files directly in `papers/`, and nothing else |
 | `SubagentHandback` | by the reader only, with its one field `message`: in auto mode Claude Code has a helper hand back its report this way |
 
@@ -49,15 +51,22 @@ Two layers, each meant to hold the project unchanged alone:
 Closed under one of these names is closed; the reader's borders and `papers/` must hold under all of them. For a
 `Grep` this goes for the folder and for each file below it. Claude Code's own folder and the machine's page are also
 known by the folder's identity, whatever its name. A copy of a closed file is closed too: an ending such as `.bak`,
-`.old` or `~`, or a word after a hyphen, an underscore or a bracket, changes nothing (`.env-old`).
+`.old` or `~`, a word after a hyphen, an underscore or a bracket, or a last word `copy` with or without a number changes
+nothing (`.env-old`, `.env copy 2`).
 
 **Paths and searches.** A path or a file pattern is refused whole when it holds a sign that cannot be seen (a control or
 format sign, or any blank but one plain blank between two signs that can be seen), and a path also when it holds `..` or
 a name that ends in a dot or a blank. A folder to search must be there. A `Grep` is refused when it can reach a closed
-file in its folder; the refusal names the file, and a file pattern that passes when the program finds one. Without a file
-pattern a `Grep` leaves `.git` out, so an ordinary repository can be searched; with one such as `*` it goes in, and is
-refused. Files that `.gitignore` names count as reached. `Glob` shows names only, never what is in a file: it is refused
-when its pattern itself names a closed file. The words that a `Grep` looks for are free.
+file in its folder; the refusal names the file, and a file pattern that passes when the program finds one. Without a
+file pattern a `Grep` leaves `.git` out, so an ordinary repository can be searched; with one such as `*` it goes in, and
+is refused. A part of a file pattern counts as the name of files only when, after its braces are spread, it is made
+wholly of letters, digits and `.` `_` `-` `*` `?` `/`; a `?` counts as `*`. Any other part counts as every file, because
+the search tool may read it in another way: it drops a part that begins with `#`, for example. A part that begins with
+`!` only takes files away, and a pattern of such parts alone counts as every file. So does a `type` that the program
+does not know. Files that `.gitignore` names count as reached. A folder below that this user may not open is passed
+over, and so is one that is gone; when a folder cannot be listed for any other reason, the search is refused. `Glob`
+shows names only, never what is in a file: it is refused when its pattern itself names a closed file. The words that a
+`Grep` looks for are free.
 
 **Web addresses.** `WebFetch` takes `http` or `https` to a host of plain ASCII letters, digits, hyphens and dots. The
 host has at least one dot, and its last part is letters only, or begins with `xn--`. No part begins or ends with a

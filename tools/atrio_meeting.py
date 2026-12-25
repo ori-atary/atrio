@@ -143,9 +143,10 @@ CLOSED_PATHS = ("*/.docker/config.json", "*/Microsoft/Credentials", "*/Microsoft
                 "*/GitHub CLI/hosts.y*ml", "*/.config/gcloud", "*/AppData/Roaming/gcloud")
 # Below Claude Code's own folder, and below `atrio` in it: the settings and each copy of them, and the machine's page.
 CLOSED_CONFIG = {"": ("*settings*",), "atrio": ("*settings*", "*local.md*")}
-# What a copy adds to a name: an ending, or a word after a hyphen, an underscore or a bracket (`.env-old`).
+# What a copy adds to a name: an ending, a word after a hyphen, an underscore or a bracket (`.env-old`), or macOS's
+# ` copy` and ` copy 2`.
 COPY_ENDING = re.compile(r"(?:~|\.(?:bak\w*|backup|old|orig|save|copy|te?mp|swp|\d+))$")
-COPY_WORD = re.compile(r"(.*[^ ]) *[-_(][^-_(.]*(\..*)?")
+COPY_WORD = re.compile(r"(.*[^ ])(?: *[-_(][^-_(.]*| copy(?: \d+)?)(\..*)?")
 FOLDERS_TOO = ("credentials", "secrets", "cookies")  # a source folder often has such a name: no rule of layer 1
 
 PAPER_KINDS = (".md", ".txt", ".csv", ".svg", ".html", ".mmd")  # texts and pictures; nothing the system runs
@@ -380,7 +381,10 @@ def _braces(pattern):
 
 
 def _glob_names(files):
-    """The last parts of the file patterns of a Grep's `glob`, lower case; `*` where they only take files away."""
+    """The last parts of the file patterns of a Grep's `glob`, folded; `*` where they only take files away. A part
+    names files only when it is made wholly of signs that the search tool and this program read alike; any other part
+    counts as `*` (the tool drops one that begins with `#`, and then reads every file). A `?` is one byte to the tool
+    and one letter here, so it counts as `*` too."""
     _signs(files, "Grep with a file pattern")
     if any(part.count("{") != part.count("}") for part in files.split()):
         raise Refuse("Grep with a file pattern that has a space inside braces: %s" % files)
@@ -389,14 +393,19 @@ def _glob_names(files):
         if one.startswith("!"):
             continue  # it only takes files away
         for form in _braces(one):
-            last = form.rsplit("/", 1)[-1].lower()
-            names.append("*" if not last or re.search(r"[\[\]{}!\\]", last) else last)  # unsure: any name
+            last = form.rsplit("/", 1)[-1].casefold().replace("?", "*")
+            names.append(last if last and re.fullmatch(r"[\w.*?/-]+", form) else "*")
     return names or ["*"]
 
 
 def _may_match(name, patterns):
     """Whether a search with these file patterns may read a file called `name`."""
-    return not patterns or any(fnmatch.fnmatchcase(name.lower(), p) for p in patterns)
+    return not patterns or any(fnmatch.fnmatchcase(name.casefold(), p) for p in patterns)
+
+
+def _gone(path):
+    """Whether nothing is there. Windows says so of a path that is only too long, too; its long form tells them apart."""
+    return not os.path.lexists("\\\\?\\" + path if WINDOWS else path)
 
 
 def _reached(names, patterns, end):
@@ -413,8 +422,13 @@ def _reached(names, patterns, end):
             raise Refuse("a search of a folder too large to look through for key files; name a smaller folder")
         try:
             entries = list(os.scandir(here[-1]))
-        except OSError:
-            continue  # what this user cannot open, the search cannot open either
+        except OSError as exc:
+            # What this user may not open, the search may not either; a file has no entries and is judged by its name.
+            if isinstance(exc, (PermissionError, NotADirectoryError)) or (
+                    isinstance(exc, FileNotFoundError) and _gone(here[-1])):
+                continue
+            raise Refuse("a search of a folder that cannot be looked through for key files (%s): %s"
+                         % (type(exc).__name__, here[-1])) from None
         for entry in entries:
             if entry.is_symlink() or entry.is_junction():
                 continue
@@ -546,6 +560,8 @@ def _judge_write(given, folder):
     targets = _spellings(path)
     if not all(_inside(t, papers) for t in (real, *targets)):
         raise Refuse("Write outside the papers folder: %s" % path)
+    if _repository_above(os.path.dirname(targets[-1])):
+        raise Refuse("Write into a repository: %s" % path)
     for target in targets:
         names = os.path.relpath(target, papers).split(os.sep)
         for name in names:
@@ -763,8 +779,13 @@ def open_folder(project, folder=None):
             raise Refuse("a path with a character that a rule or a shell would read as its own: %s" % path)
     if _inside(here, there) or _inside(there, here):
         raise Refuse("the meeting's folder and the project must lie apart: %s" % folder)
-    if _repository_above(folder):
-        raise Refuse("the meeting's folder must lie outside every repository: %s" % folder)
+    if _repository_above(os.path.join(folder, PAPERS)):
+        raise Refuse("the meeting's folder and its papers must lie outside every repository: %s" % folder)
+    above = os.path.dirname(folder)
+    while above != os.path.dirname(above):
+        if os.path.lexists(os.path.join(above, MARK)):
+            raise Refuse("the folder lies inside another meeting's folder (%s); name another with --folder" % above)
+        above = os.path.dirname(above)
     if os.path.lexists(folder) and not os.path.isdir(folder):
         raise Refuse("this is no folder: %s" % folder)
     for own in (_real(_plain(p)) for p in (_config_folder(), os.path.join(os.path.expanduser("~"), ".claude"))):
@@ -952,8 +973,8 @@ def what_is_missing(folder, project):
         missing.append("the papers folder is missing or a link")
     if not os.path.isdir(project):
         missing.append("the project is not there: %s" % project)
-    if _repository_above(folder):
-        missing.append("the folder lies in a repository")
+    if _repository_above(papers):
+        missing.append("the folder or its papers folder is a repository, or lies in one")
     missing += ["the mod %s could approve a refused call; switch it off with /plugin, or in the account it comes from"
                 % m for m in find_mods()]
     missing += ["the organisation's settings have the key %s, which leaves out or overrules what the folder sets" % k

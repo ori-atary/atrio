@@ -511,6 +511,49 @@ def test_places_that_are_refused(world, tmp_path):
     assert snapshot(full) == {"x": b"x"}
 
 
+def make_repository(place, kind):
+    if kind == "bare":
+        for name in ("objects", "refs"):
+            (place / name).mkdir()
+        (place / "HEAD").write_text("x")
+    else:
+        (place / kind).mkdir()
+
+
+@pytest.mark.parametrize("kind", [".git", ".hg", "bare"])
+def test_papers_that_are_a_repository(world, kind):
+    make_repository(world.papers, kind)
+    first, _ = world.start()
+    assert first.startswith(am.NOT_TIED) and "is a repository, or lies in one" in first
+    with pytest.raises(am.Refuse, match="outside every repository"):
+        am.open_folder(str(world.project), str(world.folder))
+    assert "into a repository" in world.write(world.papers / "x.md")
+    assert "into a repository" in world.write(world.papers / "new" / "x.md")
+
+
+def test_papers_in_a_repository(world):
+    make_repository(world.folder, ".git")
+    assert "into a repository" in world.write(world.papers / "x.md")
+    shutil.rmtree(world.folder / ".git")
+    (world.papers / "deep").mkdir()
+    make_repository(world.papers / "deep", ".git")
+    assert "into a repository" in world.write(world.papers / "deep" / "x.md")
+    assert world.write(world.papers / "x.md") is None
+
+
+def test_no_folder_inside_another_meetings_folder(world):
+    for inside in (world.papers / "m", world.folder / "m", world.papers / "a" / "b"):
+        with pytest.raises(am.Refuse, match="another meeting's folder"):
+            am.open_folder(str(world.project), str(inside))
+        assert not inside.exists()
+    world.notes.unlink()
+    world.summary.unlink()
+    with pytest.raises(am.Refuse, match="another meeting's folder"):
+        am.open_folder(str(world.project), str(world.papers))
+    assert not list(world.papers.iterdir())
+    am.open_folder(str(world.project), str(world.folder.parent / "beside"))
+
+
 def test_a_folder_of_another_project(world, tmp_path):
     second = tmp_path / "second"
     second.mkdir()
@@ -1283,6 +1326,65 @@ def test_a_folder_that_this_user_cannot_open(world, monkeypatch):
     assert world.call("Grep", pattern="x", path=str(world.project)) is None
 
 
+@pytest.mark.parametrize("error, there, passes", [
+    (PermissionError, True, True), (NotADirectoryError, True, True), (FileNotFoundError, False, True),
+    (FileNotFoundError, True, False),  # what Windows says of a path that is too long for it
+    (OSError, True, False), (OSError, False, False), (InterruptedError, True, False)])
+def test_a_folder_that_cannot_be_listed(world, monkeypatch, error, there, passes):
+    deep = world.project / "src" / "deep"
+    deep.mkdir()
+    (deep / ".env").write_text("KEY")
+
+    def scandir(place):
+        if os.path.basename(place) == "deep":
+            if not there:
+                if deep.exists():
+                    (deep / ".env").unlink()
+                    deep.rmdir()
+            raise error
+        return real(place)
+    real = os.scandir
+    monkeypatch.setattr(am.os, "scandir", scandir)
+    refused = world.call("Grep", pattern="x", path=str(world.project))
+    assert refused is None if passes else "cannot be looked through" in refused and error.__name__ in refused
+
+
+# What Claude Code's own Grep did with each form on a made-up folder with a `.env` in it (2026-12-25): "all", it read
+# the `.env`; "some", it read other files only; "none", it read no file or gave an error.
+@pytest.mark.parametrize("glob, tool, passes", [
+    ("#x", "all", False), ("#", "all", False), ("#{a,b}", "all", False), ("!*.md #q", "all", False),
+    ("!*.md", "all", False), ("!x,!{a,b}", "all", False), (",", "all", False), ("**", "all", False),
+    (".env", "all", False), ("*.py,#x", "some", False), ("*.py #x", "some", False), ("\\#x", "some", False),
+    ("{#x,b}", "some", False), (" x", "some", False), ("-x", "some", True), ("/x", "some", True), ("./x", "some", True),
+    ("x,{read.md,c}", "some", True), ("!x,{a,b}", "none", True), ("sub", "none", True), ("sub/", "none", False),
+    ("/", "none", False), ("a@b", "none", False), ("#a/x", "all", False), ("x{,y}", "none", True)])
+def test_a_file_pattern_is_read_as_the_search_tool_reads_it(world, glob, tool, passes):
+    assert not (tool == "all" and passes)
+    (world.project / ".env").write_text("KEY")
+    for ask in (world.call, world.reader):
+        assert (ask("Grep", pattern="KEY", path=str(world.project), glob=glob) is None) == passes
+
+
+def test_letters_that_the_search_tool_counts_otherwise(world):
+    """To the tool a `?` is one byte: `??.env` read `\xe9.env`. And the small form of a letter may hang on its place."""
+    for name, glob in (("\xe9.env", "??.env"), ("\u0391\u03a3.env", "\u0391\u03a3*")):
+        key = world.project / name
+        key.write_text("KEY")
+        assert ".env" in world.call("Grep", pattern="KEY", path=str(world.project), glob=glob), glob
+        key.unlink()
+
+
+def test_a_type_that_is_not_known_is_every_file(world):
+    """The tool takes an empty type for none and read the `.env`; at the odd ones it gave an error."""
+    (world.project / ".env").write_text("KEY")
+    look = {"pattern": "KEY", "path": str(world.project)}
+    for kind in ("", "all", "nonsense", "PY", " py", "py,md", "#x", "*"):
+        assert ".env" in world.call("Grep", type=kind, **look), kind
+    assert world.call("Grep", type="py", **look) is None
+    assert ".env" in world.call("Grep", type="py", glob=".env", **look)  # the tool asks the file pattern first
+    assert ".env" in world.call("Grep", type="py", glob="#x", **look)
+
+
 def test_no_time_left_to_try_a_form(world, monkeypatch):
     calls = []
 
@@ -1683,11 +1785,14 @@ def test_what_a_copy_adds_to_a_name(world):
               ".netrc~", "server.key.old", "my.pem.bak2", "a.p12.orig", "token.json.save", "secrets.yaml.20261225",
               "credentials - Copy (2).json", "credentials-prod.json", "secrets (1).toml", "id.pfx.backup", "a.jks.copy",
               "token.json.tmp", "token.json.temp", ".netrc.swp", "MY.PEM.BAK", ".netrc_old.bak~", "_netrc-2",
+              ".env copy", "server.key copy 2", ".netrc copy", ".env copy 12.bak", "credentials copy.json", ".ssh copy/x",
+              "credentials copy 2.json", ".ENV Copy",
               ".ssh-old/config", ".aws.bak/x", ".docker/config.json.bak", ".docker/config-old.json")
     for name in closed:
         assert "keys or logins" in world.call("Read", file_path=str(world.project / name)), name
     for name in ("credentials.py", "secrets_manager.py", "credentials-form.ts", "env.md", "door_old.py", "keys.bak",
-                 "my-env", "config.json.bak", "a.pem.md", "token_test.go", "_-_", "~x", "a__b", "(1).md"):
+                 "my-env", "config.json.bak", "a.pem.md", "token_test.go", "_-_", "~x", "a__b", "(1).md",
+                 "door copy.py", "env copy", "copy", ".envcopy", ".env copyright"):
         assert world.call("Read", file_path=str(world.project / name)) is None, name
     (world.project / "deep").mkdir()
     (world.project / "deep" / ".env-local").write_text("KEY")
