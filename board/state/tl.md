@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 03:24 UTC: **handed over in place at 03:21; two agents and the merge of short186 run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 03:30 UTC: **handed over in place at 03:21; two agents and the merge of short186 run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **OWED by 06:00 UTC (08:00 local) on 25 December: one line to the CTO on the meeting window, requests 1 and 2 and the merges (`-2/cto/2`). The CEO sleeps; what needs the CEO waits.**
 
@@ -21,7 +21,7 @@ Last event covered: 2026-12-25 03:24 UTC: **handed over in place at 03:21; two a
    - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: with the CEO's go, after one run from an installed copy.
    The panel in VS Code reads nothing that Asks1, Meeting or the log break (lane file of `atrio-20261223-4`).
 7. **Larger piece A,** the checks before a merge: `issue/atrio-20261223-1-premerge` BUILT at 0ad3cd8ca0864e4ec6a3befca7b79160cca30a68 (a7ef49914beadc5ac, 262k tokens: do not wake it); its public run still to be read. Challenge for the readers: an hour for a change of the merge tool's own tests. This machine's private list is written and tried (config folder, `atrio/private-text.txt`; unseen by worker and readers); the first reader reads since 03:26, then a second; up to three rounds.
-8. **Larger piece B,** the log of decisions: made smaller by the ruling `/cto/2` of its brief, built at fbfb5b7e on `issue/atrio-20261223-6-log2` (on Asks1's old head; joins the new one); PASSED WITH MINORS there (recorded); small mends at c594680afa09df95ca9e461e980b86cc03da9fcb. Next a fresh worker: the two tests of the review's point 3, one for `git add -N`, and "Why it matters", "Waits for it", "Goes on without it" count as a change too; then a short look, its public run read; a must-fix after that: both columns go, only the finding is merged; merges after Asks1; then `atrio_log.py write` on `main`.
+8. **Larger piece B,** the log of decisions: made smaller by the ruling `/cto/2` of its brief, built at fbfb5b7e on `issue/atrio-20261223-6-log2` (on Asks1's old head; joins the new one); PASSED WITH MINORS there (recorded); all mends done at 71d9589ce55ae408c6b1ad117188db6b1ffaadb6; a short look runs; its public run still to be read; a must-fix after that: both columns go, only the finding is merged; merges after Asks1; then `atrio_log.py write` on `main`.
 9. **Short piece 73:** two FAILs (6fda6445, 7e2886a9); a half-done mend lies uncommitted in `.worktrees/atrio-20261223-1-short73`. After the above a fresh worker: one table for all fields that the page's script reads, empty values not skipped, no browser for the altered-plan comparison; then a third reader; fails that too, it is not merged.
 
 **The parked engine (nothing starts on it, NO branch of it is ever pushed; backup `<private>/team-engine/backup-20261224/`):** There 0d3ecb9b41e702d9af024eb16d2cde9dd2dfef45, Never 505dc40bffeaa1022252d0d08732eff019fc23a4, Reply 44ea8c57 and 4c5d45ba, Owed 2298b6d1 or later, Delivery 23a238a56d655b16c404a43af318f395cc315942. No engine test on Windows. `<scratch>/step0` stays UNTOUCHED.
@@ -33,7 +33,7 @@ Last event covered: 2026-12-25 03:24 UTC: **handed over in place at 03:21; two a
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- ad041cbb688d0692e, the meeting window's third reader (4); a900bf6f5710fe37c, the log's small rest (8, `issue/atrio-20261223-6-log2`). ae0bb80140dcccdce, piece A's first reader (7).
+- ad041cbb688d0692e, the meeting window's third reader (4); a8b48c764f38fb77f, the log's short look (8). ae0bb80140dcccdce, piece A's first reader (7).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, by the directive, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
