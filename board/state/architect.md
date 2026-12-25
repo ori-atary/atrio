@@ -7,8 +7,8 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
-00. **The short window's page** (`/cto/98`, `/100`; private `words-210/short-window.md`): mended, 23 writes held at `3682e811` (the merge runs on `1e163257`, tests only beside it). When request 1 is on `main`: compare again, run its step 2 in scratch `win98/c`, fill the three `@@` places, tell the CTO "ready".
-01. **Everything is a task** (`2026-12-25-directive-everything-is-a-task.md`): private `designs-210/7-tasks.md`, accepted (`/cto/100`). Its words are drafted (10:15; `words-210/overview.md` first, the state before in `v5/`); a helper holds them against the directives. Then mend, and one line to the CTO.
+00. **The short window's page** (`/cto/98`, `/100`; private `words-210/short-window.md`): mended, 23 writes held at `3682e811`. When request 1 is on `main`: compare again, run its step 2 in scratch `win98/c`, fill the three `@@` places, tell the CTO "ready".
+01. **Everything is a task** (`2026-12-25-directive-everything-is-a-task.md`): private `designs-210/7-tasks.md`, accepted (`/cto/100`). Its words are drafted (`words-210/overview.md` first); a helper checks them. Then mend, one line to the CTO.
 0. **2.10: three lasting sessions, the Team Lead builds; the engine is not adopted** (CEO-34, `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`).
    (a) **The CEO's directive for 2.10 rules** (`2026-12-25-directive-atrio-2-10.md`). In private `team-engine/`: the design of the meeting (item 191), `designs-210/6-meeting.md`; the words, `words-210/overview.md` first. The short `/atrio` window (`worktree_code`, named seats): `words-210/short-window.md`, only after request 1 is on `main`; then mend `docs/seat-files.md`, `docs/gauge-failures.md`; when request 1 merges, `docs/adopting.md`, `docs/path-classes.md`. Mine when the words go in: `docs/trust.md` (conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` move there); after "released": `docs/meeting.md` and its `docs/INDEX.md` line still say "not yet proven live", untrue since the proof at `32f1c16d`; the rows in `docs/harness-facts.md` (`designs-210/6-docs.md`). Nothing binds before the CEO's yes and an `/atrio` window. **The five tool requests** (brief `atrio-20261225-1`): designs in private `designs-210/`, taken by the CTO. After "released" they go to `docs/consults/` where they show no guard gap. Then a row in `docs/harness-facts.md` on a sub-agent's `meta.json`.
    (b) **Request A, the checks before a merge:** private `larger-a-answer.md`; the old tests: `larger-a-answer-2.md`, agreed by the CTO (`650b70ff`).
@@ -33,7 +33,7 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 - **Leave alone:** `docs/proposals/`.
 
 ## Work in flight (agent task ids, brief ids)
-- Helper `aafa0c6f630dffd3e` (the words against the directives); a background wait for request 1 on `main`. **No test on Windows that uses `tools/fixtures/engine_project.py` until the TL says so** (`-23-1/tl/299`). Its clock and stop tests are red there.
+- Helper `aafa0c6f630dffd3e` (the words against the directives); a wait for request 1. **No test on Windows that uses `tools/fixtures/engine_project.py` until the TL says so** (`-23-1/tl/299`). Its clock and stop tests are red there.
 - `atrio-20261222-10`, consult `-10-1`: answered; points 3, 5 and 6 when that lane reopens. `-11`: item 158. `-17`: waits for the TL's merge of README and manual.
 - **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`); the rows for `boot_gate` (`-18-1`); a forward line on `-17-2` before the bench's gate 3; the old gauge keys go in v3.0 (item 130); both adoption pages after the first adoption.
 
@@ -57,11 +57,11 @@ Scratch: `doccheck.py`, `linkcheck.py`, `try287/` (`new` is `0d3ecb9b`, `c1` `5f
 **For a person to delete:** the temporary folder `helper-use-20261223` (never work around it).
 
 ## Honest misses
-- 2026-12-25: I called `.worktrees/` governing in the guard without reading the call to its end.
+- 2026-12-25: I called `.worktrees/` governing without reading the call to its end.
 
 ## Lessons
 - At the second neighbour of a fault question the rule itself: is there one that needs no list?
-- Read a whole passage again after adding a sentence to it: what follows may now say the opposite.
+- After adding a sentence, read the whole passage again: what follows may now say the opposite.
 - A check that finds nothing is tried on a known-bad input, and stops the commit by its exit code in the same chain, never through a pipe.
 
 ## Local procedures
