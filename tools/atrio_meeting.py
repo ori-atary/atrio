@@ -142,7 +142,7 @@ CLOSED_PATHS = ("*/.docker/config.json", "*/Microsoft/Credentials", "*/Microsoft
                 "*.git/config*", "*/.git/*config*", "*/.claude/settings.local.json*", "*/gh/hosts.y*ml",
                 "*/GitHub CLI/hosts.y*ml", "*/.config/gcloud", "*/AppData/Roaming/gcloud")
 # Below Claude Code's own folder, and below `atrio` in it: the settings and each copy of them, and the machine's page.
-CLOSED_CONFIG = {"": ("*settings*", "atrio/*local.md*"), "atrio": ("*settings*", "*local.md*")}
+CLOSED_CONFIG = {"": ("*settings*",), "atrio": ("*settings*", "*local.md*")}
 # What a copy adds to a name: an ending, or a word after a hyphen, an underscore or a bracket (`.env-old`).
 COPY_ENDING = re.compile(r"(?:~|\.(?:bak\w*|backup|old|orig|save|copy|te?mp|swp|\d+))$")
 COPY_WORD = re.compile(r"(.*[^ ]) *[-_(][^-_(.]*(\..*)?")
@@ -726,6 +726,8 @@ def _put(path, text):
 def _left_behind(folder, project, texts, digests):
     """The files a broken `open` left: named as `_put` names them, and holding a text of `open`, or its beginning."""
     head = ('{\n  "meetings_of": %s,' % json.dumps(project)).encode()  # how a mark for this project begins
+    if not os.path.isdir(os.path.join(folder, ".claude", "agents")):
+        return []  # `open` makes its folders first: no file here is its own
     found = []
     for below in ("", ".claude", os.path.join(".claude", "agents")):
         place = os.path.join(folder, below) if below else folder
@@ -735,8 +737,6 @@ def _left_behind(folder, project, texts, digests):
                 continue
             with open(path, "rb") as handle:
                 held = handle.read()
-            if not held and not os.path.isdir(os.path.join(folder, ".claude", "agents")):
-                continue  # `open` makes its folders first: this empty file is not its own
             if (hashlib.sha256(held).hexdigest() in digests or held[:len(head)] == head[:len(held)]
                     or any(t.encode("utf-8").startswith(held) for t in texts)):
                 found.append(path)

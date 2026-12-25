@@ -776,7 +776,7 @@ def test_the_programs_other_lists_whole():
     assert sorted(am.CLOSED_NAMES) == sorted(KEY_FILES + ["credentials", "secrets", "cookies"])
     assert (sorted(am.CLOSED_FOLDERS), am.FOLDERS_TOO) == (sorted(KEY_FOLDERS), ("credentials", "secrets", "cookies"))
     assert [p.removeprefix("*/") for p in am.CLOSED_PATHS] == KEY_PATHS
-    assert am.CLOSED_CONFIG == {"": ("*settings*", "atrio/*local.md*"), "atrio": ("*settings*", "*local.md*")}
+    assert am.CLOSED_CONFIG == {"": ("*settings*",), "atrio": ("*settings*", "*local.md*")}
     assert am.PAPER_KINDS == (".md", ".txt", ".csv", ".svg", ".html", ".mmd")
     assert am.HARNESS_NAMES == ("claude.md", "claude.local.md", "agents.md")
     assert am.DEVICES == {"con", "prn", "aux", "nul", "conin$", "conout$"} | {
@@ -1486,6 +1486,8 @@ def test_a_closed_place_that_is_a_link(world, place, name):
     assert "keys or logins" in world.call("Grep", pattern="KEY", path=str(way / name))
     assert world.call("Grep", pattern="KEY", path=str(way))
     assert world.call("Grep", pattern="KEY", path=str(way), glob="*")
+    if place in am.CLOSED_FOLDERS:
+        assert "keys or logins" in world.call("Glob", pattern="*", path=str(way))
     link(way, world.project / "way")  # a free name, by a closed one, to a free one
     if place != ".docker":  # closed with its own folder's name only
         assert world.call("Read", file_path=str(world.project / "way" / name))
@@ -1576,6 +1578,7 @@ def test_where_a_closed_file_of_the_harness_really_lies(world, monkeypatch):
     link(store / "dots", world.home / ".claude" / "old-settings")
     assert "keys or logins" in world.call("Read", file_path=str(store / "dots" / "x"))
     assert "can read" in world.call("Grep", pattern="KEY", path=str(store))
+    assert "keys or logins" in world.call("Glob", pattern="*", path=str(store / "dots"))
     (store / "skills").mkdir()
     (store / "skills" / "x").write_text("free")
     link(store / "skills", world.home / ".claude" / "skills")
@@ -1610,6 +1613,24 @@ def test_the_harness_own_folder_by_its_text_or_its_identity_alone(world, monkeyp
     assert "keys or logins" in world.call("Read", file_path=str(page))
     for folder in (page.parent, page.parent.parent, world.home):
         assert "can read" in world.call("Grep", pattern="x", path=str(folder)), folder
+
+
+@pytest.mark.parametrize("part", [slice(1), slice(1, None)])
+def test_where_the_machines_page_really_lies(world, monkeypatch, part):
+    keys = am._keys
+    monkeypatch.setattr(am, "_keys", lambda folder: keys(folder)[part])
+    way, store = linked(world, ".claude/atrio", "LOCAL.md")
+    (store / "settings.json").write_text("KEY")
+    for name in ("LOCAL.md", "settings.json"):
+        for path in (way / name, store / name):
+            assert "keys or logins" in world.call("Read", file_path=str(path)), path
+    assert "can read" in world.call("Grep", pattern="KEY", path=str(store))
+
+
+def test_a_link_below_the_harness_own_folder(world):
+    way, store = linked(world, ".claude/atrio/backup", "LOCAL.md")
+    assert "keys or logins" in world.call("Read", file_path=str(way / "LOCAL.md"))
+    assert "can read" in world.call("Grep", pattern="KEY", path=str(way))
 
 
 def test_a_folder_that_cannot_be_asked_for_its_identity(world, monkeypatch):
@@ -1707,7 +1728,7 @@ UNREAD = "holds text that is no bullet"
 @pytest.mark.parametrize("part, words, other", [
     ("- the blue door, without a number\n", ["- the blue door, without a number"], False),
     ("* **CEO-3**: x\n+ y\n1. z\n2) w\n", ["- CEO-3: x", "- y", "- z", "- w"], False),
-    ("- a\n  and more of it\n\t- b below\n", ["- a and more of it", "- b below"], False),
+    ("- a\n  and more\n\tof it\n\t- b below\n", ["- a and more of it", "- b below"], False),
     ("| CEO-3 | a door |\n", [], True), ("### CEO-3\n", [], True), ("**CEO-3**: a door\n", [], True),
     ("Nothing waits.\n", [], True), ("-\n", [], True), ("  set in, below nothing\n", [], True),
     ("- a\n\nAnswered: b\n", ["- a"], True),
