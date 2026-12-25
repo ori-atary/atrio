@@ -4,7 +4,7 @@ tid: TE-1
 type: epic
 state: in work
 approved: 2026-12-25-directive-everything-is-a-task.md
-tasks: [T-1, T-2, T-3, T-4, T-11, T-12, T-5, T-6, T-14, T-13, T-20, T-22, T-7, T-15, T-16, T-8, T-9, T-17, T-18, T-19, T-10]
+tasks: [T-1, T-2, T-3, T-4, T-11, T-12, T-5, T-6, T-14, T-13, T-20, T-22, T-7, T-15, T-16, T-25, T-8, T-9, T-17, T-18, T-19, T-10]
 made: 2026-12-25
 ---
 # TE-1: ATRIO 2.10
@@ -31,3 +31,5 @@ Two directives, both the CEO's: `board/decisions/2026-12-25-directive-atrio-2-10
 ## Tasks without a ticket yet
 T-17 status and reports from the tickets; T-18 other projects get it; T-19 the old backlog is read through; T-10 the three bugs (three tickets once somebody has looked). Each gets its must-haves before it comes among the next ten.
 T-5, T-7 and T-15 change the same file: never two Team Leads on them.
+No release between T-9 and T-18: in that time `main` holds the new standard beside the old templates.
+T-25 was added by the CTO on 2026-12-25: T-9 cannot be green without it.

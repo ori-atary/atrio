@@ -18,7 +18,7 @@ The asks before CEO-35, each with its record, are in this file's history (the ve
 
 ## Next for the CEO
 
-- **The first real meeting** (`2026-12-25-directive-atrio-2-10.md`): the window is ready, and `board/PROJECT.md` is there for it to start from. Advice for its subject: TE-1 has 21 tasks and was approved with ten; are they too many for 2.10? So what: he decides how large 2.10 is before most of it is built.
+- **The first real meeting** (`2026-12-25-directive-atrio-2-10.md`): the window is ready, and `board/PROJECT.md` is there for it to start from. Advice for its subject: TE-1 has 22 tasks and was approved with ten; are they too many for 2.10? So what: he decides how large 2.10 is before most of it is built.
 - **The main `/atrio` window:** it puts the new words into force. It has no date; tasks of TE-1 and one live test of the hand-over come first. So what: from then on the roles work by the short texts he said yes to.
 - **Then the three benchmark bugs and a week of real use** (the directive, "Order"). So what: it shows whether he gets what he meant.
 - **The release of 2.10,** on his second yes. So what: others can use what he has tried himself.
@@ -29,7 +29,7 @@ Done items are in `board/decisions/` and this file's history.
 
 | Work | What | Where it stands |
 |---|---|---|
-| `TE-1` | ATRIO 2.10, 21 tasks (`board/briefs/tasks/TE-1/TE-1.md` holds the order) | T-1, T-3 and T-11 are on `main`; T-2 and T-4 were shown live; T-5 is built and waits for its merge; T-6 is being built; T-22 merges now |
+| `TE-1` | ATRIO 2.10, 22 tasks (`board/briefs/tasks/TE-1/TE-1.md` holds the order) | T-1, T-3 and T-11 are on `main`; T-2 and T-4 were shown live; T-5 is built and waits for its merge; T-6 is being built; T-22 merges now |
 | `T-24` | The merge tool can use the key of CEO-52 | Being built |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | Two of five are on `main` |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
@@ -54,7 +54,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 
 ## Risks
 
-- TE-1 has grown from ten tasks to 21, so 2.10 takes longer than the CEO may expect.
+- TE-1 has grown from ten tasks to 22, so 2.10 takes longer than the CEO may expect.
 - Nobody has worked by the new words yet. The week of real use is there to find out.
 
 ## Spend against grant

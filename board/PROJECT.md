@@ -57,7 +57,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - The first real meetings, the rest of TE-1 in the order of its ticket, then the main `/atrio` window with the new words, then the three benchmark bugs and a week of real use.
 
 **Open**
-- TE-1 has 21 tasks; the CEO approved it with ten. Are they too many for 2.10?
+- TE-1 has 22 tasks; the CEO approved it with ten. Are they too many for 2.10?
 - Do the new, much shorter words work? Nobody has worked by them yet.
 - Does ATRIO help, and on which work?
 - When may a stranger try it first?
