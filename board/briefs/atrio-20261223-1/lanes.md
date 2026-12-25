@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 09:56 UTC Larger piece A, the search for private text, stands on main: issue/atrio-20261223-1-private-r2 at 173f6d669f6f71ea874a09b8805087da98b8f37d (65 minutes on a loaded PC, 164k tokens; one commit and an empty one with the report; all seven points done, each part undone once made a test fail). The Team lead ran it with this machine's own list: no hit. Its longest test files were not finished here: GitHub's run decides, and it is red by main until the mend is in. Next: one fresh look at the difference. Left for the CEO's window: skills/atrio/SKILL.md, section 4, says that four files are copied.
 - 2026-12-25 09:08 UTC Short piece 1 is NOT merged: GitHub's check of the merge result failed on Linux and macOS, by what main already holds (brief atrio-20261225-1), not by this piece. It starts again when main is green.
 - 2026-12-25 08:50 UTC Larger piece A, the search for private text: a fresh agent (Opus) puts it on main as one commit, issue/atrio-20261223-1-private-r2, with both readers' smaller points.
 - 2026-12-25 08:50 UTC Merging on its verdict: short piece 1, issue/atrio-20261223-1-short1 at 0e2ade2135a2f9abce8f4652af4afdbcb51c9742, with its tests on GitHub (the second start).
