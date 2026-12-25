@@ -23,6 +23,7 @@ Written by the Team lead. No detail of a guard gap stands here before its fix is
 
 ## Lane states
 
+- 2026-12-25 05:07 UTC Merged: the fitted guard, main cc706d37 (GitHub's check, run 51727179772, green; 18 minutes).
 - 2026-12-25 04:48 UTC Merging on its verdict: the fitted guard, issue/atrio-20261223-3-guardfit at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7.
 - 2026-12-25 03:46 UTC Lane GuardFit is not merged yet: the tool does not take a branch from this PC and a check on GitHub together. Whether the branch may be pushed for it is with the CTO (atrio-20261223-3/tl/1).
 - 2026-12-25 03:45 UTC Merging on its verdict: lane GuardFit, issue/atrio-20261223-3-guardfit at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, taken from this PC (--local-branch), by --on-github.
