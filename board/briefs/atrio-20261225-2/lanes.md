@@ -14,5 +14,6 @@ For the result: each line met or not, the rounds, and the minutes of talk, build
 
 ## Lane states
 
+- 2026-12-25 01:28 UTC Round 1: FAIL at 52ab423a, five must-fixes, all worth it (18 minutes, 150k tokens): a command of the harness that changes the folder would have untied the window; the start check could say checked in a copied folder; open could overwrite a stranger's folder; some refusals had no test; one sentence of the docs was false. A fresh builder mends them and the three should-fixes; then a second reader who reads the whole and is told of no finding.
 - 2026-12-25 01:10 UTC The meeting window is built and pushed: issue/atrio-20261225-2-meeting at 52ab423a46c5104045fa931261bd7e51af7d53b7, 28 minutes, 241k tokens; lines 1 to 6 are met with the program fed by hand, nothing has run live yet; 215 tests of its own and 731 around it passed; the public check is still to be read. Known limits for the proof: the settings alone do not close the notes to the reader for gaps; one harmless tool of the harness cannot be denied, so the list of tools may hold one more. Two readers follow, then the proof.
 - 2026-12-25 00:41 UTC Brief taken (atrio-20261225-2/cto/1). The lane is built since now by one agent on issue/atrio-20261225-2-meeting. It goes before requests 4, 3 and 5 of brief atrio-20261225-1; what runs there goes on.
