@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 13:53 UTC The private-text search (T-22) is on main at 33a96e21f5eff02c060512fc788d5d5e413af3e9, GitHub's check green on all three systems (run 51791341363). From now each merge searches the branch by itself.
 - 2026-12-25 13:18 UTC The private-text search (T-22): PASS-WITH-MINORS at issue/atrio-20261223-1-private-r6 87f62d8d, no must-fix. Merging on its verdict once the CTO's hold is off (atrio-20261225-1/cto/18). Its one wish, a test's name, is left for the next change of that file.
 - 2026-12-25 13:04 UTC The private-text search (T-22), fourth reading, -r5 at 0c225260: FAIL, one must-fix, and it is words: the search and the merge read the originals behind git replace, but this repository's own tests ask git through a helper that clears the switch, and three places said otherwise. Decided: the words are made true, the guard's helper stays as it is; a replacement is made by hand on this machine only, and no listed text gets through by it. Fresh look at the difference after it.
 - 2026-12-25 10:52 UTC Merged: short piece 1 is on main as 4b9539af5e06cfec9cb389986cdb3504966a7989; GitHub's check of the merge result is green.
