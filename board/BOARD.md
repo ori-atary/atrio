@@ -5,8 +5,10 @@ Refreshed: 2026-12-25 16:05 local. Last status: 2026-12-25 16:00 (the meeting in
 
 ## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-54. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-56. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
+- **CEO-54: does the work for other projects (T-18) begin during the week of real use, and not after it?** Then his other project can adopt ATRIO as soon as the week is good, without waiting for the public release. Against it: what the week shows may change a part of T-18 once more. Advice: yes. Asked 2026-12-25. Until then: the order of the directive holds.
+- **CEO-55: does the CTO ask the CTO of his other project now what its standing windows can save at once?** It needs no ATRIO. Advice: yes, as a proposal that comes to him first. Asked 2026-12-25. Until then: nothing changes there.
 - **CEO-52: a read-only key for GitHub, for the merge tool.** Without it a merge can wait up to 45 minutes for GitHub's limit (item 193). He makes the key himself, at his PC, by the clicks on the private page "One key for GitHub". Advice: yes. Until then: merges go on, slower. No date.
 - **CEO-53: a second question on that same page.** It stands only there. Advice: on the page. Nothing waits for it.
 
