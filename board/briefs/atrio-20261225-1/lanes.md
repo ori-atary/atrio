@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 04:39 UTC Request 1, the small piece: both readers say FAIL (18 minutes each, 153k and 159k tokens), private records. Nothing that was refused is let through and the usual places answer as before; the new refusal is not whole yet. A fresh agent (Opus) mends it by a simpler rule; two short looks after it.
 - 2026-12-25 04:20 UTC Request 1, the small piece is built (19 minutes, 175k tokens), local. The usual places of work answer as before: 86,058 answers held against the old ones, none differs. Two fresh readers read it side by side.
 - 2026-12-25 04:01 UTC Request 1, the small piece. Contract: it only refuses more, for no seat and no sub-agent it opens anything, with the key or without; the usual places of work answer as today and a test shows it; one agent (Opus: risky, the guard), then two fresh readers; class high; local until the merge, whose full suite runs here. The way is the Architect's (/architect/4). A guess: 2 hours, 600k tokens with both readers.
 - 2026-12-25 03:56 UTC The CTO widened request 1 by one small piece (/cto/11). The Architect is asked for the way first (/tl/9).
