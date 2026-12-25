@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 00:49 UTC Request 2 has its plain rule at a8c185fee5201cff8391bc4ae21ab113b8eea29e (14 minutes, 90k tokens; the tool is 26 lines shorter; 245 tests of its own passed; of 326 records on the board it would refuse 2, both reviews of this branch). The third reader works since 00:49, told nothing of the first two.
 - 2026-12-25 00:35 UTC Request 1 is built at 34b8c763 on GuardFit's head, local, not pushed: 142 minutes, slowed by the full memory and the merge run; 163k tokens; 5,851 tests of the files that read it passed. Without the new key each answer stays as it is. Its first reader works since 00:35.
 - 2026-12-25 00:35 UTC Request 2, round 2: FAIL at fbdc15f3 (record issue-atrio-20261225-1-verdict-fbdc15f3-ae03f312.md, written by record_review.py itself: the live try passed, a second run was refused; no compaction; 29 minutes, 110k tokens). Again a user's folder path that passed, through an exception. Two rounds failed on the same place, so the rule is changed and not mended: the machine's own user name anywhere, and any users or home folder with a name after it, no exceptions; in all records of board/reviews so far that would have cost three rounds at most. A third reader follows.
 - 2026-12-25 00:05 UTC Request 2 is mended at fbdc15f307bd46e6fdcce02ac8522a4558b2daa4 (about 14 minutes, 85k tokens; 212 tests of the files that read it passed). The second reader works since 00:05, told nothing of round 1.
