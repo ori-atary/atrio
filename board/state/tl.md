@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 00:50 UTC: **booted again in place; the PC ran out of memory by hidden browsers of piece 73, all closed.** The CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted; 2.10 = three sessions, the TL builds; **the directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (`/cto/7`, text of 02:36): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new outside brief `atrio-20261225-1`; beside it only `atrio-20261225-2`.** Until the short window I write no code. Seat generation 3.
+Last event covered: 2026-12-25 00:51 UTC: **booted again in place; the PC ran out of memory by hidden browsers of piece 73, all closed.** The CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted; 2.10 = three sessions, the TL builds; **the directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (`/cto/7`, text of 02:36): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new outside brief `atrio-20261225-1`; beside it only `atrio-20261225-2`.** Until the short window I write no code. Seat generation 3.
 
 **OWED by 06:00 UTC (08:00 local) on 25 December: one line to the CTO on where the meeting window, requests 1 and 2 and the merges stand (`-2/cto/2`). The CEO sleeps; what needs the CEO waits.**
 
@@ -14,7 +14,7 @@ Last event covered: 2026-12-25 00:50 UTC: **booted again in place; the PC ran ou
    a. Parts: MERGED at 421210c6 (the Architect corrects its date).
    b. Wait (RUNS since 00:35 UTC): `issue/atrio-20261223-5-wait` 8817faeee290a9e013b5a21812296b19f73b02b3. From then on the others may use `--on-github`.
    c. Short pieces, brief `atrio-20261223-1`: short1 94f9464f15837ce53a1cb78da8be51fbbd73df4e, short2 286f44395ea4e37fa9de354dbc9b6335b97a12ea, short150 22e6e7dd2d533534e08af9272c3397a6b0ffcffd; 186 (stands on short2) and 73 when passed.
-   d. Asks1 (two small mends since 00:44 UTC, agent "Asks program", then a short look; the head changes): `issue/atrio-20261223-4-asks1` 8df22098b0c628d0a1286da2a3200ddf1d61284c, brief `atrio-20261223-4` (then P1 can be used, tell the CTO).
+   d. Asks1 (two small mends, a short look since 00:51 UTC, review-asks1b/): `issue/atrio-20261223-4-asks1` 8c61d87eb9b66280f651134418e1c0661c0bac83, brief `atrio-20261223-4` (then P1 can be used, tell the CTO).
    The panel in VS Code reads nothing that Asks1, Meeting or piece B break (looked at, lane file of `atrio-20261223-4`). The five tool changes need no second yes (`/cto/8`).
    e. Meeting: `issue/atrio-20261223-6-meeting` 49ef4708ffe5bce161086cb839cfd2d260eb6a23, brief `atrio-20261223-6`; Wait's list of known skips takes its node skip. **It changes `check.py` of the roadmap page, as 73 does: join them before the second one merges.**
    f. GuardFit (yes, `/cto/50`): c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL, brief `atrio-20261223-3`: first three live checks and a look that its push shows no open gap; a go record, if the tool asks: send the CTO branch, head, paths.
