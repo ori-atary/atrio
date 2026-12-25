@@ -26,12 +26,25 @@ permissions:
 
 jobs:
   suite:
-    name: suite (${{ matrix.os }})
+    # Each system's tests in parts, side by side. tools/check_parts.py cuts them by one rule, so a new test falls into
+    # a part by itself; the job `whole` below proves that the parts together are every test.
+    name: suite (${{ matrix.os }}, ${{ matrix.part }} of ${{ matrix.of }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - {os: ubuntu-latest, part: 1, of: 3}
+          - {os: ubuntu-latest, part: 2, of: 3}
+          - {os: ubuntu-latest, part: 3, of: 3}
+          - {os: windows-latest, part: 1, of: 5}
+          - {os: windows-latest, part: 2, of: 5}
+          - {os: windows-latest, part: 3, of: 5}
+          - {os: windows-latest, part: 4, of: 5}
+          - {os: windows-latest, part: 5, of: 5}
+          - {os: macos-latest, part: 1, of: 3}
+          - {os: macos-latest, part: 2, of: 3}
+          - {os: macos-latest, part: 3, of: 3}
     env:
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       ATRIO_PUBLIC_CHECK: '1'
@@ -46,9 +59,19 @@ jobs:
           allow-prereleases: true
       - name: Install pytest
         run: python -m pip install pytest
-      - name: Run the suite
+      # The reports stand outside the checkout, so no test that walks it sees them.
+      - name: Run this part of the suite
         shell: bash
-        run: python -m pytest skills tools -q -p no:cacheprovider --junitxml=junit.xml
+        run: |
+          mkdir -p "$RUNNER_TEMP/report"
+          python -m pytest skills tools -q -p no:cacheprovider -p tools.check_parts --part ${{ matrix.part }}/${{ matrix.of }} --ran-names "$RUNNER_TEMP/report/ran.txt" --junitxml="$RUNNER_TEMP/report/junit.xml"
+      # After the suite, so a file that cannot be collected is named by the suite's report in part 1 too.
+      - name: List the tests that exist
+        if: always() && matrix.part == 1
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/report"
+          python -m pytest skills tools -qq -p no:cacheprovider -p tools.check_parts --collect-only --all-names "$RUNNER_TEMP/report/all.txt"
       - name: Name the failed tests
         if: always()
         shell: bash
@@ -62,7 +85,7 @@ jobs:
           def esc(s):
               return s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
           try:
-              root = ET.parse("junit.xml").getroot()
+              root = ET.parse(os.path.join(os.environ["RUNNER_TEMP"], "report", "junit.xml")).getroot()
           except Exception as e:
               print("::error title=" + osn + " no junit report::" + esc("junit.xml not readable: " + str(e)[:150]))
               sys.exit(0)
@@ -79,6 +102,42 @@ jobs:
               print("::error title=" + osn + " test failed::" + esc(cls + "::" + name + " \u2014 " + first))
           print("::notice::" + str(len(bad)) + " failed in all")
           '
+      - name: Keep this part's names and times
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.os }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/report
+          # a re-run of a failed part writes the same name again
+          overwrite: true
+
+  whole:
+    # Red when a test of any system did not run or ran twice, when a part did not run, and when a part is not green.
+    name: suite (every test, once)
+    needs: suite
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          allow-prereleases: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: report-*
+          path: ${{ runner.temp }}/reports
+      - name: Hold the tests that ran against the tests that exist
+        shell: bash
+        run: python tools/check_parts.py "$RUNNER_TEMP/reports"
+      - name: Every part is green
+        if: needs.suite.result != 'success'
+        shell: bash
+        run: |
+          echo "::error::a part of the suite is not green"
+          exit 1
 
   plugins:
     # Installs the plugins from scratch local marketplaces and runs their setup steps (tools/plugin_check.py), on each

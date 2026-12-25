@@ -30,7 +30,7 @@ here changes only together with the template, on a branch, and never in a docs-o
 | `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `atrio_check.py`; the path module is also the one way the tools run git), the spend report (`atrio_spend.py`), the signing run's harness (`signing/`), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md` |
 | `install.py`, `install.ps1` | the installer | `adopting.md`, `releases.md` |
 | `plugins/`, with `tools/build_plugin.py` and `tools/plugin_check.py` | the tracked sources of the plugins (a manifest, a README, the licence), the builder that adds the skills, the check | `adopting.md`, `releases.md` |
-| `.github/workflows/check.yml` | the public check: the suite and the plugins on Ubuntu, Windows and macOS runners | `adopting.md`, "Status" |
+| `.github/workflows/check.yml` | the public check: the suite, in parts that a last job holds against the whole (`tools/check_parts.py`), and the plugins, on Ubuntu, Windows and macOS runners | `adopting.md`, "Status" |
 | `docs/`, `board/` | the architecture's record; the organisation's records | `INDEX.md`; STANDARD §13 |
 | `.claude/` | this repository's own trio: role skills, agent definitions, the guard's config, the profile | STANDARD §12 |
 
