@@ -1,0 +1,20 @@
+# The order
+
+One line for each epic and for each task without one, in the order in which they are taken. The tasks of an epic stand in the epic. Written by the CTO. The older finds, not yet tickets, are in `board/BACKLOG.md`.
+
+- T-24 the merge tool can use a read-only key
+- TE-1 ATRIO 2.10
+
+After 2.10:
+
+- T-23
+- T-21 old working copies and branches are cleared away
+
+Left 2.10 on 2026-12-25; each comes back only if it was missed in real use:
+
+- T-14 the merge tool reads the ticket
+- T-15 a task behind the command
+- T-13 the board's check knows tickets
+- T-16 the glossary's check
+
+The reading of the old backlog, once called T-19, left 2.10 with them. It has no ticket.

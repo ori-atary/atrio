@@ -87,4 +87,4 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - **Everything here is public,** commit messages and tickets too.
 
 ## Where to look
-`docs/vision.md` for the why, `docs/architecture.md` for the rules of the build, `board/BOARD.md` for what waits and what runs, `board/briefs/tasks/` for the tickets (they move to `board/tasks/`), `board/decisions/` for the rest.
+`docs/vision.md` for the why, `docs/architecture.md` for the rules of the build, `board/BOARD.md` for what waits and what runs, `board/tasks/` for the tickets, with their order in `BACKLOG.md`, `board/decisions/` for the rest.

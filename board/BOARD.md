@@ -29,7 +29,7 @@ Done items are in `board/decisions/` and this file's history.
 
 | Work | What | Where it stands |
 |---|---|---|
-| `TE-1` | ATRIO 2.10, used first and completed later (`board/briefs/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-4, T-11 and T-22 are on `main`; T-5 is being merged; T-12 is built and waits for its reader; T-6 is being built; five tasks come before the main window; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
+| `TE-1` | ATRIO 2.10, used first and completed later (`board/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-4, T-11 and T-22 are on `main`; T-5 is being merged; T-12 is built and waits for its reader; T-6 is being built; five tasks come before the main window; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
 | `T-24` | The merge tool can use the key of CEO-52 | Built; its readers read it |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | Two of five are on `main` |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |

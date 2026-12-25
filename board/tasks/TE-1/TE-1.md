@@ -4,7 +4,7 @@ tid: TE-1
 type: epic
 state: in work
 approved: [2026-12-25-directive-everything-is-a-task.md, 2026-12-25-directive-use-2-10-first-complete-it-later.md]
-tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-8, T-9, T-17, T-10, T-18, T-13, T-14, T-15, T-16, T-19]
+tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-8, T-9, T-17, T-10, T-18]
 made: 2026-12-25
 ---
 # TE-1: ATRIO 2.10
@@ -30,10 +30,10 @@ Three directives, all the CEO's: `board/decisions/2026-12-25-directive-atrio-2-1
 
 ## The order since 16:00 on 2026-12-25
 Before the CEO starts: T-5, T-6, T-12 (nearly done), then T-20, T-7, T-25, T-8, T-9. Then T-17 (the status command, the first real use), T-10, the week, T-18, the release.
-**T-13, T-14, T-15, T-16 and T-19 leave 2.10. Nobody begins them.** The Architect confirmed that nothing before the main window needs them (`atrio-20261222-22/architect/216`). They stand last in `tasks:` above until they move to `single/`, when the folder moves to `board/tasks/`.
+**T-13, T-14, T-15, T-16 and T-19 leave 2.10. Nobody begins them.** The Architect confirmed that nothing before the main window needs them (`atrio-20261222-22/architect/216`). They stand in `single/`; T-19 has no ticket.
 
 ## Tasks without a ticket yet
-T-17 the status command (first its own meeting; what is approved of it stands in the third directive; the design of 2026-12-23: `docs/consults/atrio-20261222-22-5.md`); T-18 other projects get it; T-19 the old backlog is read through; T-10 the three bugs (three tickets once somebody has looked). Each gets its must-haves before it comes among the next ten.
+T-17 the status command (first its own meeting; what is approved of it stands in the third directive; the design of 2026-12-23: `docs/consults/atrio-20261222-22-5.md`); T-18 other projects get it; T-10 the three bugs (three tickets once somebody has looked). Each gets its must-haves before it comes among the next ten.
 T-5, T-7 and T-15 change the same file: never two Team Leads on them.
 No release between T-9 and T-18: in that time `main` holds the new standard beside the old templates.
 T-25 was added by the CTO on 2026-12-25: T-9 cannot be green without it.
