@@ -5,10 +5,11 @@ brief: atrio-20261225-1
 ---
 # Directive: ATRIO 2.10
 
-**The CEO's final word,** three times, in the CTO's window:
+**The CEO's final word,** four times, in the CTO's window:
 - 2026-12-25 02:27 local, on the first text: "ship it, this is the final word".
 - 2026-12-25 02:36 local, on the changed points 2, 4, 5, 7 and "Between meetings": "ship it, while preserving the mechanism of atrio-status and the ability of the already supported vscode capeability of differentiating decisions waiting for ceo on the ceo page, which i can task-asynchonrically provide my view and agenda on required answers and stuff".
 - 2026-12-25 02:47 local, on "The structure" in point 4: "ship it".
+- 2026-12-25 02:51 local, on "More Team Leads" in point 6: "ship it".
 
 This is the text in force; the earlier ones are in this file's history. Where an older sentence below says less than a changed one, the changed one counts.
 
@@ -24,7 +25,7 @@ This is the text in force; the earlier ones are in this file's history. Where an
 3. **The project file.** One short, dated, true file: what the project is, how it hangs together, what's decided, dropped and open. The meeting starts from it.
 4. **The meeting's papers.** During the meeting the CTO keeps **Meeting notes X**, with what the CEO marks as important: "it is important to me", "we must", "the core is". Notes are not orders. Before the end he presents the **Executive summary X**: what we want, what is decided, what he added himself, what is still open. The CEO approves it, fixes it or argues. The notes and summaries stay private, on the CEO's PC. Only the approved directive and the brief go into the project, without anything personal. **The structure.** The agenda and the Executive summary X follow the CEO's structure: Title; Background; Assumptions and principles, only where they help; What; So what; Now what. What, So what and Now what can have groups of their own, such as decided, open, actions and not now. What the CTO added himself is marked where it stands.
 5. **The final word is "ship it".** It makes the summary the directive. Only then does it go into the project file, the docs and **Brief X** for the Team Lead. The brief carries the summary word for word and adds only what is needed to build it. Work already running goes on, unless the new directive contradicts it. Then that work stops at once, and the CTO says what happens to what was already built. If a meeting ends without a final word, nothing has changed and the last directive still stands.
-6. **The work.** The Team Lead builds. The Architect designs first what is risky or large. Every code change gets a fresh look, short for normal work, twice for risky work.
+6. **The work.** The Team Lead builds. The Architect designs first what is risky or large. Every code change gets a fresh look, short for normal work, twice for risky work. **More Team Leads.** When work can run side by side, the CTO may ask the CEO for a further Team Lead, saying what for, for how long, and the one line to type. The CEO opens the window and tells the CTO, who then gives that Team Lead a brief of their own. Two Team Leads never work on the same code at the same time. Merges still go in one at a time. When the brief is done, the CTO says that the window can be closed.
 7. **The end.** Wish, tests and review stand together in one pull request. Nobody waits there. "Ship it" covers normal work through to the merge. For ATRIO's own rules and for releases, the CEO sees the finished result and says yes once more.
 8. **Trust.** Each project has one page: what makes its code testable, mergeable, trustworthy. Ori helps write it once, in depth.
 
