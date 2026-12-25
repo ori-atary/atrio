@@ -40,6 +40,17 @@ TYPES = ("epic", "feature", "bug", "cleanup", "docs", "research")
 STATES = ("planned", "in work", "built", "achieved", "missed", "dropped")
 MET = ("built", "achieved", "missed")  # the work a task needs is there; only missed did not reach its key results
 DONE = MET + ("dropped",)  # nothing is left to do
+ANY = STATES + (None,)  # None: a listed number without a ticket
+# The one table of states. For a ticket's state: (the states its tasks may have, when it is an epic;
+#                                                  the states a task it needs may have, when it is a task)
+STATE_ALLOWS = {
+    "planned": (ANY, ("planned", "in work") + MET + (None,)),
+    "in work": (ANY, MET),
+    "built": (DONE, MET),
+    "achieved": (DONE, MET),
+    "missed": (DONE, ANY),
+    "dropped": (DONE, ANY),
+}
 TASK_ONLY = ("helps", "size", "risky", "needs", "area", "not")
 KNOWN = ("kind", "tid", "type", "state", "private", "made", "tasks", "approved",
          "waits", "went", "was", "seat") + TASK_ONLY  # the fourth line's last four: a later program writes them
@@ -60,7 +71,8 @@ _MARKER = re.compile(r"^\s*(?:(?:[-*]|[0-9]+[.)])\s+)?(?:\[[ xX]\]\s*)?")
 # a whole line or value left in angle brackets is not filled in; a web address in them is not a gap
 _GAP = re.compile(r"<(?!https?://[^\s<>]+>\Z)[^<>]*>\Z", re.I)
 _EMPTY = re.compile(r"\s*(?:(?:[-*+]|[0-9]+[.)])\s*)?(?:\[[ xX]?\])?\s*\Z")  # a list mark or a box, and no words
-_CONTROL = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f]")  # every control character but the tab
+# every control character but the tab, and what turns the text's direction or breaks a line as one would
+_CONTROL = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]")
 _ITEM = re.compile(r"\s*[0-9]+[.)]\s+(.*)\Z")
 _LISTED = re.compile(r"\s*(?:(?:[-*]|[0-9]+[.)])\s+)?(?:\[[ xX]\]\s*)?[*`\[]*(TE?-[1-9][0-9]{0,8})(?![0-9A-Za-z_])")
 
@@ -89,9 +101,13 @@ def is_gap(line):
     return bool(_GAP.match(_MARKER.sub("", line).strip()))
 
 
+def is_ticket_name(name):
+    return name.endswith(".md") and bool(_TID.match(name[:-len(".md")]))
+
+
 def visible(line):
     """The line with its control characters written out, so that none acts on the terminal."""
-    return _CONTROL.sub(lambda m: "\\x%02x" % ord(m.group()), line)
+    return _CONTROL.sub(lambda m: ("\\x%02x" if ord(m.group()) < 256 else "\\u%04x") % ord(m.group()), line)
 
 
 # ------------------------------------------------------------------------------------------------------ reading
@@ -194,14 +210,20 @@ class Board:
         if not os.path.isdir(folder):
             raise Stop("there is no folder %s: make it, or name another with --folder" % folder)
         self.folder = folder
-        self.tickets = []
+        self.tickets, self.notes = [], []
         for here, folders, files in os.walk(folder):
             folders.sort()
-            for name in sorted(files):
-                if name.endswith(".md") and name != BACKLOG:
-                    path = os.path.join(here, name)
-                    self.tickets.append(Ticket(path, os.path.relpath(path, folder).replace(os.sep, "/")))
-        self.tickets.sort(key=lambda t: (t.tid[:2] != "TE", number(t.tid) if _TID.match(t.tid) else 0, t.where))
+            for name in sorted(folders + files):
+                path = os.path.join(here, name)
+                where = os.path.relpath(path, folder).replace(os.sep, "/")
+                if name in folders:
+                    if is_ticket_name(name):
+                        self.notes.append("note: %s: is a folder, not a ticket" % where)
+                elif is_ticket_name(name):
+                    self.tickets.append(Ticket(path, where))
+                elif where != BACKLOG:
+                    self.notes.append("note: %s: not a ticket by its name, so it is not read" % where)
+        self.tickets.sort(key=lambda t: (not t.epic, number(t.tid), t.where))
         self.by_id = {}
         for ticket in self.tickets:
             self.by_id.setdefault(ticket.tid, ticket)
@@ -245,7 +267,7 @@ def _field_faults(ticket):
     elif tid != ticket.stem:
         out.append(("tid", "is %s, and the file is named %s.md" % (tid, ticket.stem)))
     one_of("type", TYPES)
-    if head.get("type") in TYPES and _TID.match(ticket.tid) and (head["type"] == "epic") != ticket.epic:
+    if head.get("type") in TYPES and (head["type"] == "epic") != ticket.epic:
         out.append(("type", "is %s, and the number is %s: an epic is TE-<n>" % (head["type"], ticket.tid)))
     one_of("state", STATES)
     if "private" in head:
@@ -369,19 +391,25 @@ def _circles(board):
 
     after = {tid: reached(tid) for tid in board.by_id}
     groups = []
-    for tid in sorted(after, key=lambda t: (number(t) if _TID.match(t) else 0, t)):
+    for tid in sorted(after, key=number):
         if tid in after[tid] and not any(tid in group for group in groups):
-            groups.append([tid] + sorted((o for o in after[tid] if o != tid and tid in after.get(o, ())), key=number_or))
+            groups.append([tid] + sorted((o for o in after[tid] if o != tid and tid in after.get(o, ())), key=number))
     return groups
 
 
-def number_or(tid):
-    return (number(tid), tid) if _TID.match(tid) else (0, tid)
+def _state(board, tid):
+    """The state of `tid`'s ticket; None when it has none."""
+    ticket = board.by_id.get(tid)
+    return None if ticket is None else ticket.state
+
+
+def _said(state):
+    return "without a ticket" if state is None else state or "without a state"
 
 
 def faults(board, project):
     """(the faults, the plain notes), one line each."""
-    out, notes = [], []
+    out, notes = [], list(board.notes)
 
     def add(tid, field, what):
         line = "%s: %s: %s" % (tid, field, what)
@@ -389,7 +417,7 @@ def faults(board, project):
             out.append(line)
 
     for ticket in board.tickets:
-        name = ticket.tid if _TID.match(ticket.tid) else ticket.where
+        name = ticket.tid
         for field, what in _field_faults(ticket):
             add(name, field, what)
         notes += ["note: %s: unknown field `%s`" % (name, key) for key in ticket.head if key not in KNOWN]
@@ -405,15 +433,14 @@ def faults(board, project):
             add(name, "place", "a task's ticket is in an epic's folder or in %s/, not %s" % (SINGLE, ticket.where))
         if ticket.broken:
             continue
+        tasks_may, needs_may = STATE_ALLOWS.get(ticket.state, (ANY, ANY))  # a wrong state is a fault already
         if ticket.epic:
             for field, what in _approval_faults(project, ticket):
                 add(name, field, what)
-            if ticket.state == "achieved":
-                for tid in ticket.tasks():
-                    other = board.by_id.get(tid)
-                    if other is None or other.state not in DONE:
-                        add(name, "state", "is achieved, and %s is %s" % (
-                            tid, "without a ticket" if other is None else other.state or "without a state"))
+            for tid in ticket.tasks():
+                state = _state(board, tid)
+                if state not in tasks_may:
+                    add(name, "state", "is %s, and %s is %s" % (ticket.state, tid, _said(state)))
             continue
 
         helps = ticket.head.get("helps", "")
@@ -431,16 +458,15 @@ def faults(board, project):
                 add(name, "helps", "%s names no key result: %s has %d" % (helps, epic.tid, len(epic.items())))
         for need in ticket.needs():
             listed = any(need in epic.tasks() for epic in board.epics())
-            other = board.by_id.get(need)
+            state = _state(board, need)
             if need == ticket.tid:
                 add(name, "needs", "names itself")
-            elif is_epic_id(need) and (need == ticket.folder
-                                       or any(e.tid == need and ticket.tid in e.tasks() for e in board.epics())):
-                add(name, "needs", "%s is its own epic" % need)
-            elif other is not None and other.state == "dropped" and ticket.state not in DONE:
-                add(name, "needs", "%s is dropped" % need)
-            elif need not in board.by_id and not listed and need not in (board.backlog or []):
+            elif is_epic_id(need):
+                add(name, "needs", "%s is an epic: name the task of that epic that must be built" % need)
+            elif state is None and not listed and need not in (board.backlog or []):
                 add(name, "needs", "%r is no ticket and is in no list" % need)
+            elif state not in needs_may:
+                add(name, "needs", "%s is %s, and this task is %s" % (need, _said(state), ticket.state))
 
     where = {}
     for epic in board.epics():
@@ -457,7 +483,7 @@ def faults(board, project):
         if len(places) > 1:
             add(tid, "order", "is listed twice: in %s" % " and in ".join(places))
     for ticket in board.tickets:
-        if ticket.tid in where or not _TID.match(ticket.tid):
+        if ticket.tid in where:
             continue
         if is_epic_id(ticket.folder) and not ticket.epic:
             add(ticket.tid, "order", "is in no list: add it to %s's tasks" % ticket.folder)
@@ -500,7 +526,7 @@ def _waits(board, ticket):
 
 def _row(board, ticket, say_state=False):
     helps = _HELPS.match(ticket.head.get("helps", ""))
-    words = [ticket.tid, ticket.title or "(no title)",
+    words = [ticket.tid, ticket.title.replace("|", "\\x7c") or "(no title)",  # a bar parts the columns
              "size %s" % (ticket.head.get("size") or "not said")]
     if ticket.head.get("risky") != "no":
         words.append("risky" if ticket.head.get("risky") == "yes" else "risk not said")
@@ -578,6 +604,9 @@ def show_task(board, ticket):
             out += ["", "%s: %s" % (part, HELD)]
         elif part in ticket.parts:
             out += ["", part + ":"] + ticket.parts[part]
+    others = [p for p in ticket.parts if p not in MUST_PARTS + FULL_PARTS]
+    if others:
+        out += ["", "not printed here, read %s: %s" % (ticket.where, ", ".join(others))]
     return out
 
 
@@ -608,7 +637,9 @@ def show(board, tid=None):
 
 def may_write(project):
     """Raise Stop unless this shell may make a ticket: the CTO's window, told by the seat files as the asks do."""
-    if "/.worktrees/" in project.replace("\\", "/") + "/":
+    own, common = (os.path.normcase(os.path.realpath(os.path.join(project, line)))
+                   for line in _git(project, "rev-parse", "--git-dir", "--git-common-dir").splitlines())
+    if own != common:
         raise Stop("this is a worktree: tickets are made in the main checkout (--project)")
     try:
         import atrio_guard  # the one reader of seat files
@@ -645,7 +676,8 @@ def next_number(project, folder, prefix):
         raise Stop("this is a shallow clone: the used numbers are not all in its history")
     _git(project, "rev-parse", "--verify", "HEAD")
     history = _git(project, "-c", "core.quotePath=false", "log", "--all", "--full-history", "-m", "-p",
-                   "--no-renames", "--no-color", "--no-ext-diff", "--no-textconv", "--format=", "--",
+                   "--no-renames", "--no-color", "--no-ext-diff", "--no-textconv", "--text", "--no-relative",
+                   "--format=", "--",
                    os.path.realpath(folder), *NUMBERED)
     seen = [re.sub(r"(?m)^[+-]", " ", history)]
     for here, _, files in os.walk(folder):
@@ -843,7 +875,7 @@ def new(project, folder, kind, title, epic=None, approved=None):
         if listed is not None:
             try:
                 _replace(home, listed)
-            except OSError as exc:
+            except BaseException as exc:  # an interrupt takes the ticket back too
                 why = "%s/%s.md could not be written (%s)" % (epic, epic, type(exc).__name__)
                 try:
                     os.remove(path)

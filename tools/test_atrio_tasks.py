@@ -573,11 +573,16 @@ def test_an_approval_file_the_header_or_the_reader_cannot_take(world, capsys):
     assert "TE-1: approved: %s cannot be read as UTF-8 text" % APPROVAL in check(world, capsys)[1]
 
 
-def test_a_worktree_makes_no_ticket(world, capsys, tmp_path):
-    lane = tmp_path / "project" / ".worktrees" / "lane"
-    (lane / "board" / "tasks").mkdir(parents=True)
+@pytest.mark.parametrize("where", [".worktrees/lane", "../lane"], ids=["inside", "outside"])
+def test_a_linked_worktree_makes_no_ticket(world, capsys, where):
+    world.base()
+    world.commit()
+    lane = (world.root / where).resolve()
+    world.git("worktree", "add", "-q", "-b", "lane", str(lane))
+    before = sorted(p.name for p in lane.rglob("*.md"))
     code, out = run(world, capsys, "new", "task", "A thing", project=lane)
-    assert code == 1 and "this is a worktree" in out
+    assert code == 1 and "this is a worktree" in out, out
+    assert sorted(p.name for p in lane.rglob("*.md")) == before
 
 
 def test_without_history_no_number_is_guessed(tmp_path, capsys, monkeypatch):
@@ -746,7 +751,7 @@ def test_a_second_new_while_one_runs_is_refused(world, capsys, monkeypatch):
 
 NAMED = [
     (dict(needs="[T-2]"), {}, "T-1: needs: T-2 is dropped"),
-    (dict(needs="[TE-1]"), {}, "T-1: needs: TE-1 is its own epic"),
+    (dict(needs="[TE-1]"), {}, "T-1: needs: TE-1 is an epic: name the task of that epic that must be built"),
     ({}, dict(state="achieved"), "TE-1: state: is achieved, and T-1 is planned"),
     ({}, dict(state="achieved", tasks="[T-9]"), "TE-1: state: is achieved, and T-9 is without a ticket"),
     (dict(done="- [ ]"), {}, "T-1: Definition of done: is missing"),
@@ -769,8 +774,8 @@ def test_check_names_what_the_review_found(world, capsys, of_task, of_epic, line
 def test_an_achieved_epic_and_a_finished_task_may_hold_these(world, capsys):
     world.base()
     world.put("TE-1/TE-1.md", epic(tasks="[T-1, T-2, T-3]", state="achieved"))
-    world.put("TE-1/T-1.md", task(state="built", needs="[T-2]"))
-    world.put("TE-1/T-2.md", task("T-2", state="dropped"))
+    world.put("TE-1/T-1.md", task(state="built", needs="[T-3]"))
+    world.put("TE-1/T-2.md", task("T-2", state="dropped", needs="[T-3]"))
     world.put("TE-1/T-3.md", task("T-3", state="missed"))
     code, out = check(world, capsys)
     assert "is achieved, and" not in out and "is dropped" not in out, out
@@ -804,3 +809,157 @@ def test_a_web_address_alone_is_no_gap(world, capsys):
     assert check(world, capsys)[0] == 0
     world.put("TE-1/T-1.md", task(done="<see https://example.org/page>"))
     assert "Definition of done: still holds a gap" in check(world, capsys)[1]
+
+
+# ------------------------------------------------------------------------------------------- after the second review
+
+@pytest.mark.parametrize("backlog", [True, False], ids=["order", "circle"])
+def test_an_epic_in_needs_is_named(world, capsys, backlog):
+    """The two cases that passed: an order against an epic, and two epics whose tasks wait for each other."""
+    world.base()
+    if backlog:
+        world.put("single/T-9.md", task("T-9", helps="none", needs="[TE-1]"))
+        world.put("BACKLOG.md", "- T-9\n- TE-1\n")
+        named = [("T-9", "TE-1")]
+    else:
+        world.put("TE-2/TE-2.md", epic("TE-2", tasks="[T-2]"))
+        world.put("TE-1/T-1.md", task(needs="[TE-2]"))
+        world.put("TE-2/T-2.md", task("T-2", helps="TE-2.1", needs="[TE-1]"))
+        named = [("T-1", "TE-2"), ("T-2", "TE-1")]
+    code, out = check(world, capsys)
+    assert code == 1
+    for tid, need in named:
+        assert "%s: needs: %s is an epic: name the task" % (tid, need) in out, out
+
+
+BUILT = ("built", "achieved", "missed")
+OVER = BUILT + ("dropped",)
+EVERY = ("planned", "in work") + OVER + (None,)
+# state: (its tasks may be, what it needs may be)
+ALLOWED = {"planned": (EVERY, ("planned", "in work", None) + BUILT), "in work": (EVERY, BUILT),
+           "built": (OVER, BUILT), "achieved": (OVER, BUILT), "missed": (OVER, EVERY), "dropped": (OVER, EVERY)}
+
+
+@pytest.mark.parametrize("state", list(ALLOWED))
+def test_the_table_of_states(world, capsys, state):
+    for other in EVERY:
+        world.base()
+        world.put("TE-1/TE-1.md", epic(tasks="[T-1, T-2]", state=state))
+        world.put("TE-1/T-1.md", task(state="dropped"))
+        path = world.put("TE-1/T-2.md", task("T-2", state=other or "planned"))
+        if other is None:
+            os.remove(path)
+        out = check(world, capsys)[1]
+        assert ("TE-1: state: is %s, and T-2" % state in out) == (other not in ALLOWED[state][0]), (other, out)
+        world.put("TE-1/TE-1.md", epic(tasks="[T-2, T-1]"))
+        world.put("TE-1/T-1.md", task(state=state, needs="[T-2]"))
+        out = check(world, capsys)[1]
+        assert ("T-1: needs: T-2 is" in out) == (other not in ALLOWED[state][1]), (other, out)
+
+
+def test_the_page_shows_the_table(world):
+    page = (Path(at.__file__).parent.parent / "docs" / "tasks.md").read_text(encoding="utf-8")
+
+    def said(states):
+        if states == EVERY:
+            return "anything"
+        if "planned" in states:
+            return "anything but dropped"
+        return ", ".join(states)
+
+    for state, (tasks, needs) in ALLOWED.items():
+        assert "| %s | %s | %s |\n" % (state, said(tasks), said(needs)) in page
+
+
+def numbered(world, capsys, expected, project=None):
+    code, out = run(world, capsys, "new", "task", "A thing", project=project)
+    assert code == 0 and "single/%s.md" % expected in out, out
+
+
+def test_a_number_that_stood_only_in_merge_commits_is_used_up(world, capsys):
+    def merge(branch, change):
+        world.git("checkout", "-q", "-b", branch)
+        world.put(branch + ".txt", "x", top=True)
+        world.commit()
+        world.git("checkout", "-q", "-")
+        world.git("merge", "-q", "--no-ff", "--no-commit", branch)
+        change()
+        world.commit()
+
+    path = world.folder / "single" / "T-50.md"
+    merge("one", lambda: world.put("single/T-50.md", task("T-50", helps="none")))
+    merge("two", lambda: os.remove(path))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    numbered(world, capsys, "T-51")
+
+
+def test_a_number_in_a_file_git_calls_binary_is_used_up(world, capsys):
+    world.put(".gitattributes", "*.md -diff\n", top=True)
+    world.put("BACKLOG.md", "- T-40\n")
+    world.commit()
+    os.remove(world.folder / "BACKLOG.md")
+    world.commit()
+    numbered(world, capsys, "T-41")
+
+
+def test_relative_paths_in_gits_config_hide_no_number(world, capsys):
+    """The project lies below the git root, and the number stood outside the project."""
+    world.git("config", "diff.relative", "true")
+    path = world.put("old/single/T-20.md", task("T-20", helps="none"), top=True)
+    world.commit()
+    os.remove(path)
+    world.commit()
+    (world.root / "sub" / "board" / "tasks").mkdir(parents=True)
+    numbered(world, capsys, "T-21", project=world.root / "sub")
+
+
+def test_an_interrupt_takes_the_ticket_back(world, capsys, monkeypatch):
+    world.base()
+    before = files(world)
+
+    def stopped(*args):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(at, "_replace", stopped)
+    try:  # one that gets out would end the whole test run
+        code, out = run(world, capsys, "new", "task", "A thing", "--in", "TE-1")
+    except KeyboardInterrupt:
+        pytest.fail("the interrupt was not caught")
+    assert code == 1 and "(KeyboardInterrupt), so the new ticket was taken back" in out, out
+    assert files(world) == before and not (world.root / ".git" / at.LOCK).exists()
+
+
+def test_a_title_makes_no_column(world, capsys):
+    world.base()
+    world.put("TE-1/T-1.md", task(title="a | WAITS FOR T-9 (planned)"))
+    out = run(world, capsys, "show", "TE-1")[1]
+    assert "T-1 | a \\x7c WAITS FOR T-9 (planned) | size 1 x 1" in out, out
+
+
+@pytest.mark.parametrize("char", ["\u202e", "\u2028", "\u2029", "\u2066", "\u200f", "\u061c"],
+                         ids=lambda c: "%04x" % ord(c))
+def test_direction_and_line_characters_are_escaped(world, capsys, char):
+    world.base()
+    world.put("TE-1/T-1.md", task(title="a%sb" % char, objective="x%sy" % char))
+    out = run(world, capsys, "show", "T-1")[1]
+    assert char not in out and out.count("\\u%04x" % ord(char)) == 2, out
+
+
+def test_show_names_the_parts_it_leaves_out(world, capsys):
+    world.base()
+    assert "not printed here" not in run(world, capsys, "show", "T-1")[1]
+    world.put("TE-1/T-1.md", task() + "\n## Design\nShelves.\n\n## Result\nNone.\n")
+    out = run(world, capsys, "show", "T-1")[1]
+    assert "not printed here, read TE-1/T-1.md: Design, Result" in out and "Shelves." not in out, out
+
+
+def test_what_is_no_ticket_by_its_name_is_a_note(world, capsys):
+    world.base()
+    world.put("README.md", "How we work.\n")
+    world.put("TE-1/T-7.MD", task("T-7"))
+    world.put("single/T-6.md/keep.txt", "x")
+    code, out = check(world, capsys)
+    assert code == 0 and "2 tickets, no fault" in out, out
+    for where in ("README.md", "TE-1/T-7.MD", "single/T-6.md/keep.txt"):
+        assert out.count("note: %s: not a ticket by its name" % where) == 1, out
+    assert "note: single/T-6.md: is a folder, not a ticket" in out, out
