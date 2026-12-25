@@ -29,13 +29,13 @@ Done items are in `board/decisions/` and this file's history.
 
 | Work | What | Where it stands |
 |---|---|---|
-| `TE-1` | ATRIO 2.10, 21 tasks (`board/briefs/tasks/TE-1/TE-1.md` holds the order) | T-1, T-3 and T-11 are on `main`; T-2 and T-4 are opened, their live use is being shown; T-5 is built and waits for its merge; T-6 is being built; T-22 is with a reader |
+| `TE-1` | ATRIO 2.10, 21 tasks (`board/briefs/tasks/TE-1/TE-1.md` holds the order) | T-1, T-3 and T-11 are on `main`; T-4 is built and was shown live; T-2 is opened and is shown live next; T-5 is built and waits for its merge; T-6 is being built; T-22 is with a reader |
 | `T-24` | The merge tool can use the key of CEO-52 | Being built |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | Two of five are on `main` |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
 | `atrio-20261222-22` | The Architect's designs and the words of 2.10 | The words have the CEO's yes; they wait for the main window |
 
-Merges are held since 14:35 for the short `/atrio` window. They go on once the Team Lead has booted again and the public check on `c885737d` is green.
+Merges go on since 15:20 (`atrio-20261225-1/cto/19`).
 
 Not now, by the directive: the team engine (`atrio-20261223-1`), the long test (`atrio-20261222-24`), the public trial (`atrio-20261224-2`, `-3`), our own new test (item 187), the clean repository (item 189).
 

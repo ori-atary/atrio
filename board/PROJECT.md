@@ -48,7 +48,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 **Done for 2.10**
 - The meeting window is on `main`, and its hands were tied when it was opened live for the first time.
 - A program records each review (T-3). A program reads the tickets and checks them (T-11).
-- The Team Lead may build, the CTO may keep the CEO's page and this file, and further Team Leads can be opened: the lines are in, their first live use is not yet seen.
+- The Team Lead may build, the CTO may keep the CEO's page and this file, and further Team Leads can be opened: the lines are in; the CTO's part was seen live, the other two not yet.
 
 **In work**
 - The search for private text before each merge (T-22), the two readers of risky work in the merge tool (T-6), a read-only key for the merge tool (T-24). T-5, on the end of a turn, is built and waits for its merge.
