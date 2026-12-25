@@ -45,7 +45,8 @@ untracked settings; no tracked file holds it.
   - a call with an `agent_type` gets the sub-agent rules, exactly as `subagent` gives them. An `agent_type` that
     is not text is no sub-agent's name: such a call is placed as a window's, after the same check of the project
     root that `subagent` makes (since `93e2413`);
-  - any other call of a kind the guard judges (a file tool, a command, a spawn, a message) is placed by the seat
+  - any other call of a kind the guard judges (a file tool, a command, a spawn, a message, and a tool it does not
+    know whose input carries a path or a command: "A tool the guard does not know") is placed by the seat
     lookup (`docs/seat-files.md`, "How the guard reads them"). The window that holds a seat gets that seat's role
     rules. A window a newer one replaced is refused as a non-holder. A window no seat file names passes;
   - a call of any other kind (a Read, a search) passes without the seat files being read.
@@ -71,6 +72,14 @@ either form, unless the list names it. An entry gets only the calls its hook's m
 `session` hook matches every tool, but a role skill's own `role` hook lists its tools, and `Monitor` is not among
 them, so without the `session` hook, or when no seat file names the window, a role window's `Monitor` call
 is not judged.
+
+**A tool the guard does not know** is judged by the shape of its input (backlog item 173), for a role and for a
+sub-agent. A `file_path` or a `notebook_path` is judged as a file tool's is; a `command` as a command tool's, with
+Bash's reading; an input with both, as both. The tools that only read pass with their path: `Read`, `NotebookRead`,
+`Grep`, `Glob`, `LS` and `LSP`. `apply_patch` is refused by name: it names its files in a text the guard does not
+read. A call with no `tool_name` or no `session_id` is refused. A sub-agent's other rules (its `tools` list, the
+outward and connector tools) stand first. As above, a role skill's own `role` hook gets only the tools it lists, so
+for an unlisted tool the `session` hook is what judges a role window.
 
 - A role's Write, Edit, MultiEdit and NotebookEdit only on its `write_allowlist` (exact case), never on a governing or
   CEO-gated path. Held: I1, I2, I6. Strength: enforced for the file tools.
@@ -104,7 +113,7 @@ is not judged.
     worktree folder included, removals and moves included. A write to a name the guard cannot place (outside the
     closed name set, such as `docs/a.`, or on Windows a UNC name) is refused wherever it points. So a helper writes
     by a plain full path outside the repository. A relative name, even after `cd <scratch>`, is read against the session
-    folder and refused.
+    folder and refused, except where the command begins in a folder ("Shell writes to a governing path").
   - It never commits, pushes or merges, and its git is an allow list of read-only forms (finding 10 of the v2.7.1
     review; the deny list before it let `git rm`, `git add`, `git branch -f` and the like through). It runs
     `status`, `log`, `show`, `diff`, `blame`, `annotate`, `grep`, `ls-files`, `ls-tree`, `rev-parse`, `rev-list`,
@@ -151,7 +160,8 @@ is not judged.
   where the config's `records` key names one. A malformed `records` key denies such a type every shell call, with
   the reason, until the config is right. Held: I3, I6. Strength: enforced for the file tools; commands: drift guard.
 - A worker (and a sub-agent type the config does not name) runs no `git merge`, `gh pr merge` or `merge.py`, and
-  pushes in one form only: `git push [-u|--set-upstream] origin <branch>`, optionally after any git options
+  pushes in one form only: `git push [-u|--set-upstream] origin <branch>`, with `-q` or `--quiet` anywhere among
+  them if wanted, optionally after any git options
   (`-C <folder>`, `-c k=v`; the scanner skips them all) and followed by redirects, where the branch is a literal plain
   name (letters, digits, `/`, `-`, `_`, `.`) that is not the integration branch (case-folded), `HEAD`, `refs/...` or a
   `..` name. Every other push is refused with that form in
@@ -206,6 +216,13 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
 (`skills/compaction-roleopt/test_roleopt_profile_contract.py`, `tools/test_atrio_profile.py`).
 
 ## Named limits
+
+- **A role's connector (`mcp__*`) tool is not judged by its input:** its `path` often names nothing on this disk. A
+  sub-agent is refused a connector tool that its entry does not list.
+- **A tool that writes through another key** than `file_path`, `notebook_path` or `command` (`path`, `filePath`, a
+  script's text) passes a role, and a sub-agent without a `tools` list.
+- **A tool in no list that only reads its `file_path`** is judged as a writer: a reviewer is refused it inside the
+  repository, and a role off its `write_allowlist`.
 
 - **The forbidden forms' off switch is writable by those they bind.** The profile is outside every repository, so no
   guard covers a write to it: a role's or a worker's file tool can edit or remove the entry. The rule stops drift,
@@ -377,9 +394,20 @@ determined agent.
   A target may be relative, absolute in Windows form, with forward slashes, or as a Git Bash `/d/...` path. A
   relative target is read against the hook's `cwd` and against every literal `cd` (or `Set-Location`) target in the
   same line (`cd`, `pushd`, `Set-Location`, `Push-Location`), and refused if any reading is protected; so
-  `cd .claude && echo x > atrio.json` is refused, and so is `cd <scratch> && echo x > CLAUDE.md`, because the `cwd`
-  reading is protected too. That is kept on purpose: a `cd` in the line may not run first. The reason for a relative
-  name says it was read against the session folder; a full path outside the repository, such as in scratch, passes.
+  `cd .claude && echo x > atrio.json` is refused, and so is `cd <scratch>; echo x > CLAUDE.md`, because the `cwd`
+  reading is protected too. That is kept on purpose: a `cd` in the line may not run first (the one form read
+  otherwise is the next bullet's). The reason for a relative name says it was read against the session folder; a full
+  path outside the repository, such as in scratch, passes.
+- **A command that begins in a folder** (backlog item 172) is read against that folder alone, in every reading of it:
+  a Bash or Monitor command that starts `cd <full literal path> &&`, to a folder that exists, with no other change of
+  folder anywhere in it. The path is a drive path or an absolute one; bare, it holds no backslash (Bash would drop it,
+  the `cd` would fail, and what follows a later `;` would run in the old folder); in quotes it may. The usual reading
+  stays when the rest holds `cd`, `pushd`, `popd` or their PowerShell names, `eval`, `source` or `.`, `env -C`,
+  `--chdir`, `-execdir` or `-okdir`, even as a word of a text, or a lone `&` (what stands before it runs apart, the
+  `cd` with it), and with `;`, `||` or a new line in place of the `&&`, a variable or a relative path, and in
+  PowerShell. It stays too where a move or a copy in the command (`mv`, `cp` and their kin) writes to the main
+  checkout or a path in it, a worktree included. A `settings.local.json` stays refused everywhere. Limits, named: a change of folder written so that
+  none of these words shows, and a folder removed between the guard's check and the shell's `cd`.
 - **Folders:** `rm`, `mv`, `Remove-Item`, `Move-Item` and the renames (`Rename-Item`, `rni`, `ren`, `rename`) are also
   refused on a folder or file that holds protected files (`rm -rf skills/atrio`, `mv .claude ...`, `Rename-Item
   skills/atrio old`; for a move or a rename, the source, not the destination; a folder on the way to a pattern such as
