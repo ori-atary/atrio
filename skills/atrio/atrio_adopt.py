@@ -49,7 +49,7 @@ import sys
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))  # through the installer's link to the files
-UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py", "atrio_asks.py")
+UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py", "atrio_asks.py", "atrio_log.py")
 COPY_DIR = (".claude", "atrio", "tools")
 RECORD = "upstream.json"
 UPSTREAM = "https://github.com/ori-atary/atrio"
@@ -75,6 +75,7 @@ TEMPLATES = (
     ("state.md", "board", "state/{role}.md", True),
     ("architecture.md", "project", "docs/architecture.md", False),
     ("brief.md", "board", "templates/brief.md", False),
+    ("decision.md", None, None, False),
     ("lanes.md", "board", "templates/lanes.md", False),
     ("consult.md", "board", "templates/consult.md", False),
     ("review.md", "board", "templates/review.md", False),

@@ -2,7 +2,7 @@
 
 The check lives beside the guard, as one unit with it: the guard (`atrio_guard.py`), its paths module
 (`atrio_paths.py`), the merge tool (`merge.py`) and the check. In this repository they are in `tools/`. In an
-adopting project `/atrio` copies the four, and the asks' program `atrio_asks.py`, into `.claude/atrio/tools/`
+adopting project `/atrio` copies the four, the asks' program `atrio_asks.py` and the decision log's `atrio_log.py`, into `.claude/atrio/tools/`
 (`skills/atrio/atrio_adopt.py`, since 2026-12-14); so far that has run in a scratch project and in the tests'
 fixtures, and in no real project. Run it from the copy:
 
@@ -139,7 +139,7 @@ the intake's. `/atrio` fills it at the intake: how it does so is lane K's.
 | An ask to the CEO | `kind: ask` and an `id` that starts `CEO-` | what `atrio_asks.py` holds of an ask (below, "The asks"): its keys, its parts in their order, none blank, and the file's name as its ID |
 | A request's file | `kind: request` and a `request` key (a decision file of `kind: request` has none) | `request` (the file's name), `state`, `asked`, `briefs`, `private`; a title; "What was asked", "Why", "Done when" and "Result" |
 | A review record | a `verdict`, `stage` or `must_fix` key in its header, or a title that starts "# Review:" | the header as the merge tool reads and counts it (the check calls the merge tool's own reader); a title with the header's branch and the first eight characters of its head; "What this change does" and "Read"; a "Stage 1" line that opens with Pass or Fail and agrees with the verdict; the headings "Must fix", "Should fix", "Nice to have" and "Evidence", the first and the last never empty ("None" where there is nothing); "Not checked"; a closing verdict line with the header's word and its full head; the Must-fix numbers the same in the header and the body |
-| A decision file | `kind: go` or `kind: waiver`; or a header with `kind` and `date` and no `id` | a date; the CEO's words quoted; and for a go or a waiver, that the merge tool's own reader counts it |
+| A decision file | `kind: go` or `kind: waiver`; or a header with `kind` and `date` and no `id` | a date; the CEO's words quoted; and for a go or a waiver, that the merge tool's own reader counts it; a `reach` or `undo` that is not one of its words is a warning |
 | A brief | an `id` key in its header, or a title that starts "# Brief " | the header's `id`, `from`, `to`, `date` and `form`; the id as the file's name, or the id and a dash and a suffix that does not begin with a digit and does not make the name another id; the title "# Brief <id>: ..."; the six parts of the short form, and the five more of the full one; "Not authorised:" with words after it; a budget with its unit, or "none"; each grounding fact with exactly one of the five marks, and "check:" on an inferred or unverified one; "Default:" on each decision; a high-assurance brief is never short. A brief with `kind: consult` is checked for its header and title only. Its acceptance, once there: the heading with its time, "Accepted" or "Sent back" on a named report, and the lines Met, Limits accepted, Spend (two numbers and a unit) and Findings filed |
 | A lane file | a title that starts "# Lanes of brief" | the title's id as the folder's name; "Challenge"; the five parts of a full brief's half, all or none; the heading "Lane states"; and for its report, once there, the six lines, with two numbers and a unit in "Cost" |
 | The project's charter | a title that starts "# Charter:", checked last, so a record with `id`, `kind` or `verdict` keeps its own form | the title "# Charter: <the project>"; under it, one line with the date of the confirmation, the path of its record, and that the charter changes only on the CEO's recorded word; the eight parts What it is, For whom, What "working" means, Off-limits, What comes first, People, Unknowns and Changes. Each content line of the first six ends in its source mark, "(the CEO's words)" or "(from the study, confirmed)", or is an Unknown line. An Unknown line names who settles it, by when, and its backlog id. Changes holds "None yet" or dated lines that name a decision file. A WARN over about 60 lines |
@@ -225,6 +225,9 @@ board note").
 - **The asks.** Where `<board>/decisions/asks/` exists and `atrio_asks.py` is beside the check, each fault of the
   asks is a `STALE` line, and one line `asks  <the reminder>` lists the open asks. Where the folder or the program
   is absent, nothing is said of asks; a failure of the program never stops the rest of the check.
+- **The log of decisions.** Where `atrio_log.py` is beside the check, a month of the log that is behind its files, a
+  `reach` or `undo` with a wrong value and a `supersedes` that names a missing or a newer file are each a `WARN` line.
+  It never stops anything. A project with no log folder and none of the new keys is told nothing.
 
 **What it prints.** One `STALE` line for each fault, then one `WARN` line for each warning, each as
 `<file>:<line>: <message> (<owner>)`. The owner is the CTO for the page and the briefs, and the TL for a lane file.
@@ -259,11 +262,59 @@ ask is CEO-42, and `new` says to bring that line up to date. A gap does no harm;
 - **Words that name a currency,** by word, code or sign, with or without a number. `--private <ID>` keeps the words in
   the private folder; `--plain <ID>` writes them where the sentence is fit to be public. An amount with no currency
   beside it ("up to 500", "5k") is not seen: read the words before `--write`.
-- **An ask that changed** (its question, an option, the recommendation or "For exactly") since the last commit while
-  its `rev` did not: raise `rev`, or commit a slip of the pen. `close` looks for this with `answered` only.
+- **An ask that changed** since the last commit while its `rev` did not: its question, "Why it matters", an option, the
+  recommendation, "Waits for it", "Goes on without it", "The options in full", "For exactly", `reach` or `undo`. Raise
+  `rev`, or commit a slip of the pen. `short`, `type`, `blocks`, `request` and "Changes" need no new `rev`. `close`
+  looks for this with `answered` only.
 - **A git that does not answer,** since such a change would not be seen: `--not-compared` goes on without the
   comparison. An ask never committed at its revision is taken, and a note names it. `check` says nothing of either.
 - **An ask whose file changed while the command ran,** and an answers file that lies inside the project.
+
+**How far a decision reaches.** An ask may say `reach` (`piece`, `part`, `project` or `outside`) and `undo` (`easy`,
+`costly` or `no`). One that reaches the project or outside it, or cannot be undone, also holds the part
+`## The options in full`, before "For exactly": for each option its letter, then `For:`, `Against:`, `Means:` and
+`Costs:`, each with something after it; `check` names the option and the word that is missing. A private ask has
+neither. Once any ask of a project has one of the two keys, `check` warns of an open ask
+without them; no exit code changes.
+
+## The log of decisions
+
+`atrio_log.py`, beside the check, gives one line to each decision file and to each closed ask that has no decision
+file of its own.
+
+    "$ATRIO_PY" -I .claude/atrio/tools/atrio_log.py find [words] [--request N] [--touches WORD] [--since DATE] [--standing]
+    "$ATRIO_PY" -I .claude/atrio/tools/atrio_log.py write
+    "$ATRIO_PY" -I .claude/atrio/tools/atrio_log.py check
+
+- **`write` runs on the integration branch,** after the merge or in the commit that brings a decision. The log is a
+  record: the merge tool refuses a branch whose commits add a file under the board's folder.
+- `write` makes `<board>/decisions/log/<year>-<month>.md` anew. The merge tool and the board's check read no file in
+  that folder as a decision. A second run changes nothing. A month's page without the program's mark was kept by
+  hand: `write` then writes nothing, and names it.
+- **Only what git tracks or holds staged is written.** Of any other file not even the name goes in; `write` names it
+  to the one who runs it, and `find` shows it, marked "only on this machine". Where a public decision names such a
+  file, the log says `[not tracked]`. It goes by the name in the text, so every machine writes the same log. The words
+  come from what git holds staged: an edit that is not staged is not in the log, and `check` does not call the log
+  behind for it.
+- **Keys a decision file may hold,** each on one line (`skills/atrio/templates/decision.md`): `summary`, `why`,
+  `request`, `touches`, `reach`, `undo`, `ask` and `supersedes`. Old files need no change. `supersedes` names a
+  decision file, with or without its path and `.md`. A closed ask has no line of its own once a decision is its
+  answer: by `ask: CEO-<n>`, or by his answer in the asks' form (`CEO-<n> r1: A`). A mention does not count.
+- **What the program worked out stands in [brackets].** What was decided comes from a part named for it ("What it
+  decides", "What it covers"), else from the CEO's quoted words, marked "His words"; of several points it shows the
+  first that is not the old wording, and says how many there are. Where the file got a later part, such as "Addendum"
+  or "Withdrawn", the line names it, since it may change the decision. The request comes from a brief's `items`, a title or
+  a date from the file's name. What it did not find, or what is in doubt, is a dash: `summary` says it for sure.
+- **Two things it never works out.** Why it was asked is the key `why`, or an ask's part "Why it matters". That a
+  decision is replaced, in full or in part, is the key `supersedes` of a file that is not older and that names it by
+  its file name and nothing else. Everywhere else stands a dash: most older files name no reason in such a form, and a
+  file may say in its text alone that it replaces or withdraws another. So the dash under "Stands" does not say that a
+  decision still stands. `find --standing` leaves out what such a key names, and says that the rest is not proven.
+- `find` reads the files as they lie here, never the written log. Each word, or phrase in quotes, must stand in the
+  file; marks of emphasis, code and links inside a phrase do not matter. It shows 20
+  lines and says how many more there are; one full date alone (`find 2026-12-22`) shows them all. Under the decisions
+  it names the CTO's rulings in briefs that hold the words: a heading or bullet that calls a CTO message a ruling, or
+  a paragraph that opens with ``**Ruling `<brief>/cto/<n>` ``.
 
 ## A known cost
 

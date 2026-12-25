@@ -44,13 +44,20 @@ TYPES = ("decision", "input", "action")
 CLOSED = ("answered", "withdrawn", "overtaken")
 KEYS = ("kind", "id", "rev", "short", "type", "state", "request", "blocks", "private", "asked")
 PARTS = ("Why it matters", "Options", "Recommended", "Waits for it", "Goes on without it")
-EXTRA_PARTS = ("For exactly", "Changes", "Answer")  # only where needed, after the others, in this order
+EXTRA_PARTS = ("The options in full", "For exactly", "Changes", "Answer")  # only where needed, after the others, in this order
+REACH = ("piece", "part", "project", "outside")  # how far a decision reaches, and whether it can be taken back
+UNDO = ("easy", "costly", "no")
+FULL_WORDS = ("For", "Against", "Means", "Costs")  # what "The options in full" says of each option
 PRIVATE_TITLE = "A private question: see the CTO's window"
 PRIVATE_WORDS = "His words stand in the private folder."
 SHORT_WORDS = 6
 GIT_TIMEOUT = 10
-SLIP = ("the question, an option, the recommendation or For exactly changed since the last commit and rev did not: raise "
-        "rev or commit a slip of the pen")
+# what the CEO reads when they answer, besides the question: a change of any of these needs a new rev
+SAID_PARTS = ("Why it matters", "Options", "Recommended", "Waits for it", "Goes on without it", "The options in full",
+              "For exactly")
+SAID_KEYS = ("reach", "undo")
+SLIP = ("the question, why it matters, an option, the recommendation, what waits or goes on, the options in full, For "
+        "exactly, reach or undo changed since the last commit and rev did not: raise rev or commit a slip of the pen")
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
 _NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
 _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
@@ -59,6 +66,7 @@ _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
 _USED = re.compile(r"CEO-([0-9]{1,4})(?![^\W_]|-[0-9]{2}-[0-9]{2})", re.I)
 _NEXT = re.compile(r"\bnext\b[^.]{0,30}?\bis\W{1,9}" + _USED.pattern, re.I)
 _OPTION = re.compile(r"- ([A-Z]): (.*)\Z")
+_FULL_OPTION = re.compile(r"(?:#+\s+|[-*]\s+)?\**([A-Z])\b\**(?::\**|\s*\Z)")
 _HEADER = re.compile(r"CEO answers \(([^()]+)\): ([0-9]+) of ([0-9]+) open\Z")
 _ENTRY = re.compile(r"(CEO-[1-9][0-9]*) r([1-9][0-9]*): ([A-Z]|words)\Z")
 _ENTRY_START = re.compile(r"(CEO-\d+)\b")
@@ -277,12 +285,17 @@ class Ask:
         if keys.get("state") in CLOSED:  # a closed ask is a record: it needs its end, and is judged no further
             self._judge_state()
             return
+        if keys.get("private") == "yes" and (keys.get("reach") or keys.get("undo") or "The options in full" in self.parts):
+            self._fault("a private ask has no reach:, no undo: and no options in full")
+        elif self.is_big() and "The options in full" not in self.parts:
+            self._fault("## The options in full: absent (a big decision: reach project or outside, or undo no)")
         for key in KEYS:
             if not keys.get(key):
                 self._fault("front matter: %s: absent" % key)
         rules = (("kind", r"ask"), ("id", r"CEO-[1-9][0-9]*"), ("rev", r"[1-9][0-9]*"), ("type", "|".join(TYPES)),
                  ("state", "|".join(("open",) + CLOSED)), ("blocks", "yes|no"), ("private", "yes|no"),
-                 ("asked", _TIME.pattern), ("closed", _TIME.pattern), ("request", r"[\w.-]+"), ("job", r"\S+/\d+"))
+                 ("asked", _TIME.pattern), ("closed", _TIME.pattern), ("request", r"[\w.-]+"), ("job", r"\S+/\d+"),
+                 ("reach", "|".join(REACH)), ("undo", "|".join(UNDO)))
         for key, pattern in rules:
             if keys.get(key) and not re.fullmatch(pattern, keys[key]):
                 self._fault("front matter: %s: %r is not a value of this key" % (key, keys[key]))
@@ -305,6 +318,7 @@ class Ask:
         if _UNFILLED.search(re.sub(r"`[^`\n]*`", "", shown)):
             self._fault("still holds a template line in angle brackets")
         self._judge_choice()
+        self._judge_full()
         self._judge_state()
 
     def _judge_choice(self):
@@ -324,6 +338,25 @@ class Ask:
         if advice and kind in ("decision", "action") and advice not in ("Nothing.", "Private.") \
                 and advice.split(":", 1)[0] not in letters:
             self._fault("## Recommended: an option's letter, a colon, the reason")
+
+    def _judge_full(self):
+        """Each option by its letter, then the four words, each with something after it."""
+        text = self.parts.get("The options in full", "")
+        if not text.strip() or self.keys.get("private") == "yes":
+            return
+        said, letter = {}, None
+        for entry in text.split("\n"):
+            match = _FULL_OPTION.match(entry)
+            if match and match.group(1) in self.options():
+                letter, entry = match.group(1), entry[match.end():]
+            said[letter] = said.get(letter, "") + entry + "\n"
+        for letter in self.options():
+            gone = [w for w in FULL_WORDS
+                    if not re.search(r"(?<!\w)%s:[\s*-]*(?!(?:%s):)[^\s*-]" % (w, "|".join(FULL_WORDS)),
+                                     said.get(letter, ""))]
+            if gone:
+                self._fault("## The options in full: option %s says nothing under %s" % (
+                    letter, ", ".join(w + ":" for w in gone)))
 
     def _shows_nothing(self):
         if self.title != PRIVATE_TITLE or self.keys.get("short") != "private":
@@ -369,6 +402,9 @@ class Ask:
 
     def is_open(self):
         return self.keys.get("state") not in CLOSED  # an unreadable state is never taken for an answer
+
+    def is_big(self):
+        return self.keys.get("reach") in ("project", "outside") or self.keys.get("undo") == "no"
 
     def blocks(self):
         return self.keys.get("blocks") == "yes"
@@ -537,8 +573,8 @@ def _write_bullets(project):
 
 def _unrevised(project, asks):
     """{number: "same", "changed" or "new"} of `asks` against the last commit; None where git did not answer (absent,
-    slow, or an error). "changed": the question, an option, the recommendation or `For exactly` differs and `rev` does
-    not. "new": this revision was never committed, so there is nothing to compare it with."""
+    slow, or an error). "changed": the question, a part in SAID_PARTS or a key in SAID_KEYS differs and `rev` does not.
+    "new": this revision was never committed, so there is nothing to compare it with."""
     if not asks:
         return {}
 
@@ -548,8 +584,8 @@ def _unrevised(project, asks):
     names = "".join("HEAD:./%s/CEO-%d.md\n" % (asks_rel(project), n) for n in asks)
 
     def said(ask):
-        return [" ".join(text.split()) for text in [ask.title] + [ask.parts.get(n, "") for n in
-                ("Options", "Recommended", "For exactly")]]
+        return [" ".join(text.split()) for text in [ask.title] + [ask.parts.get(n, "") for n in SAID_PARTS]
+                + [ask.keys.get(k, "") for k in SAID_KEYS]]
 
     out = {}
     try:
@@ -996,6 +1032,14 @@ def cmd_check(project, args):
     faults = check_faults(project)
     for rel, at, message in faults:
         print("FAIL  %s:%d: %s" % (rel, at, message))
+    asks = load_asks(project)
+    # said here only, and only once a project uses the two keys: without them everything is as before
+    used = any(one.keys.get("reach") or one.keys.get("undo") for one in asks.values())
+    for n, one in sorted(asks.items()) if used else []:
+        missing = " and no ".join(k for k in ("reach", "undo") if not one.keys.get(k))
+        if missing and one.is_open() and one.keys.get("private") != "yes":
+            print("WARN  %s/CEO-%d.md:1: no %s, so the CEO is not told how far it reaches or whether it can be "
+                  "taken back" % (asks_rel(project), n, missing))
     print("FAIL  asks: %d fault%s" % (len(faults), "s"[:len(faults) != 1]) if faults else "ok    asks: no fault")
     if args.write:
         print(reminder(project))

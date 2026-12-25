@@ -13,6 +13,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import atrio_asks as aa  # noqa: E402
 import atrio_check as ck  # noqa: E402
+import atrio_log  # noqa: E402
 import merge  # noqa: E402
 import test_atrio_check_board as tb  # noqa: E402  (put, init, commit)
 
@@ -770,7 +771,7 @@ def test_check_names_a_change_without_a_new_rev(project, capsys):
     tb.init(project)
     filed(project, capsys, (1, ask(1)))
     tb.commit(project, "ask", "2026-12-23T10:00:00")
-    put(project, ASKS + "/CEO-1.md", ask(1).replace("The release waits.", "Much waits."))
+    put(project, ASKS + "/CEO-1.md", ask(1, short="other words"))
     assert "rev did not" not in run(project, capsys, "check")[1]
     put(project, ASKS + "/CEO-1.md", ask(1).replace("- B: No.", "- B: Never."))
     code, out = run(project, capsys, "check")
@@ -864,3 +865,122 @@ def test_the_record_check_knows_an_ask_and_a_request(tmp_path, capsys):
 
 def test_a_decision_file_of_kind_request_keeps_its_form():
     assert ck.record_form("---\nkind: request\ndate: 2026-12-23\n---\n# x\n> y\n") == "decision"
+
+
+# -- how far a decision reaches (brief atrio-20261223-6)
+
+def reaching(n, reach, undo, more_parts="", private="no"):
+    body = ask(n, private=private).replace("asked: 2026-12-23 09:50", "reach: %s\nundo: %s\nasked: 2026-12-23 09:50"
+                                           % (reach, undo))
+    return body + more_parts
+
+
+FULL = "\n## The options in full\nA:\n- For: it goes out.\n- Against: nothing.\n- Means: a release.\n- Costs: an hour.\n"
+FULL += FULL.split("full\n")[1].replace("A:", "B:", 1)
+
+
+@pytest.mark.parametrize("reach, undo, extra, fault", [
+    ("piece", "easy", "", None),
+    ("project", "easy", "", "## The options in full: absent"),
+    ("part", "no", "", "## The options in full: absent"),
+    ("outside", "costly", FULL, None),
+    ("wide", "easy", "", "reach: 'wide' is not a value"),
+    ("part", "maybe", "", "undo: 'maybe' is not a value"),
+])
+def test_reach_and_undo_are_judged_and_a_big_one_needs_the_options_in_full(reach, undo, extra, fault):
+    faults = [m for _, m in aa.Ask(reaching(1, reach, undo, extra), 1).faults]
+    assert (faults == []) if fault is None else any(fault in m for m in faults), faults
+
+
+def full(**said):
+    """The options in full of A and B; a word given as None is left out, any other text stands under it."""
+    words = {(letter, word): "so it is." for letter in "AB" for word in aa.FULL_WORDS}
+    words.update({(key[0], key[1:]): value for key, value in said.items()})
+    return "\n## The options in full\n" + "".join("%s:\n%s" % (letter, "".join(
+        "- %s: %s\n" % (word, words[letter, word]) for word in aa.FULL_WORDS if words[letter, word] is not None))
+        for letter in "AB")
+
+
+@pytest.mark.parametrize("extra, fault", [
+    (full(), None),
+    (full().replace("- For:", "- **For:**").replace("A:\n", "### A\n").replace("B:\n", "- **B:** later\n"), None),
+    ("\n## The options in full\nA: For: x. Against: y. Means: z. Costs: 1.\nB: For: x. Against: y. Means: z. Costs: 1.\n",
+     None),
+    (full(BFor=None), "option B says nothing under For:"),
+    (full(AAgainst=None), "option A says nothing under Against:"),
+    (full(BMeans=""), "option B says nothing under Means:"),
+    (full(ACosts=""), "option A says nothing under Costs:"),
+    (full().split("B:")[0], "option B says nothing under For:, Against:, Means:, Costs:"),
+])
+def test_the_options_in_full_say_four_things_of_each_option(extra, fault):
+    text = reaching(1, "project", "easy", extra)
+    assert set(aa.Ask(text, 1).options()) == {"A", "B"}
+    faults = [m for _, m in aa.Ask(text, 1).faults]
+    assert faults == ([] if fault is None else ["## The options in full: " + fault])
+
+
+def test_options_in_full_with_nothing_in_them_name_every_option():
+    faults = [m for _, m in aa.Ask(reaching(1, "project", "easy", "\n## The options in full\nnothing here\n"), 1).faults]
+    assert faults == ["## The options in full: option %s says nothing under For:, Against:, Means:, Costs:" % letter
+                      for letter in "AB"]
+
+
+def test_a_private_ask_has_neither_key_nor_the_part():
+    assert aa.Ask(ask(1, private="yes"), 1).faults == []
+    faults = [m for _, m in aa.Ask(reaching(1, "piece", "easy", private="yes"), 1).faults]
+    assert any("a private ask has no reach:" in m for m in faults)
+
+
+def test_an_open_ask_without_the_keys_is_warned_of_by_its_check_alone(project, capsys):
+    filed(project, capsys, (1, ask(1)), (2, reaching(2, "piece", "easy")))
+    code, out = run(project, capsys, "check")
+    assert code == 0 and "CEO-1.md:1: no reach and no undo," in out and "CEO-2.md:1: no" not in out
+    assert aa.check_faults(str(project)) == []
+
+
+def test_a_project_without_the_two_keys_is_not_warned(project, capsys):
+    filed(project, capsys, (1, ask(1)), (2, ask(2)))
+    code, out = run(project, capsys, "check")
+    assert code == 0 and "WARN" not in out, out
+
+
+def test_seven_of_fifteen_answered_give_the_log_seven_lines(project, capsys):
+    filed(project, capsys, *[(n, ask(n)) for n in range(1, 16)])
+    tb.init(project)
+    tb.commit(project, "asks", "2026-12-23T10:00:00+00:00")
+    before = sum(e.tracked for e in atrio_log.load(str(project))[0])
+    file = answers(project, message(["CEO-%d r1: A\n" % n for n in range(1, 8)], seen=15))
+    assert run(project, capsys, "take", file, "--write")[0] == 0
+    entries, _ = atrio_log.load(str(project))
+    assert before == 0 and sum(e.tracked for e in entries) == 7
+    assert "Open asks: CEO-8 " in run(project, capsys, "line")[1]
+
+
+BIG = reaching(1, "project", "easy", full())
+
+
+EXACT = BIG + "\n## For exactly\nThis door.\n"
+# every part that counts, with one change of it in EXACT
+COUNTED = {"title": ("do thing 1?", "do thing one?"), "Why it matters": ("It matters. A lot.", "It matters less."),
+           "Options": ("- B:", "- B: not"), "Recommended": ("A: it is ready.", "B: it is ready."),
+           "Waits for it": ("The release waits.", "All of it waits."),
+           "Goes on without it": ("## Goes on without it\nNothing.", "## Goes on without it\nThe rest."),
+           "The options in full": ("- Costs: so it is.", "- Costs: a week."), "For exactly": ("This door.", "Each door."),
+           "reach": ("reach: project", "reach: outside"), "undo": ("undo: easy", "undo: no")}
+
+
+def test_the_table_of_changes_holds_every_part_that_counts():
+    assert set(COUNTED) == {"title", *aa.SAID_PARTS, *aa.SAID_KEYS}
+
+
+@pytest.mark.parametrize("old, new", list(COUNTED.values()), ids=list(COUNTED))
+def test_a_change_of_what_the_ceo_reads_needs_a_new_rev(project, capsys, old, new):
+    tb.init(project)
+    filed(project, capsys, (1, EXACT))
+    tb.commit(project, "ask", "2026-12-23T10:00:00")
+    assert aa.check_faults(str(project)) == []
+    assert old in EXACT
+    put(project, ASKS + "/CEO-1.md", EXACT.replace(old, new, 1))
+    assert ("%s/CEO-1.md" % ASKS, 1, aa.SLIP) in aa.check_faults(str(project))
+    code, out = run(project, capsys, "take", answers(project, message(["CEO-1 r1: A\n"])))
+    assert code == 1 and "CEO-1: refused" in out and "raise rev or commit" in out, out
