@@ -12,6 +12,7 @@ check but the suite again there, and pushes that (at most three times). The cont
 `docs/merge-tool.md`; this docstring only fixes the exit codes.
 With `--local-branch` the branch is this repository's `refs/heads/<branch>` and origin must have no branch of
 that name; the tool pushes the merge commit only, so the branch is never pushed as a branch.
+Before the required check, `premerge.py` beside the tool searches what the branch adds for private text.
 With `--on-github` the required check is GitHub's public check (`merge_github.py`) in place of the suite here: the
 merge commit is made first, pushed to the passing branch `issue/candidate-<slug>`, and that commit goes to the
 integration branch only when its check is green. The passing branch is deleted at every end.
@@ -150,17 +151,22 @@ def show(text):
 
 def _env(extra=None):
     """The environment of every process the tool starts: without the inherited git variables that could point
-    git at another repository (atrio_paths.GIT_DROPPED_ENV), and never waiting on a password prompt."""
+    git at another repository (atrio_paths.GIT_DROPPED_ENV), and never waiting on a password prompt. The git calls of
+    the required check read the original objects, as `git` below does; run_git drops that variable, so `git` says it by
+    an option."""
     env = atrio_paths.git_env()
     env["GIT_TERMINAL_PROMPT"] = "0"
+    env["GIT_NO_REPLACE_OBJECTS"] = "1"
     env.update(extra or {})
     return env
 
 
 def git(args, cwd, input_bytes=None, check=True):
-    """Run git; return the CompletedProcess (bytes). With check, a non-zero exit raises GitError."""
-    proc = atrio_paths.run_git(args, cwd=cwd, env=_env(), input=input_bytes, stdout=subprocess.PIPE,
-                               stderr=subprocess.PIPE)
+    """Run git; return the CompletedProcess (bytes). With check, a non-zero exit raises GitError. It never looks at what
+    `git replace` shows in an object's place: a push sends the original, so that is what is searched, checked and
+    merged."""
+    proc = atrio_paths.run_git(["--no-replace-objects"] + list(args), cwd=cwd, env=_env(), input=input_bytes,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if check and proc.returncode != 0:
         raise GitError("git %s failed (%d): %s" % (" ".join(args[:3]), proc.returncode,
                                                    proc.stderr.decode("utf-8", "replace").strip()))
@@ -178,6 +184,18 @@ def default_repo(cwd):
     if not first.startswith("worktree "):
         raise GitError("cannot find the main checkout from %s" % cwd)
     return first[len("worktree "):]
+
+
+def check_grafts(repo):
+    """Refuse when `.git/info/grafts` holds anything: git's older way to show other parents, which no option turns
+    off."""
+    try:
+        size = os.path.getsize(os.path.join(repo, git_text(["rev-parse", "--git-path", "info/grafts"], repo)))
+    except FileNotFoundError:
+        return
+    if size:
+        raise Refusal("this repository's .git/info/grafts is not empty: it makes git show other parents than a commit "
+                      "has, so a commit could go unseen; remove the file and run again")
 
 
 def is_ancestor(repo, ancestor, descendant):
@@ -709,7 +727,8 @@ def read_blobs(repo, shas):
     """Blob contents by sha through one `git cat-file --batch`; None for anything that is not a blob."""
     if not shas:
         return {}
-    data = git(["cat-file", "--batch"], repo, input_bytes=("\n".join(shas) + "\n").encode("ascii")).stdout
+    data = git(["cat-file", "--batch"], repo,
+               input_bytes=("\n".join(shas) + "\n").encode("ascii")).stdout
     out, pos = {}, 0
     for sha in shas:
         nl = data.index(b"\n", pos)
@@ -1446,8 +1465,9 @@ def merge_message(branch, head, built, result, moved=None, local=False):
 
 # What the checks before the suite found on one base: the merge result's tree, what the message names, and what
 # reading the records again needs (the config's settings, the branch's commits and classes, the records' commit).
+# `private` is the private list (premerge.py).
 Built = collections.namedtuple("Built", "base tree brief verdict_file named config settings per_commit classes "
-                                        "records_at")
+                                        "records_at private", defaults=(None,))
 # The three keys an adopting project sets (ruling atrio-20261214-1/cto/2): the integration branch, the required
 # check's words, and the records' branch (None: the integration branch) and folder.
 Settings = collections.namedtuple("Settings", "integration check records_branch records_path")
@@ -1608,6 +1628,9 @@ def build(repo, base_sha, branch, head, brief, scratch, base=BASE):
                 pass  # check_paths refuses a name that is not UTF-8
     if not per_commit:
         raise Refusal("%s has no commits beyond %s/%s" % (branch, REMOTE, base))
+    # before every check that prints a path's name
+    private, said = _premerge().check_private(repo, branch, head, base_sha)
+    say(said)
 
     scratch.add(base_sha)
     names = sorted({raw for _o, _n, _s, raw in entries})
@@ -1648,7 +1671,29 @@ def build(repo, base_sha, branch, head, brief, scratch, base=BASE):
     if problems:
         raise Refusal(*problems)
     check_guard_starts(scratch, config)
-    return Built(base_sha, tree, brief, verdict_file, named, config, settings, per_commit, classes, records_at)
+    return Built(base_sha, tree, brief, verdict_file, named, config, settings, per_commit, classes, records_at,
+                 private)
+
+
+def _premerge():
+    """The checks of `premerge.py`. A copy of the tool without them refuses: a merge that skips them would look like one
+    that passed them."""
+    sys.modules.setdefault("merge", sys.modules[__name__])  # run as a program, it is imported there once more
+    try:
+        import premerge
+    except ModuleNotFoundError as exc:
+        if exc.name != "premerge":
+            raise
+        raise Refusal("the merge tool needs premerge.py beside it, and this copy has none") from None
+    return premerge
+
+
+def merge_commit(cwd, built, parent, head, message):
+    """Make the merge commit of the tested tree, once its message is searched too."""
+    if built.private and built.private.entries:
+        _premerge().check_message(built.private, message)
+    return git_text(["commit-tree", built.tree, "-p", parent, "-p", head, "-F", "-"], cwd,
+                    input_bytes=message.encode("utf-8"))
 
 
 def _push(scratch_path, merged, base=BASE):
@@ -1770,8 +1815,7 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
             check_untouched(again.path, rebuilt.tree, "the marked tests")
             rebuilt = records_before_push(repo, rebuilt, branch, head, brief)
             message = merge_message(branch, head, rebuilt, result, (tested.base, new_base, count, marked), local)
-            merged = git_text(["commit-tree", rebuilt.tree, "-p", new_base, "-p", head, "-F", "-"], again.path,
-                              input_bytes=message.encode("utf-8"))
+            merged = merge_commit(again.path, rebuilt, new_base, head, message)
             pushed, err = _push(again.path, merged, base)
             if pushed:
                 say("tested base %s, merged onto %s; marked tests: %s" % (tested.base, new_base, marked))
@@ -1879,8 +1923,7 @@ def merge_on_github(repo, branch, head, brief, scratch, built, owner, name):
     passing = PASSING_PREFIX + branch.partition("/")[2]
     result = "GitHub's public check (%s), on the passing branch %s" % (github.WORKFLOW, passing)
     message = merge_message(branch, head, built, result)
-    merged = git_text(["commit-tree", built.tree, "-p", built.base, "-p", head, "-F", "-"], scratch.path,
-                      input_bytes=message.encode("utf-8"))
+    merged = merge_commit(scratch.path, built, built.base, head, message)
     try:
         push_passing(repo, scratch.path, passing, merged)
         say("pushed the merge commit %s as %s; waiting for GitHub's check" % (merged, passing))
@@ -1978,12 +2021,15 @@ def _merge(repo, branch, head, brief, scratch, local=False, on_github=False):
     if local and on_github:
         raise Refusal("--on-github pushes the merge commit to a public branch before its check, so it does not go "
                       "with --local-branch")
+    check_grafts(repo)
     base = local_integration_branch(repo)
     git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo)
     base_sha = git_text(["rev-parse", "--verify", _ref(base) + "^{commit}"], repo)
     if is_ancestor(repo, head, base_sha):
         say("already merged: %s is in %s/%s at %s" % (head, REMOTE, base, base_sha))
         return finish_merged(repo, base_sha, base)
+    # the branch's name first, since the refusals below print it
+    _premerge().check_private(repo, branch)
 
     at = local_branch_head(repo, branch) if local else fetched_branch_head(repo, branch)
     if at != head:
@@ -2001,8 +2047,7 @@ def _merge(repo, branch, head, brief, scratch, local=False, on_github=False):
     check_untouched(scratch.path, built.tree, "the suite")
     built = records_before_push(repo, built, branch, head, brief)
     message = merge_message(branch, head, built, result, local=local)
-    merged = git_text(["commit-tree", built.tree, "-p", base_sha, "-p", head, "-F", "-"], scratch.path,
-                      input_bytes=message.encode("utf-8"))
+    merged = merge_commit(scratch.path, built, base_sha, head, message)
     pushed, err = _push(scratch.path, merged, base)
     if pushed:
         return _landed(repo, branch, merged, result, base)
