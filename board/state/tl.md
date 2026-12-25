@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 00:53 UTC: **draining for a hand-over in place.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 00:55 UTC: **draining for a hand-over in place.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **OWED by 06:00 UTC (08:00 local) on 25 December: one line to the CTO on the meeting window, requests 1 and 2 and the merges (`-2/cto/2`). The CEO sleeps; what needs the CEO waits.**
 
@@ -15,7 +15,7 @@ Last event covered: 2026-12-25 00:53 UTC: **draining for a hand-over in place.**
 5. **Requests 4, 3, 5** (designs there): by me once request 1 is on `main` and the short window has opened it (CEO-37 yes); two rounds each. 4 and 5: one live hand-over test on their joined head, Linux sign-in (CEO-40 yes), the bench asked first. No second yes needed for the five (`/cto/8`). All must hold with several Team leads, `tl-<name>` (`/cto/9`).
 6. **Merges, serially:** `tools/merge.py <branch> <full head> --brief <id>`, with `--on-github` once Wait is in; a Merging line first, CTO and Architect told (nothing outside `board/`), "released" after. **2.9 gets no release (CEO-36); before the first 2.10 change merges, the tag `before-2.10` on `main`** (the installer takes only `v<numbers>`).
    - brief `atrio-20261223-1`: short1 94f9464f15837ce53a1cb78da8be51fbbd73df4e, short2 286f44395ea4e37fa9de354dbc9b6335b97a12ea, short150 22e6e7dd2d533534e08af9272c3397a6b0ffcffd, then 186 (`issue/atrio-20261223-1-short186`) 04e2f9a89e6ff3dd36ac73fe00136f83af6f4adb;
-   - brief `atrio-20261223-4`: `issue/atrio-20261223-4-asks1` 8c61d87eb9b66280f651134418e1c0661c0bac83 when its look passes; tell the CTO (he moves the waiting asks into files in one go);
+   - brief `atrio-20261223-4`: `issue/atrio-20261223-4-asks1` 8c61d87eb9b66280f651134418e1c0661c0bac83: the look FAILED on one point; START a mend by the plainer rule in its lane file (top line), then a short look; tell the CTO (he moves the waiting asks into files in one go);
    - brief `atrio-20261223-6`: `issue/atrio-20261223-6-meeting` 49ef4708ffe5bce161086cb839cfd2d260eb6a23 (Wait's list of known skips takes its node skip; it changes the roadmap page's `check.py`, as 73 does: join them);
    - brief `atrio-20261223-3`: GuardFit c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL (yes, `/cto/50`): first three live checks and a look that its push shows no open gap; a go record if the tool asks;
    - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: with the CEO's go, after one run from an installed copy.
@@ -35,7 +35,6 @@ Last event covered: 2026-12-25 00:53 UTC: **draining for a hand-over in place.**
 ## Work in flight (agent task ids, brief ids)
 - a942d3f6acfe24a32, the meeting window's builder (Opus): told to push and end by 01:25; WAKE it after the hand-over.
 - a022bc41b46f3b0f3, third reader of request 2 (review210-2c/): answer by 01:20.
-- a52cb33001fc8d60f, short look at Asks1 8c61d87e (review-asks1b/): answer by 01:20.
 - a7ef49914beadc5ac, piece A, asleep.
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, by the directive, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; a live test of Monitor and the hook; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
