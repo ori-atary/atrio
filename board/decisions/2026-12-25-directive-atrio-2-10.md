@@ -5,7 +5,11 @@ brief: atrio-20261225-1
 ---
 # Directive: ATRIO 2.10
 
-**The CEO's final word** (2026-12-25 02:27 local, in the CTO's window), on the text below: "ship it, this is the final word".
+**The CEO's final word,** twice, in the CTO's window:
+- 2026-12-25 02:27 local, on the first text: "ship it, this is the final word".
+- 2026-12-25 02:36 local, on the changed points 2, 4, 5, 7 and "Between meetings": "ship it, while preserving the mechanism of atrio-status and the ability of the already supported vscode capeability of differentiating decisions waiting for ceo on the ceo page, which i can task-asynchonrically provide my view and agenda on required answers and stuff".
+
+This is the text in force; the first one is in this file's history. Where an older sentence below says less than a changed one, the changed one counts.
 
 **The final word.** A meeting is for arguing, ideas and different courses of action. None of it is an order. At the end the CEO gives the final word, as one directive. Only on that does the company move, and only by that is it judged. This keeps the work stable, and it makes the meeting a place where the CEO can say anything.
 
@@ -15,13 +19,17 @@ brief: atrio-20261225-1
 
 ## How it works
 1. **The meeting.** Ori and the CTO think in a window of its own, one subject at a time: talk, pictures, courses of action with risks and opportunities, choices to click. The CTO has his own view and argues against it too.
-2. **Hands tied.** During a meeting a program refuses any change to the project, any message and any start of work. Nothing said there is recorded or becomes a rule.
+2. **Hands tied.** Only in the meeting window; the Team Lead keeps building meanwhile. There a program refuses any change to the project, any message and any start of work. Two exceptions: the CTO writes the meeting's own papers, and someone who can only read checks the summary for gaps.
 3. **The project file.** One short, dated, true file: what the project is, how it hangs together, what's decided, dropped and open. The meeting starts from it.
-4. **The directive.** On "write it" the CTO writes one text. Someone who wasn't there reads it for gaps. Ori polishes it.
-5. **The final word is "ship it".** No work starts earlier, not even preparation. The directive goes on word for word. If a meeting ends without a final word, nothing has changed and the last directive still stands.
+4. **The meeting's papers.** During the meeting the CTO keeps **Meeting notes X**, with what the CEO marks as important: "it is important to me", "we must", "the core is". Notes are not orders. Before the end he presents the **Executive summary X**: what we want, what is decided, what he added himself, what is still open. The CEO approves it, fixes it or argues. The notes and summaries stay private, on the CEO's PC. Only the approved directive and the brief go into the project, without anything personal.
+5. **The final word is "ship it".** It makes the summary the directive. Only then does it go into the project file, the docs and **Brief X** for the Team Lead. The brief carries the summary word for word and adds only what is needed to build it. Work already running goes on, unless the new directive contradicts it. Then that work stops at once, and the CTO says what happens to what was already built. If a meeting ends without a final word, nothing has changed and the last directive still stands.
 6. **The work.** The Team Lead builds. The Architect designs first what is risky or large. Every code change gets a fresh look, short for normal work, twice for risky work.
-7. **The end.** Wish, tests and review stand together in one pull request. Nobody waits there.
+7. **The end.** Wish, tests and review stand together in one pull request. Nobody waits there. "Ship it" covers normal work through to the merge. For ATRIO's own rules and for releases, the CEO sees the finished result and says yes once more.
 8. **Trust.** Each project has one page: what makes its code testable, mergeable, trustworthy. Ori helps write it once, in depth.
+
+**Between meetings.** Not everything needs a meeting. The CTO can ask one clear question, as in a mail or a call, and the CEO's clear answer counts at once, for that question only. It is recorded in one line. "Stop" always counts.
+
+**What stays** (the CEO's condition of 02:36, his words above): the mechanism of `/atrio-status`, and the CEO page in VS Code that shows the decisions waiting for him apart from the rest, so that he can answer them in his own time.
 
 ## What must not happen
 - A thought said in passing changes nothing, in a meeting or outside it. Work under way changes only by a new final word. One exception: "stop" always counts, at once.
@@ -40,7 +48,7 @@ brief: atrio-20261225-1
 - For each piece: did he get what he meant, how often did he correct it, can he say what was built and why?
 
 ## Changed by this
-Only approved directives are recorded, no longer every word of Ori's.
+Only approved directives and his answers to clear questions are recorded, no longer every word of Ori's.
 
 ## Not now
 The clean repository, the long test, our own new test.
