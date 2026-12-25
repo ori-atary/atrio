@@ -131,6 +131,12 @@ def snapshot(root):
     return {str(p.relative_to(root)): p.read_bytes() for p in Path(root).rglob("*") if p.is_file()}
 
 
+# One of each kind of sign that cannot be seen: controls, formats, half signs, private and unused ones, blanks.
+SIGNS = ["\t", "\n", "\r", "\x00", "\x1f", "\x7f", "\x85", "\xad", "\u200b", "\u200d", "\u200e", "\u202e", "\u2060",
+         "\u2066", "\ufeff", "\U000e0020", "\ud800", "\ue000", "\u0378", "\uffff", "\xa0", "\u1680", "\u2000", "\u2009",
+         "\u202f", "\u205f", "\u3000", "\u2028", "\u2029"]
+
+
 # --- what is allowed ---
 
 def test_reading_and_searching_the_project(world):
@@ -157,7 +163,7 @@ def test_the_open_tools(world, tool, given):
 
 
 def test_a_fetch_is_of_a_web_address(world):
-    assert "no web address" in world.call("WebFetch", url="file:///etc/passwd", prompt="x")
+    assert "a public name" in world.call("WebFetch", url="file:///etc/passwd", prompt="x")
 
 
 def test_papers_and_pictures_can_be_written(world):
@@ -772,7 +778,8 @@ def test_the_programs_other_lists_whole():
     assert am.HARNESS_NAMES == ("claude.md", "claude.local.md", "agents.md")
     assert am.DEVICES == {"con", "prn", "aux", "nul", "conin$", "conout$"} | {
         k + n for k in ("com", "lpt") for n in "0123456789\u00b9\u00b2\u00b3"}
-    assert am.LOCAL_NAMES == ("localhost", "local", "internal", "intranet", "lan", "home", "corp", "private", "home.arpa")
+    assert " ".join(am.LOCAL_NAMES) == (
+        "localhost localdomain local internal intranet lan home corp private arpa test invalid")
     assert {k: " ".join(v) for k, v in am.TYPES.items()} == {
         "py": "*.py *.pyi", "js": "*.js *.jsx *.mjs *.cjs *.vue", "ts": "*.ts *.tsx *.mts *.cts",
         "md": "*.md *.markdown *.mdown *.mdwn *.mkd* *.mdx", "go": "*.go", "rust": "*.rs", "css": "*.css *.scss",
@@ -844,22 +851,56 @@ def test_the_optional_fields_of_the_web_tools(world):
     assert "its own answer" in world.call("AskUserQuestion", answers={"which?": "blue"}, **ask)
 
 
-@pytest.mark.parametrize("url", [
-    "http://127.0.0.1:8000/x", "http://localhost/", "http://a.localhost", "http://127.1/", "http://2130706433/",
-    "http://0x7f.0.0.0x1/", "http://0/", "http://[::1]/", "http://[::ffff:127.0.0.1]/", "http://10.0.0.1", "http://printer/",
-    "http://192.168.1.1", "http://172.16.0.1", "http://169.254.169.254/x", "http://[fe80::1]/", "http://[fd00::1]/",
-    "http://box.local", "http://box.lan.", "http://a.home.arpa", "HTTP://LOCALHOST", "http://\uff11\uff12\uff17.0.0.1/"])
-def test_no_fetch_from_this_machine_or_the_local_network(world, url):
-    assert "local network" in world.call("WebFetch", url=url, prompt="x")
+def addresses_that_pass():
+    for scheme, port in (("http", ":80"), ("https", ":443"), ("HTTPS", "")):
+        for host in ("example.com", "a.b-c.Example.org", "1.2.3.example.com", "x.xn--p1ai", "127.0.0.1.example.com"):
+            for rest in ("", "/", "/a/b.html?c=d&e=/f#g", "?q=1", "#top", "/%7Euser/@name", "/\u05e9\u05dc\u05d5\u05dd"):
+                yield scheme + "://" + host + rest
+                yield scheme + "://" + host + port + rest
 
 
-def test_other_addresses(world):
-    for url in ("https://example.com:8443/a?b=c", "http://93.184.215.14/", "https://[2606:4700::1111]/"):
+def hosts_that_do_not():
+    """Every way to write an address of this machine or of a local network, and every other form of a host."""
+    for number in ("127.0.0.1", "10.0.0.1", "192.168.1.1", "172.16.0.1", "169.254.169.254", "0.0.0.0", "93.184.215.14"):
+        a, b, c, d = (int(n) for n in number.split("."))
+        whole = (a << 24) + (b << 16) + (c << 8) + d
+        yield from (number, number + ".", str(whole), hex(whole), hex(whole).upper(), "0%o" % whole)
+        yield from ("%d.%d" % (a, whole & 0xffffff), "%d.%d.%d" % (a, b, (c << 8) + d))
+        yield from (".".join(hex(n) for n in (a, b, c, d)), ".".join("0%o" % n for n in (a, b, c, d)))
+        yield from ("[::ffff:%s]" % number, "[::%s]" % number, "[64:ff9b::%x:%x]" % (whole >> 16, whole & 0xffff))
+        yield "".join(chr(ord(n) + 0xfee0) if n != "." else n for n in number)  # full-width figures
+        yield number.replace(".", "\u3002")
+        yield number.replace("1", "\u2460") + "\u2460"
+    yield from ("[::1]", "[::]", "[fe80::1]", "[fe80::1%25eth0]", "[fd00::1]", "[2606:4700::1111]", "::1", "a.0x7f", "a.1")
+    for name in am.LOCAL_NAMES:
+        yield from (name, name.upper(), "box." + name, "a.box." + name + ".", "box." + name.capitalize())
+    yield from ("printer", "home.arpa", "localhost.localdomain", "", ".", ".com", "a..com", "example.com.", "-a.com",
+                "a-.com", "a.xn--localhost-", "a.xn--", "a_b.com", "a%2ecom", "127%2e0.0.1", "ex*mple.com", "a,b.com",
+                "b\u00fccher.de", "example.\u0441om", "\u017fhop.com", "shop.\u212aim", "example.c0m", "example.co-m")
+    for host in ("example.com", "127.0.0.1", "box.localhost"):
+        for sign in SIGNS:
+            yield from (sign + host, host[:3] + sign + host[3:], host + sign)
+
+
+def test_only_a_public_name_is_fetched(world):
+    for url in addresses_that_pass():
         assert world.call("WebFetch", url=url, prompt="x") is None, url
-    for url in ("http://example.com\\@127.0.0.1/", "http://exa mple.com", "http:///x", "ftp://example.com"):
-        assert "no web address" in world.call("WebFetch", url=url, prompt="x"), url
-    for url in ("http://a:b@example.com/", "http://127%2e0.0.1/"):
-        assert "a login or a sign" in world.call("WebFetch", url=url, prompt="x"), url
+    for host in hosts_that_do_not():
+        for form in ("http://%s/", "https://%s", "https://%s:443/x?y"):
+            refused = world.call("WebFetch", url=form % host, prompt="x")
+            assert refused and "to a public name in plain letters" in refused, form % host  # one sentence for all
+
+
+def test_the_rest_of_an_address(world):
+    for url in ["http://example.com:443/", "https://example.com:80/", "https://example.com:8443/", "https://example.com:/",
+                "https://example.com:0443/", "https://example.com:\u0664\u0664\u0663/", "http://a@example.com/",
+                "http://a:b@example.com/", "http://example.com:80@127.0.0.1/", "http://example.com\\@127.0.0.1/",
+                "http:\\\\example.com", "http:/example.com", "http:example.com", "http:///example.com", "//example.com",
+                "example.com", " https://example.com", "http\u017f://example.com", "ftp://example.com",
+                "file:///etc/passwd", "ws://example.com", "javascript:x", "view-source:http://a.com",
+                *("https://example.com/a%sb" % sign for sign in [" ", *SIGNS])]:
+        refused = world.call("WebFetch", url=url, prompt="x")
+        assert refused and "to a public name in plain letters" in refused, url
 
 
 def test_dots_in_a_read_path_are_refused(world):
