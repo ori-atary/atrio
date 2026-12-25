@@ -1,20 +1,30 @@
-"""Task tickets: make one, check them all, show where an epic stands.
+"""Task tickets: make one, check them all, show where an epic stands; the queue of tasks, and its switch.
 
     atrio_tasks.py new epic "<title>" [--approved FILE]   the next TE number and a form to fill in (CTO only)
     atrio_tasks.py new task "<title>" [--in TE-n]         the next T number; with --in at the end of the epic's tasks
     atrio_tasks.py check                                  what is wrong in the tickets; exit 1 on a fault
     atrio_tasks.py show [T-n | TE-n]                      one ticket, one epic, or all epics in order
+    atrio_tasks.py queue                                  the next ten tasks, what blocks each, what is in work
+    atrio_tasks.py next [TE-n]                            the next task that can be taken, and why not one before it
+    atrio_tasks.py take T-n [--named] [--go "<words>"]    a Team Lead takes a task, or takes a waiting one up again
+    atrio_tasks.py wait T-n "<what for>"                  puts it down until somebody else has moved it on
+    atrio_tasks.py built T-n --went 2x2 | built TE-n      it is built; an epic only by the CTO
+    atrio_tasks.py pause "<reason>" [--ceo "<words>"]     the switch: PAUSED.md in the tickets' folder
+    atrio_tasks.py go                                     the queue is open again (CTO only)
 
 Every command takes --project DIR (default: the git root above the current folder) and --folder DIR, the tickets'
 folder (default: board/tasks, under the project). The folder holds BACKLOG.md (the order), <epic>/<epic>.md,
 <epic>/<task>.md and single/<task>.md. docs/tasks.md says the form.
 
-The program commits nothing and sends nothing. It writes only for `new`: one new file, never over an existing one, and
-with --in the epic's `tasks:` line, both or neither. A number is one higher than every number of its kind in the
-folder's files and in the git history of every ticket and BACKLOG.md wherever it lay, so without that history `new`
-refuses. While `new` runs it holds a lock file in the repository's git folder.
+The program commits nothing and sends nothing. `new` writes one new file, never over an existing one, and with --in
+the epic's `tasks:` line, both or neither. `take`, `wait` and `built` change header lines of one ticket. Every command
+but `check` and `show` works in the main checkout alone, and a writer looks at the seat first.
+A number is one higher than every number of its kind in the folder's files and in the git history of every ticket and
+BACKLOG.md wherever it lay, so without that history `new` refuses. While `new`, `take`, `wait` or `built` runs it
+holds a lock file in the repository's git folder.
 """
 import argparse
+import collections
 import contextlib
 import datetime
 import os
@@ -23,6 +33,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -36,6 +47,9 @@ Stop = atrio_asks.Stop
 FOLDER = "board/tasks"  # the one place that names the tickets' folder
 BACKLOG = "BACKLOG.md"
 SINGLE = "single"
+PAUSED = "PAUSED.md"  # the switch: while it is there, the queue is paused
+QUEUE = 10
+MAX_WAITING = 2  # tasks of one seat that wait
 TYPES = ("epic", "feature", "bug", "cleanup", "docs", "research")
 STATES = ("planned", "in work", "built", "achieved", "missed", "dropped")
 MET = ("built", "achieved", "missed")  # the work a task needs is there; only missed did not reach its key results
@@ -53,10 +67,9 @@ STATE_ALLOWS = {
 }
 TASK_ONLY = ("helps", "size", "risky", "needs", "area", "not")
 KNOWN = ("kind", "tid", "type", "state", "private", "made", "tasks", "approved",
-         "waits", "went", "was", "seat") + TASK_ONLY  # the fourth line's last four: a later program writes them
+         "waits", "went", "was", "seat", "go") + TASK_ONLY
 MUST_PARTS = ("Objective", "Key results", "Definition of done")
 FULL_PARTS = ("Today", "Proof", "Out of scope")
-FULL_FIELDS = ("area", "not")
 HELD = "held privately"
 LOCK = "atrio-tasks.lock"
 # Where git looks for used numbers, beside the folder itself: a ticket or an order file, wherever it ever lay.
@@ -71,9 +84,15 @@ _MARKER = re.compile(r"^\s*(?:(?:[-*]|[0-9]+[.)])\s+)?(?:\[[ xX]\]\s*)?")
 # a whole line or value left in angle brackets is not filled in; a web address in them is not a gap
 _GAP = re.compile(r"<(?!https?://[^\s<>]+>\Z)[^<>]*>\Z", re.I)
 _EMPTY = re.compile(r"\s*(?:(?:[-*+]|[0-9]+[.)])\s*)?(?:\[[ xX]?\])?\s*\Z")  # a list mark or a box, and no words
-# every control character but the tab, and what turns the text's direction or breaks a line as one would
-_CONTROL = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]")
+# every control character but the tab, what turns the text's direction or breaks a line as one would, and half
+# characters, which no file can hold
+_CONTROL = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069\ud800-\udfff]")
 _ITEM = re.compile(r"\s*[0-9]+[.)]\s+(.*)\Z")
+# in the key results: a list mark, or a number that is not written `1. `
+_UNNUMBERED = re.compile(r"\s*(?:[-*+]\s|\(?[1-9][.)](?![0-9]))")
+_STOPPED = re.compile(r"\W*stopped\b", re.I)
+# in `area`: what is no plain path, or what a person may mean as two paths
+_NO_PATH = re.compile(r"""[\s"'`\\<>{}|:;#!]|\A[/~]|(?:\A|/)\.\.(?:/|\Z)""")
 _LISTED = re.compile(r"\s*(?:(?:[-*]|[0-9]+[.)])\s+)?(?:\[[ xX]\]\s*)?[*`\[]*(TE?-[1-9][0-9]{0,8})(?![0-9A-Za-z_])")
 
 
@@ -120,10 +139,11 @@ class Ticket:
         self.stem = where.rsplit("/", 1)[-1][:-len(".md")]
         self.folder = where.rsplit("/", 1)[0] if "/" in where else ""
         self.head, self.parts, self.title, self.heading = {}, {}, "", ""
-        self.faults, self.broken = [], None
+        self.faults, self.broken, self.raw = [], None, b""
         try:
             with open(path, "rb") as handle:
-                text = handle.read().decode("utf-8-sig")
+                self.raw = handle.read()
+            text = self.raw.decode("utf-8-sig")
         except UnicodeError:
             self.broken = "the file is not UTF-8 text"
         except OSError as exc:
@@ -196,11 +216,27 @@ class Ticket:
                 out[-1] += " " + line.strip()
         return out
 
+    def unnumbered(self):
+        """The lines among the key results that look like one and are not counted as one."""
+        out, begun = [], False
+        for line in self.parts.get("Key results", []):
+            if _ITEM.match(line):
+                begun = True
+            elif not begun or _UNNUMBERED.match(line):
+                out.append(line.strip())
+        return out
+
     def needs(self):
         return read_list(self.head.get("needs", "")) or []
 
     def tasks(self):
-        return read_list(self.head.get("tasks", "")) or []
+        return self.listed() or []
+
+    def listed(self):
+        """An epic's tasks as its header lists them; None when that list cannot be read."""
+        if self.broken or any(key == "tasks" for key, _ in self.faults):
+            return None
+        return read_list(self.head.get("tasks", ""))
 
 
 class Board:
@@ -221,7 +257,7 @@ class Board:
                         self.notes.append("note: %s: is a folder, not a ticket" % where)
                 elif is_ticket_name(name):
                     self.tickets.append(Ticket(path, where))
-                elif where != BACKLOG:
+                elif where not in (BACKLOG, PAUSED):
                     self.notes.append("note: %s: not a ticket by its name, so it is not read" % where)
         self.tickets.sort(key=lambda t: (not t.epic, number(t.tid), t.where))
         self.by_id = {}
@@ -230,7 +266,6 @@ class Board:
         self.backlog, self.backlog_fault = None, None
         path = os.path.join(folder, BACKLOG)
         if os.path.lexists(path):
-            self.backlog = []
             try:
                 with open(path, "rb") as handle:
                     text = handle.read().decode("utf-8-sig")
@@ -285,6 +320,9 @@ def _field_faults(ticket):
         if ticket.filled("Key results") and not low <= len(ticket.items()) <= high:
             out.append(("Key results", "%d numbered, and %s has %d to %d" % (
                 len(ticket.items()), "an epic" if ticket.epic else "a task", low, high)))
+        if ticket.filled("Key results") and ticket.items():
+            out += [("Key results", "%r is not numbered: each starts with `1. `, `2. `" % line)
+                    for line in ticket.unnumbered()]
 
     if ticket.epic:
         for key in TASK_ONLY:
@@ -410,6 +448,7 @@ def _said(state):
 def faults(board, project):
     """(the faults, the plain notes), one line each."""
     out, notes = [], list(board.notes)
+    unread = board.backlog_fault or any(epic.listed() is None for epic in board.epics())
 
     def add(tid, field, what):
         line = "%s: %s: %s" % (tid, field, what)
@@ -463,12 +502,12 @@ def faults(board, project):
                 add(name, "needs", "names itself")
             elif is_epic_id(need):
                 add(name, "needs", "%s is an epic: name the task of that epic that must be built" % need)
-            elif state is None and not listed and need not in (board.backlog or []):
+            elif state is None and not listed and not unread and need not in (board.backlog or []):
                 add(name, "needs", "%r is no ticket and is in no list" % need)
             elif state not in needs_may:
                 add(name, "needs", "%s is %s, and this task is %s" % (need, _said(state), ticket.state))
 
-    where = {}
+    where = {}  # a list that cannot be read is a fault of its own, and nothing is said of what it may hold
     for epic in board.epics():
         for tid in epic.tasks():
             where.setdefault(tid, []).append("%s's tasks" % epic.tid)
@@ -486,6 +525,8 @@ def faults(board, project):
         if ticket.tid in where:
             continue
         if is_epic_id(ticket.folder) and not ticket.epic:
+            if ticket.folder in board.by_id and board.by_id[ticket.folder].listed() is None:
+                continue
             add(ticket.tid, "order", "is in no list: add it to %s's tasks" % ticket.folder)
         elif board.backlog is not None:
             add(ticket.tid, "order", "is in no list: add it to %s" % BACKLOG)
@@ -524,9 +565,13 @@ def _waits(board, ticket):
     return ", ".join(out)
 
 
+def _cell(ticket):
+    return ticket.title.replace("|", "\\x7c") or "(no title)"  # a bar parts the columns
+
+
 def _row(board, ticket, say_state=False):
     helps = _HELPS.match(ticket.head.get("helps", ""))
-    words = [ticket.tid, ticket.title.replace("|", "\\x7c") or "(no title)",  # a bar parts the columns
+    words = [ticket.tid, _cell(ticket),
              "size %s" % (ticket.head.get("size") or "not said")]
     if ticket.head.get("risky") != "no":
         words.append("risky" if ticket.head.get("risky") == "yes" else "risk not said")
@@ -595,8 +640,7 @@ def show_task(board, ticket):
     if ticket.broken:
         return out + ["the ticket cannot be read: %s" % ticket.broken]
     out += ["%s: %s" % (key, value) for key, value in ticket.head.items() if key not in ("kind", "tid")]
-    full = all(ticket.private or ticket.filled(p) for p in FULL_PARTS) and all(k in ticket.head for k in FULL_FIELDS)
-    out.append("form: %s" % ("full" if full else "must-haves only"))
+    out.append("form: %s" % ("must-haves only" if _lacks(ticket) else "full"))
     waits = _waits(board, ticket)
     out.append("waits for: %s" % (waits or "nothing"))
     for part in MUST_PARTS + FULL_PARTS:
@@ -610,19 +654,20 @@ def show_task(board, ticket):
     return out
 
 
-def show(board, tid=None):
-    if tid:
-        ticket = board.by_id.get(tid)
-        if ticket is None:
-            listed = [e.tid for e in board.epics() if tid in e.tasks()]
-            raise Stop("%s has no ticket%s" % (tid, "; %s lists it" % ", ".join(listed) if listed else ""))
-        return show_epic(board, ticket) if ticket.epic else show_task(board, ticket)
+def _entries(board):
+    """The order's entries: the backlog, then the epics and the tasks that no list names."""
     order = list(board.backlog or [])
     order += [t.tid for t in board.epics() if t.tid not in order]
     listed = {t for epic in board.epics() for t in epic.tasks()}
-    order += [t.tid for t in board.tickets if not t.epic and t.tid not in order and t.tid not in listed]
+    return order + [t.tid for t in board.tickets if not t.epic and t.tid not in order and t.tid not in listed]
+
+
+def show(board, tid=None):
+    if tid:
+        ticket = _one(board, tid)
+        return show_epic(board, ticket) if ticket.epic else show_task(board, ticket)
     out = []
-    for entry in order:
+    for entry in _entries(board):
         ticket = board.by_id.get(entry)
         if ticket is None:
             out += ["", "%s: no ticket" % entry]
@@ -633,17 +678,437 @@ def show(board, tid=None):
     return out[1:] or ["no tickets"]
 
 
-# --------------------------------------------------------------------------------------------------------- new
+# ------------------------------------------------------------------------------------------- the queue: what is next
 
-def may_write(project):
-    """Raise Stop unless this shell may make a ticket: the CTO's window, told by the seat files as the asks do."""
-    own, common = (os.path.normcase(os.path.realpath(os.path.join(project, line)))
-                   for line in _git(project, "rev-parse", "--git-dir", "--git-common-dir").splitlines())
-    if own != common:
-        raise Stop("this is a worktree: tickets are made in the main checkout (--project)")
+def _area(ticket):
+    """(the files a ticket owns, None), or (None, why its `area` cannot be read). An entry that a person and this
+    program could read as two things is refused, not guessed at."""
+    entries = read_list(ticket.head.get("area", ""))
+    if not entries:
+        return None, "`area`: missing or no list"
+    for entry in entries:
+        if _NO_PATH.search(entry) or _CONTROL.search(entry):
+            return None, "`area` holds %r, which is no plain path from the project's root" % entry
+    return entries, None
+
+
+def _owned(entry):
+    """The path as its parts, to compare; a wildcard stands for the whole folder before it."""
+    parts = [p for p in unicodedata.normalize("NFC", entry).casefold().split("/") if p not in ("", ".")]
+    return parts[:next((at for at, part in enumerate(parts) if re.search(r"[*?\[]", part)), len(parts))]
+
+
+def _shared(ours, theirs):
+    """The first entry of `ours` that is, holds or lies in an entry of `theirs`."""
+    for entry in ours:
+        for other in theirs:
+            one, two = _owned(entry), _owned(other)
+            if one[:len(two)] == two[:len(one)]:
+                return entry
+    return None
+
+
+def _lacks(ticket):
+    """What a ticket with the must-haves lacks to be full, ready to build."""
+    out = [p for p in FULL_PARTS if not ticket.private and not ticket.filled(p)]
+    why = _area(ticket)[1]
+    if why:
+        out.append(why)
+    if read_list(ticket.head.get("not", "")) is None:
+        out.append("`not`: missing or no list")
+    return out
+
+
+def _seat_of(ticket):
+    """The Team Lead's seat a ticket names, or None."""
+    import atrio_guard
+    seat = ticket.head.get("seat")
+    return seat if atrio_guard.seat_kind(seat) == "tl" else None
+
+
+def _waiting(ticket):
+    """What the ticket waits for by its `waits:` line; None without the line."""
+    said = ticket.head.get("waits")
+    if said is None:
+        return None
+    if len(said) > 1 and said[0] == said[-1] == '"':
+        said = said[1:-1]
+    return said or "(it does not say)"
+
+
+def _unsure(board):
+    """Why nothing at all can be taken: a task of which it is not known whether it is in work, whose it is or which
+    files it holds."""
+    out = []
+    for ticket in board.tickets:
+        if board.by_id[ticket.tid] is not ticket:
+            out.append("two tickets are %s: %s and %s" % (ticket.tid, board.by_id[ticket.tid].where, ticket.where))
+        if ticket.epic:
+            continue
+        if ticket.broken or ticket.faults or ticket.state not in STATES:
+            out.append("%s: its header cannot be read for certain, so it may be in work: run check" % ticket.tid)
+        elif ticket.state == "in work":
+            if _seat_of(ticket) is None:
+                out.append("%s is in work, and no line `seat: tl` or `seat: tl-<name>` says whose it is" % ticket.tid)
+            if _area(ticket)[1]:
+                out.append("%s is in work, and its files are not known: %s" % (ticket.tid, _area(ticket)[1]))
+    return out
+
+
+def _held(board, seat):
+    """(the seat's task in work or None, its tasks that wait)."""
+    mine = [t for t in board.tickets if not t.epic and seat and t.state == "in work" and _seat_of(t) == seat]
+    return next((t for t in mine if _waiting(t) is None), None), [t for t in mine if _waiting(t) is not None]
+
+
+def _blocks(board, ticket, seat, found):
+    """Why `take` refuses this one ticket for this seat: the faults that `check` names, and what a full ticket needs."""
+    start = ticket.tid + ": "
+    out = [line[len(start):] for line in found if line.startswith(start)]
+    if ticket.broken:
+        return out
+    lacks = _lacks(ticket)
+    if lacks:
+        out.append("not full: %s" % ", ".join(lacks))
+    epic = board.by_id.get(ticket.folder)
+    if epic is not None and epic.listed() is None:
+        out.append("the tasks of %s cannot be read, so its place in the order is not known" % epic.tid)
+    elif epic is not None and epic.state in DONE:
+        out.append("its epic %s is %s" % (epic.tid, epic.state))
+    waits = _waits(board, ticket)
+    if waits:
+        out.append("needs %s" % waits)
+    size = _SIZE.match(ticket.head.get("size", ""))
+    if (ticket.head.get("risky") == "yes" or (size and size.group(1) == "3")) and not ticket.filled("Design"):
+        out.append("%s, and no design is named under `## Design`" % (
+            "risky" if ticket.head.get("risky") == "yes" else "its complexity is 3"))
+    if ticket.state != "in work":
+        out += ["it is %s and has a line `%s:`, which only `take` and `wait` write: take the line out"
+                % (ticket.state, key) for key in ("seat", "waits") if key in ticket.head]
+    for other in board.tickets:
+        if not other.epic and other is not ticket and other.state == "in work" and _seat_of(other) != seat:
+            path = _shared(_area(ticket)[0] or [], _area(other)[0] or [])
+            if path:
+                out.append("its %s belongs to %s, in work at %s" % (path, other.tid, _seat_of(other) or "no named seat"))
+    return out
+
+
+def _paused(folder):
+    """What the switch's file says, on one line; None when the queue is open. Any PAUSED.md pauses it."""
+    path = os.path.join(folder, PAUSED)
+    if not os.path.lexists(path):
+        return None
+    try:
+        with open(path, "rb") as handle:
+            lines = handle.read().decode("utf-8-sig", "replace").splitlines()
+    except OSError as exc:
+        return "%s cannot be read (%s)" % (PAUSED, type(exc).__name__)
+    return "; ".join(line.strip() for line in lines if line.strip() and not line.startswith("#")) or "no reason given"
+
+
+def _in_order(board, epic=None):
+    """Every task in the queue's order, as (number, ticket or None); then those that no list names."""
+    if board.backlog_fault:
+        raise Stop("%s %s, so the order is not known" % (BACKLOG, board.backlog_fault))
+    if epic:
+        ids = epic.tasks()
+    else:
+        ids = []
+        for entry in _entries(board):
+            ticket = board.by_id.get(entry)
+            ids += ticket.tasks() if ticket is not None and ticket.epic else [entry]
+        ids += [t.tid for t in board.tickets if not t.epic]
+    return [(tid, board.by_id.get(tid)) for tid in dict.fromkeys(ids)
+            if is_task_id(tid) or tid not in board.by_id]
+
+
+def queue(board, seat, found):
+    paused = _paused(board.folder)
+    out = ["The queue is PAUSED: %s" % paused if paused else "The queue is open."]
+    unsure = _unsure(board)
+    if unsure:
+        out += ["", "Nothing can be taken until this is mended:"] + ["  " + line for line in unsure]
+    tasks = [t for t in board.tickets if not t.epic]
+    working = [t for t in tasks if t.state == "in work"]
+
+    def rows(name, tickets, more):
+        return ["", name + ":"] + (["  %s | %s | %s" % (t.tid, _cell(t), more(t)) for t in tickets] or ["  nothing"])
+
+    out += rows("In work", [t for t in working if _waiting(t) is None], lambda t: _seat_of(t) or "no seat named")
+    out += rows("Waits", [t for t in working if _waiting(t) is not None],
+                lambda t: "%s | waits for: %s" % (_seat_of(t) or "no seat named", _waiting(t)))
+    out += rows("Built, not yet accepted", [t for t in board.tickets if t.state == "built"],
+                lambda t: "went %s" % t.head["went"] if "went" in t.head else "no size written down")
+    ahead = [(tid, t) for tid, t in _in_order(board) if t is None or t.state not in DONE + ("in work",)]
+    out += ["", "Next, in this order:"]
+    for at, (tid, ticket) in enumerate(ahead[:QUEUE], 1):
+        if ticket is None:
+            out.append("  %d. %s | BLOCKED: it has no ticket" % (at, tid))
+            continue
+        why = _blocks(board, ticket, seat, found)
+        out.append("  %d. %s | %s | size %s | %s" % (at, tid, _cell(ticket), ticket.head.get("size") or "not said",
+                                                    "BLOCKED: " + "; ".join(why) if why else "nothing blocks it"))
+    if not ahead:
+        out.append("  nothing")
+    elif len(ahead) > QUEUE:
+        out.append("  and %d more" % (len(ahead) - QUEUE))
+    return out
+
+
+def next_task(board, seat, found, tid=None):
+    epic = _one(board, tid) if tid else None
+    if epic and not epic.epic:
+        raise Stop("next takes an epic's number TE-<n>")
+    if epic and epic.listed() is None:
+        raise Stop("the tasks of %s cannot be read: run check" % tid)
+    paused = _paused(board.folder)
+    if paused:
+        raise Stop("the queue is paused: %s" % paused)
+    why = _unsure(board)
+    running = _held(board, seat)[0]
+    if running:
+        why.append("this seat has %s in work already: end it with `built`, or put it down with `wait`" % running.tid)
+    if why:
+        raise Stop("\n  ".join(["nothing can be taken:"] + why))
+    passed = []
+    for tid, ticket in _in_order(board, epic):
+        if ticket is None:
+            passed.append("%s: it has no ticket" % tid)
+        elif ticket.state == "in work":
+            waits = _waiting(ticket)
+            passed.append("%s: in work at %s%s" % (tid, _seat_of(ticket),
+                                                   "" if waits is None else ", waits for: %s" % waits))
+        elif ticket.state not in DONE:
+            why = _blocks(board, ticket, seat, found)
+            if not why:
+                return ["%s: %s" % (tid, ticket.title), "size %s, risky: %s, the ticket: %s" % (
+                    ticket.head["size"], ticket.head["risky"], ticket.where)] + (
+                        ["", "Passed over:"] + ["  " + line for line in passed] if passed else [])
+            passed.append("%s: %s" % (tid, "; ".join(why)))
+    raise Stop("\n  ".join(["no task can be taken now"] + passed))
+
+
+# ------------------------------------------------------------------------------- take, wait, built, and the switch
+
+def _seat_here(top):
+    """The seat this window holds, or None."""
     try:
         import atrio_guard  # the one reader of seat files
-        seats = atrio_guard.read_seats(project)
+        how, name = atrio_guard.seat_lookup(os.environ.get("CLAUDE_CODE_SESSION_ID"), top)
+    except Exception as exc:  # noqa: BLE001 - a seat that cannot be judged is nobody's
+        raise Stop("the seat files cannot be judged (%s)" % (exc or type(exc).__name__)) from None
+    return name if how == "holder" else None
+
+
+def _seat_if_known(top):
+    try:
+        return _seat_here(top)
+    except Stop:
+        return None
+
+
+def _need_seat(top, kind, what):
+    import atrio_guard
+    seat = _seat_here(top)
+    if atrio_guard.seat_kind(seat) != kind:
+        raise Stop("%s is %s, and this window holds %s" % (
+            what, {"tl": "a Team Lead's", "cto": "the CTO's"}[kind], "the seat %s" % seat if seat else "no seat"))
+    return seat
+
+
+def _words(text, what):
+    text = text.strip()
+    if not text or _CONTROL.search(text) or _GAP.match(text):
+        raise Stop("%s is one line of words, without control characters" % what)
+    return text
+
+
+def _one(board, tid):
+    """The one ticket of this number, with a header that can be read, or Stop."""
+    ticket = board.by_id.get(tid)
+    if ticket is None:
+        listed = [e.tid for e in board.epics() if tid in e.tasks()]
+        raise Stop("%s has no ticket%s" % (tid, "; %s lists it" % ", ".join(listed) if listed else ""))
+    return ticket
+
+
+def _of_seat(board, tid, seat):
+    """The task `tid`, in work at this seat and not waiting, or Stop."""
+    ticket = _one(board, tid)
+    if [t.tid for t in board.tickets].count(tid) > 1 or ticket.broken or ticket.faults:
+        raise Stop("%s cannot be read for certain: run check" % tid)
+    if ticket.epic or ticket.state != "in work" or _seat_of(ticket) != seat:
+        raise Stop("%s is no task in work at this seat (%s): its state is %s, its seat %s" % (
+            tid, seat, ticket.state or "not said", ticket.head.get("seat") or "not said"))
+    if _waiting(ticket) is not None:
+        raise Stop("%s waits for: %s; take it up first with `take`" % (tid, _waiting(ticket)))
+    return ticket
+
+
+def _with_head(ticket, **change):
+    """The ticket's text with these header lines set, or taken out (None); every other byte as it was."""
+    lines = ticket.raw.decode("utf-8").split("\n")
+    end = next(at for at in range(1, len(lines)) if lines[at].rstrip() == "---")
+
+    def place(key):
+        return next((at for at in range(1, end) if re.match(key + r":(?:\s|\Z)", lines[at])), None)
+
+    for key, value in change.items():
+        at = place(key)
+        if value is None:
+            if at is not None:
+                del lines[at]
+                end -= 1
+            continue
+        if at is None:  # a new line stands under `state:`, with its line end
+            at = place("state") + 1
+            lines.insert(at, "\r" if lines[at - 1].endswith("\r") else "")
+            end += 1
+        lines[at] = "%s: %s%s" % (key, value, "\r" if lines[at].endswith("\r") else "")
+    return "\n".join(lines)
+
+
+def take(place, tid, named=False, go=None):
+    seat = _need_seat(place.top, "tl", "take")
+    go = None if go is None else _words(go, "--go")
+    with _one_run(place.common):
+        paused = _paused(place.folder)
+        if paused and not named:
+            raise Stop("the queue is paused: %s\n  (--named takes a task that the CEO named)" % paused)
+        board = Board(place.folder)
+        ticket = _one(board, tid)
+        if ticket.epic:
+            raise Stop("%s is an epic: take one of its tasks (next %s)" % (tid, tid))
+        if ticket.state in DONE:
+            raise Stop("%s is %s already" % (tid, ticket.state))
+        waits = _waiting(ticket) if ticket.state == "in work" else None
+        why = _unsure(board)
+        if ticket.state == "in work" and _seat_of(ticket) != seat:
+            why.append("%s is in work at %s" % (tid, _seat_of(ticket) or "a seat it does not name"))
+        elif ticket.state == "in work" and waits is None:
+            why.append("%s is in work at this seat already: go on with it" % tid)
+        running = _held(board, seat)[0]
+        if running and running is not ticket:
+            why.append("this seat has %s in work already: end it with `built`, or put it down with `wait`" % running.tid)
+        why += _blocks(board, ticket, seat, faults(board, place.project)[0])
+        stopped = bool(waits and _STOPPED.match(waits))
+        if stopped and go is None:
+            why.append('it waits for: %s; a stopped task needs --go "<who said go on, and their words>"' % waits)
+        if go is not None and not stopped:
+            why.append("--go is for a stopped task, and this one is not stopped")
+        if why:
+            raise Stop("\n  ".join(["%s (%s) cannot be taken:" % (tid, ticket.where)] + why))
+        change = {"state": "in work", "seat": seat, "waits": None}
+        if stopped:
+            change["go"] = '"%s"' % go
+        _replace(ticket.path, _with_head(ticket, **change))
+    out = ["%s is in work at %s: read %s" % (tid, seat, ticket.where)]
+    if waits is not None:
+        out.append("it waited for: %s" % waits)
+    if paused:
+        out.append("the queue is paused; --named says that the CEO named this task")
+    return out
+
+
+def wait(place, tid, what):
+    seat = _need_seat(place.top, "tl", "wait")
+    what = _words(what, "what it waits for")
+    with _one_run(place.common):
+        board = Board(place.folder)
+        ticket = _of_seat(board, tid, seat)
+        waiting = _held(board, seat)[1]
+        if len(waiting) >= MAX_WAITING:
+            raise Stop("%s wait at this seat already, and %d is the most" % (
+                " and ".join(t.tid for t in waiting), MAX_WAITING))
+        _replace(ticket.path, _with_head(ticket, waits='"%s"' % what))
+    return ["%s waits for: %s" % (tid, what), "its files stay its own; `take %s` takes it up again" % tid]
+
+
+def built(place, tid, went=None):
+    if is_epic_id(tid):
+        _need_seat(place.top, "cto", "built for an epic")
+        if went is not None:
+            raise Stop("--went is for a task: an epic's size is worked out from its tasks")
+    else:
+        seat = _need_seat(place.top, "tl", "built for a task")
+        size = re.fullmatch(r"([1-3]) ?x ?([1-3])", went or "")
+        if not size:
+            raise Stop("--went says how large it really was: complexity x extensiveness, each 1 to 3, as in 2x2")
+    with _one_run(place.common):
+        board = Board(place.folder)
+        if is_epic_id(tid):
+            ticket = _one(board, tid)
+            if ticket.state in DONE:
+                raise Stop("%s is %s already" % (tid, ticket.state))
+            wrong = [line for line in faults(board, place.project)[0] if line.startswith(tid + ": ")]
+            if wrong:  # among them a list of tasks that cannot be read
+                raise Stop("\n  ".join(["%s has faults:" % tid] + wrong))
+            tasks = dict.fromkeys(ticket.tasks() + [t.tid for t in board.tickets if t.folder == tid and not t.epic])
+            left = ["%s (%s)" % (t, _said(_state(board, t))) for t in tasks if _state(board, t) not in DONE]
+            if left:
+                raise Stop("%s is not built: %s" % (tid, ", ".join(left)))
+            change = {"state": "built"}
+        else:
+            ticket = _of_seat(board, tid, seat)
+            change = {"state": "built", "went": "%s x %s" % size.groups()}
+        _replace(ticket.path, _with_head(ticket, **change))
+    return ["%s is built" % tid]
+
+
+def pause(place, why, ceo=None):
+    if ceo is None:
+        by = _seat_here(place.top)
+        if by != "cto":
+            raise Stop('the switch is the CTO\'s and the CEO\'s, and this window holds %s: '
+                       'say that the CEO asked for it with --ceo "<the CEO\'s words>"'
+                       % ("the seat %s" % by if by else "no seat"))
+    else:  # a broken seat file does not stand in the CEO's way
+        ceo, by = _words(ceo, "--ceo"), _seat_if_known(place.top) or "a window without a known seat"
+    lines = ["# The queue is paused", "", "when: %s" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+             "by: %s" % by, "why: %s" % _words(why, "the reason")]
+    if ceo is not None:
+        lines.append("the CEO's words: %s" % ceo)
+    try:
+        atrio_asks._write(os.path.join(place.folder, PAUSED), "\n".join(lines) + "\n", new=True)
+    except FileExistsError:
+        raise Stop("the queue is paused already, and this changed nothing: %s" % _paused(place.folder)) from None
+    return ["the queue is paused; what is in work goes on"]
+
+
+def go_on(place):
+    _need_seat(place.top, "cto", "go")
+    paused = _paused(place.folder)
+    if paused is None:
+        raise Stop("the queue is not paused")
+    os.remove(os.path.join(place.folder, PAUSED))
+    return ["the queue is open again; it was paused: %s" % paused]
+
+
+# --------------------------------------------------------------------------------------------------------- new
+
+# top: the top folder of the repository, where the seat files are; common: git's own folder, which holds the lock
+Place = collections.namedtuple("Place", "project folder top common")
+
+
+def main_checkout(project, folder):
+    """The Place of a command. Raise Stop in a linked worktree, and for a folder of tickets in another checkout: the
+    queue, its switch and the seats are those of the main checkout."""
+    own, common, top = _git(project, "rev-parse", "--git-dir", "--git-common-dir", "--show-toplevel").splitlines()
+    own, common = (os.path.normcase(os.path.realpath(os.path.join(project, path))) for path in (own, common))
+    if own != common:
+        raise Stop("this is a worktree: the tickets are made, queued and taken in the main checkout (--project)")
+    if not os.path.isdir(folder):  # else a mistyped or not yet moved folder would start at 1 again
+        raise Stop("there is no folder %s: make it, or name another with --folder" % folder)
+    if not os.path.samefile(top, atrio_asks._find_project(os.path.realpath(folder)) or os.sep):
+        raise Stop("%s lies in another checkout than the project: name that one with --project" % folder)
+    return Place(project, folder, top, common)
+
+
+def may_make(top):
+    """Raise Stop unless this shell may make a ticket: the CTO's window, told by the seat files as the asks do."""
+    try:
+        import atrio_guard  # the one reader of seat files
+        seats = atrio_guard.read_seats(top)
     except Exception as exc:  # noqa: BLE001 - a seat that cannot be judged is not the CTO's
         raise Stop("the seat files cannot be judged (%s)" % type(exc).__name__) from None
     session = os.environ.get("CLAUDE_CODE_SESSION_ID")
@@ -662,9 +1127,9 @@ def _git(project, *args):
     try:
         done = atrio_paths.run_git(args, cwd=project, capture_output=True, timeout=GIT_TIMEOUT)
     except (OSError, subprocess.SubprocessError) as exc:
-        raise Stop("git failed (%s), so the used numbers are not known" % type(exc).__name__) from None
+        raise Stop("git failed (%s), so nothing was done" % type(exc).__name__) from None
     if done.returncode:
-        raise Stop("git %s failed, so the used numbers are not known: %s" % (
+        raise Stop("git %s failed, so nothing was done: %s" % (
             args[0], " ".join(done.stderr.decode("utf-8", "replace").split())[:200] or "exit %d" % done.returncode))
     return done.stdout.decode("utf-8", "replace")
 
@@ -795,13 +1260,14 @@ def _with_task(path, tid):
 
 
 @contextlib.contextmanager
-def _one_run(project):
-    """One `new` at a time, so that two never take one number or lose each other's line in an epic."""
-    path = os.path.normpath(os.path.join(project, _git(project, "rev-parse", "--git-common-dir").strip(), LOCK))
+def _one_run(common):
+    """One writer at a time, so that two never take one number or one task, or lose each other's line in a ticket."""
+    path = os.path.join(common, LOCK)
     try:
         os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
     except FileExistsError:
-        raise Stop("another `new` runs, or one was cut off; if none runs, delete %s" % path) from None
+        raise Stop("another `new`, `take`, `wait` or `built` runs: try again; if none runs, one was cut off: "
+                   "delete %s" % path) from None
     try:
         yield
     finally:
@@ -843,9 +1309,8 @@ def new(project, folder, kind, title, epic=None, approved=None):
         raise Stop("an epic is in no epic: --in is for a task")
     if kind == "task" and approved:
         raise Stop("--approved is for an epic")
-    may_write(project)
-    if not os.path.isdir(folder):  # else a mistyped or not yet moved folder would start at 1 again
-        raise Stop("there is no folder %s: make it, or name another with --folder" % folder)
+    place = main_checkout(project, folder)
+    may_make(place.top)
     name = text = None
     if approved:
         name, text = _find_approval(project, approved)
@@ -857,7 +1322,7 @@ def new(project, folder, kind, title, epic=None, approved=None):
         if not os.path.isfile(home):
             raise Stop("there is no ticket %s/%s.md" % (epic, epic))
     prefix = "TE" if kind == "epic" else "T"
-    with _one_run(project):
+    with _one_run(place.common):
         tid = "%s-%d" % (prefix, next_number(project, folder, prefix))
         where = "%s/%s.md" % (tid if kind == "epic" else epic or SINGLE, tid)
         path = os.path.join(folder, *where.split("/"))
@@ -902,7 +1367,7 @@ def _parser():
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--project", help="the project root (default: the git root above the current folder)")
     common.add_argument("--folder", default=FOLDER, help="the tickets' folder (default: %s)" % FOLDER)
-    parser = argparse.ArgumentParser(prog="atrio_tasks.py", description="Task tickets: make, check, show.")
+    parser = argparse.ArgumentParser(prog="atrio_tasks.py", description="Task tickets and their queue.")
     subs = parser.add_subparsers(dest="command", required=True)
     one = subs.add_parser("new", parents=[common], help="make the next ticket")
     one.add_argument("kind", choices=("epic", "task"))
@@ -912,7 +1377,44 @@ def _parser():
     subs.add_parser("check", parents=[common], help="say what is wrong in the tickets")
     one = subs.add_parser("show", parents=[common], help="show a ticket, an epic, or all")
     one.add_argument("tid", nargs="?")
+    subs.add_parser("queue", parents=[common], help="the next ten tasks and what blocks each")
+    one = subs.add_parser("next", parents=[common], help="the next task that can be taken")
+    one.add_argument("tid", nargs="?", metavar="TE-n")
+    one = subs.add_parser("take", parents=[common], help="take a task (Team Lead)")
+    one.add_argument("tid", metavar="T-n")
+    one.add_argument("--named", action="store_true", help="the CEO named this task: take it in a pause")
+    one.add_argument("--go", metavar="WORDS", help="for a stopped task: who said go on, and their words")
+    one = subs.add_parser("wait", parents=[common], help="put a task down that only somebody else can move on")
+    one.add_argument("tid", metavar="T-n")
+    one.add_argument("what", help="what it waits for; begin with `stopped:` when it was stopped")
+    one = subs.add_parser("built", parents=[common], help="a task is built (Team Lead), or an epic (CTO)")
+    one.add_argument("tid", metavar="T-n|TE-n")
+    one.add_argument("--went", metavar="2x2", help="how large the task really was")
+    one = subs.add_parser("pause", parents=[common], help="pause the queue (CTO)")
+    one.add_argument("reason")
+    one.add_argument("--ceo", metavar="WORDS", help="the CEO's words, when another role pauses it for the CEO")
+    subs.add_parser("go", parents=[common], help="end the pause (CTO)")
     return parser
+
+
+def _run(args, project, folder):
+    """The lines of one command that needs the main checkout."""
+    place = main_checkout(project, folder)
+    if args.command == "take":
+        return take(place, args.tid, args.named, args.go)
+    if args.command == "wait":
+        return wait(place, args.tid, args.what)
+    if args.command == "built":
+        return built(place, args.tid, args.went)
+    if args.command == "pause":
+        return pause(place, args.reason, args.ceo)
+    if args.command == "go":
+        return go_on(place)
+    board = Board(folder)
+    found = faults(board, project)[0]
+    seat = _seat_if_known(place.top)  # reading is for all
+    out = queue(board, seat, found) if args.command == "queue" else next_task(board, seat, found, args.tid)
+    return out + (["", "faults in the tickets: %d, so this may be wrong: run check" % len(found)] if found else [])
 
 
 def main(argv):
@@ -929,6 +1431,9 @@ def main(argv):
         if args.command == "new":
             print("\n".join(new(project, folder, args.kind, args.title, args.epic, args.approved)))
             return 0
+        if args.command not in ("check", "show"):
+            print("\n".join(map(visible, _run(args, project, folder))))
+            return 0
         board = Board(folder)
         found, notes = faults(board, project)
         if args.command == "check":
@@ -940,7 +1445,7 @@ def main(argv):
             print("\nfaults in the tickets: %d, so this may be wrong: run check" % len(found))
         return 0
     except Stop as why:
-        print("atrio_tasks: %s" % why, file=sys.stderr)
+        print("atrio_tasks: %s" % "\n".join(map(visible, str(why).split("\n"))), file=sys.stderr)
         return 1
     except OSError as exc:
         print("atrio_tasks: a file could not be read or written (%s)" % exc, file=sys.stderr)
