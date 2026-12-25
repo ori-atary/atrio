@@ -199,6 +199,8 @@ def played(source: Path, g: G, monkeypatch: pytest.MonkeyPatch, start: float) ->
 
 def test_without_the_key_every_answer_and_every_written_byte_is_the_old_gauges(
         g: G, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Old against new, side by side. A later change that alters the way without the key on purpose moves BASE to the
+    commit of main that holds it; when the way without the key is taken out, this test goes with it."""
     r = _gauge().run_git(['-C', str(Path(SCRIPT).parent), 'show', f'{BASE}:skills/compaction-roleopt/roleopt_gauge.py'],
                          capture_output=True, check=False)
     if r.returncode:
@@ -419,6 +421,56 @@ def test_very_many_files_are_asked_for_without_naming_them_to_git(g: G, monkeypa
     assert mod.open_files(top, {os.path.join(top, 'mine.md'): 1.0}, False) == [os.path.join(top, 'mine.md')]
 
 
+def test_two_spellings_of_one_file_keep_the_newer_write(g: G, monkeypatch: pytest.MonkeyPatch) -> None:
+    mod = load(monkeypatch, g)
+    top = os.path.realpath(g.proj)
+    old, new = os.path.join(top, 'Mine.md'), os.path.join(top, 'mine.md')
+    Path(old).write_text('x', 'utf-8')
+    if not os.path.exists(new):
+        os.link(old, new)  # a disk that tells letter cases apart: one file under both names
+    assert set(mod.open_files(top, {old: 1.0, new: 2.0}, False)) == {new}
+
+
+def test_the_text_leaves_an_agents_file_alone(g: G) -> None:
+    working(g, 'E1')
+    write(g, 'E1', 'docs/a.md')
+    assert 'or take it back, but leave a file an agent is still working on' in stop(g, 'E1')
+
+
+def test_the_roles_own_state_file_counts_as_open_work(g: G) -> None:
+    working(g, 'E2')
+    write(g, 'E2', 'board/state/tl.md')
+    assert asked_for(stop(g, 'E2')) == 'board/state/tl.md'
+
+
+def test_new_files_count_where_the_repository_hides_them_from_status(g: G) -> None:
+    git(g.proj, 'config', 'status.showUntrackedFiles', 'no')
+    working(g, 'E3')
+    write(g, 'E3', 'docs/a.md')
+    assert asked_for(stop(g, 'E3')) == 'docs/a.md'
+
+
+def test_a_renamed_file_is_named_by_both_its_names(g: G) -> None:
+    working(g, 'E4')
+    w = worktree(g)
+    write(g, 'E4', w / 'before.md')
+    save(w)
+    git(w, 'mv', 'before.md', 'after.md')
+    assert sorted(asked_for(stop(g, 'E4')).split(', ')) == ['.worktrees/x/after.md', '.worktrees/x/before.md']
+
+
+def test_a_worktree_is_asked_about_again_after_a_new_write_there(g: G) -> None:
+    working(g, 'E5')
+    w = worktree(g)
+    write(g, 'E5', w / 'code.py')
+    (w / 'by_shell.py').write_text('x', 'utf-8')
+    save(w, 'code.py')
+    assert asked_for(stop(g, 'E5')) == '.worktrees/x/by_shell.py' and stop(g, 'E5') == ''
+    write(g, 'E5', w / 'code.py')
+    save(w, 'code.py')
+    assert asked_for(stop(g, 'E5')) == '.worktrees/x/by_shell.py' and stop(g, 'E5') == ''
+
+
 # ---- the state file ----
 
 @pytest.mark.parametrize(('used', 'asked'), [(199_999, False), (200_000, False), (200_001, True)])
@@ -462,6 +514,14 @@ def test_only_a_commit_newer_than_the_state_file_asks_and_a_message_does_not(g: 
     assert STATE in stop(g, 'C3'), 'a message after the commit does not hide it, nor does the end of its turn'
 
 
+def test_an_older_commit_does_not_take_the_place_of_a_newer_one(g: G) -> None:
+    working(g, 'C5')
+    newer = {'at': time.time() + 100, 'what': 'a newer commit'}
+    g.put('C5', {**g.state('C5'), 'own_commit': newer})
+    shell(g, 'C5', 'docs/a.md')
+    assert g.state('C5')['own_commit'] == newer
+
+
 def test_both_reasons_come_in_one_refusal(g: G) -> None:
     working(g, 'C4')
     old = time.time() - 100
@@ -486,7 +546,7 @@ def gone(*_: Any, **__: Any) -> Any:
 def test_git_that_hangs_or_is_missing_lets_the_turn_end_and_is_said_once(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], fault: Any) -> None:
     g = gated(tmp_path)
-    g.boot('D1')  # the boot is open too: the fault must not use up its one block
+    g.boot('D1')  # the boot is open too: the fault must not hide it
     write(g, 'D1', 'docs/a.md')
     mod = load(monkeypatch, g)
     real, limits = mod.run_git, []
@@ -496,24 +556,90 @@ def test_git_that_hangs_or_is_missing_lets_the_turn_end_and_is_said_once(
         return fault()
     monkeypatch.setattr(mod, 'run_git', broken)
     hook = {'session_id': 'D1', 'cwd': str(g.proj), 'transcript_path': str(g.transcript)}
-    for _ in range(2):
-        assert main_in(mod, monkeypatch, capsys, 'stop', hook)[:2] == (0, '')
+    first = main_in(mod, monkeypatch, capsys, 'stop', hook)[1]
+    assert 'the boot is not done' in first and OPEN not in first, 'the rest of the check goes on'
+    assert main_in(mod, monkeypatch, capsys, 'stop', hook)[:2] == (0, '')
     assert limits == [mod.SHELL_GIT_TIMEOUT_S] * 2
-    assert len(g.named('D1', 'gate fault')) == 2 and not g.named('D1', 'refused')
+    assert len(g.named('D1', 'gate fault')) == 2 and len(g.named('D1', 'refused')) == 1
     said = [g.said('prompt', 'D1', 90_000, prompt='go on') for _ in range(2)]
     assert said[0].count('gate 1 failed') == 1 and 'gate 1 failed' not in said[1]
     monkeypatch.setattr(mod, 'run_git', real)
-    why = main_in(mod, monkeypatch, capsys, 'stop', hook)[1]
-    assert OPEN in why and 'the boot is not done' in why
+    assert OPEN in main_in(mod, monkeypatch, capsys, 'stop', hook)[1], 'what could not be read stays on the list'
+
+
+def unreadable(w: Path) -> Path:
+    """The worktree, as git cannot read it."""
+    (w / '.git').unlink()  # hidden on Windows, where a hidden file cannot be opened to be written anew
+    (w / '.git').write_text('gitdir: /nowhere/.git/worktrees/x\n', 'utf-8')
+    return w
 
 
 def test_a_checkout_git_cannot_read_lets_the_turn_end(g: G) -> None:
     working(g, 'D2')
     w = worktree(g)
     write(g, 'D2', w / 'a.md')
-    (w / '.git').unlink()  # hidden on Windows, where a hidden file cannot be opened to be written anew
-    (w / '.git').write_text('gitdir: /nowhere/.git/worktrees/x\n', 'utf-8')
+    unreadable(w)
     assert stop(g, 'D2') == '' and len(g.named('D2', 'gate fault')) == 1
+
+
+def test_a_checkout_git_cannot_read_hides_neither_the_others_nor_the_state_file(g: G) -> None:
+    working(g, 'D5')
+    old = time.time() - 100
+    os.utime(g.sfile, (old, old))
+    shell(g, 'D5', 'docs/a.md')
+    write(g, 'D5', unreadable(worktree(g)) / 'a.md')
+    write(g, 'D5', 'docs/mine.md', used=210_000)
+    why = stop(g, 'D5')
+    assert asked_for(why) == 'docs/mine.md' and STATE in why
+    said = [g.said('prompt', 'D5', 210_000, prompt='go on') for _ in range(2)]
+    assert '.worktrees/x: ' in said[0] and 'took that checkout as having nothing open' in said[0]
+    assert 'let the call through' not in said[0]
+    assert stop(g, 'D5') == ''
+    write(g, 'D5', 'docs/next.md', used=210_000)
+    assert asked_for(stop(g, 'D5')) == 'docs/next.md, docs/mine.md'
+    said.append(g.said('prompt', 'D5', 210_000, prompt='go on'))
+    assert not any('gate 1 failed' in x for x in said[1:]), 'said once'
+
+
+def test_a_checkout_whose_fault_changes_kind_is_said_once(
+        g: G, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    working(g, 'D6')
+    write(g, 'D6', 'docs/a.md')
+    mod = load(monkeypatch, g)
+    hook = {'session_id': 'D6', 'cwd': str(g.proj), 'transcript_path': str(g.transcript)}
+    said = []
+    for fault in (hang, gone, hang):
+        monkeypatch.setattr(mod, 'run_git', fault)
+        assert main_in(mod, monkeypatch, capsys, 'stop', hook)[:2] == (0, '')
+        said.append(g.said('prompt', 'D6', 90_000, prompt='go on'))
+    assert ['gate 1 failed' in x for x in said] == [True, False, False]
+
+
+def test_checkouts_git_cannot_read_do_not_take_every_look(g: G) -> None:
+    working(g, 'D7')
+    write(g, 'D7', 'docs/mine.md')
+    trees = [worktree(g, f'w{i}') for i in range(4)]
+    for w in trees:
+        write(g, 'D7', w / 'a.md')
+    link = (trees[0] / '.git').read_text('utf-8')
+    for w in trees:
+        unreadable(w)
+    assert stop(g, 'D7') == '', 'three that cannot be read, newer than the rest'
+    assert asked_for(stop(g, 'D7')) == 'docs/mine.md'
+    (trees[0] / '.git').write_text(link, 'utf-8')
+    assert asked_for(stop(g, 'D7') or stop(g, 'D7')) == '.worktrees/w0/a.md', 'readable again: its turn comes'
+
+
+def test_an_unusable_entry_on_the_list_is_dropped(g: G) -> None:
+    working(g, 'D8')
+    write(g, 'D8', 'docs/a.md')
+    st = g.state('D8')
+    top = os.path.realpath(g.proj)
+    st['wrote'].update({'': 1.0, os.path.join(top, 'a\0b'): 1.0, os.path.join(top, 'huge.md'): 10 ** 400,
+                        os.path.join(top, 'endless.md'): float('inf'), os.path.join(top, 'none.md'): float('nan')})
+    g.put('D8', st)
+    assert asked_for(stop(g, 'D8')) == 'docs/a.md'
+    assert list(g.state('D8')['wrote']) == [os.path.join(top, 'docs', 'a.md')] and not g.named('D8', 'gate fault')
 
 
 def test_three_checkouts_at_most_the_newest_first_and_a_line_when_there_were_more(g: G) -> None:
@@ -522,9 +648,10 @@ def test_three_checkouts_at_most_the_newest_first_and_a_line_when_there_were_mor
         write(g, 'D3', worktree(g, name) / 'a.md')
     assert asked_for(stop(g, 'D3')) == ', '.join(f'.worktrees/{n}/a.md' for n in ('w4', 'w3', 'w2'))
     assert [e['detail']['left'] for e in g.named('D3', 'checkouts left')] == [1]
-    save(g.proj / '.worktrees' / 'w4')
-    assert stop(g, 'D3') == '', 'the three newest are looked at again, and one of them is clean now'
-    assert asked_for(stop(g, 'D3')) == '.worktrees/w1/a.md', 'the one left out keeps its turn'
+    assert asked_for(stop(g, 'D3')) == '.worktrees/w1/a.md', 'three that stay open do not hide the fourth'
+    assert stop(g, 'D3') == ''
+    write(g, 'D3', '.worktrees/w2/b.md')
+    assert asked_for(stop(g, 'D3')) == '.worktrees/w2/b.md, .worktrees/w2/a.md'
 
 
 def test_no_git_runs_when_the_role_wrote_nothing(g: G, monkeypatch: pytest.MonkeyPatch,

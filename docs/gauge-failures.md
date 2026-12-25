@@ -295,9 +295,12 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
     a spawn no longer asks for it. The hand-over (gate 3) is as strict as without the key.
   - **Once.** Each reason blocks once, until something is written or committed anew; then the turn ends and the log
     holds a `gate miss`, which `check` shows.
-  - **A fault** of git (missing, slower than 3 seconds, a checkout it cannot read) lets the turn end and is said once.
-    At most three checkouts are asked at one turn's end, those written last first; when there were more, the log holds a
-    line `checkouts left`, and the others wait for a later turn.
+  - **A fault** of git (missing, slower than 3 seconds, a checkout it cannot read) is said once. That checkout then
+    counts as having nothing open, and the rest of the check goes on. Known limit: on Windows, when git itself has
+    started a child that holds its output open (such as a `core.fsmonitor` program), the 3 seconds do not end the wait;
+    the hook's own time limit does, and nothing is said.
+    At most three checkouts are asked at one turn's end: first those with a write not yet asked about, the newest
+    first. When there were more, the log holds a line `checkouts left`, and the others wait for a later turn.
   - **Named limits.** A file in the main checkout that only a shell command changed is not seen, nor is a worktree
     touched by shell alone. A file that is never to be committed is asked about once after each change; in a worktree,
     once after each write of the role's there. A role that began a file and gave the worktree to an agent is asked

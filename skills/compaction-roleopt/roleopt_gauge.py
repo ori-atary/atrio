@@ -1310,9 +1310,9 @@ def heading_key(line: str) -> str:
     return t[2:] if t.startswith('a ') else t[4:] if t.startswith('the ') else t
 
 
-def gate_fault(st: Json, sid: str, role: str, gate: int, e: BaseException) -> str | None:
+def gate_fault(st: Json, sid: str, role: str, gate: int, e: BaseException, going_on: str = '') -> str | None:
     """A fault inside a gate: logged, kept in the state, and its line returned once per fault per session. The gate
-    then lets the call through (every gate fails open)."""
+    then lets the call through (every gate fails open), or goes on as `going_on` says."""
     why = f'gate {gate} failed ({type(e).__name__}: {e})'[:WHY_MAX]
     st['last_fault'] = {'at': time.time(), 'why': why}
     said = log_event(st, sid, role, 'gate fault', {'gate': gate, 'why': why})
@@ -1320,7 +1320,8 @@ def gate_fault(st: Json, sid: str, role: str, gate: int, e: BaseException) -> st
     if st.get('gate_fault_said') == sig:
         return said
     st['gate_fault_said'] = sig
-    return '\n'.join(x for x in (fault_line(role or 'gauge', why, f'Gate {gate} let the call through.'), said) if x)
+    return '\n'.join(x for x in (fault_line(role or 'gauge', why, going_on or f'Gate {gate} let the call through.'),
+                                 said) if x)
 
 
 def gate3(st: Json, role: str) -> tuple[str, list[str]]:
@@ -1711,8 +1712,17 @@ def record_after(st: Json, sfile: str, since: float = 0.0) -> Json | None:
 # change; a role that began a file and gave the worktree to an agent is asked once about the agent's open work.
 
 def times(v: Any) -> dict[str, float]:
-    """A table of names and times from the state; what is no such pair is left out."""
-    return {k: float(t) for k, t in cast(Json, v).items() if isinstance(t, (int, float))} if isinstance(v, dict) else {}
+    """A table of names and times from the state; what is no such pair (no name, a name with a NUL, a number no clock
+    gives) is left out."""
+    return {k: float(t) for k, t in cast(Json, v).items() if k and '\0' not in k and isinstance(t, (int, float))
+            and abs(t) <= sys.float_info.max} if isinstance(v, dict) else {}
+
+
+class UnreadCheckout(Exception):
+    """A checkout that could not be looked at. One kind for every cause, so that it is said once (gate_fault)."""
+
+
+Work = tuple[list[tuple[str, float, list[str]]], dict[str, float], int, dict[str, str]]
 
 
 def own_worktree(top: str, root: str) -> bool:
@@ -1749,25 +1759,42 @@ def open_files(top: str, own: dict[str, float], whole: bool) -> list[str]:
     for p in names:
         for n in by_key.get(key(names[p]), []):
             if same(p, n):
-                mine[n] = p
+                mine.setdefault(n, p)  # two spellings of one file: the newer write counts
     others = [os.path.normpath(os.path.join(top, n)) for n in found if n not in mine] if whole else []
     return list(mine.values()) + others
 
 
-def open_work(st: Json, root: str) -> tuple[list[tuple[str, float, list[str]]], dict[str, float], int]:
+def open_work(st: Json, root: str) -> Work:
     """What the role wrote and has not committed: for each checkout asked that is not clean, (its folder, the time of the
-    newest write that counts, the open files); the list of written files as it stands after the look; and how many
-    checkouts were left for a later turn. No git runs when the list is empty. Changes nothing; raises on a fault."""
+    newest write that counts, the open files); the list of written files as it stands after the look; how many checkouts
+    were left for a later turn; and each checkout that could not be looked at, with the reason: its files stay on the
+    list, and the others are judged. No git runs when the list is empty. Changes nothing."""
     groups: dict[str, dict[str, float]] = {}
     for p, at in times(st.get('wrote')).items():
         if (top := checkout_of(os.path.dirname(p))):  # a file in no repository has nowhere to be committed
             groups.setdefault(top, {})[p] = at
-    order = sorted(groups, key=lambda t: max(groups[t].values()), reverse=True)
+    asked, failed = times(st.get('open_asked')), times(st.get('open_failed'))
+
+    def turn(t: str) -> tuple[int, float]:
+        """First a write not yet asked about, the newest first; then what could not be read since its newest write, the
+        longest ago first, so that a few such checkouts do not take every look; then what was asked about."""
+        newest = max(groups[t].values())
+        if newest <= asked.get(t, 0.0):
+            return 2, -newest
+        return (1, failed[t]) if failed.get(t, 0.0) >= newest else (0, -newest)
+    order = sorted(groups, key=turn)
     left = {p: at for t in order[CHECKOUTS_MAX:] for p, at in groups[t].items()}
-    found = []
+    found: list[tuple[str, float, list[str]]] = []
+    unread: dict[str, str] = {}
     for top in order[:CHECKOUTS_MAX]:
-        own, whole = groups[top], own_worktree(top, root)
-        files = open_files(top, own, whole)
+        own = groups[top]
+        try:
+            whole = own_worktree(top, root)
+            files = open_files(top, own, whole)
+        except Exception as e:  # noqa: BLE001 - one checkout's fault does not hide the others
+            unread[top] = f'{type(e).__name__}: {e}'
+            left.update(own)
+            continue
         if not files:
             continue
         kept = {p: own[p] for p in files if p in own}
@@ -1775,21 +1802,26 @@ def open_work(st: Json, root: str) -> tuple[list[tuple[str, float, list[str]]], 
         # a worktree whose open files are all the shell's keeps one on the list, so that it is looked at until clean
         left.update(kept or {files[0]: newest})
         found.append((top, newest, files))
-    return found, left, max(0, len(order) - CHECKOUTS_MAX)
+    return found, left, max(0, len(order) - CHECKOUTS_MAX), unread
 
 
 def gate1_words(st: Json, sid: str, role: str, spec: Json, root: str, sfile: str, again: bool, why: list[str],
-                work: tuple[list[tuple[str, float, list[str]]], dict[str, float], int]) -> None:
+                work: Work) -> None:
     """Gate 1's reasons with the words of 2.10, added to `why`: the open work (open_work), and the state file when the
     last reading is over STATE_ASKED_OVER and a commit of the role's own is newer than it. Each is said once for each
-    newest write, or commit; after that, or under `again`, it lets the turn end and is logged as a miss, once."""
-    found, st['wrote'], more = work
+    newest write, or commit; after that, or under `again`, it lets the turn end and is logged as a miss, once.
+    A checkout that could not be read counts as having nothing open, and is said once."""
+    found, st['wrote'], more, unread = work
     asked, missed = times(st.get('open_asked')), times(st.get('open_missed'))
     if more:
         say_later(st, log_event(st, sid, role, 'checkouts left', {'gate': 1, 'call': 'stop', 'left': more}, say=False))
     new = [x for x in found if not again and x[1] > asked.get(x[0], 0.0)]
     held = [x for x in found if x not in new]
     top = os.path.realpath(root)
+    if unread:
+        names = '; '.join(f'{os.path.relpath(t, top)}: {e}'.replace(os.sep, '/') for t, e in unread.items())
+        say_later(st, gate_fault(st, sid, role, 1, UnreadCheckout(names),
+                                 'Gate 1 took that checkout as having nothing open.'))
 
     def named(some: list[tuple[str, float, list[str]]]) -> tuple[list[str], int]:
         files = [f for x in some for f in x[2]]
@@ -1798,7 +1830,7 @@ def gate1_words(st: Json, sid: str, role: str, spec: Json, root: str, sfile: str
         files, n = named(new)
         why.append('work of yours is not committed: ' + ', '.join(files)
                    + (f' and {n - len(files)} more' if n > len(files) else '')
-                   + ': commit it on its branch, or take it back')
+                   + ': commit it on its branch, or take it back, but leave a file an agent is still working on')
     rec = record_after({'record': st.get('own_commit')}, sfile) if (saved_reading(st) or 0) > STATE_ASKED_OVER else None
     done = times({'at': st.get('blocked_for')}).get('at', 0.0)
     ask = rec is not None and not again and rec['at'] > done
@@ -1827,6 +1859,8 @@ def gate1_words(st: Json, sid: str, role: str, spec: Json, root: str, sfile: str
     tops = {checkout_of(os.path.dirname(p)) for p in st['wrote']}
     st['open_asked'] = {k: v for k, v in asked.items() if k in tops}
     st['open_missed'] = {k: v for k, v in missed.items() if k in tops}
+    failed = {**times(st.get('open_failed')), **dict.fromkeys(unread, time.time())}
+    st['open_failed'] = {k: v for k, v in failed.items() if k in tops}
 
 
 def clock(t: Any) -> str:
