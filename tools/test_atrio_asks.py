@@ -129,6 +129,26 @@ def test_new_takes_the_number_after_the_highest_closed_ones_too_and_never_overwr
     assert run(project, capsys, "new", "decision", "one two three four five six seven")[0] == 1
 
 
+@pytest.mark.parametrize("line, n", [
+    ("CEO-1 to CEO-40 are answered.", 41), ("CEO-35 to 40 are answered.", 41), ("CEO-35\u201340, all done.", 41),
+    ("Answered: CEO-12, **CEO-40** and _CEO-7_.", 41), ("The next is CEO-41.", 41), ("NEXT IS CEO-41", 41),
+    ("CEO-41 is answered; the next is CEO-41.", 42), ("CEO-3 to 2026-12-23 it waited.", 4),
+    ("The brief atrio-ceo-20261211 is done.", 1)])
+def test_new_takes_a_number_above_every_one_the_page_holds(project, capsys, line, n):
+    put(project, "board/BOARD.md", PAGE % "" + "\n" + line + "\n")
+    code, out = run(project, capsys, "new", "decision", "a new one")
+    assert code == 0 and "written %s/CEO-%d.md" % (ASKS, n) in out, out
+
+
+@pytest.mark.parametrize("kind, letters", [("decision", "AC"), ("decision", "BA"), ("decision", "BC"), ("action", "B")])
+def test_options_with_a_gap_or_another_order_are_a_fault(kind, letters):
+    options = "\n".join("- %s: Words." % x for x in letters)
+    old = "- A: Yes. It goes out.\n- B: No." if kind == "decision" else "- A: Done."
+    body = ask(1, kind).replace(old, options).replace("A: it is ready.", "%s: it is ready." % letters[0])
+    said = [m for _, m in aa.Ask(body, 1).faults]
+    assert len(said) == 1 and said[0].startswith("## Options: "), said
+
+
 def test_private_in_any_case_makes_a_private_ask(project, capsys):
     assert run(project, capsys, "new", "decision", "Private")[0] == 0
     assert "private: yes" in text(project, 1) and "short: private" in text(project, 1)
@@ -157,7 +177,7 @@ def test_the_bullets_are_the_forms_and_other_lines_stay(project, capsys):
 def test_bullets_with_no_file_are_kept_while_the_asks_are_moved(project, capsys):
     put(project, "board/BOARD.md", PAGE % "- CEO-1 (no request): a hand bullet.\n- CEO-2: another.\n")
     code, out = run(project, capsys, "new", "decision", "the first one")
-    assert code == 0 and "note: the board's bullets name CEO-2" in out
+    assert code == 0 and "CEO-3.md" in out and "note: the board's bullets name CEO-1, CEO-2" in out
     assert "- CEO-1 (no request): a hand bullet." in page(project) and "- CEO-2: another." in page(project)
     put(project, ASKS + "/CEO-1.md", ask(1))
     run(project, capsys, "check", "--write")

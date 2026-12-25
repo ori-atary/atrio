@@ -54,6 +54,10 @@ SLIP = ("the question, an option, the recommendation or For exactly changed sinc
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
 _NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
 _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
+# A number the page has used: `CEO-<n>`, the far end of a range too ("CEO-35 to 40"). "next is CEO-<n>" says that n is
+# still free. A name that merely holds "ceo-<digits>" is none. The dashes are escapes, for the merge tool's allowed text.
+_USED = re.compile(r"(?<![A-Za-z0-9-])(?P<next>(?i:next\s+is)\s+)?CEO-(?P<n>[0-9]+)"
+                   r"(?:\s*(?:to|through|\.\.|\u2013|\u2014)\s*(?P<to>[0-9]+)(?![0-9]|[-:./][0-9]))?")
 _OPTION = re.compile(r"- ([A-Z]): (.*)\Z")
 _HEADER = re.compile(r"CEO answers \(([^()]+)\): ([0-9]+) of ([0-9]+) open\Z")
 _ENTRY = re.compile(r"(CEO-[1-9][0-9]*) r([1-9][0-9]*): ([A-Z]|words)\Z")
@@ -314,6 +318,8 @@ class Ask:
                 self._fault("## Options: one bullet each, a capital letter used once, a colon, the words")
             elif kind == "action" and letters != ["A"]:
                 self._fault('## Options: an action has the one option "- A: Done."')
+            elif letters != [chr(ord("A") + i) for i in range(len(letters))]:
+                self._fault("## Options: the letters are A, B, C and so on, in that order, with none left out")
         advice = self.parts.get("Recommended", "").strip()
         if advice and kind in ("decision", "action") and advice not in ("Nothing.", "Private.") \
                 and advice.split(":", 1)[0] not in letters:
@@ -401,6 +407,11 @@ def _line(asks):
     items = ["CEO-%d %s%s" % (a.n, a.keys.get("short", "").rstrip(".") or "(cannot be read)",
                               " (blocks work)" if a.blocks() else "") for a in _ordered(asks)]
     return "Open asks: %s." % ("; ".join(items) or "none")
+
+
+def _page_numbers(text):
+    """The numbers that a page's text shows as used, anywhere in it."""
+    return [max(int(m.group("n")) - bool(m.group("next")), int(m.group("to") or 0)) for m in _USED.finditer(text)]
 
 
 def reminder(project):
@@ -665,7 +676,9 @@ def cmd_new(project, args):
     named = [re.match(r"CEO-(\d+)", name) for name in (os.listdir(folder) if os.path.isdir(folder) else [])]
     taken = [int(m.group(1)) for m in named if m] + [
         int(m.group(1)) for a in asks.values() for m in [_ID.match(a.keys.get("id", ""))] if m]
-    n = max(taken, default=0) + 1
+    page = _page_rel(project)
+    shown = _plain(_read(_path(project, page))) if page else ""
+    n = max(taken + _page_numbers(shown), default=0) + 1  # a number is never used twice
     hidden = private_file(project, n) if short == "private" else None
     path = _path(project, "%s/CEO-%d.md" % (rel, n))
     try:
@@ -675,10 +688,8 @@ def cmd_new(project, args):
     print("written %s/CEO-%d.md: fill in the parts and the keys request and blocks, then run check --write" % (rel, n))
     if hidden:
         print("its text belongs in %s" % hidden)
-    page = _page_rel(project)
     if page:
-        unfiled = sorted({int(m.group(1)) for m in map(_BULLET.match, _plain(_read(_path(project, page))).split("\n"))
-                          if m} - set(asks) - {n})
+        unfiled = sorted({int(m.group(1)) for m in map(_BULLET.match, shown.split("\n")) if m} - set(asks))
         if unfiled:
             print("note: the board's bullets name %s with no file yet" % ", ".join("CEO-%d" % i for i in unfiled))
     _write_bullets(project)
