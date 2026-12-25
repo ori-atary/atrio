@@ -4,13 +4,13 @@ Written only by the CTO, rewritten in place (STANDARD §8, and whenever a piece 
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-25 10:52 local. **HE IS AWAY FROM THE PC and said "keep working".** TWO DIRECTIVES RULE: `2026-12-25-directive-atrio-2-10.md` and `2026-12-25-directive-everything-is-a-task.md` (read both whole). A message of his is a thought unless it is the final word; "stop" always counts. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
+Last event covered: 2026-12-25 11:06 local. **HE IS AWAY FROM THE PC and said "keep working".** TWO DIRECTIVES RULE: `2026-12-25-directive-atrio-2-10.md` and `2026-12-25-directive-everything-is-a-task.md` (read both whole). A message of his is a thought unless it is the final word; "stop" always counts. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 ## First, after a boot
-1. **The short `/atrio` window, HE ASKED FOR ITS PAGE AS SOON AS IT IS READY.** Request 1 is on `main` (ee277273). Missing: the Architect's "ready" (`-22/cto/98`; about 10 minutes of tests). Then at once: publish `<scratchpad>/short-window/index.html` (icon "key", title "Short ATRIO window") as a new private artifact and give him the link; he can read it on the phone. It is done only at his PC: when he writes "I'm at the PC", tell the TL (no new merge, the running one ends, up to 30 minutes), then "go" to him. Its lines: private `team-engine/words-210/short-window.md`; it opens `board/BOARD.md`, `board/PROJECT.md` and `board/tasks/**` to me. Afterwards he types `/atrio-tl` in the TL's window, WITHOUT clearing it (told him).
+1. **The short `/atrio` window: ITS PAGE IS WITH HIM** (private artifact "Short ATRIO window", copy in private `team-engine/short-window-page/`; the Architect said "ready" at ee277273). It is done only at his PC: when he writes "I am at the PC", tell the TL (no new merge, the running one ends, up to 30 minutes), then "go" to him. Its lines: private `team-engine/words-210/short-window.md`; it opens `board/BOARD.md`, `board/PROJECT.md` and `board/tasks/**` to me. Afterwards he types `/atrio-tl` in the window of the TL, WITHOUT clearing it (told him).
 2. **After that window, mine:** write `board/BOARD.md` anew (stale since 02:27) and `board/PROJECT.md` (draft private `words-210/PROJECT-draft.md`); move `board/briefs/tasks/` to `board/tasks/` with `BACKLOG.md`; see T-2 and T-4 shown live; then a real meeting is possible.
-3. **"Everything is a task"** (item 195): TE-1 and its tickets are in `board/briefs/tasks/` (T-11 in work by a worker, T-12 full, others must-haves; T-9, T-17 to T-19, T-10 have none yet; T-21 is the regular cleanup). Design: private `designs-210/7-tasks.md`; rulings `-22/cto/100` to `/cto/103`. T-11's result says what the form lacked: mend T-12 and the rest by it; I read `show TE-1` as its proof. Next to fill: T-5, T-6 (designs in `designs-210/`). The Architect designs T-14 and T-15.
-4. **The words of 2.10** with tasks in them: private `words-210/overview.md`, a fresh reader holds them again. To him as a whole, as HTML; nothing counts before his yes. The main window has no date; it sets `risky` and `"words": "2.10"`, after the live test of the hand-over (CEO-40). Before it: the one line to type, and the GitHub login (item 193). After it: three fresh role windows, the three bugs, a week of real use.
+3. **"Everything is a task"** (item 195): TE-1 and its tickets are in `board/briefs/tasks/` (T-11 in work by a worker, T-12 full, others must-haves; T-9, T-17 to T-19, T-10 have none yet; T-21 is the regular cleanup). Design: private `designs-210/7-tasks.md`; rulings `-22/cto/100` to `/cto/103`. T-11's result says what the form lacked: mend T-12 and the rest by it; I read `show TE-1` as its proof. Next to fill: T-5, T-6 (designs in `designs-210/`). Designs of T-14 and T-15: `designs-210/8-*.md`, `9-*.md`.
+4. **The words of 2.10** with tasks in them: private `words-210/overview.md`, read by two fresh readers; my yes to points 10 to 12 (`-22/cto/104`), point 10 is named openly to him. MINE NOW: bring them to him as a whole, as an HTML page; nothing counts before his yes. The main window has no date; it sets `risky` and `"words": "2.10"`, after the live test of the hand-over (CEO-40). Before it: the one line to type, and the GitHub login (item 193). After it: three fresh role windows, the three bugs, a week of real use.
 5. **The meeting window** (brief `atrio-20261225-2`) is on `main` (e2806e54), its folder is written. He has NOT opened it (looked at 09:23: no session). Not urgent: the first real meeting shows "Hands tied: checked" and whether choices can be clicked. Then acceptance. PowerShell was denied to me for opening it: do not try it another way.
 6. **The TL's row of merges goes on:** push nothing outside `board/` until it writes "released" (`atrio-20261223-5/tl/12`). 2.9 has no release of its own (CEO-36). No change of the gauge or §8 but by brief `atrio-20261225-1` (requests 4, 3, 5 are T-5, T-6, T-7).
 7. **Not now:** the long test, our own test (187), the clean repository, the public trial (no counted run).
@@ -39,7 +39,7 @@ Last event covered: 2026-12-25 10:52 local. **HE IS AWAY FROM THE PC and said "k
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next `T-11/cto/2`, `atrio-20261225-2/cto/4`, `atrio-20261225-1/cto/16`, `atrio-20261223-1/cto/52`, `atrio-20261224-3/cto/7`, `-3/cto/3`, `-4/cto/4`, `-5/cto/4`, `-6/cto/3` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next `-22/cto/104`, `-19/cto/2`, `-20/cto/4`.
+- **Architect** ("Atrio architect agent"): next `-22/cto/105`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/83`, `atrio-20261224-2/cto/11`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
@@ -51,10 +51,10 @@ Last event covered: 2026-12-25 10:52 local. **HE IS AWAY FROM THE PC and said "k
 - None.
 
 ## Messages sent, not yet acknowledged
-- `-22/cto/98`: the Architect's "ready".
+- None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/76`; `atrio-20261222-22/architect/206`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/60`; `T-11/tl/1`; `atrio-20261225-1/tl/16`; `atrio-20261225-2/tl/6`; `atrio-20261223-1/tl/308`; `-3/tl/2`; `-4/tl/9`; `-5/tl/12`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
+- Up to: `seat/architect/76`; `atrio-20261222-22/architect/207`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/60`; `T-11/tl/1`; `atrio-20261225-1/tl/16`; `atrio-20261225-2/tl/6`; `atrio-20261223-1/tl/308`; `-3/tl/2`; `-4/tl/9`; `-5/tl/12`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
 
 ## Messages drafted, not sent
 - None.
@@ -66,7 +66,7 @@ Last event covered: 2026-12-25 10:52 local. **HE IS AWAY FROM THE PC and said "k
 - The private folder of the installation: `requests/`, the guard's list, `benchmark-records-20261222/`, `team-engine/`, `long-test/`, `retro/`, `swe-chain/`, `public-benchmark/`, `reload-count/`.
 
 ## Owed to the CEO
-- The short window's page; when he can install 0.8.0; when this PC is ready for his other project; after the last run, the line that signs out.
+- When he can install 0.8.0; when this PC is ready for his other project; after the last run, the line that signs out.
 
 ## Honest misses
 - 2026-12-25: `board/BOARD.md` is not on my write list, and I had changed it up to 02:27. It stays out of date until the short window.
