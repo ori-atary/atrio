@@ -45,7 +45,7 @@ Last event covered: 2026-12-25 02:27 local. **THE DIRECTIVE FOR 2.10 IS SHIPPED*
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- No agent of mine runs. The timer of 09:07 is deleted.
+- My helper a389dc2e9a5a76136 reads the directive for gaps; its answer goes to him. The timer of 09:07 is deleted.
 - Briefs: `atrio-20261225-1`, `atrio-20261224-2`, `-3`; `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent. Where each stands: `board/BOARD.md`.
 
 ## Messages received, not yet handled
