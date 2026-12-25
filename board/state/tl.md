@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 12:07 UTC: **`main` is green on all three systems (3c2f9557); two workers and T-5's two readers run; request 2 is in (15659c8a); T-11 merges; compacted and booted again at 11:37 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/briefs/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 12:17 UTC: **`main` is green on all three systems (3c2f9557); two workers and T-5's first reader run; request 2 is in (15659c8a); T-11 merges; compacted and booted again at 11:37 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/briefs/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **The CEO is away. The CTO tells me about 30 minutes before the CEO's short window: from then on start no new merge until it is done. Nothing is owed to the CTO.**
 
@@ -28,7 +28,7 @@ Last event covered: 2026-12-25 12:07 UTC: **`main` is green on all three systems
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- Agents: a643b77add8af431c (T-6's builder, Opus), a1525b7f7ca9e35de (the mend of the private-text search, `-r3`), ae52b7cdf77ed21f7 (T-5's reader, lens A), ae18b1b595293e6ee (T-5's reader, lens B).
+- Agents: a643b77add8af431c (T-6's builder, Opus), a1525b7f7ca9e35de (the mend of the private-text search, `-r3`), ae52b7cdf77ed21f7 (T-5's reader, lens A). T-5's lens B passed with three should-fixes (recorded): mend 1 (one unreadable checkout switches the whole check off) and 3 (three open ones hide a fourth), 2 in the docs.
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
