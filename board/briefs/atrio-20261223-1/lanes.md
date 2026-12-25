@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 04:12 UTC Larger piece A, the old tests: the Architect advises to name every changed old test and to run no old version (/architect/301). This changes line 1 of the request, so the CTO is asked (/tl/308).
 - 2026-12-25 04:08 UTC Larger piece A: the first reader says FAIL at 0ad3cd8c (44 minutes, 208k tokens), seven must-fixes; six are in the run of the old tests, one in the search for private text. The Team lead cuts the piece in two: the search goes on now by itself on issue/atrio-20261223-1-private (contract: the merge tool searches a branch before the check, the same search runs alone before a push, no listed text is ever printed; class high; two readers); the old tests wait for one design answer of the Architect (/tl/307).
 - 2026-12-25 04:04 UTC Merging on its verdict: short piece 186, issue/atrio-20261223-1-short186-r2 at 29942ebdcf8840fdd49f1555387483d9aed10cca.
 - 2026-12-25 03:53 UTC Short piece 186 PASSED WITH MINORS at 29942ebdcf8840fdd49f1555387483d9aed10cca on issue/atrio-20261223-1-short186-r2 (3 minutes, 42k tokens): the same change as before. It waits for its merge.

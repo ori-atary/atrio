@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 04:09 UTC: **booted again after the compaction; three agents and the merge of short186 run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 04:11 UTC: **booted again after the compaction; three agents and the merge of short186 run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **OWED by 06:00 UTC (08:00 local) on 25 December: one line to the CTO on the meeting window, requests 1 and 2 and the merges (`-2/cto/2`). The CEO sleeps; what needs the CEO waits.**
 
@@ -20,7 +20,7 @@ Last event covered: 2026-12-25 04:09 UTC: **booted again after the compaction; t
    - brief `atrio-20261223-3`: GuardFit c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, ready;
    - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: with the CEO's go, after one run from an installed copy.
    The panel in VS Code reads nothing that Asks1, Meeting or the log break (lane file of `atrio-20261223-4`).
-7. **Larger piece A** FAILED its first reading (recorded, seven must-fixes) and is **cut in two**: the search for private text alone on `issue/atrio-20261223-1-private` (task `<scratchpad>/tl/briefs/private-search.md`), then two readers; the old tests wait for the Architect's answer to `atrio-20261223-1/tl/307`. The whole as it was: `issue/atrio-20261223-1-premerge` BUILT at 0ad3cd8ca0864e4ec6a3befca7b79160cca30a68 (a7ef49914beadc5ac, 262k tokens: do not wake it); its public run still to be read. Challenge for the readers: an hour for a change of the merge tool's own tests. This machine's private list is written and tried (config folder, `atrio/private-text.txt`; unseen by worker and readers).
+7. **Larger piece A** FAILED its first reading (recorded, seven must-fixes) and is **cut in two**: the search for private text alone on `issue/atrio-20261223-1-private` (task `<scratchpad>/tl/briefs/private-search.md`), then two readers; the old tests: the Architect answered (`/architect/301`: name every changed old test, run none; `<private>/team-engine/larger-a-answer-2.md`), built only after the CTO's yes to `atrio-20261223-1/tl/308`. The whole as it was: `issue/atrio-20261223-1-premerge` BUILT at 0ad3cd8ca0864e4ec6a3befca7b79160cca30a68 (a7ef49914beadc5ac, 262k tokens: do not wake it); its public run still to be read. Challenge for the readers: an hour for a change of the merge tool's own tests. This machine's private list is written and tried (config folder, `atrio/private-text.txt`; unseen by worker and readers).
 8. **Larger piece B,** the log of decisions: made smaller by the ruling `/cto/2` of its brief, built at fbfb5b7e on `issue/atrio-20261223-6-log2` (on Asks1's old head; joins the new one); PASSED WITH MINORS there (recorded); all mends done at 71d9589ce55ae408c6b1ad117188db6b1ffaadb6; PASSED WITH MINORS there (recorded); read its public run 51717408132; merges after Asks1; then `atrio_log.py write` on `main`.
 9. **Short piece 73:** two FAILs (6fda6445, 7e2886a9); a half-done mend lies uncommitted in `.worktrees/atrio-20261223-1-short73`. After the above a fresh worker: one table for all fields that the page's script reads, empty values not skipped, no browser for the altered-plan comparison; then a third reader; fails that too, it is not merged.
 
@@ -41,11 +41,11 @@ Last event covered: 2026-12-25 04:09 UTC: **booted again after the compaction; t
 - None.
 
 ## Messages sent, not yet acknowledged
-- `atrio-20261223-1/tl/307` to the Architect (a smaller design for the old tests).
+- `atrio-20261223-1/tl/308` to the CTO (yes to the smaller way for the old tests?).
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/11`, `/architect/1` to `/4`; `atrio-20261225-2/cto/1`, `/2`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65`, `/66`, `/68`, `/71`, `/73`; `seat/cto/stop-1`, `-2`, `/52`, `/53`; `atrio-20261223-1/cto/26` to `/50`, `/architect/299`, `/300`.
-- Mine, up to: `atrio-20261225-1/tl/10`, `atrio-20261223-3/tl/2`, `atrio-20261225-2/tl/2`, `atrio-20261223-1/tl/307`, `atrio-20261224-3/tl/21`, `seat/tl/57`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
+- `atrio-20261225-1/cto/1` to `/11`, `/architect/1` to `/4`; `atrio-20261225-2/cto/1`, `/2`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65`, `/66`, `/68`, `/71`, `/73`; `seat/cto/stop-1`, `-2`, `/52`, `/53`; `atrio-20261223-1/cto/26` to `/50`, `/architect/299` to `/301`.
+- Mine, up to: `atrio-20261225-1/tl/10`, `atrio-20261223-3/tl/2`, `atrio-20261225-2/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/57`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
