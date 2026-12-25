@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 07:37 UTC Larger piece A, the search for private text, second short look: PASS-WITH-MINORS at the same head, no must-fix (65 minutes, 147k tokens, no compaction; recorded). Next, once request 1 is on main: one rebase as -r2, folded into one commit, with both readers' smaller points; then a fresh look at the difference.
 - 2026-12-25 07:33 UTC Larger piece A, the search for private text, first short look: PASS-WITH-MINORS at 0650048218bbbaa34513101c61cdaf7c916d6c85, no must-fix (61 minutes, much of it beside the merge's test runs, 174k tokens, no compaction; recorded). The branch conflicts with main in four files, so it needs a rebase and a new look in any case; its three should-fixes go in there. The second look still runs.
 - 2026-12-25 07:26 UTC Short piece 1's merge was stopped by the Team lead while it waited for GitHub (nothing merged): request 1 goes first, since the CEO waits for it. It runs again after the CEO's short window.
 - 2026-12-25 07:17 UTC Merging on its verdict: short piece 1, issue/atrio-20261223-1-short1 at 0e2ade2135a2f9abce8f4652af4afdbcb51c9742, with its tests on GitHub. It goes before request 1, whose files it does not touch.
