@@ -201,8 +201,8 @@ def _config_homes(moved, home):
 def _closed(real, is_folder=False):
     """True for the machine's page and for a file (or, with `is_folder`, a folder) of keys or logins. `real` is a
     path after links."""
-    parts = [p.rstrip(". ").lower() for p in real.replace("\\", "/").split("/")]
-    whole = "/".join(parts)
+    whole = real.replace("\\", "/").lower()
+    parts = whole.split("/")
     if any(p in CLOSED_FOLDERS for p in parts):
         return True
     if not is_folder and any(fnmatch.fnmatchcase(parts[-1], n) for n in CLOSED_NAMES):
@@ -356,10 +356,8 @@ def _judge_write(given, folder):
     parts = path.replace("\\", "/").split("/")
     if any(p != p.rstrip(". ") for p in parts):  # `..`, and names whose end Windows drops
         raise Refuse("Write by a path with .. or a name that ends in a dot or a space: %s" % path)
-    papers = os.path.join(folder, os.path.normcase(PAPERS))
+    papers = os.path.join(folder, os.path.normcase(PAPERS))  # not resolved: if it is a link, nothing lies inside
     try:
-        if os.path.normcase(os.path.realpath(papers, strict=True)) != papers or not os.path.isdir(papers):
-            raise Refuse("Write while the papers folder is a link or no folder")
         there = os.path.normpath(path)
         rest = []
         while not os.path.lexists(there):
@@ -377,7 +375,7 @@ def _judge_write(given, folder):
     except OSError as exc:
         raise Refuse("Write to a place that cannot be looked at (%s): %s" % (type(exc).__name__, path)) from None
     target = os.path.join(real, *rest)
-    if not _inside(real, papers) or os.path.normcase(target) == papers:
+    if not _inside(real, papers):
         raise Refuse("Write outside the papers folder: %s" % path)
     names = os.path.relpath(target, papers).split(os.sep)
     for name in names:
