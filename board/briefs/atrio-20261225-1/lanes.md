@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 07:17 UTC Request 1 is NOT merged: the full suite on the merge result ended with 8,203 passed and 1 failed after 49 minutes, and the merge tool refused. It fails alone too: an older test copies into a worktree folder that does not exist, which the new rule refuses on purpose. Neither the mends nor the readers had run that file: a miss of the Team lead, who named the files to run. A narrow agent brings the test in line (tests only), a fresh short look, then the merge again.
 - 2026-12-25 06:25 UTC Merging on its verdict: request 1, issue/atrio-20261225-1-build-r5 at 3682e8119f212a2fd3ad25ad917e8ca4618e64af, with the full suite on this PC, about half an hour.
 - 2026-12-25 06:18 UTC Request 1 PASSED at 3682e8119f212a2fd3ad25ad917e8ca4618e64af on main as it is (5 minutes, 45k tokens). It merges right after the log, with the full suite on this PC; the older records of it follow on the board after the merge.
 - 2026-12-25 06:13 UTC Request 1 stands on main as it is now: issue/atrio-20261225-1-build-r5 at 3682e8119f212a2fd3ad25ad917e8ca4618e64af (5 minutes, 42k tokens), the program unchanged, one test more. A very short look at that difference runs.

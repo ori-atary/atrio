@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 07:17 UTC Merging on its verdict: short piece 1, issue/atrio-20261223-1-short1 at 0e2ade2135a2f9abce8f4652af4afdbcb51c9742, with its tests on GitHub. It goes before request 1, whose files it does not touch.
 - 2026-12-25 06:32 UTC Larger piece A, the search for private text: mended at 0650048218bbbaa34513101c61cdaf7c916d6c85 (37 minutes, 115k tokens; 15 parts undone, each made a test fail; no failure in the files run). The Team lead ran it with this machine's own list: no hit in the branch. Two fresh readers take a short look side by side since 06:32 UTC.
 - 2026-12-25 06:25 UTC Merged: the log of decisions, issue/atrio-20261223-6-log2, is on main as 97fa0995 (the merge tool ended with 0). Its first page, board/decisions/log/2026-12.md, is written on main: 232 decisions; its own check finds nothing to mend. Decision files that git does not track are left out by the program.
 - 2026-12-25 06:06 UTC Merging on its verdict: the log of decisions, issue/atrio-20261223-6-log2 at 71d9589ce55ae408c6b1ad117188db6b1ffaadb6.
