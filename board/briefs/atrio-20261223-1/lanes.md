@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 02:45 UTC Short piece 1 is mended at 0e2ade2135a2f9abce8f4652af4afdbcb51c9742, pushed (2 minutes, 35k tokens): no folder's name is part of a search pattern any more. A fresh reader takes a short look; its public run is read before the merge.
 - 2026-12-25 02:43 UTC Short piece 1 was REFUSED by the merge tool: GitHub's macOS part is red (one test: a folder with brackets in its name, typed in other letter case, is not found on a Mac). Nothing reached main. A worker mends it, then a short look at the new head. Merging on its verdict in its place: issue/atrio-20261223-1-short2 at 286f44395ea4e37fa9de354dbc9b6335b97a12ea, by --on-github.
 - 2026-12-25 02:03 UTC Merging on its verdict: issue/atrio-20261223-1-short1 at 94f9464f15837ce53a1cb78da8be51fbbd73df4e, by --on-github. Next in the row: short2, short150, short186.
 - 2026-12-25 01:48 UTC Larger piece B, round 2: FAIL at de77755b (25 minutes, 182k tokens), two must-fixes: the log says 'stands' of at least five decisions that a later file replaced or withdrew, and one line gives a reason that belongs to another question. Its two rounds are used up, so by the CTO's rule (cto/48) it is not merged; told to the CTO (tl/306) with the advice of one narrow round more: a dash where no key settles it, and a reason only from a part named as the question put to the CEO.
