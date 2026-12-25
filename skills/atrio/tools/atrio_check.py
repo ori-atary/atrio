@@ -101,7 +101,7 @@ NOT_CHECKED = ("Not checked: that the harness runs any hook; that a role skill's
 NOT_CANON = "a hook this check did not write: read it yourself"
 COPY_DIR = ".claude/atrio/tools"  # where /atrio puts the copy in an adopting project
 GUARD = "atrio_guard.py"
-UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py")
+UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py")
 ROLE_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task|SendMessage"
 HOOK = '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/%s" %s || exit 2'
 ROLE_HOOKS = ("hooks:\n"
@@ -343,7 +343,7 @@ def check(project, scratch, before=False):
         rep.add(".claude/atrio.json", PRESENT, True)
     roles = sorted(config["write_allowlist"]) if config and isinstance(config.get("write_allowlist"), dict) else []
 
-    # -- the copy: the four files as one unit, beside the guard the canonical hook names
+    # -- the copy: the five files as one unit, beside the guard the canonical hook names
     rel = guard_rel(project)
     folder = rel.rsplit("/", 1)[0]
     for name in UNIT:

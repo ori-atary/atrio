@@ -1,6 +1,6 @@
 """Tests for tools/atrio_check.py (briefs ceo-trio-20261211-2, lane T, and atrio-20261214-1, lane 1a).
 
-Every test builds a small project in a temporary folder, shaped as /atrio leaves it: the four files of the copy in
+Every test builds a small project in a temporary folder, shaped as /atrio leaves it: the five files of the unit in
 `.claude/atrio/tools/`, the canonical hooks, the config. The check runs from this repository's `tools/`, outside the
 project, so its canon names the copy's place. One test reads this repository's own hook files, to hold that the
 canon is today's hooks here; nothing else reads this checkout. Each line is proved both ways.
