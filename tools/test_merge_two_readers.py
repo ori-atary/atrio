@@ -1,0 +1,462 @@
+"""Tests for the merge tool's list `risky` (ticket T-6 of brief atrio-20261225-1): a change to a path on it needs two
+readers, any other change one.
+
+Made-up repositories only, and each run is the tool's own `merge` in this process. The suite and the guard probe are
+stood in for: neither is what these tests are about, and test_merge.py runs both.
+"""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+import merge as mt  # noqa: E402
+import merge_github as mg  # noqa: E402
+import record_review  # noqa: E402
+import test_merge as tm  # noqa: E402  (its helpers; importing the module collects none of its tests here)
+import test_merge_config as tc  # noqa: E402
+import test_merge_github as tg  # noqa: E402
+
+git, front, BRIEF = tm.git, tm.front, tm.BRIEF
+no_machine_list = tm.no_machine_list  # autouse: these runs never read this machine's private list
+clock = tg.clock
+BRANCH = "issue/change"
+RISKY = ["tools/core/**", "docs/rules.md"]
+CORE = {"tools/core/a.py": "X = 1\n"}
+A, B, C = "a1111111", "b2222222", "c3333333"
+
+
+def verdict(head, reader=None, result="PASS", must_fix=(), **more):
+    fields = dict(brief=BRIEF, branch=BRANCH, head=head, stage=2, verdict=result, must_fix=list(must_fix))
+    fields.update(more)
+    if reader is not None:
+        fields["reader"] = reader
+    return front(**fields)
+
+
+def waiver(head, finding, reader=None, owner="CTO"):
+    fields = dict(kind="waiver", brief=BRIEF, branch=BRANCH, head=head, finding=finding, owner=owner, reason="a test")
+    if reader is not None:
+        fields["reader"] = reader
+    return front(**fields)
+
+
+class World:
+    """A made-up project. `write` puts records on origin at once; `review` and `waive` keep theirs for the next merge,
+    which puts them there in one commit."""
+
+    def __init__(self, fx, write):
+        self.fx, self.write, self.kept = fx, write, {}
+
+    def review(self, name, *args, **kw):
+        self.kept["board/reviews/%s.md" % name] = verdict(*args, **kw)
+
+    def waive(self, name, *args, **kw):
+        self.kept["board/decisions/%s.md" % name] = waiver(*args, **kw)
+
+    def put_kept(self):
+        if self.kept:
+            self.write(self.kept)
+            self.kept = {}
+
+    def merge(self, head, brief=BRIEF, **kw):
+        self.put_kept()
+        return mt.merge(str(self.fx.main), BRANCH, head, brief, **kw)
+
+    def merges(self, head, **kw):
+        assert self.merge(head, **kw) == mt.EXIT_OK
+        lines = git(self.fx.remote, "log", "-1", "--format=%B", self.fx.origin_main()).splitlines()
+        return [line for line in lines if line.startswith(("Verdict: ", "Record: "))]
+
+    def refused(self, head, *needles, **kw):
+        self.put_kept()
+        before = self.fx.origin_main()
+        with pytest.raises(mt.Refusal) as caught:
+            self.merge(head, **kw)
+        text = str(caught.value)
+        assert self.fx.origin_main() == before, "a refusal changed origin"
+        assert self.fx.worktrees() == 1, "a scratch worktree was left behind"
+        for needle in needles:
+            assert needle in text, text
+        return text
+
+
+@pytest.fixture
+def project(tmp_path, monkeypatch):
+    for key, value in tm.IDENT.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(mt, "run_required_check", lambda *_a: "1 passed in 0.01s")
+    monkeypatch.setattr(mt, "run_marked_tests", lambda *_a: "1 passed in 0.01s")
+    monkeypatch.setattr(mt, "check_guard_starts", lambda *_a: None)
+
+    def make(risky=RISKY, **keys):
+        config = json.loads(json.dumps(tm.REAL_CONFIG))
+        config.update(keys)
+        if risky is not None:
+            config["risky"] = risky
+        fx = tm.Fixture(tmp_path, config=config, seed={"tools/core/old.py": "OLD = 1\n", "docs/rules.md": "rules\n"})
+        return World(fx, fx.records)
+    return make
+
+
+@pytest.fixture
+def world(project):
+    return project()
+
+
+# ------------------------------------------------------------------------------------- a normal change
+
+
+def test_a_normal_change_merges_on_one_verdict_with_or_without_a_reader(world):
+    head = world.fx.branch(BRANCH, {"tools/thing.py": "X = 1\n"})
+    world.refused(head, "no verdict names %s at %s" % (BRANCH, head))
+    world.review("v", head)
+    assert world.merges(head) == ["Verdict: board/reviews/v.md"]
+
+
+def test_a_normal_docs_change_needs_no_verdict(world):
+    head = world.fx.branch(BRANCH, {"docs/other.md": "x\n"})
+    assert world.merges(head) == ["Verdict: none (docs-only branch)"]
+
+
+def test_two_readers_who_both_pass_one_normal_head_merge_and_a_failed_one_is_not_outvoted(world):
+    head = world.fx.branch(BRANCH, {"tools/thing.py": "X = 1\n"})
+    world.review("a", head, A)
+    world.review("b", head, B, "FAIL", [1])
+    world.refused(head, "Must-fix 1 of board/reviews/b.md is not waived at %s (reader %s)" % (head[:8], B))
+    world.review("b", head, B, "PASS-WITH-MINORS")
+    assert world.merges(head) == ["Verdict: board/reviews/a.md", "Record: board/reviews/b.md"]
+
+
+@pytest.mark.parametrize("first,second,needle", [
+    (None, None, "the header of board/reviews/a.md, board/reviews/b.md lacks the line `reader:"),
+    (A, None, "the header of board/reviews/b.md lacks the line `reader:"),
+    (A, "not an id", "the header of board/reviews/b.md lacks the line `reader:"),
+    (A, A, "reader %s has more than one of them" % A),
+    (A, "agent-" + A.upper(), "reader %s has more than one of them" % A)])
+def test_two_verdicts_on_one_head_count_only_from_two_named_readers(world, first, second, needle):
+    head = world.fx.branch(BRANCH, {"tools/thing.py": "X = 1\n"})
+    world.review("a", head, first)
+    world.review("b", head, second)
+    world.refused(head, "more than one verdict file names %s at %s" % (BRANCH, head[:8]), needle)
+
+
+def test_two_verdicts_of_two_briefs_ask_for_the_brief(world):
+    head = world.fx.branch(BRANCH, {"tools/thing.py": "X = 1\n"})
+    world.review("a", head, A)
+    world.review("b", head, B, brief="brief-2")
+    world.refused(head, "--brief", brief=None)
+    assert world.merges(head) == ["Verdict: board/reviews/a.md"]
+
+
+# ------------------------------------------------------------------------------------- a risky change
+
+
+def test_a_risky_change_needs_a_second_reader_at_its_head(world):
+    head = world.fx.branch(BRANCH, CORE)
+    world.refused(head, "no verdict names %s at %s" % (BRANCH, head), "two different readers", "'tools/core/a.py'")
+    world.review("a", head, A)
+    world.refused(head, "'tools/core/a.py', on the list `risky`", "Only reader %s passed at the last head, %s" % (
+        A, head), "Missing: a passing verdict of a second reader at " + head)
+    world.review("b", head, B)
+    assert world.merges(head) == ["Verdict: board/reviews/a.md", "Record: board/reviews/b.md"]
+
+
+def test_a_risky_change_with_a_verdict_that_names_no_reader_says_so(world):
+    head = world.fx.branch(BRANCH, CORE)
+    world.review("a", head)
+    world.refused(head, "board/reviews/a.md", "lacks the line `reader:", "a second reader at " + head)
+
+
+def test_the_same_reader_twice_is_not_two(world):
+    first = world.fx.branch(BRANCH, CORE)
+    head = world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    world.review("one", first, A)
+    world.review("two", head, "agent-" + A)
+    world.refused(head, "Only reader %s passed" % A)
+
+
+def test_the_second_reader_passes_the_mend_he_asked_for(world):
+    first = world.fx.branch(BRANCH, CORE)
+    world.review("a", first, A)
+    world.review("b", first, B, "FAIL", [1])
+    world.refused(first, "Must-fix 1 of board/reviews/b.md is not waived at %s (reader %s)" % (first[:8], B))
+    world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    mend = world.fx.commit({"tools/thing.py": "Y = 2\n"})
+    world.refused(mend, "no verdict names %s at %s" % (BRANCH, mend))
+    world.review("b2", mend, B)
+    head = world.fx.commit({"docs/later.md": "a docs commit after the last reading\n"})
+    assert world.merges(head) == ["Verdict: board/reviews/b2.md", "Record: board/reviews/a.md",
+                                  "Record: board/reviews/b.md"]
+
+
+@pytest.mark.parametrize("b_first", [None, dict(stage=1, result="FAIL"), dict(brief="brief-2")])
+def test_an_early_pass_does_not_count_where_the_last_reader_has_no_whole_reading(world, b_first):
+    """A early and small, B at the end only; the same as B's first answer never put on record."""
+    first = world.fx.branch(BRANCH, CORE)
+    world.review("a", first, A)
+    if b_first:
+        world.review("b", first, B, **b_first)
+    head = world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    world.review("b2", head, B)
+    world.refused(head, "Only reader %s passed at the last head, %s" % (B, head),
+                  "reader %s passed at %s (board/reviews/a.md), where reader %s has no stage-2 verdict on record" % (
+                      A, first[:8], B), "the earlier reader must read again at " + head)
+    world.review("a2", head, A)
+    assert world.merges(head) == ["Verdict: board/reviews/a2.md", "Record: board/reviews/b2.md"]
+
+
+@pytest.mark.parametrize("other", [dict(result="FAIL", must_fix=[1]), dict(stage=1)])
+def test_an_earlier_reader_who_did_not_pass_is_no_second_one(world, other):
+    first = world.fx.branch(BRANCH, CORE)
+    world.review("a", first, A, **other)
+    world.review("b", first, B, "FAIL", [1])
+    head = world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    world.review("b2", head, B)
+    world.refused(head, "Only reader %s passed" % B)
+
+
+def test_an_earlier_reader_with_two_answers_at_one_commit_is_no_second_one(world):
+    first = world.fx.branch(BRANCH, CORE)
+    world.review("a", first, A)
+    world.review("a-too", first, A, "FAIL", [1])
+    world.review("b", first, B)
+    head = world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    world.review("b2", head, B)
+    world.refused(head, "Only reader %s passed" % B)
+
+
+# ------------------------------------------------------------------------------------- waivers
+
+
+def test_one_waiver_does_not_open_two_faults(world):
+    head = world.fx.branch(BRANCH, CORE)
+    world.review("a", head, A, "FAIL", [1])
+    world.review("b", head, B, "FAIL", [1])
+    world.waive("w", head, 1)
+    world.refused(head, *["Must-fix 1 of board/reviews/%s.md is not waived at %s (reader %s); more than one verdict "
+                          "failed" % (name, head[:8], reader) for name, reader in (("a", A), ("b", B))])
+    world.waive("w", head, 1, A)
+    assert "board/reviews/a.md" not in world.refused(head, "Must-fix 1 of board/reviews/b.md")
+    world.waive("w2", head, 1, B)
+    assert world.merges(head) == ["Verdict: board/reviews/a.md", "Record: board/reviews/b.md",
+                                  "Record: board/decisions/w.md", "Record: board/decisions/w2.md"]
+
+
+def test_a_waiver_may_name_the_one_reader_who_failed_and_no_other(world):
+    head = world.fx.branch(BRANCH, CORE)
+    world.review("a", head, A, "FAIL", [1], ceo_only=[1])
+    world.review("b", head, B)
+    for wrong in (B, "not an id"):
+        world.waive("w", head, 1, wrong, owner="CEO")
+        world.refused(head, "Must-fix 1 of board/reviews/a.md", "board/decisions/w.md names another reader")
+    world.waive("w", head, 1, A)
+    world.refused(head, "only the CEO may waive it (board/reviews/a.md at %s (reader %s))" % (head[:8], A))
+    world.waive("w", head, 1, owner="CEO")  # one failed verdict: the waiver need not name its reader
+    assert "Record: board/decisions/w.md" in world.merges(head)
+
+
+def test_an_earlier_pass_on_a_waiver_names_the_waiver_too(world):
+    first = world.fx.branch(BRANCH, CORE)
+    world.review("a", first, A, "FAIL", [1])
+    world.review("b", first, B, "FAIL", [1])
+    head = world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    world.review("b2", head, B)
+    world.waive("w", first, 1)
+    world.refused(head, "Only reader %s passed" % B)
+    world.waive("w", first, 1, A)
+    assert world.merges(head) == ["Verdict: board/reviews/b2.md", "Record: board/reviews/a.md",
+                                  "Record: board/reviews/b.md", "Record: board/decisions/w.md"]
+
+
+# ------------------------------------------------------------------------------------- what is risky
+
+
+def risky_at(world, head, name):
+    world.review("a", head, A)
+    world.refused(head, repr(name) + ", on the list `risky`", "Only reader %s passed" % A)
+
+
+def test_a_deleted_risky_file_is_a_risky_change(world):
+    world.fx.branch(BRANCH, {"tools/thing.py": "X = 1\n"})
+    git(world.fx.work, "rm", "-q", "tools/core/old.py")
+    risky_at(world, world.fx.commit({}), "tools/core/old.py")
+
+
+def test_a_risky_file_renamed_away_is_a_risky_change(world):
+    world.fx.branch(BRANCH)
+    git(world.fx.work, "mv", "tools/core/old.py", "tools/new.py")
+    risky_at(world, world.fx.commit({}), "tools/core/old.py")
+
+
+def test_a_risky_file_changed_and_taken_back_is_a_risky_change(world):
+    world.fx.branch(BRANCH, {"tools/core/old.py": "OLD = 2\n"})
+    risky_at(world, world.fx.commit({"tools/core/old.py": "OLD = 1\n", "tools/thing.py": "X = 1\n"}),
+             "tools/core/old.py")
+
+
+def test_letter_case_does_not_hide_a_risky_file(project):
+    world = project(["Tools/CORE/**"])
+    risky_at(world, world.fx.branch(BRANCH, {"tools/core/New.py": "X = 1\n"}), "tools/core/New.py")
+
+
+def test_a_docs_file_on_the_list_is_read_like_code(world):
+    head = world.fx.branch(BRANCH, {"docs/rules.md": "new rules\n"})
+    world.refused(head, "no verdict names %s at %s, the last head that touched a non-docs or risky path" % (
+        BRANCH, head), "'docs/rules.md'")
+    risky_at(world, head, "docs/rules.md")
+    world.review("b", head, B)
+    later = world.fx.commit({"docs/rules.md": "newer rules\n"})
+    world.refused(later, "no verdict names %s at %s" % (BRANCH, later))
+    world.review("a2", later, A)
+    world.review("b2", later, B)
+    assert world.merges(later) == ["Verdict: board/reviews/a2.md", "Record: board/reviews/b2.md"]
+
+
+# ------------------------------------------------------------------------------------- the list
+
+
+def test_the_list_on_origin_holds_for_a_branch_made_before_it(project):
+    world = project(None)
+    head = world.fx.branch(BRANCH, CORE)
+    config = json.loads((world.fx.main / ".claude" / "atrio.json").read_text(encoding="utf-8"))
+    world.write({".claude/atrio.json": json.dumps(dict(config, risky=RISKY))})
+    assert "risky" not in git(world.fx.work, "show", head + ":.claude/atrio.json")
+    risky_at(world, head, "tools/core/a.py")
+
+
+def test_a_list_that_is_not_on_origin_does_not_count(project):
+    world = project(None)
+    config = dict(json.loads((world.fx.main / ".claude" / "atrio.json").read_text(encoding="utf-8")), risky=RISKY)
+    head = world.fx.branch(BRANCH, dict(CORE, **{".claude/atrio.json": json.dumps(config)}))
+    world.review("a", head, A)
+    text = world.refused(head, "governing path")  # a branch may not carry the config at all
+    assert "risky" not in text and "reader" not in text
+    head = world.fx.branch(BRANCH, CORE)
+    world.review("a", head, A)
+    world.put_kept()
+    world.fx.put(world.fx.main, ".claude/atrio.json", json.dumps(config))  # the main checkout's own, not committed
+    assert world.merges(head) == ["Verdict: board/reviews/a.md"]
+
+
+def test_a_broken_list_refuses_every_merge(project):
+    world = project(["tools/"])
+    world.refused(world.fx.branch(BRANCH, {"docs/other.md": "x\n"}), "atrio.json risky: bad pattern 'tools/'")
+
+
+@pytest.mark.parametrize("broken", [None, "tools/**", ["tools/"], ["tools\\core"], [""], [1], {"tools": 1}])
+def test_a_list_in_any_other_form_is_broken(broken):
+    for read in (mt.risky_patterns, mt.merge_settings):  # the setup check calls the second
+        with pytest.raises(mt.Refusal, match="atrio.json risky"):
+            read(dict(tm.REAL_CONFIG, risky=broken))
+
+
+def test_an_empty_list_names_nothing_risky(project):
+    world = project([])
+    head = world.fx.branch(BRANCH, CORE)
+    world.review("a", head)
+    assert world.merges(head) == ["Verdict: board/reviews/a.md"]
+
+
+def test_without_a_list_no_reader_line_is_read(project):
+    world = project(None)
+    head = world.fx.branch(BRANCH, CORE)
+    world.review("a", head, A, "FAIL", [1])
+    world.review("b", head, B)
+    assert world.refused(head) == "more than one verdict file names %s at %s: board/reviews/a.md, board/reviews/b.md" \
+        % (BRANCH, head[:8])
+    git(world.fx.main, "rm", "-q", "board/reviews/b.md")
+    world.waive("w", head, 1, B)
+    assert world.merges(head) == ["Verdict: board/reviews/a.md", "Record: board/decisions/w.md"]
+
+
+def test_the_line_record_review_writes_is_the_reader_this_tool_reads():
+    """It refuses to write a record that read_verdict does not read as the answer, so `reader` is no part of that."""
+    answer = verdict("a" * 40)
+    record = record_review.with_reader(answer, A, record_review.read_answer(answer)).decode("utf-8")
+    assert mt.read_reader(mt.parse_front_matter(record)) == A
+    assert mt.read_reader(mt.parse_front_matter(answer)) is None
+
+
+# ------------------------------------------------------------------------------------- a move during the run
+
+
+@pytest.fixture
+def waiting(project, monkeypatch, clock):
+    """A risky branch with two passes, on its way through `--on-github`; `during` runs in the wait. With `apart` the
+    records are on a branch of their own."""
+    def make(apart):
+        keys = {"records": {"branch": tc.RECORDS_BRANCH, "path": "board"}} if apart else {}
+        world = project(**keys)
+        fx = world.fx
+        if apart:
+            world.records = tc.Records(fx)
+            world.write = world.records.write
+        monkeypatch.setattr(mt, "github_origin", lambda repo: ("o", "r"))
+        monkeypatch.setattr(mt, "run_tests_github_skips", lambda path: "none is marked needs_claude")
+        passing = "issue/candidate-change"
+        world.during = lambda: None
+
+        def runs(sha):
+            world.during()
+            return tg.listed("workflow_runs", [tg.a_run(sha, passing)])
+        monkeypatch.setattr(mg, "ask", tg.GitHub(lambda: tg.passing_on_origin(fx, passing), runs))
+        head = fx.branch(BRANCH, CORE)
+        world.review("a", head, A)
+        world.review("b", head, B)
+        return world, head
+    return make
+
+
+def test_another_readers_record_taken_away_during_the_wait_is_seen(waiting):
+    world, head = waiting(apart=True)
+    world.during = lambda: world.records.remove("board/reviews/b.md")
+    world.refused(head, "moved during the run", "Only reader %s passed" % A, on_github=True)
+
+
+def test_another_readers_record_put_in_a_new_file_during_the_wait_is_seen(waiting):
+    world, head = waiting(apart=True)
+
+    def move():
+        git(world.records.path, "mv", "board/reviews/b.md", "board/reviews/c.md")
+        world.write({})
+    world.during = move
+    world.refused(head, "the records changed during the wait", on_github=True)
+
+
+def test_another_reader_who_fails_it_during_the_wait_is_seen_on_the_integration_branch(waiting):
+    world, head = waiting(apart=False)
+    world.during = lambda: world.write({"board/reviews/b.md": verdict(head, B, "FAIL", [1])})
+    with pytest.raises(mt.Refusal) as caught:
+        world.merge(head, on_github=True)
+    assert "the base moved on the board only" in str(caught.value) and "board/reviews/b.md" in str(caught.value)
+    assert git(world.fx.remote, "log", "-1", "--format=%s", world.fx.origin_main()) == "records"
+
+
+def test_the_same_records_in_another_order_refuse_nothing(waiting, monkeypatch):
+    world, head = waiting(apart=True)
+    world.review("c", head, C, "FAIL", [1, 2])
+    world.write({"board/decisions/w%d.md" % n: waiver(head, 1 + n // 2, C) for n in range(4)})
+    world.during = lambda: world.write({"board/reviews/note.md": "no record\n"})  # so that they are read again
+    real, calls = mt.load_records, []
+
+    def turned(*args):
+        calls.append(args)
+        found = real(*args)
+        return found if len(calls) == 1 else tuple(kind[::-1] for kind in found)
+    monkeypatch.setattr(mt, "load_records", turned)
+    lines = world.merges(head, on_github=True)
+    assert len(calls) == 2 and lines[:3] == ["Verdict: board/reviews/a.md", "Record: board/reviews/b.md",
+                                             "Record: board/reviews/c.md"]
+
+
+def test_the_program_refuses_and_merges_a_risky_change_from_end_to_end(tmp_path):
+    fx = tm.Fixture(tmp_path, config=dict(tm.REAL_CONFIG, risky=RISKY))
+    head = fx.branch(BRANCH, CORE)
+    fx.records({"board/reviews/a.md": verdict(head, A)})
+    tm.refused(fx.run(BRANCH, head), fx, fx.origin_main(), "REFUSED: ", "Only reader %s passed" % A, head)
+    fx.records({"board/reviews/b.md": verdict(head, B)})
+    proc = fx.run(BRANCH, head)
+    assert proc.returncode == mt.EXIT_OK, proc.stdout + proc.stderr
