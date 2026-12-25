@@ -53,7 +53,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - The Team Lead may build, the CTO may keep the CEO's page and this file, and further Team Leads can be opened: the lines are in; the first two were seen live, a further Team Lead not yet.
 
 **In work**
-- Passed, merging next: a read-only key for the merge tool (T-24), the queue with its switch (T-12). With two readers: the shorter hand-over (T-7). In a mend: the two readers of risky work in the merge tool (T-6).
+- On `main`: the merge tool can use a read-only key (T-24). Merging: the queue with its switch (T-12). With its second reader: the shorter hand-over (T-7). Mended, with fresh readers next: the two readers of risky work in the merge tool (T-6).
 
 **Next**
 - T-25, T-8 and T-9, then the main `/atrio` window with the new words. Then the status command as the first real use, the three benchmark bugs and a week of real use, with the work for other projects begun during it, then the release.

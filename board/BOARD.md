@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 00:20 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 01:00 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
@@ -9,7 +9,7 @@ Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-n
 
 - **CEO-56: may his other project hand its standing windows over earlier, and send fewer messages?** Its CTO proposes both now, and a third step later. Told in the CTO's window on 2026-12-25. Advice: yes to the first two. Until then: nothing changes there.
 - **CEO-57: may the CTO renew the folder of the meeting window?** Its page is older than the program since T-20, so the window would open with "Hands NOT tied". The command changes the page only, never the papers. Advice: yes. Until then: hold no meeting in that window; the CTO's window works for talk.
-- **CEO-52: a read-only key for GitHub, for the merge tool.** Without it a merge can wait up to 45 minutes for GitHub's limit (item 193). He makes the key himself, at his PC, by the clicks on the private page "One key for GitHub". Advice: yes. Until then: merges go on, slower. No date.
+- **CEO-52: a read-only key for GitHub, for the merge tool.** Without it a merge can wait up to 45 minutes for GitHub's limit (item 193). He makes the key himself, at his PC, by the clicks on the private page "One key for GitHub". Advice: yes. The merge tool can use it since T-24. Until then: merges go on, slower (one stood still for 32 minutes on 26 December). No date.
 - **CEO-53: a second question on that same page.** It stands only there. Advice: on the page. Nothing waits for it.
 
 At the PC, together with the CTO, when all three roles have saved: the restart of the extensions, which brings the panel 0.8.0 into this window and closes the role windows.
@@ -31,8 +31,8 @@ Done items are in `board/decisions/` and this file's history.
 
 | Work | What | Where it stands |
 |---|---|---|
-| `TE-1` | ATRIO 2.10, used first and completed later (`board/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-5, T-11, T-20 and T-22 are on `main`; T-12 has passed and merges after T-24; T-7 is with two readers; T-6 gets a mend; then T-25, T-8, T-9; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
-| `T-24` | The merge tool can use the key of CEO-52 | Passed both readers; merging |
+| `TE-1` | ATRIO 2.10, used first and completed later (`board/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-5, T-11, T-20 and T-22 are on `main`; T-12 has passed and is merging; T-7 has passed its first reader, the second reads; T-6 was failed by one reader, is mended and gets fresh ones; then T-25, T-8, T-9; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
+| `T-24` | The merge tool can use the key of CEO-52 | On `main`, green; its first key result is seen once the key is there (CEO-52) |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | Three of five are on `main`, T-6 is built |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
 | `atrio-20261222-22` | The Architect's designs and the words of 2.10 | The words have the CEO's yes; they wait for the main window |
