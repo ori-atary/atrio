@@ -19,6 +19,7 @@ am = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(am)
 
 WINDOWS = os.name == "nt"
+SWITCHES = ("CLAUDE_CODE_PLUGIN_DIRS", "CLAUDE_CODE_PLUGIN_SEED_DIR", "CLAUDE_CODE_SIMPLE", "CLAUDE_CODE_SAFE_MODE")
 windows_only = pytest.mark.skipif(not WINDOWS, reason="a form of path that only Windows has")
 BOARD = """# Board
 
@@ -53,8 +54,10 @@ class World:
         (self.project / "board" / "BOARD.md").write_text(BOARD)
         monkeypatch.setenv("HOME", str(self.home))
         monkeypatch.setenv("USERPROFILE", str(self.home))
-        for name in ("CLAUDE_CONFIG_DIR", "CLAUDE_CODE_PLUGIN_CACHE_DIR"):
+        for name in ("CLAUDE_CONFIG_DIR", "CLAUDE_CODE_PLUGIN_CACHE_DIR", "CLAUDE_PROJECT_DIR", *SWITCHES):
             monkeypatch.delenv(name, raising=False)
+        self.organisation = tmp / "organisation"
+        monkeypatch.setattr(am, "_organisation_places", lambda: [str(self.organisation)])
         am.open_folder(str(self.project), str(self.folder))
         self.papers = self.folder / "papers"
         self.notes = self.papers / "Meeting notes 1.md"
@@ -90,8 +93,9 @@ class World:
     def write(self, path):
         return self.call("Write", file_path=str(path), content="x")
 
-    def start(self, raw=b'{"source": "startup"}', args=None):
+    def start(self, raw=None, args=None, **more):
         out = Out()
+        raw = raw or json.dumps({"source": "startup", "cwd": str(self.folder), **more}).encode()
         assert am.start(args or [str(self.folder), str(self.project)], raw, out) == 0
         if not out.text:
             return None, None
@@ -146,8 +150,9 @@ def test_reading_and_searching_the_project(world):
 def test_the_open_tools(world, tool, given):
     assert world.call(tool, **given) is None
     for name in given:
+        assert "wrong type" in world.call(tool, **{**given, name: 7})
         if name != "prompt":
-            assert "without its field" in world.call(tool, **{**given, name: 7})
+            assert "without its field" in world.call(tool, **{**given, name: type(given[name])()})
             assert "without its field" in world.call(tool, **{k: v for k, v in given.items() if k != name})
 
 
@@ -318,7 +323,10 @@ def test_a_search_beside_a_key_works_with_a_file_pattern(world):
     for glob in (".env", "*.py .env", "*.{py,env}", "!*.md", "*", "src/", "**", ".e*", "[.]env", ".en\\v", "{a,.env}",
                  ".ENV", "?env", "{{a,b},.env}"):
         assert world.call("Grep", glob=glob, **look), glob
-    assert world.call("Grep", type="py", **look)  # a pattern is what the program can judge
+    assert world.call("Grep", type="py", **look) is None
+    assert world.call("Grep", type="json", **look)  # a type the program does not know may mean any file
+    assert "space inside braces" in world.call("Grep", glob="{*.py .env}", **look)
+    assert "too many forms" in world.call("Grep", glob="{a,b}" * 8, **look)
     assert world.call("Grep", pattern="DOOR", path=str(world.project / "src")) is None
 
 
@@ -449,8 +457,7 @@ def test_short_names(world):
 # --- the folder ---
 
 def test_open_again_keeps_the_papers(world):
-    world.settings.write_text("{}")
-    (world.folder / "CLAUDE.md").write_text("other")
+    world.settings.unlink()
     before = snapshot(world.papers)
     project = snapshot(world.project)
     am.open_folder(str(world.project), str(world.folder))
@@ -471,6 +478,7 @@ def test_places_that_are_refused(world, tmp_path):
     full = tmp_path / "full"
     full.mkdir()
     (full / "x").write_text("x")
+    (full / "papers").mkdir()  # an entry of that name says nothing about whose folder it is
     link(world.project, tmp_path / "way")
     bare = tmp_path / "bare"
     for name in ("objects", "refs"):
@@ -516,7 +524,7 @@ def test_open_does_not_write_through_a_link(world, tmp_path):
 def test_the_settings(world):
     found = json.loads(world.settings.read_text(encoding="utf-8"))
     deny = found["permissions"]["deny"]
-    assert not set(deny) & (set(am.FILE_FIELDS) | set(am.OPEN_FIELDS))  # what the program allows is not taken away
+    assert not set(deny) & set(am.FIELDS)  # what the program allows is not taken away
     for name in ("Bash", "PowerShell", "Monitor", "Edit", "NotebookEdit", "SendMessage", "ListAgents", "Skill",
                  "Workflow", "CronCreate", "ScheduleWakeup", "PushNotification", "SendUserFile", "EnterWorktree", "mcp__*",
                  "Agent(web-fetch)", "Edit(/.claude/**)", "Read(//**/.env)"):
@@ -592,6 +600,11 @@ def change_settings(world, key, value):
     (lambda w: (w.folder / ".claude" / "settings.local.json").write_text(
         '{"permissions": {"additionalDirectories": ["/"]}}'), "settings.local"),
     (lambda w: (w.folder / ".mcp.json").write_text("{}"), ".mcp.json"),
+    (lambda w: (w.folder / "CLAUDE.local.md").write_text("x"), "CLAUDE.local.md does not belong"),
+    (lambda w: (w.folder / "AGENTS.md").write_text("x"), "AGENTS.md does not belong"),
+    (lambda w: (w.folder / ".claude-plugin").mkdir(), ".claude-plugin does not belong"),
+    (lambda w: (w.folder / am.MARK).unlink(), "the mark"),
+    (lambda w: (w.folder / am.MARK).write_text('{"meetings_of": "/x", "written": {}}'), "the mark"),
     (lambda w: (w.folder / ".git").mkdir(), "repository"),
     (lambda w: shutil.rmtree(w.papers), "papers"),
     (lambda w: shutil.rmtree(w.project), "project is not there"),
@@ -686,7 +699,7 @@ def test_the_guards_command(world):
 
 
 def test_the_start_command(world):
-    run = run_hook(world, "SessionStart", {"source": "startup"})
+    run = run_hook(world, "SessionStart", {"source": "startup", "cwd": str(world.folder)})
     assert json.loads(run().stdout)["systemMessage"] == am.TIED
     done = run(lambda c: c.replace("atrio_meeting.py", "gone.py"))
     assert done.returncode == 0 and done.stdout.decode().startswith(am.NOT_TIED)
@@ -699,3 +712,386 @@ def test_the_open_command(world, tmp_path):
     assert done.returncode == 0 and am.TIED in done.stdout
     assert run("open", str(world.project), "--folder", str(world.project / "m")).returncode == 1
     assert run("untie", str(world.project)).returncode == 2
+
+
+# --- the whole lists: a line taken out, added or changed anywhere fails here ---
+
+TOOLS_GONE = """Cd EndConversation SendFeedback TaskOutput propose_skills Bash PowerShell Monitor REPL Edit NotebookEdit LSP
+SendMessage ListAgents Skill Workflow TaskStop TaskCreate TaskGet TaskList TaskUpdate TodoWrite CronCreate CronDelete
+CronList ScheduleWakeup RemoteTrigger PushNotification ReadNotifications SendUserFile Artifact CodeHost ReportFindings
+ShareOnboardingGuide EnterWorktree ExitWorktree EnterPlanMode ExitPlanMode ListMcpResourcesTool ReadMcpResourceTool
+McpEvents WaitForMcpServers ListConnectors SearchMcpRegistry SuggestConnectors ListPlugins SearchPlugins
+SuggestPluginInstall ListSkills SearchSkills SuggestSkills mcp__* Agent(general-purpose) Agent(Explore) Agent(Plan)
+Agent(web-fetch) Agent(isolation:*) Agent(name:*)""".split()
+KEY_FILES = """.env .env.* *.env .envrc *.pem *.key *.p12 *.pfx *.jks *.keystore *.kdbx *.ppk id_rsa* id_dsa* id_ecdsa*
+id_ed25519* .netrc _netrc .npmrc .pypirc .pgpass .htpasswd .git-credentials credentials.json credentials.y*ml
+credentials.toml credentials.ini credentials.csv credentials.txt credentials.xml credentials.db .credentials* secrets.json
+secrets.y*ml secrets.toml secrets.ini secrets.txt client_secret*.json service-account*.json service_account*.json
+token.json tokens.json *.token .claude.json* logins.json key4.db cookies.sqlite .mcp.json""".split() + ["login data*"]
+KEY_FOLDERS = ".ssh .gnupg .aws .azure .kube .password-store gcloud".split()
+
+
+def test_the_deny_list_whole(world):
+    deny = json.loads(world.settings.read_text(encoding="utf-8"))["permissions"]["deny"]
+    project, tools = (am._rule_path(os.path.realpath(p)) for p in (world.project, SCRIPT.parent))
+    assert sorted(deny) == sorted(
+        TOOLS_GONE + ["Edit(%s/**)" % project, "Edit(%s/**)" % tools, "Edit(~/.claude/**)", "Edit(/.claude/**)",
+                      "Edit(/.*)", "Edit(/*.md)", "Edit(/*.json)", "Read(~/.claude/atrio/**/LOCAL.md*)",
+                      "Read(~/.claude/**/*settings*)", "Read(//**/.git/config)",
+                      "Read(//**/.claude/settings.local.json)", "Read(//**/gh/hosts.yml)"]
+        + ["Read(//**/%s)" % n for n in KEY_FILES] + ["Read(//**/%s/**)" % n for n in KEY_FOLDERS])
+
+
+def test_the_allowed_list_whole():
+    number, text, flag = (int, float), str, bool
+    assert am.FIELDS == {
+        "Read": ({"file_path": text}, {"offset": number, "limit": number, "pages": text, "allow_large": flag}),
+        "Grep": ({"pattern": text}, {
+            "path": text, "glob": text, "type": text, "output_mode": text, "-A": number, "-B": number, "-C": number,
+            "context": number, "-i": flag, "-n": flag, "-o": flag, "head_limit": number, "offset": number,
+            "multiline": flag}),
+        "Glob": ({"pattern": text}, {"path": text}),
+        "Write": ({"file_path": text, "content": text}, {}),
+        "Agent": ({"subagent_type": text, "prompt": text}, {"description": text, "run_in_background": flag}),
+        "WebSearch": ({"query": text}, {"allowed_domains": list, "blocked_domains": list}),
+        "WebFetch": ({"url": text}, {"prompt": text}),
+        "AskUserQuestion": ({"questions": list}, {"answers": dict, "annotations": dict, "metadata": dict}),
+        "ToolSearch": ({"query": text}, {"max_results": number})}
+    assert am.READER_TOOLS == ("Read", "Grep", "Glob")
+
+
+def test_the_programs_other_lists_whole():
+    assert sorted(am.CLOSED_NAMES) == sorted(KEY_FILES + ["credentials", "secrets", "cookies"])
+    assert (sorted(am.CLOSED_FOLDERS), am.FOLDERS_TOO) == (sorted(KEY_FOLDERS), ("credentials", "secrets", "cookies"))
+    assert am.CLOSED_PATHS == (
+        "*/.docker/config.json", "*/microsoft/credentials", "*/microsoft/protect", "*/microsoft/vault",
+        "*/.git/*config*", "*/.claude/settings.local.json*", "*/gh/hosts.y*ml", "*/github cli/hosts.y*ml")
+    assert am.CLOSED_CONFIG == ("*settings*", "*/*settings*", "atrio/*local.md*")
+    assert am.TEMPLATES == (".env.example", ".env.sample", ".env.template")
+    assert am.PAPER_KINDS == (".md", ".txt", ".csv", ".svg", ".html", ".mmd")
+    assert am.HARNESS_NAMES == ("claude.md", "claude.local.md", "agents.md")
+    assert am.DEVICES == {"con", "prn", "aux", "nul", "conin$", "conout$"} | {
+        k + n for k in ("com", "lpt") for n in "0123456789\u00b9\u00b2\u00b3"}
+    assert am.LOCAL_NAMES == ("localhost", "local", "internal", "intranet", "lan", "home", "corp", "private", "home.arpa")
+    assert {k: " ".join(v) for k, v in am.TYPES.items()} == {
+        "py": "*.py *.pyi", "js": "*.js *.jsx *.mjs *.cjs *.vue", "ts": "*.ts *.tsx *.mts *.cts",
+        "md": "*.md *.markdown *.mdown *.mdwn *.mkd* *.mdx", "go": "*.go", "rust": "*.rs", "css": "*.css *.scss",
+        "html": "*.htm *.html *.ejs"}
+
+
+def test_the_settings_whole(world):
+    found = json.loads(world.settings.read_text(encoding="utf-8"))
+    del found["permissions"]["deny"]
+    guard, start = (found["hooks"][e][0]["hooks"][0] for e in ("PreToolUse", "SessionStart"))
+    assert guard.pop("command").endswith(" || exit 2") and am.NOT_TIED in start.pop("command")
+    assert found == {
+        "permissions": {"blockWritesOutsideWorkingDirectories": True}, "disableAllHooks": False,
+        "crossSessionInbound": "refuse", "disableClaudeAiConnectors": True, "enableArtifact": False,
+        "autoMemoryEnabled": False, "disableSkillShellExecution": True,
+        "hooks": {
+            "PreToolUse": [{"matcher": "*", "hooks": [
+                {"type": "command", "shell": "bash", "timeout": 60, "onFailure": "block"}]}],
+            "SessionStart": [{"hooks": [{"type": "command", "shell": "bash", "timeout": 60}]}]}}
+
+
+def test_the_readers_head_whole(world):
+    head = (world.folder / ".claude" / "agents" / (am.READER + ".md")).read_text(encoding="utf-8").split("---")[1]
+    fields = [line for line in head.strip().splitlines() if not line.startswith(" ")]
+    assert fields == ["name: " + am.READER, "description: >", "tools: Read, Grep, Glob", "omitClaudeMd: true"]
+
+
+# --- the session's own folder ---
+
+def test_a_session_that_moved_is_refused_everything(world, tmp_path):
+    copy = tmp_path / "copy"
+    shutil.copytree(world.folder, copy)
+    for cwd in (world.project, world.papers, world.folder.parent, copy, None, "", "meetings"):
+        for tool, given in (("Read", {"file_path": str(world.notes)}), ("WebSearch", {"query": "x"}),
+                            ("Write", {"file_path": str(world.papers / "x.md"), "content": "x"})):
+            assert world.ask({**world.hook(tool, given), "cwd": cwd and str(cwd)}), cwd
+    assert "not in the meeting's folder" in world.ask({**world.hook("WebSearch", {"query": "x"}), "cwd": str(copy)})
+
+
+def test_a_start_in_another_folder_is_not_checked(world, tmp_path, monkeypatch):
+    copy = tmp_path / "copy"
+    shutil.copytree(world.folder, copy)
+    (copy / ".claude" / "settings.json").write_text("{}")
+    for cwd in (copy, world.project, world.papers):
+        first = world.start(cwd=str(cwd))[0]
+        assert first.startswith(am.NOT_TIED) and "this window is in" in first
+    assert world.start(cwd=None)[0].startswith(am.NOT_TIED)
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(world.project))
+    assert "this window is in" in world.start()[0]
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(world.folder))
+    assert world.start()[0] == am.TIED
+
+
+# --- refusals of their own ---
+
+@pytest.mark.parametrize("tool", list(am.FIELDS))
+def test_an_unknown_field_is_refused(world, tool):
+    kinds = {str: "x", list: ["x"]}
+    given = {name: kinds[kind] for name, kind in am.FIELDS[tool][0].items()}
+    for name in ("method", "send_to", "install"):
+        assert "the field %s, which is not on the list" % name in world.call(tool, **given, **{name: "POST"})
+
+
+def test_the_optional_fields_of_the_web_tools(world):
+    assert world.call("WebSearch", query="x", allowed_domains=["a.org"], blocked_domains=["b.org"]) is None
+    assert world.call("ToolSearch", query="x", max_results=5) is None
+    ask = {"questions": [{"question": "which?"}]}
+    assert world.call("AskUserQuestion", answers={}, annotations={}, metadata={}, **ask) is None
+    assert "its own answer" in world.call("AskUserQuestion", answers={"which?": "blue"}, **ask)
+
+
+@pytest.mark.parametrize("url", [
+    "http://127.0.0.1:8000/x", "http://localhost/", "http://a.localhost", "http://127.1/", "http://2130706433/",
+    "http://0x7f.0.0.0x1/", "http://0/", "http://[::1]/", "http://[::ffff:127.0.0.1]/", "http://10.0.0.1", "http://printer/",
+    "http://192.168.1.1", "http://172.16.0.1", "http://169.254.169.254/x", "http://[fe80::1]/", "http://[fd00::1]/",
+    "http://box.local", "http://box.lan.", "http://a.home.arpa", "HTTP://LOCALHOST", "http://\uff11\uff12\uff17.0.0.1/"])
+def test_no_fetch_from_this_machine_or_the_local_network(world, url):
+    assert "local network" in world.call("WebFetch", url=url, prompt="x")
+
+
+def test_other_addresses(world):
+    for url in ("https://example.com:8443/a?b=c", "http://93.184.215.14/", "https://[2606:4700::1111]/"):
+        assert world.call("WebFetch", url=url, prompt="x") is None, url
+    for url in ("http://example.com\\@127.0.0.1/", "http://exa mple.com", "http:///x", "ftp://example.com"):
+        assert "no web address" in world.call("WebFetch", url=url, prompt="x"), url
+    for url in ("http://a:b@example.com/", "http://127%2e0.0.1/"):
+        assert "a login or a sign" in world.call("WebFetch", url=url, prompt="x"), url
+
+
+def test_dots_in_a_read_path_are_refused(world):
+    up = str(world.project / "src") + "/../src"
+    for tool, given in (("Read", {"file_path": up + "/door.py"}), ("Grep", {"pattern": "x", "path": up}),
+                        ("Glob", {"pattern": "*", "path": up}), ("Glob", {"pattern": up + "/*"}),
+                        ("Glob", {"pattern": "{a/..,b}/*"})):
+        assert "with .. in it" in world.call(tool, **given), given
+
+
+def test_the_reader_opens_only_a_summary_itself(world):
+    (world.papers / "deep").mkdir()
+    for path in (world.papers / "Executive summary 1.txt", world.papers / "deep" / "Executive summary 1.md"):
+        path.write_text("x")
+        assert "closed to the reader" in world.reader("Read", file_path=str(path))
+    papers = str(world.papers).replace("\\", "/")
+    assert "leaves its folder" in world.reader("Glob", pattern="{%s,x}/*" % papers, path=str(world.project))
+
+
+def test_write_needs_a_folder_above_and_a_plain_file(world):
+    assert "below something that is no folder" in world.write(world.notes / "x.md")
+    (world.papers / "x.md").mkdir()
+    assert "no plain file" in world.write(world.papers / "x.md")
+
+
+def test_a_link_to_the_network(world, monkeypatch):
+    monkeypatch.setattr(am.os.path, "realpath", lambda path, **more: "//server/share/x")
+    with pytest.raises(am.Refuse, match="does not lead to a file on this machine"):
+        am._real(str(world.notes))
+
+
+def test_copies_of_the_settings_and_files_with_logins(world):
+    home = world.home / ".claude"
+    for path in (home / "settings.json.bak", home / "atrio" / "backup-1" / "settings.json", home / "old-settings.txt",
+                 world.project / ".mcp.json", world.project / ".claude" / "settings.local.json",
+                 world.project / ".git" / "config", world.project / ".git" / "modules" / "a" / "config",
+                 world.home / ".config" / "gh" / "hosts.yml", world.home / "GitHub CLI" / "hosts.yml"):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("x")
+        assert "keys or logins" in world.call("Read", file_path=str(path)), path
+        assert "keys or logins" in world.call("Grep", pattern="x", path=str(path)), path
+
+
+def test_what_only_looks_like_a_key(world):
+    (world.project / ".env.example").write_text("KEY=")
+    source = world.project / "credentials"
+    source.mkdir()
+    assert world.call("Grep", pattern="x", path=str(world.project)) is None
+    assert world.call("Grep", pattern="x", path=str(source)) is None
+    assert world.call("Glob", pattern="*.py", path=str(source)) is None
+    assert world.call("Read", file_path=str(source))
+
+
+# --- what `open` may write over ---
+
+def test_a_folder_that_only_looks_like_one_is_left_alone(world, tmp_path):
+    thesis = tmp_path / "thesis"
+    shutil.copytree(world.folder, thesis)
+    (thesis / am.MARK).unlink()
+    for mark in (None, "{", "[]", '{"meetings_of": 3, "written": {}}', '{"meetings_of": "x", "written": {"a": 1}}'):
+        if mark:
+            (thesis / am.MARK).write_text(mark)
+        before = snapshot(thesis)
+        with pytest.raises(am.Refuse, match="no mark says"):
+            am.open_folder(str(world.project), str(thesis))
+        assert snapshot(thesis) == before
+
+
+@pytest.mark.parametrize("name", ["CLAUDE.md", ".claude/settings.json", ".claude/agents/%s.md" % am.READER])
+def test_a_file_of_another_hand_is_not_replaced(world, name):
+    for text in (b"mine", b"\xff\xfe"):
+        (world.folder / name).write_bytes(text)
+        before = snapshot(world.folder)
+        with pytest.raises(am.Refuse, match="another hand"):
+            am.open_folder(str(world.project), str(world.folder))
+        assert snapshot(world.folder) == before
+
+
+def test_an_empty_folder_and_an_older_release_are_written(world, tmp_path, monkeypatch):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    am.open_folder(str(world.project), str(empty))
+    monkeypatch.setattr(am, "PAGE", am.PAGE + "\nnewer\n")
+    assert "CLAUDE.md is not as it is written" in world.start()[0]
+    am.open_folder(str(world.project), str(world.folder))
+    assert (world.folder / "CLAUDE.md").read_text(encoding="utf-8") == am.PAGE
+    assert world.start()[0] == am.TIED
+    assert not [p for p in world.folder.rglob("tmp*")]
+
+
+# --- other ways a mod or other rules get loaded ---
+
+@pytest.mark.parametrize("name", SWITCHES)
+def test_a_variable_that_loads_or_leaves_out(world, monkeypatch, name):
+    monkeypatch.setenv(name, "0")
+    assert world.start()[0] == am.TIED
+    monkeypatch.setenv(name, str(world.home / "mod.zip"))
+    first = world.start()[0]
+    assert first.startswith(am.NOT_TIED) and name in first
+
+
+def manifest(place, **fields):
+    (place / ".claude-plugin").mkdir(parents=True, exist_ok=True)
+    (place / ".claude-plugin" / "plugin.json").write_text(json.dumps(fields))
+
+
+def test_a_mod_is_switched_off_by_the_name_in_its_manifest(world):
+    place = world.home / ".claude" / "skills" / "folder"
+    plugin(place)
+    manifest(place, name="own")
+    assert "own@skills-dir" in world.start()[0]
+    switch(world, False, "folder@skills-dir")
+    assert world.start()[0].startswith(am.NOT_TIED)
+    switch(world, False, "own@skills-dir")
+    assert world.start()[0] == am.TIED
+    manifest(place, name="own", defaultEnabled=False)
+    switch(world, True, "own@skills-dir")
+    assert world.start()[0].startswith(am.NOT_TIED)
+    (world.home / ".claude" / "settings.json").unlink()
+    assert world.start()[0] == am.TIED
+
+
+@pytest.mark.parametrize("hooks", [{"modules": ["a.js"]}, "./far.json", ["./far.json"]])
+def test_a_mod_named_only_in_the_manifest(world, hooks):
+    place = world.home / ".claude" / "skills" / "own"
+    manifest(place, name="own", hooks=hooks)
+    (place / "far.json").write_text('{"modules": ["a.js"]}')
+    assert "own@skills-dir" in world.start()[0]
+
+
+def test_a_synced_mod_cannot_be_switched_off_here(world):
+    plugin(world.home / ".claude" / "plugins" / "synced" / "account" / "far")
+    switch(world, False, "far@synced")
+    assert "far@synced" in world.start()[0]
+
+
+def test_a_mod_an_organisation_forces(world):
+    installed(world, scope="managed")
+    switch(world, False)
+    assert "fence@shop" in world.start()[0]
+
+
+@pytest.mark.parametrize("where, wrap", [
+    ("organisation/managed-settings.json", False), ("organisation/managed-settings.d/a.json", False),
+    ("home/.claude/remote-settings.json", False), ("home/.claude/remote-settings.json", True)])
+def test_an_organisations_settings_are_read(world, where, wrap):
+    installed(world)
+    path = world.organisation.parent / where
+    path.parent.mkdir(parents=True, exist_ok=True)
+    given = {"enabledPlugins": {"fence@shop": True}}
+    path.write_text(json.dumps({"settings": given} if wrap else given))
+    assert "fence@shop" in world.start()[0]
+    path.write_text("{")
+    assert "could not look" in world.start()[0]
+
+
+@windows_only
+def test_an_organisations_settings_in_the_registry(world, monkeypatch):
+    import winreg
+    installed(world)
+
+    class Key:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+    monkeypatch.setattr(winreg, "OpenKey", lambda root, name: Key())
+    monkeypatch.setattr(winreg, "QueryValueEx", lambda key, name: ('{"enabledPlugins": {"fence@shop": true}}', 1))
+    assert "fence@shop" in world.start()[0]
+
+
+def test_where_an_organisation_puts_its_settings(monkeypatch):
+    monkeypatch.setenv("ProgramFiles", "X:\\Programs")
+    monkeypatch.setattr(am, "WINDOWS", True)
+    assert am._organisation_places() == [os.path.join("X:\\Programs", "ClaudeCode")]
+    monkeypatch.setattr(am, "WINDOWS", False)
+    assert am._organisation_places() == ["/etc/claude-code", "/Library/Application Support/ClaudeCode"]
+
+
+# --- a refusal says its own reason, so that no other one stands in for it unseen ---
+
+def test_paths_by_themselves(world, monkeypatch):
+    base = str(world.project)
+    with pytest.raises(am.Refuse, match="empty or no text"):
+        am._plain(3)
+    if WINDOWS:
+        for path in ("/no-drive", "C:here"):
+            with pytest.raises(am.Refuse, match="not a full path"):
+                am._plain(path, base)
+    monkeypatch.setattr(am, "WINDOWS", False)
+    assert am._plain("a:b", base).endswith("/a:b")  # a plain name on other systems
+    with pytest.raises(am.Refuse, match="character that a rule or a shell"):
+        am.open_folder(base, str(world.folder.parent / "a") + "\\b")
+    monkeypatch.setattr(am.os.path, "realpath", lambda path, **more: "x")
+    with pytest.raises(am.Refuse, match="does not lead to a file"):
+        am._real(base)
+
+
+def test_calls_that_cannot_be_read_by_their_own_reason(world):
+    good = world.hook("WebSearch", {"query": "x"})
+    for hook in ([], {**good, "hook_event_name": "Stop"}):
+        with pytest.raises(am.Refuse, match="cannot be read"):
+            am.decide(hook, "", "")
+    del good["cwd"]
+    assert "not in the meeting's folder" in world.ask(good)
+    with pytest.raises(ValueError, match="stands twice"):
+        am._load('{"a": 1, "a": 2}')
+
+
+def test_what_stays_open_beside_a_refusal(world):
+    page = world.home / ".claude" / "notes.md"
+    page.write_text("x")
+    assert world.call("Read", file_path=str(page)) is None
+    assert world.call("Write", file_path=str(world.papers / "empty.md"), content="") is None
+
+
+def test_a_link_to_nothing_cannot_be_looked_at(world):
+    gone = world.papers / "gone"
+    gone.mkdir()
+    link(gone, world.papers / "way")
+    gone.rmdir()
+    assert "cannot be looked at" in world.write(world.papers / "way" / "x.md")
+
+
+def test_no_folder_around_the_harness_own(world, monkeypatch, tmp_path):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "new" / "inner"))
+    with pytest.raises(am.Refuse, match="other things"):
+        am.open_folder(str(world.project), str(tmp_path / "new"))
+
+
+@windows_only
+def test_a_drive_that_is_not_there(world):
+    free = [c for c in "QRSTUVWXYZ" if not os.path.lexists(c + ":\\")]
+    assert "does not exist" in world.write(free[0] + ":\\x.md")

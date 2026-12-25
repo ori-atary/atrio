@@ -5,17 +5,18 @@
     <python> -I tools/atrio_meeting.py guard <folder> <project>        the PreToolUse hook: one call on stdin
     <python> -I tools/atrio_meeting.py start <folder> <project>        the SessionStart hook: are the hands tied?
 
-`open` writes the folder's settings, its page (CLAUDE.md) and its reader for gaps, and makes `papers/`. It never
-touches what lies in `papers/`. The folder lies outside every repository; without --folder it is
+`open` writes the folder's settings, its page (CLAUDE.md), its reader for gaps and a mark, and makes `papers/`. It
+writes only into a new or empty place or a folder with its mark for this project, never replaces a file it did not
+write, and never touches what lies in `papers/`. The folder lies outside every repository; without --folder it is
 `~/atrio-meetings/<the project's name>`.
 
 Two layers tie the hands. The settings take the tools away before the model sees them (`permissions.deny`), and
 `guard` is asked at each call. `guard` is a list of what is allowed; whatever is not on it is refused, and so is a
-call it cannot read or cannot decide. It never answers "allow": it refuses, or it says nothing and Claude Code's own
+call it cannot read or cannot decide, and every call of a session that is not in the meeting's folder. It never answers "allow": it refuses, or it says nothing and Claude Code's own
 rules go on. No argument, setting or word unties the window.
 
-`start` compares the folder with what `open` would write now and names mods that could approve a refused call. It
-changes nothing. docs/meeting.md says what the window holds and what it cannot hold.
+`start` says "checked" only in the folder it checks. It compares the folder with what `open` would write now and names
+mods that could approve a refused call. It changes nothing. docs/meeting.md says what the window holds and what it cannot hold.
 
 It stands alone, since a meeting must run where a project has no guard. `_plain` follows `from_git_bash` and
 `_absolute` of tools/atrio_paths.py, and `_inside` is a copy of the one in tools/atrio_guard.py. Standard library only.
@@ -23,13 +24,17 @@ It stands alone, since a meeting must run where a project has no guard. `_plain`
 import argparse
 import fnmatch
 import functools
+import hashlib
+import ipaddress
 import json
 import os
 import re
 import stat
 import sys
+import tempfile
 import time
 import unicodedata
+import urllib.parse
 
 READER = "atrio-meeting-reader"
 PAPERS = "papers"
@@ -38,6 +43,7 @@ SENTENCE = "this is a meeting: nothing is changed here; say it, or put it into t
 TIED = "Hands tied: checked"
 NOT_TIED = "Hands NOT tied: this is no meeting."
 PROBE = "atrio-meeting-probe.txt"
+MARK = ".claude/atrio-meeting.json"  # says that `open` wrote this folder, for which project, and what it wrote
 WINDOWS = os.name == "nt"
 SEARCH_SECONDS = 20  # looking through a folder for key files before a Grep; past it the search is refused
 HOOK_SECONDS = 60
@@ -102,8 +108,10 @@ The meeting's notes are closed to you. Do not ask for them. You change nothing a
 under a point, say so.
 ''' % READER
 
-# Layer 1. Every tool the docs name that a meeting does not use (tools reference, read 2026-12-25).
+# Layer 1. Every tool the docs name that a meeting does not use (tools reference, read 2026-12-25). `Cd` is no tool:
+# the bare name switches off the command /cd, which would carry the talk into a folder with other rules.
 DENIED_TOOLS = (
+    "Cd", "EndConversation", "SendFeedback", "TaskOutput", "propose_skills",
     "Bash", "PowerShell", "Monitor", "REPL", "Edit", "NotebookEdit", "LSP",
     "SendMessage", "ListAgents", "Skill", "Workflow", "TaskStop", "TaskCreate", "TaskGet", "TaskList", "TaskUpdate",
     "TodoWrite", "CronCreate", "CronDelete", "CronList", "ScheduleWakeup", "RemoteTrigger",
@@ -125,11 +133,14 @@ CLOSED_NAMES = (
     "credentials.csv", "credentials.txt", "credentials.xml", "credentials.db", ".credentials*", "secrets",
     "secrets.json", "secrets.y*ml", "secrets.toml", "secrets.ini", "secrets.txt", "client_secret*.json",
     "service-account*.json", "service_account*.json", "token.json", "tokens.json", "*.token", ".claude.json*",
-    "login data*", "logins.json", "key4.db", "cookies", "cookies.sqlite",
+    "login data*", "logins.json", "key4.db", "cookies", "cookies.sqlite", ".mcp.json",
 )
+TEMPLATES = (".env.example", ".env.sample", ".env.template")  # they show which keys there are, and hold none
 CLOSED_FOLDERS = (".ssh", ".gnupg", ".aws", ".azure", ".kube", ".password-store", "gcloud")
-CLOSED_PATHS = ("*/.docker/config.json", "*/microsoft/credentials", "*/microsoft/protect", "*/microsoft/vault")
-CLOSED_CONFIG = ("settings*.json", "atrio/*local.md*")  # below Claude Code's own folder: its keys, the machine's page
+CLOSED_PATHS = ("*/.docker/config.json", "*/microsoft/credentials", "*/microsoft/protect", "*/microsoft/vault",
+                "*/.git/*config*", "*/.claude/settings.local.json*", "*/gh/hosts.y*ml", "*/github cli/hosts.y*ml")
+# Below Claude Code's own folder: its settings and each copy of them, and the machine's page.
+CLOSED_CONFIG = ("*settings*", "*/*settings*", "atrio/*local.md*")
 FOLDERS_TOO = ("credentials", "secrets", "cookies")  # a source folder often has such a name: no rule of layer 1
 
 PAPER_KINDS = (".md", ".txt", ".csv", ".svg", ".html", ".mmd")  # texts and pictures; nothing the system runs
@@ -137,7 +148,7 @@ HARNESS_NAMES = ("claude.md", "claude.local.md", "agents.md")
 DEVICES = {"con", "prn", "aux", "nul", "conin$", "conout$"} | {k + n for k in ("com", "lpt") for n in "0123456789¹²³"}
 
 NUMBER, TEXT, FLAG = (int, float), str, bool
-FILE_FIELDS = {  # tool -> (the fields it must have, the fields it may have)
+FIELDS = {  # the allowed tools: tool -> (the fields it must have, the fields it may have)
     "Read": ({"file_path": TEXT}, {"offset": NUMBER, "limit": NUMBER, "pages": TEXT, "allow_large": FLAG}),
     "Grep": ({"pattern": TEXT}, {"path": TEXT, "glob": TEXT, "type": TEXT, "output_mode": TEXT, "-A": NUMBER,
                                  "-B": NUMBER, "-C": NUMBER, "context": NUMBER, "-i": FLAG, "-n": FLAG, "-o": FLAG,
@@ -145,11 +156,16 @@ FILE_FIELDS = {  # tool -> (the fields it must have, the fields it may have)
     "Glob": ({"pattern": TEXT}, {"path": TEXT}),
     "Write": ({"file_path": TEXT, "content": TEXT}, {}),
     "Agent": ({"subagent_type": TEXT, "prompt": TEXT}, {"description": TEXT, "run_in_background": FLAG}),
+    "WebSearch": ({"query": TEXT}, {"allowed_domains": list, "blocked_domains": list}),
+    "WebFetch": ({"url": TEXT}, {"prompt": TEXT}),
+    "AskUserQuestion": ({"questions": list}, {"answers": dict, "annotations": dict, "metadata": dict}),
+    "ToolSearch": ({"query": TEXT}, {"max_results": NUMBER}),
 }
-OPEN_FIELDS = {  # tools with nothing to judge but that the call is one: the field each must have
-    "WebSearch": ("query", TEXT), "WebFetch": ("url", TEXT), "AskUserQuestion": ("questions", list),
-    "ToolSearch": ("query", TEXT),
-}
+# The file patterns of a Grep's `type`, for types that never hold a login; any other type counts as every file.
+TYPES = {"py": ["*.py", "*.pyi"], "js": ["*.js", "*.jsx", "*.mjs", "*.cjs", "*.vue"],
+         "ts": ["*.ts", "*.tsx", "*.mts", "*.cts"], "md": ["*.md", "*.markdown", "*.mdown", "*.mdwn", "*.mkd*", "*.mdx"],
+         "go": ["*.go"], "rust": ["*.rs"], "css": ["*.css", "*.scss"], "html": ["*.htm", "*.html", "*.ejs"]}
+LOCAL_NAMES = ("localhost", "local", "internal", "intranet", "lan", "home", "corp", "private", "home.arpa")
 READER_TOOLS = ("Read", "Grep", "Glob")
 
 
@@ -205,7 +221,7 @@ def _closed(real, is_folder=False):
     parts = whole.split("/")
     if any(p in CLOSED_FOLDERS for p in parts):
         return True
-    if not is_folder and any(fnmatch.fnmatchcase(parts[-1], n) for n in CLOSED_NAMES):
+    if not is_folder and parts[-1] not in TEMPLATES and any(fnmatch.fnmatchcase(parts[-1], n) for n in CLOSED_NAMES):
         return True
     for home in _config_homes(os.environ.get("CLAUDE_CONFIG_DIR"), os.path.expanduser("~")):
         if _under_text(whole, home) and any(fnmatch.fnmatchcase(whole[len(home) + 1:], n) for n in CLOSED_CONFIG):
@@ -247,6 +263,8 @@ def _braces(pattern):
 
 def _glob_names(glob):
     """The last parts of the file patterns of a Grep's `glob`, lower case; an empty list means every file."""
+    if any(part.count("{") != part.count("}") for part in glob.split()):
+        raise Refuse("Grep with a file pattern that has a space inside braces: %s" % glob)
     names = []
     for one in re.findall(r"(?:\{[^{}]*\}|[^\s,{}]|[{}])+", glob):
         if one.startswith("!"):
@@ -290,9 +308,9 @@ def _closed_below(folder, patterns):
 
 
 def _check_fields(tool, given):
-    must, may = FILE_FIELDS[tool]
+    must, may = FIELDS[tool]
     for name in must:
-        if name not in given:
+        if name not in given or (given[name] in ("", []) and name != "content"):
             raise Refuse("%s without its field %s" % (tool, name))
     for name, value in given.items():
         kind = must.get(name) or may.get(name)
@@ -300,6 +318,12 @@ def _check_fields(tool, given):
             raise Refuse("%s with the field %s, which is not on the list" % (tool, name))
         if not isinstance(value, kind) or (kind is NUMBER and isinstance(value, bool)):
             raise Refuse("%s with a field %s of a wrong type" % (tool, name))
+
+
+def _no_dots(tool, path):
+    """`..` after a link means one place to the system and another to a program that shortens the path as text."""
+    if ".." in path.replace("\\", "/").split("/"):
+        raise Refuse("%s by a path with .. in it: %s" % (tool, path))
 
 
 def _reader_may(real, folder, project):
@@ -313,15 +337,16 @@ def _reader_may(real, folder, project):
 
 
 def _judge_read(tool, given, hook, folder, project, reader):
+    _no_dots(tool, given.get("file_path", given.get("path", "")))
     if tool == "Read":
         target, names = _plain(given["file_path"]), None
     elif tool == "Grep":
         target = _plain(given.get("path", "."), hook.get("cwd"))
-        names = _glob_names(given["glob"]) if "glob" in given else []
+        names = _glob_names(given["glob"]) if "glob" in given else TYPES.get(given.get("type"), [])
     else:
         target, names = _glob_base(given, hook), None
     real = _real(target)
-    if _closed(real):
+    if _closed(real, is_folder=tool != "Read" and os.path.isdir(real)):
         raise Refuse("%s of a file of keys or logins, or of the machine's page: %s" % (tool, target))
     if reader and not _reader_may(real, folder, project):
         raise Refuse("%s outside the project and the executive summary; the meeting's notes are closed to the reader "
@@ -336,7 +361,9 @@ def _judge_read(tool, given, hook, folder, project, reader):
 def _glob_base(given, hook):
     """The folder a Glob starts from: `path`, or the session's folder, with the pattern's own leading folders."""
     pattern = given["pattern"].replace("\\", "/")
-    if ".." in pattern.split("/") or re.search(r"[{,]\s*(?:[/~]|[A-Za-z]:|\.\.)", pattern):
+    for form in _braces(pattern):
+        _no_dots("Glob", form)
+    if re.search(r"[{,]\s*(?:[/~]|[A-Za-z]:)", pattern):
         raise Refuse("Glob with a pattern that leaves its folder: %s" % pattern)
     if any(_closed("/x/" + form) for form in _braces(pattern)):
         raise Refuse("Glob for a file of keys or logins, or for the machine's page: %s" % pattern)
@@ -388,6 +415,25 @@ def _judge_write(given, folder):
                      % (" ".join(PAPER_KINDS), names[-1]))
 
 
+def _judge_address(url):
+    """Only an address in the open web. A plain request can start something at a service of this machine or of the
+    local network. A public name that leads there is not seen: nothing is looked up here."""
+    if not re.match(r"https?://[^/]", url, re.I) or re.search(r"[\\\s\x00-\x1f]", url):
+        raise Refuse("WebFetch of something that is no web address: %s" % url)
+    parts = urllib.parse.urlsplit(url)
+    host = unicodedata.normalize("NFKC", parts.hostname or "").lower().rstrip(".")
+    if "@" in parts.netloc or "%" in host:
+        raise Refuse("WebFetch of an address with a login or a sign in its host: %s" % url)
+    try:
+        address = ipaddress.ip_address(host)
+        near = not (getattr(address, "ipv4_mapped", None) or address).is_global
+    except ValueError:  # a name, or a number written in another way, such as 127.1 or 0x7f000001
+        near = ("." not in host or any(host.endswith("." + n) for n in LOCAL_NAMES)
+                or re.fullmatch(r"\d+|0x[0-9a-f]*", host.rsplit(".", 1)[-1]) is not None)
+    if near:
+        raise Refuse("WebFetch of an address of this machine or of the local network: %s" % url)
+
+
 def _who(hook):
     """True for the reader for gaps, False for the window itself; anyone else is refused."""
     kind, ident = hook.get("agent_type"), hook.get("agent_id")
@@ -408,22 +454,22 @@ def decide(hook, folder, project):
     reader = _who(hook)
     if reader and tool not in READER_TOOLS:
         raise Refuse("%s by the reader for gaps, who only reads" % tool)
-    if tool in FILE_FIELDS:
-        _check_fields(tool, given)
-        if tool in READER_TOOLS:
-            _judge_read(tool, given, hook, folder, project, reader)
-        elif tool == "Write":
-            _judge_write(given, folder)
-        elif given["subagent_type"] != READER:
-            raise Refuse("an agent of the kind %s; only %s is allowed" % (given["subagent_type"], READER))
-    elif tool in OPEN_FIELDS:
-        name, kind = OPEN_FIELDS[tool]
-        if not isinstance(given.get(name), kind) or not given[name]:
-            raise Refuse("%s without its field %s" % (tool, name))
-        if tool == "WebFetch" and not re.match(r"https?://", given[name], re.I):
-            raise Refuse("WebFetch of something that is no web address: %s" % given[name])
-    else:
+    if tool not in FIELDS:
         raise Refuse("the tool %s, which is not on the list" % tool)
+    if not hook.get("cwd") or _real(_plain(hook["cwd"])) != folder:
+        raise Refuse("a session that is not in the meeting's folder; go back there, or open it as a window: %s"
+                     % hook.get("cwd"))
+    _check_fields(tool, given)
+    if tool in READER_TOOLS:
+        _judge_read(tool, given, hook, folder, project, reader)
+    elif tool == "Write":
+        _judge_write(given, folder)
+    elif tool == "Agent" and given["subagent_type"] != READER:
+        raise Refuse("an agent of the kind %s; only %s is allowed" % (given["subagent_type"], READER))
+    elif tool == "WebFetch":
+        _judge_address(given["url"])
+    elif given.get("answers"):  # a field of AskUserQuestion only
+        raise Refuse("a question that brings its own answer")
 
 
 def _no_repeats(pairs):
@@ -477,7 +523,8 @@ def build_settings(folder, project):
     deny = list(DENIED_TOOLS)
     deny += ["Edit(%s/**)" % _rule_path(p) for p in (project, here)]
     deny += ["Edit(~/.claude/**)", "Edit(/.claude/**)", "Edit(/.*)", "Edit(/*.md)", "Edit(/*.json)"]
-    deny += ["Read(~/.claude/atrio/**/LOCAL.md*)"]
+    deny += ["Read(~/.claude/atrio/**/LOCAL.md*)", "Read(~/.claude/**/*settings*)", "Read(//**/.git/config)",
+             "Read(//**/.claude/settings.local.json)", "Read(//**/gh/hosts.yml)"]
     deny += ["Read(//**/%s)" % n for n in CLOSED_NAMES if n not in FOLDERS_TOO]
     deny += ["Read(//**/%s/**)" % n for n in CLOSED_FOLDERS]
     hook = {"type": "command", "shell": "bash", "timeout": HOOK_SECONDS}
@@ -513,13 +560,27 @@ def _read_text(path):
         return handle.read()
 
 
-def _project_of(settings_path):
-    """The project an existing folder belongs to, or None when its settings do not say."""
+def _digest(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _mark(folder):
+    """What the folder's mark says: (its project, {file: digests of the texts written there}); None without one."""
     try:
-        command = _load(_read_text(settings_path))["hooks"]["SessionStart"][0]["hooks"][0]["command"]
-        return re.findall(r'"([^"]*)"', command)[3]
-    except (OSError, ValueError, LookupError, TypeError):
-        return None
+        found = _load(_read_text(os.path.join(folder, MARK)))
+        if isinstance(found["meetings_of"], str) and all(isinstance(d, list) for d in found["written"].values()):
+            return found["meetings_of"], found["written"]
+    except (OSError, ValueError, LookupError, TypeError, AttributeError):
+        pass
+    return None
+
+
+def _put(path, text):
+    """Write a text whole or not at all."""
+    handle, new = tempfile.mkstemp(dir=os.path.dirname(path))
+    with open(handle, "w", encoding="utf-8", newline="\n") as out:
+        out.write(text)
+    os.replace(new, path)
 
 
 def open_folder(project, folder=None):
@@ -544,24 +605,38 @@ def open_folder(project, folder=None):
         raise Refuse("the meeting's folder must lie outside every repository: %s" % folder)
     if os.path.lexists(folder) and not os.path.isdir(folder):
         raise Refuse("this is no folder: %s" % folder)
-    names = os.listdir(folder) if os.path.isdir(folder) else []
-    owner = _project_of(os.path.join(folder, ".claude", "settings.json"))
-    if _inside(_real(_plain(_config_folder())), here) or (names and not owner and PAPERS not in names):
+    if _inside(_real(_plain(_config_folder())), here):
         raise Refuse("the folder holds other things: %s" % folder)
-    if owner and os.path.normcase(os.path.realpath(owner)) != there:
-        raise Refuse("the folder belongs to the meetings of another project (%s); name another with --folder" % owner)
     files = _files(folder, project)
-    for name in (PAPERS, ".claude", ".claude/agents", *files):
+    for name in (PAPERS, ".claude", ".claude/agents", MARK, *files):
         path = os.path.join(folder, name)
-        if os.path.lexists(path) and _real(path) != os.path.normcase(os.path.normpath(path)):
+        if _real(path) != os.path.normcase(os.path.normpath(path)):
             raise Refuse("a link stands where the folder's own %s belongs" % name)
-    os.makedirs(os.path.join(folder, PAPERS), exist_ok=True)
-    os.makedirs(os.path.join(folder, ".claude", "agents"), exist_ok=True)
+    mark, written = _mark(folder), {}
+    if mark:
+        owner, written = mark
+        if os.path.normcase(os.path.realpath(owner)) != there:
+            raise Refuse("the folder belongs to the meetings of another project (%s); name another with --folder"
+                         % owner)
+    elif os.path.isdir(folder) and os.listdir(folder):
+        raise Refuse("the folder holds other things, and no mark says that it was written for this project's meetings; "
+                     "name a new or empty one with --folder: %s" % folder)
     for name, text in files.items():
         path = os.path.join(folder, name)
-        with open(path + ".new", "w", encoding="utf-8", newline="\n") as handle:
-            handle.write(text)
-        os.replace(path + ".new", path)
+        if os.path.lexists(path):
+            try:
+                same = _digest(_read_text(path)) in [_digest(text), *written.get(name, [])]
+            except ValueError:
+                same = False
+            if not same:
+                raise Refuse("%s was changed by another hand, and is not replaced; move it away and run this again"
+                             % path)
+    os.makedirs(os.path.join(folder, PAPERS), exist_ok=True)
+    os.makedirs(os.path.join(folder, ".claude", "agents"), exist_ok=True)
+    written = {name: sorted({_digest(text), *written.get(name, [])}) for name, text in files.items()}
+    _put(os.path.join(folder, MARK), json.dumps({"meetings_of": project, "written": written}, indent=2) + "\n")
+    for name, text in files.items():  # after the mark: what a broken run leaves is known as its own
+        _put(os.path.join(folder, name), text)
     return folder
 
 
@@ -571,31 +646,83 @@ def _config_folder():
     return os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
 
 
+def _organisation_places():
+    """Where an organisation puts settings on this machine."""
+    if WINDOWS:
+        return [os.path.join(os.environ.get("ProgramFiles") or "C:\\Program Files", "ClaudeCode")]
+    return ["/etc/claude-code", "/Library/Application Support/ClaudeCode"]
+
+
+def _organisation_texts():
+    """The texts of all settings an organisation gave: files, the copy of those from its server, Windows' registry."""
+    paths = [os.path.join(_config_folder(), "remote-settings.json")]
+    for place in _organisation_places():
+        more = os.path.join(place, "managed-settings.d")
+        paths += [os.path.join(place, "managed-settings.json")]
+        paths += [os.path.join(more, n) for n in sorted(os.listdir(more))] if os.path.isdir(more) else []
+    texts = [_read_text(p) for p in paths if os.path.lexists(p)]
+    if WINDOWS:
+        import winreg
+        for root in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+            try:
+                with winreg.OpenKey(root, r"SOFTWARE\Policies\ClaudeCode") as key:
+                    texts.append(winreg.QueryValueEx(key, "Settings")[0])
+            except FileNotFoundError:
+                pass
+    return texts
+
+
+def _manifest(place):
+    path = os.path.join(place, ".claude-plugin", "plugin.json")
+    return _load(_read_text(path)) if os.path.exists(path) else {}
+
+
+def _has_mod(place):
+    """Whether the plugin in this folder brings event handlers of its own, by its hooks file or by its manifest."""
+    named = _manifest(place).get("hooks") or []
+    usual = os.path.join(place, "hooks", "hooks.json")
+    for one in (named if isinstance(named, list) else [named]) + ([usual] if os.path.exists(usual) else []):
+        if (one if isinstance(one, dict) else _load(_read_text(os.path.join(place, one)))).get("modules"):
+            return True
+    return False
+
+
 def find_mods():
-    """Installed plugins that carry a mod and are not switched off. A mod can approve a call that a rule or a hook
+    """The plugins that carry a mod and are not surely switched off. A mod can approve a call that a rule or a hook
     refused (docs, permissions, "Precedence among rules, hooks, and mods"). Raises when it cannot look."""
     config = _config_folder()
     root = os.environ.get("CLAUDE_CODE_PLUGIN_CACHE_DIR") or os.path.join(config, "plugins")
     settings = os.path.join(config, "settings.json")
-    switched = (_load(_read_text(settings)).get("enabledPlugins") or {}) if os.path.exists(settings) else {}
-    places = []  # (its name with its origin, its folder, whether it is on without a word in the settings)
+    switched = dict(_load(_read_text(settings)).get("enabledPlugins") or {}) if os.path.exists(settings) else {}
+    forced = set()
+    for text in _organisation_texts():
+        found = _load(text)
+        for part in (found, found.get("settings") or {}):
+            forced |= {n for n, on in (part.get("enabledPlugins") or {}).items() if on is not False}
+    places = []  # (its name with its origin, its folder, whether it is on)
     record = os.path.join(root, "installed_plugins.json")
     if os.path.exists(record):
         for name, installs in _load(_read_text(record))["plugins"].items():
-            places += [(name, one["installPath"], one.get("scope") == "managed") for one in installs]
+            places += [(name, one["installPath"], one.get("scope") == "managed" or name in forced
+                        or switched.get(name, False) is not False) for one in installs]
     skills = os.path.join(config, "skills")
-    if os.path.isdir(skills):
-        places += [(n + "@skills-dir", os.path.join(skills, n), True) for n in sorted(os.listdir(skills))]
+    for folder in sorted(os.listdir(skills)) if os.path.isdir(skills) else []:
+        place = os.path.join(skills, folder)
+        manifest = _manifest(place)
+        name = (manifest.get("name") or folder) + "@skills-dir"
+        on = switched.get(name, manifest.get("defaultEnabled", True)) is not False
+        places.append((name, place, on or name in forced))
     for here, folders, _ in os.walk(os.path.join(config, "plugins", "synced")):
-        if ".claude-plugin" in folders or "hooks" in folders:
-            places.append((os.path.basename(here) + "@synced", here, True))
-    found = set()
-    for name, place, on in places:
-        hooks = os.path.join(place, "hooks", "hooks.json")
-        state = switched.get(name, on)
-        if state is not False and os.path.exists(hooks) and _load(_read_text(hooks)).get("modules"):
-            found.add(name)
-    return sorted(found)
+        if ".claude-plugin" in folders or "hooks" in folders:  # a switch here may not count: the account decides
+            places.append(((_manifest(here).get("name") or os.path.basename(here)) + "@synced", here, True))
+    return sorted({name for name, place, on in places if on and _has_mod(place)})
+
+
+def odd_start():
+    """Variables with which this session loads plugins that are not looked at here, or leaves the folder's rules out."""
+    return ["%s is set, so other plugins or rules may be loaded; start without it" % n
+            for n in ("CLAUDE_CODE_PLUGIN_DIRS", "CLAUDE_CODE_PLUGIN_SEED_DIR", "CLAUDE_CODE_SIMPLE",
+                      "CLAUDE_CODE_SAFE_MODE") if os.environ.get(n, "").strip() not in ("", "0", "false")]
 
 
 def _local_settings_harmless(path):
@@ -621,7 +748,10 @@ def what_is_missing(folder, project):
             same = False
         if not same:
             missing.append("%s is not as it is written" % name)
-    known = {".claude/settings.json", ".claude/agents", ".claude/agents/%s.md" % READER}
+    mark = _mark(folder)
+    if not mark or os.path.normcase(os.path.realpath(mark[0])) != os.path.normcase(project):
+        missing.append("%s, the mark of this project's meetings, is missing" % MARK)
+    known = {MARK, ".claude/settings.json", ".claude/agents", ".claude/agents/%s.md" % READER}
     for below in (".claude", ".claude/agents"):
         place = os.path.join(folder, below)
         for name in sorted(os.listdir(place)) if os.path.isdir(place) else []:
@@ -630,8 +760,8 @@ def what_is_missing(folder, project):
                 continue
             if one not in known:
                 missing.append("%s does not belong there" % one)
-    if os.path.lexists(os.path.join(folder, ".mcp.json")):
-        missing.append(".mcp.json does not belong there")
+    missing += ["%s does not belong there" % n for n in (sorted(os.listdir(folder)) if os.path.isdir(folder) else [])
+                if n.lower() in (".mcp.json", "claude.local.md", "agents.md", ".claude-plugin")]
     papers = os.path.join(folder, PAPERS)
     if not os.path.isdir(papers) or _real(papers) != os.path.join(_real(folder), os.path.normcase(PAPERS)):
         missing.append("the papers folder is missing or a link")
@@ -639,7 +769,9 @@ def what_is_missing(folder, project):
         missing.append("the project is not there: %s" % project)
     if _repository_above(folder):
         missing.append("the folder lies in a repository")
-    missing += ["the mod %s could approve a refused call; switch it off with /plugin" % m for m in find_mods()]
+    missing += ["the mod %s could approve a refused call; switch it off with /plugin, or in the account it comes from"
+                % m for m in find_mods()]
+    missing += odd_start()
     return missing
 
 
@@ -694,7 +826,13 @@ def start(args, raw, out):
         hook = _load(raw.decode("utf-8"))
         if hook.get("agent_id"):
             return 0  # the reader for gaps after a compaction of its own
+        for place in (hook["cwd"], os.environ.get("CLAUDE_PROJECT_DIR") or hook["cwd"]):
+            if _real(_plain(place)) != _real(_plain(folder)):
+                raise Refuse("this window is in %s, and the meeting's folder is %s" % (place, folder))
         first, rest = start_text(os.path.realpath(_plain(folder)), os.path.realpath(_plain(project)))
+    except Refuse as refusal:
+        first = "%s The check could not be made: %s." % (NOT_TIED, refusal)
+        rest = "Say that line first, word for word, and hold no meeting here."
     except Exception as exc:
         first = "%s The check could not look (%s)." % (NOT_TIED, type(exc).__name__)
         rest = "Say that line first, word for word, and hold no meeting here."
