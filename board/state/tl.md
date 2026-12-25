@@ -3,12 +3,12 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 08:50 UTC: **request 1 is on `main` (ee277273); short1's merge and three agents run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3. **The CEO is away: after request 1 the row of merges goes on (`/cto/15` lifts `/cto/14`). When the CTO announces the short window, let no new merge start until it is done. The CTO waits for my line that request 1 is in, then ticket T-11 (`board/briefs/tasks/TE-1/T-11.md`, `T-11/cto/1`) goes to a Sonnet worker at once: task `<scratchpad>/tl/briefs/t11.md`, branch `issue/T-11`, one normal review, `--brief T-11`; what the ticket lacked and the minutes go into its part "Result". After it the order of `tasks:` in TE-1. Request 2 (T-3): rebase task `<scratchpad>/tl/briefs/req2-r2.md`.**
+Last event covered: 2026-12-25 08:51 UTC: **request 1 is on `main` (ee277273); short1's merge and three agents run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3. **The CEO is away: after request 1 the row of merges goes on (`/cto/15` lifts `/cto/14`). When the CTO announces the short window, let no new merge start until it is done. The CTO waits for my line that request 1 is in, then ticket T-11 (`board/briefs/tasks/TE-1/T-11.md`, `T-11/cto/1`) goes to a Sonnet worker at once: task `<scratchpad>/tl/briefs/t11.md`, branch `issue/T-11`, one normal review, `--brief T-11`; what the ticket lacked and the minutes go into its part "Result". After it the order of `tasks:` in TE-1. Request 2 (T-3): rebase task `<scratchpad>/tl/briefs/req2-r2.md`.**
 
 **The CTO was told that request 1 is in (`/tl/16`). When he announces the CEO's short window, start no new merge until it is done. The new form is tickets: `board/briefs/tasks/TE-1/`; the order is `tasks:` in TE-1.md.**
 
 **NEXT, in this order:**
-1. **Request 1 is IN (ee277273).** Left: its older private records (`<private>/team-engine/request1-review*`) go on the board, each only after a look that it names no gap that is still open.
+1. **Request 1 is IN (ee277273).** Its older records stay PRIVATE for good (`<private>/team-engine/request1-review*`: read, they hold private inputs); heads and verdicts stand in the lane file.
    **T-11, the ticket program** (`T-11/cto/1`): a Sonnet worker, task `<scratchpad>/tl/briefs/t11.md`, branch `issue/T-11`, one normal review, `--brief T-11`; what the ticket lacked and the minutes go into its part "Result".
 2. **The row of merges,** one after the other: `<PY> tools/merge.py <branch> <full head> --brief <id> --on-github` in the background, a "Merging on its verdict" lane line pushed first; read the exit code and the last lines before writing "merged". GitHub answers 60 questions an hour: a merge may wait half an hour by itself. In already: short2, short150, Asks1 (b49ac73f), short186 (bc1cfbf4), GuardFit (cc706d37); the tag `before-2.10` stands on cc706d37.
    - **The meeting window is IN (e2806e54).** Its minors are in the lane file of `atrio-20261225-2`.
@@ -31,7 +31,7 @@ Last event covered: 2026-12-25 08:50 UTC: **request 1 is on `main` (ee277273); s
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- The merge of short1 (background); three agents: T-11, request 2's rebase, the private search's rebase.
+- buphd52qj, the merge of short1 (background). Agents: a943d486c51de8b1b (T-11), a2a12cd4c78c0ee79 (request 2's rebase), aca83b0e3aacde58c (the private search's rebase).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 

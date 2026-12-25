@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 08:51 UTC Request 1, its older readings, all of heads that never came to main: FAIL at 34b8c763 and 7b78b42d, PASS-WITH-MINORS at 12bb28b6 and 3ca97dd0, FAIL twice at 0043b04c and twice at 2aadc29c, PASS-WITH-MINORS at b0a989a2. Their texts hold private inputs and stay in the private folder; the records of the last two heads are public. For the backlog, from b0a989a2: one test for a .git that cannot be looked at.
 - 2026-12-25 08:50 UTC Request 2: a fresh worker (Sonnet) puts it on main as it is now, as issue/atrio-20261225-1-verdict-r2; one table cell conflicts. Then a short look and the merge.
 - 2026-12-25 08:50 UTC Merged: request 1, issue/atrio-20261225-1-build-r6, is on main as ee27727388f983b22da141d6ffc0edfb79254558 (8,204 passed, 12 skipped, none failed; 80 minutes for the suite, beside other work on the PC). Without its config key it opens nothing.
 - 2026-12-25 07:26 UTC Request 1: the short look says PASS-WITH-MINORS at 1e163257e6267d7a5424a2bbcf0eb7cbe129825c, no must-fix (5 minutes, 73k tokens, no compaction; recorded). For the backlog: run the remove and move forms of that test once before the worktree is made too. Merging on its verdict: issue/atrio-20261225-1-build-r6 at that head, with the full suite here, about 50 minutes.
