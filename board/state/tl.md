@@ -3,18 +3,19 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 08:52 UTC: **request 1 is on `main` (ee277273); short1's merge and three agents run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3. **The CEO is away: after request 1 the row of merges goes on (`/cto/15` lifts `/cto/14`). When the CTO announces the short window, let no new merge start until it is done. The CTO waits for my line that request 1 is in, then ticket T-11 (`board/briefs/tasks/TE-1/T-11.md`, `T-11/cto/1`) goes to a Sonnet worker at once: task `<scratchpad>/tl/briefs/t11.md`, branch `issue/T-11`, one normal review, `--brief T-11`; what the ticket lacked and the minutes go into its part "Result". After it the order of `tasks:` in TE-1. Request 2 (T-3): rebase task `<scratchpad>/tl/briefs/req2-r2.md`.**
+Last event covered: 2026-12-25 09:08 UTC: **`main` is RED on Linux and macOS since request 1 (ee277273), green on Windows; a narrow mend runs; no merge until it is in.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3. **The CEO is away: after request 1 the row of merges goes on (`/cto/15` lifts `/cto/14`). When the CTO announces the short window, let no new merge start until it is done. The CTO waits for my line that request 1 is in, then ticket T-11 (`board/briefs/tasks/TE-1/T-11.md`, `T-11/cto/1`) goes to a Sonnet worker at once: task `<scratchpad>/tl/briefs/t11.md`, branch `issue/T-11`, one normal review, `--brief T-11`; what the ticket lacked and the minutes go into its part "Result". After it the order of `tasks:` in TE-1. Request 2 (T-3): rebase task `<scratchpad>/tl/briefs/req2-r2.md`.**
 
 **The CTO was told that request 1 is in (`/tl/16`). When he announces the CEO's short window, start no new merge until it is done; he tells me about 30 minutes before it (the CTO handed over in place at 08:52 UTC). The new form is tickets: `board/briefs/tasks/TE-1/`; the order is `tasks:` in TE-1.md.**
 
 **NEXT, in this order:**
-1. **Request 1 is IN (ee277273).** Its older records stay PRIVATE for good (`<private>/team-engine/request1-review*`: read, they hold private inputs); heads and verdicts stand in the lane file.
+1. **FIRST: `issue/atrio-20261225-1-posix`** (public; an Opus agent, task `<scratchpad>/tl/briefs/posix.md`): then read its public run on all systems, one fresh reader, merge `--on-github` before anything else. Every other branch's run is red until then, by main and not by itself.
+   **Request 1 is IN (ee277273).** Its older records stay PRIVATE for good (`<private>/team-engine/request1-review*`: read, they hold private inputs); heads and verdicts stand in the lane file.
    **T-11, the ticket program** (`T-11/cto/1`): a Sonnet worker, task `<scratchpad>/tl/briefs/t11.md`, branch `issue/T-11`, one normal review, `--brief T-11`; what the ticket lacked and the minutes go into its part "Result".
 2. **The row of merges,** one after the other: `<PY> tools/merge.py <branch> <full head> --brief <id> --on-github` in the background, a "Merging on its verdict" lane line pushed first; read the exit code and the last lines before writing "merged". GitHub answers 60 questions an hour: a merge may wait half an hour by itself. In already: short2, short150, Asks1 (b49ac73f), short186 (bc1cfbf4), GuardFit (cc706d37); the tag `before-2.10` stands on cc706d37.
    - **The meeting window is IN (e2806e54).** Its minors are in the lane file of `atrio-20261225-2`.
    - the meeting page is IN (113f25ca);
    - the log is IN (97fa0995), its page written (`board/decisions/log/2026-12.md`);
-   - **runs now:**
+   - **after the mend (1.)** (its merge was refused at 09:07 UTC, by main's own red):
      short1, `issue/atrio-20261223-1-short1` 0e2ade2135a2f9abce8f4652af4afdbcb51c9742, brief `atrio-20261223-1` (PASSED, run green);
    - request 2 (verdict by program) last, `issue/atrio-20261225-1-verdict` a8c185fee5201cff8391bc4ae21ab113b8eea29e, PASSED: a Sonnet worker rebases it as `-r2` (`<scratchpad>/tl/briefs/req2-r2.md`), then a fresh short look, merge.
    "Released" to CTO and Architect after the row. Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
@@ -31,7 +32,7 @@ Last event covered: 2026-12-25 08:52 UTC: **request 1 is on `main` (ee277273); s
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- buphd52qj, the merge of short1 (background). Agents: a943d486c51de8b1b (T-11), a2a12cd4c78c0ee79 (request 2's rebase), aca83b0e3aacde58c (the private search's rebase).
+- No merge. Agents: the mend for Linux and macOS (1.), a943d486c51de8b1b (T-11), a2a12cd4c78c0ee79 (request 2's rebase), aca83b0e3aacde58c (the private search's rebase).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
@@ -43,7 +44,7 @@ Last event covered: 2026-12-25 08:52 UTC: **request 1 is on `main` (ee277273); s
 
 ## Message ids handled since the last hand-over
 - `atrio-20261225-1/cto/1` to `/15` (the directive "everything is a task", `board/decisions/2026-12-25-directive-everything-is-a-task.md`: nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` (mine: `T-11/tl/1`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
-- Mine, up to: `atrio-20261225-1/tl/16`, `atrio-20261225-2/tl/6`, `atrio-20261223-3/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/61`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/9`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
+- Mine, up to: `atrio-20261225-1/tl/17`, `atrio-20261225-2/tl/6`, `atrio-20261223-3/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/61`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/9`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
 - None.
