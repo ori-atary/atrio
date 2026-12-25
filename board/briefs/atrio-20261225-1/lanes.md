@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 03:56 UTC The CTO widened request 1 by one small piece (/cto/11). The Architect is asked for the way first (/tl/9).
 - 2026-12-25 03:55 UTC Request 1 was looked at again after its rebase (4 minutes, 97k tokens): it is the same change. Its merge waits for one answer of the CTO (/tl/8); the merges behind it go on without it.
 - 2026-12-25 03:04 UTC Request 1 PASSED WITH MINORS at 12bb28b60a1a9a670b4f73d91f7231fa8d8df487 (6 minutes, 83k tokens, no compaction); its record comes on the board with its merge. The live try, one capped headless run of 20 seconds on Sonnet 5.6 in a scratch project with the key set, on this PC's ordinary login under the usual rule for a live test (361k tokens, most of them read from the cache): 9 of 9 as wanted. The Team lead's window wrote code and a test in a worktree; the main checkout, a nested worktree, a folder that is none, a protected path, a CEO-gated path and the CTO's backlog were refused. It merges after the fitted guard and the tag before-2.10.
 - 2026-12-25 02:58 UTC Request 1: the narrow mend is done (4 minutes, 43k tokens); a fresh reader takes a short look. Next: the live checks of the fitted guard under it and the live try, by the Team lead.
