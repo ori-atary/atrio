@@ -848,6 +848,12 @@ def test_an_open_ask_without_the_keys_is_warned_of_by_its_check_alone(project, c
     assert aa.check_faults(str(project)) == []
 
 
+def test_a_project_without_the_two_keys_is_not_warned(project, capsys):
+    filed(project, capsys, (1, ask(1)), (2, ask(2)))
+    code, out = run(project, capsys, "check")
+    assert code == 0 and "WARN" not in out, out
+
+
 def test_seven_of_fifteen_answered_give_the_log_seven_lines(project, capsys):
     filed(project, capsys, *[(n, ask(n)) for n in range(1, 16)])
     tb.init(project)

@@ -277,16 +277,28 @@ file of its own.
     "$ATRIO_PY" -I .claude/atrio/tools/atrio_log.py write
     "$ATRIO_PY" -I .claude/atrio/tools/atrio_log.py check
 
+- **`write` runs on the integration branch,** after the merge or in the commit that brings a decision. The log is a
+  record: the merge tool refuses a branch whose commits add a file under the board's folder.
 - `write` makes `<board>/decisions/log/<year>-<month>.md` anew. The merge tool and the board's check read no file in
-  that folder as a decision. A second run changes nothing.
+  that folder as a decision. A second run changes nothing. A month's page without the program's mark was kept by
+  hand: `write` then writes nothing, and names it.
 - **Only what git tracks or holds staged is written.** Of any other file not even the name goes in; `write` names it
-  to the one who runs it, and `find` shows it, marked "only on this machine".
+  to the one who runs it, and `find` shows it, marked "only on this machine". Where a public decision names such a
+  file, the log says `[not tracked]`. It goes by the name in the text, so every machine writes the same log.
 - **Keys a decision file may hold,** each on one line (`skills/atrio/templates/decision.md`): `summary`, `why`,
-  `request`, `touches`, `reach`, `undo`, `ask` and `supersedes`. Old files need no change.
-- **What the program worked out stands in [brackets]:** what was decided from a labelled paragraph or the CEO's
-  quoted words, why from the file's own lead, the request from a brief's `items`. What it did not find is a dash.
-- `find` reads the files, never the written log, and under the decisions it names the CTO's rulings in briefs that
-  hold the words.
+  `request`, `touches`, `reach`, `undo`, `ask` and `supersedes`. Old files need no change. `supersedes` names a
+  decision file, with or without its path and `.md`. A closed ask has no line of its own once a decision is its
+  answer: by `ask: CEO-<n>`, or by his answer in the asks' form (`CEO-<n> r1: A`). A mention does not count.
+- **What the program worked out stands in [brackets].** What was decided comes from a part named for it ("What it
+  decides", "What it covers"), else from the CEO's quoted words, marked "His words"; of several points it shows the
+  first and says how many there are. Why it was asked comes only from a part named as the question or the reason
+  ("The question", "Why", "Background"), or from a question that the text says was put to him, never from his
+  answer. The request comes from a brief's `items`, a title or a date from the file's name. What it did not find, or
+  what is in doubt, is a dash: `summary` and `why` say it for sure.
+- `find` reads the files, never the written log. Each word, or phrase in quotes, must stand in the file. It shows 20
+  lines and says how many more there are; one full date alone (`find 2026-12-22`) shows them all. Under the decisions
+  it names the CTO's rulings in briefs that hold the words: a heading or bullet that calls a CTO message a ruling, or
+  a paragraph that opens with ``**Ruling `<brief>/cto/<n>` ``.
 
 ## A known cost
 

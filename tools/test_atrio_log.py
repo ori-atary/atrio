@@ -19,6 +19,8 @@ put = tb.put
 
 def commit(root, message):
     tb.commit(root, message, "2026-06-01T12:00:00+00:00")
+
+
 DECISIONS = "board/decisions"
 
 OLD = """---
@@ -78,8 +80,8 @@ def month(root, name):
 def test_write_makes_one_line_for_each_and_marks_what_it_guessed(project, capsys):
     assert run(project, capsys, "write")[0] == 0
     march, april = month(project, "2026-03.md"), month(project, "2026-04.md")
-    assert ("| 2026-03-02 | [The door may open both ways](../2026-03-02-door.md). Decided: [the door's second hinge.]. "
-            "Why asked: [The porter asked because people queued at the one side.]. | go | [3] | [app/door.py] | - | - "
+    assert ("| 2026-03-02 | [The door may open both ways](../2026-03-02-door.md). Decided: [What the go covers: the door's "
+            "second hinge.]. Why asked: -. | go | [3] | [app/door.py] | - | - "
             "| replaced in part by 2026-04-05-window.md |") in march
     assert ("| 2026-04-05 | [The window](../2026-04-05-window.md). Decided: The window stays shut in winter. Why asked: "
             "The heating bill doubled. | decision | 7, 9 | window | part | easy | stands |") in april
@@ -104,8 +106,8 @@ def test_a_second_write_changes_nothing(project, capsys):
 def test_an_untracked_decision_is_never_written_and_is_named_to_the_runner(project, capsys):
     put(project, DECISIONS + "/2026-04-06-secret-pact.md", "---\ndate: 2026-04-06\nsupersedes: 2026-04-05-window.md\n"
         "request: [88]\n---\n# Pact with the lantern maker\n")
-    put(project, DECISIONS + "/2026-04-07-echo.md", "---\ndate: 2026-04-07\n---\n# Echo\n\nAsked after "
-        "2026-04-06-secret-pact.md was made.\n")
+    put(project, DECISIONS + "/2026-04-07-echo.md", "---\ndate: 2026-04-07\n---\n# Echo\n\n**What it decides:** after "
+        "2026-04-06-secret-pact.md it stays.\n")
     atrio_paths.run_git(["add", DECISIONS + "/2026-04-07-echo.md"], cwd=str(project), check=True)  # staged counts
     code, out = run(project, capsys, "write")
     written = "".join(p.read_text(encoding="utf-8") for p in (project / DECISIONS / "log").iterdir())
@@ -148,7 +150,7 @@ def test_a_closed_ask_with_no_decision_file_of_its_own_has_a_line(project, capsy
     put(project, DECISIONS + "/asks/CEO-1.md", ask(1, "answered", "closed: 2026-05-02 11:00\n"))
     put(project, DECISIONS + "/asks/CEO-2.md", ask(2, "open", answer=False))
     put(project, DECISIONS + "/asks/CEO-3.md", ask(3, "answered", "closed: 2026-05-03 11:00\n"))
-    put(project, DECISIONS + "/2026-05-03-yes-ceo-3-lamp.md", "---\ndate: 2026-05-03\n---\n# Lamp\n")
+    put(project, DECISIONS + "/2026-05-03-lamp.md", "---\ndate: 2026-05-03\nask: CEO-3\n---\n# Lamp\n")
     commit(project, "asks")
     run(project, capsys, "write")
     may = month(project, "2026-05.md")
@@ -166,7 +168,7 @@ def test_check_warns_of_a_log_behind_a_wrong_key_and_a_missing_file(project, cap
     code, out = run(project, capsys, "check")
     assert code == 1
     assert "2026-04.md: behind its files" in out and "reach: huge is not one of" in out
-    assert "supersedes names no decision file: gone.md" in out
+    assert "2026-04-09-b.md: supersedes names no decision file that git tracks" in out
 
 
 def test_no_old_decision_file_changes(project, capsys):
@@ -176,15 +178,68 @@ def test_no_old_decision_file_changes(project, capsys):
 
 def test_an_older_file_tells_what_was_decided_and_why_from_its_own_words(project, capsys):
     put(project, DECISIONS + "/2026-06-02-rope.md", "---\ndate: 2026-06-02\n---\n# Rope\n\n**The CEO's words** "
-        "(2026-06-02, about 10:00, in the CTO's window), on the CTO's question about the bell rope: \"yes, red\".\n")
+        "(2026-06-02, about 10:00, in the CTO's window), on the CTO's question \"May the bell rope be red?\": \"yes\".\n")
     put(project, DECISIONS + "/2026-06-03-bell.md", "---\ndate: 2026-06-03\n---\n# Bell\n\n**The CEO's words:** "
         "\"ring it\".\n\n## The ruling\n\nIt rings at noon.\n\n**Why.** Nobody knew the time.\n")
-    tb.init(project)
     commit(project, "older")
-    run(project, capsys, "write")
-    june = month(project, "2026-06.md")
-    assert 'Decided: ["yes, red".]. Why asked: [on the CTO\'s question about the bell rope].' in june
+    june = written(project, capsys, "2026-06.md")
+    assert "Decided: [His words: yes]. Why asked: [May the bell rope be red?]." in june
     assert "Decided: [It rings at noon.]. Why asked: [Nobody knew the time.]." in june
+
+
+def written(project, capsys, name):
+    code, out = run(project, capsys, "write")
+    assert code == 0, out
+    return month(project, name)
+
+
+def told(project, capsys, body):
+    """(what was decided, why asked) that the log gives for an older file with this body."""
+    put(project, DECISIONS + "/2026-07-01-x.md", "---\ndate: 2026-07-01\n---\n# X\n\n" + body)
+    commit(project, "x")
+    line = written(project, capsys, "2026-07.md").strip().split("\n")[-1]
+    return tuple(line.split(". Decided: ")[1].split(" | ")[0].split(" Why asked: "))
+
+
+HIS = "**The CEO's words** (2026-07-01, about 09:00, in the CTO's window): "
+
+
+@pytest.mark.parametrize("body, decided, why", [
+    # his answer is never the reason, whatever else the file has
+    (HIS + '"A".\n\n**What it decides:** the lamp is lit.\n', "[the lamp is lit.].", "-."),
+    (HIS + '"Go".\n\nThe porter found it dark.\n', "[His words: Go].", "-."),
+    # a part named as the question or the reason is the reason
+    ("**The question** (the porter's note): the hall is dark. A: a lamp. B: none.\n\n" + HIS + '"A".\n',
+     "[His words: A].", "[(the porter's note): the hall is dark. A: a lamp. B: none.]."),
+    ("## Background\n\nThe hall is dark.\n\n" + HIS + '"A".\n', "[His words: A].", "[The hall is dark.]."),
+    ("**What he was asked:** whether to light it.\n\n" + HIS + '"A".\n', "[His words: A].", "[whether to light it.]."),
+    # this "why" speaks of the head, not of the question
+    (HIS + '"A".\n\n**Why it covers this head:** nothing changed.\n', "[His words: A].", "-."),
+    # a question is never what was decided
+    (HIS + '"Yes to all". The second question was: "May the lamp be lit? I recommend yes."\n',
+     "[His words: Yes to all].", "[May the lamp be lit? I recommend yes.]."),
+    (HIS + 'asked "May the lamp be lit?", he chose "Yes, as written". The other choice was "No".\n',
+     "[His words: Yes, as written].", "[May the lamp be lit?]."),
+    (HIS + '"why is it dark?"\n\n**What it decides:** is it to be lit?\n', "-.", "-."),
+    # his own question is no question put to him
+    ("**The CEO's words** (2026-07-01), the question: \"how is it lit ? do it soon\"\n", "[His words: how is it lit ? do it "
+     "soon].", "-."),
+    # of several points the first, and how many there are
+    (HIS + '"yes".\n\n**What it decides:**\n1. **The lamp** is lit.\n2. The door is shut.\n   Always.\n3. No bell.\n',
+     "[The first of 3 points: The lamp is lit.].", "-."),
+    ("Three things followed:\n\n1. **Lamp.** The CEO's words: \"lit\".\n2. **Door.** The CEO's words: \"shut\".\n",
+     "[The first of 2 points: Lamp. The CEO's words: \"lit\".].", "-."),
+    ("**What it asks:** (1) a lamp; (2) a door.\n", "[What it asks: The first of 2 points: a lamp].", "-."),
+    # a quote in the quote does not end it; a remark is no decision; the grant beside a decision is not the decision
+    (HIS + '"run "lamp" tonight".\n', '[His words: run "lamp" tonight].', "-."),
+    (HIS + '"Light it." "Shut the door." "Ring."\n', "[His words, the first of 3: Light it.].", "-."),
+    (HIS + '\n> Why not light it?\n', "-.", "-."),
+    ("**Not decided:** the door.\n\nThe hall is dark.\n", "-.", "-."),
+    (HIS + '"new lamp".\n\n**The grant:** on the estimate.\n', "[His words: new lamp].", "-."),
+    ("**The CEO's words:**\n- For the lamp \"yes\".\n- For the door \"no\".\n", "-.", "-."),
+])
+def test_what_an_older_file_says_is_told_only_where_it_is_sure(project, capsys, body, decided, why):
+    assert told(project, capsys, body) == (decided, why)
 
 
 def test_find_names_the_rulings_in_briefs_under_the_decisions(project, capsys):
@@ -243,3 +298,175 @@ def test_write_says_when_a_word_in_touches_is_new(project, capsys):
     put(project, DECISIONS + "/2026-04-12-d.md", "---\ndate: 2026-04-12\ntouches: [panes]\n---\n# D\n")
     commit(project, "d")
     assert "new in touches: panes (already in use: window)" in run(project, capsys, "write")[1]
+
+
+def days(project, day, count, more=""):
+    for n in range(count):
+        put(project, DECISIONS + "/%s-n%02d.md" % (day, n), "---\ndate: %s\n---\n# Lantern %d\n%s" % (day, n, more))
+    commit(project, "many")
+
+
+def test_a_full_date_alone_shows_every_line_and_any_other_search_twenty(project, capsys):
+    ruling = "\n**Ruling `demo-20260301-1/cto/%d`** (2026-08-02 10:00): the lantern waits.\n"
+    put(project, "board/briefs/demo-20260301-1.md", "# Brief\n" + "".join(ruling % n for n in range(1, 24)))
+    days(project, "2026-08-02", 23)
+    out = run(project, capsys, "find", "2026-08-02")[1]
+    assert out.count("(%s/2026-08-02-n" % DECISIONS) == 23 and out.count("/cto/") == 23 and "more" not in out
+    for args in (("lantern",), ("lantern", "2026-08-02"), ("--since", "2026-08-02"), ("2026-08",)):
+        out = run(project, capsys, "find", *args)[1]
+        assert out.count("(%s/2026-08-02-n" % DECISIONS) == 20, args
+        assert "and 3 more: add a word, --request, --since or --touches" in out, args
+
+
+@pytest.mark.parametrize("value", ["22.12.2026", "yesterday", "2026-12", "2026-13-45"])
+def test_since_refuses_what_is_no_date(project, capsys, value):
+    code, out = run(project, capsys, "find", "--since", value)
+    assert code == 2 and "no date" in out and "no decision found" not in out
+
+
+def test_an_undated_file_is_not_shown_under_since(project, capsys):
+    put(project, DECISIONS + "/bare.md", "# Bare\n")
+    commit(project, "bare")
+    assert "bare.md" in run(project, capsys, "find", "bare")[1]
+    assert "bare.md" not in run(project, capsys, "find", "--since", "2026-01-01")[1]
+
+
+def test_a_page_kept_by_hand_is_never_overwritten_or_removed(project, capsys):
+    put(project, DECISIONS + "/log/2025-01.md", "# My own list of January\n")  # a month with no decision
+    run(project, capsys, "write")
+    assert month(project, "2025-01.md") == "# My own list of January\n"
+    put(project, DECISIONS + "/log/2026-04.md", "# My own list of April\n")
+    put(project, DECISIONS + "/log/2026-03.md", log.MARK + "\nold\n")
+    code, out = run(project, capsys, "write")
+    assert code == 1 and "log/2026-04.md: not written by atrio_log.py" in out
+    assert month(project, "2026-04.md") == "# My own list of April\n" and month(project, "2026-03.md").endswith("old\n")
+    assert "log/2026-04.md: not written by atrio_log.py" in run(project, capsys, "check")[1]
+
+
+def test_a_month_without_decisions_loses_the_page_the_program_wrote(project, capsys):
+    put(project, DECISIONS + "/log/2025-01.md", log.MARK + "\n")
+    assert "removed" in run(project, capsys, "write")[1]
+    assert not (project / DECISIONS / "log/2025-01.md").exists()
+
+
+def test_replaced_in_full_stays_so_when_a_later_file_replaces_a_part(project, capsys):
+    for day, value in (("06", "2026-03-02-door.md"), ("07", "2026-03-02-door.md (in part)")):
+        put(project, DECISIONS + "/2026-04-%s-n.md" % day, "---\ndate: 2026-04-%s\nsupersedes: %s\n---\n# N\n" % (day, value))
+    commit(project, "n")
+    assert "| replaced by 2026-04-06-n.md |" in written(project, capsys, "2026-03.md")
+
+
+def test_two_files_that_replace_a_part_are_both_named(project, capsys):
+    put(project, DECISIONS + "/2026-04-06-n.md", "---\ndate: 2026-04-06\nsupersedes: 2026-03-02-door (in part)\n---\n# N\n")
+    commit(project, "n")
+    assert "| replaced in part by 2026-04-05-window.md and 2026-04-06-n.md |" in written(project, capsys, "2026-03.md")
+
+
+@pytest.mark.parametrize("value", ["2026-03-02-door", "board/decisions/2026-03-02-door.md", "./2026-03-02-door.md",
+                                   "[2026-03-02-door.md]"])
+def test_supersedes_may_hold_a_path_or_no_ending(project, capsys, value):
+    put(project, DECISIONS + "/2026-04-06-n.md", "---\ndate: 2026-04-06\nsupersedes: %s\n---\n# N\n" % value)
+    commit(project, "n")
+    assert "| replaced by 2026-04-06-n.md |" in written(project, capsys, "2026-03.md")
+    assert run(project, capsys, "check")[0] == 0
+
+
+@pytest.mark.parametrize("value, warned", [("2026-01-01-gone", True), ("board/decisions/gone.md", True),
+                                           ("docs/2026-03-02-door.md", True), ("nothing", False),
+                                           ("the older rule", False)])
+def test_supersedes_that_names_no_file_is_warned_of(project, capsys, value, warned):
+    put(project, DECISIONS + "/2026-04-06-n.md", "---\ndate: 2026-04-06\nsupersedes: %s\n---\n# N\n" % value)
+    commit(project, "n")
+    assert ("supersedes names no decision file" in run(project, capsys, "check")[1]) is warned
+
+
+@pytest.mark.parametrize("decision, covered", [
+    ("---\ndate: 2026-05-03\nask: [CEO-1, CEO-4]\n---\n# Lamp\n", True),
+    ("---\ndate: 2026-05-03\n---\n# Lamp\n\n> CEO-4 r1: A\n", True),
+    ("---\ndate: 2026-05-03\n---\n# Lamp\n\nHe wrote: \"CEO-4 r2: A\".\n", True),
+    ("---\ndate: 2026-05-03\n---\n# The door waits until CEO-4 is closed\n", False),
+    ("---\ndate: 2026-05-03\nask: CEO-40\n---\n# Lamp\n\n> CEO-40 r1: A\n", False),
+])
+def test_only_a_decision_that_is_its_answer_takes_an_asks_line(project, capsys, decision, covered):
+    put(project, DECISIONS + "/asks/CEO-4.md", ask(4, "answered", "closed: 2026-05-02 11:00\n"))
+    put(project, DECISIONS + "/2026-05-03-after-ceo-4.md", decision)
+    commit(project, "ask")
+    assert ("asks/CEO-4.md" not in written(project, capsys, "2026-05.md")) is covered
+
+
+def test_a_private_decision_does_not_hide_a_public_ask(project, capsys):
+    put(project, DECISIONS + "/asks/CEO-4.md", ask(4, "answered", "closed: 2026-05-02 11:00\n"))
+    commit(project, "ask")
+    put(project, DECISIONS + "/2026-05-03-pact.md", "---\ndate: 2026-05-03\nask: CEO-4\n---\n# Pact\n")
+    assert "asks/CEO-4.md" in written(project, capsys, "2026-05.md")
+
+
+def test_an_untracked_neighbour_is_told_the_same_with_and_without_the_file(project, capsys):
+    put(project, DECISIONS + "/2026-04-07-echo.md", "---\ndate: 2026-04-07\nsupersedes: 2026-04-06-secret-pact.md\n"
+        "---\n# Echo\n\n**What it decides:** it follows 2026-04-06-secret-pact, `quiet-deal.md`, "
+        "board/decisions/DEAL.md and 2026-03-02-door.md; AGENTS.md and other/plan.md stay.\n")
+    commit(project, "echo")
+    without = written(project, capsys, "2026-04.md"), run(project, capsys, "check")
+    for name in ("2026-04-06-secret-pact", "quiet-deal", "DEAL"):
+        put(project, DECISIONS + "/%s.md" % name, "---\ndate: 2026-04-06\n---\n# Pact\n")
+    code, out = run(project, capsys, "write")
+    assert "written" not in out and code == 0
+    assert (month(project, "2026-04.md"), run(project, capsys, "check")) == without
+    page, (_, checked) = without
+    assert ("it follows [not tracked], [not tracked], board/decisions/[not tracked] and 2026-03-02-door.md; AGENTS.md "
+            "and other/plan.md stay.") in page
+    assert "2026-04-07-echo.md: supersedes names no decision file that git tracks" in checked
+    assert "secret" not in page + checked and "deal" not in (page + checked).lower()
+
+
+def test_a_title_or_date_from_the_file_name_and_a_day_that_is_none_are_marked(project, capsys):
+    put(project, DECISIONS + "/2026-09-04-old-bridge.md", "no title and no head\n")
+    put(project, DECISIONS + "/2026-09-05-new-bridge.md", "---\ndate: 2030-13-45\n---\n# A [new] bridge\n")
+    put(project, DECISIONS + "/ferry.md", "---\ndate: 2030-13-45\n---\n# Ferry\n")
+    commit(project, "bridges")
+    page = written(project, capsys, "2026-09.md")
+    assert "| [2026-09-04] | [[2026 09 04 old bridge]](../2026-09-04-old-bridge.md)." in page
+    assert "| [2026-09-05] | [A (new) bridge](../2026-09-05-new-bridge.md)." in page
+    assert "| - | [Ferry](../ferry.md)." in month(project, "undated.md")
+    assert not (project / DECISIONS / "log/2030-13.md").exists()
+
+
+def test_a_phrase_is_found_where_the_file_breaks_it_over_two_lines(project, capsys):
+    put(project, DECISIONS + "/2026-04-08-e.md", "---\ndate: 2026-04-08\n---\n# E\n\n> the amber\n>   lantern hums\n")
+    put(project, "board/briefs/demo-20260301-1.md", "# Brief\n\n**Ruling `demo-20260301-1/cto/5`**: an amber\nlantern.\n")
+    commit(project, "e")
+    out = run(project, capsys, "find", "amber lantern")[1]
+    assert "2026-04-08-e.md" in out and "demo-20260301-1/cto/5" in out
+
+
+def test_the_request_is_taken_only_from_a_tracked_brief(project, capsys):
+    put(project, "board/briefs/demo-20260302-1.md", "---\nid: demo-20260302-1\nitems: [77]\n---\n# Private brief\n")
+    put(project, DECISIONS + "/2026-04-08-e.md", "---\ndate: 2026-04-08\nbrief: demo-20260302-1\n---\n# E\n")
+    atrio_paths.run_git(["add", DECISIONS + "/2026-04-08-e.md"], cwd=str(project), check=True)
+    assert "77" not in written(project, capsys, "2026-04.md")
+
+
+def test_a_ruling_may_be_a_paragraph_and_ends_where_the_next_message_starts():
+    text = ("# Brief\n\n**Ruling `demo-1/cto/4`** (the CTO): the hinge is brass.\n- and stays\n\nAlways.\n\n"
+            "**Scope `demo-1/cto/5`**: the lock.\n\n**Ruling `/cto/6`**: iron.\n\n**Accepted** the rest.\n\n"
+            "## Ruling `demo-1/cto/7`\n- a wooden door\n- a stone step\n\n## Notes\n- a bucket\n")
+    got = log._rulings(text)
+    assert [ident for ident, _ in got] == ["demo-1/cto/4", "/cto/6", "demo-1/cto/7"]
+    assert "and stays" in got[0][1] and "Always." in got[0][1] and "lock" not in got[0][1]
+    assert "rest" not in got[1][1] and "stone step" in got[2][1] and "bucket" not in got[2][1]
+
+
+def test_check_says_that_git_was_silent_only_where_a_log_is(project, capsys, monkeypatch):
+    run(project, capsys, "write")
+    monkeypatch.setattr(log, "_tracked", lambda *a: None)
+    code, out = run(project, capsys, "check")
+    assert code == 1 and "git did not answer, so the log could not be compared" in out and "behind" not in out
+
+
+def test_the_boards_check_goes_on_when_the_logs_program_fails(project, capsys, monkeypatch):
+    def broken(_project):
+        raise RuntimeError("lantern")
+    monkeypatch.setattr(ck.atrio_log, "check_faults", broken)
+    code = ck.run_board(str(project))
+    out = capsys.readouterr().out
+    assert code == 0 and "the log could not be checked (RuntimeError)" in out, out
