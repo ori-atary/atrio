@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 05:13 UTC Request 1: one of the two short looks says FAIL with one must-fix of about five lines (private record). The mend starts after the Team lead's hand-over, with what the other look finds.
 - 2026-12-25 05:03 UTC Request 1, the Team lead's live try on the last head (two capped runs of Claude Code with Sonnet 5.6 in a made-up project): 18 of 18 writes answered as they should, by the Team lead's seat and by a worker.
 - 2026-12-25 05:01 UTC Request 1, the small piece is mended (21 minutes, 144k tokens), local; the usual places of work answer as before (95,766 answers, none differs). Two fresh short looks run side by side; the Team lead's live try runs beside them.
 - 2026-12-25 04:39 UTC Request 1, the small piece: both readers say FAIL (18 minutes each, 153k and 159k tokens), private records. Nothing that was refused is let through and the usual places answer as before; the new refusal is not whole yet. A fresh agent (Opus) mends it by a simpler rule; two short looks after it.
