@@ -47,8 +47,8 @@ def _form(text):
 
 
 def _folded(text):
-    """`_form` without letter case. Composed again, since folding the case can take a letter apart."""
-    return unicodedata.normalize("NFC", _form(text).casefold())
+    """`_form` without letter case."""
+    return _form(text).casefold()
 
 
 def _entry(number, text):
