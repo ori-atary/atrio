@@ -255,15 +255,15 @@ skills/                      what a release delivers: install.py links every ski
     RELEASE.md               the release's version, and a plain-words note per release for an adopter
     LOCAL.example.md         the public example of the installation profile
     SKILL.md                 /atrio: sets a project up to the standard, or audits it
-    atrio_adopt.py           what /atrio runs in a project: copies the guard's four scripts and the asks' program, records them, arms,
-                             and writes the board from the templates
+    atrio_adopt.py           what /atrio runs in a project: copies the guard's five scripts, the asks' program and the
+                             decision log's, records them, arms, and writes the board from the templates
     templates/               the board's files as /atrio writes them: backlog, the CEO's page, a state file,
                              the standing-rules page, the profile's section on the levels, the four forms
                              of the handoffs (brief, lane file, consult's answer, review record), and the
                              charter, the intake, the helper's definition and its note, which the /atrio
                              window reads and the board step never copies
     test_atrio_templates.py  ties each template to the standard's wording; tests the board step
-    tools/                   the delivered copy of those six scripts, held byte-equal to tools/ by a test
+    tools/                   the delivered copy of those seven scripts, held byte-equal to tools/ by a test
   roadmap-page/              /roadmap-page: a CTO's one-page roadmap for its CEO, built from a plan file
     SKILL.md, assets/, references/, scripts/   the page template, the plan's format, fill and check scripts
   compaction-roleopt/
@@ -276,12 +276,14 @@ tools/                       the repository's own tools
   atrio_paths.py             path classes, for the guards and the merge tool; the one way the tools run git
   atrio_guard.py             the role guard and the sub-agent guard, called from hooks
   merge.py                   the merge tool: accepts a branch into main on the standard's conditions
+  premerge.py                the search for private text, which the merge tool runs before the required check
   merge_github.py            what GitHub's public check says about one commit, for the merge tool's --on-github
   atrio_check.py             the setup check: what a project holds of the guards, the gate before arming, the caps
   atrio_asks.py              the CEO's asks as files: the reminder, his answers, the page's bullets
   atrio_log.py               the log of all decisions: find, write, check
   test_atrio_*.py            their tests
   test_merge.py              the merge tool's tests
+  test_premerge.py           the tests of the search for private text
   test_merge_github.py       the tests of --on-github, with a stand-in for GitHub
   test_git_env.py            holds every git call of the tools, the skills and their tests to that one way
   atrio_spend.py             the spend report: tokens per seat and sub-agent, and the context measures, from transcripts
