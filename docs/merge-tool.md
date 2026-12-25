@@ -151,10 +151,19 @@ own `required_check`; and where `origin` is not one repository on github.com, fe
 alias for the host is not recognised. A copy of the tool that `/atrio` put into another project has no
 `merge_github.py` beside it and refuses the flag.
 
-**Reading the answer.** The tool asks GitHub's public API without signing in: no token is read, asked for or sent,
-so this works for a public repository only. It asks first after a minute and then every two and a half minutes, at
-most 30 questions in an hour, against GitHub's limit of 60 an hour for one address. When others on the address have
-used the limit up, it waits for the time GitHub names.
+**Reading the answer.** The tool asks GitHub's public API first after a minute and then every two and a half minutes,
+at most 30 questions in an hour. This works for a public repository only. When the limit on questions is used up, it
+waits for the time GitHub names.
+
+- **Without a token** GitHub allows 60 questions an hour for one address, shared with every other reader there.
+- **With a read-only token** the limit is the token's own, and the tool prints the one that GitHub's answer names. The
+  token is the only line of `atrio/github-read-token.txt` in Claude Code's config folder (`~/.claude`, or
+  `CLAUDE_CONFIG_DIR`). Make it a fine-grained token with no permission added: that reads what is public.
+- With no such file, one that is not a single line, or a token GitHub refuses (401, or a 403 that is not about the
+  limit), the run goes on without signing in, and one line says so.
+- The token goes to `https://api.github.com` only, not to the target of a redirect, and is never printed or recorded.
+- A script asks through the same code with `merge_github.Asker(say)(url)`: `say` is a function that takes one line of
+  text, such as `print`, `url` is the full address of the question, and one `Asker` serves the whole run.
 
 **GitHub not answering** stops the run (exit 2) with one sentence that names the spare way: five questions in a row
 with no readable answer; no run for the commit within 15 minutes; no end within 60 minutes; or a limit that lasts past

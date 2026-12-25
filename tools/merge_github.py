@@ -4,10 +4,12 @@ on GitHub").
 `wait` returns only when every run of `.github/workflows/check.yml` for exactly that commit and branch, started by a
 push, is completed with success, and so is each of its jobs, the last one among them. Everything else raises: NotGreen
 for a check that ended otherwise, NoAnswer when GitHub did not say in time. The questions go to GitHub's public API
-without signing in: no token is read, asked for or sent. The standard library only.
+through `Asker`: with this machine's read-only token when it has one, else without signing in. The standard library
+only.
 """
 import http.client
 import json
+import os
 import re
 import time
 import urllib.error
@@ -17,6 +19,8 @@ API = "https://api.github.com"
 WORKFLOW = ".github/workflows/check.yml"
 # The job that holds the tests that ran against the tests that exist (tools/check_parts.py).
 LAST_JOB = "suite (every test, once)"
+# In Claude Code's config folder: one line, a token that may only read what is public.
+TOKEN_FILE = os.path.join("atrio", "github-read-token.txt")
 # Seconds. GitHub allows 60 unsigned questions an hour for one address, shared with every other reader there: one
 # question in 150 s is at most 24 an hour, plus one for each run's jobs.
 FIRST_ASK = 60
@@ -47,7 +51,7 @@ class Limited(Exception):
     """GitHub's limit on questions is used up for `seconds`."""
 
     def __init__(self, seconds):
-        super().__init__("GitHub's limit of questions for this address is used up for %d s" % seconds)
+        super().__init__("GitHub's limit of questions is used up for %d s" % seconds)
         self.seconds = seconds
 
 
@@ -59,23 +63,67 @@ def github_repo(url):
     return found.group(1), found.group(2)
 
 
-def ask(url):
-    """One unsigned GET of GitHub's API: the JSON object it answers."""
-    request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
-                                                   "User-Agent": "atrio-merge-tool"})
+def _read_token():
+    """This machine's read-only token, or None when the file is not one line that can stand in a header. The shape is
+    checked here because the standard library's own error for a bad header holds the header's text."""
+    folder = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
     try:
-        with urllib.request.urlopen(request, timeout=ASK_TIMEOUT) as answer:
-            data = json.loads(answer.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        wait_for = _limit_seconds(exc)
-        if wait_for is not None:
-            raise Limited(wait_for) from None
-        raise Unread("HTTP %d" % exc.code) from None
-    except (OSError, ValueError, RecursionError, http.client.HTTPException) as exc:  # recursion: deep nesting
-        raise Unread(ascii(str(exc))) from None
-    if not isinstance(data, dict):
-        raise Unread("the answer is not an object")
-    return data
+        with open(os.path.join(folder, TOKEN_FILE), encoding="utf-8-sig") as handle:
+            found = re.fullmatch(r"[ \t]*([!-~]{1,1000})[ \t]*\n?", handle.read(4096))
+    except (OSError, ValueError):
+        return None
+    return found.group(1) if found else None
+
+
+class Asker:
+    """Asks GitHub's API, for one run of a tool: `ask = Asker(say)`, then `ask(url)` for each question. The token is
+    read once, here, and no text that `say` gets or an exception holds may come from it."""
+
+    def __init__(self, say):
+        self._say = say
+        self._limit_said = False
+        self._token = _read_token()
+        if self._token is None:
+            say("no GitHub read token that can be used on this computer: GitHub is asked without signing in")
+
+    def __call__(self, url):
+        """One GET: the JSON object it answers. Raises Limited or Unread."""
+        request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
+                                                       "User-Agent": "atrio-merge-tool"})
+        signed = self._token is not None and url.startswith(API + "/")
+        if signed:
+            # unredirected: urllib hands every other header on to the target of a redirect, whatever its host
+            request.add_unredirected_header("Authorization", "Bearer " + self._token)
+        try:
+            with urllib.request.urlopen(request, timeout=ASK_TIMEOUT) as answer:
+                if signed:
+                    self._say_limit(answer.headers)
+                data = json.loads(answer.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            wait_for = _limit_seconds(exc)
+            if wait_for is None and signed and exc.code in (401, 403):  # 403: a token the owner's rules shut out
+                self._token = None
+                self._say("GitHub refused the read token (HTTP %d): GitHub is asked without signing in" % exc.code)
+                return self(url)
+            if signed:
+                self._say_limit(exc.headers)
+            if wait_for is not None:
+                raise Limited(wait_for) from None
+            raise Unread("HTTP %d" % exc.code) from None
+        except http.client.HTTPException as exc:  # its text may hold what the server sent, so only its name
+            raise Unread(type(exc).__name__) from None
+        except (OSError, ValueError, RecursionError) as exc:  # recursion: deep nesting
+            raise Unread(ascii(str(exc))) from None
+        if not isinstance(data, dict):
+            raise Unread("the answer is not an object")
+        return data
+
+    def _say_limit(self, headers):
+        """Say once which limit GitHub's answer names."""
+        limit = headers.get("X-RateLimit-Limit") or ""
+        if not self._limit_said and re.fullmatch("[0-9]{1,9}", limit):
+            self._limit_said = True
+            self._say("GitHub is asked with the read token; its answer names a limit of %s questions an hour" % limit)
 
 
 def _limit_seconds(error):
@@ -138,6 +186,7 @@ def wait(owner, name, sha, branch, say):
     repo = "%s/%s" % (owner, name)
     runs_url = "%s/repos/%s/actions/workflows/check.yml/runs?head_sha=%s&branch=%s&event=push&per_page=100" % (
         API, repo, sha, branch)
+    ask = Asker(say)
     start = clock()
     delay, silent, seen = FIRST_ASK, 0, None
     while True:
@@ -153,7 +202,7 @@ def wait(owner, name, sha, branch, say):
                     say("GitHub's check runs: %s" % page)
                     seen = page
                 if all(completed for _id, completed, _c in runs):
-                    return _judge(repo, sha, runs)
+                    return _judge(repo, sha, runs, ask)
             silent = 0
         except Limited as limit:
             if clock() + limit.seconds >= start + WAIT_LIMIT:
@@ -171,7 +220,7 @@ def wait(owner, name, sha, branch, say):
                 WAIT_LIMIT // 60, " (%s)" % seen if seen else ""))
 
 
-def _judge(repo, sha, runs):
+def _judge(repo, sha, runs, ask):
     """The page of the newest run when every run is green; NotGreen with the failed jobs and the page otherwise."""
     for run_id, _completed, conclusion in runs:
         page = "https://github.com/%s/actions/runs/%d" % (repo, run_id)
