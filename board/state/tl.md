@@ -9,6 +9,7 @@ Last event covered: 2026-12-25 09:09 UTC: **`main` is RED on Linux and macOS sin
 
 **NEXT, in this order:**
 1. **FIRST: `issue/atrio-20261225-1-posix`** (public; an Opus agent, task `<scratchpad>/tl/briefs/posix.md`): then read its public run on all systems, one fresh reader, merge `--on-github` before anything else. Every other branch's run is red until then, by main and not by itself.
+   The CTO wants one line when `main` is green (`/cto/16`). If the CEO comes first, the short window goes first and this merge after it; the red tests known by then stand in the lane file.
    **Request 1 is IN (ee277273).** Its older records stay PRIVATE for good (`<private>/team-engine/request1-review*`: read, they hold private inputs); heads and verdicts stand in the lane file.
    **T-11, the ticket program** (`T-11/cto/1`): a Sonnet worker, task `<scratchpad>/tl/briefs/t11.md`, branch `issue/T-11`, one normal review, `--brief T-11`; what the ticket lacked and the minutes go into its part "Result".
 2. **The row of merges,** one after the other: `<PY> tools/merge.py <branch> <full head> --brief <id> --on-github` in the background, a "Merging on its verdict" lane line pushed first; read the exit code and the last lines before writing "merged". GitHub answers 60 questions an hour: a merge may wait half an hour by itself. In already: short2, short150, Asks1 (b49ac73f), short186 (bc1cfbf4), GuardFit (cc706d37); the tag `before-2.10` stands on cc706d37.
@@ -43,7 +44,7 @@ Last event covered: 2026-12-25 09:09 UTC: **`main` is RED on Linux and macOS sin
 - None that needs an answer.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/15` (the directive "everything is a task", `board/decisions/2026-12-25-directive-everything-is-a-task.md`: nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` (mine: `T-11/tl/1`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
+- `atrio-20261225-1/cto/1` to `/16` (the directive "everything is a task", `board/decisions/2026-12-25-directive-everything-is-a-task.md`: nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` (mine: `T-11/tl/1`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`; `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
 - Mine, up to: `atrio-20261225-1/tl/17`, `atrio-20261225-2/tl/6`, `atrio-20261223-3/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/61`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/9`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
@@ -57,6 +58,7 @@ Last event covered: 2026-12-25 09:09 UTC: **`main` is RED on Linux and macOS sin
 - I gave a worker the common rules, which say "push", with a task on a branch that may never be pushed; caught within a minute, nothing was pushed.
 
 ## Lessons
+- A branch that may not go to GitHub is tested on Windows alone: say that price to the CTO before the merge, and find a way to run it on Linux here first (`/cto/16`).
 - After the second FAIL on one place, change the rule: fewer exceptions, not more forms. Held against one strict form, the meeting window's file patterns passed at once.
 - A live run finds what no reader can: a new field of a tool stopped every web search.
 - `git fetch`, `git log origin/main..main`, then the push in its own call; `[skip ci]` only on board-only pushes; commit by named path.
