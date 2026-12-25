@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 07:21 UTC: **booted again in place after the compaction; the log is on `main` (97fa0995) and its first page is written; request 1's merge was REFUSED (one old test); short1's merge, a narrow mend and two readers run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3. **After request 1 is on `main`, NO merge starts until the CTO says that the CEO's short window is done (`/cto/14`); he waits for my line that it is in (told: about 09:00 UTC).**
+Last event covered: 2026-12-25 07:26 UTC: **booted again in place after the compaction; the log is on `main` (97fa0995) and its first page is written; request 1 PASSED again and its merge runs; two readers of the private search run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3. **After request 1 is on `main`, NO merge starts until the CTO says that the CEO's short window is done (`/cto/14`); he waits for my line that it is in (told: about 09:00 UTC).**
 
 **Owed to the CTO: one line when request 1 is on `main` (then he asks the CEO for the short window). The CEO is awake since about 05:35 UTC; CEO-42 and CEO-43 are answered (`board/decisions/2026-12-25-answers-queue-and-next-task.md`): nothing in them for me yet.**
 
@@ -13,8 +13,8 @@ Last event covered: 2026-12-25 07:21 UTC: **booted again in place after the comp
    - **The meeting window is IN (e2806e54).** Its minors are in the lane file of `atrio-20261225-2`.
    - the meeting page is IN (113f25ca);
    - the log is IN (97fa0995), its page written (`board/decisions/log/2026-12.md`);
-   - request 1 (1.): REFUSED at 07:15 UTC, 1 of 8,204 tests failed: `test_atrio_guard_helpers.py` copies into a worktree that is not there. MENDED as `-build-r6` 1e163257e6267d7a5424a2bbcf0eb7cbe129825c (tests only, LOCAL, task `<scratchpad>/tl/briefs/req1-r6.md`); then a fresh short look at the difference from 3682e811, its record public and naming no gap; then the merge again with the full suite here (49 minutes);
-   - **runs now:**
+   - request 1 (1.): REFUSED at 07:15 UTC, 1 of 8,204 tests failed: `test_atrio_guard_helpers.py` copies into a worktree that is not there. MENDED as `-build-r6` 1e163257e6267d7a5424a2bbcf0eb7cbe129825c (tests only, LOCAL, task `<scratchpad>/tl/briefs/req1-r6.md`); PASSED WITH MINORS, recorded; **its merge runs now** with the full suite here;
+   - **after the CEO's short window** (its merge was stopped at 07:30 UTC, nothing merged):
      short1, `issue/atrio-20261223-1-short1` 0e2ade2135a2f9abce8f4652af4afdbcb51c9742, brief `atrio-20261223-1` (PASSED, run green);
    - request 2 (verdict by program) last, `issue/atrio-20261225-1-verdict` a8c185fee5201cff8391bc4ae21ab113b8eea29e, PASSED: it conflicts in one table cell of docs/architecture.md: rebase it ONCE at the end as `-r2` (a Sonnet worker), a fresh short look, merge.
    "Released" to CTO and Architect after the row. Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
@@ -31,7 +31,7 @@ Last event covered: 2026-12-25 07:21 UTC: **booted again in place after the comp
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- a71d99a6a40ceff9c, the short look at request 1 `-r6` 1e163257e6267d7a5424a2bbcf0eb7cbe129825c (LOCAL; on PASS: record on the board without any gap, then `tools/merge.py issue/atrio-20261225-1-build-r6 <head> --brief atrio-20261225-1 --local-branch`, as soon as short1 is in). bfwl6wmoq, the merge of short1 (background; NO push while its last lines speak of a rebuild; if no task runs, look at `git log` first). aece97cfd6d016184 and a7083c2c1dcef83f1, the two short looks at the private search (4).
+- The merge of request 1 `-r6` (background, started about 07:30 UTC, about 50 minutes; NO push while its last lines speak of a rebuild; if no task runs, look at `git log` first). aece97cfd6d016184 and a7083c2c1dcef83f1, the two short looks at the private search (4).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 

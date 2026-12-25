@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 07:26 UTC Request 1: the short look says PASS-WITH-MINORS at 1e163257e6267d7a5424a2bbcf0eb7cbe129825c, no must-fix (5 minutes, 73k tokens, no compaction; recorded). For the backlog: run the remove and move forms of that test once before the worktree is made too. Merging on its verdict: issue/atrio-20261225-1-build-r6 at that head, with the full suite here, about 50 minutes.
 - 2026-12-25 07:21 UTC Request 1, the old test is in line at 1e163257e6267d7a5424a2bbcf0eb7cbe129825c (-r6, local; 3 minutes, 50k tokens; only that test file differs from -r5; 1,271 tests of the file passed). A fresh reader takes a short look.
 - 2026-12-25 07:17 UTC Request 1 is NOT merged: the full suite on the merge result ended with 8,203 passed and 1 failed after 49 minutes, and the merge tool refused. It fails alone too: an older test copies into a worktree folder that does not exist, which the new rule refuses on purpose. Neither the mends nor the readers had run that file: a miss of the Team lead, who named the files to run. A narrow agent brings the test in line (tests only), a fresh short look, then the merge again.
 - 2026-12-25 06:25 UTC Merging on its verdict: request 1, issue/atrio-20261225-1-build-r5 at 3682e8119f212a2fd3ad25ad917e8ca4618e64af, with the full suite on this PC, about half an hour.
