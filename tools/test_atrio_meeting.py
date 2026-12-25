@@ -192,6 +192,11 @@ def test_what_cannot_be_read_is_refused(world, raw):
     assert world.ask(raw)
 
 
+def test_a_call_without_a_name_or_an_input_is_said_to_be_one(world):
+    for tool, given in ((None, {}), (["Read"], {}), ("WebSearch", "query")):
+        assert "without a tool's name or input" in world.ask(world.hook(tool, given))
+
+
 def test_any_exception_is_a_refusal(world, monkeypatch):
     monkeypatch.setattr(am, "_judge_read", lambda *a: 1 / 0)
     assert "could not be decided (ZeroDivisionError)" in world.call("Read", file_path=str(world.notes))
@@ -371,6 +376,7 @@ def test_nothing_is_written_outside_the_papers(world):
                  world.papers / ".." / ".." / ".." / "work" / "garden" / "x.md", world.papers / ".." / "papers" / "x.md",
                  str(world.papers) + "/../x.md"):
         assert world.write(path), path
+    assert "outside the papers folder" in world.write(world.project / "new.md")
     assert snapshot(world.project) == before
 
 
@@ -425,6 +431,7 @@ def test_windows_forms(world):
     assert world.write("\\\\?\\" + path)
     assert world.write(path[2:])  # no drive
     assert world.write(path[:2] + "x.md")  # the drive's current folder
+    assert "second colon" in world.call("Read", file_path=str(world.project / "src" / "door.py") + "::$DATA")
     (world.project / ".env").write_text("KEY=1")
     for form in (".env.", ".env ", ".env::$DATA", ".ENV"):
         assert world.call("Read", file_path=str(world.project) + "\\" + form), form
@@ -474,6 +481,14 @@ def test_places_that_are_refused(world, tmp_path):
                    world.home / ".claude"):
         with pytest.raises(am.Refuse):
             am.open_folder(str(world.project), str(folder))
+    (world.home / "papers").mkdir()  # still no folder for meetings: Claude Code's own settings lie in it
+    with pytest.raises(am.Refuse, match="other things"):
+        am.open_folder(str(world.project), str(world.home))
+    plain = tmp_path / "plain" / "project"  # one that is no repository
+    plain.mkdir(parents=True)
+    for folder in (plain, plain / "m", plain.parent):
+        with pytest.raises(am.Refuse, match="must lie apart"):
+            am.open_folder(str(plain), str(folder))
     for project in (world.project / "src", other, tmp_path / "nothing"):
         with pytest.raises(am.Refuse):
             am.open_folder(str(project), str(tmp_path / "m"))
