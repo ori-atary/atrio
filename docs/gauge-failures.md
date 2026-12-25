@@ -275,8 +275,8 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   session-start text and the log take the filled path. Only a seat's name of the role's own kind is filled, so the path
   cannot leave the board; a window with no seat gets the plain one. Where the role is `named` and its window holds no
   seat (a claim that failed), the path stays unfilled and names no file, never another seat's: `handed-off` then
-  refuses it as missing, until the role command is typed again. With no `{seat}` the setting is taken as it is. No
-  setting of this repository uses it. In one headless trial on Windows 11 on 2026-12-22 a named seat went through one whole cycle on its own seat file and state file
+  refuses it as missing, until the role command is typed again. With no `{seat}` the setting is taken as it is. This
+  repository's Team Lead entry uses it, with `named`, since `c885737d` (2026-12-25). In one headless trial on Windows 11 on 2026-12-22 a named seat went through one whole cycle on its own seat file and state file
   (`board/reviews/live-cycle-named-tl-20261222.md`). That trial is not a signing, and no signing run has seen a named
   seat. **A limit:** the gauge's lines at a hand-over, a compaction and a resume name the role's command or skill
   without the seat's name ("boots again as /<p>-tl"). In the window that holds the named seat this keeps the seat. In

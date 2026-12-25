@@ -225,7 +225,8 @@ config refuses; there is no default config.
 
 `worktree_code` is optional: a list of roles of `write_allowlist` that hold a Team Lead's seat, for example
 `["atrio-tl"]`. It is read only for a role's file write that the allowlist does not pass, so a slip in it never stops
-a role's writes to its own state file. The key takes the folder of `records.path` for the board: set to another
+a role's writes to its own state file. This repository sets it to `["atrio-tl"]` since `c885737d` (2026-12-25).
+The key takes the folder of `records.path` for the board: set to another
 folder (`ledger`), it leaves `board/state/cto.md` and `board/BACKLOG.md` open to the Team Lead in a worktree.
 
 | `worktree_code` | A role's write off its allowlist, neither governing nor CEO-gated |
