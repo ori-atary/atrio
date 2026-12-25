@@ -89,6 +89,8 @@ Seconds, Windows / macOS / Linux, summed by file, from run 51309840681.
 
 ## Lane states
 
+- 2026-12-25 00:35 UTC Lane Wait: Merging on its verdict board/reviews/issue-atrio-20261223-5-wait-8817faee.md, head 8817faeee290a9e013b5a21812296b19f73b02b3, the last merge whose suite runs on this PC.
+- 2026-12-25 00:35 UTC Lane Parts is merged at 421210c6941b89df2a417ea719bdd6171693692b (6278 passed, 5 skipped, 1:07:45 on this PC beside other work).
 - 2026-12-24 23:25 UTC Lane Parts: the merge run of 21:54 UTC was refused at 23:24, the suite reached its limit of 90 minutes, main unchanged: the PC had no free memory from about 22:30 to 23:19 (hidden browsers of short piece 73). Merging again on its verdict, same head f2c062aabf9c309252af76baf51d5a10ee046596, same go.
 - 2026-12-24 21:51 UTC Lane Parts: Merging on its verdict board/reviews/issue-atrio-20261223-5-parts-071edd0b.md, the CEO's go board/decisions/2026-12-23-go-check-in-parts.md, no hold of the Architect's; head f2c062aabf9c309252af76baf51d5a10ee046596. The engine's tests on this PC have ended. Then lane Wait in a run of its own.
 - 2026-12-24 00:37 UTC Lane Parts NOT merged: its merge run (23:04 to 00:35 UTC) ended with exit 2, "the required check (the full suite) timed out after 5400 s"; nothing changed on main. Concluded, not proven: too much beside it on the PC, the four kill-test processes in the container and another project's tests. The verdict and the go stand. Again after the counted hour, on the CTO's word, with nothing of ours beside it; then lane Wait.
