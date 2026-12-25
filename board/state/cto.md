@@ -44,7 +44,7 @@ Last event covered: 2026-12-25 02:47 local. **THE DIRECTIVE FOR 2.10 IS SHIPPED,
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- **A summary lies before the CEO, not shipped:** private `team-engine/words-210/summary-tasks.md`; nobody acts on it before the final word. No agent of mine runs. HE SLEEPS SINCE 02:47 ("operate autonomously"): the briefs go on, nothing that needs his yes is done; a timer of 08:07 wakes this window for the morning report (gone if the window closes).
+- **A summary lies before the CEO, not shipped:** private `team-engine/words-210/summary-tasks.md`; nobody acts on it before the final word. My helper a6da90957663bb82e (07:30) reads the CEO's earlier workflow files, read-only; its answer is worked into that summary, then the page goes to him again with two questions: may the CTO queue bugs and cleanups himself, and does a Team Lead take the next task by himself? HE SLEEPS SINCE 02:47 ("operate autonomously"): the briefs go on, nothing that needs his yes is done; a timer of 08:07 wakes this window for the morning report (gone if the window closes).
 - Briefs: `atrio-20261225-2`, `atrio-20261225-1`, `atrio-20261224-2`, `-3`; `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent. Where each stands: `board/BOARD.md`.
 
 ## Messages received, not yet handled
