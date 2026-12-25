@@ -6,7 +6,7 @@
     python -I <this skill's folder>/atrio_adopt.py board [--project DIR] [--board DIR]
     python -I <this skill's folder>/atrio_adopt.py profile
 
-  copy   puts the guard's unit (the five files in `tools/` beside this script) into the project's
+  copy   puts the guard's unit (the seven files in `tools/` beside this script) into the project's
          `.claude/atrio/tools/`, and writes the upstream record beside them, `upstream.json`: the upstream
          repository, the release version, the commit where it can be read, the date, and a sha256 per file computed
          with CRLF folded to LF. A copy already there and equal is left as it is; one that differs is refused unless
@@ -49,7 +49,8 @@ import sys
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))  # through the installer's link to the files
-UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "atrio_check.py", "atrio_asks.py", "atrio_log.py")
+UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py", "atrio_asks.py",
+        "atrio_log.py")
 COPY_DIR = (".claude", "atrio", "tools")
 RECORD = "upstream.json"
 UPSTREAM = "https://github.com/ori-atary/atrio"
