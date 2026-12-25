@@ -288,6 +288,8 @@ tools/                       the repository's own tools
   test_atrio_spend.py        its tests, on made-up transcripts
   record_review.py           puts a reader's verdict on record, from the reader's own last answer
   test_record_review.py      its tests
+  atrio_tasks.py             task tickets: makes them, checks them, shows where an epic stands
+  test_atrio_tasks.py        its tests
   atrio_meeting.py           writes and checks the meeting window's folder, where nothing of the project can be changed
   test_atrio_meeting.py      its tests
   build_plugin.py            builds the plugins from plugins/ and skills/, or checks their sources
