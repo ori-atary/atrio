@@ -25,7 +25,6 @@ import argparse
 import fnmatch
 import functools
 import hashlib
-import ipaddress
 import json
 import os
 import re
@@ -34,7 +33,6 @@ import sys
 import tempfile
 import time
 import unicodedata
-import urllib.parse
 
 READER = "atrio-meeting-reader"
 PAPERS = "papers"
@@ -165,7 +163,11 @@ FIELDS = {  # the allowed tools: tool -> (the fields it must have, the fields it
 TYPES = {"py": ["*.py", "*.pyi"], "js": ["*.js", "*.jsx", "*.mjs", "*.cjs", "*.vue"],
          "ts": ["*.ts", "*.tsx", "*.mts", "*.cts"], "md": ["*.md", "*.markdown", "*.mdown", "*.mdwn", "*.mkd*", "*.mdx"],
          "go": ["*.go"], "rust": ["*.rs"], "css": ["*.css", "*.scss"], "html": ["*.htm", "*.html", "*.ejs"]}
-LOCAL_NAMES = ("localhost", "local", "internal", "intranet", "lan", "home", "corp", "private", "home.arpa")
+# The last part of a name that is no public one, or that a local network uses.
+LOCAL_NAMES = ("localhost", "localdomain", "local", "internal", "intranet", "lan", "home", "corp", "private", "arpa",
+               "test", "invalid")
+_LABEL = "[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"
+ADDRESS = re.compile(r"(https?)://(?:%s\.)+([a-z]+|xn--%s)(:[0-9]+)?(?:[/?#].*)?" % (_LABEL, _LABEL), re.I | re.A)
 READER_TOOLS = ("Read", "Grep", "Glob")
 
 
@@ -416,22 +418,13 @@ def _judge_write(given, folder):
 
 
 def _judge_address(url):
-    """Only an address in the open web. A plain request can start something at a service of this machine or of the
-    local network. A public name that leads there is not seen: nothing is looked up here."""
-    if not re.match(r"https?://[^/]", url, re.I) or re.search(r"[\\\s\x00-\x1f]", url):
-        raise Refuse("WebFetch of something that is no web address: %s" % url)
-    parts = urllib.parse.urlsplit(url)
-    host = unicodedata.normalize("NFKC", parts.hostname or "").lower().rstrip(".")
-    if "@" in parts.netloc or "%" in host:
-        raise Refuse("WebFetch of an address with a login or a sign in its host: %s" % url)
-    try:
-        address = ipaddress.ip_address(host)
-        near = not (getattr(address, "ipv4_mapped", None) or address).is_global
-    except ValueError:  # a name, or a number written in another way, such as 127.1 or 0x7f000001
-        near = ("." not in host or any(host.endswith("." + n) for n in LOCAL_NAMES)
-                or re.fullmatch(r"\d+|0x[0-9a-f]*", host.rsplit(".", 1)[-1]) is not None)
-    if near:
-        raise Refuse("WebFetch of an address of this machine or of the local network: %s" % url)
+    """A plain request can start something at a service of this machine or of the local network. So only a public name
+    in plain signs passes, which every reader of addresses reads alike. Where that name leads is not looked up."""
+    found = ADDRESS.fullmatch(url)
+    if (not found or found[2].lower() in LOCAL_NAMES or any(unicodedata.category(c)[0] in "CZ" for c in url)
+            or found[3] not in (None, ":80" if found[1].lower() == "http" else ":443")):
+        raise Refuse("WebFetch of something else than http or https to a public name in plain letters, without a number "
+                     "for a name, a login or a port of its own: %s" % url)
 
 
 def _who(hook):

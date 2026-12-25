@@ -38,9 +38,15 @@ Two layers, each meant to hold the project unchanged alone:
 |---|---|
 | `Read`, `Grep`, `Glob` | no file of keys or logins, not the machine's page, no copy of the user's settings, no path with `..`. A `Grep` over a folder that holds such a file is refused, unless its file pattern (`*.py`) or type (`py`) leaves the file out |
 | `WebSearch`, `AskUserQuestion`, `ToolSearch` | a question brings no answer of its own |
-| `WebFetch` | addresses in the open web, none of this machine or of the local network |
+| `WebFetch` | a public name; see "Web addresses" |
 | `Write` | in `papers/`, by the real path after links: `.md`, `.txt`, `.csv`, `.svg`, `.html`, `.mmd` |
 | `Agent` | the reader for gaps. It reads the project and the papers named `Executive summary ...`, and nothing else |
+
+**Web addresses.** `WebFetch` takes `http` or `https` to a host of plain ASCII letters, digits, hyphens and dots. The
+host has at least one dot, and its last part is letters only, or begins with `xn--`. No label begins or ends with a
+hyphen. Refused are every number for a host, a login in the address, a port other than 80 for `http` and 443 for
+`https`, a blank or a sign that cannot be seen anywhere in the address, and a host whose last part is `localhost`,
+`localdomain`, `local`, `internal`, `intranet`, `lan`, `home`, `corp`, `private`, `arpa`, `test` or `invalid`.
 
 What could change the folder, the rules, the mode, the tools or the session, and what closes it:
 
