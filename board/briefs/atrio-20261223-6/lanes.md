@@ -15,6 +15,7 @@ Each lane's contract stands here before its worker starts; the design is `docs/c
 
 ## Lane states
 
+- 2026-12-25 02:29 UTC Lane Log, round 3: built at fbfb5b7ef8b50ee8efb6fddd062cf750425fcd05, pushed (26 minutes, 176k tokens). Whether a decision stands and why it was made are shown only where a key or the question itself says so. Today that is a dash in both for all 230 decisions on main; the keys of the new template fill them from now on. 41 lines read against their files, none untrue. A new reader looks at it.
 - 2026-12-25 02:03 UTC Lane Log, round 3 by the ruling atrio-20261223-6/cto/2: the mend runs since 02:03 UTC, worker a5347bd016ec51672 (Opus).
 - 2026-12-24 21:59 UTC Lane Log: the first part is pushed at 54d2dddaf4d958d7be73ae3aa16fbae20a4515d7 (12 minutes, 152k tokens): tools/atrio_log.py with find, write and check, its delivered copy and docs; 157 tests passed; a trial write on a clone gave 195 lines for 195 decision files. Left, in the order of its commit message: the warning in the board's check, reach and undo for the asks, the decision template, rulings under find, this repository's own log. The same worker goes on after the Team lead's hand-over in place.
 - 2026-12-24 21:48 UTC Lane Log (A) opens (atrio-20261223-1/cto/48), before Asks1 is on main: it stands on Asks1's passed head 8df22098 and merges after it. Contract: request B in board/briefs/atrio-20261223-1/short-requests.md with this brief's hard lines and points 2, 3, 4 and 8 of its Definition of Done. Branch issue/atrio-20261223-6-log, one Sonnet worker, up to two review rounds.
