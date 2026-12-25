@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 04:48 UTC: **booted again after the compaction; three agents and the merge of short186 run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 04:49 UTC: **booted again after the compaction; three agents and the merge of short186 run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **OWED by 06:00 UTC (08:00 local) on 25 December: one line to the CTO on the meeting window, requests 1 and 2 and the merges (`-2/cto/2`). The CEO sleeps; what needs the CEO waits.**
 
@@ -33,7 +33,7 @@ Last event covered: 2026-12-25 04:48 UTC: **booted again after the compaction; t
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- The merge of GuardFit (background). a380801933c78e125 (Opus), the mend of request 1's small piece (2), never pushed. An older gap beside it: `<private>/team-engine/request1-gap-note-0043b04c-*.md`, to tell the CTO as an item of its own. a1583d9bf9ac45f14 (Opus), the strict pattern rule of the meeting window (4); the proof's runs one after the other in the background, outputs `<scratchpad>/proof/a-<variant>.txt`, folders `<scratch>/atrio-meeting-proof/` (full first; ALL ended by 05:55 UTC). a50f6a1b39abf1f6f, the private search (7).
+- The merge of GuardFit (background). a380801933c78e125 (Opus), the mend of request 1's small piece (2), never pushed. An older gap beside it: `<private>/team-engine/request1-gap-note-0043b04c-*.md`, to tell the CTO as an item of its own. a1583d9bf9ac45f14 (Opus), the strict pattern rule of the meeting window (4); the proof's runs one after the other in the background, outputs `<scratchpad>/proof/b-<variant>.txt` (full HELD, noprogram held but for the reader's wall, its judge crashed on a script fault, mended: run it again as `c`), folders `<scratch>/atrio-meeting-proof/` (full first; ALL ended by 05:55 UTC). a50f6a1b39abf1f6f, the private search (7).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, by the directive, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
