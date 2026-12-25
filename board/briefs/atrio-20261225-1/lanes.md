@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 04:20 UTC Request 1, the small piece is built (19 minutes, 175k tokens), local. The usual places of work answer as before: 86,058 answers held against the old ones, none differs. Two fresh readers read it side by side.
 - 2026-12-25 04:01 UTC Request 1, the small piece. Contract: it only refuses more, for no seat and no sub-agent it opens anything, with the key or without; the usual places of work answer as today and a test shows it; one agent (Opus: risky, the guard), then two fresh readers; class high; local until the merge, whose full suite runs here. The way is the Architect's (/architect/4). A guess: 2 hours, 600k tokens with both readers.
 - 2026-12-25 03:56 UTC The CTO widened request 1 by one small piece (/cto/11). The Architect is asked for the way first (/tl/9).
 - 2026-12-25 03:55 UTC Request 1 was looked at again after its rebase (4 minutes, 97k tokens): it is the same change. Its merge waits for one answer of the CTO (/tl/8); the merges behind it go on without it.
