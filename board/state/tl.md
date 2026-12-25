@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 04:34 UTC: **booted again after the compaction; three agents and the merge of short186 run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 04:38 UTC: **booted again after the compaction; three agents and the merge of short186 run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (read it again: changed at 02:36, 02:47 and 02:51 local): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **OWED by 06:00 UTC (08:00 local) on 25 December: one line to the CTO on the meeting window, requests 1 and 2 and the merges (`-2/cto/2`). The CEO sleeps; what needs the CEO waits.**
 
@@ -33,7 +33,7 @@ Last event covered: 2026-12-25 04:34 UTC: **booted again after the compaction; t
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- bq3djfi0i, the merge of short186. afe096181fb86fa71 and a2e1048f077855a08, the two readers of request 1's small piece (2), never pushed. aaf1ea40a6e756ffe, the meeting window's short look B (4); A (a3c6fc9475c7b9ad1) says FAIL, one more odd file pattern (recorded): wait for B, then judge the WHOLE `glob` text by one strict form, everything else is refused, no more reading like the tool. a50f6a1b39abf1f6f, the private search (7).
+- bq3djfi0i, the merge of short186. a2e1048f077855a08, reader B of request 1's small piece (2), never pushed; reader A says FAIL, two must-fixes (PRIVATE: `<private>/team-engine/request1-review-0043b04c-afe09618.md` and its gap note): wait for B, then one mend. aaf1ea40a6e756ffe, the meeting window's short look B (4); A (a3c6fc9475c7b9ad1) says FAIL, one more odd file pattern (recorded): wait for B, then judge the WHOLE `glob` text by one strict form, everything else is refused, no more reading like the tool. a50f6a1b39abf1f6f, the private search (7).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, by the directive, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
