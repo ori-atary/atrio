@@ -52,8 +52,8 @@ PRIVATE_TITLE = "A private question: see the CTO's window"
 PRIVATE_WORDS = "His words stand in the private folder."
 SHORT_WORDS = 6
 GIT_TIMEOUT = 10
-SLIP = ("the question, an option, the recommendation or For exactly changed since the last commit and rev did not: raise "
-        "rev or commit a slip of the pen")
+SLIP = ("the question, an option, the recommendation, the options in full, For exactly, reach or undo changed since "
+        "the last commit and rev did not: raise rev or commit a slip of the pen")
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
 _NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
 _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
@@ -543,8 +543,8 @@ def _write_bullets(project):
 
 def _unrevised(project, asks):
     """{number: "same", "changed" or "new"} of `asks` against the last commit; None where git did not answer (absent,
-    slow, or an error). "changed": the question, an option, the recommendation or `For exactly` differs and `rev` does
-    not. "new": this revision was never committed, so there is nothing to compare it with."""
+    slow, or an error). "changed": the question, an option, the recommendation, `The options in full`, `For exactly`,
+    `reach` or `undo` differs and `rev` does not. "new": this revision was never committed, so there is nothing to compare it with."""
     if not asks:
         return {}
 
@@ -555,7 +555,8 @@ def _unrevised(project, asks):
 
     def said(ask):
         return [" ".join(text.split()) for text in [ask.title] + [ask.parts.get(n, "") for n in
-                ("Options", "Recommended", "For exactly")]]
+                ("Options", "Recommended", "The options in full", "For exactly")] + [ask.keys.get(k, "") for k in
+                ("reach", "undo")]]
 
     out = {}
     try:

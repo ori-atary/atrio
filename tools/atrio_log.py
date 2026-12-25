@@ -333,6 +333,8 @@ def _tracked(project, rel):
             about, path = line.split("\t", 1)
             mode, content, stage = about.split(" ")
             out[path] = None if stage != "0" else content if mode.startswith("100") else ""
+            if content.startswith(("e69de29b", "473a0f4c")):  # the empty content: what `git add -N` marks, nothing staged
+                del out[path]
     return out
 
 

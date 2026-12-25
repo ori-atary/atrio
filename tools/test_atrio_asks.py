@@ -898,3 +898,19 @@ def test_seven_of_fifteen_answered_give_the_log_seven_lines(project, capsys):
     entries, _ = atrio_log.load(str(project))
     assert before == 0 and sum(e.tracked for e in entries) == 7
     assert "Open asks: CEO-8 " in run(project, capsys, "line")[1]
+
+
+BIG = reaching(1, "project", "easy", full())
+
+
+@pytest.mark.parametrize("old, new", [("- Costs: so it is.", "- Costs: a week."), ("reach: project", "reach: outside"),
+                                      ("undo: easy", "undo: no")], ids=["options-in-full", "reach", "undo"])
+def test_a_change_of_the_full_options_reach_or_undo_needs_a_new_rev(project, capsys, old, new):
+    tb.init(project)
+    filed(project, capsys, (1, BIG))
+    tb.commit(project, "ask", "2026-12-23T10:00:00")
+    assert aa.check_faults(str(project)) == []
+    put(project, ASKS + "/CEO-1.md", BIG.replace(old, new, 1))
+    assert ("%s/CEO-1.md" % ASKS, 1, aa.SLIP) in aa.check_faults(str(project))
+    code, out = run(project, capsys, "take", answers(project, message(["CEO-1 r1: A\n"])))
+    assert code == 1 and "CEO-1: refused" in out and "raise rev or commit" in out, out
