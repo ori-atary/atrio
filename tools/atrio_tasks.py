@@ -92,7 +92,8 @@ _ITEM = re.compile(r"\s*[0-9]+[.)]\s+(.*)\Z")
 _UNNUMBERED = re.compile(r"\s*(?:[-*+]\s|\(?[1-9][.)](?![0-9]))")
 _STOPPED = re.compile(r"\W*stopped\b", re.I)
 # in `area`: what is no plain path, or what a person may mean as two paths
-_NO_PATH = re.compile(r"""[\s"'`\\<>{}|:;#!]|\A[/~]|(?:\A|/)\.\.(?:/|\Z)""")
+# (Windows drops a dot at a name's end, and `~1` is its short form of another name)
+_NO_PATH = re.compile(r"""[\s"'`\\<>{}|:;#!~]|\A/|(?:\A|/)\.\.(?:/|\Z)|[^/]\.(?:/|\Z)""")
 _LISTED = re.compile(r"\s*(?:(?:[-*]|[0-9]+[.)])\s+)?(?:\[[ xX]\]\s*)?[*`\[]*(TE?-[1-9][0-9]{0,8})(?![0-9A-Za-z_])")
 
 
@@ -140,6 +141,7 @@ class Ticket:
         self.folder = where.rsplit("/", 1)[0] if "/" in where else ""
         self.head, self.parts, self.title, self.heading = {}, {}, "", ""
         self.faults, self.broken, self.raw = [], None, b""
+        self.two_states = False  # whether a line that is not read may name another state
         try:
             with open(path, "rb") as handle:
                 self.raw = handle.read()
@@ -170,12 +172,14 @@ class Ticket:
                 continue
             if not match:
                 self.faults.append(("header", "line %d is not `key: value`" % at))
+                self.two_states = self.two_states or "state" in line.lower()
             elif match.group(1) in self.head:
                 self.faults.append((match.group(1), "stands twice in the header"))
             elif match.group(1) not in KNOWN and match.group(1).lower() in KNOWN:  # else `Waits:` would stop nothing
                 self.faults.append((match.group(1), "is written `%s:`" % match.group(1).lower()))
             else:
                 self.head[match.group(1)] = (match.group(2) or "").strip()
+        self.two_states = self.two_states or any(key.lower() == "state" for key, _ in self.faults)
         part = None
         for line in lines[end + 1:]:
             if line.startswith("## "):
@@ -689,7 +693,8 @@ def _area(ticket):
     if not entries:
         return None, "`area`: missing or no list"
     for entry in entries:
-        if _NO_PATH.search(entry) or _CONTROL.search(entry):
+        if (_NO_PATH.search(entry) or _CONTROL.search(entry)
+                or any(unicodedata.category(c) == "Cf" for c in entry)):  # characters that nobody sees
             return None, "`area` holds %r, which is no plain path from the project's root" % entry
     return entries, None
 
@@ -747,11 +752,14 @@ def _unsure(board):
             out.append("two tickets are %s: %s and %s" % (ticket.tid, board.by_id[ticket.tid].where, ticket.where))
         if ticket.epic:
             continue
-        if ticket.broken or ticket.faults or ticket.state not in STATES:
+        if ticket.broken or ticket.two_states or ticket.state not in STATES:
             out.append("%s: its header cannot be read for certain, so it may be in work: run check" % ticket.tid)
+        elif ticket.state == "in work" and ticket.faults:
+            out.append("%s: its header cannot be read for certain, and it is in work: run check" % ticket.tid)
         elif ticket.state == "in work":
             if _seat_of(ticket) is None:
-                out.append("%s is in work, and no line `seat: tl` or `seat: tl-<name>` says whose it is" % ticket.tid)
+                out.append("%s is in work, and no line `seat: tl` or `seat: tl-<name>` says whose it is: "
+                           "whoever works on it writes the line" % ticket.tid)
             if _area(ticket)[1]:
                 out.append("%s is in work, and its files are not known: %s" % (ticket.tid, _area(ticket)[1]))
     return out
@@ -842,6 +850,7 @@ def queue(board, seat, found):
     out += rows("Built, not yet accepted", [t for t in board.tickets if t.state == "built"],
                 lambda t: "went %s" % t.head["went"] if "went" in t.head else "no size written down")
     ahead = [(tid, t) for tid, t in _in_order(board) if t is None or t.state not in DONE + ("in work",)]
+    clear = "nothing else blocks it" if paused or unsure else "nothing blocks it"  # the first lines name the rest
     out += ["", "Next, in this order:"]
     for at, (tid, ticket) in enumerate(ahead[:QUEUE], 1):
         if ticket is None:
@@ -849,7 +858,7 @@ def queue(board, seat, found):
             continue
         why = _blocks(board, ticket, seat, found)
         out.append("  %d. %s | %s | size %s | %s" % (at, tid, _cell(ticket), ticket.head.get("size") or "not said",
-                                                    "BLOCKED: " + "; ".join(why) if why else "nothing blocks it"))
+                                                    "BLOCKED: " + "; ".join(why) if why else clear))
     if not ahead:
         out.append("  nothing")
     elif len(ahead) > QUEUE:

@@ -113,23 +113,30 @@ run `queue` and `next`. `take`, `wait` and `built T-3` need a window that holds 
 `tl-<name>`), `built TE-1` the CTO's. Where no seat file names the window, they refuse.
 
 1. **Find.** `queue` says whether the queue is paused, what is in work, what waits and for what, what is built and not
-yet accepted, and the next ten tasks in order with what blocks each. The order is that of `BACKLOG.md`, and in    an
-epic that of its `tasks:`; what no list names comes last. `next` names the first task that can be taken, for this
-window's seat, and why each one before it was passed over. 2. **Take.** `take` writes `state: in work` and `seat:`
-into the ticket. It refuses, and names every reason, when:    - the queue is paused;    - `check` names a fault of the
-ticket, or the ticket is not full;    - a task in `needs` is not built, achieved or missed;    - the task is risky or
-its complexity is 3, and there are no words under `## Design` (what they say, it cannot judge);    - its size is 6 or
-9;    - its epic is over, or the epic's tasks cannot be read;    - the seat has a task in work that does not wait;
-- a path in its `area` is, holds or lies in one of a task in work at another seat;    - it is not in work and has a
-line `seat:` or `waits:`, which only the program writes;    - any task is in doubt: two tickets with one number, a
-header that cannot be read, or a task in work without a      readable `seat:` or `area:`. Then nothing can be taken
-until that ticket is mended. 3. **Wait.** When only somebody else can move the task on, `wait` writes `waits: "<what
-for>"`. The task stays in work    and keeps its files, and the seat may take another. Two waiting tasks for one seat
-are the most. `take` by the same    seat takes it up again, by the rules above, and removes the line; until then it
-cannot be set to built. If the    text begins with the word `stopped`, `take` also wants `--go`, and writes those
-words into the ticket as `go:`. 4. **End.** `built T-3` sets the state and writes how large the work really was as
-`went:`. It does not look at the    definition of done; that is the Team Lead's to tick off. `built TE-1` refuses
-while the epic has a fault, or while a    task in its list or folder is not done.
+   yet accepted, and the next ten tasks in order with what blocks each. The order is that of `BACKLOG.md`, and in an
+   epic that of its `tasks:`; what no list names comes last. `next` names the first task that can be taken, for this
+   window's seat, and why each one before it was passed over.
+2. **Take.** `take` writes `state: in work` and `seat:` into the ticket. It refuses, and names every reason, when:
+   - the queue is paused;
+   - `check` names a fault of the ticket, or the ticket is not full;
+   - a task in `needs` is not built, achieved or missed;
+   - the task is risky or its complexity is 3, and there are no words under `## Design` (what they say, it cannot
+     judge);
+   - its size is 6 or 9;
+   - its epic is over, or the epic's tasks cannot be read;
+   - the seat has a task in work that does not wait;
+   - a path in its `area` is, holds or lies in one of a task in work at another seat;
+   - it is not in work and has a line `seat:` or `waits:`, which only the program writes;
+   - any task is in doubt: two tickets with one number, a header that leaves open whether the task is in work, or a
+     task in work with a fault in its header or without a readable `seat:` or `area:`. Then nothing can be taken
+     until that ticket is mended. A fault in another ticket's header stops that ticket alone.
+3. **Wait.** When only somebody else can move the task on, `wait` writes `waits: "<what for>"`. The task stays in work
+   and keeps its files, and the seat may take another. Two waiting tasks for one seat are the most. `take` by the same
+   seat takes it up again, by the rules above, and removes the line; until then it cannot be set to built. If the
+   text begins with the word `stopped`, `take` also wants `--go`, and writes those words into the ticket as `go:`.
+4. **End.** `built T-3` sets the state and writes how large the work really was as `went:`. It does not look at the
+   definition of done; that is the Team Lead's to tick off. `built TE-1` refuses while the epic has a fault, or while a
+   task in its list or folder is not done.
 
 These three change only those header lines of the one ticket. Nothing is committed, so another checkout sees them only
 once somebody has committed and pushed them.

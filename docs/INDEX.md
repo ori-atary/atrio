@@ -22,7 +22,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | What does a merge run do when another run is on, when `main` moves under it, or after exit 4? | [`merge-tool.md`](merge-tool.md#the-run-lock), "The run lock", "When `main` moves during a run" and "Re-runs" |
 | Is this path governing, CEO-gated, code or docs? | [`path-classes.md`](path-classes.md); the lists are in [`.claude/atrio.json`](../.claude/atrio.json) |
 | Who holds a seat, how does a seat change hands, and what is a named Team Lead seat? | [`seat-files.md`](seat-files.md); how the CEO opens a second Team Lead: [`manual.md`](manual.md) |
-| How is a task ticket made, checked and shown? | [`tasks.md`](tasks.md) |
+| How is a task ticket made, checked and shown, how is a task taken and ended, and how is the queue paused? | [`tasks.md`](tasks.md) |
 | Why is the gauge silent, or its percentage not the status line's? | [`gauge-failures.md`](gauge-failures.md) |
 | What can the gauge hold a role to, how is each gate cleared, and is any gate on? | [`gauge-failures.md`](gauge-failures.md#the-gates), "The gates" |
 | What exit status does a hook command see on Windows? | [`harness-facts.md`](harness-facts.md#the-exit-status-a-hook-command-sees-on-windows), "The exit status a hook command sees on Windows" |

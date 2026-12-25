@@ -1082,7 +1082,8 @@ def test_a_named_design_lets_it_through(desk, capsys, change):
 
 
 @pytest.mark.parametrize("entry", ["tools/a.py tools/b.py", "'tools/a.py'", "tools\\a.py", "tools/{a", "/tools", "~/a",
-                                   "../a", "tools/../a", "C:/a", "!tools", "a#b", "<files>"])
+                                   "../a", "tools/../a", "C:/a", "!tools", "a#b", "<files>", "tools/a.py.", "tools./a",
+                                   "tools/A_~1.PY", "tools/a.py\u200b"])
 def test_a_path_that_can_be_read_two_ways_is_refused(desk, capsys, entry):
     desk.put("TE-1/T-1.md", full(area="[tools/ok.py, %s]" % entry))
     refused(desk, capsys, "which is no plain path", "take", "T-1")
@@ -1144,15 +1145,39 @@ UNSURE = [
     (full("T-4", state="In work"), "T-4: its header cannot be read for certain"),
     (working("T-4", Waits="stopped: by hand"), "T-4: its header cannot be read for certain"),
     (b"", "T-4: its header cannot be read for certain"),
+    (full("T-4", State="in work"), "T-4: its header cannot be read for certain, so it may be in work"),
+    (full("T-4").replace("state: planned", "state: planned\n state: in work"), "T-4: its header cannot be read"),
+    (working("T-4", "tl-docs").replace("size:", "went 1x1\nsize:"), "T-4: its header cannot be read for certain, and"),
 ]
 
 
-@pytest.mark.parametrize("data, why", UNSURE, ids=["no seat", "TL", "cto", "no area", "line", "twice", "case", "key", "empty"])
+@pytest.mark.parametrize("data, why", UNSURE, ids=["no seat", "TL", "cto", "no area", "line", "twice", "case", "key", "empty",
+                                                    "two keys", "indented", "slip in work"])
 def test_nothing_is_taken_beside_a_task_in_doubt(desk, capsys, data, why):
     desk.put("TE-1/T-4.md", data)
     refused(desk, capsys, why, "take", "T-1")
     refused(desk, capsys, why, "next")
     assert "Nothing can be taken until this is mended:\n  " + why in done(desk, capsys, "queue")
+
+
+@pytest.mark.parametrize("state", ["planned", "built", "achieved"])
+@pytest.mark.parametrize("slip", ["a stray line", "made: 2026-01-01"], ids=["line", "twice"])
+def test_a_slip_in_a_ticket_not_in_work_stops_that_ticket_alone(desk, capsys, state, slip):
+    desk.put("TE-1/T-4.md", full("T-4", state=state, went="1 x 1").replace("\n---\n", "\n%s\n---\n" % slip, 1))
+    assert "Nothing can be taken" not in done(desk, capsys, "queue")
+    assert done(desk, capsys, "next").startswith("T-1: ")
+    refused(desk, capsys, "T-4", "take", "T-4")
+    done(desk, capsys, "take", "T-1")
+
+
+def test_the_queue_calls_nothing_free_while_all_is_stopped(desk, capsys):
+    row = "  1. T-1 | Task 1 | size 1 x 1 | nothing %sblocks it\n"
+    assert row % "" in done(desk, capsys, "queue")
+    done(desk, capsys, "pause", "x", "--ceo", "stop")
+    assert row % "else " in done(desk, capsys, "queue")
+    (desk.folder / "PAUSED.md").unlink()
+    desk.put("TE-1/T-4.md", b"")
+    assert row % "else " in done(desk, capsys, "queue")
 
 
 def test_nothing_is_taken_beside_a_number_with_two_tickets(desk, capsys):
