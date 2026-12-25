@@ -59,7 +59,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - T-20, T-7, T-25, T-8 and T-9, then the main `/atrio` window with the new words. Then the status command as the first real use, the three benchmark bugs, a week of real use, other projects, the release.
 
 **Open**
-- Can the five tasks before the main window stand without the five that leave? The Architect answers.
+- When does the CEO start? A guess of 2026-12-25: the main window can be ready on Sunday, 27 December, or a day later.
 - Do the new, much shorter words work? Nobody has worked by them yet.
 - Does ATRIO help, and on which work?
 - When may a stranger try it first?

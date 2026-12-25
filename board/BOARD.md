@@ -19,7 +19,7 @@ The asks before CEO-35, each with its record, are in this file's history (the ve
 ## Next for the CEO
 
 - **A short meeting on the status command** (`2026-12-25-directive-use-2-10-first-complete-it-later.md`): what the CEO wants to see when asking "where are we?". So what: it is the first piece that goes the whole new way, from a meeting to finished work.
-- **The main `/atrio` window:** it puts the new words into force. Before it come five more tasks (T-20, T-7, T-25, T-8, T-9); the date follows the Architect's word on whether they can stand without the five that left. So what: from then on the CEO works the new way.
+- **The main `/atrio` window:** it puts the new words into force. Before it come five more tasks (T-20, T-7, T-25, T-8, T-9); a guess: ready on Sunday, 27 December, or a day later. It needs him at the PC. So what: from then on the CEO works the new way.
 - **Then the status command, the three benchmark bugs and a week of real use.** So what: it shows whether he gets what he meant, and what is missed gets built.
 - **The release of 2.10,** on his second yes. So what: others can use what he has tried himself.
 
@@ -54,7 +54,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 
 ## Risks
 
-- Some tickets need a task that left 2.10. If the Architect finds that one is truly needed, the start moves back a little, and the CEO hears it first.
+- The start on Sunday, 27 December, is a guess: five tasks, most of them one after the other, and a live test that may find something.
 - Nobody has worked by the new words yet. The week of real use is there to find out.
 
 ## Spend against grant
