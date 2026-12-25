@@ -8,7 +8,7 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 
 **Next, in order:**
 00. **The short window's page** (private `words-210/short-window.md`): READY, told in `/architect/207`; 971 tests and 23 writes held on `ee277273`. If one of its five files moves before the CEO's window: compare again.
-01. **Everything is a task:** private `designs-210/7-tasks.md`, accepted (`/cto/100`, `/102`); tickets in `board/briefs/tasks/TE-1/`, order checked (`/architect/206`). The words (`words-210/overview.md`): read twice, mended; all twelve points have the CTO's yes (`/cto/104`). HOLD: change nothing in `words-210/` while the CEO reads. Designs for T-14 and T-15: `8-merge-reads-ticket.md`, `9-seat-or-task.md`; told in `/207`.
+01. **Everything is a task:** private `designs-210/7-tasks.md`, accepted (`/cto/100`, `/102`); tickets in `board/briefs/tasks/TE-1/`, order checked (`/architect/206`). The words (`words-210/overview.md`): read twice, mended; all twelve points have the CTO's yes (`/cto/104`). The code principles are back (`/cto/105`; `words-210/fell-out.md`). Designs for T-14 and T-15: `8-merge-reads-ticket.md`, `9-seat-or-task.md`; told in `/207`.
 0. **2.10: three lasting sessions, the Team Lead builds; the engine is not adopted** (CEO-34, `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`).
    (a) **The CEO's directive for 2.10 rules** (`2026-12-25-directive-atrio-2-10.md`). In private `team-engine/`: the design of the meeting (item 191), `designs-210/6-meeting.md`; the words, `words-210/overview.md` first. The short `/atrio` window (`worktree_code`, named seats): `words-210/short-window.md`, only after request 1 is on `main`; then mend `docs/seat-files.md`, `docs/gauge-failures.md`; when request 1 merges, `docs/adopting.md`, `docs/path-classes.md`. Mine when the words go in: `docs/trust.md` (conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` move there); after "released": `docs/meeting.md` and its `docs/INDEX.md` line still say "not yet proven live", untrue since the proof at `32f1c16d`; the rows in `docs/harness-facts.md` (`designs-210/6-docs.md`). Nothing binds before the CEO's yes and an `/atrio` window. **The five tool requests** (brief `atrio-20261225-1`): designs in private `designs-210/`, taken by the CTO. After "released" they go to `docs/consults/` where they show no guard gap. Then a row in `docs/harness-facts.md` on a sub-agent's `meta.json`.
    (b) **Request A, the checks before a merge:** private `larger-a-answer.md`; the old tests: `larger-a-answer-2.md`, agreed by the CTO (`650b70ff`).
@@ -41,13 +41,13 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. To the CTO: none.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. To the CTO: `/208`.
 
 ## Message ids handled since the last hand-over
-- The CTO, `atrio-20261222-22`: `/cto/32` to `/104`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
+- The CTO, `atrio-20261222-22`: `/cto/32` to `/105`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
 - The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`, `/307`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`, `/59`, `/61`.
 - Earlier ids: this file at `53639a62`.
-- Next ids of mine: `-22-22/architect/208`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/78`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/209`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/78`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
@@ -57,7 +57,7 @@ Scratch: `doccheck.py`, `linkcheck.py`, `try99.py`, `win98/`, `try287/` (the eng
 **For a person to delete:** the temporary folder `helper-use-20261223` (never work around it).
 
 ## Honest misses
-- 2026-12-25: I called `.worktrees/` governing without reading the call to its end.
+- 2026-12-25: my draft of 2.10 dropped the principles for code without naming it.
 
 ## Lessons
 - At the second neighbour of a fault question the rule itself: is there one that needs no list?
