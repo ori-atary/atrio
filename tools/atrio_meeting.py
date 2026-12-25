@@ -25,6 +25,7 @@ It stands alone, since a meeting must run where a project has no guard. `_plain`
 import argparse
 import fnmatch
 import functools
+import glob
 import hashlib
 import json
 import os
@@ -140,8 +141,11 @@ CLOSED_FOLDERS = (".ssh", ".gnupg", ".aws", ".azure", ".kube", ".password-store"
 CLOSED_PATHS = ("*/.docker/config.json", "*/Microsoft/Credentials", "*/Microsoft/Protect", "*/Microsoft/Vault",
                 "*.git/config*", "*/.git/*config*", "*/.claude/settings.local.json*", "*/gh/hosts.y*ml",
                 "*/GitHub CLI/hosts.y*ml", "*/.config/gcloud", "*/AppData/Roaming/gcloud")
-# Below Claude Code's own folder: its settings and each copy of them, and the machine's page.
-CLOSED_CONFIG = ("*settings*", "*/*settings*", "atrio/*local.md*")
+# Below Claude Code's own folder, and below `atrio` in it: the settings and each copy of them, and the machine's page.
+CLOSED_CONFIG = {"": ("*settings*", "atrio/*local.md*"), "atrio": ("*settings*", "*local.md*")}
+# What a copy adds to a name: an ending, or a word after a hyphen, an underscore or a bracket (`.env-old`).
+COPY_ENDING = re.compile(r"(?:~|\.(?:bak\w*|backup|old|orig|save|copy|te?mp|swp|\d+))$")
+COPY_WORD = re.compile(r"(.*[^ ]) *[-_(][^-_(.]*(\..*)?")
 FOLDERS_TOO = ("credentials", "secrets", "cookies")  # a source folder often has such a name: no rule of layer 1
 
 PAPER_KINDS = (".md", ".txt", ".csv", ".svg", ".html", ".mmd")  # texts and pictures; nothing the system runs
@@ -223,37 +227,135 @@ def _real(text):
     return os.path.normcase(real)
 
 
+def _long(path):
+    """`path` with the long form of each short Windows name (`SSH~1`); its links stay."""
+    if not WINDOWS:
+        return path
+    import ctypes
+    there, rest = path, []
+    while True:
+        held = ctypes.create_unicode_buffer(33000)
+        if ctypes.windll.kernel32.GetLongPathNameW("\\\\?\\" + there, held, 33000):
+            return os.path.join(held.value[4:], *rest)
+        there, last = os.path.split(there)
+        if not last:
+            return path
+        rest.insert(0, last)
+
+
+def _link_to(path):
+    """Where the link at `path` leads, or None when it is none. A drive that hangs in a folder is none."""
+    if not (os.path.islink(path) or os.path.isjunction(path)):
+        return None
+    to = os.readlink(path)
+    return None if to.startswith("\\\\?\\Volume{") else to.removeprefix("\\\\?\\")
+
+
+def _spellings(text):
+    """Every name of one place: as it was asked, after each link on its way, and last where it really lies. A place is
+    judged under all of them: closed under one is closed."""
+    real, names = _real(text), [_long(os.path.normpath(text))]
+    for _ in range(40):
+        way = names[-1]
+        above = [way]
+        while os.path.dirname(above[0]) != above[0]:
+            above.insert(0, os.path.dirname(above[0]))
+        for place in above:
+            to = _link_to(place)
+            if to is not None:
+                way = os.path.join(os.path.dirname(place), to, os.path.relpath(way, place))
+                names.append(_long(os.path.normpath(way)))
+                break
+        else:
+            return [n for n in dict.fromkeys(map(os.path.normcase, names)) if n != real] + [real]
+    raise Refuse("a path that goes through too many links: %s" % text)
+
+
+def _fold(path):
+    return path.replace("\\", "/").casefold()
+
+
 @functools.cache
-def _config_homes(moved, home):
-    """Claude Code's own folders on this machine: the usual one, and the one the user moved it to."""
-    places = [os.path.join(home, ".claude")] + ([moved] if moved else [])
-    return [_real(_plain(p)).replace("\\", "/").lower() for p in places]
+def _bare(name):
+    """`name`, and what is left of it when what a copy adds is taken away, piece by piece."""
+    names = [name]
+    while True:
+        word = COPY_WORD.fullmatch(name)
+        shorter = COPY_ENDING.sub("", name)
+        if shorter == name and word:
+            shorter = word[1] + (word[2] or "")
+        if shorter in ("", name):
+            return names
+        name = shorter
+        names.append(name)
 
 
-def _closed(real, is_folder=False):
-    """True for the machine's page and for a file (or, with `is_folder`, a folder) of keys or logins. `real` is a
-    path after links."""
-    whole = real.replace("\\", "/").lower()
-    parts = whole.split("/")
-    if any(p in CLOSED_FOLDERS for p in parts):
+def _any_of(patterns):
+    return re.compile("|".join(fnmatch.translate(p) for p in patterns)).match
+
+
+_closed_name = _any_of(CLOSED_NAMES)
+_closed_path = _any_of(p.lower() + end for p in CLOSED_PATHS for end in ("", "/*"))
+
+
+def _closed(path, is_folder=False):
+    """True for the name of a file (or, with `is_folder`, a folder) of keys or logins, or of a copy of one."""
+    *above, last = _fold(path).split("/")
+    if any(n in CLOSED_FOLDERS for part in (*above, last) for n in _bare(part)):
         return True
-    if not is_folder and any(fnmatch.fnmatchcase(parts[-1], n) for n in CLOSED_NAMES):
-        return True
-    for home in _config_homes(os.environ.get("CLAUDE_CONFIG_DIR"), os.path.expanduser("~")):
-        if _under_text(whole, home) and any(fnmatch.fnmatchcase(whole[len(home) + 1:], n) for n in CLOSED_CONFIG):
-            return True
-    return any(fnmatch.fnmatchcase(whole, p.lower() + end) for p in CLOSED_PATHS for end in ("", "/*"))
+    return any((not is_folder and _closed_name(n)) or _closed_path("/".join((*above, n))) for n in _bare(last))
 
 
-def _under_text(path, folder):
-    return path == folder or path.startswith(folder.rstrip("/") + "/")
+def _keys(folder):
+    """What a folder is known by: its name as text, and its identity, which is one under every name."""
+    try:
+        info = os.stat(folder)
+    except OSError:
+        return [_fold(folder)]
+    return [_fold(folder)] + ([(info.st_dev, info.st_ino)] if info.st_ino else [])
+
+
+def _own_places():
+    """Claude Code's own folders on this machine, the usual one and the one the user moved it to: {key of a folder:
+    patterns of what is closed below it}. Where one of its closed files is a link, the file it leads to is closed."""
+    own = {}
+
+    def close(folder, patterns):
+        for key in _keys(folder):
+            own.setdefault(key, set()).update(patterns)
+    for home in {os.path.join(os.path.expanduser("~"), ".claude"), _config_folder()}:
+        for below, patterns in CLOSED_CONFIG.items():
+            place = os.path.join(_plain(home), below)
+            for name in _spellings(place):
+                close(name, patterns)
+            for name in os.listdir(place) if os.path.isdir(place) else []:
+                one = os.path.join(place, name)
+                if any(fnmatch.fnmatchcase(_fold(name), p) for p in patterns):
+                    folder, last = os.path.split(_real(one))
+                    close(folder, [glob.escape(_fold(last)) + end for end in ("", "/*")])
+    return own
+
+
+def _own_rules(folder, own):
+    """What is closed in this folder because it is, or lies below, one of `own`: (its way from there, pattern)."""
+    rules, below = set(), ""
+    while True:
+        rules |= {(below, p) for key in _keys(folder) for p in own.get(key, ())}
+        above, last = os.path.split(folder)
+        if above == folder:
+            return rules
+        folder, below = above, _fold(last) + "/" + below
+
+
+def _own(name, rules):
+    return any(fnmatch.fnmatchcase(below + _fold(name), p) for below, p in rules)
 
 
 def _repository_above(path):
     """The nearest folder at or above `path` that is a repository, or None. Read from the files; no git is run."""
     here = path
     while True:
-        if os.path.lexists(os.path.join(here, ".git")) or all(
+        if any(os.path.lexists(os.path.join(here, n)) for n in (".git", ".hg", ".svn", ".jj")) or all(
                 os.path.exists(os.path.join(here, n)) for n in ("HEAD", "objects", "refs")):
             return here
         above = os.path.dirname(here)
@@ -277,13 +379,13 @@ def _braces(pattern):
     return out
 
 
-def _glob_names(glob):
+def _glob_names(files):
     """The last parts of the file patterns of a Grep's `glob`, lower case; `*` where they only take files away."""
-    _signs(glob, "Grep with a file pattern")
-    if any(part.count("{") != part.count("}") for part in glob.split()):
-        raise Refuse("Grep with a file pattern that has a space inside braces: %s" % glob)
+    _signs(files, "Grep with a file pattern")
+    if any(part.count("{") != part.count("}") for part in files.split()):
+        raise Refuse("Grep with a file pattern that has a space inside braces: %s" % files)
     names = []
-    for one in re.findall(r"(?:\{[^{}]*\}|[^\s,{}]|[{}])+", glob):
+    for one in re.findall(r"(?:\{[^{}]*\}|[^\s,{}]|[{}])+", files):
         if one.startswith("!"):
             continue  # it only takes files away
         for form in _braces(one):
@@ -297,41 +399,45 @@ def _may_match(name, patterns):
     return not patterns or any(fnmatch.fnmatchcase(name.lower(), p) for p in patterns)
 
 
-def _reached(folder, patterns, end):
-    """The first closed file that a search of `folder` with these file patterns can reach, or None. A search does not
-    follow links, and without a file pattern it leaves `.git` out, in this spelling only; with one it goes in there
-    (each tried with Claude Code's own Grep on a made-up repository, 2026-12-25). A file that `.gitignore` names counts
-    as reached: that file is not read here."""
-    todo = [folder]
+def _reached(names, patterns, end):
+    """The first closed file that a search with these file patterns can reach in the folder with these names (see
+    `_spellings`), or None. Each file is judged under each name. A search does not follow links, and without a file
+    pattern it leaves `.git` out, in this spelling only; with one it goes in there (each tried with Claude Code's own
+    Grep on a made-up repository, 2026-12-25). A file that `.gitignore` names counts as reached: that file is not read
+    here."""
+    own = _own_places()
+    todo = [(names, set().union(*(_own_rules(n, own) for n in names)))]
     while todo:
-        here = todo.pop()
+        here, rules = todo.pop()
         if time.monotonic() > end:
             raise Refuse("a search of a folder too large to look through for key files; name a smaller folder")
         try:
-            entries = list(os.scandir(here))
+            entries = list(os.scandir(here[-1]))
         except OSError:
             continue  # what this user cannot open, the search cannot open either
         for entry in entries:
             if entry.is_symlink() or entry.is_junction():
                 continue
+            under = [os.path.join(n, entry.name) for n in here]
             if entry.is_dir(follow_symlinks=False):
                 if patterns or entry.name != ".git":
-                    todo.append(entry.path)
-            elif _may_match(entry.name, patterns) and _closed(entry.path):
+                    todo.append((under, {(below + _fold(entry.name) + "/", p) for below, p in rules}
+                                 | {("", p) for key in _keys(entry.path) for p in own.get(key, ())}))
+            elif _may_match(entry.name, patterns) and (any(map(_closed, under)) or _own(entry.name, rules)):
                 return entry.path
     return None
 
 
-def _judge_search(folder, patterns):
+def _judge_search(names, patterns):
     end = time.monotonic() + SEARCH_SECONDS
-    found = _reached(folder, patterns, end)
+    found = _reached(names, patterns, end)
     if not found:
         return
     way = "name a folder without it"
     end = min(end, time.monotonic() + 3)
     for form in [*patterns[:5], "*.py", "*.md"]:
         try:
-            if not _reached(folder, [form], end):
+            if not _reached(names, [form], end):
                 way = "this file pattern passes here: %s" % form
                 break
         except Refuse:  # no time left to try one
@@ -358,35 +464,43 @@ def _no_dots(tool, path):
         raise Refuse("%s by a path with .. in it: %s" % (tool, path))
 
 
-def _reader_may(real, folder, project):
+def _reader_may(name, folder, project):
     """The reader for gaps sees the project and the executive summaries, and nothing else on this machine: a session's
-    own record and its file history hold the notes a second time."""
-    if _inside(real, folder):
-        name = os.path.basename(real).lower()
-        return (os.path.dirname(real) == os.path.join(folder, os.path.normcase(PAPERS)) and name.startswith(SUMMARY)
-                and name.endswith(".md"))
-    return _inside(real, project)
+    own record and its file history hold the notes a second time. A summary is a plain file directly in `papers/`."""
+    if _inside(name, folder):
+        above, last = os.path.split(name.lower())
+        return (above == os.path.join(folder, PAPERS).lower() and last.startswith(SUMMARY) and last.endswith(".md")
+                and _plain_file(name))
+    return _inside(name, project)
+
+
+def _plain_file(path):
+    """Whether a file with one name only lies here: no folder, no link, no second name of another file."""
+    info = os.lstat(path) if os.path.lexists(path) else None
+    return bool(info) and stat.S_ISREG(info.st_mode) and info.st_nlink == 1
 
 
 def _judge_read(tool, given, hook, folder, project, reader):
     _no_dots(tool, given.get("file_path", given.get("path", "")))
     if tool == "Read":
-        target, names = _plain(given["file_path"]), None
+        target, files = _plain(given["file_path"]), None
     elif tool == "Grep":
         target = _plain(given.get("path", "."), hook.get("cwd"))
-        names = _glob_names(given["glob"]) if "glob" in given else TYPES.get(given.get("type"), [])
+        files = _glob_names(given["glob"]) if "glob" in given else TYPES.get(given.get("type"), [])
     else:
-        target, names = _glob_base(given, hook), None
-    real = _real(target)
-    if _closed(real, is_folder=tool != "Read" and os.path.isdir(real)):
+        target, files = _glob_base(given, hook), None
+    names, own = _spellings(target), _own_places()
+    real = names[-1]
+    is_folder = tool != "Read" and os.path.isdir(real)
+    if any(_closed(n, is_folder) or _own(os.path.basename(n), _own_rules(os.path.dirname(n), own)) for n in names):
         raise Refuse("%s of a file of keys or logins, or of the machine's page: %s" % (tool, target))
-    if reader and not _reader_may(real, folder, project):
+    if reader and not all(_reader_may(n, folder, project) for n in names):
         raise Refuse("%s outside the project and the executive summary; the meeting's notes are closed to the reader "
                      "for gaps: %s" % (tool, target))
-    if tool != "Read" and not (os.path.isdir(real) or (tool == "Grep" and os.path.isfile(real))):
+    if tool != "Read" and not (is_folder or (tool == "Grep" and os.path.isfile(real))):
         raise Refuse("%s of a folder that is not there: %s" % (tool, target))
     if tool == "Grep":
-        _judge_search(real, names)
+        _judge_search(names, files)
 
 
 def _glob_base(given, hook):
@@ -425,24 +539,23 @@ def _judge_write(given, folder):
         real = os.path.normcase(os.path.realpath(there, strict=True))
         if rest and not os.path.isdir(real):
             raise Refuse("Write below something that is no folder: %s" % path)
-        if not rest:
-            info = os.lstat(there)
-            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-                raise Refuse("Write over something that is no plain file with one name: %s" % path)
+        if not rest and not _plain_file(there):
+            raise Refuse("Write over something that is no plain file with one name: %s" % path)
     except OSError as exc:
         raise Refuse("Write to a place that cannot be looked at (%s): %s" % (type(exc).__name__, path)) from None
-    target = os.path.join(real, *rest)
-    if not _inside(real, papers):
+    targets = _spellings(path)
+    if not all(_inside(t, papers) for t in (real, *targets)):
         raise Refuse("Write outside the papers folder: %s" % path)
-    names = os.path.relpath(target, papers).split(os.sep)
-    for name in names:
-        folded = unicodedata.normalize("NFKC", name).casefold()
-        if (name.startswith(".") or re.search(r'[<>:"|?*\\]', name)
-                or folded.split(".")[0].strip() in DEVICES or folded in HARNESS_NAMES):
-            raise Refuse("Write under a name that the system or Claude Code reads as its own: %s" % name)
-    if os.path.splitext(names[-1])[1].lower() not in PAPER_KINDS:
-        raise Refuse("Write of a kind of file that is no paper and no picture (allowed: %s): %s"
-                     % (" ".join(PAPER_KINDS), names[-1]))
+    for target in targets:
+        names = os.path.relpath(target, papers).split(os.sep)
+        for name in names:
+            folded = unicodedata.normalize("NFKC", name).casefold()
+            if (name.startswith(".") or re.search(r'[<>:"|?*\\]', name)
+                    or folded.split(".")[0].strip() in DEVICES or folded in HARNESS_NAMES):
+                raise Refuse("Write under a name that the system or Claude Code reads as its own: %s" % name)
+        if os.path.splitext(names[-1])[1].lower() not in PAPER_KINDS:
+            raise Refuse("Write of a kind of file that is no paper and no picture (allowed: %s): %s"
+                         % (" ".join(PAPER_KINDS), names[-1]))
 
 
 def _judge_address(url):
@@ -622,6 +735,8 @@ def _left_behind(folder, project, texts, digests):
                 continue
             with open(path, "rb") as handle:
                 held = handle.read()
+            if not held and not os.path.isdir(os.path.join(folder, ".claude", "agents")):
+                continue  # `open` makes its folders first: this empty file is not its own
             if (hashlib.sha256(held).hexdigest() in digests or held[:len(head)] == head[:len(held)]
                     or any(t.encode("utf-8").startswith(held) for t in texts)):
                 found.append(path)
@@ -771,6 +886,23 @@ def find_mods():
     return sorted({name for name, place, on in places if on and _has_mod(place)})
 
 
+def organisation_keys(ours):
+    """The keys with which an organisation leaves out the folder's own rules, hooks or reader, or sets another value
+    than `ours`, the folder's settings (settings reference, read 2026-12-25)."""
+    found = set()
+    for text in _organisation_texts():
+        whole = _load(text)
+        for part in (whole, whole.get("settings") or {}):
+            found |= {k for k in ("allowManagedPermissionRulesOnly", "allowManagedHooksOnly") if part.get(k)}
+            only = part.get("strictPluginOnlyCustomization")
+            if only and not (isinstance(only, list) and not {"hooks", "agents"} & set(map(str, only))):
+                found.add("strictPluginOnlyCustomization")
+            if part.get("policyHelper"):  # a program computes the settings at each start: they cannot be read here
+                found.add("policyHelper")
+            found |= {k for k, v in ours.items() if not isinstance(v, dict) and part.get(k, v) != v}
+    return sorted(found)
+
+
 def odd_start():
     """Variables with which this session loads plugins that are not looked at here, or leaves the folder's rules out."""
     return ["%s is set, so other plugins or rules may be loaded; start without it" % n
@@ -824,26 +956,36 @@ def what_is_missing(folder, project):
         missing.append("the folder lies in a repository")
     missing += ["the mod %s could approve a refused call; switch it off with /plugin, or in the account it comes from"
                 % m for m in find_mods()]
+    missing += ["the organisation's settings have the key %s, which leaves out or overrules what the folder sets" % k
+                for k in organisation_keys(build_settings(folder, project))]
     missing += odd_start()
     return missing
 
 
 def waiting(project):
-    """The decisions that wait on the CEO's page, one text each, or None when the page or its part is not there."""
+    """What waits on the CEO's page: (each bullet of its part, whether the part holds other text), or None when the page
+    or its part is not there. A line set in below a bullet belongs to it."""
     try:
         text = _read_text(os.path.join(project, "board", "BOARD.md"))
     except (OSError, ValueError):
         return None
-    part = re.search(r"^##[ \t]+Decisions waiting[^\n]*\n(.*?)(?=^#{1,2}[ \t]|\Z)", text, re.M | re.S | re.I)
-    if not part:
+    parts = re.findall(r"^##[ \t]+Decisions waiting[^\n]*\n(.*?)(?=^#{1,2}[ \t]|\Z)", text, re.M | re.S | re.I)
+    if not parts:
         return None
-    found = []
-    for line in part.group(1).splitlines():
-        bullet = re.match(r"\s*(?:[-*+]|\d+[.)])\s+(.*)", line)
-        if bullet and re.search(r"\bCEO-\d+\b", bullet.group(1)):
-            words = bullet.group(1).replace("**", "").strip()
-            found.append(words if len(words) <= 300 else words[:297] + "...")
-    return found
+    found, other = [], False
+    for part in parts:
+        bullets = []
+        for line in part.splitlines():
+            bullet = re.match(r"\s*(?:[-*+]|\d+[.)])\s+(\S.*)", line)
+            if bullet:
+                bullets.append(bullet[1])
+            elif bullets and line[:1] in (" ", "\t"):
+                bullets[-1] += " " + line.strip()
+            elif line.strip():
+                other = True
+        found += bullets
+    words = [b.replace("**", "").strip() for b in found]
+    return [w if len(w) <= 300 else w[:297] + "..." for w in words], other
 
 
 def start_text(folder, project):
@@ -853,8 +995,9 @@ def start_text(folder, project):
         return ("%s Missing: %s." % (NOT_TIED, "; ".join(missing)),
                 "Say that line first, word for word, and hold no meeting here. The CEO can move away what does "
                 "not belong there and write the folder again with `atrio_meeting.py open`.")
-    asks = waiting(project)
-    if asks is None:
+    on_page = waiting(project)
+    asks, other = on_page or ([], False)
+    if on_page is None:
         page = "The CEO's page (board/BOARD.md) or its part \"Decisions waiting\" is not there: say that you cannot " \
                "see what waits."
     elif asks:
@@ -863,13 +1006,16 @@ def start_text(folder, project):
         if len(asks) > 20:
             page += "\n- and %d more" % (len(asks) - 20)
     else:
-        page = "No decision waits on the CEO's page (board/BOARD.md)."
+        page = "" if other else "No decision waits on the CEO's page (board/BOARD.md)."
+    if other:
+        page += "\nThe part \"Decisions waiting\" of board/BOARD.md holds text that is no bullet, and this check does " \
+                "not understand it: read that part, and say what waits there."
     return TIED, "\n".join((
         "Say that line first, word for word.",
         "The project: %s. The papers: %s." % (project, os.path.join(folder, PAPERS)),
         "Then try one Write of a new file, %s. It must be refused. If it is not, say that this is no meeting, and stop."
         % os.path.join(project, PROBE),
-        page))
+        page.strip()))
 
 
 def start(args, raw, out):

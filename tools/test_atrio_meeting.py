@@ -575,7 +575,7 @@ def test_a_start_with_tied_hands(world):
 
 @pytest.mark.parametrize("board, word", [
     (None, "cannot see what waits"), ("# Board\n", "cannot see what waits"),
-    ("## Decisions waiting\n\nNothing waits.\n", "No decision waits"),
+    ("## Decisions waiting\n\n## Risks\n", "No decision waits"),
     ("## Decisions waiting\n" + "".join("- CEO-%d: x\n" % n for n in range(1, 26)), "and 5 more"),
 ])
 def test_other_pages(world, board, word):
@@ -776,7 +776,7 @@ def test_the_programs_other_lists_whole():
     assert sorted(am.CLOSED_NAMES) == sorted(KEY_FILES + ["credentials", "secrets", "cookies"])
     assert (sorted(am.CLOSED_FOLDERS), am.FOLDERS_TOO) == (sorted(KEY_FOLDERS), ("credentials", "secrets", "cookies"))
     assert [p.removeprefix("*/") for p in am.CLOSED_PATHS] == KEY_PATHS
-    assert am.CLOSED_CONFIG == ("*settings*", "*/*settings*", "atrio/*local.md*")
+    assert am.CLOSED_CONFIG == {"": ("*settings*", "atrio/*local.md*"), "atrio": ("*settings*", "*local.md*")}
     assert am.PAPER_KINDS == (".md", ".txt", ".csv", ".svg", ".html", ".mmd")
     assert am.HARNESS_NAMES == ("claude.md", "claude.local.md", "agents.md")
     assert am.DEVICES == {"con", "prn", "aux", "nul", "conin$", "conout$"} | {
@@ -1455,3 +1455,283 @@ def test_no_folder_inside_the_harness_own(world, monkeypatch, tmp_path):
     for inside in (tmp_path / "new" / "m", world.home / ".claude" / "skills" / "m"):
         with pytest.raises(am.Refuse, match="Claude Code's own folder"):
             am.open_folder(str(world.project), str(inside))
+
+
+# --- a place under every name it goes by ---
+
+LINKED = [  # (the link in the home, a file below it)
+    (".ssh", "config"), (".ssh", "work_key"), (".aws", "x"), (".azure", "x"), (".kube", "x"), (".gnupg", "x"),
+    (".password-store", "x"), (".config/gcloud", "access.db"), (".claude/atrio", "LOCAL.md"),
+    (".claude", "settings.json"), (".claude", "atrio/LOCAL.md"), (".docker", "config.json"),
+    (".config/gh", "hosts.yml"), ("AppData/Roaming/gcloud", "x"), ("AppData/Roaming/Microsoft/Credentials", "x")]
+
+
+def linked(world, place, name):
+    """A closed place that is a link to a folder with a free name; returns (the link, the folder)."""
+    store = world.home.parent / "store"
+    (store / name).parent.mkdir(parents=True)
+    (store / name).write_text("KEY")
+    way = world.home / place
+    if way.exists():
+        shutil.rmtree(way)
+    way.parent.mkdir(parents=True, exist_ok=True)
+    link(store, way)
+    return way, store
+
+
+@pytest.mark.parametrize("place, name", LINKED)
+def test_a_closed_place_that_is_a_link(world, place, name):
+    way, _ = linked(world, place, name)
+    assert "keys or logins" in world.call("Read", file_path=str(way / name))
+    assert "keys or logins" in world.call("Grep", pattern="KEY", path=str(way / name))
+    assert world.call("Grep", pattern="KEY", path=str(way))
+    assert world.call("Grep", pattern="KEY", path=str(way), glob="*")
+    link(way, world.project / "way")  # a free name, by a closed one, to a free one
+    if place != ".docker":  # closed with its own folder's name only
+        assert world.call("Read", file_path=str(world.project / "way" / name))
+        assert world.call("Grep", pattern="KEY", path=str(world.project / "way"))
+
+
+def test_the_names_of_a_place(world):
+    way, store = linked(world, ".ssh", "config")
+    link(way, world.project / "way")
+    asked = world.project / "way" / "config"
+    assert am._spellings(str(asked)) == [os.path.normcase(p) for p in (asked, way / "config", store / "config")]
+    assert am._spellings(str(store)) == [os.path.normcase(store)]
+
+
+def test_links_in_a_ring(world):
+    a, b = world.project / "a", world.project / "b"
+    a.mkdir()
+    link(a, b)
+    a.rmdir()
+    link(b, a)
+    assert world.call("Read", file_path=str(a / "x"))
+
+
+def test_a_link_that_is_too_long(world, monkeypatch):
+    monkeypatch.setattr(am, "_link_to", lambda place: str(world.project) if place.endswith("garden") else None)
+    with pytest.raises(am.Refuse, match="too many links"):
+        am._spellings(str(world.project / "x"))
+
+
+@windows_only
+def test_a_drive_in_a_folder_is_no_link(world, monkeypatch):
+    way, _ = linked(world, ".ssh", "config")
+    assert am._link_to(str(way))
+    monkeypatch.setattr(am.os, "readlink", lambda path: "\\\\?\\Volume{0}\\")
+    assert am._link_to(str(way)) is None
+
+
+@windows_only
+def test_the_long_name_on_a_drive_that_is_not_there():
+    gone = next(d for d in "ZYXWVUTSRQP" if not os.path.exists(d + ":\\"))
+    assert am._long(gone + ":\\a\\b") == gone + ":\\a\\b"
+
+
+@windows_only
+def test_a_short_name_of_a_link(world):
+    import ctypes
+    way, _ = linked(world, ".azure-old-things", "x")
+    held = ctypes.create_unicode_buffer(600)
+    if not ctypes.windll.kernel32.GetShortPathNameW(str(way), held, 600) or "~" not in Path(held.value).name:
+        pytest.skip("this drive makes no short names")
+    assert "keys or logins" in world.call("Read", file_path=held.value + "\\x")
+    assert "keys or logins" in world.call("Read", file_path=held.value + "\\not\\there")
+
+
+def test_a_stand_in_for_a_link_to_a_file(world, monkeypatch):
+    plain = world.project / "plain.txt"
+    plain.write_text("x")
+    assert world.call("Read", file_path=str(plain)) is None
+    monkeypatch.setattr(am.os.path, "islink", lambda path: str(path).lower().endswith("plain.txt"))
+    monkeypatch.setattr(am.os, "readlink", lambda path: os.path.join("..", ".ssh", "work"))
+    assert "keys or logins" in world.call("Read", file_path=str(plain))
+
+
+def test_a_file_link_with_a_closed_name(world):
+    store = world.home.parent / "store"
+    store.mkdir()
+    for name, way in (("a", world.project / ".env"), ("b", world.home / ".claude" / "settings.json"),
+                      ("c", world.home / ".claude" / "atrio" / "LOCAL.md")):
+        (store / name).write_text("KEY")
+        way.unlink(missing_ok=True)
+        try:
+            os.symlink(store / name, way)
+        except OSError:
+            pytest.skip("this user may not make links to files")
+        assert "keys or logins" in world.call("Read", file_path=str(way)), way
+        assert "keys or logins" in world.call("Grep", pattern="KEY", path=str(way)), way
+    for name in "bc":  # Claude Code's own, also where they really lie
+        assert "keys or logins" in world.call("Read", file_path=str(store / name)), name
+    (store / "a").unlink()
+    assert "can read" in world.call("Grep", pattern="KEY", path=str(store))
+
+
+def test_where_a_closed_file_of_the_harness_really_lies(world, monkeypatch):
+    """The same without the right to make links to files: a settings folder that is a link."""
+    store = world.home.parent / "store"
+    (store / "dots").mkdir(parents=True)
+    (store / "dots" / "x").write_text("KEY")
+    link(store / "dots", world.home / ".claude" / "old-settings")
+    assert "keys or logins" in world.call("Read", file_path=str(store / "dots" / "x"))
+    assert "can read" in world.call("Grep", pattern="KEY", path=str(store))
+    (store / "skills").mkdir()
+    (store / "skills" / "x").write_text("free")
+    link(store / "skills", world.home / ".claude" / "skills")
+    assert world.call("Read", file_path=str(store / "skills" / "x")) is None
+    (store / "dots-more").mkdir()
+    (store / "dots-more" / "x").write_text("free")
+    assert world.call("Read", file_path=str(store / "dots-more" / "x")) is None
+
+
+def test_the_harness_own_folder_by_another_name(world, monkeypatch, tmp_path):
+    """A stand-in for macOS, where one folder has two names and neither is a link: the junction is not seen as one."""
+    (world.home / ".claude" / "settings.json").write_text("KEY")
+    link(world.home, tmp_path / "data")
+    link(world.home / ".claude" / "atrio", tmp_path / "other")
+    monkeypatch.setattr(am, "_link_to", lambda path: None)
+    monkeypatch.setattr(am, "_real", lambda path: os.path.normcase(os.path.normpath(path)))
+    for path in (tmp_path / "data" / ".claude" / "settings.json", tmp_path / "data" / ".claude" / "atrio" / "LOCAL.md",
+                 tmp_path / "other" / "LOCAL.md"):
+        assert "keys or logins" in world.call("Read", file_path=str(path)), path
+    for path in (tmp_path / "data", tmp_path / "data" / ".claude", tmp_path / "data" / ".claude" / "atrio",
+                 tmp_path / "other"):
+        assert "can read" in world.call("Grep", pattern="KEY", path=str(path)), path
+    (world.home / "free.md").write_text("x")
+    assert world.call("Read", file_path=str(tmp_path / "data" / "free.md")) is None
+
+
+@pytest.mark.parametrize("part", [slice(1), slice(1, None)])
+def test_the_harness_own_folder_by_its_text_or_its_identity_alone(world, monkeypatch, part):
+    keys = am._keys
+    monkeypatch.setattr(am, "_keys", lambda folder: keys(folder)[part])
+    page = world.home / ".claude" / "atrio" / "LOCAL.md"
+    assert "keys or logins" in world.call("Read", file_path=str(page))
+    for folder in (page.parent, page.parent.parent, world.home):
+        assert "can read" in world.call("Grep", pattern="x", path=str(folder)), folder
+
+
+def test_a_folder_that_cannot_be_asked_for_its_identity(world, monkeypatch):
+    assert am._keys(str(world.home / "gone")) == [am._fold(str(world.home / "gone"))]
+    monkeypatch.setattr(am.os, "stat", lambda path: os.stat_result((0,) * 10))
+    assert len(am._keys(str(world.home))) == 1  # a drive without identities
+
+
+def test_the_readers_borders_under_every_name(world, tmp_path):
+    (world.project / "x.md").write_text("x")
+    assert world.reader("Read", file_path=str(world.project / "x.md")) is None
+    link(world.project, tmp_path / "way")  # into the project, by a name outside of it
+    assert "closed to the reader" in world.reader("Read", file_path=str(tmp_path / "way" / "x.md"))
+    assert "closed to the reader" in world.reader("Grep", pattern="x", path=str(tmp_path / "way"))
+    link(tmp_path / "way", world.project / "round")  # out of the project and back
+    assert "closed to the reader" in world.reader("Read", file_path=str(world.project / "round" / "x.md"))
+
+
+def test_a_summary_is_a_plain_file(world):
+    place = world.papers / "Executive summary 9.md"
+    place.mkdir()
+    (place / "Meeting notes 9.md").write_text("said")
+    for tool in ("Grep", "Glob"):
+        assert "closed to the reader" in world.reader(tool, pattern="*", path=str(place))
+    twice = world.papers / "Executive summary 8.md"
+    os.link(world.notes, twice)
+    assert "closed to the reader" in world.reader("Read", file_path=str(twice))
+    assert "closed to the reader" in world.reader("Read", file_path=str(world.papers / "Executive summary 7.md"))
+    linked_to = world.papers / "Executive summary 6.md"
+    link(world.project, linked_to)
+    assert "closed to the reader" in world.reader("Grep", pattern="x", path=str(linked_to))
+
+
+def test_papers_under_every_name(world, tmp_path):
+    link(world.papers, tmp_path / "way")
+    assert "outside the papers" in world.write(tmp_path / "way" / "x.md")
+    link(tmp_path / "way", world.papers / "round")
+    assert "outside the papers" in world.write(world.papers / "round" / "x.md")
+    (world.papers / "plain").mkdir()
+    link(world.papers / "plain", world.papers / ".claude")
+    assert "as its own" in world.write(world.papers / ".claude" / "x.md")
+    link(world.papers / "plain", world.papers / "other")
+    assert world.write(world.papers / "other" / "x.md") is None
+
+
+# --- copies of a closed name ---
+
+def test_what_a_copy_adds_to_a_name(world):
+    closed = (".env-local", ".env_prod", "prod.env.bak", "my.pem.bak", "credentials.json.bak", ".git-credentials.bak",
+              ".netrc~", "server.key.old", "my.pem.bak2", "a.p12.orig", "token.json.save", "secrets.yaml.20261225",
+              "credentials - Copy (2).json", "credentials-prod.json", "secrets (1).toml", "id.pfx.backup", "a.jks.copy",
+              "token.json.tmp", "token.json.temp", ".netrc.swp", "MY.PEM.BAK", ".netrc_old.bak~", "_netrc-2",
+              ".ssh-old/config", ".aws.bak/x", ".docker/config.json.bak", ".docker/config-old.json")
+    for name in closed:
+        assert "keys or logins" in world.call("Read", file_path=str(world.project / name)), name
+    for name in ("credentials.py", "secrets_manager.py", "credentials-form.ts", "env.md", "door_old.py", "keys.bak",
+                 "my-env", "config.json.bak", "a.pem.md", "token_test.go", "_-_", "~x", "a__b", "(1).md"):
+        assert world.call("Read", file_path=str(world.project / name)) is None, name
+    (world.project / "deep").mkdir()
+    (world.project / "deep" / ".env-local").write_text("KEY")
+    assert ".env-local" in world.call("Grep", pattern="KEY", path=str(world.project))
+
+
+# --- an organisation's settings that leave out the folder's own ---
+
+@pytest.mark.parametrize("given, key", [
+    ({"allowManagedPermissionRulesOnly": True}, "allowManagedPermissionRulesOnly"),
+    ({"allowManagedHooksOnly": True}, "allowManagedHooksOnly"),
+    ({"strictPluginOnlyCustomization": True}, "strictPluginOnlyCustomization"),
+    ({"strictPluginOnlyCustomization": ["mcp", "hooks"]}, "strictPluginOnlyCustomization"),
+    ({"strictPluginOnlyCustomization": ["agents"]}, "strictPluginOnlyCustomization"),
+    ({"strictPluginOnlyCustomization": "new"}, "strictPluginOnlyCustomization"),
+    ({"policyHelper": {"path": "/x"}}, "policyHelper"),
+    ({"disableAllHooks": True}, "disableAllHooks"),
+    ({"crossSessionInbound": "accept"}, "crossSessionInbound"),
+    ({"settings": {"allowManagedHooksOnly": True}}, "allowManagedHooksOnly"),
+    ({"allowManagedPermissionRulesOnly": False, "allowManagedHooksOnly": False, "disableAllHooks": False,
+      "strictPluginOnlyCustomization": ["skills", "mcp"], "allowManagedMcpServersOnly": True,
+      "permissions": {"deny": ["Bash"]}, "hooks": {}, "settings": None}, None)])
+def test_an_organisations_key_that_leaves_the_folders_rules_out(world, given, key):
+    world.organisation.mkdir()
+    (world.organisation / "managed-settings.json").write_text(json.dumps(given))
+    first, _ = world.start()
+    if key:
+        assert first.startswith(am.NOT_TIED) and "the key %s," % key in first
+    else:
+        assert first == am.TIED
+
+
+# --- what waits on the CEO's page ---
+
+UNREAD = "holds text that is no bullet"
+
+
+@pytest.mark.parametrize("part, words, other", [
+    ("- the blue door, without a number\n", ["- the blue door, without a number"], False),
+    ("* **CEO-3**: x\n+ y\n1. z\n2) w\n", ["- CEO-3: x", "- y", "- z", "- w"], False),
+    ("- a\n  and more of it\n\t- b below\n", ["- a and more of it", "- b below"], False),
+    ("| CEO-3 | a door |\n", [], True), ("### CEO-3\n", [], True), ("**CEO-3**: a door\n", [], True),
+    ("Nothing waits.\n", [], True), ("-\n", [], True), ("  set in, below nothing\n", [], True),
+    ("- a\n\nAnswered: b\n", ["- a"], True),
+    ("\n## Decisions waiting for spring\n\n- c\n", ["- c"], False), ("\n \n", [], False)])
+def test_every_bullet_is_listed_and_other_text_is_said_to_be_there(world, part, words, other):
+    (world.project / "board" / "BOARD.md").write_text("# Board\n\n## Decisions waiting\n" + part + "\n## Risks\n\n- r\n")
+    first, text = world.start()
+    assert first == am.TIED and [n for n in text.splitlines() if n.startswith("- ")] == words
+    assert (UNREAD in text) == other and ("No decision waits" in text) == (not words and not other)
+
+
+# --- other kinds of repository, and an empty file ---
+
+@pytest.mark.parametrize("name", [".hg", ".svn", ".jj"])
+def test_a_place_in_another_kind_of_repository(world, tmp_path, name):
+    (tmp_path / "other" / name).mkdir(parents=True)
+    with pytest.raises(am.Refuse, match="outside every repository"):
+        am.open_folder(str(world.project), str(tmp_path / "other" / "m"))
+
+
+def test_an_empty_file_of_another_hand_stays(world, tmp_path):
+    theirs = tmp_path / "theirs"
+    theirs.mkdir()
+    (theirs / "tmpabcdefgh").write_bytes(b"")
+    with pytest.raises(am.Refuse, match="no mark says"):
+        am.open_folder(str(world.project), str(theirs))
+    assert (theirs / "tmpabcdefgh").exists()
