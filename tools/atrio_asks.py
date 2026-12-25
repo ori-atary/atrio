@@ -54,10 +54,16 @@ SLIP = ("the question, an option, the recommendation or For exactly changed sinc
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
 _NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
 _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
-# A number the page has used: `CEO-<n>`, the far end of a range too ("CEO-35 to 40"). "next is CEO-<n>" says that n is
-# still free. A name that merely holds "ceo-<digits>" is none. The dashes are escapes, for the merge tool's allowed text.
-_USED = re.compile(r"(?<![A-Za-z0-9-])(?P<next>(?i:next\s+is)\s+)?CEO-(?P<n>[0-9]+)"
-                   r"(?:\s*(?:to|through|\.\.|\u2013|\u2014)\s*(?P<to>[0-9]+)(?![0-9]|[-:./][0-9]))?")
+# A used number: every `CEO-<n>`, in any case and whatever stands beside it, and the numbers of a range or list that
+# begins with one ("CEO-35-40", "CEO-35, 36 and 40"), each of at most four digits and no full date. What is counted
+# wrongly leaves a gap, which does no harm; a second use does. The dashes are escapes, for the merge tool's allowed text.
+_DATE = (r"(?:[12][0-9]{3}(?P<a>[-./])[01]?[0-9](?P=a)[0-3]?[0-9]"
+         r"|[0-3]?[0-9](?P<b>[-./])[0-3]?[0-9](?P=b)[12][0-9]{3})(?![0-9])")
+_MARKS = r"[\s*_`~\"'()\[\]#]*"
+_JOIN = r"(?:[-,;:/&+\u2010-\u2015\u2212\u2026]|\.(?=\.)|(?<=\.)\.(?!\.)|and|or|to|through|thru|until|till|up|plus)"
+_USED = re.compile(r"CEO-([0-9]+)((?:(?:%s%s)+%s(?!%s)[0-9]{1,4}(?![0-9]))*)"
+                   % (_MARKS, _JOIN, _MARKS, _DATE), re.I)
+_NEXT = re.compile(r"\bnext\b[^.]{0,30}?\bis\W{1,9}CEO-[0-9]+", re.I)
 _OPTION = re.compile(r"- ([A-Z]): (.*)\Z")
 _HEADER = re.compile(r"CEO answers \(([^()]+)\): ([0-9]+) of ([0-9]+) open\Z")
 _ENTRY = re.compile(r"(CEO-[1-9][0-9]*) r([1-9][0-9]*): ([A-Z]|words)\Z")
@@ -409,9 +415,24 @@ def _line(asks):
     return "Open asks: %s." % ("; ".join(items) or "none")
 
 
-def _page_numbers(text):
-    """The numbers that a page's text shows as used, anywhere in it."""
-    return [max(int(m.group("n")) - bool(m.group("next")), int(m.group("to") or 0)) for m in _USED.finditer(text)]
+def _used_numbers(text):
+    """The numbers that a text shows as used, anywhere in it."""
+    return [int(n) for m in _USED.finditer(text) for n in [m.group(1)] + re.findall("[0-9]+", m.group(2))]
+
+
+def _filed_numbers(folder):
+    """The numbers used in the asks folder: in every name and in every file's text, also one that is not UTF-8."""
+    used = []
+    for name in os.listdir(folder) if os.path.isdir(folder) else []:
+        used += _used_numbers(name)
+        path = os.path.join(folder, name)
+        if os.path.isfile(path):
+            try:
+                with open(path, "rb") as handle:
+                    used += _used_numbers(handle.read().decode("utf-8", "replace"))
+            except OSError as exc:
+                raise Stop("cannot read %s (%s), so its numbers are not known" % (path, type(exc).__name__)) from None
+    return used
 
 
 def reminder(project):
@@ -672,13 +693,9 @@ def cmd_new(project, args):
     may_write(project)
     rel = asks_rel(project)
     asks = load_asks(project)
-    folder = _path(project, rel)
-    named = [re.match(r"CEO-(\d+)", name) for name in (os.listdir(folder) if os.path.isdir(folder) else [])]
-    taken = [int(m.group(1)) for m in named if m] + [
-        int(m.group(1)) for a in asks.values() for m in [_ID.match(a.keys.get("id", ""))] if m]
     page = _page_rel(project)
     shown = _plain(_read(_path(project, page))) if page else ""
-    n = max(taken + _page_numbers(shown), default=0) + 1  # a number is never used twice
+    n = max(_filed_numbers(_path(project, rel)) + _used_numbers(shown), default=0) + 1  # a number is never used twice
     hidden = private_file(project, n) if short == "private" else None
     path = _path(project, "%s/CEO-%d.md" % (rel, n))
     try:
@@ -688,6 +705,8 @@ def cmd_new(project, args):
     print("written %s/CEO-%d.md: fill in the parts and the keys request and blocks, then run check --write" % (rel, n))
     if hidden:
         print("its text belongs in %s" % hidden)
+    if _NEXT.search(shown):
+        print("note: this ask is CEO-%d; bring the page's line that names the next number up to date" % n)
     if page:
         unfiled = sorted({int(m.group(1)) for m in map(_BULLET.match, shown.split("\n")) if m} - set(asks))
         if unfiled:

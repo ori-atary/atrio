@@ -131,13 +131,56 @@ def test_new_takes_the_number_after_the_highest_closed_ones_too_and_never_overwr
 
 @pytest.mark.parametrize("line, n", [
     ("CEO-1 to CEO-40 are answered.", 41), ("CEO-35 to 40 are answered.", 41), ("CEO-35\u201340, all done.", 41),
-    ("Answered: CEO-12, **CEO-40** and _CEO-7_.", 41), ("The next is CEO-41.", 41), ("NEXT IS CEO-41", 41),
-    ("CEO-41 is answered; the next is CEO-41.", 42), ("CEO-3 to 2026-12-23 it waited.", 4),
-    ("The brief atrio-ceo-20261211 is done.", 1)])
+    ("Answered: CEO-12, **CEO-40** and _CEO-7_.", 41), ("The next is CEO-41.", 42), ("NEXT IS CEO-41", 42),
+    ("CEO-41 is answered; the next is CEO-41.", 42), ("The next\nis **CEO-41**.", 42),
+    ("The ask he answers next is CEO-41.", 42), ("CEO-35-CEO-40 are answered.", 41), ("The post-CEO-40 work.", 41),
+    ("See 2026-12-20-CEO-40.md", 41), ("see ceo-40", 41), ("CEO-35-40", 41), ("**CEO-35** to **40**", 41),
+    ("CEO-35, 36 and 40 are answered.", 41), ("CEO-35, 36, and\n40.", 41), ("CEO-35/36/40", 41), ("CEO-35...40", 41),
+    ("CEO-35 up to 40", 41), ("CEO-40, 36 and 35", 41), ("CEO-35 to 9999", 10000), ("CEO-35 to 12345", 36),
+    ("CEO-3 to 2026-12-23 it waited.", 4), ("CEO-3-2026-12-23.md", 4), ("CEO-3, 23.12.2026", 4),
+    ("CEO-3, 20261223", 4), ("The brief atrio-ceo-20261211 is done.", 20261212), ("The CEO has 40 asks.", 1)])
 def test_new_takes_a_number_above_every_one_the_page_holds(project, capsys, line, n):
     put(project, "board/BOARD.md", PAGE % "" + "\n" + line + "\n")
     code, out = run(project, capsys, "new", "decision", "a new one")
     assert code == 0 and "written %s/CEO-%d.md" % (ASKS, n) in out, out
+
+
+BESIDE = [chr(c) for c in range(32, 127)] + ["\t", "\n", "\r\n", "\ufeff", "\u00a0", "\u00e9", "\u05d0", "\u2013", "\u2014",
+                                             "\u2019", "\u4e00", "\U0001f600"]
+
+
+def test_a_number_counts_whatever_character_stands_before_or_after_it():
+    missed = [(b, a) for b in BESIDE for a in BESIDE if not a.isdigit() for name in ("CEO-40", "ceo-40", "Ceo-40")
+              if 40 not in aa._used_numbers("x" + b + name + a + "x")]
+    assert not missed
+    assert all(aa._used_numbers("CEO-40" + d) == [400 + int(d)] for d in "0123456789")
+
+
+@pytest.mark.parametrize("run_of", [".", "-", ", and ", " ", "-1", "*"])
+def test_a_long_run_after_a_number_does_not_hold_the_search_up(run_of):
+    code = "import sys; sys.path.insert(0, sys.argv[1]); import atrio_asks; print(max(atrio_asks._used_numbers(sys.argv[2])))"
+    done = subprocess.run([sys.executable, "-c", code, str(TOOLS), "CEO-40" + run_of * 2000 + "x"], capture_output=True,
+                          text=True, timeout=30)
+    assert done.stdout.strip() == "40", done.stderr
+
+
+@pytest.mark.parametrize("name, body", [
+    ("CEO-2.md", ask(2, more="\nIt follows CEO-50.\n")), ("CEO-2.md", ask(2, more="\nIt follows ceo-35-50.\n")),
+    ("CEO-2.md", ask(2).replace("id: CEO-2", "id: CEO-50")), ("old-ceo-50.txt", "no ask\n"),
+    ("notes.txt", b"\xff\xfe CEO-50 \xe9")])
+def test_new_counts_the_names_and_the_whole_text_of_the_files_in_the_asks_folder(project, capsys, name, body):
+    put(project, ASKS + "/CEO-1.md", ask(1))
+    (project / ASKS / name).write_bytes(body if isinstance(body, bytes) else body.encode("utf-8"))
+    code, out = run(project, capsys, "new", "decision", "a new one")
+    assert code == 0 and "written %s/CEO-51.md" % ASKS in out, out
+
+
+def test_new_names_its_number_where_the_page_says_which_is_next(project, capsys):
+    note = "note: this ask is CEO-%d; bring the page's line"
+    assert note % 1 not in run(project, capsys, "new", "decision", "a new one")[1]
+    put(project, "board/BOARD.md", PAGE % "An ID is never reused; the next is CEO-41.\n")
+    assert note % 42 in run(project, capsys, "new", "decision", "another one")[1]
+    assert note % 43 in run(project, capsys, "new", "decision", "a third one")[1]
 
 
 @pytest.mark.parametrize("kind, letters", [("decision", "AC"), ("decision", "BA"), ("decision", "BC"), ("action", "B")])
