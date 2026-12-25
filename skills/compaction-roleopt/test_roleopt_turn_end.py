@@ -23,16 +23,15 @@ import pytest
 
 from test_roleopt_gate1_shell import commit_file, shell
 from test_roleopt_gates import IDENT, SCRIPT, USABLE, G, _gauge, asst, g, gated, git, state_text  # noqa: F401
-# gate 3's own tests, collected here again: the fixture below runs each of them with the key set
+# gate 3's own tests, collected here again: the fixture below runs each of them with the key set. The two that name the
+# headings a file lacks are not here: with the key those are other headings (test_roleopt_hand_over.py)
 from test_roleopt_gates import (  # noqa: F401
     test_a_fault_in_gate_3_is_logged_said_once_and_lets_the_hand_over_through,
     test_a_missing_state_file_is_refused_and_logged_and_nothing_is_marked,
     test_a_role_may_name_its_own_headings, test_a_role_may_set_its_cap,
     test_a_state_file_far_over_its_cap_is_refused, test_a_state_file_not_committed_is_refused,
     test_a_state_file_older_than_the_warning_is_refused_until_it_is_written_again,
-    test_a_state_file_without_the_templates_headings_is_refused,
     test_each_log_line_carries_the_state_files_write_time,
-    test_every_reason_is_said_in_one_refusal_with_no_percent,
     test_the_gates_git_call_drops_inherited_git_variables,
     test_the_warning_time_survives_a_resume_and_a_compaction_clears_it,
     test_without_the_state_file_key_handed_off_is_todays)
@@ -522,6 +521,24 @@ def test_an_older_commit_does_not_take_the_place_of_a_newer_one(g: G) -> None:
     assert g.state('C5')['own_commit'] == newer
 
 
+@pytest.mark.parametrize('at', [10 ** 400, 1e300, float('inf'), float('nan'), [1]])
+def test_a_damaged_time_of_the_own_commit_counts_as_no_commit_and_the_next_one_replaces_it(g: G, at: Any) -> None:
+    working(g, 'C6')
+    old = time.time() - 100
+    os.utime(g.sfile, (old, old))
+    g.said('post-tool', 'C6', 210_000)
+    g.put('C6', {**g.state('C6'), 'own_commit': {'at': at, 'what': 'a commit'}})
+    write(g, 'C6', 'docs/b.md', used=210_000)
+    why = stop(g, 'C6')
+    assert OPEN in why and STATE not in why, 'the rest of the check goes on'
+    assert stop(g, 'C6') == '' and not g.named('C6', 'gate fault')
+    [h] = shell(g, 'C6', 'docs/a.md')
+    g.said('post-tool', 'C6', 210_000)
+    why = stop(g, 'C6')
+    assert STATE in why and h in why
+    assert not g.named('C6', 'gate fault')
+
+
 def test_both_reasons_come_in_one_refusal(g: G) -> None:
     working(g, 'C4')
     old = time.time() - 100
@@ -613,6 +630,54 @@ def test_a_checkout_whose_fault_changes_kind_is_said_once(
         assert main_in(mod, monkeypatch, capsys, 'stop', hook)[:2] == (0, '')
         said.append(g.said('prompt', 'D6', 90_000, prompt='go on'))
     assert ['gate 1 failed' in x for x in said] == [True, False, False]
+
+
+def test_each_checkout_git_cannot_read_is_named_the_folders_first(g: G) -> None:
+    working(g, 'F1')
+    first, second, third = (worktree(g, n) for n in ('one', 'two', 'three'))
+    for w in (first, second):
+        write(g, 'F1', w / 'a.md')
+        unreadable(w)
+    assert stop(g, 'F1') == ''
+    said = [g.said('prompt', 'F1', 90_000, prompt='go on')]
+    assert '(UnreadCheckout: .worktrees/two, .worktrees/one: OSError: git status exited' in said[0]
+    assert 'took those checkouts as having nothing open' in said[0]
+    assert stop(g, 'F1') == ''
+    said.append(g.said('prompt', 'F1', 90_000, prompt='go on'))
+    write(g, 'F1', third / 'a.md')
+    unreadable(third)
+    assert stop(g, 'F1') == '' == stop(g, 'F1')
+    said += [g.said('prompt', 'F1', 90_000, prompt='go on') for _ in range(2)]
+    assert ['gate 1 failed' in x for x in said] == [True, False, True, False], 'one that breaks later is said too'
+    assert '(UnreadCheckout: .worktrees/three, ' in said[2]
+
+
+def test_a_checkout_with_no_room_in_the_fault_line_is_said_at_the_next_stop(g: G) -> None:
+    working(g, 'F2')
+    trees = [worktree(g, c * 60) for c in 'abc']
+    for w in trees:
+        write(g, 'F2', w / 'a.md')
+        unreadable(w)
+    said = []
+    for _ in range(4):
+        assert stop(g, 'F2') == ''
+        said.append(g.said('prompt', 'F2', 90_000, prompt='go on'))
+    named = [x.split('(UnreadCheckout: .worktrees/')[1].split(' and 2 more: OSError')[0] for x in said[:3]]
+    assert sorted(named) == [c * 60 for c in 'abc']
+    assert 'gate 1 failed' not in said[3]
+
+
+def test_a_damaged_memory_of_what_was_said_says_it_again_and_no_more(g: G) -> None:
+    working(g, 'F3')
+    w = worktree(g)
+    write(g, 'F3', w / 'a.md')
+    unreadable(w)
+    g.put('F3', {**g.state('F3'), 'open_unread_said': [str(w), {}]})
+    said = []
+    for _ in range(2):
+        assert stop(g, 'F3') == ''
+        said.append(g.said('prompt', 'F3', 90_000, prompt='go on'))
+    assert ['.worktrees/x: ' in x for x in said] == [True, False]
 
 
 def test_checkouts_git_cannot_read_do_not_take_every_look(g: G) -> None:
