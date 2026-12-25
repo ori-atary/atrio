@@ -1,0 +1,88 @@
+# ATRIO: the project file
+
+As of 2026-12-25, 15:20, after commit `c885737d`. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+
+## Background
+ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
+
+## Assumptions and principles
+**Assumptions**
+- The model builds well alone.
+- It can't see its own blind spots, remember beyond one session, or say that the wrong thing is being built.
+
+**Principles**
+- The person holds the wheel.
+- Nothing new starts before the final word. "Stop" always counts.
+- Nobody approves their own code.
+- What the model does well alone needs no rule.
+
+## What
+**The people.** The CEO thinks and decides with the CTO. The Team Lead gets the work built. The Architect designs what is risky or hard. A fresh reader reads each code change.
+
+**The words.** The standard (`skills/atrio/STANDARD.md`) and one page for each role.
+
+**The programs.** The guard refuses what a role may not do. The merge tool lets a code change into `main` only with its review and its tests. The gauge hands a window's work over before its memory is full.
+
+**The board** (`board/`). Directives, tickets, reviews and each role's state. It outlives every session.
+
+**The sister projects.** The VS Code panel, which shows the CEO what waits for him; and the benchmark, which measures whether ATRIO helps.
+
+## So what
+**For the CEO.** He thinks freely, decides with understanding, and gets what he meant.
+
+**For the work.** What was decided, and why, outlives every session. A mistake meets a second pair of eyes before it reaches `main`.
+
+**What would prove us wrong.** He gets something other than he meant, corrects it often, or can't say what was built and why.
+
+## Now what
+**Decided**
+- The directive for 2.10 rules: a meeting, one final word, then the work (`decisions/2026-12-25-directive-atrio-2-10.md`).
+- Everything is a task: epics and tasks with tickets, one queue, one flow (`decisions/2026-12-25-directive-everything-is-a-task.md`). ATRIO 2.10 is the first epic, TE-1; VS Code follows as TE-2.
+- The new, shorter words for all roles have the CEO's yes. They bind after the main `/atrio` window, which has no date yet.
+- A task carries a size, no estimate.
+- Three roles stay, and the Team Lead may build, in a working copy only.
+- `/atrio-status` and the CEO page in VS Code stay. The command is designed and not finished.
+- ATRIO's own rules and every release need the CEO's second yes.
+- Version 3 only after much benchmarking. No benchmark data in public before ATRIO has improved.
+
+**Done for 2.10**
+- The meeting window is on `main`, and its hands were tied when it was opened live for the first time.
+- A program records each review (T-3). A program reads the tickets and checks them (T-11).
+- The Team Lead may build, the CTO may keep the CEO's page and this file, and further Team Leads can be opened: the lines are in, their first live use is not yet seen.
+
+**In work**
+- The search for private text before each merge (T-22), the two readers of risky work in the merge tool (T-6), a read-only key for the merge tool (T-24). T-5, on the end of a turn, is built and waits for its merge.
+
+**Next**
+- The first real meetings, the rest of TE-1 in the order of its ticket, then the main `/atrio` window with the new words, then the three benchmark bugs and a week of real use.
+
+**Open**
+- TE-1 has 21 tasks; the CEO approved it with ten. Are they too many for 2.10?
+- Do the new, much shorter words work? Nobody has worked by them yet.
+- Does ATRIO help, and on which work?
+- When may a stranger try it first?
+
+**Dropped**
+- ChatGPT as the fixed place to think: it doesn't know the code. It stays as an outside opinion.
+- Building everything into the VS Code panel first.
+
+**Not now**
+- GitHub issues or Jira as the home of the tickets.
+- The team engine, a program that ran the whole team by itself. It is not part of 2.10.
+- The long test, a new test of our own, the clean repository, the public trial.
+
+## What the code does not show
+*(At most 60 lines. A Team Lead reads it first. Whoever finds a line untrue tells the CTO.)*
+- **The main checkout is live.** Its guard, gauge and merge tool run in this repository's own windows the moment a merge lands. A fault there stops all three roles at once. So: build in a worktree, never switch the main checkout to a branch.
+- **The gauge runs in every project on the machine,** through the installed skill. A change to it needs the signing run before a release.
+- **The guard reads paths, not meaning.** It judges file tools exactly and shell commands as well as it can. It stops slips.
+- **The merge tool trusts the record, not the person:** the reader's answer with the exact head. One more commit of code on the branch, and the reading counts no longer.
+- **Several windows write in the same main checkout.** Another role's open file there is not yours: commit by path, never everything.
+- **A change to `board/` alone goes straight to `main`,** with `[skip ci]` in the subject. A change with code never does.
+- **The full test run takes long, and it is slower on Windows.** Run the tests of the place while you build, the whole once at the end.
+- **Tests that start or end processes have hurt the CEO's machine before.** They run in a container or on the public check.
+- **How Claude Code itself behaves changes from version to version.** What we rely on stands in `docs/harness-facts.md` with its version; anything else is a guess.
+- **Everything here is public,** commit messages and tickets too.
+
+## Where to look
+`docs/vision.md` for the why, `docs/architecture.md` for the rules of the build, `board/BOARD.md` for what waits and what runs, `board/briefs/tasks/` for the tickets (they move to `board/tasks/`), `board/decisions/` for the rest.
