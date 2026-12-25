@@ -5,6 +5,7 @@ network beyond a server on this computer, and no test waits: the clock is the st
 token: `no_machine_list` points the config folder elsewhere, and TOKEN is made up.
 """
 import email.message
+import gc
 import io
 import json
 import os
@@ -12,6 +13,7 @@ import sys
 import threading
 import traceback
 import urllib.error
+import warnings
 from http.server import BaseHTTPRequestHandler
 from socketserver import TCPServer
 from pathlib import Path
@@ -366,7 +368,7 @@ def test_an_error_answer_is_the_limit_or_unread(monkeypatch, code, headers, expe
         sent = email.message.Message()
         for key, value in headers.items():
             sent[key] = value
-        raise urllib.error.HTTPError(request.full_url, code, "no", sent, None)
+        raise urllib.error.HTTPError(request.full_url, code, "no", sent, io.BytesIO())
     monkeypatch.setattr(mg.urllib.request, "urlopen", fail)
     with pytest.raises(expected):
         mg.Asker(print)(mg.API)
@@ -536,11 +538,17 @@ def test_an_address_that_is_not_the_api_does_not_get_the_token(token_file, monke
 def test_an_error_never_holds_the_token(token_file, server, monkeypatch, answer):
     """Also when the server sends the token back in its answer."""
     api, said = as_api(monkeypatch, server(answer)), []
-    with pytest.raises(mg.Unread) as caught:
-        mg.Asker(said.append)(api.url + "/x")
+    with warnings.catch_warnings(record=True) as warned:
+        warnings.simplefilter("always")
+        with pytest.raises(mg.Unread) as caught:
+            mg.Asker(said.append)(api.url + "/x")
+        text = "".join(traceback.format_exception(caught.type, caught.value, caught.tb))
+        texts = [str(caught.value), repr(caught.value), text]
+        del caught
+        gc.collect()  # an error that was left open warns when it goes
     assert api.asked[0][1] == "Bearer " + TOKEN
-    no_token_in(str(caught.value), repr(caught.value), *said,
-                "".join(traceback.format_exception(caught.type, caught.value, caught.tb)))
+    assert not [str(w.message) for w in warned if "HTTPError" in str(w.message)]
+    no_token_in(*texts, *said, *(str(w.message) for w in warned))
 
 
 @pytest.mark.parametrize("refused", [False, True], ids=["taken", "refused"])

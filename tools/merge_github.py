@@ -100,6 +100,7 @@ class Asker:
                     self._say_limit(answer.headers)
                 data = json.loads(answer.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
+            exc.close()  # left open, Python may print a warning with its text, which can hold what the server sent
             wait_for = _limit_seconds(exc)
             if wait_for is None and signed and exc.code in (401, 403):  # 403: a token the owner's rules shut out
                 self._token = None
