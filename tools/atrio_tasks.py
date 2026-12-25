@@ -172,6 +172,8 @@ class Ticket:
                 self.faults.append(("header", "line %d is not `key: value`" % at))
             elif match.group(1) in self.head:
                 self.faults.append((match.group(1), "stands twice in the header"))
+            elif match.group(1) not in KNOWN and match.group(1).lower() in KNOWN:  # else `Waits:` would stop nothing
+                self.faults.append((match.group(1), "is written `%s:`" % match.group(1).lower()))
             else:
                 self.head[match.group(1)] = (match.group(2) or "").strip()
         part = None

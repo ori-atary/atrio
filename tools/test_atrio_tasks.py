@@ -618,9 +618,10 @@ def test_a_shallow_clone_makes_no_ticket(world, capsys, tmp_path):
     assert code == 1 and "shallow clone" in out
 
 
-def test_git_that_cannot_start(world, capsys, monkeypatch):
+@pytest.mark.parametrize("why", [FileNotFoundError("git"), subprocess.TimeoutExpired("git", 30)], ids=["none", "slow"])
+def test_git_that_cannot_start_or_end(world, capsys, monkeypatch, why):
     def gone(*args, **kwargs):
-        raise FileNotFoundError("git")
+        raise why
 
     monkeypatch.setattr(at.atrio_paths, "run_git", gone)
     code, out = run(world, capsys, "new", "task", "A thing")
@@ -1141,11 +1142,12 @@ UNSURE = [
     (working("T-4").replace("state: in work", "state in work"), "T-4: its header cannot be read for certain"),
     (working("T-4").replace("state: in work", "state: planned\nstate: in work"), "T-4: its header cannot be read"),
     (full("T-4", state="In work"), "T-4: its header cannot be read for certain"),
+    (working("T-4", Waits="stopped: by hand"), "T-4: its header cannot be read for certain"),
     (b"", "T-4: its header cannot be read for certain"),
 ]
 
 
-@pytest.mark.parametrize("data, why", UNSURE, ids=["no seat", "TL", "cto", "no area", "line", "twice", "case", "empty"])
+@pytest.mark.parametrize("data, why", UNSURE, ids=["no seat", "TL", "cto", "no area", "line", "twice", "case", "key", "empty"])
 def test_nothing_is_taken_beside_a_task_in_doubt(desk, capsys, data, why):
     desk.put("TE-1/T-4.md", data)
     refused(desk, capsys, why, "take", "T-1")
