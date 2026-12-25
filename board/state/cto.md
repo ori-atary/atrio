@@ -38,7 +38,7 @@ Last event covered: 2026-12-25 02:47 local. **THE DIRECTIVE FOR 2.10 IS SHIPPED,
 8. **Later, with him:** fresh role windows; this machine's skills; item 170; `docs/vision.md`; the first outside user; the launch.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next `atrio-20261225-2/cto/3`, `atrio-20261225-1/cto/10`, `atrio-20261223-1/cto/51`, `atrio-20261224-3/cto/7`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/3` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
+- **TL** ("Atrio team lead orchestration"): next `atrio-20261225-2/cto/3`, `atrio-20261225-1/cto/11`, `atrio-20261223-1/cto/51`, `atrio-20261224-3/cto/7`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/3` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
 - **Architect** ("Atrio architect agent"): next `-22/cto/98`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/83`, `atrio-20261224-2/cto/11`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
