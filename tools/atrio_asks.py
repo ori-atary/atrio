@@ -55,15 +55,16 @@ _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
 _NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
 _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
 # A used number: every `CEO-<n>`, in any case and whatever stands beside it, and the numbers of a range or list that
-# begins with one ("CEO-35-40", "CEO-35, 36 and 40"), each of at most four digits and no full date. What is counted
-# wrongly leaves a gap, which does no harm; a second use does. The dashes are escapes, for the merge tool's allowed text.
+# begins with one ("CEO-35-40", "CEO-35, 36 and 40") where they are no full date. Five or more digits are a date or
+# a brief's name ("atrio-ceo-20261211"), never an ask. What is counted wrongly leaves a gap, which
+# does no harm; a second use does. The dashes are escapes, for the merge tool's allowed text.
 _DATE = (r"(?:[12][0-9]{3}(?P<a>[-./])[01]?[0-9](?P=a)[0-3]?[0-9]"
          r"|[0-3]?[0-9](?P<b>[-./])[0-3]?[0-9](?P=b)[12][0-9]{3})(?![0-9])")
 _MARKS = r"[\s*_`~\"'()\[\]#]*"
 _JOIN = r"(?:[-,;:/&+\u2010-\u2015\u2212\u2026]|\.(?=\.)|(?<=\.)\.(?!\.)|and|or|to|through|thru|until|till|up|plus)"
-_USED = re.compile(r"CEO-([0-9]+)((?:(?:%s%s)+%s(?!%s)[0-9]{1,4}(?![0-9]))*)"
+_USED = re.compile(r"CEO-([0-9]{1,4})(?![0-9])((?:(?:%s%s)+%s(?!%s)[0-9]{1,4}(?![0-9]))*)"
                    % (_MARKS, _JOIN, _MARKS, _DATE), re.I)
-_NEXT = re.compile(r"\bnext\b[^.]{0,30}?\bis\W{1,9}CEO-[0-9]+", re.I)
+_NEXT = re.compile(r"\bnext\b[^.]{0,30}?\bis\W{1,9}CEO-[0-9]{1,4}(?![0-9])", re.I)
 _OPTION = re.compile(r"- ([A-Z]): (.*)\Z")
 _HEADER = re.compile(r"CEO answers \(([^()]+)\): ([0-9]+) of ([0-9]+) open\Z")
 _ENTRY = re.compile(r"(CEO-[1-9][0-9]*) r([1-9][0-9]*): ([A-Z]|words)\Z")

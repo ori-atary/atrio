@@ -138,7 +138,8 @@ def test_new_takes_the_number_after_the_highest_closed_ones_too_and_never_overwr
     ("CEO-35, 36 and 40 are answered.", 41), ("CEO-35, 36, and\n40.", 41), ("CEO-35/36/40", 41), ("CEO-35...40", 41),
     ("CEO-35 up to 40", 41), ("CEO-40, 36 and 35", 41), ("CEO-35 to 9999", 10000), ("CEO-35 to 12345", 36),
     ("CEO-3 to 2026-12-23 it waited.", 4), ("CEO-3-2026-12-23.md", 4), ("CEO-3, 23.12.2026", 4),
-    ("CEO-3, 20261223", 4), ("The brief atrio-ceo-20261211 is done.", 20261212), ("The CEO has 40 asks.", 1)])
+    ("CEO-3, 20261223", 4), ("The brief atrio-ceo-20261211 is done.", 1),
+    ("The brief atrio-ceo-20261211-2 is done.", 1), ("atrio-ceo-20261211-2, CEO-40 and CEO-7", 41), ("The CEO has 40 asks.", 1)])
 def test_new_takes_a_number_above_every_one_the_page_holds(project, capsys, line, n):
     put(project, "board/BOARD.md", PAGE % "" + "\n" + line + "\n")
     code, out = run(project, capsys, "new", "decision", "a new one")
