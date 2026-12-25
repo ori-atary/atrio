@@ -252,7 +252,7 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
 
 | # | Gate | Where it acts | What it holds | How it is cleared |
 |---|---|---|---|---|
-| 1 | The turn's end | the Stop hook | a turn does not end while the state file is older than the turn's newest record (a sent message, a spawn, a write of a project file, a commit of this seat's made in a shell) | write the state file. It blocks once for each record; a second stop on the same record ends the turn and is logged as a miss |
+| 1 | The turn's end | the Stop hook | a turn does not end while the state file is older than the turn's newest record (a sent message, a spawn, a write of a project file, a commit of this seat's made in a shell). With the words of 2.10 it holds something else (below) | write the state file. It blocks once for each record; a second stop on the same record ends the turn and is logged as a miss |
 | 2 | The compaction | the pre-compact hook, run with `--may-hold` | an automatic compaction during a turn, past the short-step line and before `handed-off`, is held | run the hand-over. After 10 holds every try of that cycle passes and is logged as a miss. An idle compaction is never held |
 | 3 | The hand-over | the `handed-off` command | it refuses a state file that is missing, written before the short-step line, without the template's headings, over 1.5 times its cap, or not committed | mend the file and run the command again |
 | 4 | The spawn | the pre-tool hook, on the agent tool only | from the short-step line to `handed-off`: no spawn for a TL, and none for another seat while its state file is older than that line | `handed-off`; for the other seats, a current state file |
@@ -282,6 +282,30 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   without the seat's name ("boots again as /<p>-tl"). In the window that holds the named seat this keeps the seat. In
   a new window, type the command with the name: without it, it takes the plain seat. The mend waits for the next
   release that is signed.
+- **Gate 1 with the words of 2.10** (ticket T-5). A project switches it on with `"words": "2.10"` at the top of
+  `.claude/roleopt.json`. Without the key gate 1 is the one in the table; any other value counts as absent, and `status`
+  says so. No project has the key yet, and no window was seen running with it. As before, it acts only for a role with a
+  `state_file`. With the key:
+  - **The open work.** The gauge keeps the path and the time of each file the role writes in the project with a file
+    tool. At a turn's end it asks git about the checkouts those files lie in, and a turn does not end while something is
+    not committed. In the main checkout only the role's own files count, since the other roles write there too; a
+    worktree is looked at whole. Ignored files do not count. The way out is a commit, or taking the change back.
+  - **The state file** is asked for only when the last reading is over 200,000 tokens, from where an idle window is
+    compacted by itself, and a commit of the role's own in the main checkout is newer than the file. A sent message or
+    a spawn no longer asks for it. The hand-over (gate 3) is as strict as without the key.
+  - **Once.** Each reason blocks once, until something is written or committed anew; then the turn ends and the log
+    holds a `gate miss`, which `check` shows.
+  - **A fault** of git (missing, slower than 3 seconds, a checkout it cannot read) is said once. That checkout then
+    counts as having nothing open, and the rest of the check goes on. Known limit: on Windows, when git itself has
+    started a child that holds its output open (such as a `core.fsmonitor` program), the 3 seconds do not end the wait;
+    the hook's own time limit does, and nothing is said.
+    At most three checkouts are asked at one turn's end: first those with a write not yet asked about, the newest
+    first. When there were more, the log holds a line `checkouts left`, and the others wait for a later turn.
+  - **Named limits.** A file in the main checkout that only a shell command changed is not seen, nor is a worktree
+    touched by shell alone. A file that is never to be committed is asked about once after each change; in a worktree,
+    once after each write of the role's there. A role that began a file and gave the worktree to an agent is asked
+    once about the agent's open work. A commit that another Team Lead makes in the main checkout while a shell command
+    of this role runs may count as its own: above 200,000 tokens that costs one needless update.
 - **The hook entries.** Gate 1 needs a Stop entry, and a third PreToolUse entry (`Bash|PowerShell`) to see a
   commit made in a shell: a project keeps today's gate 1 until its settings have the shell entry. Gates 4 and 5 need
   two PreToolUse entries, on the agent tool and the read tool. None of the three is on `*`; gate 2 needs the PreCompact entry in its new form. `/compaction-roleopt`

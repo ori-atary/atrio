@@ -47,6 +47,9 @@ a key of the role in .claude/roleopt.json; with no key a role behaves as before:
     post-tool hook); one block for each record, and
     none while `stop_hook_active`. A later stop with that record still newer than the state file lets the turn end
     and is logged as `gate miss`, which `check` shows. A stop that ends the turn closes its records.
+    With `"words": "2.10"` at the top of .claude/roleopt.json (any other value counts as absent) gate 1 asks for
+    something else (ticket T-5; gate1_words): a turn does not end while a file this role wrote with a file tool is
+    not committed, and the state file is asked for only above STATE_ASKED_OVER tokens, after a commit of the role's own.
   - gate 2, the pre-compact hook run with --may-hold: an automatic compaction during a turn, past the short-step line
     and before `handed-off`, is held (exit HOLD_EXIT, which the entry maps to the harness's exit 2) at most
     GATE2_HOLDS times; then each try of that cycle is let through and logged as `gate miss`, until the count clears
@@ -150,6 +153,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 from typing import Any, cast
 
 Json = dict[str, Any]
@@ -309,6 +313,15 @@ SHELL_GIT_TIMEOUT_S = 3  # each git call around a shell call; one takes a few te
 SHELL_KEEP_S = 6 * 3600  # a pre-tool snapshot whose post-tool hook never came (a refused call) is dropped after this
 SHELL_KEEP_N = 32  # and only the newest this many snapshots are kept
 SHELL_LOG_MAX = 50  # the most commits one shell call's range is read for
+# Gate 1 with the words of 2.10 (ticket T-5): the project's switch, a key at the top of .claude/roleopt.json. Without it,
+# or with another value, gate 1 is the one above.
+WORDS_KEY, WORDS = 'words', '2.10'
+# Over this reading the state file is asked for at a turn's end: from 200,000 tokens an idle window is compacted by
+# itself (the harness's default threshold, docs/harness-facts.md), and the state file is what it boots from.
+STATE_ASKED_OVER = 200_000
+CHECKOUTS_MAX = 3  # the checkouts asked at one turn's end, one git call each: 9 s at most, inside the hook's 15
+OPEN_NAMED = 5  # the files a refusal names; the rest are counted
+PATHSPEC_CHARS = 20_000  # over this git is asked for the whole checkout: a Windows command line ends at 32,767
 # Gate 5 sizes a read before it runs from the bytes of the lines it asks for, and LINE_BYTES for each line, the number
 # the Read tool puts before it. Two bytes a token is on the safe side for most text, not all: of 362 large requests
 # measured the median was 2.44 and about nine in ten were at 2.03 or more, so three was under the real cost (consult
@@ -1274,17 +1287,22 @@ def gauge_git(args: list[str], cwd: str, timeout: float = GIT_TIMEOUT_S) -> subp
                    timeout=timeout, check=False)
 
 
-def committed(path: str, timeout: float = GIT_TIMEOUT_S) -> bool:
-    """Whether the file is committed as it stands: tracked, with no change staged or not. Raises when git cannot say."""
+def git_status(args: list[str], cwd: str, timeout: float) -> bytes:
+    """What `git status --porcelain` prints with `args`. Raises when git cannot say."""
     # --no-optional-locks: a read-only status takes no index lock, so it cannot collide with the seat's own git call
-    # --ignored: an ignored file is not committed; --untracked-files=all: an untracked file is listed even where the
-    # repository's status.showUntrackedFiles is no
-    r = gauge_git(['--no-optional-locks', 'status', '--porcelain', '--ignored', '--untracked-files=all', '--', os.path.basename(path)],
-                  os.path.dirname(path), timeout)
+    r = gauge_git(['--no-optional-locks', 'status', '--porcelain', *args], cwd, timeout)
     if r.returncode:
         err = r.stderr.decode('utf-8', 'replace').strip().splitlines()
         raise OSError(f'git status exited {r.returncode}' + (f': {err[0][:120]}' if err else ''))
-    return not r.stdout.strip()
+    return r.stdout
+
+
+def committed(path: str, timeout: float = GIT_TIMEOUT_S) -> bool:
+    """Whether the file is committed as it stands: tracked, with no change staged or not. Raises when git cannot say."""
+    # --ignored: an ignored file is not committed; --untracked-files=all: an untracked file is listed even where the
+    # repository's status.showUntrackedFiles is no
+    return not git_status(['--ignored', '--untracked-files=all', '--', os.path.basename(path)], os.path.dirname(path),
+                          timeout).strip()
 
 
 def heading_key(line: str) -> str:
@@ -1292,9 +1310,9 @@ def heading_key(line: str) -> str:
     return t[2:] if t.startswith('a ') else t[4:] if t.startswith('the ') else t
 
 
-def gate_fault(st: Json, sid: str, role: str, gate: int, e: BaseException) -> str | None:
+def gate_fault(st: Json, sid: str, role: str, gate: int, e: BaseException, going_on: str = '') -> str | None:
     """A fault inside a gate: logged, kept in the state, and its line returned once per fault per session. The gate
-    then lets the call through (every gate fails open)."""
+    then lets the call through (every gate fails open), or goes on as `going_on` says."""
     why = f'gate {gate} failed ({type(e).__name__}: {e})'[:WHY_MAX]
     st['last_fault'] = {'at': time.time(), 'why': why}
     said = log_event(st, sid, role, 'gate fault', {'gate': gate, 'why': why})
@@ -1302,7 +1320,8 @@ def gate_fault(st: Json, sid: str, role: str, gate: int, e: BaseException) -> st
     if st.get('gate_fault_said') == sig:
         return said
     st['gate_fault_said'] = sig
-    return '\n'.join(x for x in (fault_line(role or 'gauge', why, f'Gate {gate} let the call through.'), said) if x)
+    return '\n'.join(x for x in (fault_line(role or 'gauge', why, going_on or f'Gate {gate} let the call through.'),
+                                 said) if x)
 
 
 def gate3(st: Json, role: str) -> tuple[str, list[str]]:
@@ -1475,10 +1494,33 @@ def inside(root: str, path: str) -> bool:
         return False
 
 
+def words_on(root: str) -> bool:
+    """Whether the project has switched gate 1 to the words of 2.10."""
+    return bool(root) and read_json(os.path.join(root, '.claude', 'roleopt.json')).get(WORDS_KEY) == WORDS
+
+
+def project_path(root: str, path: str) -> str | None:
+    """The file's real path when it lies in the project, else None. Both are resolved (a link, /private in front of
+    /var, a short Windows name); where the file system takes another letter case and resolving keeps it, the folders
+    above the file are compared with the project folder itself."""
+    top, real = os.path.realpath(root), os.path.realpath(os.path.join(root, path))
+    if inside(top, real):
+        return real
+    d = os.path.dirname(real)
+    while d != os.path.dirname(d):
+        with contextlib.suppress(OSError):
+            if os.path.samefile(d, top):
+                return real
+        d = os.path.dirname(d)
+    return None
+
+
 def note_record(st: Json, hook: Json, root: str, sfile: str) -> None:
     """Gate 1's note, from a post-tool hook: the time of the newest call that makes a record or changes the work in
     flight, by its tool: a sent message, a spawn, a write of a file in the project other than the state file, or a
-    commit of this seat's made in a shell (shell_record). Raises on a fault."""
+    commit of this seat's made in a shell (shell_record). With the words of 2.10 it keeps two things more: each file
+    a file tool wrote in the project, the state file too, with its time (`wrote`), and the newest commit by itself
+    (`own_commit`), which a later message does not replace. Raises on a fault."""
     name = str(hook.get('tool_name') or '')
     ti: Any = hook.get('tool_input')
     fp: Any = cast(Json, ti).get('file_path') or cast(Json, ti).get('notebook_path') if isinstance(ti, dict) else None
@@ -1496,8 +1538,12 @@ def note_record(st: Json, hook: Json, root: str, sfile: str) -> None:
         old_at: Any = cast(Json, old).get('at') if isinstance(old, dict) else None
         if rec and not (isinstance(old_at, (int, float)) and old_at > rec['at']):
             st['record'] = rec
+        if rec and words_on(root) and rec['at'] >= times(st.get('own_commit')).get('at', 0.0):
+            st['own_commit'] = rec
     if what:
         st['record'] = {'at': time.time(), 'what': what[:WHY_MAX]}
+    if name in WRITE_TOOLS and isinstance(fp, str) and fp and words_on(root) and (real := project_path(root, fp)):
+        st['wrote'] = {**times(st.get('wrote')), real: time.time()}
 
 
 # A commit made in a shell (gate 1; consult atrio-20261218-1, its forward line of 2026-12-19, and ruling 83). The
@@ -1512,16 +1558,22 @@ def note_record(st: Json, hook: Json, root: str, sfile: str) -> None:
 # worktree or via `git -C`, a commit followed by a branch switch back in the same call, a snapshot lost when the state
 # lock is busy.
 
-def in_git_repo(root: str) -> bool:
-    """A cheap check before any git call: a `.git` (a directory, or a file in a worktree) in the root or above it."""
-    d = os.path.abspath(root)
+def checkout_of(folder: str) -> str | None:
+    """The nearest folder, from this one upward, that holds a `.git` (a directory, or a file in a worktree)."""
+    d = os.path.abspath(folder)
     while True:
         if os.path.exists(os.path.join(d, '.git')):
-            return True
+            return d
         up = os.path.dirname(d)
         if up == d:
-            return False
+            return None
         d = up
+
+
+def in_git_repo(root: str) -> bool:
+    """A cheap check before any git call: a `.git` in the root or above it."""
+    return checkout_of(root) is not None
+
 
 def git_head(root: str) -> str | None:
     """HEAD's commit when HEAD is on a branch; None when it is unborn or detached, or git cannot say. Never raises."""
@@ -1655,6 +1707,162 @@ def record_after(st: Json, sfile: str, since: float = 0.0) -> Json | None:
     return cast(Json, rec) if not os.path.isfile(sfile) or os.path.getmtime(sfile) < at else None
 
 
+# Gate 1 with the words of 2.10 (ticket T-5). THE NAMED LIMITS: a file of the main checkout that only a shell command
+# changed is not seen, nor a worktree touched by shell alone; a file never to be committed is asked about once after each
+# change; a role that began a file and gave the worktree to an agent is asked once about the agent's open work.
+
+def times(v: Any) -> dict[str, float]:
+    """A table of names and times from the state; what is no such pair (no name, a name with a NUL, a number no clock
+    gives) is left out."""
+    return {k: float(t) for k, t in cast(Json, v).items() if k and '\0' not in k and isinstance(t, (int, float))
+            and abs(t) <= sys.float_info.max} if isinstance(v, dict) else {}
+
+
+class UnreadCheckout(Exception):
+    """A checkout that could not be looked at. One kind for every cause, so that it is said once (gate_fault)."""
+
+
+Work = tuple[list[tuple[str, float, list[str]]], dict[str, float], int, dict[str, str]]
+
+
+def own_worktree(top: str, root: str) -> bool:
+    """Whether the checkout is a worktree beside the one the project folder lies in. In that one the other roles write
+    too, and a submodule or a nested repository is taken as shared as well: there only the role's own files count."""
+    home = checkout_of(os.path.realpath(root))
+    if home and os.path.samefile(top, home) or not os.path.isfile(os.path.join(top, '.git')):
+        return False
+    with open(os.path.join(top, '.git'), 'rb') as f:
+        return b'/worktrees/' in f.read().replace(b'\\', b'/')
+
+
+def open_files(top: str, own: dict[str, float], whole: bool) -> list[str]:
+    """What is not committed in the checkout: the role's `own` files, the newest first, and with `whole` every other
+    changed or new file after them. An ignored file does not count. Raises when git cannot say."""
+    def key(name: str) -> str:
+        return unicodedata.normalize('NFC', name).casefold()
+    names = {p: os.path.relpath(p, top).replace(os.sep, '/') for p in sorted(own, key=lambda p: -own[p])}
+    # icase: a file tool may have been given another letter case than git holds; `same` then tells two files apart
+    specs = [] if whole else [f':(top,literal,icase){n}' for n in names.values()]
+    out = git_status(['-z', '--untracked-files=all', '--no-renames', '--',
+                      *(specs if sum(map(len, specs)) < PATHSPEC_CHARS else [])], top, SHELL_GIT_TIMEOUT_S)
+    found = [os.fsdecode(x[3:]) for x in out.split(b'\0') if len(x) > 3]
+    by_key: dict[str, list[str]] = {}
+    for n in found:
+        by_key.setdefault(key(n), []).append(n)
+
+    def same(p: str, n: str) -> bool:
+        try:
+            return names[p] == n or os.path.samefile(p, os.path.join(top, n))
+        except OSError:  # one of them is gone
+            return False
+    mine: dict[str, str] = {}
+    for p in names:
+        for n in by_key.get(key(names[p]), []):
+            if same(p, n):
+                mine.setdefault(n, p)  # two spellings of one file: the newer write counts
+    others = [os.path.normpath(os.path.join(top, n)) for n in found if n not in mine] if whole else []
+    return list(mine.values()) + others
+
+
+def open_work(st: Json, root: str) -> Work:
+    """What the role wrote and has not committed: for each checkout asked that is not clean, (its folder, the time of the
+    newest write that counts, the open files); the list of written files as it stands after the look; how many checkouts
+    were left for a later turn; and each checkout that could not be looked at, with the reason: its files stay on the
+    list, and the others are judged. No git runs when the list is empty. Changes nothing."""
+    groups: dict[str, dict[str, float]] = {}
+    for p, at in times(st.get('wrote')).items():
+        if (top := checkout_of(os.path.dirname(p))):  # a file in no repository has nowhere to be committed
+            groups.setdefault(top, {})[p] = at
+    asked, failed = times(st.get('open_asked')), times(st.get('open_failed'))
+
+    def turn(t: str) -> tuple[int, float]:
+        """First a write not yet asked about, the newest first; then what could not be read since its newest write, the
+        longest ago first, so that a few such checkouts do not take every look; then what was asked about."""
+        newest = max(groups[t].values())
+        if newest <= asked.get(t, 0.0):
+            return 2, -newest
+        return (1, failed[t]) if failed.get(t, 0.0) >= newest else (0, -newest)
+    order = sorted(groups, key=turn)
+    left = {p: at for t in order[CHECKOUTS_MAX:] for p, at in groups[t].items()}
+    found: list[tuple[str, float, list[str]]] = []
+    unread: dict[str, str] = {}
+    for top in order[:CHECKOUTS_MAX]:
+        own = groups[top]
+        try:
+            whole = own_worktree(top, root)
+            files = open_files(top, own, whole)
+        except Exception as e:  # noqa: BLE001 - one checkout's fault does not hide the others
+            unread[top] = f'{type(e).__name__}: {e}'
+            left.update(own)
+            continue
+        if not files:
+            continue
+        kept = {p: own[p] for p in files if p in own}
+        newest = max((own if whole else kept).values())
+        # a worktree whose open files are all the shell's keeps one on the list, so that it is looked at until clean
+        left.update(kept or {files[0]: newest})
+        found.append((top, newest, files))
+    return found, left, max(0, len(order) - CHECKOUTS_MAX), unread
+
+
+def gate1_words(st: Json, sid: str, role: str, spec: Json, root: str, sfile: str, again: bool, why: list[str],
+                work: Work) -> None:
+    """Gate 1's reasons with the words of 2.10, added to `why`: the open work (open_work), and the state file when the
+    last reading is over STATE_ASKED_OVER and a commit of the role's own is newer than it. Each is said once for each
+    newest write, or commit; after that, or under `again`, it lets the turn end and is logged as a miss, once.
+    A checkout that could not be read counts as having nothing open, and is said once."""
+    found, st['wrote'], more, unread = work
+    asked, missed = times(st.get('open_asked')), times(st.get('open_missed'))
+    if more:
+        say_later(st, log_event(st, sid, role, 'checkouts left', {'gate': 1, 'call': 'stop', 'left': more}, say=False))
+    new = [x for x in found if not again and x[1] > asked.get(x[0], 0.0)]
+    held = [x for x in found if x not in new]
+    top = os.path.realpath(root)
+    if unread:
+        names = '; '.join(f'{os.path.relpath(t, top)}: {e}'.replace(os.sep, '/') for t, e in unread.items())
+        say_later(st, gate_fault(st, sid, role, 1, UnreadCheckout(names),
+                                 'Gate 1 took that checkout as having nothing open.'))
+
+    def named(some: list[tuple[str, float, list[str]]]) -> tuple[list[str], int]:
+        files = [f for x in some for f in x[2]]
+        return [os.path.relpath(f, top).replace(os.sep, '/') for f in files[:OPEN_NAMED]], len(files)
+    if new:
+        files, n = named(new)
+        why.append('work of yours is not committed: ' + ', '.join(files)
+                   + (f' and {n - len(files)} more' if n > len(files) else '')
+                   + ': commit it on its branch, or take it back, but leave a file an agent is still working on')
+    rec = record_after({'record': st.get('own_commit')}, sfile) if (saved_reading(st) or 0) > STATE_ASKED_OVER else None
+    done = times({'at': st.get('blocked_for')}).get('at', 0.0)
+    ask = rec is not None and not again and rec['at'] > done
+    if rec and ask:
+        st['blocked_for'] = rec['at']
+        st.pop('missed_for', None)
+        why.append(f'your state file {spec["state_file"]} is older than your own work ({rec.get("what")} at '
+                   f'{clock(rec["at"])}) and this window is over {STATE_ASKED_OVER} tokens: bring it up to date in '
+                   'place, commit and push it')
+    for x in new:
+        asked[x[0]] = x[1]
+        missed.pop(x[0], None)  # an unblocked miss before the block does not hide the one after it
+    if not why:  # a stop that is blocked has let nothing through
+        for x in held:
+            if x[1] > missed.get(x[0], 0.0):
+                files, n = named([x])
+                say_later(st, log_event(st, sid, role, 'gate miss', {
+                    'gate': 1, 'call': 'stop', 'open': n, 'files': files, 'blocked': x[1] <= asked.get(x[0], 0.0)},
+                    say=False))
+                missed[x[0]] = x[1]
+        if rec and rec['at'] > times({'at': st.get('missed_for')}).get('at', 0.0):
+            say_later(st, log_event(st, sid, role, 'gate miss', {
+                'gate': 1, 'call': 'stop', 'record': rec.get('what'), 'blocked': rec['at'] <= done}, say=False))
+            st['missed_for'] = rec['at']
+    # a checkout with nothing left on the list is forgotten
+    tops = {checkout_of(os.path.dirname(p)) for p in st['wrote']}
+    st['open_asked'] = {k: v for k, v in asked.items() if k in tops}
+    st['open_missed'] = {k: v for k, v in missed.items() if k in tops}
+    failed = {**times(st.get('open_failed')), **dict.fromkeys(unread, time.time())}
+    st['open_failed'] = {k: v for k, v in failed.items() if k in tops}
+
+
 def clock(t: Any) -> str:
     return datetime.datetime.fromtimestamp(float(t), datetime.timezone.utc).strftime('%H:%M:%S UTC')
 
@@ -1666,9 +1874,13 @@ def gate1(st: Json, sid: str, role: str, spec: Json, root: str, again: bool = Fa
     boot (`boot_blocked`, cleared when a boot starts); a later stop in that boot lets the turn end and logs a
     miss. A record blocks once (`blocked_for` keeps its time, so this holds with or without the flag): a stop that
     finds it still newer than the state file after its block, or under the flag, lets the turn end and logs a miss,
-    when nothing else blocks that stop. Raises on a fault."""
+    when nothing else blocks that stop. With the words of 2.10 gate1_words() takes the place of the record's reason.
+    Raises on a fault."""
     why: list[str] = []
     boot_let = 0
+    sfile = state_file_of(root, spec)
+    # looked at first: a fault in it must not use up the boot's one block
+    work = open_work(st, root) if sfile and words_on(root) else None
     if spec.get('boot_gate') is True and st.get('cycle') == 'booting':
         miss = boot_missing(st, sid, role)  # a log that cannot answer raises: the gate's fault lets the turn end
         if miss and (again or st.get('boot_blocked')):
@@ -1676,8 +1888,9 @@ def gate1(st: Json, sid: str, role: str, spec: Json, root: str, again: bool = Fa
         elif miss:
             st['boot_blocked'] = True
             why.append('the boot is not done: ' + '; '.join(miss) + '; then run booted')
-    sfile = state_file_of(root, spec)
-    rec = record_after(st, sfile, float(st.get('stop_at') or 0)) if sfile else None
+    if sfile and work:
+        gate1_words(st, sid, role, spec, root, sfile, again, why, work)
+    rec = record_after(st, sfile, float(st.get('stop_at') or 0)) if sfile and not work else None
     if rec:
         done: Any = st.get('blocked_for')
         blocked = isinstance(done, (int, float)) and rec['at'] <= done
@@ -2770,6 +2983,10 @@ def status(args: list[str]) -> int:
                    f'{NAMES["compaction"]} {ln.get("compaction")}, {NAMES["setting"]} {ln.get("setting")} '
                    f'({NAMES["gap"]} {ln.get("gap")})'
                    + (' | BELOW THE FLOOR' if ln.get('below_floor') else ''))
+    cfg = read_json(os.path.join(shell_root(st), '.claude', 'roleopt.json'))
+    if WORDS_KEY in cfg and cfg[WORDS_KEY] != WORDS:
+        lines_s += (f' | "{WORDS_KEY}" in .claude/roleopt.json is {json.dumps(cfg[WORDS_KEY])[:40]}, not "{WORDS}": '
+                    'it counts as absent')
     print(f'roleopt status: {"UNHEALTHY " + "; ".join(bad) if bad else "OK"} | session {sid[:8]} '
           f'role {st.get("role")} | state {st.get("cycle") or "not yet logged"} | hooks {modes} | {reading} | '
           f'{capacity_s} | {fault_s}{lines_s}')
@@ -3041,6 +3258,11 @@ def _check(args: list[str]) -> None:
             n = d.get('missing')
             return (f'; a turn let end during an open boot ({n} check{"" if n == 1 else "s"} missing, gate 1) '
                     f'at {m.get("at")}')
+        if d.get('gate') == 1 and d.get('open'):
+            n = d.get('open')
+            return (f'; a turn let end with {n} file{"" if n == 1 else "s"} not committed, '
+                    f'{"after its block" if d.get("blocked") else "unblocked: a stop hook kept the turn going"} '
+                    f'(gate 1) at {m.get("at")}')
         if d.get('gate') == 1:
             return (f'; a turn let end with its state file older than its record ({d.get("record")}), '
                     f'{"after its block" if d.get("blocked") else "unblocked: a stop hook kept the turn going"} '
