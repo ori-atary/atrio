@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 07:27 UTC: **booted again in place after the compaction; the log is on `main` (97fa0995) and its first page is written; request 1 PASSED again and its merge runs; two readers of the private search run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3. **After request 1 is on `main`, NO merge starts until the CTO says that the CEO's short window is done (`/cto/14`); he waits for my line that it is in (told: about 09:00 UTC).**
+Last event covered: 2026-12-25 07:28 UTC: **booted again in place after the compaction; the log is on `main` (97fa0995) and its first page is written; request 1 PASSED again and its merge runs; two readers of the private search run.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new beside briefs `atrio-20261225-1` and `-2`. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3. **After request 1 is on `main`, NO merge starts until the CTO says that the CEO's short window is done (`/cto/14`); he waits for my line that it is in (told in `/tl/14`: about 08:20 UTC).**
 
 **Owed to the CTO: one line when request 1 is on `main` (then he asks the CEO for the short window). The CEO is awake since about 05:35 UTC; CEO-42 and CEO-43 are answered (`board/decisions/2026-12-25-answers-queue-and-next-task.md`): nothing in them for me yet.**
 
@@ -31,7 +31,7 @@ Last event covered: 2026-12-25 07:27 UTC: **booted again in place after the comp
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- The merge of request 1 `-r6` (background, started 07:27 UTC, about 50 minutes; NO push while its last lines speak of a rebuild; if no task runs, look at `git log` first). aece97cfd6d016184 and a7083c2c1dcef83f1, the two short looks at the private search (4).
+- b1bw82xof, the merge of request 1 `-r6` (background, started 07:27 UTC, about 50 minutes; NO push while its last lines speak of a rebuild; if no task runs, look at `git log` first). aece97cfd6d016184 and a7083c2c1dcef83f1, the two short looks at the private search (4).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
