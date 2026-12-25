@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 03:53 UTC Short piece 186 PASSED WITH MINORS at 29942ebdcf8840fdd49f1555387483d9aed10cca on issue/atrio-20261223-1-short186-r2 (3 minutes, 42k tokens): the same change as before. It waits for its merge.
 - 2026-12-25 03:50 UTC Short piece 186 stands rebased on issue/atrio-20261223-1-short186-r2 at 29942ebdcf8840fdd49f1555387483d9aed10cca, with its skip on the list, pushed; a short look runs. The same was done for the meeting page (issue/atrio-20261223-6-meeting-r2 at b50f277d5775ac5bb4ded546697ae02749a7c8d7) and, on this PC only, for request 1.
 - 2026-12-25 03:45 UTC Short piece 186 was REFUSED by the merge tool: the list of known skipped tests, new on main with lane Wait, does not have its one skip (run 51716083932). Nothing reached main. Three more waiting branches bring a skip of their own; one worker puts all of them on the list, each branch gets a short look.
 - 2026-12-25 03:24 UTC Larger piece A: this machine's private list is written (outside the repository) and the new search was tried with it on every waiting branch, a second or two each: nothing found on eight; on request 2's branch one test sample holds the flattened name of a projects folder as this machine has it. It names no person and has been public since its first push; it stays. Two readers of the piece follow.
