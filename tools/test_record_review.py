@@ -102,7 +102,7 @@ class World:
         return path
 
     def run(self, agent=AGENT, cwd=None):
-        env = dict(os.environ, CLAUDE_CONFIG_DIR=str(self.config), **tm.IDENT)
+        env = dict(os.environ, **dict(tm.IDENT, CLAUDE_CONFIG_DIR=str(self.config)))
         return subprocess.run([sys.executable, str(TOOLS / "record_review.py"), agent], cwd=str(cwd or self.fx.main),
                               env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
                               timeout=300)
