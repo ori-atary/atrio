@@ -249,7 +249,7 @@ skills/                      what a release delivers: install.py links every ski
     RELEASE.md               the release's version, and a plain-words note per release for an adopter
     LOCAL.example.md         the public example of the installation profile
     SKILL.md                 /atrio: sets a project up to the standard, or audits it
-    atrio_adopt.py           what /atrio runs in a project: copies the guard's four scripts, records them, arms,
+    atrio_adopt.py           what /atrio runs in a project: copies the guard's four scripts and the asks' program, records them, arms,
                              and writes the board from the templates
     templates/               the board's files as /atrio writes them: backlog, the CEO's page, a state file,
                              the standing-rules page, the profile's section on the levels, the four forms
@@ -257,7 +257,7 @@ skills/                      what a release delivers: install.py links every ski
                              charter, the intake, the helper's definition and its note, which the /atrio
                              window reads and the board step never copies
     test_atrio_templates.py  ties each template to the standard's wording; tests the board step
-    tools/                   the delivered copy of those four scripts, held byte-equal to tools/ by a test
+    tools/                   the delivered copy of those five scripts, held byte-equal to tools/ by a test
   roadmap-page/              /roadmap-page: a CTO's one-page roadmap for its CEO, built from a plan file
     SKILL.md, assets/, references/, scripts/   the page template, the plan's format, fill and check scripts
   compaction-roleopt/
@@ -272,6 +272,7 @@ tools/                       the repository's own tools
   merge.py                   the merge tool: accepts a branch into main on the standard's conditions
   merge_github.py            what GitHub's public check says about one commit, for the merge tool's --on-github
   atrio_check.py             the setup check: what a project holds of the guards, the gate before arming, the caps
+  atrio_asks.py              the CEO's asks as files: the reminder, his answers, the page's bullets
   test_atrio_*.py            their tests
   test_merge.py              the merge tool's tests
   test_merge_github.py       the tests of --on-github, with a stand-in for GitHub

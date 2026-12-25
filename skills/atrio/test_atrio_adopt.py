@@ -102,7 +102,7 @@ def test_the_hash_folds_crlf_to_lf(tmp_path):
     assert ad.folded_sha256(str(tmp_path / "a")) == ad.folded_sha256(str(tmp_path / "b"))
 
 
-def test_copy_puts_the_four_files_and_their_record(project):
+def test_copy_puts_the_five_files_and_their_record(project):
     out = []
     ad.copy(str(project), out=out.append)
     for name in ad.UNIT:
@@ -164,6 +164,18 @@ def test_the_record_reads_a_release_folder_marker(tmp_path):
     rec = ad.record(str(skill))
     assert (rec["version"], rec["installed_from"], rec["commit"]) == ("9.9", "release v9.9", "c" * 40)
     assert rec["files"]["merge.py"] == ad.folded_sha256(str(skill / "tools" / "merge.py"))
+
+
+def test_drift_does_not_fail_an_older_copy_for_a_file_it_never_had(project):
+    ad.copy(str(project), out=lambda _l: None)
+    path = project / COPY / "upstream.json"
+    rec = json.loads(path.read_text(encoding="utf-8"))
+    del rec["files"]["atrio_asks.py"]
+    path.write_text(json.dumps(rec), encoding="utf-8")
+    (project / COPY / "atrio_asks.py").unlink()
+    out = []
+    assert ad.drift(str(project), out=out.append)
+    assert any(line.startswith("--    atrio_asks.py: not in this copy") for line in out)
 
 
 def test_drift_passes_on_the_copy_and_names_a_changed_file(project):

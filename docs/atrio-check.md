@@ -2,9 +2,9 @@
 
 The check lives beside the guard, as one unit with it: the guard (`atrio_guard.py`), its paths module
 (`atrio_paths.py`), the merge tool (`merge.py`) and the check. In this repository they are in `tools/`. In an
-adopting project `/atrio` copies the four into `.claude/atrio/tools/` (`skills/atrio/atrio_adopt.py`, since
-2026-12-14); so far that has run in a scratch project and in the tests' fixtures, and in no real project. Run it
-from the copy:
+adopting project `/atrio` copies the four, and the asks' program `atrio_asks.py`, into `.claude/atrio/tools/`
+(`skills/atrio/atrio_adopt.py`, since 2026-12-14); so far that has run in a scratch project and in the tests'
+fixtures, and in no real project. Run it from the copy:
 
     "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py [--before-arming | --print-hooks | --caps | --record FILE | --board]
 
@@ -136,6 +136,8 @@ the intake's. `/atrio` fills it at the intake: how it does so is lane K's.
 
 | Form | Known by | What must hold |
 |---|---|---|
+| An ask to the CEO | `kind: ask` and an `id` that starts `CEO-` | what `atrio_asks.py` holds of an ask (below, "The asks"): its keys, its parts in their order, none blank, and the file's name as its ID |
+| A request's file | `kind: request` and a `request` key (a decision file of `kind: request` has none) | `request` (the file's name), `state`, `asked`, `briefs`, `private`; a title; "What was asked", "Why", "Done when" and "Result" |
 | A review record | a `verdict`, `stage` or `must_fix` key in its header, or a title that starts "# Review:" | the header as the merge tool reads and counts it (the check calls the merge tool's own reader); a title with the header's branch and the first eight characters of its head; "What this change does" and "Read"; a "Stage 1" line that opens with Pass or Fail and agrees with the verdict; the headings "Must fix", "Should fix", "Nice to have" and "Evidence", the first and the last never empty ("None" where there is nothing); "Not checked"; a closing verdict line with the header's word and its full head; the Must-fix numbers the same in the header and the body |
 | A decision file | `kind: go` or `kind: waiver`; or a header with `kind` and `date` and no `id` | a date; the CEO's words quoted; and for a go or a waiver, that the merge tool's own reader counts it |
 | A brief | an `id` key in its header, or a title that starts "# Brief " | the header's `id`, `from`, `to`, `date` and `form`; the id as the file's name, or the id and a dash and a suffix that does not begin with a digit and does not make the name another id; the title "# Brief <id>: ..."; the six parts of the short form, and the five more of the full one; "Not authorised:" with words after it; a budget with its unit, or "none"; each grounding fact with exactly one of the five marks, and "check:" on an inferred or unverified one; "Default:" on each decision; a high-assurance brief is never short. A brief with `kind: consult` is checked for its header and title only. Its acceptance, once there: the heading with its time, "Accepted" or "Sent back" on a named report, and the lines Met, Limits accepted, Spend (two numbers and a unit) and Findings filed |
@@ -220,6 +222,10 @@ board note").
   this warning, and its line calls every warning a brief with no `items:`, so with two Team Leads the CTO runs
   `--board` after writing a brief.
 
+- **The asks.** Where `<board>/decisions/asks/` exists and `atrio_asks.py` is beside the check, each fault of the
+  asks is a `STALE` line, and one line `asks  <the reminder>` lists the open asks. Where the folder or the program
+  is absent, nothing is said of asks; a failure of the program never stops the rest of the check.
+
 **What it prints.** One `STALE` line for each fault, then one `WARN` line for each warning, each as
 `<file>:<line>: <message> (<owner>)`. The owner is the CTO for the page and the briefs, and the TL for a lane file.
 At most 50 lines are printed and the rest are counted. The closing line is `ok    board records: none stale` or
@@ -233,6 +239,31 @@ stale. A fault inside the check is one `FAIL` line and exit 1, never a traceback
   zone is off by the difference. The trio runs on one machine.
 - A brief written before `items:` that has no recorded acceptance (a `## Product acceptance (CTO)` part opening `**Accepted`) warns under `--board` until someone edits it.
 - The mode checks that a record is fresh and has its form, never that what it says is true.
+
+## The asks
+
+`atrio_asks.py`, beside the check, keeps what needs the CEO: one file for each ask,
+`<board>/decisions/asks/CEO-<n>.md`, with an ID that is never used again. Its commands are `line` (the open asks),
+`new` (the next ID and a file to fill in), `take` (the CEO's answers message; nothing changes without `--write`),
+`close` and `check`. Only the CTO's window writes with it, and it commits nothing. Each command that writes also
+writes the CEO bullets under "Decisions waiting" on the CEO's page; `check --write` does so after a file was edited
+by hand. `--help` on a command says what it takes.
+
+**The number `new` gives** is the highest used one plus one. Every `CEO-<n>` of one to four digits counts as used, in
+any case and whatever stands before it: on the whole CEO's page, and in the names and the text of the files in the asks
+folder. Write each number out in full (`CEO-35 to CEO-40`): of "CEO-35 to 40" only 35 counts. A number with a digit or
+a letter right after it, or a date ("ceo-2026-12-11"), is no ask. A line "the next is CEO-41" counts too, so the new
+ask is CEO-42, and `new` says to bring that line up to date. A gap does no harm; a second use does.
+
+**What `take --write` and `close` refuse** (`take` alone says the same and writes nothing):
+- **Words that name a currency,** by word, code or sign, with or without a number. `--private <ID>` keeps the words in
+  the private folder; `--plain <ID>` writes them where the sentence is fit to be public. An amount with no currency
+  beside it ("up to 500", "5k") is not seen: read the words before `--write`.
+- **An ask that changed** (its question, an option, the recommendation or "For exactly") since the last commit while
+  its `rev` did not: raise `rev`, or commit a slip of the pen. `close` looks for this with `answered` only.
+- **A git that does not answer,** since such a change would not be seen: `--not-compared` goes on without the
+  comparison. An ask never committed at its revision is taken, and a note names it. `check` says nothing of either.
+- **An ask whose file changed while the command ran,** and an answers file that lies inside the project.
 
 ## A known cost
 

@@ -22,7 +22,8 @@ check's own folder.
   --record FILE     the form of one record (brief atrio-20261214-11, lane R; consult atrio-20261214-12), see
                     FORMS below. The form is picked from the record's own header or title: a brief, a review
                     record, a consult's answer, a lane file (and the report in it), a decision file (a go or a
-                    waiver the way the merge tool reads it), the project's charter. A brief's acceptance is
+                    waiver the way the merge tool reads it), the project's charter, an ask to the CEO (its rules are
+                    atrio_asks.py's) and the file of a request. A brief's acceptance is
                     checked as part of the brief.
                     It judges, and shows form and never truth: one line per fault, then one line that says the
                     record holds its form or does not. Exit 0 the record holds its form (a WARN line is not a
@@ -42,7 +43,9 @@ check's own folder.
                     WARN lines. A refresh time is local time; a zone after it (`Z`, `UTC`, `+02:00`), other text after
                     the date that is not a clock, or a clock out of range cannot be read and is a STALE line. Exit 0
                     nothing is stale, 1 a record is stale. The gauge's boot line and prompt hook run it and print what
-                    it finds.
+                    it finds. Where the asks' folder `<board>/decisions/asks/` exists and atrio_asks.py is beside this
+                    check, each fault of the asks is a STALE line too, and one line `asks  <the reminder>` gives the
+                    open asks.
 
 The modes that print their own lines and stand beside the hook checks sit in one table, `SIDE_MODES`: flag name ->
 (the flag's argparse keywords, a function(project, value) returning the exit code). A later mode, one that takes an
@@ -77,6 +80,10 @@ try:
     import merge  # noqa: E402
 except ImportError:  # the check runs the probe through the merge tool's functions
     merge = None
+try:
+    import atrio_asks  # noqa: E402 - the one home of an ask's rules
+except Exception:  # noqa: BLE001 - absent or broken: the check says nothing of the asks and goes on
+    atrio_asks = None
 
 PRESENT, ABSENT = "present", "absent"
 STARTS, NOT_STARTS = "starts", "does not start"
@@ -1195,7 +1202,45 @@ def check_charter(text, path):
     return faults
 
 
-FORMS = {"brief": ("a brief", check_brief), "review": ("a review record", check_review),
+# -- an ask to the CEO, and the file of a request
+
+REQUEST_STATES = ("waiting", "in work", "done", "dropped")
+REQUEST_PARTS = ("What was asked", "Why", "Done when", "Result")
+
+
+def check_ask(text, path):
+    if atrio_asks is None:
+        return [("FAIL", "atrio_asks.py beside the check: absent (an ask's rules are its own)")]
+    return atrio_asks.form_faults(text, path)
+
+
+def check_request(text, path):
+    faults = []
+    front, rest = _split_front(text)
+    keys = _keys(front)
+    number = keys.get("request", "")
+    if not re.fullmatch(r"[1-9]\d*", number):
+        faults.append(("FAIL", "front matter: request: is not a backlog number"))
+    elif os.path.basename(path) != number + ".md":
+        faults.append(("FAIL", "the file's name is not its request's number, %s.md" % number))
+    if keys.get("state") not in REQUEST_STATES:
+        faults.append(("FAIL", "front matter: state: is not one of %s" % ", ".join(REQUEST_STATES)))
+    if not keys.get("asked") or _bad_date(keys["asked"]):
+        faults.append(("FAIL", "front matter: asked: absent or not yyyy-mm-dd"))
+    if not re.fullmatch(r"\[[^\[\]]*\]", keys.get("briefs", "")):
+        faults.append(("FAIL", "front matter: briefs: is not a list like [atrio-20261222-22]"))
+    if keys.get("private") not in ("yes", "no"):
+        faults.append(("FAIL", "front matter: private: is neither yes nor no"))
+    if not any(re.match(r"# \S", e) for e in rest):
+        faults.append(("FAIL", "the title is absent"))
+    for name in REQUEST_PARTS:
+        _need(faults, _heading(rest, name), "## " + name)
+    _placeholders(faults, text)
+    return faults
+
+
+FORMS = {"ask": ("an ask to the CEO", check_ask), "request": ("a request's file", check_request),
+         "brief": ("a brief", check_brief), "review": ("a review record", check_review),
          "consult": ("a consult's answer", check_consult), "lanes": ("a lane file", check_lanes),
          "decision": ("a decision file", check_decision), "charter": ("the project's charter", check_charter)}
 
@@ -1207,6 +1252,11 @@ def record_form(text):
     title = next((e for e in rest if e.strip()), "")
     if any(k in keys for k in ("verdict", "stage", "must_fix")) or title.startswith("# Review:"):
         return "review"
+    # by their own keys: a decision file may say `kind: request` too, and keeps its form
+    if keys.get("kind") == "ask" and keys.get("id", "").startswith("CEO-"):
+        return "ask"
+    if keys.get("kind") == "request" and "request" in keys:
+        return "request"
     if keys.get("kind") in ("go", "waiver"):
         return "decision"
     if "id" in keys or title.startswith("# Brief "):
@@ -1517,6 +1567,12 @@ def board_faults(project):
             text = _read_text(os.path.join(full, "lanes.md"))
             for at, message in _lane_gaps(text or ""):
                 out.append((rel + "/lanes.md", at, message, OWNER_TL, "STALE"))
+    if atrio_asks is not None:
+        try:
+            out += [fault + (OWNER_CTO, "STALE") for fault in atrio_asks.check_faults(project)]
+        except Exception as exc:  # noqa: BLE001 - the asks never stop the board's check
+            out.append((board + "/decisions/asks", 1, "the asks could not be checked (%s)" % type(exc).__name__,
+                        OWNER_CTO, "WARN"))
     out = [fault + (OWNER_CTO, "WARN") for fault in _shared_areas(areas)] + out  # first: the cap cuts from the end
     return sorted(out, key=lambda fault: fault[4] == "WARN")
 
@@ -1532,14 +1588,33 @@ def board_lines(project):
     return lines, sum(1 for fault in faults if fault[4] == "STALE"), sum(1 for fault in faults if fault[4] == "WARN")
 
 
+def _say_asks(project):
+    """The line `asks  <the reminder>` where the asks' folder exists. In UTF-8, as the gauge reads it. Nothing where
+    the program is absent, and a failure of it is silence: it never fails the board check."""
+    try:
+        if atrio_asks is None or not atrio_asks.has_asks(project):
+            return
+        line = "asks  " + atrio_asks.reminder(project)
+        raw = getattr(sys.stdout, "buffer", None)
+        if raw is None:
+            _say(line)
+            return
+        sys.stdout.flush()
+        raw.write((line + os.linesep).encode("utf-8", "backslashreplace"))
+        raw.flush()
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def run_board(project, _value=True):
-    """--board: print one line per stale record, then the warnings, and one closing line. Exit 0 nothing is stale (a
+    """--board: print the asks' line where there is one, one line per stale record, the warnings, a closing line. Exit 0 nothing is stale (a
     WARN line is not a fault), 1 a record is stale. A fault inside it is one line and exit 1, never a traceback."""
     try:
         lines, count, warned = board_lines(project)
     except Exception as exc:  # noqa: BLE001 - a record check must never stop a role's boot
         _say("FAIL  board records: could not be checked (%s)" % type(exc).__name__)
         return 1
+    _say_asks(project)
     for entry in lines:
         _say(entry)
     extra = " (%d warning%s)" % (warned, "s"[:warned != 1]) if warned else ""
