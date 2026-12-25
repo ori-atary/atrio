@@ -45,7 +45,7 @@ Last event covered: 2026-12-25 00:59 UTC: **draining for a hand-over in place.**
 - None.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/9`, `/architect/1`, `/2`; `atrio-20261225-2/cto/1`, `/2`, `/architect/1`; `atrio-20261223-5/architect/3`; `seat/architect/65`, `/66`, `/68`, `/71`; `seat/cto/stop-1`, `-2`, `/52`, `/53`; `atrio-20261223-1/cto/26` to `/50`, `/architect/299`, `/300`. Older: git, 901f1db1.
+- `atrio-20261225-1/cto/1` to `/9`, `/architect/1` to `/3` (one point more, it stands in design 5); `atrio-20261225-2/cto/1`, `/2`, `/architect/1`; `atrio-20261223-5/architect/3`; `seat/architect/65`, `/66`, `/68`, `/71`; `seat/cto/stop-1`, `-2`, `/52`, `/53`; `atrio-20261223-1/cto/26` to `/50`, `/architect/299`, `/300`. Older: git, 901f1db1.
 - Mine, up to: `atrio-20261225-1/tl/6`, `atrio-20261225-2/tl/2`, `atrio-20261223-1/tl/305`, `atrio-20261224-3/tl/21`, `seat/tl/53`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/11`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
