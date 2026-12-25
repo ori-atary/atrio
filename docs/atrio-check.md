@@ -249,12 +249,11 @@ stale. A fault inside the check is one `FAIL` line and exit 1, never a traceback
 writes the CEO bullets under "Decisions waiting" on the CEO's page; `check --write` does so after a file was edited
 by hand. `--help` on a command says what it takes.
 
-**The number `new` gives** is the highest used one plus one. Every `CEO-<n>` counts as used, in any case and whatever
-stands beside it: on the whole CEO's page, and in the names and the text of the files in the asks folder. So do the
-further numbers of a range or list that begins with one ("CEO-35-40", "CEO-35, 36 and 40"), when they are no date.
-A number of five or more digits is a date or a brief's name ("atrio-ceo-20261211"), never an ask, and does not count.
-A line "the next is CEO-41" counts too, so the new ask is CEO-42, and `new` says to bring that line up to date. A gap
-does no harm; a second use does.
+**The number `new` gives** is the highest used one plus one. Every `CEO-<n>` of one to four digits counts as used, in
+any case and whatever stands before it: on the whole CEO's page, and in the names and the text of the files in the asks
+folder. Write each number out in full (`CEO-35 to CEO-40`): of "CEO-35 to 40" only 35 counts. A number with a digit or
+a letter right after it, or a date ("ceo-2026-12-11"), is no ask. A line "the next is CEO-41" counts too, so the new
+ask is CEO-42, and `new` says to bring that line up to date. A gap does no harm; a second use does.
 
 **What `take --write` and `close` refuse** (`take` alone says the same and writes nothing):
 - **Words that name a currency,** by word, code or sign, with or without a number. `--private <ID>` keeps the words in
