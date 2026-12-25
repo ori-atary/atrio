@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-25 01:50 local. Last status: 2026-12-24 21:30 (the performance page, private).
+Refreshed: 2026-12-25 02:27 local. Last status: 2026-12-24 21:30 (the performance page, private).
 
 ## Decisions waiting
 
@@ -9,11 +9,11 @@ Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-n
 
 Nothing waits for him now.
 
-Coming: CEO-41, the words of 2.10 once more, mended on his notes, with the process from testable to trustworthy.
+Coming: the words of 2.10, rewritten on the directive (`2026-12-25-directive-atrio-2-10.md`), and the first meeting in a window of its own.
 
 Answered: CEO-35 to CEO-40, 2026-12-25: the words not yet; 2.9 without its own release; the short window yes; the CTO drafts README and vision; the archive public and locked; the Linux sign-in for the live test yes (`2026-12-25-answers-on-2-10-relayed-not-yet-confirmed.md`).
 
-Coming: the design, on paper, of our own test of a changing project (item 187, `2026-12-24-request-a-test-of-a-changing-project.md`), by the evening of 25 December; the words of the status skill (item 182), after he has seen a first page made by hand, and of item 153.
+Not now, by the directive: our own new test (item 187), the long test, the clean repository (item 189).
 
 Withdrawn by the CTO at 21:09 on 2026-12-24, before an answer: CEO-31 (2.9 without the new engine). One of its reasons was wrong. It came back as CEO-32.
 
