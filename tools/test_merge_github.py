@@ -740,7 +740,7 @@ def test_the_flag_is_refused_where_origin_is_not_on_github(tmp_path):
 
 def test_the_flag_is_refused_with_a_projects_own_required_check(tmp_path, monkeypatch, clock):
     # should the refusal break: no real wait and no real question
-    monkeypatch.setattr(mg, "ask", lambda _url: pytest.fail("GitHub was asked"))
+    monkeypatch.setattr(mg, "Asker", lambda _say: pytest.fail("GitHub was asked"))
     config = json.loads(json.dumps(tm.REAL_CONFIG))
     config["required_check"] = ["{python}", "-c", "pass"]
     fx = Fixture(tmp_path, config=config)
