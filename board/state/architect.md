@@ -2,13 +2,13 @@
 
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most 150 lines and 10,000 characters. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Handed over 2026-12-25, 02:36; booted again 07:25.** Generation 3.
+**Handed over 2026-12-25, 02:36; booted again 10:08.** Generation 3.
 **HOLD, a row of short merges** (`atrio-20261223-5/tl/12`, `seat/tl/61`; its order: `board/state/tl.md`, point 1): I push nothing outside `board/`, and leave no open docs page or docs commit in the main checkout, until the TL's next "released".
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
-00. **The short window's page** (`/cto/98`, `/100`; private `words-210/short-window.md`): mended, 23 writes held at `3682e811`. When request 1 is on `main`: compare again, run its step 2 in scratch `win98/c`, fill the three `@@` places, tell the CTO "ready".
-01. **Everything is a task** (`2026-12-25-directive-everything-is-a-task.md`): private `designs-210/7-tasks.md`, accepted (`/cto/100`). Then its words into `words-210/` (its section 10).
+00. **The short window's page** (`/cto/98`, `/100`; private `words-210/short-window.md`): mended, 23 writes held at `3682e811` (the merge runs on `1e163257`, tests only beside it). When request 1 is on `main`: compare again, run its step 2 in scratch `win98/c`, fill the three `@@` places, tell the CTO "ready".
+01. **Everything is a task** (`2026-12-25-directive-everything-is-a-task.md`): private `designs-210/7-tasks.md`, accepted (`/cto/100`). Its words are drafted (10:15; `words-210/overview.md` first, the state before in `v5/`); a helper holds them against the directives. Then mend, and one line to the CTO.
 0. **2.10: three lasting sessions, the Team Lead builds; the engine is not adopted** (CEO-34, `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`).
    (a) **The CEO's directive for 2.10 rules** (`2026-12-25-directive-atrio-2-10.md`). In private `team-engine/`: the design of the meeting (item 191), `designs-210/6-meeting.md`; the words, `words-210/overview.md` first. The short `/atrio` window (`worktree_code`, named seats): `words-210/short-window.md`, only after request 1 is on `main`; then mend `docs/seat-files.md`, `docs/gauge-failures.md`; when request 1 merges, `docs/adopting.md`, `docs/path-classes.md`. Mine when the words go in: `docs/trust.md` (conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` move there); after "released": `docs/meeting.md` and its `docs/INDEX.md` line still say "not yet proven live", untrue since the proof at `32f1c16d`; the rows in `docs/harness-facts.md` (`designs-210/6-docs.md`). Nothing binds before the CEO's yes and an `/atrio` window. **The five tool requests** (brief `atrio-20261225-1`): designs in private `designs-210/`, taken by the CTO. After "released" they go to `docs/consults/` where they show no guard gap. Then a row in `docs/harness-facts.md` on a sub-agent's `meta.json`.
    (b) **Request A, the checks before a merge:** private `larger-a-answer.md`; the old tests: `larger-a-answer-2.md`, agreed by the CTO (`650b70ff`).
@@ -33,7 +33,7 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 - **Leave alone:** `docs/proposals/`.
 
 ## Work in flight (agent task ids, brief ids)
-- No helper, no run. **No test on Windows that uses `tools/fixtures/engine_project.py` until the TL says so** (`-23-1/tl/299`). Its clock and stop tests are red there.
+- Helper `aafa0c6f630dffd3e` (the words against the directives); a background wait for request 1 on `main`. **No test on Windows that uses `tools/fixtures/engine_project.py` until the TL says so** (`-23-1/tl/299`). Its clock and stop tests are red there.
 - `atrio-20261222-10`, consult `-10-1`: answered; points 3, 5 and 6 when that lane reopens. `-11`: item 158. `-17`: waits for the TL's merge of README and manual.
 - **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`); the rows for `boot_gate` (`-18-1`); a forward line on `-17-2` before the bench's gate 3; the old gauge keys go in v3.0 (item 130); both adoption pages after the first adoption.
 
@@ -47,7 +47,7 @@ To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' k
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/100`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
 - The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`, `/307`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`, `/59`, `/61`.
 - Earlier ids: this file at `53639a62`.
-- Next ids of mine: `-22-22/architect/205`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/76`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/205`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/78`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
