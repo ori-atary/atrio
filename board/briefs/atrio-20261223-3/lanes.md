@@ -23,6 +23,7 @@ Written by the Team lead. No detail of a guard gap stands here before its fix is
 
 ## Lane states
 
+- 2026-12-25 04:48 UTC Merging on its verdict: the fitted guard, issue/atrio-20261223-3-guardfit at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7.
 - 2026-12-25 03:46 UTC Lane GuardFit is not merged yet: the tool does not take a branch from this PC and a check on GitHub together. Whether the branch may be pushed for it is with the CTO (atrio-20261223-3/tl/1).
 - 2026-12-25 03:45 UTC Merging on its verdict: lane GuardFit, issue/atrio-20261223-3-guardfit at c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, taken from this PC (--local-branch), by --on-github.
 - 2026-12-25 03:04 UTC Lane GuardFit: the three live checks at c856b77e, one capped headless run of 27 seconds on Sonnet 5.6 in a scratch project, on this PC's ordinary login under the usual rule for a live test (110k tokens, most of them read from the cache). The real input of the hook carries the fields the guard reads, a sub-agent's kind among them; a quiet push passed for the role and for a worker; a built-in tool in no list passed, and a write off the list and a worker's write to a protected path were refused. My step with a connector's tool passed as the guard's page says (a role's connector tools stay outside, a named limit). Not seen live: a refusal of a built-in tool in no list, since none of today writes by a path; the tests hold it. I read the whole difference: nothing private in it. It merges after short piece 186.
