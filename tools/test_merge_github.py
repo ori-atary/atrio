@@ -35,6 +35,9 @@ class Clock:
         self.now += seconds
 
 
+no_machine_list = tm.no_machine_list  # autouse: these runs never read this machine's private list
+
+
 @pytest.fixture
 def clock(monkeypatch):
     clock = Clock()
@@ -131,6 +134,14 @@ def test_green_takes_exactly_the_checked_commit_to_main(on_github, capsys):
     assert PAGE in capsys.readouterr().out
     nothing_left(fx)
     assert "head_sha=%s&branch=%s&event=push" % (merged, PASSING) in fx.github.asked[0]
+
+
+def test_the_merge_message_is_searched_for_private_text_before_it_goes_out(on_github, monkeypatch):
+    fx = on_github
+    fx.put(fx.root, "config/atrio/private-text.txt", "on the passing branch\n")  # words of this road's message only
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(fx.root / "config"))
+    not_merged(fx, "private text (entry on line 1 of the list): the merge commit's message")
+    assert fx.github.asked == [], "the merge commit was pushed"
 
 
 REAL_SKIPPED = mt.run_tests_github_skips
