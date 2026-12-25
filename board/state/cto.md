@@ -13,7 +13,7 @@ Last event covered: 2026-12-25 02:47 local. **THE DIRECTIVE FOR 2.10 IS SHIPPED,
 4. **Running in nearly the new shape:** short pieces 186 (passed, small mends) and 73 (waits), 150 passed; larger: the checks before a merge, item 183. Tell him what they show: the minutes, what the reader found.
 5. **The public trial** waits until it fits the new shape; bench told (`-24/cto/78`). NO COUNTED RUN before. CEO-30 is withdrawn for now.
 6. The performance page: to the new shape.
-7. **The context rule (CEO-23):** rulings `-22/cto/55`, `/cto/56`; about 31 December the count again with the script in private `reload-count/` (good: sub-agents under 8 %, was 16.0 %). Item 185's program goes to 2.10.
+7. **The context rule (CEO-23):** rulings `-22/cto/55`, `/cto/56`; about 31 December the count again with the script in private `reload-count/` (good: sub-agents under 8 %, was 16.0 %). A first outside reading lies there (`other-project-2026-12-25.md`): the standing windows are the next saving; an earlier hand-over line is his setting, to him with the count. Item 185's program goes to 2.10.
 
 ## Now
 - **HIS FORM FOR DECISIONS** (item 184; my memory): goal, background, facts, assumptions, principles, courses of action, risks, asks; gist: what, so what, now what.
@@ -54,7 +54,7 @@ Last event covered: 2026-12-25 02:47 local. **THE DIRECTIVE FOR 2.10 IS SHIPPED,
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/70`; `atrio-20261222-22/architect/203`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122` and the answers to `/cto/80`, `/cto/81`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/53`; `atrio-20261225-1/tl/5`; `atrio-20261225-2/tl/2`; `atrio-20261223-1/tl/306`; `-3/tl/1`; `-4/tl/7`; `-5/tl/12`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
+- Up to: `seat/architect/70`; `atrio-20261222-22/architect/203`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122` and the answers to `/cto/80`, `/cto/81`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/54`; `atrio-20261225-1/tl/5`; `atrio-20261225-2/tl/2`; `atrio-20261223-1/tl/306`; `-3/tl/1`; `-4/tl/7`; `-5/tl/12`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
 
 ## Messages drafted, not sent
 - None.
