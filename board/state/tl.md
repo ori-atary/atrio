@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 10:15 UTC: **`main` is green on all three systems (3c2f9557); short piece 1's merge and three agents run; handed over in place at 10:06 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/briefs/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-25 10:16 UTC: **`main` is green on all three systems (3c2f9557); short piece 1's merge and three agents run; handed over in place at 10:06 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/briefs/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Until the CEO's short window I write no code. The engine is not adopted. Seat generation 3.
 
 **The CEO is away. The CTO tells me about 30 minutes before the CEO's short window: from then on start no new merge until it is done. Nothing is owed to the CTO.**
 
@@ -29,7 +29,7 @@ Last event covered: 2026-12-25 10:15 UTC: **`main` is green on all three systems
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- bjlr3f7om, the merge of short1 (background; if no task runs, look at `git log` first). Agents: the reader of request 2's `-verdict-r3`, a9ec441aa41d4cee4 (reads the private-text search `-r2`), ab88b8ff1d84c5d15 (T-5, `issue/T-5`, task `<scratchpad>/tl/briefs/t5.md`; risky: two readers after it).
+- bjlr3f7om, the merge of short1 (background; if no task runs, look at `git log` first). Agents: a990c0f685f26669c (reads request 2's `-verdict-r3`), a9ec441aa41d4cee4 (reads the private-text search `-r2`), ab88b8ff1d84c5d15 (T-5, `issue/T-5`, task `<scratchpad>/tl/briefs/t5.md`; risky: two readers after it).
 - For a quiet PC or `--on-github`: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
