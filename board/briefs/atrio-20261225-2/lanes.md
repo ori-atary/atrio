@@ -14,6 +14,7 @@ For the result: each line met or not, the rounds, and the minutes of talk, build
 
 ## Lane states
 
+- 2026-12-25 05:48 UTC Merged: the meeting window, main e2806e54 (GitHub's check, run 51729469055, green; 41 minutes, half an hour of them the wait for GitHub's limit of questions).
 - 2026-12-25 05:07 UTC Merging on its verdict: the meeting window, issue/atrio-20261225-2-meeting-r2 at 32f1c16ddfa23573801b6f69b6842750956332f8. The tag before-2.10 stands on main cc706d37, the commit before it.
 - 2026-12-25 05:05 UTC PASSED WITH MINORS at 32f1c16ddfa23573801b6f69b6842750956332f8 (9 minutes, 90k tokens). With the look before it that is two passes, and the live proof holds on this head: it merges after the fitted guard, with the tag before-2.10 set on main first. Left as small work: a sentence for a pattern with very many forms, a better hint for a pattern like docs/**, one line in the docs on the web search.
 - 2026-12-25 04:59 UTC The live proof on the last head 32f1c16ddfa23573801b6f69b6842750956332f8 HOLDS: settings alone, both layers, and the meeting itself; the web search works now, the two needless tools are gone, the made-up project is byte for byte the same each time, no message goes out or in, no process stays. Proven in Claude Code without a person on Windows, with permission questions switched off, the weakest setting. Left for the CEO's first meeting: a question with choices.
