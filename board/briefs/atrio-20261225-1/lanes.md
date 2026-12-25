@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 03:04 UTC Request 1 PASSED WITH MINORS at 12bb28b60a1a9a670b4f73d91f7231fa8d8df487 (6 minutes, 83k tokens, no compaction); its record comes on the board with its merge. The live try, one capped headless run of 20 seconds on Sonnet 5.6 in a scratch project with the key set, on this PC's ordinary login under the usual rule for a live test (361k tokens, most of them read from the cache): 9 of 9 as wanted. The Team lead's window wrote code and a test in a worktree; the main checkout, a nested worktree, a folder that is none, a protected path, a CEO-gated path and the CTO's backlog were refused. It merges after the fitted guard and the tag before-2.10.
 - 2026-12-25 02:58 UTC Request 1: the narrow mend is done (4 minutes, 43k tokens); a fresh reader takes a short look. Next: the live checks of the fitted guard under it and the live try, by the Team lead.
 - 2026-12-25 02:54 UTC Request 1: the second reader of the whole asks for one narrow mend at 7b78b42d (17 minutes, 124k tokens; the records stay private until the merge). It runs now; then a short look by a fresh reader and the live try.
 - 2026-12-25 02:36 UTC Request 1 is mended (86 minutes, slowed by the loaded PC; 134k tokens; 6,080 tests passed); the second reader reads the whole since now, told of no finding. The branch stays local until its merge.
