@@ -1,13 +1,21 @@
 """Tests for `tools/merge.py --on-github` and `tools/merge_github.py` (brief atrio-20261223-5, lane Wait).
 
 GitHub is a stand-in that answers for the commit the tool really pushed to a local bare remote. No test goes to the
-network, and no test waits: the clock is the stand-in's.
+network beyond a server on this computer, and no test waits: the clock is the stand-in's. No test reads this machine's
+token: `no_machine_list` points the config folder elsewhere, and TOKEN is made up.
 """
 import email.message
+import gc
 import io
 import json
+import os
 import sys
+import threading
+import traceback
 import urllib.error
+import warnings
+from http.server import BaseHTTPRequestHandler
+from socketserver import TCPServer
 from pathlib import Path
 
 import pytest
@@ -19,7 +27,7 @@ import merge_github as mg  # noqa: E402
 import test_merge as tm  # noqa: E402  (its helpers; importing the module collects none of its tests here)
 
 git, verdict_text, Fixture, BRIEF = tm.git, tm.verdict_text, tm.Fixture, tm.BRIEF
-REAL_ASK = mg.ask
+REAL_ASKER = mg.Asker
 PASSING = "issue/candidate-tree"
 PAGE = "https://github.com/o/r/actions/runs/7"
 
@@ -95,7 +103,7 @@ def on_github(tmp_path, monkeypatch, clock):
     monkeypatch.setattr(mt, "run_tests_github_skips", lambda path: "none is marked needs_claude")
     fx.head = fx.branch("issue/tree", {"docs/new.md": "new\n"})
     fx.github = GitHub(lambda: passing_on_origin(fx))
-    monkeypatch.setattr(mg, "ask", fx.github)
+    monkeypatch.setattr(mg, "Asker", lambda say: fx.github)
     fx.go = lambda: mt.merge(str(fx.main), "issue/tree", fx.head, BRIEF, on_github=True)
     return fx
 
@@ -277,7 +285,7 @@ def test_a_red_run_stays_red_when_its_jobs_cannot_be_read(on_github):
 
 
 def test_github_out_of_reach_stops_with_the_spare_way(on_github, monkeypatch):
-    monkeypatch.setattr(mg, "ask", REAL_ASK)
+    monkeypatch.setattr(mg, "Asker", REAL_ASKER)
     monkeypatch.setattr(mg, "API", "http://127.0.0.1:9")
     text = not_merged(on_github, "did not answer", "run the same command without --on-github")
     assert "\n" not in text
@@ -329,13 +337,13 @@ class Answer(io.BytesIO):
         return False
 
 
-def test_a_question_is_sent_without_signing_in(monkeypatch):
+def test_with_no_token_file_a_question_is_sent_without_signing_in(monkeypatch):
     seen = []
     for name in ("GH_TOKEN", "GITHUB_TOKEN"):
         monkeypatch.setenv(name, "not-a-real-token")
     monkeypatch.setattr(mg.urllib.request, "urlopen",
                         lambda request, timeout: seen.append((request, timeout)) or Answer(b'{"a": 1}'))
-    assert mg.ask(mg.API + "/repos/o/r") == {"a": 1}
+    assert mg.Asker(print)(mg.API + "/repos/o/r") == {"a": 1}
     (request, timeout), = seen
     assert sorted(k.lower() for k, _v in request.header_items()) == ["accept", "user-agent"]
     assert request.get_method() == "GET" and timeout == mg.ASK_TIMEOUT
@@ -345,7 +353,7 @@ def test_a_question_is_sent_without_signing_in(monkeypatch):
 def test_a_body_that_is_not_a_json_object_is_unread(monkeypatch, body):
     monkeypatch.setattr(mg.urllib.request, "urlopen", lambda request, timeout: Answer(body))
     with pytest.raises(mg.Unread):
-        mg.ask(mg.API)
+        mg.Asker(print)(mg.API)
 
 
 @pytest.mark.parametrize("code,headers,expected", [
@@ -360,10 +368,245 @@ def test_an_error_answer_is_the_limit_or_unread(monkeypatch, code, headers, expe
         sent = email.message.Message()
         for key, value in headers.items():
             sent[key] = value
-        raise urllib.error.HTTPError(request.full_url, code, "no", sent, None)
+        raise urllib.error.HTTPError(request.full_url, code, "no", sent, io.BytesIO())
     monkeypatch.setattr(mg.urllib.request, "urlopen", fail)
     with pytest.raises(expected):
-        mg.ask(mg.API)
+        mg.Asker(print)(mg.API)
+
+
+# ------------------------------------------------------------------------------------- the read token
+
+TOKEN = "MadeUpToken_0123456789_forTheseTestsOnly"
+UNSIGNED = "without signing in"
+
+
+def no_token_in(*texts):
+    """Neither the token nor any eight characters of it in a row."""
+    for text in texts:
+        for start in range(len(TOKEN) - 7):
+            assert TOKEN[start:start + 8] not in text, "a part of the token stands in a text"
+
+
+@pytest.fixture
+def token_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "token-config"))
+    path = tmp_path / "token-config" / "atrio" / "github-read-token.txt"
+    path.parent.mkdir(parents=True)
+    path.write_text(TOKEN + "\n", encoding="utf-8")
+    return path
+
+
+@pytest.fixture
+def server():
+    """Starts web servers on this computer. `answer(path, auth)` gives (code, headers, body), or raw bytes to send;
+    `server.asked` holds each question's path and Authorization header."""
+    started = []
+
+    def start(answer):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                auth = self.headers.get("Authorization")
+                self.server.asked.append((self.path, auth))
+                given = answer(self.path, auth)
+                if isinstance(given, bytes):
+                    self.wfile.write(given)
+                    return
+                code, headers, body = given
+                body = json.dumps(body).encode("utf-8")
+                self.send_response(code)
+                for name, value in dict(headers, **{"Content-Length": str(len(body))}).items():
+                    self.send_header(name, value)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *_args):
+                pass
+
+        made = TCPServer(("127.0.0.1", 0), Handler)  # an HTTPServer looks its own name up, which is slow
+        made.asked = []
+        made.url = "http://127.0.0.1:%d" % made.server_address[1]
+        threading.Thread(target=made.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True).start()
+        started.append(made)
+        return made
+
+    yield start
+    for made in started:
+        made.shutdown()
+        made.server_close()
+
+
+def as_api(monkeypatch, made):
+    monkeypatch.setattr(mg, "API", made.url)
+    return made
+
+
+def limits(_path, auth):
+    return 200, {"X-RateLimit-Limit": "5000" if auth else "60"}, {"a": 1}
+
+
+def test_the_token_is_sent_and_the_limit_of_the_answer_is_said_once(token_file, server, monkeypatch):
+    api, said = as_api(monkeypatch, server(limits)), []
+    ask = mg.Asker(said.append)
+    assert ask(api.url + "/x") == ask(api.url + "/y") == {"a": 1}
+    assert api.asked == [("/x", "Bearer " + TOKEN), ("/y", "Bearer " + TOKEN)]
+    assert len(said) == 1 and "a limit of 5000 questions an hour" in said[0], said
+    no_token_in(*said, repr(ask), str(ask))
+
+
+@pytest.mark.parametrize("content", [
+    None, b"", b"\n", b"  \n", b"one\ntwo\n", b"\none\n", b"two words\n", b"a\x0bb\n", b"a\x00b", b"\xff\xfea\x00",
+    "t\u00f6ken\n".encode("utf-8"), b"a" * 5000,
+], ids=["missing", "empty", "newline", "blank", "two lines", "blank first", "words", "control", "nul", "utf-16",
+        "not ascii", "long"])
+def test_a_file_that_holds_no_token_counts_as_not_there(token_file, server, monkeypatch, content):
+    if content is None:
+        token_file.unlink()
+    else:
+        token_file.write_bytes(content)
+    api, said = as_api(monkeypatch, server(limits)), []
+    ask = mg.Asker(said.append)
+    assert ask(api.url + "/x") == ask(api.url + "/y") == {"a": 1}
+    assert api.asked == [("/x", None), ("/y", None)]
+    assert len(said) == 1 and UNSIGNED in said[0], said
+
+
+@pytest.mark.parametrize("content", [TOKEN, TOKEN + "\r\n", "\ufeff" + TOKEN + "\n", " " + TOKEN + " \n"],
+                         ids=["no newline", "windows", "byte order mark", "spaces"])
+def test_the_ways_an_editor_saves_one_line_all_give_the_token(token_file, content):
+    token_file.write_bytes(content.encode("utf-8"))
+    assert mg._read_token() == TOKEN
+
+
+def test_the_token_is_looked_for_under_the_home_folder(token_file, tmp_path, monkeypatch):
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR")
+    monkeypatch.setattr(mg.os.path, "expanduser", lambda path: str(tmp_path / "home") if path == "~" else path)
+    assert mg._read_token() is None
+    (tmp_path / "home" / ".claude" / "atrio").mkdir(parents=True)
+    token_file.rename(tmp_path / "home" / ".claude" / "atrio" / "github-read-token.txt")
+    assert mg._read_token() == TOKEN
+
+
+@pytest.mark.parametrize("code", [401, 403])
+def test_a_refused_token_is_said_once_and_not_sent_again(token_file, server, monkeypatch, code):
+    api = as_api(monkeypatch, server(lambda path, auth: (code, {"X-RateLimit-Limit": "60"}, {}) if auth
+                                     else limits(path, auth)))
+    said = []
+    ask = mg.Asker(said.append)
+    assert ask(api.url + "/x") == ask(api.url + "/y") == {"a": 1}
+    assert api.asked == [("/x", "Bearer " + TOKEN), ("/x", None), ("/y", None)]
+    assert len(said) == 1 and "refused" in said[0] and UNSIGNED in said[0], said
+    no_token_in(*said)
+
+
+def test_a_used_up_limit_is_no_refusal_of_the_token(token_file, server, monkeypatch):
+    api = as_api(monkeypatch, server(lambda _path, _auth: (403, {"Retry-After": "90"}, {})))
+    ask = mg.Asker(lambda _text: None)
+    for _ in range(2):
+        with pytest.raises(mg.Limited):
+            ask(api.url + "/x")
+    assert [auth for _path, auth in api.asked] == ["Bearer " + TOKEN] * 2
+
+
+def test_a_limit_that_names_no_time_is_no_refusal_of_the_token(token_file, server, monkeypatch):
+    words = {"message": "You have exceeded a secondary rate limit. Please wait a few minutes."}
+    api, said = as_api(monkeypatch, server(lambda _path, _auth: (403, {}, words))), []
+    ask = mg.Asker(said.append)
+    for _ in range(2):
+        with pytest.raises(mg.Unread) as caught:
+            ask(api.url + "/x")
+        assert str(caught.value) == "HTTP 403"
+    assert [auth for _path, auth in api.asked] == ["Bearer " + TOKEN] * 2
+    assert said == []
+
+
+@pytest.mark.parametrize("code", [200, 401])
+def test_past_a_redirect_nothing_is_said_of_the_token(token_file, server, monkeypatch, code):
+    """The question went on without it, so neither the limit nor the refusal is about the token."""
+    api, said = as_api(monkeypatch, server(lambda path, _auth: (302, {"Location": "/new"}, {}) if path == "/x"
+                                           else (code, {"X-RateLimit-Limit": "60"}, {}))), []
+    ask = mg.Asker(said.append)
+    if code == 200:
+        assert ask(api.url + "/x") == {}
+    else:
+        with pytest.raises(mg.Unread):
+            ask(api.url + "/x")
+    assert api.asked == [("/x", "Bearer " + TOKEN), ("/new", None)]
+    assert said == []
+
+
+def test_a_line_that_cannot_be_said_is_not_read_as_github_silent(token_file, server, monkeypatch):
+    api = as_api(monkeypatch, server(limits))
+
+    def closed(_text):
+        raise OSError("the output is closed")
+    with pytest.raises(OSError):
+        mg.Asker(closed)(api.url + "/x")
+
+
+def test_a_redirect_to_another_server_does_not_get_the_token(token_file, server, monkeypatch):
+    other = server(limits)
+    api = as_api(monkeypatch, server(lambda path, _auth: (302, {"Location": other.url + path}, {})))
+    assert mg.Asker(lambda _text: None)(api.url + "/x") == {"a": 1}
+    assert api.asked == [("/x", "Bearer " + TOKEN)]
+    assert other.asked == [("/x", None)]
+
+
+def test_an_address_that_is_not_the_api_does_not_get_the_token(token_file, monkeypatch):
+    sent = []
+    monkeypatch.setattr(mg.urllib.request, "urlopen", lambda request, timeout: sent.append(
+        request.get_header("Authorization")) or Answer(b"{}"))
+    monkeypatch.setattr(Answer, "headers", {}, raising=False)
+    monkeypatch.setattr(Answer, "url", "", raising=False)
+    ask = mg.Asker(lambda _text: None)
+    for url in ("https://api.github.com/repos/o/r", "http://api.github.com/repos/o/r", "https://github.com/o/r",
+                "https://api.github.com.example.com/x", "https://api.github.com@example.com/x",
+                "https://api.github.com:444/x"):
+        ask(url)
+    assert sent == ["Bearer " + TOKEN] + [None] * 5
+
+
+@pytest.mark.parametrize("answer", [
+    lambda _path, auth: b"what is %s\r\n\r\n" % (auth or "").encode("ascii"),
+    lambda _path, auth: (500, {"X-Echo": auth or ""}, {"message": auth}),
+    lambda _path, auth: (404, {"X-RateLimit-Limit": auth or ""}, {"message": auth}),
+    lambda _path, auth: (302, {"Location": "file:///" + (auth or "")}, {}),
+    lambda _path, auth: (302, {"Location": "http://[%s]/" % (auth or "").split()[-1]}, {}),
+    lambda _path, auth: (200, {}, [auth]),
+], ids=["not http", "500", "404", "redirect", "broken address", "list"])
+def test_an_error_never_holds_the_token(token_file, server, monkeypatch, answer):
+    """Also when the server sends the token back in its answer."""
+    api, said = as_api(monkeypatch, server(answer)), []
+    with warnings.catch_warnings(record=True) as warned:
+        warnings.simplefilter("always")
+        with pytest.raises(mg.Unread) as caught:
+            mg.Asker(said.append)(api.url + "/x")
+        text = "".join(traceback.format_exception(caught.type, caught.value, caught.tb))
+        texts = [str(caught.value), repr(caught.value), text]
+        del caught
+        gc.collect()  # an error that was left open warns when it goes
+    assert api.asked[0][1] == "Bearer " + TOKEN
+    assert not [str(w.message) for w in warned if "HTTPError" in str(w.message)]
+    no_token_in(*texts, *said, *(str(w.message) for w in warned))
+
+
+@pytest.mark.parametrize("refused", [False, True], ids=["taken", "refused"])
+def test_a_merge_with_a_token_leaves_it_nowhere(on_github, token_file, server, monkeypatch, capfd, refused):
+    fx = on_github
+
+    def answer(path, auth):
+        return (401, {}, {}) if auth and refused else (200, limits(path, auth)[1], fx.github(path))
+    api = as_api(monkeypatch, server(answer))
+    monkeypatch.setattr(mg, "Asker", REAL_ASKER)
+    environments = []
+    monkeypatch.setattr(mt, "run_tests_github_skips", lambda _path: environments.append(dict(os.environ)) or "1 passed")
+    assert fx.go() == mt.EXIT_OK
+    assert api.asked[0][1] == "Bearer " + TOKEN
+    out, err = capfd.readouterr()
+    assert out.count("GitHub refused the read token") == refused
+    assert out.count("a limit of 5000 questions an hour") == (not refused)
+    no_token_in(out, err, git(fx.remote, "log", "--all", "--format=%B"), repr(environments))
+    for path in list(fx.main.rglob("*")) + list(fx.remote.rglob("*")):
+        assert not path.is_file() or TOKEN.encode() not in path.read_bytes(), "the token stands in a file"
 
 
 # ------------------------------------------------------------------------------------- the passing branch
@@ -535,7 +778,7 @@ def test_the_flag_is_refused_where_origin_is_not_on_github(tmp_path):
 
 def test_the_flag_is_refused_with_a_projects_own_required_check(tmp_path, monkeypatch, clock):
     # should the refusal break: no real wait and no real question
-    monkeypatch.setattr(mg, "ask", lambda _url: pytest.fail("GitHub was asked"))
+    monkeypatch.setattr(mg, "Asker", lambda _say: pytest.fail("GitHub was asked"))
     config = json.loads(json.dumps(tm.REAL_CONFIG))
     config["required_check"] = ["{python}", "-c", "pass"]
     fx = Fixture(tmp_path, config=config)
