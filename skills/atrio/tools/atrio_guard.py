@@ -263,7 +263,7 @@ def _read_seat(path):
             with open(path, encoding="utf-8") as handle:
                 record = json.load(handle)
             break
-        except FileNotFoundError:
+        except (FileNotFoundError, NotADirectoryError):
             return None, "missing"
         except PermissionError:  # a claim's replace is in progress: wait and read again
             if attempt + 1 < SEAT_READ_TRIES:
@@ -1165,7 +1165,7 @@ def _inside(path, folder):
 
 
 def _real(path):
-    return os.path.normcase(os.path.realpath(path))
+    return os.path.normcase(tp.resolve(path))
 
 
 def is_scratch(path, root):

@@ -14,8 +14,9 @@ name is refused. No name in this repository's history falls outside the set.
 class alone does not tell a worktree from the main checkout. `place(path, root)` gives the slug beside the name, and
 the `.worktrees/<slug>` folder the name was read from. There is a slug only for a real worktree one level deep: the
 folder under `.worktrees` (exact case) holds a `.git` file, and no folder between it and the target holds a `.git` of
-its own. It follows links first, looks at the disk without starting git, and gives none where it cannot look. The role
-guard reads the slug for `worktree_code` (`docs/atrio-guard.md`), the one rule that differs between the two places.
+its own. It follows links first, reads each name in the disk's own letters (on a disk that folds case, `.WORKTREES/x`
+and `.worktrees/x` are one folder), looks at the disk without starting git, and gives none where it cannot look. The
+role guard reads the slug for `worktree_code` (`docs/atrio-guard.md`), the one rule that differs between the two places.
 
 **A place that is not known.** Below `.worktrees/`, a path with no slug keeps its whole name, prefix included
 (`.worktrees/a/b/docs/x.md`), and that name is governing: a checkout can lie at any depth, so the name inside it is not

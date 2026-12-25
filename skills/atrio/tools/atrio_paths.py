@@ -106,8 +106,9 @@ Rules
     worktree. It goes through the same absolute-path handling as a target and must be an existing directory
     that holds a `.git` folder, or a `.git` file whose gitdir pointer leads to a repository folder that is not a
     linked worktree's (a submodule); a worktree's `.git` file or a subfolder is refused with PathError.
-  - to_repo_relative resolves both sides with os.path.realpath, so a symlink or junction cannot disguise the
-    target, and compares case-insensitively on Windows. Either separator is accepted; `..` is resolved.
+  - to_repo_relative resolves both sides with resolve, so neither a symlink or junction nor, on a disk that folds
+    case, another spelling can disguise the target, and compares case-insensitively on Windows. Either
+    separator is accepted; `..` is resolved.
     On Windows the forms `\\\\?\\X:\\...`, `//?/X:/...` and the Git Bash `/x/...` (one letter) are first
     rewritten to `X:\\...`, because writes through them land inside the repository.
 
@@ -127,6 +128,7 @@ import os
 import re
 import stat
 import string
+import unicodedata
 from pathlib import PurePosixPath
 
 CLASSES = ("governing", "ceo_gated", "code", "docs")  # check order; "code" is also the fallback
@@ -134,6 +136,7 @@ _WORKTREES = ".worktrees"
 _POINTER_LIMIT = 4096  # characters read of a `.git` file: every tool call may read one, however large it is
 _NEW_FILE = "a-file-put-into-this-folder"  # place_into asks for it; long, so that no link of that name is there
 _FOLD = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
+_REALPATH_SPELLS = os.name == "nt"  # there os.path.realpath gives a name in the disk's own letters (see resolve)
 _BAD_CHARS = set(':<>"|?*')
 _GIT_FILES = (".gitattributes", ".gitignore", ".gitmodules")
 
@@ -334,8 +337,42 @@ def _absolute(path):
     return text
 
 
+def resolve(path):
+    """os.path.realpath, with every name that is there in the disk's own letters. Windows' realpath gives those itself.
+    Elsewhere it keeps the caller's, and on a disk that folds case (macOS) one file would then have many names."""
+    real = os.path.realpath(path)
+    if _REALPATH_SPELLS:
+        return real
+    drive, top, tail = os.path.splitroot(real)
+    spelled = drive + top
+    for part in tail.split(os.sep):
+        spelled = os.path.join(spelled, _spelling(spelled, part))
+    return spelled
+
+
+def _spelling(folder, part):
+    """`part` as `folder` lists it. As given when it is not there, or when the folder may not be listed (a limit: a
+    second spelling of such a name is not known as one)."""
+    try:
+        here = os.lstat(os.path.join(folder, part))
+        if part.isascii():  # a folder is listed only when it folds case: most do not outside macOS
+            other = part.swapcase()
+            if other == part or not os.path.samestat(here, os.lstat(os.path.join(folder, other))):
+                return part
+        names = os.listdir(folder)
+    except (OSError, ValueError):
+        return part
+    if part in names:
+        return part
+    return next((name for name in names if _folded(name) == _folded(part)), part)
+
+
+def _folded(name):
+    return unicodedata.normalize("NFD", unicodedata.normalize("NFD", name).casefold())
+
+
 def _real(absolute):
-    real = os.path.realpath(absolute)
+    real = resolve(absolute)
     if not os.path.isabs(real):  # a stray `:` can make Windows realpath drop the whole prefix
         raise PathError("path did not resolve to an absolute path: %r" % absolute)
     if real.replace("\\", "/").startswith("//"):
@@ -466,7 +503,7 @@ def _lstat(path):
 def holds_git(folder):
     try:
         _lstat(os.path.join(folder, ".git"))
-    except FileNotFoundError:
+    except (FileNotFoundError, NotADirectoryError):  # the second below a file, on Linux and macOS: not there either
         return False
     return True
 

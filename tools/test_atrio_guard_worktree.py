@@ -11,7 +11,7 @@ import pytest
 
 import atrio_guard as tg
 from test_atrio_guard import CONFIG, W, call, p, put_config, refused, root, seat  # noqa: F401 (root is a fixture)
-from test_atrio_paths import _checkout, _link
+from test_atrio_paths import _checkout, _folds, _keep_the_callers_letters, _link, _Os
 
 ROLES = {"atrio-cto": "cto", "atrio-architect": "architect", "atrio-tl": "tl"}
 TREE = ".worktrees/x/"
@@ -160,6 +160,28 @@ def test_only_the_exact_name_of_the_worktrees_folder_opens(root):
     (root / ".worktrees").rename(root / "moved")
     (root / "moved").rename(root / ".WORKTREES")
     assert answer(root, "atrio-tl", ".WORKTREES/x/tools/a.py").lower() == (UNSURE % (TREE + "tools/a.py")).lower()
+
+
+def test_another_spelling_of_the_project_opens_nothing_where_the_disk_folds_case(root, monkeypatch):
+    _keep_the_callers_letters(monkeypatch)
+    seat(root, "tl")
+    other = root.parent / root.name.swapcase()
+    assert not tg.is_scratch(str(root), str(root))
+    if _folds(root):                                      # elsewhere it is another folder, outside the project
+        hook = call("Write", file_path=p(other, "CLAUDE.md"))
+        assert GATED % "CLAUDE.md" in refused(tg.role_decide, "atrio-tl", hook, str(root))
+        hook = call("Write", agent=W, file_path=p(other, ".claude/atrio.json"))
+        assert "the governing path .claude/atrio.json" in refused(tg.subagent_decide, hook, str(root))
+        monkeypatch.setattr(tg, "os", _Os(normcase=str, realpath=os.path.abspath if os.name == "nt" else
+                                          os.path.realpath))  # as where the system folds nothing, only the disk
+        assert not tg.is_scratch(str(root.parent.parent / root.parent.name.swapcase()), str(root))
+
+
+def test_a_seat_file_below_a_file_is_missing(monkeypatch, tmp_path):
+    def below_a_file(*args, **kwargs):                    # as Linux and macOS answer; Windows says "not found"
+        raise NotADirectoryError("not a directory")
+    monkeypatch.setattr(tg, "open", below_a_file, raising=False)
+    assert tg._read_seat(str(tmp_path / "tl.json")) == (None, "missing")
 
 
 # Every file below keeps the protection of its name wherever a checkout lies: (what is there, the file)
