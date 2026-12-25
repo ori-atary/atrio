@@ -1,10 +1,13 @@
-"""The task tickets' program (ticket T-11), over made-up tickets in scratch repositories.
+"""The task tickets' program (tickets T-11 and T-12), over made-up tickets in scratch repositories.
 
 Each refusal of `new` and each fault of `check` has its own case, and a case names the whole line or a part of it that
 no other rule writes.
 """
 import json
 import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -85,13 +88,20 @@ class World:
         self.put("TE-1/T-1.md", task())
 
 
-@pytest.fixture
-def world(tmp_path, monkeypatch):
-    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID", raising=False)
-    world = World(tmp_path / "project")
+@pytest.fixture(scope="session")
+def made(tmp_path_factory):
+    """One repository with one commit, which each test copies: git takes long to start on a busy machine."""
+    world = World(tmp_path_factory.mktemp("made") / "project")
     world.git("init", "-q")
     world.commit()
-    return world
+    return world.root
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch, made):
+    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID", raising=False)
+    shutil.copytree(made / ".git", tmp_path / "project" / ".git")
+    return World(tmp_path / "project")
 
 
 def run(world, capsys, *args, project=None):
@@ -590,10 +600,10 @@ def test_without_history_no_number_is_guessed(tmp_path, capsys, monkeypatch):
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
     bare = World(tmp_path / "plain")
     code, out = run(bare, capsys, "new", "task", "A thing")
-    assert code == 1 and "used numbers are not known" in out and files(bare) == {}
+    assert code == 1 and "so nothing was done" in out and files(bare) == {}
     bare.git("init", "-q")  # a repository with no commit has no history either
     code, out = run(bare, capsys, "new", "task", "A thing")
-    assert code == 1 and "used numbers are not known" in out and files(bare) == {}
+    assert code == 1 and "so nothing was done" in out and files(bare) == {}
 
 
 def test_a_shallow_clone_makes_no_ticket(world, capsys, tmp_path):
@@ -745,7 +755,7 @@ def test_a_second_new_while_one_runs_is_refused(world, capsys, monkeypatch):
 
     monkeypatch.setattr(at.atrio_asks, "_write", overlapped)
     assert run(world, capsys, "new", "task", "A thing")[0] == 0
-    assert "another `new` runs" in second[0] and at.LOCK in second[0]
+    assert "another `new`, `take`, `wait` or `built` runs" in second[0] and at.LOCK in second[0]
     assert not (world.root / ".git" / at.LOCK).exists() and not (world.folder / "TE-1" / "T-2.md").exists()
 
 
@@ -963,3 +973,463 @@ def test_what_is_no_ticket_by_its_name_is_a_note(world, capsys):
     for where in ("README.md", "TE-1/T-7.MD", "single/T-6.md/keep.txt"):
         assert out.count("note: %s: not a ticket by its name" % where) == 1, out
     assert "note: single/T-6.md: is a folder, not a ticket" in out, out
+
+
+# ------------------------------------------------------------------------------------------- the queue (ticket T-12)
+
+FULL = dict(state="planned", today="Nothing yet.", proof="Look.", scope="Floors.", area="[tools/a.py]", not_="[board/]")
+
+
+def full(tid="T-1", title="Label the shelves", **change):
+    """A ticket ready to build, with files of its own."""
+    return task(tid, title, **{**FULL, "area": "[tools/%s.py]" % tid, **change})
+
+
+def working(tid, seat="tl", **change):
+    return full(tid, state="in work", seat=seat, **change)
+
+
+@pytest.fixture
+def desk(world, monkeypatch):
+    """TE-1 with T-1 to T-4, all full; the seats cto (session C), tl (A) and tl-docs (B); this window is tl."""
+    world.put("TE-1/TE-1.md", epic(tasks="[T-1, T-2, T-3, T-4]"))
+    for n in range(1, 5):
+        world.put("TE-1/T-%d.md" % n, full("T-%d" % n, "Task %d" % n))
+    for name, session in (("cto", "C"), ("tl", "A"), ("tl-docs", "B"), ("architect", "D")):
+        seat(world, name, session)
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "A")
+    return world
+
+
+def refused(world, capsys, why, *args):
+    """The command exits 1 with these words and changes no file."""
+    before = files(world)
+    code, out = run(world, capsys, *args)
+    assert code == 1 and why in out, out
+    assert files(world) == before and not (world.root / ".git" / at.LOCK).exists()
+    return out
+
+
+def done(world, capsys, *args):
+    code, out = run(world, capsys, *args)
+    assert code == 0, out
+    return out
+
+
+def text_of(world, tid):
+    return (world.folder / "TE-1" / (tid + ".md")).read_bytes().decode("utf-8")
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_a_task_from_take_to_built_changes_its_header_lines_only(desk, capsys, newline):
+    before = "\ufeff" + (full(mood="a hand's own line") + "\nstate: planned\nseat: none").replace("\n", newline)
+    desk.put("TE-1/T-1.md", before)
+    line = "state: planned" + newline
+
+    def now(*lines):
+        assert text_of(desk, "T-1") == before.replace(line, "".join(x + newline for x in lines), 1)
+
+    done(desk, capsys, "take", "T-1")
+    now("state: in work", "seat: tl")
+    done(desk, capsys, "wait", "T-1", "the reader's answer")
+    now("state: in work", 'waits: "the reader\'s answer"', "seat: tl")
+    assert "it waited for: the reader's answer" in done(desk, capsys, "take", "T-1")
+    now("state: in work", "seat: tl")
+    done(desk, capsys, "built", "T-1", "--went", "2x2")
+    now("state: built", "went: 2 x 2", "seat: tl")
+    assert "no fault" in done(desk, capsys, "check")
+
+
+NOT_FULL = [
+    (dict(objective=None), "Objective: is missing"),
+    (dict(risky="little"), "risky: is 'little'"),
+    (dict(today=None), "not full: Today"),
+    (dict(proof="<how>"), "not full: Proof"),
+    (dict(scope="- [ ]"), "not full: Out of scope"),
+    (dict(area=None), "not full: `area`: missing or no list"),
+    (dict(area="tools/a.py"), "not full: `area`: missing or no list"),
+    (dict(area="[]"), "not full: `area`: missing or no list"),
+    (dict(not_=None), "not full: `not`: missing or no list"),
+    (dict(size="2 x 3"), "2 x 3 is 6: split it"),
+    (dict(size="3 x 3", design="The Architect's."), "3 x 3 is 9: split it"),
+    (dict(size="3 x 1"), "its complexity is 3, and no design is named"),
+    (dict(risky="yes"), "risky, and no design is named"),
+    (dict(risky="yes", design="<whose>"), "risky, and no design is named"),
+    (dict(needs="[T-2]"), "needs T-2 (planned)"),
+    (dict(needs="[T-9]"), "needs: 'T-9' is no ticket"),
+    (dict(seat="tl-docs"), "it is planned and has a line `seat:`"),
+    (dict(waits='"stopped: by the CEO"'), "it is planned and has a line `waits:`"),
+]
+
+
+@pytest.mark.parametrize("change, why", NOT_FULL, ids=["%d %s" % (n, w) for n, (_, w) in enumerate(NOT_FULL)])
+def test_take_and_next_refuse_a_ticket_not_ready(desk, capsys, change, why):
+    change = dict(change)
+    design = change.pop("design", None)
+    desk.put("TE-1/T-1.md", full(**change) + ("\n## Design\n%s\n" % design if design else ""))
+    assert "T-1 (TE-1/T-1.md) cannot be taken" in refused(desk, capsys, why, "take", "T-1")
+    out = done(desk, capsys, "next")
+    assert out.startswith("T-2: Task 2\n") and "Passed over:\n  T-1: " in out and why in out, out
+    row = [line for line in done(desk, capsys, "queue").splitlines() if line.startswith("  1. T-1 |")]
+    assert "BLOCKED: " in row[0] and why in row[0]
+
+
+@pytest.mark.parametrize("change", [dict(risky="yes"), dict(size="3 x 1")])
+def test_a_named_design_lets_it_through(desk, capsys, change):
+    desk.put("TE-1/T-1.md", full(**change) + "\n## Design\nThe Architect's, held privately.\n")
+    done(desk, capsys, "take", "T-1")
+
+
+@pytest.mark.parametrize("entry", ["tools/a.py tools/b.py", "'tools/a.py'", "tools\\a.py", "tools/{a", "/tools", "~/a",
+                                   "../a", "tools/../a", "C:/a", "!tools", "a#b", "<files>"])
+def test_a_path_that_can_be_read_two_ways_is_refused(desk, capsys, entry):
+    desk.put("TE-1/T-1.md", full(area="[tools/ok.py, %s]" % entry))
+    refused(desk, capsys, "which is no plain path", "take", "T-1")
+    desk.put("TE-1/T-1.md", working("T-1", "tl-docs", area="[%s]" % entry))
+    refused(desk, capsys, "T-1 is in work, and its files are not known", "take", "T-2")
+
+
+@pytest.mark.parametrize("ours, theirs, shared", [
+    ("tools/a.py", "tools/a.py", True), ("tools/a.py", "tools/", True), ("tools", "tools/a.py", True),
+    ("tools/a.py", "tools/a.pyc", False), ("tools/a", "tools/ab", False), ("Tools/A.py", "./tools//a.py", True),
+    ("tools/test_*.py", "tools/a.py", True), ("*.md", "tools/a.py", True), ("docs/*.md", "tools/a.py", False),
+    (".", "tools/a.py", True), ("docs/\u00e9.md", "docs/e\u0301.md", True)])
+@pytest.mark.parametrize("waits", [None, '"an answer"'], ids=["runs", "waits"])
+def test_a_file_of_another_seats_task(desk, capsys, ours, theirs, shared, waits):
+    desk.put("TE-1/T-1.md", working("T-1", "tl-docs", area="[notes.txt, %s]" % theirs, waits=waits))
+    desk.put("TE-1/T-2.md", full("T-2", area="[one.txt, %s]" % ours))
+    if shared:
+        refused(desk, capsys, "its %s belongs to T-1, in work at tl-docs" % ours, "take", "T-2")
+    else:
+        done(desk, capsys, "take", "T-2")
+
+
+def test_files_of_a_task_not_in_work_or_of_the_same_seat_are_free(desk, capsys):
+    desk.put("TE-1/T-1.md", working("T-1", waits='"x"', area="[tools/]"))
+    desk.put("TE-1/T-3.md", full("T-3", state="built", seat="tl-docs", area="[tools/]"))
+    done(desk, capsys, "take", "T-2")
+
+
+def test_take_refuses_by_state_seat_and_kind(desk, capsys, monkeypatch):
+    refused(desk, capsys, "TE-1 is an epic: take one of its tasks", "take", "TE-1")
+    refused(desk, capsys, "T-9 has no ticket", "take", "T-9")
+    desk.put("TE-1/T-4.md", full("T-4", state="built"))
+    refused(desk, capsys, "T-4 is built already", "take", "T-4")
+    done(desk, capsys, "take", "T-1")
+    refused(desk, capsys, "T-1 is in work at this seat already", "take", "T-1")
+    refused(desk, capsys, "this seat has T-1 in work already", "take", "T-2")
+    refused(desk, capsys, "this seat has T-1 in work already", "next")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "B")
+    refused(desk, capsys, "T-1 is in work at tl", "take", "T-1")
+    done(desk, capsys, "take", "T-2")
+    assert "seat: tl-docs\n" in text_of(desk, "T-2")
+
+
+def test_a_task_of_an_epic_that_is_over_or_cannot_be_read(desk, capsys):
+    desk.put("TE-1/TE-1.md", epic(tasks="[T-1, T-2, T-3, T-4]", state="dropped"))
+    refused(desk, capsys, "its epic TE-1 is dropped", "take", "T-1")
+    desk.put("TE-1/TE-1.md", epic(tasks="T-1, T-2"))
+    refused(desk, capsys, "the tasks of TE-1 cannot be read", "take", "T-1")
+    refused(desk, capsys, "the tasks of TE-1 cannot be read", "next", "TE-1")
+
+
+UNSURE = [
+    (working("T-4", None), "T-4 is in work, and no line `seat: tl`"),
+    (working("T-4", "TL"), "T-4 is in work, and no line `seat: tl`"),
+    (working("T-4", "cto"), "T-4 is in work, and no line `seat: tl`"),
+    (working("T-4", "tl-docs", area=None), "T-4 is in work, and its files are not known"),
+    (working("T-4").replace("state: in work", "state in work"), "T-4: its header cannot be read for certain"),
+    (working("T-4").replace("state: in work", "state: planned\nstate: in work"), "T-4: its header cannot be read"),
+    (full("T-4", state="In work"), "T-4: its header cannot be read for certain"),
+    (b"", "T-4: its header cannot be read for certain"),
+]
+
+
+@pytest.mark.parametrize("data, why", UNSURE, ids=["no seat", "TL", "cto", "no area", "line", "twice", "case", "empty"])
+def test_nothing_is_taken_beside_a_task_in_doubt(desk, capsys, data, why):
+    desk.put("TE-1/T-4.md", data)
+    refused(desk, capsys, why, "take", "T-1")
+    refused(desk, capsys, why, "next")
+    assert "Nothing can be taken until this is mended:\n  " + why in done(desk, capsys, "queue")
+
+
+def test_nothing_is_taken_beside_a_number_with_two_tickets(desk, capsys):
+    desk.put("single/T-4.md", working("T-4", "tl-docs", helps="none"))
+    refused(desk, capsys, "two tickets are T-4: TE-1/T-4.md and single/T-4.md", "take", "T-1")
+
+
+SEATED = [("take", "T-2"), ("wait", "T-1", "x"), ("built", "T-1", "--went", "1x1")]
+
+
+@pytest.mark.parametrize("args", SEATED, ids=[a[0] for a in SEATED])
+@pytest.mark.parametrize("session, holds", [("C", "the seat cto"), ("D", "the seat architect"), ("X", "no seat"),
+                                            (None, "no seat")])
+def test_only_a_team_lead_takes_waits_and_builds(desk, capsys, monkeypatch, args, session, holds):
+    desk.put("TE-1/T-1.md", working("T-1"))
+    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID")
+    if session:
+        monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", session)
+    refused(desk, capsys, "a Team Lead's, and this window holds " + holds, *args)
+
+
+def test_a_broken_seat_file_refuses_a_window_whose_seat_is_not_known(desk, capsys, monkeypatch):
+    desk.put(".claude/atrio/seats/tl-docs.json", "{", top=True)
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "B")
+    refused(desk, capsys, "the seat files cannot be judged", "take", "T-1")
+    done(desk, capsys, "queue")  # reading is for all
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "A")
+    done(desk, capsys, "take", "T-1")
+
+
+# -- wait and built
+
+def test_wait_frees_the_seat_and_two_is_the_most(desk, capsys):
+    done(desk, capsys, "take", "T-1")
+    done(desk, capsys, "wait", "T-1", "an answer")
+    refused(desk, capsys, "T-1 waits for: an answer; take it up first", "wait", "T-1", "something else")
+    refused(desk, capsys, "T-1 waits for: an answer; take it up first", "built", "T-1", "--went", "1x1")
+    out = done(desk, capsys, "next")
+    assert out.startswith("T-2: Task 2\n") and "T-1: in work at tl, waits for: an answer" in out
+    done(desk, capsys, "take", "T-2")
+    refused(desk, capsys, "this seat has T-2 in work already", "take", "T-1")
+    done(desk, capsys, "wait", "T-2", "a key")
+    done(desk, capsys, "take", "T-3")
+    refused(desk, capsys, "T-1 and T-2 wait at this seat already, and 2 is the most", "wait", "T-3", "a third")
+    out = done(desk, capsys, "queue")
+    assert "In work:\n  T-3 | Task 3 | tl\n\nWaits:\n  T-1 | Task 1 | tl | waits for: an answer\n  T-2 |" in out, out
+
+
+def test_wait_and_built_are_for_this_seats_task_in_work(desk, capsys):
+    desk.put("TE-1/T-1.md", working("T-1", "tl-docs"))
+    for args in (("wait", "%s", "x"), ("built", "%s", "--went", "1x1")):
+        for tid in ("T-1", "T-2"):
+            refused(desk, capsys, "%s is no task in work at this seat (tl)" % tid, *[a.replace("%s", tid) for a in args])
+    desk.put("TE-1/T-1.md", working("T-1").replace("size:", "seat: tl-docs\nsize:"))
+    refused(desk, capsys, "T-1 cannot be read for certain", "built", "T-1", "--went", "1x1")
+    desk.put("TE-1/T-1.md", working("T-1"))
+    desk.put("single/T-1.md", working("T-1", helps="none"))
+    refused(desk, capsys, "T-1 cannot be read for certain", "wait", "T-1", "x")
+    refused(desk, capsys, "TE-1 is no task in work", "wait", "TE-1", "x")
+
+
+@pytest.mark.parametrize("words", ["", " ", "a\nb", "<what for>", "a\x1bb", "a\ud800"])
+def test_words_written_down_are_one_plain_line(desk, capsys, words):
+    desk.put("TE-1/T-1.md", working("T-1"))
+    refused(desk, capsys, "what it waits for is one line of words", "wait", "T-1", words)
+    refused(desk, capsys, "--ceo is one line of words", "pause", "x", "--ceo", words)
+    refused(desk, capsys, "the reason is one line of words", "pause", words, "--ceo", "stop")
+    refused(desk, capsys, "--go is one line of words", "take", "T-1", "--go", words)
+
+
+@pytest.mark.parametrize("line", ['"stopped: the CEO said so"', "stopped: by hand", "'Stopped: by hand'", '" stopped"'])
+def test_a_stopped_task_needs_a_go(desk, capsys, line):
+    desk.put("TE-1/T-1.md", working("T-1", waits=line))
+    refused(desk, capsys, "a stopped task needs --go", "take", "T-1")
+    done(desk, capsys, "take", "T-1", "--go", 'the CEO: "go on"')
+    assert 'state: in work\ngo: "the CEO: "go on""\n' in text_of(desk, "T-1") and "waits:" not in text_of(desk, "T-1")
+    assert "unknown field" not in done(desk, capsys, "check")
+
+
+def test_go_is_for_a_stopped_task_only(desk, capsys):
+    refused(desk, capsys, "--go is for a stopped task", "take", "T-1", "--go", "the CEO: go on")
+    desk.put("TE-1/T-1.md", working("T-1", waits='"what the stopped lane left"'))
+    refused(desk, capsys, "--go is for a stopped task", "take", "T-1", "--go", "the CEO: go on")
+
+
+@pytest.mark.parametrize("went", [None, "", "2", "4x1", "2x0", "2x2x2", "two"])
+def test_built_wants_the_real_size(desk, capsys, went):
+    desk.put("TE-1/T-1.md", working("T-1"))
+    refused(desk, capsys, "--went says how large", "built", "T-1", *([] if went is None else ["--went", went]))
+
+
+def test_built_for_an_epic(desk, capsys, monkeypatch):
+    refused(desk, capsys, "built for an epic is the CTO's, and this window holds the seat tl", "built", "TE-1")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "C")
+    refused(desk, capsys, "--went is for a task", "built", "TE-1", "--went", "1x1")
+    for n, state in enumerate(("built", "achieved", "missed", "dropped"), 1):
+        refused(desk, capsys, "TE-1 is not built: T-%d (planned)" % n, "built", "TE-1")
+        desk.put("TE-1/T-%d.md" % n, full("T-%d" % n, state=state))
+    desk.put("TE-1/TE-1.md", epic(tasks="[T-1, T-2, T-3, T-4, T-9]"))
+    refused(desk, capsys, "TE-1 is not built: T-9 (without a ticket)", "built", "TE-1")
+    desk.put("TE-1/TE-1.md", epic(tasks="[T-1, T-2, T-3, T-4]"))
+    path = desk.put("TE-1/T-7.md", full("T-7"))  # in the epic's folder, and not listed
+    refused(desk, capsys, "TE-1 is not built: T-7 (planned)", "built", "TE-1")
+    os.remove(path)
+    desk.put("TE-1/TE-1.md", epic(tasks="T-1"))  # a list that cannot be read is no empty list
+    refused(desk, capsys, "TE-1 has faults:", "built", "TE-1")
+    desk.put("TE-1/TE-1.md", epic(tasks="[T-1, T-2, T-3, T-4]"))
+    done(desk, capsys, "built", "TE-1")
+    assert text_of(desk, "TE-1") == epic(tasks="[T-1, T-2, T-3, T-4]", state="built")
+    refused(desk, capsys, "TE-1 is built already", "built", "TE-1")
+
+
+# -- the switch
+
+def test_a_pause_and_its_end(desk, capsys, monkeypatch):
+    done(desk, capsys, "take", "T-1")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "C")
+    refused(desk, capsys, "the queue is not paused", "go")
+    done(desk, capsys, "pause", "The disk is full")
+    lines = (desk.folder / "PAUSED.md").read_text(encoding="utf-8").splitlines()
+    assert lines[2].startswith("when: 20") and lines[3:] == ["by: cto", "why: The disk is full"]
+    refused(desk, capsys, "paused already, and this changed nothing: when: 20", "pause", "Another reason")
+    assert "PAUSED.md" not in done(desk, capsys, "check")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "A")
+    assert done(desk, capsys, "queue").startswith("The queue is PAUSED: when: 20")
+    refused(desk, capsys, "go is the CTO's, and this window holds the seat tl", "go")
+    refused(desk, capsys, "the queue is paused: when: 20", "next")
+    refused(desk, capsys, "by: cto; why: The disk is full", "take", "T-2")
+    done(desk, capsys, "wait", "T-1", "an answer")  # what is in work goes on to its end
+    refused(desk, capsys, "the queue is paused", "take", "T-1")
+    assert "--named says that the CEO named" in done(desk, capsys, "take", "T-1", "--named")
+    done(desk, capsys, "built", "T-1", "--went", "1x1")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "C")
+    done(desk, capsys, "go")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "A")
+    assert done(desk, capsys, "queue").startswith("The queue is open.")
+    done(desk, capsys, "take", "T-2")
+
+
+@pytest.mark.parametrize("session, by", [("A", "tl"), ("B", "tl-docs"), ("D", "architect"), ("C", "cto"),
+                                         ("X", "a window without a known seat")])
+def test_who_may_pause(desk, capsys, monkeypatch, session, by):
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", session)
+    if by != "cto":
+        refused(desk, capsys, "say that the CEO asked for it with --ceo", "pause", "We think first")
+    done(desk, capsys, "pause", "We think first", "--ceo", "shut it down")
+    text = (desk.folder / "PAUSED.md").read_text(encoding="utf-8")
+    assert "\nby: %s\nwhy: We think first\nthe CEO's words: shut it down\n" % by in text
+
+
+def test_a_broken_seat_file_does_not_stop_the_ceos_pause(desk, capsys, monkeypatch):
+    desk.put(".claude/atrio/seats/tl-docs.json", "{", top=True)
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "B")
+    refused(desk, capsys, "the seat files cannot be judged", "pause", "x")
+    done(desk, capsys, "pause", "x", "--ceo", "stop")
+
+
+@pytest.mark.parametrize("data", [b"", b"\xff\xfe", "# only a heading\n"])
+def test_any_file_of_that_name_pauses(desk, capsys, data):
+    desk.put("PAUSED.md", data)
+    refused(desk, capsys, "the queue is paused", "take", "T-1")
+
+
+# -- the order
+
+def test_the_queue_is_ten_long_and_in_the_backlogs_order(desk, capsys):
+    desk.put("single/T-20.md", full("T-20", "First of all", helps="none"))
+    desk.put("TE-2/TE-2.md", epic("TE-2", tasks="[T-30, T-31, T-32, T-33, T-34, T-35, T-36]", state="planned"))
+    desk.put("TE-2/T-30.md", full("T-30", "Of the second", helps="TE-2.1"))
+    desk.put("BACKLOG.md", "- T-20\n- TE-2\n- TE-1\n")
+    desk.put("TE-1/T-1.md", full(state="built", went="1 x 2"))
+    out = done(desk, capsys, "queue")
+    rows = [line.split()[1] for line in out.splitlines() if line.startswith("  ") and line.split()[0].endswith(".")]
+    assert rows == ["T-20", "T-30", "T-31", "T-32", "T-33", "T-34", "T-35", "T-36", "T-2", "T-3"] and "and 1 more" in out
+    assert "  1. T-20 | First of all | size 1 x 1 | nothing blocks it\n" in out
+    assert "  3. T-31 | BLOCKED: it has no ticket\n" in out
+    assert "Built, not yet accepted:\n  T-1 | Label the shelves | went 1 x 2\n" in out
+    assert done(desk, capsys, "next").startswith("T-20: ")
+    assert done(desk, capsys, "next", "TE-1").startswith("T-2: ")
+    done(desk, capsys, "take", "T-20")
+    done(desk, capsys, "wait", "T-20", "a lamp")
+    done(desk, capsys, "take", "T-30")
+    done(desk, capsys, "wait", "T-30", "a shelf")
+    out = refused(desk, capsys, "no task can be taken now", "next", "TE-2")
+    assert "T-30: in work at tl, waits for: a shelf" in out and "T-31: it has no ticket" in out and "T-20" not in out
+    refused(desk, capsys, "next takes an epic's number", "next", "T-2")
+    desk.put("BACKLOG.md", b"\xff\xfe\x00")
+    refused(desk, capsys, "so the order is not known", "next")
+
+
+# -- two at once, and where
+
+def test_two_take_at_the_same_moment(desk):
+    """Two windows, two seats, one task: exactly one gets it, whether the other meets the lock or the taken task."""
+    for _ in range(3):
+        desk.put("TE-1/T-1.md", full())
+        runs = [subprocess.Popen([sys.executable, at.__file__, "take", "T-1", "--project", str(desk.root)],
+                                 env={**os.environ, "CLAUDE_CODE_SESSION_ID": session},
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE) for session in "AB"]
+        errors = [r.communicate(timeout=60)[1].decode("utf-8") for r in runs]
+        codes = [r.returncode for r in runs]
+        assert sorted(codes) == [0, 1], errors
+        assert "seat: %s\n" % ("tl", "tl-docs")[codes.index(0)] in text_of(desk, "T-1")
+        assert "is in work at" in errors[codes.index(1)] or "runs: try again" in errors[codes.index(1)], errors
+
+
+@pytest.mark.parametrize("args", SEATED, ids=[a[0] for a in SEATED])
+def test_a_second_writer_meets_the_lock(desk, capsys, args):
+    desk.put("TE-1/T-1.md", working("T-1"))
+    (desk.root / ".git" / at.LOCK).write_bytes(b"")
+    before = files(desk)
+    code, out = run(desk, capsys, *args)
+    assert code == 1 and "delete " in out and at.LOCK in out and files(desk) == before
+
+
+def test_a_write_that_fails_leaves_the_ticket_and_no_lock(desk, capsys, monkeypatch):
+    refuse(monkeypatch, "replace", "T-1.md")
+    refused(desk, capsys, "a file could not be read or written", "take", "T-1")
+
+
+EVERY_COMMAND = [("queue",), ("next",), ("take", "T-1"), ("wait", "T-1", "x"), ("built", "T-1", "--went", "1x1"),
+                 ("pause", "x", "--ceo", "x"), ("go",), ("new", "task", "A thing")]
+
+
+def test_the_main_checkout_only(desk, capsys, tmp_path):
+    desk.put(".gitignore", ".claude/\n.worktrees/\n", top=True)
+    desk.commit()
+    lane = desk.root / ".worktrees" / "lane"
+    desk.git("worktree", "add", "-q", "-b", "lane", str(lane))
+    before = sorted(p.name for p in lane.rglob("*"))
+    for args in EVERY_COMMAND:
+        code, out = run(desk, capsys, *args, project=lane)
+        assert code == 1 and "this is a worktree" in out, out
+        refused(desk, capsys, "lies in another checkout", *args, "--folder", ".worktrees/lane/board/tasks")
+        refused(desk, capsys, "there is no folder", *args, "--folder", "board/tsaks")
+    assert sorted(p.name for p in lane.rglob("*")) == before
+
+
+def test_the_seat_is_read_at_the_top_folder(desk, capsys, monkeypatch):
+    sub = ("--folder", "tasks")
+    before = files(desk)
+    code, out = run(desk, capsys, "new", "task", "A thing", *sub, project=desk.root / "board")
+    assert code == 1 and "only the CTO makes tickets" in out and files(desk) == before, out
+    assert run(desk, capsys, "take", "T-1", *sub, project=desk.root / "board")[0] == 0
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "C")
+    assert run(desk, capsys, "new", "task", "A thing", *sub, project=desk.root / "board")[0] == 0
+
+
+# -- what the last review of T-11 found in `check`
+
+@pytest.mark.parametrize("data", [b"", epic(tasks="T-1"), epic(tasks=None), epic(tasks="[T-1]\ntasks: [T-2]")],
+                         ids=["broken", "no list", "none", "twice"])
+def test_nothing_is_said_of_a_list_that_cannot_be_read(world, capsys, data):
+    world.base()
+    world.put("TE-1/T-2.md", task("T-2", needs="[T-9]"))
+    world.put("TE-1/TE-1.md", data)
+    code, out = check(world, capsys)
+    assert code == 1 and "TE-1: " in out and "in no list" not in out, out
+
+
+def test_nothing_is_said_of_a_backlog_that_cannot_be_read(world, capsys):
+    world.base()
+    world.put("single/T-2.md", task("T-2", helps="none", needs="[T-9]"))
+    world.put("BACKLOG.md", "- TE-1\n".encode("utf-16"))
+    code, out = check(world, capsys)
+    assert code == 1 and "BACKLOG.md: file: cannot be read" in out and "in no list" not in out, out
+
+
+@pytest.mark.parametrize("results, line", [("- First.\n1. Second.", "- First."), ("1. First.\n* Second.", "* Second."),
+                                           ("1. First.\n(2) Second.", "(2) Second."), ("Text:\n1. First.", "Text:"),
+                                           ("1. First.\n2.Second.", "2.Second.")])
+def test_a_key_result_that_is_not_numbered_is_named(world, capsys, results, line):
+    world.base()
+    world.put("TE-1/T-1.md", task(results=results))
+    code, out = check(world, capsys)
+    assert code == 1 and "T-1: Key results: '%s' is not numbered" % line in out, out
+
+
+def test_a_key_result_over_two_lines_is_one(world, capsys):
+    world.base()
+    world.put("TE-1/T-1.md", task(results="1. A visitor waits\n   3.5 minutes at most.\n2. Second."))
+    assert check(world, capsys)[0] == 0
