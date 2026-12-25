@@ -46,6 +46,7 @@ Opens on the frozen head 991b0d16. The section numbers are those of the private 
 
 ## Lane states
 
+- 2026-12-25 06:25 UTC Merged: the log of decisions, issue/atrio-20261223-6-log2, is on main as 97fa0995 (the merge tool ended with 0). Its first page, board/decisions/log/2026-12.md, is written on main: 232 decisions; its own check finds nothing to mend. Decision files that git does not track are left out by the program.
 - 2026-12-25 06:06 UTC Merging on its verdict: the log of decisions, issue/atrio-20261223-6-log2 at 71d9589ce55ae408c6b1ad117188db6b1ffaadb6.
 - 2026-12-25 05:54 UTC Larger piece A, the search for private text: its first reader says FAIL at 1381fb1b (28 minutes, 142k tokens), four must-fixes, each a few lines: an unreadable object, a mixed encoding, a refusal without a list, a bad entry in the list. A fresh agent (Opus) mends; then two short looks.
 - 2026-12-25 05:26 UTC Larger piece A, the search for private text at 1381fb1b: this machine's own list gives no hit on it. Its first reader reads; a second after it.

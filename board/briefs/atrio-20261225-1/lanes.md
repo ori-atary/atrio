@@ -14,6 +14,7 @@ For each piece the result names: each line met or not, the rounds, and the minut
 
 ## Lane states
 
+- 2026-12-25 06:25 UTC Merging on its verdict: request 1, issue/atrio-20261225-1-build-r5 at 3682e8119f212a2fd3ad25ad917e8ca4618e64af, with the full suite on this PC, about half an hour.
 - 2026-12-25 06:18 UTC Request 1 PASSED at 3682e8119f212a2fd3ad25ad917e8ca4618e64af on main as it is (5 minutes, 45k tokens). It merges right after the log, with the full suite on this PC; the older records of it follow on the board after the merge.
 - 2026-12-25 06:13 UTC Request 1 stands on main as it is now: issue/atrio-20261225-1-build-r5 at 3682e8119f212a2fd3ad25ad917e8ca4618e64af (5 minutes, 42k tokens), the program unchanged, one test more. A very short look at that difference runs.
 - 2026-12-25 06:07 UTC Request 1 PASSED WITH MINORS at b0a989a26a0a96f483ee3a2186d85352111b2172 (22 minutes, 152k tokens); the live try was right 18 of 18 times there. Main moved meanwhile and one list of tests conflicts: an agent puts the one commit on main as it is (-r5) and adds one small test; a last look at that difference; then the merge, whose full suite runs on this PC.
