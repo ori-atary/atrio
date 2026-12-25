@@ -1,0 +1,17 @@
+# Lanes of brief atrio-20261225-2
+
+Written by the Team lead. One lane, class high: two rounds by two readers, the second not told what the first found. Its contract is the brief with the Architect's private design of the meeting.
+
+| Lane | What | Stands on | State |
+|---|---|---|---|
+| Meeting window | `tools/atrio_meeting.py` (open, guard, start check), its tests, its docs page | `main` | being built |
+
+- Challenge: the smaller roads were weighed in the design and fall: the harness's plan mode lets shell commands through and ends with one click; its mode that refuses all unlisted calls refuses the questions with choices too; a tool list by a start flag works in the terminal only.
+- May touch: `tools/atrio_meeting.py`, `tools/test_atrio_meeting.py`, text files the program writes into the folder, one page in `docs/` and the index line for it. Not `.claude/**`, not `.claude/atrio.json`, not the guard.
+- Order: build; two rounds; the proof, parts 1 to 5, by the Team lead alone in the capped form in a scratch folder; the merge; then one line to the CTO, who asks the CEO for part 6.
+
+For the result: each line met or not, the rounds, and the minutes of talk, building, reading and waiting.
+
+## Lane states
+
+- 2026-12-25 00:41 UTC Brief taken (atrio-20261225-2/cto/1). The lane is built since now by one agent on issue/atrio-20261225-2-meeting. It goes before requests 4, 3 and 5 of brief atrio-20261225-1; what runs there goes on.
