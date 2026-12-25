@@ -259,9 +259,10 @@ inline list `[a, b]`. Nothing nested, no blank or continuation lines, no repeate
 missing or malformed does not count. Only `.md` files directly inside `board/reviews/` (verdicts) and
 `board/decisions/` (waivers, gos) are read.
 
-**Verdict**, by the TL from the reviewer's own result, one file per branch and head:
+**Verdict**, from the reviewer's own result, written by `tools/record_review.py` (below) or by the TL by hand, one
+file per branch, head and reader:
 
-    board/reviews/<branch with / as ->-<head8>.md
+    board/reviews/<branch with / as ->-<head8>-<first 8 of the reader's agent id>.md   (by hand: without the id)
     ---
     brief: ceo-trio-20261211-1
     branch: issue/ceo-trio-20261211-1-guards
@@ -277,7 +278,38 @@ must be a subset. A PASS or PASS-WITH-MINORS with a Must-fix, and a stage-2 FAIL
 matches on the front matter; the file name is for people. A review written as a page with no front matter is
 therefore no verdict, however clearly its text says PASS: the header comes first in the file, and the reviewer's
 findings follow it (seen on the eleventh merge). Two files for one branch and head is a refusal (with
-`--brief`, two that also name that brief).
+`--brief`, two that also name that brief), whoever wrote them: until the tool accepts two verdicts on one head,
+record one reader for each head.
+
+**The command that writes a verdict.** `record_review.py <agent id>`, run by the window that started the reader, in
+the main checkout or a worktree of it. It takes the reader's own last answer from the project's transcripts and writes
+it into `reviews/` of the main checkout, unchanged but for one line added as the last of the header, `reader: <agent
+id>` (the reader does not know its own id; the merge tool does not read the key). It commits nothing.
+
+- **Record each answer before the reader is asked again.** Only the last answer is read, and once a later message has
+  been sent to the reader the earlier answer is refused.
+- It refuses, and writes nothing, not even a folder, when: the agent was no reader (its type is not a `sub_agents`
+  entry ending in `-reviewer`); it was compacted, or that is not known; it has not ended its turn, or a later message
+  was sent to it; its answer does not begin with a header that this tool would count; the head is not a commit of the
+  named branch that the integration branch, here or on the remote, does not hold yet, or git cannot tell; the answer
+  holds this machine's user name or what may be a path into a user's folder (the board is public); or a record for this reader and head is there already. There is no
+  option to give the text by hand: ask the reader again.
+- **What must not be public,** two rules, both on the text as it stands and on the text with percent-encoding (and
+  other ways to write a sign, like `&#47;`) undone; a text whose decoding has no end in sight is refused:
+  - **The user name** of the machine it runs on (the last part of the home folder, `USERNAME` and `USER`), anywhere as
+    a whole word, in any case: no letter or digit stands directly beside it. A name shorter than three letters, or
+    `user`, `root`, `runner`, `admin` or `home`, is not looked for.
+  - **A path into a user's folder:** `users`, `home` or `Documents and Settings`, in any case, whatever stands before
+    it as long as that is no letter or digit, then one or more slashes of either kind, then anything that is not a
+    placeholder (`<...>`, `...`, `$NAME`, `%NAME%`, `{name}`, `*`). The flattened form `C--Users-name`, a hyphen on both
+    sides of the folder, counts too. There is no exception for relative paths: `docs/home/page.md`, a web address with
+    `/users/x` in it, `$HOME/x` (write `~/x`) and `the-home-page` are refused.
+  - The refusal names the line and what to write in its place, and never prints the name.
+- `must_fix` holds numbers, like `[1, 2]`; the sentences stand below the header.
+- It reads the file `agent-<id>.meta.json` beside the transcript, which Claude Code does not document; without it the
+  command refuses and names the file.
+- It works only where the records are on the integration branch, and it is in `tools/` only: no release delivers it.
+- It holds against a slip, not against intent: a record can still be written by hand.
 
 **Waiver**, by the CTO (or the CEO), one per finding:
 

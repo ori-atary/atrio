@@ -286,6 +286,10 @@ tools/                       the repository's own tools
   test_git_env.py            holds every git call of the tools, the skills and their tests to that one way
   atrio_spend.py             the spend report: tokens per seat and sub-agent, and the context measures, from transcripts
   test_atrio_spend.py        its tests, on made-up transcripts
+  record_review.py           puts a reader's verdict on record, from the reader's own last answer
+  test_record_review.py      its tests
+  atrio_meeting.py           writes and checks the meeting window's folder, where nothing of the project can be changed
+  test_atrio_meeting.py      its tests
   build_plugin.py            builds the plugins from plugins/ and skills/, or checks their sources
   test_build_plugin.py       its tests
   plugin_check.py            installs the built plugins in scratch folders and runs their setup steps (public check)
