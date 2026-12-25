@@ -11,18 +11,20 @@ shown it.
 
     <python> -I tools/atrio_meeting.py open <project>
 
-It writes a folder outside every repository, `~/atrio-meetings/<the project's name>`, or another place with
-`--folder`. Open that folder as a window of its own, and trust it the first time. Run the command again after a
-release: it renews the folder and never touches `papers/`. It writes only into a place that is new or empty, or that
-carries its own mark for this project (`.claude/atrio-meeting.json`). A file there that another hand changed is not
-replaced: the command names it and stops. When a write fails, nothing half-written stays: take the cause away and run the
-command again. A half-written file of an earlier version is taken away then, when its name and its text show that the
-command wrote it.
+It writes a folder outside every repository (git, Mercurial, Subversion, Jujutsu), `~/atrio-meetings/<the project's
+name>`, or another place with `--folder`. Open that folder as a window of its own, and trust it the first time. Run
+the command again after a release: it renews the folder and never touches `papers/`. It writes only into a place that
+is new or empty, or that carries its own mark for this project (`.claude/atrio-meeting.json`). A file there that
+another hand changed is not replaced: the command names it and stops. When a write fails, nothing half-written stays:
+take the cause away and run the command again. A half-written file of an earlier version is taken away then, when its
+name and its text show that the command wrote it.
 
 The first line in the window must be `Hands tied: checked`. If another line stands there, or none, it is no meeting.
 The check runs at every start, after a compaction too. It says `checked` only in the folder it checks. It compares the
-folder with what the command would write now, names mods that could approve a refused call, and lists the decisions
-that wait under "Decisions waiting" in `board/BOARD.md`. The meeting may talk about them and can close none.
+folder with what the command would write now, names mods that could approve a refused call, and names each key of an
+organisation's settings that leaves out or overrules what the folder sets. It lists every bullet under "Decisions
+waiting" in `board/BOARD.md`; other text there it does not understand, and it says that such text is there. The meeting
+may talk about the decisions and can close none.
 
 ## What it holds
 
@@ -40,8 +42,14 @@ Two layers, each meant to hold the project unchanged alone:
 | `WebSearch`, `AskUserQuestion`, `ToolSearch` | a question brings no answer of its own |
 | `WebFetch` | a public name; see "Web addresses" |
 | `Write` | in `papers/`, by the real path after links: `.md`, `.txt`, `.csv`, `.svg`, `.html`, `.mmd` |
-| `Agent` | the reader for gaps. It reads the project and the papers named `Executive summary ...`, and nothing else |
+| `Agent` | the reader for gaps. It reads the project and the papers named `Executive summary ...`, plain files directly in `papers/`, and nothing else |
 | `SubagentHandback` | by the reader only, with its one field `message`: in auto mode Claude Code has a helper hand back its report this way |
+
+**One place, several names.** A place is judged as it was asked, after each link on its way, and where it really lies.
+Closed under one of these names is closed; the reader's borders and `papers/` must hold under all of them. For a
+`Grep` this goes for the folder and for each file below it. Claude Code's own folder and the machine's page are also
+known by the folder's identity, whatever its name. A copy of a closed file is closed too: an ending such as `.bak`,
+`.old` or `~`, or a word after a hyphen, an underscore or a bracket, changes nothing (`.env-old`).
 
 **Paths and searches.** A path or a file pattern is refused whole when it holds a sign that cannot be seen (a control or
 format sign, or any blank but one plain blank between two signs that can be seen), and a path also when it holds `..` or
@@ -79,9 +87,10 @@ them up.
 
 - **The CEO's own hands.** A command the CEO types runs, and may load or change what the start has checked.
 - **Reading.** The session can read what this user can read, and a web address it fetches is seen outside. Files of
-  keys are closed by their names: a hurdle, no wall. A key in a file with another name can be read. The folder's settings
-  close most of these names once more, but only the program closes the meeting's notes to the reader. A public web name
-  that leads to a local address, or a page that passes the call on to one, is not seen.
+  keys are closed by their names: a hurdle, no wall. A key in a file with another name can be read, and so can a key
+  file that a link leads to, when it is asked for by a free name of its own. The folder's settings close most of these
+  names once more, but not the copies, and only the program closes the meeting's notes to the reader. A public web
+  name that leads to a local address, or a page that passes the call on to one, is not seen.
 - **A mod** can approve some calls that a rule or the program refused. The check reads the installed plugins, those in
   the user's skills folder, those synced from an account, the variables above, and an organisation's settings in their
   files and in Windows' registry. **It does not see** what is given on the command line (`--plugin-dir`,
