@@ -256,8 +256,10 @@ by hand. `--help` on a command says what it takes.
 - **Words that name a currency,** by word, code or sign, with or without a number. `--private <ID>` keeps the words in
   the private folder; `--plain <ID>` writes them where the sentence is fit to be public. An amount with no currency
   beside it ("up to 500", "5k") is not seen: read the words before `--write`.
-- **An ask that changed** (its question, an option, the recommendation, "The options in full", "For exactly", `reach`
-  or `undo`) since the last commit while its `rev` did not: raise `rev`, or commit a slip of the pen. `close` looks for this with `answered` only.
+- **An ask that changed** since the last commit while its `rev` did not: its question, "Why it matters", an option, the
+  recommendation, "Waits for it", "Goes on without it", "The options in full", "For exactly", `reach` or `undo`. Raise
+  `rev`, or commit a slip of the pen. `short`, `type`, `blocks`, `request` and "Changes" need no new `rev`. `close`
+  looks for this with `answered` only.
 - **A git that does not answer,** since such a change would not be seen: `--not-compared` goes on without the
   comparison. An ask never committed at its revision is taken, and a note names it. `check` says nothing of either.
 - **An ask whose file changed while the command ran,** and an answers file that lies inside the project.

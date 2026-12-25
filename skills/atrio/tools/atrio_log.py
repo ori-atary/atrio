@@ -10,6 +10,7 @@ Every command takes --project DIR (default: the git root above the current folde
 
 Only what git tracks or holds staged is written: a decision file may be private on purpose, so of any other one not
 even the name goes into the log, and where a public decision names it, [not tracked] stands there instead.
+An empty file gets no line either.
 `write` names what it left out to the one who runs it, and `find` shows it, marked "only on this machine". `write` and
 `check` take the words as git holds them, so an edit that is not staged is not in the log. `find` reads the files as
 they lie here, never the written log, so a log that is behind misleads nobody.
@@ -319,7 +320,8 @@ def _ask(n, ask, path):
 
 def _tracked(project, rel):
     """{path: the name git has for its content} of what git tracks or holds staged under `rel`: "" for what is no plain
-    file, None for a file whose merge is not finished. None when git does not say."""
+    file, None for a file whose merge is not finished. A file only marked with `git add -N` is not in it, since nothing of
+    it is staged. None when git does not say."""
     try:
         done = atrio_paths.run_git(["ls-files", "-s", "-z", "--", rel], cwd=project, capture_output=True,
                                    timeout=GIT_TIMEOUT)
@@ -333,8 +335,18 @@ def _tracked(project, rel):
             about, path = line.split("\t", 1)
             mode, content, stage = about.split(" ")
             out[path] = None if stage != "0" else content if mode.startswith("100") else ""
-            if content.startswith(("e69de29b", "473a0f4c")):  # the empty content: what `git add -N` marks, nothing staged
-                del out[path]
+    # `git add -N` shows above with the empty content, as an empty file does: this list tells the two apart
+    if any(content and content.startswith(("e69de29b", "473a0f4c")) for content in out.values()):
+        try:
+            done = atrio_paths.run_git(["diff-files", "--name-only", "-z", "--relative", "--ita-invisible-in-index",
+                                        "--diff-filter=A", "--", rel], cwd=project, capture_output=True,
+                                       timeout=GIT_TIMEOUT)
+        except Exception:  # noqa: BLE001 - as above
+            return None
+        if done.returncode:
+            return None
+        for path in done.stdout.decode("utf-8", "surrogateescape").split("\0"):
+            out.pop(path, None)
     return out
 
 
@@ -496,6 +508,8 @@ def months(entries, files):
     """{file name: text} of the log, from the entries that may be written."""
     grouped = {}
     for entry in public(entries, files):
+        if not entry.text:  # an empty file holds no decision
+            continue
         month = entry.date[:7] if entry.date != NONE else "undated"
         grouped.setdefault(month, []).append(entry)
     out = {}
@@ -582,9 +596,10 @@ def cmd_write(project, _args):
             raise Stop("%s/log/%s: %s. Nothing was written" % (rel, name, HAND_KEPT))
     before = set()
     for entry in entries:
-        if entry.tracked:
-            continue
-        print("left out, git does not track it: %s/%s" % (rel, entry.path))
+        if not entry.tracked:
+            print("left out, git does not track it: %s/%s" % (rel, entry.path))
+        elif not entry.text:
+            print("left out, it is empty as git holds it: %s/%s" % (rel, entry.path))
     for name in _md(folder):
         if _MONTH_FILE.match(name):
             for line in _text(os.path.join(folder, name)).split("\n"):
@@ -602,7 +617,7 @@ def cmd_write(project, _args):
     now = {w for e in entries if e.tracked and not e.touches.startswith("[") and e.touches != NONE for w in e.words}
     if before and now - before:
         print("new in touches: %s (already in use: %s)" % (", ".join(sorted(now - before)), ", ".join(sorted(before))))
-    print("%d decisions in the log" % sum(e.tracked for e in entries))
+    print("%d decisions in the log" % sum(e.tracked and bool(e.text) for e in entries))
     return 0
 
 

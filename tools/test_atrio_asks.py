@@ -715,7 +715,7 @@ def test_check_names_a_change_without_a_new_rev(project, capsys):
     tb.init(project)
     filed(project, capsys, (1, ask(1)))
     tb.commit(project, "ask", "2026-12-23T10:00:00")
-    put(project, ASKS + "/CEO-1.md", ask(1).replace("The release waits.", "Much waits."))
+    put(project, ASKS + "/CEO-1.md", ask(1, short="other words"))
     assert "rev did not" not in run(project, capsys, "check")[1]
     put(project, ASKS + "/CEO-1.md", ask(1).replace("- B: No.", "- B: Never."))
     code, out = run(project, capsys, "check")
@@ -903,14 +903,28 @@ def test_seven_of_fifteen_answered_give_the_log_seven_lines(project, capsys):
 BIG = reaching(1, "project", "easy", full())
 
 
-@pytest.mark.parametrize("old, new", [("- Costs: so it is.", "- Costs: a week."), ("reach: project", "reach: outside"),
-                                      ("undo: easy", "undo: no")], ids=["options-in-full", "reach", "undo"])
-def test_a_change_of_the_full_options_reach_or_undo_needs_a_new_rev(project, capsys, old, new):
+EXACT = BIG + "\n## For exactly\nThis door.\n"
+# every part that counts, with one change of it in EXACT
+COUNTED = {"title": ("do thing 1?", "do thing one?"), "Why it matters": ("It matters. A lot.", "It matters less."),
+           "Options": ("- B:", "- B: not"), "Recommended": ("A: it is ready.", "B: it is ready."),
+           "Waits for it": ("The release waits.", "All of it waits."),
+           "Goes on without it": ("## Goes on without it\nNothing.", "## Goes on without it\nThe rest."),
+           "The options in full": ("- Costs: so it is.", "- Costs: a week."), "For exactly": ("This door.", "Each door."),
+           "reach": ("reach: project", "reach: outside"), "undo": ("undo: easy", "undo: no")}
+
+
+def test_the_table_of_changes_holds_every_part_that_counts():
+    assert set(COUNTED) == {"title", *aa.SAID_PARTS, *aa.SAID_KEYS}
+
+
+@pytest.mark.parametrize("old, new", list(COUNTED.values()), ids=list(COUNTED))
+def test_a_change_of_what_the_ceo_reads_needs_a_new_rev(project, capsys, old, new):
     tb.init(project)
-    filed(project, capsys, (1, BIG))
+    filed(project, capsys, (1, EXACT))
     tb.commit(project, "ask", "2026-12-23T10:00:00")
     assert aa.check_faults(str(project)) == []
-    put(project, ASKS + "/CEO-1.md", BIG.replace(old, new, 1))
+    assert old in EXACT
+    put(project, ASKS + "/CEO-1.md", EXACT.replace(old, new, 1))
     assert ("%s/CEO-1.md" % ASKS, 1, aa.SLIP) in aa.check_faults(str(project))
     code, out = run(project, capsys, "take", answers(project, message(["CEO-1 r1: A\n"])))
     assert code == 1 and "CEO-1: refused" in out and "raise rev or commit" in out, out

@@ -1,6 +1,7 @@
 """Tests for tools/atrio_log.py, the log of all decisions. Each test builds a throwaway project; every decision in it
 is invented."""
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -598,3 +599,44 @@ def test_git_names_a_file_in_an_unfinished_merge(project):
     lines = "0 %s\t%s\n" % ("0" * 40, path) + "".join("100644 %s %d\t%s\n" % (held, n, path) for n in (1, 2, 3))
     atrio_paths.run_git(["update-index", "--index-info"], cwd=str(project), input=lines.encode(), check=True)
     assert log._tracked(str(project), ".")[path] is None
+
+
+@pytest.mark.parametrize("fault", ["no answer", "a reply cut short"])
+def test_write_stops_when_git_does_not_give_the_words_it_holds(project, capsys, monkeypatch, fault):
+    real = atrio_paths.run_git
+
+    def silent(args, **kwargs):
+        if args[0] != "cat-file":
+            return real(args, **kwargs)
+        if fault == "no answer":
+            raise subprocess.TimeoutExpired("git", 1)
+        return subprocess.CompletedProcess(args, 0, stdout=b"")
+
+    monkeypatch.setattr(atrio_paths, "run_git", silent)
+    code, out = run(project, capsys, "write")
+    assert code == 1 and "git did not give the words it holds" in out
+    assert not (project / DECISIONS / "log").exists()
+
+
+def test_find_says_that_git_did_not_answer(project, capsys, monkeypatch):
+    monkeypatch.setattr(log, "_tracked", lambda *a: None)
+    code, out = run(project, capsys, "find", "queued")
+    assert code == 0 and "note: git did not answer, so every line is marked as only on this machine" in out
+
+
+def test_a_file_marked_with_add_n_gets_no_line_and_is_told_so(project, capsys):
+    put(project, DECISIONS + "/2026-04-08-marked.md", "# A marked one\n")
+    atrio_paths.run_git(["add", "-N", DECISIONS + "/2026-04-08-marked.md"], cwd=str(project), check=True)
+    code, out = run(project, capsys, "write")
+    assert code == 0 and "left out, git does not track it: %s/2026-04-08-marked.md" % DECISIONS in out
+    assert "marked" not in month(project, "2026-04.md")
+
+
+def test_a_committed_empty_file_gets_no_line_and_is_told_as_empty(project, capsys):
+    put(project, DECISIONS + "/2026-04-09-hollow.md", "")
+    commit(project, "hollow")
+    code, out = run(project, capsys, "write")
+    assert code == 0 and "left out, it is empty as git holds it: %s/2026-04-09-hollow.md" % DECISIONS in out
+    assert "does not track" not in out and "2 decisions in the log" in out
+    assert "hollow" not in month(project, "2026-04.md")
+    assert "only on this machine" not in run(project, capsys, "find", "hollow")[1]

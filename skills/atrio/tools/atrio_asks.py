@@ -52,8 +52,12 @@ PRIVATE_TITLE = "A private question: see the CTO's window"
 PRIVATE_WORDS = "His words stand in the private folder."
 SHORT_WORDS = 6
 GIT_TIMEOUT = 10
-SLIP = ("the question, an option, the recommendation, the options in full, For exactly, reach or undo changed since "
-        "the last commit and rev did not: raise rev or commit a slip of the pen")
+# what the CEO reads when they answer, besides the question: a change of any of these needs a new rev
+SAID_PARTS = ("Why it matters", "Options", "Recommended", "Waits for it", "Goes on without it", "The options in full",
+              "For exactly")
+SAID_KEYS = ("reach", "undo")
+SLIP = ("the question, why it matters, an option, the recommendation, what waits or goes on, the options in full, For "
+        "exactly, reach or undo changed since the last commit and rev did not: raise rev or commit a slip of the pen")
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
 _NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
 _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
@@ -543,8 +547,8 @@ def _write_bullets(project):
 
 def _unrevised(project, asks):
     """{number: "same", "changed" or "new"} of `asks` against the last commit; None where git did not answer (absent,
-    slow, or an error). "changed": the question, an option, the recommendation, `The options in full`, `For exactly`,
-    `reach` or `undo` differs and `rev` does not. "new": this revision was never committed, so there is nothing to compare it with."""
+    slow, or an error). "changed": the question, a part in SAID_PARTS or a key in SAID_KEYS differs and `rev` does not.
+    "new": this revision was never committed, so there is nothing to compare it with."""
     if not asks:
         return {}
 
@@ -554,9 +558,8 @@ def _unrevised(project, asks):
     names = "".join("HEAD:./%s/CEO-%d.md\n" % (asks_rel(project), n) for n in asks)
 
     def said(ask):
-        return [" ".join(text.split()) for text in [ask.title] + [ask.parts.get(n, "") for n in
-                ("Options", "Recommended", "The options in full", "For exactly")] + [ask.keys.get(k, "") for k in
-                ("reach", "undo")]]
+        return [" ".join(text.split()) for text in [ask.title] + [ask.parts.get(n, "") for n in SAID_PARTS]
+                + [ask.keys.get(k, "") for k in SAID_KEYS]]
 
     out = {}
     try:
