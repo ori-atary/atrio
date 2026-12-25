@@ -171,6 +171,36 @@ def root(tmp_path):
     return r
 
 
+class _Os:
+    """`os` for atrio_paths alone, with some functions of os.path replaced: pytest itself keeps the real ones."""
+
+    def __init__(self, **path):
+        self.path = _OsPath(path)
+
+    def __getattr__(self, name):
+        return getattr(os, name)
+
+
+class _OsPath:
+    def __init__(self, replaced):
+        self.__dict__.update(replaced)
+
+    def __getattr__(self, name):
+        return getattr(os.path, name)
+
+
+def _folds(root):
+    """True when the disk below `root` takes `.GIT` for its `.git`, as Windows' and macOS's do."""
+    return os.path.exists(os.path.join(root, ".GIT"))
+
+
+def _keep_the_callers_letters(monkeypatch):
+    """Make realpath keep the letters it is given, as it does everywhere but on Windows."""
+    monkeypatch.setattr(tp, "_REALPATH_SPELLS", False)
+    if os.name == "nt":
+        monkeypatch.setattr(tp, "os", _Os(realpath=os.path.abspath))
+
+
 def _abs(root, tail):
     return str(root) + os.sep + tail
 
@@ -263,9 +293,7 @@ class TestWindowsForms:
 
 @pytest.mark.parametrize("tail,expected,cls", [
     (".worktrees/x/.claude/atrio.json", ".claude/atrio.json", "governing"),
-    # Windows finds the worktree by any case; elsewhere this is another folder, and no worktree
-    (".WORKTREES/X/.CLAUDE/atrio.json",
-     ".claude/atrio.json" if os.name == "nt" else ".worktrees/x/.claude/atrio.json", "governing"),
+    (".WORKTREES/X/.CLAUDE/atrio.json", None, "governing"),
     (".worktrees/x/.worktrees/y/.claude/z", ".worktrees/x/.worktrees/y/.claude/z", "governing"),
     (".worktrees/gone/docs/a.md", ".worktrees/gone/docs/a.md", "governing"),
     (".worktrees/x/skills/atrio/SKILL.md", "skills/atrio/SKILL.md", "ceo_gated"),
@@ -277,6 +305,8 @@ class TestWindowsForms:
 ])
 def test_worktree_target_end_to_end(root, tail, expected, cls):
     _checkout(root / ".worktrees" / "x")
+    if expected is None:  # a disk that folds case finds the worktree; elsewhere this is another folder, and none
+        expected = ".claude/atrio.json" if _folds(root) else tail
     rel = tp.to_repo_relative(_abs(root, tail), root)
     assert rel.lower() == expected.lower()
     assert tp.classify(rel, CONFIG) == cls
@@ -521,8 +551,49 @@ def test_only_the_exact_name_of_the_worktrees_folder_gives_a_slug(root):
         assert tp.unsure(name) and tp.classify(name, CONFIG) == "governing"
 
 
+def test_another_spelling_of_a_name_is_the_same_name_where_the_disk_folds_case(root, monkeypatch):
+    _keep_the_callers_letters(monkeypatch)
+    _checkout(root / ".worktrees" / "x")
+    other = str(root.parent / "REPO")
+    if not _folds(root):                                               # there it is another folder, outside
+        assert tp.to_repo_relative(_abs(other, "sub/a.py"), root) is None
+        assert tp.to_repo_relative(_abs(root, "SUB/a.py"), root) == "SUB/a.py"
+        return
+    assert tp.to_repo_relative(_abs(other, "SUB/New/A.py"), root) == "sub/New/A.py"     # what is not there: as given
+    assert tp.to_repo_relative(_abs(root, "SUB/a.py"), other) == "sub/a.py"
+    assert tp.place(_abs(other, ".WORKTREES/X/a.py"), root)[:2] == ("a.py", "x")
+    (root / ".worktrees").rename(root / "moved")
+    (root / "moved").rename(root / ".WORKTREES")
+    assert tp.place(_abs(root, ".worktrees/x/a.py"), root) == (".WORKTREES/x/a.py", None, None)
+
+
+def test_a_name_with_other_letters_is_spelled_as_the_disk_does(tmp_path, monkeypatch):
+    _keep_the_callers_letters(monkeypatch)
+    project = tmp_path / "Jos\u00e9" / "repo"
+    (project / ".git").mkdir(parents=True)
+    given = str(tmp_path / "JOS\u00c9" / "repo" / "a.py")
+    assert tp.to_repo_relative(given, project) == ("a.py" if _folds(project) else None)
+    assert tp._folded("Jose\u0301") == tp._folded("JOS\u00c9")
+
+
+def test_a_name_below_a_file_is_not_there(root, monkeypatch):
+    _checkout(root / ".worktrees" / "x")
+    look = tp._lstat
+
+    def lstat(path):  # as Linux and macOS answer; Windows says "not found"
+        try:
+            return look(path)
+        except FileNotFoundError:
+            raise NotADirectoryError(path) from None
+    monkeypatch.setattr(tp, "_lstat", lstat)
+    assert not tp.holds_git(str(root / ".worktrees" / "x" / ".git"))
+    assert tp.place(_abs(root, ".worktrees/x/.git/config"), root)[:2] == (".git/config", "x")
+    assert tp.classify(".git/config", CONFIG) == "governing"
+    assert tp.place(_abs(root, ".worktrees/plain/a.py"), root) == (".worktrees/plain/a.py", None, None)
+
+
 @pytest.mark.parametrize("blind", [".git", os.path.join("tools", ".git")])
-@pytest.mark.parametrize("error", [PermissionError, NotADirectoryError, ValueError])
+@pytest.mark.parametrize("error", [PermissionError, ValueError])
 def test_place_gives_no_slug_when_it_cannot_look(root, monkeypatch, blind, error):
     _checkout(root / ".worktrees" / "x")
     assert tp.place(_abs(root, ".worktrees/x/tools/a.py"), root)[:2] == ("tools/a.py", "x")
@@ -612,7 +683,7 @@ def test_the_roots_own_git_directory_is_no_other_folders(root, tmp_path):
     for folder in sorted(os.listdir(docs)):
         assert tp.to_repo_relative(_abs(root, "docs/%s/a.md" % folder), root) == "docs/%s//a.md" % folder
         assert tp.place_into(_abs(root, "docs/" + folder), root) == "docs/%s//" % folder
-    if os.name == "nt":                                                # the disk knows no case here
+    if _folds(root):
         _pointer(docs / "case", "../../.GIT")
         assert tp.to_repo_relative(_abs(root, "docs/case/a.md"), root) == "docs/case//a.md"
 
@@ -642,12 +713,23 @@ def test_only_the_start_of_a_git_file_is_read(root, tmp_path):
                                     "\\\\?\\C:\\m"])
 def test_a_network_or_device_name_is_told_by_its_text(root, monkeypatch, target):
     _pointer(root / "docs" / "in", target)
-    for look in ("isdir", "isfile", "exists", "realpath"):
-        def local(path, look=getattr(os.path, look)):
-            assert "host" not in str(path) and not str(path).endswith("m")
+    looked = []
+
+    def seen(look):
+        def noted(path):
+            looked.append(str(path))
             return look(path)
-        monkeypatch.setattr(tp.os.path, look, local)
+        return noted
+    monkeypatch.setattr(tp, "os", _Os(**{name: seen(getattr(os.path, name))
+                                         for name in ("isdir", "isfile", "exists", "realpath")}))
     assert tp.to_repo_relative(_abs(root, "docs/in/a.md"), root) == "docs/in//a.md"
+    # every look stays in the project. Only Windows reads a backslash as a separator: elsewhere such a target is a
+    # plain file name below docs/in, and a look at it asks no other computer
+    tops = [os.path.normcase(top) for top in (str(root), os.path.realpath(root))]
+    for path in looked:
+        local = os.path.normcase(os.path.normpath(path[4:] if os.name == "nt" and path[:4] == "\\\\?\\" else path))
+        assert any(local == top or local.startswith(top + os.sep) for top in tops), path
+    assert looked
 
 
 def test_a_repository_of_its_own_in_the_main_checkout_keeps_its_names(root, tmp_path):
