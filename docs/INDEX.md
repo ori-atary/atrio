@@ -57,7 +57,7 @@ was found or advised on its day; it gains dated lines at its end and is never re
 | [`releases.md`](releases.md) | releases: what one is, its note, how it is cut and tagged, how a machine installs one, how an upgrade goes, and the steps for moving this machine's own link, and what the move of 2026-12-16 to `v2.6` showed; since 2026-12-17 a cut waits for the Architect's line that the docs are true (step 1, consult [`atrio-20261217-8`](consults/atrio-20261217-8.md)); since 2026-12-19 step 1 also holds the signing run, for a release that changes the hand-over mechanism (consult [`atrio-20261218-1`](consults/atrio-20261218-1.md)). since 2026-12-21 step 6 builds the plugins from the tag, whose check the public check's plugin job carries (A20); v2.7.2 and v2.8 skip it. Written by the lane that built it |
 | [`path-classes.md`](path-classes.md) | how a path gets its class, and the named limits |
 | [`seat-files.md`](seat-files.md) | the seat file: format, claim, lock, limits |
-| [`tasks.md`](tasks.md) | task tickets: the folder, the form, the must-haves, and `tools/atrio_tasks.py`'s `new`, `check` and `show` |
+| [`tasks.md`](tasks.md) | task tickets: the folder, the form, the must-haves, how a Team Lead finds, takes and ends a task, and the queue's switch (`tools/atrio_tasks.py`) |
 | [`gauge-failures.md`](gauge-failures.md) | the gauge: where its capacity comes from, the cycle's states and event log, the six gates, and how a failure shows |
 | [`harness-facts.md`](harness-facts.md) | each Claude Code behaviour the standard rests on, with its source and version, and what is still open |
 | [`migrating-to-atrio.md`](migrating-to-atrio.md) | the rename to ATRIO: what changed, how to move over and back, what ran here |
