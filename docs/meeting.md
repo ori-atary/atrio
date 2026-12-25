@@ -15,7 +15,9 @@ It writes a folder outside every repository, `~/atrio-meetings/<the project's na
 `--folder`. Open that folder as a window of its own, and trust it the first time. Run the command again after a
 release: it renews the folder and never touches `papers/`. It writes only into a place that is new or empty, or that
 carries its own mark for this project (`.claude/atrio-meeting.json`). A file there that another hand changed is not
-replaced: the command names it and stops.
+replaced: the command names it and stops. When a write fails, nothing half-written stays: take the cause away and run the
+command again. A half-written file of an earlier version is taken away then, when its name and its text show that the
+command wrote it.
 
 The first line in the window must be `Hands tied: checked`. If another line stands there, or none, it is no meeting.
 The check runs at every start, after a compaction too. It says `checked` only in the folder it checks. It compares the

@@ -1095,3 +1095,124 @@ def test_no_folder_around_the_harness_own(world, monkeypatch, tmp_path):
 def test_a_drive_that_is_not_there(world):
     free = [c for c in "QRSTUVWXYZ" if not os.path.lexists(c + ":\\")]
     assert "does not exist" in world.write(free[0] + ":\\x.md")
+
+
+# --- an `open` that breaks ---
+
+WRITTEN = [am.MARK, ".claude/settings.json", ".claude/agents/%s.md" % am.READER, "CLAUDE.md"]
+
+
+def leftovers(root):
+    return [str(p) for p in Path(root).rglob("tmp*")]
+
+
+@pytest.mark.parametrize("nth", range(len(WRITTEN)))
+@pytest.mark.parametrize("what", ["replace", "write"])
+@pytest.mark.parametrize("new", [True, False])
+def test_a_failed_write_leaves_nothing_behind(world, tmp_path, monkeypatch, nth, what, new):
+    folder = tmp_path / "fresh" if new else world.folder
+    papers = snapshot(world.papers)
+    count = []
+
+    def broken(real):
+        def call(*args):
+            count.append(1)
+            if len(count) == nth + 1:
+                raise PermissionError("held by another program")
+            return real(*args)
+        return call
+
+    class Held:
+        def __init__(self, file):
+            self.file, self.write = file, broken(file.write)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            self.file.close()
+    with monkeypatch.context() as patch:
+        if what == "replace":
+            patch.setattr(am.os, "replace", broken(os.replace))
+        else:  # a new file is opened by its number
+            patch.setattr(am, "open", lambda path, *args, **more: Held(open(path, *args, **more))
+                          if isinstance(path, int) else open(path, *args, **more), raising=False)
+        with pytest.raises(PermissionError):
+            am.open_folder(str(world.project), str(folder))
+    assert len(count) == nth + 1 and not leftovers(folder)
+    am.open_folder(str(world.project), str(folder))
+    assert snapshot(world.papers) == papers
+    world.folder = folder
+    assert world.start()[0] == am.TIED
+
+
+@windows_only
+def test_a_settings_file_that_may_not_be_written(world, monkeypatch):
+    monkeypatch.setattr(am, "HOOK_SECONDS", 61)
+    os.chmod(world.settings, 0o444)
+    with pytest.raises(PermissionError):
+        am.open_folder(str(world.project), str(world.folder))
+    os.chmod(world.settings, 0o666)
+    assert not leftovers(world.folder)
+    am.open_folder(str(world.project), str(world.folder))
+    assert world.start()[0] == am.TIED
+
+
+@pytest.mark.parametrize("name", WRITTEN)
+@pytest.mark.parametrize("size", [0, 10, 40, None])
+def test_what_a_broken_run_left_is_taken_away(world, tmp_path, name, size):
+    held = (world.folder / name).read_bytes()[:size]
+    (world.folder / name).with_name("tmpab_12xyz").write_bytes(held)
+    am.open_folder(str(world.project), str(world.folder))
+    assert not leftovers(world.folder) and world.start()[0] == am.TIED
+    if name != am.MARK:
+        return
+    fresh = tmp_path / "fresh"  # the mark is written first: a run that broke there left no mark
+    (fresh / ".claude" / "agents").mkdir(parents=True)
+    (fresh / "papers").mkdir()
+    (fresh / name).with_name("tmpab_12xyz").write_bytes(held)
+    am.open_folder(str(world.project), str(fresh))
+    world.folder = fresh
+    assert not leftovers(fresh) and world.start()[0] == am.TIED
+
+
+def test_what_an_earlier_release_left_is_taken_away(world, monkeypatch):
+    left = [(world.folder / name).with_name("tmpab_12xyz") for name in WRITTEN[1:]]
+    for name, path in zip(WRITTEN[1:], left):
+        path.write_bytes((world.folder / name).read_bytes())
+    for part in ("PAGE", "READER_PAGE"):
+        monkeypatch.setattr(am, part, "newer\n" + getattr(am, part))
+    monkeypatch.setattr(am, "HOOK_SECONDS", 61)
+    am.open_folder(str(world.project), str(world.folder))
+    assert not leftovers(world.folder) and world.start()[0] == am.TIED
+
+
+def test_what_is_not_plainly_its_own_stays(world, tmp_path):
+    page = (world.folder / "CLAUDE.md").read_bytes()
+    fresh = tmp_path / "fresh"
+    fresh.mkdir()
+    for name, held in {"tmpab_12xyz": b"my own thoughts", "tmpnote.md": page, "tmpab_12xyz9": page,
+                       "xtmpab_12xyz": page, "tmpab-12xyz": page}.items():
+        path = world.folder / ".claude" / name
+        path.write_bytes(held)
+        am.open_folder(str(world.project), str(world.folder))
+        assert path.read_bytes() == held
+        first, text = world.start()
+        assert "%s does not belong there" % name in first and "move away" in text
+        path.unlink()
+        (fresh / name).write_bytes(held)
+        with pytest.raises(am.Refuse, match="no mark says"):
+            am.open_folder(str(world.project), str(fresh))
+        assert snapshot(fresh) == {name: held}
+        (fresh / name).unlink()
+    (world.papers / "tmpab_12xyz").write_bytes(page)
+    (world.folder / "tmpab_12xyz").mkdir()
+    am.open_folder(str(world.project), str(world.folder))
+    assert (world.papers / "tmpab_12xyz").exists() and (world.folder / "tmpab_12xyz").is_dir()
+
+
+def test_no_folder_inside_the_harness_own(world, monkeypatch, tmp_path):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "new"))
+    for inside in (tmp_path / "new" / "m", world.home / ".claude" / "skills" / "m"):
+        with pytest.raises(am.Refuse, match="Claude Code's own folder"):
+            am.open_folder(str(world.project), str(inside))
