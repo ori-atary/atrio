@@ -41,7 +41,7 @@ Last event covered: 2026-12-25 10:16 local (HE IS AWAY FROM THE PC, said "keep w
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next `atrio-20261225-2/cto/4`, `T-11/cto/2`, (`T-11/tl/1` handled), `atrio-20261225-1/cto/16`, `atrio-20261223-1/cto/52`, `atrio-20261224-3/cto/7`, `-3/cto/3`, `-4/cto/4`, `-5/cto/4`, `-6/cto/3` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next `-22/cto/103`, `-19/cto/2`, `-20/cto/4`.
+- **Architect** ("Atrio architect agent"): next `-22/cto/104`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/83`, `atrio-20261224-2/cto/11`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
