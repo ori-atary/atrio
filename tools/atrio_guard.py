@@ -5,12 +5,13 @@ rule, whether it is enforced (a file or Agent tool call is refused) or a drift g
 
 Entry points (the hook command: `"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio_guard.py" <entry> <arg> || exit 2`)
   role <skill>   the main window of a role, `<skill>` as a key of `write_allowlist` (for example atrio-tl).
-                 Held: I1, I2 (file writes only on the role's `write_allowlist`), I1 (a role spawns only the types of
-                 its own list, `spawn_agent_types.<seat kind>`; where that key is present it must be a table that
-                 holds exactly the three seat kinds, each with a list, or every spawn is refused, null included;
-                 only where the key is missing do the CTO and the Architect read the old `readonly_agent_types`
-                 list and the TL has no limit), I6 (no governing or CEO-gated path), I8 (the call's session id must
-                 be the seat file's).
+                 Held: I1, I2 (file writes only on the role's `write_allowlist`, and for a Team Lead's role that
+                 `worktree_code` names also any other file inside a worktree, the records' folder excepted), I1 (a
+                 role spawns only the types of its own list, `spawn_agent_types.<seat kind>`; where that key is
+                 present it must be a table that holds exactly the three seat kinds, each with a list, or every
+                 spawn is refused, null included; only where the key is missing do the CTO and the Architect read the
+                 old `readonly_agent_types` list and the TL has no limit), I6 (no governing or CEO-gated path), I8
+                 (the call's session id must be the seat file's).
   subagent       a sub-agent, keyed on the hook input's `agent_type`, read against `sub_agents` in the config.
                  A call with no `agent_type` (the main window) is not its business and passes. Every tool of a
                  sub-agent is judged, and a `sub_agents` that is present but not a table refuses every sub-agent
@@ -42,6 +43,11 @@ Behaviour
   - File paths go through atrio_paths.to_repo_relative and classify. A path it cannot place is refused ("give a
     full drive path"). A path outside the repository is not the guard's business for a role or a worker; for a
     reviewer it is the only place a write may go.
+  - Below `.worktrees/`, a file that is not in a real worktree one level deep is refused to every role, and to every
+    sub-agent whose entry has a `no_write`, whatever classes it lists (atrio_paths.unsure), by the file tools and
+    the shell scan alike, a copy into a folder there included: the guard cannot tell which checkout the file is in,
+    so not which rule holds for it. So is a file elsewhere in the main checkout below a folder with a `.git` that
+    is not shown to be a submodule's or that of a repository of its own: a linked worktree.
   - Grants match with exact case (atrio_paths.match_any exact=True); protection folds ASCII case.
   - A command is what Bash, PowerShell or Monitor runs; a Monitor command is read as Bash's is.
   - Commands (Bash, PowerShell) are also scanned for the plain forms that write a file (a redirect, `tee`, `cp`,
@@ -89,6 +95,7 @@ SEATS = ("cto", "architect", "tl")  # the seat kinds
 _SEAT_NAME = re.compile(r"(?:cto|architect|tl|tl-[a-z][a-z0-9]{0,15})")
 SEAT_IN_PATTERN = "{seat}"  # in a write_allowlist pattern, the calling seat's name
 ENTRIES = ("role", "subagent", "session")
+WORKTREE_CODE_KEY = "worktree_code"  # config: a list of Team Lead roles that may write code, in a worktree only
 SPAWN_KEY = "spawn_agent_types"  # config: a table, seat kind -> the sub-agent types that role may start
 SPAWN_KEY_OLD = "readonly_agent_types"  # v2.6's one list, read for the CTO and the Architect when SPAWN_KEY is absent
 SPAWN_OLD_ROLES = ("cto", "architect")  # the roles the old key ever limited
@@ -195,13 +202,25 @@ def _patterns(config, section, key):
 
 def _rel(tool_input, root):
     """The repo-relative name a file tool call writes, or None when it is outside the repository."""
+    return _place(tool_input, root)[0]
+
+
+def _place(tool_input, root):
+    """(name, slug, folder) of the file a file tool call writes, as atrio_paths.place gives them."""
     paths = [tool_input[k] for k in PATH_KEYS if k in tool_input]
     if len(paths) != 1:
         raise Refuse("the call names no single file path; give a full drive path in file_path")
     try:
-        return tp.to_repo_relative(paths[0], root)
+        return tp.place(paths[0], root)
     except tp.PathError as exc:
         raise Refuse("cannot place %r in the repository (%s); give a full drive path" % (paths[0], exc)) from None
+
+
+def _unsure_reason(rel):
+    """Why a name of atrio_paths.unsure is refused, and the way that passes."""
+    return ("%s is judged as a governing path, because the guard cannot tell which checkout this file is in; write it "
+            "in a worktree one level deep, .worktrees/<slug>/, that git made and that exists already (make the "
+            "worktree in a call of its own) (I6)" % rel)
 
 
 def _class_of(rel, config):
@@ -860,6 +879,21 @@ def _write_rels(name, bases, root, destructive=False, tool=None):
     return rels
 
 
+def _into_rels(name, bases, root, tool=None):
+    """The names (atrio_paths.place_into) of what a command puts into `name`, one per base folder where `name` is a
+    folder that is there: `cp a docs/` writes `docs/a`."""
+    rels = []
+    for base in bases:
+        text = _join(base, name, tool)
+        try:
+            rel = text and tp.place_into(text, root)
+        except tp.PathError:
+            continue
+        if rel:
+            rels.append(rel)
+    return rels
+
+
 def _leading_part(rel, patterns):
     """True when `rel` is a folder on the way to a protected pattern (`skills/atrio` for `skills/*/SKILL.md`), so
     removing or moving it takes protected files with it."""
@@ -948,11 +982,12 @@ def _writes_into_root(command, folder, root):
     return False
 
 
-def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None):
+def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None, unsure=False):
     """Raise Refuse when a command line writes a settings.local.json (anywhere) or a path of one of `classes`. With
     `whole_repo` (the name of an agent), any path the scanner places inside the repository is refused too, the root
     and a worktree folder included, and so is a name the path rules cannot place. `tool` is the shell whose
-    reading this is (the hook's tool when not given)."""
+    reading this is (the hook's tool when not given). A name of atrio_paths.unsure is refused with any of `classes`,
+    and with none of them when `unsure` is set."""
     tool = tool or hook.get("tool_name")
     command = _drop_continuation_words(command, tool == "PowerShell")  # `rm -rf a \` + newline: no `\` name
     names = written_names(command)
@@ -962,7 +997,7 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None
                          "switch every guard off, so the shell may not write one wherever it is (a file tool's "
                          "write is judged by the path rules alone); it changes only in an /atrio window the CEO "
                          "opens (I6)" % name)
-    if not classes and not whole_repo:
+    if not classes and not whole_repo and not unsure:
         return
     own = set()  # the names PowerShell itself gives, not a `bash -c` text inside it: only they are PowerShell's
     if tool == "PowerShell":
@@ -1000,6 +1035,10 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None
                     "the line, because a `cd` may not run first; a full path outside the repository, such as in "
                     "scratch, passes, and so does a command that begins `cd <full path> &&` and changes folder "
                     "nowhere else]" % bases[0])
+        if not destructive and not whole_repo:  # a whole-repository rule refuses the folder itself, below
+            for rel in _into_rels(name, bases, root, ntool):
+                if tp.unsure(rel):
+                    raise Refuse("a shell command may not write into %r: %s%s" % (name, _unsure_reason(rel), note))
         for rel in _write_rels(name, bases, root, destructive, ntool):
             # The whole-repository rule comes first, so that neither the root's nor a worktree folder's branch below
             # can skip it (consult atrio-20261217-7, the TL's challenge on the guard lane's round 3).
@@ -1018,13 +1057,15 @@ def refuse_shell_writes(command, hook, root, classes, whole_repo=None, tool=None
                                 else "%s (%r), which is inside it" % (rel, name), note))
             config = config or _config(root)
             if rel == ".":
-                if destructive:
+                if destructive and classes:
                     raise Refuse("a shell command may not remove or move %r, read as %s: it is the repository root, or "
                                  "a folder that holds it, and the root holds governing and CEO-gated paths (I6)%s"
                                  % (name, _read_as(name, bases, root, ntool), note))
                 continue
             if re.fullmatch(r"\.worktrees/[^/]+", tp.fold(rel)):
                 continue  # a worktree folder: removed with rm, though `git worktree remove` is the clean way
+            if tp.unsure(rel):
+                raise Refuse("a shell command may not write %r: %s%s" % (name, _unsure_reason(rel), note))
             probes = [rel, rel + "/x"]  # the second reads a folder as the place a file would land
             for probe in probes:
                 cls = _class_of(probe, config)
@@ -2304,9 +2345,11 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
         allow = _patterns(config, "write_allowlist", role)
     seat = check(role)
     if "file" in kinds:
-        rel = _rel(tool_input, root)
+        rel, slug, folder = _place(tool_input, root)
         if rel is None:
             return  # outside the repository (memory, scratch): not the repository's allowlist
+        if tp.unsure(rel):
+            raise Refuse(_unsure_reason(rel))
         cls = _class_of(rel, config)
         if cls == "governing":
             raise Refuse("%s is a governing path: it changes only in an /atrio window the CEO opens (I6)" % rel)
@@ -2315,8 +2358,7 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
         # after the pattern check: a seat name holds no pattern character, so it cannot widen a grant
         allow = [pattern.replace(SEAT_IN_PATTERN, seat) for pattern in allow]
         if not tp.match_any(rel, allow, exact=True):
-            raise Refuse("%s is not on the write allowlist of %s (exact case); code goes through a worker (I1, I2)"
-                         % (rel, role))
+            _off_the_allowlist(config, role, seatkind, allow, rel, cls, slug, folder)
     elif "agent" in kinds:
         found = _spawn_list(config, seatkind)
         if found is not None:
@@ -2327,6 +2369,62 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
                              "one (allowed: %s) (I1)"
                              % (role, label, " (the read-only types)" if label == SPAWN_KEY_OLD else "", spawned,
                                 ", ".join(allowed)))
+
+
+def _worktree_coders(config):
+    """The roles of `worktree_code`, or [] without the key. A key that is present and is not a list of roles that hold
+    a Team Lead's seat refuses: read as empty, a slip in it would go unseen."""
+    if WORKTREE_CODE_KEY not in config:
+        return []
+    roles = config[WORKTREE_CODE_KEY]
+    if not isinstance(roles, list) or not all(isinstance(r, str) and r for r in roles):
+        raise Refuse("atrio.json %s must be a list of role names (it is %s); the guard refuses"
+                     % (WORKTREE_CODE_KEY, json.dumps(roles)[:40]))
+    wrong = [r for r in roles if seat_of(r) != "tl" or r not in config["write_allowlist"]]
+    if wrong:
+        raise Refuse("atrio.json %s takes only a role of write_allowlist that holds a Team Lead's seat, and %s is not "
+                     "one; the guard refuses" % (WORKTREE_CODE_KEY, ", ".join(wrong)))
+    return roles
+
+
+def _names_another_tree(slug, folder, rel):
+    """A second hold beside place's own: True when `rel` may not be the name inside the worktree `folder`, because a
+    folder of the name above the file holds a `.git`, or when a part of it, or the slug, is `.worktrees`, `.git` or
+    `.claude`. True too when it cannot look."""
+    parts = rel.split("/")
+    if any(tp.fold(part) in (".worktrees", ".git", ".claude") for part in [slug] + parts):
+        return True
+    try:
+        return any(tp.holds_git(os.path.join(folder, *parts[:depth])) for depth in range(1, len(parts)))
+    except (OSError, ValueError):
+        return True
+
+
+def _off_the_allowlist(config, role, seatkind, allow, rel, cls, slug, tree):
+    """A role's write to a code or docs file its allowlist does not pass: return when `worktree_code` passes it, else
+    raise Refuse. The key is read only here, so a slip in it never stops a role's writes to its own state file."""
+    coders = _worktree_coders(config)
+    if not coders or (seatkind == "tl" and role not in coders):
+        raise Refuse("%s is not on the write allowlist of %s (exact case); code goes through a worker (I1, I2)"
+                     % (rel, role))
+    try:
+        folder = tp.records_place(config)[1]
+    except tp.ConfigError as exc:
+        raise Refuse(str(exc)) from None
+    # the records are judged by the allowlist alone, in a worktree too; a list that protects folds case
+    if tp.match_any(rel, [folder, folder + "/**"], exact=False):
+        way = "that list holds for %s/ in a worktree too" % folder
+    elif role in coders:
+        if slug is not None and not _names_another_tree(slug, tree, rel):
+            return
+        what = "%s is %s" % (rel, "code" if cls == "code" else "not on the write list of %s" % role)
+        if tree is None:
+            raise Refuse("%s: write it in a worktree, .worktrees/<slug>/%s, never in the main checkout" % (what, rel))
+        raise Refuse("%s: write it in a worktree one level deep, .worktrees/<slug>/, whose own folder holds git's .git "
+                     "file, with no .git, .worktrees or .claude in the path below it" % what)
+    else:
+        way = "code is the Team Lead's" if cls == "code" else "the Team Lead writes it, in a worktree"
+    raise Refuse("%s is not on the write list of %s (%s): %s" % (rel, role, ", ".join(allow), way))
 
 
 def _spawn_list(config, seatkind):
@@ -2447,6 +2545,8 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
             raise Refuse("%s writes only outside the repository, and %s is inside it (I4)" % (agent, rel))
         denied = _name_list(entry, "no_write", agent)
         if rel is not None and denied:
+            if tp.unsure(rel):  # whatever classes it lists: which of them holds here is what is not known
+                raise Refuse("%s may not write there: %s" % (agent, _unsure_reason(rel)))
             if _class_of(rel, config) in denied:
                 raise Refuse("%s may not write the %s path %s (I3, I6)" % (agent, _class_of(rel, config), rel))
             try:  # the record folders follow the config's `records` key (STANDARD section 6)
@@ -2459,13 +2559,14 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
                              % (agent, ", ".join(p[:-3] if p.endswith("/**") else p for p in records), rel))
     if "command" in kinds:
         command = _command(tool_input)
-        classes = [c for c in _name_list(entry, "no_write", agent) if c in SHELL_CLASSES]
+        denied = _name_list(entry, "no_write", agent)
+        classes = [c for c in denied if c in SHELL_CLASSES]
         if entry.get("write_only_outside_repo") is True:
             classes = list(SHELL_CLASSES)  # an agent that writes nowhere in the repository: no protected shell write
         whole_repo = agent if "tools" in entry else None
 
         def judge(text, tool, reading):
-            refuse_shell_writes(text, hook, root, classes, whole_repo, tool)
+            refuse_shell_writes(text, hook, root, classes, whole_repo, tool, unsure=bool(denied))
             _refuse_claude(text, reading, command, hook, root, "subagent")
             refuse_machine_forms(text, tool, profile)
             _refuse_agent_git(agent, entry, config, _command_flags(text))

@@ -188,7 +188,7 @@ A change to any of these is a change to a public interface: the Architect is con
 
 | Interface | Written by | Read by | Its page |
 |---|---|---|---|
-| `.claude/atrio.json`: the path lists, `main_only`, `allowed_text`, the write allowlists, the read-only agent types, the sub-agent entries, and the merge tool's three keys | the CEO's `/atrio` window | the guard, the merge tool, the setup check | `path-classes.md`, `merge-tool.md` |
+| `.claude/atrio.json`: the path lists, `main_only`, `allowed_text`, the write allowlists, the Team Lead's `worktree_code`, the read-only agent types, the sub-agent entries, and the merge tool's three keys | the CEO's `/atrio` window | the guard, the merge tool, the setup check | `path-classes.md`, `atrio-guard.md`, `merge-tool.md` |
 | The seat file: `session_id` and `replaced` | the gauge | the guard | `seat-files.md` |
 | The name `{seat}` in a role's `state_file` and in its `write_allowlist` patterns, filled with the window's own seat | `/atrio`, when it opens a second Team Lead (v2.8) | the gauge; the guard | `seat-files.md` |
 | The installation profile's block "Values the tools read" | the CEO | the gauge; the guard, for its `forbidden_commands` entry (since `e212cc8`), the guard's one file outside the project | `gauge-failures.md`, `atrio-guard.md` |

@@ -11,6 +11,7 @@ import pytest
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import atrio_guard as tg  # noqa: E402
+from test_atrio_paths import _checkout  # noqa: E402
 
 CONFIG = {
     "integration_branch": "main",
@@ -41,6 +42,8 @@ def root(tmp_path):
     (r / ".claude" / "atrio" / "seats").mkdir(parents=True)
     (r / ".claude" / "atrio.json").write_text(json.dumps(CONFIG), encoding="utf-8")
     (tmp_path / "outside").mkdir()
+    for slug in ("x", "w1"):  # real worktrees: a refusal below them is the rule's own, not the place's
+        _checkout(r / ".worktrees" / slug)
     return r
 
 
@@ -453,7 +456,8 @@ def test_the_scanner_keeps_only_the_push_arguments():
                                   ".worktrees/x/.CLAUDE/atrio.json", "board/reviews/r.md", "board/decisions/d.md",
                                   ".worktrees/x/board/reviews/r.md", "BOARD/DECISIONS/d.md", ".git/config"])
 def test_worker_refused_writes(root, tail):
-    refused(tg.subagent_decide, call("Write", agent=W, file_path=p(root, tail)), str(root))
+    reason = refused(tg.subagent_decide, call("Write", agent=W, file_path=p(root, tail)), str(root))
+    assert ("the record folders" if "/r" in tail or "/d" in tail else "the governing path") in reason
 
 
 @pytest.mark.parametrize("tail", [".worktrees/x/tools/a.py", ".worktrees/x/docs/a.md", "tools/a.py",
@@ -533,7 +537,9 @@ UNNAMED = ["general-purpose", "made-up-type", "Explore", "x"]
                                   "skills/atrio/STANDARD.md", "CLAUDE.md", "skills/a/SKILL.md", "board/reviews/r.md",
                                   "board/decisions/d.md", ".worktrees/x/board/reviews/r.md", ".git/config"])
 def test_unnamed_agent_types_get_the_strictest_file_rules(root, agent, tail):
-    refused(tg.subagent_decide, call("Write", agent=agent, file_path=p(root, tail)), str(root))
+    reason = refused(tg.subagent_decide, call("Write", agent=agent, file_path=p(root, tail)), str(root))
+    assert ("the record folders" if "board/" in tail else "the governing path" if "/." in "/" + tail
+            else "the ceo_gated path") in reason
 
 
 @pytest.mark.parametrize("agent", UNNAMED)
@@ -682,6 +688,7 @@ def test_shell_write_forms_to_governing_paths_are_refused_for_every_guard(root, 
                 ]
                 for reason in reasons:
                     assert "shell command may not write" in reason and "governing" in reason, (command, reason)
+                    assert "which checkout" not in reason, (command, reason)
 
 
 def test_the_refusal_names_the_path_and_the_rule(root):
@@ -803,7 +810,8 @@ def test_other_removals_under_worktrees_are_still_judged(root, command):
     cfg = json.loads(json.dumps(CONFIG))
     cfg["sub_agents"][W]["no_write"] = ["governing", "ceo_gated"]
     put_config(root, cfg)
-    refused(tg.subagent_decide, call("Bash", agent=W, command=command, cwd=root), str(root))
+    reason = refused(tg.subagent_decide, call("Bash", agent=W, command=command, cwd=root), str(root))
+    assert "which checkout" not in reason
 
 
 @pytest.mark.parametrize("command", ["rm -rf skills/atrio", "rm -r skills", "mv skills/atrio /tmp/t", "rm -rf skills/other",
@@ -1112,7 +1120,6 @@ def test_the_tl_may_not_start_claude_outside_a_scratch_fixture(root, scratch, tm
     inside = root / "tools"
     inside.mkdir()
     worktree = root / ".worktrees" / "w1"
-    worktree.mkdir(parents=True)
     for folder in (root, inside, worktree, tmp_path, sibling, tmp_path.parent):
         reason = refused(tg.role_decide, "atrio-tl", call("Bash", command=capped, cwd=folder), str(root))
         assert "scratch fixture" in reason and "ruling on Claude starts" in reason

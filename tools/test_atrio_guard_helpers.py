@@ -16,6 +16,7 @@ sys.path.insert(0, str(TOOLS))
 import atrio_guard as tg  # noqa: E402
 from test_atrio_guard import CONFIG, R, W, call, p, put_config, refused, run, scratch, seat  # noqa: E402,F401
 from test_atrio_guard_forms import cfg, env_for, interp, machine_entry, profile_text, put_profile  # noqa: E402,F401
+from test_atrio_paths import _checkout  # noqa: E402
 
 HELPER = "pj-cto-helper"
 READ_TOOLS = ["Read", "Grep", "Glob", "Bash"]
@@ -273,14 +274,24 @@ def test_the_reviews_ten_inputs_and_their_cd_forms_are_refused(root, tmp_path, c
 
 
 def test_the_tl_and_a_worker_still_remove_a_worktree_folder_and_copy_into_the_root(root, tmp_path):
-    # a role's own calls and a worker's carry no whole-repository rule: unchanged by round 3
+    # a role's own calls and a worker's carry no whole-repository rule: unchanged by round 3. A write below
+    # .worktrees passes only in a worktree one level deep that git made and that is there already
+    def roles(command, tool):
+        return [(tg.role_decide, ("atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))),
+                (tg.session_decide, (call(tool, session="s-tl", command=command, cwd=root), str(root))),
+                (tg.subagent_decide, (call(tool, agent=W, command=command, cwd=root), str(root)))]
+
+    copy_in = _fill(root, tmp_path, "cp {out}/r.md .worktrees/w1", "")  # here w1 is a plain folder, no worktree
+    for tool in ("Bash", "PowerShell"):
+        for decide, args in roles(copy_in, tool):
+            assert "that git made and that exists already" in refused(decide, *args)
+    _checkout(root / ".worktrees" / "w1")
     for form in ("rm -rf .worktrees/w1", "Remove-Item -Recurse -Force .worktrees\\w1", "cp {out}/r.md .",
                  "cp {out}/r.md .worktrees/w1", "mv .worktrees/w1 {out}/gone"):
         command = _fill(root, tmp_path, form, "")
         for tool in ("Bash", "PowerShell"):
-            tg.role_decide("atrio-tl", call(tool, session="s-tl", command=command, cwd=root), str(root))
-            tg.session_decide(call(tool, session="s-tl", command=command, cwd=root), str(root))
-            tg.subagent_decide(call(tool, agent=W, command=command, cwd=root), str(root))
+            for decide, args in roles(command, tool):
+                decide(*args)
             refused(tg.subagent_decide, call(tool, agent=HELPER, command=command, cwd=root), str(root))
 
 

@@ -9,10 +9,27 @@ Contract
   load_config(path)          -> dict   read a file, then parse_config; a missing file raises ConfigError
   to_repo_relative(p, root)  -> str | None
                                        the repo-relative POSIX path of a tool call's path, or None when the
-                                       path lies outside the repository ("." is the root itself). Raises
+                                       path lies outside the repository ("." is the root itself); below
+                                       `.worktrees/` the name inside a real worktree, else the whole name with its
+                                       prefix, which unsure() knows and classify calls governing (so too a name
+                                       in a linked worktree elsewhere in the main checkout: Rules). Raises
                                        PathError for a path it cannot place: not a string, not absolute,
                                        starting with "~", or still UNC or device form after resolution.
                                        Callers treat PathError as "refuse".
+  place(p, root)             -> (str | None, str | None, str | None)
+                                       (name, slug, folder): the name as to_repo_relative gives it; the slug when
+                                       the path lies in a real worktree one level deep, else None (the rule is
+                                       below); and the `.worktrees/<slug>` folder the name was read from, None
+                                       when no such prefix was taken off. Raises PathError as to_repo_relative does.
+  place_into(p, root)        -> str | None
+                                       the name a file put into the folder `p` would have, as to_repo_relative gives
+                                       it but without the file's own part (`docs/`); None when no folder is there or
+                                       it lies outside the repository. Raises PathError as to_repo_relative does.
+  unsure(rel)                -> bool   True for a name of to_repo_relative that lies below `.worktrees/`, or in a
+                                       linked worktree elsewhere in the main checkout: it is not known which
+                                       checkout the file is in, so not what its name there is
+  holds_git(folder)          -> bool   True when the folder has a `.git` of its own, file or folder; raises OSError
+                                       when it cannot look
   classify(rel, config)      -> str    "governing", "ceo_gated", "code" or "docs"; raises PathError for a
                                        non-string or a name with a ".." segment
   profile_path(env)          -> str | None
@@ -50,7 +67,7 @@ Rules
     git reads those files as configuration wherever they sit.
     A git name whose first segment is `.worktrees` (any ASCII case) is outside the plain set too, so it is
     "governing": a tracked path under `.worktrees/` is never legitimate. A disk path inside a worktree is not
-    refused: to_repo_relative strips the prefix, and classify sees the name within the worktree.
+    refused: to_repo_relative strips the prefix of a real worktree, and classify sees the name within it.
     The guard runs classify after to_repo_relative, so a role's write to a name outside the plain set is
     refused. to_repo_relative itself allows `~`; its set is the closed set only.
   - Case is folded for ASCII letters only, on the name and on the pattern, and then matched exactly
@@ -66,9 +83,25 @@ Rules
     (none included in the middle of a pattern, so `skills/**/*.py` matches `skills/x.py`); a trailing `/**`
     needs at least one name below its folder, so `.claude/**` does not match `.claude` itself. `*` stays
     inside one segment. Python 3.13 or later.
-  - to_repo_relative strips `.worktrees/<slug>/` (repeatedly) when a path remains after the slug, so a disk
-    path inside a worktree gets its name within that worktree and `.worktrees/x/.claude/atrio.json` is
-    governing. `.worktrees` and `.worktrees/<slug>` alone stay literal. classify never strips.
+  - to_repo_relative strips `.worktrees/<slug>/` when a path remains after the slug and the name is sure to be the
+    name inside that worktree (the next rule), so a file in a worktree is judged by its name there. Anywhere else
+    below `.worktrees/` the prefix stays and the name is governing: a checkout can lie at any depth, so what is left
+    after the slug need not be the name inside one. It is a name and no PathError, because the guard's shell scan
+    passes over a name it cannot place. `.worktrees` and `.worktrees/<slug>` alone stay literal. classify never strips.
+  - place gives the slug beside the name, for a rule that holds in a worktree only, and only where the name is sure
+    to be the name inside that worktree: the prefix is exactly `.worktrees` (this case) and stands once, the folder
+    `<slug>` holds a `.git` file, as a linked worktree does, and no folder between it and the target holds a `.git`
+    of its own. Anything else, and any place it cannot look at, has no slug. It is read from the resolved path, so a
+    link in a worktree that leads back into the main checkout has none. It looks at the disk and starts no program;
+    it does not ask git whether it knows the folder.
+  - A linked worktree that lies in the main checkout but not below `.worktrees/` is no place to write either: its
+    files are not the main checkout's. A name in it is given with an empty segment where that worktree begins
+    (`docs/in//README.md`), which is outside the plain set, so governing. Every folder with a `.git` that is not a
+    plain folder (a file, a link, a junction) counts as one, unless it is shown to lead to a git directory of the
+    folder's own, as a submodule's does: the target, fully resolved, is there, holds a `HEAD`, has no `commondir`, and
+    is not the root's own git directory nor in it, but for what lies below its `modules`. So a target that is not
+    there, a network or device name (that of a `.git` file is told by its text, never looked at) and another
+    repository's worktree count too. A submodule and a folder with a plain `.git` folder keep their plain names.
   - `root` is the main checkout, the folder that holds `.worktrees/`, never the session's cwd and never a
     worktree. It goes through the same absolute-path handling as a target and must be an existing directory
     that holds a `.git` folder, or a `.git` file whose gitdir pointer leads to a repository folder that is not a
@@ -92,11 +125,14 @@ that lives in `tools/` adds its own folder first:
 import json
 import os
 import re
+import stat
 import string
 from pathlib import PurePosixPath
 
 CLASSES = ("governing", "ceo_gated", "code", "docs")  # check order; "code" is also the fallback
 _WORKTREES = ".worktrees"
+_POINTER_LIMIT = 4096  # characters read of a `.git` file: every tool call may read one, however large it is
+_NEW_FILE = "a-file-put-into-this-folder"  # place_into asks for it; long, so that no link of that name is there
 _FOLD = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
 _BAD_CHARS = set(':<>"|?*')
 _GIT_FILES = (".gitattributes", ".gitignore", ".gitmodules")
@@ -307,44 +343,167 @@ def _real(absolute):
     return real
 
 
-def _is_main_checkout(folder):
-    """True when `folder` holds a repository's own git directory: a `.git` folder, or a `.git` file (a submodule, or
-    a repository whose git directory lives elsewhere) whose `gitdir:` target is not a linked worktree's. That is
-    where `git rev-parse --git-common-dir` equals `--git-dir`; it is read from the files here because the guard
-    runs no git on a tool call. A linked worktree's git directory carries a `commondir` file."""
+def _long(path):
+    # the \\?\ form: without it a path past 260 characters reads as "not there" on Windows
+    return "\\\\?\\" + os.path.normpath(path) if os.name == "nt" else path
+
+
+def _git_dir(folder):
+    """The git directory that `folder`'s own `.git` gives: the `.git` folder, or the `gitdir:` target of a `.git` file,
+    which need not be there. None without one. Raises OSError when it cannot read the file, or when the file's first
+    line is longer than any path (_POINTER_LIMIT)."""
     dot_git = os.path.join(folder, ".git")
-    if os.path.isdir(dot_git):
-        return True
-    if not os.path.isfile(dot_git):
-        return False
-    try:
-        with open(dot_git, "r", encoding="utf-8", errors="replace") as handle:
-            first = handle.readline().strip()
-    except OSError:
-        return False
+    if os.path.isdir(_long(dot_git)):
+        return dot_git
+    if not os.path.isfile(_long(dot_git)):
+        return None
+    with open(_long(dot_git), "r", encoding="utf-8", errors="replace") as handle:
+        first = handle.readline(_POINTER_LIMIT + 1)
+    if len(first) > _POINTER_LIMIT:
+        raise OSError("the first line of %s is longer than any path" % dot_git)
+    first = first.strip()
     if not first.startswith("gitdir:"):
-        return False
-    target = first[len("gitdir:"):].strip()
-    if not os.path.isabs(target):
-        target = os.path.join(folder, target)
+        return None
+    return os.path.join(folder, first[len("gitdir:"):].strip())
+
+
+def _is_git_directory(target):
+    """True when `target` is there, holds a `HEAD` and is not a linked worktree's, which carries a `commondir`."""
     return (os.path.isdir(target) and os.path.isfile(os.path.join(target, "HEAD"))
             and not os.path.exists(os.path.join(target, "commondir")))
 
 
+def _is_main_checkout(folder):
+    """True when `folder` holds a repository's own git directory: a `.git` folder, or a `.git` file (a submodule, or
+    a repository whose git directory lives elsewhere) whose `gitdir:` target is not a linked worktree's. That is
+    where `git rev-parse --git-common-dir` equals `--git-dir`; it is read from the files here because the guard
+    runs no git on a tool call."""
+    if os.path.isdir(os.path.join(folder, ".git")):
+        return True
+    try:
+        target = _git_dir(folder)
+    except OSError:
+        return False
+    return target is not None and _is_git_directory(target)
+
+
 def to_repo_relative(path, root):
+    return place(path, root)[0]
+
+
+def unsure(rel):
+    return "//" in rel or ("/" in rel and fold(rel.split("/")[0]) == _WORKTREES)
+
+
+def place(path, root):
+    name, prefixes, root_real = _split(path, root)
+    if not prefixes:
+        return name and _mark_linked(root_real, name), None, None
+    folder = os.path.join(root_real, *[part for prefix in prefixes for part in prefix])
+    if len(prefixes) == 1 and prefixes[0][0] == _WORKTREES and _in_worktree(folder, name):
+        return name, prefixes[0][1], folder
+    return "/".join([part for prefix in prefixes for part in prefix] + [name]), None, None
+
+
+def place_into(path, root):
+    folder = _real(_absolute(path))
+    if not os.path.isdir(_long(folder)):
+        return None
+    name = to_repo_relative(folder + "/" + _NEW_FILE, root)
+    return name and name[:-len(_NEW_FILE)]
+
+
+def _mark_linked(root, name):
+    """`name`, or, when a folder above the file is a checkout that is not known (_not_known), `name` with an empty
+    segment after that folder."""
+    parts = name.split("/")
+    for depth in range(1, len(parts)):
+        if _not_known(os.path.join(root, *parts[:depth]), root):
+            return "/".join(parts[:depth]) + "//" + "/".join(parts[depth:])
+    return name
+
+
+def _not_known(folder, root):
+    """True when `folder` has a `.git` and is not shown to be a repository of its own or a submodule. A plain `.git`
+    folder shows it; a `.git` file, link or junction does when it leads to a git directory that is not the root's."""
+    dot_git = os.path.join(folder, ".git")
+    try:
+        mode = _lstat(dot_git).st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except (OSError, ValueError):
+        return True
+    if stat.S_ISDIR(mode) and not os.path.isjunction(_long(dot_git)):
+        return False
+    try:
+        target = _git_dir(folder)
+        # a network or device name is judged by its text: a look there can wait long for a computer that does not answer
+        if target is None or target.replace("\\", "/").startswith("//"):
+            return True
+        target = _real(target)
+        return not _is_git_directory(target) or _in_git_directory_of(root, target)
+    except (OSError, ValueError):
+        return True
+
+
+def _in_git_directory_of(root, target):
+    """True when `target`, a resolved path, is the git directory of `root` or lies in it, but not below its `modules`,
+    where git keeps those of the submodules. It asks the disk whether two folders are one, so no spelling matters."""
+    top, below = _git_dir(root), []
+    while not os.path.samefile(target, top):
+        above, name = os.path.split(target)
+        if above == target:
+            return False
+        below.append(name)
+        target = above
+    return len(below) < 2 or below[-1] != "modules"
+
+
+def _lstat(path):
+    return os.lstat(_long(path))
+
+
+def holds_git(folder):
+    try:
+        _lstat(os.path.join(folder, ".git"))
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def _in_worktree(folder, name):
+    """True when `folder` is a linked worktree's (it holds a `.git` file) and `name`, below it, lies in no other
+    checkout: no folder on the way holds a `.git`. False when it cannot look."""
+    try:
+        if not stat.S_ISREG(_lstat(os.path.join(folder, ".git")).st_mode):
+            return False
+        for part in name.split("/")[:-1]:
+            folder = os.path.join(folder, part)
+            if holds_git(folder):
+                return False
+    except (OSError, ValueError):
+        return False
+    return True
+
+
+def _split(path, root):
+    """(name, prefixes, root): the name after the (`.worktrees`, slug) pairs that lead it, those pairs as the disk
+    spells them, and the resolved root."""
     root_real = _real(_absolute(os.fspath(root) if isinstance(root, os.PathLike) else root))
     if not _is_main_checkout(root_real):
         raise PathError("root is not the main checkout's directory: %r" % (root,))
     target = _real(_absolute(path))
     root_n, target_n = os.path.normcase(root_real), os.path.normcase(target)
     if target_n != root_n and not target_n.startswith(root_n.rstrip(os.sep) + os.sep):
-        return None
+        return None, [], root_real
     parts = [p for p in target[len(root_real):].replace("\\", "/").split("/") if p]
+    prefixes = []
     while len(parts) >= 3 and parts[0].translate(_FOLD) == _WORKTREES:
+        prefixes.append((parts[0], parts[1]))
         parts = parts[2:]
     if not all(_legal(p) for p in parts):
         raise PathError("name is outside the closed name set: %r" % path)
-    return "/".join(parts) or "."
+    return "/".join(parts) or ".", prefixes, root_real
 
 
 def classify(rel, config):

@@ -86,6 +86,8 @@ KNOWN = [
     ('tools/test_atrio_guard_helpers.py', 'test_a_name_powershell_gives_is_not_read_as_a_git_bash_drive_path', 'skipif', "os.name != 'nt'"),
     ('tools/test_atrio_guard_helpers.py', 'test_removing_the_drive_root_is_refused_for_every_seat', 'skipif', "os.name != 'nt'"),
     ('tools/test_atrio_guard_helpers.py', 'test_removing_the_drive_root_through_git_bash_and_cmd_is_refused', 'skipif', "os.name != 'nt'"),
+    ('tools/test_atrio_guard_worktree.py', 'test_a_long_path_is_looked_at_in_the_long_form', 'skipif', "os.name != 'nt'"),
+    ('tools/test_atrio_guard_worktree.py', 'test_protected_names_hold_in_every_placing', 'skip', "held == 'place alone' and made in ('.claude', '.worktrees')"),
     ('tools/test_atrio_meeting.py', '<module>', 'skipif', 'not WINDOWS'),
     ('tools/test_atrio_meeting.py', 'shell', 'skip', ''),
     ('tools/test_atrio_meeting.py', 'test_a_file_link_in_the_papers', 'skip', 'except OSError'),
