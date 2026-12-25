@@ -576,11 +576,33 @@ def _mark(folder):
 
 
 def _put(path, text):
-    """Write a text whole or not at all."""
+    """Write a text whole or not at all; a write that fails leaves nothing behind."""
     handle, new = tempfile.mkstemp(dir=os.path.dirname(path))
-    with open(handle, "w", encoding="utf-8", newline="\n") as out:
-        out.write(text)
-    os.replace(new, path)
+    try:
+        with open(handle, "w", encoding="utf-8", newline="\n") as out:
+            out.write(text)
+        os.replace(new, path)
+    except BaseException:
+        os.unlink(new)
+        raise
+
+
+def _left_behind(folder, project, texts, digests):
+    """The files a broken `open` left: named as `_put` names them, and holding a text of `open`, or its beginning."""
+    head = ('{\n  "meetings_of": %s,' % json.dumps(project)).encode()  # how a mark for this project begins
+    found = []
+    for below in ("", ".claude", os.path.join(".claude", "agents")):
+        place = os.path.join(folder, below) if below else folder
+        for name in os.listdir(place) if os.path.isdir(place) else []:
+            path = os.path.join(place, name)
+            if not re.fullmatch(r"tmp[a-z0-9_]{8}", name) or not stat.S_ISREG(os.lstat(path).st_mode):
+                continue
+            with open(path, "rb") as handle:
+                held = handle.read()
+            if (hashlib.sha256(held).hexdigest() in digests or held[:len(head)] == head[:len(held)]
+                    or any(t.encode("utf-8").startswith(held) for t in texts)):
+                found.append(path)
+    return found
 
 
 def open_folder(project, folder=None):
@@ -605,8 +627,9 @@ def open_folder(project, folder=None):
         raise Refuse("the meeting's folder must lie outside every repository: %s" % folder)
     if os.path.lexists(folder) and not os.path.isdir(folder):
         raise Refuse("this is no folder: %s" % folder)
-    if _inside(_real(_plain(_config_folder())), here):
-        raise Refuse("the folder holds other things: %s" % folder)
+    for own in (_real(_plain(p)) for p in (_config_folder(), os.path.join(os.path.expanduser("~"), ".claude"))):
+        if _inside(own, here) or _inside(here, own):
+            raise Refuse("the folder holds other things, or lies in Claude Code's own folder: %s" % folder)
     files = _files(folder, project)
     for name in (PAPERS, ".claude", ".claude/agents", MARK, *files):
         path = os.path.join(folder, name)
@@ -618,7 +641,10 @@ def open_folder(project, folder=None):
         if os.path.normcase(os.path.realpath(owner)) != there:
             raise Refuse("the folder belongs to the meetings of another project (%s); name another with --folder"
                          % owner)
-    elif os.path.isdir(folder) and os.listdir(folder):
+    left = _left_behind(folder, project, files.values(), {d for digests in written.values() for d in digests})
+    ours = {os.path.normpath(os.path.join(folder, n)) for n in (PAPERS, ".claude", ".claude/agents")} | set(left)
+    if not mark and any(os.path.join(here, n) not in ours
+                        for here, dirs, names in os.walk(folder) for n in dirs + names):
         raise Refuse("the folder holds other things, and no mark says that it was written for this project's meetings; "
                      "name a new or empty one with --folder: %s" % folder)
     for name, text in files.items():
@@ -631,6 +657,8 @@ def open_folder(project, folder=None):
             if not same:
                 raise Refuse("%s was changed by another hand, and is not replaced; move it away and run this again"
                              % path)
+    for path in left:
+        os.unlink(path)
     os.makedirs(os.path.join(folder, PAPERS), exist_ok=True)
     os.makedirs(os.path.join(folder, ".claude", "agents"), exist_ok=True)
     written = {name: sorted({_digest(text), *written.get(name, [])}) for name, text in files.items()}
@@ -798,8 +826,8 @@ def start_text(folder, project):
     missing = what_is_missing(folder, project)
     if missing:
         return ("%s Missing: %s." % (NOT_TIED, "; ".join(missing)),
-                "Say that line first, word for word, and hold no meeting here. The CEO can write the folder again with "
-                "`atrio_meeting.py open`.")
+                "Say that line first, word for word, and hold no meeting here. The CEO can move away what does "
+                "not belong there and write the folder again with `atrio_meeting.py open`.")
     asks = waiting(project)
     if asks is None:
         page = "The CEO's page (board/BOARD.md) or its part \"Decisions waiting\" is not there: say that you cannot " \
