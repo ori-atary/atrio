@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-25 00:42 UTC: **booted again in place; the PC ran out of memory by hidden browsers of piece 73, all closed.** The CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted; 2.10 = three sessions, the TL builds; **the directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (`/cto/7`, text of 02:36): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new outside brief `atrio-20261225-1`; beside it only `atrio-20261225-2`.** Until the short window I write no code. Seat generation 3.
+Last event covered: 2026-12-25 00:44 UTC: **booted again in place; the PC ran out of memory by hidden browsers of piece 73, all closed.** The CEO's yes (`/cto/49`, `board/decisions/2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`): the engine is NOT adopted; 2.10 = three sessions, the TL builds; **the directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules (`/cto/7`, text of 02:36): normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work, start nothing new outside brief `atrio-20261225-1`; beside it only `atrio-20261225-2`.** Until the short window I write no code. Seat generation 3.
 
 **NEXT, in this order:**
 00. **Brief `atrio-20261225-2`, the meeting window with tied hands: before requests 4, 3 and 5.** Built since 00:42 UTC by the agent "Meeting window: build" (Opus; frame `meeting-window.md`, not `meeting.md`) on `issue/atrio-20261225-2-meeting`; design `<private>/team-engine/designs-210/6-meeting.md`, page text `words-210/atrio-meeting.md` (take the Architect's last form before the merge). Then two readers, the PROOF (parts 1 to 5, by me, capped form, scratch project; CEO-41: yes, no further word needed; never beside a benchmark run), merge, one line to the CTO.
@@ -12,8 +12,8 @@ Last event covered: 2026-12-25 00:42 UTC: **booted again in place; the PC ran ou
    a. Parts: MERGED at 421210c6 (the Architect corrects its date).
    b. Wait (RUNS since 00:35 UTC): `issue/atrio-20261223-5-wait` 8817faeee290a9e013b5a21812296b19f73b02b3. From then on the others may use `--on-github`.
    c. Short pieces, brief `atrio-20261223-1`: short1 94f9464f15837ce53a1cb78da8be51fbbd73df4e, short2 286f44395ea4e37fa9de354dbc9b6335b97a12ea, short150 22e6e7dd2d533534e08af9272c3397a6b0ffcffd; 186 (stands on short2) and 73 when passed.
-   d. Asks1: `issue/atrio-20261223-4-asks1` 8df22098b0c628d0a1286da2a3200ddf1d61284c, brief `atrio-20261223-4` (then P1 can be used, tell the CTO).
-   **Before Asks1, Meeting and piece B merge: check that the panel in VS Code still reads the asks and `BOARD.md` (item 192), and record it (a helper looks since 00:39 UTC).** The five tool changes need no second yes (`/cto/8`).
+   d. Asks1 (two small mends since 00:44 UTC, agent "Asks program", then a short look; the head changes): `issue/atrio-20261223-4-asks1` 8df22098b0c628d0a1286da2a3200ddf1d61284c, brief `atrio-20261223-4` (then P1 can be used, tell the CTO).
+   The panel in VS Code reads nothing that Asks1, Meeting or piece B break (looked at, lane file of `atrio-20261223-4`). The five tool changes need no second yes (`/cto/8`).
    e. Meeting: `issue/atrio-20261223-6-meeting` 49ef4708ffe5bce161086cb839cfd2d260eb6a23, brief `atrio-20261223-6`; Wait's list of known skips takes its node skip. **It changes `check.py` of the roadmap page, as 73 does: join them before the second one merges.**
    f. GuardFit (yes, `/cto/50`): c856b77ec5c601db2e70ccd3cfeb338753ab4ef7, LOCAL, brief `atrio-20261223-3`: first three live checks and a look that its push shows no open gap; a go record, if the tool asks: send the CTO branch, head, paths.
    g. Retro: 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5, with the CEO's go, after one run from an installed copy.
@@ -43,7 +43,7 @@ Last event covered: 2026-12-25 00:42 UTC: **booted again in place; the PC ran ou
 - None.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/8`, `/architect/1`, `/2`; `seat/architect/66`, `/68`, `atrio-20261223-5/architect/3`; `seat/cto/stop-1`, `-2`, `seat/cto/52`, `/53`; `atrio-20261225-2/cto/1`; mine `atrio-20261225-1/tl/1` to `/4`, `atrio-20261225-2/tl/1`; `seat/architect/65`.
+- `atrio-20261225-1/cto/1` to `/8`, `/architect/1`, `/2`; `seat/architect/66`, `/68`, `atrio-20261223-5/architect/3`; `seat/cto/stop-1`, `-2`, `seat/cto/52`, `/53`; `atrio-20261225-2/cto/1`; mine `atrio-20261225-1/tl/1` to `/5`, `atrio-20261225-2/tl/1`; `seat/architect/65`.
 - Received: `atrio-20261223-1/cto/26` to `/50`, `atrio-20261224-3/cto/1`, `/4` to `/6`, `/architect/3` to `/9`, `atrio-20261222-22/architect/165` to `/187`, `atrio-20261223-1/bench/go-on`, `seat/architect/42` to `/64`. Older: git, 0e583d0c.
 - Also received: `atrio-20261223-1/architect/299`, `/300`.
 - Mine, up to: `atrio-20261223-1/tl/305`, `atrio-20261224-3/tl/21`, `seat/tl/52`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/11`, `atrio-20261223-4/tl/8`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
