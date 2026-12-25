@@ -15,6 +15,7 @@ The design directive and the form of an ask are the Architect's, in the installa
 
 ## Lane states
 
+- 2026-12-25 04:04 UTC Merged: the asks program, main b49ac73f (GitHub's check, run 51719464180, green).
 - 2026-12-25 03:46 UTC Merging on its verdict: lane Asks1, issue/atrio-20261223-4-asks1 at e4092372bb5fa4325688ad94c8a044b7a05a610e, by --on-github.
 - 2026-12-25 01:51 UTC Asks1 is ready: PASS-WITH-MINORS at e4092372bb5fa4325688ad94c8a044b7a05a610e, no must-fix (record board/reviews/issue-atrio-20261223-4-asks1-e4092372-a0478a9a.md, 4 minutes, 62k tokens). It merges after the short pieces.
 - 2026-12-25 01:44 UTC Asks1, the look at 71af6d54: FAIL, two must-fixes (10 minutes, 56k tokens), both from the reading of ranges and lists that the Team lead had asked for: ordinary text made the number jump by thousands. That reading goes out whole: only a number written out in full counts, and the docs say so. The CEO's page is written that way already. A last short look follows.
