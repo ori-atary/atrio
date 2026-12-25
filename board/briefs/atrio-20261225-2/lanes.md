@@ -14,6 +14,7 @@ For the result: each line met or not, the rounds, and the minutes of talk, build
 
 ## Lane states
 
+- 2026-12-25 04:43 UTC The two short looks at 6eb05179 (6 and 15 minutes, 106k and 107k tokens): one FAIL on one more odd file pattern, one PASS WITH MINORS. Three rounds found one such pattern each, so the rule changes: the whole pattern is held against one strict plain form, everything else counts as a search of every file. A fresh agent (Opus) does it, then one fresh look at that place. The live proof begins beside it on 6eb05179, since it tests other things; its main part runs again on the last head.
 - 2026-12-25 04:34 UTC One of the two short looks is done (6 minutes, 106k tokens); the record is in the reviews. The other reads on.
 - 2026-12-25 04:28 UTC Mended at 6eb051795bd4d6974d2de53532fe421727ce1e7d (11 minutes, 115k tokens), pushed. Two fresh short looks run side by side; then the live proof by the Team lead.
 - 2026-12-25 04:16 UTC Both readers say FAIL at 2cb9cd26 (10 minutes each, 138k and 145k tokens), independently for the same one narrow point: one form of a file pattern in a search is read differently by the search tool than by the program. All else of the contract that can be read without a live run is met. A fresh agent (Opus) mends it by a rule, with four small points; then two fresh short looks at the difference, since two readers have read the whole.
