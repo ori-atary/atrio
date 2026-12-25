@@ -13,12 +13,14 @@ shown it.
 
 It writes a folder outside every repository, `~/atrio-meetings/<the project's name>`, or another place with
 `--folder`. Open that folder as a window of its own, and trust it the first time. Run the command again after a
-release: it renews the folder and never touches `papers/`.
+release: it renews the folder and never touches `papers/`. It writes only into a place that is new or empty, or that
+carries its own mark for this project (`.claude/atrio-meeting.json`). A file there that another hand changed is not
+replaced: the command names it and stops.
 
 The first line in the window must be `Hands tied: checked`. If another line stands there, or none, it is no meeting.
-The check runs at every start, after a compaction too. It compares the folder with what the command would write now,
-names installed mods that could approve a refused call, and lists the decisions that wait under "Decisions waiting" in
-`board/BOARD.md`. The meeting may talk about them and can close none.
+The check runs at every start, after a compaction too. It says `checked` only in the folder it checks. It compares the
+folder with what the command would write now, names mods that could approve a refused call, and lists the decisions
+that wait under "Decisions waiting" in `board/BOARD.md`. The meeting may talk about them and can close none.
 
 ## What it holds
 
@@ -27,27 +29,48 @@ Two layers, each meant to hold the project unchanged alone:
 1. **The folder's settings** take the tools away before the model sees them: shells, editing, messages, schedules,
    worktrees, skills, connectors. Writing outside the folder is blocked, and messages from other sessions are refused.
 2. **The program,** asked at each call. It is a list of what is allowed; all else is refused, also a tool it does not
-   know, a field it does not know and a call it cannot read. If it cannot run, the call is refused.
+   know, a field it does not know and a call it cannot read. Every call of a session that is not in the meeting's
+   folder is refused too. If the program cannot run, the call is refused.
 
 | Allowed | Only |
 |---|---|
-| `Read`, `Grep`, `Glob` | no file of keys or logins, and not the machine's page. A `Grep` over a folder that holds such a file is refused, unless its file pattern leaves the file out (`*.py`) |
-| `WebSearch`, `WebFetch`, `AskUserQuestion`, `ToolSearch` | web addresses |
+| `Read`, `Grep`, `Glob` | no file of keys or logins, not the machine's page, no copy of the user's settings, no path with `..`. A `Grep` over a folder that holds such a file is refused, unless its file pattern (`*.py`) or type (`py`) leaves the file out |
+| `WebSearch`, `AskUserQuestion`, `ToolSearch` | a question brings no answer of its own |
+| `WebFetch` | addresses in the open web, none of this machine or of the local network |
 | `Write` | in `papers/`, by the real path after links: `.md`, `.txt`, `.csv`, `.svg`, `.html`, `.mmd` |
 | `Agent` | the reader for gaps. It reads the project and the papers named `Executive summary ...`, and nothing else |
 
-No key, setting or word unties the window. What follows from a meeting is done in another window.
+What could change the folder, the rules, the mode, the tools or the session, and what closes it:
+
+| Way | Closed by |
+|---|---|
+| `/cd` | the settings switch the command off (`Cd`); after a move that happens all the same, the program refuses every call for as long as it is asked |
+| A worktree, plan mode, a schedule, a message, a skill, a workflow, a connector, a plugin offered by the model | the tool is taken away, and the program refuses it |
+| The folder's settings, page, reader and mark | no tool that edits; `Write` reaches `papers/` only |
+| The permission mode | both layers are meant to hold in every mode, also with all permissions given |
+| An agent with more rights | only the reader for gaps starts, with no field for a folder, a mode or a model |
+| Variables that load plugins or leave the rules out (`CLAUDE_CODE_PLUGIN_DIRS`, `CLAUDE_CODE_PLUGIN_SEED_DIR`, `CLAUDE_CODE_SIMPLE`, `CLAUDE_CODE_SAFE_MODE`) | the check at the start: no meeting |
+| `/add-dir`, `/permissions`, `/config`, `/plugin`, `/hooks`, `/resume`, `/branch`, `/fork`, `/background`, `/teleport`, `/desktop`, `!` and other commands | nothing: only a person types them |
+
+What the CEO types is the CEO's own and is not held; so no tool call and no word of the talk unties the window, but a
+command the CEO types can. What follows from a meeting is done in another window.
 
 **The papers** lie in `papers/` on this computer only. No program copies them into a repository, and nobody backs
 them up.
 
 ## What it cannot hold
 
-- **The CEO's own hands.** A command the CEO types runs.
+- **The CEO's own hands.** A command the CEO types runs, and may load or change what the start has checked.
 - **Reading.** The session can read what this user can read, and a web address it fetches is seen outside. Files of
-  keys are closed by their names: a hurdle, no wall. A key in a file with another name can be read.
-- **An installed mod** can approve some calls that a rule or the program refused. The check names it, and then it is
-  no meeting; it does not see a mod given on the command line or by an organisation's settings.
+  keys are closed by their names: a hurdle, no wall. A key in a file with another name can be read. A public web name
+  that leads to a local address, or a page that passes the call on to one, is not seen.
+- **A mod** can approve some calls that a rule or the program refused. The check reads the installed plugins, those in
+  the user's skills folder, those synced from an account, the variables above, and an organisation's settings in their
+  files and in Windows' registry. **It does not see** what is given on the command line (`--plugin-dir`,
+  `--plugin-url`, `--settings`, `--setting-sources`, `--agents`) or by a program that starts Claude Code, an
+  organisation's profile on macOS, and what is loaded after the start.
+- **Another hook** in the user's or an organisation's settings may change a call after the program has judged it. The
+  check does not look for one.
 - **The folder's settings,** when someone changes them from another window. The next start shows it.
 - **The session's own record,** which Claude Code keeps on this computer as for each session.
 - **The CTO's own window** is not tied. There it is a rule that a passing thought changes nothing.
