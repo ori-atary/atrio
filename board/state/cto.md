@@ -38,7 +38,7 @@ Last event covered: 2026-12-25 02:47 local. **THE DIRECTIVE FOR 2.10 IS SHIPPED,
 8. **Later, with him:** fresh role windows; this machine's skills; item 170; `docs/vision.md`; the first outside user; the launch.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next `atrio-20261225-2/cto/3`, `atrio-20261225-1/cto/11`, `atrio-20261223-1/cto/51`, `atrio-20261224-3/cto/7`, `-3/cto/2`, `-4/cto/4`, `-5/cto/4`, `-6/cto/3` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
+- **TL** ("Atrio team lead orchestration"): next `atrio-20261225-2/cto/3`, `atrio-20261225-1/cto/11`, `atrio-20261223-1/cto/51`, `atrio-20261224-3/cto/7`, `-3/cto/3`, `-4/cto/4`, `-5/cto/4`, `-6/cto/3` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
 - **Architect** ("Atrio architect agent"): next `-22/cto/98`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/83`, `atrio-20261224-2/cto/11`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
@@ -54,7 +54,7 @@ Last event covered: 2026-12-25 02:47 local. **THE DIRECTIVE FOR 2.10 IS SHIPPED,
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/70`; `atrio-20261222-22/architect/203`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122` and the answers to `/cto/80`, `/cto/81`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/54`; `atrio-20261225-1/tl/7`; `atrio-20261225-2/tl/2`; `atrio-20261223-1/tl/306`; `-3/tl/1`; `-4/tl/7`; `-5/tl/12`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
+- Up to: `seat/architect/72`; `atrio-20261222-22/architect/203`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122` and the answers to `/cto/80`, `/cto/81`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/55`; `atrio-20261225-1/tl/7`; `atrio-20261225-2/tl/2`; `atrio-20261223-1/tl/306`; `-3/tl/1` (both; the question on the push too); `-4/tl/7`; `-5/tl/12`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
 
 ## Messages drafted, not sent
 - None.
