@@ -7,7 +7,7 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
-00. **The short window is DONE** (`c885737d`; record `.claude/atrio_record_2026-12-25.md`). Its docs mend is drafted, not landed: private `team-engine/after-released/mend_seats.py <repo> <out>` (three pages: `docs/seat-files.md`, `docs/gauge-failures.md`, `docs/atrio-guard.md`). After "released": apply it, `doccheck.py`, commit, push. First check whether a window `/atrio-tl second` has run by then.
+00. **The short window is DONE** (`c885737d`; record `.claude/atrio_record_2026-12-25.md`). Its docs mend is drafted, not landed: private `team-engine/after-released/mend_seats.py <repo> <out>` (three pages: `docs/seat-files.md`, `docs/gauge-failures.md`, `docs/atrio-guard.md`). After "released": apply it, `doccheck.py`, commit, push. First check: has `/atrio-tl second` run by then?
 01. **Everything is a task:** private `designs-210/7-tasks.md`, accepted (`/cto/100`, `/102`); tickets in `board/briefs/tasks/TE-1/`, order checked (`/architect/206`). **The words (`words-210/overview.md`): the CEO said yes (`v7/`); the gaps are closed (`/architect/211`): `new-sentences.md`, `fell-out-2.md`, `gauge.md` (into `docs/` with T-9).** HOLD: change nothing there until the CTO says so. Item 193, a GitHub login: private `github-login.md`, told (`/architect/212`). T-14, T-15: `8-`, `9-*.md`.
 0. **2.10: three lasting sessions, the Team Lead builds; the engine is not adopted** (CEO-34, `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`).
    (a) **The CEO's directive for 2.10 rules** (`2026-12-25-directive-atrio-2-10.md`). In private `team-engine/`: the design of the meeting (item 191), `designs-210/6-meeting.md`; the words, `words-210/overview.md` first. Request 1 is on `main`: after "released", `docs/adopting.md`, `docs/path-classes.md` against it, and `docs/tasks.md` (T-11, `26cc5f26`) against its code. Mine when the words go in: `docs/trust.md` (conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` move there); after "released": `docs/meeting.md` and its `docs/INDEX.md` line still say "not yet proven live", untrue since the proof at `32f1c16d`; the rows in `docs/harness-facts.md` (`designs-210/6-docs.md`). Nothing binds before the CEO's yes and an `/atrio` window. **The five tool requests** (brief `atrio-20261225-1`): designs in private `designs-210/`, taken by the CTO. After "released" they go to `docs/consults/` where they show no guard gap. Then a row in `docs/harness-facts.md` on a sub-agent's `meta.json`.
@@ -53,7 +53,7 @@ To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' k
 None.
 
 ## Files outside the repo
-Scratch: `doccheck.py`, `linkcheck.py`, `try99.py`, `win98/`.
+Scratch: `doccheck.py`, `linkcheck.py`.
 **For a person to delete:** the temporary folder `helper-use-20261223` (never work around it).
 
 ## Honest misses
