@@ -3,16 +3,11 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-26, late, for the third time that day.** What stood here before: this file at `d328317f`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**Open: a question of the bench's Team Lead** (2026-12-26, night; T-10, second line of its definition of done). Read once, in the bench repository's private folder, `personal/trio-2-10/kit/DIFFERENCES.md`, with `texts/` and `rules.py` beside it: a set-up of ATRIO 2.10 in a small public Python library, for the test on the three bugs. It is said to hold no result and no bug; if one shows, stop reading. Answer the session "ATRIO bench team leader", nothing of it into a public file:
-1. Is it 2.10? If not, which line changes, to what?
-2. Are the hand-written texts (profile, project file, board pages, state files, architecture page, trust page) what a project by 2.10 would have?
-3. `risky` holds only `.github/**`: right for a small library with a public interface?
-4. The trust page's part 3 is the CEO's and nobody asked the CEO; two of ATRIO's own lines stand there, shortened. Acceptable for a test, or empty?
-5. A finding to check and pass on: in a project set up with `copy` the merge tool refuses every merge (exit 2), because the delivered `atrio_meeting.py` holds U+00B9, U+00B2 and U+00B3, which `allowed_text` does not list, and lies under `.claude/` there.
-
-No agent is running. The CTO's last order (T-43 and T-36, 2026-12-26, night) is answered.
+Nothing is open here, and no agent is running.
 
 **Done on 2026-12-26, nothing owed:**
+- **T-10,** the reading of the set-up by hand (second line of its definition of done): answered to the bench's Team Lead. It is 2.10 once three points are settled: the models of worker and helpers, who merges, a new export after T-39. Not read: the filled project itself.
+- **A finding for a small task before T-33,** sent to the CTO: in a project set up with `copy` the merge tool refuses every merge, because `atrio_meeting.py`, line 158, holds three signs off the allowed text. Mend: escapes in the program, and a test over all that `copy` delivers. No design needed.
 - **T-43** (a tapped "ship it" counts, CEO-68) is designed and sent: `docs/consults/T-43.md`, `53404ae6`.
 - **T-36** (a branch that takes pull requests only): the parts for its ticket stand at the end of `docs/consults/T-18.md`, `9b49b0e7`. The CTO agreed: it is full and stands before T-18. No task for joining the two branches is needed before the larger project (looked up by the CTO: merge commits, one person's work).
 - **T-29** is on `main` (`8aa80402`), switched on nowhere. After T-43 the key comes in an `/atrio` window.
@@ -38,6 +33,7 @@ No agent is running. The CTO's last order (T-43 and T-36, 2026-12-26, night) is 
 - The look at the whole after every ten merges, and before a release: 3 merges since the new words (T-31, T-32, T-29).
 
 ## Waiting for
+- **The CTO:** the number of that small task, and whether Opus for worker and helpers in T-10 is the CTO's decision (the answer goes to the bench's Team Lead).
 - **The Team Lead: the word that T-39 is merged.** Until then its whole suite runs on this machine, so this seat starts no live test, and no long test run or heavy script of its own either.
 - **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
