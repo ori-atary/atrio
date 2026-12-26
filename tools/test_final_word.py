@@ -277,8 +277,43 @@ def test_ship_it_counts_after_a_question_and_do_it_does_not(world, capsys):
 
 
 def test_do_it_counts_as_the_next_message_of_the_ceo(world, capsys):
-    written(world, capsys, SHOWN, typed(13, "a report", kind="task-notification"), said(15, "Noted."),
-            typed(20, "do it"))
+    written(world, capsys, SHOWN, typed(13, "a report", kind="task-notification"), typed(20, "do it"))
+
+
+ASKS = "The Team Lead asks to delete the old plan. Shall I?"
+
+
+@pytest.mark.parametrize("words", ["do it", "do this", "Do that."])
+def test_do_it_after_another_answer_of_the_role_is_no_word(world, capsys, words):
+    """It may answer what was said last."""
+    between = (SHOWN, typed(12, "a report", kind="task-notification"), said(15, ASKS))
+    out = refused(world, capsys, "only while nothing else was said", *between, typed(20, words))
+    assert "`ship it`" in out and "the summary's name" in out
+    written(world, capsys, *between, typed(20, "ship it"))
+
+
+def test_do_label_the_shelves_after_another_answer_is_a_word(world, capsys):
+    written(world, capsys, SHOWN, said(15, ASKS), typed(20, "do label the shelves"))
+
+
+@pytest.mark.parametrize("records", [
+    (said(5, ASKS), SHOWN),
+    (SHOWN, said(15, ASKS), said(17, SUMMARY)),
+    (SHOWN, said(11, "And more, behind it.", ident="msg_10")),
+    (SHOWN, {"type": "assistant", "timestamp": stamp(15), "message": {"id": "tool", "content": [
+        {"type": "tool_use", "id": "t", "name": "Read", "input": {}}]}}),
+    (SHOWN, said(15, " \n")),
+    (SHOWN, said(25, ASKS)),
+])
+def test_do_it_with_the_summary_in_the_last_answer(world, capsys, records):
+    written(world, capsys, *records, typed(20, "do it"))
+
+
+def test_do_it_after_an_answer_whose_time_is_not_known(world, capsys):
+    unknown = said(15, "Noted.")
+    del unknown["timestamp"]
+    refused(world, capsys, "only while nothing else was said", SHOWN, unknown, typed(20, "do it"))
+    written(world, capsys, SHOWN, unknown, typed(20, "ship it"))
 
 
 def test_the_name_counts_after_a_question(world, capsys):

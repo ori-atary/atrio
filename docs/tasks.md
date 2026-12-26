@@ -108,7 +108,8 @@ It holds no such line itself, and no other summary may have been shown after it.
 Capitals, a full stop, a comma, an exclamation mark, "ok", "yes" and "please" do not matter; with a question mark it is
 talk. It is typed after the summary's answer was
 finished. `ship it` and the word with the name count after questions in between; `do it`, `do this` and `do that` only
-as the CEO's next message. A message marked as suggested or not typed is refused, and so is one of whose own words
+as the CEO's next message, and only when no other answer of the CTO's with text was finished between the summary and the
+word: after "shall I?" a "do it" answers that question. A message marked as suggested or not typed is refused, and so is one of whose own words
 the transcript gives a part to another author (`textAuthors`). A message whose `promptSource` is not `typed` also wants
 `"promptSuggestionEnabled": false` in the project's `.claude/settings.json`, or with `--meeting` in that of the
 meeting's folder, because a suggestion that was taken over cannot be told apart there: in the VS Code panel that is

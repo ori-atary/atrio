@@ -17,7 +17,8 @@ that nobody wanted:
     switches suggestions off, because a taken-over suggestion cannot be told apart;
   - the whole message is `ship it`, `do it`, `do this`, `do that`, or `ship`/`do` and the summary's name, with
     "ok", "yes", "please" and a full stop, comma or exclamation mark; what the editor adds by itself is left out;
-  - it was typed after the summary's answer was finished; `do it`, `do this`, `do that` as the next message.
+  - it was typed after the summary's answer was finished; `do it`, `do this`, `do that` as the next message, and only
+    while the role finished no other answer with text in between.
 
 What the CEO typed after the word is printed for the CTO to read, and not recorded: with --meeting the CTO never saw it.
 
@@ -268,6 +269,12 @@ def _when(message):
     return message.typed or message.recorded
 
 
+def _said_since(answers, showing, typed):
+    """Whether the role finished another answer between `showing` and `typed`; one without a time counts, in doubt."""
+    later = answers[next(n for n, a in enumerate(answers) if a is showing) + 1:]
+    return any(a.text.strip() and (a.done is None or a.done < typed) for a in later)
+
+
 def the_word(answers, messages, summary, window_folder):
     """(the message that is the CEO's final word on `summary`, what the CEO typed after it), or a Refusal that says
     what is missing. `window_folder` is where the window runs whose transcript this is: its settings count."""
@@ -282,7 +289,7 @@ def the_word(answers, messages, summary, window_folder):
         if kind is None:
             continue
         fault = None
-        before = [a.done for a in showings if message.typed and a.done < message.typed]
+        before = [a for a in showings if message.typed and a.done < message.typed]
         if kind == "more":
             fault = ("there is more in the message than the word, so it is no final word for the summary as it "
                      "stands: mend the summary and show it, or ask once for the word alone")
@@ -291,10 +298,13 @@ def the_word(answers, messages, summary, window_folder):
         elif not before:
             fault = "it was typed before the summary's answer was finished: ask for the word once more"
         elif kind == "next" and any(
-                other is not message and _when(other) is not None and _when(other) > max(before)
+                other is not message and _when(other) is not None and _when(other) > max(a.done for a in before)
                 and (other.typed is None or other.typed < message.typed) for other in messages):
             fault = ("`do it`, `do this` and `do that` count only as the CEO's next message after the summary: ask "
                      "for `ship it`")
+        elif kind == "next" and _said_since(answers, before[-1], message.typed):
+            fault = ("`do it`, `do this` and `do that` count only while nothing else was said since the summary, for "
+                     "they may answer what was said last: ask for `ship it`, or `ship` or `do` and the summary's name")
         elif message.marks:
             fault = "it is marked as not typed (%s): ask the CEO to type the word" % ", ".join(message.marks)
         elif not message.by_hand and not suggestions_off(window_folder):
