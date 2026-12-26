@@ -2,16 +2,22 @@
 
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most 150 lines and 10,000 characters. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Handed over in place 2026-12-26, 08:21;** booted again 08:37, both told. Generation 3.
-**HOLD until the main window has written** (`/cto/126`): `main` changes in `board/` only, so I push no docs. **The window is open since 2026-12-26 and has written nothing:** the CEO wants two changes in the words first (private `window-210/ceo-answers-1.md`, part 2: where a meeting is held; the CTO may stop work). My answer and the sentences, old and new: private `window-210/round-4.md`, a proposal, sent to the window and the CTO (`/architect/229`, 14:45): no program has to change; one file more, `docs/meeting.md`. **I begin on the CTO's order:** drafts, `edits.py`, `since-yes.md`, `page.md`, builder on a fresh copy, all tests. Part 3 there is a later task.
+**Handed over in place 2026-12-26, 14:40.** Generation 3.
+**HOLD until the main window has written** (`/cto/126`): `main` changes in `board/` only, so I push no docs.
+**FIRST, the CEO sits at the PC and waits: the page for the main window is made again** for the CEO's changes of 2026-12-26 (rulings `/cto/127` to `/130`, end of `board/briefs/atrio-20261222-22.md`; the CEO's words: private `team-engine/window-210/ceo-answers-1.md`, `-2.md`). The window is open and has written nothing.
+- *In the drafts* (private `words-210/standard.md`, `atrio-cto.md`, `atrio-tl.md`; `window-210/edits.py`): `/127`, `/128`, `/129`, with the plain yes as final word (scratch `round9.py`, `round10.py`, `round11.py`: each has run, never run one again).
+- *Not yet in:* the five points of `/cto/130`. `take` wants a stop's text to begin with `stopped`; "stopped by" does.
+- *Then:* scratch `round12.py` writes `round-5.md` (every sentence, old and new, for the CEO), part 1 of `page.md` and `since-yes.md`. It stopped on its own check: `standard.md` holds the sentence as `is the final word,** and so is a plain, clear yes`, so its first pattern must begin at `** and so is`. Run it again after the mend, without `--polish` (that has run). `mends-after-yes.md` gets the reasons.
+- *Then:* a fresh clone, `build.py --write` (37 files; the page's numbers are 37, 37, 33 back, 36 to commit), `--check`, `--undo`, `--write`; the tests of the page's step 3 and each that names a touched file, not the whole suite; a search for a sentence that says otherwise.
+- *Send the CTO the new sentences before the tests end,* as `/architect/230`; one line to the window "Atrio team-engine window setup" when the page stands. A no of the CEO's to the plain yes takes out the marked words.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
-000. **T-25 and T-27 are on `main`** (`5e59eb82`, `24c08254`). **T-8's docs lines are in** (`8660ffbc`, `b0877db2`). A failed command has no post-tool hook either: with the CTO (`/architect/221`).
+000. T-8, T-25 and T-27 are done, their docs too. A failed command has no post-tool hook either: with the CTO (`/architect/221`).
 00. `docs/seat-files.md` says no `/atrio-tl second` has run: mend when one has.
-01. **2.10 is used first and completed later** (`/cto/112`): T-13 to T-16 and T-19 leave it. T-8, T-9 and T-25 stand without them. **In work: the page for the main window** (T-9): private `team-engine/window-210/page.md`, read twice (`reading-1.md`, `-2.md`), mended and **taken by the CTO** (`/cto/124`). **The last round is made** (`/cto/125`) on `8660ffbc`: the rule on a new order is one sentence in the standard's section 1; two copies of `NOTICE` in `plugins/` join (a full run found them), so 36 files; `build.py` keeps line ends. Step 3's tests: 732 passed. All tests on it: 9,276 passed, 57 skipped, none failed. What differs: private `window-210/round-3.md`, taken by the CTO (`/cto/126`). If `main` changes outside `board/` before the window, make it once more. `words-210/`: the text without the five; `v9-whole/` the complete one; `v8/` the CEO's yes; changes since: `mends-after-yes.md`, `without-the-five.md`. First on the page: the two mends on the CEO's own part (`/cto/111`), and what he approved but does not get that day, `/atrio-status` first (`/cto/113`). The status command (T-17): private `designs-210/10-status-sources.md`; no design before the CEO's meeting. T-18: during the week of use (CEO-54).
+01. **2.10 is used first and completed later** (`/cto/112`): T-13 to T-16 and T-19 leave it. T-8, T-9 and T-25 stand without them. **The page for the main window** (T-9): private `team-engine/window-210/page.md`, see above. Its last round on `8660ffbc` was green (9,276 passed); `round-3.md`. If `main` changes outside `board/` before the window, make it once more. `words-210/`: the text without the five; `v9-whole/` the complete one; `v8/` the CEO's yes; changes since: `mends-after-yes.md`, `without-the-five.md`. The status command (T-17): private `designs-210/10-status-sources.md`; no design before the CEO's meeting. T-18: during the week of use (CEO-54).
 0. **2.10: three lasting sessions, the Team Lead builds; the engine is not adopted** (CEO-34, `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`).
-   (a) **The CEO's directive for 2.10 rules** (`2026-12-25-directive-atrio-2-10.md`). The meeting (item 191): private `designs-210/6-meeting.md`. Done 2026-12-26 after the hold: `docs/meeting.md`, `docs/harness-facts.md`, `docs/adopting.md`, `docs/path-classes.md`, `docs/tasks.md`, the five tool requests as `docs/consults/atrio-20261225-1.md`. Mine when the words go in: `docs/trust.md` (conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` move there).
+   (a) **The CEO's directive for 2.10 rules** (`2026-12-25-directive-atrio-2-10.md`). The meeting (item 191): private `designs-210/6-meeting.md`. The docs that waited are in (`411285b8`). Mine when the words go in: `docs/trust.md` (conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` move there).
    (b) **Request A, the checks before a merge:** private `larger-a-answer.md`, `-2.md` (the old tests), agreed (`650b70ff`).
    (d) **The engine is parked, not deleted:** the papers stay in private `team-engine/`; heads: There `0d3ecb9b`, Reply `9fb0ce17`, Owed's head 3 `9ae639b3`, all local.
 0b. **2.9 gets no release of its own** (CEO-36): what is finished goes to `main`, 2.10 is the next release. Mine for it: the docs line once the TL names the merged lanes; `docs/project-map.md` and "a public interface" defined, if the CTO wants them.
@@ -36,13 +42,13 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 - **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`); the rows for `boot_gate` (`-18-1`); a forward line on `-17-2` before the bench's gate 3; the old gauge keys go in v3.0 (item 130).
 
 ## Messages received, not yet handled
-None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
+`/cto/130` (above). Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5`. To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. To the CTO: `/architect/220`, `/223`, `/229`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5`. To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. To the CTO: `/architect/220`, `/223`.
 
 ## Message ids handled since the last hand-over
-- The CTO, `atrio-20261222-22`: `/cto/32` to `/126`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
+- The CTO, `atrio-20261222-22`: `/cto/32` to `/130`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
 - The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`, `/307`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`, `/59`, `/61`, `/62`, `/64`, `/66` to `/71`, `/73`, `/75`; `T-6/tl/1` to `/3`; `T-8/tl/1` to `/3`, `/8`, `/14`, `/16`; `T-25/tl/1` to `/4`; `T-27/tl/1`, `/3` to `/6`.
 - Earlier: this file at `53639a62`.
 - Next ids of mine: `-22-22/architect/230`; `T-8/architect/6`; `T-27/architect/8`; `T-25/architect/5`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/91`; `T-6/architect/3`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
@@ -55,7 +61,7 @@ Scratch: `doccheck.py`, `linkcheck.py`.
 **For a person to delete:** the folder `helper-use-20261223` (never work around it).
 
 ## Honest misses
-- 2026-12-25: my draft of 2.10 dropped the principles for code, unnamed.
+- 2026-12-26: my page left out two copies of `NOTICE`; the full test run found it.
 
 ## Lessons
 - A check that finds nothing is tried on a known-bad input. A scratch script gets a new name: an old one of the same name ran once.
@@ -65,7 +71,6 @@ Scratch: `doccheck.py`, `linkcheck.py`.
 - **Before a commit,** one chain: `doccheck.py` on every path; `linkcheck.py` on a page with links; a consult also `tools/atrio_check.py --record`; `docs/architecture.md` also `skills/atrio/test_atrio_templates.py`. `git commit -- <my paths>`; fetch before a push and look at all it carries.
 - **A push of board files only** ends its subject with `[skip ci]`; never one with docs, code or a merge. The message goes first, then the state file (gate 1).
 - Full paths and `git -C`; Bash, not PowerShell (refused here). A shell write to a bare `README.md` is read as the repository's own. A command holding Claude Code's lowercase program name is refused; so is a move or removal in `docs/`.
-- A new page, finding or consult gets its `docs/INDEX.md` line in the same commit. Sub-agent briefs carry the machine rules.
 
 ## Checklist
 - [ ] After each merge: the lane's doc against the code; `docs/adopting.md`'s status and count; `docs/facts.md` in its own commit; forward lines. No edited docs page is left in the checkout before a merge run or a CEO's window.
