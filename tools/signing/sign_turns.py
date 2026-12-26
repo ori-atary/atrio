@@ -4,12 +4,17 @@ converse() starts the session, sends the first message, and sends each next one 
 which a `result` line in the session's output says. Each turn's number, start and end go to out/turns.jsonl. After the
 last turn it closes the input and waits for the session to end. Whatever happens (a turn that does not end in time, a
 session that dies in the middle of one, a stop from outside), the session and everything it started are ended, and
-looked for until they are gone; only then is anything more written or printed, since a print can fail.
+looked for until they are gone; only then is anything more written or printed, since both can fail, and one that fails
+keeps no other back.
+
+The file's last row says how the session ended: its exit code, and why when it did not end by itself. A `result` line
+alone does not say that the last message was answered: a sub-agent's report brings one too. So a run counts only with
+that row, and with an exit of 0 in it (sign_marks.py, "the six turns").
 
 A stop from outside is one of STOP_SIGNALS. It is noted, and obeyed at the next look (TICK_S), never in the middle of
-another step: so a second one cannot cut the ending short. Windows has two of them, Ctrl-C and Ctrl-Break; a program
-ended there in any other way takes the session with it (WindowsTree). THE NAMED LIMIT: SIGKILL gives no such look, and on
-Linux and macOS the session then goes on until it sees its input closed.
+another step: so a second one does not cut the ending short. Windows has two of them, Ctrl-C and Ctrl-Break; a program
+ended there in any other way takes the session with it (WindowsTree). THE NAMED LIMIT: SIGKILL, or a signal that is not
+in the list, gives no such look, and on Linux and macOS the session then goes on until it sees its input closed.
 
 What reaches the output is kept byte for byte; a line that is no JSON is kept and says nothing. The output is read and
 the input written by threads of their own, so that a full pipe on one side never holds the other, nor the time limit.
@@ -37,8 +42,9 @@ TICK_S = 0.2
 SCAN_S = 5.0            # POSIX: how often the processes the session started are looked up
 DEAD_GRACE_S = 5.0      # what a dead session still had in its pipe is read for this long
 GONE_S = 10.0
+LOOKS_LOST = 3          # POSIX: this many looks that fail, and the ending falls back on the session's group
 WINDOWS = os.name == 'nt'
-STOP_SIGNALS = [s for n in ('SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK') if (s := getattr(signal, n, None)) is not None]
+STOP_SIGNALS = [s for n in ('SIGINT', 'SIGTERM', 'SIGHUP', 'SIGQUIT', 'SIGBREAK') if (s := getattr(signal, n, None)) is not None]
 
 
 # ---- the session and what it started --------------------------------------------------------------------------------
@@ -142,9 +148,11 @@ class PosixTree:
 
     @staticmethod
     def table() -> dict[int, tuple[int, int, str, float]]:
-        """Each process: (its parent, its group, its state, its start). Linux and macOS print the same columns."""
+        """Each process: (its parent, its group, its state, its start). Linux and macOS print the same columns. `ps` has
+        a session of its own: a Ctrl-C at the keyboard goes to the runner's whole group, and would end it too."""
         r = subprocess.run(['ps', '-A', '-o', 'pid=', '-o', 'ppid=', '-o', 'pgid=', '-o', 'stat=', '-o', 'lstart='],
-                           capture_output=True, text=True, env={**os.environ, 'LC_ALL': 'C'}, timeout=30, check=True)
+                           capture_output=True, text=True, env={**os.environ, 'LC_ALL': 'C'}, timeout=30, check=True,
+                           start_new_session=True)
         out = {}
         for line in r.stdout.splitlines():
             f = line.split()
@@ -169,12 +177,17 @@ class PosixTree:
         until = time.monotonic() + GONE_S
         hard = time.monotonic() + GONE_S / 2
         told: set[int] = set()
+        lost = 0
         while True:
             self.proc.poll()
             try:
                 left = self.look()
-            except (OSError, subprocess.SubprocessError):  # not seen: ended as far as the group goes, never called gone
-                self.group_kill()
+            except (OSError, subprocess.SubprocessError):
+                lost += 1
+                if lost < LOOKS_LOST:
+                    time.sleep(0.1)
+                    continue
+                self.group_kill()  # not seen: ended as far as the group goes, never called gone
                 return 1
             if not left or time.monotonic() >= until:
                 return len(left)
@@ -304,7 +317,7 @@ def converse(p: Json, argv: list[str], limit: float = TURN_LIMIT_S, exit_limit: 
 
         why: str | None = 'the runner was stopped'
         row: Json | None = None
-        code = 1
+        code, done = 1, False
         try:
             reader.start()
             for n, text in enumerate(messages, 1):
@@ -333,10 +346,13 @@ def converse(p: Json, argv: list[str], limit: float = TURN_LIMIT_S, exit_limit: 
                 if proc.returncode is None and came:
                     why = stopped()
                 elif proc.returncode is None:
-                    say(f'the session did not end within {exit_limit / 60:g} minutes after its input was closed')
+                    why = f'the session did not end within {exit_limit / 60:g} minutes after its input was closed'
                 else:
                     code = proc.returncode
+            done = True
         finally:
+            if not done and not why:  # something above raised after a turn's answer had ended
+                why = 'the runner was stopped'
             if why and proc.poll():
                 code = proc.returncode  # it died by itself: its own code, not the one of being ended
             left = tree.end()
@@ -345,11 +361,22 @@ def converse(p: Json, argv: list[str], limit: float = TURN_LIMIT_S, exit_limit: 
                 for pipe in (stdin, stdout):
                     with contextlib.suppress(OSError, ValueError):
                         pipe.close()
-            if row is not None:
-                rows.write(json.dumps({**row, 'why': why}) + '\n')
-                rows.flush()
+            if left or why:
+                code = code or 1
+            lost = None
+            for o in (*([{**row, 'why': why}] if row else []),
+                      {'session': 'ended', 'exit': code, 'why': why, 'still_run': left}):
+                try:
+                    rows.write(json.dumps(o) + '\n')
+                    rows.flush()
+                except (OSError, ValueError) as e:
+                    lost = e
             if left:
-                print(f'sign: {left} process(es) of the session still run: end them by hand', file=sys.stderr)
-            if why:
-                say(f'turn {row["turn"]} did not end: {why}' if row else f'no turn was under way: {why}')
-        return (code or 1) if left or why else code
+                with contextlib.suppress(OSError, ValueError):
+                    print(f'sign: {left} process(es) of the session still run: end them by hand', file=sys.stderr)
+            with contextlib.suppress(OSError, ValueError):
+                if why:
+                    say(f'turn {row["turn"]} did not end: {why}' if row else f'no turn was under way: {why}')
+                if lost:
+                    say(f'the end could not be written to {p["turns"]}: {lost}')
+        return code

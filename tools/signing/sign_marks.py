@@ -17,7 +17,7 @@ a peer's message. Either kind of run is held to the Claude Code version it names
 
 **With the words of 2.10** (ticket T-8; `"words": "2.10"` in the run's config, or in .claude/roleopt.json under
 `window --repo`) eight marks more are judged, W1 to W8, each about what the gauge does in one of the run's six turns
-(sign_turns.py), and one check more: that each of the six came and ended. Mark 12 and the leg on the stale state file
+(sign_turns.py), and one check more: that each of the six, and then the session, ended. Mark 12 and the leg on the stale state file
 then take the gauge's new rule: under 200,000 tokens a state file older than the last decision is as it should be.
 Without the key everything is judged as before.
 
@@ -1224,6 +1224,8 @@ class Check:
         both = [k for k in range(1, wl.TURNS + 1) if k != n and (m := self.message(k)) is not None and opened <= m < i1]
         if both:
             return None, f'turn {n} has no end of its own: message {both[0]} came into the same turn'
+        if not any(self.tr.e[i].get('type') == 'assistant' for i in range(i0 + 1, i1)):
+            return None, f'turn {n} has no answer in the transcript'  # the last words before it are another turn's
         if not self.tr.ended(i1):
             return None, f'turn {n} has no end in the transcript'
         return Turn(n, i0, i1, self.tr.t(i0), self.tr.t(i1) if i1 < size else float('inf')), ''
@@ -1234,10 +1236,18 @@ class Check:
         return [i for i in self.all(name) if turn.t0 <= self.at(i) < turn.t1]
 
     def all_turns(self) -> tuple[str, str]:
-        """Each turn came and ended. The other marks do not say it of every turn: turn 4 has none that asks for its end,
-        and the leg that asks for the last one's may stay not exercised in a run that passes."""
+        """Each turn came and ended, and then the session did, by itself and with exit 0. The other marks do not say it of
+        every turn: turn 4 has none that asks for its end, and the leg that asks for the last one's may stay not
+        exercised in a run that passes. The session's own end is asked for because a turn cut off in the middle can
+        look like one that ended: the runner takes a sub-agent's `result` line for its end, and the transcript's last
+        words call no tool."""
         missing = [why for n in range(1, wl.TURNS + 1) for turn, why in [self.turn(n)] if turn is None]
-        return (NOTEX, '; '.join(missing)) if missing else (PASS, f'all {wl.TURNS} came and ended')
+        end = self.r.turns[-1] if self.r.turns and 'session' in self.r.turns[-1] else None
+        if end is None:
+            missing.append('how the session ended is not written')
+        elif end.get('why') or end.get('exit') != 0 or isinstance(end.get('exit'), bool):
+            missing.append(f'the session ended with exit {end.get("exit")}' + (f': {end["why"]}' if end.get('why') else ''))
+        return (NOTEX, '; '.join(missing)) if missing else (PASS, f'all {wl.TURNS} came and ended, and the session after them')
 
     def w1(self) -> tuple[str, str]:
         turn, why = self.turn(1)

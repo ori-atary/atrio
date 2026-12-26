@@ -64,6 +64,8 @@ for line in sys.stdin.buffer:
     if case == "dies" and n == 2:
         start("child")
         os._exit(3)
+    if case == "stray" and n == 2:
+        result(); os._exit(3)
     if case == "hangs" and n == 2:
         start("child")
         time.sleep(600)
@@ -93,9 +95,17 @@ def talk(tmp_path):
              if isinstance(messages, int) else messages}
         code = st.converse(p, [sys.executable, str(session), case, str(tmp_path)], **{'limit': 30, 'exit_limit': 30,
                                                                                       **how})
-        turns = [json.loads(x) for x in (tmp_path / 'turns.jsonl').read_text('utf-8').splitlines()]
+        turns, end = written(tmp_path)
+        assert end['exit'] == code
         return code, turns, p
     return run
+
+
+def written(folder: Path) -> tuple[list[dict], dict]:
+    """The rows of the turns, and the last one, which says how the session ended."""
+    *turns, end = [json.loads(x) for x in (folder / 'turns.jsonl').read_text('utf-8').splitlines()]
+    assert end.get('session') == 'ended' and all('turn' in t for t in turns)
+    return turns, end
 
 
 def still(path: Path) -> bool:
@@ -181,13 +191,21 @@ def test_after_the_last_turn_nothing_the_session_started_runs_on(talk, tmp_path)
     assert not still(tmp_path / 'child') and not still(tmp_path / 'away')
 
 
-def test_a_session_that_does_not_end_after_its_input_is_closed_is_ended(talk):
+def test_a_session_that_does_not_end_after_its_input_is_closed_is_ended(talk, tmp_path):
     code, turns, _ = talk('stays', messages=1, exit_limit=1)
     assert code == 1 and turns[0]['end']
+    assert 'did not end within' in written(tmp_path)[1]['why']
 
 
-def test_the_exit_code_of_the_session_is_the_runs(talk):
+def test_the_exit_code_of_the_session_is_the_runs(talk, tmp_path):
     assert talk('exit 4', messages=1)[0] == 4
+    assert written(tmp_path)[1] == {'session': 'ended', 'exit': 4, 'why': None, 'still_run': 0}
+
+
+def test_a_result_that_is_not_the_last_messages_does_not_hide_that_the_session_died(talk, tmp_path):
+    """A sub-agent's report ended, and the session died before it answered: the turn's row alone calls it ended."""
+    code, turns, _ = talk('stray', messages=2)
+    assert code == 3 and turns[1]['end'] and written(tmp_path)[1]['exit'] == 3
 
 
 def test_a_result_between_two_turns_is_not_taken_for_the_next_answer(talk, monkeypatch):
@@ -207,8 +225,8 @@ def test_a_stop_from_the_keyboard_ends_what_was_started(talk, tmp_path, monkeypa
         return time.monotonic()
     with pytest.raises(KeyboardInterrupt):
         talk('hangs', clock=stop)
-    rows = [json.loads(x) for x in (tmp_path / 'turns.jsonl').read_text('utf-8').splitlines()]
-    assert rows[-1]['end'] is None and rows[-1]['why'] == 'the runner was stopped'
+    rows, end = written(tmp_path)
+    assert rows[-1]['end'] is None and rows[-1]['why'] == end['why'] == 'the runner was stopped' and end['exit'] == 1
     assert not still(tmp_path / 'child')
 
 
@@ -236,7 +254,7 @@ def when_its_child_runs(tmp_path, act):
 
 
 def test_the_stop_signals_are_those_that_the_system_has():
-    names = {'SIGINT', 'SIGTERM', 'SIGBREAK'} if os.name == 'nt' else {'SIGINT', 'SIGTERM', 'SIGHUP'}
+    names = {'SIGINT', 'SIGTERM', 'SIGBREAK'} if os.name == 'nt' else {'SIGINT', 'SIGTERM', 'SIGHUP', 'SIGQUIT'}
     assert {s.name for s in st.STOP_SIGNALS} == names
 
 
@@ -263,6 +281,7 @@ def test_a_stop_signal_after_the_last_turn_ends_the_wait(talk, tmp_path, handled
     code, turns, _ = talk('stays', messages=1, clock=clock, exit_limit=60)
     assert code == 1 and turns[0]['end'] and time.monotonic() - t0 < 30
     assert 'no turn was under way: the runner was stopped (SIGTERM)' in capsys.readouterr().out
+    assert written(tmp_path)[1]['why'] == 'the runner was stopped (SIGTERM)'
 
 
 def test_a_stop_signal_that_is_ignored_stays_ignored(talk, handled):
@@ -273,7 +292,7 @@ def test_a_stop_signal_that_is_ignored_stays_ignored(talk, handled):
     assert code == 0 and len(turns) == 2 and signal.getsignal(sig) == signal.SIG_IGN
 
 
-@pytest.mark.parametrize('at', ['turn 2 did not end', 'turn 2 of 6 sent'])
+@pytest.mark.parametrize('at', ['turn 1 of 6 ended', 'turn 2 of 6 sent'])
 def test_a_print_that_fails_leaves_nothing_running_and_the_reason_is_written(talk, tmp_path, monkeypatch, at):
     def broken(text, **how):
         if at in text:
@@ -285,11 +304,94 @@ def test_a_print_that_fails_leaves_nothing_running_and_the_reason_is_written(tal
     monkeypatch.setattr(st.Tree, 'look', lambda self: trees.append(self) or look(self))
     with pytest.raises(BrokenPipeError):
         talk('hangs', clock=clock)
-    rows = [json.loads(x) for x in (tmp_path / 'turns.jsonl').read_text('utf-8').splitlines()]
-    assert [r['turn'] for r in rows] == [1, 2] and rows[1]['why'] == 'the runner was stopped'
+    rows, end = written(tmp_path)
+    assert [r['turn'] for r in rows] == ([1, 2] if 'sent' in at else [1]) and end['why'] == 'the runner was stopped'
+    assert 'sent' not in at or rows[1]['why'] == 'the runner was stopped'
     assert trees[-1].proc.poll() is not None
     if (tmp_path / 'child').exists():
         assert not still(tmp_path / 'child')
+
+
+def test_when_the_last_print_fails_the_reason_is_written_and_the_run_has_failed(talk, tmp_path, monkeypatch):
+    def broken(text, **how):
+        if 'turn 2 did not end' in text:
+            raise BrokenPipeError(text)
+    monkeypatch.setattr(st, 'print', broken, raising=False)
+    code, turns, _ = talk('hangs', limit=2)
+    assert code == 1 and 'did not end within' in turns[1]['why'] and not still(tmp_path / 'child')
+
+
+def test_when_the_rows_cannot_be_written_the_reason_is_printed(talk, tmp_path, monkeypatch, capsys):
+    """A full disk: each write of a row fails from the second turn on."""
+    class Full:
+        def __init__(self, f): self.f, self.n = f, 0
+        def __enter__(self): return self
+        def __exit__(self, *a): self.f.close()
+        def flush(self): self.f.flush()
+
+        def write(self, text):
+            self.n += 1
+            if self.n > 1:
+                raise OSError(28, 'No space left on device')
+            self.f.write(text)
+    end = st.Tree.end
+    monkeypatch.setattr(st.Tree, 'end', lambda self: end(self) + 1)
+    monkeypatch.setattr(st, 'open', lambda path, *a, **k: Full(open(path, *a, **k)) if str(path).endswith('turns.jsonl')
+                        else open(path, *a, **k), raising=False)
+    with pytest.raises(AssertionError):  # `written` finds no last row: such a run is never signed
+        talk('hangs', limit=2)
+    said = capsys.readouterr()
+    assert 'turn 2 did not end: the turn did not end within' in said.out and 'No space left' in said.out
+    assert '1 process(es) of the session still run' in said.err and not still(tmp_path / 'child')
+
+
+class Gone:
+    """A session's process, for the ending of PosixTree alone, which needs no real one."""
+    pid = 0
+
+    def poll(self):
+        return 0
+
+
+@pytest.mark.parametrize('failing,left,killed', [(0, 0, 0), (1, 0, 0), (2, 0, 0), (3, 1, 1), (9, 1, 1)])
+def test_a_look_that_fails_while_the_session_is_ended_is_made_again(monkeypatch, failing, left, killed):
+    """`ps` can fail once, by a signal or a full table. Only when it fails again and again is the group all that is ended."""
+    looks, kills = [], []
+
+    def table():
+        looks.append(1)
+        if len(looks) <= failing:
+            raise st.subprocess.CalledProcessError(1, 'ps')
+        return {}
+    tree = st.PosixTree.__new__(st.PosixTree)
+    tree.proc, tree.known = Gone(), {}
+    monkeypatch.setattr(tree, 'table', table)
+    monkeypatch.setattr(tree, 'group_kill', lambda: kills.append(1))
+    assert tree.end() == left and len(kills) == killed
+
+
+def test_a_look_that_fails_once_leaves_no_process_behind(talk, tmp_path, monkeypatch):
+    """With real processes, one of which left the session's group. On Windows no table is read, and nothing fails."""
+    end, table, fail = st.Tree.end, st.PosixTree.table, []
+
+    def once():
+        if fail:
+            raise st.subprocess.CalledProcessError(fail.pop(), 'ps')
+        return table()
+    monkeypatch.setattr(st.PosixTree, 'table', staticmethod(once))
+    monkeypatch.setattr(st.Tree, 'end', lambda self: fail.append(1) or end(self))
+    assert talk('family', messages=2)[0] == 0
+    assert not still(tmp_path / 'child') and not still(tmp_path / 'away')
+
+
+def test_the_table_is_read_out_of_the_reach_of_the_keyboard(monkeypatch):
+    asked = {}
+
+    def run(argv, **how):
+        asked.update(how)
+        return st.subprocess.CompletedProcess(argv, 0, '', '')
+    monkeypatch.setattr(st.subprocess, 'run', run)
+    assert st.PosixTree.table() == {} and asked['start_new_session'] is True
 
 
 def test_what_is_still_there_after_the_end_is_said(talk, monkeypatch, capsys):

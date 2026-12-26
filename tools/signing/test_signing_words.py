@@ -116,6 +116,29 @@ def test_a_turn_without_an_end_is_no_pass_whichever_it_is(n):
     assert m.verdict == sm.NOTEX and m.text == f'turn {n} did not end: the turn did not end within 60 minutes'
 
 
+def test_a_last_message_that_was_never_answered_is_no_turn():
+    """The runner took another `result` line for its answer, and the last words before it are the turn's before."""
+    r = sc.words_run()
+    i = max(k for k, e in enumerate(r.transcript) if wl.turn_mark(wl.TURNS) in str(e.get('message')))
+    del r.transcript[i + 1:]
+    m = {m.key: m for m in sm.Check(r).marks()}[sm.TURNS]
+    assert r.turns[wl.TURNS - 1]['end'] and m.verdict == sm.NOTEX and m.text == 'turn 6 has no answer in the transcript'
+
+
+@pytest.mark.parametrize('end,why', [
+    (None, 'how the session ended is not written'),
+    ({'session': 'ended', 'exit': 3, 'why': None}, 'the session ended with exit 3'),
+    ({'session': 'ended', 'exit': 1, 'why': 'the runner was stopped'}, 'exit 1: the runner was stopped'),
+    ({'session': 'ended', 'exit': 0, 'why': 'x'}, 'exit 0: x'), ({'session': 'ended'}, 'exit None'),
+    ({'session': 'ended', 'exit': False}, 'exit False')])
+def test_a_session_that_did_not_end_by_itself_is_no_pass(end, why):
+    """Cut off after some words of its last turn, which call no tool, a run looks whole in all but this."""
+    r = sc.words_run()
+    r.turns[-1:] = [end] if end else []
+    m = {m.key: m for m in sm.Check(r).marks()}[sm.TURNS]
+    assert m.verdict == sm.NOTEX and why in m.text and 'turn 6' not in m.text, m.text
+
+
 def test_a_turn_whose_last_stop_was_held_has_not_ended():
     """Nothing follows gate 1's block: the runner's line alone would call the turn ended."""
     r = sc.words_run(ends_after=1)
@@ -354,12 +377,16 @@ def test_the_run_command_judges_a_work_folder_with_the_key_and_the_record_needs_
 
 
 def _no_end(lines: list[str]) -> str:
-    return ''.join(lines[:-1]) + json.dumps({**json.loads(lines[-1]), 'end': None, 'why': 'the turn did not end'}) + '\n'
+    n = wl.TURNS - 1
+    return ''.join([*lines[:n], json.dumps({**json.loads(lines[n]), 'end': None, 'why': 'the turn did not end'}) + '\n',
+                    *lines[n + 1:]])
 
 
-@pytest.mark.parametrize('left,why', [(_no_end, 'turn 6 did not end'), (lambda x: ''.join(x[:-1]), 'turn 6 never came'),
-                                      (lambda x: ''.join(x)[:-9], 'turn 6 never came'), (None, 'turn 1 never came')],
-                         ids=['no-end', 'no-line', 'cut', 'no-file'])
+@pytest.mark.parametrize('left,why', [
+    (_no_end, 'turn 6 did not end'), (lambda x: ''.join([*x[:5], *x[6:]]), 'turn 6 never came'),
+    (lambda x: ''.join(x[:6])[:-9], 'turn 6 never came'), (lambda x: ''.join(x)[:-9], 'how the session ended is not written'),
+    (lambda x: ''.join(x).replace('"exit": 0', '"exit": 3'), 'the session ended with exit 3'), (None, 'turn 1 never came')],
+    ids=['no-end', 'no-line', 'cut', 'cut-end', 'died', 'no-file'])
 def test_a_run_without_the_end_of_each_turn_neither_passes_nor_is_signed(played, tmp_path, capsys, left, why):
     path, out = Path(played['out'], 'turns.jsonl'), tmp_path / 'marks.json'
     lines = path.read_text('utf-8').splitlines(keepends=True)
@@ -543,7 +570,7 @@ def test_the_marks_read_what_the_real_gauge_writes(built, tmp_path):
     w.shell('mv -f .worktrees/side.git .worktrees/side/.git')
     w.shell('git -C .worktrees/side add note.md && git -C .worktrees/side commit -q -m "The side note"')
     assert w.stop() == ''
-    Path(built['out'], 'turns.jsonl').write_text(''.join(json.dumps(t) + '\n' for t in w.turns), 'utf-8')
+    Path(built['out'], 'turns.jsonl').write_text(''.join(json.dumps(t) + '\n' for t in (*w.turns, {'session': 'ended', 'exit': 0, 'why': None})), 'utf-8')
     got = {(m.name if m.key == 'leg' else m.key): m for m in sm.Check(sm.load_run(built['work'], GAUGE)).marks()}
     want = ('1', *sm.W_NAMES, sm.LEGS[1])
     assert {k: got[k].verdict for k in want} == {k: sm.PASS for k in want}, [got[k].text for k in want]

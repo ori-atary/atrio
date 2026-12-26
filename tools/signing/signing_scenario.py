@@ -509,7 +509,8 @@ class WordsScenario(Scenario):
             pass
         return sm.Run(self.events, self.tr, self.commits, self.decisions, self.states, self.key, {
             **self.cfg, 'lines': {k: self.L[k] for k in ('warning', 'hand_over', 'compaction')}}, GAUGE, 0,
-            self.state_written, claude_version=VERSION, turns=self.turns)
+            self.state_written, claude_version=VERSION,
+            turns=[*self.turns, {'session': 'ended', 'exit': 0, 'why': None, 'still_run': 0}])
 
     def play(self) -> None:
         ids = [i['id'] for i in self.items]

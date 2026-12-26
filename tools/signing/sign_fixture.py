@@ -25,7 +25,7 @@ The work folder, which must be outside this repository and outside its parent fo
     <work>/prompt.txt          the one turn; with the words of 2.10, messages.json, the six
     <work>/run.json            what was built: the session id, the seed, the paths, the config
     <work>/out/                the run's stream and stderr, and with the words of 2.10 turns.jsonl: each turn's
-                               number, start and end
+                               number, start and end, and in its last row how the session ended
 
 With `"words": "2.10"` in the config (ticket T-8) the project has the gauge's key, a second role that no window holds
 and a linked worktree, and the session runs in six turns: `launch` keeps its input open and sends the messages one by
