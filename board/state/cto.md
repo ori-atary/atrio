@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 00:07 local: "Live decisions" is shipped (`2026-12-27-directive-live-decisions.md`); T-45 (`reopen`, here) and T-46 (panel 0.9.0, the vscode TL) are written.
+Last event covered: 2026-12-27 00:12 local: "Live decisions" is shipped; T-46 (panel 0.9.0) is in work at the vscode TL, T-45 holds their wish (fixed words "brought back:"). The Team Lead's order after T-39: T-44, T-17, T-45, then `next`.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
@@ -21,7 +21,7 @@ Last event covered: 2026-12-27 00:07 local: "Live decisions" is shipped (`2026-1
 ## Waiting for
 - **The CEO:** CEO-71 (the number for "clearly faster": half of the old time; then I tell the bench TL) and CEO-53 (the old key file). On an answer: `atrio_asks.py take` or `close`, the record, the ticket.
 - **The Architect:** nothing owed. T-41 and T-42 when they come near.
-- **The vscode TL:** T-46.
+- **The vscode TL:** T-46. **I owe them a line** when T-39 is merged (then they may start VS Code), and before and after the timed runs of T-10.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 
