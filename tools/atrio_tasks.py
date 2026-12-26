@@ -36,6 +36,7 @@ import tempfile
 import time
 import unicodedata
 
+sys.dont_write_bytecode = True  # it runs from a project's copy too, and leaves no __pycache__ there
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)

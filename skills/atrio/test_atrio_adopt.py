@@ -120,9 +120,39 @@ def test_copy_puts_the_programs_the_standard_and_their_record(project):
 @pytest.mark.parametrize("name", ["atrio_tasks.py", "record_review.py", "atrio_meeting.py", "atrio_spend.py"])
 def test_the_programs_the_role_pages_call_start_from_the_copy(project, name):
     ad.copy(str(project), out=lambda _l: None)
+    before = snapshot(project)
     done = subprocess.run([sys.executable, "-I", str(project / COPY / name), "--help"], cwd=str(project),
                           capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stdout + done.stderr
+    assert snapshot(project) == before  # no __pycache__ in the project
+
+
+@pytest.mark.parametrize("board", ["board", "journal"])
+def test_a_ticket_and_a_meeting_from_the_copy_use_the_projects_own_board(project, tmp_path, board):
+    ad.copy(str(project), out=lambda _l: None)
+    if board != "board":
+        put(project, ".claude/atrio.json", json.dumps(dict(CONFIG, records={"path": board})))
+        put(project, "board/tasks/BACKLOG.md", "# Another program's tasks\n")
+    put(project, board + "/tasks/BACKLOG.md", "# The order\n")
+    put(project, board + "/BOARD.md", "## Decisions waiting\n\n- a blue door?\n")
+    for args in (["add", "-A"], ["-c", "user.name=h", "-c", "user.email=h@example.com", "commit", "-q", "-m", "board"]):
+        atrio_paths.run_git(args, cwd=str(project), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    before = snapshot(project)
+
+    def program(name, *args):
+        return subprocess.run([sys.executable, "-I", str(project / COPY / name), *args], cwd=str(project),
+                              capture_output=True, text=True, check=False)
+    made = program("atrio_tasks.py", "new", "task", "Paint the door")
+    assert made.returncode == 0, made.stdout + made.stderr
+    after = snapshot(project)
+    assert set(after) - set(before) == {os.path.join(board, "tasks", "single", "T-1.md")}
+    assert all(after[name] == before[name] for name in before)
+    checked = program("atrio_tasks.py", "check")
+    assert checked.stdout.splitlines()[-1].startswith("1 tickets, "), checked.stdout + checked.stderr
+    opened = program("atrio_meeting.py", "open", str(project), "--folder", str(tmp_path / "meeting"))
+    assert opened.returncode == 0, opened.stderr
+    assert "`%s/BOARD.md`" % board in (tmp_path / "meeting" / "CLAUDE.md").read_text(encoding="utf-8")
+    assert snapshot(project) == after
 
 
 def release(tmp_path, name, change):
