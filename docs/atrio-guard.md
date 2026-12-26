@@ -534,6 +534,8 @@ a determined agent.
   `C:\x\claude.exe`, `{claude -p hi}`, a backtick or `$( )` substitution, `'claude'`, `"-Command claude"`,
   `timeout 600 claude`, `xargs claude`, `npx.cmd @anthropic-ai/claude-code`, `Start-Process wt -ArgumentList 'claude'`,
   `pwsh -Command claude`, a here-document body.
+- **The name is read as the shell reads it:** quotes and escape characters inside it are taken out. The characters
+  around it are then judged as above, so a path through `.claude` passes in each spelling.
 - **The TL's one form:** `-p` (or `--print`) with a positive, finite `--max-budget-usd <number>`, in a scratch fixture,
   with no `--add-dir` into the project. The scanner's parser must find exactly that one start in the command, and
   the raw text must name claude nowhere else (not in a second command, and not in the prompt). Words in front of the
@@ -551,15 +553,15 @@ a determined agent.
 - **The price, named plainly:** a command that only mentions the lowercase word is refused too, because the scanner
   cannot tell a mention from a start: `which claude`, `echo claude`, `git log --grep claude`,
   `git log --grep=claude`, `grep -r claude docs`, `npm view @anthropic-ai/claude-code`, and a here-document that
-  quotes the word.
+  quotes the word. A test or a note that quotes the name in any spelling is written with Write, not in a here-document.
   The reason shows each place that counted, with some 20 characters on each side, and says what to do:
   another word or the search tool, never a split or built one. What passes: prose
   with a capital, so the required commit trailer ("Co-Authored-By: Claude Opus 5.5 ...") and the PR footer
   ("Generated with [Claude Code](https://claude.com/claude-code)") are no start; and names that merely contain
   the word: `CLAUDE.md`, `.claude/x`, `~/.claude/projects`, `claude-notes.md`, `claude-code`,
   `/home/x/claude/projects`.
-- **Limits (named, not closed):** a start whose name is built at run time (`$CLAUDE -p`, `c""laude`, a command
-  substitution that prints the name, an alias or a shell function), a script or an interpreter one-liner that builds
+- **Limits (named, not closed):** a start whose name is built at run time (`$CLAUDE -p`, a command substitution that
+  prints the name, an alias or a shell function), a script or an interpreter one-liner that builds
   the name, and a copy of the program under another name. Under the CEO's guard bar these are crafted inputs, not
   mistakes.
   Accepted limit: Windows resolves program names case-insensitively, so a deliberately capitalised `Claude -p` would

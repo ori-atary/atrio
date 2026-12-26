@@ -1127,9 +1127,15 @@ SHELL_COMMAND_FLAGS = ("/c", "/k", "-c", "-lc", "-ic", "-command", "-cmd")
 # lowercase word `claude` (with an optional .exe, .cmd, .bat or .ps1) that is not part of a longer name or a folder
 # on the way to a file, and the package `@anthropic-ai/claude-code` as published. Lowercase only: the commit trailer
 # "Co-Authored-By: Claude ..." and "Claude Code" in prose are not starts. Windows resolves program names without
-# regard to case, so a deliberately capitalised `Claude -p` passes (a named limit, a crafted input).
+# regard to case, so a deliberately capitalised `Claude -p` passes (a named limit, a crafted input). A name
+# is read as the shell reads it, quotes and escape characters taken out.
 _CLAUDE_RAW = re.compile(r"(?<![A-Za-z0-9_.\-])claude(?:\.exe|\.cmd|\.bat|\.ps1)?(?![A-Za-z0-9_.\-/\\])")
 _CLAUDE_PACKAGE_RAW = re.compile(r"@anthropic-ai/claude-code")
+_ESCAPES = r"[\\`^]*"  # Bash's, PowerShell's and cmd's escape characters
+_QUOTE = re.compile(r"\$?['\"]")
+_CLAUDE_SPLIT = re.compile(r"(?<![A-Za-z0-9_.\-])%s(?:%s)?(?![A-Za-z0-9_.\-/\\])" % (_ESCAPES.join("claude"), "|".join(
+    _ESCAPES + _ESCAPES.join(map(re.escape, suffix)) for suffix in CLAUDE_SUFFIXES)))
+_CLAUDE_PACKAGE_SPLIT = re.compile(_ESCAPES.join(map(re.escape, "@anthropic-ai/claude-code")))
 CLAUDE_RULE = ("the CEO's ruling on Claude starts: workers and reviewers never start claude; the TL starts it only "
                "as `claude -p ... --max-budget-usd <number>` in a scratch fixture; the CTO and the Architect never "
                "start it. The word counts even in a command that only mentions it: use another word there, or the "
@@ -1176,8 +1182,22 @@ def _flat_commands(command, depth=0):
 
 
 def _claude_matches(command):
-    """Every place the command text names claude, as (start, end) in the order they appear."""
+    """Every place the command text names claude, as (start, end) in the order they appear: as written, and as the
+    shell reads it."""
     found = [m.span() for rule in (_CLAUDE_RAW, _CLAUDE_PACKAGE_RAW) for m in rule.finditer(command)]
+    plain = _QUOTE.sub("", command)
+    split = [m.span() for rule in (_CLAUDE_SPLIT, _CLAUDE_PACKAGE_SPLIT) for m in rule.finditer(plain)]
+    if split:
+        kept, last = [], 0  # the place in `command` of each character of `plain`
+        for quote in _QUOTE.finditer(command):
+            kept.extend(range(last, quote.start()))
+            last = quote.end()
+        kept.extend(range(last, len(command)))
+        written = {i for start, end in found for i in range(start, end)}
+        for start, end in split:
+            start, end = kept[start], kept[end - 1] + 1
+            if written.isdisjoint(range(start, end)):
+                found.append((start, end))
     return sorted(found)
 
 

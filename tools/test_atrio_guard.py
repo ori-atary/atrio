@@ -1447,6 +1447,7 @@ def everyone(root, tool, command, cwd):
     ("claude -p hi", "`claude -p hi`"),
     ("echo a\nclaude\necho b", "`echo a claude echo b`"),
     ("npm view @anthropic-ai/claude-code version", "`npm view @anthropic-ai/claude-code version`"),
+    ("echo cl''aude", "`echo cl''aude`"),
 ])
 def test_a_refusal_shows_the_place_and_that_the_folder_does_not_count(root, scratch, command, place):
     for _, judged in everyone(root, "Bash", command, scratch):
@@ -1464,6 +1465,46 @@ def test_the_team_leads_refusals_show_every_place(root, scratch, tmp_path):
     for command, cwd in (("claude -p hi", scratch), ("claude -p hi --max-budget-usd 1", root),
                          ("claude -p hi --max-budget-usd 1 --add-dir %s" % sc(root), scratch)):
         assert "`claude -p hi" in refused(tg.role_decide, "atrio-tl", call("Bash", command=command, cwd=cwd), str(root))
+
+
+# -- a name is read as the shell reads it ----------------------------------------------------------------------------
+
+SPELLED_BASH = [
+    'cl""aude -p x', "cl''aude -p x", '"clau"de -p x', "c'l'a'u'd'e' -p x", "cl\\aude -p x", "\\c\\l\\a\\u\\d\\e -p x",
+    "cl$''aude -p x", 'cl$""aude -p x', "claude\\.exe -p x", 'claude."exe" -p x', 'claude.e""xe -p x',
+    '/usr/bin/cl""aude -p x', 'timeout 9 cl""aude -p x', "bash -c 'cl\"\"aude -p x'", 'bash -c "cl\'\'aude -p x"',
+    'X=1 cl""aude -p x', 'echo $(cl""aude -p x)', 'npx @anthropic-ai/cl""aude-code', 'npx "@anthropic-ai"/claude-code',
+    'grep cl""aude f', 'cat <<E | bash\ncl""aude -p x\nE', 'eval "cl\\aude -p x"',
+]
+SPELLED_POWERSHELL = ['cl""aude -p x', "cl`aude -p x", "& 'cl''aude'", 'D:\\bin\\cl""aude.exe -p x', "cmd /c cl^aude -p x",
+                    'iex "cl`aude -p x"']
+NOT_THE_NAME = [
+    'cat ~/.cl""aude/a', 'cat ".cl"aude/x', "ls '.claude'/x", 'ls "$HOME"/.claude/x', 'cat CL""AUDE.md',
+    'ls cl""aude-notes.md', 'ls /home/x/cl""aude/p', "cd /d/claude\\ notes/", "grep '\\.claude/' f", "grep '\\bclaude\\b' f",
+    "ls .cl\\aude/x", "ls D:\\\\x\\\\.claude\\\\y", 'echo "include"', "echo clau de", 'echo "clau" "de"',
+    "sed 's/a/.claude\\/x/' f", 'ls "claude-"code', "echo 'cla' ude",
+]
+BUILT = ["$(printf clau)de -p x"]  # a named limit (docs/atrio-guard.md)
+
+
+@pytest.mark.parametrize("tool, command", [("Bash", c) for c in SPELLED_BASH] + [("PowerShell", c) for c in SPELLED_POWERSHELL])
+def test_the_name_is_judged_alike_in_each_spelling(root, scratch, tool, command):
+    for caller, judged in everyone(root, tool, command, scratch):
+        assert "ruling on Claude starts" in refused(judged), caller
+
+
+@pytest.mark.parametrize("command", NOT_THE_NAME + BUILT)
+def test_a_word_that_is_not_the_name_passes(root, scratch, command):
+    for _, judged in everyone(root, "Bash", command, scratch):
+        judged()
+
+
+def test_the_team_leads_one_form_needs_the_same_in_each_spelling(root, scratch):
+    split = 'cl""aude -p x --max-budget-usd 1'
+    tg.role_decide("atrio-tl", call("Bash", command=split, cwd=scratch), str(root))
+    for command, cwd in (('cl""aude -p x', scratch), (split, root), (split + " && echo claude", scratch),
+                         ("claude -p \"cl''aude\" --max-budget-usd 1", scratch)):
+        refused(tg.role_decide, "atrio-tl", call("Bash", command=command, cwd=cwd), str(root))
 
 
 def test_a_capitalised_start_passes_the_scanner_a_named_limit(root, scratch):
