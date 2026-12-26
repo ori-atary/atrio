@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-26 17:11 local: T-34 is cut in two, T-40 (new pages) before it, both full; the CEO, on the phone, has a private page "Your open decisions" (private `team-engine/open-page/`) with CEO-65 to CEO-69, CEO-52 and three small ones (Switch, Names, Guide), version 1; the answers come back as a pasted message. They want the same in `/atrio-status`, usable on the phone (for T-17).
+Last event covered: 2026-12-26 17:12 local: the CEO is told that the work for other projects is eight tasks now and takes longer; no date given; T-34 is cut in two, T-40 (new pages) before it, both full; the CEO, on the phone, has a private page "Your open decisions" (private `team-engine/open-page/`) with CEO-65 to CEO-69, CEO-52 and three small ones (Switch, Names, Guide), version 1; the answers come back as a pasted message. They want the same in `/atrio-status`, usable on the phone (for T-17).
 
 **THE GOAL:** the CEO works the new way in ATRIO itself, today; then a faster road to the release.
 
