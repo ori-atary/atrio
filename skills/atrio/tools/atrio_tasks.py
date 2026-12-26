@@ -12,6 +12,10 @@
     atrio_tasks.py pause "<reason>" [--ceo "<words>"]     the switch: PAUSED.md in the tickets' folder
     atrio_tasks.py go                                     the queue is open again (CTO only)
 
+Where .claude/atrio.json holds `final_word_from`, a day, what is made from that day on wants the CEO's final word:
+an epic an `approved:` file that final_word.py wrote, a task without an epic the field `from:` (such a file, or
+`repair: <what was promised>`).
+
 Every command takes --project DIR (default: the git root above the current folder) and --folder DIR, the tickets'
 folder (default: `tasks` in the project's board folder, which `records.path` in .claude/atrio.json names, else
 board/tasks). Where the records lie on another branch it refuses. The folder holds BACKLOG.md (the order), <epic>/<epic>.md,
@@ -28,6 +32,7 @@ import argparse
 import collections
 import contextlib
 import datetime
+import hashlib
 import os
 import re
 import subprocess
@@ -69,7 +74,11 @@ STATE_ALLOWS = {
 }
 TASK_ONLY = ("helps", "size", "risky", "needs", "area", "not")
 KNOWN = ("kind", "tid", "type", "state", "private", "made", "tasks", "approved",
-         "waits", "went", "was", "seat", "go") + TASK_ONLY
+         "waits", "went", "was", "seat", "go", "from") + TASK_ONLY
+WORD_KEY = "final_word_from"  # in .claude/atrio.json: the day from which the CEO's final word is asked for
+RECORD_BY = "final_word.py"  # the header line `by:` of a record of the CEO's word
+REPAIR = "repair:"
+_DAY = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
 MUST_PARTS = ("Objective", "Key results", "Definition of done")
 FULL_PARTS = ("Today", "Proof", "Out of scope")
 HELD = "held privately"
@@ -255,6 +264,7 @@ class Board:
             raise Stop("there is no folder %s: make it, or name another with --folder" % folder)
         self.folder = folder
         self.tickets, self.notes = [], []
+        self.unproven = {}  # epic -> what its approval lacks, where the CEO's word is asked of it (faults)
         for here, folders, files in os.walk(folder):
             folders.sort()
             for name in sorted(folders + files):
@@ -399,7 +409,73 @@ def _approved_names(ticket):
     return [] if all(_GAP.match(n) for n in names) else names
 
 
-def _approval_faults(project, ticket):
+def record_hash(body):
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def read_record(text):
+    """(header fields, text below the header) of a record of the CEO's word, or (None, why it is none). The hash
+    shows a text that was changed since; it cannot show a file that was made up whole."""
+    text = text.lstrip("\ufeff").replace("\r\n", "\n")
+    head, found, body = text[4:].partition("\n---\n")
+    fields = dict(line.split(": ", 1) for line in head.split("\n") if ": " in line)
+    if not text.startswith("---\n") or not found or fields.get("by") != RECORD_BY:
+        return None, "is not written by %s" % RECORD_BY
+    if fields.get("sha256") != record_hash(body):
+        return None, "was changed since %s wrote it: its hash is not that of its text" % RECORD_BY
+    return fields, body
+
+
+def record_of(project, name, directive=False):
+    """(the text of the record `name`, None), or (None, why it is no record of the CEO's word). A record lies in the
+    records' decisions folder: that is where the guard lets nobody write one by hand. With `directive` only the final
+    word on a summary counts: the question of an answer is the role's own text."""
+    path = next((p for p in _approval_paths(project, name) if os.path.isfile(p)), None)
+    if path is None:
+        return None, "there is no file %s" % name
+    records = atrio_asks.records_folder(project)
+    decisions = os.path.realpath(os.path.join(project, *records.split("/"), "decisions"))
+    if os.path.normcase(os.path.dirname(os.path.realpath(path))) != os.path.normcase(decisions):
+        return None, "%s is not in %s/decisions" % (name, records)
+    try:
+        with open(path, "rb") as handle:
+            text = handle.read().decode("utf-8-sig")
+    except (OSError, UnicodeError) as exc:
+        return None, "%s cannot be read as UTF-8 text (%s)" % (name, type(exc).__name__)
+    fields, body = read_record(text)
+    if fields is not None and directive and fields.get("kind") != "directive":
+        return None, "%s records an answer, not the final word on a summary" % name
+    return (None, "%s %s" % (name, body)) if fields is None else (body, None)
+
+
+def word_day(project):
+    """The day from which the proof of the CEO's word is asked, or None where the project does not ask it."""
+    import atrio_guard  # the one reader of the key
+    try:
+        return atrio_guard.final_word_day(atrio_asks._config(project))
+    except atrio_guard.Refuse as why:
+        raise Stop(str(why)) from None
+
+
+def _asked(day, ticket):
+    """Whether the proof is asked of this ticket: all but what says that it was made before the day."""
+    made = ticket.head.get("made", "")
+    return day is not None and not (_DAY.match(made) and made < day)
+
+
+def _from_faults(project, ticket):
+    """What is wrong with `from:`, of a task that no epic covers."""
+    said = ticket.head.get("from", "")
+    if not said or _GAP.match(said):
+        return ["is missing: name the file that %s wrote, or `%s <what was promised>`" % (RECORD_BY, REPAIR)]
+    if said.startswith(REPAIR):
+        words = said[len(REPAIR):].strip()
+        return [] if words and not _GAP.match(words) else ["says no repair: name what was promised"]
+    why = record_of(project, said)[1]
+    return [why] if why else []
+
+
+def _approval_faults(project, ticket, day=None):
     names = _approved_names(ticket)
     if not names:
         return []  # _field_faults names it as missing
@@ -414,6 +490,12 @@ def _approval_faults(project, ticket):
                 texts.append(handle.read().decode("utf-8-sig"))
         except (OSError, UnicodeError) as exc:
             out.append(("approved", "%s cannot be read as UTF-8 text (%s)" % (name, type(exc).__name__)))
+    if not out and _asked(day, ticket):
+        texts = [body for body, _ in (record_of(project, name) for name in names) if body is not None]
+        records = [record_of(project, name, directive=True) for name in names]  # an answer may change one, never bring it
+        if all(body is None for body, _ in records):
+            out.append(("approved", "no file there is a record of the CEO's final word (%s writes one): %s"
+                        % (RECORD_BY, "; ".join(why for _, why in records))))
     if out or ticket.private:
         return out
     said = [("Objective", _squeeze(" ".join(ticket.parts.get("Objective", []))))] if ticket.filled("Objective") else []
@@ -456,6 +538,8 @@ def _said(state):
 def faults(board, project):
     """(the faults, the plain notes), one line each."""
     out, notes = [], list(board.notes)
+    day = word_day(project)
+    board.unproven = {}
     unread = board.backlog_fault or any(epic.listed() is None for epic in board.epics())
 
     def add(tid, field, what):
@@ -482,14 +566,19 @@ def faults(board, project):
             continue
         tasks_may, needs_may = STATE_ALLOWS.get(ticket.state, (ANY, ANY))  # a wrong state is a fault already
         if ticket.epic:
-            for field, what in _approval_faults(project, ticket):
+            for field, what in _approval_faults(project, ticket, day):
                 add(name, field, what)
+                if _asked(day, ticket):
+                    board.unproven.setdefault(name, []).append("%s: %s" % (field, what))
             for tid in ticket.tasks():
                 state = _state(board, tid)
                 if state not in tasks_may:
                     add(name, "state", "is %s, and %s is %s" % (ticket.state, tid, _said(state)))
             continue
 
+        if _asked(day, ticket) and not is_epic_id(ticket.folder) and ticket.state != "dropped":
+            for what in _from_faults(project, ticket):
+                add(name, "from", what)
         helps = ticket.head.get("helps", "")
         match = _HELPS.match(helps)
         if ticket.folder == SINGLE and match:
@@ -575,6 +664,12 @@ def _waits(board, ticket):
 
 def _cell(ticket):
     return ticket.title.replace("|", "\\x7c") or "(no title)"  # a bar parts the columns
+
+
+def _named(ticket):
+    """The title, and what a repair names, so that the CEO sees what came in without their word."""
+    said = ticket.head.get("from", "")
+    return _cell(ticket) + (" (%s)" % said.replace("|", "\\x7c") if said.startswith(REPAIR) else "")
 
 
 def _row(board, ticket, say_state=False):
@@ -787,6 +882,8 @@ def _blocks(board, ticket, seat, found):
         out.append("the tasks of %s cannot be read, so its place in the order is not known" % epic.tid)
     elif epic is not None and epic.state in DONE:
         out.append("its epic %s is %s" % (epic.tid, epic.state))
+    if epic is not None and epic.tid in board.unproven:
+        out.append("its epic %s: %s" % (epic.tid, "; ".join(board.unproven[epic.tid])))
     waits = _waits(board, ticket)
     if waits:
         out.append("needs %s" % waits)
@@ -844,7 +941,7 @@ def queue(board, seat, found):
     working = [t for t in tasks if t.state == "in work"]
 
     def rows(name, tickets, more):
-        return ["", name + ":"] + (["  %s | %s | %s" % (t.tid, _cell(t), more(t)) for t in tickets] or ["  nothing"])
+        return ["", name + ":"] + (["  %s | %s | %s" % (t.tid, _named(t), more(t)) for t in tickets] or ["  nothing"])
 
     out += rows("In work", [t for t in working if _waiting(t) is None], lambda t: _seat_of(t) or "no seat named")
     out += rows("Waits", [t for t in working if _waiting(t) is not None],
@@ -859,7 +956,7 @@ def queue(board, seat, found):
             out.append("  %d. %s | BLOCKED: it has no ticket" % (at, tid))
             continue
         why = _blocks(board, ticket, seat, found)
-        out.append("  %d. %s | %s | size %s | %s" % (at, tid, _cell(ticket), ticket.head.get("size") or "not said",
+        out.append("  %d. %s | %s | size %s | %s" % (at, tid, _named(ticket), ticket.head.get("size") or "not said",
                                                     "BLOCKED: " + "; ".join(why) if why else clear))
     if not ahead:
         out.append("  nothing")
@@ -1235,7 +1332,7 @@ def _find_approval(project, given):
     return name, atrio_asks._read(path)
 
 
-def _form(tid, title, epic, today, approved=None, objective=None, results=None):
+def _form(tid, title, epic, today, approved=None, objective=None, results=None, asked=False):
     head = ["---", "kind: task", "tid: %s" % tid]
     if tid.startswith("TE-"):
         head += ["type: epic", "state: planned",
@@ -1248,6 +1345,8 @@ def _form(tid, title, epic, today, approved=None, objective=None, results=None):
                  "helps: %s" % ("<%s.n: the key result it helps>" % epic if epic else "none"),
                  "size: <complexity 1-3 x extensiveness 1-3>", "risky: <yes or no>",
                  "needs: <[] or the tasks it waits for>"]
+        if asked and not epic:
+            head.append("from: <the file that %s wrote, or %s what was promised>" % (RECORD_BY, REPAIR))
         aim = "<what we want to achieve, one sentence>"
         rows = ["<a key result, checked with yes or no>"]
         done = ("The common list (tests green, review passed, merged, docs true, cleaned up), and:\n"
@@ -1325,8 +1424,16 @@ def new(project, folder, kind, title, epic=None, approved=None):
     place = main_checkout(project, folder)
     may_make(place.top)
     name = text = None
+    day = word_day(project)
+    today = datetime.date.today().isoformat()
+    asked = day is not None and today >= day
     if approved:
         name, text = _find_approval(project, approved)
+        if asked:
+            body, why = record_of(project, name, directive=True)
+            if body is None:
+                raise Stop("an epic enters only on the CEO's final word: %s; nothing was written" % why)
+            text = body
     home = None
     if epic:
         if not is_epic_id(epic):
@@ -1345,9 +1452,8 @@ def new(project, folder, kind, title, epic=None, approved=None):
             objective, results = approved_text(text, tid)
             if _CONTROL.search("".join([objective or ""] + (results or []))):
                 raise Stop("the approval file's text holds a control character; nothing was written")
-        today = datetime.date.today().isoformat()
         try:
-            atrio_asks._write(path, _form(tid, title, epic, today, name, objective, results), new=True)
+            atrio_asks._write(path, _form(tid, title, epic, today, name, objective, results, asked), new=True)
         except FileExistsError:
             raise Stop("%s is there already; nothing was written" % where) from None
         if listed is not None:

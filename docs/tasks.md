@@ -59,6 +59,7 @@ A header between two `---` lines, its field names in small letters, a title `# T
 | `risky` | yes or no | worked out |
 | `needs` | `[]` or `[T-1, T-2]`: tasks only, never an epic | |
 | `tasks`, `approved` | | the tasks in order; the decision file or files |
+| `from` | only outside an epic, where the CEO's final word is asked: below | |
 
 `private: yes` is for a ticket whose text is held privately: a neutral title, and the parts may be left out.
 
@@ -69,6 +70,80 @@ unless it holds only a web address. A **full** ticket, ready to build, also has 
 as lists `[tools/a.py, docs/]`. A path in `area` starts at the project's root, with `/` between its parts, and has no
 space, quotation mark or other sign that could be read two ways. A folder covers all that lies in it, and a wildcard
 counts as the whole folder before it.
+
+## The CEO's final word
+
+A project asks for it with one key in `.claude/atrio.json`, `"final_word_from": "YYYY-MM-DD"`, a day. Without the key
+all is as above. A value that is no day is refused, never read as absent. What was made before that day, by its
+`made:`, stays as it was; a ticket without a readable `made:` is asked. From that day on:
+
+- an epic's `approved:` names a directive that `tools/final_word.py` wrote into `<board>/decisions/`, with a right
+  hash. Its objective and key results stand word for word in a record of that program: the directive, or an answer
+  listed beside it. An answer alone brings in no epic, because its question is the role's own text;
+- a task without an epic says what it comes from, in `from:`: such a record (its file name), or
+  `repair: <what was promised>`. `queue` shows a repair in brackets after the title, so that the CEO sees what came in
+  without their word. No program can judge whether it is one;
+- `check` names what is missing, `take`, `next` and `queue` pass the ticket or the epic's tasks over, and
+  `new epic --approved` takes no other file. Work already in work goes on: `wait`, `pause`, `go` and `built` for a
+  task do not look at it. `built` for an epic that has no such record is refused, and a task of such an epic that was
+  put down with `wait` is not taken up again before the record is there.
+
+```
+<python> -I tools/final_word.py directive <summary file>
+<python> -I tools/final_word.py directive <summary file> --meeting [--folder DIR] [--session ID]
+<python> -I tools/final_word.py directive <summary file> --private "<neutral title>"
+<python> -I tools/final_word.py answer "<the question>"
+```
+
+The CTO runs it in their own window, right after the word. It reads what the CEO typed from that window's own
+transcript, or with `--meeting` from the meeting window's (`docs/meeting.md`), and writes nothing when in doubt.
+
+**A summary** is a text with a title `Executive summary` or a part `Now what`: a line whose first words these are, as a
+heading or a bold line, or as a plain line that ends there or goes on with a colon. Numbers, marks and closing signs
+around them do not matter; "Now what? We wait." in the middle of talk is none. The file's text must stand whole in one
+answer in the chat, equal but for blanks, with a line `---` before and after it where the answer says anything else, so
+that a version with only a line added is another summary. It holds no such line itself, and no other summary may have
+been shown after it. `directive` writes `<date>-directive-<name>.md`: a header (the word as typed, when, the prompt's
+id, a hash) and the summary unchanged. A mended summary with the same name on the same day gets a number behind it; the
+same one again is refused.
+
+**The word** is the whole message: `ship it`, `do it`, `do this`, `do that`, or `ship` or `do` and the summary's name,
+which only a title `Executive summary: <name>` gives. Capitals, a full stop, a comma, an exclamation mark, "ok", "yes"
+and "please" do not matter; with a question mark it is talk. It is typed after the summary's answer was finished.
+`ship it` and the word with the name count after questions in between; `do it`, `do this` and `do that` only as the CEO's next
+message, and only when the CTO said nothing else between the summary and the word: after "shall I?" a "do it" answers
+that question. Another answer with text, or with a question to be clicked, counts as said as soon as it may have begun,
+which is after the last thing that went into it: a tool's result or a message. A message marked as suggested or not
+typed is refused, and so is one of whose own words the transcript gives a part to another author (`textAuthors`). A
+message whose `promptSource` is not `typed` also wants `"promptSuggestionEnabled": false` in the project's
+`.claude/settings.json`, or with `--meeting` in that of the meeting's folder, because a suggestion that was taken over
+cannot be told apart there: in the VS Code panel that is every message, in the terminal one that waited while the role
+worked.
+
+**A private directive.** The CEO sees and approves the real summary, and only the record is neutral. With
+`--private "<neutral title>"`, and with `--meeting` too, all of the above is asked of the full summary. Its file lies
+outside the project (the CTO keeps it in the private folder, under the epic's number); one inside is refused. The record
+holds `private: yes`, the time, the prompt's id, `summary_sha256` of the full summary, the word (`ship it`, or
+`ship and its name` / `do and its name`), and as its text the neutral title and the line "The directive is held
+privately."; its file is named after the neutral title, which may not hold the summary's name, and `sha256` is the hash
+of the neutral text. The summary is copied nowhere. What the CEO typed after the word is still printed, as they typed
+it. Such a record brings in an epic with `private: yes`, whose objective is not compared, and no other epic. A single
+private task takes `from: repair: <in neutral words>` or such a record. A private answer is not recorded with `answer`:
+it goes into the private ticket.
+
+**An answer** is the CEO's next message after a question that stands word for word, as a whole sentence, in the last
+answer before it, and no other answer may have begun before that message. It is recorded unchanged as
+`<date>-answer-<question>.md`, with no contract word; a message marked as not typed counts, and the record says so.
+
+Named limits. **It is untried whether `promptSuggestionEnabled` stops the suggestions in the VS Code panel:** a project
+whose roles run there sets `final_word_from` only after a person has seen that it does (`docs/harness-facts.md`), for
+otherwise a suggested "ship it" that was taken over would pass. After `/clear` the summary is shown again. The hash
+shows a changed record, not one that was made up whole, and a shell can write any file: this stops slips. A `made:`
+written by hand into the past is believed. A later version of a summary is known only by its title or its `Now what`. A
+word stays good although a later message takes it back: the program prints what the CEO typed after the word, and the
+CTO reads it before going on. The marks of a transcript are not in Claude Code's docs (`docs/harness-facts.md`): when
+they change, every word is refused, and the way back is to take the key out. `final_word.py` is not among the files that
+`/atrio` copies into another project.
 
 ## Check and show
 
