@@ -5,12 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. No helper and no background run is left.
 
-**First: the design of T-29, "Talk becomes work only on the CEO's own final word"** (the CTO's order, 2026-12-26; ticket `board/tasks/TE-1/T-29.md` at `754663aa`). One page, `docs/consults/T-29.md`; path to the CTO. The page is not written yet. Risky, it touches the guard. To look at first:
-- `docs/meeting.md`; what the gauge's prompt hook gets and keeps of the typed text; the guard's road for a write under `board/decisions/` and `board/tasks/`; `new epic --approved` in `tools/atrio_tasks.py`.
-- **Who typed it can be read in the transcript** (counted 2026-12-26 over this project's last 12 transcripts, 2.1.348 to 2.1.354, by private `architect-scripts/origins.py`): each prompt has `origin.kind`. Another session's message is `peer` (1,163 of 1,163), an agent's report `task-notification` (1,195), typed text `human` (456). A prompt typed in the middle of a turn is no `user` entry but an `attachment` of type `queued_command`, with the same mark. Not in the docs, so it needs a row in `docs/harness-facts.md` and a refusal when the mark is absent. Looked at further (`human_kinds.py`, same place): of 385 `user` entries marked `human` none was a report, a message or a summary; entries without a mark are compaction summaries (`isCompactSummary`), local commands and interruptions. **Two traps:** text the CEO pastes is `human` too, inside `<pasted_content>`, and so is what the editor adds (`<ide_opened_file>`): the word counts only outside such blocks. *Not checked:* whether the entry is written before a hook of the same turn asks (rule 18 of `docs/architecture.md`); a scheduled task; the terminal; a typed answer to a question with choices, which is a tool's result.
-- **The three decisions are read.** They bind: no mode to switch, a check at the one place where talk becomes work; the word counts only for the summary shown whole just before; a stop and a clear answer to one clear question need no word; "do" inside a talk is a thought.
-- **My leaning, not decided:** the check stands where a directive's file enters `board/decisions/` and at `new epic --approved`; it looks for a `human` prompt that is the contract word and little else, after an answer of the CTO that held the summary whole; it writes where it found it into the record.
-- Questions the design must answer: how a clear answer to one clear question is told from a thought; how "do it" in the middle of a talk is told from the contract; what ties the word to the summary shown just before; what holds after a compaction; what goes on during a talk.
+**T-29, "Talk becomes work only on the CEO's own final word": the design is written and with the CTO, 2026-12-26** (`docs/consults/T-29.md`). Nothing built. **Next for me:** the CTO's answer on its three points; the row on `origin.kind` in `docs/harness-facts.md` (below, "Known"), which is mine and not written yet; the four things to be tried first, if the CTO wants them from me.
 
 **T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 stays closed until the CEO answers CEO-62.
 - When T-32 is merged: convention 11 and finding A21. Before T-33 is taken: the list of lines in our role pages that are true only here. When T-34 is near: its area with the names of the tests.
@@ -31,7 +26,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - The look at the whole after every ten merges, and before a release: none was done since the cut-over.
 
 ## Waiting for
-- **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
+- **The CTO:** the three points of T-29's design; whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
 - **The CEO,** through the CTO: the trust page, part 3; the guard's place among git's hooks.
 - **A person:** delete the folder `helper-use-20261223`. Never work around its refused removal.
@@ -48,6 +43,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - No co-author or attribution line in any commit. The standard, the manual, README and vision are the CEO's. Leave `docs/proposals/` alone.
 
 ## Known and written nowhere
+- **Who typed a prompt** stands in the transcript as `origin.kind`: `human`, `peer`, `task-notification` (counted 2026-12-26 over 12 transcripts, 2.1.348 to 2.1.354; private `architect-scripts/origins.py` and `human_kinds.py`). In the middle of a turn it is an `attachment` of type `queued_command` with the same mark. Pasted text and what the editor adds are `human` too. No mark: compaction summaries, local commands, interruptions.
 - **A task taken off a seat by hand** (`state: planned`, `seat:` and `waits:` out) is handed out again by `next` at once while it stands first in its list, and a stopped one loses the lock of `--go`. Tried on a copy, 2026-12-26.
 - **Before 2.10's last sentences** the whole suite was green (9,276 passed); on the final text the public check of `4524bfb1` is green in every job (`4ffaccc3`).
 - **My check scripts** are in private `architect-scripts/`: `doccheck.py` on each path before a commit of docs, `linkcheck.py` on a page with links. A consult also goes through `tools/atrio_check.py --record`, `docs/architecture.md` through `skills/atrio/test_atrio_templates.py`.
