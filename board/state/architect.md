@@ -5,7 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. Nothing is half done.
 
-**The CTO's two orders of 2026-12-26, evening, are answered.** The helper's output: one env value, a window size, no secret. T-39 (private): tasks-private/T-39-answer-2.md, which replaces the proposal of the first answer; the trial scripts are in private architect-scripts/ (t39_rule.py, t39_bs.py). Accepted by the CTO, all three parts; it is built next after T-32. Nothing is in work here.
+**The CTO's two orders of 2026-12-26, evening, are answered.** The helper's output: one env value, a window size, no secret. T-39 (private): tasks-private/T-39-answer-2.md, which replaces the proposal of the first answer; the trial scripts are in private architect-scripts/ (t39_rule.py, t39_bs.py). Accepted by the CTO, all three parts; the Team Lead builds it. Nothing is in work here.
 
 **A rule from now on:** no helper gets a shell command to run on the CEO's two other projects or on the user's settings: file tools only, or I look myself.
 
@@ -15,8 +15,8 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 
 **T-29 and T-33 are accepted,** design and full ticket. With the CEO: CEO-68 (suggestions off in this project), CEO-69 (six sentences of T-33). On a no to CEO-68, point 8 at the end of docs/consults/T-29.md says what goes out. Dictation is not what sets the mark for a message that was not typed (the CTO looked); a tapped suggestion fits, unproven. Later T-38 (after T-35) needs a design; it changes nothing in T-32.
 
-**T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is open since the CEO's yes to CEO-62 and was going to a worker of the Team Lead's.
-- When T-32 is merged: **look whether T-33 still fits what was built, and tell the CTO** (order of 2026-12-26, evening); then convention 11 and finding A21.
+**T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is built.
+- **T-32 is on `main` (`53e1435b`), and T-33 still fits:** five lines of its ticket change, at the end of `docs/consults/T-18.md`; the CTO takes them in. `docs/architecture.md` (rules 2 and 11 of its part 1), finding A21 and item 153's consults are true again.
 - In no task yet: the prose of `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
 - What the week of real use shows may change it (CEO-54). **No release before T-41 and T-42,** and the release note tells projects on 2.8 to stay there until they can be moved.
 
@@ -27,7 +27,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - `docs/seat-files.md` says that no `/atrio-tl second` has run: mend when one has.
 - The status command (T-17): sources in private `designs-210/10-status-sources.md`; no design before the CEO's meeting on it.
 - Item 185 (no old context is loaded again): consult `atrio-20261222-22-6`, section 16. When its pieces are on `main`: `docs/architecture.md` and the cache's rows in `docs/harness-facts.md`.
-- Item 153 is built with T-32; then convention 11, finding A21 and a forward line on `-22-15`. The records on a branch `board`: `docs/consults/atrio-20261222-22-4.md`, then rule 6 of `docs/architecture.md` and `docs/merge-tool.md`. The log of decisions (item 183): `docs/consults/atrio-20261222-22-5.md`.
+- The records on a branch `board`: `docs/consults/atrio-20261222-22-4.md`, then rule 6 of `docs/architecture.md` and `docs/merge-tool.md`. The log of decisions (item 183): `docs/consults/atrio-20261222-22-5.md`.
 - When PR 11 merges: convention 11's "Held by". When PR 14 has: its line in `docs/INDEX.md`.
 - For the release of 2.10: items 155 and 158 were written against the old standard's section 8; look at both again against `docs/gauge.md` first. The gauge's lines on a seat's command (`docs/gauge-failures.md`).
 - Rows owed in `docs/harness-facts.md`: a headless session woken by a background command (`atrio-20261223-1/tl/17`); `boot_gate` (`-18-1`); v2.7's signing runs 2 and 3, on the CTO's word. A forward line on `-17-2` before the bench's gate 3. The old gauge keys go in v3.0 (item 130).
@@ -54,6 +54,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - **Who typed a prompt:** `origin.kind`, now a row in `docs/harness-facts.md`; my counting scripts are private, `architect-scripts/origins.py` and `human_kinds.py`.
 - **A task taken off a seat by hand** (`state: planned`, `seat:` and `waits:` out) is handed out again by `next` at once while it stands first in its list, and a stopped one loses the lock of `--go`. Tried on a copy, 2026-12-26.
 - **Before 2.10's last sentences** the whole suite was green (9,276 passed); on the final text the public check of `4524bfb1` is green in every job (`4ffaccc3`).
+- **The made-up project** that shows whether the setup fits: private `architect-scripts/project_trial.py`, then `project_trial_work.py`, each with a scratch folder as its argument. Run them again after T-33, T-40, T-34 and T-18.
 - **My check scripts** are in private `architect-scripts/`: `doccheck.py` on each path before a commit of docs, `linkcheck.py` on a page with links. A consult also goes through `tools/atrio_check.py --record`, `docs/architecture.md` through `skills/atrio/test_atrio_templates.py`.
 - **The shell here:** Bash, not PowerShell. The profile's interpreter with `-I`, a script path or `-c`, input from the null device; pytest without `-I`, with the profile's plugin variable. Text with backticks goes into a script file. A command that holds Claude Code's lowercase program name is refused, so is a move or removal in `docs/`, and staging by wildcard. The clock is right, its zone name is wrong.
 - **A push** can carry another role's commit along: fetch and look before it. A push of the board alone ends its subject with `[skip ci]`, never one with docs.
