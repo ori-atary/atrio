@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 06:58 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 08:10 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
@@ -21,7 +21,7 @@ The asks before CEO-35, each with its record, are in this file's history (the ve
 ## Next for the CEO
 
 - **A short meeting on the status command** (`2026-12-25-directive-use-2-10-first-complete-it-later.md`): what the CEO wants to see when asking "where are we?". So what: it is the first piece that goes the whole new way, from a meeting to finished work.
-- **The main `/atrio` window:** it puts the new words into force. Before it come four more tasks (T-27, a small mend, T-8, its second live run, T-25, with its readers, then T-9); a guess: ready on Monday, 28 December (Sunday before the stop of 25 December). It needs him at the PC. So what: from then on the CEO works the new way.
+- **The main `/atrio` window:** it puts the new words into force. Before it come three more tasks (T-27, a small mend, T-8, its second live run, then T-9); a guess: ready on Monday, 28 December (Sunday before the stop of 25 December). It needs him at the PC. So what: from then on the CEO works the new way.
 - **Then the status command, the three benchmark bugs and a week of real use.** So what: it shows whether he gets what he meant, and what is missed gets built.
 - **The release of 2.10,** on his second yes. So what: others can use what he has tried himself.
 
@@ -31,7 +31,7 @@ Done items are in `board/decisions/` and this file's history.
 
 | Work | What | Where it stands |
 |---|---|---|
-| `TE-1` | ATRIO 2.10, used first and completed later (`board/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-7, T-11, T-12, T-20 and T-22 are on `main`; T-8 ran live and passed 23 of 24 checks: the hand-over line came one request late, T-27 mends it (built, with two readers), then the run goes again; T-25 has passed and merges next; then T-9; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
+| `TE-1` | ATRIO 2.10, used first and completed later (`board/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-7, T-11, T-12, T-20, T-22 and T-25 are on `main`; T-8 ran live and passed 23 of 24 checks: the hand-over line came one request late, T-27 mends it (built, with its last reader), then the run goes again; then T-9; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
 | `T-24` | The merge tool can use the key of CEO-52 | On `main`, green; its first key result is seen once the key is there (CEO-52) |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`; T-5, T-6 and T-7 are switched off until the main window |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
