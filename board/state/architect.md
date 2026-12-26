@@ -5,9 +5,11 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. No helper and no background run is left.
 
-**T-29 is designed and accepted by the CTO** (`docs/consults/T-29.md`, brought in line with the ticket on 2026-12-26: the word is the whole message, and strictly the next one until CEO-63 is answered). The Team Lead begins with its four trials; if one fails, the design comes back to me. On a yes to CEO-63 nothing changes in the design but the word "strictly": the text holds both. Nothing else is asked of me now.
+**First: what T-33 needs to be full** (the CTO's order, 2026-12-26: Today, `area`, `not`, Proof, Out of scope), while T-32 is being built. As a private file, `tickets/T-33.md`, its path to the CTO.
 
-**T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 stays closed until the CEO answers CEO-62.
+**T-29 is designed and accepted** (`docs/consults/T-29.md`; CEO-63 is a yes and is in the text). The Team Lead begins with its four trials; if one fails, the design comes back to me.
+
+**T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is open since the CEO's yes to CEO-62 and comes after T-29.
 - When T-32 is merged: convention 11 and finding A21. Before T-33 is taken: the list of lines in our role pages that are true only here. When T-34 is near: its area with the names of the tests.
 - In no task yet: the prose of `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
 - What the week of real use shows may change it (CEO-54). **No release before T-35.**
