@@ -7,7 +7,7 @@ Last event covered: 2026-12-26: T-21 is built (31 working copies removed). The C
 
 ## In work
 - No agent runs, no merge is half-done.
-- **Next: T-29** (`board/tasks/TE-1/T-29.md`), full on `main`; its first step is four trials, before any code.
+- **T-29** (`board/tasks/TE-1/T-29.md`, design `docs/consults/T-29.md`), taken 2026-12-26, in `.worktrees/T-29`: first the four trials, before any code; is one not as the design assumes, the task waits and the Architect mends the design. Risky: two readers.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
