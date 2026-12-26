@@ -300,6 +300,40 @@ def test_a_prompt_typed_in_the_terminal_needs_no_sentatms(world, capsys):
 
 # -- a message that was not typed ----------------------------------------------------------------------------------
 
+def span(author="other", block=0):
+    return {"author": author, "block": block, "from": 0, "to": 4, "sum": "x"}
+
+
+EDITOR = {"type": "text", "text": "<ide_opened_file>a.py was opened</ide_opened_file>"}
+WORD = {"type": "text", "text": "ship it"}
+
+
+@pytest.mark.parametrize("record", [
+    typed(20, "ship it", textAuthors=[span("other")]),
+    typed(20, "ship it", textAuthors=[span("app")]),
+    typed(20, None, blocks=[EDITOR, WORD], textAuthors=[span("app", 0), span("other", 1)]),
+    queued(20, "ship it", 21, textAuthors=[span()]),
+])
+def test_words_that_the_transcript_gives_to_another_author(world, capsys, record):
+    refused(world, capsys, "not typed (textAuthors)", SHOWN, record)
+
+
+@pytest.mark.parametrize("record", [
+    typed(20, None, blocks=[EDITOR, WORD], textAuthors=[span("app", 0)]),
+    typed(20, "ship it", textAuthors=[]),
+    queued(20, "ship it", 21, textAuthors=[]),
+])
+def test_another_author_of_what_the_editor_added_is_no_mark(world, capsys, record):
+    written(world, capsys, SHOWN, record)
+
+
+@pytest.mark.parametrize("authors", [
+    "other", {"author": "other", "block": 0}, ["other"], [{"author": "other"}], [{"block": 0}], [span(block=1)],
+    [span(block=-1)], [span(block=True)], [span(block="0")], [span(author=None)],
+])
+def test_a_form_of_the_authors_that_is_not_known(world, capsys, authors):
+    refused(world, capsys, "does not know", SHOWN, typed(20, "ship it", textAuthors=authors))
+
 @pytest.mark.parametrize("mark", [{"promptSource": "suggestion_accepted"}, {"textNotTyped": True},
                                   {"mayNotBeTyped": True}, {"hostSaysNotTyped": True}, {"mayBeFromLink": True}])
 def test_each_mark_of_a_message_not_typed(world, capsys, mark):

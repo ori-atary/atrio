@@ -106,7 +106,8 @@ It holds no such line itself, and no other summary may have been shown after it.
 Capitals, a full stop, a comma, an exclamation mark, "ok", "yes" and "please" do not matter; with a question mark it is
 talk. It is typed after the summary's answer was
 finished. `ship it` and the word with the name count after questions in between; `do it`, `do this` and `do that` only
-as the CEO's next message. A message marked as suggested or not typed is refused. Outside the terminal it also wants
+as the CEO's next message. A message marked as suggested or not typed is refused, and so is one of whose own words
+the transcript gives a part to another author (`textAuthors`). Outside the terminal it also wants
 `"promptSuggestionEnabled": false` in the project's `.claude/settings.json`, or with `--meeting` in that of the
 meeting's folder, because there a suggestion that was taken
 over is not marked.

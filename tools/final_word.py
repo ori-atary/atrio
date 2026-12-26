@@ -53,6 +53,7 @@ EXIT_OK, EXIT_ERROR, EXIT_REFUSED = 0, 1, 2
 NOT_TYPED = ("textNotTyped", "mayNotBeTyped", "hostSaysNotTyped", "mayBeFromLink")
 TERMINAL = "cli"  # the `entrypoint` of the terminal, which names a suggestion that was taken over
 SUGGESTIONS = "promptSuggestionEnabled"
+AUTHORS = "textAuthors"  # spans of a message's text blocks that another author wrote, not the person
 # a text block that the editor or the browser tool added, whole
 _ADDED = re.compile(r"\s*<(ide_[a-z_]+|browser_instruction)>.*</\1>\s*\Z", re.S)
 _SESSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*\Z")
@@ -82,6 +83,22 @@ def _sent(millis):
         return datetime.datetime.fromtimestamp(millis / 1000, datetime.timezone.utc)
     except (ValueError, OverflowError, OSError):
         return None
+
+
+def _other_author(holders, blocks):
+    """Whether another author is given a part of the person's own words: of a block that the editor did not add."""
+    other = False
+    for holder in holders:
+        spans = holder.get(AUTHORS)
+        if spans is None:
+            continue
+        for span in spans if isinstance(spans, list) else [None]:
+            n = span.get("block") if isinstance(span, dict) else None
+            if (type(n) is not int or not 0 <= n < len(blocks) or blocks[n].get("type") != "text"
+                    or not isinstance(span.get("author"), str)):
+                raise Refusal("a message of the CEO's has a form of `%s` that this program does not know" % AUTHORS)
+            other = other or not _ADDED.match(blocks[n]["text"])
+    return other
 
 
 def _message(record):
@@ -118,6 +135,8 @@ def _message(record):
     marks = [m for m in NOT_TYPED if any(h.get(m) not in (None, False) for h in (record, holder))]
     if "suggestion_accepted" in (record.get("promptSource"), holder.get("promptSource")):
         marks.append("suggestion_accepted")
+    if _other_author((record, holder), blocks):
+        marks.append(AUTHORS)
     return Message("\n".join(t for t in texts if not _ADDED.match(t)), any(b.get("type") != "text" for b in blocks),
                    typed, recorded, str(ident or ""), marks, record.get("entrypoint") == TERMINAL)
 
