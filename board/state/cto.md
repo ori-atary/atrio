@@ -3,13 +3,13 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-26 15:23 local. The words of 2.10 are on `main` (4524bfb1), all three role windows have saved, and the CEO, who is at the PC, opens three fresh ones. This hand-over is to a new window.
+Last event covered: 2026-12-26 15:34 local, the public check is green. The words of 2.10 are on `main` (4524bfb1), all three role windows have saved, and the CEO, who is at the PC, opens three fresh ones. This hand-over is to a new window.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself, today; then a faster road to the release.
 
 ## In work
-1. **T-9 is `built`,** set by hand so that `next` does not hand it out. Under its Result stands what is awaited before I accept it: the public check, three fresh role windows that have started, one small task that went the whole way.
-2. **THE PUBLIC CHECK ON 4524bfb1, read it first:** run 51953221573 of this repository (GitHub's API with curl). At 15:22 its three plugin jobs were green and the eleven suite jobs still ran; it may take until about 16:30. It is the first whole run on the final text. Red: read the job, tell the CEO at once; the way back is in private `team-engine/window-210/page.md`, part 5. Green: into T-9, and one line to him.
+1. **T-9 is `built`,** set by hand so that `next` does not hand it out. Under its Result stands what is awaited before I accept it: three fresh role windows that have started, one small task that went the whole way.
+2. **The public check on 4524bfb1 is GREEN in every job** (run 51953221573, read at 15:34); it stands in T-9. The way back, if the words fail in use: private `team-engine/window-210/page.md`, part 5.
 3. **NOTHING IN THE QUEUE CAN BE TAKEN,** so the Team Lead stands idle until I fill a ticket. First T-10, the three benchmark bugs: they repair what was promised and need no word of his. Then T-17, after the talk on the status command; T-29 after it. T-18 is completed by the Architect as a private file, which I read and copy into the ticket.
 4. **THE SUMMARY OF THE ROAD TO THE RELEASE,** which is on hold on his word (`2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`; about 3 or 4 January, a guess; he said that two weeks is far too long. Write it in his form (title, background, what, so what, now what), have a helper read it for gaps, show it whole, ask for "ship it". Nothing of it starts before.
 5. **Built, one proof missing:** T-1 (clicked choices), T-6 (the list `risky`, on since today), T-22 (false alarms, more days), T-24 (his key).

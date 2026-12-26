@@ -54,7 +54,6 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 
 ## Risks
 
-- The public check on the new words was still running when this page was written. If it finds a fault, it is mended or the words are taken back; the way back is written down.
 - Nobody has worked by the new words yet. The week of real use is there to find out.
 
 ## Spend against grant
