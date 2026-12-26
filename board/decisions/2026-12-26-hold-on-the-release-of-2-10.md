@@ -30,3 +30,10 @@ Unchanged:
 
 **What is a wish, not yet shipped:** the two lists. The CTO argues them, brings the CEO one summary and asks for the
 contract word. Before that nothing of them starts, above all no rename and no change of who can see the repository.
+
+**Changed by the CEO at 14:54, in the same window,** unchanged:
+
+> we dont have any public awareness currently so i can leave it public (the git) and when we are readlly ready ill do the switch gits as i said
+
+So the repository stays public under its name, and its switch no longer comes before the release of 2.10. It comes at
+public readiness, and the CEO does it. The rest of the list stands as it was.
