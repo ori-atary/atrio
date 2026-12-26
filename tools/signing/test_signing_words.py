@@ -483,11 +483,14 @@ class Window:
         self.tool('Read', {'file_path': str(path)})
 
     def message(self, n: int) -> None:
-        time.sleep(1.1)  # the event log's clock has whole seconds
+        """The event log's clock has whole seconds, cut off, so the turn's first event waits for the second after the
+        message's: a quick machine has the turn done within one, and its events would count for the turn before."""
+        time.sleep(1.1)
         self.n += 1
         text = json.loads(Path(self.i['prompt']).read_text('utf-8'))[n - 1]
         self.turns.append({'turn': n, 'start': sc.iso(time.time(), True), 'end': None})
         self.entry({'type': 'user', 'message': {'content': text}})
+        time.sleep(1.1)
         self.hook('UserPromptSubmit', {'prompt': text})
 
     def stop(self) -> str:
