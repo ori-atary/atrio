@@ -33,6 +33,16 @@ def asst(used: int) -> str:
                                                                   'cache_read_input_tokens': used - 3}}})
 
 
+def test_the_cycle_allows_these_six_changes_and_no_other() -> None:
+    """Any other change is logged as `unexpected`: one that slips into the table would no longer be."""
+    spec = importlib.util.spec_from_file_location('roleopt_gauge_cycle_pairs', SCRIPT)
+    assert spec and spec.loader
+    gauge = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gauge)
+    assert gauge.ALLOWED == {('working', 'warned'), ('warned', 'at the line'), ('warned', 'handed off'),
+                             ('at the line', 'handed off'), ('compacting', 'booting'), ('booting', 'working')}
+
+
 class C:
     def __init__(self, tmp: Path) -> None:
         (tmp / 'proj' / '.claude').mkdir(parents=True)

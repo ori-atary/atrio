@@ -135,7 +135,7 @@ gauge catches adds one line of context to the window and is kept in the session'
 that cannot run exits 1 so that the harness shows its own notice. It never exits 2, which would reject
 the prompt. Monitoring only: an authority guard fails closed, this does not.
 
-The lines are token counts placed down from the setting by STANDARD section 8's context plan (see M_TOKENS below),
+The lines are token counts placed down from the setting by the context plan (see M_TOKENS below),
 with no percent: the compaction point is the setting less the harness gap; the hand-over line is the compaction point
 less the reserve and the hand-over room; the short-step line is the hand-over line less the step limit.
 CLAUDE_CODE_AUTO_COMPACT_WINDOW beats every file's setting. The settings files are not read. Learning the real gap
@@ -196,7 +196,7 @@ SETTING_SOURCE = {'profile': 'profile', 'project': 'the project autocompact', 'l
                   'env': 'the environment variable CLAUDE_CODE_AUTO_COMPACT_WINDOW'}  # in `status`
 WHY_MAX = 200
 
-# The context plan (STANDARD section 8; consult atrio-20261218-3, part 2, in the names the CEO picked from consult
+# The context plan (consult atrio-20261218-3, part 2, in the names the CEO picked from consult
 # atrio-20261218-4, part 4). Every line is placed down from the auto-compact setting, in tokens:
 #   the compaction point = the setting - the harness gap (GAP_DEFAULT);
 #   the hand-over line   = the compaction point - the reserve (RESERVE_TOKENS) - the hand-over room (M_TOKENS);
@@ -271,7 +271,7 @@ NAMES = {'warning': 'the short-step line', 'hand_over': 'the hand-over line', 'c
          'range': 'the effective range'}
 # The role's state file (gates 3 and 6, the session-start text): the role's `state_file` key, a path from the project
 # folder. Where it is absent the gates say nothing about the file and the session-start line is today's.
-STATE_CAP_LINES = 150  # the template's "about 150 lines at most" (STANDARD section 8); a role may set `state_cap_lines`
+STATE_CAP_LINES = 150  # the template's "about 150 lines at most" (the hand-over); a role may set `state_cap_lines`
 # Gate 3 refuses a file "far over its cap": more than half as long again.
 FAR_OVER = (3, 2)
 # The template's headings (skills/atrio/templates/state.md), as the starts a heading must have: the repository's own
