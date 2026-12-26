@@ -31,7 +31,8 @@ Everything the tool trusts (path classes, verdicts, waivers, the CEO's go) is re
 branch or from a working tree: the config from the integration branch, the records from the branch the config's
 `records` key names. Three config keys set the tool's shape for an adopting project (`integration_branch`,
 `required_check`, `records`; `merge_settings`); with none of them it is this repository's: `main`, the suite,
-`board/`. The standard library only; Python 3.13 or later (atrio_paths needs it).
+`board/`. A fourth, `risky`, lists the paths whose change needs two readers. The standard library only; Python 3.13
+or later (atrio_paths needs it).
 """
 import argparse
 import collections
@@ -84,6 +85,7 @@ PASSING_FILE = "atrio-merge-passing.json"
 _BRANCH = re.compile(r"issue/[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 _BRIEF = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 _SHA = re.compile(r"[0-9a-f]{40}\Z")
+_READER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 _FOLD = atrio_paths._FOLD
 _REGULAR_MODES = ("100644", "100755")
 _ABSENT = "000000"
@@ -819,6 +821,18 @@ def read_verdict(rec):
             "must_fix": must_fix, "ceo_only": ceo_only}
 
 
+def read_reader(rec):
+    """The agent id in a record's line `reader:`: whose verdict it is, or, in a waiver, whose verdict it is for. None
+    without the line, "" when the line holds no agent id. It is no part of read_verdict's answer, because
+    tools/record_review.py compares that answer from before and after it adds the line."""
+    if "reader" not in rec:
+        return None
+    reader = (_scalar(rec, "reader", _READER.pattern) or "").lower()
+    while reader.startswith("agent-"):  # one reader has one name, however often a hand put the prefix
+        reader = reader.removeprefix("agent-")
+    return reader
+
+
 def read_waiver(rec):
     if not isinstance(rec, dict) or rec.get("kind") != "waiver":
         return None
@@ -843,7 +857,8 @@ def read_go(rec):
 
 def load_records(repo, commit, folder=atrio_paths.RECORDS_PATH_DEFAULT):
     """Every record file under `<folder>/reviews` and `<folder>/decisions` at `commit` (direct children, `.md`,
-    regular blobs). Returns (verdicts, waivers, gos), each a list of (file path, record)."""
+    regular blobs). Returns (verdicts, waivers, gos), each a list of (file path, record); a verdict and a waiver also
+    hold `reader` (read_reader)."""
     reviews, decisions = folder + "/reviews", folder + "/decisions"
     tree = git(["ls-tree", "-r", "-z", commit, "--", reviews, decisions], repo).stdout
     wanted = []
@@ -871,12 +886,13 @@ def load_records(repo, commit, folder=atrio_paths.RECORDS_PATH_DEFAULT):
         if path.startswith(reviews + "/"):
             verdict = read_verdict(rec)
             if verdict:
-                verdicts.append((path, verdict))
+                verdicts.append((path, dict(verdict, reader=read_reader(rec))))
         else:
-            for reader, bucket in ((read_waiver, waivers), (read_go, gos)):
-                found = reader(rec)
-                if found:
-                    bucket.append((path, found))
+            waiver, go = read_waiver(rec), read_go(rec)
+            if waiver:
+                waivers.append((path, dict(waiver, reader=read_reader(rec))))
+            if go:
+                gos.append((path, go))
     return verdicts, waivers, gos
 
 
@@ -1004,6 +1020,18 @@ def main_only_patterns(config):
     return patterns
 
 
+def risky_patterns(config):
+    """The config's list `risky`, or None without the key: then the tool knows no risky change and reads no `reader:`
+    line. A malformed list is a refusal."""
+    if "risky" not in config:
+        return None
+    try:
+        atrio_paths.check_patterns("risky", config["risky"])
+    except atrio_paths.ConfigError as exc:
+        raise Refusal(str(exc)) from None
+    return config["risky"]
+
+
 def main_only_hit(name, config):
     """True when `name` (any ASCII case) matches a main-only pattern, or is the folder a `x/**` pattern names."""
     patterns = main_only_patterns(config)
@@ -1046,13 +1074,13 @@ def check_paths(entries, config, ignored):
     return sorted(set(reasons)), classes
 
 
-def last_touching(repo, base_sha, head, per_commit, wanted):
-    """The last commit in base..head whose first-parent diff touches a class in `wanted`.
+def last_touching(repo, base_sha, head, per_commit, wanted, names=()):
+    """The last commit in base..head whose first-parent diff touches a class in `wanted`, or one of `names`.
 
     Returns (sha or None, reason or None). The last one is the single newest member: every other such commit is its
     ancestor. When several are unrelated there is no last one, and the answer is a reason."""
     order = git_text(["rev-list", "--topo-order", "%s..%s" % (base_sha, head)], repo).split()
-    members = [c for c in order if any(k in wanted for k in per_commit[c].values())]
+    members = [c for c in order if any(k in wanted or n in names for n, k in per_commit[c].items())]
     if not members:
         return None, None
     last = members[0]  # topological order lists every commit before its parents, so no member is newer
@@ -1063,23 +1091,184 @@ def last_touching(repo, base_sha, head, per_commit, wanted):
     return last, None
 
 
-def find_verdict(verdicts, branch, last, brief):
+def find_verdicts(verdicts, branch, last, brief, by_reader):
+    """Every verdict of `branch` at `last`, as [(file, verdict)]. More than one is a refusal, unless `by_reader` (the
+    config has a list `risky`) and each names a reader of its own."""
     found = [(p, v) for p, v in verdicts if v["branch"] == branch and v["head"] == last
              and (brief is None or v["brief"] == brief)]
-    if len(found) > 1:
-        raise Refusal("more than one verdict file names %s at %s: %s" % (
-            branch, last[:8], ", ".join(p for p, _ in found)))
-    return found[0] if found else (None, None)
+    if len(found) < 2:
+        return found
+    reason = "more than one verdict file names %s at %s: %s" % (branch, last[:8], ", ".join(p for p, _ in found))
+    if not by_reader:
+        raise Refusal(reason)
+    unnamed = [p for p, v in found if not v["reader"]]
+    readers = [v["reader"] for _, v in found]
+    twice = sorted({r for r in readers if r and readers.count(r) > 1})
+    if unnamed:
+        reason += "; the header of %s lacks the line `reader: <the reader's agent id>`" % ", ".join(unnamed)
+    if twice:
+        reason += "; reader %s has more than one of them" % ", ".join(twice)
+    if unnamed or twice:
+        raise Refusal(reason + ". Several verdicts at one commit count only when each names its reader and no two name "
+                               "the same one")
+    if len({v["brief"] for _, v in found}) > 1:
+        raise Refusal(reason + "; they name different briefs, so say which one with --brief")
+    return found
+
+
+def open_faults(path, verdict, here, waivers, by_reader):
+    """(why `verdict`, in the file `path`, does not pass; the waiver files it rests on). `here` holds every verdict at
+    its commit. With `by_reader` a waiver that names a reader is for that reader's verdict alone, and one that names
+    none counts only where a single verdict failed: a finding's number alone would fit both."""
+    whose = " (reader %s)" % verdict["reader"] if by_reader and verdict["reader"] else ""
+    if verdict["stage"] != 2:
+        return ["the verdict %s at %s%s is a stage-1 result; condition 1 needs a stage-2 review" % (
+            path, verdict["head"][:8], whose)], []
+    if verdict["verdict"] != "FAIL":
+        return [], []
+    return unwaived(path, verdict, here, waivers, by_reader, whose)
+
+
+def unwaived(path, verdict, here, waivers, by_reader, whose):
+    """open_faults for a FAIL of either stage: each Must-fix without a waiver that fits, and the waivers that do."""
+    several = by_reader and sum(v["verdict"] == "FAIL" for _, v in here) > 1
+
+    def is_for_this(waiver):
+        if not by_reader:
+            return True
+        return not several if waiver["reader"] is None else bool(waiver["reader"]) and (
+            waiver["reader"] == verdict["reader"])
+
+    problems, used = [], []
+    for finding in verdict["must_fix"]:
+        fitting = [(p, w) for p, w in waivers if (w["brief"], w["branch"], w["head"], w["finding"]) ==
+                   (verdict["brief"], verdict["branch"], verdict["head"], finding)]
+        mine = [(p, w) for p, w in fitting if is_for_this(w)]
+        if not mine:
+            reason = "Must-fix %d of %s is not waived at %s%s" % (finding, path, verdict["head"][:8], whose)
+            if several:
+                reason += ("; more than one verdict failed at that commit, so a waiver counts only with the line "
+                           "`reader: <agent id>` of the verdict it is for")
+            elif fitting:
+                reason += "; %s names another reader" % ", ".join(p for p, _ in fitting)
+            problems.append(reason)
+        elif finding in verdict["ceo_only"] and not any(w["owner"] == "CEO" for _, w in mine):
+            problems.append("Must-fix %d is marked ceo_only: only the CEO may waive it (%s at %s%s)" % (
+                finding, path, verdict["head"][:8], whose))
+        else:
+            used.extend(p for p, _ in mine)
+    return problems, used
+
+
+def later_fails(after, verdicts, waivers, branch, reader):
+    """The verdicts that failed at a commit in `after` (newest first), by anyone but `reader`: (why each one still
+    blocks, the verdict files and the waiver files that answer the rest). Either stage counts, and so does a verdict
+    of another brief or without a reader: nothing shows that it is `reader`'s own. The answer is a pass of the same
+    reader at a later commit, or a waiver of every Must-fix."""
+    problems, files, used = [], [], []
+    passed = {}  # reader -> the file of his pass, at a commit later than the one at hand
+    for commit in after:
+        here = [(p, v) for p, v in verdicts if (v["branch"], v["head"]) == (branch, commit)]
+        passed_here = {}
+        for path, verdict in here:
+            who = verdict["reader"]
+            if who == reader:
+                continue
+            if verdict["verdict"] == "FAIL":
+                beside = [(p, v) for p, v in here if v["brief"] == verdict["brief"]]
+                faults, waived_by = unwaived(path, verdict, beside, waivers, True, "")
+                if not verdict["must_fix"]:
+                    faults = ["it names no Must-fix that could be waived"]
+                elif who and sum((v["reader"], v["verdict"]) == (who, "FAIL") for _, v in beside) > 1:
+                    faults = ["the same reader failed it twice there, so a waiver would not say which one it is for"]
+                if faults and who in passed:
+                    files += [path, passed[who]]
+                    continue
+                if faults:
+                    problems.append("%s failed it at %s (%s, stage %d), and that stands until the same reader passes a "
+                                    "later commit up to %s, or each Must-fix is waived, or a second reader passes %s "
+                                    "too: %s" % (
+                                        "reader " + who if who else "a reader whom the record does not name", commit,
+                                        path, verdict["stage"], after[0], after[0], "; ".join(faults)))
+                    continue
+                files.append(path)
+                used += waived_by
+            if who and verdict["stage"] == 2:
+                passed_here[who] = path
+        passed.update(passed_here)
+    return problems, files, used
+
+
+def second_reader(repo, base_sha, path, verdict, records, need, per_commit, touched):
+    """For a risky change with one verdict at the last head, `verdict`, which passed: the newest commit up to there that
+    another reader passed and this one has a stage-2 verdict on too. What came later are the mends this reader asked
+    for and saw, so no name of `touched` (the branch's names on the list) may be new after it, and no other reader's
+    FAIL may stand from it on. An older such commit could only have more against it, so the newest one decides. Returns
+    (the verdict files the merge rests on, the waiver files they rest on); `need` opens a refusal."""
+    verdicts, waivers, _gos = records
+    branch, last, reader = verdict["branch"], verdict["head"], verdict["reader"]
+    if not reader:
+        raise Refusal("%s. The header of %s, the only verdict at %s, lacks the line `reader: <the reader's agent id>`, "
+                      "so two readers cannot be told apart. Missing: that line, and a passing verdict of a second "
+                      "reader at %s" % (need, path, last, last))
+    order = git_text(["rev-list", "--topo-order", "%s..%s" % (base_sha, last)], repo).split()
+    alone, unnamed = [], []
+    for at, commit in enumerate(order):
+        here = [(p, v) for p, v in verdicts if (v["branch"], v["head"], v["brief"]) ==
+                (branch, commit, verdict["brief"])]
+        own = [p for p, v in here if v["reader"] == reader and v["stage"] == 2]
+        for other_path, other in here:
+            if not other["reader"] and own and not open_faults(other_path, other, here, waivers, True)[0]:
+                unnamed.append(other_path)
+            if not other["reader"] or other["reader"] == reader or sum(
+                    v["reader"] == other["reader"] for _, v in here) > 1:
+                continue
+            problems, used = open_faults(other_path, other, here, waivers, True)
+            if problems:
+                continue
+            if not own:
+                alone.append("reader %s passed at %s (%s), where reader %s has no stage-2 verdict on record" % (
+                    other["reader"], commit[:8], other_path, reader))
+                unnamed += [p for p, v in here if not v["reader"] and v["stage"] == 2]
+                continue
+            both = "%s. Readers %s and %s both read %s" % (need, other["reader"], reader, commit)
+            by_then = {name for earlier in order[at:] for name in per_commit[earlier]}
+            new = [name for name in touched if name not in by_then]
+            reasons = []
+            if new:
+                reasons.append("%s, but the branch touches %s, on the list `risky`, only after it. Missing: a passing "
+                               "verdict of a second reader at %s" % (both, ", ".join(map(show, new)), last))
+            fails, files, more = later_fails(order[:at + 1], verdicts, waivers, branch, reader)
+            reasons += ["%s, but %s" % (both, fail) for fail in fails]
+            if reasons:
+                raise Refusal(*reasons)
+            return sorted({other_path, *own, *files}), sorted({*used, *more})
+    reason = ("%s. Only reader %s passed at the last head, %s (%s). Missing: a passing verdict of a second reader at "
+              "%s" % (need, reader, last, path, last))
+    if alone:
+        reason += (". An earlier pass counts only at a commit that both have read: %s; so the earlier reader must read "
+                   "again at %s" % ("; ".join(alone), last))
+    if unnamed:
+        reason += (". The header of %s lacks the line `reader: <the reader's agent id>`: where it is the other reader's "
+                   "pass, or reader %s's own verdict there, that line may be all that is missing" % (
+                       ", ".join(dict.fromkeys(unnamed)), reader))
+    raise Refusal(reason)
 
 
 def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, records,
-                     place=(atrio_paths.RECORDS_PATH_DEFAULT, "%s/%s" % (REMOTE, BASE))):
+                     place=(atrio_paths.RECORDS_PATH_DEFAULT, "%s/%s" % (REMOTE, BASE)), risky=None):
     """STANDARD section 6 conditions 1, 2 and 4 (condition 3 is the required check). `place` is (the records'
-    folder, the remote branch they were read from), for the reasons. Returns (brief, verdict file or None, other
+    folder, the remote branch they were read from), for the reasons. `risky` is the config's list (risky_patterns):
+    a branch with a commit that touches a name on it needs two readers. Returns (brief, verdict file or None, other
     record files to name in the merge message)."""
-    verdicts, waivers, gos = records
+    # by file name, so that the answer never hangs on the order the records came in
+    records = verdicts, waivers, gos = [sorted(kind, key=lambda record: record[0]) for kind in records]
+    by_reader = risky is not None
+    touched = sorted(n for n in classes if by_reader and atrio_paths.match_any(n, risky, exact=False))
+    need = "%s changes %s, on the list `risky` in .claude/atrio.json, so two different readers must pass it" % (
+        branch, ", ".join(map(show, touched[:5])) + (" and %d more" % (len(touched) - 5) if touched[5:] else ""))
     named = []
-    last, why = last_touching(repo, base_sha, head, per_commit, {"ceo_gated", "code"})
+    last, why = last_touching(repo, base_sha, head, per_commit, {"ceo_gated", "code"}, touched)
     if why:
         raise Refusal(why)
     verdict_file = None
@@ -1087,26 +1276,26 @@ def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, r
         if brief is None:
             raise Refusal("a docs-only branch has no verdict to name its brief: pass --brief")
     else:
-        verdict_file, verdict = find_verdict(verdicts, branch, last, brief)
-        if verdict is None:
-            raise Refusal("no verdict names %s at %s, the last head that touched a non-docs path (the verdict "
-                          "must be in %s/reviews on %s, well formed and consistent)" % ((branch, last) + place))
-        if verdict["stage"] != 2:
-            raise Refusal("the verdict %s is a stage-1 result; condition 1 needs a stage-2 review" % verdict_file)
+        found = find_verdicts(verdicts, branch, last, brief, by_reader)
+        if not found:
+            reason = ("no verdict names %s at %s, the last head that touched a %s path (the verdict "
+                      "must be in %s/reviews on %s, well formed and consistent)" % (
+                          (branch, last, "non-docs or risky" if touched else "non-docs") + place))
+            raise Refusal(*([reason, need] if touched else [reason]))
+        problems = []
+        for path, verdict in found:
+            faults, used = open_faults(path, verdict, found, waivers, by_reader)
+            problems += faults
+            named += used
+        if problems:
+            raise Refusal(*problems)
+        verdict_file, verdict = found[0]
         brief = verdict["brief"]
-        if verdict["verdict"] == "FAIL":
-            problems = []
-            for finding in verdict["must_fix"]:
-                mine = [(p, w) for p, w in waivers if (w["brief"], w["branch"], w["head"], w["finding"]) ==
-                        (brief, branch, last, finding)]
-                if not mine:
-                    problems.append("Must-fix %d of %s is not waived at %s" % (finding, verdict_file, last[:8]))
-                elif finding in verdict["ceo_only"] and not any(w["owner"] == "CEO" for _, w in mine):
-                    problems.append("Must-fix %d is marked ceo_only: only the CEO may waive it" % finding)
-                else:
-                    named.extend(p for p, _ in mine)
-            if problems:
-                raise Refusal(*problems)
+        others = [p for p, _ in found[1:]]
+        if touched and not others:
+            others, used = second_reader(repo, base_sha, verdict_file, verdict, records, need, per_commit, touched)
+            named += used
+        named = others + named
     gated = sorted(n for n, k in classes.items() if k == "ceo_gated")
     if gated:
         last_gated, why = last_touching(repo, base_sha, head, per_commit, {"ceo_gated"})
@@ -1489,6 +1678,7 @@ def merge_settings(config):
         raise Refusal("atrio.json required_check must be a non-empty list of non-empty strings, the command's words "
                       "run with no shell; %s stands for the tool's own interpreter, as the first word only"
                       % PYTHON_ARG)
+    risky_patterns(config)  # a malformed `risky` refuses here, for the setup check too
     try:
         records_branch, folder = atrio_paths.records_place(config)
     except atrio_paths.ConfigError as exc:
@@ -1564,7 +1754,8 @@ def records_before_push(repo, built, branch, head, brief):
     records = load_records(repo, sha, built.settings.records_path)
     try:
         found, verdict_file, named = check_conditions(repo, built.base, head, branch, brief, built.per_commit,
-                                                      built.classes, records, place)
+                                                      built.classes, records, place,
+                                                      risky_patterns(built.config))
         check_lane_line(repo, sha, built.settings.records_path, branch, verdict_file, found, place[1])
     except Refusal as refusal:
         raise Refusal("the records branch %s moved during the run, from %s to %s, and the records read again refuse "
@@ -1647,7 +1838,7 @@ def build(repo, base_sha, branch, head, brief, scratch, base=BASE):
 
     records, place, records_at = read_records(repo, base_sha, settings, base)
     brief, verdict_file, named = check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, records,
-                                                  place)
+                                                  place, risky_patterns(config))
     check_lane_line(repo, records_at or base_sha, settings.records_path, branch, verdict_file, brief, place[1])
 
     # Condition 3: the merge itself, then (in the caller) the required check on its result.

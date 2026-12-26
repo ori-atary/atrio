@@ -291,13 +291,16 @@ must be a subset. A PASS or PASS-WITH-MINORS with a Must-fix, and a stage-2 FAIL
 matches on the front matter; the file name is for people. A review written as a page with no front matter is
 therefore no verdict, however clearly its text says PASS: the header comes first in the file, and the reviewer's
 findings follow it (seen on the eleventh merge). Two files for one branch and head is a refusal (with
-`--brief`, two that also name that brief), whoever wrote them: until the tool accepts two verdicts on one head,
-record one reader for each head.
+`--brief`, two that also name that brief), unless the config has a list `risky` and the files name two readers.
+
+`reader: <agent id>` (optional) says whose reading it is. `tools/record_review.py` writes the line. It is read only
+where the config has a list `risky` ("A risky change: two readers"); any `agent-` before the id and the case of its
+letters make no difference.
 
 **The command that writes a verdict.** `record_review.py <agent id>`, run by the window that started the reader, in
 the main checkout or a worktree of it. It takes the reader's own last answer from the project's transcripts and writes
 it into `reviews/` of the main checkout, unchanged but for one line added as the last of the header, `reader: <agent
-id>` (the reader does not know its own id; the merge tool does not read the key). It commits nothing.
+id>` (the reader does not know its own id; the merge tool reads the key only with a list `risky`). It commits nothing.
 
 - **Record each answer before the reader is asked again.** Only the last answer is read, and once a later message has
   been sent to the reader the earlier answer is refused.
@@ -337,7 +340,8 @@ id>` (the reader does not know its own id; the merge tool does not read the key)
     reason: ...
     ---
 
-`owner` is `CTO` or `CEO`. A finding in the verdict's `ceo_only` needs a waiver whose owner is `CEO`.
+`owner` is `CTO` or `CEO`. A finding in the verdict's `ceo_only` needs a waiver whose owner is `CEO`. A waiver may
+name `reader: <agent id>`, the reader whose finding it waives ("A risky change: two readers").
 
 **The CEO's go**, by the CTO, bound to a branch and head:
 
@@ -465,14 +469,58 @@ holds an entry: one that stands on the base, so it is public already.
 1. List the commits in `origin/main..<head>` and compare each with its first parent. If none touches a path outside
    the docs class, the branch is docs-only and needs no verdict. Otherwise the last commit that touches a code or
    CEO-gated path must be the `head` of a stage-2 verdict, and every other such commit must be its ancestor.
-2. That verdict is PASS or PASS-WITH-MINORS, or every Must-fix in it has a waiver at that head. A stage-1 FAIL is
-   never waivable.
+2. That verdict is PASS or PASS-WITH-MINORS, or every Must-fix in it has a waiver at that head. A stage-1 FAIL there
+   is never waivable.
 3. The required check, above.
 4. If the branch touches CEO-gated paths, one go for this brief and branch has as its `head` the last commit that
    touched a CEO-gated path, and its `paths` cover every CEO-gated path the branch touches. A later commit on such a
    path needs a new go.
 
 A rebase changes the commits and so asks for a fresh review.
+
+### A risky change: two readers
+
+The top-level list `risky` in `.claude/atrio.json` names the paths whose change needs a second pair of eyes: patterns
+as in the other lists, matched without regard to upper and lower case. Without the key nothing in this part applies,
+and the tool reads no `reader:` line. The list is read from the integration branch on `origin`, never from the branch
+or the main checkout's files. A malformed list refuses every merge.
+
+- **A change is risky** when any commit of the branch touches a name on the list: also when a later commit takes the
+  change back, and also when the file was deleted or renamed (both names count). A docs file on the list is read like
+  code: the last commit that touches it needs the verdict too.
+- **Any other change** merges on one passing verdict, as above.
+- **A risky change needs two readers.** One of them, B, passes at the last head. And at one commit of the branch,
+  that head or an earlier one, another reader A passed and B has a stage-2 verdict too, passed or not. So A was
+  content with that commit, B read the same whole, and what came later are the mends that B asked for and saw. When B
+  found nothing, that commit is the last head and both pass there. An earlier A with two verdicts at the commit does
+  not count.
+- **An earlier commit counts only if every name on the list that the branch touches had been touched by then.** A
+  listed name that is new after it needs both readers at a later commit. A mend in a listed file that was touched
+  before it stays B's alone.
+- **From that commit on, up to the last head, a FAIL by any reader other than B blocks,** a stage-1 FAIL too, until
+  that same reader passes at a later commit or each Must-fix is waived on record. B need not have a verdict there. A FAIL
+  that names another brief or no reader counts as well, and one with no Must-fix to waive needs the pass. A FAIL
+  before that commit does not block: that is the way out when a reader is gone, since another one can pass at a later
+  commit that B read too.
+- **Two passes at the last head itself are enough:** the two rules on the earlier commit do not apply then.
+- **Several verdicts at one head** are accepted when each names its reader and no two name the same one. At the last
+  head every one of them must pass: a failed one is never outvoted.
+- **Waivers.** Where two verdicts failed at one head, a waiver counts only with the `reader:` whose finding it waives,
+  since finding 1 of the one is not finding 1 of the other. A waiver that names a reader never counts for another.
+
+"Passing" means here what it means in condition 2: PASS, PASS-WITH-MINORS, or FAIL with every Must-fix waived.
+
+**Known limits:**
+- A task that a role calls risky, though the list does not name its files, is unknown to the tool.
+- After a rebase no verdict fits, as with one reader.
+- If B's first answer was never put on record, the tool cannot know that B read what A read. A must then read again at
+  the last head, and the refusal says so.
+- The tool counts readers by the ids in the records. It does not check that an id belongs to a real reader.
+- A verdict on a docs commit after the last head is not read, whatever it says, as with one reader: "the last head" is
+  the last commit that a verdict is needed at.
+- What a later commit adds in a listed file touched before, or in a file off the list, is seen by B alone, also when it
+  is more than a mend.
+- The lane's state line is held against the record after `Verdict:` only, not against the other reader's.
 
 **Branches stay linear.** The tool refuses any commit in `origin/main..<head>` with more than one parent. The
 first-parent walk above cannot see what a merge commit hides: `git merge -s ours` brings a commit's changes in
@@ -509,8 +557,13 @@ fast-forward the main checkout. A busy lock is not a refusal either: it prints `
 - **A mode** other than 100644 and 100755 on either side of any entry: symbolic links and submodules.
 - **An ignored name**: a name `git check-ignore --no-index` reports under the ignore rules of `origin/main`.
 - A name that is not valid UTF-8, or has a `..` segment.
-- No stage-2 verdict at the last non-docs head; a stage-1 verdict; a verdict for another head; two verdicts for one
-  head; the commits that need review do not form one line.
+- No stage-2 verdict at the last non-docs head; a stage-1 verdict; a verdict for another head; without a list
+  `risky`, two verdicts for one head; the commits that need review do not form one line.
+- **A risky change without its second reader**, a verdict or a waiver that does not say which reader it belongs to
+  where that must be known, two verdicts of one reader at one head, or a malformed list `risky` ("A risky change: two
+  readers"). The refusal names the risky files, the reader who passed, and the head at which the other one is missing.
+- **A risky change whose two readers met at an earlier commit,** when the branch touches a new name on the list after
+  it (the refusal names the file), or another reader's FAIL there or later stands (it names the reader and the commit).
 - A FAIL whose Must-fix has no waiver, or whose `ceo_only` finding has no CEO waiver.
 - A CEO-gated path without a go that matches the branch, the last gated head and every gated path.
 - **A merge commit** in `origin/main..<head>`: any commit with more than one parent.
@@ -825,6 +878,12 @@ relied on, and the suite's literal result line (with `--on-github`, in its place
 with no test count). A run with `--local-branch` adds `Branch taken from: this repository,
 not origin`.
 
+Where more than one verdict counted, `Verdict:` names the one at the last head (the first by file name, when several
+stand there), and the other verdicts the merge relied on follow as `Record:`, before the waivers and the go. They
+are no list of every verdict. Where the second reader's pass is at an earlier commit, another reader's answered FAIL
+from there on is among them, with the pass or the waivers that answered it. The last reader's own FAIL after that commit
+is not named, and after two passes at the last head no FAIL at an earlier commit is.
+
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
 own first parent: `Tested base:` (the base the required check ran on), `Base:` (the new base, with the number of
 board commits between the two) and `Marked tests on the new base:` with those tests' literal result line. The
@@ -837,8 +896,8 @@ the commit of the records branch the verdict was last read at, since the merge's
 
 The tool was written for this repository. Three keys of `.claude/atrio.json`, read from the integration branch on
 origin like the rest of the config, give it another project's shape (the CTO's ruling `atrio-20261214-1/cto/2`;
-merged 2026-12-14). Nothing else is configurable. A key that is absent means this repository's value; a key that is
-malformed refuses every merge.
+merged 2026-12-14). Nothing else of the shape is configurable. A key that is absent means this repository's value; a
+key that is malformed refuses every merge.
 
 | Key | Absent means | What it sets |
 |---|---|---|
