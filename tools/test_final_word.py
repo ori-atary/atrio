@@ -603,3 +603,95 @@ def test_the_first_message_after_the_question_is_the_answer(world, capsys):
     code, out = answer(world, capsys, ASKED, queued(20, "Blue.", 21), queued(25, "And hurry.", 26))
     assert code == 0, out
     assert "Blue." in world.records()[0].read_text(encoding="utf-8")
+
+
+# -- the single checks, each with its near miss -----------------------------------------------------------------------
+
+def test_only_the_ctos_window_records_an_answer(world, capsys):
+    world.put(".claude/atrio/seats/tl.json", json.dumps({"session_id": SID}))
+    code, out = answer(world, capsys, ASKED, typed(20, "Blue."))
+    assert code == 2 and "the CTO's" in out and world.records() == [], out
+    (world.root / ".claude" / "atrio" / "seats" / "tl.json").unlink()
+    world.put(".claude/atrio/seats/cto.json", json.dumps({"session_id": SID}))
+    code, out = answer(world, capsys, ASKED, typed(20, "Blue."))
+    assert code == 0, out
+
+
+@pytest.mark.parametrize("blocks", [
+    [{"type": "text", "text": "Blue."}, {"type": "image", "source": {}}],
+    [{"type": "text", "text": " \n"}],
+    [{"type": "text", "text": "<ide_opened_file>a.py</ide_opened_file>"}],
+])
+def test_an_answer_that_is_empty_or_more_than_text(world, capsys, blocks):
+    code, out = answer(world, capsys, ASKED, typed(20, None, blocks=blocks))
+    assert code == 2 and "no text, or more than text" in out and world.records() == [], out
+    code, out = answer(world, capsys, ASKED, typed(20, None, blocks=[EDITOR, {"type": "text", "text": "Blue."}]))
+    assert code == 0, out
+
+
+def test_a_message_after_the_question_without_its_typing_time(world, capsys):
+    code, out = answer(world, capsys, ASKED, typed(15, "No.", sentAtMs=None), typed(20, "Blue."))
+    assert code == 2 and "when it was typed" in out and world.records() == [], out
+    code, out = answer(world, capsys, ASKED, typed(5, "No.", sentAtMs=None), typed(20, "Blue."))
+    assert code == 0, out
+
+
+def block_without_a_time(ident):
+    record = said(11, "More.", ident=ident)
+    del record["timestamp"]
+    return record
+
+
+def test_an_answer_with_a_block_without_a_time_was_not_finished(world, capsys):
+    """Nobody can tell whether the word, or the message, came after it."""
+    refused(world, capsys, "REFUSED", SHOWN, block_without_a_time("msg_10"), typed(20, "ship it"))
+    code, out = answer(world, capsys, ASKED, block_without_a_time("msg_10"), typed(20, "Blue."))
+    assert code == 2 and "no answer of yours before" in out and world.records() == [], out
+    written(world, capsys, SHOWN, block_without_a_time("other"), typed(20, "ship it"))
+
+
+def test_do_it_after_a_message_without_its_typing_time(world, capsys):
+    refused(world, capsys, "only as the CEO's next message", SHOWN, typed(15, "who?", sentAtMs=None),
+            typed(20, "do it"))
+    written(world, capsys, SHOWN, typed(5, "who?", sentAtMs=None), typed(20, "do it"))
+
+
+def test_a_meta_entry_is_no_message_of_a_person(world, capsys):
+    refused(world, capsys, "no message of the CEO's", SHOWN, typed(5, "Hm."), typed(20, "ship it", isMeta=True))
+    written(world, capsys, SHOWN, typed(20, "ship it", isMeta=False))
+
+
+def test_a_queued_entry_that_is_no_prompt_is_no_message(world, capsys):
+    refused(world, capsys, "no message of the CEO's", SHOWN, typed(5, "Hm."),
+            queued(20, "ship it", 21, commandMode="task-notification"))
+    written(world, capsys, SHOWN, queued(20, "ship it", 21, commandMode="prompt"))
+
+
+@pytest.mark.parametrize("content", [5, None, ["ship it"], [{"type": "text", "text": 5}]])
+def test_a_message_in_a_form_that_is_not_known(world, capsys, content):
+    refused(world, capsys, "has a form this program does not know", SHOWN,
+            typed(20, "ship it", message={"role": "user", "content": content}))
+    written(world, capsys, SHOWN, typed(20, "ship it", message={"role": "user", "content": "ship it"}))
+
+
+def test_a_summary_file_that_is_not_utf8(world, capsys):
+    (world.root / "papers" / "summary.md").write_bytes(SUMMARY.replace("floor", "fl\xf6or").encode("latin-1"))
+    refused(world, capsys, "is not UTF-8", SHOWN, typed(20, "ship it"))
+    (world.root / "papers" / "summary.md").write_bytes(SUMMARY.encode("utf-8-sig"))
+    written(world, capsys, SHOWN, typed(20, "ship it"))
+
+
+@pytest.mark.parametrize("question", ["", " \n "])
+def test_an_empty_question(world, capsys, question):
+    code, out = answer(world, capsys, ASKED, typed(20, "Blue."), question=question)
+    assert code == 2 and "the question is empty" in out and world.records() == [], out
+
+
+def test_a_meeting_without_a_transcript(world, capsys, meeting):
+    code, out = in_meeting(world, capsys, meeting)
+    assert code == 2 and "no transcript of a meeting" in out and world.records() == [], out
+    world.transcript([SHOWN, typed(20, "ship it")], session="m1", cwd=meeting)
+    code, out = in_meeting(world, capsys, meeting, "--session", "m2")
+    assert code == 2 and "no transcript of the session m2" in out and world.records() == [], out
+    code, out = in_meeting(world, capsys, meeting, "--session", "m1")
+    assert code == 0, out
