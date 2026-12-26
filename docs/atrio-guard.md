@@ -294,7 +294,8 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
 - **The forbidden forms' off switch is writable by those they bind.** The profile is outside every repository, so no
   guard covers a write to it: a role's or a worker's file tool can edit or remove the entry. The rule stops drift,
   and every slip it answers was drift; removing it is a deliberate act, which this page names rather than closes.
-- **A form matches the program word as typed, or as the same command assigns it.** Since `dc71a84` a variable that the
+- **A form matches the program word as typed, as Bash reads it (without the backslashes it drops), or as the same
+  command assigns it.** Since `dc71a84` a variable that the
   command itself assigns one plain word (`NAME=value`, `export NAME=value`, PowerShell `$NAME = 'value'`) is read as
   that value, so a forbidden program assigned to `X` and then run as `$X` is refused. Any other variable is judged by
   its spelling alone: an interpreter started through one is refused only when that spelling is in the form (`$PY`
@@ -348,8 +349,9 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
   that runs git, a variable the command does not assign, and an encoded command.
   - **Two readings since `dc71a84`** (backlog item 83's lane). The guard reads a command as typed, line by line, and
     also as its shell reads it: continued lines joined, comments and the bodies of here-documents and here-strings
-    taken out, in Bash a backslash before a letter outside quotes dropped (`gi\t push` is `git push`; the readings
-    that keep it stay, because Windows paths need theirs), a same-command variable read as its value, and the
+    taken out, in Bash a backslash outside quotes dropped before a letter, a digit or a sign that means nothing to
+    Bash (`gi\t push` is `git push`; the readings that keep it stay, because a Windows path is judged by them), a
+    same-command variable read as its value, and the
     commands inside a substitution, a spaced script block, `$name =` and text handed to another shell (`bash -c`,
     `iex`, `cmd /c`). It refuses when any reading refuses, so the second reading only adds refusals.
   - **Closed by it.** Each passed on the guard before that merge and is refused since, probed by the Architect
@@ -374,7 +376,8 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
     - `$r =Remove-Item x`, with no space after the `=`, is not read as a command.
     - `Start-Process git -ArgumentList 'push', ...` is not read as a push.
     - The escape characters of PowerShell and cmd inside a word, and Bash's `$` before a quote, are taken out for the
-      name `claude` only, not for the other rules.
+      name `claude` only, not for the other rules. For them a backslash that is itself escaped inside double quotes,
+      in a text for another shell, stays too.
     - Git Bash names read as outside the repository: `/proc/self/cwd/...`, `/proc/cygdrive/<d>/...`; a
       `\\?\D:\...` name is read as a glob.
     - A crafted line of thousands of here-document operators takes the guard past its hook's time limit. The hook
@@ -541,7 +544,7 @@ a determined agent.
   between the name's letters passed over. A match in either one counts.
 - **The TL's one form:** `-p` (or `--print`) with a positive, finite `--max-budget-usd <number>`, in a scratch fixture,
   with no `--add-dir` into the project. The scanner's parser must find exactly that one start in the command, and
-  the raw text must name claude nowhere else (not in a second command, and not in the prompt). Words in front of the
+  that must be the only match in the text (none in a second command, and none in the prompt). Words in front of the
   start (`timeout 600`, `env X=1`) are fine. `--dangerously-skip-permissions` stays allowed in this form. Anything
   the parser cannot place, `Start-Process` included, is refused for the TL too.
 - **A scratch fixture** is a folder that is none of these: the project's parent, a folder inside the parent (so the

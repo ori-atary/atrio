@@ -1477,10 +1477,10 @@ SPELLED_BASH = [
     'X=1 cl""aude -p x', 'echo $(cl""aude -p x)', 'npx @anthropic-ai/cl""aude-code', 'npx "@anthropic-ai"/claude-code',
     'grep cl""aude f', 'cat <<E | bash\ncl""aude -p x\nE', 'eval "cl\\aude -p x"',
 ]
-SPELLED_POWERSHELL = ['cl""aude -p x', "cl`aude -p x", "& 'cl''aude'", 'D:\\bin\\cl""aude.exe -p x', "cmd /c cl^aude -p x",
+SPELLED_POWERSHELL = ['cl""aude -p x', "cl`aude -p x", "c`laude -p x", "& 'cl''aude'", 'D:\\bin\\cl""aude.exe -p x', "cmd /c cl^aude -p x",
                     'iex "cl`aude -p x"']
 NOT_THE_NAME = [
-    'cat ~/.cl""aude/a', 'cat ".cl"aude/x', "ls '.claude'/x", 'ls "$HOME"/.claude/x', 'cat CL""AUDE.md',
+    'cat ~/.cl""aude/a', 'ls ~/.cl""aude', 'cat ".cl"aude/x', "ls '.claude'/x", 'ls "$HOME"/.claude/x', 'cat CL""AUDE.md',
     'ls cl""aude-notes.md', 'ls /home/x/cl""aude/p', "cd /d/claude\\ notes/", "grep '\\.claude/' f", "grep '\\bclaude\\b' f",
     "ls .cl\\aude/x", "ls D:\\\\x\\\\.claude\\\\y", 'echo "include"', "echo clau de", 'echo "clau" "de"',
     "sed 's/a/.claude\\/x/' f", 'ls "claude-"code', "echo 'cla' ude",
@@ -1518,7 +1518,7 @@ def test_a_command_is_read_as_bash_reads_it(root, tmp_path):
                     "cat <<E | bash\ngi\\t push origin main\nE"):
         refused(tg.subagent_decide, call("Bash", agent=W, command=command, cwd=root), str(root))
     # behind the first: a quote inside another quoting opens nothing
-    for command in ("r\\m CLAUDE.md", "echo x > CLA\\UDE.md", "echo $'a\\'b' && r\\m CLAUDE.md 'x'",
+    for command in ("r\\m CLAUDE.md", "echo x > CLA\\UDE.md", "rm CLAUDE\\.md", "echo x > CLAUDE\\.md", "echo $'a\\'b' && r\\m CLAUDE.md 'x'",
                     "echo '\"' && r\\m CLAUDE.md '\"'", "echo \"it's\" && r\\m CLAUDE.md \"it's\""):
         reason = refused(tg.role_decide, "atrio-tl", call("Bash", command=command, cwd=root), str(root))
         assert "CLAUDE.md" in reason
@@ -1536,6 +1536,9 @@ def test_the_further_reading_is_added_and_takes_none_away():
     typed = "cp a\\b C:\\x\\y"
     texts = [r[0] for r in tg._readings(typed, "Bash")]
     assert texts[0] == typed and "cp ab C:xy" in texts
+    # before a sign that means something to Bash it stays: there it is what makes the sign plain
+    signs = "a\\b\\1\\_\\.\\/\\-\\:\\@\\%\\+ \\$x \\; \\# \\* \\~ \\= \\\\ \\\""
+    assert "ab1_./-:@%+ \\$x \\; \\# \\* \\~ \\= \\\\ \\\"" in [r[0] for r in tg._readings(signs, "Bash")]
     assert [r[0] for r in tg._readings(typed, "PowerShell")] == [typed]
     quoted = [r[0] for r in tg._readings('echo "a\\b" \\c', "Bash")]
     assert 'echo "a\\b" c' in quoted and 'echo "ab" c' not in quoted  # between double quotes Bash keeps it

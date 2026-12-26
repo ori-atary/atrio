@@ -1127,8 +1127,9 @@ SHELL_COMMAND_FLAGS = ("/c", "/k", "-c", "-lc", "-ic", "-command", "-cmd")
 # lowercase word `claude` (with an optional .exe, .cmd, .bat or .ps1) that is not part of a longer name or a folder
 # on the way to a file, and the package `@anthropic-ai/claude-code` as published. Lowercase only: the commit trailer
 # "Co-Authored-By: Claude ..." and "Claude Code" in prose are not starts. Windows resolves program names without
-# regard to case, so a deliberately capitalised `Claude -p` passes (a named limit, a crafted input). A name
-# is read as the shell reads it, quotes and escape characters taken out.
+# regard to case, so a deliberately capitalised `Claude -p` passes (a named limit, a crafted input).
+# Since T-39 (2026-12-26) the text is searched a second time with its quotes and escape characters taken out, because
+# the shell joins what they part: until then such a spelling was judged otherwise than the plain one.
 _CLAUDE_RAW = re.compile(r"(?<![A-Za-z0-9_.\-])claude(?:\.exe|\.cmd|\.bat|\.ps1)?(?![A-Za-z0-9_.\-/\\])")
 _CLAUDE_PACKAGE_RAW = re.compile(r"@anthropic-ai/claude-code")
 _ESCAPES = r"[\\`^]*"  # Bash's, PowerShell's and cmd's escape characters
@@ -1293,8 +1294,8 @@ def _capped(args):
 
 def refuse_claude_starts(command, hook, root, who):
     """Raise Refuse when `command` names claude where `who` may not start it. `who` is "subagent", or a role's seat
-    (cto, architect, tl). Anyone but the TL is refused on any raw match. The TL passes only when the parser finds
-    exactly the one allowed form and the raw text names claude nowhere else."""
+    (cto, architect, tl). Anyone but the TL is refused on any match (_claude_matches). The TL passes only when
+    the parser finds exactly the one allowed form and that is the only match."""
     matches = _claude_matches(command)
     if not matches:
         return
@@ -1875,14 +1876,18 @@ def _command(tool_input):
 # -- the readings of a command (item 83) ---------------------------------------------------------------------------
 #
 # The command as typed is read as it always was, each line as its own command. The guard also reads it as the shell
-# does: its continued lines joined, its comments, here-document and here-string bodies taken out, in Bash a backslash
-# before a letter dropped, a variable it assigns read as its value, the commands it runs in a substitution, a script
-# block or another shell. The backslash stays in the readings beside that one: Windows paths need theirs. Each reading
+# does: its continued lines joined, its comments, here-document and here-string bodies taken out, a variable it
+# assigns read as its value, the commands it runs in a substitution, a script block or another shell. Since T-39
+# (2026-12-26) also, in Bash, without the backslashes that Bash drops; the readings that keep them stay, because a
+# Windows path in a command is judged by them. Each reading
 # is judged by every rule, and the call is refused when any reading refuses: a further reading can only add a
 # refusal, so nothing the typed reading refuses is let through (consult atrio-20261217-7, the forward line on the
 # guard lane's third FAIL; ruling atrio-20261216-2/cto/26).
 
 _BASH_WORD_START = " \t\r\n;&|()"  # a `#` after one of these, or at the start, opens a comment
+# what means nothing to Bash, so that a backslash before it does nothing; before any other sign it is what makes that
+# sign plain, and without it the text would say something else (T-39, 2026-12-27: `python\3` is `python3`)
+_BASH_PLAIN = re.compile(r"[\w./:@%+-]")
 _PS_TOKEN_START = " \t\r\n;&|(){}"
 _PS_JOIN_AFTER = _PS_TOKEN_START + "'\""  # a backtick after one of these starts a token: a closed quote included
 HINT = ("[the command continues a line (a backslash, or in PowerShell a backtick, before its newline): the guard "
@@ -1907,7 +1912,7 @@ def _bash_reading(text, join, depth=0, bare=False):
     A `<<` inside quotes is broken, so the line scanner does not take it for a here-document. With `join`, a
     backslash-newline outside single quotes is removed as Bash removes it, a backslash-CR-LF too (Git Bash does),
     and so is one in the body of a here-document whose delimiter is not quoted, before its end line is looked for.
-    With `bare`, a backslash before a letter outside quotes is removed too, as Bash removes it."""
+    With `bare`, a backslash outside quotes before a character of _BASH_PLAIN is removed too, as Bash removes it."""
     out, joins, pending = [], 0, []
     stack = [["cmd", 0]]  # contexts: cmd (with its open parentheses), dq, sq, ansi ($'...'), bq (`...`), arith
     # an arith frame opens at depth 0 on `$(`: the second `(` is counted as an open parenthesis, so `))` closes the
@@ -1933,7 +1938,7 @@ def _bash_reading(text, join, depth=0, bare=False):
                 out.append(ch)
                 i += 1
             else:
-                drop = bare and kind != "dq" and re.match("[A-Za-z]", text[i + 1:i + 2])
+                drop = bare and kind != "dq" and _BASH_PLAIN.match(text, i + 1)
                 out.append(text[i + 1 if drop else i:i + 2])
                 i += 2
             continue
