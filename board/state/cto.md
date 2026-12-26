@@ -4,7 +4,7 @@ Written only by the CTO, rewritten in place (STANDARD §8); history is in git. T
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-26 10:35 local, his page on the switch; handed over in place at 08:21, compacted and booted again at 10:33. **THE GOAL: the CEO works the new way in ATRIO itself; the main `/atrio` window about Monday 28 December, the release about the second week of January, both guesses, both told him.** THREE DIRECTIVES RULE (2026-12-25, read them whole): `-directive-use-2-10-first-complete-it-later.md`, `-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. A message of his is a thought unless it is the final word; "stop" always counts. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
+Last event covered: 2026-12-26 10:47 local, my own check, all at rest; his page on the switch is with him; handed over in place at 08:21, compacted and booted again at 10:33. **THE GOAL: the CEO works the new way in ATRIO itself; the main `/atrio` window about Monday 28 December, the release about the second week of January, both guesses, both told him.** THREE DIRECTIVES RULE (2026-12-25, read them whole): `-directive-use-2-10-first-complete-it-later.md`, `-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. A message of his is a thought unless it is the final word; "stop" always counts. Recorded are directives and, in one line, his answers to one clear question; meeting notes stay private. THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 ## First, after a boot
 1. **ONLY T-9, THE MAIN WINDOW, IS LEFT, AND IT WAITS FOR HIM.** Its page is taken (`-22/cto/124`, `/126`; made on 8660ffbc, all tests passed; private `team-engine/window-210/page.md`). HIS PAGE IS WITH HIM since 10:35: the private artifact "The switch to 2.10" (`5F8K7BmHQy8DS82a1Rsbd9`, copy in `window-210/ceo-page/`), CEO-56 to CEO-60, and I ask his day and hour. UNTIL THE WINDOW `main` CHANGES IN `board/` ONLY. The TL and the Architect rest until then.
@@ -43,7 +43,7 @@ Last event covered: 2026-12-26 10:35 local, his page on the switch; handed over 
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- No agent of mine runs. One timer in this window: 10:47 on 26 December, a look whether the TL and the Architect move (set again if this window was restarted).
+- No agent of mine runs. No timer: the 10:47 check found all of the preparation done and both roles at rest, so none was set again.
 - Briefs: `atrio-20261225-2`, `-1`, `atrio-20261224-2`, `-3`; `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent.
 
 ## Messages received, not yet handled
