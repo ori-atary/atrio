@@ -8,7 +8,7 @@ Last event covered: 2026-12-26 08:21 local, `-22/architect/225`; handed over in 
 
 ## First, after a boot
 1. **Before the main window come:** T-27 (the gauge says the hand-over line with a refusal; `issue/T-27-r2`, its last reader, the merge); T-8's second live run on Linux (start before 12:30 local on 26 December, or the sign-in renews itself first; limits `T-8/cto/2`; the first run: 23 of 24, not signed); T-9. If T-27 is not on `main` or the run has not passed by Sunday evening, I decide whether the window waits (`atrio-20261225-1/cto/24`).
-2. **The page for the main window is written** (private `team-engine/window-210/`: `page.md`, `edits.py`, `since-yes.md`), read whole by me, my answers are in (`-22/cto/120`). **MINE NEXT: start one fresh reader who wrote none of it,** no edits, hardest on the manual's lines and those marked STEP. The Architect's whole suite still runs on the copy; the page is made once more after T-27 and T-8. Then the HTML page for him, three questions: the words; his files (manual, `CLAUDE.md`, `NOTICE`); part 3 of `docs/trust.md` as a draft. Beside it, mine: CEO-9's words, the delete of `merged.tar`.
+2. **The page for the main window is written** (private `team-engine/window-210/`: `page.md`, `edits.py`, `since-yes.md`), read whole by me, my answers are in (`-22/cto/120`). **THE FRESH READER RUNS** (see "Work in flight"), no edits, hardest on the manual's lines and those marked STEP. The Architect's whole suite still runs on the copy; the page is made once more after T-27 and T-8. Then the HTML page for him, three questions: the words; his files (manual, `CLAUDE.md`, `NOTICE`); part 3 of `docs/trust.md` as a draft. Beside it, mine: CEO-9's words, the delete of `merged.tar`.
 3. **Accepted:** T-2, T-3, T-4, T-11, T-12, T-20, T-25. **On `main`, one proof missing:** T-1 (clicked choices), T-5 and T-7 (T-8's run), T-6 (the list `risky`), T-22 (false alarms, more days), T-24 (his key). The order: `tools/atrio_tasks.py queue`.
 4. **Tickets, mine:** T-17 (after the status meeting) and T-10 (the three bugs) have none. T-18 is collected; the Architect completes it after T-9, as a private file that I read and copy in (`board/tasks/` is closed to that seat). After 2.10: T-23, T-26, T-28, T-21. T-13 to T-16 and T-19 left 2.10: nobody begins them.
 5. **The status command:** at 07:50 I gave him a status (goal; since last evening; right now; left before he can start; what could move the date; waiting for him) and asked whether that is his order. His answer begins the meeting; private `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`.
@@ -43,7 +43,7 @@ Last event covered: 2026-12-26 08:21 local, `-22/architect/225`; handed over in 
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- No agent of mine runs. One timer in this window: 09:17 on 26 December, a look whether the TL and the Architect move (set again if this window was restarted).
+- **One agent of mine runs** (started 08:23 on 26 December): the fresh reader of the page for the main window (`atrio-cto-helper`, Opus); its answer comes to this window. One timer in this window: 09:17 on 26 December, a look whether the TL and the Architect move (set again if this window was restarted).
 - Briefs: `atrio-20261225-2`, `-1`, `atrio-20261224-2`, `-3`; `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent.
 
 ## Messages received, not yet handled
