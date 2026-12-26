@@ -3,12 +3,12 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26 01:38 UTC: **`main` is green on all three systems (6d3f7df0, T-6); compacted and booted again in place at 01:20 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. I may build a lane myself, in its worktree only, with a fresh reader for each head (CEO-37). The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-26 01:39 UTC: **`main` is green on all three systems (6d3f7df0, T-6); compacted and booted again in place at 01:20 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. I may build a lane myself, in its worktree only, with a fresh reader for each head (CEO-37). The engine is not adopted. Seat generation 3.
 
 **The hold on merges is off (`/cto/19`). The CEO is away. `.worktrees/t2-live` keeps an uncommitted probe that the guard does not let me delete (told to the CTO). The tickets: `board/tasks/`, the order in BACKLOG.md.**
 
 **NEXT, in this order:**
-1. **The row of merges,** one after the other: `<PY> tools/merge.py <branch> <full head> --brief <id> --on-github` in the background, on `origin`'s records (push the verdict first); read the exit code and the last lines before writing "merged". It searches for private text by itself; before a PUSH the search runs by hand: `<PY> tools/premerge.py private --head <sha>`. A merge may wait 45 minutes for GitHub's limit.
+1. **The row of merges,** one after the other: `<PY> tools/merge.py <branch> <full head> --brief <id> --on-github` in the background, on `origin`'s records (push the verdict first); read the exit code and the last lines before writing "merged". It searches for private text by itself; before a PUSH the search runs by hand: `<PY> tools/premerge.py private --head <sha>`.
    - IN today: T-1, T-2, T-3, T-4, T-5 (98223786), T-20 (2fda320a), T-24 (0b2f3935), T-12 (6c91bc32), T-6 (6d3f7df0), T-11, T-22 (33a96e21), short1, the mend for Linux and macOS, the Architect's docs commit b51006ee. Request 1's older records stay PRIVATE for good.
    - **The readers,** each `atrio-reviewer`, prompt: "Your review task: <frame>. Read it whole, with the files it names. <lens>. Your scratch folder: <scratchpad>/<name>. Your last message is the review itself, in the ANSWER form, header first." Frames in `<scratchpad>/tl/briefs/`:
    - Record ONE verdict a head (`rec.sh`), the other reader's answer kept in `<scratchpad>/tl/`. Merge order: T-7 (runs), T-8's part A. T-24's key result 1 on the real address needs the CEO's token.
@@ -56,10 +56,9 @@ Last event covered: 2026-12-26 01:38 UTC: **`main` is green on all three systems
 - Two branches that do not conflict in git can still break each other: T-24 took a function away that T-6's tests replace. Before a row of merges, run the later branch's tests on top of the earlier one.
 - While a merge run puts a commit on the newest base, do not push `main`.
 - A branch that may not go to GitHub is tested on Windows alone: say that price to the CTO before the merge, and find a way to run it on Linux here first (`/cto/16`).
-- After the second FAIL on one place, change the rule: fewer exceptions, not more forms. Held against one strict form, the meeting window's file patterns passed at once.
 - A live run finds what no reader can: a new field of a tool stopped every web search.
 - `git fetch`, `git log origin/main..main`, then the push in its own call; `[skip ci]` only on board-only pushes; commit by named path.
-- An idle window does not compact by itself: after a hand-over work on at once, never wait for it (7 hours lost, 2026-12-25). Never name the start program in a shell command: the Write tool. State file last (gate 1), stamp from `date -u`. `cd` into a worktree moves this window: go back.
+- After a hand-over work on at once: an idle window does not compact by itself (7 hours lost, 2026-12-25). After a second FAIL on one place a stricter rule, not one more case (T-8: the session's own end on record). Never name the start program in a shell command: the Write tool. State file last (gate 1), stamp from `date -u`. `cd` into a worktree moves this window: go back.
 
 ## Local procedures
 - Nobody but the merge tool asks GitHub's API; one call for a list of runs is fine.
