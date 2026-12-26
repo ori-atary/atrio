@@ -6,8 +6,8 @@ This file is public: name a file outside the repository by a placeholder, never 
 Last event covered: 2026-12-26 14:50 UTC, the CTO: T-21 is accepted; T-29 point 2 changed (CEO-63: yes; it stands in the ticket); after T-29 comes T-32, full and open (CEO-62: yes). Seat generation 4.
 
 ## In work
-- No agent runs, no merge is half-done.
-- **T-29** (`board/tasks/TE-1/T-29.md`, design `docs/consults/T-29.md`), taken 2026-12-26, in `.worktrees/T-29`: first the four trials, before any code; is one not as the design assumes, the task waits and the Architect mends the design. Risky: two readers.
+- No agent runs, no merge is half-done. **Next: T-32.**
+- **T-29 waits for the Architect** (`board/tasks/TE-1/T-29.md`, "The four trials"): two of the four are not as the design assumes. In `.worktrees/T-29` only the facts rows are committed, not pushed. When the design is mended: `take T-29`, then build. Risky: two readers.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
