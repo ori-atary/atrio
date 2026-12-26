@@ -5,7 +5,13 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. Nothing is half done.
 
-**Nothing is in work here.** T-35 is cut anew: private tickets/T-35.md, top part, sent to the CTO. A project with roles, a board and a gauge of its own needs a task of its own after T-18, and the gauge goes out in it; the two real set-ups are tasks of those projects; the move from old ATRIO words comes after the release, which then needs "an old project is told" and a line in the release note. **No name or detail of the two projects in this repository.** Waits for the CTO; then the full parts of the tasks the CTO wants next.
+**First, two things for the CTO** (order of 2026-12-26, evening):
+1. Look once at the output of the helper a599fc373362b9aa5 (its transcript, by a program that prints no value): was any VALUE of a key printed, or only names? One line to the CTO.
+2. T-39 (private) is taken up again, last paragraph of its file: can the simple forms be held, quotes and backslash read as the shell reads them, without refusing what passes today? The rest stays a named limit. The answer goes beside my first one in the private folder.
+
+**A rule from now on:** no helper gets a shell command to run on the CEO's two other projects or on the user's settings: file tools only, or I look myself.
+
+**T-35's new cut is accepted:** T-41 (a project is told), T-42 (a project with roles of its own); T-35 leaves 2.10; T-38 waits for T-41. The order stands in board/tasks/TE-1/TE-1.md. Their full parts come when the CTO asks; what must be in them: private tickets/T-35.md, top part. **No name or detail of the two projects in this repository.**
 
 **Accepted and full:** T-34, cut in two on my proposal: T-40 (the new pages of the board), then T-34 (the old forms go). T-39 (private) is answered: a named limit; whether it is dropped is the CTO's.
 
@@ -14,7 +20,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 **T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is open since the CEO's yes to CEO-62 and was going to a worker of the Team Lead's.
 - When T-32 is merged: convention 11 and finding A21.
 - In no task yet: the prose of `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
-- What the week of real use shows may change it (CEO-54). **No release before an old project is told** (proposed; until the CTO accepts it: not before T-35).
+- What the week of real use shows may change it (CEO-54). **No release before T-41 and T-42,** and the release note tells projects on 2.8 to stay there until they can be moved.
 
 **Then, mine from T-9:**
 - `docs/architecture.md`: conventions 1, 2, 3, 6 and 9 stand in `docs/trust.md` too. They leave `docs/architecture.md` once the CEO has gone through the trust page; part 3 of it is a draft until then.
