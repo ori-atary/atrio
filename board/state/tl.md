@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26: T-21 is built (31 working copies removed). The CTO: T-31 and T-9 are accepted; T-29 comes next. Seat generation 4.
+Last event covered: 2026-12-26 14:50 UTC, the CTO: T-21 is accepted; T-29 point 2 changed (CEO-63: yes; it stands in the ticket); after T-29 comes T-32, full and open (CEO-62: yes). Seat generation 4.
 
 ## In work
 - No agent runs, no merge is half-done.
