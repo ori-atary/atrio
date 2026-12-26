@@ -311,8 +311,9 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   - **A fault** of git (missing, slower than 3 seconds, a checkout it cannot read) is said once for each checkout. The
     line names the folders first, then the reasons; a folder with no room in it is named at a later stop. Such a
     checkout then counts as having nothing open, and the rest of the check goes on. Known limit: on Windows, when git itself has
-    started a child that holds its output open (such as a `core.fsmonitor` program), the 3 seconds do not end the wait;
-    the hook's own time limit does, and nothing is said.
+    started a child that holds its output open (such as a `core.fsmonitor` program), the 3 seconds do not end the wait:
+    it goes on until the child lets go. A child that does so within the hook's own time limit of 15 seconds is reported
+    as any slow git is; at one that holds on longer the hook is ended, and nothing is said.
     At most three checkouts are asked at one turn's end: first those with a write not yet asked about, the newest
     first. When there were more, the log holds a line `checkouts left`, and the others wait for a later turn.
   - **Named limits.** A file in the main checkout that only a shell command changed is not seen, nor is a worktree
