@@ -3,21 +3,21 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-26 15:45 local: this fresh window has started by the new page (guard test refused, booted passed), the Team Lead's too; T-31 and T-21 are full.
+Last event covered: 2026-12-26 15:50 local: the Architect's design of T-18 is accepted and cut into T-32, T-33, T-34, T-18, T-35, T-36; T-31 is in work.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself, today; then a faster road to the release.
 
 ## In work
 1. **T-9 is `built`,** set by hand so that `next` does not hand it out. Under its Result stands what is awaited before I accept it: three fresh role windows that have started, one small task that went the whole way.
 2. **The public check on 4524bfb1 is GREEN in every job** (run 51953221573, read at 15:34); it stands in T-9. The way back, if the words fail in use: private `team-engine/window-210/page.md`, part 5.
-3. **THE QUEUE:** T-31 (small, code: the proof that T-9 waits for), then T-21 (the regular cleanup); both are full since 15:45. T-10, "the three bugs", is NOT a repair, as this file said until then: it is the benchmark's run of three bugs with the new trio, a check of 2.10 that the CEO said yes to (`2026-12-25-go-for-2-10-as-a-whole.md`), and by the directive it comes after T-17. T-17 waits for the talk on the status command; T-29 after it. T-18 is completed by the Architect as a private file, which I read and copy into the ticket.
+3. **THE QUEUE:** T-31 (small, code: the proof that T-9 waits for), then T-21 (the regular cleanup); both are full since 15:45. T-10, "the three bugs", is NOT a repair, as this file said until then: it is the benchmark's run of three bugs with the new trio, a check of 2.10 that the CEO said yes to (`2026-12-25-go-for-2-10-as-a-whole.md`), and by the directive it comes after T-17. T-17 waits for the talk on the status command; T-29 after it. **T-32 is full but for `## Design`, left out on purpose until CEO-62 is answered;** on a yes add `docs/consults/T-18.md`, part A, there, and tell the Team Lead. No release before T-35. Before T-33 is full: ask the CEO once whether its templates need a go.
 4. **THE SUMMARY OF THE ROAD TO THE RELEASE,** which is on hold on his word (`2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`; about 3 or 4 January, a guess; he said that two weeks is far too long. Write it in his form (title, background, what, so what, now what), have a helper read it for gaps, show it whole, ask for "ship it". Nothing of it starts before.
 5. **Built, one proof missing:** T-1 (clicked choices), T-6 (the list `risky`, on since today), T-22 (false alarms, more days), T-24 (his key).
 6. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; `merged.tar` in the checkout's root; CEO-9's words.
 
 ## Waiting for
 - **The CEO, asked at 15:20:** do his other projects sit in the same VS Code window (the restart closes all in it)? Which of them gets 2.10 first (my advice: the smaller one)? Is the bar right: as correct as a lone session, clearly faster than the old ATRIO, 9 of 10 tasks what he meant?
-- **The CEO, when it suits him:** the order of the status of 07:50 (for T-17; private `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`); CEO-52 (the key) and CEO-53, both on the private page "One key for GitHub"; CEO-53 is named only there, never here. The hand-over question waits in his other project's CTO window. The next number is CEO-62.
+- **The CEO, when it suits him:** the order of the status of 07:50 (for T-17; private `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`); CEO-52 (the key) and CEO-53, both on the private page "One key for GitHub"; CEO-53 is named only there, never here. The hand-over question waits in his other project's CTO window. CEO-62 (may T-32 begin now?), asked on 2026-12-26. The next number is CEO-63.
 - **His other project's CTO:** a line on step 1 of the two savings, and a measurement after three working days.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 

@@ -4,7 +4,7 @@ tid: TE-1
 type: epic
 state: in work
 approved: [2026-12-25-directive-everything-is-a-task.md, 2026-12-25-directive-use-2-10-first-complete-it-later.md]
-tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-10, T-18]
+tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-10, T-32, T-33, T-34, T-18, T-35, T-36]
 made: 2026-12-25
 ---
 # TE-1: ATRIO 2.10
@@ -35,6 +35,7 @@ Before the CEO starts: T-5, T-6, T-12 (nearly done), then T-20, T-7, T-25, T-8, 
 ## Tasks without a ticket yet
 T-17 the status command (first its own meeting; what is approved of it stands in the third directive; the design of 2026-12-23: `docs/consults/atrio-20261222-22-5.md`); T-18 other projects get it; T-10 the three bugs (three tickets once somebody has looked). Each gets its must-haves before it comes among the next ten.
 T-5, T-7 and T-15 change the same file: never two Team Leads on them.
-No release between T-9 and T-18: in that time `main` holds the new standard beside the old templates.
+No release between T-9 and T-35: in that time `main` holds the new standard beside the old templates.
 T-25 was added by the CTO on 2026-12-25: T-9 cannot be green without it.
+T-18 was cut on 2026-12-26, on the Architect's design (`docs/consults/T-18.md`): T-32, T-33, T-34, then T-18, T-35, T-36. No release before T-35. Whether T-32 may begin before the week of real use is CEO-62.
 T-29 was added on 2026-12-26 on the CEO's word; its place after T-17 is the CTO's proposal, and the Architect's design comes first.
