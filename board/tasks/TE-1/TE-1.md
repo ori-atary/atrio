@@ -37,5 +37,5 @@ T-17 the status command (first its own meeting; what is approved of it stands in
 T-5, T-7 and T-15 change the same file: never two Team Leads on them.
 No release between T-9 and T-35: in that time `main` holds the new standard beside the old templates.
 T-25 was added by the CTO on 2026-12-25: T-9 cannot be green without it.
-T-18 was cut on 2026-12-26, on the Architect's design (`docs/consults/T-18.md`): T-32, T-33, T-34, then T-18, T-35, T-36. No release before T-35. Whether T-32 may begin before the week of real use is CEO-62.
+T-18 was cut on 2026-12-26, on the Architect's design (`docs/consults/T-18.md`): T-32, T-33, T-34, then T-18, T-35, T-36. No release before T-35. T-32 begins now, before the status command (CEO-62, yes).
 T-29 was added on 2026-12-26 on the CEO's word; its place after T-17 is the CTO's proposal, and the Architect's design comes first.
