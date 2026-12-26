@@ -90,6 +90,7 @@ all is as above. A value that is no day is refused, never read as absent. What w
 ```
 <python> -I tools/final_word.py directive <summary file>
 <python> -I tools/final_word.py directive <summary file> --meeting [--folder DIR] [--session ID]
+<python> -I tools/final_word.py directive <summary file> --private "<neutral title>"
 <python> -I tools/final_word.py answer "<the question>"
 ```
 
@@ -114,6 +115,17 @@ the transcript gives a part to another author (`textAuthors`). A message whose `
 `"promptSuggestionEnabled": false` in the project's `.claude/settings.json`, or with `--meeting` in that of the
 meeting's folder, because a suggestion that was taken over cannot be told apart there: in the VS Code panel that is
 every message, in the terminal one that waited while the role worked.
+
+**A private directive.** The CEO sees and approves the real summary, and only the record is neutral. With
+`--private "<neutral title>"`, and with `--meeting` too, all of the above is asked of the full summary. Its file lies
+outside the project (the CTO keeps it in the private folder, under the epic's number); one inside is refused. The record
+holds `private: yes`, the time, the prompt's id, `summary_sha256` of the full summary, the word (`ship it`, or
+`ship and its name` / `do and its name`), and as its text the neutral title and the line "The directive is held
+privately."; its file is named after the neutral title, which may not hold the summary's name, and `sha256` is the hash
+of the neutral text. The summary is copied nowhere. What the CEO typed after the word is still printed, as they typed
+it. Such a record brings in an epic with `private: yes`, whose objective is not compared, and no other epic. A single
+private task takes `from: repair: <in neutral words>` or such a record. A private answer is not recorded with `answer`:
+it goes into the private ticket.
 
 **An answer** is the CEO's next message after a question that stands word for word, as a whole sentence, in the last
 answer before it. It is recorded unchanged as `<date>-answer-<question>.md`, with no contract word; a message marked

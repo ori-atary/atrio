@@ -1,6 +1,8 @@
 """final_word.py (ticket T-29) over made-up transcripts: each refusal stands beside the near miss that passes."""
 import json
+import os
 import shutil
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -11,6 +13,7 @@ import atrio_paths
 import atrio_spend
 import atrio_tasks as at
 import final_word as fw
+import test_atrio_tasks as tickets
 
 SID = "aaaa-1111"
 START = datetime(2026, 1, 5, 10, 0, 0, tzinfo=timezone.utc)
@@ -730,3 +733,134 @@ def test_a_meeting_without_a_transcript(world, capsys, meeting):
     assert code == 2 and "no transcript of the session m2" in out and world.records() == [], out
     code, out = in_meeting(world, capsys, meeting, "--session", "m1")
     assert code == 0, out
+
+
+# -- a private directive: the CEO sees the real summary, the record is neutral ----------------------------------------
+
+SECRET = """# Executive summary: Zanzibar
+
+## What
+**Objective:** Move the quokka stores.
+
+**Key results:** (1) Every quokka is counted. (2) The move takes a day.
+
+## Now what
+Start with the narwhal room.
+"""
+SECRETS = ("zanzibar", "quokka", "narwhal")
+SEEN = said(10, "---\n\n" + SECRET + "\n---\n\nShall we?")
+NEUTRAL = "Tidy the back room"
+
+
+@pytest.fixture
+def private(tmp_path):
+    """The summary's file, beside the project and not in it; its folder's name starts as the project's does."""
+    path = tmp_path / "project-private" / "TE-1.md"
+    path.parent.mkdir()
+    path.write_bytes(SECRET.encode("utf-8"))
+    return path
+
+
+def hidden(world, capsys, path, *records, title=NEUTRAL, more=()):
+    world.transcript(list(records))
+    code, out = world.run(capsys, "directive", str(path), "--private", title, *more)
+    assert not [s for s in SECRETS if s in out.lower()], out
+    return code, out
+
+
+@pytest.mark.parametrize("words, kept", [
+    ("ship it", '"ship it"'), ("Ok, do it.", '"Ok, do it."'), ("ship Zanzibar", '"ship and its name"'),
+    ("yes, DO zanzibar, please!", '"do and its name"'),
+])
+def test_a_private_record_holds_no_word_of_the_summary(world, capsys, private, words, kept):
+    code, out = hidden(world, capsys, private, SEEN, typed(20, words))
+    assert code == 0, out
+    [path] = world.records()
+    text = path.read_bytes().decode("utf-8")
+    assert not [s for s in SECRETS if s in (text + path.name).lower()], text
+    assert path.name.endswith("-directive-tidy-the-back-room.md")
+    fields, body = at.read_record(text)
+    assert body == "# %s\n\nThe directive is held privately.\n" % NEUTRAL
+    assert (fields["private"], fields["kind"], fields["word"], fields["prompt"], fields["typed"]) == (
+        "yes", "directive", kept, "p20", stamp(20))
+    assert fields["summary_sha256"] == at.record_hash(SECRET) != fields["sha256"]
+    assert at.record_of(str(world.root), path.name, directive=True) == (body, None)
+
+
+def test_one_letter_of_the_private_summary_gives_another_hash(world, capsys, private):
+    changed = SECRET.replace("a day", "a dax")
+    private.write_bytes(changed.encode("utf-8"))
+    code, out = hidden(world, capsys, private, said(10, changed), typed(20, "ship it"))
+    assert code == 0, out
+    fields = at.read_record(world.records()[0].read_text(encoding="utf-8"))[0]
+    assert fields["summary_sha256"] == at.record_hash(changed) != at.record_hash(SECRET)
+
+
+def linked(link, to):
+    try:
+        os.symlink(to, link, target_is_directory=True)
+    except OSError:
+        if sys.platform != "win32":
+            raise
+        import _winapi
+        _winapi.CreateJunction(str(to), str(link))
+    return link
+
+
+def test_a_private_summary_file_inside_the_project_is_refused(world, capsys, tmp_path):
+    inside = world.put("papers/TE-1.md", SECRET)
+    for path in (inside, linked(tmp_path / "beside", inside.parent) / "TE-1.md"):
+        code, out = hidden(world, capsys, path, SEEN, typed(20, "ship it"))
+        assert code == 2 and "lies inside the project" in out and world.records() == [], out
+
+
+@pytest.mark.parametrize("records", [
+    (said(10, "Hello."), typed(20, "ship it")),
+    (SEEN, said(15, OTHER), typed(20, "ship it")),
+    (SEEN, typed(20, "maybe")),
+    (SEEN, typed(20, "ship Zanzibar, and the quokka too")),
+    (SEEN, typed(20, "ship Zanzibar", mayNotBeTyped=True)),
+    (SEEN, typed(20, "ship Zanzibar", sentAtMs=None)),
+    (SEEN, said(15, "And the narwhal?"), typed(20, "do it")),
+    (SEEN, typed(20, "ship it", origin=None)),
+])
+def test_no_refusal_of_a_private_summary_prints_a_word_of_it(world, capsys, private, records):
+    code, out = hidden(world, capsys, private, *records)
+    assert code == 2 and "REFUSED" in out and world.records() == [], out
+
+
+@pytest.mark.parametrize("text", [SECRET.replace("## Now what", "---\n## Now what"), "The quokka.\n"])
+def test_a_private_file_that_cannot_be_a_summary_is_not_quoted(world, capsys, private, text):
+    private.write_bytes(text.encode("utf-8"))
+    code, out = hidden(world, capsys, private, SEEN, typed(20, "ship it"))
+    assert code == 2 and "REFUSED" in out and world.records() == [], out
+
+
+@pytest.mark.parametrize("title, why", [("", "title is empty"), (" \n", "title is empty"),
+                                        ("The Zanzibar. move", "holds the summary's name")])
+def test_a_neutral_title_that_is_none(world, capsys, private, title, why):
+    code, out = hidden(world, capsys, private, SEEN, typed(20, "ship it"), title=title)
+    assert code == 2 and why in out and world.records() == [], out
+    code, out = hidden(world, capsys, private, SEEN, typed(20, "ship it"))
+    assert code == 0, out
+
+
+def test_a_private_word_from_the_meeting(world, capsys, private, meeting):
+    world.transcript([SEEN, typed(20, "ship Zanzibar"), typed(25, "and hurry")], session="m1", cwd=meeting)
+    code, out = hidden(world, capsys, private, said(1, "Hello."), more=("--meeting", "--folder", str(meeting)))
+    assert code == 0 and "and hurry" in out, out
+    assert "private: yes" in world.records()[0].read_text(encoding="utf-8")
+
+
+def test_the_private_record_brings_in_a_private_epic_and_no_other(world, capsys, private):
+    code, out = hidden(world, capsys, private, SEEN, typed(20, "ship it"))
+    assert code == 0, out
+    [path] = world.records()
+    board = tickets.World(world.root)
+    board.base()
+    world.put(".claude/atrio.json", json.dumps({**json.loads(tickets.records("board")), at.WORD_KEY: "2026-01-02"}))
+    for mark, fine in (("yes", True), ("no", False)):
+        board.put("TE-1/TE-1.md", tickets.epic(made=tickets.LATER, approved=path.name, state="in work", private=mark))
+        code, out = tickets.check(board, capsys)
+        assert (code == 0) == fine, out
+        assert fine or "does not stand word for word" in out, out

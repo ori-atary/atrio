@@ -4,6 +4,7 @@ Usage, in the main checkout, by the CTO's window:
 
     final_word.py directive <summary file>                          the word is in this window
     final_word.py directive <summary file> --meeting [--folder DIR] [--session ID]   ... in the meeting window
+    final_word.py directive <summary file> --private "<neutral title>"    ... on a private summary (with --meeting too)
     final_word.py answer "<the question>"                           the CEO's clear answer to one clear question
 
 `directive` writes `<records folder>/decisions/<date>-directive-<name>.md`: the summary unchanged, under a header with
@@ -21,6 +22,10 @@ that nobody wanted:
     while the role finished no other answer with text in between.
 
 What the CEO typed after the word is printed for the CTO to read, and not recorded: with --meeting the CTO never saw it.
+
+With `--private` all of this is wanted of the full summary, whose file lies outside the project, and the record is
+neutral: the given title and one line, with the full summary's hash in `summary_sha256`. Nothing that the program
+takes from the summary goes into the record, its name or the output.
 
 `answer` records the CEO's next message after the question, unchanged, as `<date>-answer-<question>.md`. It shows that
 the message came from the CEO, not that it was clear.
@@ -65,6 +70,7 @@ _PART = r"(?:executive[ \t]+summary|now[ \t]+what)(?![a-z0-9])"  # a summary's t
 _SUMMARY = re.compile(r"(?im)^(?:[^a-z\n]*(?:#|\*\*|__)[^a-z\n]*%(part)s"
                       r"|[^a-z\n]*%(part)s(?:[^a-z0-9\n]*$|[*_ \t]*:))" % {"part": _PART})
 _SMALL = r"(?:ok|yes|please)\b"
+_THREE = ("do it", "do this", "do that")  # the words that may answer what was said last
 _EDGE = r"^[ \t]*---[ \t]*$"  # the line that sets a summary off from other words in an answer
 
 # done: when the answer's last block was written; typed: when the CEO typed; None where the transcript does not say
@@ -220,16 +226,21 @@ def whole(summary):
                       re.M)
 
 
+def _core(said):
+    """(the message from its first word on that is not "ok", "yes" or "please", the same without those at its end)"""
+    text = _plain_words(said)
+    text = text[re.match(r"(?:%s[ .,!]*)*" % _SMALL, text).end():]
+    return text, re.sub(r"(?:[ .,!]*\b%s)*[ .,!]*\Z" % _SMALL, "", text)
+
+
 def said_word(message, name):
     """"any" (counts while no other summary is shown), "next" (only as the next message), "more" (the word and
     something besides), or None."""
-    text = _plain_words(message.text)
-    text = text[re.match(r"(?:%s[ .,!]*)*" % _SMALL, text).end():]
-    core = re.sub(r"(?:[ .,!]*\b%s)*[ .,!]*\Z" % _SMALL, "", text)
+    text, core = _core(message.text)
     name = _plain_words(name)
     named = ["ship " + name, "do " + name] if name else []
     words = {w: "any" for w in ["ship it"] + named}
-    words.update({w: "next" for w in ("do it", "do this", "do that")})
+    words.update({w: "next" for w in _THREE})
     if core in words:
         return "more" if message.extra else words[core]
     return "more" if any(re.match(re.escape(w) + r"(?!\w)", text) for w in words) else None
@@ -352,12 +363,21 @@ def _slug(text, fallback):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60].rstrip("-") or fallback
 
 
-def write_record(project, kind, name, body, message, marked=()):
-    """Write the record; return its path. Nothing is replaced."""
+def _without_name(said):
+    """The word as a private record holds it: the summary's name is as private as the summary."""
+    core = _core(said)[1]
+    return said if core in ("ship it",) + _THREE else "%s and its name" % core.split()[0]
+
+
+def write_record(project, kind, name, body, message, marked=(), private=None):
+    """Write the record; return its path. Nothing is replaced. `private` is the full summary that stays out of it."""
     today = datetime.date.today().isoformat()
     head = ["---", "date: %s" % today, "by: %s" % atrio_tasks.RECORD_BY, "kind: %s" % kind]
     if kind == "directive":
-        head.append("word: %s" % json.dumps(message.text, ensure_ascii=False))
+        word = message.text if private is None else _without_name(message.text)
+        head.append("word: %s" % json.dumps(word, ensure_ascii=False))
+    if private is not None:
+        head += ["private: yes", "summary_sha256: %s" % atrio_tasks.record_hash(private)]
     head += ["typed: %s" % message.typed.isoformat().replace("+00:00", "Z"), "prompt: %s" % message.ident]
     if marked:
         head.append("marked: not typed (%s)" % ", ".join(marked))
@@ -392,8 +412,21 @@ def window(project):
                       "integration branch" % branch)
 
 
-def directive(project, summary_file, meeting=False, folder=None, session=None):
+def _neutral(project, summary_file, title):
+    """The title of a private directive's record, checked with the place of the summary's file."""
+    title = " ".join(title.split())
+    if not title:
+        raise Refusal("the neutral title is empty")
+    inside = os.path.join(os.path.normcase(os.path.realpath(project)), "")
+    if os.path.normcase(os.path.realpath(summary_file)).startswith(inside):
+        raise Refusal("the file of a private summary lies inside the project, where it would be committed one day: move "
+                      "it to the private folder")
+    return title
+
+
+def directive(project, summary_file, meeting=False, folder=None, session=None, private=None):
     window(project)
+    title = None if private is None else _neutral(project, summary_file, private)
     with open(summary_file, "rb") as handle:
         try:
             summary = handle.read().decode("utf-8-sig").replace("\r\n", "\n")
@@ -421,7 +454,13 @@ def directive(project, summary_file, meeting=False, folder=None, session=None):
             raise Refusal("more than one meeting showed this summary: name one with --session, of %s"
                           % ", ".join(n for n, _ in fit))
         message, later = the_word(*fit[0][1], summary, folder)
-    return write_record(project, "directive", summary_name(summary), summary, message), later
+    name = summary_name(summary)
+    if title is None:
+        return write_record(project, "directive", name, summary, message), later
+    if name and re.search(r"(?<!\w)%s(?!\w)" % re.escape(_plain_words(name)), _plain_words(title)):
+        raise Refusal("the neutral title holds the summary's name, and the record is public: choose another title")
+    body = "# %s\n\nThe directive is held privately.\n" % title
+    return write_record(project, "directive", title, body, message, private=summary), later
 
 
 def answer(project, question):
@@ -448,6 +487,7 @@ def main(argv=None):
     one.add_argument("--meeting", action="store_true", help="the word was typed in the meeting window")
     one.add_argument("--folder", help="with --meeting: the meeting's folder")
     one.add_argument("--session", help="with --meeting: which of its sessions")
+    one.add_argument("--private", metavar="TITLE", help="the summary is private: record only this neutral title")
     one = subs.add_parser("answer", parents=[common], help="the answer to one clear question")
     one.add_argument("question")
     try:
@@ -462,7 +502,7 @@ def main(argv=None):
         if args.command == "answer":
             path = answer(project, args.question)
         else:
-            path, later = directive(project, args.summary, args.meeting, args.folder, args.session)
+            path, later = directive(project, args.summary, args.meeting, args.folder, args.session, args.private)
     except (Refusal, atrio_tasks.Stop) as refusal:
         print("REFUSED: %s" % refusal, file=sys.stderr)
         return EXIT_REFUSED
