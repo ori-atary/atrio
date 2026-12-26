@@ -5,14 +5,12 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. No helper and no background run is left.
 
-**First: T-39** (private; the CTO's order, 2026-12-26): the question stands in the private folder under its number, and so does my answer.
-
-**Then: the missing parts of T-34,** as for T-33: a private file tickets/T-34.md, its path to the CTO. Known for it: the merge tool's page goes to no project; T-33's template names its address at the release's tag (agreed).
+**Nothing is in work here.** T-39 (private) is answered, in the private folder under its number. T-34's missing parts are written: private tickets/T-34.md, sent to the CTO with five points, the first being two tasks in place of one (the new pages of the board, then the old forms go; 139 tests are touched, not 71).
 
 **T-29 and T-33 are accepted,** design and full ticket. With the CEO: CEO-68 (suggestions off in this project), CEO-69 (six sentences of T-33). On a no to CEO-68, point 8 at the end of docs/consults/T-29.md says what goes out. Dictation is not what sets the mark for a message that was not typed (the CTO looked); a tapped suggestion fits, unproven. Later T-38 (after T-35) needs a design; it changes nothing in T-32.
 
 **T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is open since the CEO's yes to CEO-62 and comes after T-29.
-- When T-32 is merged: convention 11 and finding A21. Before T-33 is taken: the list of lines in our role pages that are true only here. When T-34 is near: its area with the names of the tests.
+- When T-32 is merged: convention 11 and finding A21.
 - In no task yet: the prose of `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
 - What the week of real use shows may change it (CEO-54). **No release before T-35.**
 
@@ -57,6 +55,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - Next ids of mine, where an old thread goes on: `atrio-20261222-22/architect/234`, `seat/architect/93`. From the CTO `/cto/32` to `/cto/134` are handled.
 
 ## Lessons
+- A helper typed a refused command again in another spelling. Each brief now says: a refusal is an answer, use an allowed tool or leave it. I also told the CTO more than I had checked about it: try a report on the real case first.
 - A check that finds nothing is tried on a known-bad input first.
 - A scratch script gets a new name: an old one of the same name ran once.
 - A list of files made by hand missed two copies of `NOTICE`; the full test run found them. After a change of words, all tests run once.
