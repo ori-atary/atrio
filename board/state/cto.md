@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 00:13 local: "Live decisions" is shipped; T-46 (panel 0.9.0) is in work at the vscode TL, T-45 holds their wish (fixed words "brought back:"). The Team Lead's order after T-39: T-44, T-17, T-45, then `next`.
+Last event covered: 2026-12-27 00:13 local: CEO-71 is withdrawn, the number is fixed by me (T-10); "Live decisions" is shipped; T-46 (panel 0.9.0) is in work at the vscode TL, T-45 holds their wish (fixed words "brought back:"). The Team Lead's order after T-39: T-44, T-17, T-45, then `next`.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
@@ -14,12 +14,12 @@ Last event covered: 2026-12-27 00:13 local: "Live decisions" is shipped; T-46 (p
 4. **T-17, the status command,** is shipped and full (`docs/consults/T-17.md`).
    **Live decisions** are shipped: T-45 (full, after T-17 and T-44) and T-46 (the vscode TL, told to begin; published only on his yes; installed at a quiet moment, since it can end open Claude windows). Until T-45 is built: whoever brings a decision back by hand raises `rev`. **From now on I go through the open decisions at each acceptance and each answer** and drop or update what no longer fits; the sentence for my page goes into the next `/atrio` window.
 5. **The summary of the road to the release** (on hold on his word, `2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`. In his form; a helper reads it for gaps; shown whole; "ship it". The bar stands (CEO-66: a number for "clearly faster" is mine, before anything is measured); it waits for 2 above. The guess of 3 or 4 January is void, he knows; a new date comes with it; two weeks is far too long for him. The new-user test in a clean copy is out on his word ("Guide": both projects have roles already): the real projects by T-42 are the test. That is my reading; the summary shows it to him.
-6. **T-10, the test on the three bugs with 2.10** (CEO-70 yes; ticket written): the bench TL prepares it; their plan is private in the benchmark's folder, `personal/three-bugs-2-10.md`. **I tell them to start only when** T-39 and T-44 are merged (the practice, with the full commit id of `main`) and CEO-71, the number, is answered (the measured runs). The Architect reads the set-up once.
+6. **T-10, the test on the three bugs with 2.10** (CEO-70 yes; ticket written): the bench TL prepares it; their plan is private in the benchmark's folder, `personal/three-bugs-2-10.md`. **I tell them to start only when** T-39 and T-44 are merged (the practice, with the full commit id of `main`) (the measured runs follow the practice; the number is fixed in T-10: half). The Architect reads the set-up once.
 7. **Built, one proof missing:** T-1 (clicked choices), T-22 (false alarms, more days).
 8. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (his yes: CEO-6); three old briefs end or get a ticket before T-34: `atrio-20261224-3`, `atrio-20261225-1`, `atrio-20261225-2`.
 
 ## Waiting for
-- **The CEO:** CEO-71 (the number for "clearly faster": half of the old time; then I tell the bench TL) and CEO-53 (the old key file). On an answer: `atrio_asks.py take` or `close`, the record, the ticket.
+- **The CEO:** CEO-53 (the old key file; private). On an answer: `atrio_asks.py take` or `close`, the record, the ticket.
 - **The Architect:** nothing owed. T-41 and T-42 when they come near.
 - **The vscode TL:** T-46. **I owe them a line** when T-39 is merged (then they may start VS Code), and before and after the timed runs of T-10.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.

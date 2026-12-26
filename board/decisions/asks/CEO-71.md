@@ -4,11 +4,12 @@ id: CEO-71
 rev: 1
 short: what "clearly faster" means
 type: decision
-state: open
+state: withdrawn
 request: none
 blocks: yes
 private: no
 asked: 2026-12-26 23:52
+closed: 2026-12-27 00:13
 ---
 # What does "clearly faster" mean in your bar for the release?
 
@@ -27,3 +28,6 @@ The measured runs of the test on the three bugs (T-10).
 
 ## Goes on without it
 The preparation of the test, and all other work.
+
+## Answer
+Not needed as a question to the CEO: the CEO's answer to CEO-66 leaves it to the CTO to bring the number for "clearly faster" before anything is measured. The CTO has fixed it: at most half of the time the old ATRIO took on the same three bugs (T-10). The CEO, 2026-12-27: "clearly faster - remind me the context. if its not needed, remove it".

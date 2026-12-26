@@ -7,7 +7,6 @@ Refreshed: 2026-12-27 00:07 local. Last status: 2026-12-25 16:00 (the meeting in
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused. The CTO's messages to him end with these, those that block work first. Each is a file in `board/decisions/asks/`; a program writes this list from the files.
 
-- CEO-71 r1 (no request): What does "clearly faster" mean in your bar for the release? Options: (A) At most half of the time the old ATRIO took on the same three bugs, (B) Another number, which you say in the note. Recommended: At most half of the time the old ATRIO took on the same three bugs. So what: Your bar says: clearly faster than the old ATRIO, The number is fixed before anything is measured, so that nobody can bend it afterwards, The same team never takes the same time twice, so a small gain could be luck; it is more than luck can give, and you would feel it, Against it: it is strict, so a run that is a third faster would count as missed; The measured runs of the test on the three bugs (T-10); The preparation of the test, and all other work.
 - CEO-53 r1 (no request): A private question: see the CTO's window. So what: private.
 
 Whether the extensions were restarted, and the panel 0.8.0 is in, the CTO has not seen.
