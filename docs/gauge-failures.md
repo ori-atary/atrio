@@ -186,7 +186,8 @@ past a compaction's boundary, and a half-written last line is skipped.
   the state lock, and it waits also when the estimate is up to 6,000 tokens under an unsaid line: an estimate was too
   low by 5,100 at the worst ("How good it is", above). Further under a line it does not wait. A line
   that a real reading crosses, the call's own or where that is missing the newest before it, follows the refusal on a
-  new line, is logged (while a window boots, only after `booted`), and is not said again by the next tool hook; a
+  new line, is logged (while a window boots with the boot gate on, only after `booted`), and is not said again by the
+  next tool hook; a
   prompt says the hand-over line each time, as before. Where no line is due, no wait ran out and the reading had no
   fault, the state stays as the refusal saved it.
   Anything else the gauge has to say waits for a hook that carries it, the repeat of the hand-over line too.
