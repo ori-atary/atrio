@@ -6,8 +6,9 @@ This file is public: name a file outside the repository by a placeholder, never 
 Last event covered: 2026-12-26, T-29 merged at 8aa80402 and built; the CTO and the Architect are told. T-29 waits for the CTO's acceptance. Seat generation 4.
 
 ## In work
-- **T-39** (`board/tasks/single/T-39.md`, 2 x 1, risky, **private**: the rest lies in the private folder under its number, and so does all that is found): just taken, no branch yet. Its branch is never pushed before the merge; the merge runs with `--local-branch`, its tests on this machine.
-- T-29 is built and merged at 8aa80402, its worktree is gone; the result, what waits and what is open stand in `board/tasks/TE-1/T-29.md`. It is switched on nowhere: the key comes only after CEO-68 and a person's look in a panel window. No agent runs.
+- **T-39** (`board/tasks/single/T-39.md`, 2 x 1, risky, **private**: the ticket and the design lie in the private folder under its number, and so does all that is found): on `issue/T-39` in `.worktrees/T-39`, tests and code are written, not yet committed or read. Its branch is never pushed before the merge; the merge runs with `--local-branch`, its whole suite on this machine, at a quiet time and after one line to the other two roles.
+- **From the CTO, 2026-12-26, after T-29:** CEO-68 is answered (a suggested word that was taken over counts), so nobody needs to look at the panel's setting any more; T-43 changes `tools/final_word.py` once the Architect's design is in. CEO-69 is a yes: T-33 is free up to its merge. Order: T-39, then what `next` gives.
+- T-29 is built and merged at 8aa80402, its worktree is gone; the result, what waits and what is open stand in `board/tasks/TE-1/T-29.md`. It is switched on nowhere: the key comes after T-43. No agent runs.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
@@ -16,7 +17,6 @@ Last event covered: 2026-12-26, T-29 merged at 8aa80402 and built; the CTO and t
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 
 ## Waiting for
-- From the CEO, through the CTO: CEO-68, the key that switches suggested prompts off, in the project and in the meeting window (T-29).
 - T-24's key result 1 on the real address needs the CEO's token.
 - From the CEO, through the CTO: the go for Retro.
 
