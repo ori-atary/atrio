@@ -3,17 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26, the Architect's points 14 to 17 for T-29 (1c8df8ac). T-32 is built, merged at 53e1435b, and waits for the CTO's acceptance. Seat generation 4.
+Last event covered: 2026-12-26, T-29 merged at 8aa80402 and built; the CTO and the Architect are told. T-29 waits for the CTO's acceptance. Seat generation 4.
 
 ## In work
-- **T-29** (`board/tasks/TE-1/T-29.md`; the design `docs/consults/T-29.md`, points 9 to 13 are the newest), on `issue/T-29` in `.worktrees/T-29`, on `main` at bd8ebfa8, head d354e6a4, tree clean, **pushed**. A worker built it whole (`a851a24ea13c40d42`, ended); I read all of its code and mended two gaps of my own finding (a0c43b81): a shown summary stands between lines `---`, and an epic wants a directive, not an answer alone. **Left, in this order:**
-  1. The Architect's points 9, 10, 11 and 13 are built and tested (e3495a14).
-  2. The whole run of e3495a14 is green (9,529 passed, 57 skipped, twelve parts), and so is the public check of it (run 51985729423).
-  3. 8c9223cf: the first reader (`a1448ac380a3f0e1f`) passed it with one minor, the second (`a3d9c5043598a6f22`, on `fable`) said FAIL (`board/reviews/issue-T-29-8c9223cf-a3d9c504.md`). **All of it is mended in d354e6a4, pushed.** Now: the whole run of d354e6a4 in twelve parts and the public check; then the same second reader on the mends (`round: 3` of the ticket, its second), recorded with `record_review.py`; the first need not read again. **It passed (PASS-WITH-MINORS); the merge runs with `--on-github`: if it was broken off, ask the merge tool.** Its one finding goes into the result: a peer's message taken in during a turn does not move the time from which an answer counts. To the Architect with the last line: the reader's proposal for convention 3.
-  4. The result; merge with `--on-github`; `built`; one line to the Architect, who then adds the row in `docs/architecture.md`.
-  - For the result, from the worker: no old test was changed; it broke 18 checks one at a time and a test caught each; `check` on a copy of the live board with the key at 2026-12-27: no fault. Files added to `area`: `skills/atrio/tools/atrio_tasks.py`, `docs/notes/final-word.md`.
-  - The lines for the CEO's `/atrio` window stand in the ticket already, under "Lines for the window".
-  - For the result, not built: `atrio_meeting.py` must write the same key (a small task of its own, after the CEO's yes); a private epic would need a public record; `textAuthors` is not judged; `docs/architecture.md` does not list the program. A person must see in a panel window that the key stops the suggestions.
+- **Nothing is in work.** T-29 is built and merged at 8aa80402, its worktree is gone; the result, what waits and what is open stand in `board/tasks/TE-1/T-29.md`. It is switched on nowhere: the key comes only after CEO-68 and a person's look in a panel window. No agent runs.
+- **Next:** T-39 (`board/tasks/single/T-39.md`, size 2 x 1, risky), named by `next`; not taken yet.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
@@ -28,7 +22,7 @@ Last event covered: 2026-12-26, the Architect's points 14 to 17 for T-29 (1c8df8
 
 ## Decided, and where
 - What 2.10 is and what left it: `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `board/decisions/2026-12-25-directive-atrio-2-10.md`, `board/tasks/TE-1/TE-1.md`. ATRIO's own rules and releases need the CEO's second yes.
-- T-1 to T-9, T-11, T-12, T-20 to T-22, T-24, T-25, T-27, T-31, T-32: built, heads and results in their tickets. T-9, T-21 and T-31 are accepted. T-8's live proof: `board/reviews/signing-words-2.10-linux-20261226-run2.md`; its limit is accepted, `T-8/cto/3`.
+- T-1 to T-9, T-11, T-12, T-20 to T-22, T-24, T-25, T-27, T-29, T-31, T-32: built, heads and results in their tickets. T-9, T-21 and T-31 are accepted. T-8's live proof: `board/reviews/signing-words-2.10-linux-20261226-run2.md`; its limit is accepted, `T-8/cto/3`.
 - Older lanes, contracts, minutes: `board/briefs/<brief>/lanes.md`. The ids of all messages handled before 2.10's words: this file at 339b9127.
 - **Never pushed, for good:** every branch of the parked engine (There 0d3ecb9b, Never 505dc40b, Reply 44ea8c57 and 4c5d45ba, Owed 2298b6d1, Delivery 23a238a5; backup `<private>/team-engine/backup-20261224/`), request 1's older branches and records, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no figure of the benchmark goes into anything pushed. Nothing starts on the engine, and none of its tests runs on Windows.
 - **The bounds of the lab and the benchmark** (the CTO's and the bench TL's words): no lab run spends on the benchmark's key, only the CTO opens it, and no sign-in file is copied, moved or made. On the Linux machine only the folder of T-8's live run is ours; nobody lists, reads or starts anything else there. In the benchmark's repository I read only the one file named to me (`SIDE_C_NEEDS.md`). Nobody who builds, designs or reviews the engine sees a task or a result of the long test.
@@ -36,7 +30,7 @@ Last event covered: 2026-12-26, the Architect's points 14 to 17 for T-29 (1c8df8
 
 ## Known and written nowhere
 - **How the tests run here:** with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and `ATRIO_PUBLIC_CHECK=1`, in parts side by side: `-p tools.check_parts --part <i>/<n>` behind the profile's command. Twelve parts at once took 14 minutes on 2026-12-26 (20 cores, 9,354 passed, 57 skipped), ten took 28 while the machine was busy: twelve, in the background.
-- **Worktrees:** 15 older ones stay, each with its reason in the list in `board/tasks/single/T-21.md`; with them `T-29`. `T-31` is merged; this window stood in it until 2026-12-26, so it goes with T-37, the next cleanup. No branch is deleted, the local `ceo-trio` ones neither, until the CTO says so. `t2-live`: the guard did not let me delete its probe, no other way is tried.
+- **Worktrees:** 15 older ones stay, each with its reason in the list in `board/tasks/single/T-21.md`. `T-31` is merged; this window stood in it until 2026-12-26, so it goes with T-37, the next cleanup. No branch is deleted, the local `ceo-trio` ones neither, until the CTO says so. `t2-live`: the guard did not let me delete its probe, no other way is tried.
 - `tools/atrio_tasks.py` runs from a worktree with `--project <main checkout>` behind the command, not before it.
 - **Untracked files in the main checkout are not mine and are never committed as they are:** decision files (private: neither their names nor their numbers go anywhere), brief `atrio-20261222-24`, `docs/consults/atrio-20261222-20.md`, `merged.tar`, `.claude/settings.local.json.bak-*`.
 - **Outside the repository, keep and never publish:** `<scratch>/step0` (UNTOUCHED), `<scratch>/atrio-t8-live-20261226` and `-run2`, `atrio-guardquote28-private/`, `gg171-*`, `gq28-*`, `atrio-linux-*`, `atrio-signing-v272-*`, `atrio-named-*`, `atrio-meeting-proof/`, `atrio-guard-live/`.
@@ -61,4 +55,5 @@ Last event covered: 2026-12-26, the Architect's points 14 to 17 for T-29 (1c8df8
 - `[skip ci]` only on pushes that change `board/` alone. Name the head that a search or a reader read, always.
 - After a hand-over work on at once: an idle window does not compact by itself.
 - A worker's own list of what it did not build is where the holes are: of T-29's, one was a wrong yes. Read it against the ticket before any reader starts.
+- A guard on shell habits blocks a command that holds an explicit `git add <file>` and later `grep -A<n>`: keep staging in a command of its own.
 - An agent idle over five minutes with a long window is not woken for more than a small rest.
