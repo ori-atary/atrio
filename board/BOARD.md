@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 08:21 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 08:36 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
@@ -35,7 +35,7 @@ Done items are in `board/decisions/` and this file's history.
 | `T-24` | The merge tool can use the key of CEO-52 | On `main`, green; its first key result is seen once the key is there (CEO-52) |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`; T-5, T-6 and T-7 are switched off until the main window |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
-| `atrio-20261222-22` | The Architect's designs and the words of 2.10 | The page for the main window is written and read by the CTO; one fresh reader is next |
+| `atrio-20261222-22` | The Architect's designs and the words of 2.10 | The page for the main window is read by the CTO and a fresh reader, mended and taken; its last round follows T-27 and T-8 |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).
 
