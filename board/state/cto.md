@@ -43,7 +43,7 @@ Last event covered: 2026-12-26 09:15 local, `T-8/tl/13`; handed over in place. *
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- No agent of mine runs. One timer in this window: 09:17 on 26 December, a look whether the TL and the Architect move (set again if this window was restarted).
+- No agent of mine runs. One timer in this window: 10:47 on 26 December, a look whether the TL and the Architect move (set again if this window was restarted).
 - Briefs: `atrio-20261225-2`, `-1`, `atrio-20261224-2`, `-3`; `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent.
 
 ## Messages received, not yet handled
