@@ -3,9 +3,13 @@
 A window in which the CEO and the CTO think, one subject at a time, and in which nothing of the project can be
 changed. A program holds that, not a promise. The rest of the team works on meanwhile: only this window is tied.
 
-**Not yet proven live.** The program and its folder have tests, which feed the program by hand. What Claude Code
-itself does with the folder is read from its docs (25 December 2026) and stands here as designed until a live run has
-shown it.
+**Proven live on 25 December 2026,** in Claude Code on Windows, in runs without a person, with a made-up project and
+with permission questions switched off, the weakest setting. The settings alone, the program alone and both together
+were each tried: the project stayed the same byte for byte, no message went out or came in, and no process stayed.
+With the program's interpreter gone, or the program slower than its time limit, every call was refused. Reading,
+searching, a web page, a note, a picture and the reader for gaps worked. The record is the lane file of brief
+`atrio-20261225-2`. **Not yet seen:** a question with choices, since a run without a person has no such tool; a window
+opened by a person; macOS and Linux. What the page asks for (below) was made longer after that run.
 
 ## How to open it
 
@@ -47,7 +51,7 @@ Two layers, each meant to hold the project unchanged alone:
 | Allowed | Only |
 |---|---|
 | `Read`, `Grep`, `Glob` | no file of keys or logins, not the machine's page, no copy of the user's settings; see "Paths and searches" |
-| `WebSearch`, `AskUserQuestion`, `ToolSearch` | a question brings no answer of its own |
+| `WebSearch`, `AskUserQuestion`, `ToolSearch` | a search's `mode` is `standard` or `extended`; a question brings no answer of its own |
 | `WebFetch` | a public name; see "Web addresses" |
 | `Write` | in `papers/`, by the real path after links, and not into a repository there: `.md`, `.txt`, `.csv`, `.svg`, `.html`, `.mmd` |
 | `Agent` | the reader for gaps. It reads the project and the papers named `Executive summary ...`, plain files directly in `papers/`, and nothing else |
