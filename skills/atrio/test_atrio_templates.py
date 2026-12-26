@@ -551,7 +551,7 @@ def test_the_review_record_has_the_merge_tools_header_and_no_other():
     filled = dict(rec, brief="atrio-20261201-1", branch="issue/atrio-20261201-1-x", head="a" * 40,
                   verdict="PASS-WITH-MINORS")
     assert merge.read_verdict(filled)["verdict"] == "PASS-WITH-MINORS"
-    # from 2.10 on the reader's page names the verdicts, and the standard does not
+    # from 2.10 on the reader's page names all the verdicts, and the standard does not
     said = (ROOT / ".claude/agents/atrio-reviewer.md").read_text(encoding="utf-8") if WORDS_210 else STANDARD
     for word in ("PASS", "PASS-WITH-MINORS", "FAIL"):
         assert word in rec["verdict"] and word in lowered(said).upper()
