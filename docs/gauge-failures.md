@@ -186,13 +186,14 @@ past a compaction's boundary, and a half-written last line is skipped.
   the state lock, and it waits also when the estimate is up to 6,000 tokens under an unsaid line: an estimate was too
   low by 5,100 at the worst ("How good it is", above). Further under a line it does not wait. A line
   that a real reading crosses, the call's own or where that is missing the newest before it, follows the refusal on a
-  new line, is logged, and is not said again by the next tool hook; a prompt says the hand-over line each time, as
-  before. Where no line is due, no wait ran out and the reading had no fault, the state stays as the refusal saved it.
+  new line, is logged (while a window boots, only after `booted`), and is not said again by the next tool hook; a
+  prompt says the hand-over line each time, as before. Where no line is due, no wait ran out and the reading had no
+  fault, the state stays as the refusal saved it.
   Anything else the gauge has to say waits for a hook that carries it, the repeat of the hand-over line too.
 - **The other hooks** do not wait and do not estimate: the prompt, stop, pre-compact and session-start hooks and gate 2
   read as before. Gate 4 judges on the cycle's state, as before. A
-  line said with a refusal sets that state at once, so a spawn after it in the same reply can be refused one call
-  earlier than when the line had to wait for the next post-tool hook.
+  line said with a refusal sets that state at once, so a spawn after it, in the same reply or the next, can be
+  refused one call earlier than when the line had to wait for the next post-tool hook.
 
 **What stays open:**
 - A reply that streams on for longer than the bound: the line is said at a later call, one with the entry there, and
@@ -203,9 +204,10 @@ past a compaction's boundary, and a half-written last line is skipped.
   either. A line due there is said at a later call.
 - A call that a gate of the gauge and another hook refuse at the same time (a spawn that the role guard refuses too): the
   gauge counts its line as said, and the harness may show only the other hook's reason (`harness-facts.md`, open). The
-  hand-over line then comes at the next prompt or after a further 10,000 tokens.
-- An estimate more than 6,000 tokens too low, at a refused call: the hook does not wait, and the line comes at a later
-  call.
+  hand-over line then comes at the next prompt or after a further 10,000 tokens. The short-step line does not
+  come again while it counts as said.
+- An estimate more than 6,000 tokens under the line while the real size is over it, at a refused call: the hook does not
+  wait, and the line comes at a later call.
 - Two large reads in one reply are judged against the same room, and together can pass the line.
 - A prompt hook can still say a line from a reading one request old.
 - Above the hand-over line stand the hand-over room (16,000) and the reserve (20,000).
