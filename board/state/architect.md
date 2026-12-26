@@ -5,7 +5,10 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. No helper and no background run is left.
 
-**Nothing is in work here.** T-39 (private) is answered, in the private folder under its number. T-34's missing parts are written: private tickets/T-34.md, sent to the CTO with five points, the first being two tasks in place of one (the new pages of the board, then the old forms go; 139 tests are touched, not 71).
+**First, without hurry: the missing parts of T-35** (the CTO's order, 2026-12-26), as a private file tickets/T-35.md, its path to the CTO, in the form of T-33.md and T-34.md there. Look at its size once more: T-18 and T-34 both came out larger than thought, so count by a program or a helper before you judge. The design: docs/consults/T-18.md, part D. Not begun.
+- Known for it: T-33 leaves to it a role page without the part "This project" (its own words would be lost); a project whose roleopt.json lacks the key words is an old one (T-40 stops there); an old project runs its own copy of the check until it is moved; the gauge takes a state file with the eleven old headings; the values stand in .claude/atrio/roles.json.
+
+**Accepted and full:** T-34, cut in two on my proposal: T-40 (the new pages of the board), then T-34 (the old forms go). T-39 (private) is answered: a named limit; whether it is dropped is the CTO's.
 
 **T-29 and T-33 are accepted,** design and full ticket. With the CEO: CEO-68 (suggestions off in this project), CEO-69 (six sentences of T-33). On a no to CEO-68, point 8 at the end of docs/consults/T-29.md says what goes out. Dictation is not what sets the mark for a message that was not typed (the CTO looked); a tapped suggestion fits, unproven. Later T-38 (after T-35) needs a design; it changes nothing in T-32.
 
