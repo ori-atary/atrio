@@ -9,6 +9,7 @@ After 2.10:
 
 - T-23
 - T-26 two small points in the gauge from the hand-over's readers
+- T-28 the gauge speaks after a command that failed
 - T-21 old working copies and branches are cleared away
 
 Left 2.10 on 2026-12-25; each comes back only if it was missed in real use:
