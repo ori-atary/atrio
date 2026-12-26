@@ -19,7 +19,8 @@ that nobody wanted:
   - the whole message is `ship it`, `do it`, `do this`, `do that`, or `ship`/`do` and the summary's name, with
     "ok", "yes", "please" and a full stop, comma or exclamation mark; what the editor adds by itself is left out;
   - it was typed after the summary's answer was finished; `do it`, `do this`, `do that` as the next message, and only
-    while the role finished no other answer with text in between.
+    while the role said nothing else in between: no other answer with text, or with a question to be clicked, that may
+    have begun before the word.
 
 What the CEO typed after the word is printed for the CTO to read, and not recorded: with --meeting the CTO never saw it.
 
@@ -28,7 +29,9 @@ neutral: the given title and one line, with the full summary's hash in `summary_
 takes from the summary goes into the record, its name or the output.
 
 `answer` records the CEO's next message after the question, unchanged, as `<date>-answer-<question>.md`. It shows that
-the message came from the CEO, not that it was clear.
+the message came from the CEO, not that it was clear. It too is refused when another answer may have begun before it.
+
+A second record of the same name on the same day gets a number; the same one again is refused.
 
 Only this window's own file is read, so after `/clear` the summary is shown again. It commits nothing. The marks it
 reads are Claude Code's own and not in its docs (docs/harness-facts.md).
@@ -59,6 +62,7 @@ EXIT_OK, EXIT_ERROR, EXIT_REFUSED = 0, 1, 2
 NOT_TYPED = ("textNotTyped", "mayNotBeTyped", "hostSaysNotTyped", "mayBeFromLink")
 TYPED = "typed"  # the `promptSource` that rules out a taken-over suggestion; only the terminal was seen to write it
 SUGGESTIONS = "promptSuggestionEnabled"
+CLICKED = "AskUserQuestion"  # the tool that shows the CEO a question: said to them, though it is no text
 AUTHORS = "textAuthors"  # spans of a message's text blocks that another author wrote, not the person
 # a text block that the editor or the browser tool added, whole
 _ADDED = re.compile(r"\s*<(ide_[a-z_]+|browser_instruction)>.*</\1>\s*\Z", re.S)
@@ -73,8 +77,9 @@ _SMALL = r"(?:ok|yes|please)\b"
 _THREE = ("do it", "do this", "do that")  # the words that may answer what was said last
 _EDGE = r"^[ \t]*---[ \t]*$"  # the line that sets a summary off from other words in an answer
 
-# done: when the answer's last block was written; typed: when the CEO typed; None where the transcript does not say
-Answer = collections.namedtuple("Answer", "text done")
+# begun: a time before which the answer cannot have begun, done: when its last block was written; typed: when the CEO
+# typed; None where the transcript does not say
+Answer = collections.namedtuple("Answer", "text begun done")
 Message = collections.namedtuple("Message", "text extra typed recorded ident marks by_hand")
 
 
@@ -151,8 +156,9 @@ def _message(record):
 
 
 def read_session(path):
-    """(the role's answers, the messages a person sent), each in the file's order."""
+    """(the role's answers that said something, the messages a person sent), each in the file's order."""
     answers, messages = collections.OrderedDict(), []
+    before = None  # the time of the last record that went to the role: its next answer cannot have begun earlier
     try:
         for n, record in atrio_spend.read_records(path, strict=True):
             if record.get("isSidechain"):
@@ -161,20 +167,29 @@ def read_session(path):
                 message = _message(record)
                 if message is not None:
                     messages.append(message)
+                if message is not None or record.get("type") == "user":
+                    before = atrio_spend.parse_time(record.get("timestamp"))
                 continue
             body = record.get("message")
             if not isinstance(body, dict):
                 continue
             blocks = body.get("content")
-            answer = answers.setdefault(body.get("id") or n, {"texts": [], "times": []})
+            # a block's time is that of its end, so the answer may have begun as early as `before`
+            answer = answers.setdefault(str(body["id"]) if body.get("id") else n,
+                                        {"texts": [], "times": [], "begun": before, "said": False})
             answer["times"].append(atrio_spend.parse_time(record.get("timestamp")))
             for block in blocks if isinstance(blocks, list) else []:
-                if isinstance(block, dict) and block.get("type") == "text" and isinstance(block.get("text"), str):
+                if not isinstance(block, dict):
+                    continue
+                if block.get("type") == "text" and isinstance(block.get("text"), str):
                     answer["texts"].append(block["text"])
+                    answer["said"] = answer["said"] or bool(block["text"].strip())
+                elif block.get("type") == "tool_use" and block.get("name") == CLICKED:
+                    answer["said"] = True
     except (OSError, ValueError, MemoryError):
         raise Refusal("the transcript %s cannot be read to its end: run this again" % os.path.basename(path)) from None
-    said = [Answer("\n".join(a["texts"]).replace("\r\n", "\n"), None if None in a["times"] else max(a["times"]))
-            for a in answers.values() if a["texts"]]
+    said = [Answer("\n".join(a["texts"]).replace("\r\n", "\n"), a["begun"],
+                   None if None in a["times"] else max(a["times"])) for a in answers.values() if a["said"]]
     return said, messages
 
 
@@ -281,9 +296,10 @@ def _when(message):
 
 
 def _said_since(answers, showing, typed):
-    """Whether the role finished another answer between `showing` and `typed`; one without a time counts, in doubt."""
+    """Whether another answer after `showing` may have begun before `typed`: its first words may stand on the screen
+    long before it is finished. Where that time is not known it counts, in doubt."""
     later = answers[next(n for n, a in enumerate(answers) if a is showing) + 1:]
-    return any(a.text.strip() and (a.done is None or a.done < typed) for a in later)
+    return any(a.begun is None or a.begun < typed for a in later)
 
 
 def the_word(answers, messages, summary, window_folder):
@@ -349,6 +365,9 @@ def the_answer(answers, messages, question):
     if any(m.typed is None for m in after):
         raise Refusal("the transcript does not say when it was typed: ask once more")
     first = min(after, key=lambda m: m.typed)
+    if _said_since(answers, asked, first.typed):
+        raise Refusal("another answer of yours may have begun before the CEO typed, so the message may answer that: "
+                      "ask the question once more, as the last thing you say")
     if first.extra or not first.text.strip():
         raise Refusal("the message holds no text, or more than text, so it cannot be recorded unchanged")
     if first.text.lstrip().startswith("<command-"):
@@ -369,6 +388,24 @@ def _without_name(said):
     return said if core in ("ship it",) + _THREE else "%s and its name" % core.split()[0]
 
 
+def _free_name(folder, stem, same):
+    """The first file name free for this record: a mended summary keeps its title. `same` are the fields by which the
+    last record of that name would be this one."""
+    file, last, number = stem + ".md", None, 1
+    while os.path.lexists(os.path.join(folder, file)):
+        last, number = file, number + 1
+        file = "%s-%d.md" % (stem, number)
+    if last is not None:
+        try:
+            with open(os.path.join(folder, last), "rb") as handle:
+                fields = atrio_tasks.read_record(handle.read().decode("utf-8-sig"))[0] or {}
+        except (OSError, UnicodeError):
+            fields = {}
+        if all(fields.get(key) == value for key, value in same.items()):
+            raise Refusal("this is recorded already, in %s" % last)
+    return file
+
+
 def write_record(project, kind, name, body, message, marked=(), private=None):
     """Write the record; return its path. Nothing is replaced. `private` is the full summary that stays out of it."""
     today = datetime.date.today().isoformat()
@@ -383,17 +420,23 @@ def write_record(project, kind, name, body, message, marked=(), private=None):
         head.append("marked: not typed (%s)" % ", ".join(marked))
     head += ["sha256: %s" % atrio_tasks.record_hash(body), "---"]
     text = "\n".join(head) + "\n" + body
-    file = "%s-%s-%s.md" % (today, kind, _slug(name, "summary" if kind == "directive" else "question"))
+    folder = os.path.join(project, *atrio_asks.records_folder(project).split("/"), "decisions")
+    same = {"sha256": atrio_tasks.record_hash(body)}
+    if private is not None:
+        same["summary_sha256"] = atrio_tasks.record_hash(private)
+    file = _free_name(folder, "%s-%s-%s" % (
+        today, kind, _slug(name, "summary" if kind == "directive" else "question")), same)
     named = [n for n, line in enumerate([file] + text.split("\n")) if record_review.names_a_user(line)]
     if named:
         raise Refusal("the record would hold this machine's user name, or what may be a path into a user's folder "
                       "(line %s of it; 0 is its name), and the board is public: take it out, show it again and ask "
                       "once more" % ", ".join(map(str, named)))
-    path = os.path.join(project, *atrio_asks.records_folder(project).split("/"), "decisions", file)
+    path = os.path.join(folder, file)
     try:
         atrio_asks._write(path, text.encode("utf-8"), new=True)
     except FileExistsError:
-        raise Refusal("there is a file of that name already, and no record is replaced: %s" % file) from None
+        raise Refusal("another file took the name %s just now, and no record is replaced: run this again"
+                      % file) from None
     except UnicodeEncodeError:
         raise Refusal("the text holds a character that cannot be written as UTF-8") from None
     return path

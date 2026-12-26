@@ -84,8 +84,9 @@ all is as above. A value that is no day is refused, never read as absent. What w
   `repair: <what was promised>`. `queue` shows a repair in brackets after the title, so that the CEO sees what came in
   without their word. No program can judge whether it is one;
 - `check` names what is missing, `take`, `next` and `queue` pass the ticket or the epic's tasks over, and
-  `new epic --approved` takes no other file. Work already in work goes on: `wait`, `built`, `pause` and `go` do not
-  look at it.
+  `new epic --approved` takes no other file. Work already in work goes on: `wait`, `pause`, `go` and `built` for a
+  task do not look at it. `built` for an epic that has no such record is refused, and a task of such an epic that was
+  put down with `wait` is not taken up again before the record is there.
 
 ```
 <python> -I tools/final_word.py directive <summary file>
@@ -97,24 +98,27 @@ all is as above. A value that is no day is refused, never read as absent. What w
 The CTO runs it in their own window, right after the word. It reads what the CEO typed from that window's own
 transcript, or with `--meeting` from the meeting window's (`docs/meeting.md`), and writes nothing when in doubt.
 
-**A summary** is a text with a title `Executive summary` or a part `Now what`: a line whose first words these are,
-as a heading or a bold line, or as a plain line that ends there or goes on with a colon. Numbers, marks and closing
-signs around them do not matter; "Now what? We wait." in the middle of talk is none. The file's text must stand whole in one answer in the chat, equal but for blanks, with a line `---`
-before and after it where the answer says anything else, so that a version with only a line added is another summary.
-It holds no such line itself, and no other summary may have been shown after it. `directive` writes
-`<date>-directive-<name>.md`: a header (the word as typed, when, the prompt's id, a hash) and the summary unchanged.
+**A summary** is a text with a title `Executive summary` or a part `Now what`: a line whose first words these are, as a
+heading or a bold line, or as a plain line that ends there or goes on with a colon. Numbers, marks and closing signs
+around them do not matter; "Now what? We wait." in the middle of talk is none. The file's text must stand whole in one
+answer in the chat, equal but for blanks, with a line `---` before and after it where the answer says anything else, so
+that a version with only a line added is another summary. It holds no such line itself, and no other summary may have
+been shown after it. `directive` writes `<date>-directive-<name>.md`: a header (the word as typed, when, the prompt's
+id, a hash) and the summary unchanged. A mended summary with the same name on the same day gets a number behind it; the
+same one again is refused.
 
-**The word** is the whole message: `ship it`, `do it`, `do this`, `do that`, or `ship` or `do` and the summary's name, which only a title
-`Executive summary: <name>` gives.
-Capitals, a full stop, a comma, an exclamation mark, "ok", "yes" and "please" do not matter; with a question mark it is
-talk. It is typed after the summary's answer was
-finished. `ship it` and the word with the name count after questions in between; `do it`, `do this` and `do that` only
-as the CEO's next message, and only when no other answer of the CTO's with text was finished between the summary and the
-word: after "shall I?" a "do it" answers that question. A message marked as suggested or not typed is refused, and so is one of whose own words
-the transcript gives a part to another author (`textAuthors`). A message whose `promptSource` is not `typed` also wants
-`"promptSuggestionEnabled": false` in the project's `.claude/settings.json`, or with `--meeting` in that of the
-meeting's folder, because a suggestion that was taken over cannot be told apart there: in the VS Code panel that is
-every message, in the terminal one that waited while the role worked.
+**The word** is the whole message: `ship it`, `do it`, `do this`, `do that`, or `ship` or `do` and the summary's name,
+which only a title `Executive summary: <name>` gives. Capitals, a full stop, a comma, an exclamation mark, "ok", "yes"
+and "please" do not matter; with a question mark it is talk. It is typed after the summary's answer was finished.
+`ship it` and the word with the name count after questions in between; `do it`, `do this` and `do that` only as the CEO's next
+message, and only when the CTO said nothing else between the summary and the word: after "shall I?" a "do it" answers
+that question. Another answer with text, or with a question to be clicked, counts as said as soon as it may have begun,
+which is after the last thing that went into it: a tool's result or a message. A message marked as suggested or not
+typed is refused, and so is one of whose own words the transcript gives a part to another author (`textAuthors`). A
+message whose `promptSource` is not `typed` also wants `"promptSuggestionEnabled": false` in the project's
+`.claude/settings.json`, or with `--meeting` in that of the meeting's folder, because a suggestion that was taken over
+cannot be told apart there: in the VS Code panel that is every message, in the terminal one that waited while the role
+worked.
 
 **A private directive.** The CEO sees and approves the real summary, and only the record is neutral. With
 `--private "<neutral title>"`, and with `--meeting` too, all of the above is asked of the full summary. Its file lies
@@ -128,15 +132,18 @@ private task takes `from: repair: <in neutral words>` or such a record. A privat
 it goes into the private ticket.
 
 **An answer** is the CEO's next message after a question that stands word for word, as a whole sentence, in the last
-answer before it. It is recorded unchanged as `<date>-answer-<question>.md`, with no contract word; a message marked
-as not typed counts, and the record says so.
+answer before it, and no other answer may have begun before that message. It is recorded unchanged as
+`<date>-answer-<question>.md`, with no contract word; a message marked as not typed counts, and the record says so.
 
-Named limits. After `/clear` the summary is shown again. The hash shows a changed record, not one that was made up
-whole, and a shell can write any file: this stops slips. A `made:` written by hand into the past is believed. A later
-version of a summary is known only by its title or its `Now what`. A word stays good although a later message takes it
-back: the program prints what the CEO typed after the word, and the CTO reads it before going on. The marks of a transcript are not
-in Claude Code's docs (`docs/harness-facts.md`): when they change, every word is refused, and the way back is to take
-the key out. `final_word.py` is not among the files that `/atrio` copies into another project.
+Named limits. **It is untried whether `promptSuggestionEnabled` stops the suggestions in the VS Code panel:** a project
+whose roles run there sets `final_word_from` only after a person has seen that it does (`docs/harness-facts.md`), for
+otherwise a suggested "ship it" that was taken over would pass. After `/clear` the summary is shown again. The hash
+shows a changed record, not one that was made up whole, and a shell can write any file: this stops slips. A `made:`
+written by hand into the past is believed. A later version of a summary is known only by its title or its `Now what`. A
+word stays good although a later message takes it back: the program prints what the CEO typed after the word, and the
+CTO reads it before going on. The marks of a transcript are not in Claude Code's docs (`docs/harness-facts.md`): when
+they change, every word is refused, and the way back is to take the key out. `final_word.py` is not among the files that
+`/atrio` copies into another project.
 
 ## Check and show
 

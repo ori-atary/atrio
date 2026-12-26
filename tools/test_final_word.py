@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import atrio_guard
 import atrio_meeting
 import atrio_paths
 import atrio_spend
@@ -67,6 +68,12 @@ def queued(at_, text, delivered, kind="human", **more):
     attachment.update(more)
     return {"type": "attachment", "timestamp": stamp(delivered), "entrypoint": "claude-vscode",
             "attachment": attachment}
+
+
+def tool_result(at_):
+    """What a tool gave back; the role's next answer begins after it."""
+    return {"type": "user", "timestamp": stamp(at_), "message": {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": "t", "content": "done"}]}}
 
 
 SHOWN = said(10, "I believe I understand.\n\n---\n\n" + SUMMARY + "\n---\n\nShall we do this?")
@@ -149,6 +156,7 @@ def test_the_record_holds_the_summary_unchanged_and_the_word_as_typed(world, cap
     text = written(world, capsys, SHOWN, typed(20, "Ship it."))
     [path] = world.records()
     assert path.name.endswith("-directive-label-the-shelves.md")
+    assert atrio_guard._DIRECTIVE_NAME.match(path.name)  # so the guard lets nobody write one by hand
     fields, body = at.read_record(text)
     assert body == SUMMARY
     assert (fields["kind"], fields["word"], fields["prompt"], fields["typed"]) == (
@@ -165,7 +173,8 @@ def test_the_contract_words_pass(world, capsys, words):
 
 @pytest.mark.parametrize("words", ["maybe we should do this", "do not ship it", "sounds good", "yes", "ok",
                                    "ship this", "ship Label the floor", "lets ship it", "shipit",
-                                   "<pasted_content>ship it</pasted_content>", "/ship it", "!ship it", "ok? ship it"])
+                                   "<pasted_content>ship it</pasted_content>", "/ship it", "!ship it", "ok? ship it",
+                                   "no. ship it", "not, ship it"])
 def test_talk_is_no_word(world, capsys, words):
     refused(world, capsys, "no message of the CEO's", SHOWN, typed(20, words))
 
@@ -306,10 +315,79 @@ def test_do_label_the_shelves_after_another_answer_is_a_word(world, capsys):
     (SHOWN, {"type": "assistant", "timestamp": stamp(15), "message": {"id": "tool", "content": [
         {"type": "tool_use", "id": "t", "name": "Read", "input": {}}]}}),
     (SHOWN, said(15, " \n")),
-    (SHOWN, said(25, ASKS)),
+    (SHOWN, tool_result(21), said(25, ASKS)),
 ])
 def test_do_it_with_the_summary_in_the_last_answer(world, capsys, records):
     written(world, capsys, *records, typed(20, "do it"))
+
+
+@pytest.mark.parametrize("begun", [
+    (said(15, "One thing more.", ident="long"), said(30, ASKS, ident="long")),
+    (said(30, ASKS),),  # one block, whose time is that of its end
+    (tool_result(19), said(30, ASKS)),
+])
+def test_do_it_while_another_answer_is_being_written(world, capsys, begun):
+    """Its beginning may stand on the screen already, so the word may answer that."""
+    refused(world, capsys, "only while nothing else was said", SHOWN, *begun, typed(20, "do it"))
+
+
+def test_do_it_before_the_next_answer_began(world, capsys):
+    long = (said(25, "One thing more.", ident="long"), said(30, ASKS, ident="long"))
+    written(world, capsys, SHOWN, tool_result(21), *long, typed(20, "do it"))
+
+
+def test_do_it_and_the_answer_to_it(world, capsys):
+    """The usual course: the program runs in the answer that follows the word, as text or as a message taken in."""
+    written(world, capsys, SHOWN, typed(20, "do it"), said(25, "I record it."))
+
+
+def test_do_it_taken_in_during_the_turn_and_the_answer_to_it(world, capsys):
+    written(world, capsys, SHOWN, tool_result(19), queued(20, "do it", 21), said(25, "I record it."))
+
+
+def test_do_it_after_a_question_to_be_clicked(world, capsys):
+    asked = {"type": "assistant", "timestamp": stamp(15), "message": {"id": "ask", "content": [
+        {"type": "tool_use", "id": "t", "name": "AskUserQuestion", "input": {"questions": []}}]}}
+    refused(world, capsys, "only while nothing else was said", SHOWN, asked, typed(20, "do it"))
+    written(world, capsys, SHOWN, asked, typed(20, "ship it"))
+
+
+@pytest.mark.parametrize("ident", [["a"], {"a": 1}, 7])
+def test_an_answer_with_an_odd_id_is_read_all_the_same(world, capsys, ident):
+    odd = said(5, "Hello.")
+    odd["message"]["id"] = ident
+    written(world, capsys, odd, SHOWN, typed(20, "ship it"))
+
+
+def test_a_queued_message_is_typed_only_when_its_own_mark_says_so(world, capsys):
+    world.settings({})
+    outer = dict(queued(20, "ship it", 25), promptSource="typed")
+    refused(world, capsys, "not marked as `typed`", SHOWN, outer)
+    written(world, capsys, SHOWN, queued(20, "ship it", 25, promptSource="typed"))
+
+
+def test_a_mended_summary_of_the_same_name_gets_a_number(world, capsys):
+    written(world, capsys, SHOWN, typed(20, "ship it"))
+    mended = SUMMARY.replace("floor plan", "roof")
+    world.put("papers/summary.md", mended)
+    code, out = directive(world, capsys, SHOWN, typed(20, "ship it"), said(30, mended), typed(40, "ship it"))
+    assert code == 0, out
+    first, second = sorted(world.records(), key=lambda p: len(p.name))
+    assert second.name == first.name[:-len(".md")] + "-2.md" and atrio_guard._DIRECTIVE_NAME.match(second.name)
+    assert at.record_of(str(world.root), first.name)[0] == SUMMARY
+    assert at.record_of(str(world.root), second.name)[0] == mended
+    code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"))
+    assert code == 2 and "recorded already" in out and second.name in out and len(world.records()) == 2, out
+
+
+def test_an_answer_while_the_next_one_is_being_written_is_none(world, capsys):
+    asked = said(10, "Shall the door be blue?")
+    long = [said(25, "One thing more.", ident="long"), said(30, "Shall I delete the plan?", ident="long")]
+    world.transcript([asked, *long, typed(20, "yes")])
+    code, out = world.run(capsys, "answer", "Shall the door be blue?")
+    assert code == 2 and "may have begun" in out and world.records() == [], out
+    world.transcript([asked, tool_result(21), *long, typed(20, "yes")])
+    assert world.run(capsys, "answer", "Shall the door be blue?")[0] == 0
 
 
 def test_do_it_after_an_answer_whose_time_is_not_known(world, capsys):
@@ -317,6 +395,13 @@ def test_do_it_after_an_answer_whose_time_is_not_known(world, capsys):
     del unknown["timestamp"]
     refused(world, capsys, "only while nothing else was said", SHOWN, unknown, typed(20, "do it"))
     written(world, capsys, SHOWN, unknown, typed(20, "ship it"))
+
+
+def test_do_it_when_it_is_not_known_when_the_next_answer_began(world, capsys):
+    unknown = tool_result(21)
+    del unknown["timestamp"]
+    refused(world, capsys, "only while nothing else was said", SHOWN, unknown, said(25, ASKS), typed(20, "do it"))
+    written(world, capsys, SHOWN, tool_result(21), said(25, ASKS), typed(20, "do it"))
 
 
 def test_the_name_counts_after_a_question(world, capsys):
@@ -500,7 +585,7 @@ def test_what_would_be_public_is_refused(world, capsys, line):
 def test_a_directive_is_never_replaced(world, capsys):
     text = written(world, capsys, SHOWN, typed(20, "ship it"))
     code, out = directive(world, capsys, SHOWN, typed(20, "ship it"), typed(30, "ship it"))
-    assert code == 2 and "there is a file of that name" in out, out
+    assert code == 2 and "recorded already" in out, out
     assert world.records()[0].read_bytes().decode("utf-8") == text
 
 
@@ -794,6 +879,17 @@ def test_one_letter_of_the_private_summary_gives_another_hash(world, capsys, pri
     assert code == 0, out
     fields = at.read_record(world.records()[0].read_text(encoding="utf-8"))[0]
     assert fields["summary_sha256"] == at.record_hash(changed) != at.record_hash(SECRET)
+
+
+def test_a_mended_private_summary_under_the_same_neutral_title_gets_a_number(world, capsys, private):
+    assert hidden(world, capsys, private, SEEN, typed(20, "ship it"))[0] == 0
+    assert hidden(world, capsys, private, SEEN, typed(20, "ship it"))[0] == 2 and len(world.records()) == 1
+    changed = SECRET.replace("a day", "a week")
+    private.write_bytes(changed.encode("utf-8"))
+    code, out = hidden(world, capsys, private, SEEN, said(30, changed), typed(40, "ship it"))
+    assert code == 0 and len(world.records()) == 2, out
+    second = at.read_record(max(world.records(), key=lambda p: len(p.name)).read_text(encoding="utf-8"))[0]
+    assert second["summary_sha256"] == at.record_hash(changed)
 
 
 def linked(link, to):

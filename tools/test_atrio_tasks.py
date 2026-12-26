@@ -1595,6 +1595,15 @@ def test_an_epic_from_the_day_on_wants_the_record(world, capsys, when):
     assert check(world, capsys)[0] == 0, check(world, capsys)[1]
 
 
+def test_a_dropped_single_task_is_not_asked(world, capsys):
+    world.base()
+    with_key(world)
+    world.put("single/T-2.md", task("T-2", helps="none", made=LATER, state="dropped"))
+    assert "T-2: from" not in check(world, capsys)[1]
+    world.put("single/T-2.md", task("T-2", helps="none", made=LATER))
+    assert "T-2: from" in check(world, capsys)[1]
+
+
 def test_an_answer_alone_brings_in_no_epic_and_changes_one(world, capsys):
     """The question of an answer is the role's own text, so an epic's words there are not the CEO's."""
     reply = record().replace("kind: directive", "kind: answer")
