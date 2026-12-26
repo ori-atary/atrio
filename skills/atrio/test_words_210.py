@@ -5,7 +5,8 @@ tests off, and the run would still look green. So does the test of how a number 
 the words are older. They hold numbers, names, commands and header lines against the file that owns them, and compare
 no whole sentence. Still, some changes of a sentence turn a test red, true ones too:
 - In `docs/gauge.md` a clause with a number keeps its word from `stated()` and takes no second one: where that is
-  "most", "up to" is red. A new number needs an entry there, be it a plain count or a right amount said again.
+  "most", "up to" is red. A number that does not stand beside its own word needs an entry there, be it a plain
+  count or a right amount said again.
 - In the pages: a section or a command that is not there, a character or a word the standard may not hold, a part of
   the state file, a length or a wait that a hand-over page gives, and the few names that a test below looks for.
 What a sentence says beside these is not seen, not even when its meaning is turned round.
@@ -134,8 +135,10 @@ def test_every_section_a_page_names_is_in_the_standard():
 
 def words_in_code(code):
     """Of the code between two marks, its plain words and whole numbers: a path, a date, a ticket, a version and an
-    option's name are neither. A number with a letter or a point in it is not seen (`650k`, `1.5`)."""
-    return " ".join(w for w in re.split(r"[\s=]", code.group(1)) if re.fullmatch(r"\W*\d[\d,]*\W*|[A-Za-z]+", w))
+    option's name are neither. Of numbers only digits are seen, with a comma or a `_` between them: `650k`, `1.5`,
+    `40/90` and `10:30` are not."""
+    words = re.split(r"[\s=]", re.sub(r"(?<=\d)_(?=\d)", "", code.group(1)))
+    return " ".join(w for w in words if re.fullmatch(r"\W*\d[\d,]*\W*|[A-Za-z]+", w))
 
 
 def clauses(text):
@@ -166,7 +169,8 @@ def numbers_in(clause):
 @pytest.mark.parametrize("text, numbers", [
     ("from 7\nto 8, 9", [[7, 8], [9]]), ("# a 7\nb 8", [[7], [8]]), ("- a 7\n- b 8", [[7], [8]]),
     ("| a 7 |\n| b 8 |", [[7], [8]]), ("`--limit 650000`", [[650000]]), ("`--limit=650000`", [[650000]]),
-    ("`90 minutes`", [[90]]), ("`77,000`", [[77000]]), ("from 2.1.354 on", []), ("1.5 tokens", [[1], [5]]),
+    ("`90 minutes`", [[90]]), ("`77,000`", [[77000]]), ("`44_000`", [[44000]]),
+    ("from 2.1.354 on", []), ("1.5 tokens", [[1], [5]]),
     ("`docs/a-20261218-3.md` `2026-12-10` `T-25` `2.10` `--top-5`", [])])
 def test_what_is_read_as_a_number_of_the_page(text, numbers):
     assert [numbers_in(c) for c in clauses(text) if numbers_in(c)] == numbers

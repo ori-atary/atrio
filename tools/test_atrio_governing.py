@@ -416,7 +416,9 @@ def test_reviewers_are_told_to_read_by_archive_or_detached_worktree():
 
 
 def test_governing_wording_is_not_the_old_one_alone():
-    if WORDS_210:  # the pages name the list in the config, and the list names the patterns
+    if WORDS_210:
+        # Two pages name the CEO's list. The two patterns stand in the config's `governing` list, which the merge tool
+        # and the guard read; no page is asked for them, or for that list, any more.
         assert {"**/.gitattributes", ".worktrees/**"} <= set(CONFIG["paths"]["governing"])
         for name in ("skills/atrio-cto/SKILL.md", "skills/atrio-tl/SKILL.md"):
             text = (CLAUDE / name).read_text(encoding="utf-8")
