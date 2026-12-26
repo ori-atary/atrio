@@ -3,14 +3,14 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-26 16:46 local: the CEO said yes to CEO-62 and CEO-63 (`2026-12-26-yes-other-projects-now-and-ship-it-after-questions.md`); T-29 is in work, T-32 is open and next.
+Last event covered: 2026-12-26 16:51 local: T-29 waits for the Architect's mend after its four trials; its point 2 (a word that the panel suggested) becomes a question to the CEO, CEO-65, once the Architect has answered; the Team Lead goes on with T-32.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself, today; then a faster road to the release.
 
 ## In work
 1. **T-9 is achieved.** The CEO is asked whether it is what they meant; the answer goes into the ticket.
 2. **The public check on 4524bfb1 is GREEN in every job** (run 51953221573, read at 15:34); it stands in T-9. The way back, if the words fail in use: private `team-engine/window-210/page.md`, part 5.
-3. **THE QUEUE:** T-29 in work, then T-32, then T-37 (the regular cleanup). T-10, "the three bugs", is NOT a repair, as this file said until then: it is the benchmark's run of three bugs with the new trio, a check of 2.10 that the CEO said yes to (`2026-12-25-go-for-2-10-as-a-whole.md`), and by the directive it comes after T-17. T-17 waits for the talk on the status command; T-29 is full and is taken before it as long as T-17 is blocked. T-32 is open (CEO-62: yes) and comes after T-29. T-33 is the next ticket to fill in, while T-32 is built. No release before T-35. Before T-33 is full: ask the CEO once whether its templates need a go.
+3. **THE QUEUE:** T-29 waits (its design), T-32 is next, then T-37 (the regular cleanup). T-10, "the three bugs", is NOT a repair, as this file said until then: it is the benchmark's run of three bugs with the new trio, a check of 2.10 that the CEO said yes to (`2026-12-25-go-for-2-10-as-a-whole.md`), and by the directive it comes after T-17. T-17 waits for the talk on the status command; T-29 is full and is taken before it as long as T-17 is blocked. T-32 is open (CEO-62: yes) and comes after T-29. T-33 is the next ticket to fill in, while T-32 is built. No release before T-35. Before T-33 is full: ask the CEO once whether its templates need a go.
 4. **THE SUMMARY OF THE ROAD TO THE RELEASE,** which is on hold on his word (`2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`; about 3 or 4 January, a guess; he said that two weeks is far too long. Write it in his form (title, background, what, so what, now what), have a helper read it for gaps, show it whole, ask for "ship it". Nothing of it starts before.
 5. **Built, one proof missing:** T-1 (clicked choices), T-6 (the list `risky`, on since today), T-22 (false alarms, more days), T-24 (his key).
 6. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; `merged.tar` in the checkout's root; CEO-9's words.

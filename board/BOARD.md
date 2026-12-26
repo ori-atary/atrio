@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 16:49 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 16:51 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
@@ -33,8 +33,8 @@ Done items are in `board/decisions/` and this file's history.
 | `T-24` | The merge tool can use the key of CEO-52 | On `main`, green; its first key result is seen once the key is there (CEO-52) |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
-| `T-29` | Only your own final word turns talk into work | In work at the Team Lead: four trials first, then the building |
-| `T-32` to `T-36`, `T-18` | Other projects get 2.10 | Designed and cut into six tasks; T-32 is open and next after T-29 |
+| `T-29` | Only your own final word turns talk into work | Waits for the Architect: the four trials found two gaps in the design before anything was built |
+| `T-32` to `T-36`, `T-18` | Other projects get 2.10 | Designed and cut into six tasks; T-32 is next at the Team Lead while T-29 waits |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).
 
