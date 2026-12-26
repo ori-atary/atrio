@@ -5,16 +5,18 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. No helper and no background run is left.
 
-**First: complete the ticket of T-18, "Other projects get it"** (`board/tasks/TE-1/T-18.md`; it needs T-9). Nothing of it is begun.
-- `board/tasks/` is closed to this seat: write the completed ticket as a private file and send the CTO its path; the CTO reads it and copies it in.
-- It lacks: `area`, `not`, Proof, Out of scope, and the design (it is risky, so a design is due): one page, `docs/consults/T-18.md`. Hold each fact under its "Today" against the code; the CTO collected them and ran nothing.
-- Read for it: the result of T-25 (the 45 old tests to take out, by name, and three finds in `tools/atrio_check.py`); `skills/atrio/SKILL.md` and `skills/atrio/templates/`; `docs/adopting.md`; private `designs-210/`, and `window-210/page.md`, parts 1 and 8.
-- Two kinds of project must fit: one whose integration branch takes pull requests only, and one that has roles, a board and a gauge already.
-- It runs during the week of real use (CEO-54), and what that week shows may change it. **No release between T-9 and T-18.**
+**First: complete the ticket of T-18, "Other projects get it"** (`board/tasks/TE-1/T-18.md`), begun 2026-12-26 in the fresh window. `board/tasks/` is closed to this seat: the completed ticket goes as a private file (`tickets/T-18.md`) to the CTO, who copies it in; the design is `docs/consults/T-18.md`. Neither is written yet. Three helpers were sent; the one on what is recorded has answered, the ones on the tools outside this repository and on old words under `skills/` have not.
+What stands so far (read by me, nothing run):
+- **It is larger than 2 x 2: split it.** (A) the programs and the standard go into the project; (B) role pages, agents and board as templates, the old ones and T-25's 45 tests out, the text of `/atrio`; (C) a project on old words is told, and moved whole or not at all; (D) a project's own PreToolUse hook beside the guard's (item 69, open); (E) a branch that takes pull requests only.
+- **The new role pages call programs no project gets:** `atrio_tasks.py`, `record_review.py` (needs `atrio_spend.py`), `atrio_meeting.py`, `merge_github.py`. The copy holds seven others (`UNIT` in `atrio_adopt.py`; `atrio_check.py` has a list of its own with five). The pages they cite (`docs/gauge.md`, `tasks.md`, `glossary.md`, `trust.md`) reach no project either; for the trust page a default text stands in private `words-210/trust-default.md`.
+- **A new release changes old projects:** they read the standard through the machine's link, so 2.10 there takes away the sections their role pages name. The mend is decided and not built: one standard for each project (CEO-4, `docs/consults/atrio-20261222-22-3.md`). It belongs into (A), before any release.
+- **My idea for (B):** the role pages of this repository are the one source; a program fills in name and paths, a test holds the templates equal. That takes away most of the text by which `/atrio` has pages written by an agent.
+- **For (E):** private `delivery.md`, part 5: a line branch that the merge tool pushes to, and one pull request from it, merged as a merge commit. No new road in the merge tool.
+- `/atrio` must also write `"words": "2.10"`, `worktree_code`, `risky`, the CTO's paths for `PROJECT.md` and `tasks/`. Proof without a model: `tools/plugin_check.py` and the fixture in `test_atrio_adopt.py`.
+- It begins during the week of real use (CEO-54). **No release between T-9 and T-18,** and the release of 2.10 is on hold.
 
 **Then, mine from T-9:**
 - `docs/architecture.md`: conventions 1, 2, 3, 6 and 9 stand in `docs/trust.md` too. They leave `docs/architecture.md` once the CEO has gone through the trust page; part 3 of it is a draft until then.
-- Look at the public check of `4524bfb1`. It is the first run of all tests on the final text, and I have not seen its result.
 
 **Later, each on its cause:**
 - `docs/seat-files.md` says that no `/atrio-tl second` has run: mend when one has.
@@ -45,7 +47,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 
 ## Known and written nowhere
 - **A task taken off a seat by hand** (`state: planned`, `seat:` and `waits:` out) is handed out again by `next` at once while it stands first in its list, and a stopped one loses the lock of `--go`. Tried on a copy, 2026-12-26.
-- **Before 2.10's last sentences** the whole suite was green (9,276 passed); on the final text only the tests that read the words ran: 1,283 passed, 48 skipped.
+- **Before 2.10's last sentences** the whole suite was green (9,276 passed); on the final text the public check of `4524bfb1` is green in every job (`4ffaccc3`).
 - **My check scripts** are in private `architect-scripts/`: `doccheck.py` on each path before a commit of docs, `linkcheck.py` on a page with links. A consult also goes through `tools/atrio_check.py --record`, `docs/architecture.md` through `skills/atrio/test_atrio_templates.py`.
 - **The shell here:** Bash, not PowerShell. The profile's interpreter with `-I`, a script path or `-c`, input from the null device; pytest without `-I`, with the profile's plugin variable. Text with backticks goes into a script file. A command that holds Claude Code's lowercase program name is refused, so is a move or removal in `docs/`, and staging by wildcard. The clock is right, its zone name is wrong.
 - **A push** can carry another role's commit along: fetch and look before it. A push of the board alone ends its subject with `[skip ci]`, never one with docs.
