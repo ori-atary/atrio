@@ -74,6 +74,7 @@ KNOWN = [
     ('skills/compaction-roleopt/test_roleopt_differential.py', 'base_script', 'skip', 'r.returncode'),
     ('skills/compaction-roleopt/test_roleopt_gates_phase2.py', 'test_booted_on_a_state_file_held_open_exits_nonzero_and_logs_nothing', 'skipif', "sys.platform != 'win32'"),
     ('skills/compaction-roleopt/test_roleopt_gates_phase2.py', 'test_the_pre_compact_entry_maps_only_the_hold_to_exit_2', 'skip', 'not bash'),
+    ('skills/compaction-roleopt/test_roleopt_hand_over.py', 'test_without_the_key_each_line_heading_and_check_in_is_the_old_gauges', 'skip', 'r.returncode'),
     ('skills/compaction-roleopt/test_roleopt_turn_end.py', 'test_without_the_key_every_answer_and_every_written_byte_is_the_old_gauges', 'skip', 'r.returncode'),
     ('skills/roadmap-page/scripts/test_roadmap_page.py', 'draw', 'skip', 'not node'),
     ('tools/rename/test_name_check.py', 'test_repository_name_check', 'skip', 'not lib.name_check_is_live(files, NM)'),

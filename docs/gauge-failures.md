@@ -44,7 +44,7 @@ allows, and work goes on.
 **The drain:** in the TL's window, the notice at the short-step line carries the drain line. So does the hand-over
 line, when one reading jumps past the short-step line. The line asks the TL to start no new sub-agent, to ask each running one by its id to finish
 its phase, push and end its turn, never to stop one, and to hand over when all have ended, at the hand-over line, or
-after 40 minutes. The 40 minutes stay under the shortest idle compaction measured, 55.2 minutes.
+after 40 minutes. With the words of 2.10 ("The gates") it asks for a commit in place of the push. The 40 minutes stay under the shortest idle compaction measured, 55.2 minutes.
 
 **Sub-agents:** a hook call that carries an `agent_id` gets no line.
 
@@ -254,7 +254,7 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
 |---|---|---|---|---|
 | 1 | The turn's end | the Stop hook | a turn does not end while the state file is older than the turn's newest record (a sent message, a spawn, a write of a project file, a commit of this seat's made in a shell). With the words of 2.10 it holds something else (below) | write the state file. It blocks once for each record; a second stop on the same record ends the turn and is logged as a miss |
 | 2 | The compaction | the pre-compact hook, run with `--may-hold` | an automatic compaction during a turn, past the short-step line and before `handed-off`, is held | run the hand-over. After 10 holds every try of that cycle passes and is logged as a miss. An idle compaction is never held |
-| 3 | The hand-over | the `handed-off` command | it refuses a state file that is missing, written before the short-step line, without the template's headings, over 1.5 times its cap, or not committed | mend the file and run the command again |
+| 3 | The hand-over | the `handed-off` command | it refuses a state file that is missing, written before the short-step line, without the template's headings, over 1.5 times its cap, or not committed. With the words of 2.10 the headings are five others (below) | mend the file and run the command again |
 | 4 | The spawn | the pre-tool hook, on the agent tool only | from the short-step line to `handed-off`: no spawn for a TL, and none for another seat while its state file is older than that line | `handed-off`; for the other seats, a current state file |
 | 5 | The big read | the pre-tool hook, on the read tool only | from the short-step line to the hand-over line, a Read larger than the room left before the hand-over line, by the exact size or an estimate ("A late reading"). The state file is always let through, and during a boot the installation profile too | read the file in parts |
 | 6 | The boot | the `booted` command, with gates 1 and 4 | a boot does not end until the records show its steps; while it is open no spawn passes and the turn does not end | do the steps, then run `booted` |
@@ -282,21 +282,35 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   without the seat's name ("boots again as /<p>-tl"). In the window that holds the named seat this keeps the seat. In
   a new window, type the command with the name: without it, it takes the plain seat. The mend waits for the next
   release that is signed.
-- **Gate 1 with the words of 2.10** (ticket T-5). A project switches it on with `"words": "2.10"` at the top of
-  `.claude/roleopt.json`. Without the key gate 1 is the one in the table; any other value counts as absent, and `status`
-  says so. No project has the key yet, and no window was seen running with it. As before, it acts only for a role with a
-  `state_file`. With the key:
+- **The words of 2.10** (tickets T-5 and T-7). A project switches them on with `"words": "2.10"` at the top of
+  `.claude/roleopt.json`. Without the key everything is as in the table; any other value counts as absent, and `status`
+  says so. No project has the key yet, and no window was seen running with it. The key changes gate 1, the hand-over
+  and the boot.
+- **The hand-over and the boot with the words of 2.10** (ticket T-7):
+  - **The hand-over line** carries one sentence more at its end: write the state file, by its path, in place under these
+    headings. They are the five parts "In work", "Waiting for", "Decided, and where", "Known and written nowhere" and
+    "Lessons", or the role's own `state_headings`. The line and gate 3 take them from one function. The sentence is
+    left out for a role with no `state_file`, and in a window that holds no seat where the path needs one.
+  - **Gate 3** takes the five, or all of today's headings, so a file in the old form passes. A file with half of each
+    is refused, and the missing ones of the five are named. A role's own `state_headings` wins over both lists. The
+    file's age, its cap and its commit are checked as without the key.
+  - **The drain** asks a running sub-agent to commit, not to push.
+  - **Gate 6** asks for no check-in, and `booted` prints and logs no count. The seat, the state file read to its end
+    and the installation profile are asked for as without the key.
+- **Gate 1 with the words of 2.10** (ticket T-5). As before, it acts only for a role with a `state_file`:
   - **The open work.** The gauge keeps the path and the time of each file the role writes in the project with a file
     tool. At a turn's end it asks git about the checkouts those files lie in, and a turn does not end while something is
     not committed. In the main checkout only the role's own files count, since the other roles write there too; a
     worktree is looked at whole. Ignored files do not count. The way out is a commit, or taking the change back.
   - **The state file** is asked for only when the last reading is over 200,000 tokens, from where an idle window is
     compacted by itself, and a commit of the role's own in the main checkout is newer than the file. A sent message or
-    a spawn no longer asks for it. The hand-over (gate 3) is as strict as without the key.
+    a spawn no longer asks for it. When the kept time of that commit is damaged, it counts as no commit, and the
+    next one takes its place.
   - **Once.** Each reason blocks once, until something is written or committed anew; then the turn ends and the log
     holds a `gate miss`, which `check` shows.
-  - **A fault** of git (missing, slower than 3 seconds, a checkout it cannot read) is said once. That checkout then
-    counts as having nothing open, and the rest of the check goes on. Known limit: on Windows, when git itself has
+  - **A fault** of git (missing, slower than 3 seconds, a checkout it cannot read) is said once for each checkout. The
+    line names the folders first, then the reasons; a folder with no room in it is named at a later stop. Such a
+    checkout then counts as having nothing open, and the rest of the check goes on. Known limit: on Windows, when git itself has
     started a child that holds its output open (such as a `core.fsmonitor` program), the 3 seconds do not end the wait;
     the hook's own time limit does, and nothing is said.
     At most three checkouts are asked at one turn's end: first those with a write not yet asked about, the newest
@@ -348,7 +362,7 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   such a thing; a user's or a peer's message could.
 - **Gate 6's steps** are the ones code can see: the seat file names this session; the state file was read with the
   Read tool to its end, from the line the session-start hook named; the installation profile was read, where that
-  file exists. The check-in is asked for once: the first `booted` of a boot with fewer recipients than the project
+  file exists. The check-in is asked for once (not at all with the words of 2.10): the first `booted` of a boot with fewer recipients than the project
   has other roles is refused and names the count; the next passes, and `check` shows a short count as a note. What
   a shell command read is not seen. A log that cannot answer for the boot is the gate's own fault, and `booted`
   passes.
