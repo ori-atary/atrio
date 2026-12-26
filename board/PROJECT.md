@@ -58,7 +58,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - On `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6). The shorter hand-over (T-7) is on `main` too. All are switched on with the new words. The live test of the hand-over (T-8) ran once: 23 of 24 checks, one late line; T-27 has mended it, and the second run passed all 24. On `main`: the tests that know both texts (T-25).
 
 **Next**
-- The cleanup (T-21), then the check that only the CEO's own final word turns talk into work (T-29). The status command, the first real use, as soon as the CEO and the CTO have talked about it; then the benchmark's three bugs as a check of 2.10, and a week of real use, with the work for other projects begun during it, then the release.
+- In work: the check that only the CEO's own final word turns talk into work (T-29). The status command, the first real use, as soon as the CEO and the CTO have talked about it; then the benchmark's three bugs as a check of 2.10, and a week of real use, with the work for other projects begun during it, then the release.
 
 **Open**
 - The road to the release and its date: the CTO brings one summary.

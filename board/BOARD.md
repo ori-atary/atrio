@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 16:37 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 16:43 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
@@ -31,11 +31,10 @@ Done items are in `board/decisions/` and this file's history.
 | Work | What | Where it stands |
 |---|---|---|
 | `TE-1` | ATRIO 2.10, used first and completed later (`board/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-7, T-11, T-12, T-20, T-22 and T-25 are on `main`; T-8 ran live and passed 23 of 24 checks: the hand-over line came one request late, T-27 mended it, and the second run is signed, 24 of 24; T-9 is achieved: the new words are in force, all three windows work by them, and T-31 went the whole way; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
-| `T-21` | The regular cleanup of old working copies | In work at the Team Lead |
 | `T-24` | The merge tool can use the key of CEO-52 | On `main`, green; its first key result is seen once the key is there (CEO-52) |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
-| `T-29` | Only your own final word turns talk into work | Designed, full; next for the Team Lead after T-21 while the status command waits |
+| `T-29` | Only your own final word turns talk into work | In work at the Team Lead: four trials first, then the building |
 | `T-32` to `T-36`, `T-18` | Other projects get 2.10 | Designed and cut into six tasks; T-32 is ready but for CEO-62 |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).

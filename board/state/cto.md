@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-26 16:37 local: T-31 and T-9 are accepted; the Team Lead has T-21 in work, then T-29.
+Last event covered: 2026-12-26 16:43 local: T-31, T-9 and T-21 are accepted; T-29 is in work (four trials first); T-37 is the next cleanup.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself, today; then a faster road to the release.
 
