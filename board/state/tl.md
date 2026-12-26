@@ -3,10 +3,13 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26, T-29 merged at 8aa80402 and built; the CTO and the Architect are told. T-29 waits for the CTO's acceptance. Seat generation 4.
+Last event covered: 2026-12-26, T-39 is built on its branch, not read yet; T-29 is merged at 8aa80402 and stays built until T-43. Seat generation 4.
 
 ## In work
-- **T-39** (`board/tasks/single/T-39.md`, 2 x 1, risky, **private**: the ticket and the design lie in the private folder under its number, and so does all that is found): on `issue/T-39` in `.worktrees/T-39`, tests and code are written, not yet committed or read. Its branch is never pushed before the merge; the merge runs with `--local-branch`, its whole suite on this machine, at a quiet time and after one line to the other two roles.
+- **T-39** (`board/tasks/single/T-39.md`, 2 x 1, risky, **private**: ticket, design, how it was built and what is left lie in `<private>/team-engine/tasks-private/T-39*.md`; read `T-39-build.md` first). On `issue/T-39` in `.worktrees/T-39`, head 024104d9, tree clean, **never pushed before the merge**. No agent runs. The other two roles know that its suite runs on this machine and start no live test until I say that it is merged. **Left, in this order:**
+  1. The whole run of 024104d9 in twelve parts, started 22:50 in the background: `<scratch>/t32/run-39/*.txt`, no line `FAILED` or `ERROR` and twelve lines `passed`. Did it not end, start it again.
+  2. The first reader, fresh (`atrio-reviewer`): ticket with its private path, branch, head, size, risky, the machine's rules; findings into `T-39-review-1.md` in that folder, the answer only the header and one neutral line. `record_review.py`, commit, push. Mends. Then the second one, on `fable`, told that it is the second, into `T-39-review-2.md`.
+  3. The merge with `--local-branch` in place of `--on-github` (first once more a look for a stop); `built`; the result into the private folder, one neutral line into the ticket; one line to the CTO and the Architect, who may start live tests again.
 - **From the CTO, 2026-12-26, after T-29:** CEO-68 is answered (a suggested word that was taken over counts), so nobody needs to look at the panel's setting any more; T-43 changes `tools/final_word.py` once the Architect's design is in. CEO-69 is a yes: T-33 is free up to its merge. Order: T-39, then what `next` gives.
 - T-29 is built and merged at 8aa80402, its worktree is gone; the result, what waits and what is open stand in `board/tasks/TE-1/T-29.md`. It is switched on nowhere: the key comes after T-43. No agent runs.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
@@ -51,6 +54,7 @@ Last event covered: 2026-12-26, T-29 merged at 8aa80402 and built; the CTO and t
 - While a merge run puts a commit on the newest base, do not push `main`, not even the board.
 - A branch that may not go to GitHub is tested on Windows alone: run it on Linux first, and tell the CTO that price.
 - After a second FAIL on one place: a stricter rule, not one more case.
+- A private task's branch: neutral words from the first line on, in comments, test names, docs and commit messages; rewriting them later cost a round (T-39).
 - After a guard's refusal never the same end by another command, not even for a plain mistake.
 - `[skip ci]` only on pushes that change `board/` alone. Name the head that a search or a reader read, always.
 - After a hand-over work on at once: an idle window does not compact by itself.
