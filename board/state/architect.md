@@ -1,19 +1,15 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over to a new window, 2026-12-26, about 15:25,** at the CTO's word (`atrio-20261222-22/cto/134`): the CEO closes the old window and opens a fresh one. What stood here before: this file at `e14008f3`. "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-26, in the fresh window under 2.10.** What stood here before: this file at `10c5c8a6`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. No helper and no background run is left.
 
-**First: complete the ticket of T-18, "Other projects get it"** (`board/tasks/TE-1/T-18.md`), begun 2026-12-26 in the fresh window. `board/tasks/` is closed to this seat: the completed ticket goes as a private file (`tickets/T-18.md`) to the CTO, who copies it in; the design is `docs/consults/T-18.md`. Neither is written yet. Three helpers were sent; the one on what is recorded has answered, the ones on the tools outside this repository and on old words under `skills/` have not.
-What stands so far (read by me, nothing run):
-- **It is larger than 2 x 2: split it.** (A) the programs and the standard go into the project; (B) role pages, agents and board as templates, the old ones and T-25's 45 tests out, the text of `/atrio`; (C) a project on old words is told, and moved whole or not at all; (D) a project's own PreToolUse hook beside the guard's (item 69, open); (E) a branch that takes pull requests only.
-- **The new role pages call programs no project gets:** `atrio_tasks.py`, `record_review.py` (needs `atrio_spend.py`), `atrio_meeting.py`, `merge_github.py`. The copy holds seven others (`UNIT` in `atrio_adopt.py`; `atrio_check.py` has a list of its own with five). The pages they cite (`docs/gauge.md`, `tasks.md`, `glossary.md`, `trust.md`) reach no project either; for the trust page a default text stands in private `words-210/trust-default.md`.
-- **A new release changes old projects:** they read the standard through the machine's link, so 2.10 there takes away the sections their role pages name. The mend is decided and not built: one standard for each project (CEO-4, `docs/consults/atrio-20261222-22-3.md`). It belongs into (A), before any release.
-- **My idea for (B):** the role pages of this repository are the one source; a program fills in name and paths, a test holds the templates equal. That takes away most of the text by which `/atrio` has pages written by an agent.
-- **For (E):** private `delivery.md`, part 5: a line branch that the merge tool pushes to, and one pull request from it, merged as a merge commit. No new road in the merge tool.
-- `/atrio` must also write `"words": "2.10"`, `worktree_code`, `risky`, the CTO's paths for `PROJECT.md` and `tasks/`. Proof without a model: `tools/plugin_check.py` and the fixture in `test_atrio_adopt.py`.
-- It begins during the week of real use (CEO-54). **No release between T-9 and T-18,** and the release of 2.10 is on hold.
+**T-18, "Other projects get it": the design and the tickets are written, 2026-12-26.** Design: `docs/consults/T-18.md`. Tickets: private `tickets/T-18.md`: task A in full (the next to build), T-18 narrowed, must-haves for B to E. The CTO has the path and copies them in, since `board/tasks/` is closed to this seat.
+- **Cut into six:** A tools and standard into the project; B role pages from one source; C the old forms and tests out; T-18 the text of `/atrio`; D an old project told and moved whole; E a branch that takes pull requests only.
+- **Next for me:** the CTO's answer on the four points at the end of the design. When A is merged: convention 11 and finding A21. Before B is taken: the list of lines in our role pages that are true only here. When C is near: the area with its test names. The helpers' three reports are used up; nothing of theirs is open.
+- Not looked at by me: the programs of `/roadmap-page` against the new words (its prose speaks of briefs and grants), the guard's messages that name I1 to I9 (T-25 left them). In no task yet.
+- What the week of real use shows may change it (CEO-54). **No release before D.**
 
 **Then, mine from T-9:**
 - `docs/architecture.md`: conventions 1, 2, 3, 6 and 9 stand in `docs/trust.md` too. They leave `docs/architecture.md` once the CEO has gone through the trust page; part 3 of it is a draft until then.
@@ -22,14 +18,14 @@ What stands so far (read by me, nothing run):
 - `docs/seat-files.md` says that no `/atrio-tl second` has run: mend when one has.
 - The status command (T-17): sources in private `designs-210/10-status-sources.md`; no design before the CEO's meeting on it.
 - Item 185 (no old context is loaded again): consult `atrio-20261222-22-6`, section 16. When its pieces are on `main`: `docs/architecture.md` and the cache's rows in `docs/harness-facts.md`.
-- Item 153: `docs/consults/atrio-20261222-22-3.md`, then convention 11, finding A21 and a forward line on `-22-15`. The records on a branch `board`: `docs/consults/atrio-20261222-22-4.md`, then rule 6 of `docs/architecture.md` and `docs/merge-tool.md`. The log of decisions (item 183): `docs/consults/atrio-20261222-22-5.md`.
+- Item 153 is built with task A of T-18; then convention 11, finding A21 and a forward line on `-22-15`. The records on a branch `board`: `docs/consults/atrio-20261222-22-4.md`, then rule 6 of `docs/architecture.md` and `docs/merge-tool.md`. The log of decisions (item 183): `docs/consults/atrio-20261222-22-5.md`.
 - When PR 11 merges: convention 11's "Held by". When PR 14 has: its line in `docs/INDEX.md`.
 - For the release of 2.10: items 155 and 158 were written against the old standard's section 8; look at both again against `docs/gauge.md` first. The gauge's lines on a seat's command (`docs/gauge-failures.md`).
 - Rows owed in `docs/harness-facts.md`: a headless session woken by a background command (`atrio-20261223-1/tl/17`); `boot_gate` (`-18-1`); v2.7's signing runs 2 and 3, on the CTO's word. A forward line on `-17-2` before the bench's gate 3. The old gauge keys go in v3.0 (item 130).
 - The look at the whole after every ten merges, and before a release: none was done since the cut-over.
 
 ## Waiting for
-- **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
+- **The CTO:** the four points of T-18's design; whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
 - **The CEO,** through the CTO: the trust page, part 3; the guard's place among git's hooks.
 - **A person:** delete the folder `helper-use-20261223`. Never work around its refused removal.
