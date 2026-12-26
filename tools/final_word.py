@@ -12,9 +12,9 @@ own transcript, and in doubt it writes nothing, because a wrong no costs the CEO
 that nobody wanted:
   - the summary stands whole in one answer in the chat, equal but for blanks, set off from other words by lines `---`,
     and no other summary was shown since. A summary is told by a title `Executive summary` or by its part `Now what`;
-  - the word is a message marked as typed by a person, not marked as suggested or not typed, and where the mark cannot
-    tell a taken-over suggestion apart, the .claude/settings.json of the project, or with --meeting of the meeting's
-    folder, switches suggestions off;
+  - the word is a message marked as typed by a person and not marked as suggested or not typed. Unless its
+    `promptSource` is `typed`, the .claude/settings.json of the project, or with --meeting of the meeting's folder,
+    switches suggestions off, because a taken-over suggestion cannot be told apart;
   - the whole message is `ship it`, `do it`, `do this`, `do that`, or `ship`/`do` and the summary's name, with
     "ok", "yes", "please" and a full stop, comma or exclamation mark; what the editor adds by itself is left out;
   - it was typed after the summary's answer was finished; `do it`, `do this`, `do that` as the next message.
@@ -51,7 +51,7 @@ EXIT_OK, EXIT_ERROR, EXIT_REFUSED = 0, 1, 2
 
 # marks of a prompt that the person did not type; the first was seen in the terminal, the others are read by name
 NOT_TYPED = ("textNotTyped", "mayNotBeTyped", "hostSaysNotTyped", "mayBeFromLink")
-TERMINAL = "cli"  # the `entrypoint` of the terminal, which names a suggestion that was taken over
+TYPED = "typed"  # the `promptSource` that rules out a taken-over suggestion; only the terminal was seen to write it
 SUGGESTIONS = "promptSuggestionEnabled"
 AUTHORS = "textAuthors"  # spans of a message's text blocks that another author wrote, not the person
 # a text block that the editor or the browser tool added, whole
@@ -68,7 +68,7 @@ _EDGE = r"^[ \t]*---[ \t]*$"  # the line that sets a summary off from other word
 
 # done: when the answer's last block was written; typed: when the CEO typed; None where the transcript does not say
 Answer = collections.namedtuple("Answer", "text done")
-Message = collections.namedtuple("Message", "text extra typed recorded ident marks terminal")
+Message = collections.namedtuple("Message", "text extra typed recorded ident marks by_hand")
 
 
 class Refusal(Exception):
@@ -140,7 +140,7 @@ def _message(record):
     if _other_author((record, holder), blocks):
         marks.append(AUTHORS)
     return Message("\n".join(t for t in texts if not _ADDED.match(t)), any(b.get("type") != "text" for b in blocks),
-                   typed, recorded, str(ident or ""), marks, record.get("entrypoint") == TERMINAL)
+                   typed, recorded, str(ident or ""), marks, holder.get("promptSource") == TYPED)
 
 
 def read_session(path):
@@ -298,10 +298,10 @@ def the_word(answers, messages, summary, window_folder):
                      "for `ship it`")
         elif message.marks:
             fault = "it is marked as not typed (%s): ask the CEO to type the word" % ", ".join(message.marks)
-        elif not message.terminal and not suggestions_off(window_folder):
-            fault = ('outside the terminal a suggestion that was taken over cannot be told from typed text, unless '
-                     '.claude/settings.json in %s holds "%s": false; that line is set only on the CEO\'s yes'
-                     % (window_folder, SUGGESTIONS))
+        elif not message.by_hand and not suggestions_off(window_folder):
+            fault = ('the message is not marked as `typed`, so a suggestion that was taken over cannot be told from '
+                     'typed text, unless .claude/settings.json in %s holds "%s": false; that line is set only on the '
+                     'CEO\'s yes' % (window_folder, SUGGESTIONS))
         if fault is None:
             return message, [m for m in messages if _when(m) and _when(m) > message.typed]
         why = why or fault

@@ -113,10 +113,11 @@ command the CEO types can. What follows from a meeting is done in another window
 from this window's transcript, from their own window: `<python> -I tools/final_word.py directive <the summary's
 file> --meeting` (`--folder` for another meeting folder, `--session` when more than one session showed the summary). The
 summary is shown whole in this window's chat, between lines `---`, with a title `Executive summary: <name>` or a part
-`Now what`. The CTO has not seen the talk, so the program prints what the CEO typed after the word. Outside the terminal
-this folder's own `.claude/settings.json` must switch suggestions off (`"promptSuggestionEnabled": false`). `open` does
-not write that line yet, and a line added by hand unties the window; so until then a word typed in the VS Code panel's
-meeting window is refused, and one typed in the terminal counts.
+`Now what`. The CTO has not seen the talk, so the program prints what the CEO typed after the word. For a message that Claude
+Code does not mark as `typed`, this folder's own `.claude/settings.json` must switch suggestions off
+(`"promptSuggestionEnabled": false`). `open` does not write that line yet, and a line added by hand unties the window;
+so until then a word typed in the VS Code panel's meeting window is refused, and so is one that waited in the terminal
+while the role worked. One typed in the terminal while the window is idle is marked, and counts.
 
 **The papers** lie in `papers/` on this computer only. No program copies them into a repository, and nobody backs
 them up.

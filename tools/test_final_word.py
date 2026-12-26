@@ -386,6 +386,20 @@ def test_the_terminal_names_a_suggestion_and_needs_no_setting(world, capsys):
     written(world, capsys, SHOWN, typed(20, "ship it", entry="cli", promptSource="typed"))
 
 
+@pytest.mark.parametrize("record", [
+    queued(20, "ship it", 21),
+    typed(20, "ship it", entry="cli", promptSource=None),
+    typed(20, "ship it", entry="cli", promptSource="queued"),
+])
+def test_a_message_that_waited_in_the_terminal_cannot_tell(world, capsys, record):
+    if record["type"] == "attachment":
+        record = dict(record, entrypoint="cli")
+    world.settings({})
+    refused(world, capsys, "promptSuggestionEnabled", SHOWN, record)
+    world.settings({"promptSuggestionEnabled": False})
+    written(world, capsys, SHOWN, record)
+
+
 # -- one window's own file -----------------------------------------------------------------------------------------
 
 def test_after_a_compaction_the_summary_is_still_found(world, capsys):
@@ -491,7 +505,7 @@ def test_in_the_meeting_its_own_folders_setting_counts(world, capsys, meeting):
         code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"), "--meeting",
                               "--folder", str(meeting))
         assert code == 2 and "suggestion" in out and str(meeting) in out and world.records() == [], out
-    world.transcript([SHOWN, typed(20, "ship it", entry="cli")], cwd=meeting)
+    world.transcript([SHOWN, typed(20, "ship it", entry="cli", promptSource="typed")], cwd=meeting)
     code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"), "--meeting",
                           "--folder", str(meeting))
     assert code == 0, out

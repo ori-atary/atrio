@@ -109,10 +109,10 @@ Capitals, a full stop, a comma, an exclamation mark, "ok", "yes" and "please" do
 talk. It is typed after the summary's answer was
 finished. `ship it` and the word with the name count after questions in between; `do it`, `do this` and `do that` only
 as the CEO's next message. A message marked as suggested or not typed is refused, and so is one of whose own words
-the transcript gives a part to another author (`textAuthors`). Outside the terminal it also wants
+the transcript gives a part to another author (`textAuthors`). A message whose `promptSource` is not `typed` also wants
 `"promptSuggestionEnabled": false` in the project's `.claude/settings.json`, or with `--meeting` in that of the
-meeting's folder, because there a suggestion that was taken
-over is not marked.
+meeting's folder, because a suggestion that was taken over cannot be told apart there: in the VS Code panel that is
+every message, in the terminal one that waited while the role worked.
 
 **An answer** is the CEO's next message after a question that stands word for word, as a whole sentence, in the last
 answer before it. It is recorded unchanged as `<date>-answer-<question>.md`, with no contract word; a message marked
