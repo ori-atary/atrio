@@ -1,28 +1,25 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 10:35 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 14:21 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-61. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
-- **CEO-58, CEO-59, CEO-60: the switch to 2.10.** Do the new words come into force; may his own files be brought up to date with them; may the page on trust come in as a draft? On the private page "The switch to 2.10", with CEO-56 and CEO-57. Advice: yes to all three. The main `/atrio` window asks them again, and only his yes there changes anything. With them he names his day and hour at the PC. Until then: `main` changes in `board/` only.
-- **CEO-56: may his other project hand its standing windows over earlier, and send fewer messages?** Its CTO proposes both now, and a third step later. Told in the CTO's window on 2026-12-25. Advice: yes to the first two. Until then: nothing changes there.
-- **CEO-57: may the CTO renew the folder of the meeting window?** Its page is older than the program since T-20, so the window would open with "Hands NOT tied". The command changes the page only, never the papers. Advice: yes. Until then: hold no meeting in that window; the CTO's window works for talk.
 - **CEO-52: a read-only key for GitHub, for the merge tool.** Without it a merge can wait up to 45 minutes for GitHub's limit (item 193). He makes the key himself, at his PC, by the clicks on the private page "One key for GitHub". Advice: yes. The merge tool can use it since T-24. Until then: merges go on, slower (one stood still for 32 minutes on 26 December). No date.
 - **CEO-53: a second question on that same page.** It stands only there. Advice: on the page. Nothing waits for it.
 
 At the PC, together with the CTO, when all three roles have saved: the restart of the extensions, which brings the panel 0.8.0 into this window and closes the role windows.
 
-Answered on 2026-12-25: CEO-54 and CEO-55 (`2026-12-25-yes-adoption-work-during-the-week-and-a-look-at-the-windows.md`); CEO-50 and CEO-51 (`2026-12-25-yes-the-additions-and-no-estimate-beforehand.md`); CEO-47 to CEO-49 (`2026-12-25-yes-the-words-of-2-10.md`); CEO-46 (`2026-12-25-directive-everything-is-a-task.md`); CEO-44 and CEO-45 (`2026-12-25-answers-risk-mark-and-one-paper.md`); CEO-42 and CEO-43 (`2026-12-25-answers-queue-and-next-task.md`); CEO-41 (`2026-12-25-yes-ceo-41-sign-in-for-the-proof.md`); CEO-35 to CEO-40 (`2026-12-25-answers-on-2-10-relayed-not-yet-confirmed.md`).
+Answered on 2026-12-26: CEO-56 to CEO-60 (`2026-12-26-yes-the-switch-to-2-10-and-two-more.md`). Answered on 2026-12-25: CEO-54 and CEO-55 (`2026-12-25-yes-adoption-work-during-the-week-and-a-look-at-the-windows.md`); CEO-50 and CEO-51 (`2026-12-25-yes-the-additions-and-no-estimate-beforehand.md`); CEO-47 to CEO-49 (`2026-12-25-yes-the-words-of-2-10.md`); CEO-46 (`2026-12-25-directive-everything-is-a-task.md`); CEO-44 and CEO-45 (`2026-12-25-answers-risk-mark-and-one-paper.md`); CEO-42 and CEO-43 (`2026-12-25-answers-queue-and-next-task.md`); CEO-41 (`2026-12-25-yes-ceo-41-sign-in-for-the-proof.md`); CEO-35 to CEO-40 (`2026-12-25-answers-on-2-10-relayed-not-yet-confirmed.md`).
 
 The asks before CEO-35, each with its record, are in this file's history (the version of 2026-12-25 02:27).
 
 ## Next for the CEO
 
 - **A short meeting on the status command** (`2026-12-25-directive-use-2-10-first-complete-it-later.md`): what the CEO wants to see when asking "where are we?". So what: it is the first piece that goes the whole new way, from a meeting to finished work.
-- **The main `/atrio` window:** it puts the new words into force. It is ready (T-9; every task before it has passed) and waits for his day and hour at the PC; a guess: Monday, 28 December. So what: from then on the CEO works the new way.
+- **The main `/atrio` window:** it puts the new words into force. It is ready (T-9; every task before it has passed) and he opens it today, 26 December, at the PC. So what: from then on the CEO works the new way.
 - **Then the status command, the three benchmark bugs and a week of real use.** So what: it shows whether he gets what he meant, and what is missed gets built.
 - **The release of 2.10,** on his second yes. So what: others can use what he has tried himself.
 
