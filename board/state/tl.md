@@ -8,7 +8,7 @@ Last event covered: 2026-12-26, the Architect's answer on T-29 (points 9 to 13, 
 ## In work
 - **T-29** (`board/tasks/TE-1/T-29.md`; the design `docs/consults/T-29.md`, points 9 to 13 are the newest), on `issue/T-29` in `.worktrees/T-29`, on `main` at bd8ebfa8, head e3495a14, tree clean, **pushed**. A worker built it whole (`a851a24ea13c40d42`, ended); I read all of its code and mended two gaps of my own finding (a0c43b81): a shown summary stands between lines `---`, and an epic wants a directive, not an answer alone. No agent runs. **Left, in this order:**
   1. The Architect's points 9, 10, 11 and 13 are built and tested (e3495a14).
-  2. The whole run of that head runs in the background, twelve parts, output in `<scratch>/t29/whole/`; is it lost, run it again. Read it and the public check of the branch.
+  2. The whole run of e3495a14 is green (9,529 passed, 57 skipped, twelve parts). The public check of the branch is still to be read: GitHub's limit for unsigned questions was used up, one question after it resets.
   3. Two fresh readers, the second on `fable`, told only that it is the second. Their rules: the brief of T-32's readers was enough (machine rules, archive of the head, no Claude Code, nothing private).
   4. The result; merge with `--on-github`; `built`.
   - For the result, from the worker: no old test was changed; it broke 18 checks one at a time and a test caught each; `check` on a copy of the live board with the key at 2026-12-27: no fault. Files added to `area`: `skills/atrio/tools/atrio_tasks.py`, `docs/notes/final-word.md`.
