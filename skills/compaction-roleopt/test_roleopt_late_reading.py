@@ -2,8 +2,9 @@
 and 5). The harness writes a reply to the transcript only when the whole reply is complete, so a tool hook can start
 before its own call's entry is there.
 
-Gate 5 never waits, so its tests run the hook as Claude Code does. The post-tool hook's wait is run in-process, with
-its clock and its pause replaced: no test here really waits, and "no wait" is a count of pauses and looks.
+Gate 5 judges without waiting, so its tests run the hook as Claude Code does. The post-tool hook's wait, and the one
+after a refusal, are run in-process, with the clock and the pause replaced: no test of a wait really waits, and "no
+wait" is a count of pauses and looks.
 
     <full-path python> -m pytest test_roleopt_late_reading.py -q
 """
@@ -11,14 +12,15 @@ from __future__ import annotations
 
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
 import pytest
 
-from test_roleopt_gates import G, HAND, WARN, asst, at_the_line, fresh, g  # noqa: F401
-from test_roleopt_gates_phase2 import big, call, denied, load, warned, working
+from test_roleopt_gates import G, HAND, WARN, asst, at_the_line, fresh, g, gated  # noqa: F401
+from test_roleopt_gates_phase2 import big, call, denied, load, main_in, warned, working
 
 Entry = dict[str, Any]
 
@@ -530,3 +532,338 @@ def test_a_resume_keeps_the_saved_reading(g: G) -> None:
     warned(g, 'D5', HAND - 1_000)
     g.said('session-start', 'D5', source='resume')
     assert g.state('D5')['reading']['used'] == HAND - 1_000
+
+
+# ---- a refused call: its refusal carries the line (ticket T-27) ----
+
+SAID = 'past the hand-over line ('
+
+
+def refusal(mod: ModuleType, g: G, sid: str, call_id: str = 'B', tool: str = 'Read', lines: int = 200) -> str:
+    ti = {'prompt': 'x'} if tool == 'Agent' else {'file_path': str(big(g, lines))}
+    return mod.run('pre-tool', {'session_id': sid, 'transcript_path': str(g.transcript), 'tool_name': tool,
+                                'tool_use_id': call_id, 'tool_input': ti}) or ''
+
+
+def close_by(g: G, sid: str) -> None:
+    """Past the short-step line, which is said; the old reading 500 under the hand-over line, the estimate over it."""
+    warned(g, sid, WARN + 1)
+    late(g, HAND - 500, 5_000)
+
+
+def comes(mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch, used: int, *calls: str, at: int = 1) -> Clock:
+    """The call's own entry comes at the wait's pause `at`; no pause is ever inside the state lock."""
+    c = Clock(mod, monkeypatch)
+
+    def paused() -> None:
+        assert not list(g.states.glob('*.lock')), 'never a wait inside the state lock'
+        if c.pauses == at:
+            write(g, reply(used, *(calls or ('B',)), mid='m2'))
+    c.on_pause = paused
+    return c
+
+
+@pytest.mark.parametrize('case', ['the estimate over the line', 'the estimate under it', 'a refused spawn'])
+def test_a_refusal_carries_the_line_that_its_exact_reading_crosses(mod: ModuleType, g: G, case: str,
+                                                                   monkeypatch: pytest.MonkeyPatch) -> None:
+    close_by(g, 'P1')
+    if case == 'the estimate under it':
+        late(g, HAND - 1_500, 500)
+    c = comes(mod, g, monkeypatch, HAND + 137, at=2)
+    spawned = case == 'a refused spawn'
+    why, line = refusal(mod, g, 'P1', tool='Agent' if spawned else 'Read').split('\n')
+    assert f'(gate {4 if spawned else 5})' in why and SAID not in why
+    assert line.startswith(f'[roleopt demo-tl] context {HAND + 137} tokens used, {SAID}') and c.pauses == 2
+    assert 'run /demo-tl-oldtonew in place' in line and 'handed-off P1' in line
+    assert [e['reading'] for e in g.named('P1', 'hand-over line')] == [HAND + 137]
+    assert len(g.named('P1', 'refused')) == 1 and not g.named('P1', 'reading late')
+    assert SAID not in post(mod, g, 'P1', 'B') + post(mod, g, 'P1', 'C'), 'said once'
+    assert len(g.named('P1', 'hand-over line')) == 1
+
+
+def test_the_short_step_line_comes_with_a_refusal_too(mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch) -> None:
+    working(g, 'P2')
+    late(g, WARN - 100, HAND - WARN - 900)
+    comes(mod, g, monkeypatch, HAND - 1_000)
+    why = refusal(mod, g, 'P2')
+    assert '(gate 5)' in why and why.count('past the short-step line: ') == 1 and SAID not in why
+    assert len(g.named('P2', 'warning')) == 1 and 'tokens used' not in post(mod, g, 'P2', 'B')
+
+
+def test_with_the_words_of_2_10_the_line_in_a_refusal_names_the_headings(mod: ModuleType, g: G,
+                                                                         monkeypatch: pytest.MonkeyPatch) -> None:
+    p = g.proj / '.claude' / 'roleopt.json'
+    p.write_text(json.dumps({**json.loads(p.read_text('utf-8')), mod.WORDS_KEY: mod.WORDS}), 'utf-8')
+    close_by(g, 'P3')
+    comes(mod, g, monkeypatch, HAND + 1)
+    why = refusal(mod, g, 'P3')
+    assert SAID in why and all(f'"{h}"' in why for h in mod.STATE_HEADINGS_210)
+
+
+def test_a_wait_after_a_refusal_that_runs_out_leaves_the_refusal_alone(mod: ModuleType, g: G,
+                                                                      monkeypatch: pytest.MonkeyPatch) -> None:
+    close_by(g, 'P4')
+    c = Clock(mod, monkeypatch)
+    why = refusal(mod, g, 'P4')
+    assert '(gate 5)' in why and '\n' not in why and c.pauses == 20 and c.now <= mod.ENTRY_WAIT_S + 1e-9
+    assert len(g.named('P4', 'reading late')) == 1 and g.state('P4')['reading']['used'] == HAND - 500
+    write(g, reply(HAND + 9, 'C', mid='m2'))
+    assert SAID in post(mod, g, 'P4', 'C'), 'the next call that goes through says it'
+
+
+def test_an_exact_reading_under_the_line_leaves_the_refusal_alone(mod: ModuleType, g: G,
+                                                                 monkeypatch: pytest.MonkeyPatch) -> None:
+    close_by(g, 'P5')
+    c = comes(mod, g, monkeypatch, HAND - 100)
+    why = refusal(mod, g, 'P5')
+    assert '(gate 5)' in why and '\n' not in why and c.pauses == 1
+    assert not g.named('P5', 'hand-over line') and not g.named('P5', 'reading late')
+
+
+@pytest.mark.parametrize('under, pauses', [(10_000, 0), (6_001, 0), (6_000, 20)])
+def test_far_under_a_line_a_refusal_does_not_wait(mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch, under: int,
+                                                  pauses: int) -> None:
+    warned(g, 'P6', WARN + 1)
+    late(g, HAND - 20_000, 500)
+    added = seen(mod, g)[2] - (HAND - 20_000)
+    late(g, HAND - under - added, 500)
+    assert seen(mod, g)[2] == HAND - under
+    c = Clock(mod, monkeypatch)
+    why = refusal(mod, g, 'P6', lines=600)
+    assert '(gate 5)' in why and '\n' not in why and c.pauses == pauses
+    assert len(g.named('P6', 'reading late')) == (1 if pauses else 0)
+
+
+def test_with_both_lines_said_a_refusal_does_not_wait(mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch) -> None:
+    at_the_line(g, 'P7')
+    late(g, HAND + 100, 500)
+    c = Clock(mod, monkeypatch)
+    why = refusal(mod, g, 'P7', tool='Agent')
+    assert '(gate 4)' in why and '\n' not in why and c.pauses == 0
+
+
+@pytest.mark.parametrize('case', ['far under a line', 'an exact reading under it', 'no id', 'both lines said',
+                                  'handed off'])
+def test_with_no_line_due_the_state_stays_as_the_refusal_saved_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                                  case: str) -> None:
+    g = gated(tmp_path)
+    mod = load(monkeypatch, g)
+    g.boot('P16')
+    g.said('post-tool', 'P16', HAND + 1 if case == 'both lines said' else WARN + 1)
+    if case == 'handed off':
+        g.put('P16', {**g.state('P16'), 'handed_off': True})
+    write(g, reply(HAND - 100 if 'exact' in case else WARN + 9 if 'far' in case else HAND + 137,
+                   'A' if 'far' in case else 'B'))
+    c = Clock(mod, monkeypatch)
+    kept: list[dict[str, bytes]] = []
+    real = mod.pre_tool_hook
+
+    def refuse(*a: Any) -> Any:
+        why = real(*a)
+        kept.append({p.name: p.read_bytes() for p in g.states.iterdir() if p.suffix != '.lock'})
+        return why
+    monkeypatch.setattr(mod, 'pre_tool_hook', refuse)
+    why = refusal(mod, g, 'P16', '' if case == 'no id' else 'B', 'Agent')
+    assert '(gate 4)' in why and '\n' not in why and c.pauses == 0
+    assert kept == [{p.name: p.read_bytes() for p in g.states.iterdir()}]
+
+
+def test_the_line_in_a_refusal_gives_the_calls_own_size_and_not_simply_the_newest(
+        mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch) -> None:
+    warned(g, 'P19', WARN + 1)
+    write(g, reply(HAND + 137, 'B'), reply(HAND + 9_000, 'C', mid='m2'))
+    Clock(mod, monkeypatch)
+    assert f'context {HAND + 137} tokens used, {SAID}' in refusal(mod, g, 'P19', tool='Agent')
+
+
+def test_a_line_that_an_earlier_reading_crossed_comes_with_the_refusal(mod: ModuleType, g: G,
+                                                                       monkeypatch: pytest.MonkeyPatch) -> None:
+    warned(g, 'P17', WARN + 1)
+    late(g, HAND + 20, 500)  # that call failed by itself, so no post-tool hook read it
+    c = Clock(mod, monkeypatch)
+    assert f'context {HAND + 20} tokens used, {SAID}' in refusal(mod, g, 'P17', tool='Agent') and c.pauses == 0
+
+
+def test_two_refused_calls_of_one_reply_say_the_line_once(mod: ModuleType, g: G,
+                                                          monkeypatch: pytest.MonkeyPatch) -> None:
+    close_by(g, 'P8')
+    c = comes(mod, g, monkeypatch, HAND + 137, 'B', 'B2')
+    turn, said = c.on_pause, []
+
+    def paused() -> None:  # the second hook runs whole while the first one waits
+        if c.pauses == 1:
+            c.on_pause = turn
+            turn()
+            said.append(refusal(mod, g, 'P8', 'B2', 'Agent'))
+    c.on_pause = paused
+    said.append(refusal(mod, g, 'P8'))
+    assert '(gate 4)' in said[0] and '(gate 5)' in said[1]
+    assert [SAID in x for x in said] == [True, False] and len(g.named('P8', 'hand-over line')) == 1
+    write(g, reply(HAND + 137 + mod.AGAIN_TOKENS, 'E', mid='m3'))
+    assert SAID not in refusal(mod, g, 'P8', 'E', 'Agent'), 'a line already said does not come with a refusal'
+    assert SAID in post(mod, g, 'P8', 'E'), 'the repeat stays, at AGAIN_TOKENS more'
+
+
+@pytest.mark.parametrize('first', ['the refused', 'the one let through'])
+def test_one_refused_and_one_let_through_say_the_line_once(mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch,
+                                                           first: str) -> None:
+    close_by(g, 'P9')
+    c = comes(mod, g, monkeypatch, HAND + 137, 'B', 'C')
+    turn, said = c.on_pause, []
+    hooks = [lambda: refusal(mod, g, 'P9', tool='Agent'), lambda: post(mod, g, 'P9', 'C')]
+    if first != 'the refused':
+        hooks.reverse()
+
+    def paused() -> None:
+        c.on_pause = turn
+        turn()
+        said.append(hooks[1]())
+    c.on_pause = paused
+    said.append(hooks[0]())
+    assert len(said) == 2 and sum(SAID in x for x in said) == 1 and len(g.named('P9', 'hand-over line')) == 1
+    assert sum('(gate 4)' in x for x in said) == 1
+
+
+@pytest.mark.parametrize('other', ['let through', 'refused'])
+def test_two_processes_at_the_same_moment_say_the_line_once(g: G, other: str) -> None:
+    close_by(g, 'P10')
+    write(g, reply(HAND + 137, 'B', 'C'))
+    with ThreadPoolExecutor(2) as pool:
+        a = pool.submit(call, g, 'pre-tool', 'P10', tool_name='Agent', tool_use_id='B', tool_input={'prompt': 'x'})
+        b = pool.submit(call, g, 'pre-tool' if other == 'refused' else 'post-tool', 'P10', tool_use_id='C',
+                        tool_name='Agent' if other == 'refused' else 'Bash', tool_input={'prompt': 'x'})
+        why, said = denied(a.result()), b.result().stdout
+    assert '(gate 4)' in why and (SAID in why) + (SAID in said) == 1
+    assert len(g.named('P10', 'hand-over line')) == 1
+
+
+def test_a_log_that_cannot_be_written_is_told_by_the_next_hook_and_not_in_the_refusal(
+        mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch) -> None:
+    close_by(g, 'P18')
+    c = comes(mod, g, monkeypatch, HAND + 137)
+    turn = c.on_pause
+
+    def paused() -> None:  # it breaks once the refusal is logged
+        turn()
+        monkeypatch.setattr(mod, 'events_path', lambda sid: str(g.tmp / 'no such folder' / 'log'))
+    c.on_pause = paused
+    why = refusal(mod, g, 'P18')
+    assert SAID in why and why.count('\n') == 1 and 'event log' not in why
+    assert 'the event log cannot be written' in post(mod, g, 'P18', 'B')
+
+
+@pytest.mark.parametrize('broken', ['_run_core', 'await_entry', 'PAUSE', '_look', 'the lock', 'the state', 'the write',
+                                    'the clock'])
+def test_the_refusal_stands_alone_whatever_fails_after_it(mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch,
+                                                          capsys: pytest.CaptureFixture[str], broken: str) -> None:
+    close_by(g, 'P11')
+    expected = '[roleopt demo-tl] ' + 'no spawn from the short-step line to the hand-over (gate 4)'
+    c = comes(mod, g, monkeypatch, HAND + 137)
+    if broken in ('_run_core', 'await_entry', 'PAUSE', '_look'):
+        monkeypatch.setattr(mod, broken, boom)
+    elif broken == 'the clock':
+        monkeypatch.setattr(mod, 'CLOCK', boom)
+    else:
+        turn, real = c.on_pause, mod.write_json
+
+        def paused() -> None:  # it breaks once the refusal is decided and saved
+            turn()
+            if broken == 'the lock':
+                monkeypatch.setattr(mod.Lock, '__enter__', lambda self: False)
+            elif broken == 'the state':
+                (g.states / 'P11.json').write_text('{', 'utf-8')
+            else:
+                monkeypatch.setattr(mod, 'write_json', lambda *_: (_ for _ in ()).throw(PermissionError('held')))
+        c.on_pause = paused
+    code, out, err = main_in(mod, monkeypatch, capsys, 'pre-tool', {
+        'session_id': 'P11', 'transcript_path': str(g.transcript), 'tool_name': 'Agent', 'tool_use_id': 'B',
+        'tool_input': {'prompt': 'x'}})
+    said = json.loads(out)['hookSpecificOutput']  # one JSON object, or this raises
+    assert code == 0 and not err and said['permissionDecision'] == 'deny'
+    assert said['permissionDecisionReason'].startswith(expected) and '\n' not in said['permissionDecisionReason']
+    assert len(g.named('P11', 'refused')) == 1
+    if broken == 'the write':
+        monkeypatch.setattr(mod, 'write_json', real)
+        assert SAID in post(mod, g, 'P11', 'B'), 'a line that could not be saved as said is said by the next hook'
+        assert len(g.named('P11', 'hand-over line')) == 1
+
+
+def test_a_refusal_with_its_line_is_one_json_object(mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch,
+                                                    capsys: pytest.CaptureFixture[str]) -> None:
+    close_by(g, 'P12')
+    comes(mod, g, monkeypatch, HAND + 137)
+    code, out, err = main_in(mod, monkeypatch, capsys, 'pre-tool', {
+        'session_id': 'P12', 'transcript_path': str(g.transcript), 'tool_name': 'Agent', 'tool_use_id': 'B',
+        'tool_input': {'prompt': 'x'}})
+    said = json.loads(out)['hookSpecificOutput']
+    assert code == 0 and not err and said['permissionDecision'] == 'deny' and SAID in said['permissionDecisionReason']
+
+
+def test_after_a_refusal_only_the_line_is_said_and_the_rest_waits(mod: ModuleType, g: G,
+                                                                 monkeypatch: pytest.MonkeyPatch) -> None:
+    close_by(g, 'P13')
+    st = g.state('P13')
+    st.update(pending=['a waiting line'], held=2, step_from=5, git_mark=1.0)
+    st.pop('floor_said', None)
+    g.put('P13', st)
+    (g.states / 'P13.json.say').write_text('a line set aside', 'utf-8')
+    g.profile.parent.mkdir(parents=True, exist_ok=True)
+    g.profile.write_text('### Values the tools read\n\n```json\n{"seats": {"tl": {"context_window": 0}}}\n```\n', 'utf-8')
+    monkeypatch.setattr(mod, 'below_floor', lambda *_: True)
+    real = {n: getattr(mod, n) for n in ('boot_step', 'note_record', 'step_measure', 'take_aside')}
+    ran: list[str] = []
+    for n in real:
+        monkeypatch.setattr(mod, n, lambda *_, n=n: ran.append(n))
+    comes(mod, g, monkeypatch, HAND + 137)
+    why = refusal(mod, g, 'P13')
+    assert why.count('\n') == 1 and why.split('\n')[1].startswith(f'[roleopt demo-tl] context {HAND + 137} tokens used')
+    assert not ran
+    now = g.state('P13')
+    assert {k: now.get(k) for k in ('pending', 'held', 'step_from', 'git_mark', 'floor_said', 'fault_sig')} == {
+        'pending': ['a waiting line'], 'held': 2, 'step_from': 5, 'git_mark': 1.0, 'floor_said': None,
+        'fault_sig': None}
+    for n, f in real.items():
+        monkeypatch.setattr(mod, n, f)
+    said = post(mod, g, 'P13', 'B')
+    for x in ('a waiting line', 'a line set aside', 'gate 2, hold 2', 'is below the floor', 'context monitoring failed'):
+        assert x in said, x
+    assert SAID not in said
+
+
+def test_a_refused_call_while_booting_is_no_boot_step(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    g = gated(tmp_path)
+    mod = load(monkeypatch, g)
+    g.boot('P14')
+    g.said('post-tool', 'P14', 90_000)
+    write(g, reply(HAND + 137, 'B'))
+    monkeypatch.setattr(mod, 'boot_step', boom)
+    why = refusal(mod, g, 'P14', tool='Agent')
+    assert 'no spawn while booting (gate 4)' in why and SAID in why
+    assert [e['event'] for e in g.events('P14')] == ['boot', 'refused'], 'the crossing waits for `booted`'
+
+
+def test_a_refused_call_with_no_id_gets_the_refusal_alone(mod: ModuleType, g: G,
+                                                          monkeypatch: pytest.MonkeyPatch) -> None:
+    close_by(g, 'P15')
+    c = comes(mod, g, monkeypatch, HAND + 137)
+    why = refusal(mod, g, 'P15', '')
+    assert '(gate 5)' in why and '\n' not in why and c.pauses == 0
+
+
+def test_a_named_seat_gets_the_line_with_its_own_command_and_file(tmp_path: Path,
+                                                                 monkeypatch: pytest.MonkeyPatch) -> None:
+    g = G(tmp_path, named=True, state_file='board/state/{seat}.md')
+    p = g.proj / '.claude' / 'roleopt.json'
+    p.write_text(json.dumps({**json.loads(p.read_text('utf-8')), 'words': '2.10'}), 'utf-8')
+    mod = load(monkeypatch, g)
+    said = []
+    for sid, hook in (('SECOND-1', refusal), ('SECOND-2', post)):
+        g.boot(sid, 'demo-tl second')  # the second window takes the seat over
+        assert g.state(sid)['seat'] == 'tl-second'
+        g.cli('booted', sid, sid=sid)
+        g.said('post-tool', sid, WARN + 1)
+        write(g, reply(HAND + 137, 'B'))
+        text_ = refusal(mod, g, sid, tool='Agent') if hook is refusal else post(mod, g, sid)
+        said.append(next(x for x in text_.split('\n') if SAID in x))
+    assert 'handed-off SECOND-1' in said[0] and 'board/state/tl-second.md' in said[0]
+    assert said[0].replace('SECOND-1', 'SECOND-2') == said[1], 'word for word the line of the post-tool hook'
