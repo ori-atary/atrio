@@ -5,7 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. Nothing is half done.
 
-**First: T-35 once more** (the CTO, 2026-12-26, evening). Not accepted yet: the CEO's two other projects are not on old ATRIO words. Both have roles, a board and a gauge of their own and no ATRIO file, and the CEO wants both on 2.10 before the release. The question: which task brings such a project to 2.10, and what must be in it? The own gauge then comes before the release; moving a project from old ATRIO words may come later, but say what a release without it does to an outsider on 2.8. The answer goes into private tickets/T-35.md, with the new cut and order. Their two .claude folders may be read, nothing changed there; **no name or detail of them in this repository.** My first view stands at the top of that file, marked as a draft. A helper reads the two folders (its id: a599fc373362b9aa5); its answer comes into this window. When it is there: check what the cut rests on, write the answer, tell the CTO. What stood in the file before: It is larger than thought: three tasks (the project is told; it is moved; a gauge of its own goes out, which may come after the release). The move is built in a git working copy of its own and comes in as one commit; this replaces what part D of the design says of write_all. Tried on the made-up project, a broken-off move and the revert included.
+**Nothing is in work here.** T-35 is cut anew: private tickets/T-35.md, top part, sent to the CTO. A project with roles, a board and a gauge of its own needs a task of its own after T-18, and the gauge goes out in it; the two real set-ups are tasks of those projects; the move from old ATRIO words comes after the release, which then needs "an old project is told" and a line in the release note. **No name or detail of the two projects in this repository.** Waits for the CTO; then the full parts of the tasks the CTO wants next.
 
 **Accepted and full:** T-34, cut in two on my proposal: T-40 (the new pages of the board), then T-34 (the old forms go). T-39 (private) is answered: a named limit; whether it is dropped is the CTO's.
 
@@ -14,7 +14,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 **T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is open since the CEO's yes to CEO-62 and was going to a worker of the Team Lead's.
 - When T-32 is merged: convention 11 and finding A21.
 - In no task yet: the prose of `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
-- What the week of real use shows may change it (CEO-54). **No release before T-35.**
+- What the week of real use shows may change it (CEO-54). **No release before an old project is told** (proposed; until the CTO accepts it: not before T-35).
 
 **Then, mine from T-9:**
 - `docs/architecture.md`: conventions 1, 2, 3, 6 and 9 stand in `docs/trust.md` too. They leave `docs/architecture.md` once the CEO has gone through the trust page; part 3 of it is a draft until then.
@@ -59,7 +59,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## Lessons
 - What the CTO asks for "to make a ticket full" is worth one try on a made-up project: it found the missing `named` key, which no reading had. The script lies in this session's scratch folder only (`t33_trial.py`); write it anew, it is short.
 - A long command that mixes a commit with a search is taken for wildcard staging and refused. Commit in a command of its own.
-- A helper typed a refused command again in another spelling. Each brief now says: a refusal is an answer, use an allowed tool or leave it. I also told the CTO more than I had checked about it: try a report on the real case first.
+- A helper typed a refused command again in another spelling. The next briefs forbade it in plain words, and a helper did it again the same day: a line in a brief does not hold this. I also told the CTO more than I had checked about it: try a report on the real case first.
 - A check that finds nothing is tried on a known-bad input first.
 - A scratch script gets a new name: an old one of the same name ran once.
 - A list of files made by hand missed two copies of `NOTICE`; the full test run found them. After a change of words, all tests run once.
