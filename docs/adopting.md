@@ -145,9 +145,9 @@ carries it yet ([`docs/releases.md`](releases.md#how-a-release-is-cut), "How a r
 - **The commands** are `/atrio:atrio`, `/atrio:compaction-roleopt` and `/atrio:roadmap-page`. Whether the short `/atrio`
   works too has not been seen.
 - **No installer runs.** `/atrio` itself creates the profile when there is none.
-- **Two stable copies.** A plugin's folder moves at every update, so the standard is copied to `atrio/STANDARD.md` in the
-  config folder at every run of `/atrio`, and the gauge to `atrio/gauge/roleopt_gauge.py` when `/compaction-roleopt`
-  runs. After a plugin update the hooks run the old gauge until that skill runs again.
+- **One stable copy, the gauge's.** A plugin's folder moves at every update, so the gauge is copied to
+  `atrio/gauge/roleopt_gauge.py` in the config folder when `/compaction-roleopt` runs. After a plugin update the hooks
+  run the old gauge until that skill runs again. The standard needs no such copy: each project has its own, below.
 - **The plugin ships no hooks.** The guard's and the gauge's are written into the project, as with the installer.
 - **Use one or the other.** With both, two sets of commands stand side by side and may be different releases.
 
@@ -199,10 +199,10 @@ Two words this page uses:
 | The installer ([`install.py`](../install.py), [`install.ps1`](../install.ps1)) | Works on Windows 11. On Linux and macOS its tests pass. |
 | Releases ([`docs/releases.md`](releases.md), [`skills/atrio/RELEASE.md`](../skills/atrio/RELEASE.md)) | Six are out, from `v2.6` on 2026-12-15 to `v2.8` on 2026-12-22. |
 | The merge tool ([`tools/merge.py`](../tools/merge.py)) | The only road into `main` for code here since 2026-12-12. |
-| Task tickets ([`tools/atrio_tasks.py`](../tools/atrio_tasks.py)) | On `main`, in use here since 2026-12-25 ([`docs/tasks.md`](tasks.md)). No release delivers it. |
-| The meeting window ([`tools/atrio_meeting.py`](../tools/atrio_meeting.py)) | On `main`; proven live on Windows, in runs without a person ([`docs/meeting.md`](meeting.md)). No release delivers it. |
+| Task tickets ([`tools/atrio_tasks.py`](../tools/atrio_tasks.py)) | On `main`, in use here since 2026-12-25 ([`docs/tasks.md`](tasks.md)). `main`'s `/atrio` copies it into a project; no release delivers it. |
+| The meeting window ([`tools/atrio_meeting.py`](../tools/atrio_meeting.py)) | On `main`; proven live on Windows, in runs without a person ([`docs/meeting.md`](meeting.md)). `main`'s `/atrio` copies it into a project; no release delivers it. |
 | The CEO's asks and the log of decisions ([`tools/atrio_asks.py`](../tools/atrio_asks.py), [`tools/atrio_log.py`](../tools/atrio_log.py)) | On `main` since 2026-12-25; `main`'s `/atrio` copies both into a project. |
-| Measurement and the spend gate | A token report exists, for this repository only ([`tools/atrio_spend.py`](../tools/atrio_spend.py)). Nothing caps spend. |
+| Measurement and the spend gate | A token report exists, made for this repository ([`tools/atrio_spend.py`](../tools/atrio_spend.py)). `main`'s `/atrio` copies it too, because the program that records a review needs it. Nothing caps spend. |
 | The signing run's harness ([`tools/signing/`](../tools/signing)) | In use here: it runs and judges the live test that signs a release. No release delivers it. |
 | The plugins ([`plugins/`](../plugins)) | Built, not released. The one for Codex is packaging only: no ATRIO skill has run under Codex. |
 | The public check ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Runs the test suite on Ubuntu, Windows and macOS, in parts side by side, at each push to `main` or an `issue/` branch that changes anything outside [`board/`](../board), and on each pull request. It is evidence, not a gate, except for a merge run with `--on-github`, which waits for it. |
@@ -264,8 +264,8 @@ skills/                      what a release delivers: install.py links every ski
     RELEASE.md               the release's version, and a plain-words note per release for an adopter
     LOCAL.example.md         the public example of the installation profile
     SKILL.md                 /atrio: sets a project up to the standard, or audits it
-    atrio_adopt.py           what /atrio runs in a project: copies the guard's five scripts, the asks' program and the
-                             decision log's, records them, arms, and writes the board from the templates
+    atrio_adopt.py           what /atrio runs in a project: copies the programs and the standard into it, records
+                             them, arms, and writes the board from the templates
     templates/               the board's files as /atrio writes them: backlog, the CEO's page, a state file,
                              the standing-rules page, the profile's section on the levels, the four forms
                              of the handoffs (brief, lane file, consult's answer, review record), and the
@@ -274,7 +274,7 @@ skills/                      what a release delivers: install.py links every ski
     atrio_startload.py       measures what a session loads before its first word; /atrio runs it
     standard_version.py      says which words of the standard this checkout holds, for the tests only
     test_atrio_templates.py  ties each template to the standard's wording; tests the board step
-    tools/                   the delivered copy of those seven scripts, held byte-equal to tools/ by a test
+    tools/                   the delivered copy of those programs, held byte-equal to tools/ by a test
   roadmap-page/              /roadmap-page: a CTO's one-page roadmap for its CEO, built from a plan file
     SKILL.md, assets/, references/, scripts/   the page template, the plan's format, fill and check scripts
   compaction-roleopt/

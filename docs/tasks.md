@@ -2,8 +2,8 @@
 
 One piece of work, one ticket: a small text file with the work's number, what it is for and when it is finished.
 `tools/atrio_tasks.py` makes tickets, checks them, shows where an epic stands and hands out the next task. It commits
-nothing and sends nothing. No release and no `/atrio` brings the program into another project: it runs from a checkout
-of this repository's `main`, with `--project`.
+nothing and sends nothing. `main`'s `/atrio` copies it into a project, as `.claude/atrio/tools/atrio_tasks.py`; no
+release does so yet.
 
 ## The folder
 
@@ -14,6 +14,11 @@ board/tasks/TE-1/TE-1.md        an epic
 board/tasks/TE-1/T-3.md         a task of that epic
 board/tasks/single/T-9.md       a task without an epic
 ```
+
+`board` is the project's board folder: where `records.path` in `.claude/atrio.json` names another one, such as
+`journal`, the tickets lie in `journal/tasks/`, and nothing is written into a `board/tasks/` beside it. A project
+that keeps its records on another branch (`records.branch`) is refused, with the reason, because tickets are read and
+written in the checkout only.
 
 In `BACKLOG.md` a line counts when it starts with a number (`- TE-1 ...`); other lines are free text. Without the
 file, `check` says so and does not check the order between epics. Every command takes `--folder DIR` for another
