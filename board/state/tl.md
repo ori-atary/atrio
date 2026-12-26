@@ -6,8 +6,8 @@ This file is public: name a file outside the repository by a placeholder, never 
 Last event covered: 2026-12-26, T-29 merged at 8aa80402 and built; the CTO and the Architect are told. T-29 waits for the CTO's acceptance. Seat generation 4.
 
 ## In work
-- **Nothing is in work.** T-29 is built and merged at 8aa80402, its worktree is gone; the result, what waits and what is open stand in `board/tasks/TE-1/T-29.md`. It is switched on nowhere: the key comes only after CEO-68 and a person's look in a panel window. No agent runs.
-- **Next:** T-39 (`board/tasks/single/T-39.md`, size 2 x 1, risky), named by `next`; not taken yet.
+- **T-39** (`board/tasks/single/T-39.md`, 2 x 1, risky, **private**: the rest lies in the private folder under its number, and so does all that is found): just taken, no branch yet. Its branch is never pushed before the merge; the merge runs with `--local-branch`, its tests on this machine.
+- T-29 is built and merged at 8aa80402, its worktree is gone; the result, what waits and what is open stand in `board/tasks/TE-1/T-29.md`. It is switched on nowhere: the key comes only after CEO-68 and a person's look in a panel window. No agent runs.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
@@ -55,5 +55,5 @@ Last event covered: 2026-12-26, T-29 merged at 8aa80402 and built; the CTO and t
 - `[skip ci]` only on pushes that change `board/` alone. Name the head that a search or a reader read, always.
 - After a hand-over work on at once: an idle window does not compact by itself.
 - A worker's own list of what it did not build is where the holes are: of T-29's, one was a wrong yes. Read it against the ticket before any reader starts.
-- A guard on shell habits blocks a command that holds an explicit `git add <file>` and later `grep -A<n>`: keep staging in a command of its own.
+- A guard on shell habits blocks a command that holds an explicit `git add <file>` and later `grep -A<n>`, or a commit by path with a search behind it: keep staging and committing in a command of its own.
 - An agent idle over five minutes with a long window is not woken for more than a small rest.
