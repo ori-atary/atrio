@@ -2,12 +2,12 @@
 
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most 150 lines and 10,000 characters. Public: name a file outside the repository by a placeholder, never a machine path.
 
-**Booted again in place 2026-12-25, 23:43.** Generation 3.
+**Booted again in place 2026-12-25, 23:43.**
 **HOLD, a row of short merges** (`seat/tl/67`, `/68`; its order: `board/state/tl.md`, point 1): I push nothing outside `board/`, and leave no open docs page or docs commit in the main checkout, until the TL's next "released".
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
-000. **The tickets** (`/cto/115`, `/116`): T-8 is full and being built (`T-8/tl/1`). T-9 (`## Design`) and T-25 lie in private `tickets/`; in T-25 only `@@RESULT@@` is open: the tests that fail in the run below, by name. Then send both to the CTO, who copies them in (`board/tasks/` is not mine), and propose one small ticket after the main window: a checkout mended and broken anew is not named again; no test that gate 3's refusal has no percent.
+000. **The tickets** (`/cto/115`, `/116`): T-8 is being built (`T-8/tl/2`). T-9 (`## Design`) and T-25 lie in private `tickets/`; in T-25 only `@@RESULT@@` is open: the tests that fail in the run below, by name. Then send both to the CTO, who copies them in (`board/tasks/` is not mine), and propose one small ticket after the main window: a checkout mended and broken anew is not named again; no test that gate 3's refusal has no percent.
 00. The short window is done (`c885737d`, docs `b51006ee`). `docs/seat-files.md` says no `/atrio-tl second` has run: mend when one has.
 01. **2.10 is used first and completed later** (`/cto/112`): T-13 to T-16 and T-19 leave it. T-8, T-9 and T-25 stand without them (`/architect/216`; private `words-210/without-the-five.md`). **Mine next: the page for the main window** (T-9), exact lines, tried on a copy with all tests, once T-7, T-25 and T-8 are on `main` (after "released" read the merged tasks' docs against the code): `words-210/main-window.md` and `overview.md`, section 4. The drafts in `words-210/` are the text without the five; `v9-whole/` the complete one; `v8/` that of the CEO's yes; changes since: `mends-after-yes.md`, `without-the-five.md`. First on the page: the two mends on the CEO's own part (`/cto/111`), and what he approved but does not get that day, `/atrio-status` first (`/cto/113`). Into `docs/` with it: `gauge.md`, `trust.md`, `glossary.md`, convention 10 of `docs/architecture.md`. The status command (T-17): sources in private `designs-210/10-status-sources.md` (`/architect/217`); no design before the CEO's meeting. T-18 begins during the week of use (CEO-54).
 0. **2.10: three lasting sessions, the Team Lead builds; the engine is not adopted** (CEO-34, `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`).
@@ -39,13 +39,13 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. To the CTO: `/architect/218`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5` (the records' key). To the TL: `T-8/architect/3`, `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. To the CTO: `/architect/218`.
 
 ## Message ids handled since the last hand-over
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/116`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
-- The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`, `/307`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`, `/59`, `/61`, `/62`, `/64`, `/66` to `/69`; `T-6/tl/1` to `/3`; `T-8/tl/1`.
+- The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`, `/307`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`, `/59`, `/61`, `/62`, `/64`, `/66` to `/69`; `T-6/tl/1` to `/3`; `T-8/tl/1`, `/2`.
 - Earlier: this file at `53639a62`.
-- Next ids of mine: `-22-22/architect/219`; `T-8/architect/3`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/85`; `T-6/architect/3`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/219`; `T-8/architect/4`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/85`; `T-6/architect/3`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
