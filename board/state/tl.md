@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26 06:06 UTC: booted again in place; `main` is green on all three systems at 5e59eb82 (T-25). The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Seat generation 3.
+Last event covered: 2026-12-26 06:16 UTC: booted again in place; `main` is green on all three systems at 5e59eb82 (T-25). The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Seat generation 3.
 
 **The hold on merges is off (`/cto/19`). The CEO is away. `.worktrees/t2-live` keeps an uncommitted probe that the guard does not let me delete.**
 
@@ -14,9 +14,9 @@ Last event covered: 2026-12-26 06:06 UTC: booted again in place; `main` is green
    - Record ONE verdict a head (`rec.sh`), the other reader's answer kept in `<scratchpad>/tl/`. T-24's key result 1 on the real address needs the CEO's token.
    - Then "released" to CTO and Architect: both hold everything outside `board/` until I say so. Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 2. **T-25 IS IN** at 5e59eb82767fda0854d3ee4be2e2f6a5e6f3857d, green on three systems, result in the ticket. Left: remove its worktrees `t-25` (an untracked draft in it stays) and `t-25-r2` only as the guard lets me.
-3. **T-27** (taken; the gauge says the hand-over line with a refusal; ruled by `T-8/architect/5`): **issue/T-27-r2 at fcd219520f566865f05244ccaa2a1566803a8dad** (last code commit b02c8f743c376412ed4ea93caad6f463d8a5f9e5), on T-25-r2. Its content was read by four readers; the FAILs were docs sentences, mended. **Its last reader runs: a12749cb22c7cc0cf** (`review-t27-move.md`), its verdict under b02c8f74; the public run at fcd21952 is green; then record, push, merge (`--repo <main checkout>`, no board commit left unpushed while it runs); the result in the ticket. Not on `main` by Sunday evening: the CTO decides (`/cto/24`).
+3. **T-27** (taken; the gauge says the hand-over line with a refusal; ruled by `T-8/architect/5`): **issue/T-27-r2 at 03c371c4cfec180b687e50ba50295b11adb832d9** (last code commit b02c8f743c376412ed4ea93caad6f463d8a5f9e5), on T-25-r2. Its content was read by four readers; the FAILs were docs sentences, mended. It PASSED (a12749cb, on record under b02c8f74); **its merge runs since 06:17 UTC** (`--repo <main checkout>`; no board commit left unpushed at its end); then the result in the ticket, `built T-27`, `take T-8`. Not on `main` by Sunday evening: the CTO decides (`/cto/24`).
    - Then "released" to CTO and Architect (rules 18 and 19 are on the branch already).
-   - **Then T-8's second live run** (the first: 23 of 24, mark 5; NOT SIGNED, `board/reviews/signing-words-2.10-linux-20261226-run1.md`): ask the bench TL just before it; before 10:30 UTC on 12-26 no sign-in renewal is needed, after it `T-8/cto/2` holds. Scripts: `tl/t8-live-run2.sh` (build, launch, look, marks; code in `~/t8-live/src2/code`, work in `run2`), `tl/t8-live-where2.sh`; page: `briefs/t8-live.md`. Then one fresh reader for key result 2, the record, one line to the CTO and one to the bench TL. Evidence is never published.
+   - **Then T-8's second live run** (the first: 23 of 24, mark 5; NOT SIGNED, `board/reviews/signing-words-2.10-linux-20261226-run1.md`): the bench TL is asked (`T-8/tl/11`), start only after the yes; before 10:30 UTC on 12-26 no sign-in renewal is needed, after it `T-8/cto/2` holds. Scripts: `tl/t8-live-run2.sh` (build, launch, look, marks; code in `~/t8-live/src2/code`, work in `run2`), `tl/t8-live-where2.sh`; page: `briefs/t8-live.md`. Then one fresh reader for key result 2, the record, one line to the CTO and one to the bench TL. Evidence is never published.
    - T-9 is an `/atrio` window. NOBODY begins T-13, T-14, T-15, T-16, T-19. All new ways stay switched off until the main window.
 4. **Larger piece A, second half, the old tests:** name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `/cto/51`); a worker only after requests 1 to 5; after ten merges one line to the CTO on the search's finds and cost.
 5. **Short piece 73:** two FAILs (6fda6445, 7e2886a9); a half-done mend lies uncommitted in `.worktrees/atrio-20261223-1-short73`. After the above a fresh worker: one table for all fields that the page's script reads, empty values not skipped, no browser for the altered-plan comparison; then a third reader; fails that too, it is not merged.
@@ -30,7 +30,7 @@ Last event covered: 2026-12-26 06:06 UTC: booted again in place; `main` is green
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- T-27's reader a12749cb22c7cc0cf; T-8: above.
+- No sub-agent runs. T-27, T-8: above.
 - Later: PR 14's merge run; PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
@@ -38,10 +38,10 @@ Last event covered: 2026-12-26 06:06 UTC: booted again in place; `main` is green
 - None.
 
 ## Messages sent, not yet acknowledged
-- `T-24/tl/2`, `T-6/tl/4` to the CTO.
+- `T-24/tl/2`, `T-6/tl/4` to the CTO; `T-8/tl/11` to the bench TL.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/24` ("everything is a task": nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` to `/6` (key result 3 accepted; a number counts as used from its first commit), `T-5/cto/1` (mine: `T-11/tl/1` to `/9`, `T-20/tl/1`, `T-12/tl/1`, `T-24/tl/1`, `/2`, `T-6/tl/1` to `/4`, `T-5/tl/1`, `/2`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`, `/79`, `/81`, `/82`, `/85`, `/88`, `/89`; `T-25/cto/1`, `T-25/architect/1` to `/4` (mine: `T-25/tl/1` to `/7`); `T-6/architect/1`, `/2`; `T-27/cto/1`, `/2`, `T-27/architect/1` to `/6` (mine: `T-27/tl/1` to `/5`); `T-8/architect/1` to `/5`, `T-8/cto/1`, `/2` (mine: `T-8/tl/1` to `/10`, `T-7/tl/1`); `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
+- `atrio-20261225-1/cto/1` to `/24` ("everything is a task": nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` to `/6` (key result 3 accepted; a number counts as used from its first commit), `T-5/cto/1` (mine: `T-11/tl/1` to `/9`, `T-20/tl/1`, `T-12/tl/1`, `T-24/tl/1`, `/2`, `T-6/tl/1` to `/4`, `T-5/tl/1`, `/2`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`, `/79`, `/81`, `/82`, `/85`, `/88`, `/89`; `T-25/cto/1`, `T-25/architect/1` to `/4` (mine: `T-25/tl/1` to `/7`); `T-6/architect/1`, `/2`; `T-27/cto/1`, `/2`, `T-27/architect/1` to `/6` (mine: `T-27/tl/1` to `/5`); `T-8/architect/1` to `/5`, `T-8/cto/1`, `/2` (mine: `T-8/tl/1` to `/11`, `T-7/tl/1`); `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
 - Mine, up to: `atrio-20261225-1/tl/26`, `atrio-20261225-2/tl/6`, `atrio-20261223-3/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/73`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/9`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
