@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26 13:42 UTC: the fresh window started by the new `/atrio-tl` page (guard test refused, `booted` passed). Seat generation 4.
+Last event covered: 2026-12-26 14:36 UTC: T-31 is built and on `main` (1d4629c0); the CTO named T-31, then T-21. Seat generation 4.
 
 ## In work
-- **Nothing.** No ticket is taken, no agent runs, no merge is half-done.
-- **No task can be taken:** `next` found none full on 2026-12-26 (T-17 and T-10 have no ticket; T-29, T-18 and those behind them lack must-haves, the risky ones a design). The CTO is told in one line; then wait for a full ticket and run `next` again. `board/tasks/TE-1/T-9.md` is accepted only when all three role windows have started anew and one small task has gone the whole way by the new words.
+- **T-21** (`board/tasks/single/T-21.md`), taken 2026-12-26: a read-only survey of the 46 working copies is made, nothing is removed yet. No agent runs, no merge is half-done. `.worktrees/T-31` is merged and goes with it.
+- **After it:** `next`. T-9 is accepted once all three role windows have started anew; its small task that goes the whole way was T-31.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
