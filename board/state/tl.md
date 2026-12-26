@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26, the CTO: T-31 and T-9 are accepted; after T-21 comes T-29. Seat generation 4.
+Last event covered: 2026-12-26: T-21 is built (31 working copies removed). The CTO: T-31 and T-9 are accepted; T-29 comes next. Seat generation 4.
 
 ## In work
-- **T-21** (`board/tasks/single/T-21.md`), taken 2026-12-26: the list of what goes and what stays is in the ticket; the removal follows it, without force. No agent runs, no merge is half-done.
-- **After it: T-29** (`board/tasks/TE-1/T-29.md`), full on `main`; its first step is four trials, before any code.
+- No agent runs, no merge is half-done.
+- **Next: T-29** (`board/tasks/TE-1/T-29.md`), full on `main`; its first step is four trials, before any code.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
@@ -28,7 +28,7 @@ Last event covered: 2026-12-26, the CTO: T-31 and T-9 are accepted; after T-21 c
 - The security program's settings are the CEO's alone: no role changes them, looks for a way round them, or asks an agent to.
 
 ## Known and written nowhere
-- **Worktrees:** 49 merged ones were removed on 2026-12-26, their branches stay. Kept on purpose: `t2-live` (an uncommitted probe, which the guard did not let me delete: no other way is tried) and `t-25` (an untracked draft); `t-27` (its head is not on `main`, `issue/T-27-r2` is); `atrio-20261215-2-readme` (one untracked report); `atrio-20261216-2-spend`; every unmerged one. The 12 local `ceo-trio` branches stay too.
+- **Worktrees:** 15 stay, each with its reason in the list in `board/tasks/single/T-21.md`. The branches of all removed copies stay, the local `ceo-trio` ones too, until the CTO says otherwise. `t2-live`: the guard did not let me delete its probe, no other way is tried.
 - **Untracked files in the main checkout are not mine and are never committed as they are:** decision files (private: neither their names nor their numbers go anywhere), brief `atrio-20261222-24`, `docs/consults/atrio-20261222-20.md`, `merged.tar`, `.claude/settings.local.json.bak-*`.
 - **Outside the repository, keep and never publish:** `<scratch>/step0` (UNTOUCHED), `<scratch>/atrio-t8-live-20261226` and `-run2`, `atrio-guardquote28-private/`, `gg171-*`, `gq28-*`, `atrio-linux-*`, `atrio-signing-v272-*`, `atrio-named-*`, `atrio-meeting-proof/`, `atrio-guard-live/`.
 - The private-text list and the read token in the installation's folder are opened by no worker and no reader.
