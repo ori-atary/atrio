@@ -33,7 +33,7 @@ Nothing is open here, and no agent is running.
 - The look at the whole after every ten merges, and before a release: 3 merges since the new words (T-31, T-32, T-29).
 
 ## Waiting for
-- **The CTO:** whether bringing a decision back becomes a task (its design is full, at the end of `docs/consults/T-17.md`; the panel's Team Lead has seen all cases work, answer `T-17-1` in that repository). T-44 is the small task on the merge tool; T-10 runs with 2.10's own models (`8e6810be`).
+- **The CTO:** proof 3 and the last sentence under "Today" in T-45 are to say `brought back: Private.` for a private decision (sent 2026-12-27). T-45 is `reopen`, T-46 the panel 0.9.0; the order after T-39 is T-44, T-17, T-45.
 - **The Team Lead: the word that T-39 is merged.** Until then its whole suite runs on this machine, so this seat starts no live test, and no long test run or heavy script of its own either.
 - **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
