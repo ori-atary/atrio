@@ -537,6 +537,11 @@ machine, and the decision gains a line saying so. The first is the better design
 **2026-12-22, ranked by the CTO** (backlog item 153): it goes to the CEO with this recommendation before any release
 carries the plugin.
 
+**2026-12-26, built** (ticket T-32, `53e1435b`): the CEO decided on one standard for each project (CEO-4,
+`board/decisions/2026-12-23-yes-to-seven-asks.md`). `copy` now brings it with the programs into the project, `drift` and
+the setup check hold it against the record, and nothing is written into the config folder. What is left: the text of
+`/atrio` names the old place until ticket T-18, so no plugin is set up from `main` before that.
+
 ## A22 (2026-12-22): nothing holds the look for a compacted reviewer
 
 Found by the Architect while measuring the boots (`docs/consults/atrio-20261222-7.md`, part 1).

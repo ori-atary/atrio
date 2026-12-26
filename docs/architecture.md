@@ -26,10 +26,10 @@ here changes only together with the template, on a branch, and never in a docs-o
 
 | Module | What it is | Its page |
 |---|---|---|
-| `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script, the board's templates and the delivered copy of the guard's unit | `adopting.md`, `releases.md` |
+| `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script, the board's templates and the delivered copy of the programs a project gets | `adopting.md`, `releases.md` |
 | `skills/compaction-roleopt/` | the context gauge and the skill that installs it | `gauge-failures.md`, `seat-files.md` |
 | `skills/roadmap-page/` | the roadmap page: a template, a fill script, a check | its own `SKILL.md` |
-| `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `premerge.py`, `atrio_check.py`; the path module is also the one way the tools run git), the CEO's asks as files (`atrio_asks.py`, which travels with the unit), the spend report (`atrio_spend.py`), the command that records a reader's verdict (`record_review.py`), the task tickets and their queue (`atrio_tasks.py`), the signing run's harness (`signing/`), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md`, `tasks.md` |
+| `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `premerge.py`, `atrio_check.py`; the path module is also the one way the tools run git), the CEO's asks as files (`atrio_asks.py`), the log of decisions (`atrio_log.py`), the meeting window (`atrio_meeting.py`), the spend report (`atrio_spend.py`), the command that records a reader's verdict (`record_review.py`), the task tickets and their queue (`atrio_tasks.py`; all of these travel into a project, rule 2), the signing run's harness (`signing/`), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md`, `tasks.md`, `meeting.md` |
 | `install.py`, `install.ps1` | the installer | `adopting.md`, `releases.md` |
 | `plugins/`, with `tools/build_plugin.py` and `tools/plugin_check.py` | the tracked sources of the plugins (a manifest, a README, the licence), the builder that adds the skills, the check | `adopting.md`, `releases.md` |
 | `.github/workflows/check.yml` | the public check: the suite, in parts that a last job holds against the whole (`tools/check_parts.py`), and the plugins, on Ubuntu, Windows and macOS runners | `adopting.md`, "Status" |
@@ -46,9 +46,15 @@ The boundaries:
    repository than the one the call names. A script that must run alone (`install.py`, the roadmap page's
    `git_hours.py`, and since `2bf5064` the gauge, for the one git call of its `handed-off` command) holds a copy. Held by: `tools/test_git_env.py`, with the scan's limits it names. Decided: the
    CTO, `atrio-20261216-2/cto/57`, on finding A16 (`architect-findings.md`).
-2. **The guard's unit is five files that move together,** with the asks' program (`atrio_asks.py`) and the decision log's (`atrio_log.py`) beside them in the copy, and `tools/` is their home. `skills/atrio/tools/` is a
-   delivered copy, held byte-equal by a test; a change is made in `tools/` and copied, never the other way.
-   Decided: `consults/atrio-20261214-1-tl-1.md` (forward line of 2026-12-14); the CTO's brief `atrio-20261214-1`.
+2. **What a project gets moves together: eleven programs and the standard.** `atrio_adopt.py copy` puts the programs
+   into the project's `.claude/atrio/tools/` and the standard, byte for byte, to `.claude/atrio/STANDARD.md`, with one
+   record of their hashes. All of them are written or none, and a newer release on the machine changes none of them
+   until `--replace`. `tools/` is the programs' home; `skills/atrio/tools/` is a delivered copy: a change is made in
+   `tools/` and copied, never the other way. The list stands in `atrio_adopt.py` and in `atrio_check.py`, both as
+   `UNIT`. `tools/merge_github.py` is not on it: it knows only this repository's check. Held by: tests, for the two
+   lists and for the copy's bytes. Decided: `consults/atrio-20261214-1-tl-1.md` (forward line of 2026-12-14); the CTO's
+   brief `atrio-20261214-1`; for the standard the CEO, `board/decisions/2026-12-23-yes-to-seven-asks.md` (CEO-4); built
+   in ticket T-32 (`53e1435b`), and in no release yet.
 3. **A release delivers `skills/` and nothing else.** Every folder there that holds a `SKILL.md` is a skill and is
    linked; anything a project needs from this repository travels inside a skill folder. Decided: brief
    `atrio-20261214-2`; `releases.md`. Since 2026-12-21 (`882976c`) a plugin is a second carrier of the same folder:
@@ -92,10 +98,11 @@ The boundaries:
     `board/decisions/2026-12-14-ceo-duet-merges.md`, `2026-12-15-readme-replacement.md`, `2026-12-15-readme-picks.md`.
 11. **No file written into a project names a plugin's own folder,** because that folder moves at every update. What a
     project must reach on the machine is copied to a stable path under `atrio/` in the config folder, and the project
-    names that path: `STANDARD.md` and `gauge/roleopt_gauge.py` today. Held by: `tools/plugin_check.py`, for the
-    gauge's hooks across an update; for the standard's path, by the skill's text only. Decided: the CEO's go on that
-    text, `2026-12-21-go-plugin-pr6.md`. Whether each project should keep its own copy of the standard instead is open
-    (finding A21).
+    names that path: since T-32 only the gauge, `gauge/roleopt_gauge.py`. The standard is no longer among them: each
+    project has its own (rule 2), and a copy that lies in the config folder from before is left alone. The text of
+    `/atrio` still names the old place until ticket T-18. Held by: `tools/plugin_check.py`, for the gauge's hooks across
+    an update and for no standard in the config folder. Decided: the CEO's go on the plugin,
+    `2026-12-21-go-plugin-pr6.md`; for the standard, CEO-4 (finding A21).
 12. **The public check is evidence, not a gate, unless a merge run asks for it.** It holds no secret, signs in nowhere
     and calls no model. A merge rests on the tool's own required check, or, with `--on-github`, on this check of exactly
     the merge commit (`merge-tool.md`, "The check on GitHub"). By v2.8's workflow file a push that changes
@@ -210,7 +217,7 @@ such a task is risky (STANDARD section 2).
 | A record's form: the header keys and the part names of a brief, a lane file, a review record, a consult's answer and a decision file | the record's one writer (the CTO, the TL, the Architect) | the setup check's record mode; for a review's, a go's and a waiver's header, the merge tool | `atrio-check.md`, "The record mode"; `merge-tool.md`, "Record formats" |
 | `atrio_adopt.py`'s commands (`copy`, `drift`, `arm`, `board`, `profile`) and its list of templates | - | `/atrio` | `status-record.md`, "The guards and the merge tool in another project" |
 | A board template's headings, which carry the standard's words (§8, §13 rule 6, §14 rule 1) | a lane, tied by a test | `atrio_adopt.py board`; the cap check reads `BOARD.md` by name | `adopting.md`, `atrio-check.md` |
-| `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json` | a release's branch; the installer; `atrio_adopt.py` | the installer, `/atrio` | `releases.md`, `adopting.md` |
+| `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json` | a release's branch; the installer; `atrio_adopt.py` | the installer, `/atrio`; `upstream.json` also the setup check | `releases.md`, `adopting.md` |
 | The installer's command line | - | the README, adopters | `adopting.md`, `releases.md` |
 | The roadmap page's plan | a CTO | the fill and check scripts | `skills/roadmap-page/references/data.md` |
 | A message's id, `<brief-id>/<role>/<n>`; since v2.8 a named Team Lead seat writes its seat's name in the role's place | each sender | every role | the standard before 2.10 (§7); since 2.10 a message is one line with a path and needs no id |
@@ -260,11 +267,12 @@ kept in its record, not here.
 | Decided | By | Record |
 |---|---|---|
 | Standard v2.10, in force in this repository and not released: every piece of work is a task with a ticket, one queue, the Team Lead builds, reading by size and risk, two readers for risky work. It replaces what the two rows below say of briefs and lanes | the CEO, 2026-12-25 | `board/decisions/2026-12-25-directive-atrio-2-10.md`, `2026-12-25-directive-everything-is-a-task.md`, `2026-12-25-yes-the-words-of-2-10.md` |
+| Each project has its own standard, copied and renewed together with the programs; built in T-32, not released | the CEO, 2026-12-23 | `board/decisions/2026-12-23-yes-to-seven-asks.md` (CEO-4); `consults/atrio-20261222-22-3.md`, `consults/T-18.md` |
 | Standard v2.8, in force since its release tag of 2026-12-22: the Team Lead runs its brief alone and reports at milestones; each lane has a contract of what it requires and ensures; a further Team Lead is a named seat, opened only on the CEO's word | the CEO, 2026-12-22 | `board/decisions/2026-12-22-go-v2-8-wording.md`, `2026-12-22-go-v2-8-several-team-leads-wording.md`; `consults/atrio-20261222-6.md`, `atrio-20261222-9.md`; briefs `atrio-20261222-6` and `atrio-20261222-12` |
 | Standard v2.6: a brief in two halves (the CTO's file, the TL's lane file), the full form by the size of the work, a protocol at every handoff, three habits as rules. In force since 2026-12-15, with its four templates and the check's record mode | the CEO, 2026-12-14 | `board/decisions/2026-12-14-brief-building-for-the-release.md`; `consults/atrio-20261214-10.md`, `atrio-20261214-12.md`, `atrio-20261214-11-tl-1.md`; brief `atrio-20261214-11` |
 | Each role has the last word by scope: the Architect on these rules, the TL inside its brief, the CTO on spend and order | the CEO, 2026-12-14 | `board/decisions/2026-12-14-standard-v2-5.md`; `consults/atrio-20261214-4.md` |
 | The board's skeleton and the cap check: templates tied to the standard by a test; the cap check a mode of the setup check that warns and never blocks. Built: merged on 2026-12-15 at `a289abd` and `205d6db` | the CTO, 2026-12-14 | `consults/atrio-20261214-9.md`; brief `atrio-20261214-8` |
-| The guard's unit (five scripts, `premerge.py` the latest) is delivered as a tested copy inside the `/atrio` skill; a project's record of them hashes each file with line endings folded | the CTO's brief, 2026-12-14 | `consults/atrio-20261214-1-tl-1.md` |
+| The programs a project gets are delivered as a tested copy inside the `/atrio` skill; a project's record of them hashes each file with line endings folded | the CTO's brief, 2026-12-14 | `consults/atrio-20261214-1-tl-1.md` |
 | Review records may live on another branch in an adopting project, with two named limits; here they stay on `main` | the CTO, 2026-12-14 | brief `atrio-20261214-1`, ruling `cto/3`; `merge-tool.md` |
 | A release is a tag; a machine installs an extracted folder, never a second checkout; with no tag the installer installs from the clone and says so | the CTO's brief, 2026-12-14 | `releases.md` |
 | One merge run at a time per checkout; a base that moved on the board only is merged again without the suite | the CEO, 2026-12-12; built 2026-12-14 | `board/decisions/2026-12-12-revision-decisions-and-guard.md`; `merge-tool.md` |
