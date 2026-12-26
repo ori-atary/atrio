@@ -6,13 +6,16 @@
     python -I <this skill's folder>/atrio_adopt.py board [--project DIR] [--board DIR]
     python -I <this skill's folder>/atrio_adopt.py profile
 
-  copy   puts the guard's unit (the seven files in `tools/` beside this script) into the project's
-         `.claude/atrio/tools/`, and writes the upstream record beside them, `upstream.json`: the upstream
-         repository, the release version, the commit where it can be read, the date, and a sha256 per file computed
-         with CRLF folded to LF. A copy already there and equal is left as it is; one that differs is refused unless
-         `--replace` (an upgrade, on the CEO's word). It refuses when git ignores any of them: the copy is tracked.
+  copy   puts the programs (the files of UNIT, in `tools/` beside this script) into the project's
+         `.claude/atrio/tools/` and the standard, byte for byte, to `.claude/atrio/STANDARD.md`, and writes the
+         upstream record beside the programs, `upstream.json`: the upstream repository, the release version, the commit
+         where it can be read, the date, and a sha256 per file computed with CRLF folded to LF. Rules and programs
+         move together or not at all: a write that fails puts every file back. A copy already there and equal is left
+         as it is; one that differs is refused unless `--replace` (an upgrade, on the CEO's word). It refuses when git
+         ignores any of them: the copy is tracked.
   drift  compares the project's copy with its record, and with this skill's own copy. Exit 0 only when every file
-         equals the record.
+         equals the record. A file that the record does not name, because the project was set up before it was copied,
+         is named and is no fail.
   arm    runs the copy's check `--before-arming` and goes on only on its exit 0; writes exactly what
          `--print-hooks` prints (the `PreToolUse` key into `.claude/settings.json`, the `hooks` block into each role
          skill's frontmatter), keeping every byte already in those files; then runs the check with no option and
@@ -31,10 +34,8 @@
   profile writes the installation profile, `atrio/LOCAL.md` in the Claude Code config folder (CLAUDE_CONFIG_DIR, else
          ~/.claude), from `LOCAL.example.md` beside this script, with the interpreter that runs it filled in, as
          `install.py` does. It never edits a profile that exists (exit 0, says so), and stops when the interpreter is
-         older than Python 3.13. It also refreshes `atrio/STANDARD.md` in the config folder from the `STANDARD.md`
-         beside this script: the copy the role skills of a plugin install read, since a plugin's own folder moves on
-         every update. A plugin install runs no installer, so /atrio runs this at the start of every run. It needs no
-         project.
+         older than Python 3.13. A plugin install runs no installer, so /atrio runs this at the start of every run. It
+         needs no project.
 
 Exit codes: 0 done, 1 stopped (each reason printed), 2 usage error. Standard library only.
 """
@@ -50,8 +51,9 @@ import sys
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))  # through the installer's link to the files
 UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py", "atrio_asks.py",
-        "atrio_log.py")
+        "atrio_log.py", "atrio_tasks.py", "record_review.py", "atrio_spend.py", "atrio_meeting.py")
 COPY_DIR = (".claude", "atrio", "tools")
+STANDARD = "STANDARD.md"  # beside this script; in the project one folder above the programs
 RECORD = "upstream.json"
 UPSTREAM = "https://github.com/ori-atary/atrio"
 RELEASE_MARKER = ".atrio-release.json"  # the installer's, in the folder a release is extracted into
@@ -171,7 +173,9 @@ def record(skill=HERE, today=None):
     return {"upstream": UPSTREAM, "version": installed_version(skill), "installed_from": how, "commit": commit,
             "date": (today or datetime.date.today()).isoformat(),
             "hash": "sha256 of each file with CRLF folded to LF",
-            "files": {name: folded_sha256(os.path.join(skill, "tools", name)) for name in UNIT}}
+            "files": {name: folded_sha256(os.path.join(skill, "tools", name)) for name in UNIT},
+            # a key of its own: an older version of this script reads `files` as the programs
+            "rules": {STANDARD: folded_sha256(os.path.join(skill, STANDARD))}}
 
 
 # --------------------------------------------------------------------------------------------------- the profile
@@ -223,72 +227,59 @@ def profile(skill=HERE, cfg=None, python_path=None, version=None, out=print):
         with open(path, "x", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
         out("written   %s (fill in its placeholders before the first role starts)" % path)
-    standard_copy(skill, os.path.dirname(path), out)
     return path
-
-
-def standard_copy(skill, folder, out=print):
-    """Refresh <folder>/STANDARD.md from the skill's own, byte for byte, when it differs."""
-    source, target = os.path.join(skill, "STANDARD.md"), os.path.join(folder, "STANDARD.md")
-    with open(source, "rb") as handle:
-        data = handle.read()
-    try:
-        with open(target, "rb") as handle:
-            if handle.read() == data:
-                out("unchanged %s" % target)
-                return
-    except OSError:
-        pass
-    tmp = target + ".tmp"
-    with open(tmp, "wb") as handle:
-        handle.write(data)
-    os.replace(tmp, target)
-    out("written   %s (version %s, the copy the roles read)" % (target, installed_version(skill)))
 
 
 # ------------------------------------------------------------------------------------------------------ the copy
 
+def parts(skill=HERE):
+    """What the copy holds: (key in the record, name, the skill's file, its place in the project with /)."""
+    folder = "/".join(COPY_DIR)
+    return [("files", n, os.path.join(skill, "tools", n), folder + "/" + n) for n in UNIT] + [
+        ("rules", STANDARD, os.path.join(skill, STANDARD), "/".join(COPY_DIR[:-1] + (STANDARD,)))]
+
+
 def copy(project, replace=False, skill=HERE, out=print):
-    dest = os.path.join(project, *COPY_DIR)
-    source = os.path.join(skill, "tools")
-    missing = [n for n in UNIT if not os.path.isfile(os.path.join(source, n))]
+    held = parts(skill)
+    missing = [os.path.relpath(source, skill).replace(os.sep, "/") for _k, _n, source, _r in held
+               if not os.path.isfile(source)]
     if missing:
-        raise Stop("this skill's folder lacks tools/%s: reinstall ATRIO" % ", tools/".join(missing))
-    differ = [n for n in UNIT if os.path.isfile(os.path.join(dest, n))
-              and folded_sha256(os.path.join(dest, n)) != folded_sha256(os.path.join(source, n))]
+        raise Stop("this skill's folder lacks %s: reinstall ATRIO" % ", ".join(missing))
+    there = {rel: os.path.join(project, *rel.split("/")) for _k, _n, _s, rel in held}
+    same = {rel: os.path.isfile(there[rel]) and folded_sha256(there[rel]) == folded_sha256(source)
+            for _k, _n, source, rel in held}
+    differ = [name for _k, name, _s, rel in held if not same[rel] and os.path.isfile(there[rel])]
     if differ and not replace:
         raise Stop("the project's copy differs from this skill's in %s; nothing was written. Replacing it is an "
                    "upgrade: run again with --replace on the CEO's word" % ", ".join(differ))
     refuse_ignored(project)
-    os.makedirs(dest, exist_ok=True)
-    for name in UNIT:
-        target = os.path.join(dest, name)
-        same = os.path.isfile(target) and folded_sha256(target) == folded_sha256(os.path.join(source, name))
-        if not same:
-            with open(os.path.join(source, name), "rb") as src, open(target, "wb") as dst:
-                dst.write(src.read())
-        out("%s  .claude/atrio/tools/%s" % ("unchanged" if same else "copied   ", name))
-    new = record(skill)
-    path = os.path.join(dest, RECORD)
+    changes = []
+    for _k, _n, source, rel in held:
+        if not same[rel]:
+            with open(source, "rb") as handle:
+                changes.append((there[rel], handle.read()))
+    new, path = record(skill), os.path.join(project, *COPY_DIR, RECORD)
     old = _read_json(path)
-    keep = ("upstream", "version", "installed_from", "commit", "files")
-    if isinstance(old, dict) and all(old.get(k) == new[k] for k in keep):
-        out("unchanged  .claude/atrio/tools/%s" % RECORD)
-    else:
-        with open(path, "w", encoding="utf-8", newline="\n") as handle:
-            json.dump(new, handle, indent=2)
-            handle.write("\n")
-        out("written    .claude/atrio/tools/%s (version %s, %s, commit %s)"
-            % (RECORD, new["version"], new["installed_from"], new["commit"]))
+    recorded = isinstance(old, dict) and all(old.get(k) == new[k] for k in (
+        "upstream", "version", "installed_from", "commit", "files", "rules"))
+    if not recorded:  # last, so that a run that was cut off leaves a record that does not fit, which drift names
+        changes.append((path, (json.dumps(new, indent=2) + "\n").encode("utf-8")))
+    os.makedirs(os.path.join(project, *COPY_DIR), exist_ok=True)
+    write_all(changes, "a file of the copy")
+    for _k, _n, _s, rel in held:
+        out("%s  %s" % ("unchanged" if same[rel] else "copied   ", rel))
+    out("unchanged  .claude/atrio/tools/%s" % RECORD if recorded else
+        "written    .claude/atrio/tools/%s (version %s, %s, commit %s)"
+        % (RECORD, new["version"], new["installed_from"], new["commit"]))
 
 
 def refuse_ignored(project):
     """Stop when git would ignore any file of the copy or its record: the copy must be tracked."""
-    ignored = [n for n in UNIT + (RECORD,) if _git(["check-ignore", "-q", "/".join(COPY_DIR + (n,))], project)
-               is not None]
+    ignored = [rel for rel in [p[3] for p in parts()] + ["/".join(COPY_DIR + (RECORD,))]
+               if _git(["check-ignore", "-q", rel], project) is not None]
     if ignored:
-        raise Stop("git ignores .claude/atrio/tools/%s: the copy must be tracked. Narrow the ignore rule so it "
-                   "names .claude/atrio/seats/ only, on the CEO's word" % ", .claude/atrio/tools/".join(ignored))
+        raise Stop("git ignores %s: the copy must be tracked. Narrow the ignore rule so it names "
+                   ".claude/atrio/seats/ only, on the CEO's word" % ", ".join(ignored))
 
 
 def drift(project, skill=HERE, out=print):
@@ -302,9 +293,13 @@ def drift(project, skill=HERE, out=print):
                                                     rec.get("commit"), rec.get("date")))
     out("this skill: version %s" % installed_version(skill))
     good = True
-    for name in UNIT:
-        path = os.path.join(dest, name)
-        if not os.path.isfile(path) and name not in rec["files"]:
+    for key, name, theirs, rel in parts(skill):
+        path = os.path.join(project, *rel.split("/"))
+        hashes = rec.get(key) if isinstance(rec.get(key), dict) else {}
+        if key == "rules" and name not in hashes:
+            out("--    %s: not in this record (the project was set up before the standard was copied into it)" % name)
+            continue
+        if not os.path.isfile(path) and name not in hashes:
             out("--    %s: not in this copy (this skill's is newer)" % name)
             continue
         if not os.path.isfile(path):
@@ -312,9 +307,8 @@ def drift(project, skill=HERE, out=print):
             good = False
             continue
         mine = folded_sha256(path)
-        ok = mine == rec["files"].get(name)
+        ok = mine == hashes.get(name)
         good = good and ok
-        theirs = os.path.join(skill, "tools", name)
         upstream = "equals this skill's" if os.path.isfile(theirs) and folded_sha256(theirs) == mine \
             else "differs from this skill's"
         out("%s  %s: %s the record; %s" % ("ok  " if ok else "FAIL", name, "equals" if ok else "differs from",
@@ -551,7 +545,7 @@ def role_with_hooks(project, role, block):
     return path, (b"\xef\xbb\xbf" if bom else b"") + new.encode("utf-8")
 
 
-def write_all(changes):
+def write_all(changes, what="a hook file"):
     """Write every (path, bytes); on a failed write, put back what was there, so it is all or nothing."""
     old = {}
     for path, _data in changes:
@@ -579,7 +573,7 @@ def write_all(changes):
                     handle.write(data)
             except OSError:
                 lost.append(path)
-        raise Stop("a hook file could not be written (%s); %s" % (exc, "every file was put back" if not lost else
+        raise Stop("%s could not be written (%s); %s" % (what, exc, "every file was put back" if not lost else
                    "these could not be put back, restore them by hand: " + ", ".join(lost)))
 
 
