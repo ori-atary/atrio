@@ -1448,6 +1448,7 @@ def everyone(root, tool, command, cwd):
     ("echo a\nclaude\necho b", "`echo a claude echo b`"),
     ("npm view @anthropic-ai/claude-code version", "`npm view @anthropic-ai/claude-code version`"),
     ("echo cl''aude", "`echo cl''aude`"),
+    ("""ls "one" "two" 'three' "four"; echo cl''aude; ls tools/x""", """`...three' "four"; echo cl''aude; ls tools/x`"""),
 ])
 def test_a_refusal_shows_the_place_and_that_the_folder_does_not_count(root, scratch, command, place):
     for _, judged in everyone(root, "Bash", command, scratch):
@@ -1501,7 +1502,8 @@ def test_a_word_that_is_not_the_name_passes(root, scratch, command):
 
 def test_the_team_leads_one_form_needs_the_same_in_each_spelling(root, scratch):
     split = 'cl""aude -p x --max-budget-usd 1'
-    tg.role_decide("atrio-tl", call("Bash", command=split, cwd=scratch), str(root))
+    for command in (split, 'env A="b" B="c" claude -p "x" --max-budget-usd 1'):
+        tg.role_decide("atrio-tl", call("Bash", command=command, cwd=scratch), str(root))
     for command, cwd in (('cl""aude -p x', scratch), (split, root), (split + " && echo claude", scratch),
                          ("claude -p \"cl''aude\" --max-budget-usd 1", scratch)):
         refused(tg.role_decide, "atrio-tl", call("Bash", command=command, cwd=cwd), str(root))
@@ -1513,7 +1515,9 @@ def test_a_command_is_read_as_bash_reads_it(root, tmp_path):
     for command in ("gi\\t push origin main", "git pu\\sh origin main", "\\git push origin main", "echo $(gi\\t push origin main)",
                     "bash -c 'gi\\t push origin main'", "echo a  # don't\ngi\\t push origin main"):
         refused(tg.subagent_decide, call("Bash", agent=W, command=command, cwd=root), str(root))
-    for command in ("r\\m CLAUDE.md", "echo x > CLA\\UDE.md", "r\\m $'it\\'s' CLAUDE.md"):
+    # behind the first: a quote inside another quoting opens nothing
+    for command in ("r\\m CLAUDE.md", "echo x > CLA\\UDE.md", "echo $'a\\'b' && r\\m CLAUDE.md 'x'",
+                    "echo '\"' && r\\m CLAUDE.md '\"'", "echo \"it's\" && r\\m CLAUDE.md \"it's\""):
         reason = refused(tg.role_decide, "atrio-tl", call("Bash", command=command, cwd=root), str(root))
         assert "CLAUDE.md" in reason
 
@@ -1531,6 +1535,15 @@ def test_the_further_reading_is_added_and_takes_none_away():
     texts = [r[0] for r in tg._readings(typed, "Bash")]
     assert texts[0] == typed and "cp ab C:xy" in texts
     assert [r[0] for r in tg._readings(typed, "PowerShell")] == [typed]
+    assert "echo \\' && rm a \\'" in [r[0] for r in tg._readings("echo \\' && r\\m a \\'", "Bash")]
+    texts = [r[0].split() for r in tg._readings("cp \\\na\\b c", "Bash")]
+    assert ["cp", "a\\b", "c"] in texts and ["cp", "ab", "c"] in texts
+
+
+def test_a_name_that_only_another_shell_reads_is_refused_for_the_team_lead(root, scratch):
+    command = "bash -c 'X=cla; ${X}ude -p x'"
+    reason = refused(tg.role_decide, "atrio-tl", call("Bash", command=command, cwd=scratch), str(root))
+    assert "text another shell runs" in reason and "claude -p x" in reason
 
 
 def test_a_capitalised_start_passes_the_scanner_a_named_limit(root, scratch):
