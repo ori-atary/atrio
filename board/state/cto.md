@@ -3,12 +3,14 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 00:13 local: CEO-71 is withdrawn, the number is fixed by me (T-10); "Live decisions" is shipped; T-46 (panel 0.9.0) is in work at the vscode TL, T-45 holds their wish (fixed words "brought back:"). The Team Lead's order after T-39: T-44, T-17, T-45, then `next`.
+Last event covered: 2026-12-27 00:24 local, the hand-over in place: the CEO sleeps. T-39 is with its second reader; T-46 (panel 0.9.0) and the bench TL's starter are in work.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
 ## In work
-1. **T-39** (private) is at the Team Lead; its whole suite runs on this machine, so no live test (nor the run of CEO-70) starts before they say that it is merged. Then T-44 (a fault from T-32: no merge goes through in a project with its own copy; full), T-43 (a tapped word counts; full), T-33 (full, CEO-69 yes), T-40, T-34, and T-37, the regular cleanup. Order for other projects: T-33, T-40, T-34, T-36 (full), T-18, T-41, T-42, T-38 (`TE-1.md`); no release before T-42.
+1. **T-39** (private; `board/state/tl.md` has its step) is at the Team Lead: the second reader reads 5bfbcd7d. **One round has failed; after a second one nothing is merged and I decide** (smaller, another way, or drop). Then, in this order: T-44 (no merge goes through in a project with its own copy), T-17, T-45, then `next`: T-43, T-33 (CEO-69 yes), T-40, T-34, T-36, T-18, T-41, T-42, T-38; T-37 is the regular cleanup. No release before T-42.
+   **When T-39 is merged:** accept it (private file), tell the vscode TL that they may start VS Code. **When T-44 is merged too:** give the bench TL the full commit id of `main` for the practice, then for the measured runs of T-10; tell the vscode TL and the Team Lead before and after the timed runs: no other live test or large suite beside them.
+   **In the morning** the CEO expects one short report: what was merged, how the bug test went or why it has not run, what waits. As a private page, with two lines in the chat.
 2. **His two other projects** have roles, a board and a gauge of their own, so T-42 is their way, after T-41; T-35 (old ATRIO words) left 2.10. T-41 and T-42 become full from the Architect's private answer (`team-engine/tickets/T-35.md`, top part) when they come near; then each real project is set up by a task in that project, the larger first, after T-36 (CEO-67), then the smaller. **Three questions for the CEO stand there** (where the new board lies; may the role pages be held in the repository; which open work comes along and when the project can stand still): they go into the summary of the road (5), not to him one by one.
 3. **T-29** (only his own final word starts work) is `built`. After T-43 come the lines for his `/atrio` window (the ticket, without the one on suggestions; the standard's "No approval by one button" in section 1 no longer fits CEO-68: show him that line there), then one real talk.
 4. **T-17, the status command,** is shipped and full (`docs/consults/T-17.md`).
@@ -19,7 +21,7 @@ Last event covered: 2026-12-27 00:13 local: CEO-71 is withdrawn, the number is f
 8. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (his yes: CEO-6); three old briefs end or get a ticket before T-34: `atrio-20261224-3`, `atrio-20261225-1`, `atrio-20261225-2`.
 
 ## Waiting for
-- **The CEO:** CEO-53 (the old key file; private). On an answer: `atrio_asks.py take` or `close`, the record, the ticket.
+- **The CEO:** CEO-53 (the old key file; private): they look on GitHub's page for classic keys when it was last used. Nothing in either of the two projects uses it (looked at by me: one document warns of it; both reach GitHub by SSH). On an answer: `atrio_asks.py take` or `close`, the record.
 - **The Architect:** nothing owed. T-41 and T-42 when they come near.
 - **The vscode TL:** T-46. **I owe them a line** when T-39 is merged (then they may start VS Code), and before and after the timed runs of T-10.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
@@ -27,6 +29,8 @@ Last event covered: 2026-12-27 00:13 local: CEO-71 is withdrawn, the number is f
 
 ## Decided, and where
 - **Three directives rule:** `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. The files of 2026-12-26 go before them where they differ; the newest: `-yes-other-projects-now-and-ship-it-after-questions.md` (CEO-62, 63), `-yes-atrio-fetches-the-newest-release.md` (CEO-64).
+- **The newest:** `2026-12-26-answers-the-nine-open-decisions.md` (CEO-65 to 69), `2026-12-26-directive-the-status-command.md` (T-17), `2026-12-27-directive-live-decisions.md` (T-45, T-46), `2026-12-26-yes-the-test-on-the-three-bugs-now.md` (T-10; the number, half, is fixed in its ticket).
+- **Open decisions are files,** `board/decisions/asks/`, made, taken and closed by `tools/atrio_asks.py`, which writes the list in `BOARD.md`: never by hand.
 - **The order of the tasks:** `board/tasks/BACKLOG.md`, `board/tasks/TE-1/TE-1.md`. T-13 to T-16 and T-19 left 2.10: nobody begins them.
 - **The way back from the words of 2.10:** private `team-engine/window-210/page.md`, part 7. The window's record: `.claude/atrio_record_2026-12-26.md`.
 - **Other projects adopt** when the week of real use is good (CEO-54); nobody runs `/atrio` there before I write that this PC is ready. Facts: private `team-engine/delivery-part9-facts.md`.
@@ -42,7 +46,6 @@ Last event covered: 2026-12-27 00:13 local: CEO-71 is withdrawn, the number is f
 - **Never write the names of his other projects in this repository;** `premerge.py private` stops it.
 - **Without his word:** no merge of the engine, no change of the standard or the role pages, nothing public, no benchmark data in public. Gaps in the guard stay private. The API key stays closed. The plan's extra usage may be used (CEO-11): one line to him when a run first passes the limit.
 - **README and `docs/vision.md` still tell the old way** (item 200): with the release. `docs/manual.md` links to the charter's template and tells the old upgrade: under his go for T-18 or T-35.
-- **The asks program** (`b49ac73f`): panel 0.8.0 (installed; whether his window has loaded it is not seen) drops a waiting question without a file of its own once `decisions/asks/` exists, so all move in one go.
 - **The panel's two quiet settings** (CEO-14) come out after the last timed run; then he gets the line that signs out.
 - **About 31 December:** count again for the context rule (CEO-23), private `reload-count/`.
 - **For the Architect, later:** misses by context size; two README diagrams; items 176, 177; the records' branch (`atrio-20261222-22/cto/30`).
@@ -52,6 +55,8 @@ Last event covered: 2026-12-27 00:13 local: CEO-71 is withdrawn, the number is f
 
 ## Lessons
 - T-32 was accepted without a merge in the made-up project, and no merge goes through there (T-44). For whatever other projects get, I try the whole road, up to a merge.
+- I asked the CEO for a number that they had left to me (CEO-71). Before a question goes to the CEO: is it theirs, and not answered already? Three times the same reminder at the end of a message is too much.
+- A record cites a decision only after I have opened it: I named one for the engine that did not say so.
 - I called T-10 a repair, and T-35 the road of his projects, without looking. Before I tell him what a task does for him, I look at the thing it is for.
 - A role's idle notice also comes while its background run goes on: look at `main` and the running program before asking. An idle window does not compact.
 - The gauge counts only the Read tool: at the start read this file and `LOCAL.md` with it.
