@@ -96,8 +96,9 @@ all is as above. A value that is no day is refused, never read as absent. What w
 The CTO runs it in their own window, right after the word. It reads what the CEO typed from that window's own
 transcript, or with `--meeting` from the meeting window's (`docs/meeting.md`), and writes nothing when in doubt.
 
-**A summary** is a text with a title `Executive summary: <name>` or a part `Now what` (a heading, a bold line or
-`Now what:`). The file's text must stand whole in one answer in the chat, equal but for blanks, with a line `---`
+**A summary** is a text with a title `Executive summary` or a part `Now what`: a line whose first words these are,
+as a heading or a bold line, or as a plain line that ends there or goes on with a colon. Numbers, marks and closing
+signs around them do not matter; "Now what? We wait." in the middle of talk is none. The file's text must stand whole in one answer in the chat, equal but for blanks, with a line `---`
 before and after it where the answer says anything else, so that a version with only a line added is another summary.
 It holds no such line itself, and no other summary may have been shown after it. `directive` writes
 `<date>-directive-<name>.md`: a header (the word as typed, when, the prompt's id, a hash) and the summary unchanged.

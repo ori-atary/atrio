@@ -57,10 +57,12 @@ AUTHORS = "textAuthors"  # spans of a message's text blocks that another author 
 # a text block that the editor or the browser tool added, whole
 _ADDED = re.compile(r"\s*<(ide_[a-z_]+|browser_instruction)>.*</\1>\s*\Z", re.S)
 _SESSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*\Z")
-_MARKED_UP = r"(?:#{1,6}[ \t]*|\*\*|__)(?:[0-9]+[.)][ \t]*)?"
-# what tells that a text is, or holds, an executive summary: its title, or its last part
-_SUMMARY = re.compile(r"(?im)^[ \t>]*(?:[-*+][ \t]+)?(?:%(m)sexecutive summary\b|executive summary[ \t]*:|"
-                      r"(?:%(m)s)?now what(?:\*\*|__)?[ \t]*(?::|\r?$))" % {"m": _MARKED_UP})
+_PART = r"(?:executive[ \t]+summary|now[ \t]+what)\b"  # a summary's title, or its last part
+# What tells that a text is, or holds, an executive summary: a line whose first letters are those words. In a heading or
+# a bold line anything may follow; in a plain line only signs, or a colon, so that "Now what? We wait." stays talk. In
+# doubt it is a summary: that costs the CEO one line, the other mistake starts work that nobody wanted.
+_SUMMARY = re.compile(r"(?im)^(?:[^a-z\n]*(?:#|\*\*|__)[^a-z\n]*%(part)s"
+                      r"|[^a-z\n]*%(part)s(?:[^a-z0-9\n]*$|[*_ \t]*:))" % {"part": _PART})
 _SMALL = r"(?:ok|yes|please)\b"
 _EDGE = r"^[ \t]*---[ \t]*$"  # the line that sets a summary off from other words in an answer
 

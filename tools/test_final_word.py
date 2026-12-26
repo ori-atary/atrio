@@ -226,10 +226,22 @@ def test_blanks_do_not_matter(world, capsys):
 
 
 @pytest.mark.parametrize("second", [OTHER, "## Now what\nBuy paint instead.", "**Now what:** buy paint.",
-                                    SUMMARY + "\n" + OTHER])
+                                    SUMMARY + "\n" + OTHER,
+                                    "# **Executive summary: P**", "### **Now what**", "## 4 Now what", "**Now what.**",
+                                    "## Now what?", "## **4. Now what**:", "__Now what?__", "> ### 2) _Now what_ ##",
+                                    "4.1 Now what", "**Now what** Buy paint.", "## Now what happens next",
+                                    "- **Executive summary**", "Executive summary", "Executive summary: P",
+                                    "**2. Executive summary** of the paint"])
 def test_another_summary_in_between(world, capsys, second):
     refused(world, capsys, "another summary was shown", SHOWN, typed(15, "and the walls?"), said(17, second),
             typed(20, "ship it"))
+
+
+@pytest.mark.parametrize("talk", ["Now what? The walls wait.", "- Now what? The walls wait.",
+                                  "Then we ask: now what?", "The part `Now what` is short.",
+                                  "An executive summary follows tomorrow.", "Now whatever you like."])
+def test_talk_that_only_names_the_words_is_no_summary(world, capsys, talk):
+    written(world, capsys, SHOWN, typed(12, "and the walls?"), said(14, talk), typed(20, "ship it"))
 
 
 def test_an_answer_that_is_no_summary_and_the_same_one_again(world, capsys):
