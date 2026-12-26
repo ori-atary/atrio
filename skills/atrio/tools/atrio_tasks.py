@@ -13,7 +13,8 @@
     atrio_tasks.py go                                     the queue is open again (CTO only)
 
 Every command takes --project DIR (default: the git root above the current folder) and --folder DIR, the tickets'
-folder (default: board/tasks, under the project). The folder holds BACKLOG.md (the order), <epic>/<epic>.md,
+folder (default: `tasks` in the project's board folder, which `records.path` in .claude/atrio.json names, else
+board/tasks). Where the records lie on another branch it refuses. The folder holds BACKLOG.md (the order), <epic>/<epic>.md,
 <epic>/<task>.md and single/<task>.md. docs/tasks.md says the form.
 
 The program commits nothing and sends nothing. `new` writes one new file, never over an existing one, and with --in
@@ -44,7 +45,7 @@ import atrio_paths  # noqa: E402
 
 Stop = atrio_asks.Stop
 
-FOLDER = "board/tasks"  # the one place that names the tickets' folder
+TICKETS = "tasks"  # the tickets' folder, in the project's board folder
 BACKLOG = "BACKLOG.md"
 SINGLE = "single"
 PAUSED = "PAUSED.md"  # the switch: while it is there, the queue is paused
@@ -1377,7 +1378,7 @@ def new(project, folder, kind, title, epic=None, approved=None):
 def _parser():
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--project", help="the project root (default: the git root above the current folder)")
-    common.add_argument("--folder", default=FOLDER, help="the tickets' folder (default: %s)" % FOLDER)
+    common.add_argument("--folder", help="the tickets' folder (default: %s in the project's board folder)" % TICKETS)
     parser = argparse.ArgumentParser(prog="atrio_tasks.py", description="Task tickets and their queue.")
     subs = parser.add_subparsers(dest="command", required=True)
     one = subs.add_parser("new", parents=[common], help="make the next ticket")
@@ -1406,6 +1407,16 @@ def _parser():
     one.add_argument("--ceo", metavar="WORDS", help="the CEO's words, when another role pauses it for the CEO")
     subs.add_parser("go", parents=[common], help="end the pause (CTO)")
     return parser
+
+
+def tickets_folder(project):
+    """The tickets' folder under the project, from the place of its records."""
+    folder = atrio_asks.records_folder(project)  # refuses a config that cannot be read
+    branch = atrio_paths.records_place(atrio_asks._config(project))[0]
+    if branch is not None:
+        raise Stop("this project keeps its records on the branch %s, and tickets are read and written in the checkout "
+                   "only: keep the records on the integration branch to use this program" % branch)
+    return folder + "/" + TICKETS
 
 
 def _run(args, project, folder):
@@ -1437,8 +1448,9 @@ def main(argv):
     if not project or not os.path.isdir(project):
         print("atrio_tasks: no project folder found", file=sys.stderr)
         return 2
-    folder = os.path.normpath(os.path.join(project, args.folder))
     try:
+        place = tickets_folder(project)
+        folder = os.path.normpath(os.path.join(project, args.folder or place))
         if args.command == "new":
             print("\n".join(new(project, folder, args.kind, args.title, args.epic, args.approved)))
             return 0

@@ -118,6 +118,55 @@ def files(world):
     return {p.relative_to(world.folder).as_posix(): p.read_bytes() for p in world.folder.rglob("*") if p.is_file()}
 
 
+# ------------------------------------------------------------------------------------------------- where tickets lie
+
+def records(path, **more):
+    return json.dumps({"integration_branch": "main", "records": dict(more, path=path), "paths": {
+        "code": ["src/**"], "docs": ["docs/**"], "ceo_gated": ["CLAUDE.md"], "governing": [".claude/**"]}})
+
+
+def test_tickets_lie_in_the_projects_own_board_and_never_in_another(world, capsys):
+    world.base()  # a second `board/tasks` stands there too
+    world.put(".claude/atrio.json", records("journal"), top=True)
+    world.put("journal/tasks/BACKLOG.md", "# The order\n", top=True)
+    world.commit()
+    before = files(world)
+    code, out = run(world, capsys, "new", "task", "A first one")
+    assert code == 0, out
+    assert files(world) == before
+    assert [p.name for p in (world.root / "journal" / "tasks" / "single").iterdir()] == ["T-2.md"]
+    code, out = check(world, capsys)
+    assert out.splitlines()[-1].startswith("1 tickets"), out
+
+
+def test_a_project_without_its_own_tickets_folder_is_told_and_no_other_is_used(world, capsys):
+    world.base()
+    world.put(".claude/atrio.json", records("journal"), top=True)
+    before = files(world)
+    code, out = run(world, capsys, "check")
+    assert code == 1 and "journal" in out
+    assert files(world) == before
+
+
+@pytest.mark.parametrize("args", [["check"], ["show"], ["queue"], ["new", "task", "T"],
+                                  ["check", "--folder", "board/tasks"]])
+def test_records_on_another_branch_are_refused_with_the_reason(world, capsys, args):
+    world.base()
+    world.put(".claude/atrio.json", records("board", branch="records"), top=True)
+    world.commit()
+    before = files(world)
+    code, out = run(world, capsys, *args)
+    assert code == 1 and "keeps its records on the branch records" in out, out
+    assert files(world) == before
+
+
+def test_a_config_that_cannot_be_read_is_refused_and_not_read_as_the_default(world, capsys):
+    world.base()
+    world.put(".claude/atrio.json", "{", top=True)
+    assert check(world, capsys)[0] == 1
+    assert "no fault" not in check(world, capsys)[1]
+
+
 # ------------------------------------------------------------------------------------------------------- check
 
 def test_sound_tickets_have_no_fault(world, capsys):
@@ -666,7 +715,8 @@ def test_an_uncertain_approval_leaves_the_gap_and_says_so(world, capsys):
 
 def test_the_folder_has_one_name():
     source = Path(at.__file__).read_text(encoding="utf-8")
-    assert source.count('= "board/tasks"') == 1
+    assert source.count('= "tasks"') == 1
+    assert '"board/tasks"' not in source  # the board's folder is the project's own, from its config
 
 
 # ------------------------------------------------------------------------------------------- after the first review
