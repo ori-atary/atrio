@@ -3,15 +3,21 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26, T-32 is merged at 53e1435b and built; T-29 is taken up again. Seat generation 4.
+Last event covered: 2026-12-26, the Architect's answer on T-29 (points 9 to 13, 1d282dea). T-32 is built, merged at 53e1435b, and waits for the CTO's acceptance. Seat generation 4.
 
 ## In work
-- **T-29** (`board/tasks/TE-1/T-29.md`; the mended design `docs/consults/T-29.md`, 516d1911), taken up again on 2026-12-26 after T-32. On `issue/T-29` in `.worktrees/T-29`, on `main` at bd8ebfa8 plus the facts rows, nothing pushed. **One fresh `atrio-worker` builds the whole of it since 2026-12-26** ("Build T-29 whole"; find it with ListAgents, or go on from the branch with a fresh one). **Next:** read what it built against the ticket, the whole run, `premerge.py private`, push, two readers, merge.
-  - Decided for it: the check of a directive's proof lives in `atrio_tasks.py`, which travels into projects, and `final_word.py` uses it from there and does not travel; the guard tells a directive by its name, `<date>-directive-<slug>.md`; the new key holds the day from which the proof is asked.
-  - The ticket's four points under "Today" count over the design. The key `promptSuggestionEnabled` waits for the CEO's yes, through the CTO; the program is built with the condition on it.
-  - Still to try: whether that key stops the suggestions in the VS Code panel. A panel needs a person, so a headless run cannot show it.
-  - `.claude/` is under `not`: the key in `.claude/atrio.json` is only written out in the result. Risky: two readers, and what each found alone goes under `## Result`.
-  - A program that `/atrio` copies must be on both `UNIT` lists (`docs/notes/project-copy.md`); other projects are out of scope here.
+- **T-29** (`board/tasks/TE-1/T-29.md`; the design `docs/consults/T-29.md`, points 9 to 13 are the newest), on `issue/T-29` in `.worktrees/T-29`, on `main` at bd8ebfa8, head a0c43b81, tree clean, **nothing pushed**. A worker built it whole (`a851a24ea13c40d42`, ended); I read all of its code and mended two gaps of my own finding (a0c43b81): a shown summary stands between lines `---`, and an epic wants a directive, not an answer alone. No agent runs. **Left, in this order:**
+  1. The Architect's points 9, 10, 11 and 13, tests first, all in `tools/final_word.py`: with `--meeting` read `promptSuggestionEnabled` from the meeting's folder (`meeting_transcripts` finds it by its mark) and name that folder in the refusal; print on the screen, never in the record, every message the CEO typed after the word, with "read this before you go on"; an exclamation mark counts as a full stop at the end and after a small word, a question mark anywhere stays talk; in `docs/meeting.md` and `docs/tasks.md` the commands as `<python> -I tools/final_word.py ...`. `docs/meeting.md` ("The word from a meeting") and the named limits in `docs/tasks.md` then change too.
+  2. Look at `git log`: docs under the last code commit. The whole run (twelve parts), `premerge.py private`, push, the public check.
+  3. Two fresh readers, the second on `fable`, told only that it is the second. Their rules: the brief of T-32's readers was enough (machine rules, archive of the head, no Claude Code, nothing private).
+  4. The result; merge with `--on-github`; `built`.
+  - For the result, from the worker: no old test was changed; it broke 18 checks one at a time and a test caught each; `check` on a copy of the live board with the key at 2026-12-27: no fault. Files added to `area`: `skills/atrio/tools/atrio_tasks.py`, `docs/notes/final-word.md`.
+  - **The lines for the CEO's `/atrio` window** (they go into the result):
+    - `.claude/atrio.json`: `"final_word_from": "<day>"`, a day later than the `made:` of every ticket that has no `from:`, so the day after the window; and `"tools/final_word.py"` on the list `risky`.
+    - `.claude/settings.json`, on the CEO's yes to CEO-68 only: `"promptSuggestionEnabled": false`.
+    - The CTO's page, in "On a directive with its final word", in place of taking the summary into `board/decisions/`: run `<PY> -I tools/final_word.py directive <the summary's file>` (`--meeting` when the word was typed in the separate window); it writes the directive from what the CEO typed, and nobody writes one by hand. A summary begins `# Executive summary: <name>` and stands whole in the chat between lines `---`. When the program refuses, do what it says and ask at most once for the word. A clear answer that changes an epic's objective or key results, or that new work comes from: `<PY> -I tools/final_word.py answer "<your question>"`. A task without an epic names in `from:` that file, or `repair: <what was promised>`.
+    - Section 7 of the standard, a row: "Where `final_word_from` is set, no directive, and no epic or task from one, enters without the CEO's own final word" | "`tools/final_word.py` writes the record from what the CEO typed; `tools/atrio_tasks.py` asks for it; the guard, for file tools, lets nobody write a directive by hand". And section 1, in place of "That is a rule, and no program holds it.": "A program holds that no directive, and no epic or task from one, enters without the final word (section 7); the rest is a rule."
+  - For the result, not built: `atrio_meeting.py` must write the same key (a small task of its own, after the CEO's yes); a private epic would need a public record; `textAuthors` is not judged; `docs/architecture.md` does not list the program. A person must see in a panel window that the key stops the suggestions.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
@@ -20,7 +26,7 @@ Last event covered: 2026-12-26, T-32 is merged at 53e1435b and built; T-29 is ta
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 
 ## Waiting for
-- From the CEO, through the CTO: the key that switches suggested prompts off (T-29).
+- From the CEO, through the CTO: CEO-68, the key that switches suggested prompts off, in the project and in the meeting window (T-29).
 - T-24's key result 1 on the real address needs the CEO's token.
 - From the CEO, through the CTO: the go for Retro.
 
@@ -58,4 +64,5 @@ Last event covered: 2026-12-26, T-32 is merged at 53e1435b and built; T-29 is ta
 - After a guard's refusal never the same end by another command, not even for a plain mistake.
 - `[skip ci]` only on pushes that change `board/` alone. Name the head that a search or a reader read, always.
 - After a hand-over work on at once: an idle window does not compact by itself.
+- A worker's own list of what it did not build is where the holes are: of T-29's, one was a wrong yes. Read it against the ticket before any reader starts.
 - An agent idle over five minutes with a long window is not woken for more than a small rest.
