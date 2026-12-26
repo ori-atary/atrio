@@ -3,13 +3,13 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26, booted again after the compaction; T-32 is built and pushed, not yet read. Seat generation 4.
+Last event covered: 2026-12-26, booted again after the compaction; T-32 is built, all tests green, its first reader runs. Seat generation 4.
 
 ## In work
-- **T-32** (`board/tasks/TE-1/T-32.md`; designs `docs/consults/T-18.md` part A and `docs/consults/atrio-20261222-22-3.md`, without its `--rules-only`), on `issue/T-32` in `.worktrees/T-32`. **All of it is built and pushed, head 7641a28a** (2026-12-26). The whole run here (ten parts, output in `<scratch>/t32/whole/`) and the branch's public check are running. **Next:** read both; the first reader (`atrio-reviewer`, risky, 2 x 2); its record; the second reader on `fable`; the result; merge with `--on-github`.
+- **T-32** (`board/tasks/TE-1/T-32.md`; designs `docs/consults/T-18.md` part A and `docs/consults/atrio-20261222-22-3.md`, without its `--rules-only`), on `issue/T-32` in `.worktrees/T-32`. **All of it is built and pushed, head 7641a28a** (2026-12-26). The whole run here (9,351 passed, 57 skipped, ten parts, 28 minutes) and the public check of that head (three systems, with the plugin jobs) are green. The first reader runs: agent `ac939816790f41aaa`. **Next:** its record; the second reader on `fable`; the result; merge with `--on-github`.
   - For the result: old tests changed: `test_the_folder_has_one_name`, `test_the_record_reads_a_release_folder_marker` (its fixture), `test_profile_refreshes_the_standard_the_roles_read` (replaced, the ticket asks for it), `test_copy_puts_the_five_files_and_their_record` (renamed, more in it). Outside `area`, added to the ticket: `tools/record_review.py` (one line, no `__pycache__` in a project) and `docs/notes/project-copy.md`.
   - Untrue now and not in the area: `plugins/claude-code/README.md` (48) and `skills/atrio/SKILL.md` (46, 47), for T-18; `docs/architecture.md` (32, 267), the Architect's.
-  - `tools/plugin_check.py` was not run here: it is the public check's job on three systems.
+  - `tools/plugin_check.py` was not run here: it is the public check's job on three systems, and passed there.
   - What each of the two readers found that the other did not goes under `## Result` (the trial over five risky tasks).
 - **T-29 can be taken up again once T-32 is built or waits** (`board/tasks/TE-1/T-29.md`; the mended design `docs/consults/T-29.md`, 516d1911). First try one thing live: does `"promptSuggestionEnabled": false` in a scratch project's settings stop the suggestions in the panel? That key waits for the CEO's yes, through the CTO; the rest can be built. On `issue/T-29` in `.worktrees/T-29` only the facts rows are committed (ce4f8350), not pushed. It changes `tools/atrio_tasks.py` too: whichever of the two comes second runs its tests on top of the first. Risky: two readers.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
