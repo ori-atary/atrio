@@ -184,19 +184,26 @@ past a compaction's boundary, and a half-written last line is skipped.
   (ticket T-27; tested in the suite, not yet seen live). The refusal is decided and saved first and stands whatever
   fails after it. Then the pre-tool hook waits as the post-tool hook does, with the same bound of 1 second and outside
   the state lock, and it waits also when the estimate is up to 6,000 tokens under an unsaid line: an estimate was too
-  low by 5,100 at the worst ("How good it is", above). Further under a line it does not wait. A line that the exact
-  reading crosses follows the refusal on a new line, is logged, and is not said again by the next hook. Where no line
-  is due and no wait ran out, the state stays as the refusal saved it. Anything else the gauge has to say waits for a
-  hook that carries it, the repeat of the hand-over line too.
+  low by 5,100 at the worst ("How good it is", above). Further under a line it does not wait. A line
+  that a real reading crosses, the call's own or where that is missing the newest before it, follows the refusal on a
+  new line, is logged, and is not said again by the next tool hook; a prompt says the hand-over line each time, as
+  before. Where no line is due, no wait ran out and the reading had no fault, the state stays as the refusal saved it.
+  Anything else the gauge has to say waits for a hook that carries it, the repeat of the hand-over line too.
 - **The other hooks** do not wait and do not estimate: the prompt, stop, pre-compact and session-start hooks and gate 2
-  read as before. Gate 4 judges on the cycle's state, as before.
+  read as before. Gate 4 judges on the cycle's state, as before. A
+  line said with a refusal sets that state at once, so a spawn after it in the same reply can be refused one call
+  earlier than when the line had to wait for the next post-tool hook.
 
 **What stays open:**
 - A reply that streams on for longer than the bound: the line is said at a later call, one with the entry there, and
   each call near the line in such a reply can cost the full second. The same holds for a refused call: its refusal then
-  comes alone.
+  comes without that line, and with the short-step line only where an earlier reading is over it and it is still
+  unsaid.
 - A call that fails by itself (a command that exits with an error), or that another hook refuses, has no post-tool hook
   either. A line due there is said at a later call.
+- A call that a gate of the gauge and another hook refuse at the same time (a spawn that the role guard refuses too): the
+  gauge counts its line as said, and the harness may show only the other hook's reason (`harness-facts.md`, open). The
+  hand-over line then comes at the next prompt or after a further 10,000 tokens.
 - An estimate more than 6,000 tokens too low, at a refused call: the hook does not wait, and the line comes at a later
   call.
 - Two large reads in one reply are judged against the same room, and together can pass the line.
@@ -496,7 +503,7 @@ step of the role's own cycle ("The gates", above); a fault inside a gate lets th
        be written.
 
      The Stop, pre-tool and pre-compact hooks cannot carry
-     a line: they leave it in `<session id>.json.say` beside the state, and the next prompt or post-tool hook says it.
+     a fault line: they leave it in `<session id>.json.say` beside the state, and the next prompt or post-tool hook says it.
      One write is still dropped in silence: the board note's time, whose loss only repeats the look.
    - **A state file that cannot be read** (v2.7.2). A session's state that is there and cannot be read (cut short,
      no JSON object, or a read refused) is no longer taken for a missing one, which left the gauge silent and wrote
