@@ -5,11 +5,9 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 **Handed over in place 2026-12-26, 14:40.** Generation 3.
 **HOLD until the main window has written** (`/cto/126`): `main` changes in `board/` only, so I push no docs.
 **FIRST, the CEO sits at the PC and waits: the page for the main window is made again** for the CEO's changes of 2026-12-26 (rulings `/cto/127` to `/130`, end of `board/briefs/atrio-20261222-22.md`; the CEO's words: private `team-engine/window-210/ceo-answers-1.md`, `-2.md`). The window is open and has written nothing.
-- *In the drafts* (private `words-210/standard.md`, `atrio-cto.md`, `atrio-tl.md`; `window-210/edits.py`): `/127`, `/128`, `/129`, with the plain yes as final word (scratch `round9.py`, `round10.py`, `round11.py`: each has run, never run one again).
-- *Not yet in:* the five points of `/cto/130`. `take` wants a stop's text to begin with `stopped`; "stopped by" does.
-- *Then:* scratch `round12.py` writes `round-5.md` (every sentence, old and new, for the CEO), part 1 of `page.md` and `since-yes.md`. It stopped on its own check: `standard.md` holds the sentence as `is the final word,** and so is a plain, clear yes`, so its first pattern must begin at `** and so is`. Run it again after the mend, without `--polish` (that has run). `mends-after-yes.md` gets the reasons.
-- *Then:* a fresh clone, `build.py --write` (37 files; the page's numbers are 37, 37, 33 back, 36 to commit), `--check`, `--undo`, `--write`; the tests of the page's step 3 and each that names a touched file, not the whole suite; a search for a sentence that says otherwise.
-- *Send the CTO the new sentences before the tests end,* as `/architect/230`; one line to the window "Atrio team-engine window setup" when the page stands. A no of the CEO's to the plain yes takes out the marked words.
+- *Done:* all of `/127` to `/130` is in the drafts, with the plain yes as final word. Every sentence, old and new: private `window-210/round-5.md`, sent to the CTO (`/architect/230`). Built on the scratch copy `t9h`: 37 files, check and undo clean.
+- *Runs:* step 3's tests and those that name a touched file, in the background; output scratch `t9h-out.txt`.
+- *Left:* the result into part 8 of `page.md`; one line to the CTO and to the window "Atrio team-engine window setup". A no of the CEO's to the plain yes takes out the words in `[[ ]]` in `round-5.md`, six places in the drafts; then `--write` on a fresh copy again. Scratch `round14.py` makes `round-5.md` and `since-yes.md` new, but its part on `page.md` runs once only.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
@@ -42,7 +40,7 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 - **Owed later:** the harness-facts row on a headless session woken by a background command (`-23-1/tl/17`); the rows for `boot_gate` (`-18-1`); a forward line on `-17-2` before the bench's gate 3; the old gauge keys go in v3.0 (item 130).
 
 ## Messages received, not yet handled
-`/cto/130` (above). Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
+None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
 To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5`. To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. To the CTO: `/architect/220`, `/223`.
@@ -51,7 +49,7 @@ To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5`. To the TL: `at
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/130`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
 - The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`, `/307`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`, `/59`, `/61`, `/62`, `/64`, `/66` to `/71`, `/73`, `/75`; `T-6/tl/1` to `/3`; `T-8/tl/1` to `/3`, `/8`, `/14`, `/16`; `T-25/tl/1` to `/4`; `T-27/tl/1`, `/3` to `/6`.
 - Earlier: this file at `53639a62`.
-- Next ids of mine: `-22-22/architect/230`; `T-8/architect/6`; `T-27/architect/8`; `T-25/architect/5`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/91`; `T-6/architect/3`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/231`; `T-8/architect/6`; `T-27/architect/8`; `T-25/architect/5`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/91`; `T-6/architect/3`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
