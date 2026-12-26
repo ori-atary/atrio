@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 14:37 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 14:49 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
@@ -22,7 +22,7 @@ The asks before CEO-35, each with its record, are in this file's history (the ve
 - **A short meeting on the status command** (`2026-12-25-directive-use-2-10-first-complete-it-later.md`): what the CEO wants to see when asking "where are we?". So what: it is the first piece that goes the whole new way, from a meeting to finished work.
 - **The main `/atrio` window:** it puts the new words into force. It is ready (T-9; every task before it has passed) and he opens it today, 26 December, at the PC. So what: from then on the CEO works the new way.
 - **Then the status command, the three benchmark bugs and a week of real use.** So what: it shows whether he gets what he meant, and what is missed gets built.
-- **The release of 2.10,** on his second yes. So what: others can use what he has tried himself.
+- **The release of 2.10 is on hold** since 14:47 on 26 December, on his word (`2026-12-26-hold-on-the-release-of-2-10.md`). The CTO brings him one summary of the road to it, with a new date, and asks for the contract word. So what: nothing goes out before his bar is passed.
 
 Done items are in `board/decisions/` and this file's history.
 
