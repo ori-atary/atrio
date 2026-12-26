@@ -40,6 +40,8 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - Everything is a task: epics and tasks with tickets, one queue, one flow (`decisions/2026-12-25-directive-everything-is-a-task.md`). ATRIO 2.10 is the first epic, TE-1; VS Code follows as TE-2.
 - The new, shorter words for all roles are in force since 2026-12-26 (4524bfb1), on the CEO's final word.
 - The CTO always listens; only "ship it" or "do it", said to a whole summary, starts work. The CTO may stop work too.
+- The bar for the release: as correct as a single session, clearly faster than the old ATRIO, 9 of 10 finished tasks as the CEO meant them (CEO-66).
+- The larger of the CEO's two other projects gets 2.10 first (CEO-67).
 - The release of 2.10 is on hold (`decisions/2026-12-26-hold-on-the-release-of-2-10.md`). The repository stays public until public readiness.
 - 2.10 is used first and completed later (`decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`): five more tasks, then the CEO works the new way; five tasks leave 2.10.
 - Information is written once, where the work happens, by the program that does the work. Everyone reads from there, the status command and the panel too.
@@ -58,7 +60,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - On `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6, achieved: the first risky merge had both). The shorter hand-over (T-7) is on `main` too. All are switched on with the new words. The live test of the hand-over (T-8) ran once: 23 of 24 checks, one late line; T-27 has mended it, and the second run passed all 24. On `main`: the tests that know both texts (T-25).
 
 **Next**
-- In work: the check that only the CEO's own final word turns talk into work (T-29). The status command, the first real use, as soon as the CEO and the CTO have talked about it; then the benchmark's three bugs as a check of 2.10, and a week of real use, then the release. The work for other projects has begun (CEO-62): the programs and the standard now go into a project together (T-32, achieved in a made-up project, not yet in a real one). The role pages come next (T-33).
+- The check that only the CEO's own final word turns talk into work is on `main`, not switched on (T-29); it learns first that a tapped word counts (T-43, CEO-68). The status command, the first real use, begins with the CEO's "ship it" to its summary; then the benchmark's three bugs as a check of 2.10, and a week of real use, then the release. The work for other projects has begun (CEO-62): the programs and the standard now go into a project together (T-32, achieved in a made-up project, not yet in a real one). The role pages come next (T-33).
 
 **Open**
 - The road to the release and its date: the CTO brings one summary.
