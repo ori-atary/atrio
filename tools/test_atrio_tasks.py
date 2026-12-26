@@ -715,7 +715,7 @@ def test_an_uncertain_approval_leaves_the_gap_and_says_so(world, capsys):
 
 def test_the_folder_has_one_name():
     source = Path(at.__file__).read_text(encoding="utf-8")
-    assert source.count('= "tasks"') == 1
+    assert source.count('TICKETS = "tasks"') == 1
     assert '"board/tasks"' not in source  # the board's folder is the project's own, from its config
 
 
