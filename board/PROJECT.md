@@ -53,10 +53,10 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - The Team Lead may build, the CTO may keep the CEO's page and this file, and further Team Leads can be opened: the lines are in; the first two were seen live, a further Team Lead not yet.
 
 **In work**
-- On `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6, off until the main window). The shorter hand-over (T-7) is on `main` too, also off. Merging: the checker for the live test of the hand-over (T-8). In work: the tests that know both texts (T-25).
+- On `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6, off until the main window). The shorter hand-over (T-7) is on `main` too, also off. The live test of the hand-over (T-8) ran once: 23 of 24 checks, one late line, which T-27 mends before the second run. With its readers: the tests that know both texts (T-25).
 
 **Next**
-- The live run of T-8, T-25 and T-9, then the main `/atrio` window with the new words. Then the status command as the first real use, the three benchmark bugs and a week of real use, with the work for other projects begun during it, then the release.
+- T-27, the second live run of T-8, T-25 and T-9, then the main `/atrio` window with the new words. Then the status command as the first real use, the three benchmark bugs and a week of real use, with the work for other projects begun during it, then the release.
 
 **Open**
 - When does the CEO start? A guess of 2026-12-25: the main window can be ready on Sunday, 27 December, or a day later.
