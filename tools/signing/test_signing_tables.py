@@ -183,6 +183,23 @@ def test_a_printed_text_reworded_in_the_code_alone_is_caught(monkeypatch):
     assert sorted(x.split(':')[0] for x in got) == ["TEXT_MARKERS 'gate_1_record'", "TEXT_MARKERS 'hand_over'"], got
 
 
+def test_the_fields_and_names_of_the_words_of_210_are_in_the_gauge():
+    """Mark W7 reads `open` beside the table's fields; W4 and the line of 200,000 tokens are the gauge's own names."""
+    assert any(ev == 'gate miss' and got and {'open', 'files', 'blocked'} <= set(got) for ev, got in _events())
+    assert (GAUGE.WORDS_KEY, GAUGE.WORDS, GAUGE.STATE_ASKED_OVER) == (wl.WORDS_KEY, wl.WORDS, 200_000)
+    assert len(GAUGE.STATE_HEADINGS_210) == 5 and set(GAUGE.STATE_HEADINGS_210) & set(GAUGE.STATE_HEADINGS) == {'Lessons'}
+    assert GAUGE.heading_key('## Decided, and where') == 'decided, and where'
+
+
+def test_each_text_of_the_words_of_210_reworded_in_the_gauge_is_caught(monkeypatch):
+    src = Path(sm.GAUGE).read_text(encoding='utf-8')
+    for name in ('gate_1_own', 'gate_1_open', 'gate_1_unread', 'headings', 'gate_3_old', 'gate_6_unread',
+                 'gate_6_check_in'):
+        monkeypatch.setattr(sys.modules[__name__], 'TREE', ast.parse(src.replace(sm.TEXT_MARKERS[name], 'reworded')))
+        got = stale({}, sm.TEXT_MARKERS, {}, sm.NAMES)
+        assert [x.split(':')[0] for x in got] == [f'TEXT_MARKERS {name!r}'], got
+
+
 def test_the_constants_the_checker_reads_are_in_the_gauge():
     for const in (*sm.GAUGE_CONSTANTS.values(), 'BAND_BELOW', 'FLOOR_SETTING', 'USAGE_KEYS', 'EVENTS_SUFFIX'):
         assert hasattr(GAUGE, const), const

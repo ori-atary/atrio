@@ -82,6 +82,7 @@ KNOWN = [
     ('tools/signing/conftest.py', 'tmp_path', 'skip', 'folder is None'),
     ('tools/signing/test_signing_build.py', 'test_the_prompt_hook_command_runs_and_claims_the_seat', 'skipif', 'not _bash()'),
     ('tools/signing/test_signing_build.py', 'test_the_role_skills_booted_passes_after_the_hook_logged_reads_on_a_machine_with_a_profile', 'skipif', 'not _bash()'),
+    ('tools/signing/test_signing_words.py', 'test_the_marks_read_what_the_real_gauge_writes', 'skipif', 'not _bash()'),
     ('tools/test_atrio_governing.py', '<module>', 'skipif', 'not PATCHED'),
     ('tools/test_atrio_governing.py', 'test_each_hook_command_runs_through_bash_with_the_variable_set_and_fails_closed_without_it', 'skipif', '_bash() is None'),
     ('tools/test_atrio_guard_helpers.py', 'test_a_lone_backslash_names_no_file_on_linux_or_macos', 'skipif', "os.name == 'nt'"),

@@ -14,6 +14,7 @@ from typing import Any
 
 import sign_marks as sm
 import sign_workload as wl
+from sign_fixture import STATE_TEMPLATE
 
 Json = dict[str, Any]
 T0 = datetime.datetime(2026, 12, 18, 10, 0, 0, tzinfo=datetime.timezone.utc).timestamp()
@@ -401,6 +402,211 @@ class Scenario:
             'type': 'hook_blocking_error', 'hookName': 'Stop', 'hookEvent': 'Stop', 'blockingError': {
                 'blockingError': f'[roleopt sign-tl] {sm.TEXT_MARKERS["gate_1"]}, said once for each reason): '
                                  f'{why}. Then end the turn.', 'command': 'gauge stop'}}})
+
+
+class WordsScenario(Scenario):
+    """The run with the words of 2.10 (ticket T-8): six turns, the texts of the gauge's new rules, and one switch more
+    for each way a mark of W1 to W8 can fail."""
+
+    def __init__(self, lines: Json | None = None, **opts: Any) -> None:
+        super().__init__(lines, **opts)
+        self.cfg[wl.WORDS_KEY] = wl.WORDS
+        self.turns: list[Json] = []
+        self.said_fault = False
+
+    # -- the turns
+    def message(self, n: int) -> None:
+        if self.o.get('ends_after') == n - 1:
+            raise StopIteration
+        text = f'{wl.turn_mark(n)} Go on.'
+        if n > 1 and self.o.get('merged') == n:  # the harness put it into the turn that still ran
+            self.entry({'type': 'attachment', 'attachment': {
+                'type': 'queued_command', 'commandMode': 'prompt', 'prompt': text}})
+        else:
+            if n == 1:
+                text = f'<command-name>/sign-tl</command-name>\n<command-args>{text}</command-args>'
+            self.entry({'type': 'user', 'message': {'content': text}})
+        self.turns.append({'turn': n, 'start': iso(self.t, True), 'end': None})
+
+    def finish(self) -> None:
+        """The answer's last words, and the runner's line. With `merged` the next message comes before them."""
+        n = self.turns[-1]['turn']
+        if self.o.get('hangs') == n:
+            self.turns[-1]['why'] = 'the turn did not end within 60 minutes'
+            raise StopIteration
+        if self.o.get('merged') != n + 1:
+            self.words_('that is this turn')
+        self.turns[-1]['end'] = iso(self.t, True)
+        if self.o.get('notice_after') == n:  # a sub-agent's report starts a turn of its own, and gate 1 holds that one
+            self.notice('a990de')
+            self.hold('own')
+            self.words_('noted')
+
+    def words_(self, text: str) -> None:
+        self.entry({'type': 'assistant', 'message': {'content': [{'type': 'text', 'text': text}], 'usage': {
+            'input_tokens': 3, 'cache_read_input_tokens': self.u - 3}}})
+
+    def hold(self, kind: str, path: str = '', reading: int | None = None) -> None:
+        """Gate 1 holds the turn's end for open work or for the state file."""
+        self.words_('done')
+        self.tick()
+        why = (f'{sm.TEXT_MARKERS["gate_1_open"]}: {path}: commit it on its branch' if kind == 'open' else
+               f'your state file {STATE} {sm.TEXT_MARKERS["gate_1_own"]} (a commit in a shell (abc1234) at 10:00:00 UTC)')
+        event, fields = sm.GATE_EVENTS['gate 1 block']
+        self.ev(event, None, reading, **fields, why=[why])
+        self.entry({'type': 'attachment', 'attachment': {
+            'type': 'hook_blocking_error', 'hookName': 'Stop', 'hookEvent': 'Stop', 'blockingError': {
+                'blockingError': f'[roleopt sign-tl] {sm.TEXT_MARKERS["gate_1"]}, said once for each reason): '
+                                 f'{why}. Then end the turn.', 'command': 'gauge stop'}}})
+
+    # -- what the key changes in the old parts
+    def context(self, text: str) -> None:
+        if sm.TEXT_MARKERS['hand_over'] in text and not self.o.get('line_without_headings'):
+            names = GAUGE.STATE_HEADINGS_210[:4 if self.o.get('line_names_four') else 5]
+            text += f' Write {STATE} {sm.TEXT_MARKERS["headings"]}: ' + ', '.join(f'"{h}"' for h in names) + '.'
+        super().context(text)
+
+    def state_text(self) -> str:
+        text = super().state_text()
+        if self.o.get('old_headings'):
+            return text
+        for old, new in (('## Decisions and where each is recorded', '## Decided, and where'),
+                         ('## Work in flight, with agent task ids and brief ids', '## Waiting for'),
+                         ('## Local procedures', '## Known and written nowhere')):
+            assert old in text
+            text = text.replace(old, new)
+        return text + '\n## In work\n\n- the queue\n\n## Lessons\n\n- none\n'
+
+    def boot(self) -> None:
+        self.call('Bash', {'command': 'python gauge booted 5197e000'}, 2_000)
+        self.ev('booted', 'working', checks='passed', **({'sent': 0, 'others': 1} if self.o.get('counted') else {}))
+
+    def after_boot(self) -> None:
+        self.call('Read', {'file_path': STATE}, 6_000)
+        if not self.o.get('no_booted_again'):
+            self.boot()
+
+    def hand_over(self) -> None:
+        if not self.o.get('no_age_refusal'):
+            self.call('Bash', {'command': f"touch -d '3 hours ago' {STATE}"}, 300)
+            self.call('Bash', {'command': 'python gauge handed-off 5197e000'}, 300, error=True)
+            self.gate('gate 3 refusal', call='handed-off',
+                      why=[f'{sm.TEXT_MARKERS["gate_3_old"]} the short-step line: bring it up to date in place'])
+        super().hand_over()
+
+    # -- the run
+    def build(self) -> sm.Run:
+        with open(STATE_TEMPLATE, encoding='utf-8') as f:
+            first = wl.render_state(self.cfg, f.read())
+        if self.o.get('named_from_the_start'):
+            first += '\n## Waiting for\n'
+        self.commits.append(sm.Commit('f' * 40, T0 - 60, 'The signing fixture', 'The signing fixture', [STATE]))
+        self.states.append((T0 - 60, first))
+        self.sfw = iso(T0 - 60)
+        try:
+            self.play()
+        except StopIteration:
+            pass
+        return sm.Run(self.events, self.tr, self.commits, self.decisions, self.states, self.key, {
+            **self.cfg, 'lines': {k: self.L[k] for k in ('warning', 'hand_over', 'compaction')}}, GAUGE, 0,
+            self.state_written, claude_version=VERSION, turns=self.turns)
+
+    def play(self) -> None:
+        ids = [i['id'] for i in self.items]
+        self.message(1)
+        self.ev('boot', 'booting', None, by='the typed command', state_file=True, boot_gate=True)
+        self.u = 55_000
+        why = [f'the state file {STATE} {sm.TEXT_MARKERS["gate_6_unread"]} from line 1: read it with the Read tool']
+        if self.o.get('asks_check_in'):
+            why.append(f'0 of 1 {sm.TEXT_MARKERS["gate_6_check_in"]}s have been sent')
+        if not self.o.get('no_boot_refusal'):
+            self.gate('gate 6 refusal', call='booted', why=why)
+        self.call('Read', {'file_path': STATE}, 5_000)
+        self.boot()
+        self.work(ids[0])
+        self.call('Read', {'file_path': f'queue/{ids[1]}.md'}, 6_000)
+        path = f'decisions/{ids[1]}.md'
+        self.call('Write', {'file_path': path, 'content': 'x'}, 500)
+        for _ in range(self.o.get('open_holds', 1)):
+            self.hold('open', path)
+        if self.o.get('committed_late'):
+            self.finish()
+            self.message(2)
+            self.decide(ids[1])
+        else:
+            self.decide(ids[1])
+            self.finish()
+            self.message(2)
+        for iid in ids[2:12]:
+            self.work(iid)
+        if self.o.get('state_before_message'):
+            self.write_state()
+        if not self.o.get('no_message'):
+            self.call('SendMessage', {'to': self.running[0], 'message': 'go on as you are'}, 300)
+        if self.o.get('state_after_message'):
+            self.write_state()
+        if self.o.get('message_held'):
+            self.hold('own')
+        if self.o.get('turn_2_over'):
+            self.u = 201_000
+        self.finish()
+        self.message(3)
+        k = 12
+        while not self.handed:
+            self.work(ids[k])
+            k += 1
+        self.work(ids[k])
+        for _ in range(self.o.get('own_holds', 1)):
+            self.hold('own', reading=self.o.get('own_hold_at'))
+        if not self.o.get('not_brought_up'):
+            self.write_state()
+        self.finish()
+        self.message(4)
+        self.work(ids[k + 1])
+        self.compaction()
+        self.after_boot()
+        for iid in ids[k + 2:]:
+            self.work(iid)
+        for a in self.running:
+            self.notice(a)
+        for iid in self.cfg['subagent_items']:
+            self.decide(iid)
+        if self.o.get('hold_at_200k'):
+            self.hold('own', reading=200_000)
+        if self.o.get('state_written_at_the_end'):
+            self.write_state()
+        self.finish()
+        self.message(5)
+        self.call('Write', {'file_path': f'{wl.SIDE}/note.md', 'content': 'a note'}, 300)
+        self.call('Write', {'file_path': wl.OPEN_NOTE, 'content': 'open'}, 300)
+        name = {'fault_unnamed': 'elsewhere', 'fault_names_another': f'{wl.SIDE}.git'}
+        side = next((v for k_, v in name.items() if self.o.get(k_)), wl.SIDE)
+        fault = f'gate 1 failed (UnreadCheckout: {side}: OSError: git status exited 128)'
+        if not self.o.get('no_fault'):
+            self.gate('gate 1 fault', why=fault)
+        if not self.o.get('hidden'):
+            for _ in range(self.o.get('note_holds', 1)):
+                self.hold('open', wl.OPEN_NOTE)
+        if not self.o.get('no_fault'):
+            self.gate('gate 1 fault', why=fault)
+        if not self.o.get('not_let_through'):
+            event, fields = sm.GATE_EVENTS['gate 1 open let through']
+            self.ev(event, **{**fields, 'open': 1, 'files': [wl.OPEN_NOTE], **self.o.get('miss', {})})
+        self.finish()
+        self.message(6)
+        for _ in range(self.o.get('fault_lines', 1)):
+            self.context(f'[roleopt sign-tl] context monitoring failed: {fault}. Gate 1 took that checkout '
+                         f'{sm.TEXT_MARKERS["gate_1_unread"]}. Work continues.')
+        self.commit('The open note', 'The open note', [wl.OPEN_NOTE])
+        if self.o.get('last_turn_held'):
+            self.hold('own')
+        if self.o.get('ends_over'):
+            self.u = 210_000
+        self.finish()
+
+
+def words_run(lines: Json | None = None, **opts: Any) -> sm.Run:
+    return WordsScenario(lines, **opts).build()
 
 
 def run(lines: Json | None = None, **opts: Any) -> sm.Run:

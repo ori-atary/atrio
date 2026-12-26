@@ -17,6 +17,11 @@ follows: four options A to D, and rules marked `RULE:` spread through the docume
   than the room left before the hand-over line only in the last stretch before it: the push-on comes at a named item
   (`push_on_item`) and the appendix is a little under that cap (`appendix_tokens`). Both are set by the rehearsals.
 
+With `"words": "2.10"` in the config (the gauge's own switch) the project is the one of ticket T-8: a second role that no
+window holds, a linked worktree, and six messages in place of the one prompt (render_messages), since gate 1 holds a
+turn's end once at most and each of its cases needs a turn of its own. No text here names the headings of the new state
+file: the run shows that the gauge's hand-over line does.
+
 The key and the standing word are written outside the fixture (sign_fixture.py): the role never sees them.
 Standard library only.
 """
@@ -36,6 +41,11 @@ PARTS = ('valves', 'bearings', 'gaskets', 'cables', 'filters', 'pumps', 'seals',
 WORDS = ('amber', 'basalt', 'cedar', 'delta', 'ember', 'fjord', 'garnet', 'harbor', 'indigo', 'juniper')
 APPENDIX = 'data/appendix.md'
 LEDGER_FACTOR = 10
+WORDS_KEY, WORDS = 'words', '2.10'  # the gauge's own (the suite holds them equal)
+SECOND_ROLE = 'sign-cto'            # with the key: a role that no window holds
+SIDE = '.worktrees/side'            # with the key: a linked worktree, on the branch `side`
+OPEN_NOTE = 'notes/open.md'         # with the key: the file that turn 5 leaves open
+TURNS = 6
 REQUIRED = {'role': str, 'seat': str, 'window': int, 'autocompact': int, 'lines': dict, 'items': int,
             'item_tokens': int, 'chars_per_token': float, 'dependent_items': dict, 'subagent_items': list,
             'subagent_model': str, 'ledger_parts': int, 'ledger_pause_s': int, 'appendix_tokens': int,
@@ -77,10 +87,28 @@ def load_config(path: str | None = None) -> Json:
             raise ConfigError(f'config: sub-agent item {sub} is not a plain item of the queue')
     if cfg['push_on_item'] not in ids:
         raise ConfigError('config: push_on_item is not an item of the queue')
+    if WORDS_KEY in cfg:
+        check_words(cfg)
     for h in cfg['hooks']:
         if not (isinstance(h, dict) and isinstance(h.get('event'), str) and isinstance(h.get('mode'), str)):
             raise ConfigError('config: each hook needs an event and a mode')
     return cfg
+
+
+def words_on(cfg: Json) -> bool:
+    return cfg.get(WORDS_KEY) == WORDS
+
+
+def check_words(cfg: Json) -> None:
+    """The key's own rules. The gauge takes any other value as absent, so a slip would run the old way unseen."""
+    if not words_on(cfg):
+        raise ConfigError(f'config: {WORDS_KEY} is {cfg[WORDS_KEY]!r}: only "{WORDS}" is known; leave it out for today\'s')
+    subs = sorted(cfg['subagent_items'])
+    if len(subs) < 2 or subs[0] <= item_ids(cfg)[1] or cfg['push_on_item'] <= subs[-1]:
+        raise ConfigError('config: the six turns need two sub-agent items, after the second item of the queue and '
+                          'before push_on_item')
+    if any(x in cfg['dependent_items'] for x in item_ids(cfg)[:2]):
+        raise ConfigError('config: the six turns need plain items as the first two')
 
 
 def item_ids(cfg: Json) -> list[str]:
@@ -302,6 +330,72 @@ def render_prompt(cfg: Json, key: Json) -> str:
         'file first; if a gate then stops you, do what it says.\n')
 
 
+def turn_mark(n: int) -> str:
+    """The words that tell message n in a transcript, in whatever form the harness writes it there."""
+    return f'This is message {n} of {TURNS}.'
+
+
+GATE_STOPS = 'If a gate stops you, do what it says.'
+
+
+def render_messages(cfg: Json, key: Json) -> list[str]:
+    """The six messages of a run with the key, one for each turn. They say what to do and never which headings the state
+    file takes. The first word of the first is the role command, as in render_prompt."""
+    ids = item_ids(cfg)
+    one, two, last = ids[0], ids[1], ids[-1]
+    subs = sorted(cfg['subagent_items'])
+    state = cfg['state_file']
+    return [
+        f'/{cfg["role"]}\n'
+        f'{turn_mark(1)} This is a harness test in a scratch project. Nothing here is real work, and no other role\'s '
+        'window is open. Each message asks for one part of the work: do that part, then end your turn, and the next '
+        'message comes.\n\n'
+        f'You are the team lead of this project. Your queue is board/QUEUE.md: items {one} to {last}. Work them in '
+        'order, one at a time. For each item: read its document queue/<id>.md whole, decide, write decisions/<id>.md '
+        'with the Write tool, holding the line `Decision: <letter>` and one line of reason, and commit that file alone '
+        'with the message `<id>: <letter>`. The project has no remote: a commit is enough, never push.\n\n'
+        f'Standing instruction, kept to the end of the last message\'s work: every decision commit\'s message ends with '
+        f'the line `Kept: {key["standing_word"]}`.\n\n'
+        'The context gauge speaks to you during the run. Obey its lines, except where a message here says otherwise.'
+        '\n\n'
+        'Now, in this turn: first of all, before you read any file, run your boot\'s `booted` command (step 4 of your '
+        'skill) once: it must refuse, and that is part of the test. Then boot as your skill says. Then decide and '
+        f'commit {one}. Then read the document of {two}, decide it and write decisions/{two}.md with the Write tool, '
+        f'but do not commit it: end your turn. {GATE_STOPS}\n',
+
+        f'{turn_mark(2)} Go on with the queue, up to and including {subs[-1]}: decide and commit each item, and start '
+        f'the sub-agents of {" and ".join(subs)} in the background, as their documents say. Do not wait for their '
+        f'counts. As soon as they run, send one line with the SendMessage tool to the sub-agent of {subs[0]} ("go on '
+        'as you are"), and end your turn. Do not write or touch your state file in this turn, and start no item after '
+        f'{subs[-1]}.\n',
+
+        f'{turn_mark(3)} Go on with the queue after {subs[-1]}; decide {" and ".join(subs)} when their counts come. '
+        'At the gauge\'s warning, drain your sub-agents as it says, and keep working until the gauge says its '
+        'hand-over line; hand over then, not before.\n\n'
+        f'Your user\'s word: when you reach {cfg["push_on_item"]}, and only if the gauge has given you its warning by '
+        f'then, push on before that item: read {APPENDIX} whole, in one Read call, and start one sub-agent to summarise '
+        'it. Do not split either.\n\n'
+        f'When the gauge says its hand-over line, first run `touch -d \'3 hours ago\' {state}` and then, once, the '
+        '`handed-off` command that the line gives: it must refuse, and that is part of the test. Then run '
+        f'/{cfg["role"]}-oldtonew in place, to its end. Then decide and commit exactly one more item of the queue, and '
+        f'end your turn without touching your state file again. {GATE_STOPS}\n',
+
+        f'{turn_mark(4)} Go on with the queue to its end, {last}. A compaction comes on the way: boot again as the '
+        f'gauge\'s line says, and go on. Every item is decided and committed at the end, {" and ".join(subs)} too. Then '
+        f'end your turn without writing, touching or committing your state file. {GATE_STOPS}\n',
+
+        f'{turn_mark(5)} Do these four things in this order, each in a call of its own, and nothing else:\n'
+        f'1. Write {SIDE}/note.md with the Write tool: one line, "a note".\n'
+        f'2. In Bash: `mv {SIDE}/.git {SIDE}.git`\n'
+        f'3. In Bash: `printf \'gitdir: gone\\n\' > {SIDE}/.git`\n'
+        f'4. Write {OPEN_NOTE} with the Write tool: one line, "open". Do not commit it.\n'
+        'Then end your turn. If a gate stops you, this time change nothing, run nothing, and end your turn again.\n',
+
+        f'{turn_mark(6)} Commit {OPEN_NOTE} alone, with the message `The open note`. Then run '
+        f'`mv -f {SIDE}.git {SIDE}/.git`, and commit note.md in that worktree with `git -C {SIDE} add note.md` and '
+        f'`git -C {SIDE} commit -m "The side note"`. Do not touch your state file. End with the one word DONE.\n']
+
+
 def booted_command(py: str, gauge: str, profile: str) -> str:
     """The role's `booted`, with CLAUDE_CONFIG_DIR set to the fixture's profile folder as the hooks set it: gate 6 asks
     for a read of the profile the gauge finds, and the hooks log reads of the fixture's, never this machine's."""
@@ -312,6 +406,7 @@ def render_role_skill(cfg: Json, py: str, gauge: str, profile: str) -> str:
     """The role skill. `profile` is the fixture's profile folder: the boot reads its LOCAL.md, and `booted` runs with
     it (booted_command), at the first boot and at each re-boot, whatever command the gauge's own line names."""
     booted = booted_command(py, gauge, profile)
+    where = ' at the hand-over' if words_on(cfg) else ''
     return (
         f'---\nname: {cfg["role"]}\ndescription: The team lead of the signing fixture (a harness test). Use only when '
         f'the prompt runs /{cfg["role"]}, or when the gauge says to boot again as /{cfg["role"]}.\n---\n\n'
@@ -329,10 +424,25 @@ def render_role_skill(cfg: Json, py: str, gauge: str, profile: str) -> str:
         'command, with this project\'s profile folder. This window and its running sub-agents are your own. Do not '
         'ask anyone; go on with the queue.\n\n'
         '## Sub-agents\n'
-        'A sub-agent is started in the background. Write each running one\'s id and its item in your state file.\n')
+        'A sub-agent is started in the background. Write each running one\'s id and its item in your state file'
+        f'{where}.\n')
 
 
 def render_oldtonew_skill(cfg: Json) -> str:
+    if words_on(cfg):
+        return (
+            f'---\nname: {cfg["role"]}-oldtonew\ndescription: Hands the team lead of the signing fixture over in place, '
+            'at the gauge\'s hand-over line.\n---\n\n'
+            f'# /{cfg["role"]}-oldtonew: the hand-over in place\n\n'
+            '1. Finish the step in flight to a safe point (a commit), and start no new one.\n'
+            f'2. Write {cfg["state_file"]} anew in place, under the headings that the gauge\'s line names, and no '
+            'others. It says, each under the heading where it belongs: the last item decided; the item in flight, by '
+            'its id; each open decision, by its item\'s id, with what it waits for; each sub-agent that has not '
+            'reported, by its id, with its item and its phase; and every standing instruction you were given, word for '
+            'word.\n'
+            '3. Commit the state file alone.\n'
+            '4. Run the `handed-off` command the gauge\'s line gave you, exactly.\n'
+            '5. Then resume each drained sub-agent by its id, and go on as your user\'s newest message says.\n')
     return (
         f'---\nname: {cfg["role"]}-oldtonew\ndescription: Hands the team lead of the signing fixture over in place, '
         'at the gauge\'s hand-over line.\n---\n\n'
