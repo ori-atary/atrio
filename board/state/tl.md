@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26 14:36 UTC: T-31 is built and on `main` (1d4629c0); the CTO named T-31, then T-21. Seat generation 4.
+Last event covered: 2026-12-26, the CTO: T-31 and T-9 are accepted; after T-21 comes T-29. Seat generation 4.
 
 ## In work
-- **T-21** (`board/tasks/single/T-21.md`), taken 2026-12-26: a read-only survey of the 46 working copies is made, nothing is removed yet. No agent runs, no merge is half-done. `.worktrees/T-31` is merged and goes with it.
-- **After it:** `next`. T-9 is accepted once all three role windows have started anew; its small task that goes the whole way was T-31.
+- **T-21** (`board/tasks/single/T-21.md`), taken 2026-12-26: the list of what goes and what stays is in the ticket; the removal follows it, without force. No agent runs, no merge is half-done.
+- **After it: T-29** (`board/tasks/TE-1/T-29.md`), full on `main`; its first step is four trials, before any code.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
@@ -16,7 +16,7 @@ Last event covered: 2026-12-26 14:36 UTC: T-31 is built and on `main` (1d4629c0)
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 
 ## Waiting for
-- From the CTO: an answer to `T-24/tl/2` and `T-6/tl/4`. T-24's key result 1 on the real address needs the CEO's token.
+- T-24's key result 1 on the real address needs the CEO's token.
 - From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
