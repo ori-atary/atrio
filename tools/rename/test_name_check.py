@@ -159,6 +159,8 @@ def test_atrio_window_records_are_history(tmp_path):
         ".claude/atrio_record_2026-12-12.md": quoted,
         ".claude/skills/role/SKILL.md": quoted,
         ".claude/atrio_audit_x.txt": quoted,
+        ".claude/atrio_audit_x.md.bak": quoted,
+        ".claude/atrio_record_x.md.bak": quoted,
         ".claude/atrio_audit_x/sub.md": quoted,
         ".claude/atrio_record_x/sub.md": quoted,
         ".claude/notes_atrio_audit_x.md": quoted,
@@ -167,7 +169,8 @@ def test_atrio_window_records_are_history(tmp_path):
     joined = "\n".join(bad)
     assert ".claude/atrio_audit_2026-12-12.md" not in joined
     assert ".claude/atrio_record_2026-12-12.md" not in joined
-    for live in (".claude/skills/role/SKILL.md", ".claude/atrio_audit_x.txt", ".claude/atrio_audit_x/sub.md",
+    for live in (".claude/skills/role/SKILL.md", ".claude/atrio_audit_x.txt", ".claude/atrio_audit_x.md.bak",
+                 ".claude/atrio_record_x.md.bak", ".claude/atrio_audit_x/sub.md",
                  ".claude/atrio_record_x/sub.md", ".claude/notes_atrio_audit_x.md"):
         assert any(b.startswith(live + ":") for b in bad), live
 
