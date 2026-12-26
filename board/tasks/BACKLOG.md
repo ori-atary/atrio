@@ -12,7 +12,7 @@ After 2.10:
 - T-28 the gauge speaks after a command that failed
 - T-21 old working copies and branches are cleared away
 
-Left 2.10 on 2026-12-25; each comes back only if it was missed in real use:
+Left 2.10 on 2026-12-25; each comes back only if it was missed in real use. They stay in this list because each ticket must be in one; none is full, so nobody can take one:
 
 - T-14 the merge tool reads the ticket
 - T-15 a task behind the command

@@ -8,7 +8,7 @@ Last event covered: 2026-12-26 08:21 local, `-22/architect/225`; handed over in 
 
 ## First, after a boot
 1. **Before the main window come:** T-27 (the gauge says the hand-over line with a refusal; `issue/T-27-r2`, its last reader, the merge); T-8's second live run on Linux (start before 12:30 local on 26 December, or the sign-in renews itself first; limits `T-8/cto/2`; the first run: 23 of 24, not signed); T-9. If T-27 is not on `main` or the run has not passed by Sunday evening, I decide whether the window waits (`atrio-20261225-1/cto/24`).
-2. **The page for the main window is written** (private `team-engine/window-210/`: `page.md`, `edits.py`, `since-yes.md`), read whole by me, my answers are in (`-22/cto/120`). **The fresh reader has answered: ready after mends** (`reading-1.md` there); my choices are `-22/cto/121` (sent): four must-mends, ten smaller ones, fresh role windows, T-17 as the first task, T-9 set to `built` by me before the TL types its command. THEN the same reader once more on the changed places. The Architect's whole suite still runs on the copy; the page is made once more after T-27 and T-8. Then the HTML page for him, three questions: the words; his files (manual, `CLAUDE.md`, `NOTICE`); part 3 of `docs/trust.md` as a draft. Beside it, mine: CEO-9's words, the delete of `merged.tar`.
+2. **The page for the main window is written** (private `team-engine/window-210/`: `page.md`, `edits.py`, `since-yes.md`), read whole by me, my answers are in (`-22/cto/120`). **The fresh reader has answered: ready after mends** (`reading-1.md` there); my choices are `-22/cto/121` (sent): four must-mends, ten smaller ones, fresh role windows, T-17 as the first task, T-9 set to `built` by me before the TL types its command. THE MENDS ARE IN (`-22/architect/226`); the same reader looks at the changed places; the whole suite runs anew on the copy. The Architect's whole suite still runs on the copy; the page is made once more after T-27 and T-8. Then the HTML page for him, three questions: the words; his files (manual, `CLAUDE.md`, `NOTICE`); part 3 of `docs/trust.md` as a draft. Beside it, mine: CEO-9's words, the delete of `merged.tar`.
 3. **Accepted:** T-2, T-3, T-4, T-11, T-12, T-20, T-25. **On `main`, one proof missing:** T-1 (clicked choices), T-5 and T-7 (T-8's run), T-6 (the list `risky`), T-22 (false alarms, more days), T-24 (his key). The order: `tools/atrio_tasks.py queue`.
 4. **Tickets, mine:** T-17 (after the status meeting) and T-10 (the three bugs) have none. T-18 is collected; the Architect completes it after T-9, as a private file that I read and copy in (`board/tasks/` is closed to that seat). After 2.10: T-23, T-26, T-28, T-21. T-13 to T-16 and T-19 left 2.10: nobody begins them.
 5. **The status command:** at 07:50 I gave him a status (goal; since last evening; right now; left before he can start; what could move the date; waiting for him) and asked whether that is his order. His answer begins the meeting; private `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`.
@@ -38,12 +38,12 @@ Last event covered: 2026-12-26 08:21 local, `-22/architect/225`; handed over in 
 
 ## The windows
 - **TL** ("Atrio team lead orchestration"): next `T-11/cto/7`, `T-5/cto/2`, `T-8/cto/3`, `T-25/cto/2`, `T-27/cto/3`, `atrio-20261225-2/cto/4`, `atrio-20261225-1/cto/25`, `atrio-20261223-1/cto/52`, `atrio-20261224-3/cto/7`, `-3/cto/3`, `-4/cto/4`, `-5/cto/4`, `-6/cto/3` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next `-22/cto/122`, `-19/cto/2`, `-20/cto/4`.
+- **Architect** ("Atrio architect agent"): next `-22/cto/123`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/83`, `atrio-20261224-2/cto/11`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- No agent of mine runs; the reader of the page (`ade9162e23a9b6852`) is asked once more after the mends. One timer in this window: 09:17 on 26 December, a look whether the TL and the Architect move (set again if this window was restarted).
+- One agent of mine runs since 08:32: the reader of the page (`ade9162e23a9b6852`), second look. One timer in this window: 09:17 on 26 December, a look whether the TL and the Architect move (set again if this window was restarted).
 - Briefs: `atrio-20261225-2`, `-1`, `atrio-20261224-2`, `-3`; `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent.
 
 ## Messages received, not yet handled
@@ -53,7 +53,7 @@ Last event covered: 2026-12-26 08:21 local, `-22/architect/225`; handed over in 
 - None that needs one.
 
 ## Message ids handled since the last hand-over
-- Up to: `seat/architect/89`; `atrio-20261222-22/architect/225`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/72`; `T-5/tl/2`; `T-6/tl/4`; `T-7/tl/1`; `T-8/tl/9`; `T-11/tl/9`; `T-12/tl/1`; `T-20/tl/1`; `T-24/tl/2`; `T-25/tl/7`; `T-27/tl/2`; `atrio-20261225-1/tl/26`; `atrio-20261225-2/tl/6`; `atrio-20261223-1/tl/308`; `-3/tl/2`; `-4/tl/9`; `-5/tl/12`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
+- Up to: `seat/architect/89`; `atrio-20261222-22/architect/226`; `-21/tl/4`; `atrio-20261219-1/tl/23`; `atrio-20261222-6/tl/50`; `-6/architect/7`; `-10/tl/15`; `-12/tl/33`; `-13/vscode-tl/15`; `-14/tl/67`; `-14/bench/48`; `-15/architect/1`; `-17/architect/3`; `-17/tl/6`; `-18/vscode-tl/6`; `-19/architect/1`; `-20/architect/3`; `-24/bench/122`; `atrio-20261224-2/bench/13`; `atrio-20261224-3/tl/21`, `/architect/1`; `seat/tl/72`; `T-5/tl/2`; `T-6/tl/4`; `T-7/tl/1`; `T-8/tl/9`; `T-11/tl/9`; `T-12/tl/1`; `T-20/tl/1`; `T-24/tl/2`; `T-25/tl/7`; `T-27/tl/2`; `atrio-20261225-1/tl/26`; `atrio-20261225-2/tl/6`; `atrio-20261223-1/tl/308`; `-3/tl/2`; `-4/tl/9`; `-5/tl/12`; `-6/tl/1`; `-2/vscode-tl/14`. Next brief id: `atrio-20261225-3`.
 
 ## Messages drafted, not sent
 - None.
