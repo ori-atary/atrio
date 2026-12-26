@@ -1,9 +1,14 @@
 """The tests of the standard's words from version 2.10 on, and of the switch that turns them on (ticket T-25).
 
 `standard_version.py` says which words this checkout has. The switch's own tests always run: a wrong switch would turn
-tests off, and the run would still look green. The others are skipped while the words are older. They read numbers,
-commands and header lines, each against the program that owns it, and quote no sentence, so a sentence can change
-without them.
+tests off, and the run would still look green. So does the test of how a number is read. The others are skipped while
+the words are older. They hold numbers, names, commands and header lines against the file that owns them, and compare
+no whole sentence. Still, some changes of a sentence turn a test red, true ones too:
+- In `docs/gauge.md` a clause with a number keeps its word from `stated()` and takes no second one: where that is
+  "most", "up to" is red. A new number needs an entry there, be it a plain count or a right amount said again.
+- In the pages: a section or a command that is not there, a character or a word the standard may not hold, a part of
+  the state file, a length or a wait that a hand-over page gives, and the few names that a test below looks for.
+What a sentence says beside these is not seen, not even when its meaning is turned round.
 """
 import argparse
 import ast
@@ -116,9 +121,10 @@ def test_the_standard_names_2_10_and_keeps_to_its_character_set_and_words():
 
 @pytest.mark.skipif(not WORDS_210, reason=FROM_210)
 def test_every_section_a_page_names_is_in_the_standard():
+    """In a list too, as far as its line goes: what follows on the next line is not read."""
     held = set(re.findall(r"^## (\d+)\. ", read("skills/atrio/STANDARD.md"), re.M))
     named = {(rel, n) for rel, text in pages().items()
-             for some in re.findall(r"(?:\bsections? |§ ?)(\d+(?:(?:, | and | or | to )\d+)*)", text)
+             for some in re.findall(r"(?:\bsections? |§ ?)(\d+(?:(?:,|,? and|,? or| to) \d+)*)", text)
              for n in re.findall(r"\d+", some)}
     assert held and named
     assert not [n for n in sorted(named) if n[1] not in held], "a page names a section that is not there"
@@ -126,16 +132,25 @@ def test_every_section_a_page_names_is_in_the_standard():
 
 # ------------------------------------------------------------------------------------------------- the numbers
 
+def words_in_code(code):
+    """Of the code between two marks, its plain words and whole numbers: a path, a date, a ticket, a version and an
+    option's name are neither. A number with a letter or a point in it is not seen (`650k`, `1.5`)."""
+    return " ".join(w for w in re.split(r"[\s=]", code.group(1)) if re.fullmatch(r"\W*\d[\d,]*\W*|[A-Za-z]+", w))
+
+
 def clauses(text):
-    """The page cut at its punctuation and its table cells, without links' targets, dates, ticket numbers, sections,
-    list numerals and the code that is more than a number: what is left of digits is a number the page states."""
-    for gone in (r"`[^`\n]*[A-Za-z][^`\n]*`", r"\]\([^)]*\)", r"\d{4}-\d{2}-\d{2}(?: to \d+)?", r"\bTE?-\d+",
-                 r"\bsection \d+", r"^\d+\. "):
+    """The page cut at its punctuation and its table cells, without links' targets, dates, versions of three parts,
+    ticket numbers, sections and list numerals: what is left of digits is a number the page states. The lines of a
+    paragraph or a list item are joined first, so the page's width does not matter."""
+    text = re.sub(r"^(?! *#)(.*\S.*)\n(?! *(?:$|#|[-*+] |\d+\. ))", r"\1 ", text, flags=re.M)
+    text = re.sub(r"`([^`\n]+)`", words_in_code, text)
+    for gone in (r"\]\([^)]*\)", r"\d{4}-\d{2}-\d{2}(?: to \d+)?", r"\b\d+(?:\.\d+){2,}\b", r"\bTE?-\d+",
+                 r"\bsection \d+", r"^ *\d+\. "):
         text = re.sub(gone, " ", text, flags=re.M)
     return [" ".join(c.split()) for c in re.split(r"[.:;|()\n]|,(?!\d)", text) if c.strip()]
 
 
-# "one" and "once" are not read: they are more often a plain word than an amount
+# "one" and "once" are not read: they are more often a plain word than an amount. Nor are "half", "third" and the like.
 NUMBER_WORDS = dict(zip("two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
                         "seventeen eighteen nineteen".split(), range(2, 20)),
                     twenty=20, thirty=30, forty=40, fifty=50, sixty=60, seventy=70, eighty=80, ninety=90, twice=2,
@@ -146,6 +161,15 @@ def numbers_in(clause):
     """The numbers of a clause in their order, in digits or as a word."""
     return [NUMBER_WORDS.get(n) or int(n.replace(",", "")) for n in re.findall(
         r"\d[\d,]*|\b(?:%s)\b" % "|".join(NUMBER_WORDS), clause.lower())]
+
+
+@pytest.mark.parametrize("text, numbers", [
+    ("from 7\nto 8, 9", [[7, 8], [9]]), ("# a 7\nb 8", [[7], [8]]), ("- a 7\n- b 8", [[7], [8]]),
+    ("| a 7 |\n| b 8 |", [[7], [8]]), ("`--limit 650000`", [[650000]]), ("`--limit=650000`", [[650000]]),
+    ("`90 minutes`", [[90]]), ("`77,000`", [[77000]]), ("from 2.1.354 on", []), ("1.5 tokens", [[1], [5]]),
+    ("`docs/a-20261218-3.md` `2026-12-10` `T-25` `2.10` `--top-5`", [])])
+def test_what_is_read_as_a_number_of_the_page(text, numbers):
+    assert [numbers_in(c) for c in clauses(text) if numbers_in(c)] == numbers
 
 
 def in_row(text, first_cell):
@@ -165,14 +189,16 @@ MEASURED = {1_000_000: "docs/consults/atrio-20261218-3.md", 44_000: "docs/consul
 
 
 def stated(gauge):
-    """Each place outside the table of the lines where the page states an amount: a word that stands in its clause and
-    in no other clause with a number, and all the numbers of that clause. "lines" and "hand-overs" are plain counts."""
+    """What the page states outside the table of the lines: a clause with a number holds exactly one of these words,
+    and then exactly the numbers beside it here."""
     return {"compaction": [gauge.GAP_DEFAULT], "reserve": [gauge.M_TOKENS + gauge.RESERVE_TOKENS],
             "step": [gauge.S_TOKENS], "state file": [gauge.STATE_ASKED_OVER], "most": [gauge.GATE2_HOLDS],
             "minutes": [gauge.DRAIN_MINUTES], "windows": [1_000_000], "setting": [gauge.FLOOR_SETTING],
             "cost": [gauge.GATE2_HOLDS, 44_000], "lines": [2], "hand-overs": [2]}
 
 
+# no amounts of the gauge: held where the page counts them, never asked for
+PLAIN_COUNTS = {"lines", "hand-overs"}
 LINES_ROW = r"^\| *(?:short-step line|hand-over line|compaction|[^|\n]*`--autocompact`[^|\n]*) *\|.*$"
 
 
@@ -203,7 +229,7 @@ def test_each_amount_the_gauge_page_states_is_the_gauges():
     found = places(text, gauge)
     for word, amounts in stated(gauge).items():
         said = [(clause, numbers) for clause, numbers, words in found if words == [word]]
-        assert said, "%s states no number beside the word %r" % (GAUGE_PAGE, word)
+        assert said or word in PLAIN_COUNTS, "%s states no number beside the word %r" % (GAUGE_PAGE, word)
         assert all(numbers == amounts for _, numbers in said), "%r is %s, and the page says %r" % (word, amounts, said)
 
 
@@ -233,7 +259,7 @@ def test_the_team_leads_hand_over_page_waits_as_long_as_the_gauge():
 
 @pytest.mark.skipif(not WORDS_210, reason=FROM_210)
 def test_the_team_leads_page_ties_a_tasks_size_to_the_hand_over_line_and_the_worker():
-    """By two names in one paragraph: what does not fit before the line is a worker's."""
+    """Only that both names stand in one line of the file: what it says of them is not read."""
     text = read(".claude/skills/atrio-tl/SKILL.md")
     assert [line for line in text.splitlines() if "hand-over line" in line and "`atrio-worker`" in line]
 
@@ -267,7 +293,7 @@ class _Caught(Exception):
 
 
 def parser_of(rel, monkeypatch):
-    """The program's own argument parser, caught at the moment it would read its arguments: nothing of it runs."""
+    """The program's own argument parser, caught when it would read its arguments: nothing after that runs."""
     def caught(self, *_args, **_kw):
         raise _Caught(self)
     module = load(rel)
@@ -315,7 +341,8 @@ BARE = re.compile(r"(?!git )[a-z]+(?: [a-z]+)? (?:<|\"|TE?-\d|--)")
 
 
 def commands_given():
-    """[(page, program, arguments as the page writes them)] for each command in a page's code spans."""
+    """[(page, program, arguments as the page writes them)] for each command in a page's code: it names the program's
+    path, or has the form of `BARE`."""
     found = []
     for page, text in pages_with_commands().items():
         for span in spans(text):
@@ -350,7 +377,8 @@ def test_each_command_a_page_gives_is_one_its_program_takes(monkeypatch):
 @pytest.mark.skipif(not WORDS_210, reason=FROM_210)
 def test_each_command_or_flag_a_page_names_alone_is_there(monkeypatch):
     """A command or a flag in code with neither its program nor an argument. Of the bare words only the ticket
-    program's own and the gauge's can be told from other words in code, so they are listed here."""
+    program's own and the gauge's can be told from other words in code, so they are listed here: a mistyped one is
+    not seen."""
     alone = {span for text in pages_with_commands().values() for span in spans(text)}
     modes, flags = gauge_words()
     assert alone & {"booted", "handed-off"} <= modes
