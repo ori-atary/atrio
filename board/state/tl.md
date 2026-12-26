@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26 00:03 UTC: **`main` is green on all three systems (6c91bc32, T-12); handed over in place at 23:33 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. I may build a lane myself, in its worktree only, with a fresh reader for each head (CEO-37). The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-26 00:23 UTC: **`main` is green on all three systems (6c91bc32, T-12); handed over in place at 23:33 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. I may build a lane myself, in its worktree only, with a fresh reader for each head (CEO-37). The engine is not adopted. Seat generation 3.
 
 **The hold on merges is off (`/cto/19`). The CEO is away. `.worktrees/t2-live` keeps an uncommitted probe that the guard does not let me delete (told to the CTO). The tickets: `board/tasks/`, the order in BACKLOG.md.**
 
@@ -12,7 +12,7 @@ Last event covered: 2026-12-26 00:03 UTC: **`main` is green on all three systems
    - IN today: T-1, T-2, T-3, T-4, T-5 (98223786), T-20 (2fda320a), T-24 (0b2f3935), T-12 (6c91bc32), T-11, T-22 (33a96e21), short1, the mend for Linux and macOS, the Architect's docs commit b51006ee. Request 1's older records stay PRIVATE for good.
    - **The readers** (who runs: "Work in flight"), each `atrio-reviewer`, prompt: "Your review task: <frame>. Read it whole, with the files it names. <lens>. Your scratch folder: <scratchpad>/<name>. Your last message is the review itself, in the ANSWER form, header first." Frames in `<scratchpad>/tl/briefs/`:
      - T-6: `issue/T-6-r4` 034b93d8dcbd3d6bd23d3f8fa288e5782471cc8f (two commits on f0356d69, by me; 70 tests pass, no hit). Both last readers passed (a2d0f13f on record, aad02d0c in `tl/t6last-two.md`): merge it last.
-   - Record ONE verdict a head (`rec.sh`), the other reader's answer kept in `<scratchpad>/tl/`. Merge order: T-7 (runs), T-6. T-24's key result 1 on the real address needs the CEO's token.
+   - Record ONE verdict a head (`rec.sh`), the other reader's answer kept in `<scratchpad>/tl/`. Merge order: T-6 (runs), T-7. T-24's key result 1 on the real address needs the CEO's token.
    - Then "released" to CTO and Architect: both hold everything outside `board/` until I say so. Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 2. **Then by `/cto/20`** (the CEO's directive `2026-12-25-directive-use-2-10-first-complete-it-later.md`; the order stands in TE-1.md): T-7 (in work), T-25, T-8, T-9 (wait for the Architect's word). NOBODY begins T-13, T-14, T-15, T-16, T-19. All new ways stay switched off until the main window.
 3. The hand-over's live test (T-5 and T-7 on one head, T-8): T-8's ticket is full (on the board; `take T-8` right after T-7's merge and its `built`; until then `T-8/cto/1` lets me begin). Part A, the checker, is being built on T-7's commit: Opus worker acdac122293a111f4, `issue/T-8`, frame `t8a.md`; then one reader. Part B, the live run, is mine and has the CTO's word (`/cto/23`: one head, checker reviewed, Linux side, the bench TL says that no run of theirs is on). All must hold with several Team Leads, `tl-<name>` (`/cto/9`).
@@ -28,7 +28,8 @@ Last event covered: 2026-12-26 00:03 UTC: **`main` is green on all three systems
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- **T-7's merge run is on** (since 23:58 UTC, a background task of this window; `issue/T-7` b4c355ec8cc6626b42f911593ef425e09715337d, passed both readers, B on record, A in `tl/t7-readerA.md`). Look on `origin/main` whether it is in before starting it again. Then its ticket (result; `built T-7 --went`; its open points went to the Architect, `T-8/tl/1`), then T-6's merge.
+- **T-6's merge run is on** (since 00:28 UTC, a background task of this window; 034b93d8). Look on `origin/main` before starting it again; then its ticket.
+- **T-7 was refused by GitHub's check at 00:22 UTC** (a new skip was not in `tools/test_known_skips.py`; `main` untouched). The line is in: `issue/T-7` 9ea6db97dc43d37a74bef6bc1d87123fc039b335, one reader a34953f25a540021a (`review-t7-last.md`); passed, merge it after T-6. Then its ticket (result; `built T-7 --went`; its open points went to the Architect, `T-8/tl/1`).
 - Later: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
@@ -54,6 +55,7 @@ Last event covered: 2026-12-26 00:03 UTC: **`main` is green on all three systems
 - Request 1 made `main` red on Linux and macOS for an hour: I had not said that only Windows had tested it. And I wrote "no hit" for a head that the search had not read: name the head, always.
 
 ## Lessons
+- A new skip in a test needs its line in `tools/test_known_skips.py`: every worker's brief names that test.
 - Two branches that do not conflict in git can still break each other: T-24 took a function away that T-6's tests replace. Before a row of merges, run the later branch's tests on top of the earlier one.
 - While a merge run puts a commit on the newest base, do not push `main`.
 - A branch that may not go to GitHub is tested on Windows alone: say that price to the CTO before the merge, and find a way to run it on Linux here first (`/cto/16`).
