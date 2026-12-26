@@ -197,6 +197,9 @@ past a compaction's boundary, and a half-written last line is skipped.
   refused one call earlier than when the line had to wait for the next post-tool hook.
 
 **What stays open:**
+- An order that comes after the last write of the state file crosses the compaction in the summary alone. In the same
+  run the window obeyed it from there; from the state file alone it would have waited. The gauge cannot see this: it
+  knows how old the file is, not what is missing in it. Such an order is safe once it stands in the file.
 - A reply that streams on for longer than the bound: the line is said at a later call, one with the entry there, and
   each call near the line in such a reply can cost the full second. The same holds for a refused call: its refusal then
   comes without that line, and with the short-step line only where an earlier reading is over it and it is still
@@ -211,6 +214,8 @@ past a compaction's boundary, and a half-written last line is skipped.
   wait, and the line comes at a later call.
 - Two large reads in one reply are judged against the same room, and together can pass the line.
 - A prompt hook can still say a line from a reading one request old.
+- The size at which `handed-off` says a role handed over is the last reading the gauge had, one request old. In the
+  signed run of 2026-12-26 it said 1,184 tokens past the line, and the call itself stood 3,186 past it.
 - Above the hand-over line stand the hand-over room (16,000) and the reserve (20,000).
 
 ## The cycle's states and the event log
@@ -308,7 +313,10 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   release that is signed.
 - **The words of 2.10** (tickets T-5 and T-7). A project switches them on with `"words": "2.10"` at the top of
   `.claude/roleopt.json`. Without the key everything is as in the table; any other value counts as absent, and `status`
-  says so. No project has the key yet, and no window was seen running with it. The key changes gate 1, the hand-over
+  says so. No project has the key yet. A headless session has gone through one whole cycle with it and passed all 24 checks, on
+  Linux in WSL 2 on 2026-12-26, with Claude Code 2.1.354 (`board/reviews/signing-words-2.10-linux-20261226-run2.md`).
+  The run before it failed one check, which ticket T-27 mended. Not seen with the key: an interactive window, a named
+  seat, Windows and macOS. The key changes gate 1, the hand-over
   and the boot.
 - **The hand-over and the boot with the words of 2.10** (ticket T-7):
   - **The hand-over line** carries one sentence more at its end: write the state file, by its path, in place under these

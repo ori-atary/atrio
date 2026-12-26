@@ -190,7 +190,7 @@ Two words this page uses:
 | The standard, v2.8 ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) | Published, and in force since 2026-12-22. |
 | `/atrio`: set up or audit a project's trio | Works in trials: one audit in this repository, setups in scratch and practice projects. No real project has been set up by it yet. |
 | The board `/atrio` writes, and the cap check | Built; tried in scratch projects. This repository's own board is older than its templates. |
-| `/compaction-roleopt` and the context gauge | In daily use in this repository's three role windows, which run `main`'s version. The version of `v2.8` is signed on Linux only; on Windows 11 two runs did not pass every check. `main`'s is newer and not signed. |
+| `/compaction-roleopt` and the context gauge | In daily use in this repository's three role windows, which run `main`'s version. The version of `v2.8` is signed on Linux only; on Windows 11 two runs did not pass every check. `main`'s newer version has passed one such run, on Linux with the words of 2.10 switched on ([the record](../board/reviews/signing-words-2.10-linux-20261226-run2.md)); no release stands on it yet. |
 | Seat files, written by the gauge | In daily use here. A second, named Team Lead seat has run one cycle alone, in a scratch project; two Team Leads at once have not been tried. |
 | The path-class module ([`tools/atrio_paths.py`](../tools/atrio_paths.py)) | In use here: it tells the guards and the merge tool what kind of file a path is. |
 | The role guard and the sub-agent guard ([`tools/atrio_guard.py`](../tools/atrio_guard.py)) | Armed in this repository since 2026-12-12. They stop drift and accidents; they are not a security boundary. |
