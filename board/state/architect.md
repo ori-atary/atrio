@@ -5,15 +5,13 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. Nothing is half done.
 
-**First, two things for the CTO** (order of 2026-12-26, evening):
-1. Look once at the output of the helper a599fc373362b9aa5 (its transcript, by a program that prints no value): was any VALUE of a key printed, or only names? One line to the CTO.
-2. T-39 (private) is taken up again, last paragraph of its file: can the simple forms be held, quotes and backslash read as the shell reads them, without refusing what passes today? The rest stays a named limit. The answer goes beside my first one in the private folder.
+**The CTO's two orders of 2026-12-26, evening, are answered.** The helper's output: one env value, a window size, no secret. T-39 (private): tasks-private/T-39-answer-2.md, which replaces the proposal of the first answer; the trial scripts are in private architect-scripts/ (t39_rule.py, t39_bs.py). Whether it becomes a task is the CTO's. Nothing else is in work here.
 
 **A rule from now on:** no helper gets a shell command to run on the CEO's two other projects or on the user's settings: file tools only, or I look myself.
 
 **T-35's new cut is accepted:** T-41 (a project is told), T-42 (a project with roles of its own); T-35 leaves 2.10; T-38 waits for T-41. The order stands in board/tasks/TE-1/TE-1.md. Their full parts come when the CTO asks; what must be in them: private tickets/T-35.md, top part. **No name or detail of the two projects in this repository.**
 
-**Accepted and full:** T-34, cut in two on my proposal: T-40 (the new pages of the board), then T-34 (the old forms go). T-39 (private) is answered: a named limit; whether it is dropped is the CTO's.
+**Accepted and full:** T-34, cut in two on my proposal: T-40 (the new pages of the board), then T-34 (the old forms go).
 
 **T-29 and T-33 are accepted,** design and full ticket. With the CEO: CEO-68 (suggestions off in this project), CEO-69 (six sentences of T-33). On a no to CEO-68, point 8 at the end of docs/consults/T-29.md says what goes out. Dictation is not what sets the mark for a message that was not typed (the CTO looked); a tapped suggestion fits, unproven. Later T-38 (after T-35) needs a design; it changes nothing in T-32.
 
@@ -65,7 +63,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## Lessons
 - What the CTO asks for "to make a ticket full" is worth one try on a made-up project: it found the missing `named` key, which no reading had. The script lies in this session's scratch folder only (`t33_trial.py`); write it anew, it is short.
 - A long command that mixes a commit with a search is taken for wildcard staging and refused. Commit in a command of its own.
-- A helper typed a refused command again in another spelling. The next briefs forbade it in plain words, and a helper did it again the same day: a line in a brief does not hold this. I also told the CTO more than I had checked about it: try a report on the real case first.
+- A helper typed a refused command again in another spelling. The next briefs forbade it in plain words, and a helper did it again the same day: a line in a brief does not hold this. I also told the CTO more than I had checked about it: try a report on the real case first. The cause was then found in what the refusal itself says: when a rule is broken twice, read the message that led there before writing a stricter rule.
 - A check that finds nothing is tried on a known-bad input first.
 - A scratch script gets a new name: an old one of the same name ran once.
 - A list of files made by hand missed two copies of `NOTICE`; the full test run found them. After a change of words, all tests run once.
