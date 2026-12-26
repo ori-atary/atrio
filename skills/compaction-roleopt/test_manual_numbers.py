@@ -4,7 +4,8 @@ docs/manual.md and docs/facts.md state numbers that the code and the standard ow
 reference setting, the three lines, the step limit, the version floors, the intake's question budgets and the launch
 line. Each expected value here is read from its source (the gauge's constants and `place_lines`, `install.py`'s
 floors, STANDARD section 8, the intake's table in `skills/atrio/SKILL.md`, the example profile), never copied. A
-source that moves while a document still states the old value fails the test of that value.
+source that moves while a document still states the old value fails the test of that value. From version 2.10 of the
+standard on, its numbers stand in docs/gauge.md, and the tests read them there (ticket T-25; skills/atrio/standard_version.py).
 
 It sits beside the gauge, which owns most of the values.
 """
@@ -26,6 +27,9 @@ if not (ROOT / "install.py").exists():
 
 sys.path.insert(0, str(ROOT))
 import install  # noqa: E402  (the Python and Claude Code floors)
+
+sys.path.insert(0, str(ROOT / "skills" / "atrio"))
+from standard_version import BEFORE_210, WORDS_210  # noqa: E402
 
 
 def _load_gauge():
@@ -50,6 +54,7 @@ def flat(text: str) -> str:
 MANUAL = _read("docs/manual.md")
 FACTS = _read("docs/facts.md")
 STANDARD = _read("skills/atrio/STANDARD.md")
+GAUGE_PAGE = _read("docs/gauge.md") if WORDS_210 else ""  # where the standard's numbers stand from 2.10 on
 SKILL = _read("skills/atrio/SKILL.md")
 LOCAL_EXAMPLE = _read("skills/atrio/LOCAL.example.md")
 
@@ -65,7 +70,10 @@ def n(value: int) -> str:
 
 def reference_setting() -> int:
     """The reference auto-compact setting, as STANDARD section 8 states it ("the auto-compact setting 400,000")."""
-    found = re.search(r"auto-compact setting ([\d,]+), which puts", STANDARD_FLAT)
+    if WORDS_210:
+        found = re.search(r"^\|[^|\n]*`--autocompact`[^|\n]*\|\s*([\d,]+)", GAUGE_PAGE, re.M)
+    else:
+        found = re.search(r"auto-compact setting ([\d,]+), which puts", STANDARD_FLAT)
     assert found, "STANDARD section 8 no longer states the reference auto-compact setting in the form the test reads"
     return int(found.group(1).replace(",", ""))
 
@@ -87,7 +95,11 @@ def table_cells(doc: str, label: str) -> list[str]:
 def test_the_floor_setting_is_the_gauges_floor_and_the_standards():
     floor = gauge.FLOOR_SETTING
     assert floor == gauge.FLOOR_RANGE + gauge.M_TOKENS + gauge.RESERVE_TOKENS + gauge.GAP_DEFAULT
-    assert "at least %s tokens" % n(floor) in STANDARD_FLAT, "STANDARD section 8 states another floor than the gauge"
+    if WORDS_210:
+        assert n(floor) in re.findall(r"\d[\d,]*\d", GAUGE_PAGE), "docs/gauge.md states another floor than the gauge"
+    else:
+        assert "at least %s tokens" % n(floor) in STANDARD_FLAT, \
+            "STANDARD section 8 states another floor than the gauge"
 
 
 @pytest.mark.parametrize("doc", DOCS)
@@ -126,6 +138,10 @@ def test_the_facts_state_the_lines_in_the_order_the_gauge_derives_them():
 
 def test_the_standard_states_the_lines_the_gauge_places():
     warn, hand, compaction = reference_lines()
+    if WORDS_210:
+        stated = [table_cells(GAUGE_PAGE, name)[0] for name in ("Short-step line", "Hand-over line", "Compaction")]
+        assert [re.search(r"\d[\d,]*", cell).group(0) for cell in stated] == [n(warn), n(hand), n(compaction)]
+        return
     assert "at %s, the short-step line at %s and the compaction point near %s" % (n(hand), n(warn), n(compaction)) \
         in STANDARD_FLAT
 
@@ -203,7 +219,7 @@ def test_the_launch_line_in_the_manual_is_the_example_profiles():
 def test_the_launch_line_uses_the_flag_the_standard_and_the_gauge_name():
     line = launch_lines(MANUAL)[0]
     assert line.endswith("--autocompact <autocompact>")
-    assert "(`--autocompact`)" in STANDARD_FLAT
+    assert "`--autocompact`" in GAUGE_PAGE if WORDS_210 else "(`--autocompact`)" in STANDARD_FLAT
     assert "--autocompact <tokens>" in (HERE / "roleopt_gauge.py").read_text(encoding="utf-8")
 
 
@@ -211,19 +227,24 @@ def test_the_launch_line_uses_the_flag_the_standard_and_the_gauge_name():
 # at most half, about 60 lines, 55 minutes
 
 def _standard(pattern: str) -> str:
-    found = re.search(pattern, STANDARD_FLAT)
+    found = re.search(pattern, STANDARD_FLAT) or re.search(pattern, flat(GAUGE_PAGE))
     assert found, "STANDARD no longer states %r in the form the test reads" % pattern
     return found.group(1)
 
 
+OLD_WORDS = pytest.mark.skipif(WORDS_210, reason=BEFORE_210)  # a number that the words of 2.10 no longer have
+
 MANUAL_TIES = [
-    pytest.param(r"^# The ATRIO standard \(v(\d+\.\d+)", "It describes v%s", id="version"),
-    pytest.param(r"([\d,]+)-token window: the auto-compact setting", "%s-token window with the setting at", id="window"),
-    pytest.param(r"A part at ([\d.]+)x of its estimate", "A part at %s times its estimate", id="alarm"),
-    pytest.param(r"by at most (\w+) the original", "by at most %s", id="raise"),
-    pytest.param(r"The CEO's page:\*\* about (\d+) lines", "about %s lines, kept by the CTO", id="page-lines"),
+    pytest.param(r"^# The ATRIO standard(?: \(v|, version )(\d+\.\d+)", "It describes v%s", id="version"),
+    pytest.param(r"\b(\d,\d{3},\d{3}) tokens" if WORDS_210 else r"([\d,]+)-token window: the auto-compact setting",
+                 "%s-token window with the setting at", id="window"),
+    pytest.param(r"A part at ([\d.]+)x of its estimate", "A part at %s times its estimate", id="alarm",
+                 marks=OLD_WORDS),
+    pytest.param(r"by at most (\w+) the original", "by at most %s", id="raise", marks=OLD_WORDS),
+    pytest.param(r"The CEO's page:\*\* about (\d+) lines", "about %s lines, kept by the CTO", id="page-lines",
+                 marks=OLD_WORDS),
     pytest.param(r"under the (\d+) minutes at which the shortest idle", "the shortest wait measured was %s minutes",
-                 id="idle-minutes"),
+                 id="idle-minutes", marks=OLD_WORDS),
 ]
 
 

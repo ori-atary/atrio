@@ -3,6 +3,9 @@
 A template is a mechanism only if a test holds it to the standard's text. Every test here walks the template list of
 atrio_adopt.py, so a later template is one more entry there, plus its own tie. The `board` step is tested at the end
 on scratch projects with invented names.
+
+A test marked with WORDS_210 holds the words before 2.10: it is skipped once the standard is 2.10 or higher (ticket
+T-25; `standard_version.py` decides), and `test_words_210.py` holds what goes on.
 """
 import importlib.util
 import json
@@ -17,6 +20,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import atrio_adopt as ad  # noqa: E402
+from standard_version import BEFORE_210, WORDS_210  # noqa: E402
 
 STANDARD = (HERE / "STANDARD.md").read_text(encoding="utf-8").replace("\r\n", "\n")
 TEMPLATES = HERE / ad.TEMPLATES_DIR
@@ -71,10 +75,12 @@ def standard_state_headings():
     return [i[0].upper() + i[1:] for i in items]
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_standard_still_lists_eleven_state_headings():
     assert len(standard_state_headings()) == 11
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_state_file_is_born_with_section_8_headings_word_for_word():
     assert headings(template("state.md")) == standard_state_headings()
 
@@ -109,10 +115,12 @@ def levels_in_standard():
     return re.findall(r"P(\d): ", rule(1))
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_standard_orders_four_levels():
     assert levels_in_standard() == ["0", "1", "2", "3"]
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_backlog_has_the_four_levels_in_the_standards_order():
     assert headings(template("BACKLOG.md")) == ["P" + n for n in levels_in_standard()]
 
@@ -139,6 +147,7 @@ def test_backlog_items_carry_the_kits_fields():
     assert text.count("| Id |") == 4
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_profile_section_names_each_level_with_the_standards_meaning():
     text = template("profile-section.md")
     meanings = {"0": "nothing else starts before it", "1": "next", "2": "when no P0 or P1 can move",
@@ -158,6 +167,7 @@ def test_profile_section_names_the_architecture_file_the_template_creates():
 
 # ------------------------------------------------------------------------------------- section 13: the page
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_ceos_page_has_rule_6_parts_as_headings_and_fits_its_cap():
     said = section(STANDARD, "6. **The CEO's page", "7. **A cap").lower()
     said = " ".join(said.split())  # the standard wraps its lines
@@ -367,6 +377,7 @@ def bold_parts(text):
     return re.findall(r"(?:^(?:- )?|(?<=> ))\*\*([^*\n]+?)[.:]?\*\*", text, re.M)
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_every_section_a_template_cites_exists_in_the_standard():
     sections = len(re.findall(r"^## \d+\. ", STANDARD, re.M))
     for name in ("brief.md", "lanes.md", "consult.md", "review.md"):
@@ -387,6 +398,7 @@ def test_the_four_forms_name_each_other_and_the_board_consistently():
     assert template("review.md").startswith("---\nbrief: <id>\n")
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_brief_holds_the_short_parts_and_the_full_form_adds_five():
     handoffs_say("brief-building lives in section 4 step 1 of v2.6")
     said = lowered(section(STANDARD, "## 4.", "## 5."))
@@ -415,6 +427,7 @@ def test_the_brief_names_a_seat_and_an_area():
     assert "`area:` lists" in note and "(`[]` for none)" in note
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_lane_file_holds_the_challenge_the_five_tl_parts_and_the_report():
     handoffs_say("brief-building lives in section 4 step 1 of v2.6")
     said = lowered(section(STANDARD, "## 4.", "## 5."))
@@ -432,6 +445,7 @@ def test_the_lane_file_holds_the_challenge_the_five_tl_parts_and_the_report():
         assert word in said, word
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_a_merged_lanes_line_names_the_docs_the_merge_made_untrue():
     handoffs_say("the habit lives in section 4 step 5 of v2.6")
     assert "names in the lane file the docs the merge made untrue" in lowered(section(STANDARD, "## 4.", "## 5."))
@@ -454,6 +468,7 @@ def held(part, name, *phrases):
         assert phrase.lower() in form, "%s no longer says %r" % (name, phrase)
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_brief_holds_its_requires_its_ensures_and_its_reporting():
     step = section(STANDARD, "1. **Brief", "2. **Challenge")
     held(step, "brief.md", "The Grounding facts marked exists or designed that the work cannot start without",
@@ -471,6 +486,7 @@ def test_the_brief_holds_its_requires_its_ensures_and_its_reporting():
     assert "**Milestones, not steps.** Inside a brief the TL messages the CTO only at" in coordination
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_lane_file_holds_one_contract_per_lane_and_the_reports_ensures():
     steps = section(STANDARD, "2. **Challenge", "3. **Class.**")
     held(steps, "lanes.md", "or outside calls beyond",
@@ -492,6 +508,7 @@ def test_the_lane_file_holds_one_contract_per_lane_and_the_reports_ensures():
     assert "each item, met or not, with the lane ensures that met it" in line and "evidence" in line
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_review_record_holds_the_contract_part():
     reviewer = section(STANDARD, "### The reviewer", "## 6.")
     held(reviewer, "review.md", "contract, after Stage 1",
@@ -505,6 +522,7 @@ def test_the_review_record_holds_the_contract_part():
         assert re.search(r"^\*\*%s\.\*\*\n- <" % label, text, re.M), "%s is not a list" % label
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_consult_form_holds_what_section_3_asks_of_an_answer():
     handoffs_say("a consult's answer is described in section 3 Architect of v2.6")
     said = lowered(section(STANDARD, "### Architect", "### Team lead"))
@@ -533,10 +551,13 @@ def test_the_review_record_has_the_merge_tools_header_and_no_other():
     filled = dict(rec, brief="atrio-20261201-1", branch="issue/atrio-20261201-1-x", head="a" * 40,
                   verdict="PASS-WITH-MINORS")
     assert merge.read_verdict(filled)["verdict"] == "PASS-WITH-MINORS"
+    # from 2.10 on the reader's page names the verdicts, and the standard does not
+    said = (ROOT / ".claude/agents/atrio-reviewer.md").read_text(encoding="utf-8") if WORDS_210 else STANDARD
     for word in ("PASS", "PASS-WITH-MINORS", "FAIL"):
-        assert word in rec["verdict"] and word in lowered(STANDARD).upper()
+        assert word in rec["verdict"] and word in lowered(said).upper()
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_review_record_follows_the_reviewers_output_in_the_standard():
     said = lowered(section(STANDARD, "### The reviewer", "## 6."))
     body = template("review.md").split("\n---\n", 1)[1]
@@ -818,6 +839,7 @@ def numbers_in(text):
     return [int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", text)]
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_standard_names_v2_8_and_keeps_to_its_character_set_and_words():
     assert STANDARD.splitlines()[0].startswith("# The ATRIO standard (v2.8,")
     allowed = set("\n\t§…≠→·─│└├")
@@ -828,6 +850,7 @@ def test_the_standard_names_v2_8_and_keeps_to_its_character_set_and_words():
 
 # -- the charter
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_charter_rule_cites_its_template_and_holds_its_marks_cap_and_headings():
     rule8 = rule13(8)
     charter = template("charter.md")
@@ -843,6 +866,7 @@ def test_the_charter_rule_cites_its_template_and_holds_its_marks_cap_and_heading
     assert "only on the CEO's recorded word" in rule8 and "only on the CEO's recorded word" in flat(charter)
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_charter_rule_gives_it_one_writer_and_no_restating_and_no_guess_as_a_fact():
     rule8 = rule13(8)
     assert "confirmed with the CEO before it is written" in rule8
@@ -859,6 +883,7 @@ def test_the_charter_rule_gives_it_one_writer_and_no_restating_and_no_guess_as_a
     assert "where the project has one" in flat(section(STANDARD, "**The boot", "Sub-agents survive"))
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_charter_is_read_at_the_boot_cited_by_the_brief_and_has_its_handoff_row():
     boot = section(STANDARD, "**The boot", "Sub-agents survive")
     assert "where the project has one, its charter (§13 rule 8)" in flat(boot)
@@ -871,6 +896,7 @@ def test_the_charter_is_read_at_the_boot_cited_by_the_brief_and_has_its_handoff_
 
 # -- the standing token envelope
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_standing_envelope_sits_in_section_10_beside_the_alarm_it_does_not_replace():
     spend = flat(section(STANDARD, "## 10.", "## 11.")).replace("**", "")
     assert "A part at 1.5x of its estimate is a dated line in its record" in spend
@@ -921,6 +947,7 @@ PERSISTENCE_PARAGRAPH = (
     "and reads its file. The context resets; the role's knowledge persists.")
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_section_8_names_no_percent_and_opens_with_the_persistence_principle():
     text = section_8()
     assert "%" not in text, "a line of the context plan is a named amount of tokens, never a percent"
@@ -934,6 +961,7 @@ def test_section_8_names_no_percent_and_opens_with_the_persistence_principle():
     assert "warning line" not in flat(text) and "safety buffer" not in flat(text)
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_context_plan_holds_the_names_the_ceo_picked_bottom_up_with_a_kind_for_each_value():
     rows = plan_rows()
     assert tuple(rows) == PLAN_NAMES
@@ -951,6 +979,7 @@ def test_the_context_plan_holds_the_names_the_ceo_picked_bottom_up_with_a_kind_f
     assert "The gauge warns when a role crosses the short-step line" in text
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_each_value_follows_its_kind_from_the_measures_the_standard_cites():
     text = flat(section_8())
     assert "A load is 1.3 times its measured average" in text
@@ -967,6 +996,7 @@ def test_each_value_follows_its_kind_from_the_measures_the_standard_cites():
     assert "One set of values serves every project and every model" in text and "sets its own" not in text
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_lines_are_placed_down_from_the_setting_and_the_floor_is_a_sum_of_the_stated_values():
     text = flat(section_8())
     assert ("the compaction point is the setting less the harness gap; the hand-over line is the compaction point "
@@ -981,6 +1011,7 @@ def test_the_lines_are_placed_down_from_the_setting_and_the_floor_is_a_sum_of_th
                                                                        "The harness gap"))
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_past_the_short_step_line_and_after_handed_off_a_role_starts_no_step_longer_than_the_step_limit():
     step = flat(section(STANDARD, "**The step rule.**", "**Each party"))
     assert "Past the short-step line, a role starts no step longer than the step limit" in step
@@ -990,6 +1021,7 @@ def test_past_the_short_step_line_and_after_handed_off_a_role_starts_no_step_lon
             "keeps the file current, and does not wait for the compaction") in step  # atrio-20261216-2/cto/58
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_cycle_has_its_six_states_and_the_two_commands_are_its_only_doors():
     cycle = section(STANDARD, "**The cycle, held by code.**", "**The gates.**")
     rows = re.findall(r"^\| ([a-z, ]+) \| ([a-z ]+) \|", cycle, re.M)
@@ -1005,6 +1037,7 @@ def test_the_cycle_has_its_six_states_and_the_two_commands_are_its_only_doors():
     assert "it stops drift, not an attack" in flat(cycle).lower()
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_gates_are_six_each_at_a_tool_and_each_fails_open():
     gates = section(STANDARD, "**The gates.**", "**The session-start text.**")
     names = re.findall(r"^\d\. \*\*(.+?)\*\*", gates, re.M)
@@ -1018,6 +1051,7 @@ def test_the_gates_are_six_each_at_a_tool_and_each_fails_open():
     assert "\"Next for the CEO\"" in start and "naming the line to read on from" in start
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_hand_over_ends_with_handed_off_and_the_boot_with_booted():
     oldtonew = flat(section(STANDARD, "`/<p>-<role>-oldtonew`", "**Between hand-overs,**"))
     assert oldtonew.endswith("4. Run the gauge's `handed-off` command. On a refusal, fix what it names and run it again.")
@@ -1029,6 +1063,7 @@ def test_the_hand_over_ends_with_handed_off_and_the_boot_with_booted():
     assert "on from the line the session-start text names" in flat(boot)
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_each_party_keeps_its_own_clock_and_the_checkin_names_the_last_message_handled():
     clock = flat(section(STANDARD, "**Each party on its own clock.**", "**The TL's drain.**"))
     assert "nothing that matters lives only in a message or a memory" in clock
@@ -1039,6 +1074,7 @@ def test_each_party_keeps_its_own_clock_and_the_checkin_names_the_last_message_h
     assert "a pointer seen twice is handled once" in boot
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_drain_has_its_five_steps_with_the_three_refinements():
     drain = section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`")
     steps = re.findall(r"^\d\. (.*?)(?=^\d\. |^\n|^After its hand-over)", drain, re.M | re.S)
@@ -1067,26 +1103,33 @@ def test_the_drain_has_its_five_steps_with_the_three_refinements():
         section(STANDARD, "`/<p>-<role>-oldtonew`", "**Between hand-overs"))  # consult atrio-20261218-1, (d)
 
 def test_the_standards_unchanged_numbers_are_the_gauges_and_the_charters_cap_is_the_checks():
-    assert plan_value("The step limit") == GAUGE.S_TOKENS
-    assert plan_value("The harness gap") == GAUGE.GAP_DEFAULT
-    drain = flat(section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`"))
-    assert int(re.search(r"(\d+) minutes after the warning", drain).group(1)) == GAUGE.DRAIN_MINUTES
-    cap = int(re.search(r"about (\d+) lines", rule13(8)).group(1))
+    if WORDS_210:  # test_words_210.py holds the gauge's numbers; the charter's cap stands in its template only
+        cap_said = flat(template("charter.md"))
+    else:
+        assert plan_value("The step limit") == GAUGE.S_TOKENS
+        assert plan_value("The harness gap") == GAUGE.GAP_DEFAULT
+        drain = flat(section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`"))
+        assert int(re.search(r"(\d+) minutes after the warning", drain).group(1)) == GAUGE.DRAIN_MINUTES
+        cap_said = rule13(8)
+    cap = int(re.search(r"about (\d+) lines", cap_said).group(1))
     assert cap == CHECK.CHARTER_CAP
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_context_plans_values_are_the_gauges():
     assert plan_value("The hand-over room") == GAUGE.M_TOKENS
     assert plan_value("The boot load") == GAUGE.BOOT_TOKENS
     assert plan_value("The reserve") == GAUGE.RESERVE_TOKENS
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_drain_names_what_the_state_template_asks_for_each_running_sub_agent():
     state = flat(template("state.md"))
     assert "its id, its branch and its phase" in state
     assert "id, branch and phase" in flat(section(STANDARD, "**The TL's drain.**", "`/<p>-<role>-oldtonew`"))
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_a_sub_agents_work_counts_only_from_what_it_pushed_and_a_compacted_verdict_does_not_count():
     worker = flat(section(STANDARD, "**Commits and the report:**", "### The reviewer"))
     assert "A sub-agent's work counts only from what it hands over" in worker
@@ -1101,6 +1144,7 @@ def test_a_sub_agents_work_counts_only_from_what_it_pushed_and_a_compacted_verdi
     assert "a fresh reviewer reads a smaller scope" in reviewer
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_drain_has_its_handoff_row_citing_section_8_and_5():
     row = table_row(section_15(), "| A drain |")
     assert "by its id" in row and "last commit message" in row and row.endswith("§8; §5 |")
@@ -1109,6 +1153,7 @@ def test_the_drain_has_its_handoff_row_citing_section_8_and_5():
 
 # -- the role helpers
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_helper_has_its_row_its_tier_and_its_limits_in_section_1():
     org = section(STANDARD, "## 1.", "## 2.")
     row = table_row(org, "| Helper |")
@@ -1121,6 +1166,7 @@ def test_the_helper_has_its_row_its_tier_and_its_limits_in_section_1():
     assert "writes nothing" in text and "inferred until the role checks" in text
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_invariant_i9_is_held_by_the_definition_and_the_guard_and_i1_i2_name_the_spawn_lists():
     table = section(STANDARD, "| # | Invariant", "**What no guard covers.**")
     assert re.findall(r"^\| (I\d) \|", table, re.M) == ["I%d" % n for n in range(1, 10)]
@@ -1140,6 +1186,7 @@ def test_invariant_i9_is_held_by_the_definition_and_the_guard_and_i1_i2_name_the
     assert "drain bound (§8)" in flat(section(STANDARD, "## 7.", "## 8."))
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_section_12_lists_the_three_helper_definitions_on_the_economical_tier():
     files = section(STANDARD, "## 12.", "## 13.")
     row = table_row(files, ".claude/agents/<p>-{cto,architect,tl}-helper.md")
@@ -1147,6 +1194,7 @@ def test_section_12_lists_the_three_helper_definitions_on_the_economical_tier():
     assert "a spawn list per role" in flat(files) and "each helper's tool list" in flat(files)
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_ctos_and_architects_talks_to_cells_and_the_vocabulary_name_the_helper():
     org = section(STANDARD, "## 1.", "## 2.")
     assert "the Architect, its helper |" in table_row(org, "| CTO |")
@@ -1154,18 +1202,21 @@ def test_the_ctos_and_architects_talks_to_cells_and_the_vocabulary_name_the_help
     assert "CEO, CTO, Architect, TL, worker, reviewer, helper." in STANDARD
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_opening_gives_each_role_its_own_helper_and_not_the_team_lead():
     opening = flat(STANDARD.split("\n## ", 1)[0])
     assert "the Team lead's sub-agents (worker, reviewer) and each role's own helper" in opening
     assert "(worker, reviewer, helper)" not in opening
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_invariant_i4_states_what_the_guard_enforces_for_a_reviewer():
     row = next(line for line in STANDARD.split("\n") if line.startswith("| I4 |"))
     assert ("file tools: writes only outside the repository; commands: no write to a governing or CEO-gated path, "
             "no commit or push") in row
 
 
+@pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_the_gate_sentences_say_what_the_merged_gauge_does_and_no_more():
     gates = flat(section(STANDARD, "**The gates.**", "Every gate fails open"))
     assert ("Gates 1, 2, 4 and 5 act on the state file, and only where the role has a `state_file` key; during a "
@@ -1185,23 +1236,25 @@ def test_the_gate_sentences_say_what_the_merged_gauge_does_and_no_more():
 
 
 def test_a_new_project_gets_this_repositorys_lines_as_its_starting_point_and_the_tl_sizes_its_lanes():
-    plan = flat(section(STANDARD, "- **The effective range**", "- **The gauge places"))
-    assert ("starts from this standard's reference repository's measurements, made on a model with a 1,000,000-token "
-            "window: the auto-compact setting 400,000, which puts the hand-over line, the end of the effective range, "
-            "at 330,000, the short-step line at 280,000 and the compaction point near 366,000") in plan
-    assert "A model with a smaller window derives its own, by the named lines." in plan
-    assert "The project changes them after its own retro." in plan
-    assert ("A project whose model window lies close above its auto-compact setting does not switch the compaction "
-            "gate (gate 2) on as it is: gate 2 is bounded by ten tries, not by tokens, and ten holds grew the context "
-            "by about 44,000 tokens, to past the setting.") in plan  # ruling /cto/69
+    if not WORDS_210:  # from 2.10 on docs/gauge.md states the numbers, and test_words_210.py holds them
+        plan = flat(section(STANDARD, "- **The effective range**", "- **The gauge places"))
+        assert ("starts from this standard's reference repository's measurements, made on a model with a 1,000,000-token "
+                "window: the auto-compact setting 400,000, which puts the hand-over line, the end of the effective range, "
+                "at 330,000, the short-step line at 280,000 and the compaction point near 366,000") in plan
+        assert "A model with a smaller window derives its own, by the named lines." in plan
+        assert "The project changes them after its own retro." in plan
+        assert ("A project whose model window lies close above its auto-compact setting does not switch the compaction "
+                "gate (gate 2) on as it is: gate 2 is bounded by ten tries, not by tokens, and ten holds grew the context "
+                "by about 44,000 tokens, to past the setting.") in plan  # ruling /cto/69
+        gap, reserve, room, step = (plan_value(n) for n in ("The harness gap", "The reserve", "The hand-over room",
+                                                            "The step limit"))
+        assert 400000 - gap - reserve - room == 330000 and 330000 - step == 280000 and 400000 - gap == 366000
+        assert ("The TL sizes each lane so that its sub-agent ends under the roles' hand-over line, for a sub-agent has no "
+                "hand-over line.") in flat(section(STANDARD, "**Each party on its own clock.**", "**The TL's drain.**"))
     assert GAUGE.GATE2_HOLDS == 10
-    gap, reserve, room, step = (plan_value(n) for n in ("The harness gap", "The reserve", "The hand-over room",
-                                                        "The step limit"))
-    assert 400000 - gap - reserve - room == 330000 and 330000 - step == 280000 and 400000 - gap == 366000
+    assert GAUGE.place_lines(400000) == (280000, 330000, 366000)
     skill = flat((ROOT / "skills" / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8"))
     assert "400,000" in skill and "330,000" in skill  # the roleopt skill's starting numbers
     assert "During a boot, gates 1 and 4 hold with `boot_gate` alone (gate 6)." in skill
     assert "**Each entry** has `\"shell\": \"bash\"` and `\"timeout\": 15`. **Each but `PreCompact`** has this" in skill
     assert "and each role has `state_file` and `boot_gate`;" in skill
-    assert ("The TL sizes each lane so that its sub-agent ends under the roles' hand-over line, for a sub-agent has no "
-            "hand-over line.") in flat(section(STANDARD, "**Each party on its own clock.**", "**The TL's drain.**"))

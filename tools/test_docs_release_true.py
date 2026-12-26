@@ -7,9 +7,12 @@ here. Each pinned phrase must be present (so the test cannot pass by finding not
 `version:`.
 """
 import re
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "skills" / "atrio"))
+from standard_version import version_in  # noqa: E402
 
 # The patterns are exact on purpose: a check that cannot find its phrase must fail (missing), not pass by finding
 # nothing. If the Architect rewords either phrase in docs/facts.md or docs/adopting.md, change the pattern here to the
@@ -29,7 +32,9 @@ def standard_version(text=None):
     (v2.7.1) does not move it."""
     if text is None:
         text = (REPO / "skills" / "atrio" / "STANDARD.md").read_text(encoding="utf-8")
-    return re.search(r"\(v(\d+(?:\.\d+)*)", text.splitlines()[0]).group(1)
+    version = version_in(text.splitlines()[0])
+    assert version, "the first line of STANDARD.md names no version that can be read"
+    return version
 
 
 def problems(version, pages, standard=None):
@@ -65,6 +70,7 @@ def test_docs_name_the_current_release():
 
 def test_the_standard_follows_its_own_file():
     assert standard_version("# The ATRIO standard (v2.7, in force)\n") == "2.7"
+    assert standard_version("# The ATRIO standard, version 2.10\n") == "2.10"
     facts = {"p": ("**The standard:** v2.7 and the newest, `v2.7.1`", {"standard": STANDARD, "newest": NEWEST})}
     assert problems("2.7.1", facts, standard="2.7") == []
     assert problems("2.7.1", facts, standard="2.7.1") == [("p", "standard", "2.7")]
