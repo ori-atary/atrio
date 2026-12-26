@@ -4,7 +4,7 @@ tid: TE-1
 type: epic
 state: in work
 approved: [2026-12-25-directive-everything-is-a-task.md, 2026-12-25-directive-use-2-10-first-complete-it-later.md]
-tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-44, T-43, T-10, T-32, T-33, T-40, T-34, T-36, T-18, T-41, T-42, T-38]
+tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-41, T-42, T-38]
 made: 2026-12-25
 ---
 # TE-1: ATRIO 2.10
