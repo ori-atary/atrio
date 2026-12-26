@@ -16,7 +16,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 **T-29 and T-33 are accepted,** design and full ticket. With the CEO: CEO-68 (suggestions off in this project), CEO-69 (six sentences of T-33). On a no to CEO-68, point 8 at the end of docs/consults/T-29.md says what goes out. Dictation is not what sets the mark for a message that was not typed (the CTO looked); a tapped suggestion fits, unproven. Later T-38 (after T-35) needs a design; it changes nothing in T-32.
 
 **T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is built.
-- **T-32 is on `main` (`53e1435b`), and T-33 still fits:** five lines of its ticket change, at the end of `docs/consults/T-18.md`; the CTO takes them in. `docs/architecture.md` (rules 2 and 11 of its part 1), finding A21 and item 153's consults are true again.
+- **T-32 is on `main` (`53e1435b`), and T-33 still fits:** five lines of its ticket change, at the end of `docs/consults/T-18.md`; the CTO takes them in. `docs/architecture.md` (rules 2 and 11 of its part 1), finding A21 and item 153's consults are true again. Pushed as 8115a62e; its public check was not looked at. The CTO was told all this on 2026-12-26, 19:25, and got one find for the list: merge.py and premerge.py leave a cache folder in a project. Nothing is owed on T-32.
 - In no task yet: the prose of `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
 - What the week of real use shows may change it (CEO-54). **No release before T-41 and T-42,** and the release note tells projects on 2.8 to stay there until they can be moved.
 
