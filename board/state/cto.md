@@ -17,7 +17,7 @@ Last event covered: 2026-12-26 16:46 local: the CEO said yes to CEO-62 and CEO-6
 
 ## Waiting for
 - **The CEO, asked at 15:20:** do his other projects sit in the same VS Code window (the restart closes all in it)? Which of them gets 2.10 first (my advice: the smaller one)? Is the bar right: as correct as a lone session, clearly faster than the old ATRIO, 9 of 10 tasks what he meant?
-- **The CEO, when it suits him:** the order of the status of 07:50 (for T-17; private `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`); CEO-52 (the key) and CEO-53, both on the private page "One key for GitHub"; CEO-53 is named only there, never here. The hand-over question waits in his other project's CTO window. The next number is CEO-64.
+- **The CEO, when it suits him:** the order of the status of 07:50 (for T-17; private `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`); CEO-52 (the key) and CEO-53, both on the private page "One key for GitHub"; CEO-53 is named only there, never here. The hand-over question waits in his other project's CTO window. CEO-64 (`/atrio` fetches the newest release itself?): on a yes a task beside T-35, the Architect first. The next number is CEO-65.
 - **His other project's CTO:** a line on step 1 of the two savings, and a measurement after three working days.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 

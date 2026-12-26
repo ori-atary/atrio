@@ -1,12 +1,13 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 16:46 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 16:49 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-64. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-65. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
+- **CEO-64: should `/atrio` fetch the newest ATRIO release by itself?** Today it updates a project from the release that is installed on the PC; fetching a newer one is a step before it. Advice: yes, as part of the work for other projects: it looks for the newest numbered release, shows what is new, and changes something only after a yes. Against it: one more part to build, and it needs the network. Without an answer the two steps stay.
 - **CEO-52: a read-only key for GitHub, for the merge tool.** Without it a merge can wait up to 45 minutes for GitHub's limit (item 193). He makes the key himself, at his PC, by the clicks on the private page "One key for GitHub". Advice: yes. The merge tool can use it since T-24. Until then: merges go on, slower (one stood still for 32 minutes on 26 December). No date.
 - **CEO-53: a second question on that same page.** It stands only there. Advice: on the page. Nothing waits for it.
 
