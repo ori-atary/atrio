@@ -3,7 +3,7 @@
 Written only by the Architect, rewritten in place at each hand-over (STANDARD §8), at most 150 lines and 10,000 characters. Public: name a file outside the repository by a placeholder, never a machine path.
 
 **Handed over in place 2026-12-26, 08:21;** booted again 08:37, both told. Generation 3.
-**HOLD until the CEO's main window, about Monday 2026-12-28** (`/cto/126`): `main` changes in `board/` only, so I push no docs. The page is ready for the CEO; the CEO opens fresh role windows with it. Nothing is in work here till then.
+**HOLD until the main window has written** (`/cto/126`): `main` changes in `board/` only, so I push no docs. **The window is open since 2026-12-26 and has written nothing:** the CEO wants two changes in the words first (private `window-210/ceo-answers-1.md`, part 2: where a meeting is held; the CTO may stop work). My answer and the sentences, old and new: private `window-210/round-4.md`, a proposal, sent to the window and the CTO (`/architect/229`, 14:45): no program has to change; one file more, `docs/meeting.md`. **I begin on the CTO's order:** drafts, `edits.py`, `since-yes.md`, `page.md`, builder on a fresh copy, all tests. Part 3 there is a later task.
 **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, docs page, consult or this file. Nobody who designs or builds sees a task or result of the long test, or a task or specification of SWE-Chain (brief `atrio-20261224-1`, the bench's).
 
 **Next, in order:**
@@ -39,13 +39,13 @@ Written only by the Architect, rewritten in place at each hand-over (STANDARD §
 None. Windows: "ATRIO CTO session", "Atrio team lead orchestration", "ATRIO bench team leader".
 
 ## Messages sent, not yet acknowledged
-To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5`. To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. To the CTO: `/architect/220`, `/223`.
+To the vscode Team Lead: `atrio-20261223-2/architect/4` and `/5`. To the TL: `atrio-20261224-3/architect/9`, `-22-22/architect/187`, `-23-1/architect/299`. To the CTO: `/architect/220`, `/223`, `/229`.
 
 ## Message ids handled since the last hand-over
 - The CTO, `atrio-20261222-22`: `/cto/32` to `/126`, `seat/cto/53`. Standing: `/cto/8` (point 3, item 176), `/cto/18`, `atrio-20261223-2/cto/1`, `atrio-20261224-3/cto/2`, `/3`.
 - The TL: `atrio-20261223-1/tl/287`, `/290`, `/296`, `/299`, `/304`, `/307`; `atrio-20261223-5/tl/10` to `/12`; `atrio-20261224-3/tl/11` to `/19`; `atrio-20261225-1/tl/9`; `seat/tl/46`, `/47`, `/50`, `/52` to `/55`, `/57`, `/59`, `/61`, `/62`, `/64`, `/66` to `/71`, `/73`, `/75`; `T-6/tl/1` to `/3`; `T-8/tl/1` to `/3`, `/8`, `/14`, `/16`; `T-25/tl/1` to `/4`; `T-27/tl/1`, `/3` to `/6`.
 - Earlier: this file at `53639a62`.
-- Next ids of mine: `-22-22/architect/229`; `T-8/architect/6`; `T-27/architect/8`; `T-25/architect/5`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/91`; `T-6/architect/3`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
+- Next ids of mine: `-22-22/architect/230`; `T-8/architect/6`; `T-27/architect/8`; `T-25/architect/5`; `atrio-20261225-1/architect/5`; `atrio-20261225-2/architect/2`; `atrio-20261224-3/architect/10`; `seat/architect/91`; `T-6/architect/3`; `-23-1/architect/302`; `-23-5/architect/5`; `-23-4/architect/3`; `-23-2/architect/6`.
 
 ## Messages drafted, not sent
 None.
