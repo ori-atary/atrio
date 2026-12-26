@@ -5,8 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. Nothing is half done.
 
-**First, without hurry: the missing parts of T-35** (the CTO's order, 2026-12-26), as a private file tickets/T-35.md, its path to the CTO, in the form of T-33.md and T-34.md there. Look at its size once more: T-18 and T-34 both came out larger than thought, so count by a program or a helper before you judge. The design: docs/consults/T-18.md, part D. Begun: a helper counts what a move touches (its id: a10fe01dc051f2bea, started 2026-12-26 after the hand-over). Its answer comes into this window; is it lost, ask it by that id.
-- Known for it: T-33 leaves to it a role page without the part "This project" (its own words would be lost); a project whose roleopt.json lacks the key words is an old one (T-40 stops there); an old project runs its own copy of the check until it is moved; the gauge takes a state file with the eleven old headings; the values stand in .claude/atrio/roles.json.
+**Nothing is in work here.** T-35's missing parts are written: private tickets/T-35.md, sent to the CTO with four points. It is larger than thought: three tasks (the project is told; it is moved; a gauge of its own goes out, which may come after the release). The move is built in a git working copy of its own and comes in as one commit; this replaces what part D of the design says of write_all. Tried on the made-up project, a broken-off move and the revert included.
 
 **Accepted and full:** T-34, cut in two on my proposal: T-40 (the new pages of the board), then T-34 (the old forms go). T-39 (private) is answered: a named limit; whether it is dropped is the CTO's.
 
