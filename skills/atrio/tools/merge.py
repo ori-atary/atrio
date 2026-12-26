@@ -1841,7 +1841,7 @@ def build(repo, base_sha, branch, head, brief, scratch, base=BASE):
                                                   place, risky_patterns(config))
     check_lane_line(repo, records_at or base_sha, settings.records_path, branch, verdict_file, brief, place[1])
 
-    # Condition 3: the merge itself, then (in the caller) the required check on its result.
+    # The merge itself, then (in the caller) the required check on its result.
     proc = git(["merge", "--no-ff", "--no-commit", "--no-edit", head], scratch.path, check=False)
     if proc.returncode != 0:
         raise Refusal("the branch does not merge cleanly into %s/%s at %s (%s): rebase it onto %s/%s and have "
