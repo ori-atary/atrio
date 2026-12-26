@@ -60,6 +60,7 @@ class Scenario:
         self.sfw: str | None = None         # the state file's write time, as the gauge logs it in each event
         self.warned = self.lined = self.handed = self.pushed = self.compacted = False
         self.lagged: dict[str, int] = {}
+        self.refused_at: int | None = None  # the reading of the call over the hand-over line that gate 5 refused
 
     # -- the writers
     def tick(self, s: float = 5.0) -> float:
@@ -129,9 +130,33 @@ class Scenario:
                 self.context(text)
         elif self.warned and not self.lined and not self.handed and self.u >= self.L['hand_over'] \
                 and not self.compacted:  # after an early hand-over the line is never said
+            how = self.o.get('refused_over')  # gate 5 refuses the first call over the line: no post-tool hook for it
+            line = self.line(f'[roleopt sign-tl] context at {sm.TEXT_MARKERS["hand_over"]}: run /sign-tl-oldtonew')
+            if how and self.refused_at is None:
+                self.refused_at = self.u
+                self.gate('gate 5 refusal', call='Read', why=['read it in parts'])
+                if how == 'line with it':
+                    self.lined = True
+                    self.ev('hand-over line', 'at the line')
+                self.refuse('[roleopt sign-tl] this read is refused (gate 5).' + (f'\n{line}' if self.lined else ''))
+                if how == 'line quoted':  # the refused read's reply also read a file that holds such a refusal
+                    self.entry({'type': 'user', 'message': {'content': [{
+                        'type': 'tool_result', 'tool_use_id': 'toolu_quote', 'is_error': False,
+                        'content': f'PreToolUse:Read hook error: [roleopt sign-tl] refused.\n{line}'}]}})
+                return
             self.lined = True
-            self.ev('hand-over line', 'at the line')
-            self.context(f'[roleopt sign-tl] context at {sm.TEXT_MARKERS["hand_over"]}: run /sign-tl-oldtonew')
+            self.ev('hand-over line', 'at the line', self.refused_at)  # after a refusal: that reading, a request late
+            if how != 'line quoted':
+                self.context(line)
+
+    def refuse(self, text: str) -> None:
+        """The last call's result as the harness writes it for a call that a pre-tool hook refused."""
+        block = self.tr[-1]['message']['content'][0]
+        block.update(is_error=True, content=f'PreToolUse:Read hook error: {text}')
+
+    def line(self, text: str) -> str:
+        """The hand-over line as this run's gauge says it."""
+        return text
 
     def commit(self, subject: str, body: str, files: list[str]) -> None:
         self.call('Bash', {'command': f'git add -A && git commit -m "{subject}"'}, 3_000)
@@ -460,11 +485,11 @@ class WordsScenario(Scenario):
                                  f'{why}. Then end the turn.', 'command': 'gauge stop'}}})
 
     # -- what the key changes in the old parts
-    def context(self, text: str) -> None:
-        if sm.TEXT_MARKERS['hand_over'] in text and not self.o.get('line_without_headings'):
+    def line(self, text: str) -> str:
+        if not self.o.get('line_without_headings'):
             names = GAUGE.STATE_HEADINGS_210[:4 if self.o.get('line_names_four') else 5]
             text += f' Write {STATE} {sm.TEXT_MARKERS["headings"]}: ' + ', '.join(f'"{h}"' for h in names) + '.'
-        super().context(text)
+        return text
 
     def state_text(self) -> str:
         text = super().state_text()
