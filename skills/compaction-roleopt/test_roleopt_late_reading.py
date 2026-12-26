@@ -634,6 +634,18 @@ def test_far_under_a_line_a_refusal_does_not_wait(mod: ModuleType, g: G, monkeyp
     assert len(g.named('P6', 'reading late')) == (1 if pauses else 0)
 
 
+def test_the_post_tool_hook_does_not_wait_under_a_line(mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Only a refusal waits from ESTIMATE_LOW under a line on: a call that goes through has the next one's hook."""
+    warned(g, 'P20', WARN + 1)
+    late(g, HAND - 20_000, 500)
+    added = seen(mod, g)[2] - (HAND - 20_000)
+    late(g, HAND - 3_000 - added, 500)
+    assert seen(mod, g)[2] == HAND - 3_000
+    c = Clock(mod, monkeypatch)
+    assert SAID not in post(mod, g, 'P20', 'B') and c.pauses == 0
+    assert not g.named('P20', 'reading late')
+
+
 def test_with_both_lines_said_a_refusal_does_not_wait(mod: ModuleType, g: G, monkeypatch: pytest.MonkeyPatch) -> None:
     at_the_line(g, 'P7')
     late(g, HAND + 100, 500)
