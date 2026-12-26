@@ -464,10 +464,9 @@ def check(project, scratch, before=False):
 
 # ------------------------------------------------------------------------------------------------- --caps mode
 
-# The caps the standard fixes, and no other: a role's state file, "at most about 150 lines" (STANDARD section 8,
-# the hand-over, step 3); the CEO's page, "about 60 lines" (section 13, rule 6). Section 13 rule 7 says a project
-# holds a cap by a check at each role's boot. The standard numbers nothing else: a role skill's size (section 11)
-# and `/atrio`'s own "about 80 lines" are not in it as a cap of a project file, so they are not checked.
+# The caps the rules fix, and no other: a role's state file, "at most about 150 lines" (the hand-over); the CEO's
+# page, "about 60 lines" (the board). A project holds a cap by a check at each role's boot. Nothing else is numbered: a
+# role skill's size and `/atrio`'s own "about 80 lines" are no cap of a project file, so they are not checked.
 # The charter, `<board>/CHARTER.md`, "about 60 lines": the standard's v2.7 rule for it (not merged when this was
 # written; consult atrio-20261216-1, part 2), held here as the CEO's page is.
 STATE_CAP = 150
@@ -587,7 +586,7 @@ ACCEPT_PARTS = ("Met", "Limits accepted", "Spend", "Findings filed")
 REVIEW_HEADINGS = ("Must fix", "Should fix", "Nice to have", "Evidence")
 GROUNDING_MARKS = ("exists", "designed", "new", "inferred", "unverified")
 SHORT_BRIEF_LINES = 60  # "a short brief far over its size (about 40 lines)": a warning above this
-DECISIONS_CAP = 3  # section 3 CTO: at most three decisions for the CEO in the routine case
+DECISIONS_CAP = 3  # the CTO brings the CEO at most three decisions in the routine case
 RECORD_NOT_CHECKED = ("Not checked: that anything the record says is true, that a mark is honest, that its advice or "
                       "findings are sound, and where it is filed.")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
@@ -771,7 +770,7 @@ def _decisions(faults, text):
             faults.append(("FAIL", "Decisions for the CEO: a decision without \"Default:\": %s" % " ".join(
                 item.split())[:60]))
     if len(items) > DECISIONS_CAP:
-        faults.append(("WARN", "Decisions for the CEO: %d decisions, past the routine cap of %d (section 3 CTO)" % (
+        faults.append(("WARN", "Decisions for the CEO: %d decisions, past the CTO's routine cap of %d" % (
             len(items), DECISIONS_CAP)))
 
 
@@ -1026,7 +1025,7 @@ def check_consult(text, path):
                                "short form may leave it out)"))
     if asked and re.search(r"\u00a7\s?2\b", asked.group(0)) and answer:  # a departure from a standing rule
         if not re.search(r"(?i)rule is changed|exception is recorded|(?:^|\W)no\b", answer):
-            faults.append(("FAIL", "a departure from a rule (section 2) states none of: the rule changed, an "
+            faults.append(("FAIL", "a departure from a standing rule states none of: the rule changed, an "
                                    "exception recorded, no"))
     _placeholders(faults, text)
     return faults
