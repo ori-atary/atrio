@@ -15,6 +15,9 @@ from pathlib import Path
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import atrio_paths  # noqa: E402
+
 SCRIPT = Path(__file__).resolve().parent / "atrio_meeting.py"
 spec = importlib.util.spec_from_file_location("atrio_meeting", SCRIPT)
 am = importlib.util.module_from_spec(spec)
@@ -1968,3 +1971,70 @@ def test_an_empty_file_of_another_hand_stays(world, tmp_path):
     with pytest.raises(am.Refuse, match="no mark says"):
         am.open_folder(str(world.project), str(theirs))
     assert (theirs / "tmpabcdefgh").exists()
+
+
+def keep_records(world, records):
+    place = world.project / ".claude" / "atrio.json"
+    place.parent.mkdir(exist_ok=True)
+    place.write_text(json.dumps({"paths": {n: [] for n in atrio_paths.CLASSES}, "records": records}), encoding="utf-8")
+
+
+def test_the_board_is_the_projects_own(world):
+    (world.project / "board").rename(world.project / "journal")
+    (world.project / "board").mkdir()
+    (world.project / "board" / "BOARD.md").write_text("## Decisions waiting\n\n- CEO-99: another board\n")
+    keep_records(world, {"path": "journal"})
+    first, text = world.start()
+    assert first.startswith(am.NOT_TIED) and "CLAUDE.md is not as it is written" in first  # written for `board`
+    am.open_folder(str(world.project), str(world.folder))
+    first, text = world.start()
+    assert first == am.TIED and "CEO-7" in text and "CEO-99" not in text
+    pages = [(world.folder / name).read_text(encoding="utf-8")
+             for name in ("CLAUDE.md", ".claude/agents/%s.md" % am.READER)]
+    assert all("`journal/PROJECT.md`" in page for page in pages) and "`journal/BOARD.md`" in pages[0]
+    for damage in (lambda page: page.write_text("## Decisions waiting\n"), lambda page: page.unlink(),
+                   lambda page: page.write_text("## Decisions waiting\n\nwords\n")):
+        damage(world.project / "journal" / "BOARD.md")
+        pages.append(world.start()[1])
+        assert "journal/BOARD.md" in pages[-1]
+    assert not any("board/" in page for page in [text, *pages])
+
+
+@pytest.mark.parametrize("records, word", [
+    ({"path": "journal", "branch": "records"}, "on the branch records"), ({"path": "../journal"}, "plain folder"),
+    ("journal", "plain folder"),
+])
+def test_records_it_cannot_follow_are_no_meeting(world, tmp_path, records, word):
+    keep_records(world, records)
+    with pytest.raises(am.Refuse, match=word):
+        am.open_folder(str(world.project), str(tmp_path / "other"))
+    assert not (tmp_path / "other").exists()
+    first, _ = world.start()
+    assert first.startswith(am.NOT_TIED) and word in first
+
+
+def test_a_config_that_cannot_be_read_is_no_meeting(world):
+    keep_records(world, {"path": "board"})
+    config = world.project / ".claude" / "atrio.json"
+    config.write_bytes(b"\xef\xbb\xbf" + config.read_bytes())
+    assert world.start()[0] == am.TIED
+    config.write_text("{")
+    assert world.start()[0].startswith(am.NOT_TIED)
+    with pytest.raises(am.Refuse, match="atrio.json"):
+        am.open_folder(str(world.project), str(world.folder))
+
+
+@pytest.mark.parametrize("records", [
+    {"path": p} for p in ("board", "journal", "docs/journal", "my board", ".board", "a-b_c.d", "", "/", "/a", "a/", "a//b",
+                          ".", "..", "a/../b", "a.", "a ", "a/b.", "a\\b", "C:/a", "a*", "a?", "a[b]", "{a}", "a~1", "a\n",
+                          "a\tb", "b\u00f6rd", "a|b", 'a"b', "<a>", "a\x7f", 7, None, ["board"])
+] + [{}, [], None, "board", {"path": "board", "more": 1}])
+def test_it_reads_the_place_as_the_other_programs_do(world, records):
+    keep_records(world, records)
+    try:
+        expected = atrio_paths.records_place(atrio_paths.load_config(str(world.project / ".claude" / "atrio.json")))[1]
+    except atrio_paths.ConfigError:
+        with pytest.raises(am.Refuse):
+            am._board(str(world.project))
+    else:
+        assert am._board(str(world.project)) == expected

@@ -8,8 +8,8 @@ Both build the plugins first with tools/build_plugin.py, into the scratch folder
 
 claude-code: validates the built plugin with `claude plugin validate --strict`, installs it from a scratch local
 marketplace into a scratch Claude Code config folder (CLAUDE_CONFIG_DIR), and then, from the INSTALLED copy, takes
-the mechanical steps /atrio and /compaction-roleopt give, in a scratch git project: the profile and the standard's
-stable copy, the board, the guard's copy, the gauge's stable copy and its eight hooks, the guard's gate and arming.
+the mechanical steps /atrio and /compaction-roleopt give, in a scratch git project: the profile, the board, the copy of
+the programs and of the standard into the project, the gauge's stable copy and its eight hooks, the guard's gate and arming.
 It then checks the guard refuses what it must (a role's governing write, a worker's governing write), runs each gauge
 hook command as written with a sample event, updates the plugin to a new version, removes the old version's folder,
 and checks that the hooks still run and the gauge's own `hooks` check still passes.
@@ -207,7 +207,7 @@ def claude_code():
 
     code, out = run([PY, "-I", os.path.join(skill, "atrio_adopt.py"), "profile"], env=env)
     check(code == 0 and os.path.isfile(os.path.join(cfg, "atrio", "LOCAL.md")), "profile written on a first run", out)
-    check(os.path.isfile(os.path.join(cfg, "atrio", "STANDARD.md")), "the standard's stable copy written")
+    check(not os.path.exists(os.path.join(cfg, "atrio", "STANDARD.md")), "no standard written into the config folder")
 
     project = os.path.join(base, P)
     os.makedirs(project)
@@ -229,6 +229,10 @@ def claude_code():
     with open(os.path.join(project, ".claude", "atrio", "tools", "upstream.json"), encoding="utf-8") as handle:
         how = json.load(handle).get("installed_from", "")
     check(how.startswith("plugin "), "upstream.json records a plugin install", how)
+    with open(os.path.join(skill, "STANDARD.md"), "rb") as theirs:
+        standard = theirs.read()
+    own = os.path.join(project, ".claude", "atrio", "STANDARD.md")
+    check(os.path.isfile(own) and open(own, "rb").read() == standard, "the standard copied into the project")
 
     code, gauge = run([PY, "-I", os.path.join(roleopt, "roleopt_gauge.py"), "stable-copy"], env=env)
     gauge = gauge.strip().splitlines()[-1] if gauge.strip() else ""

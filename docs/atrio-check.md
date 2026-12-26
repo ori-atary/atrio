@@ -2,10 +2,12 @@
 
 The check lives beside the guard, as one unit with it: the guard (`atrio_guard.py`), its paths module
 (`atrio_paths.py`), the merge tool (`merge.py`), its search for private text (`premerge.py`) and the check. In this
-repository they are in `tools/`. In an adopting project `/atrio` copies the five, the asks' program `atrio_asks.py` and
-the decision log's `atrio_log.py`, into `.claude/atrio/tools/`
-(`skills/atrio/atrio_adopt.py`, since 2026-12-14); so far that has run in a scratch project and in the tests'
-fixtures, and in no real project. Run it from the copy:
+repository they are in `tools/`. In an adopting project `/atrio` copies the five and the programs that the role pages
+call (`atrio_asks.py`, `atrio_log.py`, `atrio_tasks.py`, `record_review.py`, `atrio_spend.py`, `atrio_meeting.py`) into
+`.claude/atrio/tools/`, and the standard to `.claude/atrio/STANDARD.md` (`skills/atrio/atrio_adopt.py`). The check
+names each of these programs that is missing. Where the copy's record names the standard, a standard that is missing or
+differs from the record fails; a project set up before that gets a line and no fail. So far that has run in a scratch
+project and in the tests' fixtures, and in no real project. Run it from the copy:
 
     "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py [--before-arming | --print-hooks | --caps | --record FILE | --board]
 

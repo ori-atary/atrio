@@ -45,8 +45,8 @@ sub-agents of your own Claude Code session to draft the role skills, which count
 **It writes in your Claude Code folder** (`~/.claude`, or the folder `CLAUDE_CONFIG_DIR` names):
 - `atrio/LOCAL.md`, your private installation profile, created from `LOCAL.example.md` the first time when none
   exists, and never edited after that;
-- `atrio/STANDARD.md` and `atrio/gauge/roleopt_gauge.py`, copies of the standard and of the context gauge, so that
-  the role skills and the hooks below keep a path that does not move when the plugin is updated;
+- `atrio/gauge/roleopt_gauge.py`, a copy of the context gauge, so that the hooks below keep a path that does not move
+  when the plugin is updated;
 - `roleopt-state/`, the gauge's record of which window holds which role.
 
 **It writes in your project,** on your yes at the setup:
@@ -54,8 +54,10 @@ sub-agents of your own Claude Code session to draft the role skills, which count
   `docs/architecture.md`, and a record of the setup window (`.claude/atrio_record_<date>.md`);
 - the three role skills and their hand-over skills under `.claude/skills/`;
 - `.claude/atrio.json` (each role's write rules and the merge road) and `.claude/roleopt.json` (the gauge's roles);
-- a copy of the guard, its paths helper, its check and the merge tool in `.claude/atrio/tools/`, with a record of
-  where they came from;
+- a copy of ATRIO's programs in `.claude/atrio/tools/`: the guard, its paths helper and its check, the merge tool and
+  its search for private text, and those the roles call for tickets, questions to you, the log of decisions, review
+  records, the meeting window and the token report; and a copy of the standard, `.claude/atrio/STANDARD.md`. A record
+  beside the programs says where all of it came from. A plugin update changes none of these until you say so;
 - **hooks in your project's settings:** a `PreToolUse` guard in `.claude/settings.json`, hooks in each role skill's
   front matter, and eight gauge entries (and the interpreter's path in the `env` block) in
   `.claude/settings.local.json`. These run on every matching tool call in that project, not only in role windows.

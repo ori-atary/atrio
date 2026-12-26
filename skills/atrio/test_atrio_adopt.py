@@ -3,10 +3,12 @@
 Each test builds a small project in a temporary folder, shaped as /atrio leaves it before the guard step, with
 invented names. The arming tests run the copy's own check as a subprocess, as /atrio does.
 """
+import collections
 import json
 import os
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -19,6 +21,7 @@ atrio_paths = ad._paths()  # the unit's module: its run_git is how a test runs g
 
 ROLES = ("harbor-architect", "harbor-cto", "harbor-tl")
 COPY = ".claude/atrio/tools/"
+STANDARD = ".claude/atrio/STANDARD.md"
 CONFIG = {
     "integration_branch": "main",
     "required_check": ["{python}", "-m", "unittest", "-q"],
@@ -102,7 +105,7 @@ def test_the_hash_folds_crlf_to_lf(tmp_path):
     assert ad.folded_sha256(str(tmp_path / "a")) == ad.folded_sha256(str(tmp_path / "b"))
 
 
-def test_copy_puts_the_five_files_and_their_record(project):
+def test_copy_puts_the_programs_the_standard_and_their_record(project):
     out = []
     ad.copy(str(project), out=out.append)
     for name in ad.UNIT:
@@ -112,6 +115,136 @@ def test_copy_puts_the_five_files_and_their_record(project):
     assert sorted(rec["files"]) == sorted(ad.UNIT)
     assert all(rec["files"][n] == ad.folded_sha256(str(HERE / "tools" / n)) for n in ad.UNIT)
     assert sorted(os.listdir(str(project / COPY))) == sorted(ad.UNIT + ("upstream.json",))  # no test file
+    assert (project / STANDARD).read_bytes() == (HERE / "STANDARD.md").read_bytes()
+    assert rec["rules"] == {"STANDARD.md": ad.folded_sha256(str(HERE / "STANDARD.md"))}
+
+
+@pytest.mark.parametrize("name", ["atrio_tasks.py", "record_review.py", "atrio_meeting.py", "atrio_spend.py"])
+def test_the_programs_the_role_pages_call_start_from_the_copy(project, name):
+    ad.copy(str(project), out=lambda _l: None)
+    before = snapshot(project)
+    done = subprocess.run([sys.executable, "-I", str(project / COPY / name), "--help"], cwd=str(project),
+                          capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert snapshot(project) == before  # no __pycache__ in the project
+
+
+@pytest.mark.parametrize("board", ["board", "journal"])
+def test_a_ticket_and_a_meeting_from_the_copy_use_the_projects_own_board(project, tmp_path, board):
+    ad.copy(str(project), out=lambda _l: None)
+    if board != "board":
+        put(project, ".claude/atrio.json", json.dumps(dict(CONFIG, records={"path": board})))
+        put(project, "board/tasks/BACKLOG.md", "# Another program's tasks\n")
+    put(project, board + "/tasks/BACKLOG.md", "# The order\n")
+    put(project, board + "/BOARD.md", "## Decisions waiting\n\n- a blue door?\n")
+    for args in (["add", "-A"], ["-c", "user.name=h", "-c", "user.email=h@example.com", "commit", "-q", "-m", "board"]):
+        atrio_paths.run_git(args, cwd=str(project), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    before = snapshot(project)
+
+    def program(name, *args):
+        return subprocess.run([sys.executable, "-I", str(project / COPY / name), *args], cwd=str(project),
+                              capture_output=True, text=True, check=False)
+    made = program("atrio_tasks.py", "new", "task", "Paint the door")
+    assert made.returncode == 0, made.stdout + made.stderr
+    after = snapshot(project)
+    assert set(after) - set(before) == {os.path.join(board, "tasks", "single", "T-1.md")}
+    assert all(after[name] == before[name] for name in before)
+    checked = program("atrio_tasks.py", "check")
+    assert checked.stdout.splitlines()[-1].startswith("1 tickets, "), checked.stdout + checked.stderr
+    opened = program("atrio_meeting.py", "open", str(project), "--folder", str(tmp_path / "meeting"))
+    assert opened.returncode == 0, opened.stderr
+    assert "`%s/BOARD.md`" % board in (tmp_path / "meeting" / "CLAUDE.md").read_text(encoding="utf-8")
+    assert snapshot(project) == after
+
+
+def release(tmp_path, name, change):
+    """A skill folder of another release: this one's files, each with `change` at its end."""
+    skill = tmp_path / name
+    (skill / "tools").mkdir(parents=True)
+    for n in ad.UNIT:
+        (skill / "tools" / n).write_bytes((HERE / "tools" / n).read_bytes() + change)
+    (skill / "STANDARD.md").write_bytes((HERE / "STANDARD.md").read_bytes() + change)
+    (skill / "RELEASE.md").write_text("version: %s\n" % name, encoding="utf-8")
+    return skill
+
+
+def test_a_newer_release_changes_nothing_until_the_copy_is_replaced_whole(project, tmp_path):
+    old, new = release(tmp_path, "8.1", b"# one\n"), release(tmp_path, "8.2", b"# two\r\n")
+    ad.copy(str(project), skill=str(old), out=lambda _l: None)
+    before = snapshot(project)
+    assert ad.drift(str(project), skill=str(new), out=lambda _l: None)
+    with pytest.raises(ad.Stop, match="STANDARD.md.*--replace"):
+        ad.copy(str(project), skill=str(new), out=lambda _l: None)
+    assert snapshot(project) == before
+    ad.copy(str(project), replace=True, skill=str(new), out=lambda _l: None)
+    assert all((project / COPY / n).read_bytes() == (new / "tools" / n).read_bytes() for n in ad.UNIT)
+    assert (project / STANDARD).read_bytes() == (new / "STANDARD.md").read_bytes()
+    assert ad.drift(str(project), skill=str(new), out=lambda _l: None)
+
+
+def test_a_copy_that_breaks_off_leaves_the_old_programs_and_the_old_standard(project, tmp_path, monkeypatch):
+    old, new = release(tmp_path, "8.1", b"# one\n"), release(tmp_path, "8.2", b"# two\n")
+    ad.copy(str(project), skill=str(old), out=lambda _l: None)
+    before, real = snapshot(project), os.replace
+
+    def breaks_off(source, target):
+        if str(target).endswith("STANDARD.md") and not hits:
+            hits.append(target)
+            raise broken
+        return real(source, target)
+    monkeypatch.setattr(os, "replace", breaks_off)
+    for broken, word in ((OSError("no space"), "no space"), (KeyboardInterrupt(), "interrupted")):
+        hits = []
+        with pytest.raises(ad.Stop, match=word + ".*put back"):
+            ad.copy(str(project), replace=True, skill=str(new), out=lambda _l: None)
+        assert hits and snapshot(project) == before
+
+
+@pytest.mark.parametrize("place", [STANDARD, COPY + "atrio_meeting.py"])
+def test_a_folder_where_a_file_of_the_copy_belongs_is_named(project, place, capsys):
+    (project / place).mkdir(parents=True)
+    before = snapshot(project)
+    assert ad.main(["copy", "--project", str(project)]) == 1
+    last = capsys.readouterr().out.rstrip("\n").splitlines()[-1]
+    assert last.startswith("STOP  ") and os.path.basename(place) in last and "nothing was written" in last
+    assert snapshot(project) == before
+
+
+def test_no_reader_finds_a_file_of_the_copy_half_written(project, tmp_path):
+    old, new = release(tmp_path, "8.1", b"# one\n"), release(tmp_path, "8.2", b"# two\n")
+    ad.copy(str(project), skill=str(old), out=lambda _l: None)
+    guard, found, done = project / COPY / "atrio_guard.py", collections.Counter(), threading.Event()
+
+    def read():
+        while not done.is_set():
+            try:
+                found[guard.read_bytes()] += 1
+            except PermissionError:  # Windows, in the moment of the move
+                pass
+    reader = threading.Thread(target=read)
+    reader.start()
+    try:
+        for skill in (new, old) * 5:
+            ad.copy(str(project), replace=True, skill=str(skill), out=lambda _l: None)
+    finally:
+        done.set()
+        reader.join()
+    assert found and set(found) <= {(s / "tools" / "atrio_guard.py").read_bytes() for s in (old, new)}
+
+
+def test_a_standard_git_ignores_is_refused(project):
+    put(project, ".gitignore", ".claude/atrio/*.md\n")
+    before = snapshot(project)
+    with pytest.raises(ad.Stop, match="git ignores .claude/atrio/STANDARD.md"):
+        ad.copy(str(project), out=lambda _l: None)
+    assert snapshot(project) == before
+
+
+def test_a_skill_without_its_standard_is_refused(project, tmp_path):
+    skill = release(tmp_path, "8.1", b"")
+    (skill / "STANDARD.md").unlink()
+    with pytest.raises(ad.Stop, match="lacks STANDARD.md"):
+        ad.copy(str(project), skill=str(skill), out=lambda _l: None)
 
 
 def test_a_second_copy_changes_nothing(project):
@@ -158,6 +291,7 @@ def test_the_record_reads_a_release_folder_marker(tmp_path):
     (skill / "tools").mkdir(parents=True)
     for name in ad.UNIT:
         (skill / "tools" / name).write_bytes(b"x\r\n")
+    (skill / "STANDARD.md").write_bytes(b"rules\r\n")
     (skill / "RELEASE.md").write_text("# ATRIO releases\n\nversion: 9.9\n", encoding="utf-8")
     (tmp_path / "v9.9" / ad.RELEASE_MARKER).write_text(json.dumps({"tag": "v9.9", "commit": "c" * 40}),
                                                         encoding="utf-8")
@@ -190,6 +324,35 @@ def test_drift_passes_on_the_copy_and_names_a_changed_file(project):
     assert not ad.drift(str(project), out=out.append)
     assert [line for line in out if line.startswith("FAIL")] == [
         "FAIL  merge.py: differs from the record; differs from this skill's"]
+
+
+def test_drift_tells_the_three_states_of_the_standard_apart(project):
+    ad.copy(str(project), out=lambda _l: None)
+    standard, record = project / STANDARD, project / COPY / "upstream.json"
+    lf = standard.read_bytes().replace(b"\r\n", b"\n")
+    standard.write_bytes(lf.replace(b"\n", b"\r\n"))
+    out = []
+    assert ad.drift(str(project), out=out.append)
+    assert "ok    STANDARD.md: equals the record; equals this skill's" in out
+    standard.write_bytes(lf + b"A rule of our own.\n")
+    out = []
+    assert not ad.drift(str(project), out=out.append)
+    assert [l for l in out if l.startswith("FAIL")] == [
+        "FAIL  STANDARD.md: differs from the record; differs from this skill's"]
+    standard.unlink()
+    out = []
+    assert not ad.drift(str(project), out=out.append)
+    assert "FAIL  STANDARD.md: absent" in out
+    rec = json.loads(record.read_text(encoding="utf-8"))  # a project set up before the standard was copied
+    del rec["rules"]
+    record.write_text(json.dumps(rec), encoding="utf-8")
+    out = []
+    assert ad.drift(str(project), out=out.append)
+    assert any(l.startswith("--    STANDARD.md: not in this record") for l in out)
+    standard.write_bytes(b"the project's own\n")  # there, but no copy of ours: named, and no fail
+    out = []
+    assert ad.drift(str(project), out=out.append)
+    assert any(l.startswith("--    STANDARD.md: not in this record") for l in out)
 
 
 def test_drift_fails_with_no_record(project):
@@ -345,13 +508,13 @@ def test_arming_a_project_with_no_settings_file_writes_the_hooks(project):
 def test_a_lasting_write_failure_ends_in_a_stop_line_with_every_file_put_back(project, monkeypatch, capsys):
     ad.copy(str(project), out=lambda _l: None)
     locked = os.path.normcase(str(project / ".claude/skills" / ROLES[-1] / "SKILL.md"))
-    real = open
+    real = os.replace
 
-    def fake_open(path, mode="r", *args, **kwargs):  # the last role skill cannot be written, ever
-        if "w" in mode and os.path.normcase(str(path)) == locked:
-            raise PermissionError(13, "Permission denied", str(path))
-        return real(path, mode, *args, **kwargs)
-    monkeypatch.setattr(ad, "open", fake_open, raising=False)
+    def refused(source, target):  # the last role skill cannot be written, ever
+        if os.path.normcase(str(target)) == os.path.normcase(os.path.realpath(locked)):
+            raise PermissionError(13, "Permission denied", str(target))
+        return real(source, target)
+    monkeypatch.setattr(os, "replace", refused)
     before = snapshot(project)
     assert ad.main(["arm", "--project", str(project)]) == 1
     last = capsys.readouterr().out.rstrip("\n").splitlines()[-1]
@@ -429,14 +592,12 @@ def test_origin_names_a_plugin_install(tmp_path):
     assert commit is None  # never the HEAD of whatever repository holds the plugin cache
 
 
-def test_profile_refreshes_the_standard_the_roles_read(tmp_path):
+def test_profile_writes_no_standard_and_leaves_one_that_lies_there(tmp_path):
     ad.profile(cfg=str(tmp_path), python_path="/x", version=(3, 13), out=lambda _: None)
-    copy = tmp_path / "atrio" / "STANDARD.md"
-    assert copy.read_bytes() == (HERE / "STANDARD.md").read_bytes()
-    copy.write_text("an older release\n", encoding="utf-8")
+    assert sorted(os.listdir(str(tmp_path / "atrio"))) == ["LOCAL.md"]
+    (tmp_path / "atrio" / "STANDARD.md").write_bytes(b"an older release\n")
     ad.profile(cfg=str(tmp_path), python_path="/x", version=(3, 13), out=lambda _: None)
-    assert copy.read_bytes() == (HERE / "STANDARD.md").read_bytes()
-    assert not (tmp_path / "atrio" / "STANDARD.md.tmp").exists()
+    assert (tmp_path / "atrio" / "STANDARD.md").read_bytes() == b"an older release\n"
 
 
 def test_origin_names_a_portable_plugin_install(tmp_path):

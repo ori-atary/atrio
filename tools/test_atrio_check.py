@@ -1,12 +1,13 @@
 """Tests for tools/atrio_check.py (briefs ceo-trio-20261211-2, lane T, and atrio-20261214-1, lane 1a).
 
-Every test builds a small project in a temporary folder, shaped as /atrio leaves it: the five files of the unit in
+Every test builds a small project in a temporary folder, shaped as /atrio leaves it: the files of the unit in
 `.claude/atrio/tools/`, the canonical hooks, the config. The check runs from this repository's `tools/`, outside the
 project, so its canon names the copy's place. One test reads this repository's own hook files, to hold that the
 canon is today's hooks here; nothing else reads this checkout. Each line is proved both ways.
 """
 import ast
 import io
+import hashlib
 import json
 import os
 import re
@@ -334,6 +335,23 @@ def test_each_file_of_the_copy_present_and_absent(project, capsys, name):
     (project / COPY / name).unlink()
     code, out = run(project, capsys)
     assert code == 1 and line(out, COPY + name + ":").startswith("FAIL")
+
+
+def test_the_projects_standard_is_held_against_the_record_that_names_it(project, capsys):
+    what = "the project's own copy of the standard"
+    assert what not in run(project, capsys)[1]  # no record: a project of its own making, or this repository
+    put(project, COPY + "upstream.json", json.dumps({"files": {}}))
+    code, out = run(project, capsys)
+    assert code == 0 and line(out, what).startswith("ok") and "set up before" in line(out, what)
+    put(project, COPY + "upstream.json", json.dumps({"files": {}, "rules": {
+        "STANDARD.md": hashlib.sha256(b"one\ntwo\n").hexdigest()}}))
+    code, out = run(project, capsys)
+    assert code == 1 and line(out, what).startswith("FAIL") and "absent" in line(out, what)
+    for text, good in (("one\r\ntwo\r\n", True), ("one\ntwo\n", True), ("one\ntwo\nthree\n", False)):
+        (project / ".claude/atrio/STANDARD.md").write_bytes(text.encode())
+        code, out = run(project, capsys)
+        assert (code == 0) is good and line(out, what).startswith("ok" if good else "FAIL"), (text, out)
+    assert "differs from its record" in line(out, what)
 
 
 def test_a_guard_that_starts_and_one_that_does_not(project, capsys):

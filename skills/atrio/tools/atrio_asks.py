@@ -187,15 +187,15 @@ def _plain(text):
 
 
 def _write(path, text, new=False, secret=False):
-    """The file whole or not at all: a temporary file beside it, then one rename. With `new`, a file that is there
-    is never replaced. A `secret` file keeps the temporary file's mode, its owner's alone."""
+    """The file whole or not at all, from text or bytes: a temporary file beside it, then one rename. With `new`, a
+    file that is there is never replaced. A `secret` file keeps the temporary file's mode, its owner's alone."""
     path = os.path.realpath(path)
     folder = os.path.dirname(path)
     os.makedirs(folder, exist_ok=True)
     handle, temp = tempfile.mkstemp(prefix=".asks-", suffix=".tmp", dir=folder)
     try:
         with os.fdopen(handle, "wb") as out:
-            out.write(text.encode("utf-8"))
+            out.write(text if isinstance(text, bytes) else text.encode("utf-8"))
             out.flush()
             os.fsync(out.fileno())
         if os.path.exists(path):

@@ -35,6 +35,12 @@ organisation's settings that leaves out or overrules what the folder sets. It li
 waiting" in `board/BOARD.md`; other text there it does not understand, and it says that such text is there. The meeting
 may talk about the decisions and can close none.
 
+`board` is the project's board folder. Where `records.path` in its `.claude/atrio.json` names another one, the page, the
+reader for gaps and the check name that one. After a change of it run the command again: until then the check says that
+the hands are not tied. A config that cannot be read, or records on another branch (`records.branch`), is no meeting:
+the command writes nothing, and the check says why. The folder's hooks hold the place of the program that wrote them, so
+after that program has moved, as into a project's `.claude/atrio/tools/`, the command runs again too.
+
 **What the page asks for.** The folder's `CLAUDE.md` tells the CTO how such a talk goes. When the summary is of more
 than one task, it is to name under "What" the objective, two to four key results that can be answered by yes or no, and
 the definition of done; for a single task none of this is needed. **"Stop"** counts at once, but the window can send

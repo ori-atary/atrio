@@ -324,7 +324,8 @@ id>` (the reader does not know its own id; the merge tool reads the key only wit
 - `must_fix` holds numbers, like `[1, 2]`; the sentences stand below the header.
 - It reads the file `agent-<id>.meta.json` beside the transcript, which Claude Code does not document; without it the
   command refuses and names the file.
-- It works only where the records are on the integration branch, and it is in `tools/` only: no release delivers it.
+- It works only where the records are on the integration branch. `main`'s `/atrio` copies it into a project, as
+  `.claude/atrio/tools/record_review.py`; no release delivers it yet.
 - It holds against a slip, not against intent: a record can still be written by hand.
 
 **Waiver**, by the CTO (or the CEO), one per finding:

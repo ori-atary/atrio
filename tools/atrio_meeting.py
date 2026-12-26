@@ -20,7 +20,8 @@ window.
 mods that could approve a refused call. It changes nothing. docs/meeting.md says what the window holds and what it cannot hold.
 
 It stands alone, since a meeting must run where a project has no guard. `_plain` follows `from_git_bash` and
-`_absolute` of tools/atrio_paths.py, and `_inside` is a copy of the one in tools/atrio_guard.py. Standard library only.
+`_absolute` of tools/atrio_paths.py, `_board` its `records_place`, and `_inside` is a copy of the one in
+tools/atrio_guard.py. Standard library only.
 """
 import argparse
 import fnmatch
@@ -701,12 +702,36 @@ def build_settings(folder, project):
     }
 
 
+def _board(project):
+    """The project's board folder: `records` in its .claude/atrio.json, `board` without one. The names it takes are
+    those of `records_place` in tools/atrio_paths.py; a test holds the two equal."""
+    try:
+        with open(os.path.join(project, ".claude", "atrio.json"), encoding="utf-8-sig") as handle:
+            config = json.load(handle)
+    except (FileNotFoundError, NotADirectoryError):
+        return "board"
+    except (OSError, ValueError) as exc:
+        raise Refuse("the project's .claude/atrio.json cannot be read (%s)" % type(exc).__name__) from None
+    records = config.get("records", {"path": "board"}) if isinstance(config, dict) else None
+    if isinstance(records, dict) and "branch" in records:
+        raise Refuse("the project keeps its records on the branch %s, and a meeting reads the checkout only"
+                     % records["branch"])
+    name = records["path"] if isinstance(records, dict) and set(records) == {"path"} else None
+    if not isinstance(name, str) or not all(
+            re.fullmatch(r"[ -~]+", part) and not re.search(r'[:<>"|?*~\\\[\]{}]', part) and part[-1] not in " ."
+            for part in name.split("/")):
+        raise Refuse("`records` in the project's .claude/atrio.json names no plain folder")
+    return name
+
+
 def _files(folder, project):
     """What `open` writes, and what `start` compares: path below the folder -> text."""
+    board = _board(project)
+    page, reader = (text.replace("`board/", "`%s/" % board) for text in (PAGE, READER_PAGE))
     return {
         ".claude/settings.json": json.dumps(build_settings(folder, project), indent=2, ensure_ascii=False) + "\n",
-        ".claude/agents/%s.md" % READER: READER_PAGE,
-        "CLAUDE.md": PAGE,
+        ".claude/agents/%s.md" % READER: reader,
+        "CLAUDE.md": page,
     }
 
 
@@ -986,11 +1011,11 @@ def what_is_missing(folder, project):
     return missing
 
 
-def waiting(project):
+def waiting(project, board):
     """What waits on the CEO's page: (each bullet of its part, whether the part holds other text), or None when the page
     or its part is not there. A line set in below a bullet belongs to it."""
     try:
-        text = _read_text(os.path.join(project, "board", "BOARD.md"))
+        text = _read_text(os.path.join(project, board, "BOARD.md"))
     except (OSError, ValueError):
         return None
     parts = re.findall(r"^##[ \t]+Decisions waiting[^\n]*\n(.*?)(?=^#{1,2}[ \t]|\Z)", text, re.M | re.S | re.I)
@@ -1019,21 +1044,22 @@ def start_text(folder, project):
         return ("%s Missing: %s." % (NOT_TIED, "; ".join(missing)),
                 "Say that line first, word for word, and hold no meeting here. The CEO can move away what does "
                 "not belong there and write the folder again with `atrio_meeting.py open`.")
-    on_page = waiting(project)
+    board = _board(project)
+    on_page = waiting(project, board)
     asks, other = on_page or ([], False)
     if on_page is None:
-        page = "The CEO's page (board/BOARD.md) or its part \"Decisions waiting\" is not there: say that you cannot " \
-               "see what waits."
+        page = "The CEO's page (%s/BOARD.md) or its part \"Decisions waiting\" is not there: say that you cannot " \
+               "see what waits." % board
     elif asks:
-        page = "These decisions wait on the CEO's page (board/BOARD.md). Name them now; none can be closed here:\n" \
-               + "\n".join("- " + a for a in asks[:20])
+        page = "These decisions wait on the CEO's page (%s/BOARD.md). Name them now; none can be closed here:\n" \
+               % board + "\n".join("- " + a for a in asks[:20])
         if len(asks) > 20:
             page += "\n- and %d more" % (len(asks) - 20)
     else:
-        page = "" if other else "No decision waits on the CEO's page (board/BOARD.md)."
+        page = "" if other else "No decision waits on the CEO's page (%s/BOARD.md)." % board
     if other:
-        page += "\nThe part \"Decisions waiting\" of board/BOARD.md holds text that is no bullet, and this check does " \
-                "not understand it: read that part, and say what waits there."
+        page += "\nThe part \"Decisions waiting\" of %s/BOARD.md holds text that is no bullet, and this check does " \
+                "not understand it: read that part, and say what waits there." % board
     return TIED, "\n".join((
         "Say that line first, word for word.",
         "The project: %s. The papers: %s." % (project, os.path.join(folder, PAPERS)),

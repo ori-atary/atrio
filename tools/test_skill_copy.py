@@ -1,12 +1,13 @@
 """The copy of the guard's unit that travels with the /atrio skill (brief atrio-20261214-1, lane 1b).
 
 A release delivers `skills/` and nothing else, so `/atrio` copies the guard, its paths module, the merge tool, its
-search for private text, the setup check, the asks' program and the decision log's into a project from
+search for private text, the setup check and the programs that the role pages call into a project from
 `skills/atrio/tools/`. Their home stays `tools/`, where this repository's own hook
 names the guard. This test fails when the two differ, compared with CRLF folded to LF (a Windows checkout may hold
-either), and when the skill's folder holds anything but the seven.
+either), and when the skill's folder holds anything but the unit.
 """
 import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -14,8 +15,15 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 HOME = REPO / "tools"
 COPY = REPO / "skills" / "atrio" / "tools"
-UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py", "atrio_asks.py",
-        "atrio_log.py")
+sys.path[:0] = [str(HOME), str(REPO / "skills" / "atrio")]
+import atrio_adopt  # noqa: E402
+import atrio_check  # noqa: E402
+
+UNIT = atrio_adopt.UNIT
+
+
+def test_the_copy_and_the_setup_check_name_the_same_files():
+    assert atrio_check.UNIT == UNIT
 
 
 def folded(path):
@@ -31,7 +39,7 @@ def test_the_skills_copy_equals_its_home(name):
 
 
 @pytest.mark.real_checkout
-def test_the_skills_copy_holds_the_six_files_and_nothing_else():
+def test_the_skills_copy_holds_the_unit_and_nothing_else():
     names = sorted(n for n in os.listdir(str(COPY)) if n != "__pycache__")
     assert names == sorted(UNIT)
 
