@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 17:02 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 17:11 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
@@ -38,7 +38,7 @@ Done items are in `board/decisions/` and this file's history.
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
 | `T-29` | Only your own final word turns talk into work | The design is mended after the four trials; one answer is missing (CEO-68) |
-| `T-32` to `T-36`, `T-18` | Other projects get 2.10 | Designed and cut into six tasks; T-32 is next at the Team Lead while T-29 waits |
+| `T-32` to `T-36`, `T-40`, `T-18`, `T-38` | Other projects get 2.10 | Cut into eight tasks; T-32 is in work, T-33, T-40 and T-34 are full |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).
 
