@@ -3,16 +3,11 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-26, late, for the third time that day.** What stood here before: this file at `d328317f`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**One order of the CTO is open: T-36** (2026-12-26, night), not begun. It stands before T-41 now, because the larger of the two other projects comes first and takes pull requests only (CEO-67). **Two questions: does that place fit, and what does its ticket need to be full** (`area`, `not`, Today, Proof, Out of scope)? The design is part E of `docs/consults/T-18.md`. Read for it:
-- how `tools/merge.py` pushes, and what it says when a push is refused (key result 2);
-- `no_push_to` in the guard and in `.claude/atrio.json` (two agents have it);
-- what `atrio_tasks.py`, `record_review.py` and `premerge.py` ask of the integration branch;
-- the values file of T-33 (`integration_branch`), and whether T-41 and T-42 need T-36 or only the larger project does.
-
-Then one line to the CTO. The answer goes at the end of `docs/consults/T-18.md`. No agent is running.
+**Nothing is in work, no agent is running.** The CTO's last order (T-43 and T-36, 2026-12-26, night) is answered.
 
 **Done on 2026-12-26, nothing owed:**
 - **T-43** (a tapped "ship it" counts, CEO-68) is designed and sent: `docs/consults/T-43.md`, `53404ae6`.
+- **T-36** (a branch that takes pull requests only): the parts for its ticket stand at the end of `docs/consults/T-18.md`, `9b49b0e7`. Proposed: after T-33 and before T-18; the CTO decides. The CTO was asked whether others change the larger project's branch and whether its pull requests are squashed: if so, a task for joining the two branches comes first, and I design it.
 - **T-29** is on `main` (`8aa80402`), switched on nowhere. After T-43 the key comes in an `/atrio` window.
 - **T-32** is on `main` (`53e1435b`). **T-33** fits; its ticket is up to date, and CEO-69 is a yes.
 - **T-39** (private) is accepted, all three parts, and goes to the Team Lead: private `tasks-private/T-39-answer-2.md`.
