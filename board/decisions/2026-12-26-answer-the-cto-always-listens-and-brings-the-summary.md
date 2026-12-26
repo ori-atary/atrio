@@ -24,3 +24,5 @@ the CTO in that window's own transcript. Unchanged:
 
 **Open:** whether a plain yes to the whole summary, shown just before, is the final word like "ship it". Asked in that
 window at 14:39; the answer is added here.
+
+**Closed at 14:42:** no. `2026-12-26-answer-ship-and-do-are-the-contract.md`.
