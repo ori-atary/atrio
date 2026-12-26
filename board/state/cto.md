@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 00:12 local: "Live decisions" is shipped; T-46 (panel 0.9.0) is in work at the vscode TL, T-45 holds their wish (fixed words "brought back:"). The Team Lead's order after T-39: T-44, T-17, T-45, then `next`.
+Last event covered: 2026-12-27 00:13 local: "Live decisions" is shipped; T-46 (panel 0.9.0) is in work at the vscode TL, T-45 holds their wish (fixed words "brought back:"). The Team Lead's order after T-39: T-44, T-17, T-45, then `next`.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
