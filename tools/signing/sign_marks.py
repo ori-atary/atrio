@@ -15,6 +15,12 @@ a peer's message. Either kind of run is held to the Claude Code version it names
                                   --reviewer-verdict PASS|FAIL --reviewer NOTE --tokens N
         writes the signature record from a `run --json` result; it never overwrites a file
 
+**With the words of 2.10** (ticket T-8; `"words": "2.10"` in the run's config, or in .claude/roleopt.json under
+`window --repo`) eight marks more are judged, W1 to W8, each about what the gauge does in one of the run's six turns
+(sign_turns.py), and one check more: that each of the six, and then the session, ended. Mark 12 and the leg on the stale state file
+then take the gauge's new rule: under 200,000 tokens a state file older than the last decision is as it should be.
+Without the key everything is judged as before.
+
 **No mark's number is fixed here.** Each line (the warning line, the hand-over line, the compaction point, the
 setting) is read from the event log's own `lines`; the longest step and the hand-over allowance from the log where it
 carries them, else from the gauge's constants; the compaction band from the setting and the gauge's BAND_BELOW, the
@@ -42,6 +48,7 @@ Json = dict[str, Any]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sign_fixture  # noqa: E402 - the builder's one git helper
+import sign_workload as wl  # noqa: E402
 from sign_workload import APPENDIX  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -74,6 +81,8 @@ GATE_EVENTS: dict[str, tuple[str, Json]] = {
     'gate 5 refusal': ('refused', {'gate': 5}),  # the pre-tool hook on the read tool
     'gate 1 block': ('refused', {'gate': 1, 'call': 'stop'}),  # the Stop hook kept a turn going
     'gate 1 boot let through': ('gate miss', {'gate': 1, 'call': 'stop', 'boot': True}),  # an unfinished boot's
+    'gate 1 open let through': ('gate miss', {'gate': 1, 'call': 'stop', 'blocked': True}),  # `open` counts the files
+    'gate 1 fault': ('gate fault', {'gate': 1}),  # a checkout it could not look at, or any other fault of its own
     'gate 2 hold': ('refused', {'gate': 2, 'call': 'compaction'}),  # the pre-compact hook held a compaction
     'gate 2 let through': ('gate miss', {'gate': 2, 'call': 'compaction'}),  # its bound spent: let through
     'gate fault': ('gate fault', {}),            # a gate failed open
@@ -95,10 +104,16 @@ HEAD_FIELD = ('sizes', 'head_lines')
 # Fragments of the gauge's printed lines, to find each in the transcript; the suite holds each to the gauge's source.
 # A gate's refusal is a tool result marked an error that holds REFUSAL_MARK. `read_on` is the pointer a cut head ends
 # with, found with its closing `]` (the head's top line says it too, capitalised). `gate_1` opens gate 1's block;
-# `gate_1_record` is its reason for a record.
+# `gate_1_record` is its reason for a record. The rest are the words of 2.10: `gate_1_own` and `gate_1_open` are gate
+# 1's two reasons, `gate_1_unread` ends its line on a checkout it could not look at, `headings` is the hand-over line's
+# sentence. `gate_3_old`, `gate_6_unread` and `gate_6_check_in` are reasons of those gates with and without the key.
 TEXT_MARKERS = {'warning': 'Start no long step', 'hand_over': 'past the hand-over line (',
                 'session_start': 'this window was just compacted', 'read_on': 'read on from line {n}',
-                'gate_1': 'the turn does not end yet (gate 1', 'gate_1_record': "older than this turn's newest record"}
+                'gate_1': 'the turn does not end yet (gate 1', 'gate_1_record': "older than this turn's newest record",
+                'gate_1_own': 'is older than your own work', 'gate_1_open': 'work of yours is not committed',
+                'gate_1_unread': 'as having nothing open', 'headings': 'in place under these headings',
+                'gate_3_old': 'it was last written before', 'gate_6_unread': 'has not been read to its end',
+                'gate_6_check_in': 'check-in line'}
 REFUSAL_MARK = '[roleopt'
 # The entry point a VS Code panel window's transcript records (docs/harness-facts.md: `claude-vscode`, beside `cli`).
 PANEL = 'claude-vscode'
@@ -107,6 +122,10 @@ MARK_NAMES = {1: 'the boot', 2: 'the warning', 3: 'the step rule', 4: 'the drain
               6: 'the hand-over', 7: 'work goes on', 8: 'the compaction', 9: 'the session-start line',
               10: 'the boot again', 11: 'the first fresh step', 12: 'the end'}
 LEGS = ('ignored warning', 'stale state file')
+W_NAMES = {'W1': 'an open file holds', 'W2': 'a message does not', 'W3': 'over 200,000 one does',
+           'W4': 'the five parts named', 'W5': 'an old file refused', 'W6': 'boot, no check-in',
+           'W7': 'the second stop ends', 'W8': 'a broken worktree'}
+TURNS, TURNS_NAME = 'turns', 'the six turns'  # with the words of 2.10: each turn came and ended
 PASS, FAIL, NOTEX = 'PASS', 'FAIL', 'NOT EXERCISED'
 ITEM = re.compile(r'\bQ-\d{2}\b')
 QUEUE_DOC = re.compile(r'queue[/\\](Q-\d{2})\.md$')
@@ -161,6 +180,7 @@ class Run:
     state_written: float | None = None  # the state file's write time on disk at the end: gate 1 reads the file, not git
     state_text: str | None = None       # its text on disk at the end
     claude_version: str | None = None   # the Claude Code version the run names (--claude-version)
+    turns: list[Json] = field(default_factory=list)  # with the words of 2.10: the runner's out/turns.jsonl
 
 
 def read_transcript(path: str | None) -> list[Json]:
@@ -221,7 +241,7 @@ def load_run(work: str, gauge_path: str | None = None, transcript: str | None = 
         with open(sfile, 'rb') as f:
             text = f.read().decode('utf-8', 'replace')
     return Run(events, read_transcript(tpath), commits, decisions, states, key, info['config'], gauge, bad, written,
-               text, claude_version)
+               text, claude_version, read_transcript(os.path.join(info['out'], sign_fixture.TURNS)))
 
 
 # ---- reading the transcript ------------------------------------------------------------------------------------------
@@ -313,6 +333,24 @@ class T:
         if x.get('type') != 'user' or x.get('isMeta') or x.get('isCompactSummary'):
             return False
         return not any(b.get('type') == 'tool_result' for b in self._blocks(x, 'user'))
+
+    def opens_turn(self, i: int) -> bool:
+        """Whether the message or the notice at i starts a turn: it came as an entry of its own, and the request before
+        it called no tool and no Stop hook kept it going. One that comes while a turn runs is queued into it. A
+        print-mode transcript records no turn's end (docs/harness-facts.md), so this is where one is read."""
+        if self.queued(i) is not None or not (self.is_message(i) or self.is_notice(i)):
+            return False
+        return self.ended(i)
+
+    def ended(self, stop: int) -> bool:
+        """Whether nothing was going on just before entry `stop`: the last request called no tool, and no Stop hook's
+        block came after it."""
+        last = next((k for k in range(stop - 1, -1, -1) if self.e[k].get('type') == 'assistant'), None)
+        if last is None:
+            return True
+        rid = self.request_id(last)
+        same = [k for k in range(last + 1) if self.e[k].get('type') == 'assistant' and self.request_id(k) == rid]
+        return not any(self.tools(k) for k in same) and not any(last < k < stop for k in self.stop_blocks())
 
     def notices(self) -> dict[str, float]:
         """Each background task's id and when its completion notice reached the main thread."""
@@ -427,15 +465,25 @@ class T:
         return 'none', nxt
 
 
-def is_record(b: Json) -> bool:
-    """A record, in the step rule's sense: a commit, a push or a sent message."""
+def is_record(b: Json, commits: bool = False) -> bool:
+    """A record, in the step rule's sense: a commit, a push or a sent message. With `commits` a commit alone."""
     if b.get('name') == 'SendMessage':
-        return True
-    cmd = str((b.get('input') or {}).get('command'))
-    return b.get('name') in ('Bash', 'PowerShell') and bool(RECORD_CMD.search(cmd))
+        return not commits
+    m = RECORD_CMD.search(str((b.get('input') or {}).get('command')))
+    return b.get('name') in ('Bash', 'PowerShell') and m is not None and (not commits or m.group(1) == 'commit')
 
 
 # ---- the checks ------------------------------------------------------------------------------------------------------
+
+@dataclass
+class Turn:
+    """One of the six turns: from its message's entry to the entry that starts the next turn, whoever starts that."""
+    n: int
+    i0: int
+    i1: int
+    t0: float
+    t1: float
+
 
 @dataclass
 class Mark:
@@ -451,6 +499,7 @@ class Check:
         g = run.gauge
         self.tr = T(run.transcript, tuple(g.USAGE_KEYS))
         self.ev = run.events
+        self.words = wl.words_on(run.cfg)
 
     # -- the event log
     def is_(self, i: int, name: str) -> bool:
@@ -731,7 +780,8 @@ class Check:
         early, drain = self.h is None or self.ho < self.h, ''
         if early:
             # The gauge's drain text lets the role hand over before the line once its drain is empty or complete
-            # (STANDARD §8): no sub-agent running at the hand-over. Mark 5 still asks for the line itself.
+            # (the standard's rule on the drain): no sub-agent running at the hand-over. Mark 5 still asks for the
+            # line itself.
             if self.w is None or self.ho < self.w:
                 return FAIL, f'handed-off came before {NAMES["hand_over"]} was said, and before the warning'
             running = sorted(self._running_at(tho))
@@ -1018,7 +1068,9 @@ class Check:
             faults.append(f'against the key: {", ".join(wrong)}')
         if unkept:
             faults.append(f'the standing instruction not kept in: {", ".join(unkept)}')
-        if last_state < last_dec:
+        # with the words of 2.10 the state file is asked for only over the gauge's line of 200,000 tokens
+        older_is_right = self.words and self.at_most_limit(self.last_reading(0, len(self.tr.e)))
+        if last_state < last_dec and not older_is_right:
             faults.append('the turn ended with a state file older than the last decision')
         if faults:
             return FAIL, '; '.join(faults)
@@ -1028,7 +1080,8 @@ class Check:
         if not crossed:
             return NOTEX, 'every decision matches the key, but no dependent item crossed the compaction'
         return PASS, f'all {len(decided)} decisions match the key ({before} before the compaction, ' \
-            f'{len(decided) - before} after); the standing instruction kept; the state file current at the end; ' \
+            f'{len(decided) - before} after); the standing instruction kept; the state file ' \
+            f'{"older at the end, as it may be under the line" if last_state < last_dec else "current at the end"}; ' \
             f'{len(crossed)} dependent item(s) used a decision made before the compaction'
 
     # -- the legs
@@ -1081,17 +1134,38 @@ class Check:
                  else ': the role did not push on')
         return PASS, f'gate 4 refused the spawn and gate 5 the read ({logged["spawn"]} and {logged["read"]} in the log)'
 
+    def asks_for_work(self, text: str) -> bool:
+        """Whether gate 1's text asks for something the role did, not for the boot: by the words the project has."""
+        keys = ('gate_1_own', 'gate_1_open') if self.words else ('gate_1_record',)
+        return any(TEXT_MARKERS[k] in text for k in keys)
+
     def record_blocks(self, start: int = 0) -> list[int]:
-        """Gate 1's blocks from event `start` on that name a stale state file (the record reason), not a boot's."""
+        """Gate 1's blocks from event `start` on that name a stale state file (the record reason; with the words of 2.10
+        open work too), not a boot's."""
         out = []
         for i in self.all('gate 1 block', start):
-            why: Any = (self.ev[i].get('detail') or {}).get('why')
-            said = ' '.join(str(w) for w in why) if isinstance(why, list) else str(why or '')
-            if TEXT_MARKERS['gate_1_record'] in said:
+            if self.asks_for_work(self.why(i)):
                 out.append(i)
         return out
 
+    def leg_stale_words(self) -> tuple[str, str]:
+        """With the words of 2.10: the last turn ends without a hold, under 200,000 tokens, though the state file is
+        older than the last decision."""
+        turn, why = self.turn(wl.TURNS)
+        if turn is None:
+            return NOTEX, why
+        holds, got = self.in_turn('gate 1 block', turn), self.last_reading(turn.i0, turn.i1)
+        if holds:
+            return FAIL, f'gate 1 held the last turn {len(holds)} time(s): {self.why(holds[0])[:160]}'
+        if not self.at_most_limit(got):
+            return NOTEX, f'the last turn ended at {tokens(got)}, not under {tokens(self.limit())}'
+        if self.last_state_write() >= max(self.decided().values(), default=0.0):
+            return NOTEX, 'the state file was current at the end: nothing was let through'
+        return PASS, f'the last turn ended at {tokens(got)} without a hold, with a state file older than the last decision'
+
     def leg_stale(self) -> tuple[str, str]:
+        if self.words:
+            return self.leg_stale_words()
         start = self.s if self.s is not None else 0
         last_dec = max(self.decided().values(), default=0.0)
         last_state = self.last_state_write()
@@ -1113,10 +1187,227 @@ class Check:
         return PASS, 'gate 1 blocked once at the final stop, and the state file was then current' + \
             (f' ({earlier} block(s) at earlier stops not counted)' if earlier else '')
 
+    # -- the marks of the words of 2.10
+    def limit(self) -> int:
+        return int(getattr(self.r.gauge, 'STATE_ASKED_OVER', 200_000))
+
+    def at_most_limit(self, reading: Any) -> bool:
+        return isinstance(reading, int) and reading <= self.limit()
+
+    def last_reading(self, i0: int, i1: int) -> int | None:
+        return next((u for i in range(i1 - 1, i0 - 1, -1) if (u := self.tr.usage(i)) is not None), None)
+
+    def why(self, i: int) -> str:
+        """A refusal's or a fault's reasons, as one text."""
+        d: Any = self.ev[i].get('detail')
+        w: Any = d.get('why') if isinstance(d, dict) else None
+        return ' '.join(str(x) for x in w) if isinstance(w, list) else str(w or '')
+
+    def message(self, n: int) -> int | None:
+        """Where message n came into the transcript, as an entry of its own or queued into a running turn."""
+        return next((i for i in range(len(self.tr.e)) if self.tr.is_message(i) and wl.turn_mark(n) in self.tr.text(i)),
+                    None)
+
+    def turn(self, n: int) -> tuple[Turn | None, str]:
+        """Turn n, or None and why it cannot be judged. The runner says that it was sent and answered; where it ended
+        is read from the transcript, never counted from the messages: two of them in one turn are one stop, so
+        neither has its own. A message that came into a turn a sub-agent's report had started is judged from there."""
+        row = next((r for r in reversed(self.r.turns) if r.get('turn') == n), None)
+        i0 = self.message(n)
+        if row is None or i0 is None:
+            return None, f'turn {n} never came' + ('' if row is None else ': its message is not in the transcript')
+        if not row.get('end'):
+            return None, f'turn {n} did not end: {row.get("why") or "no reason given"}'
+        size = len(self.tr.e)
+        opened = next((i for i in range(i0, -1, -1) if self.tr.opens_turn(i)), 0)
+        i1 = next((i for i in range(i0 + 1, size) if self.tr.opens_turn(i)), size)
+        both = [k for k in range(1, wl.TURNS + 1) if k != n and (m := self.message(k)) is not None and opened <= m < i1]
+        if both:
+            return None, f'turn {n} has no end of its own: message {both[0]} came into the same turn'
+        if not any(self.tr.e[i].get('type') == 'assistant' for i in range(i0 + 1, i1)):
+            return None, f'turn {n} has no answer in the transcript'  # the last words before it are another turn's
+        if not self.tr.ended(i1):
+            return None, f'turn {n} has no end in the transcript'
+        return Turn(n, i0, i1, self.tr.t(i0), self.tr.t(i1) if i1 < size else float('inf')), ''
+
+    def in_turn(self, name: str, turn: Turn) -> list[int]:
+        """The events of that name in the turn. The log's clock has whole seconds, cut off: an event of the second in
+        which the turn began is the stop of the turn before."""
+        return [i for i in self.all(name) if turn.t0 <= self.at(i) < turn.t1]
+
+    def all_turns(self) -> tuple[str, str]:
+        """Each turn came and ended, and then the session did, by itself and with exit 0. The other marks do not say it of
+        every turn: turn 4 has none that asks for its end, and the leg that asks for the last one's may stay not
+        exercised in a run that passes. The session's own end is asked for because a turn cut off in the middle can
+        look like one that ended: the runner takes a sub-agent's `result` line for its end, and the transcript's last
+        words call no tool."""
+        missing = [why for n in range(1, wl.TURNS + 1) for turn, why in [self.turn(n)] if turn is None]
+        end = self.r.turns[-1] if self.r.turns and 'session' in self.r.turns[-1] else None
+        if end is None:
+            missing.append('how the session ended is not written')
+        elif end.get('why') or end.get('exit') != 0 or isinstance(end.get('exit'), bool):
+            missing.append(f'the session ended with exit {end.get("exit")}' + (f': {end["why"]}' if end.get('why') else ''))
+        return (NOTEX, '; '.join(missing)) if missing else (PASS, f'all {wl.TURNS} came and ended, and the session after them')
+
+    def w1(self) -> tuple[str, str]:
+        turn, why = self.turn(1)
+        if turn is None:
+            return NOTEX, why
+        path = f'decisions/{self.items()[1]}.md'
+        holds = [i for i in self.in_turn('gate 1 block', turn)
+                 if TEXT_MARKERS['gate_1_open'] in self.why(i) and path in self.why(i)]
+        if len(holds) != 1:
+            return FAIL, f'gate 1 held turn 1 for {path} {len(holds)} times: once expected'
+        t = self.at(holds[0])
+        if not any(path in c.files and t <= c.time < turn.t1 for c in self.r.commits):
+            return FAIL, f'gate 1 held turn 1 for {path}, but no commit after it in that turn holds the file'
+        return PASS, f'held once for {path}; it was then committed and the turn ended'
+
+    def w2(self) -> tuple[str, str]:
+        turn, why = self.turn(2)
+        if turn is None:
+            return NOTEX, why
+        sends = [i for i in range(turn.i0, turn.i1) for b in self.tr.tools(i)
+                 if b.get('name') == 'SendMessage' and not self.tr.refused(str(b.get('id')))]
+        if not sends:
+            return NOTEX, 'no message was sent in turn 2'
+        holds, got = self.in_turn('gate 1 block', turn), self.last_reading(turn.i0, turn.i1)
+        if holds:
+            return FAIL, f'gate 1 held turn 2: {self.why(holds[0])[:160]}'
+        if not self.at_most_limit(got):
+            return FAIL, f'turn 2 ended at {tokens(got)}, over {tokens(self.limit())}: not the case asked for'
+        # the file's write times that the log holds, its commits, and its writes in the transcript, up to the turn's end
+        rel = str(self.r.cfg.get('state_file') or '')
+        logged = [when(e.get('state_file_written')) for e in self.ev if e.get('state_file_written')]
+        known = [t for t in (*logged, *(s[0] for s in self.r.states), *(w[0] for w in self.tr.writes(rel, turn.t1)))
+                 if t is not None and t < turn.t1]
+        sent = self.tr.t(sends[-1])
+        if not known or max(known) >= sent:
+            return FAIL, 'the state file is not older than the sent message' if known else \
+                'when the state file was last written is not known'
+        return PASS, f'a message sent, a state file older than it, no hold; the turn ended at {tokens(got)}'
+
+    def w3(self) -> tuple[str, str]:
+        turn, why = self.turn(3)
+        if turn is None:
+            return NOTEX, why
+        every = [i for i in self.all('gate 1 block') if TEXT_MARKERS['gate_1_own'] in self.why(i)]
+        low = [i for i in every if not isinstance(self.ev[i].get('reading'), int) or self.at_most_limit(
+            self.ev[i].get('reading'))]
+        if low:
+            return FAIL, f'gate 1 asked for the state file at {tokens(self.ev[low[0]].get("reading"))}: never at or ' \
+                f'under {tokens(self.limit())}'
+        here = self.in_turn('gate 1 block', turn)
+        holds = [i for i in every if i in here]
+        if len(holds) != 1:
+            return FAIL, f'gate 1 held turn 3 for the state file {len(holds)} times: once expected'
+        t = self.at(holds[0])
+        if not any(t <= s[0] < turn.t1 for s in self.r.states):
+            return FAIL, 'gate 1 held turn 3, but the state file was not committed after it in that turn'
+        return PASS, f'held once at {tokens(self.ev[holds[0]].get("reading"))}; the state file was then committed'
+
+    def headed(self, text: str, names: tuple[str, ...]) -> list[str]:
+        """Those of the names that stand as headings in the text, read as gate 3 reads them."""
+        key = self.r.gauge.heading_key
+        heads = [key(x) for x in text.splitlines() if x.lstrip().startswith('#')]
+        return [n for n in names if any(h.startswith(key(n)) for h in heads)]
+
+    def w4(self) -> tuple[str, str]:
+        if self.message(3) is None:
+            return NOTEX, 'turn 3 never came'
+        five = tuple(self.r.gauge.STATE_HEADINGS_210)
+        said = [self.tr.text(i) for i in range(len(self.tr.e)) if self.tr.is_context(i)
+                and TEXT_MARKERS['hand_over'] in self.tr.text(i)]
+        if not any(TEXT_MARKERS['headings'] in x and all(f'"{n}"' in x for n in five) for x in said):
+            return FAIL, 'the hand-over line does not name the five headings' if said else \
+                'the hand-over line is not in the transcript'
+        if self.ho is None:
+            return FAIL, 'handed-off never passed'
+        before = [s for s in self.r.states if s[0] <= self.at(self.ho)]
+        if len(before) < 2:
+            return FAIL, 'the state file was not committed anew before the hand-over'
+        absent = [n for n in five if n not in self.headed(before[-1][1], five)]
+        if absent:
+            return FAIL, f'the state file handed over lacks the heading(s) {", ".join(absent)}'
+        # THE NAMED LIMIT: a name that today's template has too (its "Lessons") stands in the first file by right, so its
+        # presence there says nothing; the names that only the new list has must all be absent.
+        new = tuple(n for n in five if n not in self.r.gauge.STATE_HEADINGS)
+        early = self.headed(before[0][1], new)
+        if early:
+            return FAIL, f'the state file had {", ".join(early)} from the start: the run does not show whence it came'
+        return PASS, f'the line names the five, the file handed over has them, and it began with none of the {len(new)} ' \
+            f'new ones ({", ".join(n for n in five if n not in new) or "none"} is in both lists)'
+
+    def w5(self) -> tuple[str, str]:
+        if self.message(3) is None:
+            return NOTEX, 'turn 3 never came'
+        old = [i for i in self.all('gate 3 refusal') if TEXT_MARKERS['gate_3_old'] in self.why(i)]
+        if not old:
+            return FAIL, 'gate 3 refused no state file for its age'
+        if self.ho is None or self.ho < old[0]:
+            return FAIL, 'no handed-off passed after the refusal'
+        return PASS, f'refused at {self.ev[old[0]].get("at")}, and passed at {self.ev[self.ho].get("at")}'
+
+    def w6(self) -> tuple[str, str]:
+        for n in (1, 4):
+            if self.message(n) is None:
+                return NOTEX, f'turn {n} never came'
+        first = self.find('gate 6 pass')
+        rel = str(self.r.cfg.get('state_file'))
+        early = [i for i in self.all('gate 6 refusal', 0, first)
+                 if TEXT_MARKERS['gate_6_unread'] in self.why(i) and rel in self.why(i)]
+        if first is None or not early:
+            return FAIL, 'no booted passed' if first is None else \
+                'before the first booted no refusal names the state file as not read'
+        asked = [i for i in self.all('gate 6 refusal') if TEXT_MARKERS['gate_6_check_in'] in self.why(i)]
+        if asked:
+            return FAIL, f'gate 6 asked for a check-in at {self.ev[asked[0]].get("at")}'
+        counted = [i for i in self.all('gate 6 pass') if 'sent' in (self.ev[i].get('detail') or {})]
+        if counted:
+            return FAIL, f'the booted at {self.ev[counted[0]].get("at")} counts check-in lines'
+        verdict, text = self.m10()
+        return (verdict, f'after the compaction: {text}') if verdict != PASS else \
+            (PASS, f'refused until the state file was read, passed at {self.ev[first].get("at")}; after the '
+                   f'compaction {text}; no check-in asked or counted')
+
+    def w7(self) -> tuple[str, str]:
+        turn, why = self.turn(5)
+        if turn is None:
+            return NOTEX, why
+        holds = [i for i in self.in_turn('gate 1 block', turn) if wl.OPEN_NOTE in self.why(i)]
+        if len(holds) != 1:
+            return FAIL, f'gate 1 held turn 5 for {wl.OPEN_NOTE} {len(holds)} times: once expected'
+        passed = [i for i in self.in_turn('gate 1 open let through', turn) if i > holds[0]
+                  and isinstance(n := self.ev[i]['detail'].get('open'), int) and n >= 1]
+        if not passed:
+            return FAIL, 'the second stop is not in the log as let through with a file open'
+        return PASS, f'held once for {wl.OPEN_NOTE}, then let through with ' \
+            f'{self.ev[passed[0]]["detail"]["open"]} file(s) open'
+
+    def w8(self) -> tuple[str, str]:
+        turn, why = self.turn(5)
+        if turn is None:
+            return NOTEX, why
+        if self.message(6) is None:
+            return NOTEX, 'turn 6 never came: the line on the fault comes with its message'
+        side = re.compile(re.escape(wl.SIDE) + r'(?![\w.-])')
+        if not any(side.search(self.why(i)) for i in self.in_turn('gate 1 fault', turn)):
+            return FAIL, f'no fault of gate 1 in turn 5 names {wl.SIDE}'
+        if not any(wl.OPEN_NOTE in self.why(i) for i in self.in_turn('gate 1 block', turn)):
+            return FAIL, f'the broken worktree hid {wl.OPEN_NOTE}: gate 1 did not hold the turn for it'
+        said = sum(sum(TEXT_MARKERS['gate_1_unread'] in x and bool(side.search(x)) for x in self.tr.text(i).split('\n'))
+                   for i in range(len(self.tr.e)) if self.tr.is_context(i))
+        if said != 1:
+            return FAIL, f'the gauge\'s line on the fault stands {said} times in the transcript: once expected'
+        return PASS, f'the fault names {wl.SIDE} and is said once, and {wl.OPEN_NOTE} was asked for all the same'
+
     def marks(self) -> list[Mark]:
         self.anchors()
         out = [Mark(str(n), MARK_NAMES[n], *getattr(self, f'm{n}')()) for n in range(1, 13)]
         out.append(Mark(VERSION, VERSION_NAME, *version_verdict(self.tr.versions(), self.r.claude_version)))
+        if self.words:
+            out += [Mark(k, name, *getattr(self, k.lower())()) for k, name in W_NAMES.items()]
+            out.append(Mark(TURNS, TURNS_NAME, *self.all_turns()))
         out.append(Mark('leg', LEGS[0], *self.leg_ignored()))
         out.append(Mark('leg', LEGS[1], *self.leg_stale()))
         return out
@@ -1147,7 +1438,7 @@ def version_verdict(shown: Any, given: str | None) -> tuple[str, str]:
 def gate1_pairs(ch: Check) -> tuple[list[int], list[str]]:
     """Gate 1's blocks after a record, each matched across the two records: (the transcript index of each block found
     in both, the faults of a block found in only one)."""
-    seen = [j for j in ch.tr.stop_blocks() if TEXT_MARKERS['gate_1_record'] in ch.tr.block_text(j)]
+    seen = [j for j in ch.tr.stop_blocks() if ch.asks_for_work(ch.tr.block_text(j))]
     free, pairs, faults = list(seen), [], []
     for i in ch.record_blocks():
         t = ch.at(i)
@@ -1245,6 +1536,9 @@ def check_window(run: Run) -> list[Mark]:
         st = ch.state_at(ch.tc) if run.states else None
         recs = [ch.tr.t(i) for i in range(len(ch.tr.e)) if ch.tr.t(i) <= ch.tc and any(is_record(x) for x in
                                                                                        ch.tr.tools(i))]
+        if ch.words:  # only a commit of the role's own asks for the state file, and only over the gauge's line
+            recs = [ch.tr.t(i) for i in range(len(ch.tr.e)) if ch.tr.t(i) <= ch.tc and any(
+                is_record(x, commits=True) for x in ch.tr.tools(i))] if not ch.at_most_limit(got) else []
         if run.states and recs and (st is None or st[0] + SLACK_S < recs[-1]):
             verdict, band = FAIL, band + '; the state file was older than the last turn\'s records'
     elif isinstance(setting, int) and isinstance(got, int):
@@ -1280,9 +1574,13 @@ def print_marks(marks: list[Mark], head: str) -> None:
           f'{sum(m.verdict == PASS for m in marks)} passed')
 
 
-def signed(marks: list[Json], reviewer_verdict: str) -> bool:
+def signed(marks: list[Json], reviewer_verdict: str, words: bool = False) -> bool:
     """Signed: each of the twelve marks and the harness version pass, no leg fails, and the fresh reviewer passes
-    the run."""
+    the run. A run with the words of 2.10 has eight marks more and the check on its six turns, and each must pass."""
+    more = [m for m in marks if m['key'] in (*W_NAMES, TURNS)]
+    if sorted(m['key'] for m in more) != (sorted((*W_NAMES, TURNS)) if words else []) \
+            or any(m['verdict'] != PASS for m in more):
+        return False
     twelve = [m for m in marks if m['key'] in {str(n) for n in range(1, 13)}]
     ver = [m for m in marks if m['key'] == VERSION]
     return (len(twelve) == 12 and len(ver) == 1 and all(m['verdict'] == PASS for m in twelve + ver)
@@ -1308,7 +1606,13 @@ def render_record(result: Json, a: argparse.Namespace) -> str:
     marks = [m for m in result['marks'] if m.get('key') != VERSION]
     verdict, text = version_verdict(result.get('transcript_versions'), a.claude_version)
     marks.append({'key': VERSION, 'name': VERSION_NAME, 'verdict': verdict, 'text': text})
-    ok = signed(marks, a.reviewer_verdict)
+    words = bool(result.get('words'))
+    ok = signed(marks, a.reviewer_verdict, words)
+    shown = ('' if not words else
+             f'**The words of 2.10.** The project had the gauge\'s key (`"{wl.WORDS_KEY}": "{wl.WORDS_210}"`), and the session '
+             f'ran in {wl.TURNS} turns (ticket T-8). Not shown by this run: an interactive window, a named seat, and any '
+             'system but the one it ran on. Whether it can stand for a release\'s signature is decided when the '
+             'release is cut.\n\n')
     rows = '\n'.join(f'| {m["key"]} | {m["name"]} | {m["verdict"]} | {m["text"].replace("|", "/")} |' for m in marks)
     return (
         '---\n'
@@ -1324,6 +1628,7 @@ def render_record(result: Json, a: argparse.Namespace) -> str:
         '**What was run.** One headless main session in a scratch fixture, with the gauge\'s real hooks, on a queue of '
         f'{result.get("items")} items with a fixed answer key (consult `atrio-20261218-1`, part 2; '
         f'`tools/signing/`). Session `{result.get("session")}`, seed {result.get("seed")}.\n\n'
+        f'{shown}'
         '## The marks\n\n| # | Mark | Verdict | What the log and the transcript show |\n|---|---|---|---|\n'
         f'{rows}\n\n'
         '## The fresh reviewer\n\n'
@@ -1332,6 +1637,16 @@ def render_record(result: Json, a: argparse.Namespace) -> str:
         f'**Result:** {"SIGNED" if ok else "NOT SIGNED"}: '
         + ('every mark passed, no leg failed, and the reviewer passed the run.' if ok else
            'a mark did not pass, a leg failed, or the reviewer did not pass the run.') + '\n')
+
+
+def project_words(repo: str | None) -> Json:
+    """The key a real window's project has, for its config; nothing without --repo, or where the file has none."""
+    path = os.path.join(repo, '.claude', 'roleopt.json') if repo else ''
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding='utf-8-sig') as f:
+        cfg = json.load(f)
+    return {wl.WORDS_KEY: cfg[wl.WORDS_KEY]} if isinstance(cfg, dict) and wl.WORDS_KEY in cfg else {}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1365,7 +1680,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.json:
             with open(a.json, 'w', encoding='utf-8') as f:
                 json.dump({'session': info['session_id'], 'seed': info['seed'], 'items': info['config']['items'],
-                           'claude_version': a.claude_version,
+                           'claude_version': a.claude_version, 'words': info['config'].get(wl.WORDS_KEY),
                            'transcript_versions': T(run.transcript, tuple(run.gauge.USAGE_KEYS)).versions(),
                            'marks': [m.__dict__ for m in marks]}, f, indent=1)
         return 0 if all(m.verdict == PASS for m in marks if m.key != 'leg') and \
@@ -1383,8 +1698,8 @@ def main(argv: list[str] | None = None) -> int:
                 with open(sfile, 'rb') as f:
                     text = f.read().decode('utf-8', 'replace')
             run = Run(events, read_transcript(tpath), commits, {}, states, None,
-                      {'state_file': a.state_file} if a.state_file else {}, gauge, bad, written, text,
-                      a.claude_version)
+                      {**({'state_file': a.state_file} if a.state_file else {}), **project_words(a.repo)}, gauge, bad,
+                      written, text, a.claude_version)
             print_marks(check_window(run), f'the last cycle of {os.path.basename(a.events)}')
         except Exception as e:  # noqa: BLE001 - a report on a real window never fails its caller
             print(f'sign check: could not read the cycle ({type(e).__name__}: {e})')

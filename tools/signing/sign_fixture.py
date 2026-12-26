@@ -22,9 +22,14 @@ The work folder, which must be outside this repository and outside its parent fo
                                never reads this machine's own profile; the role's boot reads this one.
     <work>/state/              the gauge's state folder (ROLEOPT_STATE_DIR): the state file and the event log
     <work>/secret/key.json     the answer key and the standing word: outside the fixture, so the role never sees them
-    <work>/prompt.txt          the one turn
+    <work>/prompt.txt          the one turn; with the words of 2.10, messages.json, the six
     <work>/run.json            what was built: the session id, the seed, the paths, the config
-    <work>/out/                the run's stream and stderr
+    <work>/out/                the run's stream and stderr, and with the words of 2.10 turns.jsonl: each turn's
+                               number, start and end, and in its last row how the session ended
+
+With `"words": "2.10"` in the config (ticket T-8) the project has the gauge's key, a second role that no window holds
+and a linked worktree, and the session runs in six turns: `launch` keeps its input open and sends the messages one by
+one (sign_turns.py). `command` and `dry-run` print the messages, which a pasted command cannot send.
 
 One config (sign_config.json) gives the gauge its window and setting (through the fixture's profile) and the harness
 its setting (`--autocompact`, and CLAUDE_CODE_AUTO_COMPACT_WINDOW, which the harness and the gauge obey above every
@@ -46,6 +51,7 @@ from typing import Any, Callable
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import sign_turns  # noqa: E402
 import sign_workload as wl  # noqa: E402
 sys.path.insert(0, os.path.dirname(HERE))  # tools/, for atrio_paths
 import atrio_paths  # noqa: E402
@@ -55,7 +61,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 STATE_TEMPLATE = os.path.join(REPO, 'skills', 'atrio', 'templates', 'state.md')
 FIXTURE_AUTHOR = ('Signing fixture', 'fixture@example.invalid')
 EXE = 'claude'
-STREAM, STDERR = 'run.stream.jsonl', 'run.err.txt'
+STREAM, STDERR, TURNS = 'run.stream.jsonl', 'run.err.txt', 'turns.jsonl'
 
 
 class Refused(Exception):
@@ -166,13 +172,18 @@ def build(work: str, gauge: str, py: str, seed: int | None = None, config: str |
     role = cfg['role']
     _write(os.path.join(prof, 'atrio', 'LOCAL.md'), profile_text(cfg, pys))
     spec = {'oldtonew': f'{role}-oldtonew', **cfg['role_keys']}
-    _write(os.path.join(fx, '.claude', 'roleopt.json'),
-           json.dumps({'autocompact': cfg['autocompact'], 'roles': {role: spec}}, indent=1) + '\n')
+    roleopt: Json = {'autocompact': cfg['autocompact'], 'roles': {role: spec}}
+    words = wl.words_on(cfg)
+    if words:
+        roleopt = {wl.WORDS_KEY: wl.WORDS_210, **roleopt}
+        roleopt['roles'][wl.SECOND_ROLE] = {'oldtonew': f'{wl.SECOND_ROLE}-oldtonew'}
+    _write(os.path.join(fx, '.claude', 'roleopt.json'), json.dumps(roleopt, indent=1) + '\n')
     _write(os.path.join(fx, '.claude', 'settings.local.json'),
            json.dumps(settings(cfg, pys, gs, _slash(prof)), indent=1) + '\n')
     _write(os.path.join(fx, '.claude', 'skills', role, 'SKILL.md'), wl.render_role_skill(cfg, pys, gs, _slash(prof)))
     _write(os.path.join(fx, '.claude', 'skills', f'{role}-oldtonew', 'SKILL.md'), wl.render_oldtonew_skill(cfg))
-    _write(os.path.join(fx, '.gitignore'), '.claude/settings.local.json\n.claude/atrio/seats/\n')
+    _write(os.path.join(fx, '.gitignore'), '.claude/settings.local.json\n.claude/atrio/seats/\n'
+           + ('.worktrees/\n' if words else ''))
     with open(STATE_TEMPLATE, encoding='utf-8') as f:
         _write(os.path.join(fx, *cfg['state_file'].split('/')), wl.render_state(cfg, f.read()))
     _write(os.path.join(fx, 'board', 'QUEUE.md'), wl.render_queue(items))
@@ -189,11 +200,16 @@ def build(work: str, gauge: str, py: str, seed: int | None = None, config: str |
     git(['add', '-A'], fx)
     git(['commit', '--quiet', '-m', 'The signing fixture: queue, board and the role\'s skills'], fx)
     _write(os.path.join(work, 'secret', 'key.json'), json.dumps(key, indent=1, sort_keys=True) + '\n')
-    _write(os.path.join(work, 'prompt.txt'), wl.render_prompt(cfg, key))
+    prompt = os.path.join(work, 'messages.json' if words else 'prompt.txt')
+    if words:
+        git(['worktree', 'add', '--quiet', '-b', os.path.basename(wl.SIDE), wl.SIDE], fx)
+        _write(prompt, json.dumps(wl.render_messages(cfg, key), indent=1) + '\n')
+    else:
+        _write(prompt, wl.render_prompt(cfg, key))
     os.makedirs(os.path.join(work, 'state'), exist_ok=True)
     os.makedirs(os.path.join(work, 'out'), exist_ok=True)
     info = {'session_id': str(uuid.uuid4()), 'seed': seed, 'work': work, 'fixture': fx, 'profile': prof,
-            'state': os.path.join(work, 'state'), 'prompt': os.path.join(work, 'prompt.txt'),
+            'state': os.path.join(work, 'state'), 'prompt': prompt,
             'key': os.path.join(work, 'secret', 'key.json'), 'out': os.path.join(work, 'out'), 'gauge': gs,
             'py': pys, 'config': cfg, 'built_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
     _write(os.path.join(work, 'run.json'), json.dumps(info, indent=1) + '\n')
@@ -219,7 +235,8 @@ def budget(value: str) -> float:
 
 
 def plan(info: Json, model: str, max_budget_usd: float) -> Json:
-    """The launch, as data: the environment it adds, the argument list, the folder, and the three files."""
+    """The launch, as data: the environment it adds, the argument list, the folder, and the three files. With the words
+    of 2.10 also the messages and the file of the turns: `messages` in it says that the input is kept open."""
     cfg = info['config']
     if not model.strip():
         raise Refused('name the model')
@@ -229,8 +246,14 @@ def plan(info: Json, model: str, max_budget_usd: float) -> Json:
             '--autocompact', str(cfg['autocompact']), '--session-id', info['session_id'],
             '--permission-mode', 'bypassPermissions', '--setting-sources', 'project,local', '--strict-mcp-config',
             '--output-format', 'stream-json', '--verbose']
-    return {'env': env, 'argv': argv, 'cwd': info['fixture'], 'stdin': info['prompt'],
-            'stdout': os.path.join(info['out'], STREAM), 'stderr': os.path.join(info['out'], STDERR)}
+    p = {'env': env, 'argv': argv, 'cwd': info['fixture'], 'stdin': info['prompt'],
+         'stdout': os.path.join(info['out'], STREAM), 'stderr': os.path.join(info['out'], STDERR)}
+    if wl.words_on(cfg):
+        with open(info['prompt'], encoding='utf-8') as f:
+            p['messages'] = json.load(f)
+        argv += ['--input-format', 'stream-json']
+        p['turns'] = os.path.join(info['out'], TURNS)
+    return p
 
 
 def command_text(p: Json) -> str:
@@ -238,14 +261,23 @@ def command_text(p: Json) -> str:
     def q(s: str) -> str:
         return shlex.quote(s.replace(os.sep, '/'))
     env = ' '.join(f'{k}={q(v)}' for k, v in p['env'].items())
-    return (f'cd {q(p["cwd"])} && {env} {" ".join(q(a) for a in p["argv"])} < {q(p["stdin"])} '
+    source = '' if 'messages' in p else f'< {q(p["stdin"])} '
+    text = (f'cd {q(p["cwd"])} && {env} {" ".join(q(a) for a in p["argv"])} {source}'
             f'> {q(p["stdout"])} 2> {q(p["stderr"])}')
+    if 'messages' not in p:
+        return text
+    n = len(p['messages'])
+    return '\n'.join([text, f'sign: its input is these {n} messages, each sent when the answer to the one before it has '
+                      'ended: only `launch` can send them one by one'] +
+                     [f'--- message {k} of {n} ---\n{m.rstrip()}' for k, m in enumerate(p['messages'], 1)])
 
 
 def _spawn(p: Json) -> int:
     exe = shutil.which(p['argv'][0])
     if not exe:
         raise Refused(f'{p["argv"][0]} is not on PATH')
+    if 'messages' in p:
+        return sign_turns.converse(p, [exe, *p['argv'][1:]])
     with open(p['stdin'], 'rb') as fin, open(p['stdout'], 'wb') as fout, open(p['stderr'], 'wb') as ferr:
         return subprocess.run([exe, *p['argv'][1:]], cwd=p['cwd'], env={**os.environ, **p['env']}, stdin=fin,
                               stdout=fout, stderr=ferr).returncode
