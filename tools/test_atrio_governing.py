@@ -394,8 +394,8 @@ def test_the_boot_text_no_longer_calls_the_guard_or_seat_hook_unbuilt():
         if WORDS_210:  # the boot is a part of its own there; elsewhere in the page "not built" speaks of tasks
             text = re.search(r" ## Start\b(.*?) ## ", text).group(1)
             assert "`.claude/guard-test.md`" in text and "full path" in text, role
-            # a refusal for another reason is no pass: it must name the path
-            assert re.search(r"\bmust\b[^.]*\brefused\b[^.]*\bpath\b", text.split("guard-test.md`", 1)[1]), role
+            # a refusal for another reason is no pass: it must name the path. Of denials only "must not" is seen
+            assert re.search(r"\bmust\b(?! not\b)[^.]*\brefused\b[^.]*\bpath\b", text.split("guard-test.md`", 1)[1]), role
             assert not re.search(r"not built|guard lands|backlog item 1", text), role
             continue
         assert "not built" not in text and "guard lands" not in text and "backlog item 1" not in text, role
