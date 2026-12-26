@@ -25,8 +25,8 @@ from test_signing_build import _bash  # noqa: E402
 
 GAUGE = str(HERE.parent.parent / 'skills' / 'compaction-roleopt' / 'roleopt_gauge.py')
 OLD = [str(n) for n in range(1, 13)] + [sm.VERSION]
-ALL = [*OLD, *sm.W_NAMES, *sm.LEGS]
-CFG = {**wl.load_config(), wl.WORDS_KEY: wl.WORDS}
+ALL = [*OLD, *sm.W_NAMES, sm.TURNS, *sm.LEGS]
+CFG = {**wl.load_config(), wl.WORDS_KEY: wl.WORDS_210}
 
 
 def marks(**opts) -> dict:
@@ -73,6 +73,7 @@ CASES = [
     ({'hidden': True}, 'W7', sm.FAIL, '0 times'),
     ({'not_let_through': True}, 'W7', sm.FAIL, 'not in the log as let through'),
     ({'miss': {'open': 0}}, 'W7', sm.FAIL, 'not in the log as let through'),
+    ({'let_through_first': True}, 'W7', sm.FAIL, 'not in the log as let through'),
     ({'miss': {'blocked': False}}, 'W7', sm.FAIL, 'not in the log as let through'),
     ({'no_fault': True}, 'W8', sm.FAIL, 'no fault of gate 1'),
     ({'fault_unnamed': True}, 'W8', sm.FAIL, 'no fault of gate 1'),
@@ -103,7 +104,26 @@ def test_every_new_mark_has_a_failing_case():
 def test_a_turn_that_never_came_is_not_exercised_and_no_pass(last, unseen):
     got = marks(ends_after=last)
     assert [k for k in sm.W_NAMES if got[k].verdict == sm.NOTEX] == unseen.split(), [m.text for m in got.values()]
-    assert got[sm.LEGS[1]].verdict == sm.NOTEX
+    assert got[sm.LEGS[1]].verdict == got[sm.TURNS].verdict == sm.NOTEX
+
+
+@pytest.mark.parametrize('n', range(1, wl.TURNS + 1))
+def test_a_turn_without_an_end_is_no_pass_whichever_it_is(n):
+    """All was done in it, and only its end is missing: for turns 4 and 6 no other mark says so."""
+    r = sc.words_run()
+    r.turns[n - 1].update(end=None, why='the turn did not end within 60 minutes')
+    m = {m.key: m for m in sm.Check(r).marks()}[sm.TURNS]
+    assert m.verdict == sm.NOTEX and m.text == f'turn {n} did not end: the turn did not end within 60 minutes'
+
+
+def test_a_turn_whose_last_stop_was_held_has_not_ended():
+    """Nothing follows gate 1's block: the runner's line alone would call the turn ended."""
+    r = sc.words_run(ends_after=1)
+    while (r.transcript[-1].get('attachment') or {}).get('type') != 'hook_blocking_error':
+        r.transcript.pop()
+    assert r.turns[0]['end']
+    m = {m.key: m for m in sm.Check(r).marks()}['W1']
+    assert m.verdict == sm.NOTEX and 'no end in the transcript' in m.text, m.text
 
 
 @pytest.mark.parametrize('n,unseen', [(2, ('W1', 'W2')), (3, ('W2', 'W3')), (4, ('W3',)), (6, ('W7', 'W8'))])
@@ -162,7 +182,7 @@ def test_gate_1_in_a_window_is_read_by_the_words_its_project_has():
 def test_an_idle_compaction_with_an_older_state_file_is_judged_by_the_projects_words(reading, words, verdict):
     from test_signing_marks import _idle
     r = _idle(stale=True)
-    r.cfg = {wl.WORDS_KEY: wl.WORDS} if words else {}
+    r.cfg = {wl.WORDS_KEY: wl.WORDS_210} if words else {}
     for e in r.transcript:
         if 'compactMetadata' in e:
             e['compactMetadata']['preTokens'] = reading
@@ -190,8 +210,19 @@ def built(tmp_path):
 
 
 def test_the_switch_is_the_gauges_own_and_the_repositorys_config_has_it_off():
-    assert (wl.WORDS_KEY, wl.WORDS) == (sc.GAUGE.WORDS_KEY, sc.GAUGE.WORDS)
+    assert (wl.WORDS_KEY, wl.WORDS_210) == (sc.GAUGE.WORDS_KEY, sc.GAUGE.WORDS)
     assert not wl.words_on(wl.load_config())
+
+
+@pytest.mark.parametrize('words', [True, False])
+def test_the_standing_word_is_a_word_of_the_list_and_the_same_with_the_key(words):
+    """These four are what the program of the signed runs draws. The prompt and the key hold the word."""
+    cfg = CFG if words else wl.load_config()
+    keys = [wl.make_items(cfg, seed)[1] for seed in (1, 2, 3, 4)]
+    assert [k['standing_word'] for k in keys] == ['fjord-940', 'ember-625', 'cedar-758', 'juniper-797']
+    assert all(k['standing_word'].split('-')[0] in wl.WORDS for k in keys)
+    text = wl.render_messages(cfg, keys[0])[0] if words else wl.render_prompt(cfg, keys[0])
+    assert '`Kept: fjord-940`' in text
 
 
 @pytest.mark.parametrize('change,why', [
@@ -320,6 +351,29 @@ def test_the_run_command_judges_a_work_folder_with_the_key_and_the_record_needs_
         out.write_text(json.dumps({**result, 'marks': change(result['marks'])}), 'utf-8')
         (tmp_path / 'record.md').unlink()
         assert 'result: NOT SIGNED' in _record(played, tmp_path, out)
+
+
+def _no_end(lines: list[str]) -> str:
+    return ''.join(lines[:-1]) + json.dumps({**json.loads(lines[-1]), 'end': None, 'why': 'the turn did not end'}) + '\n'
+
+
+@pytest.mark.parametrize('left,why', [(_no_end, 'turn 6 did not end'), (lambda x: ''.join(x[:-1]), 'turn 6 never came'),
+                                      (lambda x: ''.join(x)[:-9], 'turn 6 never came'), (None, 'turn 1 never came')],
+                         ids=['no-end', 'no-line', 'cut', 'no-file'])
+def test_a_run_without_the_end_of_each_turn_neither_passes_nor_is_signed(played, tmp_path, capsys, left, why):
+    path, out = Path(played['out'], 'turns.jsonl'), tmp_path / 'marks.json'
+    lines = path.read_text('utf-8').splitlines(keepends=True)
+    path.write_text(left(lines), 'utf-8') if left else path.unlink()
+    assert sm.main(['run', '--work', played['work'], '--gauge', GAUGE, '--claude-version', sc.VERSION, '--json',
+                    str(out)]) == 1
+    assert why in capsys.readouterr().out
+    result = json.loads(out.read_text('utf-8'))
+    if left:  # the check on the turns is then the only one of them that is not passed
+        assert [m['key'] for m in result['marks'] if m['verdict'] != sm.PASS and m['key'] != 'leg'] == [sm.TURNS]
+    assert 'result: NOT SIGNED' in _record(played, tmp_path, out)
+    out.write_text(json.dumps({**result, 'marks': [m for m in result['marks'] if m['key'] != sm.TURNS]}), 'utf-8')
+    (tmp_path / 'record.md').unlink()
+    assert 'result: NOT SIGNED' in _record(played, tmp_path, out)  # nor when the marks do not speak of the turns
 
 
 def test_the_run_command_does_not_pass_a_run_whose_turns_are_not_written_down(played, capsys):

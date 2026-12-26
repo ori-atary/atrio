@@ -186,7 +186,7 @@ def test_a_printed_text_reworded_in_the_code_alone_is_caught(monkeypatch):
 def test_the_fields_and_names_of_the_words_of_210_are_in_the_gauge():
     """Mark W7 reads `open` beside the table's fields; W4 and the line of 200,000 tokens are the gauge's own names."""
     assert any(ev == 'gate miss' and got and {'open', 'files', 'blocked'} <= set(got) for ev, got in _events())
-    assert (GAUGE.WORDS_KEY, GAUGE.WORDS, GAUGE.STATE_ASKED_OVER) == (wl.WORDS_KEY, wl.WORDS, 200_000)
+    assert (GAUGE.WORDS_KEY, GAUGE.WORDS, GAUGE.STATE_ASKED_OVER) == (wl.WORDS_KEY, wl.WORDS_210, 200_000)
     assert len(GAUGE.STATE_HEADINGS_210) == 5 and set(GAUGE.STATE_HEADINGS_210) & set(GAUGE.STATE_HEADINGS) == {'Lessons'}
     assert GAUGE.heading_key('## Decided, and where') == 'decided, and where'
 

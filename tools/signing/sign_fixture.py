@@ -175,7 +175,7 @@ def build(work: str, gauge: str, py: str, seed: int | None = None, config: str |
     roleopt: Json = {'autocompact': cfg['autocompact'], 'roles': {role: spec}}
     words = wl.words_on(cfg)
     if words:
-        roleopt = {wl.WORDS_KEY: wl.WORDS, **roleopt}
+        roleopt = {wl.WORDS_KEY: wl.WORDS_210, **roleopt}
         roleopt['roles'][wl.SECOND_ROLE] = {'oldtonew': f'{wl.SECOND_ROLE}-oldtonew'}
     _write(os.path.join(fx, '.claude', 'roleopt.json'), json.dumps(roleopt, indent=1) + '\n')
     _write(os.path.join(fx, '.claude', 'settings.local.json'),

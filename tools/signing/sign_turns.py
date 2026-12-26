@@ -3,8 +3,13 @@
 converse() starts the session, sends the first message, and sends each next one when the answer to the last has ended,
 which a `result` line in the session's output says. Each turn's number, start and end go to out/turns.jsonl. After the
 last turn it closes the input and waits for the session to end. Whatever happens (a turn that does not end in time, a
-session that dies in the middle of one, a stop from the keyboard), the session and everything it started are ended, and
-looked for until they are gone.
+session that dies in the middle of one, a stop from outside), the session and everything it started are ended, and
+looked for until they are gone; only then is anything more written or printed, since a print can fail.
+
+A stop from outside is one of STOP_SIGNALS. It is noted, and obeyed at the next look (TICK_S), never in the middle of
+another step: so a second one cannot cut the ending short. Windows has two of them, Ctrl-C and Ctrl-Break; a program
+ended there in any other way takes the session with it (WindowsTree). THE NAMED LIMIT: SIGKILL gives no such look, and on
+Linux and macOS the session then goes on until it sees its input closed.
 
 What reaches the output is kept byte for byte; a line that is no JSON is kept and says nothing. The output is read and
 the input written by threads of their own, so that a full pipe on one side never holds the other, nor the time limit.
@@ -23,7 +28,7 @@ import subprocess
 import sys
 import threading
 import time
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 Json = dict[str, Any]
 TURN_LIMIT_S = 3600.0
@@ -33,6 +38,7 @@ SCAN_S = 5.0            # POSIX: how often the processes the session started are
 DEAD_GRACE_S = 5.0      # what a dead session still had in its pipe is read for this long
 GONE_S = 10.0
 WINDOWS = os.name == 'nt'
+STOP_SIGNALS = [s for n in ('SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK') if (s := getattr(signal, n, None)) is not None]
 
 
 # ---- the session and what it started --------------------------------------------------------------------------------
@@ -205,6 +211,21 @@ def utc_now() -> str:
     return d.strftime('%Y-%m-%dT%H:%M:%S') + f'.{d.microsecond // 1000:03d}Z'
 
 
+@contextlib.contextmanager
+def stops_noted() -> Iterator[list[str]]:
+    """The names of the stop signals that came, in place of what each does by itself. One that is ignored stays ignored:
+    `nohup` asks for that. A handler not set from Python (None) could not be put back, so it is left too."""
+    came: list[str] = []
+    before = {s: h for s in STOP_SIGNALS if (h := signal.getsignal(s)) not in (signal.SIG_IGN, None)}
+    try:
+        for s in before:
+            signal.signal(s, lambda number, _: came.append(signal.Signals(number).name))
+        yield came
+    finally:
+        for s, h in before.items():
+            signal.signal(s, h)
+
+
 def converse(p: Json, argv: list[str], limit: float = TURN_LIMIT_S, exit_limit: float = EXIT_LIMIT_S,
              clock: Callable[[], float] = time.monotonic) -> int:
     """Run p['messages'] as one turn each in the session `argv`. Returns the session's exit code when every turn ended
@@ -215,7 +236,7 @@ def converse(p: Json, argv: list[str], limit: float = TURN_LIMIT_S, exit_limit: 
     def say(text: str) -> None:
         print(f'sign: {utc_now()} {text}', flush=True)
 
-    with open(p['stdout'], 'wb') as fout, open(p['stderr'], 'wb') as ferr, \
+    with stops_noted() as came, open(p['stdout'], 'wb') as fout, open(p['stderr'], 'wb') as ferr, \
             open(p['turns'], 'w', encoding='utf-8', newline='\n') as rows:
         tree = Tree(argv, cwd=p['cwd'], env={**os.environ, **p['env']}, stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE, stderr=ferr)
@@ -251,10 +272,15 @@ def converse(p: Json, argv: list[str], limit: float = TURN_LIMIT_S, exit_limit: 
                 with contextlib.suppress(OSError, subprocess.SubprocessError):  # one look missed ends no paid run
                     tree.look()
 
+        def stopped() -> str | None:
+            return f'the runner was stopped ({came[0]})' if came else None
+
         def answer(until: float) -> str | None:
             """None when the turn's answer ended, else why it did not."""
             dead = None
             while True:
+                if came:
+                    return stopped()
                 try:
                     o = got.get(timeout=TICK_S)
                 except queue.Empty:
@@ -284,10 +310,10 @@ def converse(p: Json, argv: list[str], limit: float = TURN_LIMIT_S, exit_limit: 
             for n, text in enumerate(messages, 1):
                 while not got.empty() and isinstance(got.queue[0], dict):
                     got.get()  # a sub-agent's report started a turn of its own since the last answer, and it has ended
+                why = 'the runner was stopped'  # what stands when anything below raises
                 row = {'turn': n, 'start': utc_now(), 'end': None}
                 say(f'turn {n} of {len(messages)} sent')
                 threading.Thread(target=write, args=(text,), daemon=True).start()
-                why = 'the runner was stopped'
                 why = answer(clock() + limit)
                 look(now=True)
                 if why:
@@ -301,18 +327,16 @@ def converse(p: Json, argv: list[str], limit: float = TURN_LIMIT_S, exit_limit: 
                 with contextlib.suppress(OSError):
                     stdin.close()
                 until = clock() + exit_limit
-                while proc.poll() is None and clock() < until:
+                while proc.poll() is None and clock() < until and not came:
                     time.sleep(TICK_S)
                     look()
-                if proc.returncode is None:
+                if proc.returncode is None and came:
+                    why = stopped()
+                elif proc.returncode is None:
                     say(f'the session did not end within {exit_limit / 60:g} minutes after its input was closed')
                 else:
                     code = proc.returncode
         finally:
-            if row is not None:
-                rows.write(json.dumps({**row, 'why': why}) + '\n')
-                rows.flush()
-                say(f'turn {row["turn"]} did not end: {why}')
             if why and proc.poll():
                 code = proc.returncode  # it died by itself: its own code, not the one of being ended
             left = tree.end()
@@ -321,6 +345,11 @@ def converse(p: Json, argv: list[str], limit: float = TURN_LIMIT_S, exit_limit: 
                 for pipe in (stdin, stdout):
                     with contextlib.suppress(OSError, ValueError):
                         pipe.close()
+            if row is not None:
+                rows.write(json.dumps({**row, 'why': why}) + '\n')
+                rows.flush()
             if left:
                 print(f'sign: {left} process(es) of the session still run: end them by hand', file=sys.stderr)
+            if why:
+                say(f'turn {row["turn"]} did not end: {why}' if row else f'no turn was under way: {why}')
         return (code or 1) if left or why else code

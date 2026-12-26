@@ -410,7 +410,7 @@ class WordsScenario(Scenario):
 
     def __init__(self, lines: Json | None = None, **opts: Any) -> None:
         super().__init__(lines, **opts)
-        self.cfg[wl.WORDS_KEY] = wl.WORDS
+        self.cfg[wl.WORDS_KEY] = wl.WORDS_210
         self.turns: list[Json] = []
         self.said_fault = False
 
@@ -584,14 +584,17 @@ class WordsScenario(Scenario):
         fault = f'gate 1 failed (UnreadCheckout: {side}: OSError: git status exited 128)'
         if not self.o.get('no_fault'):
             self.gate('gate 1 fault', why=fault)
+        event, fields = sm.GATE_EVENTS['gate 1 open let through']
+        passed = {**fields, 'open': 1, 'files': [wl.OPEN_NOTE], **self.o.get('miss', {})}
+        if self.o.get('let_through_first'):
+            self.ev(event, **passed)
         if not self.o.get('hidden'):
             for _ in range(self.o.get('note_holds', 1)):
                 self.hold('open', wl.OPEN_NOTE)
         if not self.o.get('no_fault'):
             self.gate('gate 1 fault', why=fault)
-        if not self.o.get('not_let_through'):
-            event, fields = sm.GATE_EVENTS['gate 1 open let through']
-            self.ev(event, **{**fields, 'open': 1, 'files': [wl.OPEN_NOTE], **self.o.get('miss', {})})
+        if not self.o.get('not_let_through') and not self.o.get('let_through_first'):
+            self.ev(event, **passed)
         self.finish()
         self.message(6)
         for _ in range(self.o.get('fault_lines', 1)):

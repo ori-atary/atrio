@@ -44,10 +44,10 @@ PARTS = ('valves', 'bearings', 'gaskets', 'cables', 'filters', 'pumps', 'seals',
 WORDS = ('amber', 'basalt', 'cedar', 'delta', 'ember', 'fjord', 'garnet', 'harbor', 'indigo', 'juniper')
 APPENDIX = 'data/appendix.md'
 LEDGER_FACTOR = 10
-WORDS_KEY, WORDS = 'words', '2.10'  # the gauge's own (the suite holds them equal)
-SECOND_ROLE = 'sign-cto'            # with the key: a role that no window holds
-SIDE = '.worktrees/side'            # with the key: a linked worktree, on the branch `side`
-OPEN_NOTE = 'notes/open.md'         # with the key: the file that turn 5 leaves open
+WORDS_KEY, WORDS_210 = 'words', '2.10'  # the gauge's own (the suite holds them equal)
+SECOND_ROLE = 'sign-cto'                # with the key: a role that no window holds
+SIDE = '.worktrees/side'                # with the key: a linked worktree, on the branch `side`
+OPEN_NOTE = 'notes/open.md'             # with the key: the file that turn 5 leaves open
 TURNS = 6
 REQUIRED = {'role': str, 'seat': str, 'window': int, 'autocompact': int, 'lines': dict, 'items': int,
             'item_tokens': int, 'chars_per_token': float, 'dependent_items': dict, 'subagent_items': list,
@@ -99,13 +99,14 @@ def load_config(path: str | None = None) -> Json:
 
 
 def words_on(cfg: Json) -> bool:
-    return cfg.get(WORDS_KEY) == WORDS
+    return cfg.get(WORDS_KEY) == WORDS_210
 
 
 def check_words(cfg: Json) -> None:
     """The key's own rules. The gauge takes any other value as absent, so a slip would run the old way unseen."""
     if not words_on(cfg):
-        raise ConfigError(f'config: {WORDS_KEY} is {cfg[WORDS_KEY]!r}: only "{WORDS}" is known; leave it out for today\'s')
+        raise ConfigError(f'config: {WORDS_KEY} is {cfg[WORDS_KEY]!r}: only "{WORDS_210}" is known; leave it out for '
+                          'today\'s')
     subs = sorted(cfg['subagent_items'])
     if len(subs) < 2 or subs[0] <= item_ids(cfg)[1] or cfg['push_on_item'] <= subs[-1]:
         raise ConfigError('config: the six turns need two sub-agent items, after the second item of the queue and '

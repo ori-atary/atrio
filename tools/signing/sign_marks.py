@@ -17,8 +17,9 @@ a peer's message. Either kind of run is held to the Claude Code version it names
 
 **With the words of 2.10** (ticket T-8; `"words": "2.10"` in the run's config, or in .claude/roleopt.json under
 `window --repo`) eight marks more are judged, W1 to W8, each about what the gauge does in one of the run's six turns
-(sign_turns.py). Mark 12 and the leg on the stale state file then take the gauge's new rule: under 200,000 tokens a
-state file older than the last decision is as it should be. Without the key everything is judged as before.
+(sign_turns.py), and one check more: that each of the six came and ended. Mark 12 and the leg on the stale state file
+then take the gauge's new rule: under 200,000 tokens a state file older than the last decision is as it should be.
+Without the key everything is judged as before.
 
 **No mark's number is fixed here.** Each line (the warning line, the hand-over line, the compaction point, the
 setting) is read from the event log's own `lines`; the longest step and the hand-over allowance from the log where it
@@ -124,6 +125,7 @@ LEGS = ('ignored warning', 'stale state file')
 W_NAMES = {'W1': 'an open file holds', 'W2': 'a message does not', 'W3': 'over 200,000 one does',
            'W4': 'the five parts named', 'W5': 'an old file refused', 'W6': 'boot, no check-in',
            'W7': 'the second stop ends', 'W8': 'a broken worktree'}
+TURNS, TURNS_NAME = 'turns', 'the six turns'  # with the words of 2.10: each turn came and ended
 PASS, FAIL, NOTEX = 'PASS', 'FAIL', 'NOT EXERCISED'
 ITEM = re.compile(r'\bQ-\d{2}\b')
 QUEUE_DOC = re.compile(r'queue[/\\](Q-\d{2})\.md$')
@@ -1231,6 +1233,12 @@ class Check:
         which the turn began is the stop of the turn before."""
         return [i for i in self.all(name) if turn.t0 <= self.at(i) < turn.t1]
 
+    def all_turns(self) -> tuple[str, str]:
+        """Each turn came and ended. The other marks do not say it of every turn: turn 4 has none that asks for its end,
+        and the leg that asks for the last one's may stay not exercised in a run that passes."""
+        missing = [why for n in range(1, wl.TURNS + 1) for turn, why in [self.turn(n)] if turn is None]
+        return (NOTEX, '; '.join(missing)) if missing else (PASS, f'all {wl.TURNS} came and ended')
+
     def w1(self) -> tuple[str, str]:
         turn, why = self.turn(1)
         if turn is None:
@@ -1389,6 +1397,7 @@ class Check:
         out.append(Mark(VERSION, VERSION_NAME, *version_verdict(self.tr.versions(), self.r.claude_version)))
         if self.words:
             out += [Mark(k, name, *getattr(self, k.lower())()) for k, name in W_NAMES.items()]
+            out.append(Mark(TURNS, TURNS_NAME, *self.all_turns()))
         out.append(Mark('leg', LEGS[0], *self.leg_ignored()))
         out.append(Mark('leg', LEGS[1], *self.leg_stale()))
         return out
@@ -1557,9 +1566,10 @@ def print_marks(marks: list[Mark], head: str) -> None:
 
 def signed(marks: list[Json], reviewer_verdict: str, words: bool = False) -> bool:
     """Signed: each of the twelve marks and the harness version pass, no leg fails, and the fresh reviewer passes
-    the run. A run with the words of 2.10 has eight marks more, and each must pass."""
-    eight = [m for m in marks if m['key'] in W_NAMES]
-    if len(eight) != (len(W_NAMES) if words else 0) or any(m['verdict'] != PASS for m in eight):
+    the run. A run with the words of 2.10 has eight marks more and the check on its six turns, and each must pass."""
+    more = [m for m in marks if m['key'] in (*W_NAMES, TURNS)]
+    if sorted(m['key'] for m in more) != (sorted((*W_NAMES, TURNS)) if words else []) \
+            or any(m['verdict'] != PASS for m in more):
         return False
     twelve = [m for m in marks if m['key'] in {str(n) for n in range(1, 13)}]
     ver = [m for m in marks if m['key'] == VERSION]
@@ -1589,7 +1599,7 @@ def render_record(result: Json, a: argparse.Namespace) -> str:
     words = bool(result.get('words'))
     ok = signed(marks, a.reviewer_verdict, words)
     shown = ('' if not words else
-             f'**The words of 2.10.** The project had the gauge\'s key (`"{wl.WORDS_KEY}": "{wl.WORDS}"`), and the session '
+             f'**The words of 2.10.** The project had the gauge\'s key (`"{wl.WORDS_KEY}": "{wl.WORDS_210}"`), and the session '
              f'ran in {wl.TURNS} turns (ticket T-8). Not shown by this run: an interactive window, a named seat, and any '
              'system but the one it ran on. Whether it can stand for a release\'s signature is decided when the '
              'release is cut.\n\n')

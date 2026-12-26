@@ -8,6 +8,7 @@ from __future__ import annotations
 import itertools
 import json
 import os
+import signal
 import sys
 import time
 from pathlib import Path
@@ -209,6 +210,86 @@ def test_a_stop_from_the_keyboard_ends_what_was_started(talk, tmp_path, monkeypa
     rows = [json.loads(x) for x in (tmp_path / 'turns.jsonl').read_text('utf-8').splitlines()]
     assert rows[-1]['end'] is None and rows[-1]['why'] == 'the runner was stopped'
     assert not still(tmp_path / 'child')
+
+
+@pytest.fixture
+def handled():
+    """A handler of the test's own for each stop signal: one that the runner does not take fails the test, and does not
+    end the suite."""
+    def missed(number, _):
+        raise AssertionError(f'signal {number} was not taken by the runner')
+    before = {s: signal.signal(s, missed) for s in st.STOP_SIGNALS}
+    yield missed
+    for s, h in before.items():
+        signal.signal(s, h)
+
+
+def when_its_child_runs(tmp_path, act):
+    """A clock that does `act` once, at the first look after the made-up session has started its child."""
+    todo = [act]
+
+    def clock():
+        if todo and (tmp_path / 'child').exists():
+            todo.pop()()
+        return time.monotonic()
+    return clock
+
+
+def test_the_stop_signals_are_those_that_the_system_has():
+    names = {'SIGINT', 'SIGTERM', 'SIGBREAK'} if os.name == 'nt' else {'SIGINT', 'SIGTERM', 'SIGHUP'}
+    assert {s.name for s in st.STOP_SIGNALS} == names
+
+
+@pytest.mark.parametrize('sig', st.STOP_SIGNALS, ids=lambda s: s.name)
+def test_a_stop_signal_ends_what_was_started_and_the_reason_is_written(talk, tmp_path, monkeypatch, handled, sig):
+    """And a second one, which comes while the session is being ended, does not cut that short."""
+    end = st.Tree.end
+    monkeypatch.setattr(st.Tree, 'end', lambda self: signal.raise_signal(sig) or end(self))
+    code, turns, _ = talk('hangs', clock=when_its_child_runs(tmp_path, lambda: signal.raise_signal(sig)))
+    assert code != 0 and len(turns) == 2 and turns[0]['end'] and turns[1]['end'] is None
+    assert turns[1]['why'] == f'the runner was stopped ({sig.name})'
+    assert not still(tmp_path / 'child')
+    assert all(signal.getsignal(s) is handled for s in st.STOP_SIGNALS)  # put back as they were
+
+
+def test_a_stop_signal_after_the_last_turn_ends_the_wait(talk, tmp_path, handled, capsys):
+    t0 = time.monotonic()
+
+    def clock():
+        if (tmp_path / 'turns.jsonl').stat().st_size and not sent:
+            sent.append(signal.raise_signal(signal.SIGTERM))
+        return time.monotonic()
+    sent: list = []
+    code, turns, _ = talk('stays', messages=1, clock=clock, exit_limit=60)
+    assert code == 1 and turns[0]['end'] and time.monotonic() - t0 < 30
+    assert 'no turn was under way: the runner was stopped (SIGTERM)' in capsys.readouterr().out
+
+
+def test_a_stop_signal_that_is_ignored_stays_ignored(talk, handled):
+    """`nohup` starts a program so, and the run goes on when its terminal closes."""
+    sig = st.STOP_SIGNALS[-1]
+    signal.signal(sig, signal.SIG_IGN)
+    code, turns, _ = talk('plain', messages=2, clock=lambda: signal.raise_signal(sig) or time.monotonic())
+    assert code == 0 and len(turns) == 2 and signal.getsignal(sig) == signal.SIG_IGN
+
+
+@pytest.mark.parametrize('at', ['turn 2 did not end', 'turn 2 of 6 sent'])
+def test_a_print_that_fails_leaves_nothing_running_and_the_reason_is_written(talk, tmp_path, monkeypatch, at):
+    def broken(text, **how):
+        if at in text:
+            raise BrokenPipeError(text)
+    monkeypatch.setattr(st, 'print', broken, raising=False)
+    clock = when_its_child_runs(tmp_path, lambda: (_ for _ in ()).throw(RuntimeError))
+    trees = []
+    look = st.Tree.look
+    monkeypatch.setattr(st.Tree, 'look', lambda self: trees.append(self) or look(self))
+    with pytest.raises(BrokenPipeError):
+        talk('hangs', clock=clock)
+    rows = [json.loads(x) for x in (tmp_path / 'turns.jsonl').read_text('utf-8').splitlines()]
+    assert [r['turn'] for r in rows] == [1, 2] and rows[1]['why'] == 'the runner was stopped'
+    assert trees[-1].proc.poll() is not None
+    if (tmp_path / 'child').exists():
+        assert not still(tmp_path / 'child')
 
 
 def test_what_is_still_there_after_the_end_is_said(talk, monkeypatch, capsys):
