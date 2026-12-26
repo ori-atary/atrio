@@ -3,30 +3,30 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-26 16:55 local: CEO-64 is yes (T-38); T-29 waits for the Architect's mend, its point 2 becomes the question CEO-68 to the CEO; the Team Lead is on T-32. The CEO wants to walk the install manual as a new user in the other two projects: a wish, in the notes, not shipped.
+Last event covered: 2026-12-26 16:58 local: the Architect says that T-38 changes nothing in T-32 (noted in T-38); its mend of T-29 is nearly done. The CEO has the list of open questions (CEO-65 to CEO-67, 52, 53) and has not answered yet.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself, today; then a faster road to the release.
 
 ## In work
 1. **T-9 is achieved.** The CEO is asked whether it is what they meant; the answer goes into the ticket.
-2. **The public check on 4524bfb1 is GREEN in every job** (run 51953221573, read at 15:34); it stands in T-9. The way back, if the words fail in use: private `team-engine/window-210/page.md`, part 5.
-3. **THE QUEUE:** T-29 waits (its design), T-32 is next, then T-37 (the regular cleanup). T-10, "the three bugs", is NOT a repair, as this file said until then: it is the benchmark's run of three bugs with the new trio, a check of 2.10 that the CEO said yes to (`2026-12-25-go-for-2-10-as-a-whole.md`), and by the directive it comes after T-17. T-17 waits for the talk on the status command; T-29 is full and is taken before it as long as T-17 is blocked. T-32 is open (CEO-62: yes) and comes after T-29. T-33 is the next ticket to fill in, while T-32 is built. No release before T-35. Before T-33 is full: ask the CEO once whether its templates need a go.
-4. **THE SUMMARY OF THE ROAD TO THE RELEASE,** which is on hold on his word (`2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`; about 3 or 4 January, a guess; he said that two weeks is far too long. Write it in his form (title, background, what, so what, now what), have a helper read it for gaps, show it whole, ask for "ship it". Nothing of it starts before.
+2. **The way back, if the words fail in use:** private `team-engine/window-210/page.md`, part 5 (before the commit) and part 7 (after it).
+3. **THE QUEUE:** T-29 waits for the Architect's mend of its design (four trials found two gaps; a word that the panel suggested becomes CEO-68 once the Architect has answered what switching suggestions off costs). The Team Lead is on T-32, with a worker. Then T-37, the regular cleanup. The Architect fills in T-33 next (a private file, which I copy into the ticket); before it is full, ask the CEO once whether its templates need a go. Order of the work for other projects: T-32, T-33, T-34, T-18, T-35, T-36, T-38 (`docs/consults/T-18.md`); no release before T-35. T-17 waits for CEO-65. T-10, "the three bugs", is no repair: it is the benchmark's run with the new trio (`2026-12-25-go-for-2-10-as-a-whole.md`), after T-17.
+4. **THE SUMMARY OF THE ROAD TO THE RELEASE,** which is on hold on his word (`2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`; the guess of 3 or 4 January is void since T-18 became six tasks (told to him), a new date comes with the summary; he said that two weeks is far too long. Write it in his form (title, background, what, so what, now what), have a helper read it for gaps, show it whole, ask for "ship it". Nothing of it starts before. **To go into it, a wish of his, not shipped:** he walks the install guide himself as a new user, first in a clean copy of the smaller project without its roles, after T-18 and with the guide brought up to date; then the real projects by T-35. Told to him; his answer is awaited.
 5. **Built, one proof missing:** T-1 (clicked choices), T-6 (the list `risky`, on since today), T-22 (false alarms, more days), T-24 (his key).
 6. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; `merged.tar` in the checkout's root; CEO-9's words.
 
 ## Waiting for
-- **The CEO, asked at 15:20:** do his other projects sit in the same VS Code window (the restart closes all in it)? Which of them gets 2.10 first (my advice: the smaller one)? Is the bar right: as correct as a lone session, clearly faster than the old ATRIO, 9 of 10 tasks what he meant?
+- **The CEO, asked about 17:00:** may the names of his two other projects be replaced in `2026-12-26-hold-on-the-release-of-2-10.md` by "my two other projects" (they are public there; found when the private check stopped a push of mine)? Before his yes the file stays. Never write those names in this repository.
 - **The CEO, when it suits him:** the order of the status of 07:50 (for T-17; private `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`); CEO-52 (the key) and CEO-53, both on the private page "One key for GitHub"; CEO-53 is named only there, never here. The hand-over question waits in his other project's CTO window. CEO-65 (status order), CEO-66 (the bar), CEO-67 (which project first), and whether the switch (T-9) is what was meant. The next number is CEO-68.
 - **His other project's CTO:** a line on step 1 of the two savings, and a measurement after three working days.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 
 ## Decided, and where
-- **Three directives rule,** read them whole: `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. The five files of 2026-12-26 go before them where they differ.
+- **Three directives rule,** read them whole: `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. The files of 2026-12-26 go before them where they differ.
 - **The window that brought the words in:** `.claude/atrio_record_2026-12-26.md`.
-- **The order of the tasks:** `board/tasks/BACKLOG.md` and `board/tasks/TE-1/TE-1.md`. T-13 to T-16 and T-19 left 2.10: nobody begins them. After 2.10: T-30, T-23, T-26, T-28, T-21.
+- **The order of the tasks:** `board/tasks/BACKLOG.md` and `board/tasks/TE-1/TE-1.md`. T-13 to T-16 and T-19 left 2.10: nobody begins them. After 2.10: T-37 (cleanup), T-23, T-30, T-26, T-28.
 - **The repository stays public** until public readiness; its switch to an archive is his.
-- **Other projects adopt** when the week of real use is good (CEO-54). Nobody runs `/atrio` there before I write that this PC is ready. Facts: private `team-engine/delivery-part9-facts.md`.
+- **Other projects adopt** when the week of real use is good (CEO-54); the building for it runs since CEO-62, and `/atrio` fetches the newest release itself (CEO-64, T-38). Nobody runs `/atrio` there before I write that this PC is ready. Facts: private `team-engine/delivery-part9-facts.md`.
 - **Rulings on old briefs** stand at the end of each brief; `atrio-20261222-24/cto/30` to `/36` only in the messages.
 - **Not now:** the team engine (not adopted, never pushed), the long test, our own test (item 187), the public trial.
 
