@@ -1,6 +1,6 @@
 """The trio's guards: a role guard and a sub-agent guard, both called from PreToolUse hooks.
 
-They stop drift and accidents, not a determined agent (STANDARD section 2). `docs/atrio-guard.md` says, for each
+They stop drift and accidents, not a determined agent. `docs/atrio-guard.md` says, for each
 rule, whether it is enforced (a file or Agent tool call is refused) or a drift guard (a command pattern).
 
 Entry points (the hook command: `"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/tools/atrio_guard.py" <entry> <arg> || exit 2`)
@@ -2549,7 +2549,7 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
                 raise Refuse("%s may not write there: %s" % (agent, _unsure_reason(rel)))
             if _class_of(rel, config) in denied:
                 raise Refuse("%s may not write the %s path %s (I3, I6)" % (agent, _class_of(rel, config), rel))
-            try:  # the record folders follow the config's `records` key (STANDARD section 6)
+            try:  # the record folders follow the config's `records` key, as the conditions of a merge do
                 records = entry.get("no_write_paths", tp.record_folders(config))
                 tp.check_patterns("sub_agents.%s.no_write_paths" % agent, records)
             except tp.ConfigError as exc:

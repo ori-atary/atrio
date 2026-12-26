@@ -18,7 +18,7 @@
          skill's frontmatter), keeping every byte already in those files; then runs the check with no option and
          exits with its code: 0 means installed. It never rewrites a hook: one already there stops it at the gate.
   board  writes the work mechanism's files from the templates in `templates/` beside this script (brief
-         atrio-20261214-8): the backlog, the CEO's page, one state file per role born with STANDARD section 8's
+         atrio-20261214-8): the backlog, the CEO's page, one state file per role born with the hand-over's
          headings, the architecture's standing-rules page, the four forms of the handoffs (a brief, its lane file, a
          consult's answer and a review record, in the board's `templates/` folder), and the folders for briefs,
          reviews and decisions. The

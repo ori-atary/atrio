@@ -3,9 +3,9 @@
     python tools/merge.py <branch> <head> [--brief ID] [--repo DIR] [--local-branch] [--on-github]
 
 `<branch>` is `issue/<slug>` and `<head>` its full 40-character sha. The tool takes the run lock (one run at a time
-per main checkout), fetches, refuses unless `origin`'s branch is at that head, checks STANDARD section 6's four
-acceptance conditions at that exact head (and that the lane's state line in the brief's lane file is not older
-than the verdict it merges on), merges in a scratch worktree, runs the required check on the merge result,
+per main checkout), fetches, refuses unless `origin`'s branch is at that head, checks the standard's
+conditions of a merge at that exact head (and that the lane's state line in the brief's lane file is not older than
+the verdict it merges on), merges in a scratch worktree, runs the required check on the merge result,
 pushes that exact commit to `origin`'s integration branch with a plain push, then fast-forwards the main checkout.
 When the push is rejected because that branch moved on the board only, it merges again on the new base, runs every
 check but the suite again there, and pushes that (at most three times). The contract, every refusal and the record formats are in
@@ -1122,7 +1122,7 @@ def open_faults(path, verdict, here, waivers, by_reader):
     none counts only where a single verdict failed: a finding's number alone would fit both."""
     whose = " (reader %s)" % verdict["reader"] if by_reader and verdict["reader"] else ""
     if verdict["stage"] != 2:
-        return ["the verdict %s at %s%s is a stage-1 result; condition 1 needs a stage-2 review" % (
+        return ["the verdict %s at %s%s is a stage-1 result; a merge needs a stage-2 review" % (
             path, verdict["head"][:8], whose)], []
     if verdict["verdict"] != "FAIL":
         return [], []
@@ -1257,7 +1257,7 @@ def second_reader(repo, base_sha, path, verdict, records, need, per_commit, touc
 
 def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, records,
                      place=(atrio_paths.RECORDS_PATH_DEFAULT, "%s/%s" % (REMOTE, BASE)), risky=None):
-    """STANDARD section 6 conditions 1, 2 and 4 (condition 3 is the required check). `place` is (the records'
+    """The conditions of a merge, but for the required check, which runs on the merge. `place` is (the records'
     folder, the remote branch they were read from), for the reasons. `risky` is the config's list (risky_patterns):
     a branch with a commit that touches a name on it needs two readers. Returns (brief, verdict file or None, other
     record files to name in the merge message)."""
@@ -2251,7 +2251,8 @@ def main(argv=None):
     for stream in (sys.stdout, sys.stderr):  # a name the console cannot encode must never fail a pushed merge
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="backslashreplace")
-    parser = argparse.ArgumentParser(prog="merge.py", description="Merge an issue branch on STANDARD section 6.",
+    parser = argparse.ArgumentParser(prog="merge.py",
+                                     description="Merge an issue branch on the standard's conditions of a merge.",
                                      epilog=__doc__[__doc__.index("Exit codes"):__doc__.index("\n\nEverything")],
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("branch", help="issue/<slug>")
