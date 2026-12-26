@@ -14,7 +14,7 @@ Last event covered: 2026-12-26 06:06 UTC: booted again in place; `main` is green
    - Record ONE verdict a head (`rec.sh`), the other reader's answer kept in `<scratchpad>/tl/`. T-24's key result 1 on the real address needs the CEO's token.
    - Then "released" to CTO and Architect: both hold everything outside `board/` until I say so. Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 2. **T-25 IS IN** at 5e59eb82767fda0854d3ee4be2e2f6a5e6f3857d, green on three systems, result in the ticket. Left: remove its worktrees `t-25` (an untracked draft in it stays) and `t-25-r2` only as the guard lets me.
-3. **T-27** (taken; the gauge says the hand-over line with a refusal; ruled by `T-8/architect/5`): **issue/T-27-r2 at fcd219520f566865f05244ccaa2a1566803a8dad** (last code commit b02c8f743c376412ed4ea93caad6f463d8a5f9e5), on T-25-r2. Its content was read by four readers; the FAILs were docs sentences, mended. **NEXT, right after the hand-over: one fresh `atrio-reviewer` by `review-t27-move.md`, scratch folder `t27-r3`,** its verdict under b02c8f74; look at its public run; merge; the result in the ticket. Not on `main` by Sunday evening: the CTO decides (`/cto/24`).
+3. **T-27** (taken; the gauge says the hand-over line with a refusal; ruled by `T-8/architect/5`): **issue/T-27-r2 at fcd219520f566865f05244ccaa2a1566803a8dad** (last code commit b02c8f743c376412ed4ea93caad6f463d8a5f9e5), on T-25-r2. Its content was read by four readers; the FAILs were docs sentences, mended. **Its last reader runs: a12749cb22c7cc0cf** (`review-t27-move.md`), its verdict under b02c8f74; the public run at fcd21952 is green; then record, push, merge (`--repo <main checkout>`, no board commit left unpushed while it runs); the result in the ticket. Not on `main` by Sunday evening: the CTO decides (`/cto/24`).
    - Then "released" to CTO and Architect (rules 18 and 19 are on the branch already).
    - **Then T-8's second live run** (the first: 23 of 24, mark 5; NOT SIGNED, `board/reviews/signing-words-2.10-linux-20261226-run1.md`): ask the bench TL just before it; before 10:30 UTC on 12-26 no sign-in renewal is needed, after it `T-8/cto/2` holds. Scripts: `tl/t8-live-run2.sh` (build, launch, look, marks; code in `~/t8-live/src2/code`, work in `run2`), `tl/t8-live-where2.sh`; page: `briefs/t8-live.md`. Then one fresh reader for key result 2, the record, one line to the CTO and one to the bench TL. Evidence is never published.
    - T-9 is an `/atrio` window. NOBODY begins T-13, T-14, T-15, T-16, T-19. All new ways stay switched off until the main window.
@@ -30,7 +30,7 @@ Last event covered: 2026-12-26 06:06 UTC: booted again in place; `main` is green
 - Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
 
 ## Work in flight (agent task ids, brief ids)
-- No sub-agent runs. T-25, T-27, T-8: above.
+- T-27's reader a12749cb22c7cc0cf; T-8: above.
 - Later: PR 14's merge run; PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
