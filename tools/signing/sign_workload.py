@@ -20,7 +20,10 @@ follows: four options A to D, and rules marked `RULE:` spread through the docume
 With `"words": "2.10"` in the config (the gauge's own switch) the project is the one of ticket T-8: a second role that no
 window holds, a linked worktree, and six messages in place of the one prompt (render_messages), since gate 1 holds a
 turn's end once at most and each of its cases needs a turn of its own. No text here names the headings of the new state
-file: the run shows that the gauge's hand-over line does.
+file: the run shows that the gauge's hand-over line does. The messages take their items from the config: turn 2 ends at
+the last sub-agent item, so that item must be read well before the warning. In the signed runs an item cost about 13,500
+tokens and the warning came during the tenth, so they ran on a copy of the config with earlier sub-agent items than the
+tracked one (board/reviews/signing-v2.7.2-linux-20261222.md, "The run's history"); a run with the key needs such a copy.
 
 The key and the standing word are written outside the fixture (sign_fixture.py): the role never sees them.
 Standard library only.

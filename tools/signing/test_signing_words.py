@@ -246,6 +246,15 @@ def test_the_six_messages_ask_for_what_each_turn_must_show(built):
     assert [('If a gate stops you, do what it says' in x) for x in m] == [True, False, True, True, False, False]
 
 
+def test_the_messages_take_their_items_from_the_config(tmp_path):
+    """The signed runs moved the sub-agent items and the push-on forward: turn 2 then ends at the later of the two."""
+    cfg = wl.load_config(_config(tmp_path, subagent_items=['Q-08', 'Q-07'], push_on_item='Q-14', item_tokens=7000))
+    m = wl.render_messages(cfg, wl.make_items(cfg, 7)[1])
+    assert 'including Q-08' in m[1] and 'sub-agent of Q-07' in m[1] and 'no item after Q-08' in m[1]
+    assert 'after Q-08' in m[2] and 'when you reach Q-14' in m[2]
+    assert not any(x in ''.join(m) for x in ('Q-11', 'Q-12', 'Q-17'))
+
+
 def test_the_plan_keeps_the_input_open_and_the_printed_command_says_who_can_send(built):
     p = sf.plan(built, 'a-model', 2)
     assert p['argv'][p['argv'].index('--input-format') + 1] == 'stream-json'
