@@ -1,7 +1,7 @@
 # Board
 
 The front door for the CEO (STANDARD §13 rule 6). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 03:05 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 03:28 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
@@ -31,7 +31,7 @@ Done items are in `board/decisions/` and this file's history.
 
 | Work | What | Where it stands |
 |---|---|---|
-| `TE-1` | ATRIO 2.10, used first and completed later (`board/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-6, T-11, T-12, T-20 and T-22 are on `main`; T-7 merges for the second time; the checker of T-8 is built and with its reader, its live run follows; the Architect completes T-25; then T-9; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
+| `TE-1` | ATRIO 2.10, used first and completed later (`board/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-6, T-11, T-12, T-20 and T-22 are on `main`; T-7 merges for the second time; the checker of T-8 is mended and with its reader, its live run follows; T-25 is full and starts after T-7; then T-9; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
 | `T-24` | The merge tool can use the key of CEO-52 | On `main`, green; its first key result is seen once the key is there (CEO-52) |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | Four of five are on `main`, T-7 merges |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
