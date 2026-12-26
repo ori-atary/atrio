@@ -1507,6 +1507,32 @@ def test_the_team_leads_one_form_needs_the_same_in_each_spelling(root, scratch):
         refused(tg.role_decide, "atrio-tl", call("Bash", command=command, cwd=cwd), str(root))
 
 
+# -- a word is read as Bash reads it ---------------------------------------------------------------------------------
+
+def test_a_command_is_read_as_bash_reads_it(root, tmp_path):
+    for command in ("gi\\t push origin main", "git pu\\sh origin main", "\\git push origin main", "echo $(gi\\t push origin main)",
+                    "bash -c 'gi\\t push origin main'", "echo a  # don't\ngi\\t push origin main"):
+        refused(tg.subagent_decide, call("Bash", agent=W, command=command, cwd=root), str(root))
+    for command in ("r\\m CLAUDE.md", "echo x > CLA\\UDE.md", "r\\m $'it\\'s' CLAUDE.md"):
+        reason = refused(tg.role_decide, "atrio-tl", call("Bash", command=command, cwd=root), str(root))
+        assert "CLAUDE.md" in reason
+
+
+@pytest.mark.parametrize("command", [
+    'grep "a\\b" f', "grep 'gi\\t push origin main' f", "find . -name \\*.py", "ls D:\\\\x", "rm docs\\\\x.md", "echo \\$HOME",
+    'echo "gi\\t push"', "cat <<'E'\ngi\\t push origin main\nE", "printf 'a\\tb\\n'",
+])
+def test_a_text_with_a_backslash_that_is_no_such_command_passes(root, command):
+    tg.subagent_decide(call("Bash", agent=W, command=command, cwd=root), str(root))
+
+
+def test_the_further_reading_is_added_and_takes_none_away():
+    typed = "cp a\\b C:\\x\\y"
+    texts = [r[0] for r in tg._readings(typed, "Bash")]
+    assert texts[0] == typed and "cp ab C:xy" in texts
+    assert [r[0] for r in tg._readings(typed, "PowerShell")] == [typed]
+
+
 def test_a_capitalised_start_passes_the_scanner_a_named_limit(root, scratch):
     tg.subagent_decide(call("Bash", agent=W, command="Claude -p hi", cwd=scratch), str(root))
 

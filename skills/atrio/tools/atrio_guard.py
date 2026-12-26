@@ -1875,8 +1875,9 @@ def _command(tool_input):
 # -- the readings of a command (item 83) ---------------------------------------------------------------------------
 #
 # The command as typed is read as it always was, each line as its own command. The guard also reads it as the shell
-# does: its continued lines joined, its comments, here-document and here-string bodies taken out, a variable it
-# assigns read as its value, the commands it runs in a substitution, a script block or another shell. Each reading
+# does: its continued lines joined, its comments, here-document and here-string bodies taken out, in Bash a backslash
+# before a letter dropped, a variable it assigns read as its value, the commands it runs in a substitution, a script
+# block or another shell. The backslash stays in the readings beside that one: Windows paths need theirs. Each reading
 # is judged by every rule, and the call is refused when any reading refuses: a further reading can only add a
 # refusal, so nothing the typed reading refuses is let through (consult atrio-20261217-7, the forward line on the
 # guard lane's third FAIL; ruling atrio-20261216-2/cto/26).
@@ -2285,6 +2286,15 @@ def _commands_reading(text, bash):
     return ("\n".join(lines) if extra else ""), [(t, tool) for t, tool in inner if t.strip()]
 
 
+# a quoted text whole, so that nothing in it is touched, or a backslash with the character behind it
+_ESCAPED_LETTER = re.compile(r"""\$'(?:\\.|[^'\\])*'|'[^']*'|"(?:\\.|[^"\\])*"|\\([A-Za-z])|\\.""", re.S)
+
+
+def _without_escapes(text):
+    """The Bash text with each backslash dropped that stands before a letter outside quotes, as Bash drops it."""
+    return _ESCAPED_LETTER.sub(lambda m: m.group(1) or m.group(), text)
+
+
 def _readings(command, tool):
     """[(text, the tool whose rules read it, joined, kind)], the joined readings first: kind "typed" is the
     command as typed, "normal" a reading of the whole command as its shell reads it (_bash_reading,
@@ -2296,15 +2306,17 @@ def _readings(command, tool):
             return 0
         bash = rtool == "Bash"
         normal, joins = _bash_reading(text, join) if bash else _powershell_reading(text, join)
-        assigned = _follow_assignments(normal, bash)
-        for reading in (normal, assigned):
-            found.append((reading, rtool, join, "inner" if depth else "normal"))
-        commands, inner = _commands_reading(assigned, bash)
-        if commands:
-            found.append((commands, rtool, join, "commands"))
-        if depth < 3:
-            for text_, tool_ in inner:
-                joins += walk(text_, tool_, join, depth + 1, found)
+        plain = _without_escapes(normal) if bash else normal
+        for start in (normal,) if plain == normal else (normal, plain):
+            assigned = _follow_assignments(start, bash)
+            for reading in (start, assigned):
+                found.append((reading, rtool, join, "inner" if depth else "normal"))
+            commands, inner = _commands_reading(assigned, bash)
+            if commands:
+                found.append((commands, rtool, join, "commands"))
+            if depth < 3:
+                for text_, tool_ in inner:
+                    joins += walk(text_, tool_, join, depth + 1, found)
         return joins
 
     joined = []

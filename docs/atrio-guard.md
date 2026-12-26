@@ -348,9 +348,10 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
   that runs git, a variable the command does not assign, and an encoded command.
   - **Two readings since `dc71a84`** (backlog item 83's lane). The guard reads a command as typed, line by line, and
     also as its shell reads it: continued lines joined, comments and the bodies of here-documents and here-strings
-    taken out, a same-command variable read as its value, and the commands inside a substitution, a spaced script
-    block, `$name =` and text handed to another shell (`bash -c`, `iex`, `cmd /c`). It refuses when any reading
-    refuses, so the second reading only adds refusals.
+    taken out, in Bash a backslash before a letter outside quotes dropped (`gi\t push` is `git push`; the readings
+    that keep it stay, because Windows paths need theirs), a same-command variable read as its value, and the
+    commands inside a substitution, a spaced script block, `$name =` and text handed to another shell (`bash -c`,
+    `iex`, `cmd /c`). It refuses when any reading refuses, so the second reading only adds refusals.
   - **Closed by it.** Each passed on the guard before that merge and is refused since, probed by the Architect
     on 2026-12-18 in a scratch fixture: a governing write across a PowerShell continuation; `rd /s /q`,
     `rd -Recurse`, `clc`, an unquoted `cmd //c del x`, `iex "Remove-Item x"` and `Copy-Item -Dest . <src>`; a
