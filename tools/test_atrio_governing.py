@@ -25,6 +25,9 @@ CLAUDE = REPO / ".claude"
 sys.path.insert(0, str(TOOLS))
 import atrio_paths  # noqa: E402
 
+sys.path.insert(0, str(REPO / "skills" / "atrio"))
+from standard_version import WORDS_210  # noqa: E402  (from 2.10 on a rule may stand in another page)
+
 CONFIG_FILE = CLAUDE / "atrio.json"
 try:
     CONFIG = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
@@ -309,6 +312,11 @@ def test_c_every_pytest_command_under_claude_names_skills_tools():
     files = {p.relative_to(CLAUDE).as_posix(): p.read_text(encoding="utf-8")
              for p in _tracked_claude_files() if p.is_file() and p.suffix in (".md", ".json")}
     found = _pytest_commands_found(files)
+    if WORDS_210:  # the profile alone holds the command, and who runs the tests is sent there
+        assert "atrio/PROFILE.md" in found
+        for rel in ("agents/atrio-worker.md", "skills/atrio-tl/SKILL.md"):
+            assert "PROFILE.md`" in files[rel], rel
+        return
     assert {"atrio/PROFILE.md", "agents/atrio-worker.md", "agents/atrio-reviewer.md",
             "skills/atrio-cto/SKILL.md", "skills/atrio-architect/SKILL.md",
             "skills/atrio-tl/SKILL.md"} <= set(found)
@@ -383,12 +391,24 @@ def test_the_role_keys_match_the_gauge_config_and_the_skills():
 def test_the_boot_text_no_longer_calls_the_guard_or_seat_hook_unbuilt():
     for role in ROLES:
         text = " ".join((CLAUDE / "skills" / role / "SKILL.md").read_text(encoding="utf-8").split())
+        if WORDS_210:  # the boot is a part of its own there; elsewhere in the page "not built" speaks of tasks
+            text = re.search(r" ## Start\b(.*?) ## ", text).group(1)
+            assert "`.claude/guard-test.md`" in text and "full path" in text, role
+            # a refusal for another reason is no pass: it must name the path. Of denials only "must not" is seen
+            assert re.search(r"\bmust\b(?! not\b)[^.]*\brefused\b[^.]*\bpath\b", text.split("guard-test.md`", 1)[1]), role
+            assert not re.search(r"not built|guard lands|backlog item 1", text), role
+            continue
         assert "not built" not in text and "guard lands" not in text and "backlog item 1" not in text, role
         assert "full drive path" in text, role  # the guard's refusal wording for a path it cannot place
         assert "names that governing path" in text and '"no seat file" refusal is not a pass' in text, role
 
 
 def test_reviewers_are_told_to_read_by_archive_or_detached_worktree():
+    if WORDS_210:  # the reader's own page says it; the guard's config refuses the rest
+        assert "`git archive <head>`" in (CLAUDE / "agents" / "atrio-reviewer.md").read_text(encoding="utf-8")
+        entry = CONFIG["sub_agents"]["atrio-reviewer"]
+        assert entry["no_merge"] and entry["no_commit_or_push"] and entry["write_only_outside_repo"]
+        return
     for name in ("skills/atrio-tl/SKILL.md", "agents/atrio-reviewer.md"):
         text = " ".join((CLAUDE / name).read_text(encoding="utf-8").split())
         assert "git archive" in text and "detached worktree" in text, name
@@ -396,6 +416,14 @@ def test_reviewers_are_told_to_read_by_archive_or_detached_worktree():
 
 
 def test_governing_wording_is_not_the_old_one_alone():
+    if WORDS_210:
+        # Two pages name the CEO's list. The two patterns stand in the config's `governing` list, which the merge tool
+        # and the guard read; no page is asked for them, or for that list, any more.
+        assert {"**/.gitattributes", ".worktrees/**"} <= set(CONFIG["paths"]["governing"])
+        for name in ("skills/atrio-cto/SKILL.md", "skills/atrio-tl/SKILL.md"):
+            text = (CLAUDE / name).read_text(encoding="utf-8")
+            assert "`ceo_gated` in `.claude/atrio.json`" in " ".join(text.split()), name
+        return
     for name in ("skills/atrio-cto/SKILL.md", "skills/atrio-tl/SKILL.md", "agents/atrio-reviewer.md"):
         text = " ".join((CLAUDE / name).read_text(encoding="utf-8").split())
         assert ".gitattributes" in text and ".worktrees/**" in text, name
