@@ -1,70 +1,53 @@
 # TL state
 
-Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
+Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26 08:32 UTC: booted again in place; T-5, T-7, T-8, T-27 accepted; `main` is green on all three systems at 24c08254 (T-27). The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. Seat generation 3.
+Last event covered: 2026-12-26 13:25 UTC: the words of 2.10 are on `main` (4524bfb1), `atrio-20261225-1/cto/26`. The old window hands over to a new one (`--retire`). Seat generation 3; the new window raises it.
 
-**The hold on merges is off (`/cto/19`). The CEO is away. `.worktrees/t2-live` keeps an uncommitted probe that the guard does not let me delete.**
+## In work
+- **Nothing.** No ticket is taken, no agent runs, no merge is half-done.
+- **First in the fresh window:** the start by the new `/atrio-tl` page, then one line to the CTO: `board/tasks/TE-1/T-9.md` is accepted only when all three role windows have started anew and one small task has gone the whole way by the new words. Then `next`, unless the CTO or the CEO says otherwise.
+- NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
+- Old work, not begun again without a word from the CTO; each needs a ticket first:
+  - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
+  - Short piece 73: failed twice (6fda6445, 7e2886a9); a half-done mend lies uncommitted in `.worktrees/atrio-20261223-1-short73`. The rule that was missing: one table for all fields that the page's script reads, empty values not skipped, no browser for the altered-plan comparison.
+  - PR 14's merge run; PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (its text must be corrected); PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; v2.8's final spend was never told.
+  - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 
-**NEXT: rest until the main window (item 3). Then, in this order:**
-1. **The row of merges,** one after the other: `<PY> tools/merge.py <branch> <full head> --brief <id> --on-github` in the background, on `origin`'s records (push the verdict first); read the exit code and the last lines before writing "merged". It searches for private text by itself; before a PUSH the search runs by hand: `<PY> tools/premerge.py private --head <sha>`.
-   - IN: T-1 to T-7, T-11, T-12, T-20, T-22, T-24, T-25, T-27 (heads in the tickets). Request 1's older records stay PRIVATE for good.
-   - **The readers,** each `atrio-reviewer`, prompt: "Your review task: <frame>. Read it whole, with the files it names. <lens>. Your scratch folder: <scratchpad>/<name>. Your last message is the review itself, in the ANSWER form, header first." Frames in `<scratchpad>/tl/briefs/`:
-   - Record ONE verdict a head (`rec.sh`), the other reader's answer kept in `<scratchpad>/tl/`. T-24's key result 1 on the real address needs the CEO's token.
-   - Then "released" to CTO and Architect: both hold everything outside `board/` until I say so. Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
-2. **T-25, T-27 and T-8 are BUILT** (5e59eb82, 24c08254; T-8's second live run passed 24 of 24, SIGNED, `board/reviews/signing-words-2.10-linux-20261226-run2.md`). The CTO accepts them with T-5 and T-7. Open in T-8: the facts page and `docs/gauge-failures.md`, the Architect's. Found by its reader: an order that comes after the last write of the state file crosses in the summary alone; so I write each new order into this file at once.
-3. **ORDER `T-8/cto/4`: nothing new starts until the main window (about Monday; the CEO opens fresh windows). `atrio-20261225-1/cto/25`: its page is made on `main` at 8660ffbc; until then `main` changes in `board/` only: no merge, no docs commit. Clear only my own worktrees that are merged and hold nothing uncommitted; then save and rest. Items 4 and 5 wait too.** DONE: 49 worktrees removed without force, their branches all stay (list: `<scratchpad>/tl/removed-worktrees-20261226.txt`). Kept: `t-27` (its own head is not on `main`, `-r2` is), `t-25` (the draft), `atrio-20261215-2-readme` (one untracked report), `t2-live`, `atrio-20261216-2-spend` and every one that is not merged.
-   - T-9 is an `/atrio` window. NOBODY begins T-13, T-14, T-15, T-16, T-19. All new ways stay switched off until the main window.
-4. **Larger piece A, second half, the old tests:** name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `/cto/51`); a worker only after requests 1 to 5; after ten merges one line to the CTO on the search's finds and cost.
-5. **Short piece 73:** two FAILs (6fda6445, 7e2886a9); a half-done mend lies uncommitted in `.worktrees/atrio-20261223-1-short73`. After the above a fresh worker: one table for all fields that the page's script reads, empty values not skipped, no browser for the altered-plan comparison; then a third reader; fails that too, it is not merged.
+## Waiting for
+- From the CTO: an answer to `T-24/tl/2` and `T-6/tl/4`. T-24's key result 1 on the real address needs the CEO's token.
+- From the CEO, through the CTO: the go for Retro.
 
-**The parked engine (nothing starts on it, NO branch of it is ever pushed; backup `<private>/team-engine/backup-20261224/`):** There 0d3ecb9b, Never 505dc40b, Reply 44ea8c57 and 4c5d45ba, Owed 2298b6d1 or later, Delivery 23a238a5 (full heads: git history of this file). No engine test on Windows. `<scratch>/step0` stays UNTOUCHED.
+## Decided, and where
+- What 2.10 is and what left it: `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `board/decisions/2026-12-25-directive-atrio-2-10.md`, `board/tasks/TE-1/TE-1.md`. ATRIO's own rules and releases need the CEO's second yes.
+- T-1 to T-8, T-11, T-12, T-20, T-22, T-24, T-25, T-27: built, heads and results in their tickets. T-8's live proof: `board/reviews/signing-words-2.10-linux-20261226-run2.md`; its limit (a refusal that carries the line was not seen live) is accepted, `T-8/cto/3`.
+- Older lanes, contracts, minutes: `board/briefs/<brief>/lanes.md`. The ids of all messages handled before the last one: this file at 339b9127.
+- **Never pushed, for good:** every branch of the parked engine (There 0d3ecb9b, Never 505dc40b, Reply 44ea8c57 and 4c5d45ba, Owed 2298b6d1, Delivery 23a238a5; backup `<private>/team-engine/backup-20261224/`), request 1's older branches and records, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no figure of the benchmark goes into anything pushed. Nothing starts on the engine, and none of its tests runs on Windows.
+- **The bounds of the lab and the benchmark** (the CTO's and the bench TL's words): no lab run spends on the benchmark's key, only the CTO opens it, and no sign-in file is copied, moved or made. On the Linux machine only the folder of T-8's live run is ours; nobody lists, reads or starts anything else there. In the benchmark's repository I read only the one file named to me (`SIDE_C_NEEDS.md`). Nobody who builds, designs or reviews the engine sees a task or a result of the long test.
+- The security program's settings are the CEO's alone: no role changes them, looks for a way round them, or asks an agent to.
 
-## Decisions and where each is recorded
-- Lanes, contracts, minutes: `board/briefs/<brief>/lanes.md`. Workers Sonnet 5.6 medium, reviewers Opus 5.6 high; Opus for a worker after a failed round or a risky piece. Fix rounds go to fresh narrow agents.
-- **Never pushed:** every engine branch, request 1's branches, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no benchmark figure in anything pushed. No lab run spends on the benchmark's key.
-- **One headless browser at a time,** time limit, its process tree ended and seen gone (`common.md`; its last line tells a worker to push: change it for a local branch).
-- Keep the 12 local `ceo-trio` branches and `.worktrees/atrio-20261216-2-spend`.
-
-## Work in flight (agent task ids, brief ids)
-- No sub-agent runs, no ticket is taken.
-- Later: PR 14's merge run; PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text).
-- Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
-
-## Messages received, not yet handled
-- None.
-
-## Messages sent, not yet acknowledged
-- `T-24/tl/2`, `T-6/tl/4` to the CTO.
-
-## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/25` ("everything is a task": nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` to `/6` (key result 3 accepted; a number counts as used from its first commit), `T-5/cto/1` (mine: `T-11/tl/1` to `/9`, `T-20/tl/1`, `T-12/tl/1`, `T-24/tl/1`, `/2`, `T-6/tl/1` to `/4`, `T-5/tl/1`, `/2`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`, `/79`, `/81`, `/82`, `/85`, `/88`, `/89`; `T-25/cto/1`, `T-25/architect/1` to `/4` (mine: `T-25/tl/1` to `/7`); `T-6/architect/1`, `/2`; `T-27/cto/1`, `/2`, `T-27/architect/1` to `/7` (mine: `T-27/tl/1` to `/7`); `T-8/architect/1` to `/5`, `T-8/cto/1` to `/4` (mine: `T-8/tl/1` to `/16`, `T-7/tl/1`); `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
-- Mine, up to: `atrio-20261225-1/tl/26`, `atrio-20261225-2/tl/6`, `atrio-20261223-3/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/75`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/9`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
-
-## Messages drafted, not sent
-- None.
-
-## Files outside the repo
-- Keep, never publish: `<scratch>/atrio-guardquote28-private/`, `gg171-*`, `gq28-*`, `atrio-linux-*`, `atrio-signing-v272-*`, `atrio-named-*`, `atrio-meeting-proof/`, `atrio-guard-live/`. `.claude/settings.local.json.bak-*` is not mine.
-- `<scratchpad>`: `tl/briefs/` (the frames), `lane.py <brief> "<text>"`, `st.py "<old>" "<new>" ...` (all or nothing), `rec.sh <agent id>` (records a verdict, looks for a compaction), `last.py <agent id> <file>`, `proof/` (outputs of the live proofs). A compaction alone: `tools/atrio_spend.py compacted <id>`.
-
-## Honest misses
-- Request 1 made `main` red on Linux and macOS for an hour: I had not said that only Windows had tested it. Name the head that a search read, always.
+## Known and written nowhere
+- **Worktrees:** 49 merged ones were removed on 2026-12-26, their branches stay. Kept on purpose: `t2-live` (an uncommitted probe, which the guard did not let me delete: no other way is tried) and `t-25` (an untracked draft); `t-27` (its head is not on `main`, `issue/T-27-r2` is); `atrio-20261215-2-readme` (one untracked report); `atrio-20261216-2-spend`; every unmerged one. The 12 local `ceo-trio` branches stay too.
+- **Untracked files in the main checkout are not mine and are never committed as they are:** decision files (private: neither their names nor their numbers go anywhere), brief `atrio-20261222-24`, `docs/consults/atrio-20261222-20.md`, `merged.tar`, `.claude/settings.local.json.bak-*`.
+- **Outside the repository, keep and never publish:** `<scratch>/step0` (UNTOUCHED), `<scratch>/atrio-t8-live-20261226` and `-run2`, `atrio-guardquote28-private/`, `gg171-*`, `gq28-*`, `atrio-linux-*`, `atrio-signing-v272-*`, `atrio-named-*`, `atrio-meeting-proof/`, `atrio-guard-live/`.
+- The private-text list and the read token in the installation's folder are opened by no worker and no reader.
+- The old window's scratch folder (frames, helpers, signing notes) belongs to session 720e87bd. The new programs replace the helpers: `tools/record_review.py`, `tools/atrio_tasks.py`. Whether an agent was compacted: `tools/atrio_spend.py compacted <id>`.
+- Two live findings of T-8: an order that comes after the last write of this file crosses a compaction in the summary alone; and the gauge's figure is one request old (it said 1,184 past the line, the call stood at 3,186).
+- GitHub's API: only the merge tool asks it often; one call for a list of runs is fine.
 
 ## Lessons
-- Read the branch's own public run before a reader starts: T-8's was red twice, unseen. A docs commit goes under the code, never on top of it: the merge tool wants the verdict at the last code commit. A new skip in a test needs its line in `tools/test_known_skips.py`: every worker's brief names that test.
+- Write each new order into this file when it comes, not at the turn's end.
+- Never put a write and the step that rests on it into one batch: the write of this file was refused, and the hand-over ran on the old text (2026-12-26, mended at once).
+- Read the branch's own public run before a reader starts: T-8's was red twice, unseen.
+- A docs commit goes under the code, never on top: the merge tool wants the verdict at the last code commit.
+- A new skip in a test needs its line in `tools/test_known_skips.py`; a worker is told so.
 - Never cut or join a branch by a merge commit: the merge tool wants a straight line on `main` (T-25, T-27).
-- Two branches that do not conflict in git can still break each other: T-24 took a function away that T-6's tests replace. Before a row of merges, run the later branch's tests on top of the earlier one.
-- While a merge run puts a commit on the newest base, do not push `main`.
-- A branch that may not go to GitHub is tested on Windows alone: say that price to the CTO before the merge, and find a way to run it on Linux here first (`/cto/16`).
-- `git fetch`, `git log origin/main..main`, then the push in its own call; `[skip ci]` only on board-only pushes; commit by named path.
-- After a hand-over work on at once: an idle window does not compact by itself (7 hours lost, 2026-12-25). After a second FAIL on one place a stricter rule, not one more case (T-8: the session's own end on record). State file last (gate 1), stamp from `date -u`. `cd` into a worktree moves this window: go back.
-
-## Local procedures
-- Nobody but the merge tool asks GitHub's API; one call for a list of runs is fine.
-- Test runs in parts under four minutes; an agent idle over five minutes above 200,000 tokens is not woken but for a small rest.
-- Per piece in the lane file: minutes of talk, work, look and waiting; what the reader found, and whether it mattered.
-
-## Checklist
-- [ ] v2.8's final spend told.
+- Two branches that do not conflict in git can still break each other (T-24 took away what T-6's tests replace): run the later one's tests on top of the earlier one before a row of merges.
+- While a merge run puts a commit on the newest base, do not push `main`, not even the board.
+- A branch that may not go to GitHub is tested on Windows alone: run it on Linux first, and tell the CTO that price. Request 1 made `main` red on two systems for an hour.
+- After a second FAIL on one place: a stricter rule, not one more case.
+- After a guard's refusal never the same end by another command, not even for a plain mistake.
+- `[skip ci]` only on pushes that change `board/` alone. Name the head that a search or a reader read, always.
+- After a hand-over work on at once: an idle window does not compact by itself (7 hours lost, 2026-12-25).
+- Test runs in parts under four minutes; an agent idle over five minutes with a long window is not woken for more than a small rest.
