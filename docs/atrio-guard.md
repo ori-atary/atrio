@@ -537,9 +537,8 @@ a determined agent.
   `C:\x\claude.exe`, `{claude -p hi}`, a backtick or `$( )` substitution, `'claude'`, `"-Command claude"`,
   `timeout 600 claude`, `xargs claude`, `npx.cmd @anthropic-ai/claude-code`, `Start-Process wt -ArgumentList 'claude'`,
   `pwsh -Command claude`, a here-document body.
-- **The name is read as the shell reads it:** quotes and escape characters inside it are taken out. The characters
-  around it are then judged as above, so a quote or an escape inside the name of the folder `.claude` changes nothing;
-  one right after its dot is refused, because the dot then no longer stands before the name in the text as typed.
+- **The pattern is held against the text twice:** as typed, and with all quotes taken out and the escape characters
+  between the name's letters passed over. A match in either one counts.
 - **The TL's one form:** `-p` (or `--print`) with a positive, finite `--max-budget-usd <number>`, in a scratch fixture,
   with no `--add-dir` into the project. The scanner's parser must find exactly that one start in the command, and
   the raw text must name claude nowhere else (not in a second command, and not in the prompt). Words in front of the

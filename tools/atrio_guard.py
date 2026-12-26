@@ -1139,8 +1139,8 @@ _CLAUDE_PACKAGE_SPLIT = re.compile(_ESCAPES.join(map(re.escape, "@anthropic-ai/c
 CLAUDE_RULE = ("the CEO's ruling on Claude starts: workers and reviewers never start claude; the TL starts it only "
                "as `claude -p ... --max-budget-usd <number>` in a scratch fixture; the CTO and the Architect never "
                "start it. The word counts even in a command that only mentions it: use another word there, or the "
-               "search tool, and never split the word or build it from parts. The .claude folder in a path does not "
-               "count")
+               "search tool, and never split the word or build it from parts. The .claude folder, typed plainly in a "
+               "path, does not count")
 
 
 def _is_claude_word(word):

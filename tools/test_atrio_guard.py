@@ -1454,7 +1454,7 @@ def test_a_refusal_shows_the_place_and_that_the_folder_does_not_count(root, scra
     for _, judged in everyone(root, "Bash", command, scratch):
         reason = refused(judged)
         assert place in reason, reason
-        assert "The .claude folder in a path does not count" in reason and "never split the word" in reason
+        assert "The .claude folder, typed plainly in a path, does not count" in reason and "never split the word" in reason
         assert "does not appear" not in reason and "rephrase" not in reason
 
 
