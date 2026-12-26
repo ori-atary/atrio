@@ -3,7 +3,14 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-26, late, for the third time that day.** What stood here before: this file at `d328317f`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**Nothing is in work, no agent is running.** The CTO's last order (T-43 and T-36, 2026-12-26, night) is answered.
+**Open: a question of the bench's Team Lead** (2026-12-26, night; T-10, second line of its definition of done). Read once, in the bench repository's private folder, `personal/trio-2-10/kit/DIFFERENCES.md`, with `texts/` and `rules.py` beside it: a set-up of ATRIO 2.10 in a small public Python library, for the test on the three bugs. It is said to hold no result and no bug; if one shows, stop reading. Answer the session "ATRIO bench team leader", nothing of it into a public file:
+1. Is it 2.10? If not, which line changes, to what?
+2. Are the hand-written texts (profile, project file, board pages, state files, architecture page, trust page) what a project by 2.10 would have?
+3. `risky` holds only `.github/**`: right for a small library with a public interface?
+4. The trust page's part 3 is the CEO's and nobody asked the CEO; two of ATRIO's own lines stand there, shortened. Acceptable for a test, or empty?
+5. A finding to check and pass on: in a project set up with `copy` the merge tool refuses every merge (exit 2), because the delivered `atrio_meeting.py` holds U+00B9, U+00B2 and U+00B3, which `allowed_text` does not list, and lies under `.claude/` there.
+
+No agent is running. The CTO's last order (T-43 and T-36, 2026-12-26, night) is answered.
 
 **Done on 2026-12-26, nothing owed:**
 - **T-43** (a tapped "ship it" counts, CEO-68) is designed and sent: `docs/consults/T-43.md`, `53404ae6`.
