@@ -3,6 +3,8 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-26, for the second time that day.** What stood here before: this file at `02a01c5b`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
+**Order of the CTO, 2026-12-26, night.** T-43 is designed and sent (docs/consults/T-43.md, 53404ae6). **Still open: T-36.** It stands before T-41 now, because the larger project comes first and takes pull requests only (CEO-67): does that fit, and what does its ticket need to be full (area, not, today, proof)? The design is part E of docs/consults/T-18.md; not begun. Read for it: how tools/merge.py pushes and what it says at a refused push, no_push_to in the guard and .claude/atrio.json, what the ticket program and record_review ask of the integration branch, and T-33's values. All answers of the CEO: board/decisions/2026-12-26-answers-the-nine-open-decisions.md.
+
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. Nothing is half done.
 
 **The CTO's two orders of 2026-12-26, evening, are answered.** The helper's output: one env value, a window size, no secret. T-39 (private): tasks-private/T-39-answer-2.md, which replaces the proposal of the first answer; the trial scripts are in private architect-scripts/ (t39_rule.py, t39_bs.py). Accepted by the CTO, all three parts; the Team Lead builds it. Nothing is in work here.
@@ -13,7 +15,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 
 **Accepted and full:** T-34, cut in two on my proposal: T-40 (the new pages of the board), then T-34 (the old forms go).
 
-**T-29 and T-33 are accepted,** design and full ticket. **T-29 is on main (8aa80402), switched on nowhere;** docs/consults/T-29.md, points 9 to 18, and docs/architecture.md are true to it (71b5ceb2). It waits for CEO-68; then a person sees in a panel window that the setting works, then the key comes in an /atrio window. After it, a small task: atrio_meeting.py writes the setting too. Nothing is owed here. With the CEO: CEO-68 (suggestions off in this project), CEO-69 (six sentences of T-33). On a no to CEO-68, point 8 at the end of docs/consults/T-29.md says what goes out. Dictation is not what sets the mark for a message that was not typed (the CTO looked); a tapped suggestion fits, unproven. Later T-38 (after T-35) needs a design; it changes nothing in T-32.
+**T-29 and T-33 are accepted,** design and full ticket. **T-29 is on main (8aa80402), switched on nowhere;** docs/consults/T-29.md, points 9 to 18, and docs/architecture.md are true to it (71b5ceb2). CEO-68 is answered (a tap counts), so T-43 comes first, then the key in an /atrio window. CEO-69 is answered with yes (six sentences of T-33). Later T-38 (after T-35) needs a design; it changes nothing in T-32.
 
 **T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is built.
 - **T-32 is on `main` (`53e1435b`), and T-33 still fits:** five lines of its ticket change, at the end of `docs/consults/T-18.md`; the CTO takes them in. `docs/architecture.md` (rules 2 and 11 of its part 1), finding A21 and item 153's consults are true again. Pushed as 8115a62e. Nothing is owed on T-32.
