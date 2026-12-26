@@ -1901,12 +1901,13 @@ def _line_break(text, i):
     return 1 if text.startswith("\n", i) else 2 if text.startswith("\r\n", i) else 0
 
 
-def _bash_reading(text, join, depth=0):
+def _bash_reading(text, join, depth=0, bare=False):
     """(the Bash text as the shell reads it, the continuations joined). Comments are taken out. A here-document's
     operator and body are taken out; a body fed to a shell is put back as that shell's commands, read the same way.
     A `<<` inside quotes is broken, so the line scanner does not take it for a here-document. With `join`, a
     backslash-newline outside single quotes is removed as Bash removes it, a backslash-CR-LF too (Git Bash does),
-    and so is one in the body of a here-document whose delimiter is not quoted, before its end line is looked for."""
+    and so is one in the body of a here-document whose delimiter is not quoted, before its end line is looked for.
+    With `bare`, a backslash before a letter outside quotes is removed too, as Bash removes it."""
     out, joins, pending = [], 0, []
     stack = [["cmd", 0]]  # contexts: cmd (with its open parentheses), dq, sq, ansi ($'...'), bq (`...`), arith
     # an arith frame opens at depth 0 on `$(`: the second `(` is counted as an open parenthesis, so `))` closes the
@@ -1932,7 +1933,8 @@ def _bash_reading(text, join, depth=0):
                 out.append(ch)
                 i += 1
             else:
-                out.append(text[i:i + 2])
+                drop = bare and kind != "dq" and re.match("[A-Za-z]", text[i + 1:i + 2])
+                out.append(text[i + 1 if drop else i:i + 2])
                 i += 2
             continue
         if kind == "dq":
@@ -1992,7 +1994,7 @@ def _bash_reading(text, join, depth=0):
                 body, i, more = _heredoc_body(text, i, word, strip_tabs, join and not quoted)
                 joins += more
                 if fed:  # the shell it feeds reads the body as commands
-                    inner, more = _bash_reading(body, join, depth + 1) if depth < 3 else (body, 0)
+                    inner, more = _bash_reading(body, join, depth + 1, bare) if depth < 3 else (body, 0)
                     out.append(inner + "\n")
                     joins += more
             pending = []
@@ -2286,15 +2288,6 @@ def _commands_reading(text, bash):
     return ("\n".join(lines) if extra else ""), [(t, tool) for t, tool in inner if t.strip()]
 
 
-# a quoted text whole, so that nothing in it is touched, or a backslash with the character behind it
-_ESCAPED_LETTER = re.compile(r"""\$'(?:\\.|[^'\\])*'|'[^']*'|"(?:\\.|[^"\\])*"|\\([A-Za-z])|\\.""", re.S)
-
-
-def _without_escapes(text):
-    """The Bash text with each backslash dropped that stands before a letter outside quotes, as Bash drops it."""
-    return _ESCAPED_LETTER.sub(lambda m: m.group(1) or m.group(), text)
-
-
 def _readings(command, tool):
     """[(text, the tool whose rules read it, joined, kind)], the joined readings first: kind "typed" is the
     command as typed, "normal" a reading of the whole command as its shell reads it (_bash_reading,
@@ -2306,7 +2299,7 @@ def _readings(command, tool):
             return 0
         bash = rtool == "Bash"
         normal, joins = _bash_reading(text, join) if bash else _powershell_reading(text, join)
-        plain = _without_escapes(normal) if bash else normal
+        plain = _bash_reading(text, join, bare=True)[0] if bash and "\\" in normal else normal
         for start in (normal,) if plain == normal else (normal, plain):
             assigned = _follow_assignments(start, bash)
             for reading in (start, assigned):

@@ -373,6 +373,8 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
   - **Still open, named:**
     - `$r =Remove-Item x`, with no space after the `=`, is not read as a command.
     - `Start-Process git -ArgumentList 'push', ...` is not read as a push.
+    - The escape characters of PowerShell and cmd inside a word, and Bash's `$` before a quote, are taken out for the
+      name `claude` only, not for the other rules.
     - Git Bash names read as outside the repository: `/proc/self/cwd/...`, `/proc/cygdrive/<d>/...`; a
       `\\?\D:\...` name is read as a glob.
     - A crafted line of thousands of here-document operators takes the guard past its hook's time limit. The hook
@@ -536,7 +538,8 @@ a determined agent.
   `timeout 600 claude`, `xargs claude`, `npx.cmd @anthropic-ai/claude-code`, `Start-Process wt -ArgumentList 'claude'`,
   `pwsh -Command claude`, a here-document body.
 - **The name is read as the shell reads it:** quotes and escape characters inside it are taken out. The characters
-  around it are then judged as above, so a path through `.claude` passes in each spelling.
+  around it are then judged as above, so a quote or an escape inside the name of the folder `.claude` changes nothing;
+  one right after its dot is refused, because the dot then no longer stands before the name in the text as typed.
 - **The TL's one form:** `-p` (or `--print`) with a positive, finite `--max-budget-usd <number>`, in a scratch fixture,
   with no `--add-dir` into the project. The scanner's parser must find exactly that one start in the command, and
   the raw text must name claude nowhere else (not in a second command, and not in the prompt). Words in front of the
@@ -555,14 +558,15 @@ a determined agent.
   cannot tell a mention from a start: `which claude`, `echo claude`, `git log --grep claude`,
   `git log --grep=claude`, `grep -r claude docs`, `npm view @anthropic-ai/claude-code`, and a here-document that
   quotes the word. A test or a note that quotes the name in any spelling is written with Write, not in a here-document.
-  The reason shows each place that counted, with some 20 characters on each side, and says what to do:
+  The reason shows up to three of the places that counted, with some 20 characters on each side, and says what to do:
   another word or the search tool, never a split or built one. What passes: prose
   with a capital, so the required commit trailer ("Co-Authored-By: Claude Opus 5.5 ...") and the PR footer
   ("Generated with [Claude Code](https://claude.com/claude-code)") are no start; and names that merely contain
   the word: `CLAUDE.md`, `.claude/x`, `~/.claude/projects`, `claude-notes.md`, `claude-code`,
   `/home/x/claude/projects`.
 - **Limits (named, not closed):** a start whose name is built at run time (`$CLAUDE -p`, a command substitution that
-  prints the name, an alias or a shell function), a script or an interpreter one-liner that builds
+  prints the name, an empty expansion inside it, a file pattern, a character code, joined strings, an alias or a shell
+  function), a script or an interpreter one-liner that builds
   the name, and a copy of the program under another name. Under the CEO's guard bar these are crafted inputs, not
   mistakes.
   Accepted limit: Windows resolves program names case-insensitively, so a deliberately capitalised `Claude -p` would

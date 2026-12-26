@@ -1513,7 +1513,9 @@ def test_the_team_leads_one_form_needs_the_same_in_each_spelling(root, scratch):
 
 def test_a_command_is_read_as_bash_reads_it(root, tmp_path):
     for command in ("gi\\t push origin main", "git pu\\sh origin main", "\\git push origin main", "echo $(gi\\t push origin main)",
-                    "bash -c 'gi\\t push origin main'", "echo a  # don't\ngi\\t push origin main"):
+                    "bash -c 'gi\\t push origin main'", "echo a  # don't\ngi\\t push origin main",
+                    'x="$(gi\\t push origin main)"', 'echo "a $(gi\\t push origin main) b"', 'echo "`gi\\t push origin main`"',
+                    "cat <<E | bash\ngi\\t push origin main\nE"):
         refused(tg.subagent_decide, call("Bash", agent=W, command=command, cwd=root), str(root))
     # behind the first: a quote inside another quoting opens nothing
     for command in ("r\\m CLAUDE.md", "echo x > CLA\\UDE.md", "echo $'a\\'b' && r\\m CLAUDE.md 'x'",
@@ -1524,7 +1526,7 @@ def test_a_command_is_read_as_bash_reads_it(root, tmp_path):
 
 @pytest.mark.parametrize("command", [
     'grep "a\\b" f', "grep 'gi\\t push origin main' f", "find . -name \\*.py", "ls D:\\\\x", "rm docs\\\\x.md", "echo \\$HOME",
-    'echo "gi\\t push"', "cat <<'E'\ngi\\t push origin main\nE", "printf 'a\\tb\\n'",
+    'echo "gi\\t push origin main"', 'echo "$(ls) gi\\t push origin main"', "cat <<'E'\ngi\\t push origin main\nE", "printf 'a\\tb\\n'",
 ])
 def test_a_text_with_a_backslash_that_is_no_such_command_passes(root, command):
     tg.subagent_decide(call("Bash", agent=W, command=command, cwd=root), str(root))
@@ -1535,6 +1537,8 @@ def test_the_further_reading_is_added_and_takes_none_away():
     texts = [r[0] for r in tg._readings(typed, "Bash")]
     assert texts[0] == typed and "cp ab C:xy" in texts
     assert [r[0] for r in tg._readings(typed, "PowerShell")] == [typed]
+    quoted = [r[0] for r in tg._readings('echo "a\\b" \\c', "Bash")]
+    assert 'echo "a\\b" c' in quoted and 'echo "ab" c' not in quoted  # between double quotes Bash keeps it
     assert "echo \\' && rm a \\'" in [r[0] for r in tg._readings("echo \\' && r\\m a \\'", "Bash")]
     texts = [r[0].split() for r in tg._readings("cp \\\na\\b c", "Bash")]
     assert ["cp", "a\\b", "c"] in texts and ["cp", "ab", "c"] in texts
