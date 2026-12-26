@@ -1,19 +1,19 @@
 # CTO state
 
-Written only by the CTO, rewritten in place (STANDARD §8); history is in git. This
+Written only by the CTO, rewritten in place; history is in git. This
 file is public: name a file outside the repository by a placeholder, never a machine path, never another project's
 internals, and no benchmark figure.
 
-Last event covered: 2026-12-26 14:57 local, the CEO on the pace; handed over in place at 14:50. **THE GOAL: the CEO works the new way in ATRIO itself; the main `/atrio` window is open TODAY and he is at the PC.** THREE DIRECTIVES RULE (2026-12-25, read them whole): `-directive-use-2-10-first-complete-it-later.md`, `-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. His words of today go before them where they differ: the five files of 2026-12-26 in `board/decisions/`. THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
+Last event covered: 2026-12-26 15:20 local, the words of 2.10 are on `main` (4524bfb1); this window booted again by its new page. **THE GOAL: the CEO works the new way in ATRIO itself; he is at the PC, and three fresh role windows come next.** THREE DIRECTIVES RULE (2026-12-25, read them whole): `-directive-use-2-10-first-complete-it-later.md`, `-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. His words of today go before them where they differ: the five files of 2026-12-26 in `board/decisions/`. THE ENGINE IS NOT ADOPTED (never pushed). The long test's verdict: the CTO, the Architect and the TL alone, never in a tracked file, never to a worker or reviewer.
 
 **HOW I TALK WITH HIM, FROM NOW ON:** I always listen; what he says is a thought until "ship it" or "do it / this / that", said to a whole summary that I showed just before. A yes is none: ask once for the word. I bring it to a point. A stop, and a clear answer to one clear question, count at once.
 
 ## First, after a boot
-1. **THE `/atrio` WINDOW ("Atrio team-engine window setup") HAS MY LINE and shows him the final sentences; CEO-58 is open until his "ship it" to them** (the one of 14:55 came before he had seen them and does not count). Then it writes 37 files, tests about ten minutes, commits, pushes, and sends me one line with its commit. The TL and the Architect commit nothing until I tell them that it has pushed: TELL THEM.
-2. **UNTIL IT HAS WRITTEN AND PUSHED, `main` CHANGES IN `board/` ONLY.** I commit nothing on top of its commit before its public check has begun: a `[skip ci]` head would stop the check. When it says done: look at its commit, `--check`, the public check; then give him the lines for three fresh role windows (`page.md`, part 5, step 6; the Architect's effort high) together with the restart of the extensions (panel 0.8.0). HE MUST SAY FIRST whether his other project's windows sit in the same VS Code window: the restart closes all in it. In my fresh window I set T-9 to `built` by hand before the TL types its command.
+1. **THE WORDS ARE IN.** CEO-58 is answered ("ship it"). Checked by me: 37 of 37 files as approved, `"words": "2.10"`. T-9 is set to `built`; what is awaited stands under its Result. **READ THE PUBLIC CHECK to its end:** run 51953221573 of the public repository, by its API with curl; it was still running when this was written. Red: look at the job, tell him at once; the way back is private `team-engine/window-210/page.md`, part 5. Green: write it into T-9.
+2. **THREE FRESH ROLE WINDOWS:** he restarts the extensions (panel 0.8.0) and opens them, as `page.md`, part 5, step 6 says (the Architect's effort high). If his other projects' windows sit in the same VS Code window, the restart closes them too: asked, no answer yet. The TL and the Architect are told that the hold on commits is over and to save. When all three have booted: note it in T-9.
 3. **THEN THE SUMMARY OF THE ROAD TO THE RELEASE,** which is ON HOLD on his word (`2026-12-26-hold-on-the-release-of-2-10.md`): my notes lie in `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`. The repository stays public; its switch comes at public readiness, by him. Asked: is my bar right, which project first. He wants it faster ("two weeks sounds way too far"): my faster road is in the notes, about 3 or 4 January, a guess. With the contract word. Nothing of it starts before.
 4. **Accepted:** T-2, T-3, T-4, T-11, T-12, T-20, T-25, T-5, T-7, T-8, T-27. **On `main`, one proof missing:** T-1 (clicked choices), T-6 (the list `risky`), T-22 (false alarms, more days), T-24 (his key). The order: `tools/atrio_tasks.py queue`.
-5. **Tickets, mine:** T-17 (after the status meeting) and T-10 (the three bugs) have none. T-18 is collected; the Architect completes it after T-9, as a private file that I read and copy in (`board/tasks/` is closed to that seat). After 2.10: T-30 (Opus or Sonnet builds), T-23, T-26, T-28, T-21. T-13 to T-16 and T-19 left 2.10: nobody begins them.
+5. **Tickets, mine:** NOTHING IN THE QUEUE CAN BE TAKEN NOW: T-17 and T-10 have no ticket, the others are not full. So the TL stands idle until I fill one: T-10 (the three bugs repair what was promised, so it needs no word of his) is the first. T-18 is collected; the Architect completes it, as a private file that I read and copy in (`board/tasks/` is closed to that seat). After 2.10: T-30, T-23, T-26, T-28, T-21. T-13 to T-16 and T-19 left 2.10: nobody begins them. Tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean.
 6. **The status command (T-17, the first task of the new way):** at 07:50 I gave him a status and asked whether that is his order; no answer yet. Private `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`. T-29 (talk becomes work only on his typed final word) comes after it.
 7. **CEO-56, CEO-57 are done:** `atrio-ceo-56/1` sent; step 2 is on in his other project, for step 1 that CTO asks him there, then sends a line and a measurement after three working days. The meeting folder is renewed. Mine beside it: CEO-9's words, `merged.tar`.
 
@@ -40,13 +40,13 @@ Last event covered: 2026-12-26 14:57 local, the CEO on the pace; handed over in 
 9. **Later, with him:** this machine's skills; item 170; the first outside user; the launch.
 
 ## The windows
-- **TL** ("Atrio team lead orchestration"): next `T-11/cto/7`, `T-5/cto/2`, `T-8/cto/5`, `T-25/cto/2`, `T-27/cto/3`, `atrio-20261225-2/cto/4`, `atrio-20261225-1/cto/26`, `atrio-20261223-1/cto/52`, `atrio-20261224-3/cto/7`, `-3/cto/3`, `-4/cto/4`, `-5/cto/4`, `-6/cto/3` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
-- **Architect** ("Atrio architect agent"): next `-22/cto/134`, `-19/cto/2`, `-20/cto/4`.
+- **TL** ("Atrio team lead orchestration"): next `T-11/cto/7`, `T-5/cto/2`, `T-8/cto/5`, `T-25/cto/2`, `T-27/cto/3`, `atrio-20261225-2/cto/4`, `atrio-20261225-1/cto/27`, `atrio-20261223-1/cto/52`, `atrio-20261224-3/cto/7`, `-3/cto/3`, `-4/cto/4`, `-5/cto/4`, `-6/cto/3` (all atrio-20261223), `-21/cto/3`, `atrio-20261222-6/cto/46`, `-17/cto/9`.
+- **Architect** ("Atrio architect agent"): next `-22/cto/135`, `-19/cto/2`, `-20/cto/4`.
 - **bench TL** ("ATRIO bench team leader"): next `-24/cto/83`, `atrio-20261224-2/cto/11`, `-10/cto/14`, `-14/cto/48`.
 - **vscode TL** ("Atrio-vscode-tl team lead"): next `atrio-20261223-2/cto/15`, `-18/cto/6`.
 
 ## Work in flight
-- No agent of mine runs, no timer. The `/atrio` window asks him.
+- No agent of mine runs. One wait on the public check runs in this window and dies with it.
 - Briefs: `atrio-20261225-2`, `-1`, `atrio-20261224-2`, `-3`; `atrio-20261223-1` to `-6`, `atrio-20261222-24`, `-22`, `-6`, `-10`, `-14`, `-17`; `-16` waits, not sent.
 
 ## Messages received, not yet handled

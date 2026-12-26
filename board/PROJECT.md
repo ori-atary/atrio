@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2026-12-25, 16:05, after the directive of 16:00. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2026-12-26, 15:19, after the new words came in. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -38,7 +38,9 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 **Decided**
 - The directive for 2.10 rules: a meeting, one final word, then the work (`decisions/2026-12-25-directive-atrio-2-10.md`).
 - Everything is a task: epics and tasks with tickets, one queue, one flow (`decisions/2026-12-25-directive-everything-is-a-task.md`). ATRIO 2.10 is the first epic, TE-1; VS Code follows as TE-2.
-- The new, shorter words for all roles have the CEO's yes. They bind after the main `/atrio` window, which has no date yet.
+- The new, shorter words for all roles are in force since 2026-12-26 (4524bfb1), on the CEO's final word.
+- The CTO always listens; only "ship it" or "do it", said to a whole summary, starts work. The CTO may stop work too.
+- The release of 2.10 is on hold (`decisions/2026-12-26-hold-on-the-release-of-2-10.md`). The repository stays public until public readiness.
 - 2.10 is used first and completed later (`decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`): five more tasks, then the CEO works the new way; five tasks leave 2.10.
 - Information is written once, where the work happens, by the program that does the work. Everyone reads from there, the status command and the panel too.
 - A task carries a size, no estimate.
@@ -49,18 +51,18 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 
 **Done for 2.10**
 - The meeting window is on `main`, and its hands were tied when it was opened live for the first time.
-- A program records each review (T-3). A program reads the tickets and checks them (T-11). A program looks for private text before each merge (T-22). A turn ends without needless paper (T-5; switched off until the main window).
+- A program records each review (T-3). A program reads the tickets and checks them (T-11). A program looks for private text before each merge (T-22). A turn ends without needless paper (T-5).
 - The Team Lead may build, the CTO may keep the CEO's page and this file, and further Team Leads can be opened: the lines are in; the first two were seen live, a further Team Lead not yet.
 
 **In work**
-- On `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6, off until the main window). The shorter hand-over (T-7) is on `main` too, also off. The live test of the hand-over (T-8) ran once: 23 of 24 checks, one late line; T-27 has mended it, and the second run passed all 24. On `main`: the tests that know both texts (T-25).
+- On `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6). The shorter hand-over (T-7) is on `main` too. All are switched on with the new words. The live test of the hand-over (T-8) ran once: 23 of 24 checks, one late line; T-27 has mended it, and the second run passed all 24. On `main`: the tests that know both texts (T-25).
 
 **Next**
-- T-9, then the main `/atrio` window with the new words. Then the status command as the first real use, the three benchmark bugs and a week of real use, with the work for other projects begun during it, then the release.
+- Three fresh role windows (the last part of T-9). Then the status command as the first real use, the three benchmark bugs and a week of real use, with the work for other projects begun during it, then the release.
 
 **Open**
-- When does the CEO start? A guess of 2026-12-25: the main window can be ready on Sunday, 27 December, or a day later.
-- Do the new, much shorter words work? Nobody has worked by them yet.
+- The road to the release and its date: the CTO brings one summary.
+- Do the new, much shorter words work? The work by them begins on 2026-12-26.
 - Does ATRIO help, and on which work?
 - When may a stranger try it first?
 

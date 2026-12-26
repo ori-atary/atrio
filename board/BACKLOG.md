@@ -1,6 +1,6 @@
-# Backlog
+# The list of finds
 
-Ranked by the CTO, in rank order. What P0 to P3 mean: `.claude/atrio/PROFILE.md`, "What P0 to P3 mean". Sizes are S, M or L; estimates in a brief are in tokens, central and buffered
+What anybody finds along the way, one line each, until it gets a ticket or is dropped. The order of the work is `board/tasks/BACKLOG.md`. The older items below were ranked by the CTO, in rank order. What P0 to P3 mean: `.claude/atrio/PROFILE.md`, "What P0 to P3 mean". Sizes are S, M or L; estimates in a brief are in tokens, central and buffered
 (`board/decisions/2026-12-12-tokens-and-org-shape.md`).
 
 **In flight:**
