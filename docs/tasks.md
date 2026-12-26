@@ -103,7 +103,8 @@ before and after it where the answer says anything else, so that a version with 
 It holds no such line itself, and no other summary may have been shown after it. `directive` writes
 `<date>-directive-<name>.md`: a header (the word as typed, when, the prompt's id, a hash) and the summary unchanged.
 
-**The word** is the whole message: `ship it`, `do it`, `do this`, `do that`, or `ship` or `do` and the summary's name.
+**The word** is the whole message: `ship it`, `do it`, `do this`, `do that`, or `ship` or `do` and the summary's name, which only a title
+`Executive summary: <name>` gives.
 Capitals, a full stop, a comma, an exclamation mark, "ok", "yes" and "please" do not matter; with a question mark it is
 talk. It is typed after the summary's answer was
 finished. `ship it` and the word with the name count after questions in between; `do it`, `do this` and `do that` only

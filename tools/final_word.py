@@ -57,7 +57,7 @@ AUTHORS = "textAuthors"  # spans of a message's text blocks that another author 
 # a text block that the editor or the browser tool added, whole
 _ADDED = re.compile(r"\s*<(ide_[a-z_]+|browser_instruction)>.*</\1>\s*\Z", re.S)
 _SESSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*\Z")
-_PART = r"(?:executive[ \t]+summary|now[ \t]+what)\b"  # a summary's title, or its last part
+_PART = r"(?:executive[ \t]+summary|now[ \t]+what)(?![a-z0-9])"  # a summary's title, or its last part
 # What tells that a text is, or holds, an executive summary: a line whose first letters are those words. In a heading or
 # a bold line anything may follow; in a plain line only signs, or a colon, so that "Now what? We wait." stays talk. In
 # doubt it is a summary: that costs the CEO one line, the other mistake starts work that nobody wanted.
@@ -208,8 +208,8 @@ def _plain_words(text):
 
 def summary_name(summary):
     first = next((line for line in summary.split("\n") if line.strip()), "")
-    first = first.strip().lstrip("#>*_- \t").rstrip("*_ \t.")
-    return re.sub(r"(?i)\Aexecutive summary\b[*_ :\-]*", "", first).strip()
+    title = re.match(r"(?i)[#>*_ \t-]*executive[ \t]+summary[*_ \t]*:[*_ \t]*(.*)", first)
+    return title.group(1).rstrip("*_ \t.\r") if title else ""
 
 
 def whole(summary):

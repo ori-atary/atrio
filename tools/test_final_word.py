@@ -285,6 +285,24 @@ def test_the_name_counts_after_a_question(world, capsys):
     written(world, capsys, SHOWN, typed(15, "who?"), said(17, "The Team Lead."), typed(20, "do label the shelves"))
 
 
+@pytest.mark.parametrize("first", ["## What", "Label the shelves", "# Executive summary", "# Executive summary - Paint"])
+def test_without_a_title_that_gives_a_name_only_the_four_words_count(world, capsys, first):
+    text = first + "\nSomething.\n\n## Now what\nStart.\n"
+    world.put("papers/summary.md", text)
+    name = first.lstrip("# ").replace("Executive summary", "").lstrip(" -")
+    for words in ["do what", "ship " + name, "do " + name, "do", "ship"]:
+        refused(world, capsys, "no message of the CEO's", said(10, text), typed(20, words.strip()))
+    written(world, capsys, said(10, text), typed(20, "ship it"))
+    assert world.records()[0].name.endswith("-directive-summary.md")
+
+
+@pytest.mark.parametrize("title", ["# **Executive summary: Label the shelves**", "**Executive summary:** Label the shelves."])
+def test_the_name_of_a_title_marked_up_another_way(world, capsys, title):
+    text = SUMMARY.replace("# Executive summary: Label the shelves", title)
+    world.put("papers/summary.md", text)
+    written(world, capsys, said(10, text), typed(20, "do label the shelves"))
+
+
 # -- the time of typing --------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("record", [queued(8, "do it", 12), typed(8, "do it", timestamp=stamp(12))])
