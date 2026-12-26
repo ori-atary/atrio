@@ -1,9 +1,9 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-26, in the fresh window under 2.10.** What stood here before: this file at `10c5c8a6`. "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-26, for the second time that day.** What stood here before: this file at `02a01c5b`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. No helper and no background run is left.
+**The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. No helper and no background run is left, and nothing is half done.
 
 **First, without hurry: the missing parts of T-35** (the CTO's order, 2026-12-26), as a private file tickets/T-35.md, its path to the CTO, in the form of T-33.md and T-34.md there. Look at its size once more: T-18 and T-34 both came out larger than thought, so count by a program or a helper before you judge. The design: docs/consults/T-18.md, part D. Not begun.
 - Known for it: T-33 leaves to it a role page without the part "This project" (its own words would be lost); a project whose roleopt.json lacks the key words is an old one (T-40 stops there); an old project runs its own copy of the check until it is moved; the gauge takes a state file with the eleven old headings; the values stand in .claude/atrio/roles.json.
@@ -12,7 +12,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 
 **T-29 and T-33 are accepted,** design and full ticket. With the CEO: CEO-68 (suggestions off in this project), CEO-69 (six sentences of T-33). On a no to CEO-68, point 8 at the end of docs/consults/T-29.md says what goes out. Dictation is not what sets the mark for a message that was not typed (the CTO looked); a tapped suggestion fits, unproven. Later T-38 (after T-35) needs a design; it changes nothing in T-32.
 
-**T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is open since the CEO's yes to CEO-62 and comes after T-29.
+**T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is open since the CEO's yes to CEO-62 and was going to a worker of the Team Lead's.
 - When T-32 is merged: convention 11 and finding A21.
 - In no task yet: the prose of `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
 - What the week of real use shows may change it (CEO-54). **No release before T-35.**
@@ -58,6 +58,8 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - Next ids of mine, where an old thread goes on: `atrio-20261222-22/architect/234`, `seat/architect/93`. From the CTO `/cto/32` to `/cto/134` are handled.
 
 ## Lessons
+- What the CTO asks for "to make a ticket full" is worth one try on a made-up project: it found the missing `named` key, which no reading had. The script lies in this session's scratch folder only (`t33_trial.py`); write it anew, it is short.
+- A long command that mixes a commit with a search is taken for wildcard staging and refused. Commit in a command of its own.
 - A helper typed a refused command again in another spelling. Each brief now says: a refusal is an answer, use an allowed tool or leave it. I also told the CTO more than I had checked about it: try a report on the real case first.
 - A check that finds nothing is tried on a known-bad input first.
 - A scratch script gets a new name: an old one of the same name ran once.
