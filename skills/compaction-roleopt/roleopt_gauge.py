@@ -128,7 +128,7 @@ The post-tool hook waits, at most ENTRY_WAIT_S and before the state lock, only w
 not yet said and the old reading has not (await_entry); when the time runs out it keeps the old reading, logs
 `reading late` and says no line from the estimate. A refused call has no post-tool hook, so once gate 4 or 5 has
 refused, the pre-tool hook waits the same way, from ESTIMATE_LOW under a line on, and the refusal carries a line that
-the exact reading crosses (refused_line). The estimate rests only on a tail that reaches back past the
+a real reading crosses (refused_line). The estimate rests only on a tail that reaches back past the
 newest reply; where even the largest tail does not, every byte left unread is counted, so it errs high (_look). A fault
 in this reading falls back to the earlier one and logs one `reading fault` for the call.
 
@@ -2442,9 +2442,9 @@ def line_crossed(hook: Json, sid: str) -> bool:
 
 def refused_line(hook: Json, sid: str, why: str) -> str:
     """A refused call has no post-tool hook, where a line is said, so its refusal carries the line. The refusal `why` is
-    decided and saved before this. The call's own entry is waited for outside the state lock, and a line that the exact
-    reading crosses follows on a new line. With no line due the state stays as the refusal saved it. Whatever fails
-    here, `why` stands and a later hook says the line."""
+    decided and saved before this. The call's own entry is waited for outside the state lock, and a line that a real
+    reading crosses follows on a new line. With no line due, no wait that ran out and no fault in the reading, the
+    state stays as the refusal saved it. Whatever fails here, `why` stands and a later hook says the line."""
     try:
         late = await_entry(hook, sid, refused=True)
         if not late and not line_crossed(hook, sid):

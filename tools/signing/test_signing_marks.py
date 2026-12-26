@@ -849,3 +849,18 @@ def test_an_error_that_is_no_refusal_of_the_gauge_says_no_line(text):
                 b['content'] = text.replace('LINE', line)
     m = _marks(r)['5']
     assert m.verdict == sm.FAIL and 'its line is not in the transcript' in m.text, m.text
+
+
+@pytest.mark.parametrize('entry', [
+    {'type': 'attachment', 'attachment': {'type': 'queued_command', 'commandMode': 'prompt', 'prompt': 'LINE'}},
+    {'type': 'user', 'message': {'content': 'LINE'}},
+    {'type': 'user', 'message': {'content': [{'type': 'text', 'text': 'LINE'}]}}])
+def test_a_message_that_quotes_the_line_says_no_line(entry):
+    r = sc.run(refused_over='line quoted')
+    at = [i for i, e in enumerate(r.transcript) if 'toolu_quote' in json.dumps(e)]
+    assert len(at) == 1
+    said = json.loads(json.dumps(entry).replace('LINE', sm.TEXT_MARKERS['hand_over']))
+    r.transcript[at[0]] = {**r.transcript[at[0]], **said}
+    assert sm.TEXT_MARKERS['hand_over'] in sm.T(r.transcript, ()).text(at[0]), 'the entry has the line as a text'
+    m = _marks(r)['5']
+    assert m.verdict == sm.FAIL and 'its line is not in the transcript' in m.text, m.text
