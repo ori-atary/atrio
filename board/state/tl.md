@@ -3,7 +3,7 @@
 Written only by the TL, rewritten in place (STANDARD §8, and whenever it drifts); history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26 00:23 UTC: **`main` is green on all three systems (6c91bc32, T-12); handed over in place at 23:33 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. I may build a lane myself, in its worktree only, with a fresh reader for each head (CEO-37). The engine is not adopted. Seat generation 3.
+Last event covered: 2026-12-26 00:28 UTC: **`main` is green on all three systems (6c91bc32, T-12); handed over in place at 23:33 UTC.** The directive `board/decisions/2026-12-25-directive-atrio-2-10.md` rules: normal work goes through to the merge, ATRIO's own rules and releases need the CEO's second yes; finish what is in work. The new form is tickets: `board/tasks/TE-1/`, the order is `tasks:` in TE-1.md. I may build a lane myself, in its worktree only, with a fresh reader for each head (CEO-37). The engine is not adopted. Seat generation 3.
 
 **The hold on merges is off (`/cto/19`). The CEO is away. `.worktrees/t2-live` keeps an uncommitted probe that the guard does not let me delete (told to the CTO). The tickets: `board/tasks/`, the order in BACKLOG.md.**
 
@@ -29,7 +29,7 @@ Last event covered: 2026-12-26 00:23 UTC: **`main` is green on all three systems
 
 ## Work in flight (agent task ids, brief ids)
 - **T-6's merge run is on** (since 00:28 UTC, a background task of this window; 034b93d8). Look on `origin/main` before starting it again; then its ticket.
-- **T-7 was refused by GitHub's check at 00:22 UTC** (a new skip was not in `tools/test_known_skips.py`; `main` untouched). The line is in: `issue/T-7` 9ea6db97dc43d37a74bef6bc1d87123fc039b335, one reader a34953f25a540021a (`review-t7-last.md`); passed, merge it after T-6. Then its ticket (result; `built T-7 --went`; its open points went to the Architect, `T-8/tl/1`).
+- **T-7 was refused by GitHub's check at 00:22 UTC** (a new skip was not in `tools/test_known_skips.py`; `main` untouched). The line is in: `issue/T-7` 9ea6db97dc43d37a74bef6bc1d87123fc039b335, passed (on record): merge it after T-6. Then its ticket (result; `built T-7 --went`; its open points went to the Architect, `T-8/tl/1`).
 - Later: PR 14's merge run (its verdict stands); PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (correct its text on the worktree removal).
 - Not started, only when the CTO says so: PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; brief 6's "Left for the backlog"; old worktrees. A signing run: `<scratchpad>/signing-prep.md`.
 
