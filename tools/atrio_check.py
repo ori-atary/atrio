@@ -64,6 +64,7 @@ Exit codes: 0 every check passed, 1 one or more failed, 2 usage error. (`--caps`
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -101,7 +102,9 @@ NOT_CHECKED = ("Not checked: that the harness runs any hook; that a role skill's
 NOT_CANON = "a hook this check did not write: read it yourself"
 COPY_DIR = ".claude/atrio/tools"  # where /atrio puts the copy in an adopting project
 GUARD = "atrio_guard.py"
-UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py")
+UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py", "atrio_asks.py",
+        "atrio_log.py", "atrio_tasks.py", "record_review.py", "atrio_spend.py", "atrio_meeting.py")
+RECORD, STANDARD = "upstream.json", "STANDARD.md"  # /atrio's record beside the copy; the standard, one folder above
 ROLE_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task|SendMessage"
 HOOK = '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/%s" %s || exit 2'
 ROLE_HOOKS = ("hooks:\n"
@@ -319,6 +322,27 @@ def _hook_lines(rep, project, rel, roles, before):
                  extra=", ".join(disabled))
 
 
+def _standard_line(rep, project, folder):
+    """The project's own standard against the copy's record. No line where no such record lies beside the guard."""
+    record = _read_json(os.path.join(project, *folder.split("/"), RECORD))
+    if not isinstance(record, dict):
+        return
+    what = "the project's own copy of the standard"
+    path = os.path.join(project, *folder.split("/")[:-1], STANDARD)
+    rules = record.get("rules")
+    if not isinstance(rules, dict) or STANDARD not in rules:
+        rep.add(what, PRESENT if os.path.isfile(path) else ABSENT, True,
+                "not in the record: the project was set up before the standard was copied into it")
+        return
+    try:
+        with open(path, "rb") as handle:
+            same = hashlib.sha256(handle.read().replace(b"\r\n", b"\n")).hexdigest() == rules[STANDARD]
+    except OSError:
+        rep.add(what, ABSENT, False)
+        return
+    rep.add(what, PRESENT, same, "equals its record" if same else "differs from its record")
+
+
 def check(project, scratch, before=False):
     """Run every check on `project`; return a Report. Writes only under `scratch`."""
     rep = Report()
@@ -343,12 +367,13 @@ def check(project, scratch, before=False):
         rep.add(".claude/atrio.json", PRESENT, True)
     roles = sorted(config["write_allowlist"]) if config and isinstance(config.get("write_allowlist"), dict) else []
 
-    # -- the copy: the five files as one unit, beside the guard the canonical hook names
+    # -- the copy: its files as one unit, beside the guard the canonical hook names
     rel = guard_rel(project)
     folder = rel.rsplit("/", 1)[0]
     for name in UNIT:
         rep.add_flag("%s", os.path.isfile(os.path.join(project, *folder.split("/"), name)), PRESENT, ABSENT,
                      names=(folder + "/" + name,))
+    _standard_line(rep, project, folder)
     _hook_lines(rep, project, rel, roles, before)
 
     # -- the probe: the guard script is run in a scratch folder, as a hook runs it

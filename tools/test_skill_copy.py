@@ -7,6 +7,7 @@ names the guard. This test fails when the two differ, compared with CRLF folded 
 either), and when the skill's folder holds anything but the unit.
 """
 import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,16 @@ HOME = REPO / "tools"
 COPY = REPO / "skills" / "atrio" / "tools"
 UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py", "atrio_asks.py",
         "atrio_log.py", "atrio_tasks.py", "record_review.py", "atrio_spend.py", "atrio_meeting.py")
+
+
+sys.path[:0] = [str(HOME), str(REPO / "skills" / "atrio")]
+import atrio_adopt  # noqa: E402
+import atrio_check  # noqa: E402
+
+
+def test_the_copy_the_setup_check_and_this_test_name_the_same_files():
+    assert atrio_adopt.UNIT == UNIT
+    assert atrio_check.UNIT == UNIT
 
 
 def folded(path):
