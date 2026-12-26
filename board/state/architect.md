@@ -5,9 +5,11 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. No helper and no background run is left.
 
-**First: what T-33 needs to be full** (the CTO's order, 2026-12-26: Today, `area`, `not`, Proof, Out of scope), while T-32 is being built. As a private file, `tickets/T-33.md`, its path to the CTO.
+**First: T-29's design is mended** after the Team Lead's four trials (`board/tasks/TE-1/T-29.md`, "The four trials"; the CTO's order, before T-33). In it: the time of typing, `/clear`. Still to come: a suggestion that was taken over. Seen: the VS Code panel gives it no mark at all (its script, 2.1.354), its setting `promptSuggestions` is for the whole machine, suggestions are recorded nowhere; the phone marks some messages as not typed (26 of 204, one a "ship it"). The CTO needs for the CEO: this project alone or the whole machine, what is lost, a way without a setting.
 
-**T-29 is designed and accepted** (`docs/consults/T-29.md`; CEO-63 is a yes and is in the text). The Team Lead begins with its four trials; if one fails, the design comes back to me.
+**Then: what T-33 needs to be full** (the CTO's order, 2026-12-26: Today, `area`, `not`, Proof, Out of scope), while T-32 is being built. As a private file, `tickets/T-33.md`, its path to the CTO. Tried on a made-up project (`demo`, board `journal`, branch `trunk`): our own pages, filled, pass the check before arming and `arm`; it needs `copy`, `roles`, `board` and the gauge's hooks in this order. Not delivered to a project, though the pages name it: `docs/merge-tool.md`.
+
+**T-29 is designed and accepted** (`docs/consults/T-29.md`; CEO-63 is a yes and is in the text). The task waits for the mended design.
 
 **T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is open since the CEO's yes to CEO-62 and comes after T-29.
 - When T-32 is merged: convention 11 and finding A21. Before T-33 is taken: the list of lines in our role pages that are true only here. When T-34 is near: its area with the names of the tests.
