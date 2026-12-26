@@ -3,6 +3,8 @@
 One line for each epic and for each task without one, in the order in which they are taken. The tasks of an epic stand in the epic. Written by the CTO. The older finds, not yet tickets, are in `board/BACKLOG.md`.
 
 - T-24 the merge tool can use a read-only key
+- T-31 the name map's test holds the end of a record's name (the small task that T-9 waits for)
+- T-21 old working copies and branches are cleared away (the regular cleanup)
 - TE-1 ATRIO 2.10
 
 After 2.10:
@@ -11,7 +13,6 @@ After 2.10:
 - T-30 who builds better, the Team Lead on Opus or a worker on Sonnet
 - T-26 two small points in the gauge from the hand-over's readers
 - T-28 the gauge speaks after a command that failed
-- T-21 old working copies and branches are cleared away
 
 Left 2.10 on 2026-12-25; each comes back only if it was missed in real use. They stay in this list because each ticket must be in one; none is full, so nobody can take one:
 
