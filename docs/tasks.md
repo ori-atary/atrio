@@ -88,9 +88,9 @@ all is as above. A value that is no day is refused, never read as absent. What w
   look at it.
 
 ```
-python tools/final_word.py directive <summary file>
-python tools/final_word.py directive <summary file> --meeting [--folder DIR] [--session ID]
-python tools/final_word.py answer "<the question>"
+<python> -I tools/final_word.py directive <summary file>
+<python> -I tools/final_word.py directive <summary file> --meeting [--folder DIR] [--session ID]
+<python> -I tools/final_word.py answer "<the question>"
 ```
 
 The CTO runs it in their own window, right after the word. It reads what the CEO typed from that window's own
@@ -103,10 +103,12 @@ It holds no such line itself, and no other summary may have been shown after it.
 `<date>-directive-<name>.md`: a header (the word as typed, when, the prompt's id, a hash) and the summary unchanged.
 
 **The word** is the whole message: `ship it`, `do it`, `do this`, `do that`, or `ship` or `do` and the summary's name.
-Capitals, a full stop, a comma, "ok", "yes" and "please" do not matter. It is typed after the summary's answer was
+Capitals, a full stop, a comma, an exclamation mark, "ok", "yes" and "please" do not matter; with a question mark it is
+talk. It is typed after the summary's answer was
 finished. `ship it` and the word with the name count after questions in between; `do it`, `do this` and `do that` only
 as the CEO's next message. A message marked as suggested or not typed is refused. Outside the terminal it also wants
-`"promptSuggestionEnabled": false` in the project's `.claude/settings.json`, because there a suggestion that was taken
+`"promptSuggestionEnabled": false` in the project's `.claude/settings.json`, or with `--meeting` in that of the
+meeting's folder, because there a suggestion that was taken
 over is not marked.
 
 **An answer** is the CEO's next message after a question that stands word for word, as a whole sentence, in the last
@@ -115,7 +117,8 @@ as not typed counts, and the record says so.
 
 Named limits. After `/clear` the summary is shown again. The hash shows a changed record, not one that was made up
 whole, and a shell can write any file: this stops slips. A `made:` written by hand into the past is believed. A later
-version of a summary is known only by its title or its `Now what`. A word stays good although a later message takes it back. The marks of a transcript are not
+version of a summary is known only by its title or its `Now what`. A word stays good although a later message takes it
+back: the program prints what the CEO typed after the word, and the CTO reads it before going on. The marks of a transcript are not
 in Claude Code's docs (`docs/harness-facts.md`): when they change, every word is refused, and the way back is to take
 the key out. `final_word.py` is not among the files that `/atrio` copies into another project.
 

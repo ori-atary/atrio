@@ -13,10 +13,13 @@ that nobody wanted:
   - the summary stands whole in one answer in the chat, equal but for blanks, set off from other words by lines `---`,
     and no other summary was shown since. A summary is told by a title `Executive summary` or by its part `Now what`;
   - the word is a message marked as typed by a person, not marked as suggested or not typed, and where the mark cannot
-    tell a taken-over suggestion apart, the project's .claude/settings.json switches suggestions off;
+    tell a taken-over suggestion apart, the .claude/settings.json of the project, or with --meeting of the meeting's
+    folder, switches suggestions off;
   - the whole message is `ship it`, `do it`, `do this`, `do that`, or `ship`/`do` and the summary's name, with
-    "ok", "yes", "please" and a full stop or comma; what the editor adds by itself is left out;
+    "ok", "yes", "please" and a full stop, comma or exclamation mark; what the editor adds by itself is left out;
   - it was typed after the summary's answer was finished; `do it`, `do this`, `do that` as the next message.
+
+What the CEO typed after the word is printed for the CTO to read, and not recorded: with --meeting the CTO never saw it.
 
 `answer` records the CEO's next message after the question, unchanged, as `<date>-answer-<question>.md`. It shows that
 the message came from the CEO, not that it was clear.
@@ -160,7 +163,7 @@ def own_transcript():
 
 
 def meeting_transcripts(project, folder, session):
-    """The transcripts of the meeting window's folder: all of them, or the one `session` names."""
+    """(the meeting window's folder, its transcripts: all of them, or the one `session` names)."""
     folder = os.path.realpath(folder or os.path.join(os.path.expanduser("~"), "atrio-meetings",
                                                      os.path.basename(os.path.realpath(project))))
     mark = atrio_meeting._mark(folder)
@@ -172,14 +175,14 @@ def meeting_transcripts(project, folder, session):
         found = [p for p in found if os.path.basename(p) == session + ".jsonl"]
     if not found:
         raise Refusal("no transcript of %s is there" % ("the session %s" % session if session else "a meeting"))
-    return found
+    return folder, found
 
 
 # ------------------------------------------------------------------------------------------ the summary and the word
 
 
 def _plain_words(text):
-    return " ".join(text.split()).casefold().rstrip(" .,")
+    return " ".join(text.split()).casefold().rstrip(" .,!")
 
 
 def summary_name(summary):
@@ -199,8 +202,8 @@ def said_word(message, name):
     """"any" (counts while no other summary is shown), "next" (only as the next message), "more" (the word and
     something besides), or None."""
     text = _plain_words(message.text)
-    text = text[re.match(r"(?:%s[ .,]*)*" % _SMALL, text).end():]
-    core = re.sub(r"(?:[ .,]*\b%s)*[ .,]*\Z" % _SMALL, "", text)
+    text = text[re.match(r"(?:%s[ .,!]*)*" % _SMALL, text).end():]
+    core = re.sub(r"(?:[ .,!]*\b%s)*[ .,!]*\Z" % _SMALL, "", text)
     name = _plain_words(name)
     named = ["ship " + name, "do " + name] if name else []
     words = {w: "any" for w in ["ship it"] + named}
@@ -210,9 +213,9 @@ def said_word(message, name):
     return "more" if any(re.match(re.escape(w) + r"(?!\w)", text) for w in words) else None
 
 
-def suggestions_off(project):
+def suggestions_off(window_folder):
     try:
-        with open(os.path.join(project, ".claude", "settings.json"), encoding="utf-8-sig") as handle:
+        with open(os.path.join(window_folder, ".claude", "settings.json"), encoding="utf-8-sig") as handle:
             data = json.load(handle)
     except (OSError, ValueError, RecursionError):
         return False
@@ -240,8 +243,13 @@ def open_showings(answers, summary):
     return still
 
 
-def the_word(answers, messages, summary, project):
-    """The message that is the CEO's final word on `summary`, or a Refusal that says what is missing."""
+def _when(message):
+    return message.typed or message.recorded
+
+
+def the_word(answers, messages, summary, window_folder):
+    """(the message that is the CEO's final word on `summary`, what the CEO typed after it), or a Refusal that says
+    what is missing. `window_folder` is where the window runs whose transcript this is: its settings count."""
     showings = open_showings(answers, summary)
     if not messages:
         raise _none_typed()
@@ -269,12 +277,12 @@ def the_word(answers, messages, summary, project):
                      "for `ship it`")
         elif message.marks:
             fault = "it is marked as not typed (%s): ask the CEO to type the word" % ", ".join(message.marks)
-        elif not message.terminal and not suggestions_off(project):
+        elif not message.terminal and not suggestions_off(window_folder):
             fault = ('outside the terminal a suggestion that was taken over cannot be told from typed text, unless '
-                     '.claude/settings.json holds "%s": false; that line is set in an /atrio window, on the CEO\'s '
-                     'yes' % SUGGESTIONS)
+                     '.claude/settings.json in %s holds "%s": false; that line is set only on the CEO\'s yes'
+                     % (window_folder, SUGGESTIONS))
         if fault is None:
-            return message
+            return message, [m for m in messages if _when(m) and _when(m) > message.typed]
         why = why or fault
     raise Refusal(why or "no message of the CEO's is the final word (ship it, do it, do this, do that, or ship or do "
                          "and the summary's name): ask once for it")
@@ -368,10 +376,11 @@ def directive(project, summary_file, meeting=False, folder=None, session=None):
         raise Refusal("the summary holds a line `---`, which marks its end in the chat: take that line out, show it "
                       "again and ask for the final word")
     if not meeting:
-        message = the_word(*read_session(own_transcript()), summary, project)
+        message, later = the_word(*read_session(own_transcript()), summary, project)
     else:
         fit = []
-        for path in meeting_transcripts(project, folder, session):
+        folder, transcripts = meeting_transcripts(project, folder, session)
+        for path in transcripts:
             read = read_session(path)
             if any(whole(summary).search(a.text) for a in read[0]):
                 fit.append((os.path.basename(path)[:-len(".jsonl")], read))
@@ -381,8 +390,8 @@ def directive(project, summary_file, meeting=False, folder=None, session=None):
         if len(fit) > 1:
             raise Refusal("more than one meeting showed this summary: name one with --session, of %s"
                           % ", ".join(n for n, _ in fit))
-        message = the_word(*fit[0][1], summary, project)
-    return write_record(project, "directive", summary_name(summary), summary, message)
+        message, later = the_word(*fit[0][1], summary, folder)
+    return write_record(project, "directive", summary_name(summary), summary, message), later
 
 
 def answer(project, question):
@@ -419,10 +428,11 @@ def main(argv=None):
     try:
         if not project or not os.path.isdir(project):
             raise Refusal("no project folder found")
+        later = []
         if args.command == "answer":
             path = answer(project, args.question)
         else:
-            path = directive(project, args.summary, args.meeting, args.folder, args.session)
+            path, later = directive(project, args.summary, args.meeting, args.folder, args.session)
     except (Refusal, atrio_tasks.Stop) as refusal:
         print("REFUSED: %s" % refusal, file=sys.stderr)
         return EXIT_REFUSED
@@ -430,6 +440,12 @@ def main(argv=None):
         print("ERROR: %s" % exc, file=sys.stderr)
         return EXIT_ERROR
     print("written, not committed: %s" % path)
+    if later:
+        print("\nThe CEO typed this after the word: read this before you go on. It is not in the record.")
+        for message in sorted(later, key=_when):
+            print("\n%s" % "\n".join("  " + atrio_tasks.visible(line) for line in message.text.split("\n")))
+            if message.extra:
+                print("  (and something that is no text)")
     return EXIT_OK
 
 

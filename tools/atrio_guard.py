@@ -230,7 +230,7 @@ def _refuse_directive(config, rel):
         return
     if final_word_day(config) is None:
         return
-    raise Refuse("%s is a directive, which nobody writes by hand: after the CEO's final word run `python "
+    raise Refuse("%s is a directive, which nobody writes by hand: after the CEO's final word run `<python> -I "
                  "tools/final_word.py directive <summary file>`, which writes it from what the CEO typed" % rel)
 
 

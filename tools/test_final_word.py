@@ -2,6 +2,7 @@
 import json
 import shutil
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -154,19 +155,19 @@ def test_the_record_holds_the_summary_unchanged_and_the_word_as_typed(world, cap
 
 @pytest.mark.parametrize("words", ["ship it", "SHIP IT", "Ship it.", "ok, ship it", "Yes. Ship it, please.",
                                    "please do it", "do this", "Do that.", "ship Label the shelves",
-                                   "do label the shelves", "ok ship it\n"])
+                                   "do label the shelves", "ok ship it\n", "Ship it!", "ok! ship it!!", "Yes! Do it."])
 def test_the_contract_words_pass(world, capsys, words):
     written(world, capsys, SHOWN, typed(20, words))
 
 
 @pytest.mark.parametrize("words", ["maybe we should do this", "do not ship it", "sounds good", "yes", "ok",
                                    "ship this", "ship Label the floor", "lets ship it", "shipit",
-                                   "<pasted_content>ship it</pasted_content>", "/ship it"])
+                                   "<pasted_content>ship it</pasted_content>", "/ship it", "!ship it", "ok? ship it"])
 def test_talk_is_no_word(world, capsys, words):
     refused(world, capsys, "no message of the CEO's", SHOWN, typed(20, words))
 
 
-@pytest.mark.parametrize("words", ["Ship it. But leave out the second point.", "ship it?", "do it, and paint too",
+@pytest.mark.parametrize("words", ["Ship it. But leave out the second point.", "ship it?", "ship it?!", "ship it!?", "do it, and paint too",
                                    "ship it\n<pasted_content>and the walls</pasted_content>"])
 def test_more_in_the_message_is_no_word_for_the_summary_as_it_stands(world, capsys, words):
     refused(world, capsys, "there is more in the message", SHOWN, typed(20, words))
@@ -393,7 +394,15 @@ def test_a_directive_is_never_replaced(world, capsys):
 def meeting(world, tmp_path):
     folder = tmp_path / "meeting"
     atrio_meeting.open_folder(str(world.root), str(folder))
+    suggestions_off_in(folder)
     return folder
+
+
+def suggestions_off_in(folder):
+    """As a meeting's folder will be once atrio_meeting.py writes the key too."""
+    place = folder / ".claude" / "settings.json"
+    place.write_text(json.dumps({**json.loads(place.read_text(encoding="utf-8")), "promptSuggestionEnabled": False}),
+                     encoding="utf-8")
 
 
 def in_meeting(world, capsys, folder, *more):
@@ -407,6 +416,34 @@ def test_the_word_of_the_meeting_window(world, capsys, meeting):
     world.transcript([SHOWN, typed(20, "ship it")], session="m2", cwd=meeting)
     code, out = in_meeting(world, capsys, meeting)
     assert code == 0 and len(world.records()) == 1, out
+
+
+def test_in_the_meeting_its_own_folders_setting_counts(world, capsys, meeting):
+    place = meeting / ".claude" / "settings.json"
+    held = json.loads(place.read_text(encoding="utf-8"))
+    for value in (None, True):
+        place.write_text(json.dumps({**held, "promptSuggestionEnabled": value}), encoding="utf-8")
+        world.transcript([SHOWN, typed(20, "ship it")], cwd=meeting)
+        code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"), "--meeting",
+                              "--folder", str(meeting))
+        assert code == 2 and "suggestion" in out and str(meeting) in out and world.records() == [], out
+    world.transcript([SHOWN, typed(20, "ship it", entry="cli")], cwd=meeting)
+    code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"), "--meeting",
+                          "--folder", str(meeting))
+    assert code == 0, out
+
+
+def test_what_the_ceo_typed_after_the_word_is_shown_and_not_recorded(world, capsys):
+    code, out = directive(world, capsys, typed(5, "Think of the roof."), SHOWN, typed(20, "ship it"),
+                          typed(25, "no, wait"), said(26, "I wait."), queued(30, "the walls\nfirst", 31))
+    assert code == 0 and "read this before you go on" in out, out
+    assert "no, wait" in out and "the walls\n" in out and "first" in out and "roof" not in out
+    [path] = world.records()
+    assert "wait" not in path.read_text(encoding="utf-8")
+
+
+def test_nothing_after_the_word_and_nothing_is_said_of_it(world, capsys):
+    assert "read this" not in directive(world, capsys, SHOWN, typed(20, "ship it"))[1]
 
 
 def test_two_meetings_that_could_fit_are_named_and_one_is_chosen(world, capsys, meeting):
@@ -432,7 +469,7 @@ def test_the_meetings_folder_by_default(world, capsys, monkeypatch, tmp_path):
     for name in ("HOME", "USERPROFILE"):
         monkeypatch.setenv(name, str(tmp_path / "home"))
     folder = tmp_path / "home" / "atrio-meetings" / "project"
-    atrio_meeting.open_folder(str(world.root))
+    suggestions_off_in(Path(atrio_meeting.open_folder(str(world.root))))
     world.transcript([SHOWN, typed(20, "ship it")], session="m1", cwd=folder.resolve())
     code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"), "--meeting")
     assert code == 0, out
