@@ -1595,6 +1595,26 @@ def test_an_epic_from_the_day_on_wants_the_record(world, capsys, when):
     assert check(world, capsys)[0] == 0, check(world, capsys)[1]
 
 
+def test_an_answer_alone_brings_in_no_epic_and_changes_one(world, capsys):
+    """The question of an answer is the role's own text, so an epic's words there are not the CEO's."""
+    reply = record().replace("kind: directive", "kind: answer")
+    put_record(world, text=reply)
+    world.put("TE-1/TE-1.md", epic(made=DAY, approved=RECORD))
+    world.put("TE-1/T-1.md", task())
+    with_key(world)
+    code, out = check(world, capsys)
+    assert code == 1 and "TE-1: approved:" in out and "records an answer" in out, out
+    world.commit()
+    before = files(world)
+    code, out = run(world, capsys, "new", "epic", "Shelves", "--approved", RECORD)
+    assert code == 1 and "records an answer" in out and files(world) == before, out
+    world.put("single/T-2.md", task("T-2", helps="none", made=DAY, **{"from": RECORD}))  # a clear answer may bring a task
+    assert "T-2: from" not in check(world, capsys)[1]
+    put_record(world, "2026-06-03-directive-paint.md", record("# Executive summary: Paint\n\n## Now what\nPaint.\n"))
+    world.put("TE-1/TE-1.md", epic(made=DAY, approved="[2026-06-03-directive-paint.md, %s]" % RECORD))
+    assert check(world, capsys)[0] == 0, check(world, capsys)[1]
+
+
 @pytest.mark.parametrize("text, why", [
     (record().replace("in a minute", "in an hour"), "its hash is not that of its text"),
     (record().replace("by: final_word.py\n", ""), "not written by final_word.py"),

@@ -10,8 +10,8 @@ Usage, in the main checkout, by the CTO's window:
 the word as typed, its time, the prompt's id and a hash of the summary. It wants all of this, read from the window's
 own transcript, and in doubt it writes nothing, because a wrong no costs the CEO one line and a wrong yes starts work
 that nobody wanted:
-  - the summary stands whole in one answer in the chat, equal but for blanks, and no other summary was shown since. A
-    summary is told by a title `Executive summary` or by its part `Now what`;
+  - the summary stands whole in one answer in the chat, equal but for blanks, set off from other words by lines `---`,
+    and no other summary was shown since. A summary is told by a title `Executive summary` or by its part `Now what`;
   - the word is a message marked as typed by a person, not marked as suggested or not typed, and where the mark cannot
     tell a taken-over suggestion apart, the project's .claude/settings.json switches suggestions off;
   - the whole message is `ship it`, `do it`, `do this`, `do that`, or `ship`/`do` and the summary's name, with
@@ -58,6 +58,7 @@ _MARKED_UP = r"(?:#{1,6}[ \t]*|\*\*|__)(?:[0-9]+[.)][ \t]*)?"
 _SUMMARY = re.compile(r"(?im)^[ \t>]*(?:[-*+][ \t]+)?(?:%(m)sexecutive summary\b|executive summary[ \t]*:|"
                       r"(?:%(m)s)?now what(?:\*\*|__)?[ \t]*(?::|\r?$))" % {"m": _MARKED_UP})
 _SMALL = r"(?:ok|yes|please)\b"
+_EDGE = r"^[ \t]*---[ \t]*$"  # the line that sets a summary off from other words in an answer
 
 # done: when the answer's last block was written; typed: when the CEO typed; None where the transcript does not say
 Answer = collections.namedtuple("Answer", "text done")
@@ -188,8 +189,10 @@ def summary_name(summary):
 
 
 def whole(summary):
-    """The pattern of the summary standing whole in an answer: from the start of a line to the end of one."""
-    return re.compile(r"(?:\A|(?<=\n))[ \t]*" + r"\s+".join(map(re.escape, summary.split())) + r"[ \t]*(?=\n|\Z)")
+    """The pattern of the summary standing whole in an answer, between lines `---` or the answer's own ends. Without
+    such an edge a later version with only a line added would pass for this one, and the word would lose that line."""
+    return re.compile(r"(?:\A|%s)\s*" % _EDGE + r"\s+".join(map(re.escape, summary.split())) + r"\s*(?:%s|\Z)" % _EDGE,
+                      re.M)
 
 
 def said_word(message, name):
@@ -227,8 +230,8 @@ def open_showings(answers, summary):
     pattern = whole(summary)
     shown = [n for n, a in enumerate(answers) if pattern.search(a.text)]
     if not shown:
-        raise Refusal("the summary's text stands whole in no answer in the chat: show it whole there, then ask for "
-                      "the final word")
+        raise Refusal("the summary's text stands whole in no answer in the chat, set off by a line `---` before and "
+                      "after it: show it so, then ask for the final word")
     last_other = max((n for n, a in enumerate(answers) if _SUMMARY.search(pattern.sub("", a.text))), default=-1)
     still = [answers[n] for n in shown if n > last_other and answers[n].done]
     if not still:
@@ -361,6 +364,9 @@ def directive(project, summary_file, meeting=False, folder=None, session=None):
     if not _SUMMARY.search(summary):
         raise Refusal("the file is no executive summary: it has a title `Executive summary: <name>` or a part "
                       "`Now what`, so that a later one is known as another")
+    if re.search(_EDGE, summary, re.M):
+        raise Refusal("the summary holds a line `---`, which marks its end in the chat: take that line out, show it "
+                      "again and ask for the final word")
     if not meeting:
         message = the_word(*read_session(own_transcript()), summary, project)
     else:
@@ -370,7 +376,8 @@ def directive(project, summary_file, meeting=False, folder=None, session=None):
             if any(whole(summary).search(a.text) for a in read[0]):
                 fit.append((os.path.basename(path)[:-len(".jsonl")], read))
         if not fit:
-            raise Refusal("the summary's text stands whole in no answer of a meeting window: show it whole there")
+            raise Refusal("the summary's text stands whole in no answer of a meeting window, set off by a line `---` "
+                          "before and after it: show it so there")
         if len(fit) > 1:
             raise Refusal("more than one meeting showed this summary: name one with --session, of %s"
                           % ", ".join(n for n, _ in fit))

@@ -426,9 +426,10 @@ def read_record(text):
     return fields, body
 
 
-def record_of(project, name):
+def record_of(project, name, directive=False):
     """(the text of the record `name`, None), or (None, why it is no record of the CEO's word). A record lies in the
-    records' decisions folder: that is where the guard lets nobody write one by hand."""
+    records' decisions folder: that is where the guard lets nobody write one by hand. With `directive` only the final
+    word on a summary counts: the question of an answer is the role's own text."""
     path = next((p for p in _approval_paths(project, name) if os.path.isfile(p)), None)
     if path is None:
         return None, "there is no file %s" % name
@@ -442,6 +443,8 @@ def record_of(project, name):
     except (OSError, UnicodeError) as exc:
         return None, "%s cannot be read as UTF-8 text (%s)" % (name, type(exc).__name__)
     fields, body = read_record(text)
+    if fields is not None and directive and fields.get("kind") != "directive":
+        return None, "%s records an answer, not the final word on a summary" % name
     return (None, "%s %s" % (name, body)) if fields is None else (body, None)
 
 
@@ -488,9 +491,9 @@ def _approval_faults(project, ticket, day=None):
         except (OSError, UnicodeError) as exc:
             out.append(("approved", "%s cannot be read as UTF-8 text (%s)" % (name, type(exc).__name__)))
     if not out and _asked(day, ticket):
-        records = [record_of(project, name) for name in names]
-        texts = [body for body, _ in records if body is not None]  # the epic's words count only from these
-        if not texts:
+        texts = [body for body, _ in (record_of(project, name) for name in names) if body is not None]
+        records = [record_of(project, name, directive=True) for name in names]  # an answer may change one, never bring it
+        if all(body is None for body, _ in records):
             out.append(("approved", "no file there is a record of the CEO's final word (%s writes one): %s"
                         % (RECORD_BY, "; ".join(why for _, why in records))))
     if out or ticket.private:
@@ -1427,7 +1430,7 @@ def new(project, folder, kind, title, epic=None, approved=None):
     if approved:
         name, text = _find_approval(project, approved)
         if asked:
-            body, why = record_of(project, name)
+            body, why = record_of(project, name, directive=True)
             if body is None:
                 raise Stop("an epic enters only on the CEO's final word: %s; nothing was written" % why)
             text = body

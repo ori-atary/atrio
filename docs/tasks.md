@@ -77,8 +77,9 @@ A project asks for it with one key in `.claude/atrio.json`, `"final_word_from": 
 all is as above. A value that is no day is refused, never read as absent. What was made before that day, by its
 `made:`, stays as it was; a ticket without a readable `made:` is asked. From that day on:
 
-- an epic's `approved:` names a record that `tools/final_word.py` wrote into `<board>/decisions/`, with a right hash,
-  and its objective and key results stand word for word in such a record (other files may be listed beside it);
+- an epic's `approved:` names a directive that `tools/final_word.py` wrote into `<board>/decisions/`, with a right
+  hash. Its objective and key results stand word for word in a record of that program: the directive, or an answer
+  listed beside it. An answer alone brings in no epic, because its question is the role's own text;
 - a task without an epic says what it comes from, in `from:`: such a record (its file name), or
   `repair: <what was promised>`. `queue` shows a repair in brackets after the title, so that the CEO sees what came in
   without their word. No program can judge whether it is one;
@@ -96,8 +97,9 @@ The CTO runs it in their own window, right after the word. It reads what the CEO
 transcript, or with `--meeting` from the meeting window's (`docs/meeting.md`), and writes nothing when in doubt.
 
 **A summary** is a text with a title `Executive summary: <name>` or a part `Now what` (a heading, a bold line or
-`Now what:`). The file's text must stand whole in one answer in the chat, equal but for blanks, from the start of a
-line to the end of one, and no other summary may have been shown after it. `directive` writes
+`Now what:`). The file's text must stand whole in one answer in the chat, equal but for blanks, with a line `---`
+before and after it where the answer says anything else, so that a version with only a line added is another summary.
+It holds no such line itself, and no other summary may have been shown after it. `directive` writes
 `<date>-directive-<name>.md`: a header (the word as typed, when, the prompt's id, a hash) and the summary unchanged.
 
 **The word** is the whole message: `ship it`, `do it`, `do this`, `do that`, or `ship` or `do` and the summary's name.
@@ -113,8 +115,7 @@ as not typed counts, and the record says so.
 
 Named limits. After `/clear` the summary is shown again. The hash shows a changed record, not one that was made up
 whole, and a shell can write any file: this stops slips. A `made:` written by hand into the past is believed. A later
-version of a summary is known only by its title or its `Now what`, and one that only adds lines around the old text
-still holds the old one. A word stays good although a later message takes it back. The marks of a transcript are not
+version of a summary is known only by its title or its `Now what`. A word stays good although a later message takes it back. The marks of a transcript are not
 in Claude Code's docs (`docs/harness-facts.md`): when they change, every word is refused, and the way back is to take
 the key out. `final_word.py` is not among the files that `/atrio` copies into another project.
 

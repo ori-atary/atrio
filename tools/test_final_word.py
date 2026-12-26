@@ -65,7 +65,7 @@ def queued(at_, text, delivered, kind="human", **more):
             "attachment": attachment}
 
 
-SHOWN = said(10, "I believe I understand.\n\n" + SUMMARY + "\nShall we do this?")
+SHOWN = said(10, "I believe I understand.\n\n---\n\n" + SUMMARY + "\n---\n\nShall we do this?")
 
 
 # -- the project ---------------------------------------------------------------------------------------------------
@@ -234,6 +234,22 @@ def test_another_summary_in_between(world, capsys, second):
 def test_an_answer_that_is_no_summary_and_the_same_one_again(world, capsys):
     written(world, capsys, SHOWN, typed(12, "and the walls?"), said(14, "Now what? The walls wait."),
             said(16, SUMMARY), typed(20, "ship it"))
+
+
+@pytest.mark.parametrize("more", ["The report is left out.", "- The report is left out.", "**Later:** the report."])
+def test_a_version_with_only_a_line_added_is_another_summary(world, capsys, more):
+    longer = "---\n\n" + SUMMARY + "\n" + more + "\n\n---\n\nLike this?"
+    refused(world, capsys, "another summary was shown after this one", SHOWN, said(15, longer), typed(20, "ship it"))
+    refused(world, capsys, "stands whole in no answer", said(15, longer), typed(20, "ship it"))
+    refused(world, capsys, "stands whole in no answer", said(15, SUMMARY + "\n" + more), typed(20, "ship it"))
+    refused(world, capsys, "stands whole in no answer", said(15, more + "\n\n" + SUMMARY), typed(20, "ship it"))
+    written(world, capsys, said(15, SUMMARY + "\n---\n" + more), typed(20, "ship it"))
+
+
+def test_a_summary_that_holds_the_line_that_ends_it_is_refused(world, capsys):
+    text = SUMMARY.replace("## So what", "---\n\n## So what")
+    world.put("papers/summary.md", text)
+    refused(world, capsys, "a line `---`", said(10, text), typed(20, "ship it"))
 
 
 def test_a_file_that_is_no_summary_is_refused(world, capsys):
