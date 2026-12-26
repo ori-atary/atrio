@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2026-12-26, 16:37, after the switch to the new words was accepted. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2026-12-26, 19:23, after the first task for other projects was accepted. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -55,10 +55,10 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - The Team Lead may build, the CTO may keep the CEO's page and this file, and further Team Leads can be opened: the lines are in; the first two were seen live, a further Team Lead not yet.
 
 **In work**
-- On `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6). The shorter hand-over (T-7) is on `main` too. All are switched on with the new words. The live test of the hand-over (T-8) ran once: 23 of 24 checks, one late line; T-27 has mended it, and the second run passed all 24. On `main`: the tests that know both texts (T-25).
+- On `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6, achieved: the first risky merge had both). The shorter hand-over (T-7) is on `main` too. All are switched on with the new words. The live test of the hand-over (T-8) ran once: 23 of 24 checks, one late line; T-27 has mended it, and the second run passed all 24. On `main`: the tests that know both texts (T-25).
 
 **Next**
-- In work: the check that only the CEO's own final word turns talk into work (T-29). The status command, the first real use, as soon as the CEO and the CTO have talked about it; then the benchmark's three bugs as a check of 2.10, and a week of real use, then the release. The work for other projects begins now, with T-32 (CEO-62).
+- In work: the check that only the CEO's own final word turns talk into work (T-29). The status command, the first real use, as soon as the CEO and the CTO have talked about it; then the benchmark's three bugs as a check of 2.10, and a week of real use, then the release. The work for other projects has begun (CEO-62): the programs and the standard now go into a project together (T-32, achieved in a made-up project, not yet in a real one). The role pages come next (T-33).
 
 **Open**
 - The road to the release and its date: the CTO brings one summary.
