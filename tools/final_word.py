@@ -276,7 +276,7 @@ def the_word(answers, messages, summary, window_folder):
         raise _none_typed()
     name = summary_name(summary)
     why = None
-    for message in sorted(messages, key=lambda m: m.typed or m.recorded or datetime.datetime.min.replace(
+    for message in sorted(messages, key=lambda m: _when(m) or datetime.datetime.min.replace(
             tzinfo=datetime.timezone.utc), reverse=True):
         kind = said_word(message, name)
         if kind is None:
@@ -291,8 +291,7 @@ def the_word(answers, messages, summary, window_folder):
         elif not before:
             fault = "it was typed before the summary's answer was finished: ask for the word once more"
         elif kind == "next" and any(
-                other is not message and (other.typed or other.recorded) is not None
-                and (other.typed or other.recorded) > max(before)
+                other is not message and _when(other) is not None and _when(other) > max(before)
                 and (other.typed is None or other.typed < message.typed) for other in messages):
             fault = ("`do it`, `do this` and `do that` count only as the CEO's next message after the summary: ask "
                      "for `ship it`")
@@ -313,9 +312,9 @@ def the_answer(answers, messages, question):
     """The CEO's next message after the question in the role's last answer."""
     if not messages:
         raise _none_typed()
-    if any(m.typed is None and m.recorded is None for m in messages):
+    if any(_when(m) is None for m in messages):
         raise Refusal("the transcript does not say when a message was typed")
-    latest = max(messages, key=lambda m: m.typed or m.recorded)
+    latest = max(messages, key=_when)
     if latest.typed is None:
         raise Refusal("the transcript does not say when it was typed: ask once more")
     before = [a for a in answers if a.done and a.done < latest.typed]
@@ -325,7 +324,7 @@ def the_answer(answers, messages, question):
     if not atrio_tasks._stands_in(question, asked.text.replace("**", "")):
         raise Refusal("the question does not stand word for word, as a whole sentence, in your last answer before the "
                       "CEO's message: ask it again on a line of its own")
-    after = [m for m in messages if (m.typed or m.recorded) > asked.done]
+    after = [m for m in messages if _when(m) > asked.done]
     if any(m.typed is None for m in after):
         raise Refusal("the transcript does not say when it was typed: ask once more")
     first = min(after, key=lambda m: m.typed)
