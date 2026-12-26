@@ -3,6 +3,7 @@
 Each refusal of `new` and each fault of `check` has its own case, and a case names the whole line or a part of it that
 no other rule writes.
 """
+import hashlib
 import json
 import os
 import shutil
@@ -1510,3 +1511,225 @@ def test_a_key_result_over_two_lines_is_one(world, capsys):
     world.base()
     world.put("TE-1/T-1.md", task(results="1. A visitor waits\n   3.5 minutes at most.\n2. Second."))
     assert check(world, capsys)[0] == 0
+
+
+# ----------------------------------------------------------------------------------- the CEO's final word (T-29)
+
+DAY, LATER = "2026-06-01", "2026-06-02"
+RECORD = "2026-06-02-directive-shelves.md"
+SUMMARY = """# Executive summary: Shelves
+
+## What
+**Objective:** Make the shelves easy to find.
+
+**Key results:** (1) Every shelf has a label. (2) A visitor finds a book in a minute.
+
+## Now what
+The work starts.
+"""
+
+
+def with_key(world, value=DAY):
+    world.put(".claude/atrio.json", json.dumps(dict(json.loads(records("board")), **{at.WORD_KEY: value})), top=True)
+
+
+def record(body=SUMMARY):
+    """A record as final_word.py writes it; written out here, so that a change of the form shows."""
+    return "---\ndate: 2026-06-02\nby: final_word.py\nkind: directive\nsha256: %s\n---\n%s" % (
+        hashlib.sha256(body.encode("utf-8")).hexdigest(), body)
+
+
+def put_record(world, name=RECORD, text=None):
+    world.put("board/decisions/" + name, record() if text is None else text, top=True)
+
+
+def new_epic(**change):
+    return epic(**{"made": LATER, "approved": RECORD, "state": "planned", **change})
+
+
+def single(tid="T-5", **change):
+    return full(tid, "Single", **{"helps": "none", "made": LATER, **change})
+
+
+def test_without_the_key_all_is_as_before(world, capsys):
+    world.base()
+    world.put("TE-1/TE-1.md", epic(made=LATER))
+    world.put("single/T-2.md", task("T-2", helps="none", made=LATER))
+    assert check(world, capsys)[0] == 0
+    world.put(".claude/atrio.json", records("board"), top=True)
+    assert check(world, capsys)[0] == 0
+    world.commit()
+    assert run(world, capsys, "new", "task", "A first one")[0] == 0
+    assert "from:" not in (world.folder / "single" / "T-3.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("value", ["", "2026-13-01", "26-01-01", "2026-06-01 ", 20260601, None, True, []])
+def test_a_key_that_is_no_day_is_refused_and_never_read_as_absent(world, capsys, value):
+    world.base()
+    with_key(world, value)
+    code, out = check(world, capsys)
+    assert code == 1 and at.WORD_KEY in out and "no fault" not in out, out
+    world.commit()
+    before = files(world)
+    code, out = run(world, capsys, "new", "task", "A first one")
+    assert code == 1 and at.WORD_KEY in out and files(world) == before, out
+
+
+def test_what_was_made_before_the_day_stays_valid(world, capsys):
+    world.base()
+    world.put("TE-1/TE-1.md", epic(made="2026-05-31"))
+    world.put("single/T-2.md", task("T-2", helps="none", made="2026-05-31"))
+    with_key(world)
+    assert check(world, capsys)[0] == 0, check(world, capsys)[1]
+
+
+@pytest.mark.parametrize("when", [DAY, LATER, None, "soon"])
+def test_an_epic_from_the_day_on_wants_the_record(world, capsys, when):
+    world.put("TE-1/TE-1.md", epic(made=when))  # its approval is a hand-written file
+    world.put("TE-1/T-1.md", task())
+    with_key(world)
+    code, out = check(world, capsys)
+    assert code == 1 and "TE-1: approved: no file there is a record of the CEO's final word" in out, out
+    put_record(world)
+    world.put("TE-1/TE-1.md", epic(made=when, approved=RECORD))
+    assert check(world, capsys)[0] == 0, check(world, capsys)[1]
+
+
+@pytest.mark.parametrize("text, why", [
+    (record().replace("in a minute", "in an hour"), "its hash is not that of its text"),
+    (record().replace("by: final_word.py\n", ""), "not written by final_word.py"),
+    (SUMMARY, "not written by final_word.py"),
+])
+def test_a_changed_or_hand_made_file_is_no_record(world, capsys, text, why):
+    world.base()
+    put_record(world, text=text)
+    world.put("TE-1/TE-1.md", new_epic(state="in work"))
+    with_key(world)
+    code, out = check(world, capsys)
+    assert code == 1 and "TE-1: approved:" in out and why in out, out
+
+
+def test_a_record_counts_only_in_the_decisions_folder_and_with_crlf(world, capsys):
+    world.base()
+    world.put("papers/" + RECORD, record(), top=True)
+    world.put("TE-1/TE-1.md", new_epic(state="in work", approved="papers/" + RECORD))
+    with_key(world)
+    assert "not in board/decisions" in check(world, capsys)[1]
+    put_record(world, text=record().replace("\n", "\r\n"))
+    world.put("TE-1/TE-1.md", new_epic(state="in work", approved="board/decisions/" + RECORD))
+    assert check(world, capsys)[0] == 0, check(world, capsys)[1]
+
+
+def test_the_epics_words_count_only_from_the_record(world, capsys):
+    """A second file beside the record may be listed; what stands in it alone was not said to by the CEO."""
+    world.base()
+    put_record(world)
+    world.put("board/decisions/more.md", "**Objective:** Paint the floor.\n", top=True)
+    world.put("TE-1/TE-1.md", new_epic(state="in work", approved="[%s, more.md]" % RECORD,
+                                       objective="Paint the floor."))
+    with_key(world)
+    assert "TE-1: Objective: does not stand word for word" in check(world, capsys)[1]
+
+
+def test_a_private_epic_wants_the_record_too(world, capsys):
+    world.base()
+    world.put("TE-1/TE-1.md", epic(made=LATER, private="yes"))
+    with_key(world)
+    assert "TE-1: approved:" in check(world, capsys)[1]
+
+
+@pytest.mark.parametrize("said, fault", [
+    (None, "from: is missing"),
+    ("<the directive file, or repair: what>", "from: is missing"),
+    ("repair:", "from: says no repair"),
+    ("repair: <what was promised>", "from: says no repair"),
+    ("Repair: the search", "from: there is no file"),
+    ("the CEO said so", "from: there is no file"),
+    (APPROVAL, "from: %s is not written by final_word.py" % APPROVAL),
+])
+def test_a_task_without_an_epic_says_where_it_comes_from(desk, capsys, said, fault):
+    with_key(desk)
+    desk.put("single/T-5.md", single(**({} if said is None else {"from": said})))
+    assert "T-5: " + fault in check(desk, capsys)[1]
+    refused(desk, capsys, fault, "take", "T-5")
+
+
+@pytest.mark.parametrize("said", ["repair: the search finds no name", RECORD, "board/decisions/" + RECORD])
+def test_a_task_from_a_record_or_a_repair_is_taken(desk, capsys, said):
+    with_key(desk)
+    put_record(desk)
+    desk.put("single/T-5.md", single(**{"from": said}))
+    assert check(desk, capsys)[0] == 0, check(desk, capsys)[1]
+    done(desk, capsys, "take", "T-5")
+
+
+def test_a_task_in_an_epic_needs_no_from(desk, capsys):
+    with_key(desk)
+    desk.put("TE-1/T-1.md", full("T-1", "Task 1", made=LATER))
+    done(desk, capsys, "take", "T-1")
+
+
+def test_a_task_of_an_epic_without_the_record_is_not_taken(desk, capsys):
+    desk.put("TE-1/TE-1.md", epic(made=LATER, tasks="[T-1, T-2, T-3, T-4]"))
+    with_key(desk)
+    refused(desk, capsys, "its epic TE-1: approved: no file there is a record", "take", "T-1")
+    assert "BLOCKED: its epic TE-1: approved:" in done(desk, capsys, "queue")
+    put_record(desk)
+    desk.put("TE-1/TE-1.md", epic(made=LATER, tasks="[T-1, T-2, T-3, T-4]", approved=RECORD))
+    done(desk, capsys, "take", "T-1")
+
+
+def test_queue_shows_what_came_in_as_a_repair(desk, capsys):
+    with_key(desk)
+    desk.put("single/T-5.md", single(**{"from": "repair: the search | finds no name"}))
+    out = done(desk, capsys, "queue")
+    assert "(repair: the search \\x7c finds no name)" in out, out
+
+
+def test_a_new_single_task_holds_the_line_from_and_one_in_an_epic_does_not(world, capsys):
+    world.base()
+    with_key(world)
+    world.commit()
+    done(world, capsys, "new", "task", "A first one")
+    assert "\nfrom: <" in (world.folder / "single" / "T-2.md").read_text(encoding="utf-8")
+    assert "T-2: from: is missing" in check(world, capsys)[1]
+    done(world, capsys, "new", "task", "Another", "--in", "TE-1")
+    assert "from:" not in (world.folder / "TE-1" / "T-3.md").read_text(encoding="utf-8")
+
+
+def test_a_key_for_a_day_to_come_asks_nothing_yet(world, capsys):
+    world.base()
+    with_key(world, "9999-01-01")
+    world.commit()
+    done(world, capsys, "new", "epic", "Shelves", "--approved", APPROVAL)
+    done(world, capsys, "new", "task", "A first one")
+    assert "from:" not in (world.folder / "single" / "T-2.md").read_text(encoding="utf-8")
+
+
+def test_new_epic_takes_the_record_and_no_other_file(world, capsys):
+    with_key(world)
+    world.commit()
+    before = files(world)
+    code, out = run(world, capsys, "new", "epic", "Shelves", "--approved", APPROVAL)
+    assert code == 1 and "not written by final_word.py" in out and files(world) == before, out
+    put_record(world)
+    done(world, capsys, "new", "epic", "Shelves", "--approved", RECORD)
+    text = (world.folder / "TE-1" / "TE-1.md").read_text(encoding="utf-8")
+    assert "approved: %s\n" % RECORD in text and "Make the shelves easy to find." in text
+
+
+def test_shipped_work_goes_on_while_a_summary_lies_open(desk, capsys, monkeypatch):
+    """Key result 2: a summary that waits for the CEO's word stops nothing that was shipped before."""
+    with_key(desk)
+    desk.put("papers/summary.md", SUMMARY, top=True)
+    done(desk, capsys, "take", "T-1")
+    done(desk, capsys, "wait", "T-1", "an answer")
+    done(desk, capsys, "take", "T-2")
+    done(desk, capsys, "built", "T-2", "--went", "1x1")
+    done(desk, capsys, "pause", "a look", "--ceo", "stop")
+    refused(desk, capsys, "the queue is paused", "take", "T-1")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "C")
+    done(desk, capsys, "go")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "A")
+    done(desk, capsys, "take", "T-1")
+    assert check(desk, capsys)[0] == 0

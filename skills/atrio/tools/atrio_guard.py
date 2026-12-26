@@ -75,6 +75,7 @@ Behaviour
 Importing: the hook runs this file with `-I`, so the file adds its own folder to sys.path before importing
 atrio_paths. A test imports it as `import atrio_guard` after adding `tools/` to sys.path.
 """
+import datetime
 import difflib
 import fnmatch
 import json
@@ -95,6 +96,9 @@ SEATS = ("cto", "architect", "tl")  # the seat kinds
 _SEAT_NAME = re.compile(r"(?:cto|architect|tl|tl-[a-z][a-z0-9]{0,15})")
 SEAT_IN_PATTERN = "{seat}"  # in a write_allowlist pattern, the calling seat's name
 ENTRIES = ("role", "subagent", "session")
+FINAL_WORD_KEY = "final_word_from"  # config: the day from which work wants the CEO's final word (atrio_tasks.py)
+# the name final_word.py gives a directive; told by the name, because the guard judges paths and not what a file says
+_DIRECTIVE_NAME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}-directive-.*\.md\Z")
 WORKTREE_CODE_KEY = "worktree_code"  # config: a list of Team Lead roles that may write code, in a worktree only
 SPAWN_KEY = "spawn_agent_types"  # config: a table, seat kind -> the sub-agent types that role may start
 SPAWN_KEY_OLD = "readonly_agent_types"  # v2.6's one list, read for the CTO and the Architect when SPAWN_KEY is absent
@@ -196,6 +200,38 @@ def _patterns(config, section, key):
     except tp.ConfigError as exc:
         raise Refuse(str(exc)) from None
     return table[key]
+
+
+def final_word_day(config):
+    """The day of FINAL_WORD_KEY, or None without the key. A value that is no day refuses: read as absent, a slip in
+    it would switch the proof off unseen."""
+    if not config or FINAL_WORD_KEY not in config:
+        return None
+    value = config[FINAL_WORD_KEY]
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        try:
+            datetime.date.fromisoformat(value)
+            return value
+        except ValueError:
+            pass
+    raise Refuse("atrio.json %s must be a day written YYYY-MM-DD (it is %s), so whether the CEO's final word is "
+                 "asked for is not known; mend it in an /atrio window" % (FINAL_WORD_KEY, json.dumps(value)[:40]))
+
+
+def _refuse_directive(config, rel):
+    """Where the project asks for the CEO's final word, a directive is the program's to write (T-29): a role that
+    could write one by hand could start work on words of its own."""
+    try:
+        folder = tp.records_place(config)[1]
+    except tp.ConfigError as exc:
+        raise Refuse(str(exc)) from None
+    parent, _, name = tp.fold(rel).rpartition("/")
+    if parent != tp.fold(folder + "/decisions") or not _DIRECTIVE_NAME.match(name):
+        return
+    if final_word_day(config) is None:
+        return
+    raise Refuse("%s is a directive, which nobody writes by hand: after the CEO's final word run `python "
+                 "tools/final_word.py directive <summary file>`, which writes it from what the CEO typed" % rel)
 
 
 # -- file paths --------------------------------------------------------------------------------------------
@@ -2355,6 +2391,7 @@ def _role_rules(hook, root, seatkind, key_of, check, profile=NO_PROFILE):
             raise Refuse("%s is a governing path: it changes only in an /atrio window the CEO opens (I6)" % rel)
         if cls == "ceo_gated":
             raise Refuse("%s is a CEO-gated path: it changes only on a branch with the CEO's recorded go (I6)" % rel)
+        _refuse_directive(config, rel)
         # after the pattern check: a seat name holds no pattern character, so it cannot widen a grant
         allow = [pattern.replace(SEAT_IN_PATTERN, seat) for pattern in allow]
         if not tp.match_any(rel, allow, exact=True):
@@ -2543,6 +2580,8 @@ def subagent_decide(hook, root, profile=NO_PROFILE):
         rel = _rel(tool_input, root)
         if entry.get("write_only_outside_repo") is True and rel is not None:
             raise Refuse("%s writes only outside the repository, and %s is inside it (I4)" % (agent, rel))
+        if rel is not None:
+            _refuse_directive(config, rel)
         denied = _name_list(entry, "no_write", agent)
         if rel is not None and denied:
             if tp.unsure(rel):  # whatever classes it lists: which of them holds here is what is not known

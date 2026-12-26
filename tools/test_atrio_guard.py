@@ -2006,3 +2006,72 @@ def test_an_unnamed_type_never_pushes_the_records_branch(root):
     cfg["records"] = {"path": "ops"}  # on the integration branch: no records branch to add
     put_config(root, cfg)
     tg.subagent_decide(call("Bash", agent="made-up-type", command="git push origin atrio-records"), str(root))
+
+
+# -- a directive is the program's to write (T-29) --------------------------------------------------------------------
+
+DIRECTIVE = "board/decisions/2026-12-27-directive-shelves.md"
+NO_DIRECTIVE = [  # what a role writes by hand as before: each near the name the program uses
+    "board/decisions/2026-12-27-waiver-shelves.md", "board/decisions/2026-12-27-go-for-the-directive-file.md",
+    "board/decisions/2026-12-27-stop.md", "board/decisions/2026-12-27-answer-directive-wording.md",
+    "board/decisions/2026-12-27-directive.md", "board/decisions/directive-shelves.md",
+    "board/decisions/2026-12-27-directive-shelves.txt", "board/briefs/2026-12-27-directive-shelves.md",
+    "docs/2026-12-27-directive-shelves.md", "board/decisions/asks/2026-12-27-directive-shelves.md",
+]
+
+
+def keyed(root, value="2026-12-27", **more):
+    put_config(root, dict(CONFIG, final_word_from=value, **more))
+
+
+@pytest.mark.parametrize("tool", ["Write", "Edit"])
+@pytest.mark.parametrize("tail", [DIRECTIVE, "board/decisions/2026-12-25-directive-atrio-2-10.md",
+                                  "Board/Decisions/2026-12-27-Directive-x.MD",
+                                  ".worktrees/x/board/decisions/2026-12-27-directive-shelves.md"])
+def test_nobody_writes_a_directive_by_hand(root, tool, tail):
+    keyed(root)
+    seat(root, "cto")
+    why = refused(tg.role_decide, "atrio-cto", call(tool, file_path=p(root, tail)), str(root))
+    assert "is a directive" in why and "tools/final_word.py directive <summary file>" in why, why
+    assert "is a directive" in refused(tg.session_decide, call(tool, file_path=p(root, tail)), str(root))
+
+
+@pytest.mark.parametrize("tail", NO_DIRECTIVE)
+def test_the_other_records_are_written_as_before(root, tail):
+    put_config(root, dict(CONFIG, final_word_from="2026-12-27",
+                          write_allowlist={**CONFIG["write_allowlist"], "atrio-cto": ["board/**", "docs/**"]}))
+    seat(root, "cto")
+    tg.role_decide("atrio-cto", call("Write", file_path=p(root, tail)), str(root))
+
+
+def test_without_the_key_a_directive_is_written_as_before(root):
+    seat(root, "cto")
+    tg.role_decide("atrio-cto", call("Write", file_path=p(root, DIRECTIVE)), str(root))
+    tg.subagent_decide(call("Write", agent="loose", file_path=p(root, "docs/x.md")), str(root))
+
+
+def test_the_directive_lies_in_the_projects_own_records_folder(root):
+    put_config(root, dict(CONFIG, final_word_from="2026-12-27", records={"path": "journal"},
+                          write_allowlist={**CONFIG["write_allowlist"], "atrio-cto": ["board/**", "journal/**"]}))
+    seat(root, "cto")
+    assert "is a directive" in refused(tg.role_decide, "atrio-cto", call(
+        "Write", file_path=p(root, "journal/decisions/2026-12-27-directive-x.md")), str(root))
+    tg.role_decide("atrio-cto", call("Write", file_path=p(root, DIRECTIVE)), str(root))
+
+
+@pytest.mark.parametrize("value", ["", "2026-13-01", "soon", None, 20261227])
+def test_a_key_that_is_no_day_refuses_the_directive(root, value):
+    keyed(root, value)
+    seat(root, "cto")
+    why = refused(tg.role_decide, "atrio-cto", call("Write", file_path=p(root, DIRECTIVE)), str(root))
+    assert "final_word_from must be a day" in why, why
+    tg.role_decide("atrio-cto", call("Write", file_path=p(root, "board/state/cto.md")), str(root))
+
+
+@pytest.mark.parametrize("entry", [{"no_merge": True}, {"no_write": "governing", "no_write_paths": []},
+                                   {"tools": ["Write"]}])
+def test_no_sub_agent_writes_a_directive(root, entry):
+    keyed(root, sub_agents={"atrio-worker": entry})
+    why = refused(tg.subagent_decide, call("Write", agent="atrio-worker", file_path=p(root, DIRECTIVE)), str(root))
+    assert "is a directive" in why, why
+    tg.subagent_decide(call("Write", agent="atrio-worker", file_path=p(root, NO_DIRECTIVE[0])), str(root))
