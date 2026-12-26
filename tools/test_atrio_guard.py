@@ -2050,6 +2050,15 @@ def test_without_the_key_a_directive_is_written_as_before(root):
     tg.subagent_decide(call("Write", agent="loose", file_path=p(root, "docs/x.md")), str(root))
 
 
+@pytest.mark.parametrize("tail", ["board/state/cto.md", DIRECTIVE])
+def test_without_the_key_a_malformed_records_entry_changes_nothing(root, tail):
+    put_config(root, dict(CONFIG, records="board"))
+    seat(root, "cto")
+    tg.role_decide("atrio-cto", call("Write", file_path=p(root, tail)), str(root))
+    keyed(root, records="board")
+    assert "records" in refused(tg.role_decide, "atrio-cto", call("Write", file_path=p(root, tail)), str(root))
+
+
 def test_the_directive_lies_in_the_projects_own_records_folder(root):
     put_config(root, dict(CONFIG, final_word_from="2026-12-27", records={"path": "journal"},
                           write_allowlist={**CONFIG["write_allowlist"], "atrio-cto": ["board/**", "journal/**"]}))

@@ -221,6 +221,8 @@ def final_word_day(config):
 def _refuse_directive(config, rel):
     """Where the project asks for the CEO's final word, a directive is the program's to write (T-29): a role that
     could write one by hand could start work on words of its own."""
+    if not config or FINAL_WORD_KEY not in config:
+        return  # without the key nothing else is read: a wrong `records` entry refuses no more than before
     try:
         folder = tp.records_place(config)[1]
     except tp.ConfigError as exc:
