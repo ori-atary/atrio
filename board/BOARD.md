@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 15:50 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 15:51 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
@@ -11,7 +11,7 @@ Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-n
 - **CEO-52: a read-only key for GitHub, for the merge tool.** Without it a merge can wait up to 45 minutes for GitHub's limit (item 193). He makes the key himself, at his PC, by the clicks on the private page "One key for GitHub". Advice: yes. The merge tool can use it since T-24. Until then: merges go on, slower (one stood still for 32 minutes on 26 December). No date.
 - **CEO-53: a second question on that same page.** It stands only there. Advice: on the page. Nothing waits for it.
 
-The CTO's and the Team Lead's fresh windows have started by the new pages; the Architect's is open, its word is still to come. Whether the extensions were restarted, and the panel 0.8.0 is in, the CTO has not seen.
+All three fresh windows have started by the new pages. Whether the extensions were restarted, and the panel 0.8.0 is in, the CTO has not seen.
 
 Answered on 2026-12-26: CEO-58, by "ship it" in the `/atrio` window (`.claude/atrio_record_2026-12-26.md`); CEO-56, CEO-57, CEO-59, CEO-60 (`2026-12-26-yes-the-switch-to-2-10-and-two-more.md`). Answered on 2026-12-25: CEO-54 and CEO-55 (`2026-12-25-yes-adoption-work-during-the-week-and-a-look-at-the-windows.md`); CEO-50 and CEO-51 (`2026-12-25-yes-the-additions-and-no-estimate-beforehand.md`); CEO-47 to CEO-49 (`2026-12-25-yes-the-words-of-2-10.md`); CEO-46 (`2026-12-25-directive-everything-is-a-task.md`); CEO-44 and CEO-45 (`2026-12-25-answers-risk-mark-and-one-paper.md`); CEO-42 and CEO-43 (`2026-12-25-answers-queue-and-next-task.md`); CEO-41 (`2026-12-25-yes-ceo-41-sign-in-for-the-proof.md`); CEO-35 to CEO-40 (`2026-12-25-answers-on-2-10-relayed-not-yet-confirmed.md`).
 
