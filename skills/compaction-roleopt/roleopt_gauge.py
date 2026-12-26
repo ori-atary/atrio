@@ -126,7 +126,9 @@ A tool hook can start before its own call's entry is in the transcript, so the n
 request old. Both tool hooks tell this by the call's id (look). Gate 5 then judges on an estimate and never waits.
 The post-tool hook waits, at most ENTRY_WAIT_S and before the state lock, only when the estimate has crossed a line
 not yet said and the old reading has not (await_entry); when the time runs out it keeps the old reading, logs
-`reading late` and says no line from the estimate. The estimate rests only on a tail that reaches back past the
+`reading late` and says no line from the estimate. A refused call has no post-tool hook, so once gate 4 or 5 has
+refused, the pre-tool hook waits the same way, from ESTIMATE_LOW under a line on, and the refusal carries a line that
+a real reading crosses (refused_line). The estimate rests only on a tail that reaches back past the
 newest reply; where even the largest tail does not, every byte left unread is counted, so it errs high (_look). A fault
 in this reading falls back to the earlier one and logs one `reading fault` for the call.
 
@@ -172,6 +174,10 @@ TAILS = (256 * 1024, 4 * 1024 * 1024)  # most readings sit near the end: keep th
 # most ENTRY_WAIT_S in all, looking again every ENTRY_LOOK_S.
 ENTRY_WAIT_S = 1.0
 ENTRY_LOOK_S = 0.05
+# After a refusal the pre-tool hook waits the same way, and from this many tokens under a line too: an estimate can be
+# too low, by 5,100 tokens at the worst of 12,604 measured pairs (docs/gauge-failures.md, "How good it is"), rounded
+# up. Further under a line it does not wait, so that an ordinary refusal costs no wait.
+ESTIMATE_LOW = 6_000
 CLOCK, PAUSE = time.monotonic, time.sleep  # the wait's own, so that a test never really waits
 NO_CALL_ID = 'a call with no id'  # what gate 5 looks for then: no entry holds it, so its size is an estimate
 READING_FAULTS_KEPT = 32  # the calls whose reading fault is logged: a call's two hooks log it once
@@ -778,27 +784,34 @@ def content_bytes(v: Any) -> int:
     return sum(content_bytes(x) for x in d.values())
 
 
-def await_entry(hook: Json, sid: str) -> Json | None:
-    """The post-tool hook's short wait for its call's own entry, taken before the state lock and never inside it:
-    only where the old reading is under a line not yet said and the estimate is at or over it. Returns what the event
-    log says when the time ran out, {'fault': why} on a fault, else None. Never raises."""
+def unsaid_lines(st: Json) -> list[int]:
+    """The lines this cycle has not said yet, by the last reading's; none for no role and none after `handed-off`."""
+    ln: Any = st.get('lines')
+    if not st.get('role') or st.get('handed_off') or not isinstance(ln, dict):
+        return []
+    fired = cast(list[Any], st.get('fired') or [])
+    lines = [cast(Json, ln).get(k) for k, tag in (('warning', 'soon'), ('hand_over', 'line')) if tag not in fired]
+    return [x for x in lines if _posint(x)]
+
+
+def await_entry(hook: Json, sid: str, refused: bool = False) -> Json | None:
+    """The short wait of the post-tool hook, and of the pre-tool hook after a refusal (`refused`), for the call's own
+    entry, taken before the state lock and never inside it: only where the old reading is under a line not yet said and
+    the estimate is at or over it, after a refusal also at most ESTIMATE_LOW under it. Returns what the event log says
+    when the time ran out, {'fault': why} on a fault, else None. Never raises."""
     try:
         call_id = str(hook.get('tool_use_id') or '')
         transcript = str(hook.get('transcript_path') or '')
         if not call_id or not transcript:
             return None
         st = read_state(state_path(sid))
-        ln: Any = st.get('lines')
-        if not st.get('role') or st.get('handed_off') or not isinstance(ln, dict):
-            return None
-        fired = cast(list[Any], st.get('fired') or [])
-        unsaid = [cast(Json, ln).get(k) for k, tag in (('warning', 'soon'), ('hand_over', 'line')) if tag not in fired]
-        unsaid = [x for x in unsaid if _posint(x)]
+        unsaid = unsaid_lines(st)
         faults: list[str] = []
         got = on_saved(look(transcript, call_id, faults), st) if unsaid else None
         if faults:
             return {'fault': faults[0]}
-        if got is None or got[0] != 'old' or not any(got[1] < x <= got[2] for x in unsaid):
+        low = ESTIMATE_LOW if refused else 0
+        if got is None or got[0] != 'old' or not any(got[1] < x <= got[2] + low for x in unsaid):
             return None
         start, estimate = CLOCK(), got[2]
         for _ in range(round(ENTRY_WAIT_S / ENTRY_LOOK_S)):  # a count too, should the clock not move
@@ -2403,9 +2416,10 @@ def run(mode: str, hook: Json, may_hold: bool = False) -> str | None:
     if mode in ('stop', 'pre-tool'):  # the gates' own hooks: a refusal, or nothing
         with Lock(state_path(sid) + '.lock') as held:
             try:
-                return (stop_hook if mode == 'stop' else pre_tool_hook)(hook, sid) if held else None
+                why = (stop_hook if mode == 'stop' else pre_tool_hook)(hook, sid) if held else None
             except StateUnreadable:
                 return None  # the gate fails open; a hook that carries a line says it
+        return refused_line(hook, sid, why) if why and mode == 'pre-tool' else why
     note, seat, refused = claim(hook) if mode == 'prompt' else (None, None, False)  # before, and apart from, the state lock
     late = await_entry(hook, sid) if mode == 'post-tool' else None  # before the state lock too
     with Lock(state_path(sid) + '.lock') as held:
@@ -2415,6 +2429,31 @@ def run(mode: str, hook: Json, may_hold: bool = False) -> str | None:
         except StateUnreadable as e:
             text = unreadable(mode, hook, sid, seat, refused, e) if held else None
     return text if not note else '\n'.join(t for t in (text, note) if t)
+
+
+def line_crossed(hook: Json, sid: str) -> bool:
+    """Whether a reading in the transcript, the call's own or where that is missing the newest before it, is at or over
+    a line not yet said. Never by an estimate. False for a call with no id: no entry is known to be its own."""
+    call_id = str(hook.get('tool_use_id') or '')
+    unsaid = unsaid_lines(read_state(state_path(sid))) if call_id else []
+    got = look(str(hook.get('transcript_path') or ''), call_id) if unsaid else None
+    return got is not None and any(got[1] >= x for x in unsaid)
+
+
+def refused_line(hook: Json, sid: str, why: str) -> str:
+    """A refused call has no post-tool hook, where a line is said, so its refusal carries the line. The refusal `why` is
+    decided and saved before this. The call's own entry is waited for outside the state lock, and a line that a real
+    reading crosses follows on a new line. With no line due, no wait that ran out and no fault in the reading, the
+    state stays as the refusal saved it. Whatever fails here, `why` stands and a later hook says the line."""
+    try:
+        late = await_entry(hook, sid, refused=True)
+        if not late and not line_crossed(hook, sid):
+            return why
+        with Lock(state_path(sid) + '.lock') as held:
+            said = _run_core('pre-tool', hook, sid, late=late) if held else None
+        return f'{why}\n{said}' if said else why
+    except Exception:  # noqa: BLE001 - the refusal stands
+        return why
 
 
 def unreadable(mode: str, hook: Json, sid: str, seat: str | None, refused: bool, e: StateUnreadable) -> str | None:
@@ -2563,6 +2602,8 @@ def boot_detail(spec: Json, detail: Json) -> Json:
 def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused: bool = False,
               board: tuple[bool, str | None] = (False, None), may_hold: bool = False,
               late: Json | None = None) -> str | None:
+    """One reading and what it says. In 'pre-tool' (refused_line, after a refusal) it takes the exact size and gives the
+    lines, nothing else: any other thing to say is left to the next hook that carries it."""
     cfg = project_config(hook)
     roles: Any = cfg.get('roles')
     if not isinstance(roles, dict):
@@ -2628,7 +2669,16 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
             return False
 
     def close(*said: str | None) -> str | None:
-        """The hook's last write, then its text: a write that fails adds its fault line, and hides nothing."""
+        """The hook's last write, then its text: a write that fails adds its fault line, and hides nothing. After a
+        refusal the text is the line alone, and only once it is saved as said: else the next hook would say it again."""
+        if mode == 'pre-tool':
+            for x in (*logs, *unkept[:1]):
+                say_later(st, x)
+            try:
+                write_json(path, st)
+            except OSError:
+                return None  # nothing is marked as said, so nothing is lost
+            return '\n'.join(t for t in said if t) or None
         try:
             write_json(path, st)
         except OSError as e:
@@ -2747,7 +2797,8 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     used = None
     if transcript and os.path.isfile(transcript):
         faults: list[str] = []
-        seen = look(transcript, str(hook.get('tool_use_id') or ''), faults) if mode == 'post-tool' else None
+        seen = look(transcript, str(hook.get('tool_use_id') or ''), faults) \
+            if mode in ('post-tool', 'pre-tool') else None
         own = seen is not None and seen[0] == 'own'
         used = seen[1] if seen is not None and own else used_tokens(transcript)
         broken = faults[0] if faults else late.get('fault') if late else None
@@ -2801,7 +2852,9 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
     ftext = None
     words_210 = cfg.get(WORDS_KEY) == WORDS
     drain = DRAIN_210 if words_210 else DRAIN
-    if why:
+    if mode == 'pre-tool':
+        pass  # a fault of the capacity is for the next hook that carries a line, and stays unsaid until then
+    elif why:
         ftext = note_fault(st, role, f'cap:{why}', why,
                            f'It is using the setting the project\'s own keys or the built-in defaults give '
                            f'({setting} tokens) meanwhile.')
@@ -2847,6 +2900,8 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
                 'message), and no big parallel reads, which can jump past the line before it is read.')
         if seat_of(role) == 'tl':
             text += ' ' + drain
+    if mode == 'pre-tool':
+        return close(text)
     ftext2 = None
     if below_floor(setting) and not st.get('floor_said'):
         st['floor_said'] = True
