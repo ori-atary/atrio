@@ -6,6 +6,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 Nothing is open here, and no agent is running.
 
 **Done on 2026-12-26, nothing owed:**
+- **T-17** (the status command) is designed and sent: `docs/consults/T-17.md`, `56b265f3`. An open decision lives in its file under `board/decisions/asks/`; the CTO moves the open ones there. At its end stands the design of a small task, `atrio_asks.py reopen`. After T-17's merge: `docs/architecture.md` (the module, the plan's short form, the file `atrio/status/<project>.json`).
 - **T-10,** the reading of the set-up by hand (second line of its definition of done): answered to the bench's Team Lead. It is 2.10 once three points are settled: the models of worker and helpers, who merges, a new export after T-39. Not read: the filled project itself.
 - **A finding for a small task before T-33,** sent to the CTO: in a project set up with `copy` the merge tool refuses every merge, because `atrio_meeting.py`, line 158, holds three signs off the allowed text. Mend: escapes in the program, and a test over all that `copy` delivers. No design needed.
 - **T-43** (a tapped "ship it" counts, CEO-68) is designed and sent: `docs/consults/T-43.md`, `53404ae6`.
@@ -23,7 +24,6 @@ Nothing is open here, and no agent is running.
 **Later, each on its cause:**
 - When T-43 is merged: `docs/architecture.md` needs nothing, `docs/consults/T-29.md` points to it already.
 - Conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` stand in `docs/trust.md` too. They leave the first page once the CEO has gone through the second.
-- The status command (T-17): sources in private `designs-210/10-status-sources.md`. CEO-65 is answered: three lines on 2.10, then the work of today, then what needs the CEO. No design before the CTO asks.
 - `docs/seat-files.md` says that no `/atrio-tl second` has run: mend when one has.
 - Item 185 (no old context is loaded again): consult `atrio-20261222-22-6`, section 16; when its pieces are on `main`, `docs/architecture.md` and the cache's rows in `docs/harness-facts.md`.
 - The records on a branch `board`: `docs/consults/atrio-20261222-22-4.md`, then rule 6 of `docs/architecture.md` and `docs/merge-tool.md`. The log of decisions (item 183): `-22-5`.
@@ -33,7 +33,7 @@ Nothing is open here, and no agent is running.
 - The look at the whole after every ten merges, and before a release: 3 merges since the new words (T-31, T-32, T-29).
 
 ## Waiting for
-- **The CTO:** the number of that small task, and whether Opus for worker and helpers in T-10 is the CTO's decision (the answer goes to the bench's Team Lead).
+- **The CTO:** whether bringing a decision back becomes a task, and what the panel's Team Lead saw. T-44 is the small task on the merge tool; T-10 runs with Sonnet for worker and helpers (`8e6810be`).
 - **The Team Lead: the word that T-39 is merged.** Until then its whole suite runs on this machine, so this seat starts no live test, and no long test run or heavy script of its own either.
 - **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
