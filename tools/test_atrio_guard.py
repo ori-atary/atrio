@@ -1187,10 +1187,10 @@ def test_words_that_only_contain_claude_pass_for_every_caller(root, command):
 
 
 @pytest.mark.parametrize("command", HONEST_MENTIONS_REFUSED)
-def test_a_command_that_only_mentions_the_word_is_refused_and_told_to_rephrase(root, command):
+def test_a_command_that_only_mentions_the_word_is_refused_and_told_what_to_do(root, command):
     for agent in (W, R):
         reason = refused(tg.subagent_decide, call("Bash", agent=agent, command=command, cwd=root), str(root))
-        assert "rephrase" in reason and "ruling on Claude starts" in reason
+        assert "another word" in reason and "ruling on Claude starts" in reason
     refused(tg.role_decide, "atrio-tl", call("Bash", command=command, cwd=root), str(root))
     refused(tg.role_decide, "atrio-cto", call("Bash", command=command, cwd=root), str(root))
 
@@ -1430,6 +1430,40 @@ def test_the_reviewer_may_name_claude_in_prose_but_not_commit(root, scratch):
     reason = refused(tg.subagent_decide, call("Bash", agent=R, command='git commit -m "%s"' % TRAILER, cwd=scratch),
                      str(root))
     assert "commit" in reason and "ruling on Claude starts" not in reason
+
+
+# -- a refusal says where the name stands, and what passes ---------------------------------------------------------
+
+def everyone(root, tool, command, cwd):
+    """(the caller, a call that judges the command for it) for each kind of caller."""
+    for role in ("atrio-cto", "atrio-architect", "atrio-tl"):
+        yield role, lambda role=role: tg.role_decide(role, call(tool, command=command, cwd=cwd), str(root))
+    for agent in (W, R, "general-purpose"):
+        yield agent, lambda agent=agent: tg.subagent_decide(call(tool, agent=agent, command=command, cwd=cwd), str(root))
+
+
+@pytest.mark.parametrize("command, place", [
+    ("ls .claude; echo 'one more claude line of the list'; ls tools", "`...ude; echo 'one more claude line of the list';...`"),
+    ("claude -p hi", "`claude -p hi`"),
+    ("echo a\nclaude\necho b", "`echo a claude echo b`"),
+    ("npm view @anthropic-ai/claude-code version", "`npm view @anthropic-ai/claude-code version`"),
+])
+def test_a_refusal_shows_the_place_and_that_the_folder_does_not_count(root, scratch, command, place):
+    for _, judged in everyone(root, "Bash", command, scratch):
+        reason = refused(judged)
+        assert place in reason, reason
+        assert "The .claude folder in a path does not count" in reason and "never split the word" in reason
+        assert "does not appear" not in reason and "rephrase" not in reason
+
+
+def test_the_team_leads_refusals_show_every_place(root, scratch, tmp_path):
+    reason = refused(tg.role_decide, "atrio-tl", call(
+        "Bash", command="claude -p hi --max-budget-usd 1 && ls /a/long/way/to/some/folder && echo claude", cwd=scratch),
+        str(root))
+    assert "`claude -p hi --max-budget-...`" in reason and "`...some/folder && echo claude`" in reason
+    for command, cwd in (("claude -p hi", scratch), ("claude -p hi --max-budget-usd 1", root),
+                         ("claude -p hi --max-budget-usd 1 --add-dir %s" % sc(root), scratch)):
+        assert "`claude -p hi" in refused(tg.role_decide, "atrio-tl", call("Bash", command=command, cwd=cwd), str(root))
 
 
 def test_a_capitalised_start_passes_the_scanner_a_named_limit(root, scratch):

@@ -551,7 +551,9 @@ a determined agent.
 - **The price, named plainly:** a command that only mentions the lowercase word is refused too, because the scanner
   cannot tell a mention from a start: `which claude`, `echo claude`, `git log --grep claude`,
   `git log --grep=claude`, `grep -r claude docs`, `npm view @anthropic-ai/claude-code`, and a here-document that
-  quotes the word. The reason says to rephrase the command so that the word does not appear. What passes: prose
+  quotes the word.
+  The reason shows each place that counted, with some 20 characters on each side, and says what to do:
+  another word or the search tool, never a split or built one. What passes: prose
   with a capital, so the required commit trailer ("Co-Authored-By: Claude Opus 5.5 ...") and the PR footer
   ("Generated with [Claude Code](https://claude.com/claude-code)") are no start; and names that merely contain
   the word: `CLAUDE.md`, `.claude/x`, `~/.claude/projects`, `claude-notes.md`, `claude-code`,
