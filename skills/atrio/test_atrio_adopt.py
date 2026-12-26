@@ -3,10 +3,12 @@
 Each test builds a small project in a temporary folder, shaped as /atrio leaves it before the guard step, with
 invented names. The arming tests run the copy's own check as a subprocess, as /atrio does.
 """
+import collections
 import json
 import os
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -183,18 +185,41 @@ def test_a_newer_release_changes_nothing_until_the_copy_is_replaced_whole(projec
 def test_a_copy_that_breaks_off_leaves_the_old_programs_and_the_old_standard(project, tmp_path, monkeypatch):
     old, new = release(tmp_path, "8.1", b"# one\n"), release(tmp_path, "8.2", b"# two\n")
     ad.copy(str(project), skill=str(old), out=lambda _l: None)
-    before, real = snapshot(project), open
+    before, real = snapshot(project), os.replace
 
-    def full_disk(path, mode="r", *rest, **more):
-        if "w" in mode and str(path).endswith("STANDARD.md") and not full_disk.hit:
-            full_disk.hit = True
-            raise OSError("no space")
-        return real(path, mode, *rest, **more)
-    full_disk.hit = False
-    monkeypatch.setattr(ad, "open", full_disk, raising=False)
-    with pytest.raises(ad.Stop, match="no space.*put back"):
-        ad.copy(str(project), replace=True, skill=str(new), out=lambda _l: None)
-    assert full_disk.hit and snapshot(project) == before
+    def breaks_off(source, target):
+        if str(target).endswith("STANDARD.md") and not hits:
+            hits.append(target)
+            raise broken
+        return real(source, target)
+    monkeypatch.setattr(os, "replace", breaks_off)
+    for broken, word in ((OSError("no space"), "no space"), (KeyboardInterrupt(), "interrupted")):
+        hits = []
+        with pytest.raises(ad.Stop, match=word + ".*put back"):
+            ad.copy(str(project), replace=True, skill=str(new), out=lambda _l: None)
+        assert hits and snapshot(project) == before
+
+
+def test_no_reader_finds_a_file_of_the_copy_half_written(project, tmp_path):
+    old, new = release(tmp_path, "8.1", b"# one\n"), release(tmp_path, "8.2", b"# two\n")
+    ad.copy(str(project), skill=str(old), out=lambda _l: None)
+    guard, found, done = project / COPY / "atrio_guard.py", collections.Counter(), threading.Event()
+
+    def read():
+        while not done.is_set():
+            try:
+                found[guard.read_bytes()] += 1
+            except PermissionError:  # Windows, in the moment of the move
+                pass
+    reader = threading.Thread(target=read)
+    reader.start()
+    try:
+        for skill in (new, old) * 5:
+            ad.copy(str(project), replace=True, skill=str(skill), out=lambda _l: None)
+    finally:
+        done.set()
+        reader.join()
+    assert found and set(found) <= {(s / "tools" / "atrio_guard.py").read_bytes() for s in (old, new)}
 
 
 def test_a_standard_git_ignores_is_refused(project):
@@ -473,13 +498,13 @@ def test_arming_a_project_with_no_settings_file_writes_the_hooks(project):
 def test_a_lasting_write_failure_ends_in_a_stop_line_with_every_file_put_back(project, monkeypatch, capsys):
     ad.copy(str(project), out=lambda _l: None)
     locked = os.path.normcase(str(project / ".claude/skills" / ROLES[-1] / "SKILL.md"))
-    real = open
+    real = os.replace
 
-    def fake_open(path, mode="r", *args, **kwargs):  # the last role skill cannot be written, ever
-        if "w" in mode and os.path.normcase(str(path)) == locked:
-            raise PermissionError(13, "Permission denied", str(path))
-        return real(path, mode, *args, **kwargs)
-    monkeypatch.setattr(ad, "open", fake_open, raising=False)
+    def refused(source, target):  # the last role skill cannot be written, ever
+        if os.path.normcase(str(target)) == os.path.normcase(os.path.realpath(locked)):
+            raise PermissionError(13, "Permission denied", str(target))
+        return real(source, target)
+    monkeypatch.setattr(os, "replace", refused)
     before = snapshot(project)
     assert ad.main(["arm", "--project", str(project)]) == 1
     last = capsys.readouterr().out.rstrip("\n").splitlines()[-1]

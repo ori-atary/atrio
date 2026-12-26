@@ -42,6 +42,7 @@ Exit codes: 0 done, 1 stopped (each reason printed), 2 usage error. Standard lib
 import argparse
 import datetime
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -103,15 +104,20 @@ def folded_sha256(path):
         return hashlib.sha256(handle.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
-def _paths():
-    """The unit's atrio_paths, from `tools/` beside this script: it classes paths and runs git. Imported when first
-    needed, so a skill folder that lacks it still reaches copy's own message."""
-    sys.path.insert(0, os.path.join(HERE, "tools"))
+def _unit(name):
+    """A module of the unit, from `tools/` beside this script. Imported when first needed, so a skill folder that
+    lacks it still reaches copy's own message."""
+    folder = os.path.join(HERE, "tools")
+    sys.path.insert(0, folder)
     try:
-        import atrio_paths
+        return importlib.import_module(name)
     finally:
-        sys.path.pop(0)
-    return atrio_paths
+        sys.path.remove(folder)
+
+
+def _paths():
+    """The unit's atrio_paths: it classes paths and runs git."""
+    return _unit("atrio_paths")
 
 
 def _git(args, cwd):
@@ -546,8 +552,9 @@ def role_with_hooks(project, role, block):
 
 
 def write_all(changes, what="a hook file"):
-    """Write every (path, bytes); on a failed write, put back what was there, so it is all or nothing."""
-    old = {}
+    """Write every (path, bytes); on a failed write, put back what was there, so it is all or nothing. Each file is
+    replaced whole: other windows run the guard meanwhile, and an empty guard lets every call through."""
+    write, old = _unit("atrio_asks")._write, {}
     for path, _data in changes:
         try:
             with open(path, "rb") as handle:
@@ -556,9 +563,8 @@ def write_all(changes, what="a hook file"):
             old[path] = None
     try:
         for path, data in changes:
-            with open(path, "wb") as handle:
-                handle.write(data)
-    except OSError as exc:
+            write(path, data)
+    except (OSError, KeyboardInterrupt) as exc:
         lost = []
         for path, data in old.items():  # each file on its own: one that cannot be put back stops no other
             try:
@@ -569,12 +575,12 @@ def write_all(changes, what="a hook file"):
                 with open(path, "rb") as handle:
                     if handle.read() == data:  # never written, or written back already
                         continue
-                with open(path, "wb") as handle:
-                    handle.write(data)
+                write(path, data)
             except OSError:
                 lost.append(path)
-        raise Stop("%s could not be written (%s); %s" % (what, exc, "every file was put back" if not lost else
-                   "these could not be put back, restore them by hand: " + ", ".join(lost)))
+        raise Stop("%s could not be written (%s); %s" % (
+            what, str(exc) or "interrupted", "every file was put back" if not lost else
+            "these could not be put back, restore them by hand: " + ", ".join(lost)))
 
 
 def _check(project, *option, out=print):
