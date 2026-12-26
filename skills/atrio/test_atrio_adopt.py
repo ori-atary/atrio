@@ -200,6 +200,16 @@ def test_a_copy_that_breaks_off_leaves_the_old_programs_and_the_old_standard(pro
         assert hits and snapshot(project) == before
 
 
+@pytest.mark.parametrize("place", [STANDARD, COPY + "atrio_meeting.py"])
+def test_a_folder_where_a_file_of_the_copy_belongs_is_named(project, place, capsys):
+    (project / place).mkdir(parents=True)
+    before = snapshot(project)
+    assert ad.main(["copy", "--project", str(project)]) == 1
+    last = capsys.readouterr().out.rstrip("\n").splitlines()[-1]
+    assert last.startswith("STOP  ") and os.path.basename(place) in last and "nothing was written" in last
+    assert snapshot(project) == before
+
+
 def test_no_reader_finds_a_file_of_the_copy_half_written(project, tmp_path):
     old, new = release(tmp_path, "8.1", b"# one\n"), release(tmp_path, "8.2", b"# two\n")
     ad.copy(str(project), skill=str(old), out=lambda _l: None)

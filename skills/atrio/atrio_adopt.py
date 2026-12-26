@@ -561,6 +561,8 @@ def write_all(changes, what="a hook file"):
                 old[path] = handle.read()
         except FileNotFoundError:
             old[path] = None
+        except OSError as exc:  # a folder of that name, or a file this user may not read
+            raise Stop("%s could not be read (%s); nothing was written" % (what, exc)) from None
     try:
         for path, data in changes:
             write(path, data)
