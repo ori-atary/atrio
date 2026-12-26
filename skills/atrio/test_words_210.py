@@ -95,7 +95,7 @@ def load(rel):
 
 
 def pages():
-    """Every page that a role or a sub-agent works by: its path and its text."""
+    """The standard, the gauge's page and the page of each role and each sub-agent: its path and its text."""
     found = sorted(CLAUDE.glob("skills/*/SKILL.md")) + sorted(CLAUDE.glob("agents/*.md"))
     assert len(found) >= 11, "three roles, their three hand-over pages and five sub-agents"
     return {rel: read(rel) for rel in ["skills/atrio/STANDARD.md", GAUGE_PAGE]
@@ -117,7 +117,9 @@ def test_the_standard_names_2_10_and_keeps_to_its_character_set_and_words():
 @pytest.mark.skipif(not WORDS_210, reason=FROM_210)
 def test_every_section_a_page_names_is_in_the_standard():
     held = set(re.findall(r"^## (\d+)\. ", read("skills/atrio/STANDARD.md"), re.M))
-    named = {(rel, n) for rel, text in pages().items() for n in re.findall(r"(?:\bsection |§ ?)(\d+)", text)}
+    named = {(rel, n) for rel, text in pages().items()
+             for some in re.findall(r"(?:\bsections? |§ ?)(\d+(?:(?:, | and | or | to )\d+)*)", text)
+             for n in re.findall(r"\d+", some)}
     assert held and named
     assert not [n for n in sorted(named) if n[1] not in held], "a page names a section that is not there"
 
@@ -125,17 +127,25 @@ def test_every_section_a_page_names_is_in_the_standard():
 # ------------------------------------------------------------------------------------------------- the numbers
 
 def clauses(text):
-    """The page cut at its punctuation and its table cells, without code, links' targets, dates, ticket numbers,
-    versions, sections and list numerals: what is left of digits is a number the page states."""
-    for gone in (r"`[^`\n]*`", r"\]\([^)]*\)", r"\d{4}-\d{2}-\d{2}(?: to \d+)?", r"\bTE?-\d+", r"\b\d+\.\d+(?:\.\d+)*",
+    """The page cut at its punctuation and its table cells, without links' targets, dates, ticket numbers, sections,
+    list numerals and the code that is more than a number: what is left of digits is a number the page states."""
+    for gone in (r"`[^`\n]*[A-Za-z][^`\n]*`", r"\]\([^)]*\)", r"\d{4}-\d{2}-\d{2}(?: to \d+)?", r"\bTE?-\d+",
                  r"\bsection \d+", r"^\d+\. "):
         text = re.sub(gone, " ", text, flags=re.M)
     return [" ".join(c.split()) for c in re.split(r"[.:;|()\n]|,(?!\d)", text) if c.strip()]
 
 
+# "one" and "once" are not read: they are more often a plain word than an amount
+NUMBER_WORDS = dict(zip("two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+                        "seventeen eighteen nineteen".split(), range(2, 20)),
+                    twenty=20, thirty=30, forty=40, fifty=50, sixty=60, seventy=70, eighty=80, ninety=90, twice=2,
+                    dozen=12, hundred=100, thousand=1000, million=1_000_000)
+
+
 def numbers_in(clause):
-    return [int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", clause)] + [10] * len(
-        re.findall(r"\bten\b", clause))
+    """The numbers of a clause in their order, in digits or as a word."""
+    return [NUMBER_WORDS.get(n) or int(n.replace(",", "")) for n in re.findall(
+        r"\d[\d,]*|\b(?:%s)\b" % "|".join(NUMBER_WORDS), clause.lower())]
 
 
 def in_row(text, first_cell):
@@ -155,10 +165,22 @@ MEASURED = {1_000_000: "docs/consults/atrio-20261218-3.md", 44_000: "docs/consul
 
 
 def stated(gauge):
-    """Each amount of the gauge that the page states in a sentence, with a word that stands in the same clause."""
-    return [("step", gauge.S_TOKENS), ("compaction", gauge.GAP_DEFAULT),
-            ("reserve", gauge.M_TOKENS + gauge.RESERVE_TOKENS), ("setting", gauge.FLOOR_SETTING),
-            ("state file", gauge.STATE_ASKED_OVER), ("minutes", gauge.DRAIN_MINUTES), ("times", gauge.GATE2_HOLDS)]
+    """Each place outside the table of the lines where the page states an amount: a word that stands in its clause and
+    in no other clause with a number, and all the numbers of that clause. "lines" and "hand-overs" are plain counts."""
+    return {"compaction": [gauge.GAP_DEFAULT], "reserve": [gauge.M_TOKENS + gauge.RESERVE_TOKENS],
+            "step": [gauge.S_TOKENS], "state file": [gauge.STATE_ASKED_OVER], "most": [gauge.GATE2_HOLDS],
+            "minutes": [gauge.DRAIN_MINUTES], "windows": [1_000_000], "setting": [gauge.FLOOR_SETTING],
+            "cost": [gauge.GATE2_HOLDS, 44_000], "lines": [2], "hand-overs": [2]}
+
+
+LINES_ROW = r"^\| *(?:short-step line|hand-over line|compaction|[^|\n]*`--autocompact`[^|\n]*) *\|.*$"
+
+
+def places(text, gauge):
+    """[(clause, its numbers, the words of `stated` in it)], each clause with a number outside the table of the lines."""
+    rest = re.sub(LINES_ROW, "", text, flags=re.M | re.I)
+    return [(clause, numbers_in(clause), [w for w in stated(gauge) if re.search(r"\b%s\b" % w, clause.lower())])
+            for clause in clauses(rest) if numbers_in(clause)]
 
 
 @pytest.mark.skipif(not WORDS_210, reason=FROM_210)
@@ -172,19 +194,23 @@ def test_the_gauge_pages_lines_are_the_ones_the_gauge_places_at_this_repositorys
 
 @pytest.mark.skipif(not WORDS_210, reason=FROM_210)
 def test_each_amount_the_gauge_page_states_is_the_gauges():
-    said = clauses(read(GAUGE_PAGE))
-    for word, value in stated(load(GAUGE_PROGRAM)):
-        assert any(word in clause.lower() and value in numbers_in(clause) for clause in said), (
-            "%s has no %s beside the word %r" % (GAUGE_PAGE, value, word))
+    """Each place is held to its own constant: another place with the right number does not make up for a wrong one."""
+    gauge, text = load(GAUGE_PROGRAM), read(GAUGE_PAGE)
+    setting = setting_in(text)
+    short, hand, compaction = gauge.place_lines(setting)
+    rows = [numbers_in(" ".join(clauses(row))) for row in re.findall(LINES_ROW, text, re.M | re.I)]
+    assert rows == [[short, gauge.S_TOKENS], [hand], [compaction], [setting]], "the table of the lines"
+    found = places(text, gauge)
+    for word, amounts in stated(gauge).items():
+        said = [(clause, numbers) for clause, numbers, words in found if words == [word]]
+        assert said, "%s states no number beside the word %r" % (GAUGE_PAGE, word)
+        assert all(numbers == amounts for _, numbers in said), "%r is %s, and the page says %r" % (word, amounts, said)
 
 
 @pytest.mark.skipif(not WORDS_210, reason=FROM_210)
 def test_the_gauge_page_states_no_number_that_is_not_the_gauges():
-    gauge, text = load(GAUGE_PROGRAM), read(GAUGE_PAGE)
-    setting = setting_in(text)
-    known = {setting, *gauge.place_lines(setting), *(value for _, value in stated(gauge)), *MEASURED}
-    strange = [(n, clause) for clause in clauses(text) for n in numbers_in(clause) if n not in known]
-    assert not strange, "neither the gauge's nor a measurement this test names: %r" % strange
+    strange = [place for place in places(read(GAUGE_PAGE), load(GAUGE_PROGRAM)) if len(place[2]) != 1]
+    assert not strange, "a number that no place in `stated` accounts for, or more than one: %r" % strange
     for value, consult in MEASURED.items():
         assert "{:,}".format(value) in read(consult), "%s no longer holds %s" % (consult, value)
 
@@ -203,6 +229,13 @@ def test_a_hand_over_page_asks_for_the_state_file_the_gauge_takes(seat):
 def test_the_team_leads_hand_over_page_waits_as_long_as_the_gauge():
     text = read(".claude/skills/atrio-tl-oldtonew/SKILL.md")
     assert re.findall(r"(\d+) minutes", text) == [str(load(GAUGE_PROGRAM).DRAIN_MINUTES)]
+
+
+@pytest.mark.skipif(not WORDS_210, reason=FROM_210)
+def test_the_team_leads_page_ties_a_tasks_size_to_the_hand_over_line_and_the_worker():
+    """By two names in one paragraph: what does not fit before the line is a worker's."""
+    text = read(".claude/skills/atrio-tl/SKILL.md")
+    assert [line for line in text.splitlines() if "hand-over line" in line and "`atrio-worker`" in line]
 
 
 # --------------------------------------------------------------------------------------------- the reader's header
@@ -259,8 +292,20 @@ def gauge_words():
 
 
 def spans(text):
+    """What a page gives as code: each span in a line, and each line of a fenced block."""
     body = text.split("\n---\n", 1)[1] if text.startswith("---\n") else text
-    return re.findall(r"`([^`\n]+)`", body)
+    fence = re.compile(r"^ *```[^\n]*\n(.*?)^ *```", re.M | re.S)
+    lines = [line.strip() for block in fence.findall(body) for line in block.splitlines() if line.strip()]
+    return re.findall(r"`([^`\n]+)`", fence.sub("", body)) + lines
+
+
+PROFILE = ".claude/atrio/PROFILE.md"
+CLAUDE_CODES_OWN = {"--max-budget-usd"}  # the profile names it for a live test; no program here takes it
+
+
+def pages_with_commands():
+    """The pages, and the project's profile, where the pages send their reader for the test command."""
+    return dict(pages(), **{PROFILE: read(PROFILE)})
 
 
 TASKS = "tools/atrio_tasks.py"
@@ -272,7 +317,7 @@ BARE = re.compile(r"(?!git )[a-z]+(?: [a-z]+)? (?:<|\"|TE?-\d|--)")
 def commands_given():
     """[(page, program, arguments as the page writes them)] for each command in a page's code spans."""
     found = []
-    for page, text in pages().items():
+    for page, text in pages_with_commands().items():
         for span in spans(text):
             program = PROGRAM.search(span)
             if program:
@@ -306,7 +351,7 @@ def test_each_command_a_page_gives_is_one_its_program_takes(monkeypatch):
 def test_each_command_or_flag_a_page_names_alone_is_there(monkeypatch):
     """A command or a flag in code with neither its program nor an argument. Of the bare words only the ticket
     program's own and the gauge's can be told from other words in code, so they are listed here."""
-    alone = {span for text in pages().values() for span in spans(text)}
+    alone = {span for text in pages_with_commands().values() for span in spans(text)}
     modes, flags = gauge_words()
     assert alone & {"booted", "handed-off"} <= modes
     parsers = [parser_of(rel, monkeypatch) for rel in sorted({p for _, p, _ in commands_given()} - {GAUGE_PROGRAM})]
@@ -316,5 +361,5 @@ def test_each_command_or_flag_a_page_names_alone_is_there(monkeypatch):
     assert words and words <= set(tasks), "not a command of %s: %s" % (TASKS, sorted(words - set(tasks)))
     for parser in parsers + list(tasks.values()):
         flags |= {option for action in parser._actions for option in action.option_strings}
-    named = {span for span in alone if re.fullmatch(r"--[a-z][a-z-]*", span)}
+    named = {span for span in alone if re.fullmatch(r"--[a-z][a-z-]*", span)} - CLAUDE_CODES_OWN
     assert named and named <= flags, "no program takes %s" % sorted(named - flags)

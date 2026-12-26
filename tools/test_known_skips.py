@@ -21,7 +21,8 @@ CONDITIONAL = {"skipif", "skipIf", "skipUnless", "xfail", "importorskip"}
 
 
 def skips_in(source):
-    """(function or "<module>", the skip's name, its condition with the `if`s and `except`s around it), each skip."""
+    """(function or "<module>", the skip's name, its condition with the `if`s and `except`s around it), each skip. The
+    skip of one case, written in its `pytest.param`, carries the case's id: "<module>[id]"."""
     found = []
 
     def visit(node, function, around):
@@ -37,6 +38,9 @@ def skips_in(source):
             for child in (node.args + node.keywords if isinstance(node, ast.Call) else []):
                 visit(child, function, around)
             return
+        if name == "param" and isinstance(node, ast.Call):
+            function += "".join("[%s]" % k.value.value for k in node.keywords
+                                if k.arg == "id" and isinstance(k.value, ast.Constant))
         if isinstance(node, ast.ImportFrom) and node.module in ("pytest", "unittest"):
             found.extend((function, "import " + a.name, "") for a in node.names if a.name in SKIPS)
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -120,11 +124,15 @@ KNOWN = [
     ('skills/atrio/test_words_210.py', 'test_the_gauge_page_states_no_number_that_is_not_the_gauges', 'skipif', 'not WORDS_210'),
     ('skills/atrio/test_words_210.py', 'test_a_hand_over_page_asks_for_the_state_file_the_gauge_takes', 'skipif', 'not WORDS_210'),
     ('skills/atrio/test_words_210.py', 'test_the_team_leads_hand_over_page_waits_as_long_as_the_gauge', 'skipif', 'not WORDS_210'),
+    ('skills/atrio/test_words_210.py', 'test_the_team_leads_page_ties_a_tasks_size_to_the_hand_over_line_and_the_worker', 'skipif', 'not WORDS_210'),
     ('skills/atrio/test_words_210.py', 'test_the_header_in_the_readers_page_is_the_one_the_merge_tool_reads', 'skipif', 'not WORDS_210'),
     ('skills/atrio/test_words_210.py', 'test_each_command_a_page_gives_is_one_its_program_takes', 'skipif', 'not WORDS_210'),
     ('skills/atrio/test_words_210.py', 'test_each_command_or_flag_a_page_names_alone_is_there', 'skipif', 'not WORDS_210'),
     ('skills/compaction-roleopt/test_manual_numbers.py', '<module>', 'skip', "not (ROOT / 'install.py').exists()"),
-    ('skills/compaction-roleopt/test_manual_numbers.py', '<module>', 'skipif', 'WORDS_210'),
+    ('skills/compaction-roleopt/test_manual_numbers.py', '<module>[alarm]', 'skipif', 'WORDS_210'),
+    ('skills/compaction-roleopt/test_manual_numbers.py', '<module>[raise]', 'skipif', 'WORDS_210'),
+    ('skills/compaction-roleopt/test_manual_numbers.py', '<module>[page-lines]', 'skipif', 'WORDS_210'),
+    ('skills/compaction-roleopt/test_manual_numbers.py', '<module>[idle-minutes]', 'skipif', 'WORDS_210'),
     ('skills/compaction-roleopt/test_roleopt_differential.py', 'base_script', 'skip', 'r.returncode'),
     ('skills/compaction-roleopt/test_roleopt_gates_phase2.py', 'test_booted_on_a_state_file_held_open_exits_nonzero_and_logs_nothing', 'skipif', "sys.platform != 'win32'"),
     ('skills/compaction-roleopt/test_roleopt_gates_phase2.py', 'test_the_pre_compact_entry_maps_only_the_hold_to_exit_2', 'skip', 'not bash'),
@@ -184,8 +192,9 @@ def test_each_way_of_writing_a_skip_is_seen():
         "def c():\n    if CI:\n        pytest.skip('r')\n    else:\n        self.skipTest('r')\n"
         "def d():\n    try:\n        pytest.importorskip('m')\n    except OSError:\n        raise unittest.SkipTest\n"
         "x = pytest.param(1, marks=pytest.mark.xfail)\n"
+        "y = pytest.param(1, id='one', marks=pytest.mark.skipif(CI, reason='r'))\n"
         "skip = 0\n")
     assert skips_in(source) == [
         ("<module>", "import skip", ""), ("a", "skip", ""), ("b", "skipif", "CI"), ("c", "skip", "CI"),
         ("c", "skipTest", "not (CI)"), ("d", "importorskip", "'m'"), ("d", "SkipTest", "except OSError"),
-        ("<module>", "xfail", "")]
+        ("<module>", "xfail", ""), ("<module>[one]", "skipif", "CI")]

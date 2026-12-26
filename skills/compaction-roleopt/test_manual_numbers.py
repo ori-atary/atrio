@@ -232,25 +232,38 @@ def _standard(pattern: str) -> str:
     return found.group(1)
 
 
-OLD_WORDS = pytest.mark.skipif(WORDS_210, reason=BEFORE_210)  # a number that the words of 2.10 no longer have
-
+# a case with a mark holds a number that the words of 2.10 no longer have; tools/test_known_skips.py lists each
 MANUAL_TIES = [
     pytest.param(r"^# The ATRIO standard(?: \(v|, version )(\d+\.\d+)", "It describes v%s", id="version"),
     pytest.param(r"\b(\d,\d{3},\d{3}) tokens" if WORDS_210 else r"([\d,]+)-token window: the auto-compact setting",
                  "%s-token window with the setting at", id="window"),
     pytest.param(r"A part at ([\d.]+)x of its estimate", "A part at %s times its estimate", id="alarm",
-                 marks=OLD_WORDS),
-    pytest.param(r"by at most (\w+) the original", "by at most %s", id="raise", marks=OLD_WORDS),
+                 marks=pytest.mark.skipif(WORDS_210, reason=BEFORE_210)),
+    pytest.param(r"by at most (\w+) the original", "by at most %s", id="raise",
+                 marks=pytest.mark.skipif(WORDS_210, reason=BEFORE_210)),
     pytest.param(r"The CEO's page:\*\* about (\d+) lines", "about %s lines, kept by the CTO", id="page-lines",
-                 marks=OLD_WORDS),
+                 marks=pytest.mark.skipif(WORDS_210, reason=BEFORE_210)),
     pytest.param(r"under the (\d+) minutes at which the shortest idle", "the shortest wait measured was %s minutes",
-                 id="idle-minutes", marks=OLD_WORDS),
+                 id="idle-minutes", marks=pytest.mark.skipif(WORDS_210, reason=BEFORE_210)),
 ]
 
 
 @pytest.mark.parametrize("pattern, phrase", MANUAL_TIES)
 def test_the_manual_states_what_the_standard_states(pattern, phrase):
     assert phrase % _standard(pattern) in MANUAL_FLAT, "the manual states another value than STANDARD"
+
+
+def test_the_manual_states_the_length_of_the_ceos_page_that_the_check_allows():
+    spec = importlib.util.spec_from_file_location("atrio_check_for_manual_numbers", ROOT / "tools" / "atrio_check.py")
+    check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    assert re.findall(r"BOARD\.md`, about (\d+) lines", MANUAL_FLAT) == [str(check.PAGE_CAP)]
+
+
+def test_the_drain_ends_before_the_shortest_idle_wait_the_manual_gives():
+    """A Team Lead that waits longer for its agents could be compacted while it stands idle."""
+    found = re.findall(r"shortest wait measured was (\d+) minutes", MANUAL_FLAT)
+    assert len(found) == 1 and gauge.DRAIN_MINUTES < int(found[0]), found
 
 
 def test_the_manuals_small_window_is_below_the_gauges_floor():
