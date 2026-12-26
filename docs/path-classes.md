@@ -22,7 +22,8 @@ role guard reads the slug for `worktree_code` (`docs/atrio-guard.md`), the one r
 (`.worktrees/a/b/docs/x.md`), and that name is governing: a checkout can lie at any depth, so the name inside it is not
 known. That holds for a worktree made deeper, one inside another, a repository or a submodule inside a worktree, a
 folder with no `.git` file, and a worktree that is not made yet. `unsure(name)` tells such a name; the guard refuses it
-with a reason of its own. `.worktrees/<slug>` itself, with nothing after it, is not such a place.
+with a reason of its own. `.worktrees/<slug>` itself, with nothing after it, is such a name too; only the guard's scan of
+shell commands lets it pass, so that a worktree's folder can be removed.
 
 A linked worktree that lies in the main checkout but not below `.worktrees/` is such a place too. A name in it shows
 where the worktree begins by an empty segment (`docs/in//x.md`), which makes it governing. A folder there with a

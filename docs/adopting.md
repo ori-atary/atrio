@@ -8,7 +8,8 @@ This page is the detail behind it. Why ATRIO exists is in [`docs/vision.md`](vis
 **What to know before you start.** ATRIO is experimental. Nobody outside its author's own work has adopted it, and
 its real use is on Windows 11. `/atrio` has set up practice projects so far, and no real project yet.
 
-**As of 2026-12-22,** for release `v2.8`. How each part was built and tried is in [`docs/status-record.md`](status-record.md).
+**As of 2026-12-26,** for release `v2.8`. `main` is ahead of that release: where a line below speaks of `main`, no release
+holds it yet. How each part was built and tried is in [`docs/status-record.md`](status-record.md).
 
 ## Install
 
@@ -189,7 +190,7 @@ Two words this page uses:
 | The standard, v2.8 ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) | Published, and in force since 2026-12-22. |
 | `/atrio`: set up or audit a project's trio | Works in trials: one audit in this repository, setups in scratch and practice projects. No real project has been set up by it yet. |
 | The board `/atrio` writes, and the cap check | Built; tried in scratch projects. This repository's own board is older than its templates. |
-| `/compaction-roleopt` and the context gauge | In daily use in this repository's three role windows. Today's version is signed on Linux only; on Windows 11 two runs did not pass every check. |
+| `/compaction-roleopt` and the context gauge | In daily use in this repository's three role windows, which run `main`'s version. The version of `v2.8` is signed on Linux only; on Windows 11 two runs did not pass every check. `main`'s is newer and not signed. |
 | Seat files, written by the gauge | In daily use here. A second, named Team Lead seat has run one cycle alone, in a scratch project; two Team Leads at once have not been tried. |
 | The path-class module ([`tools/atrio_paths.py`](../tools/atrio_paths.py)) | In use here: it tells the guards and the merge tool what kind of file a path is. |
 | The role guard and the sub-agent guard ([`tools/atrio_guard.py`](../tools/atrio_guard.py)) | Armed in this repository since 2026-12-12. They stop drift and accidents; they are not a security boundary. |
@@ -198,17 +199,21 @@ Two words this page uses:
 | The installer ([`install.py`](../install.py), [`install.ps1`](../install.ps1)) | Works on Windows 11. On Linux and macOS its tests pass. |
 | Releases ([`docs/releases.md`](releases.md), [`skills/atrio/RELEASE.md`](../skills/atrio/RELEASE.md)) | Six are out, from `v2.6` on 2026-12-15 to `v2.8` on 2026-12-22. |
 | The merge tool ([`tools/merge.py`](../tools/merge.py)) | The only road into `main` for code here since 2026-12-12. |
+| Task tickets ([`tools/atrio_tasks.py`](../tools/atrio_tasks.py)) | On `main`, in use here since 2026-12-25 ([`docs/tasks.md`](tasks.md)). No release delivers it. |
+| The meeting window ([`tools/atrio_meeting.py`](../tools/atrio_meeting.py)) | On `main`; proven live on Windows, in runs without a person ([`docs/meeting.md`](meeting.md)). No release delivers it. |
+| The CEO's asks and the log of decisions ([`tools/atrio_asks.py`](../tools/atrio_asks.py), [`tools/atrio_log.py`](../tools/atrio_log.py)) | On `main` since 2026-12-25; `main`'s `/atrio` copies both into a project. |
 | Measurement and the spend gate | A token report exists, for this repository only ([`tools/atrio_spend.py`](../tools/atrio_spend.py)). Nothing caps spend. |
 | The signing run's harness ([`tools/signing/`](../tools/signing)) | In use here: it runs and judges the live test that signs a release. No release delivers it. |
 | The plugins ([`plugins/`](../plugins)) | Built, not released. The one for Codex is packaging only: no ATRIO skill has run under Codex. |
-| The public check ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Runs the test suite on Ubuntu, Windows and macOS, in parts side by side, at each push that changes anything outside [`board/`](../board). It is evidence, not a gate, except for a merge run with `--on-github`, which waits for it. |
+| The public check ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Runs the test suite on Ubuntu, Windows and macOS, in parts side by side, at each push to `main` or an `issue/` branch that changes anything outside [`board/`](../board), and on each pull request. It is evidence, not a gate, except for a merge run with `--on-github`, which waits for it. |
 | A guide for a project with an older trio ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md)) | Written. No such project has taken that road yet. |
 
 ### Tests
 
 Run `<python> -m pytest skills tools`. At `cbc69bd`, the commit tagged `v2.8`, 6250 tests passed and 5 were skipped, on
 Windows 11 on 2026-12-22. A run takes half an hour or more. A merge waits for this run on the reference machine, with the
-public check beside it, or, run with `--on-github`, for the public check of the merge commit. The Architect records the count here after each merge.
+public check beside it, or, run with `--on-github`, for the public check of the merge commit. `main` has grown since: it
+held 9,333 tests on 2026-12-26, at `24c08254`. The Architect records the count here with each release.
 
 ### Enforcement, said plainly
 
@@ -237,6 +242,10 @@ far each invariant has been seen to hold differs:
   made, and the guards cannot tell the CEO's `/atrio` window from another such window
   ([`docs/atrio-guard.md`](atrio-guard.md#named-limits), "Named limits").
 
+**The Team Lead writes code here,** in a worktree only, since 2026-12-25: this repository's config names its role in
+`worktree_code` ([`docs/atrio-guard.md`](atrio-guard.md)). `/atrio` does not set that key, so in another project code stays with
+the worker.
+
 Shell commands get a drift guard that reads the command's text, never more. I5 rests on the merge tool, the only merge road here since 2026-12-12 ([`docs/merge-tool.md`](merge-tool.md) counts its merges); the
 standard calls that a drift guard. I7 is policy only. In another project all of this is in place only once `/atrio`
 has copied and armed it there, and no real project has been through that yet. And armed guards stop drift and accidents; they are not a security boundary
@@ -260,8 +269,10 @@ skills/                      what a release delivers: install.py links every ski
     templates/               the board's files as /atrio writes them: backlog, the CEO's page, a state file,
                              the standing-rules page, the profile's section on the levels, the four forms
                              of the handoffs (brief, lane file, consult's answer, review record), and the
-                             charter, the intake, the helper's definition and its note, which the /atrio
-                             window reads and the board step never copies
+                             charter, the intake, the decision record's form, the helper's definition and its
+                             note, which the /atrio window reads and the board step never copies
+    atrio_startload.py       measures what a session loads before its first word; /atrio runs it
+    standard_version.py      says which words of the standard this checkout holds, for the tests only
     test_atrio_templates.py  ties each template to the standard's wording; tests the board step
     tools/                   the delivered copy of those seven scripts, held byte-equal to tools/ by a test
   roadmap-page/              /roadmap-page: a CTO's one-page roadmap for its CEO, built from a plan file
@@ -322,6 +333,8 @@ docs/                        the architecture docs, kept by the Architect
   gauge-failures.md          the gauge: where its capacity comes from, and how a failure shows
   path-classes.md            how a path gets its class, and the named limits
   atrio-guard.md             the guards: each rule, its strength, the limits, the live-test record
+  tasks.md                   task tickets: the form, the queue, how a task is taken and ended
+  meeting.md                 the meeting window: how to open it, what it holds and what it cannot hold
   merge-tool.md              the merge tool: its conditions, every refusal, the record formats
   atrio-check.md             the setup check: what each line shows, and what no line claims
   releases.md                releases: how one is numbered, cut, installed and upgraded to
@@ -336,6 +349,7 @@ board/                       the working record of this repository's own trio
   BACKLOG.md                 the one backlog, ranked by the CTO
   BOARD.md                   the CEO's page
   briefs/                    one file per brief, from the CTO to the Team lead
+  tasks/                     the task tickets, and their order
   decisions/                 the CEO's recorded decisions
   reviews/                   the reviewers' verdicts, one per branch head
   state/                     each role's state file, rewritten at every hand-over

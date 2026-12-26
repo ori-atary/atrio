@@ -2,7 +2,8 @@
 
 One piece of work, one ticket: a small text file with the work's number, what it is for and when it is finished.
 `tools/atrio_tasks.py` makes tickets, checks them, shows where an epic stands and hands out the next task. It commits
-nothing and sends nothing.
+nothing and sends nothing. No release and no `/atrio` brings the program into another project: it runs from a checkout
+of this repository's `main`, with `--project`.
 
 ## The folder
 
