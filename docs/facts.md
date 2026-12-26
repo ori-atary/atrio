@@ -105,7 +105,7 @@ tests passed there, and nothing live. **Untested:** neither.
 | The test suite | passes (6250 tests at `cbc69bd`) | an early suite only (55 tests) | tests only: the public check, on an Ubuntu runner, since 2026-12-20 | tests only: the public check, on a macOS runner, since 2026-12-21 |
 | Role guard and sub-agent guard | verified | the role guard refused each role's test write, in a container; the rest untested | tests only | tests only |
 | Seat files and their lock | verified | verified: one seat claimed, in the run below | tests only | tests only |
-| The context gauge and the hand-over in place | verified; `v2.7.2`'s newer gauge is not signed here | verified: one signed run of `v2.7.2`'s gauge, no window | tests only | tests only |
+| The context gauge and the hand-over in place | verified; `v2.7.2`'s newer gauge is not signed here | verified: one signed run of `v2.7.2`'s gauge and one of `main`'s newer one, no window | tests only | tests only |
 | The merge tool | verified | untested | tests only | tests only |
 | Messages between role windows | verified | no windows; three headless roles messaged each other, in a container | untested | untested |
 | `/atrio` | trials only: one audit, in this repository, and one setup drill in a scratch project | trials only: setups of a practice project, in a container, with no person (below) | tests only: its scripts, no model | tests only: its scripts, no model |
@@ -118,6 +118,12 @@ tests passed there, and nothing live. **Untested:** neither.
   session in a scratch project, with the gauge as `v2.7.2` holds it (`7f109de`). The run was named
   a trial beforehand and counted as the signing after its result was known; an earlier run that night had failed, and
   the gauge was mended between them. No role window has been open there.
+- **The next version's gauge, in WSL 2:** on 2026-12-26 one headless session in a scratch project went through a whole
+  hand-over cycle with the gauge as it was on `main` (`24c0825`) and the words of 2.10 switched on, on Claude Code
+  2.1.354. It passed all 24 checks, and a fresh reader found nothing lost that the session had decided, promised or been
+  told ([`board/reviews/signing-words-2.10-linux-20261226-run2.md`](../board/reviews/signing-words-2.10-linux-20261226-run2.md)).
+  A run before it that day had failed one check, and the gauge was mended between them. No release holds this gauge
+  yet. Not seen: an interactive window, a second Team Lead's seat, Windows, macOS.
 - **`/atrio` in a container, in WSL 2:** on 2026-12-22 it set up a practice project there: headless, with prepared
   answers in place of a person. A setup can end with the guard not armed
   ([`docs/status-record.md`](status-record.md#added-since), "Added since").
