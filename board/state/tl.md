@@ -6,7 +6,7 @@ This file is public: name a file outside the repository by a placeholder, never 
 Last event covered: 2026-12-26 14:50 UTC, the CTO: T-21 is accepted; T-29 point 2 changed (CEO-63: yes; it stands in the ticket); after T-29 comes T-32, full and open (CEO-62: yes). Seat generation 4.
 
 ## In work
-- No agent runs, no merge is half-done. **Next: T-32.**
+- **T-32** (`board/tasks/TE-1/T-32.md`, designs `docs/consults/T-18.md` part A and `atrio-20261222-22-3.md`), taken 2026-12-26, in `.worktrees/T-32`. Risky: two readers, the second on the model that `LOCAL.md` names. No merge is half-done.
 - **T-29 waits for the Architect** (`board/tasks/TE-1/T-29.md`, "The four trials"): two of the four are not as the design assumes. In `.worktrees/T-29` only the facts rows are committed, not pushed. When the design is mended: `take T-29`, then build. Risky: two readers.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
