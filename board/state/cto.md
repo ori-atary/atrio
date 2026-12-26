@@ -3,13 +3,13 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-26 17:26 local: the helper's slip is checked, no secret was printed (private T-39), the CEO is told; T-35 is cut anew and accepted; T-39 is taken up again. Handed over in place at 17:19.
+Last event covered: 2026-12-26 17:32 local: T-39 is full (private file, last part) and comes next after T-32; the CEO is told that no helper got past the guard.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
 ## In work
 1. **T-32** (first task for other projects) is at the Team Lead, with a worker. Behind it, full: T-33, T-40, T-34, and T-37, the regular cleanup. Order for other projects: T-32, T-33, T-40, T-34, T-18, T-41, T-42, T-36, T-38 (`TE-1.md`); no release before T-42.
-2. **His two other projects** have roles, a board and a gauge of their own, so T-42 is their way, after T-41; T-35 (old ATRIO words) left 2.10. T-41 and T-42 become full from the Architect's private answer (`team-engine/tickets/T-35.md`, top part) when they come near; then each real project is set up by a task in that project, the smaller first, the larger after T-36. **Three questions for the CEO stand there** (where the new board lies; may the role pages be held in the repository; which open work comes along and when the project can stand still): they go into the summary of the road (5), not to him one by one. T-39 is with the Architect: the simple forms only.
+2. **His two other projects** have roles, a board and a gauge of their own, so T-42 is their way, after T-41; T-35 (old ATRIO words) left 2.10. T-41 and T-42 become full from the Architect's private answer (`team-engine/tickets/T-35.md`, top part) when they come near; then each real project is set up by a task in that project, the smaller first, the larger after T-36. **Three questions for the CEO stand there** (where the new board lies; may the role pages be held in the repository; which open work comes along and when the project can stand still): they go into the summary of the road (5), not to him one by one.
 3. **T-29** (only his own final word starts work): design mended after four trials (`docs/consults/T-29.md`). It waits for CEO-68. On the answer: point 2 of the ticket, tell the Team Lead, who first tries `promptSuggestionEnabled` in a scratch project.
 4. **T-17, the status command,** waits for CEO-65. Then I write its short summary, show it whole and ask for "ship it". Wanted by him besides: the open decisions in it with pick, note and copy, usable on the phone. Private: `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`.
 5. **The summary of the road to the release** (on hold on his word, `2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`. In his form; a helper reads it for gaps; shown whole; "ship it". It waits for CEO-66 and for 2 above. The guess of 3 or 4 January is void, he knows; a new date comes with it; two weeks is far too long for him. His wish for it, not shipped: he walks the install guide as a new user in a clean copy of the smaller project, after T-18 and with the guide brought up to date, then the real projects by T-42.
@@ -19,7 +19,7 @@ Last event covered: 2026-12-26 17:26 local: the helper's slip is checked, no sec
 
 ## Waiting for
 - **The CEO, on the phone:** the private page "Your open decisions", version 1 (private `team-engine/open-page/`). Answers come as a pasted message: CEO-65 (status order), CEO-68 (a tapped "ship it"), CEO-66 (the bar), CEO-69 (six sentences, before T-33 is merged), CEO-67 (which project first), CEO-52 (the key), and three without a number: "Switch" (is T-9 what he meant: one line in its Acceptance), "Names" (his two projects' names out of the hold decision, where they are public), "Guide" (the two-step test, 5 above). CEO-53 stands only on "One key for GitHub". The next number is CEO-70. On an answer: a record, `BOARD.md`, the ticket.
-- **The Architect:** T-39 (private).
+- **The Architect:** nothing owed; T-41 and T-42 when they come near.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 

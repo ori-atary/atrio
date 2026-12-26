@@ -3,6 +3,7 @@
 One line for each epic and for each task without one, in the order in which they are taken. The tasks of an epic stand in the epic. Written by the CTO. The older finds, not yet tickets, are in `board/BACKLOG.md`.
 
 - T-24 the merge tool can use a read-only key
+- T-39
 - T-31 the name map's test holds the end of a record's name (the small task that T-9 waits for)
 - T-21 old working copies and branches are cleared away (the regular cleanup)
 - TE-1 ATRIO 2.10
@@ -10,7 +11,6 @@ One line for each epic and for each task without one, in the order in which they
 After 2.10:
 
 - T-37 merged branches and the last old working copies are cleared away (the regular cleanup)
-- T-39
 - T-35 a project on old ATRIO words is moved whole
 - T-23
 - T-30 who builds better, the Team Lead on Opus or a worker on Sonnet
