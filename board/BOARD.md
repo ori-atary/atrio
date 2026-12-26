@@ -1,15 +1,17 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 16:55 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-26 17:02 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
-Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-68. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
+Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused; the next is CEO-70. The CTO's messages to him end with these, those that block work first. One bullet for each ask, until the form of item 179 is ready.
 
 - **CEO-65: the status command: what comes first when you ask "where are we?"** Advice: the big picture of 2.10 in three lines, then the work of today, then what needs you. Against it: on a busy day you may want today first. The status command waits for this.
 - **CEO-66: is this the bar for the release of 2.10?** As correct as a single session, clearly faster than the old ATRIO, and 9 of 10 finished tasks are what you meant. Advice: yes, fixed before anything is measured. Against it: "clearly faster" still needs a number, which the CTO brings. The road to the release waits for this.
 - **CEO-67: which of your other projects gets 2.10 first?** Advice: the smaller one, then the other, whose branch takes pull requests only and so needs one task more (T-36). Against it: the larger one would gain more. Nothing waits for it before the move is built (T-35).
+- **CEO-68: does a "ship it" count that Claude suggested and you only tapped?** Advice: no; you type it or say it. It keeps your rule that nothing is approved by one button. The price: the grey suggestions in the VS Code panel go off in this project, since a tapped one looks there as if typed; your yes to that is part of this, and it is written in an `/atrio` window. Against it: you lose the suggestions here, and tapping is quicker on the phone. T-29 is built to the end only after this.
+- **CEO-69: six sentences in the role pages of other projects differ from ours, because ours are true only here. Is that all right?** The table: `board/tasks/TE-1/T-33.md`, "The named lines". Advice: yes. Against it: nothing found. It must be answered before T-33 is merged.
 - **CEO-52: a read-only key for GitHub, for the merge tool.** Without it a merge can wait up to 45 minutes for GitHub's limit (item 193). He makes the key himself, at his PC, by the clicks on the private page "One key for GitHub". Advice: yes. The merge tool can use it since T-24. Until then: merges go on, slower (one stood still for 32 minutes on 26 December). No date.
 - **CEO-53: a second question on that same page.** It stands only there. Advice: on the page. Nothing waits for it.
 
@@ -35,7 +37,7 @@ Done items are in `board/decisions/` and this file's history.
 | `T-24` | The merge tool can use the key of CEO-52 | On `main`, green; its first key result is seen once the key is there (CEO-52) |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
-| `T-29` | Only your own final word turns talk into work | Waits for the Architect: the four trials found two gaps in the design before anything was built |
+| `T-29` | Only your own final word turns talk into work | The design is mended after the four trials; one answer is missing (CEO-68) |
 | `T-32` to `T-36`, `T-18` | Other projects get 2.10 | Designed and cut into six tasks; T-32 is next at the Team Lead while T-29 waits |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).

@@ -10,6 +10,7 @@ One line for each epic and for each task without one, in the order in which they
 After 2.10:
 
 - T-37 merged branches and the last old working copies are cleared away (the regular cleanup)
+- T-39
 - T-23
 - T-30 who builds better, the Team Lead on Opus or a worker on Sonnet
 - T-26 two small points in the gauge from the hand-over's readers
