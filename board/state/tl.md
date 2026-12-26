@@ -35,10 +35,10 @@ Last event covered: 2026-12-26 02:51 UTC: **`main` is green on all three systems
 - None.
 
 ## Messages sent, not yet acknowledged
-- `T-24/tl/2`, `T-6/tl/4` to the CTO; `T-25/tl/4` to the Architect (tools/atrio_check.py knows a rule by section 2).
+- `T-24/tl/2`, `T-6/tl/4` to the CTO.
 
 ## Message ids handled since the last hand-over
-- `atrio-20261225-1/cto/1` to `/23` ("everything is a task": nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` to `/6` (key result 3 accepted; a number counts as used from its first commit), `T-5/cto/1` (mine: `T-11/tl/1` to `/9`, `T-20/tl/1`, `T-12/tl/1`, `T-24/tl/1`, `/2`, `T-6/tl/1` to `/4`, `T-5/tl/1`, `/2`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`, `/79`, `/81`, `/82`, `/85`; `T-25/cto/1`, `T-25/architect/1` to `/3` (mine: `T-25/tl/1` to `/4`); `T-6/architect/1`, `/2`; `T-8/architect/1` to `/4` (yes to mark W4 and the live config; the docs' sentence goes in with T-8), `T-8/cto/1`, `/2` (mine: `T-8/tl/1` to `/6`, `T-7/tl/1`); `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
+- `atrio-20261225-1/cto/1` to `/23` ("everything is a task": nothing for me until the Architect has designed it), `/architect/1` to `/4`; `T-11/cto/1` to `/6` (key result 3 accepted; a number counts as used from its first commit), `T-5/cto/1` (mine: `T-11/tl/1` to `/9`, `T-20/tl/1`, `T-12/tl/1`, `T-24/tl/1`, `/2`, `T-6/tl/1` to `/4`, `T-5/tl/1`, `/2`); `atrio-20261225-2/cto/1` to `/3`, `/architect/1`; `atrio-20261223-6/cto/2`; `atrio-20261223-3/cto/2`; `atrio-20261223-5/architect/3`, `/4`; `seat/architect/65` to `/74`, `/77`, `/79`, `/81`, `/82`, `/85`; `T-25/cto/1`, `T-25/architect/1` to `/4` (mine: `T-25/tl/1` to `/4`); `T-6/architect/1`, `/2`; `T-8/architect/1` to `/4` (yes to mark W4 and the live config; the docs' sentence goes in with T-8), `T-8/cto/1`, `/2` (mine: `T-8/tl/1` to `/6`, `T-7/tl/1`); `seat/cto/52`, `/53`; `atrio-20261223-1/cto/26` to `/51`, `/architect/299` to `/301`.
 - Mine, up to: `atrio-20261225-1/tl/26`, `atrio-20261225-2/tl/6`, `atrio-20261223-3/tl/2`, `atrio-20261223-1/tl/308`, `atrio-20261224-3/tl/21`, `seat/tl/71`, `atrio-20261223-6/tl/1`, `atrio-20261223-5/tl/12`, `atrio-20261223-4/tl/9`, `atrio-20261222-21/tl/8`, `atrio-20261222-6/tl/52`, `atrio-20261222-17/tl/6`.
 
 ## Messages drafted, not sent
