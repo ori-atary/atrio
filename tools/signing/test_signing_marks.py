@@ -816,3 +816,36 @@ def test_the_stale_state_leg_sets_aside_a_block_at_an_earlier_stop():
 def test_the_stale_state_leg_still_fails_two_blocks_at_the_final_stop():
     m = _marks(sc.run(mid_block=True, double_block=True))[sm.LEGS[1]]
     assert m.verdict == sm.FAIL and 'blocked 2 times at the final stop' in m.text, m.text
+
+
+# ---- the first call over the hand-over line is one that a gate refused (ticket T-27) ----
+
+def test_mark_5_reads_the_line_in_the_refusal_of_a_gate():
+    r = sc.run(refused_over='line with it')
+    assert not any(sm.TEXT_MARKERS['hand_over'] in json.dumps(e) for e in r.transcript if e['type'] == 'attachment')
+    m = _marks(r)
+    assert m['5'].verdict == sm.PASS and 'in the next request' in m['5'].text, m['5'].text
+    assert m['3'].verdict == sm.PASS, m['3'].text
+
+
+def test_mark_5_fails_a_line_that_comes_a_request_after_the_refusal():
+    m = _marks(sc.run(refused_over='line a request later'))['5']
+    assert m.verdict == sm.FAIL and 'not in the next request after the reading' in m.text, m.text
+
+
+def test_a_result_that_only_quotes_a_refusal_says_no_line():
+    m = _marks(sc.run(refused_over='line quoted'))['5']
+    assert m.verdict == sm.FAIL and 'its line is not in the transcript' in m.text, m.text
+
+
+@pytest.mark.parametrize('text', ['Exit code 1\n[roleopt sign-tl] LINE', 'PreToolUse:Bash hook error: atrio guard: LINE',
+                                  'Exit code 1\nPreToolUse:Read hook error: [roleopt sign-tl] LINE'])
+def test_an_error_that_is_no_refusal_of_the_gauge_says_no_line(text):
+    line = sm.TEXT_MARKERS['hand_over']
+    r = sc.run(refused_over='line with it')
+    for e in r.transcript:
+        for b in e['message']['content'] if e['type'] == 'user' and isinstance(e['message']['content'], list) else []:
+            if line in str(b.get('content')):
+                b['content'] = text.replace('LINE', line)
+    m = _marks(r)['5']
+    assert m.verdict == sm.FAIL and 'its line is not in the transcript' in m.text, m.text

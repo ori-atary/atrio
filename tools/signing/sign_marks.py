@@ -115,6 +115,8 @@ TEXT_MARKERS = {'warning': 'Start no long step', 'hand_over': 'past the hand-ove
                 'gate_3_old': 'it was last written before', 'gate_6_unread': 'has not been read to its end',
                 'gate_6_check_in': 'check-in line'}
 REFUSAL_MARK = '[roleopt'
+# How the harness begins the result of a call that the gauge's pre-tool hook refused.
+REFUSED = re.compile(r'PreToolUse:\w+ hook error: \[roleopt ')
 # The entry point a VS Code panel window's transcript records (docs/harness-facts.md: `claude-vscode`, beside `cli`).
 PANEL = 'claude-vscode'
 SLACK_S = 2.0           # the event log's clock has whole seconds
@@ -306,6 +308,17 @@ class T:
         x = self.e[i]
         return x.get('type') == 'attachment' and (x.get('attachment') or {}).get('type') == 'hook_additional_context'
 
+    def refusal(self, i: int) -> str:
+        """The text of the calls at i that a gate of the gauge refused, '' for any other entry."""
+        said = [self._flat(b.get('content')) for b in self._blocks(self.e[i], 'user')
+                if b.get('type') == 'tool_result' and b.get('is_error') is True]
+        return '\n'.join(x for x in said if REFUSED.match(x))
+
+    def line_text(self, i: int) -> str:
+        """The text at i in which the gauge can say a line: a hook's context, or a gate's refusal, since a refused call
+        has no post-tool hook. '' for any other entry: a file or a command's output that quotes a line says none."""
+        return self.text(i) if self.is_context(i) else self.refusal(i)
+
     def queued(self, i: int) -> Json | None:
         """A queued message (an attachment of type queued_command): a peer's or the user's message that came while
         the window worked, or a background task's notice (commandMode task-notification)."""
@@ -456,11 +469,11 @@ class T:
                      and self.request_id(j) != rid), None)
 
     def said(self, marker: str, i: int) -> tuple[str, int | None]:
-        """Where a hook context holding the marker is, against the request at i: 'next' when it comes before the next
+        """Where a line of the gauge holding the marker is, against the request at i: 'next' when it comes before the next
         request (the index of that request with it), 'later' when only after it, 'none' when never."""
         nxt = self.next_request(i)
         for j in range(i + 1, len(self.e)):
-            if self.is_context(j) and marker in self.text(j):
+            if marker in self.line_text(j):
                 return ('next', nxt) if nxt is None or j < nxt else ('later', nxt)
         return 'none', nxt
 
@@ -1316,8 +1329,7 @@ class Check:
         if self.message(3) is None:
             return NOTEX, 'turn 3 never came'
         five = tuple(self.r.gauge.STATE_HEADINGS_210)
-        said = [self.tr.text(i) for i in range(len(self.tr.e)) if self.tr.is_context(i)
-                and TEXT_MARKERS['hand_over'] in self.tr.text(i)]
+        said = [x for x in map(self.tr.line_text, range(len(self.tr.e))) if TEXT_MARKERS['hand_over'] in x]
         if not any(TEXT_MARKERS['headings'] in x and all(f'"{n}"' in x for n in five) for x in said):
             return FAIL, 'the hand-over line does not name the five headings' if said else \
                 'the hand-over line is not in the transcript'

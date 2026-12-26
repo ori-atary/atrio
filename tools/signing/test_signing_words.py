@@ -99,6 +99,15 @@ def test_every_new_mark_has_a_failing_case():
     assert set(sm.W_NAMES) <= {c[1] for c in CASES if c[2] == sm.FAIL}
 
 
+def test_w4_reads_the_line_in_the_refusal_of_a_gate():
+    got = marks(refused_over='line with it')
+    assert {k: m.verdict for k, m in got.items()} == {k: sm.PASS for k in ALL}, [m.text for m in got.values()]
+    m = marks(refused_over='line with it', line_names_four=True)['W4']
+    assert m.verdict == sm.FAIL and 'does not name the five' in m.text
+    m = marks(refused_over='line quoted')['W4']
+    assert m.verdict == sm.FAIL and 'the hand-over line is not in the transcript' in m.text
+
+
 @pytest.mark.parametrize('last,unseen', [(0, 'W1 W2 W3 W4 W5 W6 W7 W8'), (2, 'W3 W4 W5 W6 W7 W8'), (3, 'W6 W7 W8'),
                                          (4, 'W7 W8'), (5, 'W8')])
 def test_a_turn_that_never_came_is_not_exercised_and_no_pass(last, unseen):
